@@ -3,7 +3,7 @@ import Foundation
 // MARK: - SFX Catalog
 
 /// All available sound effects in the game.
-/// Audio files go in the bundle as `<rawValue>.wav`.
+/// Audio files go in the bundle as `<rawValue>.caf` (ALAC, lossless). A `.wav` with the same name is also found.
 /// If a file is missing, SFXManager silently skips it (no crash).
 @MainActor
 enum SFX: String, CaseIterable {
@@ -117,10 +117,10 @@ enum SFX: String, CaseIterable {
     case chestClose = "chest_close"
     case goldMine = "gold_mine"
 
-    var filename: String { rawValue + ".wav" }
+    var filename: String { rawValue + ".caf" }
 
     /// Number of available sound files for this SFX (1 = no variations).
-    /// Variations are named `<rawValue>_2.wav`, `<rawValue>_3.wav`, etc.
+    /// Variations are named `<rawValue>_2.caf`, `<rawValue>_3.caf`, etc.
     var variationCount: Int {
         switch self {
         case .hitPhysical:      return 7  // hit_physical + _2.._7

@@ -1,15 +1,15 @@
 # Accepted audio-level outliers. Shrinks, never grows.
 # Written by: python3 scripts/check_audio_levels.py --write-baseline
-level -30.9 LUFS is -10.6 dB from the SFX median (-20.3) — SFX/dungeon_unlock.wav
-level -30.9 LUFS is -10.6 dB from the SFX median (-20.3) — SFX/wheel_spin.wav
-level -32.6 LUFS is -12.3 dB from the SFX median (-20.3) — SFX/item_drop.wav
-level -33.4 LUFS is -13.1 dB from the SFX median (-20.3) — SFX/ui_transition.wav
-level -35.2 LUFS is -14.9 dB from the SFX median (-20.3) — SFX/footstep_stone_4.wav
-level -35.4 LUFS is -15.1 dB from the SFX median (-20.3) — SFX/footstep_stone_2.wav
-level -35.4 LUFS is -15.1 dB from the SFX median (-20.3) — SFX/footstep_stone_3.wav
-level -35.4 LUFS is -15.1 dB from the SFX median (-20.3) — SFX/footstep_wood.wav
-level -35.4 LUFS is -15.1 dB from the SFX median (-20.3) — SFX/footstep_wood_3.wav
-level -35.5 LUFS is -15.2 dB from the SFX median (-20.3) — SFX/footstep_stone.wav
-level -35.6 LUFS is -15.3 dB from the SFX median (-20.3) — SFX/footstep_wood_2.wav
-level -35.6 LUFS is -15.3 dB from the SFX median (-20.3) — SFX/shell_shuffle.wav
-level -36.3 LUFS is -16.0 dB from the SFX median (-20.3) — SFX/chain_rattle.wav
+level -30.9 LUFS is -10.6 dB from the SFX median (-20.3) — SFX/dungeon_unlock.caf
+level -30.9 LUFS is -10.6 dB from the SFX median (-20.3) — SFX/wheel_spin.caf
+level -32.6 LUFS is -12.3 dB from the SFX median (-20.3) — SFX/item_drop.caf
+level -33.4 LUFS is -13.1 dB from the SFX median (-20.3) — SFX/ui_transition.caf
+level -35.2 LUFS is -14.9 dB from the SFX median (-20.3) — SFX/footstep_stone_4.caf
+level -35.4 LUFS is -15.1 dB from the SFX median (-20.3) — SFX/footstep_stone_2.caf
+level -35.4 LUFS is -15.1 dB from the SFX median (-20.3) — SFX/footstep_stone_3.caf
+level -35.4 LUFS is -15.1 dB from the SFX median (-20.3) — SFX/footstep_wood.caf
+level -35.4 LUFS is -15.1 dB from the SFX median (-20.3) — SFX/footstep_wood_3.caf
+level -35.5 LUFS is -15.2 dB from the SFX median (-20.3) — SFX/footstep_stone.caf
+level -35.6 LUFS is -15.3 dB from the SFX median (-20.3) — SFX/footstep_wood_2.caf
+level -35.6 LUFS is -15.3 dB from the SFX median (-20.3) — SFX/shell_shuffle.caf
+level -36.3 LUFS is -16.0 dB from the SFX median (-20.3) — SFX/chain_rattle.caf

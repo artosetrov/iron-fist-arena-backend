@@ -36,8 +36,8 @@ final class SFXManager {
             if pick == 1 {
                 play(filename: sfx.filename)
             } else {
-                // e.g. "hit_physical_2.wav"
-                play(filename: sfx.rawValue + "_\(pick).wav")
+                // e.g. "hit_physical_2.caf"
+                play(filename: sfx.rawValue + "_\(pick).caf")
             }
         } else {
             play(filename: sfx.filename)
@@ -62,7 +62,7 @@ final class SFXManager {
         var filenames: [String] = []
         for sfx in sfxList {
             for i in 1...max(1, sfx.variationCount) {
-                filenames.append(i == 1 ? sfx.filename : sfx.rawValue + "_\(i).wav")
+                filenames.append(i == 1 ? sfx.filename : sfx.rawValue + "_\(i).caf")
             }
         }
         engine.preload(filenames: filenames)
@@ -160,9 +160,12 @@ final class SFXPlaybackEngine: @unchecked Sendable {
 
         let name = (filename as NSString).deletingPathExtension
         let rawExt = (filename as NSString).pathExtension
-        let ext = rawExt.isEmpty ? "wav" : rawExt
-        guard let url = Bundle.main.url(forResource: name, withExtension: ext),
-              let loaded = try? Data(contentsOf: url) else {
+        let ext = rawExt.isEmpty ? "caf" : rawExt
+        // Shipped SFX are ALAC `.caf` (lossless, ~half the size of WAV). A
+        // newly dropped-in `.wav` under the same name still plays.
+        let found = Bundle.main.url(forResource: name, withExtension: ext)
+            ?? (ext == "caf" ? Bundle.main.url(forResource: name, withExtension: "wav") : nil)
+        guard let url = found, let loaded = try? Data(contentsOf: url) else {
             #if DEBUG
             print("[SFXManager] File not found or unreadable: \(filename)")
             #endif
