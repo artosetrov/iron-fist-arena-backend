@@ -2200,6 +2200,7 @@
 				93B326ECD57CB26B6A05D8D6 /* Sources */,
 				GSIG00001FRM00001 /* Frameworks */,
 				F8B558077BF14728D434F767 /* Resources */,
+				5E17D5A0C0DE00000000D5A1 /* Upload dSYMs to Sentry */,
 			);
 			buildRules = (
 			);
@@ -2454,6 +2455,29 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		5E17D5A0C0DE00000000D5A1 /* Upload dSYMs to Sentry */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+			);
+			name = "Upload dSYMs to Sentry";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Uploads dSYMs to Sentry for Release builds. Does nothing unless sentry-cli is installed\n# and SENTRY_AUTH_TOKEN / SENTRY_ORG / SENTRY_PROJECT are set (e.g. in Local.secrets.xcconfig).\nif [ \"${CONFIGURATION}\" != \"Release\" ]; then exit 0; fi\nif [ -z \"${SENTRY_AUTH_TOKEN}\" ]; then echo \"note: SENTRY_AUTH_TOKEN not set, skipping dSYM upload\"; exit 0; fi\nexport PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"\nif ! command -v sentry-cli >/dev/null 2>&1; then echo \"warning: sentry-cli not installed (brew install getsentry/tools/sentry-cli), skipping dSYM upload\"; exit 0; fi\nexport SENTRY_AUTH_TOKEN SENTRY_ORG SENTRY_PROJECT\nsentry-cli debug-files upload --include-sources \"${DWARF_DSYM_FOLDER_PATH}\" || echo \"warning: Sentry dSYM upload failed\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		93B326ECD57CB26B6A05D8D6 /* Sources */ = {
@@ -2962,7 +2986,7 @@
 				DEVELOPMENT_TEAM = JSLLJZ3J9J;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -3033,7 +3057,7 @@
 				DEVELOPMENT_TEAM = JSLLJZ3J9J;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
