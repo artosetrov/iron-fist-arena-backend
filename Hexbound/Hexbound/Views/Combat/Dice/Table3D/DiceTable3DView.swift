@@ -15,15 +15,24 @@ struct DiceTable3DView: View {
     @Bindable var vm: DiceBattleViewModel
     /// The boss kill overlay takes over the victory beat in dungeon fights.
     var hideEndCard: Bool = false
+    /// Where the mat goes inside this view — the duel screen runs the table
+    /// under its header and buttons and frames the mat between them.
+    var frameInsets = EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4)
+    /// Full screen (the duel): no rounded clip, the tabletop runs to the edges.
+    var fullBleed = false
 
     @State private var scene = DiceTableScene()
     @State private var touching = false
     @State private var cuePhase = false
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
-    init(vm: DiceBattleViewModel, hideEndCard: Bool = false) {
+    init(vm: DiceBattleViewModel, hideEndCard: Bool = false,
+         frameInsets: EdgeInsets = EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4),
+         fullBleed: Bool = false) {
         _vm = Bindable(wrappedValue: vm)
         self.hideEndCard = hideEndCard
+        self.frameInsets = frameInsets
+        self.fullBleed = fullBleed
     }
 
     var body: some View {
@@ -33,7 +42,7 @@ struct DiceTable3DView: View {
                 .accessibilityHidden(true)
 
             // Covers the table while the camera frames it (ARView keeps rendering underneath).
-            DarkFantasyTheme.bgPrimary
+            DarkFantasyTheme.bgAbyss
                 .opacity(overlay.ready ? 0 : 1)
                 .animation(.easeOut(duration: 0.35), value: overlay.ready)
                 .allowsHitTesting(false)
@@ -59,7 +68,7 @@ struct DiceTable3DView: View {
                 }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius))
+        .clipShape(RoundedRectangle(cornerRadius: fullBleed ? 0 : LayoutConstants.cardRadius))
         .animation(.easeOut(duration: 0.2), value: overlay.awaitingThrow)
         .animation(.easeOut(duration: 0.2), value: overlay.holding)
         .accessibilityElement(children: .contain)
@@ -73,6 +82,8 @@ struct DiceTable3DView: View {
             let model = vm
             scene.onTapDie = { [weak model] slot in model?.tapTableDie(slot) }
             scene.setMat(vm.tableMat)
+            scene.setScenery(vm.tableScenery)
+            scene.setFrameInsets(Self.uiInsets(frameInsets))
             scene.refreshFaces({ vm.faceRunes($0) }, look: { vm.diceLook($0) })
             vm.attachTable(scene)
         }
@@ -81,6 +92,11 @@ struct DiceTable3DView: View {
             scene.teardown()
         }
         .onChange(of: vm.tableMat) { _, mat in scene.setMat(mat) }
+        .onChange(of: frameInsets) { _, insets in scene.setFrameInsets(Self.uiInsets(insets)) }
+    }
+
+    private static func uiInsets(_ e: EdgeInsets) -> UIEdgeInsets {
+        UIEdgeInsets(top: e.top, left: e.leading, bottom: e.bottom, right: e.trailing)
     }
 
     // MARK: - Touch
@@ -106,23 +122,22 @@ struct DiceTable3DView: View {
     private func labels(_ overlay: DiceTableOverlay) -> some View {
         let visible = overlay.labelsVisible && overlay.ready
         let m = vm.match
+        let width = ribbonWidth(overlay)
+        let chipScale = max(0.68, min(1.05, overlay.dieSize / 72))
         ZStack {
-            slotLabel("THEIR GUARD", at: overlay.labelPoints[.theirGuard])
-            slotLabel("YOUR STRIKE", first: m != nil && vm.playerStrikesFirst, at: overlay.labelPoints[.yourStrike])
-            slotLabel("ENEMY STRIKE", first: m != nil && !vm.playerStrikesFirst, at: overlay.labelPoints[.enemyStrike])
-            slotLabel("YOUR GUARD", at: overlay.labelPoints[.yourGuard])
+            slotLabel("THEIR GUARD", tone: .guardSide, width: width, at: overlay.labelPoints[.theirGuard])
+            slotLabel("YOUR STRIKE", tone: .strike, width: width, first: m != nil && vm.playerStrikesFirst,
+                      sealLeading: true, at: overlay.labelPoints[.yourStrike])
+            slotLabel("ENEMY STRIKE", tone: .strike, width: width, first: m != nil && !vm.playerStrikesFirst,
+                      at: overlay.labelPoints[.enemyStrike])
+            slotLabel("YOUR GUARD", tone: .guardSide, width: width, at: overlay.labelPoints[.yourGuard])
 
-            if let p = overlay.labelPoints[.chipMine] { DiceChipView(chip: vm.chipP).position(p) }
-            if let p = overlay.labelPoints[.chipTheirs] { DiceChipView(chip: vm.chipO).position(p) }
+            if let p = overlay.labelPoints[.chipMine] { DiceChipView(chip: vm.chipP).scaleEffect(chipScale).position(p) }
+            if let p = overlay.labelPoints[.chipTheirs] { DiceChipView(chip: vm.chipO).scaleEffect(chipScale).position(p) }
 
             if let next = m?.bossNext, let p = overlay.labelPoints[.bossNext] {
-                Text("NEXT: \(DiceZone.of(face: next).label.uppercased())")
-                    .font(DarkFantasyTheme.badge)
-                    .tracking(1)
-                    .foregroundStyle(DarkFantasyTheme.danger)
-                    .padding(.horizontal, LayoutConstants.spaceSM)
-                    .padding(.vertical, LayoutConstants.space2XS)
-                    .background(Capsule().fill(DarkFantasyTheme.bgAbyss.opacity(0.8)))
+                DiceForgedRibbon(text: "NEXT: \(DiceZone.of(face: next).label.uppercased())",
+                                 tone: .iron, textColor: DarkFantasyTheme.danger)
                     .position(p)
             }
 
@@ -152,27 +167,25 @@ struct DiceTable3DView: View {
         .animation(.easeOut(duration: 0.2), value: visible)
     }
 
-    private func slotLabel(_ text: String, first: Bool = false, at point: CGPoint?) -> some View {
+    /// One width for all four slot ribbons: as wide as the gap between the two columns allows.
+    private func ribbonWidth(_ overlay: DiceTableOverlay) -> CGFloat? {
+        guard let a = overlay.labelPoints[.theirGuard], let b = overlay.labelPoints[.enemyStrike] else { return nil }
+        return max(96, min(168, abs(b.x - a.x) - 12))
+    }
+
+    private func slotLabel(_ text: String, tone: DiceRibbonTone, width: CGFloat?, first: Bool = false,
+                           sealLeading: Bool = false, at point: CGPoint?) -> some View {
         Group {
             if let point {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(text)
-                        .font(DarkFantasyTheme.badge)
-                        .tracking(1.5)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .lineLimit(1)
-                    if first {
-                        Text("1ST")
-                            .font(DarkFantasyTheme.badge)
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-                            .badgeCapsule(color: DarkFantasyTheme.gold)
+                DiceForgedRibbon(text: text, tone: tone, width: width)
+                    // The seal hangs off the ribbon's outer end, so the lettering stays centred over the die.
+                    .overlay(alignment: sealLeading ? .leading : .trailing) {
+                        if first {
+                            DiceFirstSeal()
+                                .offset(x: sealLeading ? -19 : 19)
+                        }
                     }
-                }
-                .padding(.horizontal, LayoutConstants.spaceSM)
-                .padding(.vertical, LayoutConstants.space2XS)
-                .background(Capsule().fill(DarkFantasyTheme.bgAbyss.opacity(0.75)))
-                .fixedSize()
-                .position(point)
+                    .position(point)
             }
         }
     }
@@ -205,15 +218,9 @@ struct DiceTable3DView: View {
                     .opacity(cuePhase ? (i == 0 ? 1 : 0.35) : (i == 2 ? 1 : 0.35))
                     .accessibilityHidden(true)
             }
-            Text("HOLD · SHAKE · FLICK")
-                .font(DarkFantasyTheme.badge)
-                .tracking(2)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .padding(.top, LayoutConstants.space2XS)
+            DiceForgedRibbon(text: "HOLD · SHAKE · FLICK", textColor: DarkFantasyTheme.goldBright)
+                .padding(.top, LayoutConstants.spaceXS)
         }
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(Capsule().fill(DarkFantasyTheme.bgAbyss.opacity(0.6)))
         .onAppear {
             withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { cuePhase.toggle() }
         }

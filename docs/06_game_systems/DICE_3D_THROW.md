@@ -5,7 +5,7 @@
 
 ## 0. What changed for the player
 
-- The dice lanes are a 3D table (RealityKit). At round start you **hold your dice, shake them and flick them up the table**; the enemy throws from the far end a beat later. Dice bounce off the rims and each other, settle, then slide into the same four slots as before (your strike vs their guard, their strike vs your guard) with the same chips (`HIT ~72 · SWEEP`, `BLOCKED`, `1ST`).
+- The dice lanes are a 3D table (RealityKit). At round start you **hold your dice, shake them and flick them up the table**; the enemy throws from the far end a beat later. Dice bounce off the edges of the mat and each other, settle, then slide into the same four slots as before (your strike vs their guard, their strike vs your guard) with the same chips (`HIT ~72 · SWEEP`, `BLOCKED`, `1ST`).
 - AUTO throws for you; after 7 idle seconds the table throws by itself (PvP pacing).
 - Focus actions are physical: **reroll** = the die jumps and tumbles again (it starts on tap, before the server answers); **set face** = the die lifts and turns over.
 - Strikes: the attack die lunges at the guard die; block = a clang and a small wobble, hit = a hard knock.
@@ -98,3 +98,19 @@ Pen and ink illustration of a game table surface: <THEME>, bold black ink outlin
 ```
 
 Themes and palettes per key: project doc `DICE_3D_THROW_2026-11-15.md` §7. The slot marks and vignette are drawn by code over the mat; pale mats (`tank`, `arena`, `frost`) are dimmed by `DiceTableMat.tint`.
+
+## 8. The table around the mat (2026-12-10)
+
+Art's review of the first build: the black around the table and the 75 pt portraits looked unfinished, the wooden frame round the board was ugly, the labels looked like template UI. Prototype with the variants (A table · B duel · C scene): artifact "Hexbound — 3D-бросок костей (прототип)"; Art picked **A**.
+
+**Duel screen (`DiceBattleView.duelTableScreen`).** The `ARView` fills the screen (`fullBleed`). The header (portraits with name and level on the tile — `DuelFighterCard(nameInside:)`) and the hint + AUTO / FIGHT block sit over it on fades into `bgAbyss`; their heights are measured and passed to the scene as `frameInsets`, and the camera frames the mat **between them, edge to edge** (left/right inset −2). The ROUND / phase ribbons hang over the mat's far border, clear of the tray. Portrait edge = what the mat leaves (`duelPortraitSize`, 84–176; ≈130 pt on a Pro Max). Boss fights keep their stage, with the table under it in a frame.
+
+**Scene (`DiceTableScene`).** No rims: the mat is a thin dark leather sheet (`lip` 0.025) on the tabletop. Camera tilt 0.26 (was 0.38). The tabletop is an **unlit** plane `groundWidth` 7.4 wide, depth from the art's aspect, centred under the mat; the mat's contact shadow and fades to `bgAbyss` on all four edges are baked into the image, and the view's background is `bgAbyss`, so no edge ever shows. Dice still bounce off invisible walls at the mat's edge (the baked throws are unchanged).
+
+**Scenery (`DiceTableScenery`)** — the room, by mode: PvP `arena`, bots `tavern`, the Descent `dungeon`, dungeon bosses `lair`. The mat still belongs to the defender (§7). Art: `Assets.xcassets/DiceTabletops/dice-tabletop-<key>.imageset` (1x 507, 2x 1013, 3x 1520 px, ≈ 3.2 MB), built from the approved generations by `python3 scripts/dice-tabletops/build.py <dir>` (bakes shadow + fades; keep `GROUND_W` = `groundWidth`). Higgsfield `gpt_image_2_6`, 9:16, 2K, high, style anchor `bg-tavern`; jobs `d63a345c` (tavern), `eac6975b` (arena), `0ab2b2fa` (dungeon), `52e1a73e` (lair). Prompt (subject and props per key in the project doc `DICE_3D_THROW_2026-11-15.md` §9):
+
+```
+Pen and ink illustration of <SURFACE>, seen from straight above in a top-down bird's-eye view, the <surface> fills the whole frame edge to edge, bold black ink outlines on every element, colored with <BASE> tones with <ACCENT> accents, props only along the outer edges and corners: <PROPS>, the large centre (about the middle 80 percent of the width and 60 percent of the height) is plain empty <surface> with no objects, lit by one key light from the upper left, warm bone-coloured key, cool slate-grey shadows, no cast shadow on the ground, comic book lineart style, crisp sharp black outlines, fantasy RPG rulebook illustration, same ink style and palette as the reference image, not a painting, not concept art, not a 3D render, no blur, no glow, no fog, no text, letters or logos, no particles, no people, no hands
+```
+
+**Forged lettering (`DiceForgedLabels.swift`).** Slot names on gold-edged swallowtail ribbons — red for strikes, blue for guards, one width per row; `1ST` is a gold seal pinned to the outer end of the strike ribbon (the lettering stays centred over the die). The result chip is a notched plaque: keyword on top, big centred numerals (no tilde), the detail on a small gold ribbon under it; a crit is a bigger, hotter plaque with 56 pt gold numerals and a glow; a block is a steel heater shield. Round, phase, fatigue and the throw cue use the iron ribbon. Colours and fonts: `DarkFantasyTheme.dice*`. `DiceChipView(compact: true)` in the 2D lanes and the Descent panels.

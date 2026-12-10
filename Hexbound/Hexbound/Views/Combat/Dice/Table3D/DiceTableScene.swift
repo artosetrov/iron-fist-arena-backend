@@ -51,9 +51,14 @@ final class DiceTableScene {
     // MARK: Layout (table units — must match scripts/dice-throws/generate.mjs)
 
     static let tableHalf = SIMD2<Float>(2.05, 3.05)
-    static let rim: Float = 0.3
+    /// The mat's leather sheet sticks out this far past the felt.
+    static let lip: Float = 0.025
+    /// Width of the tabletop plane; depth follows the art (1520 × 2688). Keep in
+    /// step with GROUND_W in scripts/dice-tabletops/build.py — the mat's shadow is baked there.
+    static let groundWidth: Float = 7.4
+    static let groundAspect: Float = 1520.0 / 2688.0
     static let handHeight: Float = 1.35
-    private static let tilt: Float = 0.38
+    private static let tilt: Float = 0.26
     private static let half = DiceCube.half
     private static let oa2Scale: Float = 0.72
 
@@ -90,6 +95,8 @@ final class DiceTableScene {
     private let root = AnchorEntity(world: SIMD3<Float>(0, 0, 0))
     private let camera = PerspectiveCamera()
     private var felt: ModelEntity?
+    private var ground: ModelEntity?
+    private var scenery: DiceTableScenery?
     private var dice: [Slot: DieEntity] = [:]
     private var updateSub: Cancellable?
     private var clock: Double = 0
@@ -103,6 +110,9 @@ final class DiceTableScene {
     private var camTarget = SIMD3<Float>(0, 0, 0.1)
     private var fitBudget = 60
     private var fittedBounds: CGSize = .zero
+    /// The part of the view the mat must fit in (the header and the buttons sit over the rest).
+    private var frameInsets = UIEdgeInsets(top: 4, left: 4, bottom: 4, right: 4)
+    private var fittedInsets = UIEdgeInsets.zero
 
     private var roundWaiter: CheckedContinuation<Void, Never>?
     private var pendingRound: PendingRound?
@@ -121,7 +131,7 @@ final class DiceTableScene {
     func makeView() -> ARView {
         if let arView { return arView }
         let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
-        view.environment.background = .color(UIColor(DarkFantasyTheme.bgPrimary))
+        view.environment.background = .color(UIColor(DarkFantasyTheme.bgAbyss))
         view.renderOptions.insert(.disableMotionBlur)
         view.renderOptions.insert(.disableDepthOfField)
         view.renderOptions.insert(.disableCameraGrain)
@@ -202,28 +212,21 @@ final class DiceTableScene {
         root.addChild(felt)
         self.felt = felt
 
-        let under = ModelEntity(mesh: .generatePlane(width: 30, depth: 30),
-                                materials: [UnlitMaterial(color: UIColor(DarkFantasyTheme.bgPrimary))])
-        under.position = [0, -0.02, 0]
-        root.addChild(under)
+        // No frame: the mat is a thin leather sheet lying on the table (Art, 2026-12-10).
+        let lip = Self.lip
+        let sheet = ModelEntity(mesh: .generateBox(size: [half.x * 2 + lip * 2, 0.04, half.y * 2 + lip * 2]),
+                                materials: [SimpleMaterial(color: UIColor(red: 0.086, green: 0.063, blue: 0.047, alpha: 1),
+                                                           roughness: 0.8, isMetallic: false)])
+        sheet.position = [0, -0.022, 0]
+        root.addChild(sheet)
 
-        // Rims: dark wood with a thin gold strip on top.
-        let wood = SimpleMaterial(color: UIColor(red: 0.17, green: 0.11, blue: 0.07, alpha: 1), roughness: 0.7, isMetallic: false)
-        let trim = SimpleMaterial(color: UIColor(red: 0.79, green: 0.64, blue: 0.29, alpha: 1), roughness: 0.35, isMetallic: true)
-        let r = Self.rim, h: Float = 0.3, t: Float = 0.035
-        func box(_ size: SIMD3<Float>, _ pos: SIMD3<Float>, _ material: SimpleMaterial) {
-            let e = ModelEntity(mesh: .generateBox(size: size), materials: [material])
-            e.position = pos
-            root.addChild(e)
-        }
-        box([r, h, half.y * 2 + r * 2], [half.x + r / 2, h / 2, 0], wood)
-        box([r, h, half.y * 2 + r * 2], [-half.x - r / 2, h / 2, 0], wood)
-        box([half.x * 2, h, r], [0, h / 2, half.y + r / 2], wood)
-        box([half.x * 2, h, r], [0, h / 2, -half.y - r / 2], wood)
-        box([t, t, half.y * 2], [half.x + t / 2, h + t / 2, 0], trim)
-        box([t, t, half.y * 2], [-half.x - t / 2, h + t / 2, 0], trim)
-        box([half.x * 2, t, t], [0, h + t / 2, half.y + t / 2], trim)
-        box([half.x * 2, t, t], [0, h + t / 2, -half.y - t / 2], trim)
+        // The table around it — art arrives with setScenery; until then it is the abyss colour.
+        let gw = Self.groundWidth
+        let ground = ModelEntity(mesh: .generatePlane(width: gw, depth: gw / Self.groundAspect),
+                                 materials: [UnlitMaterial(color: UIColor(DarkFantasyTheme.bgAbyss))])
+        ground.position = [0, -0.05, 0]
+        root.addChild(ground)
+        self.ground = ground
 
         // Dice
         for slot in [Slot.pa, .pd, .oa, .od, .oa2] {
@@ -261,6 +264,25 @@ final class DiceTableScene {
         material.roughness = .init(floatLiteral: 0.92)
         material.metallic = .init(floatLiteral: 0)
         felt.model?.materials = [material]
+    }
+
+    /// The tabletop around the mat (unlit: its shadow and edge fades are painted in).
+    func setScenery(_ newScenery: DiceTableScenery) {
+        guard newScenery != scenery, let ground,
+              let image = UIImage(named: newScenery.asset)?.cgImage,
+              let texture = try? TextureResource.generate(from: image, options: .init(semantic: .color)) else { return }
+        scenery = newScenery
+        var material = UnlitMaterial()
+        material.color = .init(tint: .white, texture: .init(texture))
+        ground.model?.materials = [material]
+    }
+
+    /// Where the mat goes: the view minus the header above it and the buttons below.
+    /// Negative left/right let the mat run to (just past) the screen edges.
+    func setFrameInsets(_ insets: UIEdgeInsets) {
+        guard insets != frameInsets else { return }
+        frameInsets = insets
+        fitBudget = 60   // re-frame; the view stays visible if it already was
     }
 
     /// Face art for every die; `runeAssets(slot)` lists the rune asset per server face,
@@ -709,6 +731,10 @@ final class DiceTableScene {
             fitBudget = 60
             overlay.ready = false
         }
+        if frameInsets != fittedInsets {
+            fittedInsets = frameInsets
+            fitBudget = max(fitBudget, 60)
+        }
         guard fitBudget > 0 else { return }
         fitBudget -= 1
         defer {
@@ -718,15 +744,16 @@ final class DiceTableScene {
                 publishOverlay(force: true)
             }
         }
-        let hx = Self.tableHalf.x + Self.rim, hz = Self.tableHalf.y + Self.rim
-        let corners: [SIMD3<Float>] = [[-hx, 0.3, -hz], [hx, 0.3, -hz], [-hx, 0.3, hz], [hx, 0.3, hz]]
+        let hx = Self.tableHalf.x + Self.lip, hz = Self.tableHalf.y + Self.lip
+        let corners: [SIMD3<Float>] = [[-hx, 0, -hz], [hx, 0, -hz], [-hx, 0, hz], [hx, 0, hz]]
         let points = corners.compactMap { view.project($0) }
         guard points.count == 4 else { placeCamera(); return }
         let minX = points.map(\.x).min() ?? 0, maxX = points.map(\.x).max() ?? 0
         let minY = points.map(\.y).min() ?? 0, maxY = points.map(\.y).max() ?? 0
-        let inset: CGFloat = 4
-        let scale = max((maxX - minX) / (bounds.width - inset * 2), (maxY - minY) / (bounds.height - inset * 2))
-        let dy = (minY + maxY) / 2 - bounds.height / 2
+        let region = CGRect(origin: .zero, size: bounds).inset(by: frameInsets)
+        guard region.width > 20, region.height > 20 else { placeCamera(); return }
+        let scale = max((maxX - minX) / region.width, (maxY - minY) / region.height)
+        let dy = (minY + maxY) / 2 - region.midY
         if abs(scale - 1) < 0.008, abs(dy) < 1.5 {
             fitBudget = 0
             overlay.ready = true
