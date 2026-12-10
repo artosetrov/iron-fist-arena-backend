@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "dice-emblem-warrior-legs.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "dice-emblem-warrior-legs@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "dice-emblem-warrior-legs@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

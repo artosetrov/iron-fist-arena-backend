@@ -11,6 +11,7 @@
 import SwiftUI
 
 struct DiceTabView: View {
+    @Environment(AppState.self) private var appState
     @Bindable var vm: DiceTabViewModel
     /// Jump to the TALENTS tab (to unlock a rune).
     var onOpenTalents: () -> Void = {}
@@ -131,7 +132,8 @@ struct DiceTabView: View {
         return Button { vm.tapFace(kind, face: face) } label: {
             VStack(spacing: LayoutConstants.space2XS) {
                 ZStack(alignment: .bottomTrailing) {
-                    DiceDieView(kind: kind, face: face, runeAsset: rune?.asset, size: 84)
+                    DiceDieView(kind: kind, face: face, runeAsset: rune?.asset, size: 84,
+                                look: .standard(appState.currentCharacter?.characterClass ?? .warrior))
                     if rune == nil {
                         Image(canAddMore ? "rune-socket-empty" : "rune-socket-locked")
                             .resizable().scaledToFit()

@@ -73,7 +73,7 @@ struct DiceTable3DView: View {
             let model = vm
             scene.onTapDie = { [weak model] slot in model?.tapTableDie(slot) }
             scene.setMat(vm.tableMat)
-            scene.refreshFaces { vm.faceRunes($0) }
+            scene.refreshFaces({ vm.faceRunes($0) }, look: { vm.diceLook($0) })
             vm.attachTable(scene)
         }
         .onDisappear {
