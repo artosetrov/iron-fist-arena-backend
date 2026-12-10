@@ -3,7 +3,7 @@ import Foundation
 // MARK: - SFX Catalog
 
 /// All available sound effects in the game.
-/// Audio files go in the bundle as `<rawValue>.wav`.
+/// Audio files go in the bundle as `<rawValue>.caf` (ALAC, lossless). A `.wav` with the same name is also found.
 /// If a file is missing, SFXManager silently skips it (no crash).
 @MainActor
 enum SFX: String, CaseIterable {
@@ -117,10 +117,14 @@ enum SFX: String, CaseIterable {
     case chestClose = "chest_close"
     case goldMine = "gold_mine"
 
-    var filename: String { rawValue + ".wav" }
+    // Dice table (3D throw)
+    case diceHit = "dice_hit"              // A die lands / knocks a die or the rim
+    case diceShake = "dice_shake"          // Dice rattling in the hand
+
+    var filename: String { rawValue + ".caf" }
 
     /// Number of available sound files for this SFX (1 = no variations).
-    /// Variations are named `<rawValue>_2.wav`, `<rawValue>_3.wav`, etc.
+    /// Variations are named `<rawValue>_2.caf`, `<rawValue>_3.caf`, etc.
     var variationCount: Int {
         switch self {
         case .hitPhysical:      return 7  // hit_physical + _2.._7
@@ -157,6 +161,8 @@ enum SFX: String, CaseIterable {
         case .footstepWood:     return 3  // footstep_wood + _2, _3
         case .pickaxeHit:       return 3  // pickaxe_hit + _2, _3
         case .doorCreak:        return 2  // door_creak + _2
+        case .diceHit:          return 4  // dice_hit + _2.._4
+        case .diceShake:        return 3  // dice_shake + _2, _3
         default:                return 1
         }
     }
@@ -334,6 +340,10 @@ enum SFX: String, CaseIterable {
             return { HapticManager.light() }
         case .goldMine:
             return { HapticManager.medium() }
+
+        // Dice table — DiceTableScene fires its own haptics by impact strength
+        case .diceHit, .diceShake:
+            return nil
         }
     }
 

@@ -1,5 +1,7 @@
 # Hexbound — Промпты: кости и руны
 
+> **2026-12-09:** `dice-zone-head/body/legs` are retired. Zone emblems are per class now (`dice-emblem-<class>-<zone>`, `Assets.xcassets/DiceEmblems`); prompts and jobs are in the project doc `DICE_SKINS_CLASS_EMBLEMS_2026-12-09.md`. The sections below are history.
+
 > **Status**: `canonical` — Active prompt collection. Indexed at `docs/08_prompts/ASSET_PROMPTS_INDEX.md`
 > Механика: `docs/06_game_systems/DICE_RUNES_DESIGN.md`. Стиль: `docs/08_prompts/ART_STYLE_GUIDE.md` (Visual DNA + Generation Rules) — семейство **pen-and-ink rulebook** (не гротеск боссов).
 > Создано 2026-10-14. Файл собран скриптом, поэтому «библия стиля» в каждом промпте совпадает побайтно.

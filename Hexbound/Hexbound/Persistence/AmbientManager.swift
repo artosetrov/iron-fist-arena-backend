@@ -3,7 +3,7 @@ import AVFoundation
 // MARK: - Ambient Zone Catalog
 
 /// Defines ambient sound zones — each zone can have multiple layered loops.
-/// Files go in `Resources/Audio/Ambient/` as `.wav` or `.ogg`.
+/// Files go in `Resources/Audio/Ambient/` as `.caf` (ALAC), `.wav` or `.mp3`.
 /// If a file is missing, AmbientManager silently skips it (no crash).
 enum AmbientZone: String, CaseIterable {
 
@@ -147,7 +147,7 @@ enum AmbientZone: String, CaseIterable {
 
 /// A single ambient audio layer within a zone.
 struct AmbientLayer {
-    let file: String       // Filename without extension (looks for .wav first, then .mp3)
+    let file: String       // Filename without extension (looks for .caf, then .wav, then .mp3)
     let volume: Float      // Base volume (0.0–1.0), scaled by user sfxVolume setting
 }
 
@@ -297,7 +297,7 @@ final class AmbientManager {
 
     /// Runs on `AudioLoadQueue` — touches no instance state.
     nonisolated private static func makeLoopPlayer(filename: String) -> AVAudioPlayer? {
-        for ext in ["wav", "mp3"] {
+        for ext in ["caf", "wav", "mp3"] {
             if let url = Bundle.main.url(forResource: filename, withExtension: ext),
                let player = try? AVAudioPlayer(contentsOf: url) {
                 player.numberOfLoops = -1 // Loop forever
@@ -306,7 +306,7 @@ final class AmbientManager {
             }
         }
         #if DEBUG
-        print("[AmbientManager] File not found: \(filename).wav/.mp3")
+        print("[AmbientManager] File not found: \(filename).caf/.wav/.mp3")
         #endif
         return nil
     }

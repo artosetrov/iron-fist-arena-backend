@@ -11,8 +11,8 @@ coin flip between a thud and a slam.
 
 Three rules, in order of how objective they are:
 
-  1. VARIATION SPREAD. Takes of one sound (`hit_physical.wav`,
-     `hit_physical_2.wav`, …) must land within TAKE_SPREAD_DB of each other.
+  1. VARIATION SPREAD. Takes of one sound (`hit_physical.caf`,
+     `hit_physical_2.caf`, …) must land within TAKE_SPREAD_DB of each other.
      Random loudness is not variety — it is a bug by construction, and this
      rule involves no taste at all.
 
@@ -51,6 +51,7 @@ import os
 import re
 import shutil
 import statistics
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -72,6 +73,7 @@ _PEAK = re.compile(r"^\s*Peak:\s*(-?[\d.]+|-inf) dBFS", re.M)
 _MEAN = re.compile(r"mean_volume:\s*(-?[\d.]+) dB")
 _MAX = re.compile(r"max_volume:\s*(-?[\d.]+) dB")
 _TAKE = re.compile(r"_(\d+)$")
+_NSAMP = re.compile(r"n_samples:\s*(\d+)")
 
 
 def _f(value: str | None):
@@ -79,6 +81,22 @@ def _f(value: str | None):
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def _pakt_frames(path: Path):
+    """Valid-frame count from a CAF's packet table, or None."""
+    if path.suffix.lower() != ".caf":
+        return None
+    data = path.read_bytes()
+    i = 8
+    while i + 12 <= len(data):
+        size = struct.unpack(">q", data[i + 4:i + 12])[0]
+        if data[i:i + 4] == b"pakt":
+            return struct.unpack(">q", data[i + 20:i + 28])[0]
+        if size < 0:
+            break
+        i += 12 + size
+    return None
 
 
 def measure(path: Path) -> dict:
@@ -97,11 +115,30 @@ def measure(path: Path) -> dict:
          "-af", "volumedetect", "-f", "null", "-"],
         capture_output=True, text=True,
     ).stderr
-    dur = _f(subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+    # Duration of the audio that actually decodes, not the container's
+    # figure: a CAF's container duration is rounded up to whole packets
+    # (0.56 s for a 0.50 s ALAC clip), which would flip short clips from
+    # the RMS ruler to LUFS. volumedetect counts every decoded sample (it
+    # can print a zero count first, so take the largest).
+    fmt = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a:0",
+         "-show_entries", "stream=channels,sample_rate",
          "-of", "default=nw=1:nk=1", str(path)],
         capture_output=True, text=True,
-    ).stdout.strip())
+    ).stdout.split()
+    counts = _NSAMP.findall(vol)
+    n = max((int(c) for c in counts), default=0)
+    dur = None
+    if n and len(fmt) >= 2 and _f(fmt[0]) and _f(fmt[1]):
+        # ffprobe prints sample_rate before channels
+        rate, chans = _f(fmt[0]), _f(fmt[1])
+        dur = n / (rate * chans)
+    if dur is None:
+        dur = _f(subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=nw=1:nk=1", str(path)],
+            capture_output=True, text=True,
+        ).stdout.strip())
 
     lufs = _f(_I.findall(ebur)[-1]) if _I.findall(ebur) else None
     peak = _f(_PEAK.findall(ebur)[-1]) if _PEAK.findall(ebur) else None
@@ -121,6 +158,8 @@ def measure(path: Path) -> dict:
         "category": path.relative_to(AUDIO_ROOT).parts[0],
         "level": level, "scale": scale,
         "lufs": lufs, "rms": rms, "peak": peak, "dur": dur,
+        "frames": (n // int(_f(fmt[1]))) if n and len(fmt) >= 2 and _f(fmt[1]) else None,
+        "pakt_frames": _pakt_frames(path),
     }
 
 
@@ -140,7 +179,7 @@ def family_levels(takes: list[dict]):
 
 
 def family_of(rel: str) -> str:
-    """`hit_physical_3.wav` and `hit_physical.wav` are takes of one sound."""
+    """`hit_physical_3.caf` and `hit_physical.caf` are takes of one sound."""
     stem = Path(rel).stem
     return str(Path(rel).parent / _TAKE.sub("", stem))
 
@@ -207,6 +246,17 @@ def violations(rows: list[dict]) -> list[str]:
             out.append(
                 f"loop {r['dur']:.2f}s in {r['path']} is under {MIN_AMBIENT_LOOP_S:.0f}s "
                 f"— looped forever it ticks like a metronome"
+            )
+
+    # A CAF straight out of `ffmpeg -c:a alac` claims whole 4096-frame
+    # packets; Apple's decoder then plays the padding as silence (a gap at
+    # every ambient loop seam). scripts/encode_audio_alac.py writes it right.
+    for r in rows:
+        if r.get("pakt_frames") is not None and r.get("frames") is not None \
+                and r["pakt_frames"] != r["frames"]:
+            out.append(
+                f"pakt says {r['pakt_frames']} frames, audio has {r['frames']} in {r['path']} "
+                f"— re-encode with scripts/encode_audio_alac.py"
             )
 
     return out

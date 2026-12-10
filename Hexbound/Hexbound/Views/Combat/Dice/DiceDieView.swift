@@ -3,9 +3,10 @@
 //  Hexbound
 //
 //  One die face as players see it in combat and in Hero → Dice:
-//  generated face tile (attack red / guard blue) + zone emblem + the socketed
-//  rune stone in the corner. Glow, cracks and tags are code, not art
-//  (ART_STYLE_GUIDE: "AI paints, code rules").
+//  skin frame tile + code-drawn attack/guard panel (DicePanelArt) + the
+//  owner's class emblem + the socketed rune stone in the corner. Glow,
+//  cracks and tags are code, not art (ART_STYLE_GUIDE: "AI paints, code rules").
+//  Same layers as the 3D face texture (DiceFaceArt).
 //
 
 import SwiftUI
@@ -27,6 +28,8 @@ struct DiceDieView: View {
     var highlighted: Bool = false
     /// Runes on every face of this die — so a tumbling die flashes real runes.
     var faceRunes: [String?] = []
+    /// Frame skin and class emblems of the die's owner.
+    var look: DiceLook = .default
 
     // Explicit init — the `@State private` vars below would otherwise make the
     // synthesized memberwise init private (see TalentNodeView).
@@ -40,7 +43,8 @@ struct DiceDieView: View {
          frozen: Bool = false,
          stunned: Bool = false,
          highlighted: Bool = false,
-         faceRunes: [String?] = []) {
+         faceRunes: [String?] = [],
+         look: DiceLook = .default) {
         self.kind = kind
         self.face = face
         self.runeAsset = runeAsset
@@ -52,13 +56,18 @@ struct DiceDieView: View {
         self.stunned = stunned
         self.highlighted = highlighted
         self.faceRunes = faceRunes
+        self.look = look
     }
+
+    @Environment(\.displayScale) private var displayScale
 
     @State private var flickerFace: Int = 0
     @State private var wobble: Bool = false
     @State private var pulseOn: Bool = false
 
     private var shownFace: Int? { tumbling ? flickerFace : face }
+    /// The code-drawn panel covers the skin tile's own inner panel.
+    private var panelSide: CGFloat { size * (look.skin.panelBox.hi - look.skin.panelBox.lo) }
     private var shownRune: String? {
         if tumbling {
             return faceRunes.indices.contains(flickerFace) ? faceRunes[flickerFace] : nil
@@ -68,23 +77,28 @@ struct DiceDieView: View {
 
     var body: some View {
         ZStack {
-            Image(kind.tileAsset)
+            Image(look.skin.tileAsset(kind))
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
 
+            Image(uiImage: DicePanelArt.image(kind: kind, side: panelSide * displayScale))
+                .resizable()
+                .interpolation(.high)
+                .frame(width: panelSide, height: panelSide)
+
             if let f = shownFace {
-                Image(DiceZone.of(face: f).emblemAsset)
+                Image(look.emblemAsset(DiceZone.of(face: f)))
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(width: size * 0.56, height: size * 0.56)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
+                    .frame(width: size * DiceLook.emblemScale, height: size * DiceLook.emblemScale)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 2, x: 1, y: 2)
             } else {
-                Image(DiceZone.head.emblemAsset)
+                Image(look.emblemAsset(.head))
                     .resizable()
                     .scaledToFit()
-                    .frame(width: size * 0.56, height: size * 0.56)
+                    .frame(width: size * DiceLook.emblemScale, height: size * DiceLook.emblemScale)
                     .opacity(0.15)
             }
 
