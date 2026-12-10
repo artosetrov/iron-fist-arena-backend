@@ -551,7 +551,8 @@ struct DiceTableView: View {
                     if vm.face(.oa2) != nil {
                         DiceDieView(kind: .attack, face: vm.face(.oa2), runeAsset: vm.runeAsset(.oa2),
                                     size: dieSize * 0.5, tumbling: vm.tumbling.contains(.oa2),
-                                    runePulse: vm.pulses[.oa2] ?? 0, faceRunes: vm.faceRunes(.oa2))
+                                    runePulse: vm.pulses[.oa2] ?? 0, faceRunes: vm.faceRunes(.oa2),
+                                    look: vm.diceLook(.oa2))
                             .offset(x: dieSize * 0.32, y: dieSize * 0.1)
                             .offset(y: vm.lunging == .oa2 ? dieSize * 0.25 : 0)
                             .animation(.easeInOut(duration: 0.2), value: vm.lunging)
@@ -596,7 +597,8 @@ struct DiceTableView: View {
             frozen: !isGuard && (side?.frozen ?? false),
             stunned: !isGuard && (side?.stunned ?? false),
             highlighted: mine && vm.canAct,
-            faceRunes: vm.faceRunes(slot)
+            faceRunes: vm.faceRunes(slot),
+            look: vm.diceLook(slot)
         )
         .overlay {
             if vm.changed.contains(slot) {
@@ -872,7 +874,8 @@ struct DiceActionSheet: View {
                             VStack(spacing: LayoutConstants.space2XS) {
                                 DiceDieView(kind: kind, face: f,
                                             runeAsset: DiceBattleViewModel.asset(for: runes[safe: f] ?? nil, info: [:]),
-                                            size: 50, highlighted: isCurrent)
+                                            size: 50, highlighted: isCurrent,
+                                            look: vm.diceLook(kind == .attack ? .pa : .pd))
                                 Text(isCurrent ? "NOW" : (vm.rune(runes[safe: f] ?? nil)?.name.uppercased() ?? DiceZone.of(face: f).label.uppercased()))
                                     .font(DarkFantasyTheme.badge)
                                     .foregroundStyle(isCurrent ? DarkFantasyTheme.textTertiary : DarkFantasyTheme.gold)

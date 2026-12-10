@@ -263,11 +263,12 @@ final class DiceTableScene {
         felt.model?.materials = [material]
     }
 
-    /// Face art for every die; `runeAssets(slot)` lists the rune asset per server face.
-    func refreshFaces(_ runeAssets: (Slot) -> [String?]) {
+    /// Face art for every die; `runeAssets(slot)` lists the rune asset per server face,
+    /// `look(slot)` the owner's skin and class emblems.
+    func refreshFaces(_ runeAssets: (Slot) -> [String?], look: (Slot) -> DiceLook = { _ in .default }) {
         for (slot, die) in dice {
             let runes = runeAssets(slot)
-            die.setFaces { serverFace in runes.indices.contains(serverFace) ? runes[serverFace] : nil }
+            die.setFaces(look: look(slot)) { serverFace in runes.indices.contains(serverFace) ? runes[serverFace] : nil }
         }
     }
 
@@ -922,34 +923,46 @@ private final class Playback {
 private final class DieEntity {
     let kind: DiceKind
     let entity = Entity()
+    private let body: ModelEntity
     private var plates: [ModelEntity] = []
     private var textures: [TextureResource?] = Array(repeating: nil, count: 6)
     private var glowing: Int?
+    private var look: DiceLook = .default
 
     init(kind: DiceKind) {
         self.kind = kind
-        var bodyMaterial = PhysicallyBasedMaterial()
-        bodyMaterial.baseColor = .init(tint: DiceFaceArt.bodyColor(kind))
-        bodyMaterial.metallic = .init(floatLiteral: 0.6)
-        bodyMaterial.roughness = .init(floatLiteral: 0.38)
-        let body = ModelEntity(mesh: .generateBox(size: DiceCube.edge, cornerRadius: 0.06), materials: [bodyMaterial])
+        body = ModelEntity(mesh: .generateBox(size: DiceCube.edge, cornerRadius: 0.06), materials: [])
         entity.addChild(body)
         let plateMesh = MeshResource.generatePlane(width: DiceCube.edge * 0.8, height: DiceCube.edge * 0.8)
         for geo in 0..<6 {
-            let plate = ModelEntity(mesh: plateMesh, materials: [SimpleMaterial(color: DiceFaceArt.bodyColor(kind), isMetallic: false)])
+            let plate = ModelEntity(mesh: plateMesh, materials: [])
             plate.orientation = DiceCube.decalRotation(geo: geo)
             plate.position = DiceCube.normals[geo] * (DiceCube.half + 0.003)
             entity.addChild(plate)
             plates.append(plate)
         }
-        setFaces { _ in nil }
+        applyBody()
+        setFaces(look: .default) { _ in nil }
+    }
+
+    /// The die body follows the skin: bronze, bone, obsidian, gold, ice, void stone.
+    private func applyBody() {
+        var bodyMaterial = PhysicallyBasedMaterial()
+        bodyMaterial.baseColor = .init(tint: look.skin.bodyColor(kind))
+        bodyMaterial.metallic = .init(floatLiteral: look.skin.bodyMetallic)
+        bodyMaterial.roughness = .init(floatLiteral: look.skin.bodyRoughness)
+        body.model?.materials = [bodyMaterial]
     }
 
     /// `rune(serverFace)` → rune asset on that face, nil for a bare face.
-    func setFaces(_ rune: (Int) -> String?) {
+    func setFaces(look newLook: DiceLook, _ rune: (Int) -> String?) {
+        if newLook != look {
+            look = newLook
+            applyBody()
+        }
         for geo in 0..<6 {
             let serverFace = DiceCube.serverFace[geo]
-            textures[geo] = DiceFaceArt.texture(kind: kind, serverFace: serverFace, runeAsset: rune(serverFace))
+            textures[geo] = DiceFaceArt.texture(kind: kind, serverFace: serverFace, runeAsset: rune(serverFace), look: look)
             applyMaterial(geo, glow: 0)
         }
     }
@@ -969,7 +982,7 @@ private final class DieEntity {
                 m.emissiveIntensity = glow
             }
         } else {
-            m.baseColor = .init(tint: DiceFaceArt.bodyColor(kind))
+            m.baseColor = .init(tint: look.skin.bodyColor(kind))
         }
         m.roughness = .init(floatLiteral: 0.5)
         m.metallic = .init(floatLiteral: 0.2)
