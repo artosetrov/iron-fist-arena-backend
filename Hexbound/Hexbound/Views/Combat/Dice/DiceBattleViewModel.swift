@@ -92,6 +92,8 @@ final class DiceBattleViewModel {
     var awaitingThrow = false
     /// The defender's table — the mat under the 3D dice.
     var tableMat: DiceTableMat
+    /// The room around the mat — the tabletop under the 3D table.
+    let tableScenery: DiceTableScenery
     /// 3D table unless Reduce Motion is on (then the 2D lanes).
     let prefers3DTable: Bool
     /// The 3D table while it is on screen; nil = 2D lanes.
@@ -149,6 +151,7 @@ final class DiceBattleViewModel {
         self.prefers3DTable = !UIAccessibility.isReduceMotionEnabled
         self.tableMat = DiceTableMat.resolve(serverKey: nil, opponentType: opponentType,
                                              defenderClass: defenderProfile?.characterClass)
+        self.tableScenery = DiceTableScenery.resolve(opponentType: opponentType)
     }
 
     // MARK: - Derived

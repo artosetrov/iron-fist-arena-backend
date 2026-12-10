@@ -47,3 +47,23 @@ enum DiceTableMat: String, CaseIterable, Sendable {
         }
     }
 }
+
+/// The table the mat lies on — the room the duel is fought in. Painted
+/// top-down, unlit, with the mat's shadow and the edge fades baked in
+/// (Assets.xcassets/DiceTabletops, built by scripts/dice-tabletops/build.py).
+enum DiceTableScenery: String, CaseIterable, Sendable {
+    case tavern, arena, dungeon, lair
+
+    var asset: String { "dice-tabletop-\(rawValue)" }
+
+    /// PvP on the arena sand, bots in the tavern, the Descent in the crypt,
+    /// dungeon bosses in their lair.
+    static func resolve(opponentType: InteractiveOpponentType) -> DiceTableScenery {
+        switch opponentType {
+        case .pvp: return .arena
+        case .bot: return .tavern
+        case .dungeonRush: return .dungeon
+        case .dungeonBoss: return .lair
+        }
+    }
+}

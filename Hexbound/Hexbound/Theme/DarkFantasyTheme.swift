@@ -187,6 +187,21 @@ enum DarkFantasyTheme {
     static let zoneChest = Color(hex: 0x6699E6)
     static let zoneLegs = Color(hex: 0x66E666)
 
+    // MARK: - Dice Table — forged lettering (ribbons, damage plaque, block shield; 2026-12-10)
+
+    static let diceForgeGoldLight = Color(hex: 0xF6DC8C)  // gold edge, lit side
+    static let diceForgeGoldDark = Color(hex: 0x6E5018)   // gold edge, shadow side
+    static let diceStrikeTop = Color(hex: 0x7A201A)       // strike ribbon / hit plaque
+    static let diceStrikeBottom = Color(hex: 0x2C0706)
+    static let diceCritTop = Color(hex: 0xD4572A)         // crit plaque, hot centre
+    static let diceGuardTop = Color(hex: 0x2C5488)        // guard ribbon / block shield
+    static let diceGuardBottom = Color(hex: 0x0B1729)
+    static let dicePierceTop = Color(hex: 0x1E5F69)       // pierce plaque
+    static let diceIronTop = Color(hex: 0x2A2620)         // neutral ribbon (round, phase), miss
+    static let diceIronBottom = Color(hex: 0x14120F)
+    static let diceLetterBone = Color(hex: 0xF3E6C4)      // bone lettering on the ribbons
+    static let diceNumberHot = Color(hex: 0xF7B733)       // crit numerals, lower half
+
     // MARK: - Dungeon Colors
 
     static let bgDungeonDeep = Color(hex: 0x0C0C18)
@@ -506,6 +521,13 @@ enum DarkFantasyTheme {
     static let cardTitle = Font.custom("Oswald-Regular", size: 18)
     static let buttonLabel = Font.custom("Oswald-Regular", size: 18)
     static let buttonLabelCompact = Font.custom("Oswald-Regular", size: 16) // Compact/small buttons
+    // Dice table lettering (ribbons, plaques, seal) — Oswald, sized for the 3D table
+    static let diceRibbon = Font.custom("Oswald-Regular", size: 15)
+    static let diceChipKeyword = Font.custom("Oswald-Regular", size: 14)
+    static let diceChipValue = Font.custom("Oswald-Regular", size: 36)
+    static let diceChipCrit = Font.custom("Oswald-Regular", size: 56)
+    static let diceChipTag = Font.custom("Oswald-Regular", size: 13)
+    static let diceSeal = Font.custom("Oswald-Regular", size: 13)
 
     // Storybook narration (Dungeon Rush "The Descent" tale lines) — system serif italic
     static let tale = Font.system(size: 17, design: .serif).italic()
