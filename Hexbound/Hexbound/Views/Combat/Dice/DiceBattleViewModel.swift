@@ -196,6 +196,18 @@ final class DiceBattleViewModel {
 
     func runeAsset(_ slot: Slot) -> String? { Self.asset(for: runeKey(slot), info: runeInfo) }
 
+    /// How a slot's dice look: the owner's class emblems and a frame skin
+    /// picked per match and fighter (cosmetic only; stable for the match).
+    func diceLook(_ slot: Slot) -> DiceLook {
+        let mine = slot == .pa || slot == .pd
+        let fighterId = mine ? attackerCharacterId : defenderCharacterId
+        let characterClass = (mine ? attackerProfile?.characterClass : defenderProfile?.characterClass)
+            ?? (mine ? appState.currentCharacter?.characterClass : nil)
+            ?? .warrior
+        return DiceLook(skin: DiceSkin.pick(matchId: matchId, fighterId: fighterId),
+                        characterClass: characterClass)
+    }
+
     func faceRunes(_ slot: Slot) -> [String?] {
         guard let m = match else { return [] }
         let keys: [String?]
@@ -248,6 +260,9 @@ final class DiceBattleViewModel {
                                             defenderClass: defenderProfile?.characterClass)
             runeInfo = Dictionary((res.runeInfo ?? []).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
             apply(dice, syncHp: true)
+            // The match id seeds the dice skins: redraw before the first throw,
+            // so the dice waiting in the trays already wear this match's look.
+            table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
             SFXManager.shared.play(.battleStart)
             await rollIn(dice.roll)
             beginDecide()
@@ -306,7 +321,7 @@ final class DiceBattleViewModel {
     private func throwOnTable(_ table: DiceTableScene, roll: DiceRollView) async {
         shown = roll
         tumbling = []
-        table.refreshFaces { faceRunes($0) }
+        table.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
         awaitingThrow = true
         let throwHint = "Hold your dice, shake them and flick them up the table."
         hint = autoMode ? "" : throwHint

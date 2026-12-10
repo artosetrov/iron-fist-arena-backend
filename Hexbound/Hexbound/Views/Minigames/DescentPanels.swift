@@ -709,6 +709,7 @@ struct DescentItemIcon: View {
 /// against the guard die that answers it. A strike lands unless the guard die
 /// shows the same spot — then both dice of the lane are ringed blue.
 struct DescentDiceTray: View {
+    @Environment(AppState.self) private var appState
     let round: DescentRound?
     /// A round is on its way to the server — the dice tumble, the chips wait.
     var rolling = false
@@ -720,6 +721,7 @@ struct DescentDiceTray: View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
             lane(
                 title: "YOUR STRIKE",
+                yours: true,
                 attack: round?.pa,
                 guardZone: round?.eg,
                 attackSpent: round.map { $0.action != "strike" } ?? false,
@@ -728,6 +730,7 @@ struct DescentDiceTray: View {
             )
             lane(
                 title: "FOE STRIKE",
+                yours: false,
                 attack: round?.ea,
                 guardZone: round?.pg,
                 attackSpent: false,
@@ -753,7 +756,8 @@ struct DescentDiceTray: View {
     }
 
     /// `attackSpent`: the hero braced or drank instead of striking — the attack die sits out.
-    private func lane(title: String, attack: String?, guardZone: String?,
+    /// `yours`: the lane where the hero attacks (hero's attack die vs the foe's guard).
+    private func lane(title: String, yours: Bool, attack: String?, guardZone: String?,
                       attackSpent: Bool, blocked: Bool, chip: Chip) -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
             Text(title)
@@ -762,27 +766,29 @@ struct DescentDiceTray: View {
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
             HStack(spacing: LayoutConstants.spaceXS) {
-                die(.attack, zone: attack, ringed: blocked)
+                die(.attack, zone: attack, ringed: blocked, mine: yours)
                     .opacity(attackSpent && !rolling ? 0.4 : 1)
                 Image("ui-arrow-right")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 12, height: 12)
                     .opacity(0.6)
-                die(.guardDie, zone: guardZone, ringed: blocked)
+                die(.guardDie, zone: guardZone, ringed: blocked, mine: !yours)
             }
             DiceChipView(chip: rolling ? Chip(text: "…", style: .wait) : chip)
         }
         .frame(maxWidth: .infinity)
     }
 
-    private func die(_ kind: DiceKind, zone: String?, ringed: Bool) -> some View {
+    /// `mine`: the hero's die (hero's class emblems); the foe's dice keep the default look.
+    private func die(_ kind: DiceKind, zone: String?, ringed: Bool, mine: Bool) -> some View {
         DiceDieView(
             kind: kind,
             face: zone.map(DescentStyle.zoneFace),
             runeAsset: nil,
             size: dieSize,
-            tumbling: rolling
+            tumbling: rolling,
+            look: mine ? .standard(appState.currentCharacter?.characterClass ?? .warrior) : .default
         )
         .overlay {
             if ringed && !rolling {

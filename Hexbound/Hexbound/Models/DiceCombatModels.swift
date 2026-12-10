@@ -32,14 +32,8 @@ enum DiceZone: String, Codable, Sendable, CaseIterable {
         }
     }
 
-    /// Zone emblem imageset (Assets.xcassets).
-    var emblemAsset: String {
-        switch self {
-        case .head: return "dice-zone-head"
-        case .chest: return "dice-zone-body"
-        case .legs: return "dice-zone-legs"
-        }
-    }
+    // Zone emblems are per class now: `DiceLook.emblemAsset(_:)`
+    // (`dice-emblem-<class>-<zone>`, Assets.xcassets/DiceEmblems).
 
     var label: String {
         switch self {
