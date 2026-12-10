@@ -52,6 +52,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_audio_levels import (  # noqa: E402
     AUDIO_ROOT, EXTS, PEAK_CEILING_DB, family_levels, family_of, measure,
 )
+from encode_audio_alac import encode  # noqa: E402
 
 MIN_GAIN_DB = 0.3      # below this the change is inaudible and not worth a re-encode
 
@@ -85,6 +86,8 @@ def encode_args(path: Path) -> list[str]:
         return ["-c:a", "libmp3lame", "-b:a", rate or "192k"]
     if codec == "aac":
         return ["-c:a", "aac", "-b:a", rate or "128k"]
+    if codec == "alac":
+        return ["-c:a", "alac"]
     return []  # let ffmpeg decide
 
 
@@ -98,12 +101,17 @@ def apply_gain(path: Path, gain_db: float) -> None:
     with tempfile.NamedTemporaryFile(suffix=path.suffix, delete=False) as tmp:
         tmp_path = Path(tmp.name)
     try:
-        subprocess.run(
-            ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
-             "-i", str(path), "-af", f"volume={gain_db:.2f}dB",
-             *encode_args(path), str(tmp_path)],
-            check=True, capture_output=True,
-        )
+        args = encode_args(path)
+        if args == ["-c:a", "alac"]:
+            # ALAC CAF needs its packet table fixed after ffmpeg writes it.
+            encode(path, tmp_path, ["-af", f"volume={gain_db:.2f}dB"])
+        else:
+            subprocess.run(
+                ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+                 "-i", str(path), "-af", f"volume={gain_db:.2f}dB",
+                 *args, str(tmp_path)],
+                check=True, capture_output=True,
+            )
         data = tmp_path.read_bytes()
         with open(path, "wb") as dst:
             dst.write(data)
