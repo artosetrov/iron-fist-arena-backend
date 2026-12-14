@@ -201,6 +201,8 @@ enum DarkFantasyTheme {
     static let diceIronBottom = Color(hex: 0x14120F)
     static let diceLetterBone = Color(hex: 0xF3E6C4)      // bone lettering on the ribbons
     static let diceNumberHot = Color(hex: 0xF7B733)       // crit numerals, lower half
+    static let diceSplatHot = Color(hex: 0xFF6A4A)        // damage burst on a portrait, centre
+    static let diceCritEmber = Color(hex: 0x8A1A08)       // crit burst rim, crit numeral shadow
 
     // MARK: - Dungeon Colors
 
@@ -521,13 +523,14 @@ enum DarkFantasyTheme {
     static let cardTitle = Font.custom("Oswald-Regular", size: 18)
     static let buttonLabel = Font.custom("Oswald-Regular", size: 18)
     static let buttonLabelCompact = Font.custom("Oswald-Regular", size: 16) // Compact/small buttons
-    // Dice table lettering (ribbons, plaques, seal) — Oswald, sized for the 3D table
-    static let diceRibbon = Font.custom("Oswald-Regular", size: 15)
-    static let diceChipKeyword = Font.custom("Oswald-Regular", size: 14)
+    // Dice table lettering (ribbons, plaques, seal, damage burst) — Oswald, sized for the
+    // 3D table; nothing under the 16 pt floor.
+    static let diceRibbon = Font.custom("Oswald-Regular", size: 16)
+    static let diceChipKeyword = Font.custom("Oswald-Regular", size: 16)
     static let diceChipValue = Font.custom("Oswald-Regular", size: 36)
-    static let diceChipCrit = Font.custom("Oswald-Regular", size: 56)
-    static let diceChipTag = Font.custom("Oswald-Regular", size: 13)
-    static let diceSeal = Font.custom("Oswald-Regular", size: 13)
+    static let diceChipCrit = Font.custom("Oswald-Regular", size: 46)
+    static let diceChipTag = Font.custom("Oswald-Regular", size: 16)
+    static let diceSeal = Font.custom("Oswald-Regular", size: 16)
 
     // Storybook narration (Dungeon Rush "The Descent" tale lines) — system serif italic
     static let tale = Font.system(size: 17, design: .serif).italic()

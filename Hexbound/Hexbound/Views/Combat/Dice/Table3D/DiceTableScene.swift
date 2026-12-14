@@ -61,14 +61,17 @@ final class DiceTableScene {
     private static let tilt: Float = 0.26
     private static let half = DiceCube.half
     private static let oa2Scale: Float = 0.72
+    /// Distance of the two slot rows from the middle of the mat — wide enough that
+    /// the result plaques sit between the rows, clear of the dice.
+    private static let slotRow: Float = 1.22
 
     static func slotPosition(_ slot: Slot) -> SIMD3<Float> {
         switch slot {
-        case .pa: return [-0.95, half, 1.08]
-        case .od: return [-0.95, half, -1.08]
-        case .oa: return [0.95, half, -1.08]
-        case .pd: return [0.95, half, 1.08]
-        case .oa2: return [1.62, half * oa2Scale, -1.62]
+        case .pa: return [-0.95, half, slotRow]
+        case .od: return [-0.95, half, -slotRow]
+        case .oa: return [0.95, half, -slotRow]
+        case .pd: return [0.95, half, slotRow]
+        case .oa2: return [1.66, half * oa2Scale, -1.76]
         }
     }
 
@@ -121,6 +124,9 @@ final class DiceTableScene {
     private var lastImpactSound: Double = -1
     private var lastImpactHaptic: Double = -1
     private var inSlots = false
+    /// Where each die rested before it flew at a portrait.
+    private var strikeHomes: [Slot: (position: SIMD3<Float>, orientation: simd_quatf)] = [:]
+    private var camShake: Float = 0
 
     private struct PendingRound {
         let roll: DiceRollView
@@ -573,6 +579,103 @@ final class DiceTableScene {
         impactFeedback(2.5, kind: .felt)
     }
 
+    // MARK: - Strikes at the portraits (duel, Hearthstone layout — Art 2026-12-11)
+    //
+    // The defender's guard die leaps onto their portrait and becomes a shield; the
+    // attacker's strike die winds up and flies across the whole board into that
+    // portrait; then both hop home. `target` is a point in window coordinates.
+
+    /// The guard die that answers `attacker`.
+    static func guardSlot(against attacker: Slot) -> Slot {
+        attacker == .pa ? .od : .pd
+    }
+
+    /// Step 1: the guard die flies to the portrait and disappears behind it (the
+    /// shield takes over in SwiftUI).
+    func raiseGuard(against attacker: Slot, to target: CGPoint) async {
+        let slot = Self.guardSlot(against: attacker)
+        guard let die = dice[slot], let to = worldAt(window: target, height: 0.9) else { return }
+        strikeHomes[slot] = (die.entity.position, die.entity.orientation)
+        await fly(die, to: to, duration: 0.34, lift: 0.9, turns: 1)
+        die.entity.isEnabled = false
+        impactFeedback(2, kind: .felt)
+    }
+
+    /// Step 2: the strike die winds up, then flies end over end into the portrait.
+    /// Returns at the moment of impact.
+    func throwStrike(from slot: Slot, to target: CGPoint) async {
+        guard let die = dice[slot], let to = worldAt(window: target, height: 1.05) else { return }
+        let home = die.entity.position
+        strikeHomes[slot] = (home, die.entity.orientation)
+        let up = home + [0, 0.55, 0]
+        await tween(0.15) { k in die.entity.position = simd_mix(home, up, SIMD3(repeating: k)) }
+        await fly(die, to: to, duration: 0.43, lift: 1.5, turns: 2.25)
+        impactFeedback(7, kind: .die)
+    }
+
+    /// Step 3: the guard die drops back out of the portrait and both dice hop home.
+    func returnHome(attacker slot: Slot, from target: CGPoint) async {
+        let guardSlot = Self.guardSlot(against: slot)
+        if let die = dice[guardSlot], let at = worldAt(window: target, height: 0.9) {
+            die.entity.position = at
+            die.entity.isEnabled = true
+        }
+        await withTaskGroup(of: Void.self) { group in
+            for (s, duration) in [(slot, 0.44), (guardSlot, 0.48)] {
+                group.addTask { @MainActor [weak self] in
+                    guard let self, let die = self.dice[s], let home = self.strikeHomes[s] else { return }
+                    await self.hop(die, to: home.position, rotation: home.orientation, duration: duration)
+                }
+            }
+        }
+        strikeHomes[slot] = nil
+        strikeHomes[guardSlot] = nil
+        impactFeedback(2.5, kind: .felt)
+    }
+
+    /// A crit lands: the camera jolts and settles.
+    func shake(_ amount: Float = 0.45) {
+        camShake = max(camShake, amount)
+    }
+
+    /// Slot names and plaques go while the dice are in the air.
+    func hideLabels() {
+        overlay.labelsVisible = false
+    }
+
+    /// A thrown die: a high arc, spinning end over end, speeding up into the target.
+    private func fly(_ die: DieEntity, to end: SIMD3<Float>, duration: Double, lift: Float, turns: Float) async {
+        let p0 = die.entity.position, q0 = die.entity.orientation
+        var ctrl = simd_mix(p0, end, SIMD3(repeating: 0.45))
+        ctrl.y = max(p0.y, end.y) + lift
+        var flat = end - p0
+        flat.y = 0
+        let axis = simd_length(flat) > 0.001 ? simd_normalize(simd_cross([0, 1, 0], simd_normalize(flat))) : SIMD3<Float>(1, 0, 0)
+        await tween(duration, ease: Ease.inQuad) { k in
+            let a = (1 - k) * (1 - k), b = 2 * (1 - k) * k, c = k * k
+            die.entity.position = a * p0 + b * ctrl + c * end
+            die.entity.orientation = (simd_quatf(angle: turns * 2 * .pi * k, axis: axis) * q0).normalized
+        }
+    }
+
+    private func hop(_ die: DieEntity, to end: SIMD3<Float>, rotation: simd_quatf, duration: Double) async {
+        let p0 = die.entity.position, q0 = die.entity.orientation
+        await tween(duration) { k in
+            die.entity.position = simd_mix(p0, end, SIMD3(repeating: k)) + [0, sin(Float.pi * k) * 0.9, 0]
+            die.entity.orientation = simd_slerp(q0, rotation, k)
+        }
+    }
+
+    /// The point `height` above the table that sits under a window point.
+    private func worldAt(window point: CGPoint, height: Float) -> SIMD3<Float>? {
+        guard let view = arView else { return nil }
+        let local = view.convert(point, from: nil)
+        guard let ray = view.ray(through: local), abs(ray.direction.y) > 0.0001 else { return nil }
+        let t = (height - ray.origin.y) / ray.direction.y
+        guard t > 0 else { return nil }
+        return ray.origin + ray.direction * t
+    }
+
     /// Rune fired — the face on top flashes.
     func pulse(_ slot: Slot) {
         guard let die = dice[slot], die.entity.isEnabled else { return }
@@ -659,6 +762,11 @@ final class DiceTableScene {
         for playback in playbacks { advance(playback, dt: Float(dt)) }
         playbacks.removeAll { $0.isFinished }
         runTweens()
+        if camShake > 0 {
+            camShake = max(0, camShake - Float(dt))
+            placeCamera()
+            camera.position += SIMD3<Float>.random(in: -1...1) * camShake * 0.25
+        }
     }
 
     private func updateHold(_ dt: Float) {

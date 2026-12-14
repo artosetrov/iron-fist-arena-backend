@@ -23,7 +23,6 @@ struct DiceTable3DView: View {
 
     @State private var scene = DiceTableScene()
     @State private var touching = false
-    @State private var cuePhase = false
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(vm: DiceBattleViewModel, hideEndCard: Bool = false,
@@ -55,8 +54,9 @@ struct DiceTable3DView: View {
                 .allowsHitTesting(false)
 
             if overlay.awaitingThrow && !overlay.holding {
-                throwCue
-                    .position(overlay.cuePoint)
+                // Bottom edge on the cue point, just above your dice in the tray.
+                DiceThrowCue()
+                    .position(x: overlay.cuePoint.x, y: overlay.cuePoint.y - DiceThrowCue.height / 2)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
@@ -123,7 +123,8 @@ struct DiceTable3DView: View {
         let visible = overlay.labelsVisible && overlay.ready
         let m = vm.match
         let width = ribbonWidth(overlay)
-        let chipScale = max(0.68, min(1.05, overlay.dieSize / 72))
+        // Grow with the dice on big phones, never below the 16 pt type floor.
+        let chipScale = max(1, min(1.1, overlay.dieSize / 72))
         ZStack {
             slotLabel("THEIR GUARD", tone: .guardSide, width: width, at: overlay.labelPoints[.theirGuard])
             slotLabel("YOUR STRIKE", tone: .strike, width: width, first: m != nil && vm.playerStrikesFirst,
@@ -170,7 +171,7 @@ struct DiceTable3DView: View {
     /// One width for all four slot ribbons: as wide as the gap between the two columns allows.
     private func ribbonWidth(_ overlay: DiceTableOverlay) -> CGFloat? {
         guard let a = overlay.labelPoints[.theirGuard], let b = overlay.labelPoints[.enemyStrike] else { return nil }
-        return max(96, min(168, abs(b.x - a.x) - 12))
+        return max(150, min(176, abs(b.x - a.x) - 12))
     }
 
     private func slotLabel(_ text: String, tone: DiceRibbonTone, width: CGFloat?, first: Bool = false,
@@ -206,24 +207,6 @@ struct DiceTable3DView: View {
         if m.p.opened { tags.append(StatusTag(slot: .pd, text: "OPEN", color: DarkFantasyTheme.danger)) }
         if m.o.opened { tags.append(StatusTag(slot: .od, text: "OPEN", color: DarkFantasyTheme.danger)) }
         return tags
-    }
-
-    private var throwCue: some View {
-        VStack(spacing: 0) {
-            ForEach(0..<3, id: \.self) { i in
-                Image("ui-arrow-up")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 14, height: 14)
-                    .opacity(cuePhase ? (i == 0 ? 1 : 0.35) : (i == 2 ? 1 : 0.35))
-                    .accessibilityHidden(true)
-            }
-            DiceForgedRibbon(text: "HOLD · SHAKE · FLICK", textColor: DarkFantasyTheme.goldBright)
-                .padding(.top, LayoutConstants.spaceXS)
-        }
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { cuePhase.toggle() }
-        }
     }
 
     private var accessibilitySummary: String {

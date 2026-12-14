@@ -235,13 +235,14 @@ struct NavGridButtonStyle: ButtonStyle {
 
 struct CombatToggleButtonStyle: ButtonStyle {
     var isActive: Bool
+    var height: CGFloat = LayoutConstants.buttonHeightMD
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(DarkFantasyTheme.buttonLabel)
             .foregroundStyle(isActive ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textSecondary)
             .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightMD)
+            .frame(height: height)
             .background(
                 RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
                     .fill(isActive ? DarkFantasyTheme.gold : DarkFantasyTheme.bgSecondary)
@@ -727,7 +728,9 @@ extension ButtonStyle where Self == ScalePressStyle {
 }
 
 extension ButtonStyle where Self == CombatToggleButtonStyle {
-    static func combatToggle(isActive: Bool) -> CombatToggleButtonStyle { CombatToggleButtonStyle(isActive: isActive) }
+    static func combatToggle(isActive: Bool, height: CGFloat = LayoutConstants.buttonHeightMD) -> CombatToggleButtonStyle {
+        CombatToggleButtonStyle(isActive: isActive, height: height)
+    }
 }
 
 extension ButtonStyle where Self == CombatControlButtonStyle {

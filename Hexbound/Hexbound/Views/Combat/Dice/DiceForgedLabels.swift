@@ -6,8 +6,10 @@
 //  pills (Art, 2026-12-10): gold-edged swallowtail ribbons for the slots
 //  (red = strike, blue = guard), a gold seal for who strikes first, a
 //  notched plaque with big numerals for a hit (bigger and hotter for a
-//  crit), a steel heater shield for a block. Shapes and fills are code —
-//  no baked text — and colours come from the DarkFantasyTheme dice tokens.
+//  crit), a steel heater shield for a block. On the 3D table the number
+//  sits on top and its caption underneath ("HIT · SWEEP"), so the plaque
+//  stays low and clear of the dice (Art, 2026-12-11). Shapes and fills are
+//  code — no baked text — and colours come from the DarkFantasyTheme dice tokens.
 //
 
 import SwiftUI
@@ -153,7 +155,6 @@ struct DiceForgedRibbon: View {
             .tracking(1.8)
             .foregroundStyle(textColor)
             .lineLimit(1)
-            .minimumScaleFactor(0.6)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
             .padding(.horizontal, 18)
             .padding(.vertical, LayoutConstants.space2XS + 1)
@@ -204,10 +205,10 @@ struct DiceChipView: View {
 
     var body: some View {
         Group {
-            if chip.style == .blocked {
-                shield
+            if compact {
+                if chip.style == .blocked { shield } else { plate }
             } else {
-                plate
+                if chip.style == .blocked { tableShield } else { tablePlate }
             }
         }
         .animation(.easeOut(duration: 0.15), value: chip)
@@ -318,6 +319,94 @@ struct DiceChipView: View {
                         .offset(y: 9)
                 }
             }
+    }
+
+    // MARK: 3D table — number on top, caption underneath
+
+    /// Keyword and detail share a line when they are short ("HIT · SWEEP"),
+    /// otherwise the detail drops to its own line.
+    private var captionOnOneLine: Bool {
+        (parts.keyword.count + (chip.detail?.count ?? 0)) <= 14
+    }
+
+    private var tablePlate: some View {
+        let p = parts
+        return VStack(spacing: 0) {
+            if let value = p.value {
+                Text(value)
+                    .font(isCrit ? DarkFantasyTheme.diceChipCrit : DarkFantasyTheme.diceChipValue)
+                    .foregroundStyle(LinearGradient(colors: valueColors, startPoint: .top, endPoint: .bottom))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                    .shadow(color: isCrit ? DarkFantasyTheme.diceNumberHot.opacity(0.6) : .clear, radius: 10)
+                    .padding(.bottom, -LayoutConstants.spaceXS)   // Oswald's line box runs tall under the digits
+            }
+            caption(keyword: p.keyword, big: p.value == nil)
+        }
+        .padding(.horizontal, LayoutConstants.spaceMD + 2)
+        .padding(.top, LayoutConstants.spaceXS + 2)
+        .padding(.bottom, LayoutConstants.spaceSM)
+        .frame(minWidth: isCrit ? 112 : 96)
+        .background(
+            DiceForgedPlate(shape: DiceNotchedPlateShape(), top: plateTop, bottom: plateBottom,
+                            glow: isCrit ? DarkFantasyTheme.diceNumberHot.opacity(0.55) : .clear)
+        )
+        .opacity(chip.style == .wait ? 0.7 : 1)
+        .fixedSize()
+    }
+
+    @ViewBuilder
+    private func caption(keyword: String, big: Bool) -> some View {
+        let word = Text(keyword)
+            .font(big ? DarkFantasyTheme.section : DarkFantasyTheme.diceChipKeyword)
+            .tracking(big ? 2 : 2.5)
+            .foregroundStyle(keywordColor)
+        if let detail = chip.detail {
+            let rest = Text(detail)
+                .font(DarkFantasyTheme.diceChipTag)
+                .tracking(1.2)
+                .foregroundStyle(DarkFantasyTheme.diceForgeGoldLight)
+            if captionOnOneLine && !big {
+                HStack(spacing: 5) {
+                    word
+                    Text("·").font(DarkFantasyTheme.diceChipTag).foregroundStyle(keywordColor)
+                    rest
+                }
+                .lineLimit(1)
+            } else {
+                VStack(spacing: 0) { word; rest }.lineLimit(1)
+            }
+        } else {
+            word.lineLimit(1)
+        }
+    }
+
+    private var tableShield: some View {
+        let p = parts
+        let word = p.keyword == "BLOCKED" ? "BLOCK" : p.keyword
+        return VStack(spacing: 0) {
+            Text(word)
+                .font(DarkFantasyTheme.section)
+                .tracking(2)
+                .padding(.leading, 2)
+                .foregroundStyle(LinearGradient(colors: [DarkFantasyTheme.textPrimary, DarkFantasyTheme.zoneChest], startPoint: .top, endPoint: .bottom))
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+            if let detail = chip.detail {
+                Text(detail)
+                    .font(DarkFantasyTheme.diceChipTag)
+                    .tracking(1.2)
+                    .foregroundStyle(DarkFantasyTheme.zoneChest)
+            }
+        }
+        .lineLimit(1)
+        .padding(.horizontal, LayoutConstants.spaceMD + 2)
+        .padding(.top, LayoutConstants.spaceXS + 2)
+        .padding(.bottom, LayoutConstants.spaceMD + 2)   // room for the point
+        .frame(minWidth: 104)
+        .background(DiceForgedPlate(shape: DiceShieldShape(shoulder: 0.66), top: DarkFantasyTheme.diceGuardTop,
+                                    bottom: DarkFantasyTheme.diceGuardBottom))
+        .fixedSize()
     }
 
     // MARK: Tag — the detail line (SWEEP, 40% MISS, …) on a small ribbon
