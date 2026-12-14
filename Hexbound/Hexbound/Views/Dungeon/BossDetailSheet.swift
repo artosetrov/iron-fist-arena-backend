@@ -364,7 +364,7 @@ struct BossDetailSheet: View {
                 .resizable()
                 .scaledToFit()
         } else {
-            Image(systemName: loot.icon)
+            GameGlyph(loot.icon)
                 .font(DarkFantasyTheme.iconMedium)
                 .foregroundStyle(DarkFantasyTheme.rarityColor(for: loot.rarity))
         }

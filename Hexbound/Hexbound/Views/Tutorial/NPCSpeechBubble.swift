@@ -125,7 +125,7 @@ struct NPCSpeechBubble: View {
                     .scaledToFill()
                     .clipShape(Circle())
             } else {
-                Image(systemName: npcFallbackIcon)
+                GameGlyph(npcFallbackIcon)
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

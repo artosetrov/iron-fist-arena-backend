@@ -107,7 +107,7 @@ struct EventBannerView: View {
                     .fill(event.themeColor.opacity(0.2))
                     .frame(width: 36, height: 36)
 
-                Image(systemName: "sparkles")
+                GameGlyph("sparkles")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(event.themeColor)
             }

@@ -378,7 +378,7 @@ struct NPCGuideWidget: View {
                                 Circle()
                                     .stroke(DarkFantasyTheme.gold.opacity(0.5), lineWidth: 2)
                             )
-                        Image(systemName: npcFallbackIcon)
+                        GameGlyph(npcFallbackIcon)
                             .font(DarkFantasyTheme.title)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                     }

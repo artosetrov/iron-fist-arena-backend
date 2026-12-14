@@ -36,9 +36,15 @@ struct ItemImageView: View {
                         .scaleEffect(0.6)
                 }
         } else if let sfIcon = systemIcon {
-            Image(systemName: sfIcon)
-                .font(DarkFantasyTheme.title)
-                .foregroundStyle(systemIconColor ?? DarkFantasyTheme.gold)
+            if GameIcon.paintedAsset(for: sfIcon) != nil {
+                // Painted art fills the frame the way item art does.
+                GameGlyph(sfIcon)
+                    .resizable()
+            } else {
+                GameGlyph(sfIcon)
+                    .font(DarkFantasyTheme.title)
+                    .foregroundStyle(systemIconColor ?? DarkFantasyTheme.gold)
+            }
         } else {
             AssetPlaceholderView(systemIcon: placeholderIcon)
         }

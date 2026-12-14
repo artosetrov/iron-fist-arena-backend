@@ -43,7 +43,7 @@ struct StaminaBarView: View {
 
     private var compactLayout: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "bolt.fill")
+            GameGlyph(GameIcon.stamina)
                 .font(DarkFantasyTheme.body.bold())
                 .foregroundStyle(DarkFantasyTheme.stamina)
 

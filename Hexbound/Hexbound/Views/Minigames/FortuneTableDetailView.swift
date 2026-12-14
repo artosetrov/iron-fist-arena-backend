@@ -376,7 +376,7 @@ struct FortuneTableDetailView: View {
                     .foregroundStyle(color)
             }
             if isWinner {
-                Image(systemName: "crown.fill")
+                GameGlyph("crown.fill")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -416,7 +416,7 @@ struct FortuneTableDetailView: View {
 
     private func ruleLine(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .frame(width: LayoutConstants.iconMD)

@@ -87,7 +87,7 @@ struct StashDetailView: View {
     private func stashHeader(_ vm: StashViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             // Chest icon
-            Image(systemName: "shippingbox.fill")
+            GameGlyph("shippingbox.fill")
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.gold)
 
@@ -125,7 +125,7 @@ struct StashDetailView: View {
                         bvm.sortMode = mode
                     } label: {
                         HStack(spacing: LayoutConstants.space2XS) {
-                            Image(systemName: mode.icon)
+                            GameGlyph(mode.icon)
                                 .font(DarkFantasyTheme.caption)
                             Text(mode.rawValue)
                                 .font(DarkFantasyTheme.caption)

@@ -101,7 +101,7 @@ struct ContextualHintBar: View {
                         height: LayoutConstants.iconXL
                     )
 
-                Image(systemName: hint.category.sfSymbol)
+                GameGlyph(hint.category.sfSymbol)
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(hint.category.accentColor)
             }

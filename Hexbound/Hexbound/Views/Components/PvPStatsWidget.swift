@@ -394,7 +394,7 @@ struct PvPStatsWidget: View {
                 Text("\(abs)")
                     .font(compact ? DarkFantasyTheme.body : DarkFantasyTheme.body)
                 if isHot {
-                    Image(systemName: "flame.fill")
+                    GameGlyph("flame.fill")
                         .font(DarkFantasyTheme.iconFlame)
                         .foregroundStyle(DarkFantasyTheme.danger)
                 }

@@ -15,21 +15,21 @@ enum ConsumableCatalog {
             displayName: "Small Stamina Potion",
             rarity: .common,
             imageKey: "stamina_potion_small",
-            systemIcon: "bolt.fill",
+            systemIcon: GameIcon.stamina,
             systemIconColor: DarkFantasyTheme.success
         ),
         "stamina_potion_medium": Metadata(
             displayName: "Medium Stamina Potion",
             rarity: .uncommon,
             imageKey: "stamina_potion_medium",
-            systemIcon: "bolt.fill",
+            systemIcon: GameIcon.stamina,
             systemIconColor: DarkFantasyTheme.success
         ),
         "stamina_potion_large": Metadata(
             displayName: "Large Stamina Potion",
             rarity: .rare,
             imageKey: "stamina_potion_large",
-            systemIcon: "bolt.fill",
+            systemIcon: GameIcon.stamina,
             systemIconColor: DarkFantasyTheme.success
         ),
         "health_potion_small": Metadata(

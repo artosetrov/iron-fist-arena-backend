@@ -173,7 +173,7 @@ struct ActiveSkillPickerRow: View {
                     .scaledToFit()
                     .padding(LayoutConstants.spaceXS)
             } else {
-                Image(systemName: iconSymbol)
+                GameGlyph(iconSymbol)
                     .resizable()
                     .scaledToFit()
                     .foregroundStyle(iconTint)

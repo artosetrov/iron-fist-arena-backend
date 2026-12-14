@@ -193,7 +193,7 @@ struct ActiveSlotTile<Overlay: View>: View {
                     .scaledToFit()
                     .frame(width: 28, height: 28)
             case .sfSymbol(let name):
-                Image(systemName: name)
+                GameGlyph(name)
                     .resizable()
                     .scaledToFit()
                     .foregroundStyle(DarkFantasyTheme.goldBright)

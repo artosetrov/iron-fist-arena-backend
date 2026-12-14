@@ -31,7 +31,7 @@ struct EmptyStateView: View {
             // Ornamental panel card wrapping the content
             VStack(spacing: LayoutConstants.spaceMS) {
                 // Icon with subtle glow
-                Image(systemName: icon)
+                GameGlyph(icon)
                     .font(DarkFantasyTheme.cinematicTitle.weight(.thin))
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                     .shadow(color: DarkFantasyTheme.goldDim.opacity(0.2), radius: 8)

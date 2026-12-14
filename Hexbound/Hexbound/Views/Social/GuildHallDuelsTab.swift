@@ -184,7 +184,7 @@ extension GuildHallDetailView {
                                 .tint(DarkFantasyTheme.textOnGold)
                                 .scaleEffect(0.7)
                         } else {
-                            Image(systemName: GameIcon.battle)
+                            GameGlyph(GameIcon.battle)
                             Text("FIGHT")
                         }
                     }
@@ -342,7 +342,7 @@ extension GuildHallDetailView {
         let label = status.capitalized
 
         return HStack(spacing: LayoutConstants.spaceXS) {
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(DarkFantasyTheme.body.weight(.semibold))
             Text(label)
                 .font(DarkFantasyTheme.body.weight(.semibold))

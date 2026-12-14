@@ -72,7 +72,7 @@ struct TalentsSummaryCard: View {
 
     private var unlockedCountPill: some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Image(systemName: "sparkles")
+            GameGlyph("sparkles")
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(DarkFantasyTheme.gold)

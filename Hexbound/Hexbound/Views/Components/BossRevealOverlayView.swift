@@ -125,7 +125,7 @@ struct BossRevealOverlayView: View {
             ZStack {
                 Circle()
                     .fill(DarkFantasyTheme.bgSecondary)
-                Image(systemName: "flame.fill")
+                GameGlyph("flame.fill")
                     .font(.system(size: 96, weight: .bold))
                     .foregroundStyle(data.accent)
             }
@@ -274,7 +274,7 @@ struct BossRevealOverlayView: View {
             data.onChallenge()
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Image(systemName: "bolt.shield.fill")
+                GameGlyph("bolt.shield.fill")
                     .font(DarkFantasyTheme.cardTitle.bold())
                 Text("CHALLENGE")
                     .tracking(3)

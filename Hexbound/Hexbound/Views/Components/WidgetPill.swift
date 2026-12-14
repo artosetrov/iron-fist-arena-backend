@@ -172,7 +172,7 @@ struct WidgetPill: View {
                 .resizable().scaledToFit()
                 .frame(width: LayoutConstants.pillIconSize + 4, height: LayoutConstants.pillIconSize + 4)
         } else if !icon.isEmpty {
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(.system(size: LayoutConstants.pillIconSize))
                 .foregroundStyle(accentColor)
         }

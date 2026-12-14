@@ -15,7 +15,7 @@ struct ShopOfferBannerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "flame")
+                GameGlyph("flame")
                     .font(DarkFantasyTheme.body)
                 Text("SPECIAL OFFERS")
                     .font(DarkFantasyTheme.section)

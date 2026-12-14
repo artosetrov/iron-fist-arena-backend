@@ -188,7 +188,7 @@ extension ItemDetailSheet {
     @ViewBuilder
     func effectPill(icon: String, text: String, color: Color) -> some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceXS) {
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(DarkFantasyTheme.body.weight(.semibold))
                 .foregroundStyle(color)
                 .frame(width: LayoutConstants.iconSM)
@@ -337,7 +337,7 @@ extension ItemDetailSheet {
                 .background(box.fill(DarkFantasyTheme.bgTertiary))
                 .overlay(box.stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1))
         } else {
-            Image(systemName: derivedStatSFSymbol(for: key))
+            GameGlyph(derivedStatSFSymbol(for: key))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .frame(width: 28, height: 28)

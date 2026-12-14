@@ -143,7 +143,7 @@ struct DungeonMapBuildingView: View {
                         )
 
                     VStack(spacing: LayoutConstants.spaceXS) {
-                        Image(systemName: building.fallbackIcon)
+                        GameGlyph(building.fallbackIcon)
                             .font(DarkFantasyTheme.title)
                             .foregroundStyle(isLocked ? DarkFantasyTheme.textSecondary : building.glowColor)
                         Text(building.label)

@@ -367,8 +367,8 @@ struct PremiumUnlockCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
             HStack(spacing: LayoutConstants.spaceMS) {
-                // No crown asset yet — same symbol as PremiumPurchaseView.
-                Image(systemName: "crown.fill")
+                // Painted crown (GameIcon.painted) — same as PremiumPurchaseView.
+                GameGlyph("crown.fill")
                     .resizable()
                     .scaledToFit()
                     .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
@@ -388,7 +388,7 @@ struct PremiumUnlockCard: View {
             // Only benefits the server grants — keep in step with
             // PremiumPurchaseView.features.
             VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                OfferFeatureRow(icon: .symbol("bolt.fill"), text: "+20% XP from arena fights", tint: DarkFantasyTheme.premiumPink)
+                OfferFeatureRow(icon: .asset("icon-xp"), text: "+20% XP from arena fights", tint: DarkFantasyTheme.premiumPink)
                 OfferFeatureRow(icon: .asset("icon-gold"), text: "+10% gold from battles", tint: DarkFantasyTheme.goldBright)
                 OfferFeatureRow(icon: .asset("icon-gems"), text: "300 gems every month", tint: DarkFantasyTheme.cyan)
             }
@@ -552,7 +552,7 @@ struct RewardIcon: View {
                 .frame(width: size, height: size)
         } else {
             // TODO: replace with asset — icon-protection-scroll / icon-legendary-shard (2026-10-15)
-            Image(systemName: reward.fallbackSymbol)
+            GameGlyph(reward.fallbackSymbol)
                 .resizable()
                 .scaledToFit()
                 .padding(size * 0.15)
@@ -582,7 +582,7 @@ struct OfferFeatureRow: View {
                         .resizable()
                         .scaledToFit()
                 case .symbol(let name):
-                    Image(systemName: name)
+                    GameGlyph(name)
                         .resizable()
                         .scaledToFit()
                         .padding(LayoutConstants.space2XS)

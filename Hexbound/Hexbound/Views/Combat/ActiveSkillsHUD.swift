@@ -162,7 +162,7 @@ struct OpponentActivesPreview: View {
                     Circle()
                         .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
                     if let action = slot?.talentAction {
-                        Image(systemName: action.sfSymbol)
+                        GameGlyph(action.sfSymbol)
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(
                                 (slot?.cooldownRemaining ?? 0) > 0
@@ -230,7 +230,7 @@ struct ActiveFireBanner: View {
     var body: some View {
         if let s = style {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: s.icon)
+                GameGlyph(s.icon)
                     .font(.system(size: 12, weight: .bold))
                 Text(s.label + "!")
                     .font(DarkFantasyTheme.buttonLabelCompact)
@@ -303,7 +303,7 @@ struct ConsumableFireBanner: View {
     var body: some View {
         if consumableType != nil {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "cross.vial.fill")
+                GameGlyph("cross.vial.fill")
                     .font(.system(size: 12, weight: .bold))
                 Text(label + "!")
                     .font(DarkFantasyTheme.buttonLabelCompact)

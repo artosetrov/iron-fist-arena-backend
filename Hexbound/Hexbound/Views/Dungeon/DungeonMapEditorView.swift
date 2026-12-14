@@ -346,7 +346,7 @@ struct DraggableEditorDungeonBuilding: View {
                     )
                     .overlay(
                         VStack(spacing: LayoutConstants.spaceXS) {
-                            Image(systemName: building.fallbackIcon)
+                            GameGlyph(building.fallbackIcon)
                                 .font(DarkFantasyTheme.section)
                                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                             Text(building.label)

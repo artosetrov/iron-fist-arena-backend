@@ -224,7 +224,7 @@ struct DailyLoginPopupView: View {
     @ViewBuilder
     private func dayBadge(day: Int) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Image(systemName: "flame.fill")
+            GameGlyph("flame.fill")
                 .font(DarkFantasyTheme.body.weight(.semibold))
                 .foregroundStyle(DarkFantasyTheme.gold)
             Text("DAY \(day) OF 7")

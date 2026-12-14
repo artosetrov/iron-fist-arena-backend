@@ -104,7 +104,7 @@ struct StanceDisplayView: View {
         VStack(spacing: LayoutConstants.space2XS) {
             // Row 1: Role icon + role label (colored by role)
             HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: role.sfSymbol)
+                GameGlyph(role.sfSymbol)
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(role.tintColor.opacity(0.85))
 

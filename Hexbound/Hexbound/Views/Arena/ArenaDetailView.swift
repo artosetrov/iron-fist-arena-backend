@@ -571,7 +571,7 @@ struct ArenaDetailView: View {
                             .scaleEffect(0.8)
                     } else {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Image(systemName: GameIcon.battle)
+                            GameGlyph(GameIcon.battle)
                                 .font(DarkFantasyTheme.body)
                             Text("REVENGE")
                         }
@@ -685,7 +685,7 @@ struct ArenaDetailView: View {
     @ViewBuilder
     private func emptyState<CTA: View>(icon: String, message: String, @ViewBuilder cta: () -> CTA = { EmptyView() }) -> some View {
         VStack(spacing: LayoutConstants.spaceMD) {
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
             Text(message)

@@ -309,7 +309,7 @@ struct LevelUpModalView: View {
                         .shadow(color: DarkFantasyTheme.goldBright.opacity(0.35), radius: 6)
                 } else {
                     // Non-building fallback: show the catalog feature icon
-                    Image(systemName: catalogEntry.icon)
+                    GameGlyph(catalogEntry.icon)
                         .font(DarkFantasyTheme.title)
                         .foregroundStyle(catalogEntry.accent)
                         .frame(width: 60, height: 60)

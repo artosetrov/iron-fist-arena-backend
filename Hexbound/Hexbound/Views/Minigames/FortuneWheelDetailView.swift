@@ -218,7 +218,7 @@ struct FortuneWheelDetailView: View {
             appState.mainPath.append(AppRoute.fortuneTable)
         } label: {
             MinigameStagePill {
-                Image(systemName: "person.3.fill")
+                GameGlyph("person.3.fill")
                     .font(DarkFantasyTheme.body)
                 Text("FORTUNE'S TABLE")
                     .font(DarkFantasyTheme.cardTitle)
