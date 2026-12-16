@@ -706,9 +706,7 @@ extension GuildHallDetailView {
     }
 
     func formatMessageTime(_ isoString: String) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        guard let date = formatter.date(from: isoString) ?? ISO8601DateFormatter().date(from: isoString) else { return "" }
+        guard let date = ISODates.parse(isoString) else { return "" }
         let elapsed = Date().timeIntervalSince(date)
         if elapsed < 60 { return "Just now" }
         if elapsed < 3600 { return "\(Int(elapsed / 60))m ago" }
