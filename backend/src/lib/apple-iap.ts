@@ -52,6 +52,12 @@ export interface AppleVerifyResult {
   valid: boolean
   transactionInfo?: AppleTransactionInfo
   error?: string
+  /**
+   * True when Apple has given a definitive answer that this transaction will
+   * never verify (unknown in both environments, or another app's bundle).
+   * The client may finish such a transaction; anything else is transient.
+   */
+  final?: boolean
 }
 
 // ──────────────────────────────────────────────
@@ -299,6 +305,9 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
             Authorization: `Bearer ${jwt}`,
             'Content-Type': 'application/json',
           },
+          // A hung Apple call must not eat the whole function budget; the
+          // client retries an unfinished transaction on its own.
+          signal: AbortSignal.timeout(10_000),
         }
       )
       // The last 404 falls through with its body unread, for the error below.
@@ -316,7 +325,7 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
       console.error(`[Apple IAP] API error ${response.status}: ${errorBody}`)
 
       if (response.status === 404) {
-        return { valid: false, error: 'Transaction not found in App Store' }
+        return { valid: false, final: true, error: 'Transaction not found in App Store' }
       }
       return { valid: false, error: `Apple API error: ${response.status}` }
     }
@@ -334,6 +343,7 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
     if (txInfo.bundleId !== config.bundleId) {
       return {
         valid: false,
+        final: true,
         error: `Bundle ID mismatch: expected ${config.bundleId}, got ${txInfo.bundleId}`,
       }
     }
