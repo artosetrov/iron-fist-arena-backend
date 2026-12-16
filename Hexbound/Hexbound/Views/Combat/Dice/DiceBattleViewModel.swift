@@ -536,24 +536,80 @@ final class DiceBattleViewModel {
     }
 
     private func performResolve() async {
+        let matchId = self.matchId
+        let request = DiceResolveRequest(matchId: matchId, round: round)
+        let res: DiceResolveResponse
         do {
-            let res: DiceResolveResponse = try await APIClient.shared.post(
-                APIEndpoints.pvpDiceResolve,
-                body: DiceResolveRequest(matchId: matchId, round: round)
-            )
-            await play(res.events)
-            if Task.isCancelled { return }
-            apply(res.dice, syncHp: true)
-            if res.matchFinished || res.dice.finished {
-                await finish(winnerId: res.winnerId)
+            // Stamina is already paid for this match: a dropped connection
+            // must not throw the player out of it. Retry transient failures.
+            res = try await Self.withNetworkRetry { () async throws -> DiceResolveResponse in
+                try await APIClient.shared.post(APIEndpoints.pvpDiceResolve, body: request)
+            }
+        } catch {
+            // A retry of a round the server already resolved (the first
+            // answer was lost) gets 409 with the match as it stands now.
+            // Continue from there instead of failing.
+            if let synced = Self.resyncedMatch(from: error) {
+                apply(synced, syncHp: true)
+                if synced.finished {
+                    await finish(winnerId: synced.winner == "p" ? attackerCharacterId : defenderCharacterId)
+                    return
+                }
+                await rollIn(synced.roll)
+                beginDecide()
                 return
             }
-            try? await Task.sleep(for: .seconds(reduceMotion ? 0.2 : 0.55))
-            await rollIn(res.dice.roll)
-            beginDecide()
-        } catch {
             phase = .error(message: (error as? APIError)?.errorDescription ?? "Round failed")
+            return
         }
+        await play(res.events)
+        if Task.isCancelled { return }
+        apply(res.dice, syncHp: true)
+        if res.matchFinished || res.dice.finished {
+            await finish(winnerId: res.winnerId)
+            return
+        }
+        try? await Task.sleep(for: .seconds(reduceMotion ? 0.2 : 0.55))
+        await rollIn(res.dice.roll)
+        beginDecide()
+    }
+
+    // MARK: - Network resilience
+
+    /// Runs `operation`, retrying up to two more times (0.6 s, 1.2 s) when the
+    /// failure is transient: no connection, a timeout, or a 5xx.
+    private static func withNetworkRetry<T>(
+        _ operation: () async throws -> T
+    ) async throws -> T {
+        var delay = 0.6
+        for attempt in 1...3 {
+            do {
+                return try await operation()
+            } catch {
+                guard attempt < 3, isTransient(error), !Task.isCancelled else { throw error }
+                try? await Task.sleep(for: .seconds(delay))
+                delay *= 2
+            }
+        }
+        return try await operation()
+    }
+
+    private static func isTransient(_ error: Error) -> Bool {
+        if error is URLError { return true }
+        if case APIError.serverError = error { return true }
+        return false
+    }
+
+    /// The match view a 409 "Stale round" answer carries, if any.
+    private static func resyncedMatch(from error: Error) -> DiceMatchView? {
+        guard case APIError.clientError(409, _, let body?) = error,
+              let dice = body["dice"],
+              JSONSerialization.isValidJSONObject(dice),
+              let data = try? JSONSerialization.data(withJSONObject: dice)
+        else { return nil }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try? decoder.decode(DiceMatchView.self, from: data)
     }
 
     // MARK: - Event playback
@@ -872,11 +928,12 @@ final class DiceBattleViewModel {
     }
 
     private func completeMatch() async -> Result<CombatData, Error> {
+        let request = InteractiveMatchCompleteRequest(matchId: matchId)
         do {
-            let data: CombatData = try await APIClient.shared.post(
-                APIEndpoints.pvpMatchComplete,
-                body: InteractiveMatchCompleteRequest(matchId: matchId)
-            )
+            // Rewards are settled here: retry a dropped connection.
+            let data = try await Self.withNetworkRetry { () async throws -> CombatData in
+                try await APIClient.shared.post(APIEndpoints.pvpMatchComplete, body: request)
+            }
             return .success(data)
         } catch {
             return .failure(error)

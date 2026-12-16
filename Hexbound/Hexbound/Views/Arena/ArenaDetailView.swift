@@ -446,7 +446,9 @@ struct ArenaDetailView: View {
     private func deckPosition(_ vm: ArenaViewModel) -> Binding<String?> {
         Binding(
             get: { vm.deckOpponentId },
-            set: { vm.deckOpponentId = $0 }
+            // scrollPosition can report nil mid-swipe; keep the last card
+            // rather than letting FIGHT fall back to the first opponent.
+            set: { if let id = $0 { vm.deckOpponentId = id } }
         )
     }
 

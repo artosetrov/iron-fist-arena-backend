@@ -102,10 +102,35 @@ struct Item: Codable, Identifiable {
         effectiveStats.values.reduce(0, +)
     }
 
-    /// Estimated gold cost to repair this item (2g per missing durability point)
+    /// Upgrade pricing from /api/game/init (server: item-balance.ts). The
+    /// defaults are the server's own formulas, for a server that predates
+    /// these fields: round(150 × (n+1)^1.4), 40 gems, downgrade from +8.
+    /// `upgradeCosts[n]` is the gold to attempt +n → +n+1.
+    static var upgradeCosts: [Int] = (0..<10).map { Int((150 * pow(Double($0 + 1), 1.4)).rounded()) }
+    /// Gem price of protection when no Protection Scroll is owned.
+    static var upgradeProtectionGems: Int = 40
+    /// From this level a failed attempt loses a level — the only levels where
+    /// protection does anything (the server charges nothing below it).
+    static var upgradeDowngradeFrom: Int = 8
+
+    static func upgradeCost(atLevel level: Int) -> Int? {
+        upgradeCosts.indices.contains(level) ? upgradeCosts[level] : nil
+    }
+
+    /// Repair pricing from /api/game/init (server: `repairCost` in
+    /// item-balance.ts). Defaults are the server's own.
+    static var repairGoldPerPoint: Int = 5
+    static var repairRarityMultipliers: [String: Double] = [
+        "common": 1.0, "uncommon": 1.2, "rare": 1.5, "epic": 2.0, "legendary": 3.0,
+    ]
+
+    /// Gold to repair this item, exactly as /shop/repair charges it:
+    /// ceil(missing × perPoint × rarity multiplier). It used to show 2 g per
+    /// point, 2.5–7.5× less than the real charge.
     var repairCost: Int? {
         guard let dur = durability, let maxDur = maxDurability, dur < maxDur else { return nil }
-        return (maxDur - dur) * 2
+        let mult = Self.repairRarityMultipliers[rarity.rawValue] ?? 1.0
+        return Int((Double(maxDur - dur) * Double(Self.repairGoldPerPoint) * mult).rounded(.up))
     }
 
     /// Slot this item can go in (uses equippedSlot if set, otherwise derives from itemType)

@@ -494,7 +494,9 @@ extension ItemDetailSheet {
 
             upgradeStatsPreview
 
-            if currentUpgradeLevel >= 5 {
+            // Below the downgrade level a failure loses nothing, and the
+            // server no longer charges protection there.
+            if currentUpgradeLevel >= Item.upgradeDowngradeFrom {
                 Toggle(isOn: $useProtection) {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         HStack(spacing: LayoutConstants.spaceXS) {
@@ -504,10 +506,10 @@ extension ItemDetailSheet {
                         }
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        CurrencyDisplay(gold: 0, gems: 30, size: .mini, currencyType: .gems, animated: false)
+                        CurrencyDisplay(gold: 0, gems: Item.upgradeProtectionGems, size: .mini, currencyType: .gems, animated: false)
                     }
                 }
-                .disabled(playerGems < 30)
+                .disabled(playerGems < Item.upgradeProtectionGems)
                 .tint(DarkFantasyTheme.purple)
             }
 

@@ -463,6 +463,13 @@ struct CharacterSelectionView: View {
             // Let the rift finish before the hub replaces this screen.
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 250 : GateRift.holdMs))
             await vm.selectAndEnter(characterId: charId, appState: appState, cache: cache)
+            // If entering did not happen (the hero vanished from the list),
+            // drop the rift overlay: it blocks every touch and would leave the
+            // screen stuck on THE GATE OPENS.
+            if appState.currentScreen != .game {
+                enterStart = nil
+                withAnimation(.easeOut(duration: 0.2)) { entering = false }
+            }
         }
     }
 

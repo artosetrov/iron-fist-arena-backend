@@ -123,7 +123,9 @@ struct ItemDetailSheet: View {
 
     var currentUpgradeLevel: Int { item.upgradeLevel ?? 0 }
     var canUpgrade: Bool { item.itemType != .consumable && currentUpgradeLevel < 10 && !isBroken }
-    var upgradeCost: Int { (currentUpgradeLevel + 1) * 100 }
+    /// What /shop/upgrade charges (from /game/init). It used to show
+    /// (level+1)×100 — 500 on the button, 1 428 charged at +5.
+    var upgradeCost: Int { Item.upgradeCost(atLevel: currentUpgradeLevel) ?? 0 }
     var upgradeChance: Int {
         guard currentUpgradeLevel < upgradeChances.count else { return 0 }
         return upgradeChances[currentUpgradeLevel]
@@ -139,9 +141,7 @@ struct ItemDetailSheet: View {
         guard let dur = item.durability, let maxDur = item.maxDurability else { return false }
         return dur < maxDur
     }
-    var repairCost: Int {
-        ((item.maxDurability ?? 0) - (item.durability ?? 0)) * 2
-    }
+    var repairCost: Int { item.repairCost ?? 0 }
     var durabilityFraction: Double {
         guard let dur = item.durability, let maxDur = item.maxDurability, maxDur > 0 else { return 0 }
         return Double(dur) / Double(maxDur)
