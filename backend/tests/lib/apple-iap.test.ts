@@ -83,7 +83,7 @@ describe('verifyAppleTransaction', () => {
 
     const result = await verifyAppleTransaction('2000000123456789')
 
-    expect(result).toEqual({ valid: false, error: 'Transaction not found in App Store' })
+    expect(result).toEqual({ valid: false, final: true, error: 'Transaction not found in App Store' })
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
