@@ -51,19 +51,27 @@ final class DiceTableScene {
     // MARK: Layout (table units — must match scripts/dice-throws/generate.mjs)
 
     static let tableHalf = SIMD2<Float>(2.05, 3.05)
-    static let rim: Float = 0.3
+    /// The mat's leather sheet sticks out this far past the felt.
+    static let lip: Float = 0.025
+    /// Width of the tabletop plane; depth follows the art (1520 × 2688). Keep in
+    /// step with GROUND_W in scripts/dice-tabletops/build.py — the mat's shadow is baked there.
+    static let groundWidth: Float = 7.4
+    static let groundAspect: Float = 1520.0 / 2688.0
     static let handHeight: Float = 1.35
-    private static let tilt: Float = 0.38
+    private static let tilt: Float = 0.26
     private static let half = DiceCube.half
     private static let oa2Scale: Float = 0.72
+    /// Distance of the two slot rows from the middle of the mat — wide enough that
+    /// the result plaques sit between the rows, clear of the dice.
+    private static let slotRow: Float = 1.22
 
     static func slotPosition(_ slot: Slot) -> SIMD3<Float> {
         switch slot {
-        case .pa: return [-0.95, half, 1.08]
-        case .od: return [-0.95, half, -1.08]
-        case .oa: return [0.95, half, -1.08]
-        case .pd: return [0.95, half, 1.08]
-        case .oa2: return [1.62, half * oa2Scale, -1.62]
+        case .pa: return [-0.95, half, slotRow]
+        case .od: return [-0.95, half, -slotRow]
+        case .oa: return [0.95, half, -slotRow]
+        case .pd: return [0.95, half, slotRow]
+        case .oa2: return [1.66, half * oa2Scale, -1.76]
         }
     }
 
@@ -90,6 +98,8 @@ final class DiceTableScene {
     private let root = AnchorEntity(world: SIMD3<Float>(0, 0, 0))
     private let camera = PerspectiveCamera()
     private var felt: ModelEntity?
+    private var ground: ModelEntity?
+    private var scenery: DiceTableScenery?
     private var dice: [Slot: DieEntity] = [:]
     private var updateSub: Cancellable?
     private var clock: Double = 0
@@ -103,6 +113,9 @@ final class DiceTableScene {
     private var camTarget = SIMD3<Float>(0, 0, 0.1)
     private var fitBudget = 60
     private var fittedBounds: CGSize = .zero
+    /// The part of the view the mat must fit in (the header and the buttons sit over the rest).
+    private var frameInsets = UIEdgeInsets(top: 4, left: 4, bottom: 4, right: 4)
+    private var fittedInsets = UIEdgeInsets.zero
 
     private var roundWaiter: CheckedContinuation<Void, Never>?
     private var pendingRound: PendingRound?
@@ -111,6 +124,9 @@ final class DiceTableScene {
     private var lastImpactSound: Double = -1
     private var lastImpactHaptic: Double = -1
     private var inSlots = false
+    /// Where each die rested before it flew at a portrait.
+    private var strikeHomes: [Slot: (position: SIMD3<Float>, orientation: simd_quatf)] = [:]
+    private var camShake: Float = 0
 
     private struct PendingRound {
         let roll: DiceRollView
@@ -121,7 +137,7 @@ final class DiceTableScene {
     func makeView() -> ARView {
         if let arView { return arView }
         let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
-        view.environment.background = .color(UIColor(DarkFantasyTheme.bgPrimary))
+        view.environment.background = .color(UIColor(DarkFantasyTheme.bgAbyss))
         view.renderOptions.insert(.disableMotionBlur)
         view.renderOptions.insert(.disableDepthOfField)
         view.renderOptions.insert(.disableCameraGrain)
@@ -202,28 +218,21 @@ final class DiceTableScene {
         root.addChild(felt)
         self.felt = felt
 
-        let under = ModelEntity(mesh: .generatePlane(width: 30, depth: 30),
-                                materials: [UnlitMaterial(color: UIColor(DarkFantasyTheme.bgPrimary))])
-        under.position = [0, -0.02, 0]
-        root.addChild(under)
+        // No frame: the mat is a thin leather sheet lying on the table (Art, 2026-12-10).
+        let lip = Self.lip
+        let sheet = ModelEntity(mesh: .generateBox(size: [half.x * 2 + lip * 2, 0.04, half.y * 2 + lip * 2]),
+                                materials: [SimpleMaterial(color: UIColor(red: 0.086, green: 0.063, blue: 0.047, alpha: 1),
+                                                           roughness: 0.8, isMetallic: false)])
+        sheet.position = [0, -0.022, 0]
+        root.addChild(sheet)
 
-        // Rims: dark wood with a thin gold strip on top.
-        let wood = SimpleMaterial(color: UIColor(red: 0.17, green: 0.11, blue: 0.07, alpha: 1), roughness: 0.7, isMetallic: false)
-        let trim = SimpleMaterial(color: UIColor(red: 0.79, green: 0.64, blue: 0.29, alpha: 1), roughness: 0.35, isMetallic: true)
-        let r = Self.rim, h: Float = 0.3, t: Float = 0.035
-        func box(_ size: SIMD3<Float>, _ pos: SIMD3<Float>, _ material: SimpleMaterial) {
-            let e = ModelEntity(mesh: .generateBox(size: size), materials: [material])
-            e.position = pos
-            root.addChild(e)
-        }
-        box([r, h, half.y * 2 + r * 2], [half.x + r / 2, h / 2, 0], wood)
-        box([r, h, half.y * 2 + r * 2], [-half.x - r / 2, h / 2, 0], wood)
-        box([half.x * 2, h, r], [0, h / 2, half.y + r / 2], wood)
-        box([half.x * 2, h, r], [0, h / 2, -half.y - r / 2], wood)
-        box([t, t, half.y * 2], [half.x + t / 2, h + t / 2, 0], trim)
-        box([t, t, half.y * 2], [-half.x - t / 2, h + t / 2, 0], trim)
-        box([half.x * 2, t, t], [0, h + t / 2, half.y + t / 2], trim)
-        box([half.x * 2, t, t], [0, h + t / 2, -half.y - t / 2], trim)
+        // The table around it — art arrives with setScenery; until then it is the abyss colour.
+        let gw = Self.groundWidth
+        let ground = ModelEntity(mesh: .generatePlane(width: gw, depth: gw / Self.groundAspect),
+                                 materials: [UnlitMaterial(color: UIColor(DarkFantasyTheme.bgAbyss))])
+        ground.position = [0, -0.05, 0]
+        root.addChild(ground)
+        self.ground = ground
 
         // Dice
         for slot in [Slot.pa, .pd, .oa, .od, .oa2] {
@@ -260,6 +269,25 @@ final class DiceTableScene {
         material.roughness = .init(floatLiteral: 0.92)
         material.metallic = .init(floatLiteral: 0)
         felt.model?.materials = [material]
+    }
+
+    /// The tabletop around the mat (unlit: its shadow and edge fades are painted in).
+    func setScenery(_ newScenery: DiceTableScenery) {
+        guard newScenery != scenery, let ground,
+              let image = UIImage(named: newScenery.asset)?.cgImage,
+              let texture = try? TextureResource.generate(from: image, options: .init(semantic: .color)) else { return }
+        scenery = newScenery
+        var material = UnlitMaterial()
+        material.color = .init(tint: .white, texture: .init(texture))
+        ground.model?.materials = [material]
+    }
+
+    /// Where the mat goes: the view minus the header above it and the buttons below.
+    /// Negative left/right let the mat run to (just past) the screen edges.
+    func setFrameInsets(_ insets: UIEdgeInsets) {
+        guard insets != frameInsets else { return }
+        frameInsets = insets
+        fitBudget = 60   // re-frame; the view stays visible if it already was
     }
 
     /// Face art for every die; `runeAssets(slot)` lists the rune asset per server face,
@@ -568,6 +596,103 @@ final class DiceTableScene {
         impactFeedback(2.5, kind: .felt)
     }
 
+    // MARK: - Strikes at the portraits (duel, Hearthstone layout — Art 2026-12-11)
+    //
+    // The defender's guard die leaps onto their portrait and becomes a shield; the
+    // attacker's strike die winds up and flies across the whole board into that
+    // portrait; then both hop home. `target` is a point in window coordinates.
+
+    /// The guard die that answers `attacker`.
+    static func guardSlot(against attacker: Slot) -> Slot {
+        attacker == .pa ? .od : .pd
+    }
+
+    /// Step 1: the guard die flies to the portrait and disappears behind it (the
+    /// shield takes over in SwiftUI).
+    func raiseGuard(against attacker: Slot, to target: CGPoint) async {
+        let slot = Self.guardSlot(against: attacker)
+        guard let die = dice[slot], let to = worldAt(window: target, height: 0.9) else { return }
+        strikeHomes[slot] = (die.entity.position, die.entity.orientation)
+        await fly(die, to: to, duration: 0.34, lift: 0.9, turns: 1)
+        die.entity.isEnabled = false
+        impactFeedback(2, kind: .felt)
+    }
+
+    /// Step 2: the strike die winds up, then flies end over end into the portrait.
+    /// Returns at the moment of impact.
+    func throwStrike(from slot: Slot, to target: CGPoint) async {
+        guard let die = dice[slot], let to = worldAt(window: target, height: 1.05) else { return }
+        let home = die.entity.position
+        strikeHomes[slot] = (home, die.entity.orientation)
+        let up = home + [0, 0.55, 0]
+        await tween(0.15) { k in die.entity.position = simd_mix(home, up, SIMD3(repeating: k)) }
+        await fly(die, to: to, duration: 0.43, lift: 1.5, turns: 2.25)
+        impactFeedback(7, kind: .die)
+    }
+
+    /// Step 3: the guard die drops back out of the portrait and both dice hop home.
+    func returnHome(attacker slot: Slot, from target: CGPoint) async {
+        let guardSlot = Self.guardSlot(against: slot)
+        if let die = dice[guardSlot], let at = worldAt(window: target, height: 0.9) {
+            die.entity.position = at
+            die.entity.isEnabled = true
+        }
+        await withTaskGroup(of: Void.self) { group in
+            for (s, duration) in [(slot, 0.44), (guardSlot, 0.48)] {
+                group.addTask { @MainActor [weak self] in
+                    guard let self, let die = self.dice[s], let home = self.strikeHomes[s] else { return }
+                    await self.hop(die, to: home.position, rotation: home.orientation, duration: duration)
+                }
+            }
+        }
+        strikeHomes[slot] = nil
+        strikeHomes[guardSlot] = nil
+        impactFeedback(2.5, kind: .felt)
+    }
+
+    /// A crit lands: the camera jolts and settles.
+    func shake(_ amount: Float = 0.45) {
+        camShake = max(camShake, amount)
+    }
+
+    /// Slot names and plaques go while the dice are in the air.
+    func hideLabels() {
+        overlay.labelsVisible = false
+    }
+
+    /// A thrown die: a high arc, spinning end over end, speeding up into the target.
+    private func fly(_ die: DieEntity, to end: SIMD3<Float>, duration: Double, lift: Float, turns: Float) async {
+        let p0 = die.entity.position, q0 = die.entity.orientation
+        var ctrl = simd_mix(p0, end, SIMD3(repeating: 0.45))
+        ctrl.y = max(p0.y, end.y) + lift
+        var flat = end - p0
+        flat.y = 0
+        let axis = simd_length(flat) > 0.001 ? simd_normalize(simd_cross([0, 1, 0], simd_normalize(flat))) : SIMD3<Float>(1, 0, 0)
+        await tween(duration, ease: Ease.inQuad) { k in
+            let a = (1 - k) * (1 - k), b = 2 * (1 - k) * k, c = k * k
+            die.entity.position = a * p0 + b * ctrl + c * end
+            die.entity.orientation = (simd_quatf(angle: turns * 2 * .pi * k, axis: axis) * q0).normalized
+        }
+    }
+
+    private func hop(_ die: DieEntity, to end: SIMD3<Float>, rotation: simd_quatf, duration: Double) async {
+        let p0 = die.entity.position, q0 = die.entity.orientation
+        await tween(duration) { k in
+            die.entity.position = simd_mix(p0, end, SIMD3(repeating: k)) + [0, sin(Float.pi * k) * 0.9, 0]
+            die.entity.orientation = simd_slerp(q0, rotation, k)
+        }
+    }
+
+    /// The point `height` above the table that sits under a window point.
+    private func worldAt(window point: CGPoint, height: Float) -> SIMD3<Float>? {
+        guard let view = arView else { return nil }
+        let local = view.convert(point, from: nil)
+        guard let ray = view.ray(through: local), abs(ray.direction.y) > 0.0001 else { return nil }
+        let t = (height - ray.origin.y) / ray.direction.y
+        guard t > 0 else { return nil }
+        return ray.origin + ray.direction * t
+    }
+
     /// Rune fired — the face on top flashes.
     func pulse(_ slot: Slot) {
         guard let die = dice[slot], die.entity.isEnabled else { return }
@@ -654,6 +779,11 @@ final class DiceTableScene {
         for playback in playbacks { advance(playback, dt: Float(dt)) }
         playbacks.removeAll { $0.isFinished }
         runTweens()
+        if camShake > 0 {
+            camShake = max(0, camShake - Float(dt))
+            placeCamera()
+            camera.position += SIMD3<Float>.random(in: -1...1) * camShake * 0.25
+        }
     }
 
     private func updateHold(_ dt: Float) {
@@ -726,6 +856,10 @@ final class DiceTableScene {
             fitBudget = 60
             overlay.ready = false
         }
+        if frameInsets != fittedInsets {
+            fittedInsets = frameInsets
+            fitBudget = max(fitBudget, 60)
+        }
         guard fitBudget > 0 else { return }
         fitBudget -= 1
         defer {
@@ -735,15 +869,16 @@ final class DiceTableScene {
                 publishOverlay(force: true)
             }
         }
-        let hx = Self.tableHalf.x + Self.rim, hz = Self.tableHalf.y + Self.rim
-        let corners: [SIMD3<Float>] = [[-hx, 0.3, -hz], [hx, 0.3, -hz], [-hx, 0.3, hz], [hx, 0.3, hz]]
+        let hx = Self.tableHalf.x + Self.lip, hz = Self.tableHalf.y + Self.lip
+        let corners: [SIMD3<Float>] = [[-hx, 0, -hz], [hx, 0, -hz], [-hx, 0, hz], [hx, 0, hz]]
         let points = corners.compactMap { view.project($0) }
         guard points.count == 4 else { placeCamera(); return }
         let minX = points.map(\.x).min() ?? 0, maxX = points.map(\.x).max() ?? 0
         let minY = points.map(\.y).min() ?? 0, maxY = points.map(\.y).max() ?? 0
-        let inset: CGFloat = 4
-        let scale = max((maxX - minX) / (bounds.width - inset * 2), (maxY - minY) / (bounds.height - inset * 2))
-        let dy = (minY + maxY) / 2 - bounds.height / 2
+        let region = CGRect(origin: .zero, size: bounds).inset(by: frameInsets)
+        guard region.width > 20, region.height > 20 else { placeCamera(); return }
+        let scale = max((maxX - minX) / region.width, (maxY - minY) / region.height)
+        let dy = (minY + maxY) / 2 - region.midY
         if abs(scale - 1) < 0.008, abs(dy) < 1.5 {
             fitBudget = 0
             overlay.ready = true

@@ -446,6 +446,18 @@ struct DuelFighterCard: View {
     /// Explicit tile edge — the dice screen grows the portraits into
     /// whatever height the 3D table doesn't need. nil = 130 / compact 80.
     var tileSizeOverride: CGFloat? = nil
+    /// Name and level on the portrait itself (the dice table's big tiles) instead
+    /// of two text rows under it.
+    var nameInside: Bool = false
+    /// Dice duel (Hearthstone layout, 2026-12-14): an arched portrait, taller than
+    /// wide, in a gold ring — no YOU / ENEMY ribbon.
+    var arched: Bool = false
+    /// Tile height ÷ width.
+    var tileAspect: CGFloat = 1
+    /// The HP bar under the tile. The dice duel draws it beside the portrait.
+    var showsHPBar: Bool = true
+    /// Bumped on a hit — the tile shakes.
+    var shakeTrigger: Int = 0
 
     private var borderColor: Color {
         side == .player ? DarkFantasyTheme.success : DarkFantasyTheme.danger
@@ -463,6 +475,10 @@ struct DuelFighterCard: View {
     /// the classic combat header sizing in `CombatDetailView`.
     private var tileSize: CGFloat { tileSizeOverride ?? (compact ? 80 : 130) }
 
+    private var tileShape: AnyShape {
+        arched ? AnyShape(DicePortraitArchShape()) : AnyShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
+    }
+
     var body: some View {
         // Compact duel header (combat v3.1 — 2026-05-03 Variant B):
         //   • YOU/ENEMY moved from a dedicated row above the avatar into a
@@ -472,19 +488,33 @@ struct DuelFighterCard: View {
         // Net effect: 2 fewer rows per fighter, ~30pt vertical savings.
         VStack(spacing: LayoutConstants.spaceXS) {
             avatarTile
-                // Force a true square — width AND height locked.
-                .frame(width: tileSize, height: tileSize)
+                // Width AND height locked (a true square unless `tileAspect` says otherwise).
+                .frame(width: tileSize, height: tileSize * tileAspect)
+                .overlay(alignment: .bottom) {
+                    if nameInside { namePlate }
+                }
                 .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .stroke(borderColor, lineWidth: 2)
+                    tileShape.stroke(borderColor, lineWidth: arched ? 6 : (nameInside ? 3 : 2))
                 )
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
+                .clipShape(tileShape)
+                .overlay(
+                    tileShape
+                        .stroke(DarkFantasyTheme.gold.opacity(arched ? 0.85 : (nameInside ? 0.55 : 0)), lineWidth: arched ? 2 : 1)
+                        .padding(arched ? -1 : -1.5)
+                )
+                .overlay {
+                    if arched {
+                        tileShape.stroke(DarkFantasyTheme.bgAbyss, lineWidth: 3).padding(-3.5)
+                    }
+                }
+                .shadow(color: arched ? DarkFantasyTheme.gold.opacity(0.18) : .clear, radius: 6)
+                .shadow(color: arched ? DarkFantasyTheme.bgAbyss.opacity(0.85) : .clear, radius: 12, y: 8)
                 // YOU / ENEMY corner ribbon — replaces the old dedicated
                 // side-label row above the avatar. Hidden in `.summary`
                 // because the post-fight log already has its own framing
                 // and the ribbon would compete with the verdict chrome.
                 .overlay(alignment: .topLeading) {
-                    if !compact {
+                    if !compact && !arched {
                         SideLabelRibbon(text: sideLabel, color: borderColor)
                             .padding(LayoutConstants.spaceXS)
                             .allowsHitTesting(false)
@@ -492,10 +522,21 @@ struct DuelFighterCard: View {
                 }
                 // Hit flash — mirrors CombatDetailView
                 .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                    tileShape
                         .fill(DarkFantasyTheme.danger.opacity(flash ? 0.35 : 0.0))
                         .allowsHitTesting(false)
                 )
+                .keyframeAnimator(initialValue: CGFloat.zero, trigger: shakeTrigger) { content, dx in
+                    content.offset(x: dx)
+                } keyframes: { _ in
+                    KeyframeTrack {
+                        LinearKeyframe(-5, duration: 0.07)
+                        LinearKeyframe(5, duration: 0.09)
+                        LinearKeyframe(-3.5, duration: 0.09)
+                        LinearKeyframe(2, duration: 0.09)
+                        LinearKeyframe(0, duration: 0.09)
+                    }
+                }
                 // Floating damage / heal popups over the avatar
                 .overlay(alignment: .top) {
                     ZStack {
@@ -511,16 +552,18 @@ struct DuelFighterCard: View {
                 // centered inside its (wider) column.
                 .frame(maxWidth: .infinity)
 
-            Text(profile?.name.uppercased() ?? "…")
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            if !nameInside {
+                Text(profile?.name.uppercased() ?? "…")
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
 
-            Text(profileSubtitle)
-                .font(DarkFantasyTheme.caption)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .lineLimit(1)
+                Text(profileSubtitle)
+                    .font(DarkFantasyTheme.caption)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(1)
+            }
 
             // HP bar with fraction overlaid inside (showTextInside: true).
             // The standalone `Text("\(currentHp) / \(maxHp)")` row that
@@ -528,13 +571,15 @@ struct DuelFighterCard: View {
             // now rendered by HPBarView itself when HP < 100%. At full HP
             // the bar reads as obviously full and the missing fraction
             // is acceptable.
-            HPBarView(
-                currentHp: currentHp,
-                maxHp: maxHp,
-                size: .compact,
-                showTextInside: true,
-                pulseOnCritical: true
-            )
+            if showsHPBar {
+                HPBarView(
+                    currentHp: currentHp,
+                    maxHp: maxHp,
+                    size: .compact,
+                    showTextInside: true,
+                    pulseOnCritical: true
+                )
+            }
         }
         .opacity(outcomeOpacity)
         .shadow(color: outcomeShadowColor, radius: outcomeShadowRadius, y: 0)
@@ -556,6 +601,31 @@ struct DuelFighterCard: View {
 
     private var outcomeShadowRadius: CGFloat {
         outcomeRole == .winner ? 16 : 0
+    }
+
+    /// Name and level over a dark fade at the foot of the portrait.
+    private var namePlate: some View {
+        VStack(spacing: 1) {
+            Text(profile?.name.uppercased() ?? "…")
+                .font(DarkFantasyTheme.cardTitle)
+                .tracking(0.6)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(profileSubtitle)
+                .font(DarkFantasyTheme.caption)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, LayoutConstants.spaceXS)
+        .padding(.top, LayoutConstants.spaceLG)
+        .padding(.bottom, LayoutConstants.spaceXS + 2)
+        .frame(maxWidth: .infinity)
+        .background(
+            LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.88)], startPoint: .top, endPoint: .center)
+        )
+        .allowsHitTesting(false)
     }
 
     private var profileSubtitle: String {

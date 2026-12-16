@@ -11,8 +11,13 @@
 //  Focus (reroll 2, set a face 4) in a bottom sheet.
 //
 //  3D table (DICE_3D_THROW.md): unless Reduce Motion is on, the lanes are a
-//  RealityKit table (DiceTable3DView) the player throws the dice onto. It is
-//  sized to the width; the portraits take the height it leaves.
+//  RealityKit table (DiceTable3DView) the player throws the dice onto. In a
+//  duel it fills the screen, Hearthstone style (Art, 2026-12-11/14): their
+//  portrait top-left, yours bottom-left, each with HP and Focus beside it;
+//  the round ribbons sit beside theirs, the hint and AUTO / FIGHT beside
+//  yours; the mat runs edge to edge between the two and the portraits take
+//  the height it leaves. Strikes fly from the dice into the portraits. Boss
+//  fights keep their stage and get the table in the space under it.
 //
 
 import SwiftUI
@@ -22,6 +27,12 @@ struct DiceBattleView: View {
     var onFinished: ((DiceBattleViewModel.Phase) -> Void)? = nil
 
     @Environment(GameDataCache.self) private var cache
+
+    // Explicit init — the `@State private` vars would make the memberwise one private.
+    init(vm: DiceBattleViewModel, onFinished: ((DiceBattleViewModel.Phase) -> Void)? = nil) {
+        _vm = Bindable(wrappedValue: vm)
+        self.onFinished = onFinished
+    }
 
     /// Dungeon boss fights put the boss on a stage instead of the duel
     /// header: full-body art, a long HP bar, the player as a slim strip.
@@ -43,35 +54,40 @@ struct DiceBattleView: View {
     var body: some View {
         GeometryReader { geo in
             let compact = geo.size.height < 760
-            let table3D = vm.prefers3DTable ? table3DLayout(geo.size, boss: boss != nil, compact: compact) : nil
+            let fullTable = vm.prefers3DTable && boss == nil
+            let table3D = vm.prefers3DTable && boss != nil ? bossTable3DLayout(geo.size, compact: compact) : nil
             let stageHeight = table3D?.stage ?? bossStageHeight(geo.size)
             ZStack(alignment: .top) {
                 DarkFantasyTheme.bgPrimary.ignoresSafeArea()
 
-                VStack(spacing: compact ? LayoutConstants.spaceSM : LayoutConstants.spaceMS) {
-                    if let boss {
-                        bossHeader(boss, stageHeight: stageHeight)
-                    } else {
-                        duelHeader(compact: compact, portrait: table3D?.portrait)
+                if fullTable {
+                    duelTableScreen(geo)
+                } else {
+                    VStack(spacing: compact ? LayoutConstants.spaceSM : LayoutConstants.spaceMS) {
+                        if let boss {
+                            bossHeader(boss, stageHeight: stageHeight)
+                        } else {
+                            duelHeader(compact: compact)
+                        }
+                        roundStrip
+                        if let table3D {
+                            DiceTable3DView(vm: vm, hideEndCard: boss != nil && vm.endWon == true)
+                                .frame(height: table3D.table)
+                        } else {
+                            DiceTableView(
+                                vm: vm,
+                                dieSize: dieSize(geo.size, header: boss != nil
+                                                 ? stageHeight + Self.playerStripHeight + LayoutConstants.spaceSM
+                                                 : (compact ? 172 : 236)),
+                                hideEndCard: boss != nil && vm.endWon == true
+                            )
+                        }
+                        hintLine
+                        bottomBar
                     }
-                    roundStrip
-                    if let table3D {
-                        DiceTable3DView(vm: vm, hideEndCard: boss != nil && vm.endWon == true)
-                            .frame(height: table3D.table)
-                    } else {
-                        DiceTableView(
-                            vm: vm,
-                            dieSize: dieSize(geo.size, header: boss != nil
-                                             ? stageHeight + Self.playerStripHeight + LayoutConstants.spaceSM
-                                             : (compact ? 172 : 236)),
-                            hideEndCard: boss != nil && vm.endWon == true
-                        )
-                    }
-                    hintLine
-                    bottomBar
+                    .padding(.horizontal, LayoutConstants.screenPadding)
+                    .padding(.vertical, LayoutConstants.spaceSM)
                 }
-                .padding(.horizontal, LayoutConstants.screenPadding)
-                .padding(.vertical, LayoutConstants.spaceSM)
 
                 if case .intro = vm.phase, !vm.awaitingThrow {
                     ConnectingPillStrip(label: "Connecting · rolling the dice")
@@ -146,35 +162,218 @@ struct DiceBattleView: View {
 
     private struct Table3DLayout {
         let table: CGFloat
-        let portrait: CGFloat?
-        let stage: CGFloat?
+        let stage: CGFloat
     }
 
-    /// Table height ≈ width × aspect (the scene frames the felt to fit);
-    /// portraits (or the boss stage) get the rest, within their limits, and
-    /// whatever is left over goes back to the table.
+    /// Boss fights: the table under the boss stage. Table height ≈ width × aspect;
+    /// the stage gets the rest within its limits, and whatever is left goes back to the table.
     private static let tableAspect: CGFloat = 1.3
 
-    private func table3DLayout(_ size: CGSize, boss: Bool, compact: Bool) -> Table3DLayout {
+    private func bossTable3DLayout(_ size: CGSize, compact: Bool) -> Table3DLayout {
         let gap = compact ? LayoutConstants.spaceSM : LayoutConstants.spaceMS
         let chrome = 2 * LayoutConstants.spaceSM + 4 * gap + 20 + 36 + LayoutConstants.buttonHeightLG
         let width = size.width - 2 * LayoutConstants.screenPadding
         let available = size.height - chrome
         let ideal = width * Self.tableAspect
-        if boss {
-            let reserved = Self.playerStripHeight + LayoutConstants.spaceSM
-            let stage = max(130, min(250, available - reserved - ideal))
-            return Table3DLayout(table: max(220, available - reserved - stage), portrait: nil, stage: stage)
+        let reserved = Self.playerStripHeight + LayoutConstants.spaceSM
+        let stage = max(130, min(250, available - reserved - ideal))
+        return Table3DLayout(table: max(220, available - reserved - stage), stage: stage)
+    }
+
+    /// The mat on screen at the duel camera, height ÷ width (DiceTableScene.tilt 0.26).
+    private static let duelMatAspect: CGFloat = 1.28
+    /// Duel portraits: height ÷ width of the arched tile.
+    private static let portraitAspect: CGFloat = 1.14
+    /// Their portrait reaches this far down over the mat's far border.
+    private static let portraitOverlap: CGFloat = 22
+    private static let matGap: CGFloat = 6
+    private static let duelEdge: CGFloat = 14
+    private static let sideGap: CGFloat = 18
+    private static let hintHeight: CGFloat = 44   // two lines — the hint changes with the phase, the layout doesn't
+    /// Beside your portrait: HP bar, Focus pips, the hint, AUTO / FIGHT.
+    private static var sideColumnHeight: CGFloat {
+        LayoutConstants.widgetBarHeight + 14 + hintHeight + LayoutConstants.buttonHeightLG + 3 * LayoutConstants.spaceSM
+    }
+
+    /// Portrait edge for the duel: what the screen-wide mat leaves above and below
+    /// it, between 84 and min(150, 36 % of the width). Under your portrait the
+    /// taller of the portrait and the column beside it counts.
+    private func duelPortraitSize(_ size: CGSize) -> CGFloat {
+        let mat = (size.width + 4) * Self.duelMatAspect
+        let free = size.height - mat - 2 * LayoutConstants.spaceSM + Self.portraitOverlap - Self.matGap
+        let side = Self.sideColumnHeight
+        let bothTall = free / 2                       // your portrait outgrows the column
+        let height = bothTall >= side ? bothTall : free - side
+        return max(84, min(150, size.width * 0.36, (height / Self.portraitAspect).rounded(.down)))
+    }
+
+    /// The duel: the 3D table fills the screen; their portrait and the round sit
+    /// over the top on a dark fade, yours and the controls over the bottom; the
+    /// mat is framed edge to edge between them.
+    @ViewBuilder
+    private func duelTableScreen(_ geo: GeometryProxy) -> some View {
+        let safe = geo.safeAreaInsets
+        let edge = duelPortraitSize(geo.size)
+        let tall = (edge * Self.portraitAspect).rounded()
+        let bottomZone = max(tall, Self.sideColumnHeight)
+        let insets = EdgeInsets(top: safe.top + LayoutConstants.spaceSM + tall - Self.portraitOverlap, leading: -2,
+                                bottom: safe.bottom + LayoutConstants.spaceSM + bottomZone + Self.matGap, trailing: -2)
+        DiceTable3DView(vm: vm, frameInsets: insets, fullBleed: true)
+            .ignoresSafeArea()
+
+        VStack(spacing: 0) {
+            LinearGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.98), location: 0),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 0.58),
+                    .init(color: .clear, location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: safe.top + LayoutConstants.spaceSM + tall + 26)
+            Spacer(minLength: 0)
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 0.4),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.98), location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: safe.bottom + LayoutConstants.spaceSM + bottomZone + 40)
         }
-        // Name, class line, HP bar and Focus pips under each portrait.
-        let rows: CGFloat = 88
-        let portrait = max(84, min(176, available - ideal - rows))
-        return Table3DLayout(table: max(220, available - rows - portrait), portrait: portrait, stage: nil)
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+
+        VStack(spacing: 0) {
+            enemyRow(edge: edge)
+                .padding(.top, LayoutConstants.spaceSM)
+            Spacer(minLength: 0)
+            playerRow(edge: edge, tall: tall, zone: bottomZone)
+                .padding(.bottom, LayoutConstants.spaceSM)
+        }
+        .padding(.leading, Self.duelEdge)
+        .padding(.trailing, LayoutConstants.spaceMS)
+    }
+
+    /// Their portrait; beside it HP, Focus and the round.
+    private func enemyRow(edge: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: Self.sideGap) {
+            duelPortrait(.enemy, edge: edge)
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                sideHPBar(current: vm.enemyHp, max: vm.enemyMaxHp)
+                FocusPipsView(focus: vm.enemyFocus, max: vm.focusMax)
+                duelRoundRibbons
+                    .padding(.top, LayoutConstants.spaceXS)
+            }
+            .padding(.top, LayoutConstants.spaceSM)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Your portrait; beside it HP, Focus, the hint and AUTO / FIGHT at the bottom.
+    private func playerRow(edge: CGFloat, tall: CGFloat, zone: CGFloat) -> some View {
+        HStack(alignment: .bottom, spacing: Self.sideGap) {
+            duelPortrait(.player, edge: edge)
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                sideHPBar(current: vm.playerHp, max: vm.playerMaxHp)
+                FocusPipsView(focus: vm.playerFocus, max: vm.focusMax)
+                Text(vm.hint)
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, minHeight: Self.hintHeight, maxHeight: Self.hintHeight, alignment: .topLeading)
+                    .animation(.easeInOut(duration: 0.2), value: vm.hint)
+                Spacer(minLength: 0)
+                HStack(spacing: LayoutConstants.spaceSM + 2) {
+                    autoIconButton
+                    DiceFightButton(
+                        remainingFraction: vm.windowSeconds > 0 ? vm.timeRemaining / vm.windowSeconds : 0,
+                        isCritical: vm.phase.isDeciding && vm.timeRemaining <= 2,
+                        enabled: vm.phase.isDeciding,
+                        action: { vm.fight() }
+                    )
+                }
+            }
+            .padding(.top, tall >= Self.sideColumnHeight ? LayoutConstants.spaceXS : 0)
+            .frame(height: zone)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// An arched duel portrait with the strike effects over it; publishes its frame
+    /// so the dice know where to fly.
+    private func duelPortrait(_ side: DuelSide, edge: CGFloat) -> some View {
+        let player = side == .player
+        return DuelFighterCard(
+            side: side,
+            profile: player ? vm.attackerProfile : vm.defenderProfile,
+            currentHp: player ? vm.playerHp : vm.enemyHp,
+            maxHp: player ? vm.playerMaxHp : vm.enemyMaxHp,
+            slideX: player ? vm.playerSlideX : vm.enemySlideX,
+            flash: player ? vm.playerFlash : vm.enemyFlash,
+            popups: vm.damagePopups.filter { $0.onDefender != player },
+            tileSizeOverride: edge,
+            nameInside: true,
+            arched: true,
+            tileAspect: Self.portraitAspect,
+            showsHPBar: false,
+            shakeTrigger: vm.portraitShakes[side] ?? 0
+        )
+        .frame(width: edge)
+        .overlay { DiceStrikeFXOverlay(vm: vm, side: side, width: edge) }
+        .anchorPreference(key: FighterAnchorKey.self, value: .bounds) {
+            [FighterAnchorKey.Entry(side: side, bounds: $0)]
+        }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { vm.portraitFrames[side] = $0 }
+        .zIndex(1)
+    }
+
+    /// HP beside a duel portrait: the widget bar in a gold rim.
+    private func sideHPBar(current: Int, max: Int) -> some View {
+        HPBarView(currentHp: current, maxHp: max, size: .widget, showTextInside: true, pulseOnCritical: true)
+            .overlay(
+                RoundedRectangle(cornerRadius: LayoutConstants.widgetBarRadius)
+                    .stroke(DarkFantasyTheme.goldDim, lineWidth: 1.5)
+            )
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 3)
+    }
+
+    /// ROUND · FATIGUE · the phase, in a row when they fit beside their portrait, else stacked.
+    private var duelRoundRibbons: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: LayoutConstants.spaceSM) { roundRibbonList }
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) { roundRibbonList }
+        }
+        .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private var roundRibbonList: some View {
+        DiceForgedRibbon(text: "ROUND \(min(vm.round, vm.maxRounds))", textColor: DarkFantasyTheme.gold)
+        if let fatigue = vm.fatigueLabel {
+            DiceForgedRibbon(text: "FATIGUE \(fatigue)", textColor: DarkFantasyTheme.danger)
+        }
+        if !phaseLabel.isEmpty {
+            DiceForgedRibbon(text: phaseLabel)
+        }
+    }
+
+    /// AUTO as an icon: a die in a turning arrow, square beside FIGHT.
+    private var autoIconButton: some View {
+        Button { vm.toggleAuto() } label: {
+            DiceAutoIcon(active: vm.autoMode)
+        }
+        .buttonStyle(.combatToggle(isActive: vm.autoMode, height: LayoutConstants.buttonHeightLG))
+        .frame(width: LayoutConstants.buttonHeightLG)
+        .accessibilityLabel("Auto battle")
+        .accessibilityValue(vm.autoMode ? "On" : "Off")
     }
 
     // MARK: - Header
 
-    private func duelHeader(compact: Bool, portrait: CGFloat? = nil) -> some View {
+    private func duelHeader(compact: Bool, portrait: CGFloat? = nil, nameInside: Bool = false) -> some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
             VStack(spacing: LayoutConstants.spaceXS) {
                 DuelFighterCard(
@@ -186,7 +385,8 @@ struct DiceBattleView: View {
                     flash: vm.playerFlash,
                     popups: vm.damagePopups.filter { !$0.onDefender },
                     compact: compact && portrait == nil,
-                    tileSizeOverride: portrait
+                    tileSizeOverride: portrait,
+                    nameInside: nameInside
                 )
                 .anchorPreference(key: FighterAnchorKey.self, value: .bounds) {
                     [FighterAnchorKey.Entry(side: .player, bounds: $0)]
@@ -205,7 +405,8 @@ struct DiceBattleView: View {
                     flash: vm.enemyFlash,
                     popups: vm.damagePopups.filter { $0.onDefender },
                     compact: compact && portrait == nil,
-                    tileSizeOverride: portrait
+                    tileSizeOverride: portrait,
+                    nameInside: nameInside
                 )
                 .anchorPreference(key: FighterAnchorKey.self, value: .bounds) {
                     [FighterAnchorKey.Entry(side: .enemy, bounds: $0)]
@@ -384,25 +585,18 @@ struct DiceBattleView: View {
     }
 
     private var roundStrip: some View {
-        HStack {
-            Text("ROUND \(min(vm.round, vm.maxRounds))")
-                .font(DarkFantasyTheme.badge)
-                .tracking(2)
-                .foregroundStyle(DarkFantasyTheme.gold)
+        HStack(spacing: LayoutConstants.spaceXS) {
+            DiceForgedRibbon(text: "ROUND \(min(vm.round, vm.maxRounds))", textColor: DarkFantasyTheme.gold)
             if let fatigue = vm.fatigueLabel {
-                Text("FATIGUE \(fatigue)")
-                    .font(DarkFantasyTheme.badge)
-                    .tracking(1.5)
-                    .foregroundStyle(DarkFantasyTheme.danger)
+                DiceForgedRibbon(text: "FATIGUE \(fatigue)", textColor: DarkFantasyTheme.danger)
             }
             Spacer(minLength: LayoutConstants.spaceSM)
-            Text(phaseLabel)
-                .font(DarkFantasyTheme.badge)
-                .tracking(2)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
+            if !phaseLabel.isEmpty {
+                DiceForgedRibbon(text: phaseLabel)
+            }
         }
-        .frame(height: 20)
-        .padding(.horizontal, LayoutConstants.space2XS)
+        .frame(height: 30)
+        .allowsHitTesting(false)
     }
 
     private var phaseLabel: String {
@@ -633,7 +827,7 @@ struct DiceTableView: View {
                 .scaledToFit()
                 .frame(width: 12, height: 12)
                 .opacity(0.6)
-            DiceChipView(chip: chip)
+            DiceChipView(chip: chip, compact: true)
         }
         .frame(minHeight: 44)
     }
@@ -680,53 +874,6 @@ struct DiceEndCard: View {
 }
 
 // MARK: - Small pieces
-
-struct DiceChipView: View {
-    let chip: DiceBattleViewModel.Chip
-
-    private var color: Color {
-        switch chip.style {
-        case .crit: return DarkFantasyTheme.goldBright
-        case .hit: return DarkFantasyTheme.textPrimary
-        case .pierce: return DarkFantasyTheme.cyan
-        case .blocked: return DarkFantasyTheme.info
-        case .miss, .wait: return DarkFantasyTheme.textTertiary
-        }
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(chip.text)
-                .font(chip.big ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1.2)
-                .foregroundStyle(color)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            if let detail = chip.detail {
-                Text(detail)
-                    .font(DarkFantasyTheme.badge)
-                    .tracking(1)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-        }
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.vertical, LayoutConstants.space2XS)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .fill(DarkFantasyTheme.bgAbyss.opacity(0.55))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .stroke(chip.style == .wait ? DarkFantasyTheme.borderSubtle : color.opacity(0.5),
-                        style: StrokeStyle(lineWidth: 1, dash: chip.style == .wait ? [4, 3] : []))
-        )
-        .animation(.easeOut(duration: 0.15), value: chip)
-        .accessibilityLabel(Text([chip.text, chip.detail].compactMap { $0 }.joined(separator: ", ")))
-    }
-}
 
 struct FocusPipsView: View {
     let focus: Int

@@ -50,6 +50,24 @@ final class DiceBattleViewModel {
         var big: Bool = false
     }
 
+    /// The defender's guard die, turned into a shield over their portrait while a strike flies in.
+    struct StrikeShield: Equatable, Identifiable {
+        enum Stage: Equatable { case up, clang, broken, gone }
+        let id = UUID()
+        let side: DuelSide
+        /// The class emblem for the zone the guard die covers.
+        let emblem: String
+        var stage: Stage
+    }
+
+    /// The damage burst on a portrait when a strike lands.
+    struct Splat: Equatable, Identifiable {
+        let id = UUID()
+        let side: DuelSide
+        let damage: Int
+        let crit: Bool
+    }
+
     struct Banner: Equatable, Identifiable {
         let id = UUID()
         let title: String
@@ -92,6 +110,8 @@ final class DiceBattleViewModel {
     var awaitingThrow = false
     /// The defender's table — the mat under the 3D dice.
     var tableMat: DiceTableMat
+    /// The room around the mat — the tabletop under the 3D table.
+    let tableScenery: DiceTableScenery
     /// 3D table unless Reduce Motion is on (then the 2D lanes).
     let prefers3DTable: Bool
     /// The 3D table while it is on screen; nil = 2D lanes.
@@ -110,6 +130,14 @@ final class DiceBattleViewModel {
     var playerFlash = false
     var enemyFlash = false
     var damagePopups: [DamagePopup] = []
+    /// Duel on the full 3D table: strikes fly into the portraits.
+    var strikeShield: StrikeShield?
+    var splat: Splat?
+    /// Bumped on a hit — that portrait shakes.
+    var portraitShakes: [DuelSide: Int] = [:]
+    /// Portrait frames in window coordinates, published by the duel layout. Empty
+    /// (boss fights, the 2D lanes) = the attack die lunges at the guard die instead.
+    @ObservationIgnored var portraitFrames: [DuelSide: CGRect] = [:]
 
     // MARK: - Config / private
 
@@ -149,6 +177,7 @@ final class DiceBattleViewModel {
         self.prefers3DTable = !UIAccessibility.isReduceMotionEnabled
         self.tableMat = DiceTableMat.resolve(serverKey: nil, opponentType: opponentType,
                                              defenderClass: defenderProfile?.characterClass)
+        self.tableScenery = DiceTableScenery.resolve(opponentType: opponentType)
     }
 
     // MARK: - Derived
@@ -502,6 +531,7 @@ final class DiceBattleViewModel {
         timeRemaining = 0
         phase = .busy
         hint = ""
+        if !portraitFrames.isEmpty { table?.hideLabels() }
         flowTask = Task { [weak self] in await self?.performResolve() }
     }
 
@@ -605,15 +635,20 @@ final class DiceBattleViewModel {
             return
         }
 
+        let detail = ([e.opens == true ? "SWEEP" : nil] + runeNames.map { Optional($0.uppercased()) })
+            .compactMap { $0 }.joined(separator: " · ")
+
+        if let table, slot != .oa2, let portrait = portraitFrames[mine ? .enemy : .player] {
+            await flyStrike(e, table: table, slot: slot, mine: mine, portrait: portrait, detail: detail, sm: sm)
+            return
+        }
+
         lunging = slot
         if let table { Task { await table.lunge(from: slot, outcome: out) } }
         withAnimation(.easeOut(duration: 0.15 * sm)) {
             if mine { playerSlideX = 40 } else { enemySlideX = -40 }
         }
         try? await Task.sleep(for: .seconds(0.18 * sm))
-
-        let detail = ([e.opens == true ? "SWEEP" : nil] + runeNames.map { Optional($0.uppercased()) })
-            .compactMap { $0 }.joined(separator: " · ")
 
         switch out {
         case "miss":
@@ -661,6 +696,92 @@ final class DiceBattleViewModel {
         withAnimation(.easeIn(duration: 0.15 * sm)) { playerSlideX = 0; enemySlideX = 0 }
         lunging = nil
         try? await Task.sleep(for: .seconds((out == "crit" ? 0.55 : 0.4) * sm))
+    }
+
+    /// Duel strike on the full table (prototype H1, Art 2026-12-11): the defender's
+    /// guard die leaps onto their portrait as a shield, the strike die flies across
+    /// the board into it — it rings off the shield on a block and smashes through
+    /// otherwise — then both dice hop home. Same server outcome, same VFX and sounds
+    /// as the lunge; the damage shows as a burst on the portrait.
+    private func flyStrike(_ e: DiceEvent, table: DiceTableScene, slot: Slot, mine: Bool,
+                           portrait: CGRect, detail: String, sm: Double) async {
+        let defender: DuelSide = mine ? .enemy : .player
+        let out = e.out ?? "hit"
+        let dmg = e.dmg ?? 0
+        let guardSlot = DiceTableScene.guardSlot(against: slot)
+        let zone = e.guardZone ?? DiceZone.of(face: face(guardSlot) ?? 2)
+        // Your portrait sits under the board (hit its upper part), theirs above it (the lower part).
+        let target = CGPoint(x: portrait.midX,
+                             y: portrait.midY + (defender == .enemy ? 0.3 : -0.3) * portrait.height)
+        let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
+        let attackerPos = mine ? playerAvatarPos : enemyAvatarPos
+        lunging = slot
+
+        // 1. Guard die → shield.
+        await table.raiseGuard(against: slot, to: target)
+        strikeShield = StrikeShield(side: defender, emblem: diceLook(guardSlot).emblemAsset(zone), stage: .up)
+        SFXManager.shared.play(.combatShield)
+        try? await Task.sleep(for: .seconds(0.2 * sm))
+
+        // 2. Strike die across the board.
+        await table.throwStrike(from: slot, to: target)
+
+        switch out {
+        case "miss":
+            strikeShield?.stage = .gone
+            vfxManager.trigger(.miss, at: defenderPos, speed: sm)
+            SFXManager.shared.play(.combatMiss)
+            popup(text: "Missed!", color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
+            setChip(mine, Chip(text: "MISSED", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
+        case "blocked":
+            strikeShield?.stage = .clang
+            vfxManager.trigger(.block, at: defenderPos, speed: sm)
+            SFXManager.shared.play(.combatBlock)
+            popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
+            setChip(mine, Chip(text: "BLOCKED", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
+            HapticManager.light()
+        default:
+            let crit = out == "crit"
+            strikeShield?.stage = .broken
+            let log = CombatLog(
+                attackerId: mine ? attackerCharacterId : defenderCharacterId,
+                action: nil, targetZone: e.zone?.rawValue, defendZone: e.guardZone?.rawValue,
+                damage: dmg, isCrit: crit, isMiss: false, isDodge: false, isBlocked: false,
+                statusApplied: nil, heal: e.heal, damageType: nil, skillUsed: nil
+            )
+            let vfx = VFXEffectType.from(log)
+            vfxManager.trigger(vfx, at: defenderPos, speed: sm)
+            SFXManager.shared.play(SFX.from(vfxType: vfx))
+            if let fx = CombatFXAssetMap.fxForTurn(log, isPlayerAttacking: mine) {
+                fxImageManager.trigger(fx, defenderPos: defenderPos, attackerPos: attackerPos, speed: sm)
+            }
+            withAnimation(.easeInOut(duration: 0.1)) { if mine { enemyFlash = true } else { playerFlash = true } }
+            portraitShakes[defender, default: 0] += 1
+            splat = Splat(side: defender, damage: dmg, crit: crit)
+            let shown = splat?.id
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(1.4))
+                if self?.splat?.id == shown { self?.splat = nil }
+            }
+            if let heal = e.heal, heal > 0 {
+                popup(text: "+\(heal)", color: DarkFantasyTheme.success, crit: false, onEnemy: !mine)
+            }
+            let name = crit ? "CRIT" : out == "pierce" ? "PIERCE" : "HIT"
+            setChip(mine, Chip(text: "\(name) −\(dmg)", detail: detail.isEmpty ? nil : detail,
+                               style: crit ? .crit : out == "pierce" ? .pierce : .hit, big: true))
+            if crit { table.shake(); HapticManager.heavy() } else { HapticManager.medium() }
+            if mine { stats.dealt += dmg } else { stats.taken += dmg }
+        }
+        syncHp(e.hp)
+
+        // 3. Both dice home.
+        try? await Task.sleep(for: .seconds((out == "blocked" ? 0.16 : 0.09) * sm))
+        withAnimation(.easeInOut(duration: 0.1)) { enemyFlash = false; playerFlash = false }
+        if out == "blocked" { strikeShield?.stage = .gone }
+        await table.returnHome(attacker: slot, from: target)
+        if strikeShield?.side == defender { strikeShield = nil }
+        lunging = nil
+        try? await Task.sleep(for: .seconds((out == "crit" ? 0.4 : 0.26) * sm))
     }
 
     private func animateRune(_ e: DiceEvent, sm: Double) async {
