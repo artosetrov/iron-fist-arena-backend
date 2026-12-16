@@ -40,13 +40,13 @@ struct IncomingChallenge: Codable, Identifiable {
 
     /// Whether this challenge has expired (client-side check before hitting API)
     var isExpired: Bool {
-        guard let date = ISO8601DateFormatter().date(from: expiresAt) else { return false }
+        guard let date = challengeDateFormatter.date(from: expiresAt) else { return false }
         return date < Date()
     }
 
     /// Time remaining until expiry, e.g. "17h", "2h 30m", "Expired"
     var timeRemaining: String {
-        guard let date = ISO8601DateFormatter().date(from: expiresAt) else { return "—" }
+        guard let date = challengeDateFormatter.date(from: expiresAt) else { return "—" }
         let remaining = date.timeIntervalSinceNow
         if remaining <= 0 { return "Expired" }
         let hours = Int(remaining) / 3600
@@ -72,14 +72,14 @@ struct OutgoingChallenge: Codable, Identifiable {
     /// Whether this challenge has expired
     var isExpired: Bool {
         guard let expires = expiresAt,
-              let date = ISO8601DateFormatter().date(from: expires) else { return false }
+              let date = challengeDateFormatter.date(from: expires) else { return false }
         return date < Date()
     }
 
     /// Time remaining until expiry
     var timeRemaining: String {
         guard let expires = expiresAt,
-              let date = ISO8601DateFormatter().date(from: expires) else { return "—" }
+              let date = challengeDateFormatter.date(from: expires) else { return "—" }
         let remaining = date.timeIntervalSinceNow
         if remaining <= 0 { return "Expired" }
         let hours = Int(remaining) / 3600
@@ -204,3 +204,7 @@ enum ChallengeStatus: String {
     case expired
     case completed
 }
+
+/// Shared parser for challenge expiry dates: these are read on every render of
+/// a challenge row, and an ISO8601DateFormatter is expensive to create.
+private let challengeDateFormatter = ISO8601DateFormatter()

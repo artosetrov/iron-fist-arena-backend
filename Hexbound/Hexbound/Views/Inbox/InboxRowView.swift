@@ -806,26 +806,16 @@ struct InboxRowView: View {
     }
 
     private func formatDate(_ dateString: String) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        var date = formatter.date(from: dateString)
-        if date == nil {
-            formatter.formatOptions = [.withInternetDateTime]
-            date = formatter.date(from: dateString)
-        }
-        guard let date else { return dateString }
+        guard let date = InboxRowDateFormat.fractional.date(from: dateString)
+                ?? InboxRowDateFormat.plain.date(from: dateString) else { return dateString }
 
         let calendar = Calendar.current
         if calendar.isDateInToday(date) {
-            let timeFormatter = DateFormatter()
-            timeFormatter.timeStyle = .short
-            return timeFormatter.string(from: date)
+            return InboxRowDateFormat.time.string(from: date)
         } else if calendar.isDateInYesterday(date) {
             return "Yesterday"
         } else {
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "MMM d"
-            return dateFormatter.string(from: date)
+            return InboxRowDateFormat.day.string(from: date)
         }
     }
 
@@ -893,4 +883,31 @@ struct InboxRowView: View {
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
     }
+}
+
+/// Formatters for inbox row dates, created once instead of on every row render.
+private enum InboxRowDateFormat {
+    static let fractional: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
+
+    static let plain: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter
+    }()
+
+    static let time: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
+    static let day: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d"
+        return formatter
+    }()
 }

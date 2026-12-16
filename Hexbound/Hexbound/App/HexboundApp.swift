@@ -175,6 +175,10 @@ struct HexboundApp: App {
                 try? await Task.sleep(for: .seconds(MotionConstants.fast))
                 finishBoot(with: result)
 
+                // Parse the baked dice throws off the main thread now, so the
+                // first fight doesn't pay for it on the screen's first frame.
+                DiceThrowLibrary.shared.prewarm()
+
                 // Background asset sync — downloads new/updated assets from Supabase
                 // Non-blocking: app works fine with bundle + existing cache while this runs
                 Task { await AssetManager.shared.syncWithServer() }

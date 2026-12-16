@@ -254,8 +254,7 @@ final class DiceTableScene {
     func setMat(_ newMat: DiceTableMat) {
         guard newMat != mat, let felt else { return }
         mat = newMat
-        guard let image = Self.feltImage(newMat).cgImage,
-              let texture = try? TextureResource.generate(from: image, options: .init(semantic: .color)) else { return }
+        guard let texture = Self.feltTexture(newMat) else { return }
         var material = PhysicallyBasedMaterial()
         material.baseColor = .init(tint: UIColor(white: newMat.tint, alpha: 1), texture: .init(texture))
         material.roughness = .init(floatLiteral: 0.92)
@@ -270,6 +269,24 @@ final class DiceTableScene {
             let runes = runeAssets(slot)
             die.setFaces(look: look(slot)) { serverFace in runes.indices.contains(serverFace) ? runes[serverFace] : nil }
         }
+    }
+
+    /// The last couple of felt textures, so the next fight on the same mat
+    /// skips the 1024 px render and the GPU upload. Kept small: each is ~6 MB.
+    private static var feltTextureCache: [(mat: DiceTableMat, texture: TextureResource)] = []
+    private static let feltTextureCacheLimit = 2
+
+    private static func feltTexture(_ mat: DiceTableMat) -> TextureResource? {
+        if let i = feltTextureCache.firstIndex(where: { $0.mat == mat }) {
+            let hit = feltTextureCache.remove(at: i)
+            feltTextureCache.append(hit)
+            return hit.texture
+        }
+        guard let image = feltImage(mat).cgImage,
+              let texture = try? TextureResource.generate(from: image, options: .init(semantic: .color)) else { return nil }
+        feltTextureCache.append((mat, texture))
+        if feltTextureCache.count > feltTextureCacheLimit { feltTextureCache.removeFirst() }
+        return texture
     }
 
     /// The mat with the four slot marks and a soft vignette baked in.
