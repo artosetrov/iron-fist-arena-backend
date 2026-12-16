@@ -1061,7 +1061,7 @@ private struct GatePortalOverlay: View {
             func point(_ phase: Double) -> CGPoint {
                 let rho = radius * 0.85 + (far * (0.45 + 0.55 * h1)) * pow(1 - phase, 1.6)
                 let theta = h1 * 6.283 + phase * 3.2 + s * 0.8
-                return CGPoint(x: center.x + cos(theta) * rho, y: center.y + sin(theta) * rho)
+                return CGPoint(x: center.x + CGFloat(cos(theta)) * CGFloat(rho), y: center.y + CGFloat(sin(theta)) * CGFloat(rho))
             }
             let phase = (s / period + h2).truncatingRemainder(dividingBy: 1)
             let a = point(phase), b = point(max(0, phase - 0.06))
