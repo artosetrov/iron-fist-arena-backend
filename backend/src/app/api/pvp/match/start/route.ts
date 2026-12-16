@@ -111,8 +111,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const STAMINA = await getStaminaConfig()
-    const body = await req.json()
+    // Independent reads run together; see LATENCY notes in the iOS audit.
+    const [STAMINA, body] = await Promise.all([getStaminaConfig(), req.json()])
     const {
       character_id,
       opponent_id,
@@ -152,15 +152,18 @@ export async function POST(req: NextRequest) {
       pvpWins: true, pvpLosses: true,
     } as const
 
-    const attacker = await prisma.character.findUnique({ where: { id: character_id }, select })
-    if (!attacker) return NextResponse.json({ error: 'Character not found' }, { status: 404 })
-    if (attacker.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-
     // For PvP mode, defender is a real character row. For bot / dungeon_boss,
     // defender is synthesized from a generator / dungeon state respectively.
-    const defender = opponentType === 'pvp'
-      ? await prisma.character.findUnique({ where: { id: opponent_id }, select })
-      : null
+    // Both rows are read in parallel; the checks below run in the same order
+    // as before, so error responses are unchanged.
+    const [attacker, defender] = await Promise.all([
+      prisma.character.findUnique({ where: { id: character_id }, select }),
+      opponentType === 'pvp'
+        ? prisma.character.findUnique({ where: { id: opponent_id }, select })
+        : Promise.resolve(null),
+    ])
+    if (!attacker) return NextResponse.json({ error: 'Character not found' }, { status: 404 })
+    if (attacker.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     if (opponentType === 'pvp' && !defender) {
       return NextResponse.json({ error: 'Opponent not found' }, { status: 404 })
     }
@@ -257,8 +260,14 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    await initCombatConfig()
-    let attackerStats = await loadCombatCharacter(attacker.id)
+    // Combat config, both fighters' stats and the dice config are independent.
+    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG] = await Promise.all([
+      initCombatConfig(),
+      loadCombatCharacter(attacker.id),
+      opponentType === 'pvp' && defender ? loadCombatCharacter(defender.id) : Promise.resolve(null),
+      getDiceConfig(),
+    ])
+    let attackerStats = loadedAttackerStats
     // Rush: buffs + artifacts change the hero's stats, and HP% carries over.
     let attackerMaxHp = attacker.maxHp
     let attackerStartHp = attacker.maxHp
@@ -271,8 +280,8 @@ export async function POST(req: NextRequest) {
       attackerStartHp = effectiveHp(attackerMaxHp, rushState.currentHpPercent)
     }
     const defenderStats: CharacterStats =
-      opponentType === 'pvp' && defender
-        ? await loadCombatCharacter(defender.id)
+      opponentType === 'pvp' && defender && loadedDefenderStats
+        ? loadedDefenderStats
         : opponentType === 'dungeon_boss' && dungeonBoss
           ? dungeonEnemyToCharacterStats(dungeonBoss)
           : isRush && rushEnemy
@@ -285,7 +294,6 @@ export async function POST(req: NextRequest) {
     // Dice combat (DICE_RUNES_DESIGN.md) — snapshot both fighters' dice, runes
     // and per-strike hit at match start; the whole duel then runs on this
     // state. Active slots / consumables don't exist in dice combat.
-    const DICE_CFG = await getDiceConfig()
     const matchId = randomUUID()
     const [hitP, hitO, loadoutP, loadoutO] = await Promise.all([
       diceHitProfile(attackerStats, defenderStats),
