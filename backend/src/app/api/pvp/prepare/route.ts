@@ -6,7 +6,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
-import { BOT_TICKET_SECRET_MISSING, createBotBattleTicketId } from '@/lib/game/bot-ticket'
+import { BOT_TICKET_SECRET_MISSING, createBotBattleTicketId, deterministicBattleSeed } from '@/lib/game/bot-ticket'
 // HP regen intentionally NOT used in Arena — players must use potions
 import {
   getStaminaConfig,
@@ -180,12 +180,10 @@ export async function POST(req: NextRequest) {
 
     const playerStats = await loadCombatCharacter(character_id)
 
-    const totalFights = attacker.pvpRating !== undefined
-      ? await prisma.character.findUnique({
-          where: { id: character_id },
-          select: { pvpWins: true, pvpLosses: true },
-        }).then(c => (c?.pvpWins ?? 0) + (c?.pvpLosses ?? 0))
-      : 0
+    const totalFights = await prisma.character.findUnique({
+      where: { id: character_id },
+      select: { pvpWins: true, pvpLosses: true },
+    }).then(c => (c?.pvpWins ?? 0) + (c?.pvpLosses ?? 0))
 
     const enemyStats = isBotFight
       ? generateBotCombatStats(resolvedOpponentId, playerStats, totalFights)
@@ -193,27 +191,52 @@ export async function POST(req: NextRequest) {
 
     // Generate a server-issued battle ticket so /resolve cannot be replayed or forged.
     // Bot fights skip the DB ticket (bot IDs have no FK target) and use a hash instead.
-    const battleSeed = (Math.random() * 0x7FFFFFFF) | 0
+    // Same fight for the same attacker, opponent and stance until one is
+    // recorded — see deterministicBattleSeed. Asking again cannot reroll it.
+    const stanceKey = JSON.stringify(playerStats.combatStance ?? null)
+    let battleSeed =
+      deterministicBattleSeed(character_id, resolvedOpponentId, totalFights, stanceKey)
+      ?? ((Math.random() * 0x7FFFFFFF) | 0)
     let battleTicketId: string
 
     if (isBotFight) {
-      // Lightweight ticket for bot fights: hash(characterId + botId + seed + secret)
-      battleTicketId = createBotBattleTicketId(character_id, resolvedOpponentId, battleSeed)
+      // Lightweight ticket for bot fights: a hash bound to the fight counter.
+      battleTicketId = createBotBattleTicketId(character_id, resolvedOpponentId, battleSeed, totalFights)
     } else {
-      const battleTicket = await prisma.pvpBattleTicket.create({
-        data: {
-          characterId: character_id,
-          opponentId: resolvedOpponentId,
-          revengeId: revenge_id ?? null,
-          battleSeed,
-          // Lock the attacker's stance to the ticket — see the schema note.
-          ...(playerStats.combatStance
-            ? { attackerStance: playerStats.combatStance as Prisma.InputJsonValue }
-            : {}),
-          expiresAt: new Date(Date.now() + BATTLE_TICKET_TTL_MS),
-        },
+      const expiresAt = new Date(Date.now() + BATTLE_TICKET_TTL_MS)
+      // (characterId, battleSeed) is unique: a repeat /prepare reuses the
+      // open ticket for this seed instead of creating a second one.
+      const existing = await prisma.pvpBattleTicket.findUnique({
+        where: { characterId_battleSeed: { characterId: character_id, battleSeed } },
+        select: { id: true, consumedAt: true },
       })
-      battleTicketId = battleTicket.id
+      if (existing && !existing.consumedAt) {
+        await prisma.pvpBattleTicket.update({
+          where: { id: existing.id },
+          data: { expiresAt, revengeId: revenge_id ?? null },
+        })
+        battleTicketId = existing.id
+      } else {
+        if (existing) {
+          // The seed was already fought but the counter did not move (should
+          // not happen): fall back to a fresh random seed.
+          battleSeed = (Math.random() * 0x7FFFFFFF) | 0
+        }
+        const battleTicket = await prisma.pvpBattleTicket.create({
+          data: {
+            characterId: character_id,
+            opponentId: resolvedOpponentId,
+            revengeId: revenge_id ?? null,
+            battleSeed,
+            // Lock the attacker's stance to the ticket — see the schema note.
+            ...(playerStats.combatStance
+              ? { attackerStance: playerStats.combatStance as Prisma.InputJsonValue }
+              : {}),
+            expiresAt,
+          },
+        })
+        battleTicketId = battleTicket.id
+      }
     }
 
     // Serialize skills for client

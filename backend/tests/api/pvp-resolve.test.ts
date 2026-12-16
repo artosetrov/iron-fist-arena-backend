@@ -199,6 +199,7 @@ import { POST } from '@/app/api/pvp/resolve/route'
 
 type PvpResolveTx = {
   $queryRawUnsafe: ReturnType<typeof vi.fn>
+  $executeRaw: ReturnType<typeof vi.fn>
   character: {
     update: ReturnType<typeof vi.fn>
   }
@@ -274,6 +275,7 @@ function createPvpResolveTx(
   }
 
   return {
+    $executeRaw: vi.fn(async () => 1),
     $queryRawUnsafe: vi.fn(async (sql: string) => {
       if (sql.includes('pvp_battle_tickets')) {
         return [
@@ -612,7 +614,7 @@ describe('POST /api/pvp/resolve', () => {
 
     expect(response.status).toBe(400)
     await expect(response.json()).resolves.toMatchObject({
-      error: 'Invalid bot battle ticket.',
+      error: 'Invalid or already used bot battle ticket.',
     })
     expect(mockLoadCombatCharacter).not.toHaveBeenCalled()
     expect(prismaMock.$transaction).not.toHaveBeenCalled()

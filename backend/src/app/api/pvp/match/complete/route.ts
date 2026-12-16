@@ -444,7 +444,6 @@ export async function POST(req: NextRequest) {
     const defenderUpdate: Record<string, unknown> = {
       currentHp: defenderFinalHp,
       lastHpUpdate: now,
-      pvpRating: defenderNewRating,
       pvpCalibrationGames: { increment: 1 },
       currentXp: { increment: defenderXpReward },
     }
@@ -529,6 +528,10 @@ export async function POST(req: NextRequest) {
       // PvP-only side-effects on the defender + revenge queue. Bots + dungeon bosses have no DB row.
       if (isPvp && defender) {
         await tx.character.update({ where: { id: defender.id }, data: defenderUpdate })
+        // Rating as a delta under the row: several attackers can hit the same
+        // defender at once, and writing the absolute value read before the
+        // transaction lost all but the last change.
+        await tx.$executeRaw`UPDATE characters SET pvp_rating = GREATEST(0, pvp_rating + ${defenderNewRating - defender.pvpRating}) WHERE id = ${defender.id}`
         await tx.user.update({ where: { id: defender.userId }, data: { gold: { increment: defenderGoldReward } } })
         const expiresAt = new Date(now.getTime() + 72 * 60 * 60 * 1000)
         await tx.revengeQueue.create({

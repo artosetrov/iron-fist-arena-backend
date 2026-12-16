@@ -43,7 +43,7 @@ describe('POST /api/auth/sync-user', () => {
   })
 
   it('returns 409 when the target email belongs to another user', async () => {
-    mockGetAuthUser.mockResolvedValue({ id: 'user-1', app_metadata: { provider: 'google' } })
+    mockGetAuthUser.mockResolvedValue({ id: 'user-1', email: 'taken@example.com', app_metadata: { provider: 'google' } })
     prismaMock.user.findUnique.mockResolvedValue({ id: 'other-user' })
 
     const response = await POST(
@@ -61,7 +61,7 @@ describe('POST /api/auth/sync-user', () => {
   })
 
   it('upserts the local user row when the email is free', async () => {
-    mockGetAuthUser.mockResolvedValue({ id: 'user-1', app_metadata: { provider: 'google' } })
+    mockGetAuthUser.mockResolvedValue({ id: 'user-1', email: 'player@example.com', app_metadata: { provider: 'google' } })
     prismaMock.user.findUnique.mockResolvedValue(null)
     prismaMock.user.upsert.mockResolvedValue({
       id: 'user-1',
@@ -83,7 +83,6 @@ describe('POST /api/auth/sync-user', () => {
         id: 'user-1',
         email: 'player@example.com',
         username: 'player',
-        authProvider: 'google',
       },
     })
     expect(prismaMock.user.upsert).toHaveBeenCalledWith(
@@ -102,5 +101,34 @@ describe('POST /api/auth/sync-user', () => {
         }),
       }),
     )
+  })
+
+  it('takes the email from the signed-in identity, not from the request body', async () => {
+    mockGetAuthUser.mockResolvedValue({ id: 'user-1', email: 'player@example.com', app_metadata: { provider: 'anonymous' } })
+    prismaMock.user.findUnique.mockResolvedValue({ id: 'user-1' })
+
+    await POST(
+      makeNextRequest('http://localhost/api/auth/sync-user', {
+        method: 'POST',
+        body: JSON.stringify({ email: 'victim@example.com', username: 'player' }),
+      }),
+    )
+
+    expect(prismaMock.user.findUnique).not.toHaveBeenCalledWith(
+      expect.objectContaining({ where: { email: 'victim@example.com' } }),
+    )
+  })
+
+  it('refuses an identity without an email', async () => {
+    mockGetAuthUser.mockResolvedValue({ id: 'user-1', app_metadata: { provider: 'anonymous' } })
+
+    const response = await POST(
+      makeNextRequest('http://localhost/api/auth/sync-user', {
+        method: 'POST',
+        body: JSON.stringify({ email: 'victim@example.com', username: 'player' }),
+      }),
+    )
+
+    expect(response.status).toBe(400)
   })
 })

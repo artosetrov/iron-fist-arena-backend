@@ -282,7 +282,6 @@ export async function POST(req: NextRequest) {
     const defenderUpdate: Record<string, unknown> = {
       currentHp: defenderFinalHp,
       lastHpUpdate: now,
-      pvpRating: defenderNewRating,
       pvpCalibrationGames: { increment: 1 },
       currentXp: { increment: defenderXpReward },
     }
@@ -391,6 +390,10 @@ export async function POST(req: NextRequest) {
         where: { id: defender.id },
         data: defenderUpdate,
       })
+      // Rating as a delta under the row: several attackers can hit the same
+      // defender at once, and writing the absolute value read before the
+      // transaction lost all but the last change.
+      await tx.$executeRaw`UPDATE characters SET pvp_rating = GREATEST(0, pvp_rating + ${defenderNewRating - defender.pvpRating}) WHERE id = ${defender.id}`
 
       // Gold rewards on user level (shared wallet)
       await tx.user.update({
@@ -607,6 +610,9 @@ export async function POST(req: NextRequest) {
       if (error.message === 'NOT_ENOUGH_STAMINA') {
         return NextResponse.json({ error: 'Not enough stamina', required: 0 }, { status: 400 })
       }
+      if (error.message === 'BOT_TICKET_USED') {
+        return NextResponse.json({ error: 'Invalid or already used bot battle ticket.' }, { status: 400 })
+      }
       if (error.message === BOT_TICKET_SECRET_MISSING) {
         console.error('pvp resolve bot ticket secret is not configured')
         return NextResponse.json({ error: 'Bot fights are temporarily unavailable.' }, { status: 503 })
@@ -638,13 +644,6 @@ async function resolveBotFight(
   FIRST_WIN_BONUS: Awaited<ReturnType<typeof getFirstWinBonusConfig>>,
   BATTLE_PASS: Awaited<ReturnType<typeof getBattlePassConfig>>,
 ) {
-  // Validate bot ticket hash
-  const expectedTicketId = createBotBattleTicketId(character_id, opponent_id, battle_seed)
-
-  if (battle_ticket_id !== expectedTicketId) {
-    return NextResponse.json({ error: 'Invalid bot battle ticket.' }, { status: 400 })
-  }
-
   // Load attacker
   const attacker = await prisma.character.findUnique({
     where: { id: character_id },
@@ -667,10 +666,17 @@ async function resolveBotFight(
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
+  // The ticket is bound to the fight counter at /prepare time: after any
+  // recorded fight it no longer matches, so a winning seed resolves once.
+  const totalFights = attacker.pvpWins + attacker.pvpLosses
+  const expectedTicketId = createBotBattleTicketId(character_id, opponent_id, battle_seed, totalFights)
+  if (battle_ticket_id !== expectedTicketId) {
+    return NextResponse.json({ error: 'Invalid or already used bot battle ticket.' }, { status: 400 })
+  }
+
   // Run combat against bot
   await initCombatConfig()
   const attackerStats = await loadCombatCharacter(character_id)
-  const totalFights = attacker.pvpWins + attacker.pvpLosses
   const botStats = generateBotCombatStats(opponent_id, attackerStats, totalFights)
 
   const combatResult = await runCombat(attackerStats, botStats, battle_seed)
@@ -748,13 +754,20 @@ async function resolveBotFight(
     const [lockedRow] = await tx.$queryRawUnsafe<Array<{
       id: string; current_stamina: number; max_stamina: number;
       last_stamina_update: Date; free_pvp_today: number; free_pvp_date: Date | null;
+      pvp_wins: number; pvp_losses: number;
     }>>(
-      `SELECT id, current_stamina, max_stamina, last_stamina_update, free_pvp_today, free_pvp_date
+      `SELECT id, current_stamina, max_stamina, last_stamina_update, free_pvp_today, free_pvp_date,
+              pvp_wins, pvp_losses
        FROM characters WHERE id = $1 FOR UPDATE`,
       attacker.id
     )
 
     if (!lockedRow) throw new Error('ATTACKER_NOT_FOUND')
+    // Two parallel resolves of one bot ticket: the second sees the counter
+    // the first one moved.
+    if (lockedRow.pvp_wins + lockedRow.pvp_losses !== totalFights) {
+      throw new Error('BOT_TICKET_USED')
+    }
 
     const lockedStaminaResult = await calculateCurrentStamina(
       lockedRow.current_stamina, lockedRow.max_stamina,

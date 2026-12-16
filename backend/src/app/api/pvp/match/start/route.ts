@@ -14,6 +14,7 @@ import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
 import { randomUUID } from 'crypto'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
+import { forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
 import { createDiceState, publicView, rollRound } from '@/lib/game/dice'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
@@ -156,6 +157,22 @@ export async function POST(req: NextRequest) {
     // defender is synthesized from a generator / dungeon state respectively.
     // Both rows are read in parallel; the checks below run in the same order
     // as before, so error responses are unchanged.
+    // Settle duels this character walked away from before opening a new one
+    // (loss counted, see pvp-forfeit.ts). Scoped to the caller's own
+    // characters; the ownership check below still guards everything else.
+    const owned = await prisma.character.findFirst({
+      where: { id: character_id, userId: user.id },
+      select: { id: true },
+    })
+    if (owned) {
+      try {
+        await forfeitAbandonedMatches(prisma, character_id)
+      } catch (error) {
+        // Never block a new fight on the cleanup; the next start retries it.
+        console.error('pvp match start: forfeit failed', error)
+      }
+    }
+
     const [attacker, defender] = await Promise.all([
       prisma.character.findUnique({ where: { id: character_id }, select }),
       opponentType === 'pvp'

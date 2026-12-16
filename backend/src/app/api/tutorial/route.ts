@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { claimAccountOnce } from '@/lib/game/account-once'
 import { rateLimit } from '@/lib/rate-limit'
 import {
   STARTER_WEAPON_BY_CLASS,
@@ -140,9 +141,10 @@ export async function POST(req: NextRequest) {
         const normalizedReferralCode = normalizeReferralCode(referral_code)
         const referralRecord = await tx.character.findUnique({
           where: { referralCode: normalizedReferralCode },
-          select: { id: true, referralCode: true },
+          select: { id: true, referralCode: true, userId: true },
         })
-        if (referralRecord && referralRecord.id !== character_id) {
+        // Another character of the same account is not a referral.
+        if (referralRecord && referralRecord.id !== character_id && referralRecord.userId !== user.id) {
           const referrerCode = referralRecord.referralCode ?? normalizedReferralCode
           const referralCount = await tx.character.count({
             where: {
@@ -163,8 +165,14 @@ export async function POST(req: NextRequest) {
       }
 
       // Base welcome gold + extra for referred players
-      const baseGold = WELCOME_GIFT.baseGold
-      const extraGold = isReferred ? REFERRAL_BONUS.extraGold : 0
+      // Gold is per account: paid to the account's first character only, so
+      // create → tutorial → delete cannot farm it (see account-once.ts).
+      const baseGold = (await claimAccountOnce(tx, user.id, 'welcomeGold', character_id))
+        ? WELCOME_GIFT.baseGold
+        : 0
+      const extraGold = isReferred && (await claimAccountOnce(tx, user.id, 'referredBonusGold', character_id))
+        ? REFERRAL_BONUS.extraGold
+        : 0
       const totalGold = baseGold + extraGold
 
       // Update character: advance step, add stamina
