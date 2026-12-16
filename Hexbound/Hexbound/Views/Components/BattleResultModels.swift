@@ -228,7 +228,9 @@ struct SpinningRaysView: View {
     let pulseDuration: Double = 3
 
     var body: some View {
-        TimelineView(.animation) { timeline in
+        // 30 fps: a 20 s rotation moves ~0.6° per frame, indistinguishable from
+        // 60 fps, and halves the Canvas redraws behind every reward modal.
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
             let elapsed: Double = timeline.date.timeIntervalSinceReferenceDate
             let rotationRad: Double = (elapsed / rotationDuration).truncatingRemainder(dividingBy: 1.0) * .pi * 2
             let pulse: Double = 0.75 + 0.25 * sin(elapsed / pulseDuration * .pi * 2)

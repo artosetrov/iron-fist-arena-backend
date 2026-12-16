@@ -363,12 +363,6 @@
 		9F93C0B1148B901C08229618 /* pickaxe_hit_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 94B3FF4EBD9246F66D4B6B6B /* pickaxe_hit_3.caf */; };
 		A021218F7D0F65AF1DD006B5 /* ShellGameViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8812C4317B938859A4087AC /* ShellGameViewModel.swift */; };
 
-		A0DB5CCC2F8C0DC800C3EEC2 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = A0DB5CCB2F8C0DC800C3EEC2 /* Algorithms */; };
-		A0DB5CCF2F8C0E3700C3EEC2 /* ArgumentParser in Frameworks */ = {isa = PBXBuildFile; productRef = A0DB5CCE2F8C0E3700C3EEC2 /* ArgumentParser */; };
-		A0DB5CD22F8C0E4900C3EEC2 /* SwiftASN1 in Frameworks */ = {isa = PBXBuildFile; productRef = A0DB5CD12F8C0E4900C3EEC2 /* SwiftASN1 */; };
-		A0DB5CD52F8C0E5900C3EEC2 /* SystemPackage in Frameworks */ = {isa = PBXBuildFile; productRef = A0DB5CD42F8C0E5900C3EEC2 /* SystemPackage */; };
-		A0DB5CD82F8C0E6800C3EEC2 /* AsyncAlgorithms in Frameworks */ = {isa = PBXBuildFile; productRef = A0DB5CD72F8C0E6800C3EEC2 /* AsyncAlgorithms */; };
-		A0DB5CDB2F8C10D800C3EEC2 /* Atomics in Frameworks */ = {isa = PBXBuildFile; productRef = A0DB5CDA2F8C10D800C3EEC2 /* Atomics */; };
 		A0E1F2A3B4C5D6E7F8091A2B /* EmailConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F2A3B4C5D6E7F809A1B2C3 /* EmailConfirmationView.swift */; };
 		A197D004F08DF73AC34CD691 /* AchievementCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 790428D0ACD6FA1C13F6B19C /* AchievementCardView.swift */; };
 		A1B2C3D4E5F60001AABB0001 /* DungeonInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60001AABB0002 /* DungeonInfoSheet.swift */; };
@@ -1221,13 +1215,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A0DB5CCC2F8C0DC800C3EEC2 /* Algorithms in Frameworks */,
-				A0DB5CCF2F8C0E3700C3EEC2 /* ArgumentParser in Frameworks */,
-				A0DB5CD22F8C0E4900C3EEC2 /* SwiftASN1 in Frameworks */,
-				A0DB5CD52F8C0E5900C3EEC2 /* SystemPackage in Frameworks */,
 				GSIG00001BLD00002 /* GoogleSignIn in Frameworks */,
-				A0DB5CD82F8C0E6800C3EEC2 /* AsyncAlgorithms in Frameworks */,
-				A0DB5CDB2F8C10D800C3EEC2 /* Atomics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2263,12 +2251,6 @@
 			packageProductDependencies = (
 				GSIG00001PKG00002 /* GoogleSignIn */,
 				F5F9C5AAC6CF45237B7E267A /* Sentry */,
-				A0DB5CCB2F8C0DC800C3EEC2 /* Algorithms */,
-				A0DB5CCE2F8C0E3700C3EEC2 /* ArgumentParser */,
-				A0DB5CD12F8C0E4900C3EEC2 /* SwiftASN1 */,
-				A0DB5CD42F8C0E5900C3EEC2 /* SystemPackage */,
-				A0DB5CD72F8C0E6800C3EEC2 /* AsyncAlgorithms */,
-				A0DB5CDA2F8C10D800C3EEC2 /* Atomics */,
 			);
 			productName = Hexbound;
 			productReference = ADE51BBD5FCAAC0F04E83401 /* Hexbound.app */;
@@ -2295,12 +2277,6 @@
 			packageReferences = (
 				GSIG00001PKG00001 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				AF1AD85F6CC563315D4CE8A1 /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
-				A0DB5CCA2F8C0DC800C3EEC2 /* XCRemoteSwiftPackageReference "swift-algorithms" */,
-				A0DB5CCD2F8C0E3700C3EEC2 /* XCRemoteSwiftPackageReference "swift-argument-parser" */,
-				A0DB5CD02F8C0E4900C3EEC2 /* XCRemoteSwiftPackageReference "swift-asn1" */,
-				A0DB5CD32F8C0E5900C3EEC2 /* XCRemoteSwiftPackageReference "swift-system" */,
-				A0DB5CD62F8C0E6800C3EEC2 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */,
-				A0DB5CD92F8C10D800C3EEC2 /* XCRemoteSwiftPackageReference "swift-atomics" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9CCC2D362EF031FA188A04BD /* Products */;
@@ -3171,55 +3147,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		A0DB5CCA2F8C0DC800C3EEC2 /* XCRemoteSwiftPackageReference "swift-algorithms" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-algorithms.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.2.1;
-			};
-		};
-		A0DB5CCD2F8C0E3700C3EEC2 /* XCRemoteSwiftPackageReference "swift-argument-parser" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-argument-parser.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.7.1;
-			};
-		};
-		A0DB5CD02F8C0E4900C3EEC2 /* XCRemoteSwiftPackageReference "swift-asn1" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-asn1.git";
-			requirement = {
-				kind = versionRange;
-				maximumVersion = 1.8.0;
-				minimumVersion = 1.6.0;
-			};
-		};
-		A0DB5CD32F8C0E5900C3EEC2 /* XCRemoteSwiftPackageReference "swift-system" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-system.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.6.4;
-			};
-		};
-		A0DB5CD62F8C0E6800C3EEC2 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-async-algorithms.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.1.3;
-			};
-		};
-		A0DB5CD92F8C10D800C3EEC2 /* XCRemoteSwiftPackageReference "swift-atomics" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-atomics.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.3.0;
-			};
-		};
 		GSIG00001PKG00001 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
@@ -3239,36 +3166,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		A0DB5CCB2F8C0DC800C3EEC2 /* Algorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A0DB5CCA2F8C0DC800C3EEC2 /* XCRemoteSwiftPackageReference "swift-algorithms" */;
-			productName = Algorithms;
-		};
-		A0DB5CCE2F8C0E3700C3EEC2 /* ArgumentParser */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A0DB5CCD2F8C0E3700C3EEC2 /* XCRemoteSwiftPackageReference "swift-argument-parser" */;
-			productName = ArgumentParser;
-		};
-		A0DB5CD12F8C0E4900C3EEC2 /* SwiftASN1 */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A0DB5CD02F8C0E4900C3EEC2 /* XCRemoteSwiftPackageReference "swift-asn1" */;
-			productName = SwiftASN1;
-		};
-		A0DB5CD42F8C0E5900C3EEC2 /* SystemPackage */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A0DB5CD32F8C0E5900C3EEC2 /* XCRemoteSwiftPackageReference "swift-system" */;
-			productName = SystemPackage;
-		};
-		A0DB5CD72F8C0E6800C3EEC2 /* AsyncAlgorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A0DB5CD62F8C0E6800C3EEC2 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */;
-			productName = AsyncAlgorithms;
-		};
-		A0DB5CDA2F8C10D800C3EEC2 /* Atomics */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A0DB5CD92F8C10D800C3EEC2 /* XCRemoteSwiftPackageReference "swift-atomics" */;
-			productName = Atomics;
-		};
 		GSIG00001PKG00002 /* GoogleSignIn */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = GSIG00001PKG00001 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;

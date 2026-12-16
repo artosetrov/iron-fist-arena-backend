@@ -1,3 +1,6 @@
+# NOTE: Hexbound.xcodeproj/project.pbxproj is the source of truth and is
+# edited directly. This file is NOT in sync with it (resources such as
+# Resources/Audio are missing here) — do not run xcodegen without updating it.
 name: Hexbound
 options:
   bundleIdPrefix: com.hexbound
@@ -10,9 +13,9 @@ packages:
   GoogleSignIn:
     url: https://github.com/google/GoogleSignIn-iOS
     from: "8.0.0"
-  DotLottie:
-    url: https://github.com/LottieFiles/dotlottie-ios
-    from: "0.14.1"
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    from: "9.0.0"
 
 settings:
   base:
@@ -44,6 +47,6 @@ targets:
         GENERATE_INFOPLIST_FILE: false
     dependencies:
       - package: GoogleSignIn
-      - package: DotLottie
+      - package: Sentry
     info:
       path: Hexbound/Info.plist

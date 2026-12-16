@@ -871,7 +871,8 @@ private struct GateEmbers: View {
     let color: Color
 
     var body: some View {
-        TimelineView(.animation) { timeline in
+        // Slow drifting embers read the same at 30 fps.
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
             Canvas { context, size in
                 let t = timeline.date.timeIntervalSinceReferenceDate
                 for i in 0..<16 {

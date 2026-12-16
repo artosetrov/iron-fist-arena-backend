@@ -520,6 +520,10 @@ private struct MineCoinFountain: View {
     let coinCount: Int
     let gemCount: Int
 
+    /// Set once the last coin has landed, so the timeline stops redrawing an
+    /// empty canvas for as long as the reward stays on screen.
+    @State private var landed = false
+
     private struct Drop {
         let isGem: Bool
         let vx: Double
@@ -555,7 +559,8 @@ private struct MineCoinFountain: View {
 
     var body: some View {
         let drops = self.drops
-        TimelineView(.animation) { timeline in
+        let lastLanding = drops.map { $0.delay + Self.burstTime + $0.flightTime }.max() ?? 0
+        TimelineView(.animation(minimumInterval: nil, paused: landed)) { timeline in
             Canvas { context, _ in
                 let t = timeline.date.timeIntervalSince(start)
                 let coin = context.resolve(Image("icon-gold"))
@@ -599,5 +604,12 @@ private struct MineCoinFountain: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .task(id: start) {
+            landed = false
+            let remaining = lastLanding - Date().timeIntervalSince(start) + 0.1
+            if remaining > 0 { try? await Task.sleep(for: .seconds(remaining)) }
+            guard !Task.isCancelled else { return }
+            landed = true
+        }
     }
 }

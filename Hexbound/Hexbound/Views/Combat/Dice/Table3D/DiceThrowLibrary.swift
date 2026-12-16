@@ -88,6 +88,7 @@ final class DiceThrowLibrary {
     private(set) var throwClips: [DiceThrowClip] = []
     private(set) var hopClips: [DiceThrowClip] = []
     private var loaded = false
+    private var prewarmTask: Task<Void, Never>?
 
     /// Angles / speeds the round throws were baked at (generate.mjs).
     static let maxAngle: Float = 35
@@ -99,6 +100,23 @@ final class DiceThrowLibrary {
 
     /// Parse the dataset now (≈1 MB) instead of on the first throw.
     func warmUp() { load() }
+
+    /// Parse the dataset off the main thread, so entering a fight doesn't pay
+    /// for it. Call early (after boot). If a throw needs the clips before this
+    /// finishes, `load()` still parses synchronously, as before.
+    func prewarm() {
+        guard !loaded, prewarmTask == nil else { return }
+        prewarmTask = Task.detached(priority: .utility) {
+            let parsed = DiceThrowLibrary.parse()
+            await MainActor.run {
+                let library = DiceThrowLibrary.shared
+                guard !library.loaded else { return }
+                library.loaded = true
+                library.throwClips = parsed.throwClips
+                library.hopClips = parsed.hopClips
+            }
+        }
+    }
 
     /// The baked throw closest to a flick. `angle` in degrees from straight
     /// up the table (−Z) toward the right (+X); negative angles mirror a clip.
@@ -127,11 +145,18 @@ final class DiceThrowLibrary {
     private func load() {
         guard !loaded else { return }
         loaded = true
+        let parsed = Self.parse()
+        throwClips = parsed.throwClips
+        hopClips = parsed.hopClips
+    }
+
+    /// Pure parse of the dataset; safe on any thread.
+    private nonisolated static func parse() -> (throwClips: [DiceThrowClip], hopClips: [DiceThrowClip]) {
         guard let asset = NSDataAsset(name: "dice-throws") else {
             #if DEBUG
             print("[DiceThrowLibrary] dice-throws dataset missing")
             #endif
-            return
+            return ([], [])
         }
         do {
             var r = ByteReader(bytes: [UInt8](asset.data))
@@ -147,18 +172,16 @@ final class DiceThrowLibrary {
                 for _ in 0..<count { clips.append(try Self.clip(&r, dieCount: dieCount, fps: fps)) }
                 parsed.append(clips)
             }
-            throwClips = parsed.first ?? []
-            hopClips = parsed.count > 1 ? parsed[1] : []
+            return (parsed.first ?? [], parsed.count > 1 ? parsed[1] : [])
         } catch {
             #if DEBUG
             print("[DiceThrowLibrary] failed to parse: \(error)")
             #endif
-            throwClips = []
-            hopClips = []
+            return ([], [])
         }
     }
 
-    private static func clip(_ r: inout ByteReader, dieCount: Int, fps: Float) throws -> DiceThrowClip {
+    private nonisolated static func clip(_ r: inout ByteReader, dieCount: Int, fps: Float) throws -> DiceThrowClip {
         let angle = try r.f32()
         let speed = try r.f32()
         let frames = try Int(r.u16())

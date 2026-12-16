@@ -21,6 +21,12 @@ final class GameInitService {
         cache.loadHubLayoutFromDisk()
         cache.loadDungeonMapLayoutFromDisk()
 
+        // Fetch the skins catalog alongside game/init rather than after it:
+        // the boot path waits for both anyway, so this saves one round trip.
+        let skinsFetch: Task<[AppearanceSkin]?, Never>? = cache.skins.isEmpty
+            ? Task { await Self.fetchSkins() }
+            : nil
+
         do {
             let response: GameInitResponse = try await APIClient.shared.get(
                 APIEndpoints.gameInit,
@@ -66,11 +72,6 @@ final class GameInitService {
             }
 
             cache.isInitLoaded = true
-
-            // Load skins catalog (fire-and-forget, non-blocking)
-            if cache.skins.isEmpty {
-                await loadSkins()
-            }
         } catch {
             #if DEBUG
             print("[GameInitService] game/init failed: \(error). Falling back to individual loads.")
@@ -79,16 +80,21 @@ final class GameInitService {
             let charService = CharacterService(appState: appState)
             await charService.loadCharacter()
         }
+
+        if let skins = await skinsFetch?.value, cache.skins.isEmpty {
+            cache.cacheSkins(skins)
+        }
     }
 
     // MARK: - Skins Loader
 
-    private func loadSkins() async {
+    /// Non-critical: on failure avatars fall back to the skin key itself.
+    private nonisolated static func fetchSkins() async -> [AppearanceSkin]? {
         do {
             let response: AppearancesResponse = try await APIClient.shared.get(APIEndpoints.appearances)
-            cache.cacheSkins(response.skins)
+            return response.skins
         } catch {
-            // Non-critical — avatar images will show placeholder
+            return nil
         }
     }
 
