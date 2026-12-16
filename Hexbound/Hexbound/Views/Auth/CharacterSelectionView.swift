@@ -1061,7 +1061,7 @@ private struct GatePortalOverlay: View {
             func point(_ phase: Double) -> CGPoint {
                 let rho = radius * 0.85 + (far * (0.45 + 0.55 * h1)) * pow(1 - phase, 1.6)
                 let theta = h1 * 6.283 + phase * 3.2 + s * 0.8
-                return CGPoint(x: center.x + cos(theta) * rho, y: center.y + sin(theta) * rho)
+                return CGPoint(x: center.x + CGFloat(cos(theta)) * CGFloat(rho), y: center.y + CGFloat(sin(theta)) * CGFloat(rho))
             }
             let phase = (s / period + h2).truncatingRemainder(dividingBy: 1)
             let a = point(phase), b = point(max(0, phase - 0.06))
@@ -1084,7 +1084,8 @@ private struct GatePortalOverlay: View {
         let shown = Int(Double(count) * appear)
         for i in 0..<shown {
             let theta = Double(i) / Double(count) * 6.283 - s * 0.9
-            let p = CGPoint(x: center.x + cos(theta) * ringR, y: center.y + sin(theta) * ringR)
+            // theta is Double, ringR CGFloat: convert, or cos/sin are ambiguous.
+            let p = CGPoint(x: center.x + CGFloat(cos(theta)) * ringR, y: center.y + CGFloat(sin(theta)) * ringR)
             var mark = ctx
             mark.opacity = fade * (0.55 + 0.45 * sin(s * 8 + Double(i)))
             mark.translateBy(x: p.x, y: p.y)

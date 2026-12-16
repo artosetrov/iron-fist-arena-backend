@@ -325,7 +325,7 @@ struct UnifiedHeroWidget: View {
                 RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
                     .fill(DarkFantasyTheme.hpBloodTrack)
                 RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(DarkFantasyTheme.hpBlood)
+                    .fill(DarkFantasyTheme.hpBloodFill)
                     .overlay(alignment: .top) {
                         Rectangle()
                             .fill(DarkFantasyTheme.hpBloodHighlight)
