@@ -401,9 +401,7 @@
 		A6E7F8A9B0C1D2E3F4A5B6C8 /* GuestNudgeBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B8C9D0E1F2A3B4C5D6E7F9 /* GuestNudgeBanner.swift */; };
 		A7C9D1E3F5A7B9C1D3E5F7A9 /* OrnamentalStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D0E2F4A6B8C0D2E4F6A8BA /* OrnamentalStyles.swift */; };
 		A916227E1717BEEED8902DB9 /* amb_ominous_rumble.caf in Resources */ = {isa = PBXBuildFile; fileRef = F0D2887DE9EBEA3D73595949 /* amb_ominous_rumble.caf */; };
-		AA1BC0E1F7A24D8E9C3D5A01 /* ArenaCarouselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BC0E1F7A24D8E9C3D5A02 /* ArenaCarouselView.swift */; };
-		AA1BC0E1F7A24D8E9C3D5A03 /* ArenaComparisonSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BC0E1F7A24D8E9C3D5A04 /* ArenaComparisonSheet.swift */; };
-		AA1BC0E1F7A24D8E9C3D5A05 /* ArenaOpponentCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentCard.swift */; };
+		AA1BC0E1F7A24D8E9C3D5A05 /* ArenaOpponentDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentDeck.swift */; };
 		AAA20B5F92A1A7803ABFCB3C /* HexPulseLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA51BA22E1C9E99ECDDDE93F /* HexPulseLoader.swift */; };
 		AB392EFE4F889BCC0C41A3A8 /* dungeon_door_close.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0BB05E1367953E51C8696212 /* dungeon_door_close.caf */; };
 		AC04981FBFE24456A455C363 /* ui_tap.caf in Resources */ = {isa = PBXBuildFile; fileRef = CE48B13717090E0D50A83A9B /* ui_tap.caf */; };
@@ -975,9 +973,7 @@
 		A9606814424887E99EA0D068 /* stray-city.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "stray-city.mp3"; path = "Hexbound/Resources/Audio/BGM/stray-city.mp3"; sourceTree = SOURCE_ROOT; };
 		A9A1090A17C031D04345FBF9 /* war_drums.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = war_drums.caf; sourceTree = "<group>"; };
 		A9F77C1F26D7F3F4A893CD9D /* PvPRank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PvPRank.swift; sourceTree = "<group>"; };
-		AA1BC0E1F7A24D8E9C3D5A02 /* ArenaCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaCarouselView.swift; sourceTree = "<group>"; };
-		AA1BC0E1F7A24D8E9C3D5A04 /* ArenaComparisonSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaComparisonSheet.swift; sourceTree = "<group>"; };
-		AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaOpponentCard.swift; sourceTree = "<group>"; };
+		AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentDeck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaOpponentDeck.swift; sourceTree = "<group>"; };
 		AA710DEA74DE34B17C932FE7 /* hit_critical_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_critical_3.caf; sourceTree = "<group>"; };
 		AB9A6B1D0F6FECA30FCAD7F3 /* Inter-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
 		AC2F4A6B8C9D0E1F2A3B4C51 /* GuildHallAlliesTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuildHallAlliesTab.swift; sourceTree = "<group>"; };
@@ -2165,10 +2161,8 @@
 		F71CB6674D0A8785089D6186 /* Arena */ = {
 			isa = PBXGroup;
 			children = (
-				AA1BC0E1F7A24D8E9C3D5A02 /* ArenaCarouselView.swift */,
-				AA1BC0E1F7A24D8E9C3D5A04 /* ArenaComparisonSheet.swift */,
 				910F65D9F5A816029B1BB05C /* ArenaDetailView.swift */,
-				AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentCard.swift */,
+				AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentDeck.swift */,
 				C268D3E4D32E3822E9F6013B /* ArenaViewModel.swift */,
 				A5495C24F8D2EDB96BF629CD /* OpponentCardView.swift */,
 				689574F6AED50BD6EB0CD419 /* RankUpCeremonyView.swift */,
@@ -2582,11 +2576,9 @@
 				5AC235A0F3A53A8C85479DED /* AppearanceEditorDetailView.swift in Sources */,
 				9121AA92CB9AFC72BF9F1C8C /* AppearanceEditorViewModel.swift in Sources */,
 				4079A47AFB185960DF048074 /* AppearanceSkin.swift in Sources */,
-				AA1BC0E1F7A24D8E9C3D5A01 /* ArenaCarouselView.swift in Sources */,
-				AA1BC0E1F7A24D8E9C3D5A03 /* ArenaComparisonSheet.swift in Sources */,
 				007DA01B4884A35D761A3143 /* ArenaDetailView.swift in Sources */,
 				1F27464EED177725EDC9108F /* RankUpCeremonyView.swift in Sources */,
-				AA1BC0E1F7A24D8E9C3D5A05 /* ArenaOpponentCard.swift in Sources */,
+				AA1BC0E1F7A24D8E9C3D5A05 /* ArenaOpponentDeck.swift in Sources */,
 				23092D3C445756F441D90B22 /* ArenaViewModel.swift in Sources */,
 				0BE3C5E0FAB536974BC44084 /* AudioManager.swift in Sources */,
 				0C2A7F9E1B5D3C8A9E7F4B2D /* AssetManager.swift in Sources */,

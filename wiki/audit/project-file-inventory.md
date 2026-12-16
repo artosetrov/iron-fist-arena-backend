@@ -3554,10 +3554,8 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Achievements/AchievementCardView.swift
 - Hexbound/Hexbound/Views/Achievements/AchievementsDetailView.swift
 - Hexbound/Hexbound/Views/Achievements/AchievementsViewModel.swift
-- Hexbound/Hexbound/Views/Arena/ArenaCarouselView.swift
-- Hexbound/Hexbound/Views/Arena/ArenaComparisonSheet.swift
 - Hexbound/Hexbound/Views/Arena/ArenaDetailView.swift
-- Hexbound/Hexbound/Views/Arena/ArenaOpponentCard.swift
+- Hexbound/Hexbound/Views/Arena/ArenaOpponentDeck.swift
 - Hexbound/Hexbound/Views/Arena/ArenaViewModel.swift
 - Hexbound/Hexbound/Views/Arena/OpponentCardView.swift
 - Hexbound/Hexbound/Views/Arena/RankUpCeremonyView.swift
