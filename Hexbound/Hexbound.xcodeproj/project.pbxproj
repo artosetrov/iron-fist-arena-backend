@@ -539,10 +539,6 @@
 		F20220F2C416CD8228A76FBA /* ToastOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E890783BBDDCD6E2B9EC21D /* ToastOverlayView.swift */; };
 		F3A5B6C7D8E9F0A1B2C3D4E5 /* VictoryParticlesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3A5B6C7D8E9F0A1B2C3D4E6 /* VictoryParticlesView.swift */; };
 		F3B7C8F51876CBBB26EDD022 /* coins_jingle_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 6D7B85F7C51D0A5D284467D3 /* coins_jingle_2.caf */; };
-		F425A4E619F59E4D30700CDE /* DungeonRushDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F47C02A1E8000971C47A7C1 /* DungeonRushDetailView.swift */; };
-		F425A4E619F59E4D30700CDF /* DungeonRushGameOver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F47C02A1E8000971C47A7C2 /* DungeonRushGameOver.swift */; };
-		F425A4E619F59E4D30700CE0 /* DungeonRushRoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F47C02A1E8000971C47A7C3 /* DungeonRushRoomView.swift */; };
-		F425A4E619F59E4D30700CE1 /* DungeonRushStartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F47C02A1E8000971C47A7C4 /* DungeonRushStartView.swift */; };
 		F45C4BA75C8D9A2707CAA811 /* ClaimRewardModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E87AA6F0256AA378D3CBCB6 /* ClaimRewardModalView.swift */; };
 		F645E3687408379B353A6571 /* creature_growl_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9285B369E46D58F89E9DE826 /* creature_growl_3.caf */; };
 		F65BC8C3CB2266B39AEB122C /* combat_dodge_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9AF8ADC51BB174F8BA5545E1 /* combat_dodge_3.caf */; };
@@ -864,10 +860,6 @@
 		7DB6754038AE2D421A3F0C03 /* armor_clink_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = armor_clink_2.caf; sourceTree = "<group>"; };
 		7E06CD0596AD36E563E8E620 /* combat_shield_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = combat_shield_3.caf; sourceTree = "<group>"; };
 		7F3A9E2B41C8D605E1A0B3C8 /* OpponentProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpponentProfile.swift; sourceTree = "<group>"; };
-		7F47C02A1E8000971C47A7C1 /* DungeonRushDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonRushDetailView.swift; sourceTree = "<group>"; };
-		7F47C02A1E8000971C47A7C2 /* DungeonRushGameOver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonRushGameOver.swift; sourceTree = "<group>"; };
-		7F47C02A1E8000971C47A7C3 /* DungeonRushRoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonRushRoomView.swift; sourceTree = "<group>"; };
-		7F47C02A1E8000971C47A7C4 /* DungeonRushStartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonRushStartView.swift; sourceTree = "<group>"; };
 		7fef1d006041a00fbf98fdc7 /* GoldMineTunnelSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldMineTunnelSheet.swift; sourceTree = "<group>"; };
 		80E4997E41611CFBDEC3A73B /* footstep_stone_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = footstep_stone_2.caf; sourceTree = "<group>"; };
 		80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsDetailView.swift; sourceTree = "<group>"; };
@@ -1892,10 +1884,6 @@
 		9A0CA0562496617C205431C0 /* Minigames */ = {
 			isa = PBXGroup;
 			children = (
-				7F47C02A1E8000971C47A7C1 /* DungeonRushDetailView.swift */,
-				7F47C02A1E8000971C47A7C2 /* DungeonRushGameOver.swift */,
-				7F47C02A1E8000971C47A7C3 /* DungeonRushRoomView.swift */,
-				7F47C02A1E8000971C47A7C4 /* DungeonRushStartView.swift */,
 				A84C12D9BFA71769CEBB55D0 /* DungeonRushViewModel.swift */,
 				D35CE70A0000000000000003 /* DescentDetailView.swift */,
 				D35CE70A0000000000000004 /* DescentForkScene.swift */,
@@ -2695,10 +2683,6 @@
 				B7A49363F89E4A8CDB1F9601 /* DungeonRoomViewModel.swift in Sources */,
 				09CF41A0A4D2AB4DC8CCDFF0 /* DungeonTrailView.swift in Sources */,
 				A04A468503C8B2EA04C642F9 /* DungeonTrailConfig.swift in Sources */,
-				F425A4E619F59E4D30700CDE /* DungeonRushDetailView.swift in Sources */,
-				F425A4E619F59E4D30700CDF /* DungeonRushGameOver.swift in Sources */,
-				F425A4E619F59E4D30700CE0 /* DungeonRushRoomView.swift in Sources */,
-				F425A4E619F59E4D30700CE1 /* DungeonRushStartView.swift in Sources */,
 				1DF365585FEF43884C9CDEC0 /* DungeonRushViewModel.swift in Sources */,
 				D35CE70B0000000000000001 /* DescentModels.swift in Sources */,
 				D35CE70B0000000000000002 /* DescentService.swift in Sources */,
