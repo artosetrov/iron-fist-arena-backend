@@ -49,8 +49,25 @@ async function verifyWithSupabase(token: string): Promise<SupabaseAuthUser | nul
   )
 
   const { data: { user }, error } = await supabase.auth.getUser()
-  if (error || !user) return null
-  return user
+  if (error) {
+    // Supabase unreachable or overloaded is not an invalid token. Answering
+    // 401 here made the iOS app refresh, get 401 again and sign the player
+    // out. Throw instead: the route answers 500, which clients retry.
+    const status = (error as { status?: number }).status
+    if (error.name === 'AuthRetryableFetchError' || (typeof status === 'number' && (status >= 500 || status === 429))) {
+      throw new AuthServiceUnavailableError(error.message)
+    }
+    return null
+  }
+  return user ?? null
+}
+
+/** Supabase Auth could not be reached; not a verdict on the token. */
+export class AuthServiceUnavailableError extends Error {
+  constructor(message: string) {
+    super(`Auth service unavailable: ${message}`)
+    this.name = 'AuthServiceUnavailableError'
+  }
 }
 
 async function fetchSupabaseAuthUser(req: NextRequest) {
