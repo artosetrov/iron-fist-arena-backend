@@ -41,6 +41,7 @@ const {
     },
     premiumSubscription: {
       upsert: vi.fn(),
+      findFirst: vi.fn(),
     },
     dailyGemCard: {
       upsert: vi.fn(),
@@ -121,6 +122,7 @@ describe('POST /api/iap/verify-receipt', () => {
     prismaMock.character.updateMany.mockReturnValue({ op: 'character.updateMany' })
     prismaMock.consumableInventory.upsert.mockReturnValue({ op: 'consumableInventory.upsert' })
     prismaMock.premiumSubscription.upsert.mockReturnValue({ op: 'premiumSubscription.upsert' })
+    prismaMock.premiumSubscription.findFirst.mockResolvedValue(null)
     prismaMock.dailyGemCard.upsert.mockReturnValue({ op: 'dailyGemCard.upsert' })
     prismaMock.$transaction.mockResolvedValue([{ id: 'iap-row-1' }])
   })
@@ -416,5 +418,42 @@ describe('POST /api/iap/verify-receipt', () => {
     expect(response.status).toBe(200)
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
+  })
+
+  it('tells the client to finish a transaction Apple will never verify', async () => {
+    mockVerifyAppleTransaction.mockResolvedValue({
+      valid: false,
+      final: true,
+      error: 'Transaction not found in App Store',
+    })
+
+    const response = await redeem('gems_small', 'tx-ghost')
+
+    expect(response.status).toBe(403)
+    await expect(response.json()).resolves.toMatchObject({ code: 'RECEIPT_REJECTED' })
+    expect(prismaMock.$transaction).not.toHaveBeenCalled()
+  })
+
+  it('keeps a transient Apple failure retryable', async () => {
+    mockVerifyAppleTransaction.mockResolvedValue({ valid: false, error: 'Apple API error: 503' })
+
+    const response = await redeem('gems_small', 'tx-later')
+
+    expect(response.status).toBe(403)
+    await expect(response.json()).resolves.toMatchObject({ code: 'VERIFICATION_UNAVAILABLE' })
+  })
+
+  it('does not pay a Premium Pass renewal the Apple webhook already paid', async () => {
+    prismaMock.premiumSubscription.findFirst.mockResolvedValue({ id: 'sub-1' })
+
+    const response = await redeem('premium_pass_monthly', 'tx-renew-2')
+
+    expect(response.status).toBe(409)
+    expect(prismaMock.premiumSubscription.findFirst).toHaveBeenCalledWith({
+      where: { userId: 'user-1', renewalGemsTxId: 'tx-renew-2' },
+      select: { id: true },
+    })
+    expect(mockVerifyAppleTransaction).not.toHaveBeenCalled()
+    expect(prismaMock.$transaction).not.toHaveBeenCalled()
   })
 })

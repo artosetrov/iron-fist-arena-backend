@@ -83,11 +83,30 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // A Premium Pass renewal the Apple webhook paid before it started writing
+    // iap_transactions rows: the subscription row remembers it.
+    const paidByWebhook = await prisma.premiumSubscription.findFirst({
+      where: { userId: user.id, renewalGemsTxId: transaction_id },
+      select: { id: true },
+    })
+    if (paidByWebhook) {
+      return NextResponse.json(
+        { error: 'Transaction already processed' },
+        { status: 409 }
+      )
+    }
+
     // Verify the transaction with Apple's App Store Server API v2
     const appleResult = await verifyAppleTransaction(transaction_id)
     if (!appleResult.valid) {
+      // `final`: Apple said this transaction will never verify (unknown in both
+      // environments, wrong bundle). Tell the client to finish it instead of
+      // replaying it on every launch.
       return NextResponse.json(
-        { error: appleResult.error || 'Apple verification failed', code: 'VERIFICATION_UNAVAILABLE' },
+        {
+          error: appleResult.error || 'Apple verification failed',
+          code: appleResult.final ? 'RECEIPT_REJECTED' : 'VERIFICATION_UNAVAILABLE',
+        },
         { status: 403 }
       )
     }
@@ -238,7 +257,9 @@ export async function POST(req: NextRequest) {
         productId: resolvedProductId,
         transactionId: transaction_id,
         receiptData: receipt_data,
-        gemsAwarded: product.gems,
+        // Everything this receipt credited, so a refund can claw back exactly
+        // that (subscription allotment included).
+        gemsAwarded: product.gems + (product.subscription?.monthlyGems ?? 0),
         status: 'verified',
         verifiedAt: now,
       },
