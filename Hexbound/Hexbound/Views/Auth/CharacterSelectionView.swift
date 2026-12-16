@@ -1084,7 +1084,8 @@ private struct GatePortalOverlay: View {
         let shown = Int(Double(count) * appear)
         for i in 0..<shown {
             let theta = Double(i) / Double(count) * 6.283 - s * 0.9
-            let p = CGPoint(x: center.x + cos(theta) * ringR, y: center.y + sin(theta) * ringR)
+            // theta is Double, ringR CGFloat: convert, or cos/sin are ambiguous.
+            let p = CGPoint(x: center.x + CGFloat(cos(theta)) * ringR, y: center.y + CGFloat(sin(theta)) * ringR)
             var mark = ctx
             mark.opacity = fade * (0.55 + 0.45 * sin(s * 8 + Double(i)))
             mark.translateBy(x: p.x, y: p.y)
