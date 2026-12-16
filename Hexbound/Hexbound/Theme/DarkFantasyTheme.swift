@@ -139,7 +139,7 @@ enum DarkFantasyTheme {
     static let medallionPip = Color(hex: 0xB3312A)           // Unspent stat points dot
     static let medallionChipFill = Color(hex: 0x0E0B08).opacity(0.82) // Resource chip fill
     static let medallionChipBorder = Color(hex: 0x4A3C2C)    // Resource chip border
-    static let hpBlood = Color(hex: 0xB8352B)                // Medallion HP fill
+    static let hpBloodFill = Color(hex: 0xB8352B)            // Medallion HP fill (hpBlood below is the older combat red)
     static let hpBloodHighlight = Color(hex: 0xE0574A)       // Top edge of the HP fill
     static let hpBloodTrack = Color(hex: 0x2A0F0C)           // Empty HP track
     static let bgCardGradientStart = Color(hex: 0x1C1C30)
