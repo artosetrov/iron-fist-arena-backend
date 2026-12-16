@@ -203,7 +203,7 @@ struct TalentsTabView: View {
 
     private var emptyView: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "sparkles")
+            GameGlyph("sparkles")
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(DarkFantasyTheme.textDisabled)

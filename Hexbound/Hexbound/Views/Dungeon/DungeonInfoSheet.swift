@@ -151,7 +151,7 @@ struct DungeonInfoSheet: View {
                     metaChip(icon: "arrow.up.right",
                              text: "Lv. \(dungeon.minLevel)–\(dungeon.maxLevel)",
                              color: themeColor)
-                    metaChip(icon: "bolt.fill",
+                    metaChip(icon: GameIcon.stamina,
                              text: "\(dungeon.energyCost) Energy",
                              color: DarkFantasyTheme.stamina)
                     metaChip(icon: "person.3.fill",
@@ -166,7 +166,7 @@ struct DungeonInfoSheet: View {
 
     private func metaChip(icon: String, text: String, color: Color) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(DarkFantasyTheme.body.weight(.semibold))
             Text(text)
                 .font(DarkFantasyTheme.body.weight(.semibold))
@@ -309,7 +309,7 @@ struct DungeonInfoSheet: View {
                 statTile(
                     value: "\(dungeon.energyCost)",
                     label: "Energy",
-                    icon: "bolt.fill",
+                    icon: GameIcon.stamina,
                     color: DarkFantasyTheme.stamina
                 )
                 statTile(
@@ -325,7 +325,7 @@ struct DungeonInfoSheet: View {
     @ViewBuilder
     private func statTile(value: String, label: String, icon: String, color: Color) -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(DarkFantasyTheme.body.weight(.semibold))
                 .foregroundStyle(color)
 
@@ -419,7 +419,7 @@ struct DungeonInfoSheet: View {
 
             // Energy badge
             VStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "bolt.fill")
+                GameGlyph(GameIcon.stamina)
                     .font(DarkFantasyTheme.body.bold())
                     .foregroundStyle(DarkFantasyTheme.stamina)
                 Text("\(dungeon.energyCost)")
@@ -459,7 +459,7 @@ struct DungeonInfoSheet: View {
                 onEnter?()
             } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "figure.fencing")
+                    GameGlyph("figure.fencing")
                         .font(DarkFantasyTheme.body.weight(.semibold))
                     Text("ENTER DUNGEON")
                         .font(DarkFantasyTheme.cardTitle)

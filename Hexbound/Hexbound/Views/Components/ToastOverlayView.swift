@@ -33,7 +33,7 @@ struct ToastView: View {
                     .fill(toast.type.color.opacity(0.15))
                     .frame(width: 28, height: 28)
 
-                Image(systemName: toast.type.icon)
+                GameGlyph(toast.type.icon)
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(toast.type.color)
             }

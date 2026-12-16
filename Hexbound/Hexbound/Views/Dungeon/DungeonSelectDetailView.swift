@@ -162,7 +162,7 @@ struct DungeonSelectDetailView: View {
             vm.goToShop()
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Image(systemName: "bolt.fill")
+                GameGlyph(GameIcon.stamina)
                     .font(DarkFantasyTheme.body.bold())
                     .foregroundStyle(DarkFantasyTheme.stamina)
                     .accessibilityLabel("Stamina icon")
@@ -295,7 +295,7 @@ struct DungeonSelectDetailView: View {
                     // Energy cost badge
                     if !isLocked {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Image(systemName: "bolt.fill")
+                            GameGlyph(GameIcon.stamina)
                                 .font(DarkFantasyTheme.body.bold())
                             Text("\(dungeon.energyCost)")
                                 .font(DarkFantasyTheme.body)

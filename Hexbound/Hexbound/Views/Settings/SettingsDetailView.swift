@@ -317,7 +317,7 @@ struct SettingsDetailView: View {
                 appState.mainPath.append(AppRoute.hubEditor)
             } label: {
                 HStack {
-                    Image(systemName: "map.fill")
+                    GameGlyph("map.fill")
                         .foregroundStyle(DarkFantasyTheme.gold)
                     Text("Hub Map Editor")
                         .font(DarkFantasyTheme.body)
@@ -335,7 +335,7 @@ struct SettingsDetailView: View {
                 appState.mainPath.append(AppRoute.dungeonMapEditor)
             } label: {
                 HStack {
-                    Image(systemName: "map.fill")
+                    GameGlyph("map.fill")
                         .foregroundStyle(DarkFantasyTheme.gold)
                     Text("Dungeon Map Editor")
                         .font(DarkFantasyTheme.body)

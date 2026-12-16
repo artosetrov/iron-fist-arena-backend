@@ -164,7 +164,7 @@ All stat UI uses gold palette — never per-stat rainbow.
 - **Audio**: lowercase with hyphens: `stray-city.mp3`, `arena-pvp.mp3`
 - **Never**: `Hub bg 3.png`, `Arena : PvP.mp3`, `image 12.png`
 - After renaming, update ALL references: `project.pbxproj`, Swift string literals (`AudioManager.shared.playBGM("...")`)
-- The icon `icon-gold-mine` is in a DIFFERENT casual/cartoon style — do NOT use as art style reference
+- Every `icon-*` asset is pen-and-ink since 2026-11-15 (the casual/cartoon set, `icon-gold-mine` included, was redrawn) — see `docs/08_prompts/ICON_SET_PEN_INK_2026-11-15.md` for the prompt and ingest settings
 
 ## Asset Images: xcassets Imageset (CRITICAL)
 
@@ -325,10 +325,10 @@ Known mappings (add to this list when new ones are found):
 - `die.face.5.fill`, `dice.fill` → `Image("ui-dice")`
 - `gearshape.fill`, `gear` → `Image("icon-settings")`
 - `cart.fill`, `bag.fill` → `Image("icon-shop")`
-- `trophy.fill` → `Image("icon-pvp-rating")` or `Image("icon-leaderboard")` (pick by context)
+- `trophy.fill` → `Image("icon-pvp-rating")` or `Image("icon-leaderboard")` (pick by context); `GameGlyph("trophy.fill")` falls back to the `icon-wins` cup
 - `flag.fill`, `scroll.fill` → `Image("hud-quests")` / `Image("hud-daily-quests")`
 - `person.fill`, `person.2.fill` → use the class crest `CharacterClass.iconAsset` (`icon-mage`/`icon-rogue`/`icon-tank`; warrior → `icon-fights`, there is no `icon-warrior`) or race icon (`race-icon-*`)
-- `sparkles`, `star.fill` (XP) → `Image("icon-xp")`
+- `sparkles`, `star.fill` (XP) → `Image("icon-xp")`; anywhere else `sparkles` means magic or a special effect and `GameGlyph` draws `icon-magic`
 - `chart.line.uptrend.xyaxis` (rating) → `Image("icon-pvp-rating")`; rating up/down → `reward-rating-up` / `reward-rating-down`
 - victory → `Image("icon-wins")`; `xmark.shield.fill` (defeat) → `Image("icon-losses")`
 - `megaphone.fill` (announcement) → `Image("hud-quests")`
@@ -338,6 +338,8 @@ Known mappings (add to this list when new ones are found):
 - Standard chrome no player notices: `xmark` (close buttons — `.closeButton` style), `eye` / `eye.slash` (password visibility toggle), row disclosure `chevron.right`, `checkmark`
 - Temporary placeholders explicitly marked `// TODO: replace with asset`
 - Dev/admin screens (ScreenCatalogView, DevPanel)
+
+**Content glyphs go through `GameGlyph`** (`Theme/GameIcon.swift`), not `Image(systemName:)`. `GameGlyph("bolt.fill")` draws the painted asset from `GameIcon.painted` when there is one and the SF Symbol otherwise; size it with `.font(...)` like a symbol, or `.resizable()` + a frame. Add new symbol → asset pairs to `GameIcon.painted`. Where one symbol means two things, pass the semantic name instead: `GameIcon.stamina` (not `bolt.fill`), `GameIcon.poison`, `GameIcon.shard`. Rank badges (`PvPRank.icon`) stay system glyphs: they tell tiers apart by tint, which painted art ignores.
 
 **Before using `Image(systemName:)` in new code** — check `Hexbound/Resources/Assets.xcassets/` for a matching asset first. If it exists, use it. If it doesn't and the icon is player-facing, flag it for an asset add rather than silently shipping an SF Symbol.
 

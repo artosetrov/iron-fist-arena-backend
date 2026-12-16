@@ -40,7 +40,7 @@ struct LootDetailView: View {
                 imageUrl: item.imageUrl,
                 sfIcon: Self.consumableSFIcon(for: item.consumableType, type: rawType),
                 sfColor: Self.consumableSFColor(for: item.consumableType, type: rawType),
-                fallbackIcon: type?.icon ?? (item.isShard ? "diamond.fill" : "shippingbox"),
+                fallbackIcon: type?.icon ?? (item.isShard ? GameIcon.shard : "shippingbox"),
                 rarityTier: rarity.tier
             )
         }
@@ -119,7 +119,7 @@ struct LootDetailView: View {
                             imageUrl: lootImageUrl,
                             systemIcon: sfIcon,
                             systemIconColor: sfColor,
-                            placeholderIcon: type?.icon ?? (item.isShard ? "diamond.fill" : "shippingbox")
+                            placeholderIcon: type?.icon ?? (item.isShard ? GameIcon.shard : "shippingbox")
                         )
                         .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius - 2))
                     }
@@ -186,7 +186,7 @@ struct LootDetailView: View {
                 if let stats = stats, !stats.isEmpty {
                     VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Image(systemName: "shield.fill")
+                            GameGlyph("shield.fill")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                             Text("STATS")
@@ -220,7 +220,7 @@ struct LootDetailView: View {
 
                 if let effect = specialEffect, !effect.isEmpty {
                     HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: "sparkles")
+                        GameGlyph("sparkles")
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                         Text(effect)
@@ -393,12 +393,12 @@ struct LootDetailView: View {
     // MARK: - Consumable Icon Helpers
 
     static func consumableSFIcon(for consumableType: String?, type: String) -> String? {
-        if type == "shard" { return "diamond.fill" }
+        if type == "shard" { return GameIcon.shard }
         guard type == "consumable" else { return nil }
         let ct = consumableType ?? ""
         if ct.contains("gem_pack") { return "diamond.fill" }
         if ct.contains("health") { return "heart.fill" }
-        if ct.contains("stamina") { return "bolt.fill" }
+        if ct.contains("stamina") { return GameIcon.stamina }
         return "flask.fill"
     }
 

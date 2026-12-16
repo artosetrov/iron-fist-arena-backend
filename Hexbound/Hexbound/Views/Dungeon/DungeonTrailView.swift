@@ -563,7 +563,7 @@ private struct TrailBossNode: View {
     }
 
     private var crown: some View {
-        Image(systemName: "crown.fill")
+        GameGlyph("crown.fill")
             .font(DarkFantasyTheme.body)
             .accessibilityHidden(true)
     }

@@ -210,7 +210,7 @@ extension ItemDetailSheet {
         } label: {
             HStack(spacing: LayoutConstants.space2XS) {
                 if let icon {
-                    Image(systemName: icon)
+                    GameGlyph(icon)
                         .font(DarkFantasyTheme.caption.weight(.semibold))
                         .opacity(0.75)
                 }
@@ -498,7 +498,7 @@ extension ItemDetailSheet {
                 Toggle(isOn: $useProtection) {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Image(systemName: "shield")
+                            GameGlyph("icon-protection-scroll")
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                             Text("Protection Scroll")
                         }

@@ -46,21 +46,21 @@ struct PremiumPurchaseView: View {
     // a Guideline 3.1.2 problem as well as a broken promise — add a row here
     // only once the corresponding server code exists.
     private let features: [PremiumFeature] = [
-        .init(icon: "bolt.fill", title: "+20% XP from arena fights",
+        .init(icon: "icon-xp", title: "+20% XP from arena fights",
               description: "Every PvP win and loss grants 20% more experience.",
-              highlight: true),
+              highlight: true, assetIcon: true),
         .init(icon: "icon-gold", title: "+10% Gold from battles",
               description: "Arena fights, dungeons, Dungeon Rush and duels all pay 10% more gold.",
               highlight: true, assetIcon: true),
-        .init(icon: "shield.lefthalf.filled", title: "5 Free PvP fights per day",
+        .init(icon: "icon-fights", title: "5 Free PvP fights per day",
               description: "Two extra stamina-free arena fights daily (up from 3).",
-              highlight: false),
+              highlight: false, assetIcon: true),
         .init(icon: "icon-gems", title: "300 gems every month",
               description: "Each renewal credits 300 gems to your account on top of every other benefit.",
               highlight: true, assetIcon: true),
-        .init(icon: "gift.fill", title: "+25 gems with your daily login",
+        .init(icon: "hud-gift", title: "+25 gems with your daily login",
               description: "Claim 25 extra gems every day you log in while your pass is active.",
-              highlight: false),
+              highlight: false, assetIcon: true),
     ]
 
     private var isPurchasing: Bool {
@@ -135,7 +135,7 @@ struct PremiumPurchaseView: View {
             }
             ToolbarItem(placement: .principal) {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "crown.fill")
+                    GameGlyph("crown.fill")
                         .foregroundStyle(DarkFantasyTheme.premiumPink)
                         .font(DarkFantasyTheme.body)
                     Text("PREMIUM")
@@ -157,7 +157,7 @@ struct PremiumPurchaseView: View {
                     .fill(DarkFantasyTheme.premiumPink.opacity(0.15))
                     .frame(width: 100, height: 100)
                     .blur(radius: 20)
-                Image(systemName: "crown.fill")
+                GameGlyph("crown.fill")
                     .font(DarkFantasyTheme.cinematicTitle)
                     .foregroundStyle(
                         LinearGradient(
@@ -255,7 +255,7 @@ struct PremiumPurchaseView: View {
                         .frame(height: LayoutConstants.buttonHeightLG)
                 } else {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: "crown.fill")
+                        GameGlyph("crown.fill")
                             .font(DarkFantasyTheme.cardTitle)
                         Text("UNLOCK PREMIUM — \(price)")
                     }
@@ -361,7 +361,7 @@ struct PremiumPurchaseView: View {
                         .fill(DarkFantasyTheme.premiumPink.opacity(0.2))
                         .frame(width: 120, height: 120)
                         .blur(radius: 25)
-                    Image(systemName: "crown.fill")
+                    GameGlyph("crown.fill")
                         .font(DarkFantasyTheme.cinematicTitle)
                         .foregroundStyle(
                             LinearGradient(
@@ -443,7 +443,7 @@ struct PremiumFeatureRow: View {
                         .resizable()
                         .scaledToFit()
                 } else {
-                    Image(systemName: feature.icon)
+                    GameGlyph(feature.icon)
                 }
             }
             .font(DarkFantasyTheme.section)

@@ -143,7 +143,7 @@ struct AchievementCardView: View {
             ZStack {
                 Circle()
                     .fill(iconColor.opacity(0.15))
-                Image(systemName: iconName)
+                GameGlyph(iconName)
                     .font(DarkFantasyTheme.cardTitle.weight(.semibold))
                     .foregroundStyle(iconColor)
             }

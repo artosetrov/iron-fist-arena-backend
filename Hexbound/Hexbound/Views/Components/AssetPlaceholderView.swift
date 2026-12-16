@@ -19,9 +19,16 @@ struct AssetPlaceholderView: View {
                 RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
                     .fill(DarkFantasyTheme.bgTertiary)
 
-                Image(systemName: systemIcon)
-                    .font(.system(size: max(size * iconScale, 11), weight: .medium, design: .rounded))
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                if GameIcon.paintedAsset(for: systemIcon) != nil {
+                    // Painted art reads as the thing itself, so it gets more room than a hint glyph.
+                    GameGlyph(systemIcon)
+                        .resizable()
+                        .frame(width: size * 0.7, height: size * 0.7)
+                } else {
+                    GameGlyph(systemIcon)
+                        .font(.system(size: max(size * iconScale, 11), weight: .medium, design: .rounded))
+                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                }
             }
         }
     }

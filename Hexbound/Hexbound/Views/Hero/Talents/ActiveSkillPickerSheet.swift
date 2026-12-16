@@ -230,7 +230,7 @@ struct ActiveSkillPickerSheet: View {
     private func previewIcon(for slot: ActiveSlot) -> some View {
         switch slot.kind {
         case .talent:
-            Image(systemName: slot.activeActionType?.sfSymbol ?? "sparkles")
+            GameGlyph(slot.activeActionType?.sfSymbol ?? "sparkles")
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(DarkFantasyTheme.gold)
@@ -248,7 +248,7 @@ struct ActiveSkillPickerSheet: View {
                     .scaledToFit()
                     .frame(height: LayoutConstants.iconMD)
             } else {
-                Image(systemName: "cross.vial.fill")
+                GameGlyph("cross.vial.fill")
                     .resizable()
                     .scaledToFit()
                     .foregroundStyle(DarkFantasyTheme.gold)
@@ -289,7 +289,7 @@ struct ActiveSkillPickerSheet: View {
 
     private var emptyTalents: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "sparkles")
+            GameGlyph("sparkles")
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(DarkFantasyTheme.textDisabled)
@@ -375,7 +375,7 @@ struct ActiveSkillPickerSheet: View {
 
     private var emptyPotions: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "cross.vial")
+            GameGlyph("cross.vial")
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(DarkFantasyTheme.textDisabled)

@@ -621,7 +621,7 @@ struct StatusEffect: Identifiable {
         case "bleed": "drop.fill"
         case "burn": "flame.fill"
         case "stun": "bolt.fill"
-        case "poison": "flask.fill"
+        case "poison": GameIcon.poison
         case "freeze": "snowflake"
         default: "exclamationmark.triangle.fill"
         }
@@ -686,7 +686,7 @@ enum DamageTypeStyle {
         switch self {
         case .physical:   "figure.fencing"
         case .magical:    "wand.and.stars"
-        case .poison:     "flask.fill"
+        case .poison:     GameIcon.poison
         case .trueDamage: "bolt.fill"
         case .unknown:    "burst.fill"
         }

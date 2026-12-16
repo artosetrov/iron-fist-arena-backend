@@ -203,7 +203,7 @@ struct TalentDetailSheet: View {
     /// it NULL by design).
     private func effectChip(_ text: String) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "sparkles")
+            GameGlyph("sparkles")
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(DarkFantasyTheme.gold)
@@ -440,7 +440,7 @@ struct TalentDetailSheet: View {
     /// ceiling so the player sees why there's no more rank-up button.
     private var maxRankPill: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "crown.fill")
+            GameGlyph("crown.fill")
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(DarkFantasyTheme.gold)
@@ -546,7 +546,7 @@ struct TalentDetailSheet: View {
         } else {
             Button(action: onEquip) {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "bolt.fill")
+                    GameGlyph("bolt.fill")
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)

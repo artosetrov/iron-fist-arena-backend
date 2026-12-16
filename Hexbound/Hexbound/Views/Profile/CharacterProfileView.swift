@@ -249,7 +249,7 @@ struct CharacterProfileView: View {
                         Image(systemName: "checkmark.circle.fill")
                         Text("Challenge Sent")
                     } else {
-                        Image(systemName: "flame.fill")
+                        GameGlyph("flame.fill")
                         Text("Challenge")
                     }
                 }

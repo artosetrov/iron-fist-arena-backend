@@ -39,7 +39,7 @@ struct CelebrationBannerView: View {
                     .fill(banner.type.color.opacity(iconPulse ? 0.1 : 0.0))
                     .frame(width: 44, height: 44)
 
-                Image(systemName: banner.type.icon)
+                GameGlyph(banner.type.icon)
                     .font(DarkFantasyTheme.cardTitle.bold())
                     .foregroundStyle(banner.type.color)
             }

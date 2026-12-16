@@ -171,7 +171,7 @@ struct BattlePassCard: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
-            Image(systemName: "medal.fill")
+            GameGlyph("medal.fill")
                 .font(DarkFantasyTheme.iconLarge)
                 .foregroundStyle(DarkFantasyTheme.gold)
 

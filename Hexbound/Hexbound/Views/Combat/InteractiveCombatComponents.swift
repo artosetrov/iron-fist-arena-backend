@@ -46,7 +46,7 @@ struct StanceOverlay: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.space2XS) {
-            Image(systemName: kindIcon)
+            GameGlyph(kindIcon)
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(zoneColor)
             Text(labelText)
@@ -200,7 +200,7 @@ struct FighterStatusChip: View {
 
     private func chipItem(icon: String, color: Color, text: String) -> some View {
         HStack(spacing: LayoutConstants.space2XS) {
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(color)
             Text(text)

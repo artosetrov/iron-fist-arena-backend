@@ -110,7 +110,7 @@ struct TutorialStepCard: View {
                     .scaledToFit()
                     .frame(width: 36, height: 36)
             } else {
-                Image(systemName: objective.fallbackIcon)
+                GameGlyph(objective.fallbackIcon)
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(accentColor)
             }

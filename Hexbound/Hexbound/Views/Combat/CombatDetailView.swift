@@ -236,7 +236,7 @@ struct CombatDetailView: View {
             Spacer()
 
             // Pulsing swords icon
-            Image(systemName: GameIcon.battle)
+            GameGlyph(GameIcon.battle)
                 .font(.system(size: 72)) // keep — SF Symbol decorative, no DS token for 72pt
                 .shadow(color: DarkFantasyTheme.goldBright.opacity(0.5), radius: animatePulse ? 20 : 8)
                 .animation(
@@ -421,7 +421,7 @@ struct CombatDetailView: View {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     ForEach(statuses) { status in
                         HStack(spacing: LayoutConstants.space2XS) {
-                            Image(systemName: status.icon)
+                            GameGlyph(status.icon)
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                             Text(status.abbreviation)
                                 .font(DarkFantasyTheme.body.bold())
@@ -528,7 +528,7 @@ struct CombatDetailView: View {
                                     if let label = entry.damageTypeLabel, let color = entry.damageTypeColor {
                                         HStack(spacing: LayoutConstants.space2XS) {
                                             if let icon = entry.damageTypeIcon {
-                                                Image(systemName: icon)
+                                                GameGlyph(icon)
                                                     .font(DarkFantasyTheme.body.weight(.semibold))
                                             }
                                             Text(label)

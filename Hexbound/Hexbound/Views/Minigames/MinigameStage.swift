@@ -233,7 +233,7 @@ struct MinigameBetDock: View {
             SFXManager.shared.play(.uiTap)
             action()
         } label: {
-            Image(systemName: systemName)
+            GameGlyph(systemName)
                 .font(DarkFantasyTheme.cardTitle.weight(.bold))
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .frame(width: 44, height: LayoutConstants.buttonHeightLG)

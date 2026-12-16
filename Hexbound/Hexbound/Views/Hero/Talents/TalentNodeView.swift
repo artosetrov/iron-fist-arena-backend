@@ -218,7 +218,7 @@ struct TalentNodeView: View {
                     .saturation(state == .locked ? 0 : 1)
                     .opacity(state == .locked ? 0.55 : 1)
             } else {
-                Image(systemName: symbolName)
+                GameGlyph(symbolName)
                     .resizable()
                     .scaledToFit()
                     .fontWeight(.semibold)

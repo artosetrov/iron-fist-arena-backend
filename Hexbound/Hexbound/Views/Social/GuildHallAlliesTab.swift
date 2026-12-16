@@ -243,7 +243,7 @@ extension GuildHallDetailView {
 
                     Spacer()
 
-                    Image(systemName: "hourglass")
+                    GameGlyph("hourglass")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                 }

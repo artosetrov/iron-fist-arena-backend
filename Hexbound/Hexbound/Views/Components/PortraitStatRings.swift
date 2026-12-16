@@ -90,7 +90,7 @@ struct PortraitStatRings: View {
         StatRing(
             percentage: clampedStamina,
             gradient: DarkFantasyTheme.staminaGradient,
-            icon: "bolt.fill",
+            icon: GameIcon.stamina,
             iconColor: DarkFantasyTheme.textPrimary,
             diameter: ringSize
         )
@@ -156,7 +156,7 @@ private struct StatRing: View {
                 .padding(lineWidth / 2)
 
             // 4. Centered SF Symbol stat icon
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(.system(size: iconSize, weight: .bold))
                 .foregroundStyle(iconColor)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 2, y: 1)

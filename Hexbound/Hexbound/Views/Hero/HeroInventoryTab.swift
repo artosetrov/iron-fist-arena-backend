@@ -42,7 +42,7 @@ extension HeroDetailView {
         if lowStamina && !hasStaminaPotion {
             lowResourceBanner(
                 icon: "stamina_potion_small",
-                sfFallback: "bolt.fill",
+                sfFallback: GameIcon.stamina,
                 title: "Stamina is low",
                 subtitle: "Buy stamina potions to keep fighting",
                 accentColor: DarkFantasyTheme.stamina,
@@ -71,7 +71,7 @@ extension HeroDetailView {
                         .scaledToFit()
                         .frame(width: 40, height: 40)
                 } else {
-                    Image(systemName: sfFallback)
+                    GameGlyph(sfFallback)
                         .font(DarkFantasyTheme.title)
                         .foregroundStyle(accentColor)
                         .frame(width: 40, height: 40)

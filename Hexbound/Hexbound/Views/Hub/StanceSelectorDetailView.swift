@@ -144,7 +144,7 @@ struct StanceSelectorDetailView: View {
         VStack(spacing: LayoutConstants.spaceSM) {
             // Section header
             HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: roleIcon)
+                GameGlyph(roleIcon)
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(roleColor)
                 Text(title)
@@ -207,7 +207,7 @@ struct StanceSelectorDetailView: View {
     @ViewBuilder
     private func inlineBonusPill(icon: String, label: String, value: Int, color: Color) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(DarkFantasyTheme.body.weight(.semibold))
                 .foregroundStyle(color)
             Text(label)
@@ -232,7 +232,7 @@ struct StanceSelectorDetailView: View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             // Header
             HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "target")
+                GameGlyph("target")
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.gold)
                 Text("ZONE MATCHING")

@@ -290,7 +290,7 @@ final class BattlePassViewModel {
                     name: reward.rewardName,
                     quantity: reward.rewardAmount,
                     imageKey: nil,
-                    fallbackIcon: "bolt.fill",
+                    fallbackIcon: GameIcon.stamina,
                     rarity: .uncommon,
                     rarityColor: DarkFantasyTheme.rarityUncommon
                 )

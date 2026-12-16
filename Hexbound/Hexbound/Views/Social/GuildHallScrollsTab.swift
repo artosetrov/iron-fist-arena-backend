@@ -336,7 +336,7 @@ extension GuildHallDetailView {
             // Friendship status pill
             let friendLabel = friendshipLabel(stats.friendshipStatus)
             HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: friendLabel.icon)
+                GameGlyph(friendLabel.icon)
                     .font(DarkFantasyTheme.caption)
                 Text(friendLabel.text)
                     .font(DarkFantasyTheme.caption)
@@ -352,7 +352,7 @@ extension GuildHallDetailView {
             // PvP stats (only if they've fought)
             if stats.pvp.totalBattles > 0 {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "shield.lefthalf.filled")
+                    GameGlyph(GameIcon.battle)
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -436,7 +436,7 @@ extension GuildHallDetailView {
                 // Quick message: icon + text
                 if let quick = quickMsg {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: quick.icon)
+                        GameGlyph(quick.icon)
                             .font(DarkFantasyTheme.section)
                             .foregroundStyle(isMine ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.gold)
                         Text(msg.content)

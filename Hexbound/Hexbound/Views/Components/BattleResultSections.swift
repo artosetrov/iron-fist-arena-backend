@@ -540,7 +540,7 @@ extension BattleResultCardView {
                 }
             } else if let icon = button.icon {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: icon)
+                    GameGlyph(icon)
                         .font(DarkFantasyTheme.body.bold())
                     Text(button.title)
                 }

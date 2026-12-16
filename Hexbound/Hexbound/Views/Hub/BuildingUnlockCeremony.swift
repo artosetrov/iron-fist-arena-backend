@@ -161,7 +161,7 @@ struct UnlockCeremony: View {
                 .interpolation(.high)
                 .aspectRatio(contentMode: .fit)
         } else {
-            Image(systemName: payload.fallbackIcon)
+            GameGlyph(payload.fallbackIcon)
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(payload.accent)
         }
