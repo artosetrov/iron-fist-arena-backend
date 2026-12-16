@@ -609,6 +609,7 @@
 		6D34FBE6119113305C6C2C4F /* ActiveSkillPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4E925EC05D2C1055DFED0A6 /* ActiveSkillPickerSheet.swift */; };
 		72D9B5705C2CE0880FF65B44 /* ActiveSkillPickerRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E194302E35DA6172282D22 /* ActiveSkillPickerRow.swift */; };
 		A7B1C2D3E4F5061728395A6B /* TalentsSummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C1D2E3F4061728394A5B6C /* TalentsSummaryCard.swift */; };
+		A7E1C0DE00000000000000A2 /* GatePortal.metal in Sources */ = {isa = PBXBuildFile; fileRef = A7E1C0DE00000000000000A1 /* GatePortal.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -1216,6 +1217,7 @@
 		E4E925EC05D2C1055DFED0A6 /* ActiveSkillPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveSkillPickerSheet.swift; sourceTree = "<group>"; };
 		F0E194302E35DA6172282D22 /* ActiveSkillPickerRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveSkillPickerRow.swift; sourceTree = "<group>"; };
 		B7C1D2E3F4061728394A5B6C /* TalentsSummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalentsSummaryCard.swift; sourceTree = "<group>"; };
+		A7E1C0DE00000000000000A1 /* GatePortal.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = GatePortal.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1505,6 +1507,7 @@
 				2FB747C6FDAB2BFE84A10570 /* AuthBackground.swift */,
 				4E1229239D447F7D8DC2DB37 /* AuthView.swift */,
 				F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */,
+				A7E1C0DE00000000000000A1 /* GatePortal.metal */,
 				CSVW0001REF000000000001 /* CharacterSelectionViewModel.swift */,
 				E77652C9FE7EBA66EE8BDC30 /* OnboardingCinematicView.swift */,
 				A1B2C3D4E5F60718A9B0C1D3 /* ForgeClassPanel.swift */,
@@ -2608,6 +2611,7 @@
 				558F8F3C3614A51F648F9622 /* CachedAssetImage.swift in Sources */,
 				d76bd676315957bf3aa6ad1d /* Challenge.swift in Sources */,
 				55ED2F4293172AA050CFC300 /* CharacterSelectionView.swift in Sources */,
+				A7E1C0DE00000000000000A2 /* GatePortal.metal in Sources */,
 				6CD62A87D50EC73FA010F9FA /* OnboardingCinematicView.swift in Sources */,
 				88b74c3356af45f15cf5c792 /* CombatColdOpenView.swift in Sources */,
 				999fc13e5536e530b050602e /* TutorialFightView.swift in Sources */,
