@@ -251,7 +251,7 @@ Signature: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:
 ## Screen Layouts
 
 ### Arena
-Sticky title + tabs (OPPONENTS / REVENGE / HISTORY) above ScrollView. Refresh button pinned bottom (opponents only).
+Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen, not a ScrollView: quest banner + rating strip, then `ArenaOpponentDeck` — a swipe deck of every opponent the server sent (painted `HeroCardTier` frame by the opponent's level, glow + badge by difficulty, win chance from `ArenaOdds`), `ArenaDeckPager`, and a bottom bar STATS + FIGHT. FIGHT attacks the middle card (`vm.deckOpponent`). STATS or a tap on the middle card slides up `ArenaVersusPanel` (no separate comparison sheet). Refresh = trailing toolbar button, fetches a fresh set. REVENGE / HISTORY keep the ScrollView with the hero widget.
 
 ### Guild Hall (Social Hub)
 3 tabs: ALLIES / SCROLLS / DUELS. Route: `AppRoute.guildHall`.
@@ -302,7 +302,7 @@ Any card/banner/widget floating over the map **must use `DarkFantasyTheme.bgSeco
 - If interactive, wrap in `Button` with `.buttonStyle(.plain)`, add `chevron.right`, SFX + haptics on tap
 
 ### Enemy Avatar Mirroring
-In combat, VS, and comparison views, **mirror the enemy avatar horizontally** with `.scaleEffect(x: -1, y: 1)`. Player faces right (default), enemy faces left (mirrored). Applies to: `CombatDetailView`, `ArenaComparisonSheet`.
+In combat, VS, and comparison views, **mirror the enemy avatar horizontally** with `.scaleEffect(x: -1, y: 1)`. Player faces right (default), enemy faces left (mirrored). Applies to: `CombatDetailView`, `ArenaDeckCard`, `ArenaVersusPanel`.
 
 ### Assets vs Emojis
 Replace emojis with game assets when available. Add `assetIcon` computed property to models.

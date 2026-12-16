@@ -5,11 +5,8 @@ struct ArenaDetailView: View {
     @Environment(GameDataCache.self) private var cache
     @State private var vm: ArenaViewModel?
     @State private var refreshRotation: Double = 0
+    @State private var isRefreshingDeck = false
     // confirmation dialog removed — revenge triggers directly
-    // Opponent card refresh animation
-    @State private var opponentCardsVisible = true
-    @State private var opponentCardPhase: RefreshPhase = .idle
-    @State private var cardShineActive = false
     // NPC guide widget state — persisted so guide only shows on first visit
     @AppStorage(AppConstants.udNPCArenaGuideDismissed) private var arenaGuideDismissed = false
     @State private var showArenaGuide = false
@@ -56,60 +53,41 @@ struct ArenaDetailView: View {
                         .padding(.horizontal, LayoutConstants.screenPadding)
                         .padding(.bottom, LayoutConstants.spaceSM)
 
-                        // Scrollable content
-                        ScrollView {
-                            VStack(spacing: LayoutConstants.sectionGap) {
-                                // Active quest banner
-                                ActiveQuestBanner(questTypes: ["pvp_wins"])
-                                    .padding(.horizontal, LayoutConstants.screenPadding)
+                        if vm.selectedTab == 0 {
+                            // Opponents: a fixed screen — deck in the middle,
+                            // STATS + FIGHT pinned to the thumb zone.
+                            opponentsTab(vm)
+                        } else {
+                            ScrollView {
+                                VStack(spacing: LayoutConstants.sectionGap) {
+                                    // Active quest banner
+                                    ActiveQuestBanner(questTypes: ["pvp_wins"])
+                                        .padding(.horizontal, LayoutConstants.screenPadding)
 
-                                // Unified Hero Widget
-                                if let char = appState.currentCharacter {
-                                    UnifiedHeroWidget(
-                                        character: char,
-                                        context: .arena,
-                                        onTap: { appState.mainPath.append(AppRoute.hero) }
-                                    )
-                                    .padding(.horizontal, LayoutConstants.screenPadding)
+                                    // Unified Hero Widget
+                                    if let char = appState.currentCharacter {
+                                        UnifiedHeroWidget(
+                                            character: char,
+                                            context: .arena,
+                                            onTap: { appState.mainPath.append(AppRoute.hero) }
+                                        )
+                                        .padding(.horizontal, LayoutConstants.screenPadding)
+                                    }
+
+                                    // Arena summary strip — rating widget.
+                                    arenaSummarySection(vm)
+
+                                    lowHPBanner
+
+                                    switch vm.selectedTab {
+                                    case 1: revengeTab(vm)
+                                    case 2: historyTab(vm)
+                                    default: EmptyView()
+                                    }
+
+                                    Spacer().frame(height: LayoutConstants.spaceLG)
                                 }
-
-                                // Arena summary strip — rating widget.
-                                arenaSummarySection(vm)
-
-                                // Low HP potion banner — shown when HP < 30%
-                                if let currentChar = appState.currentCharacter,
-                                   LowHPPotionBanner.shouldShow(character: currentChar) {
-                                    LowHPPotionBanner(
-                                        character: currentChar,
-                                        hasHealthPotion: hasHealthPotion,
-                                        onDrinkPotion: {
-                                            Task { await useHealthPotion() }
-                                        },
-                                        onGoToShop: {
-                                            appState.shopInitialTab = 3 // Potions tab
-                                            appState.mainPath.append(AppRoute.shop)
-                                        }
-                                    )
-                                    .padding(.horizontal, LayoutConstants.screenPadding)
-                                    .transition(.opacity.combined(with: .move(edge: .top)))
-                                }
-
-                                // Tab Content
-                                switch vm.selectedTab {
-                                case 0: opponentsTab(vm)
-                                case 1: revengeTab(vm)
-                                case 2: historyTab(vm)
-                                default: EmptyView()
-                                }
-
-                                Spacer().frame(height: LayoutConstants.spaceLG)
                             }
-                        }
-
-                        // Refresh button pinned to bottom
-                        if vm.selectedTab == 0 && !vm.opponents.isEmpty {
-                            refreshButton(vm)
-                                .padding(.bottom, LayoutConstants.spaceSM)
                         }
                     } // VStack
 
@@ -162,23 +140,6 @@ struct ArenaDetailView: View {
                         .transition(.scale.combined(with: .opacity))
                     }
                 } // ZStack
-                .sheet(isPresented: Binding(
-                    get: { vm.showComparison },
-                    set: { vm.showComparison = $0 }
-                )) {
-                    if let opponent = vm.selectedOpponent, let char = vm.character {
-                        ArenaComparisonSheet(
-                            opponent: opponent,
-                            character: char,
-                            isFighting: vm.fightingOpponentId == opponent.id,
-                            canFight: vm.canFight,
-                            staminaCost: vm.staminaCost,
-                            onFight: {
-                                Task { await vm.fight(opponentId: opponent.id) }
-                            }
-                        )
-                    }
-                }
             } else {
                 // Skeleton placeholder — shown only while vm is nil
                 VStack(spacing: 0) {
@@ -217,6 +178,11 @@ struct ArenaDetailView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if let vm, vm.selectedTab == 0, !vm.opponents.isEmpty {
+                    refreshButton(vm)
+                }
             }
         }
         // confirmation dialog removed — revenge triggers directly from button
@@ -382,19 +348,46 @@ struct ArenaDetailView: View {
         }
     }
 
-    // MARK: - Opponents Tab
+    // MARK: - Low HP banner
+
+    @ViewBuilder
+    private var lowHPBanner: some View {
+        if let currentChar = appState.currentCharacter,
+           LowHPPotionBanner.shouldShow(character: currentChar) {
+            LowHPPotionBanner(
+                character: currentChar,
+                hasHealthPotion: hasHealthPotion,
+                onDrinkPotion: {
+                    Task { await useHealthPotion() }
+                },
+                onGoToShop: {
+                    appState.shopInitialTab = 3 // Potions tab
+                    appState.mainPath.append(AppRoute.shop)
+                }
+            )
+            .padding(.horizontal, LayoutConstants.screenPadding)
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
+    }
+
+    // MARK: - Opponents Tab (swipe deck, 2026-12-16)
 
     @ViewBuilder
     private func opponentsTab(_ vm: ArenaViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
+            ActiveQuestBanner(questTypes: ["pvp_wins"])
+                .padding(.horizontal, LayoutConstants.screenPadding)
+            arenaSummarySection(vm)
+            lowHPBanner
+
             if vm.isLoadingOpponents && vm.opponents.isEmpty {
-                // Skeleton loading state
                 HStack(spacing: LayoutConstants.arenaCardGap) {
                     ForEach(0..<2, id: \.self) { _ in
                         SkeletonOpponentCard()
                     }
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding)
+                Spacer(minLength: 0)
             } else if vm.opponents.isEmpty {
                 emptyState(icon: GameIcon.battle, message: "No opponents available.") {
                     Button {
@@ -405,41 +398,124 @@ struct ArenaDetailView: View {
                     .buttonStyle(.secondary)
                     .padding(.horizontal, LayoutConstants.screenPadding)
                 }
-            } else {
-                // Two opponent cards side by side — animated
-                HStack(spacing: LayoutConstants.arenaCardGap) {
-                    ForEach(Array(vm.displayedOpponents.enumerated()), id: \.element.id) { index, opponent in
-                        ArenaOpponentCard(
+                Spacer(minLength: 0)
+            } else if let char = vm.character {
+                ZStack(alignment: .bottom) {
+                    VStack(spacing: LayoutConstants.spaceXS) {
+                        ArenaOpponentDeck(
+                            opponents: vm.opponents,
+                            character: char,
+                            position: deckPosition(vm),
+                            onTapCurrent: { toggleComparison(vm) }
+                        )
+                        .tutorialAnchor(.arenaOpponent)
+                        .animation(MotionConstants.spring, value: vm.deckOpponentId)
+
+                        ArenaDeckPager(opponents: vm.opponents, position: deckPosition(vm))
+                    }
+                    .opacity(isRefreshingDeck ? 0 : 1)
+                    .animation(MotionConstants.snappy, value: isRefreshingDeck)
+
+                    if vm.showComparison, let opponent = vm.deckOpponent {
+                        ArenaVersusPanel(
+                            character: char,
                             opponent: opponent,
-                            playerRating: vm.pvpRating,
-                            playerLevel: vm.playerLevel,
-                            playerAttackPower: vm.character?.attackPower ?? 0,
-                            playerArmor: vm.character?.armor ?? 0,
-                            onTap: { vm.selectOpponent(opponent) }
+                            winChance: ArenaOdds.winChance(char: char, opponent: opponent),
+                            onClose: { toggleComparison(vm) }
                         )
-                        .frame(maxWidth: .infinity)
-                        .opacity(opponentCardsVisible ? 1 : 0)
-                        .offset(y: opponentCardsVisible ? 0 : 12)
-                        .animation(
-                            .spring(response: 0.35, dampingFraction: 0.72)
-                            .delay(opponentCardsVisible ? Double(index) * 0.08 : 0),
-                            value: opponentCardsVisible
-                        )
+                        .padding(.horizontal, LayoutConstants.screenPadding)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
-                .tutorialAnchor(.arenaOpponent)
-                .padding(.horizontal, LayoutConstants.screenPadding)
-                .onAppear {
-                    // Initial entrance animation
-                    if opponentCardPhase == .idle {
-                        opponentCardsVisible = false
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                            opponentCardsVisible = true
-                            opponentCardPhase = .shown
+                .animation(MotionConstants.sheetSpring, value: vm.showComparison)
+                .onChange(of: vm.deckOpponentId) { old, new in
+                    guard old != nil, new != nil else { return }
+                    HapticManager.light()
+                    SFXManager.shared.play(.uiSlide)
+                }
+
+                fightBar(vm)
+                    .padding(.horizontal, LayoutConstants.screenPadding)
+                    .padding(.bottom, LayoutConstants.spaceSM)
+            } else {
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private func deckPosition(_ vm: ArenaViewModel) -> Binding<String?> {
+        Binding(
+            get: { vm.deckOpponentId },
+            set: { vm.deckOpponentId = $0 }
+        )
+    }
+
+    private func toggleComparison(_ vm: ArenaViewModel) {
+        HapticManager.selection()
+        SFXManager.shared.play(.uiTap)
+        vm.toggleComparison()
+    }
+
+    // MARK: - Fight bar
+
+    private func fightBar(_ vm: ArenaViewModel) -> some View {
+        let opponent = vm.deckOpponent
+        let isFighting = opponent.map { vm.fightingOpponentId == $0.id } ?? false
+        return HStack(spacing: LayoutConstants.spaceSM) {
+            Button { toggleComparison(vm) } label: {
+                VStack(spacing: LayoutConstants.space2XS) {
+                    Image(vm.showComparison ? "ui-arrow-down" : "ui-arrow-up")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+                    Text("STATS")
+                        .font(DarkFantasyTheme.buttonLabelCompact)
+                        .tracking(1)
+                        .foregroundStyle(DarkFantasyTheme.gold)
+                }
+                .frame(width: 76, height: LayoutConstants.buttonHeightLG)
+                .background(
+                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadiusLG)
+                        .fill(DarkFantasyTheme.bgSecondary)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadiusLG)
+                        .stroke(vm.showComparison ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle,
+                                lineWidth: 1.5)
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(vm.showComparison ? "Hide stat comparison" : "Compare stats")
+
+            Button {
+                guard let opponent else { return }
+                HapticManager.heavy()
+                Task { await vm.fight(opponentId: opponent.id) }
+            } label: {
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    if isFighting {
+                        HexPulseLoader(.compact)
+                            .tint(.textPrimary)
+                    } else {
+                        Text("FIGHT")
+                        if vm.staminaCost > 0 {
+                            Text("(\(vm.staminaCost) STA)")
+                                .font(DarkFantasyTheme.body)
+                        } else {
+                            Text("FREE")
+                                .font(DarkFantasyTheme.body)
+                                .foregroundStyle(DarkFantasyTheme.goldBright)
+                                .padding(.horizontal, LayoutConstants.spaceSM)
+                                .padding(.vertical, LayoutConstants.space2XS)
+                                .background(DarkFantasyTheme.bgDarkPanel)
+                                .clipShape(Capsule())
                         }
                     }
                 }
             }
+            .buttonStyle(.fight)
+            .disabled(opponent == nil || vm.fightingOpponentId != nil || !vm.canFight)
+            .accessibilityLabel(opponent.map { "Fight \($0.characterName)" } ?? "Fight")
         }
     }
 
@@ -453,42 +529,24 @@ struct ArenaDetailView: View {
             }
             Task { await animatedRefresh(vm) }
         } label: {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "arrow.clockwise")
-                    .rotationEffect(.degrees(refreshRotation))
-                Text("New Opponents")
-            }
+            Image(systemName: "arrow.clockwise")
+                .font(DarkFantasyTheme.iconMedium)
+                .foregroundStyle(DarkFantasyTheme.gold)
+                .rotationEffect(.degrees(refreshRotation))
+                .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)
         }
-        .buttonStyle(.compactPrimary)
-        .disabled(vm.isRefreshing || opponentCardPhase == .animatingOut)
+        .disabled(vm.isRefreshing)
         .accessibilityLabel("Find new opponents")
     }
 
-    /// Animated opponent refresh: cards slide out → data refreshes → cards slide back in.
+    /// New opponents: the deck fades out, a fresh set loads, the deck fades
+    /// back in on the first card.
     private func animatedRefresh(_ vm: ArenaViewModel) async {
-        guard opponentCardPhase != .animatingOut else { return }
-        opponentCardPhase = .animatingOut
-
-        // 1. Animate current cards OUT
-        withAnimation(.easeIn(duration: 0.2)) {
-            opponentCardsVisible = false
-        }
-
-        // 2. Wait for exit animation
-        try? await Task.sleep(nanoseconds: 220_000_000) // 220ms
-
-        // 3. Fetch new opponents
+        guard !isRefreshingDeck else { return }
+        isRefreshingDeck = true
+        try? await Task.sleep(for: .milliseconds(200))
         await vm.refreshOpponents()
-
-        // 4. Small beat before entrance
-        try? await Task.sleep(nanoseconds: 60_000_000) // 60ms
-
-        // 5. Animate new cards IN with stagger
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) {
-            opponentCardsVisible = true
-        }
-
-        opponentCardPhase = .shown
+        isRefreshingDeck = false
     }
 
     // MARK: - Revenge Tab
@@ -696,12 +754,4 @@ struct ArenaDetailView: View {
         }
         .padding(.top, LayoutConstants.spaceXL)
     }
-}
-
-// MARK: - Refresh Animation Phase
-
-private enum RefreshPhase {
-    case idle         // Initial state — first entrance not yet triggered
-    case shown        // Cards are visible
-    case animatingOut // Cards are leaving before refresh
 }

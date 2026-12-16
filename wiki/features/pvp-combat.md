@@ -61,10 +61,8 @@ Async PvP where players queue against like-rated opponents, resolve a multi-roun
 
 #### Arena
 - `Hexbound/Hexbound/Views/Arena/ArenaDetailView.swift` — main arena screen; hero widget, compact PvP rating summary, dedicated stance CTA, opponent/revenge/history tabs
-- `Hexbound/Hexbound/Views/Arena/ArenaCarouselView.swift` — opponent carousel
-- `Hexbound/Hexbound/Views/Arena/ArenaOpponentCard.swift` — single opponent card
+- `Hexbound/Hexbound/Views/Arena/ArenaOpponentDeck.swift` — opponent swipe deck (framed cards, win chance, difficulty), pager, on-demand versus drawer, `ArenaOdds`
 - `Hexbound/Hexbound/Views/Arena/OpponentCardView.swift` — legacy/alternate variant
-- `Hexbound/Hexbound/Views/Arena/ArenaComparisonSheet.swift` — side-by-side stat compare
 - `Hexbound/Hexbound/Views/Arena/RankUpCeremonyView.swift` — rank-up moment
 
 #### Combat

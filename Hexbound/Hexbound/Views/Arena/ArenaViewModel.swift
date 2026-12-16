@@ -16,12 +16,10 @@ final class ArenaViewModel {
     var revengeList: [RevengeEntry] = []
     var history: [MatchHistory] = []
 
-    // Displayed pair (2 opponents shown at a time, refresh cycles through)
-    var displayedOpponents: [Opponent] = []
-    private var displayOffset: Int = 0
-
-    // Comparison sheet
-    var selectedOpponent: Opponent?
+    // Opponent deck (2026-12-16): every opponent the server sent sits in one
+    // swipe deck; `deckOpponentId` is the card in the middle. The stat
+    // comparison is a drawer the player opens on demand.
+    var deckOpponentId: String?
     var showComparison = false
 
     // Loading
@@ -89,25 +87,21 @@ final class ArenaViewModel {
 
     // MARK: - Display helpers
 
-    /// Shows the current pair of opponents based on displayOffset
-    private func updateDisplayedOpponents() {
-        guard !opponents.isEmpty else {
-            displayedOpponents = []
-            return
-        }
-        let start = displayOffset % opponents.count
-        var pair: [Opponent] = []
-        for i in 0..<2 {
-            let idx = (start + i) % opponents.count
-            pair.append(opponents[idx])
-        }
-        displayedOpponents = pair
+    /// The opponent in the middle of the deck (the one FIGHT attacks).
+    var deckOpponent: Opponent? {
+        opponents.first(where: { $0.id == deckOpponentId }) ?? opponents.first
     }
 
-    /// Select opponent — opens comparison sheet
-    func selectOpponent(_ opponent: Opponent) {
-        selectedOpponent = opponent
-        showComparison = true
+    /// Keeps the deck on a card that still exists after the list changes.
+    private func syncDeckPosition() {
+        if deckOpponentId == nil || !opponents.contains(where: { $0.id == deckOpponentId }) {
+            deckOpponentId = opponents.first?.id
+        }
+    }
+
+    func toggleComparison() {
+        guard deckOpponent != nil else { return }
+        showComparison.toggle()
     }
 
     // MARK: - Load Data
@@ -116,7 +110,7 @@ final class ArenaViewModel {
         // Serve cached opponents instantly, then refresh in background
         if let cached = cache.staleOpponents() {
             opponents = cached
-            updateDisplayedOpponents()
+            syncDeckPosition()
         } else {
             isLoadingOpponents = true
         }
@@ -126,7 +120,7 @@ final class ArenaViewModel {
         // wipe (and cache) a list the player is looking at.
         guard !result.isEmpty || opponents.isEmpty else { return }
         opponents = result
-        updateDisplayedOpponents()
+        syncDeckPosition()
         cache.cacheOpponents(result)
 
         // Preload battle data for top opponents so Fight tap is instant
@@ -473,21 +467,15 @@ final class ArenaViewModel {
         guard !isRefreshing else { return }
         isRefreshing = true
 
-        if opponents.count > 2 {
-            // Cycle to next pair from the existing pool
-            displayOffset += 2
-            updateDisplayedOpponents()
-            // Preload battle data for new pair
-            preloadBattleData(for: displayedOpponents)
-        } else {
-            // Not enough opponents cached — fetch fresh from server
-            cache.invalidateOpponents()
-            await battlePreloader.invalidateCache()
-            async let opponentRefresh: Void = loadOpponents()
-            async let charRefresh: Void = characterService.loadCharacter()
-            _ = await (opponentRefresh, charRefresh)
-            displayOffset = 0
-        }
+        // The deck already shows every opponent the server sent, so a refresh
+        // always asks for a fresh set and starts again at the first card.
+        showComparison = false
+        cache.invalidateOpponents()
+        await battlePreloader.invalidateCache()
+        async let opponentRefresh: Void = loadOpponents()
+        async let charRefresh: Void = characterService.loadCharacter()
+        _ = await (opponentRefresh, charRefresh)
+        deckOpponentId = opponents.first?.id
 
         isRefreshing = false
     }
