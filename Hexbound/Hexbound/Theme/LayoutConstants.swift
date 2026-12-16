@@ -188,6 +188,19 @@ enum LayoutConstants {
     static let widgetAvatarRadius: CGFloat = radiusMD      // 8 — rounded square corners
     static let widgetXpRingWidth: CGFloat = 3              // Stroke width for XP border (unique)
 
+    // MARK: - Hub Hero Medallion (2026-12-16)
+
+    static let medallionSize: CGFloat = 88                 // Medallion diameter (unique)
+    static let medallionRingWidth: CGFloat = 6             // XP ring stroke
+    static let medallionShieldWidth: CGFloat = 44          // Level shield under the medallion
+    static let medallionShieldHeight: CGFloat = 30
+    static let medallionShieldOverhang: CGFloat = 14       // How far the shield hangs below the ring
+    static let medallionPipSize: CGFloat = 26              // Stat points dot (min width/height)
+    static let medallionHpBarHeight: CGFloat = 12
+    static let medallionHpBarMaxWidth: CGFloat = 170
+    static let medallionChipHeight: CGFloat = 30           // Gold / gems / stamina chips
+    static let medallionChipIcon: CGFloat = 20
+
     // MARK: - NPC Guide Widget
 
     static let npcAvatarSize: CGFloat = 256                // Full NPC portrait (Figma: NPC Avatar size-[256px])
