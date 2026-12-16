@@ -127,6 +127,21 @@ enum DarkFantasyTheme {
 
     static let xpRing = Color(hex: 0x5DADE2)
     static let xpRingTrack = Color(hex: 0x2A2A4A)
+
+    // MARK: - Hub Hero Medallion (2026-12-16)
+    // Forged-iron medallion header on the hub: XP is the ring, HP a blood-red bar.
+    static let medallionIron = Color(hex: 0x14100C)          // Medallion backplate, level shield fill
+    static let medallionIronTrack = Color(hex: 0x3A2F24)     // Empty part of the XP ring
+    static let medallionRim = Color(hex: 0x6B5840)           // Thin bronze rims, HP bar border
+    static let medallionXp = gold                            // XP ring fill
+    static let medallionParchment = Color(hex: 0xF6E7C4)     // Name and level number
+    static let medallionParchmentDim = Color(hex: 0xC9B48A)  // HP numbers line
+    static let medallionPip = Color(hex: 0xB3312A)           // Unspent stat points dot
+    static let medallionChipFill = Color(hex: 0x0E0B08).opacity(0.82) // Resource chip fill
+    static let medallionChipBorder = Color(hex: 0x4A3C2C)    // Resource chip border
+    static let hpBlood = Color(hex: 0xB8352B)                // Medallion HP fill
+    static let hpBloodHighlight = Color(hex: 0xE0574A)       // Top edge of the HP fill
+    static let hpBloodTrack = Color(hex: 0x2A0F0C)           // Empty HP track
     static let bgCardGradientStart = Color(hex: 0x1C1C30)
     static let bgCardGradientEnd = Color(hex: 0x2A2A40)
     static let bgCardBorder = Color(hex: 0x3A3A55)

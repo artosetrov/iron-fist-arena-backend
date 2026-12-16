@@ -11,6 +11,12 @@ import SwiftUI
 /// │           💰 18,838  💎 151                        │
 /// └───────────────────────────────────────────────────┘
 ///
+/// Layout (hub — medallion, 2026-12-16): no card. A forged-iron medallion whose
+/// ring is the XP bar, the level on a shield under it, a red dot for unspent stat
+/// points; name + blood-red HP bar beside it (HP numbers only when wounded);
+/// gold / gems / stamina as chips on the right. Near a level-up (≥90% XP) the
+/// ring glows instead of the old "READY" text.
+///
 /// Layout (arena / dungeon / hero — unchanged):
 /// ┌───────────────────────────────────────────────────┐
 /// │ [Avatar]  Name                         ⚡ 120/120 │
@@ -27,6 +33,7 @@ struct UnifiedHeroWidget: View {
     @Environment(AppState.self) private var appState
     @State private var lowHPPulse = false
     @State private var statBadgePulse = false
+    @State private var levelReadyPulse = false
 
     enum WidgetContext {
         case hub
@@ -48,6 +55,14 @@ struct UnifiedHeroWidget: View {
     }
 
     var body: some View {
+        if context == .hub {
+            hubMedallionLayout
+        } else {
+            cardLayout
+        }
+    }
+
+    private var cardLayout: some View {
         HStack(spacing: LayoutConstants.widgetGap) {
             // MARK: Left — Avatar with XP Ring + Level Badge
             avatarSection
@@ -125,6 +140,239 @@ struct UnifiedHeroWidget: View {
             statBadgePulse = false
         }
 
+    }
+
+    // MARK: - Hub Medallion Layout (2026-12-16)
+
+    private var isNearLevelUp: Bool { character.xpPercentage >= 0.9 }
+
+    private var hubMedallionLayout: some View {
+        HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
+            Button {
+                onTap?()
+            } label: {
+                medallion
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(character.characterName), level \(character.level)")
+            .accessibilityValue(isNearLevelUp ? "Almost at the next level" : "\(Int(character.xpPercentage * 100)) percent to next level")
+            .accessibilityHint(statPointsAvailable > 0 ? "\(statPointsAvailable) stat points to spend. Opens your hero." : "Opens your hero.")
+
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                Text(character.characterName)
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.medallionParchment)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+
+                medallionHpBar
+
+                if isInjured {
+                    Text("HP \(character.currentHp) / \(character.maxHp)")
+                        .font(DarkFantasyTheme.body)
+                        .monospacedDigit()
+                        .foregroundStyle(isCriticalHP ? DarkFantasyTheme.textDanger : DarkFantasyTheme.medallionParchmentDim)
+                }
+            }
+            .padding(.top, LayoutConstants.spaceSM)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture { onTap?() }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Health \(character.currentHp) of \(character.maxHp)")
+            .accessibilityHint(isInjured ? "Wounded — use a health potion to recover" : "Health at full")
+
+            VStack(alignment: .trailing, spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
+                if showCurrencies {
+                    medallionChip(
+                        icon: "icon-gold",
+                        text: compactAmount(character.gold),
+                        color: DarkFantasyTheme.textGold,
+                        label: "Gold \(formatGold(character.gold))"
+                    )
+                    medallionChip(
+                        icon: "icon-gems",
+                        text: "\(character.gems ?? 0)",
+                        color: DarkFantasyTheme.cyan,
+                        label: "Gems \(character.gems ?? 0)"
+                    )
+                }
+                medallionChip(
+                    icon: "icon-stamina",
+                    text: "\(character.currentStamina)",
+                    color: isStaminaLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina,
+                    label: "Stamina \(character.currentStamina) of \(character.maxStamina)"
+                )
+            }
+        }
+        .animation(MotionConstants.smooth, value: hpPercent)
+        .onAppear {
+            if isNearLevelUp { withAnimation(MotionConstants.pulse) { levelReadyPulse = true } }
+            if isCriticalHP { withAnimation(MotionConstants.pulse) { lowHPPulse = true } }
+        }
+        .onChange(of: isNearLevelUp) { _, near in
+            if near {
+                withAnimation(MotionConstants.pulse) { levelReadyPulse = true }
+            } else {
+                withAnimation(MotionConstants.smooth) { levelReadyPulse = false }
+            }
+        }
+        .onChange(of: isCriticalHP) { _, critical in
+            if critical {
+                withAnimation(MotionConstants.pulse) { lowHPPulse = true }
+            } else {
+                withAnimation(MotionConstants.smooth) { lowHPPulse = false }
+            }
+        }
+        .onDisappear {
+            // NavigationStack keeps the hub alive — stop the loops.
+            levelReadyPulse = false
+            lowHPPulse = false
+        }
+    }
+
+    private var medallion: some View {
+        let size = LayoutConstants.medallionSize
+        let ring = LayoutConstants.medallionRingWidth
+        let ringInset = ring / 2 + 3
+        let portrait = size - (ring + 8) * 2
+
+        return ZStack {
+            Circle()
+                .fill(DarkFantasyTheme.medallionIron)
+
+            Circle()
+                .stroke(DarkFantasyTheme.medallionIronTrack, lineWidth: ring + 2)
+                .padding(ringInset)
+
+            Circle()
+                .trim(from: 0, to: character.xpPercentage)
+                .stroke(
+                    DarkFantasyTheme.medallionXp,
+                    style: StrokeStyle(lineWidth: ring, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+                .padding(ringInset)
+                .animation(.easeInOut(duration: MotionConstants.epic), value: character.xpPercentage)
+
+            Circle()
+                .stroke(DarkFantasyTheme.medallionRim, lineWidth: 1.5)
+
+            AvatarImageView(
+                skinKey: character.avatar,
+                characterClass: character.characterClass,
+                size: portrait,
+                deterministicSeed: character.id
+            )
+            .clipShape(Circle())
+            .overlay(Circle().stroke(DarkFantasyTheme.medallionRim, lineWidth: 1.5))
+
+            if isCriticalHP {
+                Circle()
+                    .fill(DarkFantasyTheme.danger.opacity(lowHPPulse ? 0.3 : 0))
+                    .frame(width: portrait, height: portrait)
+            }
+
+            if isNearLevelUp {
+                Circle()
+                    .stroke(DarkFantasyTheme.goldBright, lineWidth: 2)
+                    .shadow(color: DarkFantasyTheme.goldGlow, radius: 10)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2)
+                    .opacity(levelReadyPulse ? 1 : 0.35)
+            }
+        }
+        .frame(width: size, height: size)
+        .overlay(alignment: .bottom) {
+            levelShield
+                .offset(y: LayoutConstants.medallionShieldOverhang)
+        }
+        .overlay(alignment: .topTrailing) {
+            if statPointsAvailable > 0 {
+                Text("\(statPointsAvailable)")
+                    .font(DarkFantasyTheme.body.bold())
+                    .monospacedDigit()
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .padding(.horizontal, LayoutConstants.spaceXS)
+                    .frame(minWidth: LayoutConstants.medallionPipSize, minHeight: LayoutConstants.medallionPipSize)
+                    .background(Capsule().fill(DarkFantasyTheme.medallionPip))
+                    .overlay(Capsule().stroke(DarkFantasyTheme.medallionParchment, lineWidth: 2))
+                    .offset(x: LayoutConstants.space2XS, y: -LayoutConstants.space2XS)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.bottom, LayoutConstants.medallionShieldOverhang)
+        .compositingGroup()
+    }
+
+    private var levelShield: some View {
+        ZStack {
+            MedallionShieldShape()
+                .fill(DarkFantasyTheme.medallionIron)
+            MedallionShieldShape()
+                .stroke(DarkFantasyTheme.gold, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+            Text("\(character.level)")
+                .font(DarkFantasyTheme.buttonLabelCompact)
+                .monospacedDigit()
+                .foregroundStyle(DarkFantasyTheme.medallionParchment)
+                .offset(y: -LayoutConstants.spaceXS)
+        }
+        .frame(width: LayoutConstants.medallionShieldWidth, height: LayoutConstants.medallionShieldHeight)
+    }
+
+    private var medallionHpBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                    .fill(DarkFantasyTheme.hpBloodTrack)
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                    .fill(DarkFantasyTheme.hpBlood)
+                    .overlay(alignment: .top) {
+                        Rectangle()
+                            .fill(DarkFantasyTheme.hpBloodHighlight)
+                            .frame(height: 3)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusXS))
+                    .frame(width: geo.size.width * max(0, min(hpPercent, 1)))
+            }
+        }
+        .frame(maxWidth: LayoutConstants.medallionHpBarMaxWidth)
+        .frame(height: LayoutConstants.medallionHpBarHeight)
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                .stroke(DarkFantasyTheme.medallionRim, lineWidth: 1)
+        )
+    }
+
+    private func medallionChip(icon: String, text: String, color: Color, label: String) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.medallionChipIcon, height: LayoutConstants.medallionChipIcon)
+            Text(text)
+                .font(DarkFantasyTheme.buttonLabelCompact)
+                .monospacedDigit()
+                .foregroundStyle(color)
+        }
+        .padding(.leading, LayoutConstants.spaceXS + LayoutConstants.space2XS)
+        .padding(.trailing, LayoutConstants.spaceMS)
+        .frame(height: LayoutConstants.medallionChipHeight)
+        .background(Capsule().fill(DarkFantasyTheme.medallionChipFill))
+        .overlay(Capsule().stroke(DarkFantasyTheme.medallionChipBorder, lineWidth: 1))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+
+    /// 28712 → "28.7K", 1_250_000 → "1.2M"; below 10,000 stays exact ("9,840").
+    private func compactAmount(_ n: Int) -> String {
+        switch n {
+        case 1_000_000...:
+            return String(format: "%.1fM", Double(n) / 1_000_000).replacingOccurrences(of: ".0M", with: "M")
+        case 10_000...:
+            return String(format: "%.1fK", Double(n) / 1_000).replacingOccurrences(of: ".0K", with: "K")
+        default:
+            return formatGold(n)
+        }
     }
 
     // MARK: - Avatar Section (fixed 72×72 square with XP Ring + Stat Badge)
@@ -321,6 +569,23 @@ struct UnifiedHeroWidget: View {
     }
 
     // Pills removed — contextual actions now shown via NPC widget
+}
+
+// MARK: - Medallion level shield
+
+/// Flat-topped heater shield the hub medallion hangs its level number on.
+private struct MedallionShieldShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let inset: CGFloat = 1
+        p.move(to: CGPoint(x: rect.minX + inset, y: rect.minY + inset))
+        p.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY + inset))
+        p.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.height * 0.5))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY - inset))
+        p.addLine(to: CGPoint(x: rect.minX + inset, y: rect.height * 0.5))
+        p.closeSubpath()
+        return p
+    }
 }
 
 // MARK: - Preview
