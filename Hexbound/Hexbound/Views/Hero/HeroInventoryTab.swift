@@ -128,7 +128,7 @@ extension HeroDetailView {
         }
 
         if !damagedItems.isEmpty {
-            let totalCost = damagedItems.reduce(0) { $0 + (($1.maxDurability ?? 0) - ($1.durability ?? 0)) * 2 }
+            let totalCost = damagedItems.reduce(0) { $0 + ($1.repairCost ?? 0) }
             let playerGold = char.gold
             let canAfford = playerGold >= totalCost
 

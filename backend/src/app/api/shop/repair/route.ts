@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { repairCost as computeRepairCost } from '@/lib/game/item-balance'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
@@ -51,14 +52,11 @@ export async function POST(req: NextRequest) {
       if (inventoryItem.characterId !== character_id) throw new Error('ITEM_FORBIDDEN')
       if (inventoryItem.durability >= inventoryItem.maxDurability) throw new Error('FULL_DURABILITY')
 
-      // Calculate repair cost: base rate × rarity multiplier
-      // Base: (maxDurability - durability) × 5 gold
-      // Rarity multipliers: common 1.0, uncommon 1.2, rare 1.5, epic 2.0, legendary 3.0
-      const rarityMultipliers: Record<string, number> = {
-        common: 1.0, uncommon: 1.2, rare: 1.5, epic: 2.0, legendary: 3.0,
-      }
-      const rarityMult = rarityMultipliers[inventoryItem.item?.rarity ?? 'common'] ?? 1.0
-      const cost = Math.ceil((inventoryItem.maxDurability - inventoryItem.durability) * 5 * rarityMult)
+      // (maxDurability - durability) × 5 gold × rarity multiplier — see repairCost.
+      const cost = computeRepairCost(
+        inventoryItem.maxDurability - inventoryItem.durability,
+        inventoryItem.item?.rarity,
+      )
 
       if (userRow.gold < cost) throw new Error('NOT_ENOUGH_GOLD')
 

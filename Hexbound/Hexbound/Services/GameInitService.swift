@@ -72,6 +72,21 @@ final class GameInitService {
 
             cache.gameConfig = GameConfig(config: response.config)
             Item.fallbackUpgradeStatBonusPerLevel = response.config.upgradeStatBonusPerLevel
+            if let costs = response.config.upgradeCosts, !costs.isEmpty {
+                Item.upgradeCosts = costs
+            }
+            if let gems = response.config.upgradeProtectionGems {
+                Item.upgradeProtectionGems = gems
+            }
+            if let level = response.config.upgradeDowngradeFrom {
+                Item.upgradeDowngradeFrom = level
+            }
+            if let perPoint = response.config.repairGoldPerPoint {
+                Item.repairGoldPerPoint = perPoint
+            }
+            if let multipliers = response.config.repairRarityMultipliers {
+                Item.repairRarityMultipliers = multipliers
+            }
             // The PvP ladder is server-authored from here on. Keeps its
             // bundled fallback if the payload predates `pvpLadder` or carries
             // a ladder that cannot be rendered.
@@ -281,6 +296,13 @@ private struct GameInitConfigPayload: Decodable {
     let freePvpPerDay: Int
     let upgradeChances: [Int]
     let upgradeStatBonusPerLevel: Int
+    /// Optional: older servers do not send prices; the client then keeps the
+    /// server's default formulas (see the statics on Item).
+    let upgradeCosts: [Int]?
+    let upgradeProtectionGems: Int?
+    let upgradeDowngradeFrom: Int?
+    let repairGoldPerPoint: Int?
+    let repairRarityMultipliers: [String: Double]?
     let maxLevel: Int
     let statPointsPerLevel: Int
     let pvpWinGold: Int

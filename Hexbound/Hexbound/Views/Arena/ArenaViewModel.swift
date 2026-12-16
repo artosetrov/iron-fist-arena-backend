@@ -266,6 +266,15 @@ final class ArenaViewModel {
             // generator instead of a DB row.
             let opponentType: InteractiveOpponentType =
                 opponent.id.hasPrefix("npc_") ? .bot : .pvp
+            // FIGHT is disabled while fightingOpponentId is set. The dice path
+            // never set it, so a fast double tap pushed two battle screens
+            // and started two matches. Hold it through the push transition.
+            guard fightingOpponentId == nil else { return }
+            fightingOpponentId = opponentId
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(800))
+                if self?.fightingOpponentId == opponentId { self?.fightingOpponentId = nil }
+            }
             appState.mainPath.append(AppRoute.interactiveBattle(
                 characterId: char.id,
                 opponentId: opponent.id,
