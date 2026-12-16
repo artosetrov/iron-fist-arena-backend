@@ -37,10 +37,7 @@ actor SupabaseAuthClient {
         request.httpBody = try encoder.encode(SupabaseRefreshTokenRequest(refreshToken: refreshToken))
 
         let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200..<300).contains(httpResponse.statusCode) else {
-            throw APIError.unauthorized
-        }
+        try Self.checkSessionResponse(response)
 
         let payload = try decodeResponse(SupabaseSessionResponse.self, from: data)
         guard let accessToken = payload.accessToken,
@@ -64,10 +61,7 @@ actor SupabaseAuthClient {
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
 
         let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200..<300).contains(httpResponse.statusCode) else {
-            throw APIError.unauthorized
-        }
+        try Self.checkSessionResponse(response)
 
         return try decodeResponse(SupabaseUserResponse.self, from: data)
     }
@@ -90,6 +84,26 @@ actor SupabaseAuthClient {
         guard let httpResponse = response as? HTTPURLResponse,
               (200..<300).contains(httpResponse.statusCode) else {
             throw APIError.clientError(statusCode: 400, message: "Failed to resend confirmation", body: nil)
+        }
+    }
+
+    /// Only 400/401/403 mean Supabase rejected the session. 429 and 5xx are
+    /// temporary and must not be reported as `.unauthorized`, which callers
+    /// treat as "log out and wipe the keychain".
+    private static func checkSessionResponse(_ response: URLResponse) throws {
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw APIError.unknown("Invalid auth response")
+        }
+        switch httpResponse.statusCode {
+        case 200..<300:
+            return
+        case 400, 401, 403:
+            throw APIError.unauthorized
+        default:
+            throw APIError.serverError(
+                statusCode: httpResponse.statusCode,
+                message: "Auth service unavailable"
+            )
         }
     }
 

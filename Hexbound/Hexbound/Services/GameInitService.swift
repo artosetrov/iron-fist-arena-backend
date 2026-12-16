@@ -33,9 +33,21 @@ final class GameInitService {
                 params: ["character_id": charId]
             )
 
-            appState.currentCharacter = response.character
+            // The player may have picked another hero while this was in
+            // flight; a late answer for the old one must not overwrite the
+            // hero or its per-hero caches. Account-wide config still applies.
+            let isCurrentHero = appState.currentCharacter?.id == charId
+            if isCurrentHero {
+                appState.currentCharacter = response.character
+            }
             appState.currentUser = response.user
             StoreKitService.shared.appAccountToken = response.user.flatMap { UUID(uuidString: $0.id) }
+            StoreKitService.shared.onCredited = { [weak appState = appState] in
+                Task { @MainActor in
+                    guard let appState else { return }
+                    await CharacterService(appState: appState).refreshCharacterSilently()
+                }
+            }
             AnalyticsService.shared.currentCharacterId = response.character.id
             AnalyticsService.shared.track(.sessionStart, [
                 "level": .int(response.character.level),
@@ -44,9 +56,11 @@ final class GameInitService {
             // Tie crash reports to the session that produced them — account id
             // only, no email or display name.
             ObservabilityService.setUser(id: response.user?.id)
-            appState.cachedInventory = response.inventoryItems
-            appState.cachedTypedQuests = response.quests
-            appState.cachedDailyLogin = response.dailyLogin
+            if isCurrentHero {
+                appState.cachedInventory = response.inventoryItems
+                appState.cachedTypedQuests = response.quests
+                appState.cachedDailyLogin = response.dailyLogin
+            }
 
             // BUG-53: auto-open the Daily Login modal at most once per local
             // calendar day. Decision happens here — the exact moment we know

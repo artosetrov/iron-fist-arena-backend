@@ -16,6 +16,8 @@ final class CharacterService {
             let response: CharacterEnvelope = try await APIClient.shared.get(
                 APIEndpoints.character(charId)
             )
+            // The player may have switched hero while this was in flight.
+            guard appState.currentCharacter?.id == charId else { return }
             appState.currentCharacter = response.character
             appState.noteAuthoritativeCurrencyWrite()
         } catch {

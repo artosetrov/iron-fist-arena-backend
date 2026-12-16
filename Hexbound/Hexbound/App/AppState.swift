@@ -864,6 +864,11 @@ final class AppState {
         dailyLoginCanClaim = false
         authPath = NavigationPath()
         mainPath = NavigationPath()
+        // A purchase made before the next account's /game/init must not carry
+        // this account's token: the server would refuse it as ACCOUNT_MISMATCH
+        // after Apple has charged.
+        StoreKitService.shared.appAccountToken = nil
+        StoreKitService.shared.onCredited = nil
         KeychainManager.shared.clearAll()
     }
 
@@ -872,6 +877,11 @@ final class AppState {
         case "inventory": cachedInventory = nil
         case "quests": cachedTypedQuests = nil
         case "daily_login": cachedDailyLogin = nil
+        // The hero carries the account wallet: after a purchase the shop
+        // asks for this, and it used to fall through to `default`, so the
+        // player saw the old gem count until the next fight or relaunch.
+        case "character":
+            Task { await CharacterService(appState: self).refreshCharacterSilently() }
         default: break
         }
     }

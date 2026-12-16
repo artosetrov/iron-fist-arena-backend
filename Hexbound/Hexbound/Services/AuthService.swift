@@ -177,6 +177,12 @@ final class AuthService {
 
     // MARK: - Auto Login
 
+    /// True only when Supabase definitively refused the session.
+    private static func isSessionRejected(_ error: Error) -> Bool {
+        if case APIError.unauthorized = error { return true }
+        return false
+    }
+
     func tryAutoLogin() async -> AutoLoginResult {
         // Try refresh token first
         guard let refreshToken = KeychainManager.shared.refreshToken else {
@@ -201,6 +207,12 @@ final class AuthService {
             let characterResult = await loadCharacters()
             return characterResult
         } catch {
+            // Offline, a timeout, a 5xx, or the boot race cancelling us is not
+            // a dead session. Wiping the keychain there logged players out of
+            // good sessions and stranded guests (their account lives only in
+            // these tokens). Keep them; the next launch retries.
+            guard Self.isSessionRejected(error) else { return .noTokens }
+
             // Try validating existing access token
             if let accessToken = KeychainManager.shared.accessToken {
                 do {
@@ -213,6 +225,7 @@ final class AuthService {
                     let characterResult = await loadCharacters()
                     return characterResult
                 } catch {
+                    guard Self.isSessionRejected(error) else { return .noTokens }
                     // Token invalid
                     KeychainManager.shared.clearAll()
                     appState.isGuest = false
