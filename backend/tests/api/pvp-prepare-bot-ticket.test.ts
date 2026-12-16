@@ -224,7 +224,7 @@ describe('POST /api/pvp/prepare bot tickets', () => {
       free_pvp_remaining: 3,
     })
     expect(body.battle_ticket_id).toBe(
-      createBotBattleTicketId('char-1', 'bot-training', body.battle_seed),
+      createBotBattleTicketId('char-1', 'bot-training', body.battle_seed, 0),
     )
 
     vi.restoreAllMocks()

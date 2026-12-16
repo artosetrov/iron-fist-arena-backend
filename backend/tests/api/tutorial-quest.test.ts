@@ -99,6 +99,7 @@ describe('POST /api/tutorial/quest', () => {
 
   it('claims gold and consumable rewards using the canonical consumable type', async () => {
     const tx = {
+      milestoneClaim: { createMany: vi.fn(async () => ({ count: 1 })) },
       character: {
         findUnique: vi.fn(async () => ({ userId: 'user-1' })),
       },
