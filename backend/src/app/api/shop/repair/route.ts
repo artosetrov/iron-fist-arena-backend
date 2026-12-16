@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { repairCost } from '@/lib/game/item-balance'
+import { repairCost as computeRepairCost } from '@/lib/game/item-balance'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
       if (inventoryItem.durability >= inventoryItem.maxDurability) throw new Error('FULL_DURABILITY')
 
       // (maxDurability - durability) × 5 gold × rarity multiplier — see repairCost.
-      const cost = repairCost(
+      const cost = computeRepairCost(
         inventoryItem.maxDurability - inventoryItem.durability,
         inventoryItem.item?.rarity,
       )
