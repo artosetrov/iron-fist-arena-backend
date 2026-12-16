@@ -4,7 +4,7 @@ vi.mock('@/lib/game/live-config', () => ({
   getEloConfig: vi.fn(async () => ({ CALIBRATION_GAMES: 10, K_CALIBRATION: 48, K_DEFAULT: 32, MIN_RATING: 0 })),
 }))
 
-import { forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
+import { FORFEIT_SINCE, forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
 
 function makeDb(matches: unknown[]) {
   const tx = {
@@ -60,5 +60,23 @@ describe('forfeitAbandonedMatches', () => {
 
     expect(await forfeitAbandonedMatches(db, 'char-1')).toBe(0)
     expect(raw.$transaction).not.toHaveBeenCalled()
+  })
+
+  it('settles a duel the attacker finished and lost without calling /complete', async () => {
+    const { db, tx } = makeDb([{
+      id: 'm4', opponentType: 'pvp', player2Id: 'def-1', player2RatingBefore: 1000,
+      interactiveActives: { dice: { finished: true, winner: 'o' } },
+    }])
+
+    expect(await forfeitAbandonedMatches(db, 'char-1')).toBe(1)
+    expect(tx.character.update).toHaveBeenCalled()
+  })
+
+  it('only looks at matches opened after the cutoff', async () => {
+    const { db, raw } = makeDb([])
+    await forfeitAbandonedMatches(db, 'char-1')
+    expect(raw.pvpMatch.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ playedAt: { gte: FORFEIT_SINCE } }),
+    }))
   })
 })

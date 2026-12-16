@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { BOT_TICKET_SECRET_MISSING, createBotBattleTicketId, deterministicBattleSeed } from '@/lib/game/bot-ticket'
+import { BOT_TICKET_SECRET_MISSING, createBotBattleTicketId, deterministicBattleSeed, seedOpponentKey } from '@/lib/game/bot-ticket'
 
 const originalSecret = process.env.BOT_TICKET_SECRET
 
@@ -52,5 +52,18 @@ describe('deterministicBattleSeed', () => {
     delete process.env.BOT_TICKET_SECRET
 
     expect(deterministicBattleSeed('char-1', 'opp-1', 10, 'null')).toBeNull()
+  })
+})
+
+describe('seedOpponentKey', () => {
+  it('maps every id of one bot class to one key, so new bot ids are no new seeds', () => {
+    expect(seedOpponentKey('npc_mage_1_1700000000000')).toBe('npc:mage')
+    expect(seedOpponentKey('npc_mage_7_1800000000000')).toBe('npc:mage')
+    expect(seedOpponentKey('npc_')).toBe('npc:warrior')
+  })
+
+  it('keeps a revenge attack on its own ticket', () => {
+    expect(seedOpponentKey('char-2', 'rev-1')).toBe('char-2:revenge:rev-1')
+    expect(seedOpponentKey('char-2', null)).toBe('char-2')
   })
 })

@@ -8,9 +8,14 @@
 // kept. Before opening a new match we settle the attacker's expired,
 // unfinished duels as losses.
 //
-// Only duels that were NOT played to the end are forfeited. A finished dice
-// duel whose /complete never arrived (network died on the result screen) stays
-// open: /complete can still settle it with the real winner.
+// Settled as a loss: duels not played to the end, and duels the attacker
+// finished and LOST without calling /complete (otherwise skipping /complete
+// was a free escape). A finished duel the attacker WON stays open: /complete
+// can still pay it.
+//
+// Only matches opened after FORFEIT_SINCE count. Before this shipped nothing
+// ever closed abandoned matches, so without the cutoff the first start after
+// the deploy would hand long-standing players a pile of old losses.
 //
 // The defender gains nothing from a forfeit, so this cannot be used to farm
 // rating for a second account.
@@ -18,7 +23,10 @@
 import type { PrismaClient } from '@prisma/client'
 import { getEloConfig } from './live-config'
 
-type DiceSnapshot = { dice?: { finished?: boolean } } | null
+type DiceSnapshot = { dice?: { finished?: boolean; winner?: string | null } } | null
+
+/** Matches opened before this are never forfeited (see above). */
+export const FORFEIT_SINCE = new Date('2026-12-17T00:00:00Z')
 
 export async function forfeitAbandonedMatches(
   db: PrismaClient,
@@ -30,6 +38,7 @@ export async function forfeitAbandonedMatches(
       player1Id: characterId,
       status: 'in_progress',
       interactiveTimeoutAt: { lt: now },
+      playedAt: { gte: FORFEIT_SINCE },
       opponentType: { in: ['pvp', 'bot'] },
     },
     select: {
@@ -39,9 +48,11 @@ export async function forfeitAbandonedMatches(
     orderBy: { playedAt: 'asc' },
     take: 20,
   })
-  const abandoned = stale.filter(
-    (m) => (m.interactiveActives as unknown as DiceSnapshot)?.dice?.finished !== true,
-  )
+  const abandoned = stale.filter((m) => {
+    const dice = (m.interactiveActives as unknown as DiceSnapshot)?.dice
+    if (dice?.finished !== true) return true   // walked away mid-duel
+    return dice.winner === 'o'                 // lost, never called /complete
+  })
   if (abandoned.length === 0) return 0
 
   // Config goes through the global client: read it before any transaction.

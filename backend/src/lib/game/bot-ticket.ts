@@ -39,6 +39,20 @@ export function createBotBattleTicketId(
  *
  * Returns null when no secret is configured (falls back to a random seed).
  */
+/**
+ * What the seed is keyed on for an opponent id. A bot's fight depends only on
+ * its class (the rest of the id is cosmetics and a timestamp), so any
+ * `npc_<class>_*` id maps to the same key: inventing new bot ids no longer
+ * yields new seeds. A revenge attack is a separate ticket, so it gets its own
+ * key and a normal prepare cannot overwrite it.
+ */
+export function seedOpponentKey(opponentId: string, revengeId?: string | null): string {
+  const base = opponentId.startsWith('npc_')
+    ? `npc:${opponentId.slice(4).split('_')[0] || 'warrior'}`
+    : opponentId
+  return revengeId ? `${base}:revenge:${revengeId}` : base
+}
+
 export function deterministicBattleSeed(
   characterId: string,
   opponentId: string,

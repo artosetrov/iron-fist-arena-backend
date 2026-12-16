@@ -6,7 +6,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
-import { BOT_TICKET_SECRET_MISSING, createBotBattleTicketId, deterministicBattleSeed } from '@/lib/game/bot-ticket'
+import { BOT_TICKET_SECRET_MISSING, createBotBattleTicketId, deterministicBattleSeed, seedOpponentKey } from '@/lib/game/bot-ticket'
 // HP regen intentionally NOT used in Arena — players must use potions
 import {
   getStaminaConfig,
@@ -195,7 +195,7 @@ export async function POST(req: NextRequest) {
     // recorded — see deterministicBattleSeed. Asking again cannot reroll it.
     const stanceKey = JSON.stringify(playerStats.combatStance ?? null)
     let battleSeed =
-      deterministicBattleSeed(character_id, resolvedOpponentId, totalFights, stanceKey)
+      deterministicBattleSeed(character_id, seedOpponentKey(resolvedOpponentId, revenge_id), totalFights, stanceKey)
       ?? ((Math.random() * 0x7FFFFFFF) | 0)
     let battleTicketId: string
 
@@ -211,9 +211,10 @@ export async function POST(req: NextRequest) {
         select: { id: true, consumedAt: true },
       })
       if (existing && !existing.consumedAt) {
+        // revenge_id is part of the seed key, so this ticket already carries it.
         await prisma.pvpBattleTicket.update({
           where: { id: existing.id },
-          data: { expiresAt, revengeId: revenge_id ?? null },
+          data: { expiresAt },
         })
         battleTicketId = existing.id
       } else {
@@ -222,8 +223,10 @@ export async function POST(req: NextRequest) {
           // not happen): fall back to a fresh random seed.
           battleSeed = (Math.random() * 0x7FFFFFFF) | 0
         }
-        const battleTicket = await prisma.pvpBattleTicket.create({
-          data: {
+        // Two parallel prepares for the same fight would both try to create
+        // this ticket: the loser of the race reuses the winner's row.
+        await prisma.pvpBattleTicket.createMany({
+          data: [{
             characterId: character_id,
             opponentId: resolvedOpponentId,
             revengeId: revenge_id ?? null,
@@ -233,8 +236,14 @@ export async function POST(req: NextRequest) {
               ? { attackerStance: playerStats.combatStance as Prisma.InputJsonValue }
               : {}),
             expiresAt,
-          },
+          }],
+          skipDuplicates: true,
         })
+        const battleTicket = await prisma.pvpBattleTicket.findUnique({
+          where: { characterId_battleSeed: { characterId: character_id, battleSeed } },
+          select: { id: true },
+        })
+        if (!battleTicket) throw new Error('Battle ticket was not created')
         battleTicketId = battleTicket.id
       }
     }
