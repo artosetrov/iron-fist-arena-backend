@@ -48,6 +48,9 @@ export interface AppleTransactionInfo {
   appAccountToken?: string
 }
 
+/** App Store Server API errorCode for an unknown transaction id. */
+const APPLE_TRANSACTION_ID_NOT_FOUND = 4040010
+
 export interface AppleVerifyResult {
   valid: boolean
   transactionInfo?: AppleTransactionInfo
@@ -325,7 +328,21 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
       console.error(`[Apple IAP] API error ${response.status}: ${errorBody}`)
 
       if (response.status === 404) {
-        return { valid: false, final: true, error: 'Transaction not found in App Store' }
+        // Only Apple's TransactionIdNotFoundError (4040010) is a definitive
+        // "no such purchase". Other 404 codes (e.g. 4040002/4040004/4040006,
+        // retryable) and a body we cannot read stay retryable: finishing a
+        // paid transaction on a transient answer would lose the purchase.
+        let errorCode: number | undefined
+        try {
+          errorCode = (JSON.parse(errorBody) as { errorCode?: number }).errorCode
+        } catch {
+          errorCode = undefined
+        }
+        return {
+          valid: false,
+          final: errorCode === APPLE_TRANSACTION_ID_NOT_FOUND,
+          error: 'Transaction not found in App Store',
+        }
       }
       return { valid: false, error: `Apple API error: ${response.status}` }
     }

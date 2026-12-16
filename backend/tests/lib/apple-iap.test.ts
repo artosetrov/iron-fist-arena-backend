@@ -87,6 +87,15 @@ describe('verifyAppleTransaction', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
+  it('keeps a 404 retryable unless Apple says the transaction id does not exist', async () => {
+    const retryable404 = () => new Response(JSON.stringify({ errorCode: 4040004, errorMessage: 'retryable' }), { status: 404 })
+    fetchMock.mockResolvedValueOnce(retryable404()).mockResolvedValueOnce(retryable404())
+
+    const result = await verifyAppleTransaction('2000000123456789')
+
+    expect(result).toEqual({ valid: false, final: false, error: 'Transaction not found in App Store' })
+  })
+
   it('starts with the sandbox when APPLE_IAP_ENVIRONMENT=sandbox, then asks production', async () => {
     vi.stubEnv('APPLE_IAP_ENVIRONMENT', 'sandbox')
     fetchMock.mockResolvedValueOnce(appleNotFound()).mockResolvedValueOnce(appleFound('Production'))

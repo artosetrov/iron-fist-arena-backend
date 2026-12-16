@@ -87,7 +87,8 @@ interface JWSRenewalInfoDecodedPayload {
  * so the caller falls through to subscription handling.
  *
  * Balances never go below zero: whatever was already spent stays spent, and
- * the shortfall is logged for support. Idempotent: the row flips from
+ * the shortfall is logged for support. A Monthly Gem Card loses the 30 days
+ * the purchase added. Bundle consumables are not taken back. Idempotent: the row flips from
  * 'verified' to 'refunded' exactly once.
  */
 async function revokeOneTimePurchase(transactionId: string): Promise<boolean> {
@@ -119,6 +120,14 @@ async function revokeOneTimePurchase(transactionId: string): Promise<boolean> {
         where: { id: row.userId },
         data: { gems: { decrement: takeGems }, gold: { decrement: takeGold } },
       })
+    }
+    // A refunded Monthly Gem Card stops paying: take back the 30 days it
+    // added (startOrExtendGemCard adds 30 to an active card).
+    if (product?.monthlyGemCard) {
+      await dbTx.$executeRaw`UPDATE daily_gem_cards
+           SET days_remaining = GREATEST(days_remaining - 30, 0),
+               expires_at = expires_at - INTERVAL '30 days'
+         WHERE user_id = ${row.userId}`
     }
     return { takeGems, takeGold }
   })
@@ -199,8 +208,8 @@ export async function POST(req: NextRequest) {
     // `findFirst({ where: { originalTransactionId: undefined } })`, which in
     // Prisma means "no filter" — i.e. it would return, and then mutate, an
     // unrelated player's subscription.
-    if (!tx.originalTransactionId) {
-      console.warn('[apple-webhook] transaction has no originalTransactionId', notificationType)
+    if (!tx.originalTransactionId || !tx.transactionId) {
+      console.warn('[apple-webhook] transaction has no (original)TransactionId', notificationType)
       return NextResponse.json({ ok: true })
     }
 
