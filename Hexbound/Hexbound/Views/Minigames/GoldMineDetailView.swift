@@ -13,6 +13,8 @@ struct GoldMineDetailView: View {
     @State private var openTunnel: MineTunnelTarget?
     /// Bonus round asked for from the sheet — opened once the sheet is gone.
     @State private var bonusAfterSheet: Int?
+    /// 1 Hz shaft ticker, built once instead of on every `body` redraw.
+    private let ticker = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ZStack {
@@ -84,7 +86,7 @@ struct GoldMineDetailView: View {
             if vm == nil { vm = GoldMineViewModel(appState: appState, cache: cache) }
             await vm?.loadStatus()
         }
-        .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { now in
+        .onReceive(ticker) { now in
             vm?.tick(now: now)
         }
     }
