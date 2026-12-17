@@ -222,16 +222,7 @@ struct HubView: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hudHeight = $0 }
             .background(alignment: .top) {
-                LinearGradient(
-                    stops: [
-                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.72), location: 0),
-                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.5), location: 0.4),
-                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.22), location: 0.72),
-                        .init(color: .clear, location: 1),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                DarkFantasyTheme.hudFade
                 .frame(height: hudHeight + LayoutConstants.space2XL)
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)

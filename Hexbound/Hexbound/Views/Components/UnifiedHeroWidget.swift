@@ -1,28 +1,14 @@
 import SwiftUI
 
-/// Unified hero widget replacing HubCharacterCard, StaminaBarView header, and currency displays.
-/// Adapts layout and actions based on context (Hub, Arena, Dungeon, Hero).
+/// The hero header: one forged-iron medallion layout in every context
+/// (hub, arena, dungeon, hero) since 2026-12-17.
 ///
-/// Layout (hub — CRIT-03 fix, 2026-04-10):
-/// ┌───────────────────────────────────────────────────┐
-/// │ [Avatar]  Name                         ⚡ 120/120 │
-/// │ [Lv.14]  ████████ LEVEL 14 · 420/800 XP ████████ │  ← primary progress
-/// │           [HP 820/1030  (only when injured)]      │  ← reserved space
-/// │           💰 18,838  💎 151                        │
-/// └───────────────────────────────────────────────────┘
-///
-/// Layout (hub — medallion, 2026-12-16): no card. A forged-iron medallion whose
-/// ring is the XP bar, the level on a shield under it, a red dot for unspent stat
-/// points; name + blood-red HP bar beside it (HP numbers only when wounded);
-/// gold / gems / stamina as chips on the right. Near a level-up (≥90% XP) the
-/// ring glows instead of the old "READY" text.
-///
-/// Layout (arena / dungeon / hero — unchanged):
-/// ┌───────────────────────────────────────────────────┐
-/// │ [Avatar]  Name                         ⚡ 120/120 │
-/// │ [Lv.14]  ████████████ HP 1,030/1,030 ████████████ │
-/// │           💰 18,838  💎 151                        │
-/// └───────────────────────────────────────────────────┘
+/// The portrait sits in a medallion whose ring is the XP bar, the level on a
+/// shield under it, a red dot for unspent stat points; name + blood-red HP bar
+/// beside it (HP numbers only when wounded); gold / gems / stamina as chips on
+/// the right (gems on hub and hero only, as before). Near a level-up (≥90% XP)
+/// the ring glows. No card: on the hub the HUD's own fade sits behind it, in the
+/// other contexts the widget draws the same `DarkFantasyTheme.hudFade` itself.
 @MainActor
 struct UnifiedHeroWidget: View {
     let character: Character
@@ -32,7 +18,6 @@ struct UnifiedHeroWidget: View {
 
     @Environment(AppState.self) private var appState
     @State private var lowHPPulse = false
-    @State private var statBadgePulse = false
     @State private var levelReadyPulse = false
 
     enum WidgetContext {
@@ -56,90 +41,18 @@ struct UnifiedHeroWidget: View {
 
     var body: some View {
         if context == .hub {
+            // HubView draws the fade behind the whole HUD.
             hubMedallionLayout
         } else {
-            cardLayout
-        }
-    }
-
-    private var cardLayout: some View {
-        HStack(spacing: LayoutConstants.widgetGap) {
-            // MARK: Left — Avatar with XP Ring + Level Badge
-            avatarSection
-
-            // MARK: Right — Name, HP bar, Resources
-            VStack(alignment: .leading, spacing: LayoutConstants.widgetRowGap) {
-                // Row 1: Name + Stamina
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Text(character.characterName)
-                        .font(DarkFantasyTheme.section)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        .lineLimit(1)
-
-                    Spacer(minLength: 0)
-
-                    staminaInlineView
+            hubMedallionLayout
+                .background {
+                    DarkFantasyTheme.hudFade
+                        .padding(.horizontal, -LayoutConstants.screenPadding)
+                        .padding(.top, -LayoutConstants.spaceMD)
+                        .padding(.bottom, -LayoutConstants.space2XL)
+                        .allowsHitTesting(false)
                 }
-
-                // Row 2: Primary progress bar
-                // - Hub: XP bar (primary) + conditional HP bar below (reserved space)
-                // - Arena/Dungeon/Hero: HP bar (existing behaviour)
-                if context == .hub {
-                    xpBarSection
-                    hubHpRow
-                } else {
-                    hpBarSection
-                }
-
-                // Row 3: Resources (gold + gems + stamina)
-                resourcesRow
-            }
         }
-        .frame(minHeight: LayoutConstants.widgetMinHeight)
-        .padding(.vertical, LayoutConstants.widgetPadding)
-        .padding(.horizontal, LayoutConstants.widgetPaddingH)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.widgetRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.widgetRadius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(cornerRadius: LayoutConstants.widgetRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-        .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.3), length: 14, thickness: 1.5)
-        .compositingGroup()
-        .cardShadow()
-        .contentShape(Rectangle())
-        .onTapGesture {
-            onTap?()
-        }
-        .animation(MotionConstants.smooth, value: hpPercent)
-        .onChange(of: isCriticalHP) { _, critical in
-            if critical {
-                withAnimation(MotionConstants.pulse) {
-                    lowHPPulse = true
-                }
-            } else {
-                withAnimation(MotionConstants.smooth) {
-                    lowHPPulse = false
-                }
-            }
-        }
-        .onAppear {
-            if isCriticalHP {
-                withAnimation(MotionConstants.pulse) {
-                    lowHPPulse = true
-                }
-            }
-        }
-        .onDisappear {
-            // Stop continuous animations when widget leaves screen
-            lowHPPulse = false
-            statBadgePulse = false
-        }
-
     }
 
     // MARK: - Hub Medallion Layout (2026-12-16)
@@ -190,12 +103,14 @@ struct UnifiedHeroWidget: View {
                         color: DarkFantasyTheme.textGold,
                         label: "Gold \(formatGold(character.gold))"
                     )
+                    if context == .hub || context == .hero {
                     medallionChip(
                         icon: "icon-gems",
                         text: "\(character.gems ?? 0)",
                         color: DarkFantasyTheme.cyan,
                         label: "Gems \(character.gems ?? 0)"
                     )
+                    }
                 }
                 medallionChip(
                     icon: "icon-stamina",
@@ -373,199 +288,6 @@ struct UnifiedHeroWidget: View {
         default:
             return formatGold(n)
         }
-    }
-
-    // MARK: - Avatar Section (fixed 72×72 square with XP Ring + Stat Badge)
-
-    private var avatarSection: some View {
-        let size = LayoutConstants.widgetAvatarFullSize
-        let innerSize = size - LayoutConstants.widgetXpRingInset * 2
-
-        return ZStack(alignment: .bottom) {
-            // XP Ring background
-            RoundedRectangle(cornerRadius: LayoutConstants.widgetAvatarRadius + 2)
-                .stroke(DarkFantasyTheme.xpRingTrack, lineWidth: LayoutConstants.widgetXpRingWidth)
-
-            // XP Ring fill
-            XPRingShape()
-                .trim(from: 0, to: character.xpPercentage)
-                .stroke(
-                    DarkFantasyTheme.xpRing,
-                    style: StrokeStyle(lineWidth: LayoutConstants.widgetXpRingWidth, lineCap: .round)
-                )
-                .shadow(color: DarkFantasyTheme.xpRing.opacity(0.4), radius: 4)
-                .animation(.easeInOut(duration: 1.0), value: character.xpPercentage)
-
-            // Avatar image
-            AvatarImageView(
-                skinKey: character.avatar,
-                characterClass: character.characterClass,
-                size: innerSize
-            )
-            .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.widgetAvatarRadius))
-
-            // Corner diamond accents on avatar frame
-            CornerDiamondOverlay(color: DarkFantasyTheme.xpRing.opacity(0.6), size: 3)
-
-            // Level badge (bottom-left) with glow
-            Text("Lv. \(character.level)")
-                .font(DarkFantasyTheme.body.bold())
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .padding(.horizontal, LayoutConstants.spaceXS)
-                .padding(.vertical, LayoutConstants.space2XS)
-                .background(
-                    Capsule()
-                        .fill(DarkFantasyTheme.bgElevated)
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(
-                            LinearGradient(
-                                colors: [DarkFantasyTheme.xpRing, DarkFantasyTheme.xpRing.opacity(0.5)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            ),
-                            lineWidth: 1
-                        )
-                )
-                .shadow(color: DarkFantasyTheme.xpRing.opacity(0.3), radius: 4)
-                .offset(y: LayoutConstants.space2XS)
-
-            // Low HP red pulsing overlay
-            if isCriticalHP {
-                Circle()
-                    .fill(DarkFantasyTheme.danger.opacity(lowHPPulse ? 0.3 : 0))
-                    .animation(MotionConstants.pulse, value: lowHPPulse)
-            }
-        }
-        .frame(width: size, height: size)
-        // Stat points badge (top-right of avatar, pulsing)
-        .overlay(alignment: .topTrailing) {
-            if statPointsAvailable > 0 {
-                Text("+\(statPointsAvailable)")
-                    .font(DarkFantasyTheme.body.bold())
-                .foregroundStyle(DarkFantasyTheme.textOnGold)
-                .padding(.horizontal, LayoutConstants.spaceXS)
-                .padding(.vertical, LayoutConstants.space2XS)
-                .background(
-                    Capsule()
-                        .fill(DarkFantasyTheme.goldBright)
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5)
-                )
-                .shadow(
-                    color: DarkFantasyTheme.goldBright.opacity(statBadgePulse ? 0.8 : 0.2),
-                    radius: statBadgePulse ? 8 : 3
-                )
-                .offset(x: 4, y: -4)
-                .accessibilityLabel("\(statPointsAvailable) stat points available")
-            }
-        }
-        .onAppear {
-            if statPointsAvailable > 0 {
-                withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                    statBadgePulse = true
-                }
-            }
-        }
-        .onChange(of: statPointsAvailable) { _, newVal in
-            if newVal > 0 && !statBadgePulse {
-                withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                    statBadgePulse = true
-                }
-            } else if newVal == 0 {
-                statBadgePulse = false
-            }
-        }
-    }
-
-    // MARK: - Row 3: Resources (Gold + Gems + Stamina)
-
-    private var resourcesRow: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            // Currencies (widget size — larger than compact for readability)
-            if showCurrencies {
-                CurrencyDisplay(
-                    gold: character.gold,
-                    gems: character.gems,
-                    size: .widget,
-                    showGems: context == .hub || context == .hero,
-                    animated: false
-                )
-            }
-
-            Spacer(minLength: 0)
-        }
-    }
-
-    // MARK: - Stamina Inline Display (⚡ 85/120)
-
-    private var staminaInlineView: some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Image("icon-stamina")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 22, height: 22)
-
-            HStack(spacing: 0) {
-                NumberTickUpText(
-                    value: character.currentStamina,
-                    color: isStaminaLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina,
-                    font: DarkFantasyTheme.section
-                )
-                Text("/\(character.maxStamina)")
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(
-                        (isStaminaLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina)
-                            .opacity(0.6)
-                    )
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Stamina \(character.currentStamina) of \(character.maxStamina)")
-    }
-
-    // MARK: - Row 2: HP Bar (unified component, widget size)
-
-    private var hpBarSection: some View {
-        HPBarView(
-            currentHp: character.currentHp,
-            maxHp: character.maxHp,
-            size: .widget,
-            pulseOnCritical: isCriticalHP
-        )
-    }
-
-    // MARK: - Row 2: XP Bar (hub primary — CRIT-03, 2026-04-10)
-
-    private var xpBarSection: some View {
-        XPBarView(
-            currentXp: character.experience ?? 0,
-            xpNeeded: character.xpNeeded,
-            size: .widget,
-            levelLabel: "LEVEL \(character.level)"
-        )
-    }
-
-    // MARK: - Row 2.5: Hub HP Row (always visible — BUG-30/52 fix)
-    //
-    // Previously rendered HP bar only when `isInjured` to reduce clutter,
-    // but QA 2026-04-10 (BUG-13/30/52) proved the opposite: with HP hidden
-    // at full health, players saw only the ⚡ stamina pill and mistook
-    // stamina values for HP ("HP 120/120"). Always showing the HP bar
-    // gives a permanent visual anchor and the "HP" text prefix (see
-    // HPBarView .widget) removes all ambiguity between HP and stamina.
-    private var hubHpRow: some View {
-        HPBarView(
-            currentHp: character.currentHp,
-            maxHp: character.maxHp,
-            size: .widget,
-            pulseOnCritical: isCriticalHP
-        )
-        .frame(height: LayoutConstants.widgetBarHeight)
-        .accessibilityHint(isInjured ? "Wounded — use a health potion to recover" : "Health at full")
     }
 
     // Pills removed — contextual actions now shown via NPC widget

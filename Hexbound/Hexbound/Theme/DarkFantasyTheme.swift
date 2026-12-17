@@ -142,6 +142,18 @@ enum DarkFantasyTheme {
     static let hpBloodFill = Color(hex: 0xB8352B)            // Medallion HP fill (hpBlood below is the older combat red)
     static let hpBloodHighlight = Color(hex: 0xE0574A)       // Top edge of the HP fill
     static let hpBloodTrack = Color(hex: 0x2A0F0C)           // Empty HP track
+    /// See-through fade behind the hero medallion header (hub HUD, arena, dungeon):
+    /// 72% → 50% → 22% → clear, top to bottom.
+    static let hudFade = LinearGradient(
+        stops: [
+            .init(color: bgPrimary.opacity(0.72), location: 0),
+            .init(color: bgPrimary.opacity(0.5), location: 0.4),
+            .init(color: bgPrimary.opacity(0.22), location: 0.72),
+            .init(color: .clear, location: 1),
+        ],
+        startPoint: .top,
+        endPoint: .bottom
+    )
     static let bgCardGradientStart = Color(hex: 0x1C1C30)
     static let bgCardGradientEnd = Color(hex: 0x2A2A40)
     static let bgCardBorder = Color(hex: 0x3A3A55)
