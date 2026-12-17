@@ -179,6 +179,12 @@ struct HexboundApp: App {
                 // first fight doesn't pay for it on the screen's first frame.
                 DiceThrowLibrary.shared.prewarm()
 
+                // Boss art for level-30+ dungeons ships as On-Demand Resources;
+                // start fetching it a few levels before the hero needs it.
+                if let level = appState.currentCharacter?.level {
+                    BossArtPacks.shared.prefetch(heroLevel: level)
+                }
+
                 // Background asset sync — downloads new/updated assets from Supabase
                 // Non-blocking: app works fine with bundle + existing cache while this runs
                 Task { await AssetManager.shared.syncWithServer() }
