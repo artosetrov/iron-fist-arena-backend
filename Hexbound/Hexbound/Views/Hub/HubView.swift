@@ -660,7 +660,7 @@ struct HubView: View {
             // Skipped in dice mode (2026-10-15): /pvp/match/start never
             // consumes these tickets, and each one spends the 10/min
             // /pvp/prepare budget that revenge fights still use.
-            let dice = cache.gameConfig?.interactiveCombatEnabled == true
+            let dice = cache.interactiveCombatEnabled
                 && !appState.interactiveCombatLocallyDisabled
             guard !dice else { return }
             let preloader = BattlePreloader(appState: appState)
