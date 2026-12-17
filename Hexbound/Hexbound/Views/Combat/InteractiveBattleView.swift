@@ -458,6 +458,8 @@ struct DuelFighterCard: View {
     var showsHPBar: Bool = true
     /// Bumped on a hit — the tile shakes.
     var shakeTrigger: Int = 0
+    /// Replaces "Lv.N Class" under the name (a dungeon boss reads "BOSS · LV N").
+    var subtitleOverride: String? = nil
 
     private var borderColor: Color {
         side == .player ? DarkFantasyTheme.success : DarkFantasyTheme.danger
@@ -629,6 +631,7 @@ struct DuelFighterCard: View {
     }
 
     private var profileSubtitle: String {
+        if let subtitleOverride { return subtitleOverride }
         guard let profile else { return "—" }
         return "Lv.\(profile.level) \(profile.characterClass.displayName)"
     }
