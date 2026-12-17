@@ -44,6 +44,7 @@ extension EnvironmentValues {
 
 struct WelcomeView: View {
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @Environment(\.bootStage) private var bootStage
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var vm = LoginViewModel()
@@ -111,7 +112,7 @@ struct WelcomeView: View {
         }
         .navigationBarHidden(true)
         .onAppear {
-            vm.setup(appState: appState)
+            vm.setup(appState: appState, cache: cache)
             AudioManager.shared.playBGM("main-theme.mp3")
             playLaunchIntro()
         }
