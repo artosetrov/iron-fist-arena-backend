@@ -120,6 +120,9 @@ final class DiceTableScene {
     private var roundWaiter: CheckedContinuation<Void, Never>?
     private var pendingRound: PendingRound?
     private var autoThrowAt: Double?
+    /// A flick that came before the round's roll (`armEarly`): the dice keep
+    /// rattling in the hand until `throwRound` brings the roll, then fly.
+    private var queuedFlick: (angle: Float, speed: Float)?
     private var hopWaiters: [Slot: CheckedContinuation<Void, Never>] = [:]
     private var lastImpactSound: Double = -1
     private var lastImpactHaptic: Double = -1
@@ -127,6 +130,16 @@ final class DiceTableScene {
     /// Where each die rested before it flew at a portrait.
     private var strikeHomes: [Slot: (position: SIMD3<Float>, orientation: simd_quatf)] = [:]
     private var camShake: Float = 0
+    /// Blood in the air and on the board (DiceBloodSplat).
+    private var drops: [BloodDrop] = []
+    private var stains: [ModelEntity] = []
+    private static let maxStains = 110
+
+    private struct BloodDrop {
+        let entity: ModelEntity
+        var velocity: SIMD3<Float>
+        let size: Float
+    }
 
     private struct PendingRound {
         let roll: DiceRollView
@@ -165,6 +178,7 @@ final class DiceTableScene {
     func teardown() {
         updateSub?.cancel()
         updateSub = nil
+        queuedFlick = nil
         let pending = tweens
         tweens.removeAll()
         pending.forEach { $0.done?() }
@@ -176,6 +190,7 @@ final class DiceTableScene {
         hopWaiters.removeAll()
         pendingRound = nil
         hold = nil
+        clearBlood()
     }
 
     // MARK: - Scene setup
@@ -359,7 +374,9 @@ final class DiceTableScene {
     /// throw for them on `auto` / after a few idle seconds), play it, slide
     /// the dice into their slots. Returns when they rest there.
     func throwRound(roll: DiceRollView, auto: Bool) async {
-        if inSlots || dice.values.contains(where: { $0.entity.isEnabled && $0.entity.position.y > Self.half + 0.05 }) {
+        // Dice already in the hand (picked up early, see `armEarly`) stay there.
+        let inHand = hold != nil || queuedFlick != nil
+        if !inHand, inSlots || dice.values.contains(where: { $0.entity.isEnabled && $0.entity.position.y > Self.half + 0.05 }) {
             await collect()
         }
         overlay.labelsVisible = false
@@ -369,7 +386,24 @@ final class DiceTableScene {
         publishOverlay(force: true)
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
             roundWaiter = cont
+            if let flick = queuedFlick {
+                queuedFlick = nil
+                performThrow(angle: flick.angle, speed: flick.speed)
+            }
         }
+    }
+
+    /// The first round's dice can be picked up and shaken while the server
+    /// is still rolling them (`/pvp/match/start` in flight), so the fight
+    /// opens on the player's own gesture instead of a wait. A flick before
+    /// the roll arrives keeps the dice rattling in the hand; `throwRound`
+    /// throws them the moment it has the faces.
+    func armEarly() {
+        guard pendingRound == nil, roundWaiter == nil, !overlay.awaitingThrow, !inSlots else { return }
+        overlay.labelsVisible = false
+        overlay.awaitingThrow = true
+        autoThrowAt = nil
+        publishOverlay(force: true)
     }
 
     /// AUTO pressed while the dice wait in the tray.
@@ -383,7 +417,11 @@ final class DiceTableScene {
     }
 
     private func performThrow(angle: Float, speed: Float) {
-        guard let round = pendingRound else { return }
+        guard let round = pendingRound else {
+            // Flicked before the roll came in: rattle on until `throwRound`.
+            if hold != nil { queuedFlick = (angle, speed) }
+            return
+        }
         pendingRound = nil
         autoThrowAt = nil
         overlay.awaitingThrow = false
@@ -655,6 +693,75 @@ final class DiceTableScene {
         camShake = max(camShake, amount)
     }
 
+    // MARK: - Blood on the board (Art, 2026-12-16/17)
+
+    /// A hit lands on the portrait at `target` (window coordinates): drops spray from
+    /// it back across the board and a splat lands under it. Every drop that lands
+    /// leaves a stain; the stains stay until the fight is over.
+    func bloodSpray(at target: CGPoint, crit: Bool) {
+        guard let from = worldAt(window: target, height: 0.9) else { return }
+        var dir = SIMD3<Float>(-from.x, 0, -from.z)   // toward the middle of the board
+        dir = simd_length(dir) > 0.001 ? simd_normalize(dir) : [0, 0, from.z > 0 ? -1 : 1]
+        let base = atan2(dir.z, dir.x)
+        for _ in 0..<(crit ? 44 : 24) {
+            let a = base + Float.random(in: -0.5...0.5) * (crit ? 1.6 : 1.15)
+            let speed = Float.random(in: 2.2...(crit ? 7.8 : 5.6))
+            let size = Float.random(in: 0.025...0.06) * (crit ? 1.3 : 1)
+            let drop = ModelEntity(mesh: DiceBloodSplat.dropMesh, materials: [DiceBloodSplat.dropMaterial])
+            drop.scale = SIMD3(repeating: size)
+            drop.position = from + SIMD3<Float>.random(in: -0.12...0.12)
+            root.addChild(drop)
+            drops.append(BloodDrop(entity: drop, velocity: [cos(a) * speed, Float.random(in: 0.6...3.4), sin(a) * speed], size: size))
+        }
+        let land = from + dir * (crit ? 0.95 : 0.65)
+        stain(x: land.x, z: land.z, size: crit ? 2.3 : 1.4, angle: atan2(-dir.z, dir.x), big: true)
+    }
+
+    /// One splat on the felt (or on the table past the mat), growing in.
+    private func stain(x: Float, z: Float, size: Float, angle: Float, big: Bool) {
+        guard let art = (big ? DiceBloodSplat.big : DiceBloodSplat.drops).randomElement() else { return }
+        let half = Self.tableHalf
+        let onMat = abs(x) < half.x && abs(z) < half.y
+        let entity = ModelEntity(mesh: DiceBloodSplat.stainMesh, materials: [art.material])
+        entity.position = [x, (onMat ? 0.002 : -0.046) + Float(stains.count) * 0.00002, z]
+        entity.orientation = simd_quatf(angle: angle, axis: [0, 1, 0])
+        let stretch: Float = big ? 1 : 0.75
+        entity.scale = [size * 0.3, 1, size * 0.3 * stretch]
+        root.addChild(entity)
+        stains.append(entity)
+        tweens.append(Tween(start: clock, duration: big ? 0.17 : 0.09, ease: Ease.out, step: { k in
+            let s = size * (0.3 + 0.7 * k)
+            entity.scale = [s, 1, s * stretch]
+        }, done: nil))
+        if stains.count > Self.maxStains {
+            stains.removeFirst().removeFromParent()
+        }
+    }
+
+    private func updateBlood(_ dt: Float) {
+        guard !drops.isEmpty else { return }
+        for i in drops.indices.reversed() {
+            drops[i].velocity.y -= 16 * dt
+            drops[i].entity.position += drops[i].velocity * dt
+            let p = drops[i].entity.position
+            guard p.y <= 0.01 else { continue }
+            let v = drops[i].velocity
+            let speed = simd_length(SIMD2<Float>(v.x, v.z))
+            stain(x: p.x, z: p.z, size: drops[i].size * Float.random(in: 4.5...7.5) * (1 + speed * 0.07),
+                  angle: atan2(-v.z, v.x), big: false)
+            drops[i].entity.removeFromParent()
+            drops.remove(at: i)
+        }
+    }
+
+    /// The board is clean again (the fight is over).
+    func clearBlood() {
+        drops.forEach { $0.entity.removeFromParent() }
+        drops.removeAll()
+        stains.forEach { $0.removeFromParent() }
+        stains.removeAll()
+    }
+
     /// Slot names and plaques go while the dice are in the air.
     func hideLabels() {
         overlay.labelsVisible = false
@@ -779,6 +886,7 @@ final class DiceTableScene {
         for playback in playbacks { advance(playback, dt: Float(dt)) }
         playbacks.removeAll { $0.isFinished }
         runTweens()
+        updateBlood(Float(dt))
         if camShake > 0 {
             camShake = max(0, camShake - Float(dt))
             placeCamera()
@@ -790,6 +898,8 @@ final class DiceTableScene {
         guard var h = hold else { return }
         let moved = simd_length(h.point - h.previous) / max(dt, 0.001)
         h.shake = h.shake * 0.9 + moved * 0.1
+        // Flicked before the roll came in: the fist keeps shaking until it does.
+        if queuedFlick != nil { h.shake = max(h.shake, 9) }
         h.previous = h.point
         for (i, slot) in [Slot.pa, .pd].enumerated() {
             guard let die = dice[slot] else { continue }

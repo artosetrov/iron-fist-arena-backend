@@ -1,0 +1,237 @@
+import SwiftUI
+
+/// One tile on the Forge card: "+2" over "CHA".
+struct ForgeCardTile: Identifiable, Equatable {
+    let id: String
+    let value: String
+    let label: String
+    let color: Color
+}
+
+/// The hero being forged, on the painted card the gate deck uses (`GateHeroCard`:
+/// `CardFrames/card-frame-1`, `HeroCardTier.iron` geometry, level 1). It replaced
+/// the round portrait on all three Forge steps (2026-12-17, Art: "тут уже должна
+/// быть карточка героя как при выборе персонажа").
+///
+/// Origin step: the chosen look, NAMELESS, "MALE HUMAN", the origin's bonuses.
+/// Class step: the class crest, the class colour, the class bonuses.
+/// Name step: the name as it is typed.
+///
+/// Below 200 pt wide (the name step with the keyboard up) the stat block folds
+/// away and the art takes the whole window.
+struct ForgeHeroCard: View {
+    let skin: AppearanceSkin?
+    let origin: CharacterOrigin
+    let gender: CharacterGender
+    /// `nil` on the Origin step.
+    let heroClass: CharacterClass?
+    /// As typed; empty shows NAMELESS, dimmed.
+    let name: String
+    let tiles: [ForgeCardTile]
+    let status: String
+    let statusColor: Color
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shine: CGFloat = -0.6
+
+    /// Card art is 300 × 402 pt, like the gate deck.
+    static let aspect: CGFloat = 402.0 / 300.0
+
+    private let tier = HeroCardTier.iron
+
+    private var accent: Color {
+        heroClass.map { DarkFantasyTheme.classColor(for: $0) } ?? DarkFantasyTheme.gold
+    }
+
+    private var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
+
+    private var line: String {
+        if let heroClass { return "\(origin.displayName) \(heroClass.displayName)".uppercased() }
+        return "\(gender.displayName) \(origin.displayName)".uppercased()
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let g = tier.geometry
+            let win = CGRect(x: g.windowL * w, y: g.windowT * h,
+                             width: (g.windowR - g.windowL) * w, height: (g.windowB - g.windowT) * h)
+            let compact = w < 200
+            // Stats + status have a fixed height, the art takes the rest.
+            let bottomBlock: CGFloat = compact ? 0 : 76
+            let artRect = CGRect(x: win.minX, y: win.minY, width: win.width, height: win.height - bottomBlock)
+
+            ZStack(alignment: .topLeading) {
+                // 1. Card body under the frame (a little larger than the window so no seam shows).
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                    .fill(DarkFantasyTheme.bgSecondary)
+                    .frame(width: win.width + w * 0.04, height: win.height + w * 0.04)
+                    .offset(x: win.minX - w * 0.02, y: win.minY - w * 0.02)
+
+                // 2. Portrait + name plate, clipped to the art area.
+                ZStack(alignment: .bottom) {
+                    portrait(size: artRect.size)
+                    LinearGradient(colors: [.clear, DarkFantasyTheme.bgSecondary], startPoint: .top, endPoint: .bottom)
+                        .frame(height: artRect.height * 0.42)
+                    namePlate(compact: compact)
+                }
+                .frame(width: artRect.width, height: artRect.height)
+                .overlay {
+                    if !reduceMotion {
+                        LinearGradient(
+                            colors: [.clear, DarkFantasyTheme.goldBright.opacity(0.16), .clear],
+                            startPoint: UnitPoint(x: shine, y: 0.2),
+                            endPoint: UnitPoint(x: shine + 0.4, y: 0.8)
+                        )
+                        .allowsHitTesting(false)
+                    }
+                }
+                .clipped()
+                .offset(x: artRect.minX, y: artRect.minY)
+
+                // 3. Class crest, top-right of the window, once a class is chosen.
+                if let heroClass {
+                    Image(heroClass.iconAsset)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                        .offset(x: win.maxX - LayoutConstants.iconXL - LayoutConstants.spaceXS,
+                                y: win.minY + LayoutConstants.spaceXS)
+                        .id(heroClass)
+                        .transition(.opacity)
+                }
+
+                // 4. Tiles + status: fixed slots, never move.
+                if !compact {
+                    VStack(spacing: 2) {
+                        HStack(spacing: LayoutConstants.spaceXS) {
+                            ForEach(tiles.prefix(3)) { tile($0) }
+                        }
+                        .frame(height: 46)
+                        HStack(spacing: LayoutConstants.spaceXS) {
+                            Circle().fill(statusColor).frame(width: 6, height: 6)
+                            Text(status)
+                                .font(DarkFantasyTheme.body)
+                                .foregroundStyle(statusColor)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .contentTransition(.opacity)
+                        }
+                        .frame(height: 20)
+                    }
+                    .padding(.horizontal, LayoutConstants.spaceXS)
+                    .frame(width: win.width, height: bottomBlock - LayoutConstants.spaceXS, alignment: .top)
+                    .offset(x: win.minX, y: artRect.maxY + LayoutConstants.spaceXS)
+                    .animation(MotionConstants.snappy, value: tiles)
+                }
+
+                // 5. Level socket backing, the frame, level 1.
+                Circle()
+                    .fill(DarkFantasyTheme.bgAbyss)
+                    .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
+                    .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
+                Image(tier.asset)
+                    .resizable()
+                    .frame(width: w, height: h)
+                    .allowsHitTesting(false)
+                Text("1")
+                    .font(DarkFantasyTheme.cardTitle.weight(.bold))
+                    .foregroundStyle(tier.levelColor)
+                    .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
+                    .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
+            }
+            .frame(width: w, height: h, alignment: .topLeading)
+            .shadow(color: accent.opacity(0.55), radius: 22)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 12, y: 8)
+            .animation(MotionConstants.smooth, value: heroClass)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: false)) { shine = 1.3 }
+        }
+    }
+
+    // MARK: - Pieces
+
+    private func portrait(size: CGSize) -> some View {
+        ZStack {
+            RadialGradient(colors: [accent.opacity(0.45), DarkFantasyTheme.bgAbyss],
+                           center: .center, startRadius: 0, endRadius: max(1, size.width))
+            if let skin {
+                CachedAssetImage(
+                    key: skin.resolvedImageKey,
+                    url: skin.imageUrl,
+                    systemIcon: "person.fill",
+                    contentMode: .fill
+                )
+                .frame(width: size.width, height: size.height)
+                .clipped()
+                .id(skin.skinKey)
+                .transition(.opacity)
+            } else {
+                HexPulseLoader(.standard)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .animation(MotionConstants.smooth, value: skin?.skinKey)
+    }
+
+    private func namePlate(compact: Bool) -> some View {
+        VStack(spacing: 0) {
+            Text(trimmedName.isEmpty ? "NAMELESS" : trimmedName.uppercased())
+                .font(compact ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.title)
+                .tracking(2)
+                .foregroundStyle(DarkFantasyTheme.goldBright.opacity(trimmedName.isEmpty ? 0.4 : 1))
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4, y: 1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .contentTransition(.opacity)
+            if !compact {
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Image(origin.iconAsset)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+                    Text(line)
+                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .tracking(1.5)
+                        .foregroundStyle(heroClass == nil ? DarkFantasyTheme.textSecondary : accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+        }
+        .padding(.horizontal, LayoutConstants.spaceXS)
+        .padding(.bottom, LayoutConstants.spaceXS)
+    }
+
+    private func tile(_ tile: ForgeCardTile) -> some View {
+        VStack(spacing: 0) {
+            Text(tile.value)
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(tile.color)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(tile.label)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textTertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                .fill(DarkFantasyTheme.bgAbyss.opacity(0.6))
+        )
+    }
+
+    private var accessibilityText: String {
+        let shown = trimmedName.isEmpty ? "Nameless" : trimmedName
+        let bonuses = tiles.map { "\($0.label) \($0.value)" }.joined(separator: ", ")
+        return "\(shown), level 1 \(line.capitalized). \(bonuses). \(status)"
+    }
+}

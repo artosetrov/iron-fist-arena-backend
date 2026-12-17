@@ -109,9 +109,12 @@ struct PvPStatsWidget: View {
                         .monospacedDigit()
                         .contentTransition(.numericText())
                     Text("RATING")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        // Caption, one line: at body size it wrapped to "RATIN / G" (QA 2026-12-16).
+                        .font(DarkFantasyTheme.caption.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .tracking(1)
+                        .lineLimit(1)
+                        .fixedSize()
                 }
             }
             .frame(minWidth: 85, alignment: .leading)
@@ -137,10 +140,17 @@ struct PvPStatsWidget: View {
             compactDivider
 
             // Win Rate
-            compactStat(label: "RATE") {
-                Text("\(data.pvpWinRate)%")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(data.pvpWinRateColor)
+            compactStat(label: "WIN RATE") {
+                // No fights yet → "—", not a red 0% that reads as failure.
+                if data.pvpWins + data.pvpLosses == 0 {
+                    Text("—")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                } else {
+                    Text("\(data.pvpWinRate)%")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(data.pvpWinRateColor)
+                }
             }
 
             compactDivider
@@ -319,9 +329,11 @@ struct PvPStatsWidget: View {
             content()
                 .lineLimit(1)
             Text(label)
-                .font(DarkFantasyTheme.body.weight(.semibold))
+                .font(DarkFantasyTheme.caption.weight(.semibold))
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .tracking(0.5)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
     }

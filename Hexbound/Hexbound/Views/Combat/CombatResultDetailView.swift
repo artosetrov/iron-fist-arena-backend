@@ -28,6 +28,8 @@ struct CombatResultDetailView: View {
     @State private var selectedLootIndex: Int? = nil
     /// onAppear can fire again (sheet/back) — count this fight once.
     @State private var fightCounted = false
+    /// This fight's reward went on the hero (once, when the result is the server's).
+    @State private var rewardsSettled = false
 
     /// Where this fight's reward went, for the reward cells: the gold balance
     /// and the level bar the XP fills. Read once, right after the reward is on
@@ -101,76 +103,90 @@ struct CombatResultDetailView: View {
                 fightCounted = true
                 appState.fightsSinceSessionSummary += 1
             }
-            // Optimistically update character XP/level/gold from combat result
-            // BEFORE taking XP snapshot — loadCharacter() is async and won't
-            // complete in time for the snapshot to read updated values.
-            //
-            // BUG-20 (QA 2026-04-10): For arena/pvp sources, ArenaViewModel.
-            // applyResolveToCharacter() already added goldReward + xpReward to
-            // the character BEFORE navigation. Adding them again here created
-            // a DOUBLE increment (e.g. a 50g loss showed as +100g in the hero
-            // counter) until the background loadCharacter() reconciled it —
-            // which QA read as "defeat gives same rewards as victory".
-            //
-            // Challenge source (GuildHallViewModel / HubView) does NOT call
-            // applyResolveToCharacter, so the optimistic update here is the
-            // only path that updates the counter → keep it for challenge.
-            // Dungeon source has its own reward flow via DungeonRoomViewModel
-            // and never lands on this screen.
-            //
-            // A dice "pvp" fight (/pvp/match/complete) has no resolve step and
-            // reaches here uncredited (`combatRewardsNeedCredit`): credit it
-            // here like a challenge, or the counters and bars read it as
-            // already counted.
-            let alreadyApplied = (source == "arena" || source == "pvp") && !appState.combatRewardsNeedCredit
-            appState.combatRewardsNeedCredit = false
-            if let res = result {
-                let xpReward = res.xpReward ?? 0
-                let goldReward = res.goldReward ?? 0
-                if !alreadyApplied {
-                    if xpReward > 0 {
-                        let oldXp = appState.currentCharacter?.experience ?? 0
-                        appState.currentCharacter?.experience = oldXp + xpReward
-                    }
-                    if goldReward > 0 {
-                        let oldGold = appState.currentCharacter?.gold ?? 0
-                        appState.currentCharacter?.gold = oldGold + goldReward
-                    }
-                }
-                if res.leveledUp == true, let newLvl = res.newLevel {
-                    appState.currentCharacter?.level = newLvl
-                    // Remaining XP after level-up: server sets currentXp to overflow amount
-                    // Recalculate from the new level's XP curve
-                    let xpNeeded = xpNeededForLevel(newLvl - 1)
-                    let totalXp = (appState.currentCharacter?.experience ?? 0)
-                    if totalXp >= xpNeeded {
-                        appState.currentCharacter?.experience = totalXp - xpNeeded
-                    }
-                }
-                if let statPts = res.statPointsAwarded, statPts > 0 {
-                    let old = appState.currentCharacter?.statPoints ?? 0
-                    appState.currentCharacter?.statPoints = old + statPts
-                }
-                if let passivePts = res.passivePointsAwarded, passivePts > 0 {
-                    let old = appState.currentCharacter?.passivePointsAvailable ?? 0
-                    appState.currentCharacter?.passivePointsAvailable = old + passivePts
-                }
-            }
-
-            captureRewardCells()
-            captureXpSnapshot()
             // Play victory/defeat SFX
             SFXManager.shared.play(isWin ? .battleVictory : .battleDefeat)
             // ...and the musical sting over it. Both tracks were written for
             // this screen (M4/M5 in SOUND_CATALOG.md) and had never played.
             AudioManager.shared.playSting(isWin ? "victory-fanfare.mp3" : "defeat-sting.mp3")
-            // Reload character in background to get authoritative server values
-            Task {
-                let charService = CharacterService(appState: appState)
-                await charService.loadCharacter()
-            }
-            runXpBarAnimation()
+            // A dice duel opens on a provisional result while the server
+            // settles it; its reward goes on the hero when the answer lands.
+            if !appState.combatSettling { settleRewards() }
         }
+        .onChange(of: appState.combatSettling) { _, settling in
+            // Settled — not left: leaving clears the result.
+            if !settling, combatData != nil { settleRewards() }
+        }
+    }
+
+    /// Puts this fight's reward on the hero, then reads the reward cells and
+    /// starts the level bar. Once, as soon as the result is the server's.
+    private func settleRewards() {
+        guard !rewardsSettled else { return }
+        rewardsSettled = true
+        // Optimistically update character XP/level/gold from combat result
+        // BEFORE taking XP snapshot — loadCharacter() is async and won't
+        // complete in time for the snapshot to read updated values.
+        //
+        // BUG-20 (QA 2026-04-10): For arena/pvp sources, ArenaViewModel.
+        // applyResolveToCharacter() already added goldReward + xpReward to
+        // the character BEFORE navigation. Adding them again here created
+        // a DOUBLE increment (e.g. a 50g loss showed as +100g in the hero
+        // counter) until the background loadCharacter() reconciled it —
+        // which QA read as "defeat gives same rewards as victory".
+        //
+        // Challenge source (GuildHallViewModel / HubView) does NOT call
+        // applyResolveToCharacter, so the optimistic update here is the
+        // only path that updates the counter → keep it for challenge.
+        // Dungeon source has its own reward flow via DungeonRoomViewModel
+        // and never lands on this screen.
+        //
+        // A dice "pvp" fight (/pvp/match/complete) has no resolve step and
+        // reaches here uncredited (`combatRewardsNeedCredit`): credit it
+        // here like a challenge, or the counters and bars read it as
+        // already counted.
+        let alreadyApplied = (source == "arena" || source == "pvp") && !appState.combatRewardsNeedCredit
+        appState.combatRewardsNeedCredit = false
+        if let res = result {
+            let xpReward = res.xpReward ?? 0
+            let goldReward = res.goldReward ?? 0
+            if !alreadyApplied {
+                if xpReward > 0 {
+                    let oldXp = appState.currentCharacter?.experience ?? 0
+                    appState.currentCharacter?.experience = oldXp + xpReward
+                }
+                if goldReward > 0 {
+                    let oldGold = appState.currentCharacter?.gold ?? 0
+                    appState.currentCharacter?.gold = oldGold + goldReward
+                }
+            }
+            if res.leveledUp == true, let newLvl = res.newLevel {
+                appState.currentCharacter?.level = newLvl
+                // Remaining XP after level-up: server sets currentXp to overflow amount
+                // Recalculate from the new level's XP curve
+                let xpNeeded = xpNeededForLevel(newLvl - 1)
+                let totalXp = (appState.currentCharacter?.experience ?? 0)
+                if totalXp >= xpNeeded {
+                    appState.currentCharacter?.experience = totalXp - xpNeeded
+                }
+            }
+            if let statPts = res.statPointsAwarded, statPts > 0 {
+                let old = appState.currentCharacter?.statPoints ?? 0
+                appState.currentCharacter?.statPoints = old + statPts
+            }
+            if let passivePts = res.passivePointsAwarded, passivePts > 0 {
+                let old = appState.currentCharacter?.passivePointsAvailable ?? 0
+                appState.currentCharacter?.passivePointsAvailable = old + passivePts
+            }
+        }
+
+        captureRewardCells()
+        captureXpSnapshot()
+        // Reload character in background to get authoritative server values
+        Task {
+            let charService = CharacterService(appState: appState)
+            await charService.loadCharacter()
+        }
+        runXpBarAnimation()
     }
 
     // MARK: - Build Config
@@ -257,10 +273,25 @@ struct CombatResultDetailView: View {
             let hpRemaining = max(0, playerMaxHp - damageTaken + playerHeals)
             let hpFraction = Double(hpRemaining) / Double(playerMaxHp)
             let landedCrit = data.combatLog.contains { $0.attackerId == playerId && $0.isCrit }
+            // One short line each: the three stars share one row (two-line
+            // labels read as a mess — Art, 2026-12-17). A missed HP star still
+            // says by how much (QA 2026-12-16): "49% HP" with an empty star.
+            let hpPercent = Int((hpFraction * 100).rounded(.down))
+            let keptHalf = hpFraction >= 0.5
             return [
-                StarCondition(label: "Win the fight", earned: true),
-                StarCondition(label: "Keep 50% HP", earned: hpFraction > 0.5),
-                StarCondition(label: "Land a crit", earned: landedCrit)
+                StarCondition(label: "Win", earned: true, spoken: "Win the fight: earned"),
+                StarCondition(
+                    label: keptHalf ? "50%+ HP" : "\(hpPercent)% HP",
+                    earned: keptHalf,
+                    spoken: keptHalf
+                        ? "Keep half your HP: earned"
+                        : "Keep half your HP: missed, you had \(hpPercent) percent"
+                ),
+                StarCondition(
+                    label: "Crit",
+                    earned: landedCrit,
+                    spoken: "Land a critical hit: \(landedCrit ? "earned" : "missed")"
+                )
             ]
         }()
 
@@ -289,20 +320,28 @@ struct CombatResultDetailView: View {
 
         let card = cardStyle(res)
 
+        // A dice duel's rewards still being counted: placeholders keep the
+        // panel laid out as it will be (gold, XP, rating, the level bar), hidden
+        // until the real amounts count up. (`after` needs a gain to draw a bar.)
+        let pending = appState.combatSettling
+        let pendingLevel: RewardCellLevel? = pending
+            ? appState.currentCharacter.flatMap { RewardCellLevel.after(level: $0.level, xp: $0.experience ?? 0, gained: 1) }
+            : nil
+
         return BattleResultConfig(
             isVictory: isWin,
             title: isWin ? "VICTORY!" : "DEFEAT",
             subtitle: nearMissSubtitle,
             illustrationImage: nil,
             starConditions: starConditions,
-            goldReward: res.goldReward,
-            xpReward: res.xpReward,
-            ratingChange: res.ratingChange,
+            goldReward: res.goldReward ?? (pending ? 1 : nil),
+            xpReward: res.xpReward ?? (pending ? 1 : nil),
+            ratingChange: res.ratingChange ?? (pending ? 1 : nil),
             firstWinBonus: res.firstWinBonus == true,
             xpBefore: xpBeforeValue,
             xpNeeded: xpNeededValue,
-            goldTotal: cellGoldTotal,
-            xpLevel: cellXpLevel,
+            goldTotal: cellGoldTotal ?? (pending ? appState.currentCharacter?.gold : nil),
+            xpLevel: cellXpLevel ?? pendingLevel,
             xpBarConfig: XPBarConfig(
                 displayLevel: displayLevel,
                 progress: xpBarProgress,
@@ -321,7 +360,8 @@ struct CombatResultDetailView: View {
             duel: duelInfo(res),
             cardFamily: card.family,
             cardTier: card.tier,
-            cardArt: card.art
+            cardArt: card.art,
+            rewardsPending: pending
         )
     }
 
@@ -337,7 +377,9 @@ struct CombatResultDetailView: View {
     private func cardStyle(_ res: CombatResultInfo) -> (family: RewardCardFamily, tier: RewardCardTier?, art: RewardCardArt?) {
         guard let data = combatData else { return (.arena, nil, nil) }
         let enemy = data.enemy
-        let rival = RewardCardArt.hero(skinKey: enemy.avatar, characterClass: enemy.characterClass, mirrored: true)
+        // The seed: a skinless bot shows the same pool portrait as in the arena
+        // deck and the fight (was the class icon on a navy plate — Art, 2026-12-17).
+        let rival = RewardCardArt.hero(skinKey: enemy.avatar, characterClass: enemy.characterClass, mirrored: true, seed: enemy.id)
 
         switch source {
         case "arena", "pvp", "challenge":
@@ -382,6 +424,7 @@ struct CombatResultDetailView: View {
             ratingBefore: ratingBefore,
             rivalName: enemy.characterName,
             rivalSkinKey: enemy.avatar,
+            rivalSeed: enemy.id,
             rivalClass: enemy.characterClass,
             rivalLevel: enemy.level,
             onViewRival: {

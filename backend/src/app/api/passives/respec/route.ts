@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { lockCharacterRow, lockUserRow } from '@/lib/row-locks'
 import { getPassivesConfig } from '@/lib/game/live-config'
 import { getRankCosts } from '@/lib/game/passives'
 import { recalculateFullDerivedStats } from '@/lib/game/build-stats'
@@ -44,6 +45,8 @@ export async function POST(req: NextRequest) {
     const useFreeRequested = useFreeRaw !== false // default true
 
     const result = await prisma.$transaction(async (tx) => {
+      // Two concurrent respecs must not both refund the same tree.
+      await lockCharacterRow(tx, character_id)
       const character = await tx.character.findUnique({
         where: { id: character_id },
         select: { userId: true, passivePointsAvailable: true, lastFreeRespecAt: true },
@@ -63,10 +66,7 @@ export async function POST(req: NextRequest) {
       let gemsRemainingAfter = 0
       let gemsSpent = 0
       if (!useFree) {
-        const dbUser = await tx.user.findUnique({
-          where: { id: user.id },
-          select: { gems: true },
-        })
+        const dbUser = await lockUserRow(tx, user.id)
         if (!dbUser || dbUser.gems < PASSIVES.RESPEC_GEM_COST) {
           throw new Error('NOT_ENOUGH_GEMS')
         }

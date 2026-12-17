@@ -321,8 +321,14 @@ struct RewardCardArtPanel: View {
                     .scaleEffect(x: art.mirrored ? -1 : 1, y: 1)
                     .offset(y: h * art.sink)
             }
-        case let .avatar(skinKey, characterClass):
-            AvatarImageView(skinKey: skinKey, characterClass: characterClass, size: subjectHeight(h))
+        case let .avatar(skinKey, characterClass, seed):
+            AvatarImageView(
+                skinKey: skinKey,
+                characterClass: characterClass,
+                size: subjectHeight(h),
+                deterministicSeed: seed,
+                showsFallbackPlate: false
+            )
                 .scaleEffect(x: art.mirrored ? -1 : 1, y: 1)
                 .offset(y: h * art.sink)
         case .none:
@@ -365,6 +371,39 @@ struct RewardCardTitle: View {
                 .padding(.horizontal, LayoutConstants.spaceMD)
                 .padding(.top, LayoutConstants.spaceXS)
         }
+    }
+}
+
+// MARK: - Stars
+
+/// A fight's stars in one row, a star and a short label each ("Win",
+/// "50%+ HP", "Crit"). Two-line labels under big stars read as clutter
+/// (Art, 2026-12-17), so every card draws them the same small way.
+struct RewardCardStars: View {
+    let stars: [StarCondition]
+    /// How many are shown (the battle card brings them in one by one).
+    var revealed: Int = .max
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceMD) {
+            ForEach(Array(stars.enumerated()), id: \.offset) { index, star in
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Image(systemName: star.earned ? "star.fill" : "star")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(star.earned ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
+                        .shadow(color: star.earned ? DarkFantasyTheme.gold.opacity(0.5) : .clear, radius: 4)
+                    Text(star.label)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(star.earned ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textTertiaryAA)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .opacity(index < revealed ? 1 : 0)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(star.spoken ?? "\(star.label): \(star.earned ? "earned" : "missed")"))
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 

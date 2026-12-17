@@ -29,7 +29,9 @@ export async function POST(req: NextRequest) {
     if (!loaded.ok) return loaded.res
     const { match, state } = loaded
 
-    if (state.finished) return NextResponse.json({ error: 'Match already resolved' }, { status: 409 })
+    // With the current match, so an app retrying a final round whose answer
+    // was lost can show the result and settle it (/pvp/match/complete).
+    if (state.finished) return NextResponse.json({ error: 'Match already resolved', dice: publicView(state) }, { status: 409 })
     if (body?.round !== state.round) {
       return NextResponse.json({ error: 'Stale round', dice: publicView(state) }, { status: 409 })
     }

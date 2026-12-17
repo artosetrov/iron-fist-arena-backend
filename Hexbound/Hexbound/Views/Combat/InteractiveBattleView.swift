@@ -458,6 +458,8 @@ struct DuelFighterCard: View {
     var showsHPBar: Bool = true
     /// Bumped on a hit — the tile shakes.
     var shakeTrigger: Int = 0
+    /// Replaces "Lv.N Class" under the name (a dungeon boss reads "BOSS · LV N").
+    var subtitleOverride: String? = nil
 
     private var borderColor: Color {
         side == .player ? DarkFantasyTheme.success : DarkFantasyTheme.danger
@@ -629,6 +631,7 @@ struct DuelFighterCard: View {
     }
 
     private var profileSubtitle: String {
+        if let subtitleOverride { return subtitleOverride }
         guard let profile else { return "—" }
         return "Lv.\(profile.level) \(profile.characterClass.displayName)"
     }
@@ -1157,6 +1160,12 @@ struct InteractiveBattleRouteView: View {
                 appState.showToast("Match ended", type: .info)
             }
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+        case .finished where vm.settlesInBackground:
+            // Arena duel: the VM has put the result on appState already —
+            // provisional until /match/complete lands, then the real one — and
+            // the result screen fills the rewards in (latency pass 2026-12-17).
+            if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+            appState.mainPath.append(AppRoute.combatResult)
         case .finished:
             if let data = vm.finalCombatData {
                 // CombatResultDetailView reads appState.combatResult (NOT

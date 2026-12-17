@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { claimAccountOnce } from '@/lib/game/account-once'
 import { rateLimit } from '@/lib/rate-limit'
 import {
   STARTER_WEAPON_BY_CLASS,
@@ -66,9 +67,10 @@ export async function POST(req: NextRequest) {
         const normalizedReferralCode = normalizeReferralCode(referral_code)
         const referralRecord = await tx.character.findUnique({
           where: { referralCode: normalizedReferralCode },
-          select: { id: true, referralCode: true },
+          select: { id: true, referralCode: true, userId: true },
         })
-        if (referralRecord && referralRecord.id !== character_id) {
+        // Another character of the same account is not a referral.
+        if (referralRecord && referralRecord.id !== character_id && referralRecord.userId !== user.id) {
           const referrerCode = referralRecord.referralCode ?? normalizedReferralCode
           const referralCount = await tx.character.count({
             where: {
@@ -88,7 +90,10 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const extraGold = isReferred ? REFERRAL_BONUS.extraGold : 0
+      // Per account, like the welcome gold (see account-once.ts).
+      const extraGold = isReferred && (await claimAccountOnce(tx, user.id, 'referredBonusGold', character_id))
+        ? REFERRAL_BONUS.extraGold
+        : 0
 
       // Skip tutorial: step=3, skipped=true, give all gifts
       const updatedCharacter = await tx.character.update({

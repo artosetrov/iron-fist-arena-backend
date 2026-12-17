@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { claimAccountOnce, questAccountOnceKey } from '@/lib/game/account-once'
 import { rateLimit } from '@/lib/rate-limit'
 import { TUTORIAL_QUESTS } from '@/lib/game/tutorial'
 import { logTutorialEvent } from '@/lib/game/tutorial-analytics'
@@ -233,7 +234,13 @@ async function handleClaim(
     const rewards = questDef.rewards
     let goldDelta = 0
 
-    if (rewards.gold) {
+    // Starter-quest gold is paid once per account (see account-once.ts); the
+    // other rewards are per character.
+    const onceKey = questAccountOnceKey(questId)
+    const payGold = rewards.gold
+      ? (onceKey ? await claimAccountOnce(tx, userId, onceKey, characterId) : true)
+      : false
+    if (rewards.gold && payGold) {
       goldDelta = rewards.gold
       await tx.user.update({
         where: { id: userId },

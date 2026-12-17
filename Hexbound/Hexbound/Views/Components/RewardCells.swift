@@ -2,24 +2,31 @@ import SwiftUI
 
 // MARK: - Reward cells
 
-/// Gold, gems and XP won, side by side — the currency block of a reward card
+/// Gold, gems and XP won — the rewards block of a reward card
 /// (docs/07_ui_ux/REWARD_CARDS.md, "Reward cells").
 ///
-/// Each cell counts up and fills with its colour from left to right as it
-/// does; when the count lands the cell glows once. Under the amount it shows
-/// where the reward went: the balance after it ("Total 12,480"), or the level
-/// bar the XP pushed, which spills into the next level — LEVEL UP — when it fills.
+/// One quiet panel (2026-12-17): the amounts count up big in their colours,
+/// with a muted line under each for where the reward went (the balance after
+/// it, "Total 12,480"; the Descent's bag) and a slim level bar under the XP
+/// that spills into the next level — LEVEL UP — when it fills. It replaced a
+/// boxed, bracketed cell per reward, which with a first-win pill and a rating
+/// plate around it read as one mush (Art: "больше акцентов на главном").
+///
+/// `headline` is the most important line, above the amounts (the battle card's
+/// arena rating); `tag` sits on the panel's top edge ("FIRST WIN ×2").
 ///
 /// The count is the window's own tick-up when it has one (`Item.shown`). An
-/// item without `shown` counts on its own once `isActive` is true: the cells
+/// item without `shown` counts on its own once `isActive` is true: the amounts
 /// start one after another, a beat apart, each fading in as it starts.
 ///
-/// Two cells share a row. With three, gold and gems share the first row and XP
-/// takes the second, so its level bar has room. Cells in a row are the same
-/// height whatever their content.
-struct RewardCells: View {
+/// Two amounts share a row. With three, gold and gems share the first row and
+/// XP takes the second, so its level bar has room. Rows keep their lines level.
+struct RewardCells<Headline: View>: View {
     let items: [RewardCell.Item]
     var isActive: Bool = true
+    /// A short tag on the panel's top edge.
+    var tag: String? = nil
+    let headline: Headline
 
     @State private var counted: [RewardCell.Item.Kind: Int] = [:]
     @State private var started: Set<RewardCell.Item.Kind> = []
@@ -27,21 +34,69 @@ struct RewardCells: View {
     @State private var countGeneration: [RewardCell.Item.Kind: Int] = [:]
     @State private var didStart = false
 
+    init(
+        items: [RewardCell.Item],
+        isActive: Bool = true,
+        tag: String? = nil,
+        @ViewBuilder headline: () -> Headline
+    ) {
+        self.items = items
+        self.isActive = isActive
+        self.tag = tag
+        self.headline = headline()
+    }
+
+    private var hasHeadline: Bool { Headline.self != EmptyView.self }
+
     var body: some View {
+        if hasHeadline || !rows.isEmpty {
+            panel
+                .onAppear {
+                    if isActive { startCounting() }
+                }
+                .onChange(of: isActive) { _, active in
+                    if active { startCounting() }
+                }
+                .onChange(of: items.map(\.amount)) { _, _ in
+                    recount()
+                }
+        }
+    }
+
+    private var panel: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
+            if hasHeadline {
+                headline
+                if !rows.isEmpty {
+                    Rectangle()
+                        .fill(DarkFantasyTheme.gold.opacity(0.18))
+                        .frame(height: 1)
+                }
+            }
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 RewardCellRow(items: row)
             }
         }
-        .onAppear {
-            if isActive { startCounting() }
+        .padding(.top, tag == nil ? LayoutConstants.spaceMS : LayoutConstants.spaceLG)
+        .padding(.bottom, LayoutConstants.spaceMS)
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
+                .fill(DarkFantasyTheme.spoilsPanelFill)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
+                .stroke(DarkFantasyTheme.gold.opacity(0.28), lineWidth: 1)
+        )
+        .overlay(alignment: .top) {
+            if let tag {
+                RewardCellsTag(text: tag)
+                    .offset(y: -RewardCellsTag.height / 2)
+            }
         }
-        .onChange(of: isActive) { _, active in
-            if active { startCounting() }
-        }
-        .onChange(of: items.map(\.amount)) { _, _ in
-            recount()
-        }
+        // The tag hangs half above the panel: keep it clear of what is above.
+        .padding(.top, tag == nil ? 0 : RewardCellsTag.height / 2)
     }
 
     // MARK: Layout
@@ -110,8 +165,48 @@ struct RewardCells: View {
     }
 }
 
-/// One row of cells: each as tall as the tallest, and a cell beside one with a
-/// balance or a level bar keeps the room for it, so the rows of text line up.
+extension RewardCells where Headline == EmptyView {
+    init(items: [RewardCell.Item], isActive: Bool = true, tag: String? = nil) {
+        self.init(items: items, isActive: isActive, tag: tag) { EmptyView() }
+    }
+}
+
+/// The tag on the panel's top edge: a gold capsule with the first-win mark.
+struct RewardCellsTag: View {
+    let text: String
+
+    static let height: CGFloat = LayoutConstants.spaceLG + LayoutConstants.spaceXS
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Image("reward-first-win")
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+            Text(text)
+                .font(DarkFantasyTheme.buttonLabelCompact)
+                .tracking(1)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .padding(.leading, LayoutConstants.spaceXS)
+        .padding(.trailing, LayoutConstants.spaceMS)
+        .frame(height: Self.height)
+        .background {
+            ZStack {
+                Capsule().fill(DarkFantasyTheme.bgSecondary)
+                Capsule().fill(DarkFantasyTheme.goldBright.opacity(0.10))
+            }
+        }
+        .overlay(Capsule().stroke(DarkFantasyTheme.goldBright.opacity(0.5), lineWidth: 1))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(text))
+    }
+}
+
+/// One row of amounts: each as tall as the tallest, and an amount beside one
+/// with a balance or a level bar keeps the room for it, so the lines line up.
 private struct RewardCellRow: View {
     let items: [RewardCell.Item]
 
@@ -158,12 +253,11 @@ struct RewardCell: View {
     @State private var landedGlow = false
     @State private var levelFlash = false
 
-    private let radius = LayoutConstants.panelRadius
     /// The bar row and the "Total" ornament row share this height.
     private let contextRowHeight = LayoutConstants.spaceLG
 
     var body: some View {
-        VStack(spacing: LayoutConstants.space2XS) {
+        VStack(spacing: LayoutConstants.spaceXS) {
             HStack(spacing: LayoutConstants.spaceXS) {
                 Image(icon)
                     .resizable()
@@ -175,34 +269,17 @@ struct RewardCell: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    // Glows once when its count lands.
+                    .shadow(color: color.opacity(landedGlow ? 0.6 : 0), radius: landedGlow ? 12 : 0)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 2, y: 1)
             }
-
-            Text(label)
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .tracking(1.5)
-                .foregroundStyle(spilled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
-                .lineLimit(1)
 
             if reservesContext {
                 context
-                    .padding(.top, LayoutConstants.spaceXS)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.vertical, LayoutConstants.spaceMS)
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .background { panel }
-        .overlay { levelUpFlash }
-        .surfaceLighting(cornerRadius: radius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(cornerRadius: radius - 2, inset: 2, color: DarkFantasyTheme.gold.opacity(0.08))
-        .overlay(
-            RoundedRectangle(cornerRadius: radius)
-                .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
-        )
-        .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.4), length: 12, thickness: 1.5)
-        .compositingGroup()
-        .shadow(color: color.opacity(landedGlow ? 0.55 : 0.08), radius: landedGlow ? 14 : 4)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.35), radius: 4, y: 2)
+        .background { levelUpFlash }
         .opacity(item.isVisible ? 1 : 0)
         // The cell carries its own animations: some windows sit under
         // `.transaction { $0.animation = nil }` (The Descent's run screen).
@@ -256,14 +333,6 @@ struct RewardCell: View {
         }
     }
 
-    private var label: String {
-        switch item.kind {
-        case .gold: return "GOLD"
-        case .gems: return "GEMS"
-        case .xp:   return spilled ? "LEVEL UP" : "XP"
-        }
-    }
-
     private var spokenLabel: String {
         let total = item.total.map { ", total \($0.formatted())" } ?? ""
         if item.kind == .gold, let before = item.bagBefore {
@@ -279,44 +348,16 @@ struct RewardCell: View {
         }
     }
 
-    // MARK: Background: the fill
+    // MARK: Level-up flash
 
-    /// The cell's panel, and the colour that fills it left to right as the count runs.
-    private var panel: some View {
-        ZStack(alignment: .leading) {
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: radius
-            )
-            GeometryReader { geo in
-                LinearGradient(
-                    colors: [color.opacity(0.04), color.opacity(0.18)],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-                .frame(width: geo.size.width * progress)
-                .overlay(alignment: .trailing) {
-                    // The bright leading edge, while it is still moving.
-                    Rectangle()
-                        .fill(color.opacity(0.9))
-                        .frame(width: 2)
-                        .opacity(progress > 0.001 && progress < 0.999 ? 1 : 0)
-                }
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: radius))
-    }
-
+    /// A soft gold glow behind the XP when it spills into the next level.
     private var levelUpFlash: some View {
         RadialGradient(
-            colors: [DarkFantasyTheme.goldBright.opacity(0.38), .clear],
-            center: UnitPoint(x: 0.5, y: 0.75),
+            colors: [DarkFantasyTheme.goldBright.opacity(0.32), .clear],
+            center: .center,
             startRadius: 0,
             endRadius: 90
         )
-        .clipShape(RoundedRectangle(cornerRadius: radius))
         .opacity(levelFlash ? 1 : 0)
         .allowsHitTesting(false)
     }
@@ -325,40 +366,27 @@ struct RewardCell: View {
 
     @ViewBuilder
     private var context: some View {
-        VStack(spacing: LayoutConstants.space2XS) {
-            if let bar {
-                levelBar(bar)
-                Text("\(bar.xp.formatted()) / \(bar.needed.formatted())")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-            } else if let before = item.bagBefore {
-                GoldDivider()
-                    .padding(.horizontal, LayoutConstants.spaceXS)
-                    .frame(height: contextRowHeight)
-                // The bag fills as the gold counts; the red dot: at risk until you climb out.
-                ViewThatFits(in: .horizontal) {
-                    bagLine(before: before, after: before + shown, showsBefore: true)
-                    bagLine(before: before, after: before + shown, showsBefore: false)
-                }
-            } else if let total = item.total {
-                GoldDivider()
-                    .padding(.horizontal, LayoutConstants.spaceXS)
-                    .frame(height: contextRowHeight)
-                // The balance counts up with the reward.
-                let shownTotal = total - item.amount + shown
-                ViewThatFits(in: .horizontal) {
-                    totalLine(shownTotal, withWord: true)
-                    totalLine(shownTotal, withWord: false)
-                }
-            } else {
-                // Nothing to show here, but keep the row's lines level.
-                Color.clear.frame(height: contextRowHeight)
-                Text(verbatim: " ")
-                    .font(DarkFantasyTheme.body)
-                    .hidden()
+        if let bar {
+            levelBar(bar)
+        } else if let before = item.bagBefore {
+            // The bag fills as the gold counts; the red dot: at risk until you climb out.
+            ViewThatFits(in: .horizontal) {
+                bagLine(before: before, after: before + shown, showsBefore: true)
+                bagLine(before: before, after: before + shown, showsBefore: false)
             }
+        } else if let total = item.total {
+            // The balance counts up with the reward.
+            let shownTotal = total - item.amount + shown
+            ViewThatFits(in: .horizontal) {
+                totalLine(shownTotal, withWord: true)
+                totalLine(shownTotal, withWord: false)
+            }
+        } else {
+            // Nothing to show here, but keep the row's lines level.
+            Text(verbatim: " ")
+                .font(DarkFantasyTheme.body)
+                .frame(height: contextRowHeight)
+                .hidden()
         }
     }
 
@@ -378,6 +406,7 @@ struct RewardCell: View {
                 .shadow(color: DarkFantasyTheme.dangerGlow, radius: 3)
         }
         .lineLimit(1)
+        .frame(height: contextRowHeight)
     }
 
     private func totalLine(_ total: Int, withWord: Bool) -> some View {
@@ -385,21 +414,23 @@ struct RewardCell: View {
             if withWord {
                 Text("Total")
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             }
             Text(total.formatted())
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .monospacedDigit()
         }
         .lineLimit(1)
+        .frame(height: contextRowHeight)
     }
 
-    /// `12 ▓▓▓▓░░░ 13`: what the hero had (dim), what this reward added (bright).
+    /// `12 ▓▓▓▓░░░ 13`: what the hero had (dim), what this reward added (bright);
+    /// `13 ▓░░░░░ LEVEL UP` once it spills into the next level.
     private func levelBar(_ bar: RewardCellLevel.Bar) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
             Text("\(bar.level)")
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.buttonLabelCompact)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .monospacedDigit()
             GeometryReader { geo in
@@ -425,10 +456,12 @@ struct RewardCell: View {
                 .frame(height: 6)
                 .frame(maxHeight: .infinity)
             }
-            Text("\(bar.level + 1)")
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
+            Text(bar.spilled ? "LEVEL UP" : "\(bar.level + 1)")
+                .font(DarkFantasyTheme.buttonLabelCompact)
+                .tracking(bar.spilled ? 1 : 0)
+                .foregroundStyle(bar.spilled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                 .monospacedDigit()
+                .fixedSize()
         }
         .frame(height: contextRowHeight)
     }

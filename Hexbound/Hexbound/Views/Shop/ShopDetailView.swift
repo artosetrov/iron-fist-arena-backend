@@ -1,6 +1,10 @@
 import SwiftUI
 
 struct ShopDetailView: View {
+    /// Three columns, not the global four: each tile now carries a name and
+    /// a stat line under the art, which needs the width.
+    static let gridColumns = 3
+
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var vm: ShopViewModel?
@@ -52,7 +56,9 @@ struct ShopDetailView: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
-        .npcHint(.shop, isReady: vm != nil)
+        // One coach at a time: while "Warrior's Gear" is open the merchant
+        // overlay leads with the quest tip, so the generic intro waits.
+        .npcHint(.shop, isReady: vm != nil && !gearQuestOpen)
         .contextualHint(shopHint)
         .tutorialOverlay(steps: [.shopGems])
         .toolbar {
@@ -68,8 +74,9 @@ struct ShopDetailView: View {
             AmbientManager.shared.setZone(.hub)
         }
         .task {
-            // Show merchant NPC only on first visit (not yet dismissed)
-            if !merchantDismissed {
+            // Show merchant NPC on first visit (not yet dismissed), and while
+            // the gear quest is open — its first tip tells you what to buy.
+            if !merchantDismissed || gearQuestOpen {
                 showMerchant = true
             }
             if vm == nil {
@@ -84,6 +91,11 @@ struct ShopDetailView: View {
             await vm?.loadItems()
             updateShopHint()
         }
+    }
+
+    /// Tutorial quest "Warrior's Gear" is open (QA 2026-12-16 prototype).
+    private var gearQuestOpen: Bool {
+        TutorialManager.shared.tutorialQuests.contains { $0.questId == "equip_gear" && !$0.isCompleted }
     }
 
     // MARK: - Contextual Hint
@@ -258,7 +270,7 @@ struct ShopDetailView: View {
     private func skeletonGrid() -> some View {
         ScrollView {
             LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: LayoutConstants.shopCols),
+                columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: Self.gridColumns),
                 spacing: LayoutConstants.shopGap
             ) {
                 ForEach(0..<8, id: \.self) { index in
@@ -277,7 +289,7 @@ struct ShopDetailView: View {
     private func itemGrid(_ vm: ShopViewModel) -> some View {
         ScrollView {
             LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: LayoutConstants.shopCols),
+                columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: Self.gridColumns),
                 spacing: LayoutConstants.shopGap
             ) {
                 if vm.selectedTab == 0 {
@@ -343,18 +355,67 @@ struct ShopDetailView: View {
 
     // MARK: - Single Shop Item Card
 
+    /// Card + caption: name, the stats it gives and whether it beats what's
+    /// worn. Tiles used to be an icon and a price — the player had to open
+    /// every item to find armor for the quest (QA 2026-12-16).
     private func shopItemCard(vm: ShopViewModel, item: ShopItem, index: Int) -> some View {
-        ItemCardView(
-            shopItem: item,
-            context: .shop(
-                price: item.isGemPurchase ? item.gemPrice : item.goldPrice,
-                isGem: item.isGemPurchase,
-                canAfford: vm.canAfford(item),
-                meetsLevel: vm.meetsLevel(item),
-                isBuying: vm.buyingItemId == item.id
-            )
-        ) { vm.selectItem(item) }
+        let upgrade = vm.isUpgrade(item)
+        return VStack(alignment: .leading, spacing: 2) {
+            ItemCardView(
+                shopItem: item,
+                context: .shop(
+                    price: item.isGemPurchase ? item.gemPrice : item.goldPrice,
+                    isGem: item.isGemPurchase,
+                    canAfford: vm.canAfford(item),
+                    meetsLevel: vm.meetsLevel(item),
+                    isBuying: vm.buyingItemId == item.id
+                )
+            ) { vm.selectItem(item) }
+            .accessibilityLabel(Self.tileA11y(item, upgrade: upgrade))
+            .overlay(alignment: .topLeading) {
+                if upgrade == true {
+                    Image(systemName: "arrow.up.circle.fill")
+                        .font(DarkFantasyTheme.body.weight(.bold))
+                        .foregroundStyle(DarkFantasyTheme.textSuccess, DarkFantasyTheme.bgAbyss)
+                        .padding(LayoutConstants.spaceXS)
+                        .accessibilityHidden(true)
+                }
+            }
+
+            Text(item.itemName)
+                .font(DarkFantasyTheme.caption.weight(.semibold))
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .accessibilityHidden(true)
+            if let line = Self.statLine(item) {
+                Text(line)
+                    .font(DarkFantasyTheme.caption)
+                    .foregroundStyle(DarkFantasyTheme.textSuccess)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .accessibilityHidden(true)
+            }
+        }
         .staggeredAppear(index: index)
+    }
+
+    /// "+4 VIT +2 END" — the two biggest stats.
+    private static func statLine(_ item: ShopItem) -> String? {
+        guard let stats = item.baseStats, !stats.isEmpty else { return nil }
+        let top = stats.filter { $0.value != 0 }
+            .sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
+            .prefix(2)
+        guard !top.isEmpty else { return nil }
+        return top.map { "\($0.value > 0 ? "+" : "−")\(abs($0.value)) \($0.key.uppercased())" }
+            .joined(separator: " ")
+    }
+
+    private static func tileA11y(_ item: ShopItem, upgrade: Bool?) -> String {
+        var parts = [item.itemName, item.displayPrice]
+        if let line = statLine(item) { parts.append(line) }
+        if upgrade == true { parts.append("better than what you wear") }
+        return parts.joined(separator: ", ")
     }
 
     // MARK: - Item Detail Overlay
@@ -387,9 +448,13 @@ struct ShopDetailView: View {
                         && !(shopItem.consumableType?.hasPrefix("gem_pack_") ?? false)
                         && !shopItem.isGemPurchase,
                     playerGold: vm.gold,
-                    onBuy: { qty in vm.requestBuy(shopItem, quantity: qty) }
+                    onBuy: { qty in vm.requestBuy(shopItem, quantity: qty) },
+                    onBuyAndEquip: shopItem.isConsumable
+                        ? nil
+                        : { vm.requestBuy(shopItem, equipAfter: true) }
                 ),
-                playerLevel: vm.gearLevel
+                playerLevel: vm.gearLevel,
+                currentMaxHp: appState.currentCharacter?.maxHp
             )
             .transition(.opacity)
             .animation(MotionConstants.snappy, value: vm.showItemDetail)

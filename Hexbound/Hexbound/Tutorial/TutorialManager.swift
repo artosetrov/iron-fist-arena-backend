@@ -86,6 +86,59 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Reward tiles on the gate screen. Mirrors `rewardText`.
+    var rewardGold: Int {
+        switch self {
+        case .firstBattle:    return 50
+        case .gearUp:         return 100
+        case .exploreDungeon: return 0
+        }
+    }
+    var rewardXP: Int { self == .firstBattle ? 25 : 0 }
+    var rewardGems: Int { self == .exploreDungeon ? 3 : 0 }
+
+    /// Name of the trial on the Gate of Trials screen.
+    var trialName: String {
+        switch self {
+        case .firstBattle:    return "First Blood"
+        case .gearUp:         return "Warrior’s Gear"
+        case .exploreDungeon: return "Into the Depths"
+        }
+    }
+
+    /// Roman numeral of the seal.
+    var numeral: String { ["I", "II", "III"][index] }
+
+    /// Grothmund's line while this trial is the current one.
+    var gateLine: String {
+        switch self {
+        case .firstBattle:
+            return "Three seals hold this gate. Break the first in the Arena — win or lose, it cracks."
+        case .gearUp:
+            return "Ha! The gate felt that one. Now dress like a fighter — any armor will do."
+        case .exploreDungeon:
+            return "One seal left. Go down into the dungeon and clear the first floor."
+        }
+    }
+
+    /// One-line goal on the trial card.
+    var gateGoal: String {
+        switch self {
+        case .firstBattle:    return "Fight your first opponent in the Arena."
+        case .gearUp:         return "Put on any piece of armor — from the Shop or your bag."
+        case .exploreDungeon: return "Clear Floor 1 of the Normal Dungeon."
+        }
+    }
+
+    /// Short CTA on the gate screen.
+    var gateCTA: String {
+        switch self {
+        case .firstBattle:    return "ENTER THE ARENA"
+        case .gearUp:         return "TO THE SHOP"
+        case .exploreDungeon: return "INTO THE DUNGEON"
+        }
+    }
+
     /// The required previous objective (nil for first step)
     var prerequisite: FTUEObjective? {
         switch self {
@@ -133,7 +186,7 @@ enum TutorialStep: String, CaseIterable {
         case .hubStamina:       return "Stamina"
         case .arenaOpponent:    return "Pick Your Fight"
         case .arenaStance:      return "Combat Stance"
-        case .shopGems:         return "Premium Currency"
+        case .shopGems:         return "The Merchant"
         case .dungeonEntry:     return "Dungeons"
         }
     }
@@ -154,7 +207,7 @@ enum TutorialStep: String, CaseIterable {
         case .arenaStance:
             return "Your stance affects attack and defense zones. Tap to change it before battle."
         case .shopGems:
-            return "Gems buy rare items. Spend wisely — the game will ask you to confirm gem purchases."
+            return "Gold buys gear and potions. Tap an item to see what it adds to your hero before you buy."
         case .dungeonEntry:
             return "Clear dungeon floors for XP, gold, and unique equipment drops."
         }
@@ -216,6 +269,9 @@ struct TutorialQuestState: Decodable, Identifiable, Equatable {
     let rewardClaimed: Bool
     let title: String?
     let npcMessage: String?
+    /// What the quest pays (gold already paid on this account shows as 0).
+    /// Optional: older servers don't send it.
+    var rewards: TutorialQuestRewardPayload? = nil
 }
 
 struct AvailableTutorialQuest: Decodable, Identifiable, Equatable {
@@ -241,6 +297,13 @@ struct TutorialInitRequest: Encodable {
 
 struct TutorialInitResponse: Decodable {
     let tutorialStep: Int
+    /// The starter weapon's inventory row (server: `weapon`). Optional so older
+    /// backends without the field still decode.
+    let weapon: StarterWeaponRef?
+}
+
+struct StarterWeaponRef: Decodable {
+    let id: String
 }
 
 struct TutorialStepRequest: Encodable {
@@ -273,7 +336,7 @@ struct TutorialQuestProgressResponse: Decodable {
     let justCompleted: Bool
 }
 
-struct TutorialQuestRewardPayload: Decodable {
+struct TutorialQuestRewardPayload: Decodable, Equatable {
     let gold: Int?
     let itemCatalogId: String?
     let consumableType: String?
@@ -366,6 +429,77 @@ final class TutorialManager {
     private(set) var ftueCompleted: Set<String>
     /// Whether user has dismissed the FTUE screen entirely
     private(set) var ftueDismissed: Bool
+    /// Hero whose FTUE progress is loaded. FTUE used to be device-wide, so a
+    /// second hero opened at "2/3 steps complete" with no fight (QA 2026-12-16).
+    private var ftueCharacterId: String?
+
+    private var ftueDoneKey: String {
+        ftueCharacterId.map { "\(AppConstants.udFTUECompleted).\($0)" } ?? AppConstants.udFTUECompleted
+    }
+    private var ftueDismissedKey: String {
+        ftueCharacterId.map { "\(AppConstants.udFTUEDismissed).\($0)" } ?? AppConstants.udFTUEDismissed
+    }
+    private var ftueSealsSeenKey: String {
+        ftueCharacterId.map { "ftueSealsSeen.\($0)" } ?? "ftueSealsSeen"
+    }
+
+    /// Seals the Gate of Trials has already shown breaking. When fewer than
+    /// the completed objectives, the next visit plays the break.
+    private(set) var ftueSealsSeen: Int = 0
+    /// Whether the gate finale (all three seals) has been shown.
+    private(set) var ftueFinaleSeen: Bool = false
+
+    /// A seal broke since the gate was last shown (finale included).
+    var ftueSealBreakPending: Bool {
+        guard ftueCharacterId != nil else { return false }
+        if isFTUEComplete { return !ftueFinaleSeen && !ftueDismissed }
+        return !ftueDismissed && ftueCompletedCount > ftueSealsSeen
+    }
+
+    func markSealsSeen() {
+        ftueSealsSeen = ftueCompletedCount
+        defaults.set(ftueSealsSeen, forKey: ftueSealsSeenKey)
+        if isFTUEComplete {
+            ftueFinaleSeen = true
+            defaults.set(true, forKey: ftueSealsSeenKey + ".finale")
+        }
+    }
+
+    private func loadSealsSeen() {
+        if defaults.object(forKey: ftueSealsSeenKey) != nil {
+            ftueSealsSeen = defaults.integer(forKey: ftueSealsSeenKey)
+            ftueFinaleSeen = defaults.bool(forKey: ftueSealsSeenKey + ".finale")
+        } else {
+            // First time with the gate: don't replay seals broken before it existed.
+            ftueSealsSeen = ftueCompletedCount
+            ftueFinaleSeen = isFTUEComplete
+            defaults.set(ftueSealsSeen, forKey: ftueSealsSeenKey)
+            defaults.set(ftueFinaleSeen, forKey: ftueSealsSeenKey + ".finale")
+        }
+    }
+
+    /// Switch FTUE progress to this hero. A hero from before per-hero FTUE
+    /// (has fought, no saved key) carries the old device-wide progress; a
+    /// hero with no fights starts clean.
+    func loadFTUE(characterId: String, hasFought: Bool) {
+        guard ftueCharacterId != characterId else { return }
+        ftueCharacterId = characterId
+        if let saved = defaults.stringArray(forKey: ftueDoneKey) {
+            ftueCompleted = Set(saved)
+            ftueDismissed = defaults.bool(forKey: ftueDismissedKey)
+            loadSealsSeen()
+            return
+        }
+        if hasFought {
+            ftueCompleted = Set(defaults.stringArray(forKey: AppConstants.udFTUECompleted) ?? [])
+            ftueDismissed = defaults.bool(forKey: AppConstants.udFTUEDismissed)
+        } else {
+            ftueCompleted = []
+            ftueDismissed = false
+        }
+        persistFTUE()
+        loadSealsSeen()
+    }
 
     /// State of a specific FTUE objective
     func ftueState(for objective: FTUEObjective) -> FTUEObjectiveState {
@@ -417,7 +551,7 @@ final class TutorialManager {
     /// Dismiss the FTUE screen permanently
     func dismissFTUE() {
         ftueDismissed = true
-        defaults.set(true, forKey: AppConstants.udFTUEDismissed)
+        defaults.set(true, forKey: ftueDismissedKey)
     }
 
     /// Reset FTUE (for dev/testing)
@@ -425,11 +559,15 @@ final class TutorialManager {
         ftueCompleted.removeAll()
         ftueDismissed = false
         persistFTUE()
-        defaults.set(false, forKey: AppConstants.udFTUEDismissed)
+        ftueSealsSeen = 0
+        ftueFinaleSeen = false
+        defaults.set(0, forKey: ftueSealsSeenKey)
+        defaults.set(false, forKey: ftueSealsSeenKey + ".finale")
     }
 
     private func persistFTUE() {
-        defaults.set(Array(ftueCompleted), forKey: AppConstants.udFTUECompleted)
+        defaults.set(Array(ftueCompleted), forKey: ftueDoneKey)
+        defaults.set(ftueDismissed, forKey: ftueDismissedKey)
     }
 
     // MARK: - Server-Synced Tutorial (Hard Guided + Quests)
@@ -472,6 +610,9 @@ final class TutorialManager {
         }
     }
 
+    /// Inventory id of the starter weapon granted by the last `initializeTutorial`.
+    private(set) var grantedStarterWeaponId: String?
+
     /// Initialize tutorial (claim welcome gift). Called after character creation.
     func initializeTutorial(characterId: String, referralCode: String? = nil) async -> Bool {
         do {
@@ -480,6 +621,7 @@ final class TutorialManager {
                 body: TutorialInitRequest(characterId: characterId, referralCode: referralCode)
             )
             serverTutorialStep = response.tutorialStep
+            grantedStarterWeaponId = response.weapon?.id
             return true
         } catch {
             #if DEBUG
@@ -595,5 +737,52 @@ final class TutorialManager {
 
     private func persist() {
         defaults.set(Array(completedSteps), forKey: AppConstants.udTutorialCompleted)
+    }
+}
+
+// MARK: - Claim reward sheet
+
+extension TutorialManager {
+    /// Reward sheet for a claimed tutorial quest (gold + consumable loot).
+    /// Shared by the Hub banner and the in-place claim after Buy & Equip.
+    static func rewardConfig(from result: TutorialQuestClaimResponse, title: String) -> ClaimRewardConfig? {
+        let goldReward = max(0, result.goldDelta ?? 0)
+        var lootItems: [ClaimLootItem] = []
+
+        if
+            let rewards = result.rewards,
+            let consumableType = rewards.consumableType,
+            let quantity = rewards.consumableAmount,
+            quantity > 0
+        {
+            let metadata = ConsumableCatalog.metadata(
+                consumableType: consumableType,
+                catalogId: consumableType,
+                imageKey: consumableType
+            )
+            let rarity = metadata?.rarity ?? .uncommon
+            lootItems = [
+                ClaimLootItem(
+                    id: consumableType,
+                    name: metadata?.displayName ?? ConsumableCatalog.displayName(forKnownOrRaw: consumableType),
+                    quantity: quantity,
+                    imageKey: metadata?.imageKey,
+                    fallbackIcon: metadata?.systemIcon ?? "cross.vial",
+                    rarity: rarity,
+                    rarityColor: DarkFantasyTheme.rarityColor(for: rarity)
+                )
+            ]
+        }
+
+        guard goldReward > 0 || !lootItems.isEmpty else { return nil }
+
+        return ClaimRewardConfig(
+            title: "CLAIMED!",
+            subtitle: title,
+            goldReward: goldReward,
+            gemsReward: 0,
+            xpReward: 0,
+            lootItems: lootItems
+        )
     }
 }

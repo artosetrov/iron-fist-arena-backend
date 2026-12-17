@@ -21,6 +21,17 @@ const { prismaMock, verifierMock, mockGetSignedDataVerifier } = vi.hoisted(() =>
         findFirst: vi.fn(),
         update: vi.fn(),
       },
+      iapTransaction: {
+        findUnique: vi.fn(),
+        createMany: vi.fn(),
+        updateMany: vi.fn(),
+      },
+      user: {
+        update: vi.fn(),
+      },
+      $transaction: vi.fn(),
+      $executeRawUnsafe: vi.fn(),
+      $queryRawUnsafe: vi.fn(),
     },
     verifierMock,
     mockGetSignedDataVerifier: vi.fn<() => typeof verifierMock | null>(() => verifierMock),
@@ -47,6 +58,39 @@ function makeSignedPayload(payload: unknown): string {
   return `header.${Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')}.signature`
 }
 
+
+function notification(notificationType: string, tx: Record<string, unknown>) {
+  return POST(
+    makeNextRequest('http://localhost/api/iap/apple-notifications', {
+      method: 'POST',
+      body: JSON.stringify({
+        signedPayload: makeSignedPayload({
+          notificationType,
+          notificationUUID: `notif-${notificationType}`,
+          version: '2.0',
+          signedDate: Date.parse('2026-04-15T12:00:00.000Z'),
+          data: {
+            bundleId: 'com.hexbound.app',
+            environment: 'Production',
+            signedTransactionInfo: makeSignedPayload({
+              purchaseDate: Date.parse('2026-04-15T12:00:00.000Z'),
+              ...tx,
+            }),
+          },
+        }),
+      }),
+    }),
+  )
+}
+
+const renewalTx = {
+  transactionId: 'tx-renew-3',
+  originalTransactionId: 'orig-sub',
+  productId: 'com.hexbound.premium_pass_monthly',
+  expiresDate: Date.parse('2026-05-15T12:00:00.000Z'),
+  type: 'Auto-Renewable Subscription',
+}
+
 describe('POST /api/iap/apple-notifications', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -65,6 +109,14 @@ describe('POST /api/iap/apple-notifications', () => {
     prismaMock.premiumSubscription.update.mockResolvedValue({
       id: 'sub-1',
     })
+    // Interactive transactions run against the same mock client.
+    prismaMock.$transaction.mockImplementation(async (fn: (tx: typeof prismaMock) => unknown) => fn(prismaMock))
+    prismaMock.iapTransaction.findUnique.mockResolvedValue(null)
+    prismaMock.iapTransaction.createMany.mockResolvedValue({ count: 1 })
+    prismaMock.iapTransaction.updateMany.mockResolvedValue({ count: 1 })
+    prismaMock.user.update.mockResolvedValue({})
+    prismaMock.$executeRawUnsafe.mockResolvedValue(1)
+    prismaMock.$queryRawUnsafe.mockResolvedValue([{ gems: 1000, gold: 0 }])
   })
 
   it('acknowledges DID_RENEW and updates the subscription state from Apple payloads', async () => {
@@ -194,5 +246,96 @@ describe('POST /api/iap/apple-notifications', () => {
 
     expect(response.status).toBe(503)
     expect(prismaMock.premiumSubscription.update).not.toHaveBeenCalled()
+  })
+
+  describe('renewal gems', () => {
+    beforeEach(() => {
+      prismaMock.premiumSubscription.findFirst.mockResolvedValue({
+        id: 'sub-1',
+        userId: 'user-1',
+        productId: 'premium_pass_monthly',
+        originalTransactionId: 'orig-sub',
+        latestTransactionId: 'tx-renew-2',
+      })
+    })
+
+    it('credits a renewal once, keyed by the Apple transaction id', async () => {
+      const response = await notification('DID_RENEW', renewalTx)
+
+      expect(response.status).toBe(200)
+      expect(prismaMock.iapTransaction.createMany).toHaveBeenCalledWith({
+        data: [expect.objectContaining({ userId: 'user-1', transactionId: 'tx-renew-3', status: 'verified' })],
+        skipDuplicates: true,
+      })
+      expect(prismaMock.user.update).toHaveBeenCalledWith({
+        where: { id: 'user-1' },
+        data: { gems: { increment: expect.any(Number) } },
+      })
+    })
+
+    it('does not credit a renewal the app already redeemed through /verify-receipt', async () => {
+      prismaMock.iapTransaction.createMany.mockResolvedValue({ count: 0 })
+
+      const response = await notification('DID_RENEW', renewalTx)
+
+      expect(response.status).toBe(200)
+      expect(prismaMock.premiumSubscription.update).toHaveBeenCalled()
+      expect(prismaMock.user.update).not.toHaveBeenCalled()
+    })
+
+    it('asks Apple to redeliver when the database fails, so the renewal is not lost', async () => {
+      prismaMock.$transaction.mockRejectedValue(new Error('connection reset'))
+      const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      const response = await notification('DID_RENEW', renewalTx)
+
+      expect(response.status).toBe(500)
+      err.mockRestore()
+    })
+  })
+
+  it('treats CONSUMPTION_REQUEST as a question, not a refund', async () => {
+    const response = await notification('CONSUMPTION_REQUEST', renewalTx)
+
+    expect(response.status).toBe(200)
+    expect(prismaMock.premiumSubscription.update).not.toHaveBeenCalled()
+    expect(prismaMock.iapTransaction.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('claws back the gems of a refunded gem pack, never below zero', async () => {
+    prismaMock.iapTransaction.findUnique.mockResolvedValue({
+      id: 'iap-1', userId: 'user-1', productId: 'gems_small', gemsAwarded: 100, status: 'verified',
+    })
+    prismaMock.$queryRawUnsafe.mockResolvedValue([{ gems: 40, gold: 0 }])
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const response = await notification('REFUND', {
+      transactionId: 'tx-pack', originalTransactionId: 'tx-pack', productId: 'com.hexbound.gems_small', type: 'Consumable',
+    })
+
+    expect(response.status).toBe(200)
+    expect(prismaMock.iapTransaction.updateMany).toHaveBeenCalledWith({
+      where: { id: 'iap-1', status: { not: 'refunded' } },
+      data: { status: 'refunded' },
+    })
+    expect(prismaMock.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: { gems: { decrement: 40 }, gold: { decrement: 0 } },
+    })
+    expect(prismaMock.premiumSubscription.findFirst).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
+  it('does not claw back a refund twice', async () => {
+    prismaMock.iapTransaction.findUnique.mockResolvedValue({
+      id: 'iap-1', userId: 'user-1', productId: 'gems_small', gemsAwarded: 100, status: 'refunded',
+    })
+
+    const response = await notification('REFUND', {
+      transactionId: 'tx-pack', originalTransactionId: 'tx-pack', productId: 'com.hexbound.gems_small', type: 'Consumable',
+    })
+
+    expect(response.status).toBe(200)
+    expect(prismaMock.user.update).not.toHaveBeenCalled()
   })
 })

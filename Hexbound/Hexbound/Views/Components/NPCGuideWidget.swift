@@ -163,6 +163,8 @@ struct NPCGuideWidget: View {
         }
         .onDisappear {
             NPCVoice.shared.stop(spokenText)
+            typewriterTask?.cancel()
+            typewriterTask = nil
         }
     }
 
@@ -218,7 +220,8 @@ struct NPCGuideWidget: View {
                     }
                     .font(.custom("Inter-Regular", size: 18))
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .lineLimit(3)
+                    // No line limit: tips used to end in "…" with no way to read the rest (QA 2026-12-16).
+                    .fixedSize(horizontal: false, vertical: true)
                     .opacity(typewriterRunnable ? 0 : 1)
 
                     // Visible typewriter text — overlaid on top
@@ -226,19 +229,29 @@ struct NPCGuideWidget: View {
                         Text(typewriterText)
                             .font(.custom("Inter-Regular", size: 18))
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
-                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .id(messageId)
                 .transition(.opacity)
+                // Tap the text to finish the typewriter at once.
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard typewriterRunnable, !typewriterDone else { return }
+                    typewriterTask?.cancel()
+                    typewriterText = plainMessage ?? ""
+                    withAnimation(MotionConstants.smooth) { typewriterDone = true }
+                }
                 .onAppear {
                     if typewriterRunnable {
                         startTypewriter()
                     }
                 }
-                .onDisappear {
-                    typewriterTask?.cancel()
-                    typewriterTask = nil
+                // Restart on every new message. The old per-element onDisappear could
+                // cancel the NEW step's typewriter during the cross-fade, leaving the
+                // previous step's body on screen (QA: tour titles changed, body didn't).
+                .onChange(of: plainMessage) { _, _ in
+                    if typewriterRunnable { startTypewriter() }
                 }
 
                 // Optional CTA button (e.g. "Go to Shop")

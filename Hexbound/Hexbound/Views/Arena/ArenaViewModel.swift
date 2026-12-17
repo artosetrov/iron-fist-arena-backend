@@ -130,7 +130,7 @@ final class ArenaViewModel {
     /// True when Fight goes to the dice match screen (/pvp/match/start),
     /// which never consumes a /pvp/prepare ticket.
     private var usesInteractiveCombat: Bool {
-        !appState.interactiveCombatLocallyDisabled && cache.gameConfig?.interactiveCombatEnabled == true
+        !appState.interactiveCombatLocallyDisabled && cache.interactiveCombatEnabled
     }
 
     /// Preloads /pvp/prepare data for up to 3 opponents in background.
@@ -249,7 +249,8 @@ final class ArenaViewModel {
         AnalyticsService.shared.track(.pvpFightStart, ["bot": .bool(opponentId.hasPrefix("npc_"))])
 
         // Interactive Combat v1 routing — when server flag is on
-        // (INTERACTIVE_COMBAT_V1 → GameConfig.interactiveCombatEnabled), route
+        // (INTERACTIVE_COMBAT_V1 → `cache.interactiveCombatEnabled`, on until
+        // a /game/init says otherwise), route
         // the Fight button to the new match-lifecycle screen. Classic flow stays
         // as-is when the flag is off. VM self-handles /match/start; if it returns
         // 404 (rolled-back endpoint), `InteractiveBattleView` flips
@@ -257,7 +258,7 @@ final class ArenaViewModel {
         // method with `forceClassic: true`, which skips the check below.
         if !forceClassic,
            !appState.interactiveCombatLocallyDisabled,
-           cache.gameConfig?.interactiveCombatEnabled == true,
+           cache.interactiveCombatEnabled,
            let char = appState.currentCharacter,
            let opponent = opponents.first(where: { $0.id == opponentId }) {
             showComparison = false
@@ -266,6 +267,15 @@ final class ArenaViewModel {
             // generator instead of a DB row.
             let opponentType: InteractiveOpponentType =
                 opponent.id.hasPrefix("npc_") ? .bot : .pvp
+            // FIGHT is disabled while fightingOpponentId is set. The dice path
+            // never set it, so a fast double tap pushed two battle screens
+            // and started two matches. Hold it through the push transition.
+            guard fightingOpponentId == nil else { return }
+            fightingOpponentId = opponentId
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(800))
+                if self?.fightingOpponentId == opponentId { self?.fightingOpponentId = nil }
+            }
             appState.mainPath.append(AppRoute.interactiveBattle(
                 characterId: char.id,
                 opponentId: opponent.id,

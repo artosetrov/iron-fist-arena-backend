@@ -20,8 +20,11 @@ final class LoginViewModel {
     private var authService: AuthService?
     private var appleSignInHelper: AppleSignInHelper?
 
-    func setup(appState: AppState) {
-        authService = AuthService(appState: appState)
+    /// The cache matters: a guest with one hero goes from PLAY straight to the
+    /// Hub, and only an `AuthService` holding the cache runs `/game/init` on
+    /// the way (QA 2026-12-17 — without it every fight fell back to classic).
+    func setup(appState: AppState, cache: GameDataCache) {
+        authService = AuthService(appState: appState, cache: cache)
     }
 
     func login(appState: AppState) async {

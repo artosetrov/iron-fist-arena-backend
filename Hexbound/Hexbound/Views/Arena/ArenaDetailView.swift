@@ -208,9 +208,12 @@ struct ArenaDetailView: View {
             Task { await vm.fight(opponentId: opponentId, forceClassic: true) }
         }
         .task {
-            // Show arena guide NPC only on first visit (not yet dismissed)
+            // One coach on the first visit: the Arena Master hint (.npcHint
+            // .arena) covers it. This guide card used to open as soon as that
+            // hint closed — two stacked tips, two taps (QA 2026-12-16). It
+            // stays one tap away on the mini avatar.
             if !arenaGuideDismissed {
-                showArenaGuide = true
+                showArenaGuideMini = true
             }
             if vm == nil {
                 vm = ArenaViewModel(appState: appState, cache: cache)
@@ -374,10 +377,17 @@ struct ArenaDetailView: View {
 
     @ViewBuilder
     private func opponentsTab(_ vm: ArenaViewModel) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            ActiveQuestBanner(questTypes: ["pvp_wins"])
-                .padding(.horizontal, LayoutConstants.screenPadding)
-            arenaSummarySection(vm)
+        // 2026-12-17: one airy header row (rank crest · rating · quest seal ·
+        // streak) instead of quest strip + stats panel + HP capsule, so the
+        // opponent deck gets the screen. HP moved down next to FIGHT.
+        VStack(spacing: LayoutConstants.sectionGap) {
+            if let char = vm.character {
+                ArenaRankMedallion(character: char) {
+                    appState.mainPath.append(AppRoute.leaderboard)
+                }
+                .padding(.horizontal, LayoutConstants.screenPadding + LayoutConstants.spaceXS)
+                .padding(.top, LayoutConstants.spaceXS)
+            }
             lowHPBanner
 
             if vm.isLoadingOpponents && vm.opponents.isEmpty {
@@ -434,9 +444,12 @@ struct ArenaDetailView: View {
                     SFXManager.shared.play(.uiSlide)
                 }
 
-                fightBar(vm)
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-                    .padding(.bottom, LayoutConstants.spaceSM)
+                VStack(spacing: LayoutConstants.spaceMS) {
+                    arenaReadiness(vm)
+                    fightBar(vm)
+                }
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.bottom, LayoutConstants.spaceSM)
             } else {
                 Spacer(minLength: 0)
             }
@@ -446,7 +459,9 @@ struct ArenaDetailView: View {
     private func deckPosition(_ vm: ArenaViewModel) -> Binding<String?> {
         Binding(
             get: { vm.deckOpponentId },
-            set: { vm.deckOpponentId = $0 }
+            // scrollPosition can report nil mid-swipe; keep the last card
+            // rather than letting FIGHT fall back to the first opponent.
+            set: { if let id = $0 { vm.deckOpponentId = id } }
         )
     }
 
@@ -457,6 +472,63 @@ struct ArenaDetailView: View {
     }
 
     // MARK: - Fight bar
+
+    /// "Can I fight right now, and what will it cost?" — answered on screen.
+    /// The Arena Master tip talks about HP > 10% and free fights; neither was
+    /// visible here before (QA 2026-12-16).
+    @ViewBuilder
+    private func arenaReadiness(_ vm: ArenaViewModel) -> some View {
+        if let char = vm.character {
+            let hpPct = char.maxHp > 0 ? Double(char.currentHp) / Double(char.maxHp) : 0
+            HStack(spacing: LayoutConstants.spaceMS) {
+                // HP
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Text("HP")
+                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .tracking(1)
+                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(DarkFantasyTheme.hpBloodTrack)
+                        GeometryReader { geo in
+                            Capsule()
+                                .fill(hpPct < 0.3 ? DarkFantasyTheme.hpCriticalGradient
+                                      : (hpPct < 0.6 ? DarkFantasyTheme.hpMediumGradient : DarkFantasyTheme.hpGoodGradient))
+                                .frame(width: max(6, geo.size.width * hpPct))
+                                .overlay(BarFillHighlight(cornerRadius: 4))
+                        }
+                    }
+                    .frame(height: 8)
+                    .clipShape(Capsule())
+                    Text("\(char.currentHp)/\(char.maxHp)")
+                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .fixedSize()
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("HP \(char.currentHp) of \(char.maxHp)")
+
+                Rectangle()
+                    .fill(DarkFantasyTheme.borderMedium.opacity(0.25))
+                    .frame(width: 1, height: 18)
+
+                // Cost of the next fight
+                Group {
+                    if vm.hasFreePvp {
+                        Text("\(vm.freePvpRemaining) of \(vm.freePvpPerDayLimit) free today")
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                    } else {
+                        Text("\(vm.staminaCost) stamina / fight")
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    }
+                }
+                .font(DarkFantasyTheme.body.weight(.semibold))
+                .lineLimit(1)
+                .fixedSize()
+            }
+            .padding(.horizontal, LayoutConstants.spaceXS)
+        }
+    }
 
     private func fightBar(_ vm: ArenaViewModel) -> some View {
         let opponent = vm.deckOpponent

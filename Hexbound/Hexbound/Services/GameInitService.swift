@@ -33,9 +33,21 @@ final class GameInitService {
                 params: ["character_id": charId]
             )
 
-            appState.currentCharacter = response.character
+            // The player may have picked another hero while this was in
+            // flight; a late answer for the old one must not overwrite the
+            // hero or its per-hero caches. Account-wide config still applies.
+            let isCurrentHero = appState.currentCharacter?.id == charId
+            if isCurrentHero {
+                appState.currentCharacter = response.character
+            }
             appState.currentUser = response.user
             StoreKitService.shared.appAccountToken = response.user.flatMap { UUID(uuidString: $0.id) }
+            StoreKitService.shared.onCredited = { [weak appState = appState] in
+                Task { @MainActor in
+                    guard let appState else { return }
+                    await CharacterService(appState: appState).refreshCharacterSilently()
+                }
+            }
             AnalyticsService.shared.currentCharacterId = response.character.id
             AnalyticsService.shared.track(.sessionStart, [
                 "level": .int(response.character.level),
@@ -44,9 +56,11 @@ final class GameInitService {
             // Tie crash reports to the session that produced them — account id
             // only, no email or display name.
             ObservabilityService.setUser(id: response.user?.id)
-            appState.cachedInventory = response.inventoryItems
-            appState.cachedTypedQuests = response.quests
-            appState.cachedDailyLogin = response.dailyLogin
+            if isCurrentHero {
+                appState.cachedInventory = response.inventoryItems
+                appState.cachedTypedQuests = response.quests
+                appState.cachedDailyLogin = response.dailyLogin
+            }
 
             // BUG-53: auto-open the Daily Login modal at most once per local
             // calendar day. Decision happens here — the exact moment we know
@@ -58,6 +72,21 @@ final class GameInitService {
 
             cache.gameConfig = GameConfig(config: response.config)
             Item.fallbackUpgradeStatBonusPerLevel = response.config.upgradeStatBonusPerLevel
+            if let costs = response.config.upgradeCosts, !costs.isEmpty {
+                Item.upgradeCosts = costs
+            }
+            if let gems = response.config.upgradeProtectionGems {
+                Item.upgradeProtectionGems = gems
+            }
+            if let level = response.config.upgradeDowngradeFrom {
+                Item.upgradeDowngradeFrom = level
+            }
+            if let perPoint = response.config.repairGoldPerPoint {
+                Item.repairGoldPerPoint = perPoint
+            }
+            if let multipliers = response.config.repairRarityMultipliers {
+                Item.repairRarityMultipliers = multipliers
+            }
             // The PvP ladder is server-authored from here on. Keeps its
             // bundled fallback if the payload predates `pvpLadder` or carries
             // a ladder that cannot be rendered.
@@ -267,6 +296,13 @@ private struct GameInitConfigPayload: Decodable {
     let freePvpPerDay: Int
     let upgradeChances: [Int]
     let upgradeStatBonusPerLevel: Int
+    /// Optional: older servers do not send prices; the client then keeps the
+    /// server's default formulas (see the statics on Item).
+    let upgradeCosts: [Int]?
+    let upgradeProtectionGems: Int?
+    let upgradeDowngradeFrom: Int?
+    let repairGoldPerPoint: Int?
+    let repairRarityMultipliers: [String: Double]?
     let maxLevel: Int
     let statPointsPerLevel: Int
     let pvpWinGold: Int
