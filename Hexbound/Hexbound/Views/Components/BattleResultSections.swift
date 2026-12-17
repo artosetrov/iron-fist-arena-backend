@@ -10,8 +10,28 @@ extension BattleResultCardView {
     /// panel's edge. Replaced a first-win pill, a rating plate and two boxed
     /// cells — four frames that read as one mush (Art, 2026-12-17).
     /// `ratingBefore` turns the rating line into "Arena rating · 1240 → 1254".
-    @ViewBuilder
     func rewardsSection(ratingBefore: Int?) -> some View {
+        rewardsPanel(ratingBefore: ratingBefore)
+            .overlay {
+                if config.rewardsPending { rewardsTallying }
+            }
+    }
+
+    /// While the server is still counting (a dice duel's result opens before
+    /// /pvp/match/complete answers): a quiet line over the waiting panel, whose
+    /// amounts stay hidden until the real ones count up.
+    var rewardsTallying: some View {
+        Text("Counting the spoils…")
+            .font(DarkFantasyTheme.body)
+            .foregroundStyle(DarkFantasyTheme.textSecondary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .shimmer(duration: 1.6)
+            .allowsHitTesting(false)
+            .accessibilityLabel(Text("Counting the rewards"))
+    }
+
+    @ViewBuilder
+    private func rewardsPanel(ratingBefore: Int?) -> some View {
         let change = config.ratingChange ?? 0
         let tag: String? = config.firstWinBonus ? "FIRST WIN ×2" : nil
         if change != 0 {

@@ -76,64 +76,89 @@ extension BattleResultCardView {
             withAnimation(.easeOut(duration: MotionConstants.fast)) {
                 showRewards = true
             }
+            // Rewards the server hasn't counted yet wait for it
+            // (`config.rewardsPending`, see the onChange handlers).
+            if config.rewardsPending {
+                rewardsDue = true
+            } else {
+                runRewardsPhase()
+            }
+        }
 
-            // Stagger reveal: Gold @0ms, XP @stagger, Rating @stagger*2 (skipping nil/zero items)
-            let stagger = MotionConstants.rewardStaggerInterval
-            var slot = 0
-
-            if let gold = config.goldReward, gold > 0 {
-                let delay = Double(slot) * stagger; slot += 1
-                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                    withAnimation(.easeOut(duration: MotionConstants.rewardItemFadeIn)) {
-                        goldItemVisible = true
-                    }
-                    HapticManager.light()
-                    // The cell glows on its own when the count lands.
-                    rollUp(to: gold, binding: $goldDisplay, duration: MotionConstants.tickUpDuration)
+        // Waiting rewards never hold the buttons back for long.
+        if config.rewardsPending {
+            DispatchQueue.main.asyncAfter(deadline: .now() + rewardsTime + MotionConstants.rewardsPendingButtonsDelay) {
+                withAnimation(.easeOut(duration: MotionConstants.fast)) {
+                    showButtons = true
                 }
             }
+        }
+    }
 
-            if let xp = config.xpReward, xp > 0 {
-                let delay = Double(slot) * stagger; slot += 1
-                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                    withAnimation(.easeOut(duration: MotionConstants.rewardItemFadeIn)) {
-                        xpItemVisible = true
-                    }
-                    HapticManager.light()
-                    rollUp(to: xp, binding: $xpDisplay, duration: MotionConstants.tickUpDuration)
+    /// The rewards count up (gold, XP, then rating, staggered), the loot flips
+    /// card by card, then the buttons come in. Starts when the rewards are due
+    /// and known: at its moment in the ceremony, or later when a dice duel's
+    /// rewards land after it (`config.rewardsPending`).
+    func runRewardsPhase() {
+        guard !rewardsStarted else { return }
+        rewardsStarted = true
+
+        // Stagger reveal: Gold @0ms, XP @stagger, Rating @stagger*2 (skipping nil/zero items)
+        let stagger = MotionConstants.rewardStaggerInterval
+        var slot = 0
+
+        if let gold = config.goldReward, gold > 0 {
+            let delay = Double(slot) * stagger; slot += 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                withAnimation(.easeOut(duration: MotionConstants.rewardItemFadeIn)) {
+                    goldItemVisible = true
                 }
+                HapticManager.light()
+                // The cell glows on its own when the count lands.
+                rollUp(to: gold, binding: $goldDisplay, duration: MotionConstants.tickUpDuration)
             }
+        }
 
-            if let change = config.ratingChange, change != 0 {
-                let delay = Double(slot) * stagger; slot += 1
-                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                    withAnimation(.easeOut(duration: MotionConstants.rewardItemFadeIn)) {
-                        ratingItemVisible = true
-                    }
-                    HapticManager.medium()
-                    // Integer-by-integer tick for rating
-                    let absTarget = abs(change)
-                    let stepInterval = min(MotionConstants.ratingTickInterval,
-                                           MotionConstants.ratingTickMaxDuration / Double(absTarget))
-                    let sign = change < 0 ? -1 : 1
-                    ratingDisplay = 0
-                    for i in 1...absTarget {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + stepInterval * Double(i)) {
-                            ratingDisplay = i * sign
-                            if i == absTarget {
-                                self.pulseRating()
-                            }
+        if let xp = config.xpReward, xp > 0 {
+            let delay = Double(slot) * stagger; slot += 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                withAnimation(.easeOut(duration: MotionConstants.rewardItemFadeIn)) {
+                    xpItemVisible = true
+                }
+                HapticManager.light()
+                rollUp(to: xp, binding: $xpDisplay, duration: MotionConstants.tickUpDuration)
+            }
+        }
+
+        if let change = config.ratingChange, change != 0 {
+            let delay = Double(slot) * stagger; slot += 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                withAnimation(.easeOut(duration: MotionConstants.rewardItemFadeIn)) {
+                    ratingItemVisible = true
+                }
+                HapticManager.medium()
+                // Integer-by-integer tick for rating
+                let absTarget = abs(change)
+                let stepInterval = min(MotionConstants.ratingTickInterval,
+                                       MotionConstants.ratingTickMaxDuration / Double(absTarget))
+                let sign = change < 0 ? -1 : 1
+                ratingDisplay = 0
+                for i in 1...absTarget {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + stepInterval * Double(i)) {
+                        ratingDisplay = i * sign
+                        if i == absTarget {
+                            self.pulseRating()
                         }
                     }
                 }
             }
+        }
 
-            // Hero XP counter: roll from xpBefore → xpBefore + xpReward
-            if let xpBefore = config.xpBefore {
-                let xpAfter = xpBefore + (config.xpReward ?? 0)
-                xpHeroDisplay = xpBefore
-                rollUp(from: xpBefore, to: xpAfter, binding: $xpHeroDisplay, duration: 1.2)
-            }
+        // Hero XP counter: roll from xpBefore → xpBefore + xpReward
+        if let xpBefore = config.xpBefore {
+            let xpAfter = xpBefore + (config.xpReward ?? 0)
+            xpHeroDisplay = xpBefore
+            rollUp(from: xpBefore, to: xpAfter, binding: $xpHeroDisplay, duration: 1.2)
         }
 
         // ── Loot section with RARITY-BASED reveal (Audit §7 #11) ──
@@ -151,7 +176,7 @@ extension BattleResultCardView {
             }()
             return staggerEnd + max(MotionConstants.tickUpDuration, ratingTickEst) + MotionConstants.rewardCompletionPulse
         }()
-        let lootStartTime = rewardsTime + max(0.6, rewardsRevealTotal)
+        let lootStartTime = max(0.6, rewardsRevealTotal)
         if !config.lootItems.isEmpty {
             DispatchQueue.main.asyncAfter(deadline: .now() + lootStartTime) {
                 withAnimation(.easeOut(duration: MotionConstants.fast)) {
@@ -194,7 +219,7 @@ extension BattleResultCardView {
 
         // ── Buttons appear last ──
         let lootTotalDelay = config.lootItems.reduce(0.0) { acc, item in acc + rarityRevealDelay(tier: item.rarityTier) }
-        let buttonDelay = config.lootItems.isEmpty ? rewardsTime + max(0.6, rewardsRevealTotal) : lootStartTime + lootTotalDelay + 0.3
+        let buttonDelay = config.lootItems.isEmpty ? lootStartTime : lootStartTime + lootTotalDelay + 0.3
         DispatchQueue.main.asyncAfter(deadline: .now() + buttonDelay) {
             withAnimation(.easeOut(duration: MotionConstants.fast)) {
                 showButtons = true

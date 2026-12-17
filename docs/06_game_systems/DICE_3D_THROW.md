@@ -139,3 +139,22 @@ Portrait frames are published in window coordinates (`portraitFrames`); the scen
 **Throw cue (`DiceThrowCue`).** Three gold chevrons (52 × 26, 8 pt stroke, dark edge + gold glow) that stay in place while a light wave runs up them, bottom first (1.3 s), and the stack bobs ±6 pt — both continuous, so nothing snaps at the loop seam (the prototype's first version jumped 26 pt each cycle). Under them a FLICK ribbon; the cue's bottom edge sits on the cue point above your tray.
 
 **Type.** Dice fonts lifted to the 16 pt floor: `diceRibbon`, `diceChipKeyword`, `diceChipTag`, `diceSeal` 16; crit numerals 46 (`diceChipCrit`). New colours `diceSplatHot`, `diceCritEmber`.
+
+## 10. No waiting at either end of a duel (2026-12-17)
+
+Art: "a long pause before the fight while it loads, and at the end before the modal". The server half is PR #65: the functions moved next to the database (`pdx1`), and `/pvp/match/complete` answers before quests, battle pass and achievements, which now run after the response. The client half:
+
+- **Opening.** The battle screen paints both portraits from cached data on the first frame, as before.
+  - **VS slam.** For arena fights (pvp and bot), VS slams onto the table (`DiceVersusSlam`) with `battleStart` and a heavy haptic.
+  - **Dice are live at once.** Round 1's dice can be picked up and shaken while `/pvp/match/start` is still in flight (`DiceTableScene.armEarly`, `DiceBattleViewModel.armTableEarly`).
+  - **Early flick.** A flick before the roll arrives is queued (`queuedFlick`). The dice keep rattling in the fist (`updateHold`) until `throwRound` brings the faces, then fly with that flick. `throwRound` doesn't call `collect()` while the dice are in the hand.
+  - **Connecting pill.** The "Connecting · rolling the dice" pill shows only when the answer is more than 1.2 s late (`showsConnecting`). Reduce Motion (no table) keeps the old flow apart from that delay.
+- **Closing.** For arena fights the result screen no longer waits for `/pvp/match/complete`.
+  - **At the killing blow**, `finish` puts a provisional `CombatData` on `appState`: winner, final HP, and a one-line-per-side log, so the stars and the near-miss line read right. It also sets `combatSettlingMatchId` and starts the settlement on its own task (`settle`), which leaving the screen can't cancel.
+  - **After the 0.8 s KO beat**, `handleTerminal` opens the result screen.
+  - **Fast answer.** If the answer came during the beat (the usual case), the screen opens on real data.
+  - **Slow answer.** The card opens with `rewardsPending`: the rewards panel is laid out with placeholder values, hidden, under "Counting the spoils…". The real amounts count up when the answer lands (`BattleResultCardView.runRewardsPhase`), and the reward goes on the hero then (`CombatResultDetailView.settleRewards`).
+  - **Buttons.** They come in at most 4 s after the rewards were due (`MotionConstants.rewardsPendingButtonsDelay`), answer or not.
+  - **Failure.** The card keeps the provisional result and an error toast offers Retry. A 409 means the match was settled already, so the hero is just reloaded.
+- **Loot fix.** Dice fights now hand their loot to the result screen (`appState.pendingLoot` from the answer). Before, a dice fight's loot never showed, and a classic fight's old loot could linger.
+- **Bosses and Rush** keep their flows: the boss kill overlay already covers the settlement, and the Rush screen applies its own result.
