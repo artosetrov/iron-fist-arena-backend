@@ -377,28 +377,29 @@ private struct InboxConversationRow: View {
     // MARK: - Date Formatting
 
     private func formatDate(_ dateString: String) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        var date = formatter.date(from: dateString)
-        if date == nil {
-            formatter.formatOptions = [.withInternetDateTime]
-            date = formatter.date(from: dateString)
-        }
-        guard let date else { return dateString }
+        guard let date = ISODates.parse(dateString) else { return dateString }
 
         let calendar = Calendar.current
         if calendar.isDateInToday(date) {
-            let timeFormatter = DateFormatter()
-            timeFormatter.timeStyle = .short
-            return timeFormatter.string(from: date)
+            return Self.timeFormatter.string(from: date)
         } else if calendar.isDateInYesterday(date) {
             return "Yesterday"
         } else {
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "MMM d"
-            return dateFormatter.string(from: date)
+            return Self.dayFormatter.string(from: date)
         }
     }
+
+    private static let timeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
+    private static let dayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d"
+        return formatter
+    }()
 }
 
 // MARK: - Skeleton Mail Row

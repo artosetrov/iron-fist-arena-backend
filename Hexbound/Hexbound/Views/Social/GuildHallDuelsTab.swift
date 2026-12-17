@@ -529,15 +529,7 @@ extension GuildHallDetailView {
 
     /// Returns time remaining until expiry, e.g. "18h" or "45m"
     private static func duelTimeRemaining(from isoString: String, addingHours: Int? = nil) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        var targetDate: Date?
-        targetDate = formatter.date(from: isoString)
-        if targetDate == nil {
-            formatter.formatOptions = [.withInternetDateTime]
-            targetDate = formatter.date(from: isoString)
-        }
-        guard var date = targetDate else { return "" }
+        guard var date = ISODates.parse(isoString) else { return "" }
         if let hours = addingHours {
             date = date.addingTimeInterval(TimeInterval(hours * 3600))
         }
@@ -549,15 +541,7 @@ extension GuildHallDetailView {
 
     /// Returns time ago string, e.g. "2h ago" or "1d ago"
     private static func duelTimeAgo(from isoString: String) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        var parsedDate: Date?
-        parsedDate = formatter.date(from: isoString)
-        if parsedDate == nil {
-            formatter.formatOptions = [.withInternetDateTime]
-            parsedDate = formatter.date(from: isoString)
-        }
-        guard let date = parsedDate else { return "" }
+        guard let date = ISODates.parse(isoString) else { return "" }
         let seconds = Int(-date.timeIntervalSinceNow)
         if seconds < 60 { return "just now" }
         if seconds < 3600 { return "\(seconds / 60)m ago" }

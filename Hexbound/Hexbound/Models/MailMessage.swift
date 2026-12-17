@@ -146,18 +146,13 @@ enum UnifiedInboxItem: Identifiable {
         }
     }
 
+    /// Called from the inbox sort comparator, so it must not build formatters.
     var sortDate: Date {
-        let iso = ISO8601DateFormatter()
-        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         switch self {
         case .mail(let m):
-            return iso.date(from: m.createdAt)
-                ?? ISO8601DateFormatter().date(from: m.createdAt)
-                ?? .distantPast
+            return ISODates.parse(m.createdAt) ?? .distantPast
         case .conversation(let c):
-            return iso.date(from: c.lastMessage.createdAt)
-                ?? ISO8601DateFormatter().date(from: c.lastMessage.createdAt)
-                ?? .distantPast
+            return ISODates.parse(c.lastMessage.createdAt) ?? .distantPast
         }
     }
 

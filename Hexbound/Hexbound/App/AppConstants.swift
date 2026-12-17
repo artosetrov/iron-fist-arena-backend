@@ -202,3 +202,24 @@ enum AppConstants {
         return value
     }
 }
+
+/// Shared ISO-8601 parsers. Creating an `ISO8601DateFormatter` is expensive,
+/// and these are hit from list rows and sort comparators.
+enum ISODates {
+    static let fractional: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
+
+    static let plain: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter
+    }()
+
+    /// Server timestamps come with or without fractional seconds.
+    static func parse(_ string: String) -> Date? {
+        fractional.date(from: string) ?? plain.date(from: string)
+    }
+}
