@@ -163,3 +163,119 @@ struct TutorialQuestBanner: View {
         return parts.joined(separator: " ")
     }
 }
+
+// MARK: - Quest medallion (Hub right rail)
+
+/// The current NPC quest as a round icon in the Hub's right rail, next to
+/// Daily Login / Daily Quests / Inbox. Grothmund's painted medallion with a
+/// gold progress ring (1/3 = a third of the ring) and a glow that keeps
+/// blinking while the quest is open. Tapping it opens `QuestSheet`.
+/// Replaced the full-width banner, which covered the city (Art, 2026-12-17).
+struct QuestMedallionIcon: View {
+    let progress: Int
+    let target: Int
+    let isCompleted: Bool
+    var size: CGFloat = 62
+    let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var blink = false
+
+    private var fraction: CGFloat {
+        guard target > 0 else { return 0 }
+        return min(CGFloat(progress) / CGFloat(target), 1)
+    }
+
+    private var ringColor: Color { isCompleted ? DarkFantasyTheme.success : DarkFantasyTheme.goldBright }
+
+    var body: some View {
+        Button {
+            HapticManager.selection()
+            SFXManager.shared.play(.uiOpen)
+            action()
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                ZStack {
+                    // Blinking halo
+                    Circle()
+                        .fill(ringColor.opacity(blink ? 0.45 : 0.05))
+                        .frame(width: size + LayoutConstants.spaceSM, height: size + LayoutConstants.spaceSM)
+                        .blur(radius: 8)
+                    Image("hud-quest-keeper")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: size, height: size)
+                    // Progress track + ring over the medallion's rim
+                    Circle()
+                        .stroke(DarkFantasyTheme.bgAbyss.opacity(0.6), lineWidth: 4)
+                        .frame(width: size + 2, height: size + 2)
+                    Circle()
+                        .trim(from: 0, to: max(fraction, 0.02))
+                        .stroke(ringColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .frame(width: size + 2, height: size + 2)
+                        .shadow(color: ringColor.opacity(blink ? 0.9 : 0.3), radius: blink ? 6 : 2)
+                        .animation(MotionConstants.smooth, value: fraction)
+                }
+
+                Text(isCompleted ? "!" : "\(progress)/\(target)")
+                    .font(DarkFantasyTheme.badge)
+                    .monospacedDigit()
+                    .foregroundStyle(isCompleted ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.goldBright)
+                    .padding(.horizontal, LayoutConstants.spaceXS)
+                    .padding(.vertical, LayoutConstants.space2XS)
+                    .background(Capsule().fill(isCompleted ? DarkFantasyTheme.success : DarkFantasyTheme.bgAbyss.opacity(0.9)))
+                    .overlay(Capsule().stroke(ringColor.opacity(0.7), lineWidth: 1))
+                    .offset(x: LayoutConstants.spaceXS, y: -LayoutConstants.space2XS)
+            }
+            .frame(width: size + LayoutConstants.spaceSM, height: size + LayoutConstants.spaceSM)
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .onAppear {
+            guard !reduceMotion else { blink = true; return }
+            withAnimation(MotionConstants.pulse) { blink = true }
+        }
+        .accessibilityLabel(isCompleted ? "Quest complete, claim your reward" : "Quest, \(progress) of \(target)")
+    }
+}
+
+/// Bottom card opened from the quest medallion: Grothmund's line and the
+/// quest row with its reward and the button that goes there.
+struct QuestSheet<Row: View>: View {
+    let npcMessage: String
+    @ViewBuilder let row: () -> Row
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+            HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
+                Image(NPCSpeaker.tavern.face)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: LayoutConstants.icon2XL, height: LayoutConstants.icon2XL)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.6), lineWidth: 1.5))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                    Text("GROTHMUND · TAVERN KEEPER")
+                        .font(DarkFantasyTheme.badge)
+                        .tracking(1.5)
+                        .foregroundStyle(DarkFantasyTheme.gold)
+                    Text(npcMessage)
+                        .font(DarkFantasyTheme.uiLabel)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            row()
+        }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.top, LayoutConstants.spaceLG)
+        .padding(.bottom, LayoutConstants.spaceMD)
+        .frame(maxWidth: .infinity, alignment: .top)
+        .presentationDetents([.height(250)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(DarkFantasyTheme.bgPrimary)
+        .presentationCornerRadius(LayoutConstants.radiusXL)
+    }
+}
