@@ -156,6 +156,8 @@ enum DarkFantasyTheme {
     )
     static let bgCardGradientStart = Color(hex: 0x1C1C30)
     static let bgCardGradientEnd = Color(hex: 0x2A2A40)
+    /// The battle result's one rewards panel ("spoils"): a step above the card body.
+    static let spoilsPanelFill = bgCardGradientEnd.opacity(0.7)
     static let bgCardBorder = Color(hex: 0x3A3A55)
     static let bgDarkPanel = Color(hex: 0x141428)
     static let bgDarkPanelBorder = Color(hex: 0x252545)
