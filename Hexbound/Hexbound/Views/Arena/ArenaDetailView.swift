@@ -377,12 +377,17 @@ struct ArenaDetailView: View {
 
     @ViewBuilder
     private func opponentsTab(_ vm: ArenaViewModel) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            ActiveQuestBanner(questTypes: ["pvp_wins"])
-                .padding(.horizontal, LayoutConstants.screenPadding)
-            arenaSummarySection(vm)
-            arenaReadiness(vm)
-                .padding(.horizontal, LayoutConstants.screenPadding)
+        // 2026-12-17: one airy header row (rank crest · rating · quest seal ·
+        // streak) instead of quest strip + stats panel + HP capsule, so the
+        // opponent deck gets the screen. HP moved down next to FIGHT.
+        VStack(spacing: LayoutConstants.sectionGap) {
+            if let char = vm.character {
+                ArenaRankMedallion(character: char) {
+                    appState.mainPath.append(AppRoute.leaderboard)
+                }
+                .padding(.horizontal, LayoutConstants.screenPadding + LayoutConstants.spaceXS)
+                .padding(.top, LayoutConstants.spaceXS)
+            }
             lowHPBanner
 
             if vm.isLoadingOpponents && vm.opponents.isEmpty {
@@ -439,9 +444,12 @@ struct ArenaDetailView: View {
                     SFXManager.shared.play(.uiSlide)
                 }
 
-                fightBar(vm)
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-                    .padding(.bottom, LayoutConstants.spaceSM)
+                VStack(spacing: LayoutConstants.spaceMS) {
+                    arenaReadiness(vm)
+                    fightBar(vm)
+                }
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.bottom, LayoutConstants.spaceSM)
             } else {
                 Spacer(minLength: 0)
             }
@@ -476,7 +484,7 @@ struct ArenaDetailView: View {
                 // HP
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Text("HP")
-                        .font(DarkFantasyTheme.caption.weight(.semibold))
+                        .font(DarkFantasyTheme.body.weight(.semibold))
                         .tracking(1)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                     ZStack(alignment: .leading) {
@@ -492,7 +500,7 @@ struct ArenaDetailView: View {
                     .frame(height: 8)
                     .clipShape(Capsule())
                     Text("\(char.currentHp)/\(char.maxHp)")
-                        .font(DarkFantasyTheme.caption.weight(.semibold))
+                        .font(DarkFantasyTheme.body.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .fixedSize()
@@ -514,18 +522,11 @@ struct ArenaDetailView: View {
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
                 }
-                .font(DarkFantasyTheme.caption.weight(.semibold))
+                .font(DarkFantasyTheme.body.weight(.semibold))
                 .lineLimit(1)
                 .fixedSize()
             }
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(
-                Capsule().fill(DarkFantasyTheme.bgSecondary.opacity(0.9))
-            )
-            .overlay(
-                Capsule().stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
+            .padding(.horizontal, LayoutConstants.spaceXS)
         }
     }
 
