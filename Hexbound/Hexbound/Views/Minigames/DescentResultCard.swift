@@ -132,7 +132,7 @@ struct DescentResultCard: View {
     /// hero in the hall where it happened, greyed like every lost card.
     private var art: RewardCardArt {
         if fell, let hero = appState.currentCharacter {
-            var art = RewardCardArt.hero(skinKey: hero.avatar, characterClass: hero.characterClass)
+            var art = RewardCardArt.hero(skinKey: hero.avatar, characterClass: hero.characterClass, seed: hero.id)
             art.backdrop = sceneAsset
             return art
         }

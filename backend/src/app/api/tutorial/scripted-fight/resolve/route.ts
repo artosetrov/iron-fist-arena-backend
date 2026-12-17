@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { claimAccountOnce } from '@/lib/game/account-once'
 import { rateLimit } from '@/lib/rate-limit'
 import { runCombat, initCombatConfig, type CharacterStats } from '@/lib/game/combat'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
@@ -176,12 +177,18 @@ export async function POST(req: NextRequest) {
 
       // Gold lives on the user (account-level after 2026-04-09 migration),
       // not on the character. Grant via User update.
-      await tx.user.update({
-        where: { id: user.id },
-        data: {
-          gold: { increment: TUTORIAL_FIGHT_REWARDS.gold },
-        },
-      })
+      // Once per account (see account-once.ts).
+      const goldPaid = (await claimAccountOnce(tx, user.id, 'scriptedFightGold', character_id))
+        ? TUTORIAL_FIGHT_REWARDS.gold
+        : 0
+      if (goldPaid > 0) {
+        await tx.user.update({
+          where: { id: user.id },
+          data: {
+            gold: { increment: TUTORIAL_FIGHT_REWARDS.gold },
+          },
+        })
+      }
 
       // Apply level-up check (50 XP at Lv1 should push to Lv2).
       const levelUpResult = await applyLevelUp(tx, character_id)
@@ -222,6 +229,7 @@ export async function POST(req: NextRequest) {
       return {
         levelUp: levelUpResult,
         itemName,
+        goldPaid,
         unlocks,
       }
     })
@@ -236,7 +244,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       combat: combatResult,
       rewards: {
-        gold: TUTORIAL_FIGHT_REWARDS.gold,
+        gold: txResult.goldPaid,
         xp: TUTORIAL_FIGHT_REWARDS.xp,
         item_catalog_key: TUTORIAL_FIGHT_REWARDS.itemCatalogKey,
         itemCatalogKey: TUTORIAL_FIGHT_REWARDS.itemCatalogKey,

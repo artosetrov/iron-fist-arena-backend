@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { ACCOUNT_ONCE, claimAccountOnce, questAccountOnceKey } from '@/lib/game/account-once'
 import { rateLimit } from '@/lib/rate-limit'
 import {
   STARTER_WEAPON_BY_CLASS,
@@ -59,6 +60,31 @@ export async function GET(req: NextRequest) {
       (q) => character.level >= q.unlockLevel && !completedQuestIds.has(q.id)
     )
 
+    // What each quest pays, so the Hub banner can say "+300 gold" instead of
+    // just a title (Art, 2026-12-16). Starter-quest gold is paid once per
+    // account: a second hero sees 0 gold rather than a promise it won't get.
+    const onceLevels = TUTORIAL_QUESTS
+      .map((q) => questAccountOnceKey(q.id))
+      .filter((k): k is NonNullable<typeof k> => k !== null)
+      .map((k) => ACCOUNT_ONCE[k])
+    const paidOnce = new Set(
+      (await prisma.milestoneClaim.findMany({
+        where: { userId: user.id, milestoneLevel: { in: onceLevels } },
+        select: { milestoneLevel: true },
+      })).map((c) => c.milestoneLevel),
+    )
+    const rewardsFor = (questId: string) => {
+      const def = TUTORIAL_QUESTS.find((q) => q.id === questId)
+      if (!def) return null
+      const onceKey = questAccountOnceKey(questId)
+      const goldPaid = onceKey !== null && paidOnce.has(ACCOUNT_ONCE[onceKey])
+      return {
+        gold: goldPaid ? 0 : (def.rewards.gold ?? 0),
+        consumable_type: def.rewards.consumable_type ?? null,
+        consumable_amount: def.rewards.consumable_amount ?? 0,
+      }
+    }
+
     return NextResponse.json({
       tutorialStep: character.tutorialStep,
       tutorialSkipped: character.tutorialSkipped,
@@ -67,9 +93,9 @@ export async function GET(req: NextRequest) {
       unlockedBuildings,
       // A "Try Your Luck" row created before the store build dropped the
       // Shell Game would point at a game the app no longer has.
-      quests: character.tutorialQuests.filter(
-        (quest) => GAMBLING_MINIGAMES_ENABLED || !GAMBLING_TUTORIAL_QUEST_IDS.has(quest.questId),
-      ),
+      quests: character.tutorialQuests
+        .filter((quest) => GAMBLING_MINIGAMES_ENABLED || !GAMBLING_TUTORIAL_QUEST_IDS.has(quest.questId))
+        .map((quest) => ({ ...quest, rewards: rewardsFor(quest.questId) })),
       availableQuests: availableQuests.map((q) => ({
         id: q.id,
         title: q.title,
@@ -140,9 +166,10 @@ export async function POST(req: NextRequest) {
         const normalizedReferralCode = normalizeReferralCode(referral_code)
         const referralRecord = await tx.character.findUnique({
           where: { referralCode: normalizedReferralCode },
-          select: { id: true, referralCode: true },
+          select: { id: true, referralCode: true, userId: true },
         })
-        if (referralRecord && referralRecord.id !== character_id) {
+        // Another character of the same account is not a referral.
+        if (referralRecord && referralRecord.id !== character_id && referralRecord.userId !== user.id) {
           const referrerCode = referralRecord.referralCode ?? normalizedReferralCode
           const referralCount = await tx.character.count({
             where: {
@@ -163,8 +190,14 @@ export async function POST(req: NextRequest) {
       }
 
       // Base welcome gold + extra for referred players
-      const baseGold = WELCOME_GIFT.baseGold
-      const extraGold = isReferred ? REFERRAL_BONUS.extraGold : 0
+      // Gold is per account: paid to the account's first character only, so
+      // create → tutorial → delete cannot farm it (see account-once.ts).
+      const baseGold = (await claimAccountOnce(tx, user.id, 'welcomeGold', character_id))
+        ? WELCOME_GIFT.baseGold
+        : 0
+      const extraGold = isReferred && (await claimAccountOnce(tx, user.id, 'referredBonusGold', character_id))
+        ? REFERRAL_BONUS.extraGold
+        : 0
       const totalGold = baseGold + extraGold
 
       // Update character: advance step, add stamina

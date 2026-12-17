@@ -71,7 +71,7 @@ struct RankUpCeremonyView: View {
         guard let hero = appState.currentCharacter else {
             return .object("icon-pvp-rating", fill: 0.5)
         }
-        return .hero(skinKey: hero.avatar, characterClass: hero.characterClass)
+        return .hero(skinKey: hero.avatar, characterClass: hero.characterClass, seed: hero.id)
     }
 
     /// Old rank → new rank, the rating, and whatever the promotion paid. Laid out

@@ -143,6 +143,7 @@ describe('tutorial scripted-fight contracts', () => {
     })
 
     const tx = {
+      milestoneClaim: { createMany: vi.fn(async () => ({ count: 1 })) },
       $queryRawUnsafe: vi.fn(async () => [{
         id: 'char-1',
         user_id: 'user-1',

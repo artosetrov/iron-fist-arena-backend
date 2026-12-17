@@ -90,8 +90,12 @@ export async function POST(req: NextRequest) {
       // before 2026-10-14) is used first; gems are the fallback. The scroll
       // row is locked so two concurrent attempts cannot both spend the last
       // scroll. Like the gem path, nothing is charged on a successful roll.
+      // A failure below the downgrade threshold costs nothing but the gold,
+      // so protection there has nothing to protect. It used to be charged
+      // anyway (gems or a scroll for no effect).
+      const protectionApplies = Boolean(use_protection) && currentLevel >= downgradeThreshold
       let scrollsOwned = 0
-      if (use_protection) {
+      if (protectionApplies) {
         const [scrollRow] = await tx.$queryRawUnsafe<Array<{ quantity: number }>>(
           `SELECT quantity FROM consumable_inventory
             WHERE character_id = $1 AND consumable_type = 'protection_scroll'::"ConsumableType"
@@ -125,7 +129,7 @@ export async function POST(req: NextRequest) {
         })
       } else {
         // Upgrade failed
-        if (use_protection) {
+        if (protectionApplies) {
           // Protection consumed — level stays the same. Scroll first, gems second.
           if (scrollsOwned > 0) {
             await tx.consumableInventory.update({

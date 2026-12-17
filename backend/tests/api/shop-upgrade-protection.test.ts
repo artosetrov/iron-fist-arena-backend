@@ -129,4 +129,14 @@ describe('POST /api/shop/upgrade — protection source', () => {
     expect(tx.$queryRawUnsafe.mock.calls.some(([sql]) => sql.includes('consumable_inventory'))).toBe(false)
     expect(tx.consumableInventory.update).not.toHaveBeenCalled()
   })
+
+  it('charges nothing for protection below the downgrade threshold, where a failure loses no level', async () => {
+    prismaMock.equipmentInventory.findUnique.mockResolvedValue({ ...inventoryItem, upgradeLevel: 6 })
+    const tx = makeTx({ gems: 100, scrolls: 2 })
+    const response = await upgrade(true)
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toMatchObject({ protection_used: false, level_lost: false })
+    expect(tx.consumableInventory.update).not.toHaveBeenCalled()
+    expect(tx.user.update).toHaveBeenCalledTimes(1) // gold only
+  })
 })

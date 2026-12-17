@@ -185,8 +185,8 @@ const ALL_TUTORIAL_QUESTS: TutorialQuestDef[] = [
     id: 'equip_gear',
     unlockLevel: 1,
     title: "Warrior's Gear",
-    npcMessage: 'You have a weapon, but your defense is lacking. Visit the Shop.',
-    target: 1, // buy 1 item
+    npcMessage: 'You have a weapon, but no armor. Buy a piece in the Shop and put it on.',
+    target: 1, // equip 1 armor piece (any non-weapon slot) — counted in inventory/equip
     rewards: { gold: 200 },
   },
   {

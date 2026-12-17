@@ -139,11 +139,25 @@ enum DarkFantasyTheme {
     static let medallionPip = Color(hex: 0xB3312A)           // Unspent stat points dot
     static let medallionChipFill = Color(hex: 0x0E0B08).opacity(0.82) // Resource chip fill
     static let medallionChipBorder = Color(hex: 0x4A3C2C)    // Resource chip border
-    static let hpBlood = Color(hex: 0xB8352B)                // Medallion HP fill
+    static let hpBloodFill = Color(hex: 0xB8352B)            // Medallion HP fill (hpBlood below is the older combat red)
     static let hpBloodHighlight = Color(hex: 0xE0574A)       // Top edge of the HP fill
     static let hpBloodTrack = Color(hex: 0x2A0F0C)           // Empty HP track
+    /// See-through fade behind the hero medallion header (hub HUD, arena, dungeon):
+    /// 72% → 50% → 22% → clear, top to bottom.
+    static let hudFade = LinearGradient(
+        stops: [
+            .init(color: bgPrimary.opacity(0.72), location: 0),
+            .init(color: bgPrimary.opacity(0.5), location: 0.4),
+            .init(color: bgPrimary.opacity(0.22), location: 0.72),
+            .init(color: .clear, location: 1),
+        ],
+        startPoint: .top,
+        endPoint: .bottom
+    )
     static let bgCardGradientStart = Color(hex: 0x1C1C30)
     static let bgCardGradientEnd = Color(hex: 0x2A2A40)
+    /// The battle result's one rewards panel ("spoils"): a step above the card body.
+    static let spoilsPanelFill = bgCardGradientEnd.opacity(0.7)
     static let bgCardBorder = Color(hex: 0x3A3A55)
     static let bgDarkPanel = Color(hex: 0x141428)
     static let bgDarkPanelBorder = Color(hex: 0x252545)
@@ -320,6 +334,36 @@ enum DarkFantasyTheme {
     static let titleEnamelMid = Color(hex: 0xF1DDB0)
     static let titleEnamelBottom = Color(hex: 0xB8975E)
     static let titleInk = Color(hex: 0x0B0806)
+    /// Hero Forge (2026-12-17): light, fog and particles drawn over the origin scenes
+    /// (`ForgeBackdropView`), the Chronicler's ledger (`ForgeChroniclerDesk`).
+    static let forgeFireLight = Color(hex: 0xFFAA50)       // braziers, torches, camp fire
+    static let forgeColdLight = Color(hex: 0x7888C8)       // overcast sky over the keep
+    static let forgeGhostLight = Color(hex: 0x9DFFAA)      // crypt candles, the tomb door
+    static let forgeLavaLight = Color(hex: 0xFF5A1E)       // demon braziers, lava cracks
+    static let forgeCrimsonLight = Color(hex: 0xFF2814)    // the horned gate's sky
+    static let forgeMoonLight = Color(hex: 0xE6F0FF)       // the dogfolk moon
+    static let forgeFogHuman = Color(hex: 0x96A0BE)
+    static let forgeFogOrc = Color(hex: 0x96644A)
+    static let forgeFogSkeleton = Color(hex: 0x6EC896)
+    static let forgeFogDemon = Color(hex: 0xD23C14)
+    static let forgeFogDogfolk = Color(hex: 0x96B4D2)
+    static let forgeTintOrc = Color(hex: 0xC0392B)         // flash when the origin changes
+    static let forgeTintSkeleton = Color(hex: 0x57C785)
+    static let forgeTintDemon = Color(hex: 0xE0561C)
+    static let forgeTintDogfolk = Color(hex: 0xC9A24A)
+    static let forgeDust = Color(hex: 0xFFECC8)
+    static let forgeFirefly = Color(hex: 0xDCFF78)
+    static let forgeNeedle = Color(hex: 0x283C28)
+    static let forgeAsh = Color(hex: 0x968C82)
+    static let forgeRogueSmoke = Color(hex: 0x182819)
+    static let forgeMageMote = Color(hex: 0x9FB0FF)
+    static let forgeWardLight = Color(hex: 0xC9CBE8)
+    static let forgeLedgerShade = Color(hex: 0xD8C497)     // parchment, lower edge
+    static let forgeLedgerRule = Color(hex: 0xA0281E)      // the ledger's red margin line, strike-through
+    static let forgeLedgerBinding = Color(hex: 0x5A3A1E)
+    static let forgeWaxSeal = Color(hex: 0xA3221A)
+    static let forgeWaxSealDark = Color(hex: 0x5A0E0A)
+    static let forgeWaxSealLight = Color(hex: 0xE8786A)
 
     // MARK: - VFX Glow Colors
 
@@ -529,6 +573,8 @@ enum DarkFantasyTheme {
     static let cinematicTitle = Font.custom("Oswald-Regular", size: 40)
     /// A depth's name on the Descent's gate screen: hand-drawn gothic (Pirata One, OFL), Art's pick 2026-11-15.
     static let depthTitle = Font.custom("PirataOne-Regular", size: 58)
+    /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
+    static let ledgerScript = Font.custom("Georgia-Italic", size: 21)
     static let bossNameHero = Font.custom("Oswald-Regular", size: 52)       // Boss name on the pre-fight intro
     static let bossBackdropTitle = Font.custom("Oswald-Regular", size: 120) // Faded giant name behind a boss (decorative)
     static let combatCallout = Font.custom("Oswald-Regular", size: 48)      // DODGE / MISS combat callouts
@@ -536,6 +582,7 @@ enum DarkFantasyTheme {
     static let title = Font.custom("Oswald-Regular", size: 28)
     static let section = Font.custom("Oswald-Regular", size: 22)
     static let cardTitle = Font.custom("Oswald-Regular", size: 18)
+    static let arenaRating = Font.custom("Oswald-Regular", size: 36)   // Rating in the arena rank medallion
     static let buttonLabel = Font.custom("Oswald-Regular", size: 18)
     static let buttonLabelCompact = Font.custom("Oswald-Regular", size: 16) // Compact/small buttons
     // Dice table lettering (ribbons, plaques, seal, damage burst) — Oswald, sized for the
@@ -709,4 +756,39 @@ extension ShapeStyle where Self == Color {
     static var bgPrimary: Color { DarkFantasyTheme.bgPrimary }
     static var bgBackdropLight: Color { DarkFantasyTheme.bgBackdropLight }
     static var textPrimary: Color { DarkFantasyTheme.textPrimary }
+}
+
+// MARK: - Gate of Trials (tutorial, 2026-12-17)
+
+extension DarkFantasyTheme {
+    // Active seal: hammered gold
+    static let gateSealLight = Color(hex: 0xFFF0B8)
+    static let gateSealMid = Color(hex: 0xE2A83A)
+    static let gateSealDeep = Color(hex: 0x8A5A14)
+    static let gateSealRing = Color(hex: 0xFFD36B)
+    static let gateSealInk = Color(hex: 0x3A2206)
+    // Locked seal: iron
+    static let gateIronLight = Color(hex: 0x6B6A72)
+    static let gateIronDark = Color(hex: 0x2B2A31)
+    static let gateIronEdge = Color(hex: 0x4A4850)
+    static let gateIronGlyph = Color(hex: 0xB5B0BD)
+    // Trial card and speech
+    static let gateCardTop = Color(hex: 0x221C14)
+    static let gateCardBottom = Color(hex: 0x15121A)
+    static let gateCardEdge = Color(hex: 0xA8823A)
+    static let gateLabel = Color(hex: 0xC9B27A)
+    static let gateTitleGold = Color(hex: 0xF6E2A8)
+    static let gateParchment = Color(hex: 0xE6DCC6)
+    static let gateBody = Color(hex: 0xBFB6A3)
+    static let gateStampFill = Color(hex: 0x3C1E06)
+    // Ambience
+    static let gateEmber = Color(hex: 0xFFB347)
+    static let gateFog = Color(hex: 0xAAAABE)
+    static let gateDoorLight = Color(hex: 0xFFCF6A)
+
+    static let gateTrialTitle = Font.custom("Oswald-Regular", size: 32)
+    static let gateStamp = Font.custom("Oswald-Regular", size: 22)
+    static let gateNumeral = Font.custom("Oswald-Regular", size: 13)
+    static let gateQuote = Font.custom("Georgia-Italic", size: 15)
+    static let gateRewardValue = Font.custom("Oswald-Regular", size: 22)
 }

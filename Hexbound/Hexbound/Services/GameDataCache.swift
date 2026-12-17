@@ -103,6 +103,19 @@ final class GameDataCache {
     var gameConfig: GameConfig?
     var serverTimeDelta: TimeInterval = 0 // localTime - serverTime
 
+    /// Whether fights go to the dice duel (`/pvp/match/start`). The server
+    /// decides through `config.interactiveCombatEnabled`; with no config yet
+    /// (no `/game/init` this session, or it failed) the answer is yes. A
+    /// server with the flag off answers `/pvp/match/start` with 404, and the
+    /// battle screen then falls back to the classic fight on its own.
+    ///
+    /// QA 2026-12-17: reading a missing config as "off" sent every fight of a
+    /// guest who came in through PLAY to the classic screen — that path never
+    /// called `/game/init`.
+    var interactiveCombatEnabled: Bool {
+        gameConfig?.interactiveCombatEnabled ?? true
+    }
+
     // MARK: - Hub Layout (admin-defined building positions + sizes)
 
     struct BuildingOverride {

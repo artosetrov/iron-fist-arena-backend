@@ -31,6 +31,10 @@ git push origin main
 prisma generate && next build
 ```
 
+**Function region: `pdx1` (Portland, AWS us-west-2), pinned in `backend/vercel.json`.** The Supabase database (`gqnyozmqbhgzprsftdzp`) and its pooler live in us-west-2. Until 2026-12-17 the functions ran in the default `iad1` (Washington), so every query crossed the continent (~70 ms each). `/pvp/match/start` makes about 15 queries in a row and `/pvp/match/complete` makes 25–30, so the player waited 1–3 s before and after each fight. Keep the functions in the same region as the database. If the database moves, move `regions` with it. Shared Redis (Upstash) is hit on every request (rate limit, ban cache), so its primary region should match as well.
+
+**Work after the response:** side effects that the response doesn't carry go through `afterResponse()` (`src/lib/after-response.ts`, Next `after()` → Vercel `waitUntil`). This covers quests, weekly challenges, battle pass XP, achievements, guild challenges, defender level-up and the leaderboard cache in `/pvp/match/complete`. The result screen doesn't wait for them, and they still run to the end.
+
 **Environment variables** (set in Vercel Dashboard):
 - `DATABASE_URL` — Supabase Postgres (pooled, port 6543)
 - `DIRECT_URL` — Supabase Postgres (direct, port 5432)

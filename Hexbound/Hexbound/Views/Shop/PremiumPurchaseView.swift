@@ -399,7 +399,9 @@ struct PremiumPurchaseView: View {
     // MARK: - Buy Action
 
     private func buyPremium() {
-        guard purchaseState == .idle else { return }
+        // Only an in-flight purchase blocks a tap. `.failed` used to block it
+        // too, and nothing reset it, so one failed attempt killed the button.
+        guard !isPurchasing else { return }
         withAnimation { purchaseState = .purchasing(packageId: "premium_pass_monthly") }
 
         Task {
@@ -420,9 +422,57 @@ struct PremiumPurchaseView: View {
                 await MainActor.run {
                     withAnimation { purchaseState = .idle }
                 }
+            } catch let error as StoreKitError where error == .deliveryDeferred {
+                // Apple charged, the server has not credited yet. Not a
+                // failure to buy again: offer to deliver what was paid for.
+                await MainActor.run {
+                    withAnimation { purchaseState = .idle }
+                    appState.showToast(
+                        "Payment received — delivery delayed",
+                        subtitle: "It will arrive automatically. Retry to deliver it now.",
+                        type: .error,
+                        actionLabel: "Retry",
+                        action: { retryDelivery() }
+                    )
+                }
             } catch {
                 await MainActor.run {
                     withAnimation { purchaseState = .failed(message: error.localizedDescription) }
+                }
+            }
+        }
+    }
+
+    /// Hands the unfinished transaction back to the server instead of
+    /// buying again.
+    private func retryDelivery() {
+        guard !isPurchasing else { return }
+        withAnimation { purchaseState = .purchasing(packageId: "premium_pass_monthly") }
+        Task {
+            let result = await store.redeemUnfinished()
+            await MainActor.run {
+                if result.hasUnresolved {
+                    withAnimation { purchaseState = .idle }
+                    appState.showToast(
+                        "Still couldn't deliver it",
+                        subtitle: "Check your connection. It will also arrive automatically.",
+                        type: .error,
+                        actionLabel: "Retry",
+                        action: { retryDelivery() }
+                    )
+                } else if result.hasUndeliverable {
+                    withAnimation { purchaseState = .idle }
+                    appState.showToast(
+                        "Purchase couldn't be delivered",
+                        subtitle: "Your receipt is saved. Please contact support.",
+                        type: .error
+                    )
+                } else {
+                    withAnimation {
+                        purchaseState = .success(packageId: "premium_pass_monthly")
+                        showSuccessOverlay = true
+                    }
+                    appState.invalidateCache("character")
                 }
             }
         }

@@ -466,6 +466,23 @@ export async function calculatePricefromPower(powerScore: number): Promise<{ sel
   return { sellPrice, buyPrice: Math.round(sellPrice * buyMult) }
 }
 
+// --- Repair ---
+
+/** Gold per missing durability point, before the rarity multiplier. */
+export const REPAIR_GOLD_PER_POINT = 5
+export const REPAIR_RARITY_MULTIPLIERS: Record<string, number> = {
+  common: 1.0, uncommon: 1.2, rare: 1.5, epic: 2.0, legendary: 3.0,
+}
+
+/**
+ * Gold to restore an item to full durability. The only formula: /shop/repair
+ * charges it and /game/init sends its inputs so the client shows this price.
+ */
+export function repairCost(missingDurability: number, rarity: string | null | undefined): number {
+  const mult = REPAIR_RARITY_MULTIPLIERS[rarity ?? 'common'] ?? 1.0
+  return Math.ceil(Math.max(0, missingDurability) * REPAIR_GOLD_PER_POINT * mult)
+}
+
 // --- Upgrades ---
 
 /**

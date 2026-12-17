@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Forge Stage, step 3 — name. Live availability check, dice for a random
-/// name, FORGE HERO starts the ceremony.
+/// Forge Stage, step 3 — name. The Chronicler checks it in his ledger
+/// (`ForgeChroniclerDesk`, 2026-12-17), dice for a random name, other names
+/// offered when it is taken, FORGE HERO starts the ceremony.
 struct ForgeNamePanel: View {
     @Bindable var vm: OnboardingViewModel
     var nameFocused: FocusState<Bool>.Binding
@@ -9,6 +10,14 @@ struct ForgeNamePanel: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
+            ForgeChroniclerDesk(
+                name: vm.characterName,
+                availability: vm.nameAvailability,
+                compact: nameFocused.wrappedValue
+            )
+            .animation(MotionConstants.smooth, value: nameFocused.wrappedValue)
+            .padding(.bottom, LayoutConstants.spaceXS)
+
             HStack {
                 Text("WHAT DO THEY CALL YOU?")
                     .font(DarkFantasyTheme.uiLabel.weight(.semibold))
@@ -80,10 +89,10 @@ struct ForgeNamePanel: View {
                 .accessibilityLabel("Random name")
             }
 
-            Text(hint)
-                .font(DarkFantasyTheme.uiLabel)
-                .foregroundStyle(hintColor)
-                .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
+            // The Chronicler speaks for the field; under it, his offer when the
+            // name is taken, or the rule. One fixed row, so nothing jumps.
+            suggestionRow
+                .frame(maxWidth: .infinity, minHeight: 36, maxHeight: 36, alignment: .leading)
                 .animation(MotionConstants.snappy, value: vm.nameAvailability)
 
             Button(action: onForge) {
@@ -120,26 +129,39 @@ struct ForgeNamePanel: View {
         }
     }
 
-    private var hint: String {
-        let name = vm.characterName.trimmingCharacters(in: .whitespaces)
-        if name.isEmpty { return "3–16 letters or digits. Tap the die for a name worthy of song." }
-        if name.count < 3 { return "Too short — at least 3 characters." }
-        switch vm.nameAvailability {
-        case .invalid: return "Letters and digits only."
-        case .taken: return "That name is already taken."
-        case .available: return "\(name) is free. The Arena awaits."
-        case .checking, .idle: return "Asking the scribes…"
-        }
-    }
-
-    private var hintColor: Color {
-        let name = vm.characterName.trimmingCharacters(in: .whitespaces)
-        if name.isEmpty { return DarkFantasyTheme.textTertiary }
-        if name.count < 3 { return DarkFantasyTheme.textDanger }
-        switch vm.nameAvailability {
-        case .available: return DarkFantasyTheme.success
-        case .taken, .invalid: return DarkFantasyTheme.textDanger
-        case .checking, .idle: return DarkFantasyTheme.textTertiary
+    @ViewBuilder
+    private var suggestionRow: some View {
+        if vm.nameAvailability == .taken, !vm.nameSuggestions.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    ForEach(vm.nameSuggestions, id: \.self) { suggestion in
+                        Button {
+                            SFXManager.shared.play(.uiTap)
+                            vm.characterName = suggestion
+                            vm.checkNameAvailability(immediate: true)
+                        } label: {
+                            Text(suggestion)
+                                .font(DarkFantasyTheme.buttonLabelCompact)
+                                .tracking(0.5)
+                                .foregroundStyle(DarkFantasyTheme.goldBright)
+                                .padding(.horizontal, LayoutConstants.spaceMS)
+                                .frame(height: 36)
+                                .background(Capsule().fill(DarkFantasyTheme.bgSecondary))
+                                .overlay(Capsule().stroke(DarkFantasyTheme.gold.opacity(0.5), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Use the name \(suggestion)")
+                    }
+                }
+            }
+            .transition(.opacity)
+        } else {
+            Text(vm.characterName.isEmpty ? "3–16 letters or digits. Tap the die for a name worthy of song." : "3–16 letters or digits.")
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textTertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .transition(.opacity)
         }
     }
 

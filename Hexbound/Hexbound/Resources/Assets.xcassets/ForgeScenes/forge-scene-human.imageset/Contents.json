@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "forge-scene-human.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "forge-scene-human@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "forge-scene-human@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

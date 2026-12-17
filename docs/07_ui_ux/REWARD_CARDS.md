@@ -38,33 +38,43 @@ Code: `Views/Components/RewardCard.swift` (card, frame, illustration, title, row
 - **Losses** keep the family and tier, with `dimmed: true` (frame and illustration
   desaturate) and the title in `danger` red.
 
-## Reward cells — gold, gems, XP (2026-11-03)
+## Reward cells — gold, gems, XP (2026-11-03, one panel since 2026-12-17)
 
-Currencies and XP are not lines but cells side by side (`RewardCells`, `Views/Components/RewardCells.swift`;
-prototype: variant C of the "Gold & XP cells" canvas).
+Currencies and XP sit in **one quiet panel** (`RewardCells`, `Views/Components/RewardCells.swift`).
+Until 2026-12-17 each was its own boxed, bracketed cell; with a first-win pill and a rating plate
+around them the arena victory card read as "one mush" (Art). Canvas: "Victory card cleanup".
 
 ```
- ┌──────────────┐ ┌──────────────┐
- │  (coin) +650 │ │   (xp) +210  │   ← amount, counting up; the cell fills left → right
- │     GOLD     │ │      XP      │     with its colour as it counts, glows once on landing
- │  ───── ◆ ─── │ │ 12 ▓▓▓▓░░ 13 │   ← where it went: the balance after it, or the level bar
- │ Total 12,480 │ │ 1,310 / 1,800│     (dim: what the hero had, bright: what this added)
- └──────────────┘ └──────────────┘
+ ┌──────────── (first-win) FIRST WIN ×2 ────────────┐   ← optional tag on the top edge
+ │              (rating)  +14                       │   ← optional headline (arena rating)
+ │           Arena rating · 1240 → 1254             │
+ │ ──────────────────────────────────────────────── │
+ │     (coin) +936              (xp) +480           │   ← amounts count up, glow once on landing
+ │     Total 12,480         16 ▓▓▓▓▓░ 17            │   ← where it went: balance / bag (muted),
+ └──────────────────────────────────────────────────┘     slim level bar, LEVEL UP at its end
 ```
 
 - **The window drives the count.** Each item carries the window's own tick-up value
-  (`shown`, 0 → `amount`), so the cells keep each window's timing; the fill, the balance and
-  the bar are all read from it.
-- **XP spills over.** When the count finishes the level, the bar starts the next one, the label
-  turns to LEVEL UP in gold and the cell flashes once. `RewardCellLevel.after(level:xp:gained:)`
-  reads the bar from the hero after the reward — the server's hero or an optimistic one
-  (`creditRewardOptimistically` adds XP without levelling up; the overflow is carried).
-- **Layout.** Two cells share a row; with three, gold and gems share the first row and XP takes
-  the second (its bar needs the width). Cells in a row are one height; a cell beside one with
-  a balance or a bar keeps the room for it, so the lines of text stay level.
-- **Colours.** Gold `goldBright`, gems `purple`, XP `xpRing`. The fill tops out at 18 % so the
-  labels over it keep 4.5:1.
-- Other rewards (rating, items, stat points) stay one line each (`RewardCardRow`), under the cells.
+  (`shown`, 0 → `amount`); the balance and the bar are read from it. Without `shown` the panel
+  counts by itself once `isActive`.
+- **XP spills over.** When the count finishes the level, the bar starts the next one, its end
+  reads LEVEL UP in gold and a soft glow flashes once. `RewardCellLevel.after(level:xp:gained:)`
+  reads the bar from the hero after the reward (server or optimistic).
+- **Layout.** Two amounts share a row; with three, gold and gems share the first row and XP takes
+  the second. An amount beside one with a balance or a bar keeps the room for it, so lines stay level.
+- **Headline and tag.** `RewardCells(items:tag:) { headline }`: the battle card puts the arena
+  rating change in the headline (the PvP reward, biggest on the card) and `FIRST WIN ×2` in the tag.
+- **Colours.** Gold `goldBright`, gems `purple`, XP `xpRing`, rating `success` / `danger`.
+  Panel `spoilsPanelFill` with a 1 px gold hairline; no corner brackets inside a card.
+- The battle card shows no balance line: it is about what the fight paid.
+- **Rewards still being counted** (`BattleResultConfig.rewardsPending`, 2026-12-17). A dice duel's result can open before `/pvp/match/complete` answers. The panel is then laid out with placeholder amounts (hidden) and the level bar, and "Counting the spoils…" shimmers over it. The real amounts count up when the answer lands, through the same ceremony step (`runRewardsPhase`). The buttons wait at most `rewardsPendingButtonsDelay` (4 s).
+- Other rewards (items, stat points) stay one line each (`RewardCardRow`), under the panel.
+
+## Stars
+
+A fight's stars are one row, a star and a short label each (`RewardCardStars`): `Win · 50%+ HP ·
+Crit` on the arena card, `Win · 50%+ HP · 75%+ HP` in dungeons. A missed HP star shows what the
+hero had ("49% HP"). VoiceOver reads the full condition (`StarCondition.spoken`).
 
 ## Families — where the reward came from
 
@@ -100,6 +110,8 @@ The tier is cosmetic — it never changes what the server grants.
 ## Illustration — what is shown
 
 - **Fights:** the opponent (hero portrait, mirrored) or the boss (full figure), sinking into the fade.
+  A skinless bot gets the same pool portrait as in the arena deck and the fight (`seed`: its id);
+  on a scene the class-icon fallback has no plate (`AvatarImageView.showsFallbackPlate`).
 - **Heroes:** level up, rank up and the first fight show the player's own hero.
 - **Rewards:** `RewardCardArt.headline` picks the most valuable thing in a bundle — a rare or
   better item, then gems (few / heap) or gold (purse < 300 · heap < 2 000 · open chest),

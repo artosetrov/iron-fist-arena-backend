@@ -11,6 +11,12 @@ struct ActiveQuestBanner: View {
     /// Quest types that should appear on this screen (e.g. ["pvp_wins"])
     let questTypes: [String]
 
+    /// `.banner` — the full-width strip (Dungeon, Shop, …).
+    /// `.seal` — a painted scroll with a progress badge, for headers that have
+    /// no room for a strip (Arena, 2026-12-17). Same data, same claim path.
+    enum Style { case banner, seal }
+    var style: Style = .banner
+
     @State private var claimingId: String?
     @State private var hasLoaded = false
     /// Preserve last-known quests so the banner stays visible during background reloads
@@ -38,8 +44,8 @@ struct ActiveQuestBanner: View {
         // cleanly and the banner has a stable layout container that fills
         // the full available width from its parent.
         VStack(spacing: LayoutConstants.spaceXS) {
-            ForEach(activeQuests) { quest in
-                questBanner(quest)
+            ForEach(style == .seal ? Array(activeQuests.prefix(1)) : activeQuests) { quest in
+                questView(quest)
                     .transition(.asymmetric(
                         insertion: .opacity.combined(with: .move(edge: .top)),
                         removal: .opacity.combined(with: .scale(scale: 0.96))
@@ -83,6 +89,59 @@ struct ActiveQuestBanner: View {
     }
 
     // MARK: - Banner
+
+    @ViewBuilder
+    private func questView(_ quest: Quest) -> some View {
+        switch style {
+        case .banner: questBanner(quest)
+        case .seal: questSeal(quest)
+        }
+    }
+
+    // MARK: - Seal
+
+    /// Scroll + badge. Tap claims a finished quest; otherwise it says what the
+    /// quest wants, so the badge never has to carry the description.
+    private func questSeal(_ quest: Quest) -> some View {
+        let claimable = quest.canClaim
+        let isClaimingThis = claimingId == quest.id
+        return Button {
+            if claimable {
+                claimQuest(quest)
+            } else {
+                HapticManager.selection()
+                appState.showToast(quest.title, subtitle: quest.description, type: .quest)
+            }
+        } label: {
+            ZStack(alignment: .bottomTrailing) {
+                Image("arena-quest-scroll")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 52, height: 36)
+                    .shadow(color: claimable ? DarkFantasyTheme.goldBright.opacity(0.7) : .clear, radius: 10)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+                Text(claimable ? "CLAIM" : "\(quest.progress)/\(quest.target)")
+                    .font(DarkFantasyTheme.body.weight(.bold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+                    .foregroundStyle(DarkFantasyTheme.bgAbyss)
+                    .padding(.horizontal, LayoutConstants.spaceXS)
+                    .background(Capsule().fill(claimable ? DarkFantasyTheme.goldBright : DarkFantasyTheme.cyan))
+            }
+            .frame(width: 64, height: LayoutConstants.touchComfortable + 4)
+            .opacity(isClaimingThis ? 0.6 : 1)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(claimingId != nil)
+        .accessibilityLabel(
+            claimable
+                ? "Claim quest reward: \(quest.title)"
+                : "Quest \(quest.title): \(quest.description), \(quest.progress) of \(quest.target)"
+        )
+    }
 
     @ViewBuilder
     private func questBanner(_ quest: Quest) -> some View {

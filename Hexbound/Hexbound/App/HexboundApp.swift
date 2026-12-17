@@ -198,11 +198,30 @@ struct HexboundApp: App {
                     AnalyticsService.shared.flush()
                 }
             }
+            .onChange(of: appState.currentCharacter?.pvpWins ?? 0) { oldWins, newWins in
+                // First Arena win → now it's worth asking for notifications.
+                if oldWins == 0 && newWins > 0 {
+                    Task { await pushService.askAfterFirstWinIfNeeded() }
+                }
+            }
+            .onChange(of: appState.mainPath.count) { _, count in
+                // Back in the city after finishing a trial: open the Gate of
+                // Trials so the player sees the seal break (2026-12-17).
+                guard count == 0, appState.currentScreen == .game,
+                      TutorialManager.shared.ftueSealBreakPending else { return }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(700))
+                    guard appState.mainPath.isEmpty,
+                          TutorialManager.shared.ftueSealBreakPending else { return }
+                    appState.mainPath.append(AppRoute.tutorial)
+                }
+            }
             .onChange(of: appState.currentScreen) { oldScreen, screen in
                 AnalyticsService.shared.track(.screenView, ["screen": .string(String(describing: screen))])
                 if screen == .game {
                     // Entering game — request push, check tutorial
-                    Task { await pushService.requestPermissionAndRegister() }
+                    let wins = appState.currentCharacter?.pvpWins ?? 0
+                    Task { await pushService.registerOnGameEntry(pvpWins: wins) }
                     checkFTUE()
                     appState.consumePendingPushRouteIfNeeded()
                 } else if screen == .auth {
@@ -225,12 +244,27 @@ struct HexboundApp: App {
     /// Navigates to .tutorial route with a small delay so the Hub renders first.
     private func checkFTUE() {
         let tutorial = TutorialManager.shared
-        guard tutorial.shouldShowFTUE else { return }
+        if let hero = appState.currentCharacter {
+            tutorial.loadFTUE(characterId: hero.id, hasFought: hero.pvpWins + hero.pvpLosses > 0)
+        }
+        // A seal that broke (or the finale) is always shown, past the daily limit.
+        let sealPending = tutorial.ftueSealBreakPending
+        guard tutorial.shouldShowFTUE || sealPending else { return }
+
+        // QA 2026-12-16: the full-screen tutorial was pushed on every launch.
+        // Auto-open it once a day per hero; the Hub quest banner covers the rest.
+        let shownKey = "ftueAutoShownDate.\(appState.currentCharacter?.id ?? "none")"
+        if !sealPending,
+           let last = UserDefaults.standard.object(forKey: shownKey) as? Date,
+           Calendar.current.isDateInToday(last) {
+            return
+        }
 
         // Small delay so Hub appears first, then tutorial slides in
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(600))
             guard appState.isAuthenticated else { return }
+            UserDefaults.standard.set(Date(), forKey: shownKey)
             appState.mainPath.append(AppRoute.tutorial)
         }
     }

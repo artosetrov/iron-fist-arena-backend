@@ -43,6 +43,11 @@ struct ForgeClassPanel: View {
                 }
                 infoRow("Difficulty") {
                     HStack(spacing: LayoutConstants.spaceXS) {
+                        // Label first — three bars alone never said "3 of 3".
+                        Text(["EASY", "MEDIUM", "HARD"][Self.difficulty(cls) - 1])
+                            .font(DarkFantasyTheme.caption.weight(.semibold))
+                            .tracking(1)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
                         ForEach(0..<3, id: \.self) { i in
                             Capsule()
                                 .fill(i < Self.difficulty(cls) ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle)

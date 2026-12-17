@@ -48,10 +48,19 @@ export interface AppleTransactionInfo {
   appAccountToken?: string
 }
 
+/** App Store Server API errorCode for an unknown transaction id. */
+const APPLE_TRANSACTION_ID_NOT_FOUND = 4040010
+
 export interface AppleVerifyResult {
   valid: boolean
   transactionInfo?: AppleTransactionInfo
   error?: string
+  /**
+   * True when Apple has given a definitive answer that this transaction will
+   * never verify (unknown in both environments, or another app's bundle).
+   * The client may finish such a transaction; anything else is transient.
+   */
+  final?: boolean
 }
 
 // ──────────────────────────────────────────────
@@ -299,6 +308,9 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
             Authorization: `Bearer ${jwt}`,
             'Content-Type': 'application/json',
           },
+          // A hung Apple call must not eat the whole function budget; the
+          // client retries an unfinished transaction on its own.
+          signal: AbortSignal.timeout(10_000),
         }
       )
       // The last 404 falls through with its body unread, for the error below.
@@ -316,7 +328,21 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
       console.error(`[Apple IAP] API error ${response.status}: ${errorBody}`)
 
       if (response.status === 404) {
-        return { valid: false, error: 'Transaction not found in App Store' }
+        // Only Apple's TransactionIdNotFoundError (4040010) is a definitive
+        // "no such purchase". Other 404 codes (e.g. 4040002/4040004/4040006,
+        // retryable) and a body we cannot read stay retryable: finishing a
+        // paid transaction on a transient answer would lose the purchase.
+        let errorCode: number | undefined
+        try {
+          errorCode = (JSON.parse(errorBody) as { errorCode?: number }).errorCode
+        } catch {
+          errorCode = undefined
+        }
+        return {
+          valid: false,
+          final: errorCode === APPLE_TRANSACTION_ID_NOT_FOUND,
+          error: 'Transaction not found in App Store',
+        }
       }
       return { valid: false, error: `Apple API error: ${response.status}` }
     }
@@ -334,6 +360,7 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
     if (txInfo.bundleId !== config.bundleId) {
       return {
         valid: false,
+        final: true,
         error: `Bundle ID mismatch: expected ${config.bundleId}, got ${txInfo.bundleId}`,
       }
     }

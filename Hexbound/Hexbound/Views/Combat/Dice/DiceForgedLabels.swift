@@ -193,13 +193,24 @@ struct DiceChipView: View {
     /// the full size is for the 3D table.
     var compact: Bool = false
 
-    /// "CRIT ~90" → ("CRIT", "90"); "BLOCKED" → ("BLOCKED", nil). The tilde goes:
-    /// the digits sit centred under the keyword (Art, 2026-12-10).
+    /// "CRIT ~90" → ("CRIT", "90"); "HIT −28" → ("HIT", "−28"); "BLOCKED" →
+    /// ("BLOCKED", nil). The tilde goes: the digits sit centred under the
+    /// keyword (Art, 2026-12-10). The resolved hit used to keep "HIT −28" on
+    /// one line and looked like a different plate (Art, 2026-12-16).
     private var parts: (keyword: String, value: String?) {
-        let pieces = chip.text.components(separatedBy: " ~")
-        guard pieces.count == 2 else { return (chip.text, nil) }
-        return (pieces[0], pieces[1])
+        for separator in [" ~", " −"] {
+            let pieces = chip.text.components(separatedBy: separator)
+            if pieces.count == 2 {
+                return (pieces[0], separator == " −" ? "−" + pieces[1] : pieces[1])
+            }
+        }
+        return (chip.text, nil)
     }
+
+    /// One size for every chip on the 3D table, so the two columns match
+    /// whatever they say — "HIT · SWEEP" next to "HIT" made one plate bigger
+    /// than the other (Art, 2026-12-16).
+    private static let tableChipSize = CGSize(width: 124, height: 84)
 
     private var isCrit: Bool { chip.style == .crit }
 
@@ -323,12 +334,6 @@ struct DiceChipView: View {
 
     // MARK: 3D table — number on top, caption underneath
 
-    /// Keyword and detail share a line when they are short ("HIT · SWEEP"),
-    /// otherwise the detail drops to its own line.
-    private var captionOnOneLine: Bool {
-        (parts.keyword.count + (chip.detail?.count ?? 0)) <= 14
-    }
-
     private var tablePlate: some View {
         let p = parts
         return VStack(spacing: 0) {
@@ -338,24 +343,27 @@ struct DiceChipView: View {
                     .foregroundStyle(LinearGradient(colors: valueColors, startPoint: .top, endPoint: .bottom))
                     .monospacedDigit()
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
                     .shadow(color: isCrit ? DarkFantasyTheme.diceNumberHot.opacity(0.6) : .clear, radius: 10)
                     .padding(.bottom, -LayoutConstants.spaceXS)   // Oswald's line box runs tall under the digits
             }
             caption(keyword: p.keyword, big: p.value == nil)
         }
-        .padding(.horizontal, LayoutConstants.spaceMD + 2)
-        .padding(.top, LayoutConstants.spaceXS + 2)
-        .padding(.bottom, LayoutConstants.spaceSM)
-        .frame(minWidth: isCrit ? 112 : 96)
+        .padding(.horizontal, LayoutConstants.spaceSM)
+        .padding(.top, LayoutConstants.space2XS)
+        .padding(.bottom, LayoutConstants.spaceXS)
+        .frame(width: Self.tableChipSize.width, height: Self.tableChipSize.height)
         .background(
             DiceForgedPlate(shape: DiceNotchedPlateShape(), top: plateTop, bottom: plateBottom,
                             glow: isCrit ? DarkFantasyTheme.diceNumberHot.opacity(0.55) : .clear)
         )
         .opacity(chip.style == .wait ? 0.7 : 1)
-        .fixedSize()
     }
 
+    /// Under a number: one line, "HIT · SWEEP", shrunk to fit the plate.
+    /// A word with no number (MISSED, STUNNED) is the headline, so its detail
+    /// takes a second line.
     @ViewBuilder
     private func caption(keyword: String, big: Bool) -> some View {
         let word = Text(keyword)
@@ -367,18 +375,18 @@ struct DiceChipView: View {
                 .font(DarkFantasyTheme.diceChipTag)
                 .tracking(1.2)
                 .foregroundStyle(DarkFantasyTheme.diceForgeGoldLight)
-            if captionOnOneLine && !big {
-                HStack(spacing: 5) {
-                    word
-                    Text("·").font(DarkFantasyTheme.diceChipTag).foregroundStyle(keywordColor)
-                    rest
+            if big {
+                VStack(spacing: 0) {
+                    word.lineLimit(1).minimumScaleFactor(0.6)
+                    rest.lineLimit(1).minimumScaleFactor(0.6)
                 }
-                .lineLimit(1)
             } else {
-                VStack(spacing: 0) { word; rest }.lineLimit(1)
+                (word + Text(" · ").font(DarkFantasyTheme.diceChipTag).foregroundStyle(keywordColor) + rest)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
             }
         } else {
-            word.lineLimit(1)
+            word.lineLimit(1).minimumScaleFactor(0.6)
         }
     }
 
@@ -400,13 +408,12 @@ struct DiceChipView: View {
             }
         }
         .lineLimit(1)
-        .padding(.horizontal, LayoutConstants.spaceMD + 2)
-        .padding(.top, LayoutConstants.spaceXS + 2)
-        .padding(.bottom, LayoutConstants.spaceMD + 2)   // room for the point
-        .frame(minWidth: 104)
+        .minimumScaleFactor(0.6)
+        .padding(.horizontal, LayoutConstants.spaceSM)
+        .padding(.bottom, LayoutConstants.spaceMD)   // room for the point
+        .frame(width: Self.tableChipSize.width, height: Self.tableChipSize.height)
         .background(DiceForgedPlate(shape: DiceShieldShape(shoulder: 0.66), top: DarkFantasyTheme.diceGuardTop,
                                     bottom: DarkFantasyTheme.diceGuardBottom))
-        .fixedSize()
     }
 
     // MARK: Tag — the detail line (SWEEP, 40% MISS, …) on a small ribbon

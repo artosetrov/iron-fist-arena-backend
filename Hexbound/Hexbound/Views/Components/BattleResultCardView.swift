@@ -64,6 +64,11 @@ struct BattleResultCardView: View {
     // Victory stars
     @State var revealedStars: Int = 0
 
+    // The rewards phase (`runRewardsPhase`): due at its moment in the
+    // ceremony, started once — later if the server is still counting.
+    @State var rewardsDue = false
+    @State var rewardsStarted = false
+
     // Combat log section (collapsed by default)
     @State var showCombatLog: Bool = false
 
@@ -142,6 +147,13 @@ struct BattleResultCardView: View {
         .onAppear {
             runAnimationSequence()
         }
+        // A dice duel's rewards can land before or after their moment.
+        .onChange(of: rewardsDue) { _, due in
+            if due, !config.rewardsPending { runRewardsPhase() }
+        }
+        .onChange(of: config.rewardsPending) { _, pending in
+            if !pending, rewardsDue { runRewardsPhase() }
+        }
     }
 
     // MARK: - Accent Color
@@ -165,9 +177,9 @@ struct BattleResultCardView: View {
     @ViewBuilder
     var classicCardContent: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            // Victory Stars — labelled slots (earned + missed conditions visible)
+            // Victory stars — one row, a short label each
             if let conditions = config.starConditions, config.isVictory, !conditions.isEmpty {
-                victoryStarsView(conditions: conditions)
+                RewardCardStars(stars: conditions, revealed: revealedStars)
             }
 
             // Subtitle (near-miss motivation or general)
@@ -175,13 +187,8 @@ struct BattleResultCardView: View {
                 subtitleText(subtitle)
             }
 
-            // First Win Bonus
-            if config.firstWinBonus {
-                firstWinBadge
-                    .opacity(showRewards ? 1 : 0)
-            }
-
-            // Rewards — gold and XP cells, then the rating line
+            // Rewards — one panel: the rating (if it moved), gold and XP, the
+            // first-win tag on its edge
             if hasRewards {
                 rewardsSection(ratingBefore: nil)
                     .opacity(showRewards ? 1 : 0)
@@ -237,29 +244,6 @@ struct BattleResultCardView: View {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .opacity(showTitle ? 1 : 0)
-    }
-
-    // MARK: - First Win Badge
-
-    var firstWinBadge: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Image("reward-first-win")
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
-            Text("FIRST WIN BONUS x2!")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-        }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(DarkFantasyTheme.goldBright.opacity(DarkFantasyTheme.opacityLight))
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.panelRadius))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(DarkFantasyTheme.goldBright.opacity(0.3), lineWidth: 1)
-        )
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Rewards

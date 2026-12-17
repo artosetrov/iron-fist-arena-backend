@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { claimAccountOnce } from '@/lib/game/account-once'
 import { rateLimit } from '@/lib/rate-limit'
 import {
   REFERRAL_BONUS,
@@ -197,14 +198,22 @@ export async function POST(req: NextRequest) {
         where: { id: character_id },
         data: { referredBy: referrer.id },
       })
-      await tx.user.update({
-        where: { id: user.id },
-        data: { gold: { increment: REFERRAL_BONUS.extraGold } },
-      })
+      // Per account (see account-once.ts): a second character entering a code
+      // links the referral but does not pay the wallet again.
+      const bonusGold = (await claimAccountOnce(tx, user.id, 'referredBonusGold', character_id))
+        ? REFERRAL_BONUS.extraGold
+        : 0
+      if (bonusGold > 0) {
+        await tx.user.update({
+          where: { id: user.id },
+          data: { gold: { increment: bonusGold } },
+        })
+      }
 
       return {
         referrerId: referrer.id,
         referrerCode: referrer.referral_code,
+        bonusGold,
       }
     })
 
@@ -212,12 +221,12 @@ export async function POST(req: NextRequest) {
       event: 'referral_applied',
       characterId: character_id,
       referrerCode: code,
-      bonusGold: REFERRAL_BONUS.extraGold,
+      bonusGold: result.bonusGold,
     })
 
     return NextResponse.json({
       success: true,
-      bonusGold: REFERRAL_BONUS.extraGold,
+      bonusGold: result.bonusGold,
       referredBy: result.referrerCode,
       referredByCode: result.referrerCode,
       referredByCharacterId: result.referrerId,

@@ -85,6 +85,7 @@ type AllocateStatsTx = {
 }
 
 type BuyStatPointsTx = {
+  $queryRaw: ReturnType<typeof vi.fn>
   character: {
     findUnique: ReturnType<typeof vi.fn>
     update: ReturnType<typeof vi.fn>
@@ -184,6 +185,10 @@ describe('character progression routes keep derived stat recalculation inside th
 
   it('recalculates derived stats inside buy-stat-points transaction', async () => {
     const tx: BuyStatPointsTx = {
+      // Row locks: the character row, then the wallet row.
+      $queryRaw: vi.fn(async (sql: TemplateStringsArray) =>
+        sql.join('?').includes('FROM users') ? [{ gems: 100, gold: 0 }] : [{ user_id: 'user-1' }],
+      ),
       character: {
         findUnique: vi.fn(async () => ({
           userId: 'user-1',
