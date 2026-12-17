@@ -83,6 +83,9 @@ struct HubView: View {
             "join_guild": .guildHall,
         ]
         if let route = routeMap[questId] {
+            // Warrior's Gear wants armor: open the Shop on Equipment, not on
+            // "All" where weapons and potions come first.
+            if questId == "equip_gear" { appState.shopInitialTab = 2 }
             appState.mainPath.append(route)
         }
     }
@@ -174,7 +177,7 @@ struct HubView: View {
     /// quest ids the client doesn't know yet.
     private func questNpcMessage(for questId: String) -> String? {
         let messages: [String: String] = [
-            "equip_gear": "You have a weapon, but your defense is lacking. Visit the Shop.",
+            "equip_gear": "You have a weapon, but no armor. Buy a piece in the Shop and put it on.",
             "win_3_pvp": "Win 3 more arena fights to gain experience.",
             "first_dungeon": "Dungeons lurk beneath the city. Defeat the first floor boss.",
             "start_mining": "The mine earns gold while you sleep. Start mining.",
@@ -417,13 +420,10 @@ struct HubView: View {
                     triggerMapTransition(toDungeon: true)
                 }
             }
-            // Latch onboarding state once on appear — prevents NPC vanishing mid-sequence
-            if !onboardingActive, appState.currentCharacter != nil {
-                let tutorial = TutorialManager.shared
-                if tutorial.shouldShow(.hubCharacterCard) {
-                    onboardingActive = true
-                }
-            }
+            // The 3-step "Welcome" NPC tour is retired: it ran right after the
+            // `tutorialOverlay` guide below covered the same ground, so a new
+            // player sat through 6 tips in a row and the second tour's body text
+            // was stuck on step 1 (QA 2026-12-16). One tour, ≤ 4 tips, skippable.
             updateHubHint()
             // Music and atmosphere both come from the zone.
             AmbientManager.shared.setZone(.hub)
@@ -489,6 +489,12 @@ struct HubView: View {
                     if tutorial.serverTutorialStep == 0 && !tutorial.tutorialSkipped {
                         let claimed = await tutorial.initializeTutorial(characterId: charId)
                         if claimed {
+                            // Equip the starter weapon right away. It used to sit in the
+                            // bag, so the first Arena fight was fought bare-handed
+                            // (QA 2026-12-16). Same server path as the EQUIP button.
+                            if let weaponId = tutorial.grantedStarterWeaponId {
+                                _ = await InventoryService(appState: appState).equip(inventoryId: weaponId, countsForFTUE: false)
+                            }
                             // Reload game data to pick up starter weapon + potions
                             let initService = GameInitService(appState: appState, cache: cache)
                             await initService.loadGameData()

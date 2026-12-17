@@ -130,7 +130,9 @@ struct TutorialQuestBanner: View {
                                     .font(DarkFantasyTheme.buttonLabelCompact)
                                     .textCase(.uppercase)
                             }
-                            .buttonStyle(SecondaryButtonStyle())
+                            // Gold, not ghost: this is the one thing the game
+                            // wants a new hero to do next (QA 2026-12-16).
+                            .buttonStyle(PrimaryButtonStyle())
                             .padding(.horizontal, LayoutConstants.spaceMD)
                         }
                     }

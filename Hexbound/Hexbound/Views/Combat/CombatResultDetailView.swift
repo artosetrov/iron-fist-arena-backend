@@ -259,7 +259,12 @@ struct CombatResultDetailView: View {
             let landedCrit = data.combatLog.contains { $0.attackerId == playerId && $0.isCrit }
             return [
                 StarCondition(label: "Win the fight", earned: true),
-                StarCondition(label: "Keep 50% HP", earned: hpFraction > 0.5),
+                // A missed star says by how much (it was "Keep 50% HP" at
+                // 49% with no number — QA 2026-12-16).
+                StarCondition(
+                    label: hpFraction > 0.5 ? "Keep 50% HP" : "Keep 50% HP — \(Int((hpFraction * 100).rounded(.down)))%",
+                    earned: hpFraction > 0.5
+                ),
                 StarCondition(label: "Land a crit", earned: landedCrit)
             ]
         }()

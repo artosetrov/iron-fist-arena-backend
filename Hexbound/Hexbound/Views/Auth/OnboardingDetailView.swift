@@ -135,26 +135,73 @@ struct OnboardingDetailView: View {
 
             Spacer()
 
+            // Named steps: the player always knows where they are and what's left.
             HStack(spacing: LayoutConstants.spaceSM) {
                 ForEach(0..<OnboardingViewModel.totalSteps, id: \.self) { i in
-                    Capsule()
-                        .fill(i == vm.step ? DarkFantasyTheme.goldBright
-                              : (i < vm.step ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle))
-                        .frame(width: i == vm.step ? 34 : 22, height: 4)
-                        .shadow(color: i == vm.step ? DarkFantasyTheme.goldGlow : .clear, radius: 4)
+                    VStack(spacing: LayoutConstants.spaceXS) {
+                        Text(Self.stepNames[i])
+                            .font(DarkFantasyTheme.caption.weight(.semibold))
+                            .tracking(1.5)
+                            .foregroundStyle(i == vm.step ? DarkFantasyTheme.goldBright
+                                             : (i < vm.step ? DarkFantasyTheme.gold : DarkFantasyTheme.textTertiary))
+                        Capsule()
+                            .fill(i == vm.step ? DarkFantasyTheme.goldBright
+                                  : (i < vm.step ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle))
+                            .frame(width: i == vm.step ? 34 : 22, height: 3)
+                            .shadow(color: i == vm.step ? DarkFantasyTheme.goldGlow : .clear, radius: 4)
+                    }
                 }
             }
             .animation(MotionConstants.spring, value: vm.step)
             .accessibilityElement()
-            .accessibilityLabel("Step \(vm.step + 1) of \(OnboardingViewModel.totalSteps)")
+            .accessibilityLabel("Step \(vm.step + 1) of \(OnboardingViewModel.totalSteps): \(Self.stepNames[vm.step])")
 
             Spacer()
 
-            circleButton(asset: "ui-dice", label: "Random hero") {
+            // Labeled: a lone die read as "roll name" on step 3 and meant nothing on step 1.
+            Button {
                 SFXManager.shared.play(.uiTap)
                 withAnimation(MotionConstants.smooth) { vm.randomizeHero() }
+            } label: {
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Image("ui-dice")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+                    Text("RANDOM")
+                        .font(DarkFantasyTheme.caption.weight(.semibold))
+                        .tracking(1)
+                        .foregroundStyle(DarkFantasyTheme.gold)
+                }
+                .padding(.horizontal, LayoutConstants.spaceMS)
+                .frame(height: LayoutConstants.touchMin)
+                .background(Capsule().fill(DarkFantasyTheme.bgSecondary.opacity(0.85)))
+                .overlay(Capsule().stroke(DarkFantasyTheme.gold.opacity(0.45), lineWidth: 1))
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Random hero")
         }
+    }
+
+    private var showsLookPicker: Bool {
+        vm.step == 0 && vm.availableSkins.count > 1 && !nameFocused
+    }
+
+    private func lookArrow(left: Bool) -> some View {
+        Button {
+            SFXManager.shared.play(.uiSlide)
+            withAnimation(MotionConstants.smooth) { left ? vm.prevLook() : vm.nextLook() }
+        } label: {
+            Image(left ? "ui-arrow-left" : "ui-arrow-right")
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+                .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
+                .background(Circle().fill(DarkFantasyTheme.bgSecondary.opacity(0.85)))
+                .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.4), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(left ? "Previous look" : "Next look")
     }
 
     private func circleButton(asset: String, label: String, action: @escaping () -> Void) -> some View {
@@ -173,10 +220,44 @@ struct OnboardingDetailView: View {
 
     // MARK: - Hero stage
 
+    static let stepNames = ["ORIGIN", "CLASS", "NAME"]
+
     private func heroStage(size: CGFloat) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            ForgePortrait(skin: vm.selectedSkin, accent: vm.accentColor, size: size)
-                .accessibilityLabel("\(vm.heroLine) \(vm.selectedClass?.displayName ?? "")")
+            // Step 1: the look picker sits on the portrait it changes.
+            HStack(spacing: LayoutConstants.spaceMS) {
+                if showsLookPicker { lookArrow(left: true) }
+
+                ForgePortrait(skin: vm.selectedSkin, accent: vm.accentColor, size: size)
+                    .overlay(alignment: .bottom) {
+                        if showsLookPicker {
+                            Text("LOOK \(vm.lookCounter)")
+                                .font(DarkFantasyTheme.caption.weight(.semibold))
+                                .tracking(1.5)
+                                .foregroundStyle(DarkFantasyTheme.textOnGold)
+                                .padding(.horizontal, LayoutConstants.spaceSM)
+                                .padding(.vertical, LayoutConstants.space2XS)
+                                .background(Capsule().fill(DarkFantasyTheme.gold))
+                                .offset(y: LayoutConstants.spaceSM)
+                                .contentTransition(.numericText())
+                        }
+                    }
+                    .contentShape(Circle())
+                    .gesture(
+                        DragGesture(minimumDistance: 24)
+                            .onEnded { value in
+                                guard showsLookPicker, abs(value.translation.width) > 40 else { return }
+                                SFXManager.shared.play(.uiSlide)
+                                withAnimation(MotionConstants.smooth) {
+                                    value.translation.width < 0 ? vm.nextLook() : vm.prevLook()
+                                }
+                            }
+                    )
+                    .accessibilityLabel("\(vm.heroLine) \(vm.selectedClass?.displayName ?? "")")
+
+                if showsLookPicker { lookArrow(left: false) }
+            }
+            .padding(.bottom, showsLookPicker ? LayoutConstants.spaceSM : 0)
 
             VStack(spacing: LayoutConstants.space2XS) {
                 Text(vm.heroLine)

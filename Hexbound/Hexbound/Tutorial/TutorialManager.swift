@@ -133,7 +133,7 @@ enum TutorialStep: String, CaseIterable {
         case .hubStamina:       return "Stamina"
         case .arenaOpponent:    return "Pick Your Fight"
         case .arenaStance:      return "Combat Stance"
-        case .shopGems:         return "Premium Currency"
+        case .shopGems:         return "The Merchant"
         case .dungeonEntry:     return "Dungeons"
         }
     }
@@ -154,7 +154,7 @@ enum TutorialStep: String, CaseIterable {
         case .arenaStance:
             return "Your stance affects attack and defense zones. Tap to change it before battle."
         case .shopGems:
-            return "Gems buy rare items. Spend wisely — the game will ask you to confirm gem purchases."
+            return "Gold buys gear and potions. Tap an item to see what it adds to your hero before you buy."
         case .dungeonEntry:
             return "Clear dungeon floors for XP, gold, and unique equipment drops."
         }
@@ -241,6 +241,13 @@ struct TutorialInitRequest: Encodable {
 
 struct TutorialInitResponse: Decodable {
     let tutorialStep: Int
+    /// The starter weapon's inventory row (server: `weapon`). Optional so older
+    /// backends without the field still decode.
+    let weapon: StarterWeaponRef?
+}
+
+struct StarterWeaponRef: Decodable {
+    let id: String
 }
 
 struct TutorialStepRequest: Encodable {
@@ -472,6 +479,9 @@ final class TutorialManager {
         }
     }
 
+    /// Inventory id of the starter weapon granted by the last `initializeTutorial`.
+    private(set) var grantedStarterWeaponId: String?
+
     /// Initialize tutorial (claim welcome gift). Called after character creation.
     func initializeTutorial(characterId: String, referralCode: String? = nil) async -> Bool {
         do {
@@ -480,6 +490,7 @@ final class TutorialManager {
                 body: TutorialInitRequest(characterId: characterId, referralCode: referralCode)
             )
             serverTutorialStep = response.tutorialStep
+            grantedStarterWeaponId = response.weapon?.id
             return true
         } catch {
             #if DEBUG

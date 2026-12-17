@@ -46,6 +46,9 @@ extension HeroDetailView {
 
     @ViewBuilder
     func statsTabContent(_ char: Character, vm: CharacterViewModel) -> some View {
+        // What the worn gear adds per stat — the list used to show base values
+        // only, so a +3 STR sword changed nothing on this screen (QA 2026-12-16).
+        let gear = computeBonuses(from: inventoryVM?.items.filter { $0.isEquipped == true } ?? [])
         VStack(spacing: LayoutConstants.sectionGap) {
             // Stat Points Banner (unified component)
             VStack(spacing: LayoutConstants.spaceSM) {
@@ -61,7 +64,7 @@ extension HeroDetailView {
                         StatGroupHeader(group.rawValue.uppercased())
 
                         ForEach(group.stats, id: \.self) { stat in
-                            statCell(stat, vm: vm, char: char)
+                            statCell(stat, vm: vm, char: char, gear: gear[stat.apiKey] ?? 0)
                         }
                     }
                 }
@@ -159,50 +162,45 @@ extension HeroDetailView {
     // MARK: - Stat Cell (icon-left layout, no GeometryReader)
 
     @ViewBuilder
-    func statCell(_ stat: StatType, vm: CharacterViewModel, char: Character) -> some View {
+    func statCell(_ stat: StatType, vm: CharacterViewModel, char: Character, gear: Int = 0) -> some View {
         let value = vm.currentValue(for: stat)
+        let total = value + gear
         let delta = vm.pendingChanges[stat] ?? 0
         let color = DarkFantasyTheme.statColor(for: stat.rawValue)
         let hasPoints = (appState.currentCharacter?.statPoints ?? 0) > 0
         let isClassPrimary = StatType.primaryStats(for: char.characterClass).contains(stat)
 
         HStack(alignment: .center, spacing: LayoutConstants.spaceMD) {
-            // ── Left: Large icon ──
+            // ── Left: icon ──
             Image(stat.iconAsset)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 56, height: 56)
+                .frame(width: 44, height: 44)
 
             // ── Right: Name row + bar + derived ──
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
 
-                // ── Row 1: Name + Info + Badge + Spacer + [-] Value [+] ──
+                // ── Row 1: Name (tap for info) + Spacer + [-] Total [+] ──
+                // The info button and class tag used to share this row with
+                // the steppers and squeezed the name to "STREN…" — the tag
+                // moved to the line below and the name itself opens the tip.
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(stat.fullName.uppercased())
-                        .font(DarkFantasyTheme.cardTitle)
-                        .foregroundStyle(color)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-
                     Button {
                         withAnimation(MotionConstants.snappy) {
                             tooltipStat = tooltipStat == stat ? nil : stat
                         }
                     } label: {
-                        Image(systemName: "info.circle")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
+                        Text(stat.fullName.uppercased())
+                            .font(DarkFantasyTheme.cardTitle)
+                            .foregroundStyle(color)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .frame(minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-                    .accessibilityLabel("\(stat.fullName) info")
-
-                    if isClassPrimary {
-                        Text(char.characterClass.displayName.uppercased())
-                            .font(DarkFantasyTheme.body.weight(.semibold))
-                            .foregroundStyle(DarkFantasyTheme.gold.opacity(0.7))
-                    }
+                    .accessibilityLabel(stat.fullName)
+                    .accessibilityHint("Shows what \(stat.fullName) does")
 
                     Spacer(minLength: 4)
 
@@ -226,11 +224,12 @@ extension HeroDetailView {
 
                     // Value display — large 28pt
                     NumberTickUpText(
-                        value: value,
+                        value: total,
                         color: delta > 0 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.textPrimary,
                         font: DarkFantasyTheme.cinematicTitle
                     )
                     .frame(minWidth: 40, alignment: .trailing)
+                    .accessibilityLabel("\(stat.fullName) \(total)")
 
                     // Plus button — always reserves space when stat points exist
                     Button { HapticManager.selection(); vm.increment(stat) } label: {
@@ -248,6 +247,22 @@ extension HeroDetailView {
                     .disabled(vm.availablePoints <= 0 || !hasPoints)
                     .accessibilityLabel("Increase \(stat.fullName)")
                     .accessibilityHidden(!hasPoints)
+                }
+
+                // ── Row 1b: where the number comes from ──
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Text(Self.breakdown(base: value - delta, gear: gear, new: delta))
+                        .font(DarkFantasyTheme.caption)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .monospacedDigit()
+                    if isClassPrimary {
+                        Text("\(char.characterClass.displayName.uppercased()) MAIN")
+                            .font(DarkFantasyTheme.caption.weight(.semibold))
+                            .foregroundStyle(DarkFantasyTheme.gold)
+                            .padding(.horizontal, LayoutConstants.spaceXS)
+                            .background(DarkFantasyTheme.gold.opacity(0.12))
+                            .clipShape(Capsule())
+                    }
                 }
 
                 // ── Row 2: Two-zone progress bar (pure HStack, no GeometryReader) ──
@@ -369,6 +384,14 @@ extension HeroDetailView {
         .cornerBrackets(color: delta > 0 ? color.opacity(0.4) : DarkFantasyTheme.borderMedium.opacity(0.3), length: 10, thickness: 1.5)
         .compositingGroup()
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 2, y: 1)
+    }
+
+    /// "13 base + 3 gear + 2 new" — only the parts that aren't zero.
+    static func breakdown(base: Int, gear: Int, new: Int) -> String {
+        var parts = ["\(base) base"]
+        if gear != 0 { parts.append("\(gear > 0 ? "+" : "−") \(abs(gear)) gear") }
+        if new > 0 { parts.append("+ \(new) new") }
+        return parts.joined(separator: " ")
     }
 
     // MARK: - Sticky Save Bar

@@ -358,6 +358,45 @@ final class ShopViewModel {
         }
     }
 
+    /// Max HP the item would add over what's in its slot now. Mirrors the
+    /// server formula (backend creation-stats.ts calculateMaxHp):
+    /// 80 + 5 × VIT + 3 × END.
+    func maxHpGain(_ shopItem: ShopItem) -> Int {
+        let new = shopItem.baseStats ?? [:]
+        let old = equippedItemForSlot(shopItem)?.effectiveStats ?? [:]
+        let dVit = (new["vit"] ?? 0) - (old["vit"] ?? 0)
+        let dEnd = (new["end"] ?? 0) - (old["end"] ?? 0)
+        return dVit * 5 + dEnd * 3
+    }
+
+    /// Whether the piece beats what's worn: nil when nothing comparable
+    /// (consumables), true for an empty slot or a higher stat total.
+    func isUpgrade(_ shopItem: ShopItem) -> Bool? {
+        guard !shopItem.isConsumable, ItemType(rawValue: shopItem.itemType) != nil else { return nil }
+        guard let worn = equippedItemForSlot(shopItem) else { return true }
+        let newTotal = (shopItem.baseStats ?? [:]).values.reduce(0, +)
+        let oldTotal = worn.effectiveStats.values.reduce(0, +)
+        return newTotal > oldTotal
+    }
+
+    /// "Buy & Equip": put the new piece on right away — the same server path
+    /// as the EQUIP button — then refresh derived stats and quest progress
+    /// (Warrior's Gear completes on equipping armor).
+    private func equipBought(_ item: ShopItem, inventoryId: String, hpGain: Int) async {
+        guard let updated = await inventoryService.equip(inventoryId: inventoryId) else { return }
+        appState.cachedInventory = updated
+        SFXManager.shared.play(.armorClink)
+        appState.showToast(
+            "\(item.itemName) equipped",
+            subtitle: hpGain > 0 ? "Max HP +\(hpGain)" : "",
+            type: .reward
+        )
+        await CharacterService(appState: appState).refreshCharacterSilently()
+        if let charId = appState.currentCharacter?.id {
+            await TutorialManager.shared.fetchTutorialState(characterId: charId)
+        }
+    }
+
     // MARK: - Buy
 
     func canAfford(_ item: ShopItem) -> Bool {
@@ -373,15 +412,19 @@ final class ShopViewModel {
 
     /// Gate purchases: gem items require confirmation, gold items go through directly.
     /// Bug #20: accepts quantity for stackable consumables (defaults to 1).
-    func requestBuy(_ item: ShopItem, quantity: Int = 1) {
+    func requestBuy(_ item: ShopItem, quantity: Int = 1, equipAfter: Bool = false) {
         if item.isGemPurchase {
             pendingPurchaseItem = item
             pendingPurchaseQuantity = quantity
+            pendingEquipAfter = equipAfter
             showPurchaseConfirm = true
         } else {
-            Task { await buy(item, quantity: quantity) }
+            Task { await buy(item, quantity: quantity, equipAfter: equipAfter) }
         }
     }
+
+    /// "Buy & Equip" chosen for the purchase waiting on gem confirmation.
+    var pendingEquipAfter = false
 
     /// Bug #20: quantity captured alongside pendingPurchaseItem so gem confirmation flow
     /// preserves the selected amount.
@@ -390,19 +433,22 @@ final class ShopViewModel {
     func confirmPendingPurchase() {
         guard let item = pendingPurchaseItem else { return }
         let qty = pendingPurchaseQuantity
+        let equipAfter = pendingEquipAfter
         pendingPurchaseItem = nil
         pendingPurchaseQuantity = 1
+        pendingEquipAfter = false
         showPurchaseConfirm = false
-        Task { await buy(item, quantity: qty) }
+        Task { await buy(item, quantity: qty, equipAfter: equipAfter) }
     }
 
     func cancelPendingPurchase() {
         pendingPurchaseItem = nil
         pendingPurchaseQuantity = 1
+        pendingEquipAfter = false
         showPurchaseConfirm = false
     }
 
-    func buy(_ item: ShopItem, quantity: Int = 1) async {
+    func buy(_ item: ShopItem, quantity: Int = 1, equipAfter: Bool = false) async {
         // Double-tap guard per item. It used to be global: one in-flight
         // purchase silently swallowed taps on every OTHER item until the
         // round trip finished (latency pass 2026-10-15).
@@ -438,6 +484,8 @@ final class ShopViewModel {
 
         buyingItemIds.insert(item.id)
         buyingItemId = item.id
+        // Measured before the purchase: the slot still holds the old piece.
+        let hpGain = maxHpGain(item)
 
         // ── Optimistic UI: update instantly ──
 
@@ -498,6 +546,7 @@ final class ShopViewModel {
                 if buyingItemId == item.id { buyingItemId = nil }
             }
             let success: Bool
+            var boughtInventoryId: String?
             if isGemPack {
                 success = await service.buyGems(catalogId: ct)
             } else if item.isConsumable, !ct.isEmpty {
@@ -506,7 +555,8 @@ final class ShopViewModel {
                 success = await service.buyConsumable(consumableType: ct, quantity: qty)
             } else {
                 let catalogId = item.catalogId ?? item.id
-                success = await service.buy(catalogId: catalogId)
+                boughtInventoryId = await service.buy(catalogId: catalogId)
+                success = boughtInventoryId != nil
             }
 
             if success {
@@ -517,6 +567,9 @@ final class ShopViewModel {
                 ])
                 // ShopService revalidates the inventory cache in the
                 // background (stale-while-revalidate).
+                if equipAfter, let invId = boughtInventoryId, !invId.isEmpty {
+                    await equipBought(item, inventoryId: invId, hpGain: hpGain)
+                }
             } else {
                 // Revert by DELTA (not by snapshot) so a second purchase made
                 // while this one was in flight keeps its own deduction.

@@ -270,6 +270,10 @@ final class AppState {
         }
         dailyLoginCanClaim = true
         guard !dailyLoginShownToday else { return }
+        // A hero who hasn't fought yet goes straight to the first fight — the
+        // Tribute stays a badge on the Hub dock instead of the 1st full-screen
+        // layer after hero creation (QA 2026-12-16: 5 layers before the Hub).
+        if let hero = currentCharacter, hero.pvpWins + hero.pvpLosses == 0 { return }
         markDailyLoginShownToday()
         enqueueModal(.dailyLogin)
     }

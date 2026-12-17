@@ -123,7 +123,7 @@ struct ForgeNamePanel: View {
     private var hint: String {
         let name = vm.characterName.trimmingCharacters(in: .whitespaces)
         if name.isEmpty { return "3–16 letters or digits. Tap the die for a name worthy of song." }
-        if name.count < 3 { return "Too short — at least 3 characters." }
+        if name.count < 3 { return "Keep going — at least 3 characters." }
         switch vm.nameAvailability {
         case .invalid: return "Letters and digits only."
         case .taken: return "That name is already taken."
@@ -135,7 +135,8 @@ struct ForgeNamePanel: View {
     private var hintColor: Color {
         let name = vm.characterName.trimmingCharacters(in: .whitespaces)
         if name.isEmpty { return DarkFantasyTheme.textTertiary }
-        if name.count < 3 { return DarkFantasyTheme.textDanger }
+        // Not an error while the player is still typing (QA: red after the first letter).
+        if name.count < 3 { return DarkFantasyTheme.textSecondary }
         switch vm.nameAvailability {
         case .available: return DarkFantasyTheme.success
         case .taken, .invalid: return DarkFantasyTheme.textDanger

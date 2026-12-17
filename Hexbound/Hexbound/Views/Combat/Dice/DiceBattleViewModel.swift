@@ -395,9 +395,23 @@ final class DiceBattleViewModel {
         if autoMode { runAuto() }
     }
 
+    /// A new hero's first round waits for the player. Round 1 used to fight
+    /// itself a few seconds after the throw, before the player had read the
+    /// omen or found FIGHT — the game seemed to play alone (QA 2026-12-16).
+    /// The server doesn't enforce the window (rules.windowMs is a client hint).
+    private var isLearningRound: Bool {
+        guard round == 1, let hero = appState.currentCharacter else { return false }
+        return hero.pvpWins + hero.pvpLosses < 3
+    }
+
     private func startTimer() {
         timerTask?.cancel()
         timeRemaining = windowSeconds
+        if isLearningRound && !autoMode {
+            timerTask = nil
+            hint = "Take your time: tap a die to change it, then FIGHT."
+            return
+        }
         timerTask = Task { [weak self] in
             while let self, self.timeRemaining > 0 {
                 try? await Task.sleep(for: .milliseconds(100))

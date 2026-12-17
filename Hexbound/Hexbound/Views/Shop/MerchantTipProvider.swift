@@ -111,9 +111,11 @@ final class MerchantTipProvider {
         // All tab
         0: [
             MerchantTip(segments: [
-                .plain("Looking for a "),
-                .gold("new weapon"),
-                .plain("? The swords in row two are popular with warriors.")
+                // Layout-independent: the old "swords in row two" tip pointed at
+                // items that don't exist in every rotation (QA 2026-12-16).
+                .plain("Tap any item — I'll show you "),
+                .gold("what it adds"),
+                .plain(" to your hero before you buy.")
             ]),
             MerchantTip(segments: [
                 .plain("Short on "),
@@ -123,9 +125,9 @@ final class MerchantTipProvider {
                 .plain(" above!")
             ]),
             MerchantTip(segments: [
-                .plain("The "),
-                .gold("legendary gear"),
-                .plain(" at the bottom is worth saving up for.")
+                .plain("Empty slots first: "),
+                .gold("any armor"),
+                .plain(" beats bare skin in the Arena.")
             ]),
             MerchantTip(segments: [
                 .plain("Don't forget "),
@@ -141,9 +143,9 @@ final class MerchantTipProvider {
                 .plain(". These are my sharpest.")
             ]),
             MerchantTip(segments: [
-                .plain("The "),
-                .gem("purple wand"),
-                .plain(" there? Best for mage class. Very popular.")
+                .plain("Look for your class tag — "),
+                .gold("class weapons"),
+                .plain(" hit harder in your hands.")
             ]),
             MerchantTip(segments: [
                 .plain("Legendary weapons deal "),

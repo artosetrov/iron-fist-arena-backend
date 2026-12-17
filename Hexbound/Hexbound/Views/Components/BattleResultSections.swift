@@ -39,16 +39,54 @@ extension BattleResultCardView {
 
     func ratingRow(change: Int, before: Int?) -> some View {
         let direction = change > 0 ? "up" : "down"
-        let label = before.map { "\($0) → \($0 + change)" } ?? "Rating"
+        let label = before.map { "\($0) → \($0 + change)" } ?? (change > 0 ? "Climbing the ranks" : "Slipped in the ranks")
         let spoken = before.map { "Rating \(direction) \(abs(change)), \($0) to \($0 + change)" }
             ?? "Rating \(direction) \(abs(change))"
 
-        return RewardCardRow(
-            icon: change > 0 ? "reward-rating-up" : "reward-rating-down",
-            value: ratingDisplay > 0 ? "+\(ratingDisplay)" : "\(ratingDisplay)",
-            label: label,
-            color: change > 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger
+        // Rating is THE PvP reward — it gets a full-width plate as strong as the
+        // gold/XP cells. As a thin row under the cells it read at ~15% opacity
+        // behind CONTINUE (QA 2026-12-16).
+        let color = change > 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger
+        return HStack(spacing: LayoutConstants.spaceSM) {
+            Image(change > 0 ? "reward-rating-up" : "reward-rating-down")
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("ARENA RATING")
+                    .font(DarkFantasyTheme.caption.weight(.semibold))
+                    .tracking(1.5)
+                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                Text(label)
+                    .font(DarkFantasyTheme.uiLabel.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+            Spacer(minLength: LayoutConstants.spaceSM)
+            Text(ratingDisplay > 0 ? "+\(ratingDisplay)" : "\(ratingDisplay)")
+                .font(DarkFantasyTheme.section)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .foregroundStyle(color)
+                .shadow(color: color.opacity(0.45), radius: 8)
+        }
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .background(
+            RadialGlowBackground(
+                baseColor: DarkFantasyTheme.bgSecondary,
+                glowColor: color.opacity(0.10),
+                glowIntensity: 0.5,
+                cornerRadius: LayoutConstants.panelRadius
+            )
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
+                .stroke(color.opacity(0.45), lineWidth: 1)
+        )
+        .cornerBrackets(color: color.opacity(0.35), length: 10, thickness: 1.5)
+        .compositingGroup()
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(spoken))
     }
 

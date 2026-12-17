@@ -192,11 +192,18 @@ struct HexboundApp: App {
                     AnalyticsService.shared.flush()
                 }
             }
+            .onChange(of: appState.currentCharacter?.pvpWins ?? 0) { oldWins, newWins in
+                // First Arena win → now it's worth asking for notifications.
+                if oldWins == 0 && newWins > 0 {
+                    Task { await pushService.askAfterFirstWinIfNeeded() }
+                }
+            }
             .onChange(of: appState.currentScreen) { oldScreen, screen in
                 AnalyticsService.shared.track(.screenView, ["screen": .string(String(describing: screen))])
                 if screen == .game {
                     // Entering game — request push, check tutorial
-                    Task { await pushService.requestPermissionAndRegister() }
+                    let wins = appState.currentCharacter?.pvpWins ?? 0
+                    Task { await pushService.registerOnGameEntry(pvpWins: wins) }
                     checkFTUE()
                     appState.consumePendingPushRouteIfNeeded()
                 } else if screen == .auth {

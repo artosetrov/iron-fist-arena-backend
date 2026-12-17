@@ -9,6 +9,7 @@ import { TWO_HANDED_CATALOG_IDS } from '@/lib/game/item-constants'
 import { buildInventoryResponse } from '@/lib/game/inventory-response'
 import { canClassWear } from '@/lib/game/class-compat'
 import { effectiveGearLevel } from '@/lib/game/gear-level'
+import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
 
 // Map item types to possible equipment slots (priority order).
 // Universal slots: amulet accepts necklace, relic accepts accessory + weapon (off-hand).
@@ -82,7 +83,7 @@ export async function POST(req: NextRequest) {
 
     // Atomic read-validate-write in interactive transaction with FOR UPDATE
     // Prevents TOCTOU race: double-slot exploit, broken item equip, stale occupancy
-    await prisma.$transaction(async (tx) => {
+    const equippedType = await prisma.$transaction(async (tx) => {
       // Step 1: Lock character + verify ownership
       const character = await tx.character.findUnique({
         where: { id: charId },
@@ -222,7 +223,15 @@ export async function POST(req: NextRequest) {
       // Keep the derived-stat write in the same transaction as the equipment mutation.
       // Without this, the equip could commit and then return 500 if stat recompute failed.
       await recalculateDerivedStats(charId, tx)
+      return inventoryItem.itemType as ItemType
     })
+
+    // Tutorial "Warrior's Gear" asks for armor: it completes when a piece of
+    // armor goes ON, not when something is bought (it used to tick on any
+    // purchase — QA 2026-12-16). Weapons don't count; fire-and-forget.
+    if (equippedType !== 'weapon') {
+      updateTutorialQuestProgress(prisma, charId, 'equip_gear').catch(() => {})
+    }
 
     // Invalidate caches after the equip + stat recompute transaction commits.
     // BUG-62 (2026-04-11): inventory fetch moved into the shared
