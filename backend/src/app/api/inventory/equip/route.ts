@@ -228,9 +228,11 @@ export async function POST(req: NextRequest) {
 
     // Tutorial "Warrior's Gear" asks for armor: it completes when a piece of
     // armor goes ON, not when something is bought (it used to tick on any
-    // purchase — QA 2026-12-16). Weapons don't count; fire-and-forget.
+    // purchase — QA 2026-12-16). Weapons don't count. Awaited: the client reads
+    // the quest right after equip to claim it in place, and a serverless
+    // function may be frozen before a floating promise runs.
     if (equippedType !== 'weapon') {
-      updateTutorialQuestProgress(prisma, charId, 'equip_gear').catch(() => {})
+      await updateTutorialQuestProgress(prisma, charId, 'equip_gear').catch(() => {})
     }
 
     // Invalidate caches after the equip + stat recompute transaction commits.

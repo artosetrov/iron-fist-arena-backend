@@ -56,7 +56,9 @@ struct ShopDetailView: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
-        .npcHint(.shop, isReady: vm != nil)
+        // One coach at a time: while "Warrior's Gear" is open the merchant
+        // overlay leads with the quest tip, so the generic intro waits.
+        .npcHint(.shop, isReady: vm != nil && !gearQuestOpen)
         .contextualHint(shopHint)
         .tutorialOverlay(steps: [.shopGems])
         .toolbar {
@@ -72,8 +74,9 @@ struct ShopDetailView: View {
             AmbientManager.shared.setZone(.hub)
         }
         .task {
-            // Show merchant NPC only on first visit (not yet dismissed)
-            if !merchantDismissed {
+            // Show merchant NPC on first visit (not yet dismissed), and while
+            // the gear quest is open — its first tip tells you what to buy.
+            if !merchantDismissed || gearQuestOpen {
                 showMerchant = true
             }
             if vm == nil {
@@ -88,6 +91,11 @@ struct ShopDetailView: View {
             await vm?.loadItems()
             updateShopHint()
         }
+    }
+
+    /// Tutorial quest "Warrior's Gear" is open (QA 2026-12-16 prototype).
+    private var gearQuestOpen: Bool {
+        TutorialManager.shared.tutorialQuests.contains { $0.questId == "equip_gear" && !$0.isCompleted }
     }
 
     // MARK: - Contextual Hint

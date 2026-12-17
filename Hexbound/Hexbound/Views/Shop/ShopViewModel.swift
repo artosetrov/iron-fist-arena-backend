@@ -392,9 +392,26 @@ final class ShopViewModel {
             type: .reward
         )
         await CharacterService(appState: appState).refreshCharacterSilently()
-        if let charId = appState.currentCharacter?.id {
-            await TutorialManager.shared.fetchTutorialState(characterId: charId)
+        guard let charId = appState.currentCharacter?.id else { return }
+        let tutorial = TutorialManager.shared
+        await tutorial.fetchTutorialState(characterId: charId)
+
+        // The quest closes where it's done: "Warrior's Gear" is claimed right
+        // here, not on a trip back to the Hub banner (prototype, QA 2026-12-16).
+        let gearQuestReady = tutorial.tutorialQuests.contains {
+            $0.questId == "equip_gear" && $0.isCompleted && !$0.rewardClaimed
         }
+        guard gearQuestReady,
+              let result = await tutorial.claimQuestReward(characterId: charId, questId: "equip_gear")
+        else { return }
+        if let config = TutorialManager.rewardConfig(from: result, title: "Warrior's Gear") {
+            appState.claimRewardConfig = config
+        } else {
+            // Starter-quest gold is paid once per account, so a second hero's
+            // claim can carry nothing — still say the quest is done.
+            appState.showToast("Quest complete", subtitle: "Warrior's Gear", type: .reward)
+        }
+        await appState.reloadCharacter()
     }
 
     // MARK: - Buy

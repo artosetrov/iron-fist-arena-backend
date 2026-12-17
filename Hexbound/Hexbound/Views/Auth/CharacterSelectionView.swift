@@ -32,7 +32,9 @@ struct CharacterSelectionView: View {
                 VStack(spacing: 0) {
                     if appState.isGuest {
                         GuestGateCTA(
-                            variant: .prominent,
+                            // Full card when there's no hero yet; one line once
+                            // heroes exist, so ENTER stays the only big button.
+                            variant: vm.characters.isEmpty ? .prominent : .strip,
                             hasProgress: vm.characters.contains { $0.level >= 2 },
                             onSignUp: {
                                 HapticManager.medium()

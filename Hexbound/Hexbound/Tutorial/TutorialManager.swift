@@ -639,3 +639,50 @@ final class TutorialManager {
         defaults.set(Array(completedSteps), forKey: AppConstants.udTutorialCompleted)
     }
 }
+
+// MARK: - Claim reward sheet
+
+extension TutorialManager {
+    /// Reward sheet for a claimed tutorial quest (gold + consumable loot).
+    /// Shared by the Hub banner and the in-place claim after Buy & Equip.
+    static func rewardConfig(from result: TutorialQuestClaimResponse, title: String) -> ClaimRewardConfig? {
+        let goldReward = max(0, result.goldDelta ?? 0)
+        var lootItems: [ClaimLootItem] = []
+
+        if
+            let rewards = result.rewards,
+            let consumableType = rewards.consumableType,
+            let quantity = rewards.consumableAmount,
+            quantity > 0
+        {
+            let metadata = ConsumableCatalog.metadata(
+                consumableType: consumableType,
+                catalogId: consumableType,
+                imageKey: consumableType
+            )
+            let rarity = metadata?.rarity ?? .uncommon
+            lootItems = [
+                ClaimLootItem(
+                    id: consumableType,
+                    name: metadata?.displayName ?? ConsumableCatalog.displayName(forKnownOrRaw: consumableType),
+                    quantity: quantity,
+                    imageKey: metadata?.imageKey,
+                    fallbackIcon: metadata?.systemIcon ?? "cross.vial",
+                    rarity: rarity,
+                    rarityColor: DarkFantasyTheme.rarityColor(for: rarity)
+                )
+            ]
+        }
+
+        guard goldReward > 0 || !lootItems.isEmpty else { return nil }
+
+        return ClaimRewardConfig(
+            title: "CLAIMED!",
+            subtitle: title,
+            goldReward: goldReward,
+            gemsReward: 0,
+            xpReward: 0,
+            lootItems: lootItems
+        )
+    }
+}

@@ -49,7 +49,22 @@ final class MerchantTipProvider {
 
     init() {
         currentTip = Self.tipsByTab[0]?.first ?? MerchantTip(segments: [.plain("Welcome, adventurer!")])
+        updateCurrentTip(animated: false)
     }
+
+    /// "Warrior's Gear" is open: the merchant leads with it (prototype,
+    /// QA 2026-12-16) on the All and Equipment tabs.
+    private var gearQuestOpen: Bool {
+        TutorialManager.shared.tutorialQuests.contains { $0.questId == "equip_gear" && !$0.isCompleted }
+    }
+
+    private static let gearQuestTip = MerchantTip(segments: [
+        .plain("Your quest wants "),
+        .gold("any armor"),
+        .plain(" on you. Tap a piece, then "),
+        .gold("BUY & EQUIP"),
+        .plain(".")
+    ])
 
     // MARK: - Tab Change
 
@@ -91,7 +106,10 @@ final class MerchantTipProvider {
     // MARK: - Private
 
     private func updateCurrentTip(animated: Bool) {
-        let tips = Self.tipsByTab[currentTabIndex] ?? Self.tipsByTab[0] ?? []
+        var tips = Self.tipsByTab[currentTabIndex] ?? Self.tipsByTab[0] ?? []
+        if gearQuestOpen, currentTabIndex == 0 || currentTabIndex == 2 {
+            tips.insert(Self.gearQuestTip, at: 0)
+        }
         guard !tips.isEmpty else { return }
         let index = currentTipIndex % tips.count
         if animated {
