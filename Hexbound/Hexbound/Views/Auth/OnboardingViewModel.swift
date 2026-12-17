@@ -487,9 +487,10 @@ final class OnboardingViewModel {
     /// Names the Chronicler offers when the typed one is taken: the same root with
     /// another ending, letters and digits only, at most 16 characters.
     var nameSuggestions: [String] {
-        let root = String(characterName.unicodeScalars
-            .filter { CharacterSet.alphanumerics.contains($0) }
-            .map(Character.init))
+        var root = ""
+        for scalar in characterName.unicodeScalars where CharacterSet.alphanumerics.contains(scalar) {
+            root.unicodeScalars.append(scalar)
+        }
         guard root.count >= 3 else { return [] }
         // A stable pick per name, so the chips don't reshuffle on every redraw.
         let seed = root.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7FFF_FFFF }
