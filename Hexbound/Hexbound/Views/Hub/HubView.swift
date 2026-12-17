@@ -19,6 +19,10 @@ struct HubView: View {
     /// Height of the HUD (hero medallion + banners). The city map runs under it,
     /// so floating icons and the dungeon map start below this line.
     @State private var hudHeight: CGFloat = 0
+    /// Height of the hero header alone. The city map starts halfway down it
+    /// and fades in from there (Art, 2026-12-17: the map began right at the
+    /// header's top edge, a hard line under the status bar).
+    @State private var heroHeight: CGFloat = 0
     @State private var hubHint: NPCHint?
 
     // Parallax + Fade transition state
@@ -208,8 +212,10 @@ struct HubView: View {
     }
 
     var body: some View {
-        // The city map fills the screen and the HUD floats over it on a
-        // see-through fade (medallion header, 2026-12-16), instead of a solid band.
+        // The HUD floats over the maps (medallion header, 2026-12-16). The screen
+        // is bgPrimary from the status bar down; the city map starts halfway down
+        // the hero header and fades in from there (2026-12-17), the dungeon map
+        // below the HUD, so no map edge draws a line.
         ZStack(alignment: .top) {
             // HUD widgets at top — stays in place during map transition
             VStack(spacing: LayoutConstants.spaceMS) {
@@ -221,6 +227,7 @@ struct HubView: View {
                         onTap: { appState.mainPath.append(AppRoute.hero) }
                     )
                     .tutorialAnchor(.hubCharacterCard)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heroHeight = $0 }
                     .padding(.horizontal, LayoutConstants.screenPadding)
                 }
 
@@ -242,12 +249,6 @@ struct HubView: View {
                 // right-rail medallion (2026-12-17: it covered the city).
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hudHeight = $0 }
-            .background(alignment: .top) {
-                DarkFantasyTheme.hudFade
-                .frame(height: hudHeight + LayoutConstants.space2XL)
-                .ignoresSafeArea(edges: .top)
-                .allowsHitTesting(false)
-            }
             .zIndex(ZLayer.hud)
 
             // Map area — CityMap and DungeonMap with parallax + fade transition
@@ -261,6 +262,9 @@ struct HubView: View {
                     // or the dungeon map covers it (see HubEffectsActiveKey).
                     .environment(\.hubEffectsActive, appState.mainPath.isEmpty && !showDungeonMap)
                     .tutorialAnchor(.hubCityMap)
+                    .overlay(alignment: .top) { sceneTopFade }
+                    // Starts halfway down the hero header, not at its top edge.
+                    .padding(.top, heroHeight / 2)
                     .offset(y: cityMapOffset)
                     .opacity(cityMapOpacity)
 
@@ -273,6 +277,7 @@ struct HubView: View {
                         appState.mainPath.append(route)
                     }
                 )
+                .overlay(alignment: .top) { sceneTopFade }
                 .padding(.top, hudHeight)
                 .offset(y: dungeonMapOffset)
                 .opacity(dungeonMapOpacity)
@@ -365,6 +370,8 @@ struct HubView: View {
             }
         }
         .ignoresSafeArea(edges: .bottom)
+        // The status bar on the same colour as the strip above the city map.
+        .background(DarkFantasyTheme.bgPrimary.ignoresSafeArea())
         .persistentSystemOverlays(.hidden)
         .navigationBarHidden(true)
         .sheet(isPresented: $showQuestSheet) { questSheet }
@@ -522,6 +529,17 @@ struct HubView: View {
                 }
             }
         }
+    }
+
+    // MARK: - Map Top Edge
+
+    /// A map's soft top edge: bgPrimary (the screen above it) easing to clear,
+    /// so the map fades in instead of starting on a line. An overlay, not a
+    /// mask: the animated city map stays out of an offscreen pass.
+    private var sceneTopFade: some View {
+        DarkFantasyTheme.sceneTopFade
+            .frame(height: LayoutConstants.hubSceneFade)
+            .allowsHitTesting(false)
     }
 
     // MARK: - Parallax + Fade Transition

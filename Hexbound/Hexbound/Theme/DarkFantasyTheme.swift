@@ -154,6 +154,20 @@ enum DarkFantasyTheme {
         startPoint: .top,
         endPoint: .bottom
     )
+    /// A scene's soft top edge where it meets the screen's `bgPrimary` (the hub
+    /// maps under the hero header, 2026-12-17): solid at the top, clear at the
+    /// bottom, easing in and out (smoothstep) so neither end draws a line.
+    static let sceneTopFade = LinearGradient(
+        stops: [
+            .init(color: bgPrimary, location: 0),
+            .init(color: bgPrimary.opacity(0.84), location: 0.25),
+            .init(color: bgPrimary.opacity(0.5), location: 0.5),
+            .init(color: bgPrimary.opacity(0.16), location: 0.75),
+            .init(color: bgPrimary.opacity(0), location: 1),
+        ],
+        startPoint: .top,
+        endPoint: .bottom
+    )
     static let bgCardGradientStart = Color(hex: 0x1C1C30)
     static let bgCardGradientEnd = Color(hex: 0x2A2A40)
     /// The battle result's one rewards panel ("spoils"): a step above the card body.
