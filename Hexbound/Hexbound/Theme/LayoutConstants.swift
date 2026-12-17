@@ -214,6 +214,18 @@ enum LayoutConstants {
     static let npcBarPaddingV: CGFloat = spaceMS           // 12
     static let npcOuterPadding: CGFloat = spaceMD          // 16
 
+    // NPC forged frame (2026-12-17) — `NPCForgedFrame`
+    static let npcFrameRadius: CGFloat = radiusSM          // 6
+    static let npcFramePadH: CGFloat = 20                  // Inside the rim and the gold hairline
+    static let npcFramePadTop: CGFloat = 30                // Under the nameplate that straddles the top edge
+    static let npcFramePadTopBare: CGFloat = spaceMD + spaceXS // 20, no nameplate
+    static let npcFramePadBottom: CGFloat = spaceLG        // 24, over the step rivets
+    static let npcFramePlateHeight: CGFloat = 36           // Nameplate; half of it above the frame
+    static let npcFramePlateClearPortrait: CGFloat = 136   // Nameplate's leading edge, right of a peeking portrait
+    static let npcFrameCap: CGFloat = 34                   // Corner caps
+    static let npcFrameStud: CGFloat = 32                  // Close stud
+    static let npcFrameStudTrailingClear: CGFloat = 56     // Keeps the nameplate off the stud
+
     // (Legacy merchant aliases removed — migrated to npc*/touchComfortable tokens)
 
     // MARK: - Package Cards (Currency Purchase)

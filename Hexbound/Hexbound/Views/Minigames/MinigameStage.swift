@@ -29,27 +29,21 @@ struct MinigameGoldPill: View {
     }
 }
 
-/// The host's line, in a plate by their head.
+/// The host's line, in a plate by their head: the NPC frame's iron
+/// (`npcForgedPlate`, 2026-12-17).
 struct MinigameSpeechBubble: View {
     let text: String
 
     var body: some View {
         Text(text)
             .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.textPrimary)
+            .foregroundStyle(DarkFantasyTheme.npcSpeechText)
             .lineSpacing(2)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceSM + LayoutConstants.space2XS)
+            .padding(.horizontal, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .fill(DarkFantasyTheme.bgPrimary.opacity(DarkFantasyTheme.opacityOpaque))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .stroke(DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacityHeavy), lineWidth: 1)
-            )
+            .npcForgedPlate(RoundedRectangle(cornerRadius: LayoutConstants.npcFrameRadius))
             .depthShadow(.elevated)
             .animation(MotionConstants.smooth, value: text)
             .accessibilityAddTraits(.isStaticText)
