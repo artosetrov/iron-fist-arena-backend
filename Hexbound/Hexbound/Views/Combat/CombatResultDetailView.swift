@@ -322,10 +322,10 @@ struct CombatResultDetailView: View {
 
         // A dice duel's rewards still being counted: placeholders keep the
         // panel laid out as it will be (gold, XP, rating, the level bar), hidden
-        // until the real amounts count up.
+        // until the real amounts count up. (`after` needs a gain to draw a bar.)
         let pending = appState.combatSettling
         let pendingLevel: RewardCellLevel? = pending
-            ? appState.currentCharacter.flatMap { RewardCellLevel.after(level: $0.level, xp: $0.experience ?? 0, gained: 0) }
+            ? appState.currentCharacter.flatMap { RewardCellLevel.after(level: $0.level, xp: $0.experience ?? 0, gained: 1) }
             : nil
 
         return BattleResultConfig(
