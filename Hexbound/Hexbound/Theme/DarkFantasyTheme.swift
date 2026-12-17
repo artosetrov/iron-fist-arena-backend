@@ -550,6 +550,7 @@ enum DarkFantasyTheme {
     static let title = Font.custom("Oswald-Regular", size: 28)
     static let section = Font.custom("Oswald-Regular", size: 22)
     static let cardTitle = Font.custom("Oswald-Regular", size: 18)
+    static let arenaRating = Font.custom("Oswald-Regular", size: 36)   // Rating in the arena rank medallion
     static let buttonLabel = Font.custom("Oswald-Regular", size: 18)
     static let buttonLabelCompact = Font.custom("Oswald-Regular", size: 16) // Compact/small buttons
     // Dice table lettering (ribbons, plaques, seal, damage burst) — Oswald, sized for the
