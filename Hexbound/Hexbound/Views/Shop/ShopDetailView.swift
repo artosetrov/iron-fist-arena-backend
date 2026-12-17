@@ -485,7 +485,8 @@ struct ShopDetailView: View {
                     npcImageName: NPCSpeaker.merchant.portrait,
                     attributedMessage: tipProvider.currentTip.attributedText,
                     onTapCard: { tipProvider.nextTip() },
-                    messageId: AnyHashable(tipProvider.currentTip)
+                    messageId: AnyHashable(tipProvider.currentTip),
+                    steps: tipProvider.tipPosition.map { NPCFrameSteps(index: $0.index, count: $0.count, noun: "Tip") }
                 )
             }
             .transition(.opacity)

@@ -192,7 +192,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `HubLogoButton` | `ScreenLayout.swift` | Custom logo navigation button |
 | `HubCharacterCard` | `HubCharacterCard.swift` | Hub character summary card |
 | `ItemCardView` | `ItemCardView.swift` | Unified item card (inventory/shop/loot) |
-| `NPCGuideWidget` | `NPCGuideWidget.swift` | Reusable NPC speech card + mini button |
+| `NPCGuideWidget` | `NPCGuideWidget.swift` | Reusable NPC speech card in the forged iron frame (`NPCForgedFrame`, 2026-12-17) + mini button |
 | `IntegratedCharacterCard` | `IntegratedCharacterCard.swift` | Shared hero/opponent equipment grid with portrait |
 | `UnifiedHeroWidget` | `UnifiedHeroWidget.swift` | Compact hero HP/XP/Stamina widget |
 | `PvPStatsWidget` | `PvPStatsWidget.swift` | Arena stats summary widget |

@@ -32,18 +32,13 @@ struct NPCSpeechBubble: View {
             // NPC Avatar
             npcAvatar
 
-            // Dialog
+            // Dialog — the name is on the frame's nameplate (NPCForgedFrame).
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text(npcName.uppercased())
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .tracking(0.5)
-
                 ZStack(alignment: .topLeading) {
                     // Hidden full text — reserves layout height so bubble doesn't grow
                     Text(message)
                         .font(.custom("Inter-Regular", size: 18))
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .foregroundStyle(DarkFantasyTheme.npcSpeechText)
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
                         .opacity(typewriterEnabled ? 0 : 1)
@@ -51,7 +46,7 @@ struct NPCSpeechBubble: View {
                     if typewriterEnabled {
                         Text(typewriterText)
                             .font(.custom("Inter-Regular", size: 18))
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                            .foregroundStyle(DarkFantasyTheme.npcSpeechText)
                             .lineLimit(nil)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -74,15 +69,24 @@ struct NPCSpeechBubble: View {
                 }
             }
         }
-        .padding(LayoutConstants.spaceMD)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(bubbleBackground)
-        .overlay(bubbleBorder)
-        .innerBorder(
-            cornerRadius: LayoutConstants.cardRadius - 2,
-            inset: 2,
-            color: DarkFantasyTheme.gold.opacity(0.06)
+        // Forged iron frame (2026-12-17), as on NPCGuideWidget; the nameplate
+        // sits over the text column, right of the round face.
+        .npcForgedFrame(
+            name: npcName,
+            accent: speakerAccent,
+            plateLeading: LayoutConstants.npcFramePadH + LayoutConstants.icon2XL + LayoutConstants.spaceSM
         )
+        // Room for the half of the nameplate above the frame.
+        .padding(.top, LayoutConstants.npcFramePlateHeight / 2)
+    }
+
+    /// The nameplate gem: the speaker's colour, gold if the face is no `NPCSpeaker`.
+    private var speakerAccent: Color {
+        guard let name = avatarName, let speaker = NPCSpeaker(assetName: name) else {
+            return DarkFantasyTheme.gold
+        }
+        return speaker.accent
     }
 
     // MARK: - Typewriter
@@ -117,7 +121,7 @@ struct NPCSpeechBubble: View {
                 )
 
             Circle()
-                .stroke(DarkFantasyTheme.gold.opacity(0.5), lineWidth: 2)
+                .stroke(DarkFantasyTheme.npcFrameBronze, lineWidth: 2)
 
             if let imageName = avatarName, UIImage(named: imageName) != nil {
                 Image(imageName)
@@ -132,26 +136,5 @@ struct NPCSpeechBubble: View {
         }
         .frame(width: LayoutConstants.icon2XL, height: LayoutConstants.icon2XL)
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.4), radius: 4, y: 2)
-    }
-
-    // MARK: - Bubble Background
-
-    @ViewBuilder
-    private var bubbleBackground: some View {
-        RadialGlowBackground(
-            baseColor: DarkFantasyTheme.bgSecondary,
-            glowColor: DarkFantasyTheme.bgTertiary,
-            glowIntensity: 0.3,
-            cornerRadius: LayoutConstants.cardRadius
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.05, bottomShadow: 0.08)
-    }
-
-    // MARK: - Bubble Border
-
-    @ViewBuilder
-    private var bubbleBorder: some View {
-        RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-            .stroke(DarkFantasyTheme.gold.opacity(0.15), lineWidth: 1)
     }
 }

@@ -154,6 +154,42 @@ enum DarkFantasyTheme {
         startPoint: .top,
         endPoint: .bottom
     )
+    // MARK: - NPC Forged Frame (2026-12-17, Art's pick: direction A)
+    // The iron plate NPCs speak from: the medallion header's iron, bronze and
+    // parchment (`medallionChipBorder` rim, `medallionRim`, `medallionIronTrack`).
+    static let npcFrameTop = Color(hex: 0x241B13)            // Plate, top
+    static let npcFrameBottom = Color(hex: 0x15100C)         // Plate, bottom; strip behind the step rivets
+    static let npcFrameSheen = Color(hex: 0xFFD696)          // Hammered sheen, top-left, used at 8%
+    static let npcFrameEdge = Color(hex: 0x0A0806)           // Hairline outside the rim
+    static let npcFrameBronze = Color(hex: 0xA08A64)         // Nameplate rim, lit side of the corner caps
+    static let npcFrameCapDark = Color(hex: 0x1E1812)        // Shadow side of the caps, close stud
+    static let npcPlateDeep = Color(hex: 0x120E0A)           // Nameplate, bottom
+    static let npcRivetLight = Color(hex: 0xF0DDB0)
+    static let npcRivetMid = Color(hex: 0x8A7556)
+    static let npcRivetDark = Color(hex: 0x2A2118)           // Rivet shadow, unlit step rivet
+    static let npcGemHighlight = Color(hex: 0xFFF4D6)        // Glint on the nameplate gem
+    static let npcGemDeep = Color(hex: 0x2A1A08)             // Gem's dark edge
+    static let npcSpeechText = Color(hex: 0xE4D5B0)          // What NPCs say, on the iron
+    static let npcFrameFill = LinearGradient(
+        colors: [npcFrameTop, npcFrameBottom],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+    // The gem on each speaker's nameplate (`NPCSpeaker.accent`).
+    static let npcAccentTavern = Color(hex: 0x9B6AD6)        // Grothmund's violet robe
+    static let npcAccentArena = Color(hex: 0xD64541)
+    static let npcAccentMerchant = Color(hex: 0xE0A43A)
+    static let npcAccentSage = Color(hex: 0x5DADE2)
+    static let npcAccentHealer = Color(hex: 0x5FCB7A)
+    static let npcAccentMedic = Color(hex: 0xE0674F)
+    static let npcAccentSmith = Color(hex: 0xE67E22)
+    static let npcAccentDungeon = Color(hex: 0x3FB8AF)
+    static let npcAccentMine = Color(hex: 0xD4A537)
+    static let npcAccentHerald = Color(hex: 0x7FA6E8)
+    static let npcAccentChronicler = Color(hex: 0xC9B48A)
+    static let npcAccentFinch = Color(hex: 0x7DC45A)
+    static let npcAccentFortuna = Color(hex: 0xB05CC8)
+    static let npcAccentScavenger = Color(hex: 0xB5652B)
     /// A scene's soft top edge where it meets the screen's `bgPrimary` (the hub
     /// maps under the hero header, 2026-12-17): solid at the top, clear at the
     /// bottom, easing in and out (smoothstep) so neither end draws a line.

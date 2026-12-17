@@ -240,13 +240,13 @@ Signature: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:
 - 401 → `SessionExpiredModalView` (blocking modal, NOT toast)
 
 ### NPC Guide Widget
-`MerchantStripView` is a **reusable NPC guide widget** — not shop-specific. Can be used on any screen with any NPC.
-- **Tokens**: `LayoutConstants.npc*` — `npcAvatarSize`, `npcBarHeight`, `npcBarRadius`, `npcBarPaddingH/V`, `npcOuterPadding`, `npcMiniSize`
-- **Layout**: ZStack — NPC image (back layer) + speech card (front layer). Card has rounded corners (`npcBarRadius = 12`), equal outer padding on all sides (`npcOuterPadding = 16`)
-- **Reuse**: Pass `npcImageName:` to change portrait. Title text should be parameterized.
-- **Placement**: Wrap in `VStack { Spacer(); widget.padding(.horizontal, npcOuterPadding).padding(.bottom, npcOuterPadding) }` to pin to bottom.
-- Legacy `merchant*` aliases exist in LayoutConstants — prefer `npc*` tokens for new code.
-- **Tutorial tooltips** use the SAME NPC strip style. `TutorialTooltipView` follows the identical visual pattern. If you change the NPC strip style — update BOTH `MerchantStripView` AND `TutorialTooltipView`.
+`NPCGuideWidget` (`Views/Components/NPCGuideWidget.swift`) is the one NPC speech widget for every screen: shop merchant, arena coach, hub onboarding, contextual hints, tutorial tooltips (`TutorialTooltipView` wraps it), Fortune's wheel mode. `MerchantStripView` is legacy and unused.
+- **Frame**: `NPCForgedFrame` / `.npcForgedFrame(...)` (2026-12-17, Art's pick A of the NPC frame canvas): iron plate, chest-corner caps with rivets, gold hairline inside the rim, the speaker's name on a forged nameplate across the top edge with a gem in `NPCSpeaker.accent`, an iron close stud, step rivets on the bottom edge (`NPCFrameSteps`). It pads its own content.
+- **Content**: `npcTitle` = who speaks (the nameplate). A step's title goes in `heading` (first line, Oswald, parchment). Text: Inter 18, `npcSpeechText`.
+- **Layout**: ZStack — the 256 pt portrait peeks over the frame's top-left from behind it (`overlapCardPx` 8). The nameplate sits at `npcFramePlateClearPortrait` (136) and slides left to stay off the close stud.
+- **Same family**: `NPCSpeechBubble` (inline, Guild Hall) uses the frame; short host lines (`MinigameSpeechBubble`, `ShopkeeperHeader` shop/mine bubble) use `.npcForgedPlate(shape)`, the materials without plate, caps or stud. The black market bubble keeps its contraband palette.
+- **Tokens**: `LayoutConstants.npc*` / `npcFrame*`; `DarkFantasyTheme.npcFrame*`, `npcRivet*`, `npcAccent*`, `npcSpeechText`.
+- **Placement**: wrap in `NPCGuideOverlay` (dim backdrop, pinned to the bottom with `npcOuterPadding`).
 
 ## Screen Layouts
 

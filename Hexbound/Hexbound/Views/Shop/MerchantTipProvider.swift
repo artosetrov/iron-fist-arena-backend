@@ -21,7 +21,7 @@ struct MerchantTip: Equatable, Hashable {
             switch segment {
             case .plain(let text):
                 part = AttributedString(text)
-                part.foregroundColor = DarkFantasyTheme.textSecondary
+                part.foregroundColor = DarkFantasyTheme.npcSpeechText
             case .gold(let text):
                 part = AttributedString(text)
                 part.foregroundColor = DarkFantasyTheme.goldBright
@@ -44,6 +44,9 @@ struct MerchantTip: Equatable, Hashable {
 @MainActor @Observable
 final class MerchantTipProvider {
     private(set) var currentTip: MerchantTip
+    /// Which of the tab's tips is showing, for the rivets on the speech frame;
+    /// nil while an out-of-cycle line (not enough gold) is up.
+    private(set) var tipPosition: (index: Int, count: Int)? = nil
     private var currentTabIndex: Int = 0
     private var currentTipIndex: Int = 0
 
@@ -84,6 +87,7 @@ final class MerchantTipProvider {
     // MARK: - Insufficient Funds Override
 
     func showInsufficientFunds(isGems: Bool) {
+        tipPosition = nil
         if isGems {
             currentTip = MerchantTip(segments: [
                 .plain("Not enough "),
@@ -112,6 +116,7 @@ final class MerchantTipProvider {
         }
         guard !tips.isEmpty else { return }
         let index = currentTipIndex % tips.count
+        tipPosition = (index, tips.count)
         if animated {
             withAnimation(.easeOut(duration: MotionConstants.instant)) {
                 currentTip = tips[index]

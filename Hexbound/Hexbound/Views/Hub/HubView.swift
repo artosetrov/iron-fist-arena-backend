@@ -393,12 +393,15 @@ struct HubView: View {
                 NPCGuideOverlay(onBackdropTap: { dismissOnboarding() }) {
                     // Grothmund voices the hub tour, so he is the one on screen.
                     NPCGuideWidget(
-                        npcTitle: onboardingSteps[currentOnboardingStep].title,
+                        npcTitle: "Grothmund",
                         onDismiss: { dismissOnboarding() },
                         npcImageName: NPCSpeaker.tavern.portrait,
                         plainMessage: onboardingSteps[currentOnboardingStep].message,
+                        // His name on the nameplate, the step's title as the first line.
+                        heading: onboardingSteps[currentOnboardingStep].title,
                         onContinue: { advanceOnboarding() },
-                        messageId: currentOnboardingStep  // Animate message transitions
+                        messageId: currentOnboardingStep,  // Animate message transitions
+                        steps: NPCFrameSteps(index: currentOnboardingStep, count: onboardingSteps.count)
                     )
                 }
                 .transition(.opacity)

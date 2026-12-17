@@ -177,18 +177,27 @@ struct ShopkeeperHeader: View {
                 bottomTrailingRadius: LayoutConstants.radiusLG,
                 topTrailingRadius: LayoutConstants.radiusLG
             )
-            Text("“\(lines[lineIndex])”")
+            let line = Text("“\(lines[lineIndex])”")
                 .font(bubbleFont)
-                .foregroundStyle(style == .blackMarket ? DarkFantasyTheme.contrabandInk : DarkFantasyTheme.textPrimary)
+                .foregroundStyle(style == .blackMarket ? DarkFantasyTheme.contrabandInk : DarkFantasyTheme.npcSpeechText)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, LayoutConstants.spaceMS)
                 .padding(.vertical, LayoutConstants.spaceSM)
-                .background(shape.fill(bubbleFill))
-                .overlay(shape.stroke(bubbleBorder, lineWidth: 1))
-                .id(lineIndex)
-                .transition(.opacity)
-                .accessibilityLabel("\(keeperName) says: \(lines[lineIndex])")
+            Group {
+                if style == .blackMarket {
+                    // The fence keeps his contraband palette.
+                    line
+                        .background(shape.fill(bubbleFill))
+                        .overlay(shape.stroke(bubbleBorder, lineWidth: 1))
+                } else {
+                    // Shop and mine keepers speak from the NPC frame's iron (2026-12-17).
+                    line.npcForgedPlate(shape)
+                }
+            }
+            .id(lineIndex)
+            .transition(.opacity)
+            .accessibilityLabel("\(keeperName) says: \(lines[lineIndex])")
         }
     }
 
@@ -229,12 +238,9 @@ struct ShopkeeperHeader: View {
         case .goldMine: return DarkFantasyTheme.mineChain
         }
     }
-    private var bubbleFill: Color {
-        style == .blackMarket ? DarkFantasyTheme.bmBubble.opacity(0.94) : DarkFantasyTheme.bgSecondary.opacity(0.92)
-    }
-    private var bubbleBorder: Color {
-        style == .blackMarket ? DarkFantasyTheme.contrabandAccent.opacity(0.55) : DarkFantasyTheme.gold.opacity(0.45)
-    }
+    /// Black market only; the shop and mine bubbles are `npcForgedPlate`.
+    private var bubbleFill: Color { DarkFantasyTheme.bmBubble.opacity(0.94) }
+    private var bubbleBorder: Color { DarkFantasyTheme.contrabandAccent.opacity(0.55) }
     /// The mine keeps the 16 pt minimum; the shops keep their original look.
     private var bubbleFont: Font {
         switch style {
