@@ -16,6 +16,7 @@
 		D0B13ED737DB69465E16B8CB /* DiceCube.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91571D5F570A9F313A38F8D7 /* DiceCube.swift */; };
 		7CC904F646B779E40E2DCA80 /* DiceThrowLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44F422778A9158187EA78453 /* DiceThrowLibrary.swift */; };
 		295BD84DD9EC8DF5931EED3B /* DiceFaceArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2278457005080EA31D01462 /* DiceFaceArt.swift */; };
+		68E59F1911C928D8B1DA17C1 /* DiceBloodSplat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FDC6C177CB5222AC07FF16A /* DiceBloodSplat.swift */; };
 		15F57E1D4F377449BC91D69D /* DiceTableMat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C4CE777C1FFE7AF17DCCB68 /* DiceTableMat.swift */; };
 		C668E68EE0B5C1F16CF25811 /* DiceTableScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = E220B73A23FD5AAD73AECB4A /* DiceTableScene.swift */; };
 		50C4881F74B1A68769F83354 /* DiceTable3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ADCD5E8DA259D9690F7D860 /* DiceTable3DView.swift */; };
@@ -396,6 +397,7 @@
 		A7C9D1E3F5A7B9C1D3E5F7A9 /* OrnamentalStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D0E2F4A6B8C0D2E4F6A8BA /* OrnamentalStyles.swift */; };
 		A916227E1717BEEED8902DB9 /* amb_ominous_rumble.caf in Resources */ = {isa = PBXBuildFile; fileRef = F0D2887DE9EBEA3D73595949 /* amb_ominous_rumble.caf */; };
 		AA1BC0E1F7A24D8E9C3D5A05 /* ArenaOpponentDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentDeck.swift */; };
+		AA1BC0E1F7A24D8E9C3D5B07 /* ArenaRankMedallion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BC0E1F7A24D8E9C3D5B08 /* ArenaRankMedallion.swift */; };
 		AAA20B5F92A1A7803ABFCB3C /* HexPulseLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA51BA22E1C9E99ECDDDE93F /* HexPulseLoader.swift */; };
 		AB392EFE4F889BCC0C41A3A8 /* dungeon_door_close.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0BB05E1367953E51C8696212 /* dungeon_door_close.caf */; };
 		AC04981FBFE24456A455C363 /* ui_tap.caf in Resources */ = {isa = PBXBuildFile; fileRef = CE48B13717090E0D50A83A9B /* ui_tap.caf */; };
@@ -609,6 +611,7 @@
 		91571D5F570A9F313A38F8D7 /* DiceCube.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceCube.swift; sourceTree = "<group>"; };
 		44F422778A9158187EA78453 /* DiceThrowLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceThrowLibrary.swift; sourceTree = "<group>"; };
 		F2278457005080EA31D01462 /* DiceFaceArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceFaceArt.swift; sourceTree = "<group>"; };
+		6FDC6C177CB5222AC07FF16A /* DiceBloodSplat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceBloodSplat.swift; sourceTree = "<group>"; };
 		2C4CE777C1FFE7AF17DCCB68 /* DiceTableMat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceTableMat.swift; sourceTree = "<group>"; };
 		E220B73A23FD5AAD73AECB4A /* DiceTableScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceTableScene.swift; sourceTree = "<group>"; };
 		9ADCD5E8DA259D9690F7D860 /* DiceTable3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceTable3DView.swift; sourceTree = "<group>"; };
@@ -963,6 +966,7 @@
 		A9A1090A17C031D04345FBF9 /* war_drums.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = war_drums.caf; sourceTree = "<group>"; };
 		A9F77C1F26D7F3F4A893CD9D /* PvPRank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PvPRank.swift; sourceTree = "<group>"; };
 		AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentDeck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaOpponentDeck.swift; sourceTree = "<group>"; };
+		AA1BC0E1F7A24D8E9C3D5B08 /* ArenaRankMedallion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaRankMedallion.swift; sourceTree = "<group>"; };
 		AA710DEA74DE34B17C932FE7 /* hit_critical_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_critical_3.caf; sourceTree = "<group>"; };
 		AB9A6B1D0F6FECA30FCAD7F3 /* Inter-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
 		AC2F4A6B8C9D0E1F2A3B4C51 /* GuildHallAlliesTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuildHallAlliesTab.swift; sourceTree = "<group>"; };
@@ -1657,6 +1661,7 @@
 				91571D5F570A9F313A38F8D7 /* DiceCube.swift */,
 				44F422778A9158187EA78453 /* DiceThrowLibrary.swift */,
 				F2278457005080EA31D01462 /* DiceFaceArt.swift */,
+				6FDC6C177CB5222AC07FF16A /* DiceBloodSplat.swift */,
 				2C4CE777C1FFE7AF17DCCB68 /* DiceTableMat.swift */,
 				E220B73A23FD5AAD73AECB4A /* DiceTableScene.swift */,
 				9ADCD5E8DA259D9690F7D860 /* DiceTable3DView.swift */,
@@ -2136,6 +2141,7 @@
 			children = (
 				910F65D9F5A816029B1BB05C /* ArenaDetailView.swift */,
 				AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentDeck.swift */,
+				AA1BC0E1F7A24D8E9C3D5B08 /* ArenaRankMedallion.swift */,
 				C268D3E4D32E3822E9F6013B /* ArenaViewModel.swift */,
 				A5495C24F8D2EDB96BF629CD /* OpponentCardView.swift */,
 				689574F6AED50BD6EB0CD419 /* RankUpCeremonyView.swift */,
@@ -2538,6 +2544,7 @@
 				007DA01B4884A35D761A3143 /* ArenaDetailView.swift in Sources */,
 				1F27464EED177725EDC9108F /* RankUpCeremonyView.swift in Sources */,
 				AA1BC0E1F7A24D8E9C3D5A05 /* ArenaOpponentDeck.swift in Sources */,
+				AA1BC0E1F7A24D8E9C3D5B07 /* ArenaRankMedallion.swift in Sources */,
 				23092D3C445756F441D90B22 /* ArenaViewModel.swift in Sources */,
 				0BE3C5E0FAB536974BC44084 /* AudioManager.swift in Sources */,
 				0C2A7F9E1B5D3C8A9E7F4B2D /* AssetManager.swift in Sources */,
@@ -2593,6 +2600,7 @@
 				D0B13ED737DB69465E16B8CB /* DiceCube.swift in Sources */,
 				7CC904F646B779E40E2DCA80 /* DiceThrowLibrary.swift in Sources */,
 				295BD84DD9EC8DF5931EED3B /* DiceFaceArt.swift in Sources */,
+				68E59F1911C928D8B1DA17C1 /* DiceBloodSplat.swift in Sources */,
 				15F57E1D4F377449BC91D69D /* DiceTableMat.swift in Sources */,
 				C668E68EE0B5C1F16CF25811 /* DiceTableScene.swift in Sources */,
 				50C4881F74B1A68769F83354 /* DiceTable3DView.swift in Sources */,

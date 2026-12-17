@@ -156,6 +156,8 @@ enum DarkFantasyTheme {
     )
     static let bgCardGradientStart = Color(hex: 0x1C1C30)
     static let bgCardGradientEnd = Color(hex: 0x2A2A40)
+    /// The battle result's one rewards panel ("spoils"): a step above the card body.
+    static let spoilsPanelFill = bgCardGradientEnd.opacity(0.7)
     static let bgCardBorder = Color(hex: 0x3A3A55)
     static let bgDarkPanel = Color(hex: 0x141428)
     static let bgDarkPanelBorder = Color(hex: 0x252545)
@@ -580,6 +582,7 @@ enum DarkFantasyTheme {
     static let title = Font.custom("Oswald-Regular", size: 28)
     static let section = Font.custom("Oswald-Regular", size: 22)
     static let cardTitle = Font.custom("Oswald-Regular", size: 18)
+    static let arenaRating = Font.custom("Oswald-Regular", size: 36)   // Rating in the arena rank medallion
     static let buttonLabel = Font.custom("Oswald-Regular", size: 18)
     static let buttonLabelCompact = Font.custom("Oswald-Regular", size: 16) // Compact/small buttons
     // Dice table lettering (ribbons, plaques, seal, damage burst) — Oswald, sized for the
@@ -753,4 +756,39 @@ extension ShapeStyle where Self == Color {
     static var bgPrimary: Color { DarkFantasyTheme.bgPrimary }
     static var bgBackdropLight: Color { DarkFantasyTheme.bgBackdropLight }
     static var textPrimary: Color { DarkFantasyTheme.textPrimary }
+}
+
+// MARK: - Gate of Trials (tutorial, 2026-12-17)
+
+extension DarkFantasyTheme {
+    // Active seal: hammered gold
+    static let gateSealLight = Color(hex: 0xFFF0B8)
+    static let gateSealMid = Color(hex: 0xE2A83A)
+    static let gateSealDeep = Color(hex: 0x8A5A14)
+    static let gateSealRing = Color(hex: 0xFFD36B)
+    static let gateSealInk = Color(hex: 0x3A2206)
+    // Locked seal: iron
+    static let gateIronLight = Color(hex: 0x6B6A72)
+    static let gateIronDark = Color(hex: 0x2B2A31)
+    static let gateIronEdge = Color(hex: 0x4A4850)
+    static let gateIronGlyph = Color(hex: 0xB5B0BD)
+    // Trial card and speech
+    static let gateCardTop = Color(hex: 0x221C14)
+    static let gateCardBottom = Color(hex: 0x15121A)
+    static let gateCardEdge = Color(hex: 0xA8823A)
+    static let gateLabel = Color(hex: 0xC9B27A)
+    static let gateTitleGold = Color(hex: 0xF6E2A8)
+    static let gateParchment = Color(hex: 0xE6DCC6)
+    static let gateBody = Color(hex: 0xBFB6A3)
+    static let gateStampFill = Color(hex: 0x3C1E06)
+    // Ambience
+    static let gateEmber = Color(hex: 0xFFB347)
+    static let gateFog = Color(hex: 0xAAAABE)
+    static let gateDoorLight = Color(hex: 0xFFCF6A)
+
+    static let gateTrialTitle = Font.custom("Oswald-Regular", size: 32)
+    static let gateStamp = Font.custom("Oswald-Regular", size: 22)
+    static let gateNumeral = Font.custom("Oswald-Regular", size: 13)
+    static let gateQuote = Font.custom("Georgia-Italic", size: 15)
+    static let gateRewardValue = Font.custom("Oswald-Regular", size: 22)
 }

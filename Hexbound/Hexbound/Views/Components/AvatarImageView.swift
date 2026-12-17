@@ -15,6 +15,10 @@ struct AvatarImageView: View {
     /// Stable seed (e.g. character id) used to pick a deterministic pool portrait when
     /// the primary skinKey cannot be resolved. If nil, falls through to the class icon.
     var deterministicSeed: String? = nil
+    /// The class-icon fallback sits on a navy plate in lists and tiles. On a
+    /// painted scene (a reward card's illustration) the plate reads as a pasted
+    /// square, so the scene passes false and gets the emblem cut out.
+    var showsFallbackPlate: Bool = true
 
     @State private var resolvedImage: UIImage?
     @State private var isLoading = false
@@ -97,13 +101,15 @@ struct AvatarImageView: View {
     private var fallbackIcon: some View {
         // Show class icon instead of generic shield when no avatar is available
         ZStack {
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .fill(DarkFantasyTheme.bgTertiary)
+            if showsFallbackPlate {
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                    .fill(DarkFantasyTheme.bgTertiary)
+            }
             Image(characterClass.iconAsset)
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
-                .frame(width: size * 0.5, height: size * 0.5)
+                .frame(width: size * (showsFallbackPlate ? 0.5 : 0.7), height: size * (showsFallbackPlate ? 0.5 : 0.7))
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
         }
         .frame(width: size, height: size)

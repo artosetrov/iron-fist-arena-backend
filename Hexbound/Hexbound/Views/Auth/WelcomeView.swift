@@ -44,6 +44,7 @@ extension EnvironmentValues {
 
 struct WelcomeView: View {
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @Environment(\.bootStage) private var bootStage
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var vm = LoginViewModel()
@@ -111,7 +112,7 @@ struct WelcomeView: View {
         }
         .navigationBarHidden(true)
         .onAppear {
-            vm.setup(appState: appState)
+            vm.setup(appState: appState, cache: cache)
             AudioManager.shared.playBGM("main-theme.mp3")
             playLaunchIntro()
         }
@@ -124,7 +125,18 @@ struct WelcomeView: View {
     /// the space below without pushing the actions down.
     private var crest: some View {
         HexboundCrest(width: Self.crestWidth, mode: isBooting ? .intro : .still)
+            // The crest runs 48 pt into the space below, over PLAY; its own
+            // accessibility frame did too, so touching PLAY with VoiceOver
+            // read the heading (QA 2026-12-16). The heading now lives in the
+            // square the crest is laid out in.
+            .accessibilityHidden(true)
             .frame(height: Self.crestWidth, alignment: .top)
+            .overlay {
+                Color.clear
+                    .accessibilityElement()
+                    .accessibilityLabel("Hexbound. Forge your fate.")
+                    .accessibilityAddTraits(.isHeader)
+            }
     }
 
     private func playLaunchIntro() {

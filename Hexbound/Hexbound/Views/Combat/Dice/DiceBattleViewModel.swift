@@ -748,6 +748,7 @@ final class DiceBattleViewModel {
                 fxImageManager.trigger(fx, defenderPos: defenderPos, attackerPos: attackerPos, speed: sm)
             }
             withAnimation(.easeInOut(duration: 0.1)) { if mine { enemyFlash = true } else { playerFlash = true } }
+            sprayBlood(onto: mine ? .enemy : .player, crit: crit)
             popup(text: crit ? "\(dmg)!" : "\(dmg)", color: crit ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary, crit: crit, onEnemy: mine)
             if let heal = e.heal, heal > 0 {
                 popup(text: "+\(heal)", color: DarkFantasyTheme.success, crit: false, onEnemy: !mine)
@@ -766,6 +767,14 @@ final class DiceBattleViewModel {
         withAnimation(.easeIn(duration: 0.15 * sm)) { playerSlideX = 0; enemySlideX = 0 }
         lunging = nil
         try? await Task.sleep(for: .seconds((out == "crit" ? 0.55 : 0.4) * sm))
+    }
+
+    /// Blood from the struck portrait onto the 3D table (Art, 2026-12-17).
+    private func sprayBlood(onto defender: DuelSide, crit: Bool) {
+        guard let table, let portrait = portraitFrames[defender] else { return }
+        let target = CGPoint(x: portrait.midX,
+                             y: portrait.midY + (defender == .enemy ? 0.3 : -0.3) * portrait.height)
+        table.bloodSpray(at: target, crit: crit)
     }
 
     /// Duel strike on the full table (prototype H1, Art 2026-12-11): the defender's
@@ -827,6 +836,7 @@ final class DiceBattleViewModel {
             }
             withAnimation(.easeInOut(duration: 0.1)) { if mine { enemyFlash = true } else { playerFlash = true } }
             portraitShakes[defender, default: 0] += 1
+            table.bloodSpray(at: target, crit: crit)
             splat = Splat(side: defender, damage: dmg, crit: crit)
             let shown = splat?.id
             Task { @MainActor [weak self] in

@@ -304,7 +304,7 @@ final class DungeonRoomViewModel {
         // round by round. Server extends /pvp/match/start to load the boss
         // from the active DungeonRun and advance the floor on victory.
         if !appState.interactiveCombatLocallyDisabled,
-           cache.gameConfig?.interactiveCombatEnabled == true,
+           cache.interactiveCombatEnabled,
            let char = appState.currentCharacter,
            let boss = selectedBoss {
             isFighting = false

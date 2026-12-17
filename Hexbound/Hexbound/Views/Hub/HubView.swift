@@ -31,6 +31,8 @@ struct HubView: View {
     @State private var onboardingActive = false
     /// Tutorial quest claims in flight (double-tap guard).
     @State private var claimingTutorialQuestIds: Set<String> = []
+    /// Quest card opened from the right-rail medallion.
+    @State private var showQuestSheet = false
     private let onboardingSteps = [
         (title: "Welcome, Adventurer!", message: "This is your Hub — the center of your journey."),
         (title: "Explore the City", message: "Visit the SHOP to gear up, the ARENA to fight other players, or the DUNGEON to explore."),
@@ -47,6 +49,21 @@ struct HubView: View {
     // MARK: - Tutorial Quest Banner (NPC Quest Chain)
 
     /// Builds the TutorialQuestBanner for the first active (incomplete or unclaimed) quest
+    /// First quest that isn't fully claimed — drives the rail medallion.
+    private var activeTutorialQuest: TutorialQuestState? {
+        TutorialManager.shared.tutorialQuests.first { !$0.rewardClaimed }
+    }
+
+    /// Bottom card behind the quest medallion.
+    @ViewBuilder
+    private var questSheet: some View {
+        if let quest = activeTutorialQuest {
+            QuestSheet(npcMessage: questNpcMessage(for: quest.questId) ?? quest.npcMessage ?? "") {
+                tutorialQuestBanner
+            }
+        }
+    }
+
     @ViewBuilder
     private var tutorialQuestBanner: some View {
         let tutorial = TutorialManager.shared
@@ -70,8 +87,14 @@ struct HubView: View {
                 target: activeQuest.target,
                 isCompleted: activeQuest.isCompleted,
                 rewardClaimed: activeQuest.rewardClaimed,
-                onTap: { navigateToQuestTarget(activeQuest.questId) },
-                onClaim: { claimQuestReward(activeQuest.questId) }
+                onTap: {
+                    showQuestSheet = false
+                    navigateToQuestTarget(activeQuest.questId)
+                },
+                onClaim: {
+                    claimQuestReward(activeQuest.questId)
+                    showQuestSheet = false
+                }
             )
         }
     }
@@ -215,9 +238,8 @@ struct HubView: View {
                 QuestRewardWidget()
                     .padding(.horizontal, LayoutConstants.screenPadding)
 
-                // Tutorial Quest Banner — active NPC quest for onboarding
-                tutorialQuestBanner
-                    .padding(.horizontal, LayoutConstants.screenPadding)
+                // The NPC quest moved from a full-width banner here to the
+                // right-rail medallion (2026-12-17: it covered the city).
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hudHeight = $0 }
             .background(alignment: .top) {
@@ -259,6 +281,14 @@ struct HubView: View {
             .overlay(alignment: .topTrailing) {
                 // Floating action icons — stay in place during transition
                 VStack(spacing: LayoutConstants.spaceSM) {
+                    if let quest = activeTutorialQuest {
+                        QuestMedallionIcon(
+                            progress: quest.progress,
+                            target: quest.target,
+                            isCompleted: quest.isCompleted
+                        ) { showQuestSheet = true }
+                    }
+
                     FloatingActionIcon(
                         customIcon: "hud-daily-login",
                         badgeActive: appState.dailyLoginCanClaim,
@@ -337,6 +367,7 @@ struct HubView: View {
         .ignoresSafeArea(edges: .bottom)
         .persistentSystemOverlays(.hidden)
         .navigationBarHidden(true)
+        .sheet(isPresented: $showQuestSheet) { questSheet }
         .overlay {
             // W2.D4 — Building unlock ceremony queue. Mounts above the hub
             // and consumes `appState.pendingBuildingUnlocks` one at a time.
@@ -660,7 +691,7 @@ struct HubView: View {
             // Skipped in dice mode (2026-10-15): /pvp/match/start never
             // consumes these tickets, and each one spends the 10/min
             // /pvp/prepare budget that revenge fights still use.
-            let dice = cache.gameConfig?.interactiveCombatEnabled == true
+            let dice = cache.interactiveCombatEnabled
                 && !appState.interactiveCombatLocallyDisabled
             guard !dice else { return }
             let preloader = BattlePreloader(appState: appState)
