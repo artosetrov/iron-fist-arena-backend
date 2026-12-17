@@ -42,11 +42,13 @@ enum OpponentDifficulty {
         else { self = .hard }
     }
 
+    /// Worded as odds: the tier comes from the win chance, so "MEDIUM"
+    /// next to "WIN CHANCE 59%" said the same thing twice (QA 2026-12-16).
     var label: String {
         switch self {
-        case .easy: "EASY"
-        case .medium: "MEDIUM"
-        case .hard: "HARD"
+        case .easy: "FAVORED"
+        case .medium: "EVEN"
+        case .hard: "RISKY"
         }
     }
 
@@ -356,14 +358,16 @@ struct ArenaDeckCard: View {
             .frame(height: 6)
 
             HStack(spacing: LayoutConstants.spaceSM) {
-                numberChip("icon-pvp-rating", "\(opponent.pvpRating)")
+                numberChip("icon-pvp-rating", "\(opponent.pvpRating)", label: "Rating")
                 Spacer(minLength: 0)
-                numberChip("icon-wins", "\(winRate)%")
+                // A rival with no fights has no rate — "0%" read as "loses
+                // every time".
+                numberChip("icon-wins", opponent.pvpWins + opponent.pvpLosses == 0 ? "—" : "\(winRate)%", label: "Win rate")
             }
         }
     }
 
-    private func numberChip(_ asset: String, _ value: String) -> some View {
+    private func numberChip(_ asset: String, _ value: String, label: String) -> some View {
         HStack(spacing: LayoutConstants.space2XS) {
             Image(asset)
                 .resizable().scaledToFit()
@@ -375,6 +379,9 @@ struct ArenaDeckCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
+        // The card has no room for a visible word; VoiceOver gets one.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) \(value)")
     }
 }
 

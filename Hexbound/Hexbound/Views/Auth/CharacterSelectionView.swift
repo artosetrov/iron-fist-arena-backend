@@ -32,7 +32,9 @@ struct CharacterSelectionView: View {
                 VStack(spacing: 0) {
                     if appState.isGuest {
                         GuestGateCTA(
-                            variant: .prominent,
+                            // Full card when there's no hero yet; one line once
+                            // heroes exist, so ENTER stays the only big button.
+                            variant: vm.characters.isEmpty ? .prominent : .strip,
                             hasProgress: vm.characters.contains { $0.level >= 2 },
                             onSignUp: {
                                 HapticManager.medium()
@@ -251,7 +253,15 @@ struct CharacterSelectionView: View {
 
     private var gateDeck: some View {
         GeometryReader { geo in
-            let cardWidth = min(300, geo.size.width * 0.72)
+            // Height left for the card once the header, medallions, CTA bar,
+            // stack gaps and the deck's float padding are placed. On a guest
+            // account the "Save your progress" banner takes ~130pt, and with a
+            // width-only card the CTA fell off the bottom: no way to enter or
+            // forge from here (QA 2026-12-16). The card now shrinks to fit.
+            let reserved: CGFloat = 56 + LayoutConstants.touchComfortable * 2
+                + LayoutConstants.spaceMD * 6 + LayoutConstants.spaceLG * 2
+            let heightCap = max(200, geo.size.height - reserved)
+            let cardWidth = min(300, geo.size.width * 0.72, (heightCap / GateHeroCard.aspect).rounded(.down))
             let cardHeight = GateHeroCard.height(forWidth: cardWidth)
             VStack(spacing: LayoutConstants.spaceMD) {
                 deckHeader
@@ -850,6 +860,9 @@ struct GateForgeCard: View {
                 .font(DarkFantasyTheme.section)
                 .tracking(3)
                 .foregroundStyle(DarkFantasyTheme.gold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, LayoutConstants.spaceSM)
             Text("Another race, another class.\nSame gold, same gems.")
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)

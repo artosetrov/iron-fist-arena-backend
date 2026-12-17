@@ -101,14 +101,16 @@ struct UnifiedHeroWidget: View {
                         icon: "icon-gold",
                         text: compactAmount(character.gold),
                         color: DarkFantasyTheme.textGold,
-                        label: "Gold \(formatGold(character.gold))"
+                        label: "Gold \(formatGold(character.gold))",
+                        word: "gold"
                     )
                     if context == .hub || context == .hero {
                     medallionChip(
                         icon: "icon-gems",
                         text: "\(character.gems ?? 0)",
                         color: DarkFantasyTheme.cyan,
-                        label: "Gems \(character.gems ?? 0)"
+                        label: "Gems \(character.gems ?? 0)",
+                        word: "gems"
                     )
                     }
                 }
@@ -116,7 +118,8 @@ struct UnifiedHeroWidget: View {
                     icon: "icon-stamina",
                     text: "\(character.currentStamina)",
                     color: isStaminaLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina,
-                    label: "Stamina \(character.currentStamina) of \(character.maxStamina)"
+                    label: "Stamina \(character.currentStamina) of \(character.maxStamina)",
+                    word: "stamina"
                 )
             }
         }
@@ -258,7 +261,7 @@ struct UnifiedHeroWidget: View {
         )
     }
 
-    private func medallionChip(icon: String, text: String, color: Color, label: String) -> some View {
+    private func medallionChip(icon: String, text: String, color: Color, label: String, word: String? = nil) -> some View {
         HStack(spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
             Image(icon)
                 .resizable()
@@ -268,6 +271,12 @@ struct UnifiedHeroWidget: View {
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .monospacedDigit()
                 .foregroundStyle(color)
+            if let word, showsCurrencyWords {
+                Text(word)
+                    .font(DarkFantasyTheme.caption)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(1)
+            }
         }
         .padding(.leading, LayoutConstants.spaceXS + LayoutConstants.space2XS)
         .padding(.trailing, LayoutConstants.spaceMS)
@@ -277,6 +286,10 @@ struct UnifiedHeroWidget: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }
+
+    /// New heroes read the chips as three unlabeled numbers (gold vs stamina
+    /// vs gems — QA 2026-12-16); the words go once the icons are familiar.
+    private var showsCurrencyWords: Bool { character.level < 5 }
 
     /// 28712 → "28.7K", 1_250_000 → "1.2M"; below 10,000 stays exact ("9,840").
     private func compactAmount(_ n: Int) -> String {

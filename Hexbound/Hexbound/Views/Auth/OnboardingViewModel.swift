@@ -197,11 +197,16 @@ final class OnboardingViewModel {
 
     // MARK: - Skins
 
+    /// Looks offered in the Forge. Only free skins: the server accepts nothing
+    /// else at creation (`POST /api/characters` falls back to the default skin),
+    /// so offering a paid look made the hero silently change face after forging
+    /// (QA 2026-12-16: picked Skeleton look 10/12, got a different portrait).
     var availableSkins: [AppearanceSkin] {
         allSkins.filter { skin in
             let matchesOrigin = selectedOrigin.map { skin.origin == $0.rawValue } ?? true
             let matchesGender = skin.gender == selectedGender.rawValue
-            return matchesOrigin && matchesGender
+            let isFree = skin.isDefault || (skin.priceGold <= 0 && skin.priceGems <= 0)
+            return matchesOrigin && matchesGender && isFree
         }
     }
 
@@ -286,10 +291,19 @@ final class OnboardingViewModel {
     }
 
     var heroLine: String {
-        [selectedGender.displayName, selectedOrigin?.displayName]
+        // Step 1 already shows the origin as the big title — don't repeat it.
+        if step == 0 { return selectedGender.displayName.uppercased() }
+        return [selectedGender.displayName, selectedOrigin?.displayName]
             .compactMap { $0 }
             .joined(separator: " ")
             .uppercased()
+    }
+
+    /// Short look counter for the stage ("2 / 4"); empty when there is a single look.
+    var lookCounter: String {
+        let count = availableSkins.count
+        guard count > 1 else { return "" }
+        return "\(avatarIndex + 1) / \(count)"
     }
 
     var stageTitle: String {
@@ -380,7 +394,8 @@ final class OnboardingViewModel {
 
         let name = characterName.trimmingCharacters(in: .whitespaces)
         guard name.count >= 3, isValidName else {
-            nameAvailability = name.isEmpty ? .idle : .invalid
+            // Short names are "still typing", not invalid — no red border yet.
+            nameAvailability = name.count < 3 ? .idle : .invalid
             return
         }
 
@@ -519,11 +534,16 @@ final class OnboardingViewModel {
         if !allSkins.isEmpty {
             cache.cacheSkins(allSkins)
         }
-        // First hero → lore cinematic; additional heroes → selection screen.
+        // First hero → lore cinematic. An additional hero goes straight in:
+        // "ENTER HEXBOUND" used to drop it back at the gate for a second
+        // "ENTER AS …" tap (QA 2026-12-16). Same entry as the gate's own.
         if appState.userCharacters.count <= 1 {
             appState.currentScreen = .loreIntro(heroName: character.characterName)
         } else {
-            appState.currentScreen = .characterSelect
+            appState.currentScreen = .game
+            Task { [appState, cache] in
+                await GameInitService(appState: appState, cache: cache).loadGameData()
+            }
         }
         appState.authPath = NavigationPath()
 

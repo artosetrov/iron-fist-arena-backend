@@ -5,6 +5,7 @@ import { shouldFaceBots, generateBotOpponentCard, NPC_FIGHT_THRESHOLD } from '@/
 import type { CharacterClassType } from '@/lib/game/combat'
 import { excludeOwnCharacters } from '@/lib/game/pvp-opponent'
 import { getMatchmakingConfig } from '@/lib/game/live-config'
+import { loadCombatCharacter } from '@/lib/game/combat-loader'
 
 const MAX_OPPONENTS = 5
 const MIN_OPPONENTS = 3 // sparse-pool floor — if fewer real candidates match, backfill with bots
@@ -179,12 +180,18 @@ export async function GET(req: NextRequest) {
     const botsNeeded = Math.max(newPlayerBots, sparsePoolBots)
 
     if (botsNeeded > 0) {
+      // The fight builds the bot from the player's combat stats
+      // (match/start → generateBotCombatStats); the card must show the same
+      // bot, or the preview HP and win chance lie. Falls back to the plain
+      // card if the stats can't be loaded.
+      const playerStats = await loadCombatCharacter(characterId).catch(() => null)
       const bots: Record<string, unknown>[] = []
       for (let i = 0; i < botsNeeded; i++) {
         bots.push(generateBotOpponentCard(
           character.level,
           character.class as CharacterClassType,
           totalFights + i,
+          playerStats ? { playerStats, totalFights } : undefined,
         ))
       }
       // Bots first, then real opponents to fill remaining slots

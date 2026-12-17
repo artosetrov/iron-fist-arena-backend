@@ -107,6 +107,9 @@ struct DiceRules: Decodable, Sendable, Equatable {
     let setFaceCost: Int
     let focusMax: Int
     let windowMs: Int
+    /// HP fraction where a boss starts its second attack die (phase 2).
+    /// Optional: older servers don't send it.
+    let bossPhase2Hp: Double?
 }
 
 struct DiceActionDTO: Codable, Sendable, Equatable {

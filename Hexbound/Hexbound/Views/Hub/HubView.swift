@@ -60,7 +60,12 @@ struct HubView: View {
             TutorialQuestBanner(
                 questId: activeQuest.questId,
                 title: title,
+                goal: questGoal(for: activeQuest.questId, target: activeQuest.target) ?? title,
                 npcMessage: npcMessage,
+                destination: questDestination(for: activeQuest.questId) ?? "Go",
+                rewardGold: activeQuest.rewards?.gold ?? 0,
+                rewardConsumable: activeQuest.rewards?.consumableType,
+                rewardConsumableAmount: activeQuest.rewards?.consumableAmount ?? 0,
                 progress: activeQuest.progress,
                 target: activeQuest.target,
                 isCompleted: activeQuest.isCompleted,
@@ -68,6 +73,34 @@ struct HubView: View {
                 onTap: { navigateToQuestTarget(activeQuest.questId) },
                 onClaim: { claimQuestReward(activeQuest.questId) }
             )
+        }
+    }
+
+    /// The quest's goal in a few words, for the compact banner.
+    private func questGoal(for questId: String, target: Int) -> String? {
+        switch questId {
+        case "equip_gear": return "Put on a piece of armor"
+        case "win_3_pvp": return "Win \(target) Arena fights"
+        case "first_dungeon": return "Clear floor 1 of a dungeon"
+        case "start_mining": return "Start a dig in the Gold Mine"
+        case "try_tavern": return "Play a game in the Tavern"
+        case "explore_endgame": return "Open the Battle Pass"
+        case "join_guild": return "Join a guild"
+        default: return nil
+        }
+    }
+
+    /// Where the banner's button goes — named on the button.
+    private func questDestination(for questId: String) -> String? {
+        switch questId {
+        case "equip_gear": return "Shop"
+        case "win_3_pvp": return "Arena"
+        case "first_dungeon": return "Dungeon"
+        case "start_mining": return "Mine"
+        case "try_tavern": return "Tavern"
+        case "explore_endgame": return "Pass"
+        case "join_guild": return "Guild"
+        default: return nil
         }
     }
 
@@ -83,6 +116,9 @@ struct HubView: View {
             "join_guild": .guildHall,
         ]
         if let route = routeMap[questId] {
+            // Warrior's Gear wants armor: open the Shop on Equipment, not on
+            // "All" where weapons and potions come first.
+            if questId == "equip_gear" { appState.shopInitialTab = 2 }
             appState.mainPath.append(route)
         }
     }
@@ -114,44 +150,7 @@ struct HubView: View {
         from result: TutorialQuestClaimResponse,
         questId: String
     ) -> ClaimRewardConfig? {
-        let goldReward = max(0, result.goldDelta ?? 0)
-        var lootItems: [ClaimLootItem] = []
-
-        if
-            let rewards = result.rewards,
-            let consumableType = rewards.consumableType,
-            let quantity = rewards.consumableAmount,
-            quantity > 0
-        {
-            let metadata = ConsumableCatalog.metadata(
-                consumableType: consumableType,
-                catalogId: consumableType,
-                imageKey: consumableType
-            )
-            let rarity = metadata?.rarity ?? .uncommon
-            lootItems = [
-                ClaimLootItem(
-                    id: consumableType,
-                    name: metadata?.displayName ?? ConsumableCatalog.displayName(forKnownOrRaw: consumableType),
-                    quantity: quantity,
-                    imageKey: metadata?.imageKey,
-                    fallbackIcon: metadata?.systemIcon ?? "cross.vial",
-                    rarity: rarity,
-                    rarityColor: DarkFantasyTheme.rarityColor(for: rarity)
-                )
-            ]
-        }
-
-        guard goldReward > 0 || !lootItems.isEmpty else { return nil }
-
-        return ClaimRewardConfig(
-            title: "CLAIMED!",
-            subtitle: questTitle(for: questId) ?? "Tutorial Quest",
-            goldReward: goldReward,
-            gemsReward: 0,
-            xpReward: 0,
-            lootItems: lootItems
-        )
+        TutorialManager.rewardConfig(from: result, title: questTitle(for: questId) ?? "Tutorial Quest")
     }
 
     /// Fallback quest titles (matches backend TUTORIAL_QUESTS)
@@ -174,7 +173,7 @@ struct HubView: View {
     /// quest ids the client doesn't know yet.
     private func questNpcMessage(for questId: String) -> String? {
         let messages: [String: String] = [
-            "equip_gear": "You have a weapon, but your defense is lacking. Visit the Shop.",
+            "equip_gear": "You have a weapon, but no armor. Buy a piece in the Shop and put it on.",
             "win_3_pvp": "Win 3 more arena fights to gain experience.",
             "first_dungeon": "Dungeons lurk beneath the city. Defeat the first floor boss.",
             "start_mining": "The mine earns gold while you sleep. Start mining.",
@@ -330,7 +329,8 @@ struct HubView: View {
                 .buttonStyle(.compactPrimary)
                 .animation(nil, value: showDungeonMap)
                 .disabled(mapTransitionPhase != .idle)
-                .accessibilityLabel(showDungeonMap ? "Go to Adventures" : "Go to Castle")
+                // Says where it goes, like the label on it (was swapped — QA 2026-12-16).
+                .accessibilityLabel(showDungeonMap ? "Go to Castle" : "Go to Adventures")
                 .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
             }
         }
@@ -408,13 +408,10 @@ struct HubView: View {
                     triggerMapTransition(toDungeon: true)
                 }
             }
-            // Latch onboarding state once on appear — prevents NPC vanishing mid-sequence
-            if !onboardingActive, appState.currentCharacter != nil {
-                let tutorial = TutorialManager.shared
-                if tutorial.shouldShow(.hubCharacterCard) {
-                    onboardingActive = true
-                }
-            }
+            // The 3-step "Welcome" NPC tour is retired: it ran right after the
+            // `tutorialOverlay` guide below covered the same ground, so a new
+            // player sat through 6 tips in a row and the second tour's body text
+            // was stuck on step 1 (QA 2026-12-16). One tour, ≤ 4 tips, skippable.
             updateHubHint()
             // Music and atmosphere both come from the zone.
             AmbientManager.shared.setZone(.hub)
@@ -480,6 +477,12 @@ struct HubView: View {
                     if tutorial.serverTutorialStep == 0 && !tutorial.tutorialSkipped {
                         let claimed = await tutorial.initializeTutorial(characterId: charId)
                         if claimed {
+                            // Equip the starter weapon right away. It used to sit in the
+                            // bag, so the first Arena fight was fought bare-handed
+                            // (QA 2026-12-16). Same server path as the EQUIP button.
+                            if let weaponId = tutorial.grantedStarterWeaponId {
+                                _ = await InventoryService(appState: appState).equip(inventoryId: weaponId, countsForFTUE: false)
+                            }
                             // Reload game data to pick up starter weapon + potions
                             let initService = GameInitService(appState: appState, cache: cache)
                             await initService.loadGameData()

@@ -395,9 +395,23 @@ final class DiceBattleViewModel {
         if autoMode { runAuto() }
     }
 
+    /// A new hero's first round waits for the player. Round 1 used to fight
+    /// itself a few seconds after the throw, before the player had read the
+    /// omen or found FIGHT — the game seemed to play alone (QA 2026-12-16).
+    /// The server doesn't enforce the window (rules.windowMs is a client hint).
+    private var isLearningRound: Bool {
+        guard round == 1, let hero = appState.currentCharacter else { return false }
+        return hero.pvpWins + hero.pvpLosses < 3
+    }
+
     private func startTimer() {
         timerTask?.cancel()
         timeRemaining = windowSeconds
+        if isLearningRound && !autoMode {
+            timerTask = nil
+            hint = "Take your time: tap a die to change it, then FIGHT."
+            return
+        }
         timerTask = Task { [weak self] in
             while let self, self.timeRemaining > 0 {
                 try? await Task.sleep(for: .milliseconds(100))
@@ -891,7 +905,9 @@ final class DiceBattleViewModel {
         // 1.6 s ending card plays. These used to run one after the other
         // (card, then the round trip), so the result screen came 1.6 s +
         // RTT after the KO; now it comes after max(1.6 s, RTT).
-        let endingCard: Duration = .seconds(1.6)
+        // With no in-fight end card (it duplicated the result screen) the
+        // pause is just the KO beat; a boss win keeps 1.6 s for its kill overlay.
+        let endingCard: Duration = won && opponentType == .dungeonBoss ? .seconds(1.6) : .seconds(0.8)
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
         // room) and its response goes back to the rush screen.

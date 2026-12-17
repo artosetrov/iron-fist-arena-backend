@@ -26,6 +26,8 @@ struct ItemDetailSheet: View {
     var viewMode: Bool = false
     /// Optional deposit-to-stash action — shown when item is unequipped and in regular inventory context
     var onDeposit: (() -> Void)? = nil
+    /// The wearer's Max HP now — lets the compare block show "176 → 202".
+    var currentMaxHp: Int? = nil
 
     struct ShopContext {
         let price: Int
@@ -41,6 +43,8 @@ struct ItemDetailSheet: View {
         /// the player can actually afford (for gold-priced consumables).
         let playerGold: Int
         let onBuy: (Int) -> Void
+        /// Set for equippable gear: buys and puts the piece on in one tap.
+        var onBuyAndEquip: (() -> Void)? = nil
     }
 
     @State var showUpgradeConfirm = false
@@ -197,6 +201,11 @@ struct ItemDetailSheet: View {
 
                         // Inline stat chips
                         statChipRow
+
+                        // What it changes on the hero vs the piece worn now
+                        if showsCompare {
+                            compareSection
+                        }
 
                         // Twin meters: Durability | Upgrade (flexible)
                         twinMeters

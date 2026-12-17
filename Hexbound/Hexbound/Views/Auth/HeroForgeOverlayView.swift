@@ -249,7 +249,7 @@ private struct ForgeRevealView: View {
             .accessibilityElement(children: .combine)
 
             Button(action: onEnterCity) {
-                Text("ENTER THE CITY")
+                Text("ENTER HEXBOUND")
             }
             .buttonStyle(.primary)
             .padding(.bottom, LayoutConstants.spaceMD)

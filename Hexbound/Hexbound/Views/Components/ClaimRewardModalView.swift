@@ -343,8 +343,9 @@ struct ClaimRewardModalView: View {
             }
         }
 
-        // 0.8s — Rewards appear + tick-up
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+        // 0.45s — Rewards appear + tick-up (was 0.8 s: the card read as
+        // empty while the title slammed in — QA 2026-12-16)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
             guard !ceremonySkipped else { return }
             withAnimation(.easeOut(duration: MotionConstants.fast)) {
                 showRewards = true
@@ -355,7 +356,7 @@ struct ClaimRewardModalView: View {
         }
 
         // 1.4s — Loot section
-        let lootTime: Double = 1.4
+        let lootTime: Double = 1.0
         if !config.lootItems.isEmpty {
             DispatchQueue.main.asyncAfter(deadline: .now() + lootTime) {
                 guard !ceremonySkipped else { return }
@@ -368,7 +369,7 @@ struct ClaimRewardModalView: View {
         }
 
         // 1.8s (or 1.4s if no loot) — Continue button
-        let buttonTime = config.lootItems.isEmpty ? 1.2 : lootTime + 0.4
+        let buttonTime = config.lootItems.isEmpty ? 0.8 : lootTime + 0.3
         DispatchQueue.main.asyncAfter(deadline: .now() + buttonTime) {
             guard !ceremonySkipped else { return }
             withAnimation(.easeOut(duration: MotionConstants.fast)) {

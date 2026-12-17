@@ -41,6 +41,24 @@ struct DiceBattleView: View {
         return EnemyPortraitResolver.bossInfo(for: name, cache: cache)
     }
 
+    /// How far the lair backdrop reaches above the boss stage.
+    private static let lairOverhang: CGFloat = 96
+
+    /// The dungeon this boss lives in — frames its lair backdrop.
+    private var bossDungeonId: String? {
+        guard let name = vm.defenderProfile?.name else { return nil }
+        return EnemyPortraitResolver.dungeonId(forBossName: name, cache: cache)
+    }
+
+    /// Boss phase 2: it rolls a second attack die this round.
+    private var bossEnraged: Bool { vm.match?.roll.o.a2 != nil }
+
+    /// HP fraction where the boss goes to phase 2, when the server says.
+    private var bossPhase2: Double? {
+        guard let t = vm.match?.rules.bossPhase2Hp, t > 0, t < 1 else { return nil }
+        return t
+    }
+
     /// The kill overlay holds from the KO through `.finished`, so it is
     /// still up while the battle screen pops back to the dungeon.
     private var showsKillOverlay: Bool {
@@ -52,6 +70,9 @@ struct DiceBattleView: View {
     }
 
     var body: some View {
+        // No VICTORY/DEFEAT card inside the fight: the result screen comes
+        // right after and says it again — "first I lost, then a modal says I
+        // lost" (Art, 2026-12-16). Boss wins keep their kill overlay.
         GeometryReader { geo in
             let compact = geo.size.height < 760
             let fullTable = vm.prefers3DTable && boss == nil
@@ -71,7 +92,7 @@ struct DiceBattleView: View {
                         }
                         roundStrip
                         if let table3D {
-                            DiceTable3DView(vm: vm, hideEndCard: boss != nil && vm.endWon == true)
+                            DiceTable3DView(vm: vm, hideEndCard: true)
                                 .frame(height: table3D.table)
                         } else {
                             DiceTableView(
@@ -79,7 +100,7 @@ struct DiceBattleView: View {
                                 dieSize: dieSize(geo.size, header: boss != nil
                                                  ? stageHeight + Self.playerStripHeight + LayoutConstants.spaceSM
                                                  : (compact ? 172 : 236)),
-                                hideEndCard: boss != nil && vm.endWon == true
+                                hideEndCard: true
                             )
                         }
                         hintLine
@@ -218,7 +239,7 @@ struct DiceBattleView: View {
         let bottomZone = max(tall, Self.sideColumnHeight)
         let insets = EdgeInsets(top: safe.top + LayoutConstants.spaceSM + tall - Self.portraitOverlap, leading: -2,
                                 bottom: safe.bottom + LayoutConstants.spaceSM + bottomZone + Self.matGap, trailing: -2)
-        DiceTable3DView(vm: vm, frameInsets: insets, fullBleed: true)
+        DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true)
             .ignoresSafeArea()
 
         VStack(spacing: 0) {
@@ -436,7 +457,10 @@ struct DiceBattleView: View {
     private func bossHeader(_ boss: BossInfo, stageHeight: CGFloat) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             ZStack(alignment: .bottom) {
-                BossStageArt(boss: boss, mirrored: true, hitFlash: vm.enemyFlash)
+                BossStageArt(boss: boss, mirrored: true,
+                             light: bossEnraged ? DarkFantasyTheme.danger : DarkFantasyTheme.gold,
+                             hitFlash: vm.enemyFlash)
+                    .bossIdle()
                     .offset(x: vm.enemySlideX)
                     .overlay(alignment: .top) {
                         ZStack {
@@ -455,6 +479,13 @@ struct DiceBattleView: View {
             }
             .frame(height: stageHeight)
             .frame(maxWidth: .infinity)
+            // Its own corner of the dungeon behind it (Art, 2026-12-16).
+            .background(alignment: .bottom) {
+                // Taller than the stage so the lair runs up under the status bar.
+                BossLairBackdrop(dungeonId: bossDungeonId, bossIndex: boss.id,
+                                 embers: bossEnraged ? DarkFantasyTheme.danger : DarkFantasyTheme.diceForgeGoldLight)
+                    .frame(height: stageHeight + Self.lairOverhang)
+            }
 
             playerStrip
         }
@@ -491,6 +522,14 @@ struct DiceBattleView: View {
                         .frame(width: geo.size.width * max(0, min(1, fraction)))
                         .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
                         .animation(.easeOut(duration: 0.35), value: vm.enemyHp)
+                    // Where it enrages: below this mark it strikes twice.
+                    if let t = bossPhase2 {
+                        Rectangle()
+                            .fill(DarkFantasyTheme.danger)
+                            .frame(width: 2)
+                            .shadow(color: DarkFantasyTheme.danger, radius: 3)
+                            .offset(x: geo.size.width * t - 1)
+                    }
                 }
             }
             .frame(height: 12)
@@ -499,7 +538,12 @@ struct DiceBattleView: View {
                     .stroke(DarkFantasyTheme.danger.opacity(DarkFantasyTheme.opacityMedium), lineWidth: 1)
             )
 
-            FocusPipsView(focus: vm.enemyFocus, max: vm.focusMax)
+            HStack(spacing: LayoutConstants.spaceXS) {
+                bossPower(icon: "eye.fill", text: "SHOWS NEXT STRIKE", tint: DarkFantasyTheme.rarityEpic, active: false)
+                bossPower(icon: "flame.fill", text: enrageText, tint: DarkFantasyTheme.danger, active: bossEnraged)
+                Spacer(minLength: 0)
+                FocusPipsView(focus: vm.enemyFocus, max: vm.focusMax)
+            }
         }
         .padding(.top, LayoutConstants.spaceLG)
         .background(
@@ -510,7 +554,33 @@ struct DiceBattleView: View {
             )
         )
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(boss.name), level \(boss.level), \(vm.enemyHp) of \(vm.enemyMaxHp) HP"))
+        .accessibilityLabel(Text("\(boss.name), level \(boss.level), \(vm.enemyHp) of \(vm.enemyMaxHp) HP. Shows its next strike. \(bossEnraged ? "Enraged: strikes twice." : "Strikes twice at low health.")"))
+    }
+
+    /// The enrage power: the threshold until it fires, then what it does.
+    private var enrageText: String {
+        if bossEnraged { return "ENRAGED · +1 STRIKE" }
+        if let t = bossPhase2 { return "AT \(Int((t * 100).rounded()))%: +1 STRIKE" }
+        return "LOW HP: +1 STRIKE"
+    }
+
+    /// A boss power, named in the header and matched by a glow on its dice.
+    private func bossPower(icon: String, text: String, tint: Color, active: Bool) -> some View {
+        HStack(spacing: LayoutConstants.space2XS) {
+            Image(systemName: icon)
+                .font(DarkFantasyTheme.badge)
+                .foregroundStyle(active ? DarkFantasyTheme.textPrimary : tint)
+            Text(text)
+                .font(DarkFantasyTheme.badge)
+                .tracking(0.6)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, LayoutConstants.spaceXS + 2)
+        .padding(.vertical, 3)
+        .background(Capsule().fill(tint.opacity(active ? 0.85 : 0.22)))
+        .overlay(Capsule().stroke(tint.opacity(0.7), lineWidth: 1))
     }
 
     private var playerStrip: some View {

@@ -22,6 +22,11 @@ struct ShimmerModifier: ViewModifier {
                         .frame(width: geo.size.width)
                         .offset(x: phase * geo.size.width)
                     }
+                    // The sweep is decoration. Without this it caught taps as
+                    // it slid across the button it decorates — the reward
+                    // card's CONTINUE ignored taps until it moved on
+                    // (QA 2026-12-16).
+                    .allowsHitTesting(false)
                 )
                 .clipped()
                 .onAppear {
