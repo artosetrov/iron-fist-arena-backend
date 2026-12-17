@@ -1,7 +1,7 @@
 # QA log Wed Dec 16 18:05:42 EST 2026
 ## 01 Welcome
 - Cold launch under debugger: black screen ~50s in background capture, content appeared after interaction. UNVERIFIED (may be capture artifact).
-- PLAY = guest, but nothing says progress is tied to device / not saved. 
+- PLAY = guest, but nothing says progress is tied to device / not saved.
 - Ghost buttons (Sign up email / Log in) low contrast; particles over footer legal text.
 - AX: visible "ALREADY HAVE AN ACCOUNT? LOG IN" vs AX "LOG IN TO EXISTING ACCOUNT"; PLAY button AX label not exposed (AX press resolved to heading).
 - Custom navy Sign in with Apple style — check HIG (Apple button must be black/white/outline).
@@ -64,7 +64,7 @@
 - Coach overlay dims entire screen; Arena Master art covers the opponent card being explained.
 - Closing tip #1 immediately opens tip #2 ("Pick an opponent and fight to climb the ranks") – stacked coach marks, 2 taps to dismiss.
 ## 12 Arena (opponents)
-- BUG: "RATIN/G" mid-word wrap in stat strip (iPhone 17 Pro width!). 
+- BUG: "RATIN/G" mid-word wrap in stat strip (iPhone 17 Pro width!).
 - New player: RATE "0%" in red for 0/0 — data-less state styled as failure; should be "—".
 - Player's own HP / stamina NOT shown on Arena, though coach says "Keep HP above 10%".
 - "FIGHT FREE" — remaining free fights count not shown.
@@ -102,7 +102,7 @@
 ## 17 Hub — first visit, Guide tour
 - After victory CONTINUE → lands on Hub (first time ever seeing it) with a GUIDE coach tour overlaying.
 - BUG confirmed again: hub hero avatar = goblin with red mohawk, not my Skeleton.
-- Red "5" badge on avatar – unexplained (stat points?). 
+- Red "5" badge on avatar – unexplained (stat points?).
 - HP 87/176 persists after fight; red HP bar – no regen info.
 - Guide has "Skip all" + "Continue" – good.
 - No "First battle complete / tutorial step 1/3" celebration after the win (tutorial progress not surfaced).
