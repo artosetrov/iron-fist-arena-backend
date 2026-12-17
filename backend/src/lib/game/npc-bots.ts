@@ -91,6 +91,11 @@ export function generateBotOpponentCard(
   playerLevel: number,
   playerClass: CharacterClassType,
   fightIndex: number,
+  /** The player's combat stats and fight count. With them the card shows the
+   *  bot as /pvp/match/start will build it (generateBotCombatStats). The old
+   *  base-10 card showed 128 HP for a bot that fought at 136, and its win
+   *  chance was computed from the wrong stats (QA 2026-12-16). */
+  real?: { playerStats: CharacterStats; totalFights: number },
 ): Record<string, unknown> {
   const difficulty = getBotDifficulty(fightIndex)
   const baseStat = 10
@@ -116,6 +121,32 @@ export function generateBotOpponentCard(
 
   const maxHp = calculateMaxHp(vit, end)
   const botId = generateBotId(botClass, fightIndex)
+
+  if (real) {
+    const fight = generateBotCombatStats(botId, real.playerStats, real.totalFights)
+    return {
+      id: botId,
+      characterName: fight.name,
+      class: fight.class,
+      origin: botOrigin,
+      level: playerLevel,
+      pvpRating: 1000,
+      pvpWins: fightIndex,
+      pvpLosses: 0,
+      pvpWinStreak: 0,
+      maxHp: fight.maxHp,
+      armor: fight.armor,
+      magicResist: fight.magicResist,
+      gender: botGender,
+      avatar: fight.avatar,
+      gearScore: 0,
+      str: fight.str, agi: fight.agi, vit: fight.vit, int: fight.int, wis: fight.wis, luk: fight.luk, cha: fight.cha,
+      ratingDiff: 0,
+      levelDiff: 0,
+      gearDiff: 0,
+      isNpcBot: true, // Client hint — does NOT affect gameplay
+    }
+  }
 
   return {
     id: botId,

@@ -10,14 +10,16 @@ extension BattleResultCardView {
     /// line into "+22  1240 → 1262".
     func rewardsSection(ratingBefore: Int?) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            if !rewardCellItems.isEmpty {
-                RewardCells(items: rewardCellItems)
-            }
-
+            // Rating first: under the cells the card's fixed stage cut it off
+            // on a level-up win (it never showed — QA re-run 2026-12-16).
             if let change = config.ratingChange, change != 0 {
                 ratingRow(change: change, before: ratingBefore)
                     .opacity(ratingPulseOpacity)
                     .opacity(ratingItemVisible ? 1 : 0)
+            }
+
+            if !rewardCellItems.isEmpty {
+                RewardCells(items: rewardCellItems)
             }
         }
         .padding(.vertical, LayoutConstants.spaceXS)
