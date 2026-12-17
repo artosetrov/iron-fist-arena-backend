@@ -16,12 +16,14 @@ import {
   getEloConfig,
   getPvpRanksConfig,
   getPvpLadderContract,
+  getPvpLadderRanges,
   getBattlePassConfig,
   getGemCostsConfig,
 } from '@/lib/game/live-config'
 import { freePvpPerDay, getPremiumExpiresAt, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { resolveAllFlags } from '@/lib/game/feature-flags'
 import { grantDailyGemCard } from '@/lib/game/gem-card'
+import { syncEarnedFrames } from '@/lib/game/portrait-frames'
 import { QuestType } from '@prisma/client'
 import {
   getUpgradeStatBonus,
@@ -93,7 +95,7 @@ export async function GET(req: NextRequest) {
         where: { id: characterId },
         select: {
           id: true, userId: true, characterName: true, class: true, origin: true,
-          gender: true, avatar: true, level: true,
+          gender: true, avatar: true, portraitFrame: true, level: true,
           str: true, agi: true, vit: true, end: true, int: true, wis: true, luk: true, cha: true,
           statPointsAvailable: true, passivePointsAvailable: true, currentXp: true,
           currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
@@ -285,6 +287,7 @@ export async function GET(req: NextRequest) {
       battlePassConfig,
       gemCostsConfig,
       featureFlags,
+      ,
     ] = await Promise.all([
       getStaminaConfig(),
       getHpRegenConfig(),
@@ -300,6 +303,11 @@ export async function GET(req: NextRequest) {
       getBattlePassConfig(),
       getGemCostsConfig(),
       resolveAllFlags(user.id, { id: character.id, level: character.level, class: character.class }),
+      // Portrait frames earned before they shipped (or on a path without a
+      // grant hook) are recorded here. Best-effort: never fails the hub load.
+      getPvpLadderRanges()
+        .then((ranges) => syncEarnedFrames(prisma, user.id, ranges))
+        .catch((err: unknown) => console.error('portrait frame sync error:', err)),
     ])
 
     const upgradeStatBonus = await getUpgradeStatBonus()

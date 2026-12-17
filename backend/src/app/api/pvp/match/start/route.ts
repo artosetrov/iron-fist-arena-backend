@@ -1,5 +1,6 @@
 import { DESCENT_DUNGEON_ID } from '@/lib/game/descent/content'
 import { NextRequest, NextResponse } from 'next/server'
+import { wearableFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
@@ -150,7 +151,7 @@ export async function POST(req: NextRequest) {
 
     const select = {
       id: true, userId: true, characterName: true, class: true, origin: true,
-      level: true, avatar: true, maxHp: true, currentHp: true, lastHpUpdate: true,
+      level: true, avatar: true, portraitFrame: true, maxHp: true, currentHp: true, lastHpUpdate: true,
       currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
       pvpRating: true, freePvpToday: true, freePvpDate: true,
       user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
@@ -463,6 +464,7 @@ export async function POST(req: NextRequest) {
           origin: defender.origin,
           level: defender.level,
           avatar: defender.avatar,
+          frame: wearableFrame(defender.portraitFrame),
           max_hp: defender.maxHp,
           current_hp: startDefenderHp,
         }
@@ -473,6 +475,7 @@ export async function POST(req: NextRequest) {
           origin: null as string | null, // bots don't carry origin in stats
           level: defenderStats.level,
           avatar: defenderStats.avatar,
+          frame: null as string | null, // bots and bosses wear no frame
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -489,6 +492,7 @@ export async function POST(req: NextRequest) {
         origin: attacker.origin,
         level: attacker.level,
         avatar: attacker.avatar,
+        frame: wearableFrame(attacker.portraitFrame),
         max_hp: attackerMaxHp,
         current_hp: startAttackerHp,
       },

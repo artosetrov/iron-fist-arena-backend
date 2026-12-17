@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { grantDungeonClearFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { runCombat, type CharacterStats } from '@/lib/game/combat'
@@ -279,6 +280,8 @@ export async function POST(req: NextRequest) {
       })
 
       if (isDungeonComplete) {
+        // A full clear pays the dungeon's portrait frame (once per account).
+        await grantDungeonClearFrame(tx, user.id, dungeonId)
         await tx.dungeonRun.delete({ where: { id: run.id } })
         return
       }

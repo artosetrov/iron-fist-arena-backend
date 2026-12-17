@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { grantDungeonClearFrame, grantRankFrames } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
@@ -10,6 +11,7 @@ import {
   getFirstWinBonusConfig,
   getBattlePassConfig,
   getTrainingXpDRConfig,
+  getPvpLadderRanges,
 } from '@/lib/game/live-config'
 import {
   chaGoldBonus,
@@ -593,6 +595,10 @@ export async function POST(req: NextRequest) {
             },
           })
           if (dungeonIsComplete) {
+            // A full clear pays the dungeon's portrait frame (once per account).
+            await grantDungeonClearFrame(tx, attacker.userId, dungeonRun.dungeonId)
+          }
+          if (dungeonIsComplete) {
             await tx.dungeonRun.delete({ where: { id: dungeonRun.id } })
           } else if (dungeonNextFloorData) {
             await tx.dungeonRun.update({
@@ -704,6 +710,13 @@ export async function POST(req: NextRequest) {
       goldReward > 0
         ? afterCommit('guild gold_earned', incrementGuildChallenge(prisma, 'gold_earned', goldReward), undefined)
         : Promise.resolve(),
+      // Arena rank frames: a climb into Gold / Diamond / Grandmaster pays the
+      // tier's portrait frame. Best-effort: /game/init and the frame list
+      // catch up on anything missed here.
+      attackerNewRating > attacker.pvpRating
+        ? afterCommit('rank frames', getPvpLadderRanges()
+            .then((ranges) => grantRankFrames(prisma, attacker.userId, attackerNewRating, ranges)), [] as string[])
+        : Promise.resolve([] as string[]),
     ]))
 
     const loot: LootResponseItem[] = []

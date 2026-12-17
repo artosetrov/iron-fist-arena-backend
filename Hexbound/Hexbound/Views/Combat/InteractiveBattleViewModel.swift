@@ -1177,17 +1177,21 @@ struct FighterProfile: Equatable, Sendable {
     let level: Int
     let characterClass: CharacterClass
     let avatar: String?
+    /// Worn portrait frame key (PortraitFrameArt); nil = the plain ring.
+    let frame: String?
 
     init(id: String,
          name: String,
          level: Int,
          characterClass: CharacterClass,
-         avatar: String?) {
+         avatar: String?,
+         frame: String? = nil) {
         self.id = id
         self.name = name
         self.level = level
         self.characterClass = characterClass
         self.avatar = avatar
+        self.frame = frame
     }
 
     /// Adapt the decoded snapshot — tolerate missing/invalid class strings.
@@ -1200,6 +1204,7 @@ struct FighterProfile: Equatable, Sendable {
         self.characterClass = snapshot.characterClass
             .flatMap { CharacterClass(rawValue: $0.lowercased()) } ?? .warrior
         self.avatar = snapshot.avatar
+        self.frame = snapshot.frame
     }
 
     /// Optimistic factory — build from the player's cached `Character` so the
@@ -1210,6 +1215,7 @@ struct FighterProfile: Equatable, Sendable {
         self.level = character.level
         self.characterClass = character.characterClass
         self.avatar = character.avatar
+        self.frame = character.portraitFrame
     }
 
     /// Optimistic factory — build from a cached `Opponent` row (e.g. the one
@@ -1220,6 +1226,7 @@ struct FighterProfile: Equatable, Sendable {
         self.level = opponent.level
         self.characterClass = opponent.characterClass
         self.avatar = opponent.avatar
+        self.frame = nil
     }
 }
 

@@ -56,7 +56,7 @@ export interface TierInfo {
  * `ratingStart` is inclusive, `ratingEnd` is exclusive (next tier starts there).
  * `divisions` is the number of divisions in this tier (0 = no divisions).
  */
-interface TierRange {
+export interface TierRange {
   key: TierKey
   displayName: string
   ratingStart: number

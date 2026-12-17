@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "portrait-frame-dragon-hoard-mask.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "portrait-frame-dragon-hoard-mask@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "portrait-frame-dragon-hoard-mask@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

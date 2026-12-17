@@ -342,6 +342,8 @@ model Character {
   origin              CharacterOrigin
   gender              CharacterGender @default(male)
   avatar              String          @default("warlord")
+  /// Worn portrait frame key (lib/game/portrait-frames.ts); null = the plain ring. Owned via Cosmetic(type=frame).
+  portraitFrame       String?         @map("portrait_frame")
   level               Int            @default(1)
   currentXp           Int            @default(0) @map("current_xp")
   prestigeLevel       Int            @default(0) @map("prestige_level")

@@ -7,6 +7,8 @@ struct Character: Codable, Identifiable {
     var origin: CharacterOrigin
     var gender: CharacterGender?
     var avatar: String?
+    /// Worn portrait frame key (PortraitFrameArt); nil = the plain ring.
+    var portraitFrame: String?
     var level: Int
     var experience: Int?
     var gold: Int
@@ -57,6 +59,7 @@ struct Character: Codable, Identifiable {
         case origin
         case gender
         case avatar
+        case portraitFrame
         case level
         case experience = "currentXp"               // JSON: "currentXp" (Prisma field name)
         case gold, gems
