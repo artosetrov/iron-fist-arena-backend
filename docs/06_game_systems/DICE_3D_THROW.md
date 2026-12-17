@@ -134,6 +134,8 @@ Art's review of PR #35 on his phone: the result plaques covered the dice, and he
 
 Portrait frames are published in window coordinates (`portraitFrames`); the scene ray-casts them onto the table. With no frames (boss fights, the 2D lanes) the attack die lunges at the guard die as before. No scale animations: the shield and the burst come in with offset + opacity.
 
+**Blood on the board (2026-12-17, prototype 2026-12-16).** Every hit (`hit`, `pierce`, `crit`) sprays blood from the struck portrait back across the board (`DiceTableScene.bloodSpray(at:crit:)`, called from `flyStrike` and from the lunge path when the portrait frame is known): 24 drops (44 on a crit) fly under gravity, and each one that lands leaves a stain; a big splat lands under the portrait. Stains stay for the whole fight (oldest go past 110) and are cleared in `teardown`. Splats are drawn once in code (`DiceBloodSplat`: the prototype's seeded ellipses in three passes, a colour texture plus a grey mask used as the material's opacity), 3 big and 4 small; past the mat they land on the tabletop.
+
 **Throw cue (`DiceThrowCue`).** Three gold chevrons (52 × 26, 8 pt stroke, dark edge + gold glow) that stay in place while a light wave runs up them, bottom first (1.3 s), and the stack bobs ±6 pt — both continuous, so nothing snaps at the loop seam (the prototype's first version jumped 26 pt each cycle). Under them a FLICK ribbon; the cue's bottom edge sits on the cue point above your tray.
 
 **Type.** Dice fonts lifted to the 16 pt floor: `diceRibbon`, `diceChipKeyword`, `diceChipTag`, `diceSeal` 16; crit numerals 46 (`diceChipCrit`). New colours `diceSplatHot`, `diceCritEmber`.
