@@ -325,7 +325,7 @@ struct CombatResultDetailView: View {
         // until the real amounts count up.
         let pending = appState.combatSettling
         let pendingLevel: RewardCellLevel? = pending
-            ? appState.currentCharacter.map { RewardCellLevel.after(level: $0.level, xp: $0.experience ?? 0, gained: 0) }
+            ? appState.currentCharacter.flatMap { RewardCellLevel.after(level: $0.level, xp: $0.experience ?? 0, gained: 0) }
             : nil
 
         return BattleResultConfig(
