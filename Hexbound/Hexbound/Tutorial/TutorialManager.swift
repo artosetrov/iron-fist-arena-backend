@@ -86,6 +86,59 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Reward tiles on the gate screen. Mirrors `rewardText`.
+    var rewardGold: Int {
+        switch self {
+        case .firstBattle:    return 50
+        case .gearUp:         return 100
+        case .exploreDungeon: return 0
+        }
+    }
+    var rewardXP: Int { self == .firstBattle ? 25 : 0 }
+    var rewardGems: Int { self == .exploreDungeon ? 3 : 0 }
+
+    /// Name of the trial on the Gate of Trials screen.
+    var trialName: String {
+        switch self {
+        case .firstBattle:    return "First Blood"
+        case .gearUp:         return "Warrior’s Gear"
+        case .exploreDungeon: return "Into the Depths"
+        }
+    }
+
+    /// Roman numeral of the seal.
+    var numeral: String { ["I", "II", "III"][index] }
+
+    /// Grothmund's line while this trial is the current one.
+    var gateLine: String {
+        switch self {
+        case .firstBattle:
+            return "Three seals hold this gate. Break the first in the Arena — win or lose, it cracks."
+        case .gearUp:
+            return "Ha! The gate felt that one. Now dress like a fighter — any armor will do."
+        case .exploreDungeon:
+            return "One seal left. Go down into the dungeon and clear the first floor."
+        }
+    }
+
+    /// One-line goal on the trial card.
+    var gateGoal: String {
+        switch self {
+        case .firstBattle:    return "Fight your first opponent in the Arena."
+        case .gearUp:         return "Put on any piece of armor — from the Shop or your bag."
+        case .exploreDungeon: return "Clear Floor 1 of the Normal Dungeon."
+        }
+    }
+
+    /// Short CTA on the gate screen.
+    var gateCTA: String {
+        switch self {
+        case .firstBattle:    return "ENTER THE ARENA"
+        case .gearUp:         return "TO THE SHOP"
+        case .exploreDungeon: return "INTO THE DUNGEON"
+        }
+    }
+
     /// The required previous objective (nil for first step)
     var prerequisite: FTUEObjective? {
         switch self {
@@ -386,6 +439,44 @@ final class TutorialManager {
     private var ftueDismissedKey: String {
         ftueCharacterId.map { "\(AppConstants.udFTUEDismissed).\($0)" } ?? AppConstants.udFTUEDismissed
     }
+    private var ftueSealsSeenKey: String {
+        ftueCharacterId.map { "ftueSealsSeen.\($0)" } ?? "ftueSealsSeen"
+    }
+
+    /// Seals the Gate of Trials has already shown breaking. When fewer than
+    /// the completed objectives, the next visit plays the break.
+    private(set) var ftueSealsSeen: Int = 0
+    /// Whether the gate finale (all three seals) has been shown.
+    private(set) var ftueFinaleSeen: Bool = false
+
+    /// A seal broke since the gate was last shown (finale included).
+    var ftueSealBreakPending: Bool {
+        guard ftueCharacterId != nil else { return false }
+        if isFTUEComplete { return !ftueFinaleSeen && !ftueDismissed }
+        return !ftueDismissed && ftueCompletedCount > ftueSealsSeen
+    }
+
+    func markSealsSeen() {
+        ftueSealsSeen = ftueCompletedCount
+        defaults.set(ftueSealsSeen, forKey: ftueSealsSeenKey)
+        if isFTUEComplete {
+            ftueFinaleSeen = true
+            defaults.set(true, forKey: ftueSealsSeenKey + ".finale")
+        }
+    }
+
+    private func loadSealsSeen() {
+        if defaults.object(forKey: ftueSealsSeenKey) != nil {
+            ftueSealsSeen = defaults.integer(forKey: ftueSealsSeenKey)
+            ftueFinaleSeen = defaults.bool(forKey: ftueSealsSeenKey + ".finale")
+        } else {
+            // First time with the gate: don't replay seals broken before it existed.
+            ftueSealsSeen = ftueCompletedCount
+            ftueFinaleSeen = isFTUEComplete
+            defaults.set(ftueSealsSeen, forKey: ftueSealsSeenKey)
+            defaults.set(ftueFinaleSeen, forKey: ftueSealsSeenKey + ".finale")
+        }
+    }
 
     /// Switch FTUE progress to this hero. A hero from before per-hero FTUE
     /// (has fought, no saved key) carries the old device-wide progress; a
@@ -396,6 +487,7 @@ final class TutorialManager {
         if let saved = defaults.stringArray(forKey: ftueDoneKey) {
             ftueCompleted = Set(saved)
             ftueDismissed = defaults.bool(forKey: ftueDismissedKey)
+            loadSealsSeen()
             return
         }
         if hasFought {
@@ -406,6 +498,7 @@ final class TutorialManager {
             ftueDismissed = false
         }
         persistFTUE()
+        loadSealsSeen()
     }
 
     /// State of a specific FTUE objective
@@ -466,6 +559,10 @@ final class TutorialManager {
         ftueCompleted.removeAll()
         ftueDismissed = false
         persistFTUE()
+        ftueSealsSeen = 0
+        ftueFinaleSeen = false
+        defaults.set(0, forKey: ftueSealsSeenKey)
+        defaults.set(false, forKey: ftueSealsSeenKey + ".finale")
     }
 
     private func persistFTUE() {
