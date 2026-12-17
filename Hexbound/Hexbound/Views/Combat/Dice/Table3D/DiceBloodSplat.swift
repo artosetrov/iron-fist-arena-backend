@@ -1,0 +1,137 @@
+//
+//  DiceBloodSplat.swift
+//  Hexbound
+//
+//  Blood on the dice table (Art, 2026-12-16/17: "blood should splash onto the
+//  board from the hits"). A hit sprays drops from the struck portrait back
+//  across the board; every drop that lands leaves a stain and the stains stay
+//  until the fight is over. A crit throws more and lands a big splat under the
+//  portrait. Port of the prototype's splatterTexture / bloodSpray.
+//
+//  The splats are drawn once in code — ellipses in three passes (dark edge,
+//  blood, wetter middle) plus a faint wet highlight — into a colour texture
+//  and a grey mask the material uses for opacity.
+//
+
+import RealityKit
+import UIKit
+import simd
+
+@MainActor
+enum DiceBloodSplat {
+    struct Art {
+        let material: PhysicallyBasedMaterial
+    }
+
+    /// Big splats for the landing under the portrait, small ones for drops.
+    static let big: [Art] = [977, 1954, 2931].compactMap { make(seed: UInt32($0), big: true) }
+    static let drops: [Art] = [2452, 3065, 3678, 4291].compactMap { make(seed: UInt32($0), big: false) }
+
+    static let dropMesh = MeshResource.generateSphere(radius: 1)
+    static let stainMesh = MeshResource.generatePlane(width: 1, depth: 1)
+    static let dropMaterial = SimpleMaterial(color: UIColor(red: 0.31, green: 0.02, blue: 0.02, alpha: 1),
+                                             roughness: 0.3, isMetallic: false)
+
+    private static let pixels = 256
+
+    private struct Blot {
+        let x: Double, y: Double, rx: Double, ry: Double, rot: Double
+    }
+
+    /// The prototype's seeded RNG (mulberry32), so the splats match it.
+    private struct Seeded {
+        var state: UInt32
+        mutating func next() -> Double {
+            state &+= 0x6D2B_79F5
+            var t = state
+            t = (t ^ (t >> 15)) &* (t | 1)
+            t ^= t &+ ((t ^ (t >> 7)) &* (t | 61))
+            return Double(t ^ (t >> 14)) / 4_294_967_296
+        }
+    }
+
+    private static func blots(seed: UInt32, big: Bool) -> [Blot] {
+        var rr = Seeded(state: seed)
+        var out: [Blot] = []
+        // The pool: overlapping ellipses, pushed a little against the spray.
+        let core = big ? 14 : 6
+        for i in 0..<core {
+            let a = rr.next() * .pi * 2
+            let d = i == 0 ? 0 : rr.next() * (big ? 34 : 20)
+            let r = (big ? 16 : 14) + rr.next() * (big ? 22 : 16)
+            out.append(Blot(x: cos(a) * d * 1.5 - (big ? 18 : 8), y: sin(a) * d * 0.7,
+                            rx: r * 1.25, ry: r * (0.65 + rr.next() * 0.25), rot: (rr.next() - 0.5) * 0.6))
+        }
+        // Satellites thrown forward (+x is the direction of the spray).
+        let satellites = big ? 26 : 10
+        for _ in 0..<satellites {
+            let a = (rr.next() - 0.5) * .pi * (big ? 1.4 : 1.2)
+            let d = (big ? 62 : 42) + rr.next() * (big ? 56 : 60)
+            let size = 2 + rr.next() * (big ? 8 : 6)
+            out.append(Blot(x: cos(a) * d, y: sin(a) * d, rx: size * (1 + rr.next() * 1.8), ry: size, rot: a))
+        }
+        // A few long streaks.
+        let streaks = big ? 6 : 2
+        for _ in 0..<streaks {
+            let a = (rr.next() - 0.5) * 0.9
+            let d = 46 + rr.next() * 50
+            let size = 3 + rr.next() * 4
+            out.append(Blot(x: cos(a) * d, y: sin(a) * d, rx: size * (3.5 + rr.next() * 3), ry: size, rot: a))
+        }
+        return out
+    }
+
+    private static func render(_ blots: [Blot], background: UIColor, passes: [(pad: Double, color: UIColor)],
+                               highlight: Bool) -> CGImage? {
+        let size = CGSize(width: pixels, height: pixels)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            let g = ctx.cgContext
+            background.setFill()
+            g.fill(CGRect(origin: .zero, size: size))
+            let c = Double(pixels) / 2
+            func ellipse(_ b: Blot, dx: Double = 0, dy: Double = 0, rx: Double, ry: Double, rot: Double) {
+                g.saveGState()
+                g.translateBy(x: c + b.x + dx, y: c + b.y + dy)
+                g.rotate(by: rot)
+                g.fillEllipse(in: CGRect(x: -rx, y: -ry, width: rx * 2, height: ry * 2))
+                g.restoreGState()
+            }
+            for pass in passes {
+                g.setFillColor(pass.color.cgColor)
+                for b in blots {
+                    ellipse(b, rx: max(0.5, b.rx + pass.pad), ry: max(0.5, b.ry + pass.pad), rot: b.rot)
+                }
+            }
+            if highlight {
+                g.setFillColor(UIColor(red: 1, green: 0.88, blue: 0.84, alpha: 0.14).cgColor)
+                for b in blots where b.rx > 14 {
+                    ellipse(b, dx: -b.rx * 0.3, dy: -b.ry * 0.35, rx: b.rx * 0.22, ry: b.ry * 0.12, rot: -0.5)
+                }
+            }
+        }
+        return image.cgImage
+    }
+
+    private static func make(seed: UInt32, big: Bool) -> Art? {
+        let shapes = blots(seed: seed, big: big)
+        let ink = UIColor(red: 0.07, green: 0.004, blue: 0.004, alpha: 1)
+        guard let colorImage = render(shapes, background: ink, passes: [
+            (2.6, ink),
+            (0, UIColor(red: 0.29, green: 0.016, blue: 0.016, alpha: 1)),
+            (-5, UIColor(red: 0.39, green: 0.031, blue: 0.031, alpha: 1)),
+        ], highlight: true),
+              let maskImage = render(shapes, background: .black, passes: [(2.6, .white)], highlight: false),
+              let color = try? TextureResource.generate(from: colorImage, options: .init(semantic: .color)),
+              let mask = try? TextureResource.generate(from: maskImage, options: .init(semantic: .raw))
+        else { return nil }
+        var material = PhysicallyBasedMaterial()
+        material.baseColor = .init(tint: .white, texture: .init(color))
+        material.roughness = .init(floatLiteral: 0.3)
+        material.metallic = .init(floatLiteral: 0)
+        material.blending = .transparent(opacity: .init(scale: 1, texture: .init(mask)))
+        return Art(material: material)
+    }
+}
