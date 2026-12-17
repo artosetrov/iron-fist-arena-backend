@@ -222,11 +222,12 @@ struct DungeonRoomDetailView: View {
     @ViewBuilder
     private var compactHeroWidget: some View {
         if let char = appState.currentCharacter {
-            // The Hub's medallion, same as the city (Art, 2026-12-16);
-            // stamina stays, gold and gems don't matter here.
+            // The Hub's medallion (Art, 2026-12-16) — since #55 every context
+            // draws it, and `.dungeon` adds the HUD fade the hub gets from its
+            // own HUD. Stamina stays; gold and gems don't matter here.
             UnifiedHeroWidget(
                 character: char,
-                context: .hub,
+                context: .dungeon,
                 showCurrencies: false,
                 onTap: { appState.mainPath.append(AppRoute.hero) }
             )
