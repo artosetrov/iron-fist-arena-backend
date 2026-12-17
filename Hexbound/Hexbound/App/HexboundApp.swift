@@ -198,6 +198,18 @@ struct HexboundApp: App {
                     Task { await pushService.askAfterFirstWinIfNeeded() }
                 }
             }
+            .onChange(of: appState.mainPath.count) { _, count in
+                // Back in the city after finishing a trial: open the Gate of
+                // Trials so the player sees the seal break (2026-12-17).
+                guard count == 0, appState.currentScreen == .game,
+                      TutorialManager.shared.ftueSealBreakPending else { return }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(700))
+                    guard appState.mainPath.isEmpty,
+                          TutorialManager.shared.ftueSealBreakPending else { return }
+                    appState.mainPath.append(AppRoute.tutorial)
+                }
+            }
             .onChange(of: appState.currentScreen) { oldScreen, screen in
                 AnalyticsService.shared.track(.screenView, ["screen": .string(String(describing: screen))])
                 if screen == .game {
@@ -229,12 +241,15 @@ struct HexboundApp: App {
         if let hero = appState.currentCharacter {
             tutorial.loadFTUE(characterId: hero.id, hasFought: hero.pvpWins + hero.pvpLosses > 0)
         }
-        guard tutorial.shouldShowFTUE else { return }
+        // A seal that broke (or the finale) is always shown, past the daily limit.
+        let sealPending = tutorial.ftueSealBreakPending
+        guard tutorial.shouldShowFTUE || sealPending else { return }
 
         // QA 2026-12-16: the full-screen tutorial was pushed on every launch.
         // Auto-open it once a day per hero; the Hub quest banner covers the rest.
         let shownKey = "ftueAutoShownDate.\(appState.currentCharacter?.id ?? "none")"
-        if let last = UserDefaults.standard.object(forKey: shownKey) as? Date,
+        if !sealPending,
+           let last = UserDefaults.standard.object(forKey: shownKey) as? Date,
            Calendar.current.isDateInToday(last) {
             return
         }
