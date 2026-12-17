@@ -16,6 +16,9 @@ struct HubView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var showDungeonMap = false
+    /// Height of the HUD (hero medallion + banners). The city map runs under it,
+    /// so floating icons and the dungeon map start below this line.
+    @State private var hudHeight: CGFloat = 0
     @State private var hubHint: NPCHint?
 
     // Parallax + Fade transition state
@@ -183,7 +186,9 @@ struct HubView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        // The city map fills the screen and the HUD floats over it on a
+        // see-through fade (medallion header, 2026-12-16), instead of a solid band.
+        ZStack(alignment: .top) {
             // HUD widgets at top — stays in place during map transition
             VStack(spacing: LayoutConstants.spaceMS) {
                 // Unified Hero Widget (replaces StaminaBarView + HubCharacterCardWrapper)
@@ -215,7 +220,22 @@ struct HubView: View {
                 tutorialQuestBanner
                     .padding(.horizontal, LayoutConstants.screenPadding)
             }
-            .background(DarkFantasyTheme.bgPrimary)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hudHeight = $0 }
+            .background(alignment: .top) {
+                LinearGradient(
+                    stops: [
+                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.72), location: 0),
+                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.5), location: 0.4),
+                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.22), location: 0.72),
+                        .init(color: .clear, location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: hudHeight + LayoutConstants.space2XL)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+            }
             .zIndex(ZLayer.hud)
 
             // Map area — CityMap and DungeonMap with parallax + fade transition
@@ -241,25 +261,11 @@ struct HubView: View {
                         appState.mainPath.append(route)
                     }
                 )
+                .padding(.top, hudHeight)
                 .offset(y: dungeonMapOffset)
                 .opacity(dungeonMapOpacity)
             }
             .clipped()
-            .overlay(alignment: .top) {
-                // Top fade gradient — smooth transition from HUD to map
-                LinearGradient(
-                    colors: [
-                        DarkFantasyTheme.bgPrimary,
-                        DarkFantasyTheme.bgPrimary.opacity(0.7),
-                        DarkFantasyTheme.bgPrimary.opacity(0.3),
-                        Color.clear
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: 40)
-                .allowsHitTesting(false)
-            }
             .overlay(alignment: .topTrailing) {
                 // Floating action icons — stay in place during transition
                 VStack(spacing: LayoutConstants.spaceSM) {
@@ -308,7 +314,7 @@ struct HubView: View {
                     FloatingSoundToggle(size: 50)
                         .accessibilityLabel("Toggle sound")
                 }
-                .padding(.top, LayoutConstants.spaceLG)
+                .padding(.top, hudHeight + LayoutConstants.spaceSM)
                 .padding(.trailing, LayoutConstants.screenPadding)
             }
             .overlay(alignment: .bottom) {
