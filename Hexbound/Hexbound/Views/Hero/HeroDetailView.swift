@@ -335,6 +335,11 @@ struct HeroDetailView: View {
                             equippedItems: equippedItems,
                             onTapPortrait: { appState.mainPath.append(AppRoute.appearanceEditor) },
                             onTapSlot: { item in inventoryVM?.selectItem(item) },
+                            onTapEmptySlot: { slot in
+                                // Weapons tab for the weapon slot, Equipment for the rest.
+                                appState.shopInitialTab = slot == "weapon" ? 1 : 2
+                                appState.mainPath.append(AppRoute.shop)
+                            },
                             portraitInfo: {
                                 CharacterPortraitXPInfo(
                                     experience: char.experience ?? 0,

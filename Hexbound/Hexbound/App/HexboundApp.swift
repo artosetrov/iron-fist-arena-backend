@@ -228,10 +228,19 @@ struct HexboundApp: App {
         let tutorial = TutorialManager.shared
         guard tutorial.shouldShowFTUE else { return }
 
+        // QA 2026-12-16: the full-screen tutorial was pushed on every launch.
+        // Auto-open it once a day per hero; the Hub quest banner covers the rest.
+        let shownKey = "ftueAutoShownDate.\(appState.currentCharacter?.id ?? "none")"
+        if let last = UserDefaults.standard.object(forKey: shownKey) as? Date,
+           Calendar.current.isDateInToday(last) {
+            return
+        }
+
         // Small delay so Hub appears first, then tutorial slides in
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(600))
             guard appState.isAuthenticated else { return }
+            UserDefaults.standard.set(Date(), forKey: shownKey)
             appState.mainPath.append(AppRoute.tutorial)
         }
     }

@@ -70,6 +70,14 @@ struct TutorialView: View {
                     .offset(y: ctaAppeared ? 0 : 16)
             }
         }
+        // QA 2026-12-16: the screen had no way back to the city short of
+        // "Skip Tutorial" (which kills it for good). Back keeps the tutorial.
+        .overlay(alignment: .topLeading) {
+            HubLogoButton()
+                .padding(.leading, LayoutConstants.screenPadding)
+                .padding(.top, LayoutConstants.spaceSM)
+                .accessibilityLabel("Back to the city")
+        }
         .navigationBarHidden(true)
         .onAppear {
             // Auto-scroll to current objective
