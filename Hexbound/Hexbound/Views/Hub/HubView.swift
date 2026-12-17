@@ -16,12 +16,13 @@ struct HubView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var showDungeonMap = false
-    /// Height of the HUD (hero medallion + banners). The city map runs under it,
-    /// so floating icons and the dungeon map start below this line.
+    /// Height of the HUD (hero medallion + banners). The maps run under it,
+    /// so the floating icons start below this line.
     @State private var hudHeight: CGFloat = 0
-    /// Height of the hero header alone. The city map starts halfway down it
-    /// and fades in from there (Art, 2026-12-17: the map began right at the
-    /// header's top edge, a hard line under the status bar).
+    /// Height of the hero header alone. Both maps start halfway down it and
+    /// fade in from there (Art, 2026-12-17: the city map began right at the
+    /// header's top edge, a hard line under the status bar; the dungeon map
+    /// below the HUD).
     @State private var heroHeight: CGFloat = 0
     @State private var hubHint: NPCHint?
 
@@ -213,9 +214,9 @@ struct HubView: View {
 
     var body: some View {
         // The HUD floats over the maps (medallion header, 2026-12-16). The screen
-        // is bgPrimary from the status bar down; the city map starts halfway down
-        // the hero header and fades in from there (2026-12-17), the dungeon map
-        // below the HUD, so no map edge draws a line.
+        // is bgPrimary from the status bar down; both maps start halfway down
+        // the hero header and fade in from there (2026-12-17), so no map edge
+        // draws a line.
         ZStack(alignment: .top) {
             // HUD widgets at top — stays in place during map transition
             VStack(spacing: LayoutConstants.spaceMS) {
@@ -278,7 +279,10 @@ struct HubView: View {
                     }
                 )
                 .overlay(alignment: .top) { sceneTopFade }
-                .padding(.top, hudHeight)
+                // Like the city map: from halfway down the hero header. In the
+                // default layout the dungeons sit at 30–70% of the map's height,
+                // well below the HUD.
+                .padding(.top, heroHeight / 2)
                 .offset(y: dungeonMapOffset)
                 .opacity(dungeonMapOpacity)
             }
