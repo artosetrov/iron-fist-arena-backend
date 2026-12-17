@@ -109,7 +109,7 @@ Always use dual shadows: accent glow + dark depth. Never single flat shadow.
 - **Combat events**: `CombatViewModel.CombatEventType` enum → `CombatDetailView.handleCombatEvent()` for differentiated shake + haptics + crit flash
 - **Modal queue**: `AppState.enqueueModal()` / `.presentNextModal()` / `.dismissXxxModal()` — prevents overlapping modals
 - **Slam overlay pattern**: For dramatic text reveals (VS, BOSS FIGHT), use: `scaleEffect(from→to)` + opacity + dimmed background + `DispatchQueue.main.asyncAfter` phase chain. Always pair with `HapticManager.heavy()`.
-- **Rules**: Haptic = special moments only (never on scroll/passive). No persistent particles (exceptions: `AmbientStormView`, the ambient storm on the title screen, and `GateAmbience` in `TutorialView` — the Gate of Trials backdrop, embers and fog behind the seals; nothing is read through either). No shimmer on prices. Respect `MotionConstants` speed tiers.
+- **Rules**: Haptic = special moments only (never on scroll/passive). No persistent particles (exceptions, where nothing is read through them: `AmbientStormView`, the ambient storm on the title screen; `ForgeBackdropView`, the origin scene behind the Hero Forge; the gate's `GateForgeCard`, its forge embers; `GateAmbience` in `TutorialView`, the Gate of Trials backdrop, embers and fog behind the seals). No shimmer on prices. Respect `MotionConstants` speed tiers.
 
 ## Animation Rules (CRITICAL)
 
