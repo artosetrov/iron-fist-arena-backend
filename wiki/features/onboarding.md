@@ -47,12 +47,14 @@ A new player picks class, appearance, and name in a three-step hero-forging flow
 
 ### Views
 
-- `Hexbound/Hexbound/Views/Auth/OnboardingDetailView.swift` — host wizard and step bar
-- `Hexbound/Hexbound/Views/Auth/ClassSelectionStepView.swift`
-- `Hexbound/Hexbound/Views/Auth/AppearanceStepView.swift`
-- `Hexbound/Hexbound/Views/Auth/NameStepView.swift`
+- `Hexbound/Hexbound/Views/Auth/OnboardingDetailView.swift` — the Forge Stage: step bar, the hero card, one panel per step (Origin → Class → Name)
+- `Hexbound/Hexbound/Views/Auth/ForgeOriginPanel.swift`, `ForgeClassPanel.swift`, `ForgeNamePanel.swift` — the step panels
+- `Hexbound/Hexbound/Views/Auth/ForgeHeroCard.swift` — the hero being forged on the gate deck's painted card (2026-12-17; replaced the round portrait)
+- `Hexbound/Hexbound/Views/Auth/ForgeBackdrop.swift` — `ForgeBackdropView`: the origin's painted scene (`ForgeScenes/forge-scene-<origin>`) with code light, fog, particles, and the class layer around the card
+- `Hexbound/Hexbound/Views/Auth/ForgeChronicler.swift` — `ForgeChroniclerDesk`: the Chronicler checks the name in his ledger (poses `npc-chronicler-check / -yes / -no`)
+- `Hexbound/Hexbound/Views/Auth/CharacterSelectionView.swift` — the gate deck; its last card is the painted `GateForgeCard` (`forge-card-anvil`, forge light and hammer strikes in code)
 - `Hexbound/Hexbound/Views/Auth/OnboardingCinematicView.swift`
-- `Hexbound/Hexbound/Views/Auth/HeroForgeOverlayView.swift`
+- `Hexbound/Hexbound/Views/Auth/HeroForgeOverlayView.swift` — also holds `ForgeCeremonyView` (forging → reveal)
 
 ### ViewModel
 
@@ -80,7 +82,9 @@ A new player picks class, appearance, and name in a three-step hero-forging flow
 
 ## Notable gotchas
 
-- **Step order is fixed.** The wizard is intentionally class → appearance → name; later screens depend on earlier picks.
+- **Step order is fixed.** Origin (race, gender, look) → class → name; later steps depend on earlier picks. The backdrop follows the origin; the class layer appears from the class step on.
+- **The Chronicler reads at least 0.7 s** (`OnboardingViewModel.minNameCheck`) before his verdict, even when the server answers at once; cached answers stay instant. Offered names (`nameSuggestions`) are the typed root with another ending, letters and digits only.
+- **Forge art is rebuilt by a script.** `python3 scripts/forge-scenes/build.py <dir>` turns the approved generations into the `ForgeScenes` and `npc-chronicler-*` imagesets (job ids in the project doc `HERO_FORGE_PROTOTYPE_2026-12-17.md`).
 - **Server owns the final fallback skin.** Client tries to pick a valid skin, but backend still chooses a canonical default if the submitted avatar is missing/invalid.
 - **Name checks are advisory until create.** Availability is preflighted in UI, but the create route still re-checks uniqueness and can return conflict.
 - **Hero forge overlay must live at app root.** Re-embedding it inside the onboarding screen breaks the cross-fade into cinematic/tutorial.

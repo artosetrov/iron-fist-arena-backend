@@ -67,6 +67,12 @@ struct BattleResultConfig {
     var cardFamily: RewardCardFamily = .arena
     var cardTier: RewardCardTier? = nil
     var cardArt: RewardCardArt? = nil
+
+    /// The server hasn't counted the rewards yet (a dice duel's result opens
+    /// while /pvp/match/complete is in flight, latency pass 2026-12-17). The
+    /// reward values are placeholders that keep the panel's layout; the card
+    /// counts the real ones up when this turns false.
+    var rewardsPending: Bool = false
 }
 
 extension BattleResultConfig {

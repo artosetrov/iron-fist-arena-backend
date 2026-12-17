@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame, grantRankFrames } from '@/lib/game/portrait-frames'
-import { getPvpLadderRanges } from '@/lib/game/live-config'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
@@ -12,6 +11,7 @@ import {
   getFirstWinBonusConfig,
   getBattlePassConfig,
   getTrainingXpDRConfig,
+  getPvpLadderRanges,
 } from '@/lib/game/live-config'
 import {
   chaGoldBonus,
@@ -20,6 +20,7 @@ import {
   trainingXpMultiplier,
 } from '@/lib/game/balance'
 import { cacheDeletePrefix } from '@/lib/cache'
+import { afterResponse } from '@/lib/after-response'
 import { applyLevelUp } from '@/lib/game/progression'
 import { track as trackAnalytics } from '@/lib/analytics'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
@@ -180,13 +181,16 @@ export async function POST(req: NextRequest) {
       zoneProfile: true,
       user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
     } as const
-    const attacker = await prisma.character.findUnique({ where: { id: match.player1Id }, select })
+    // Both fighters in one round trip; the checks below keep their order.
+    const [attacker, defender] = await Promise.all([
+      prisma.character.findUnique({ where: { id: match.player1Id }, select }),
+      isPvp && match.player2Id
+        ? prisma.character.findUnique({ where: { id: match.player2Id }, select })
+        : Promise.resolve(null),
+    ])
     if (!attacker) return NextResponse.json({ error: 'Characters missing' }, { status: 404 })
     if (attacker.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-    const defender = isPvp && match.player2Id
-      ? await prisma.character.findUnique({ where: { id: match.player2Id }, select })
-      : null
     if (isPvp && !defender) {
       return NextResponse.json({ error: 'Characters missing' }, { status: 404 })
     }
@@ -620,9 +624,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Match already completed' }, { status: 409 })
     }
 
-    await cacheDeletePrefix('leaderboard:')
-
-    // Side effects (parallel). Fork by opponentType:
+    // Side effects. Fork by opponentType:
     //   - PvP : applyLevelUp(defender), pvp_wins quest, pvp loot, pvp achievements
     //   - bot : same as PvP minus defender level-up (no DB row)
     //   - dungeon_boss : dungeons_complete quest, dungeon_<diff> loot, skip pvp achievements
@@ -647,70 +649,75 @@ export async function POST(req: NextRequest) {
         return fallback
       })
 
-    const [levelUpResult, , , lootItem, durabilityResult] = await Promise.all([
+    // The response carries the attacker's level-up, the loot and the
+    // durability changes, so only those hold it.
+    const [levelUpResult, lootItem, durabilityResult] = await Promise.all([
       afterCommit('level-up', applyLevelUp(prisma, attacker.id), null),
-      isPvp && defender
-        ? afterCommit('defender level-up', applyLevelUp(prisma, defender.id), null)
-        : Promise.resolve(null),
-      afterCommit('progress', (async () => {
-        await Promise.all([
-          attackerWon ? updateDailyQuestProgress(prisma, attacker.id, questKey) : Promise.resolve(),
-          attackerWon && !isDungeonBoss ? updateWeeklyChallengeProgress(prisma, attacker.id, 'pvp_wins') : Promise.resolve(),
-          attackerWon && isDungeonBoss ? updateWeeklyChallengeProgress(prisma, attacker.id, 'dungeons_complete') : Promise.resolve(),
-          awardBattlePassXp(prisma, attacker.id, bpXpGrant),
-        ])
-      })(), undefined),
       lootKey
         ? afterCommit('loot', rollAndPersistLoot(prisma, attacker.id, attacker.level, lootKey, attacker.luk), null)
         : Promise.resolve(null),
       afterCommit('durability', degradeEquipment(prisma, attacker.id), { degraded: [], anyBroken: false }),
-      (async () => {
-        try {
-          // PvP / bot achievements track pvp_wins + rank tiers. Dungeons have
-          // their own achievement set which lives in /api/dungeons/*; skip
-          // pvp_* here to avoid mis-attributing floor clears as PvP wins.
-          if (isDungeonBoss) return
-          const updates: { key: string; increment: number; absolute?: boolean }[] = []
-          if (attackerWon) {
-            const newStreak = attacker.pvpWinStreak + 1
-            updates.push(
-              { key: 'pvp_first_blood', increment: 1 },
-              { key: 'pvp_wins_10', increment: 1 },
-              { key: 'pvp_wins_50', increment: 1 },
-              { key: 'pvp_wins_100', increment: 1 },
-              { key: 'pvp_wins_500', increment: 1 },
-              { key: 'pvp_streak_5', increment: newStreak, absolute: true },
-              { key: 'pvp_streak_10', increment: newStreak, absolute: true },
-            )
-          }
-          updates.push(
-            { key: 'rank_silver', increment: attackerNewRating, absolute: true },
-            { key: 'rank_gold', increment: attackerNewRating, absolute: true },
-            { key: 'rank_diamond', increment: attackerNewRating, absolute: true },
-            { key: 'rank_grandmaster', increment: attackerNewRating, absolute: true },
-          )
-          await updateMultipleAchievements(prisma, attacker.id, updates)
-        } catch (e) {
-          console.error('Achievement tracking (match/complete):', e)
-        }
-      })(),
     ])
 
-    // Arena rank frames: a climb into Gold / Diamond / Grandmaster pays the
-    // tier's portrait frame. Post-commit and best-effort — /game/init and the
-    // frame list catch up on anything missed here.
-    if (attackerNewRating > attacker.pvpRating) {
-      try {
-        await grantRankFrames(prisma, attacker.userId, attackerNewRating, await getPvpLadderRanges())
-      } catch (e) {
-        console.error('Rank frame grant (match/complete):', e)
+    // PvP / bot achievements track pvp_wins + rank tiers. Dungeons have
+    // their own achievement set which lives in /api/dungeons/*; skip
+    // pvp_* here to avoid mis-attributing floor clears as PvP wins.
+    const achievementUpdates: { key: string; increment: number; absolute?: boolean }[] = []
+    if (!isDungeonBoss) {
+      if (attackerWon) {
+        const newStreak = attacker.pvpWinStreak + 1
+        achievementUpdates.push(
+          { key: 'pvp_first_blood', increment: 1 },
+          { key: 'pvp_wins_10', increment: 1 },
+          { key: 'pvp_wins_50', increment: 1 },
+          { key: 'pvp_wins_100', increment: 1 },
+          { key: 'pvp_wins_500', increment: 1 },
+          { key: 'pvp_streak_5', increment: newStreak, absolute: true },
+          { key: 'pvp_streak_10', increment: newStreak, absolute: true },
+        )
       }
+      achievementUpdates.push(
+        { key: 'rank_silver', increment: attackerNewRating, absolute: true },
+        { key: 'rank_gold', increment: attackerNewRating, absolute: true },
+        { key: 'rank_diamond', increment: attackerNewRating, absolute: true },
+        { key: 'rank_grandmaster', increment: attackerNewRating, absolute: true },
+      )
     }
 
-    // Guild challenges: pvp_wins only credits actual player-vs-player wins.
-    // Bot/dungeon fights still count toward gold_earned.
-    if (attackerWon && isPvp) incrementGuildChallenge(prisma, 'pvp_wins', 1).catch(() => {})
-    if (goldReward > 0) incrementGuildChallenge(prisma, 'gold_earned', goldReward).catch(() => {})
+    // Nothing on the result screen waits for these, so they run after the
+    // response has gone out (latency pass 2026-12-17: they held the result
+    // screen for 20+ queries). Each one fails on its own, logged.
+    afterResponse(`pvp match/complete ${match.id}`, () => Promise.all([
+      afterCommit('leaderboard cache', cacheDeletePrefix('leaderboard:'), undefined),
+      isPvp && defender
+        ? afterCommit('defender level-up', applyLevelUp(prisma, defender.id), null)
+        : Promise.resolve(null),
+      attackerWon
+        ? afterCommit('daily quest', updateDailyQuestProgress(prisma, attacker.id, questKey), undefined)
+        : Promise.resolve(),
+      attackerWon
+        ? afterCommit('weekly challenge', updateWeeklyChallengeProgress(prisma, attacker.id, isDungeonBoss ? 'dungeons_complete' : 'pvp_wins'), undefined)
+        : Promise.resolve(),
+      afterCommit('battle pass', awardBattlePassXp(prisma, attacker.id, bpXpGrant), undefined),
+      achievementUpdates.length > 0
+        ? afterCommit('achievements', updateMultipleAchievements(prisma, attacker.id, achievementUpdates), undefined)
+        : Promise.resolve(),
+      // Guild challenges: pvp_wins only credits actual player-vs-player wins.
+      // Bot/dungeon fights still count toward gold_earned.
+      attackerWon && isPvp
+        ? afterCommit('guild pvp_wins', incrementGuildChallenge(prisma, 'pvp_wins', 1), undefined)
+        : Promise.resolve(),
+      goldReward > 0
+        ? afterCommit('guild gold_earned', incrementGuildChallenge(prisma, 'gold_earned', goldReward), undefined)
+        : Promise.resolve(),
+      // Arena rank frames: a climb into Gold / Diamond / Grandmaster pays the
+      // tier's portrait frame. Best-effort: /game/init and the frame list
+      // catch up on anything missed here.
+      attackerNewRating > attacker.pvpRating
+        ? afterCommit('rank frames', getPvpLadderRanges()
+            .then((ranges) => grantRankFrames(prisma, attacker.userId, attackerNewRating, ranges)), [] as string[])
+        : Promise.resolve([] as string[]),
+    ]))
 
     const loot: LootResponseItem[] = []
     if (lootItem) loot.push(lootItem)

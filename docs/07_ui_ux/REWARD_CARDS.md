@@ -67,6 +67,7 @@ around them the arena victory card read as "one mush" (Art). Canvas: "Victory ca
 - **Colours.** Gold `goldBright`, gems `purple`, XP `xpRing`, rating `success` / `danger`.
   Panel `spoilsPanelFill` with a 1 px gold hairline; no corner brackets inside a card.
 - The battle card shows no balance line: it is about what the fight paid.
+- **Rewards still being counted** (`BattleResultConfig.rewardsPending`, 2026-12-17). A dice duel's result can open before `/pvp/match/complete` answers. The panel is then laid out with placeholder amounts (hidden) and the level bar, and "Counting the spoils…" shimmers over it. The real amounts count up when the answer lands, through the same ceremony step (`runRewardsPhase`). The buttons wait at most `rewardsPendingButtonsDelay` (4 s).
 - Other rewards (items, stat points) stay one line each (`RewardCardRow`), under the panel.
 
 ## Stars

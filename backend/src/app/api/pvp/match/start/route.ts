@@ -100,12 +100,16 @@ export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  if (!(await rateLimit(`pvp-match-start:${user.id}`, 10, 60_000))) {
+  // Rate limit and kill switch (admin → Feature Flags → pvp_enabled) are read
+  // together; the answers are checked in the old order.
+  const [withinLimit, pvpOn] = await Promise.all([
+    rateLimit(`pvp-match-start:${user.id}`, 10, 60_000),
+    isKillSwitchOn('pvp_enabled', user.id),
+  ])
+  if (!withinLimit) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
-
-  // Kill switch (admin → Feature Flags → pvp_enabled).
-  if (!(await isKillSwitchOn('pvp_enabled', user.id))) {
+  if (!pvpOn) {
     return NextResponse.json(
       { error: 'The Arena is closed for maintenance. Please try again soon.', code: 'PVP_DISABLED' },
       { status: 503 },
@@ -278,12 +282,17 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Combat config, both fighters' stats and the dice config are independent.
-    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG] = await Promise.all([
+    // Combat config, both fighters' stats, the dice config and the players'
+    // dice loadouts are independent of each other.
+    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO] = await Promise.all([
       initCombatConfig(),
       loadCombatCharacter(attacker.id),
       opponentType === 'pvp' && defender ? loadCombatCharacter(defender.id) : Promise.resolve(null),
       getDiceConfig(),
+      loadDiceLoadout(attacker.id, attacker.class, attacker.level),
+      opponentType === 'pvp' && defender
+        ? loadDiceLoadout(defender.id, defender.class, defender.level)
+        : Promise.resolve(null),
     ])
     let attackerStats = loadedAttackerStats
     // Rush: buffs + artifacts change the hero's stats, and HP% carries over.
@@ -313,16 +322,14 @@ export async function POST(req: NextRequest) {
     // and per-strike hit at match start; the whole duel then runs on this
     // state. Active slots / consumables don't exist in dice combat.
     const matchId = randomUUID()
-    const [hitP, hitO, loadoutP, loadoutO] = await Promise.all([
+    const [hitP, hitO] = await Promise.all([
       diceHitProfile(attackerStats, defenderStats),
       diceHitProfile(defenderStats, attackerStats),
-      loadDiceLoadout(attacker.id, attacker.class, attacker.level),
-      opponentType === 'pvp' && defender
-        ? loadDiceLoadout(defender.id, defender.class, defender.level)
-        : opponentType === 'bot'
-          ? Promise.resolve(botDiceLoadout(opponent_id, defenderStats.class, defenderStats.level))
-          : Promise.resolve(emptyLoadout()),
     ])
+    const loadoutO = playerLoadoutO
+      ?? (opponentType === 'bot'
+        ? botDiceLoadout(opponent_id, defenderStats.class, defenderStats.level)
+        : emptyLoadout())
     const diceState = createDiceState(
       {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,

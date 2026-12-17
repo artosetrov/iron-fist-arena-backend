@@ -110,10 +110,18 @@ struct DiceBattleView: View {
                     .padding(.vertical, LayoutConstants.spaceSM)
                 }
 
-                if case .intro = vm.phase, !vm.awaitingThrow {
+                // Only while the first answer is overdue: the fight opens on the
+                // VS slam and dice the player can already pick up.
+                if vm.showsConnecting {
                     ConnectingPillStrip(label: "Connecting · rolling the dice")
                         .padding(.top, LayoutConstants.spaceMD)
                         .transition(.opacity)
+                        .allowsHitTesting(false)
+                }
+
+                if vm.versusBeat {
+                    DiceVersusSlam { vm.versusBeat = false }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .allowsHitTesting(false)
                 }
 

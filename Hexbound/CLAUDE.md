@@ -109,7 +109,7 @@ Always use dual shadows: accent glow + dark depth. Never single flat shadow.
 - **Combat events**: `CombatViewModel.CombatEventType` enum → `CombatDetailView.handleCombatEvent()` for differentiated shake + haptics + crit flash
 - **Modal queue**: `AppState.enqueueModal()` / `.presentNextModal()` / `.dismissXxxModal()` — prevents overlapping modals
 - **Slam overlay pattern**: For dramatic text reveals (VS, BOSS FIGHT), use: `scaleEffect(from→to)` + opacity + dimmed background + `DispatchQueue.main.asyncAfter` phase chain. Always pair with `HapticManager.heavy()`.
-- **Rules**: Haptic = special moments only (never on scroll/passive). No persistent particles (exceptions: `AmbientStormView`, the ambient storm on the title screen, and `GateAmbience` in `TutorialView` — the Gate of Trials backdrop, embers and fog behind the seals; nothing is read through either). No shimmer on prices. Respect `MotionConstants` speed tiers.
+- **Rules**: Haptic = special moments only (never on scroll/passive). No persistent particles (exceptions, where nothing is read through them: `AmbientStormView`, the ambient storm on the title screen; `ForgeBackdropView`, the origin scene behind the Hero Forge; the gate's `GateForgeCard`, its forge embers; `GateAmbience` in `TutorialView`, the Gate of Trials backdrop, embers and fog behind the seals). No shimmer on prices. Respect `MotionConstants` speed tiers.
 
 ## Animation Rules (CRITICAL)
 
@@ -251,7 +251,7 @@ Signature: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:
 ## Screen Layouts
 
 ### Arena
-Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen, not a ScrollView: quest banner + rating strip, then `ArenaOpponentDeck` — a swipe deck of every opponent the server sent (painted `HeroCardTier` frame by the opponent's level, glow + badge by difficulty, win chance from `ArenaOdds`), `ArenaDeckPager`, and a bottom bar STATS + FIGHT. FIGHT attacks the middle card (`vm.deckOpponent`). STATS or a tap on the middle card slides up `ArenaVersusPanel` (no separate comparison sheet). Refresh = trailing toolbar button, fetches a fresh set. REVENGE / HISTORY keep the ScrollView with the hero widget.
+Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen, not a ScrollView: one airy header row `ArenaRankMedallion` (painted tier crest `ArenaCrests/arena-crest-<tierKey>` in a progress ring, rating, rank + points to next, quest as `ActiveQuestBanner(style: .seal)`, win-streak flame; tap → leaderboard; no panel behind it), then `ArenaOpponentDeck` — a swipe deck of every opponent the server sent (painted `HeroCardTier` frame by the opponent's level, glow + badge by difficulty, win chance from `ArenaOdds`), `ArenaDeckPager`, and at the bottom a light HP row (`arenaReadiness`, no capsule) over the STATS + FIGHT bar. FIGHT attacks the middle card (`vm.deckOpponent`). STATS or a tap on the middle card slides up `ArenaVersusPanel` (no separate comparison sheet). Refresh = trailing toolbar button, fetches a fresh set. REVENGE / HISTORY keep the ScrollView with the hero widget.
 
 ### Guild Hall (Social Hub)
 3 tabs: ALLIES / SCROLLS / DUELS. Route: `AppRoute.guildHall`.
@@ -339,7 +339,7 @@ Known mappings (add to this list when new ones are found):
 - Temporary placeholders explicitly marked `// TODO: replace with asset`
 - Dev/admin screens (ScreenCatalogView, DevPanel)
 
-**Content glyphs go through `GameGlyph`** (`Theme/GameIcon.swift`), not `Image(systemName:)`. `GameGlyph("bolt.fill")` draws the painted asset from `GameIcon.painted` when there is one and the SF Symbol otherwise; size it with `.font(...)` like a symbol, or `.resizable()` + a frame. Add new symbol → asset pairs to `GameIcon.painted`. Where one symbol means two things, pass the semantic name instead: `GameIcon.stamina` (not `bolt.fill`), `GameIcon.poison`, `GameIcon.shard`. Rank badges (`PvPRank.icon`) stay system glyphs: they tell tiers apart by tint, which painted art ignores.
+**Content glyphs go through `GameGlyph`** (`Theme/GameIcon.swift`), not `Image(systemName:)`. `GameGlyph("bolt.fill")` draws the painted asset from `GameIcon.painted` when there is one and the SF Symbol otherwise; size it with `.font(...)` like a symbol, or `.resizable()` + a frame. Add new symbol → asset pairs to `GameIcon.painted`. Where one symbol means two things, pass the semantic name instead: `GameIcon.stamina` (not `bolt.fill`), `GameIcon.poison`, `GameIcon.shard`. Rank badges (`PvPRank.icon`) stay system glyphs: they tell tiers apart by tint, which painted art ignores. Exception: the arena header crest — one painted crest per tier, each in its own metal (`arena-crest-*`, made by recolouring the gold master; a new server tier falls back to the glyph).
 
 **Before using `Image(systemName:)` in new code** — check `Hexbound/Resources/Assets.xcassets/` for a matching asset first. If it exists, use it. If it doesn't and the icon is player-facing, flag it for an asset add rather than silently shipping an SF Symbol.
 
