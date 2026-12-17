@@ -7,8 +7,9 @@ import SwiftUI
 /// shield under it, a red dot for unspent stat points; name + blood-red HP bar
 /// beside it (HP numbers only when wounded); gold / gems / stamina as chips on
 /// the right (gems on hub and hero only, as before). Near a level-up (≥90% XP)
-/// the ring glows. No card: on the hub the HUD's own fade sits behind it, in the
-/// other contexts the widget draws the same `DarkFantasyTheme.hudFade` itself.
+/// the ring glows. No card: on the hub it sits on the screen's `bgPrimary`, the
+/// city map fading in from halfway down it (`HubView`); in the other contexts
+/// the widget draws `DarkFantasyTheme.hudFade` behind itself.
 @MainActor
 struct UnifiedHeroWidget: View {
     let character: Character
@@ -41,7 +42,7 @@ struct UnifiedHeroWidget: View {
 
     var body: some View {
         if context == .hub {
-            // HubView draws the fade behind the whole HUD.
+            // HubView: bgPrimary behind it, the city map fading in from its middle.
             hubMedallionLayout
         } else {
             hubMedallionLayout

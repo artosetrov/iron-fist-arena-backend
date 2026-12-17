@@ -272,7 +272,7 @@ The dungeon map is **embedded inside HubView**, not presented as a fullScreenCov
 - **DungeonMapView** — inside its own `NavigationStack(path: $dungeonPath)`, visible when `showDungeonMap == true`
 - **Bottom button** — toggles between ADVENTURES ↔ CASTLE, triggers `withAnimation(.easeInOut(duration: 0.45))` crossfade
 - **HUD stays in place** — hero widget, floating icons, and bottom button don't move during transition
-- **Top fade gradient** — 40pt `LinearGradient` from `bgPrimary` to clear, overlaid on map area
+- **Map top edge** — the screen is `bgPrimary` from the status bar down; the city map starts halfway down the hero header (`heroHeight / 2`), the dungeon map below the HUD (`hudHeight`). Each map's top edge fades in: `DarkFantasyTheme.sceneTopFade` (bgPrimary → clear, smoothstep) over `LayoutConstants.hubSceneFade` (64pt), an overlay, not a mask (the animated city map stays out of an offscreen pass). No `hudFade` on the hub.
 - **Dungeon navigation** — tapping a building pushes `DungeonRoomDetailView` inside `dungeonPath` NavigationStack. Back from room returns to dungeon map.
 - **`DungeonMapCoverView` is DELETED** — do NOT recreate or use fullScreenCover for the dungeon map
 - **`MainRouterView.destination(for:)`** — static method for routing AppRoute → View. Used by both `mainPath` and `dungeonPath` NavigationStacks.

@@ -200,6 +200,9 @@ enum LayoutConstants {
     static let medallionHpBarMaxWidth: CGFloat = 170
     static let medallionChipHeight: CGFloat = 30           // Gold / gems / stamina chips
     static let medallionChipIcon: CGFloat = 20
+    /// Hub: how far the maps fade in from their top edge (`DarkFantasyTheme.sceneTopFade`).
+    /// The city map starts halfway down the hero header.
+    static let hubSceneFade: CGFloat = 64
 
     // MARK: - NPC Guide Widget
 
