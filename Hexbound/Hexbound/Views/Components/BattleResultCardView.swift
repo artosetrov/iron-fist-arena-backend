@@ -64,6 +64,11 @@ struct BattleResultCardView: View {
     // Victory stars
     @State var revealedStars: Int = 0
 
+    // The rewards phase (`runRewardsPhase`): due at its moment in the
+    // ceremony, started once — later if the server is still counting.
+    @State var rewardsDue = false
+    @State var rewardsStarted = false
+
     // Combat log section (collapsed by default)
     @State var showCombatLog: Bool = false
 
@@ -141,6 +146,13 @@ struct BattleResultCardView: View {
         }
         .onAppear {
             runAnimationSequence()
+        }
+        // A dice duel's rewards can land before or after their moment.
+        .onChange(of: rewardsDue) { _, due in
+            if due, !config.rewardsPending { runRewardsPhase() }
+        }
+        .onChange(of: config.rewardsPending) { _, pending in
+            if !pending, rewardsDue { runRewardsPhase() }
         }
     }
 

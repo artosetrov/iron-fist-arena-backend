@@ -78,6 +78,15 @@ final class AppState {
     /// `ArenaViewModel.applyResolveToCharacter` credits before the push. The
     /// result screen credits it optimistically and clears the flag.
     @ObservationIgnored var combatRewardsNeedCredit = false
+    /// A dice fight whose `/pvp/match/complete` is still in flight. The result
+    /// screen opens right after the killing blow on a provisional `combatResult`
+    /// and fills the rewards in when the answer lands (latency pass 2026-12-17).
+    var combatSettlingMatchId: String?
+    /// The result on screen is that provisional one: the rewards are pending.
+    var combatSettling: Bool {
+        guard let id = combatSettlingMatchId else { return false }
+        return combatResult?.matchId == id
+    }
     var pendingLoot: [PendingLootItem] = []
     /// Fights finished since the session summary was last shown. The summary
     /// is on-demand; it opens by itself only when the player leaves combat

@@ -108,6 +108,14 @@ final class DiceBattleViewModel {
 
     /// The dice wait in the tray for the player's throw (3D table only).
     var awaitingThrow = false
+    /// The VS slam over the table at the opening (arena fights).
+    var versusBeat = false
+    /// /match/start has been silent for a beat: the Connecting pill shows.
+    private(set) var slowStart = false
+    /// The player landed at least one crit (the result screen's crit star).
+    private var playerLandedCrit = false
+    /// `startMatch` ran (onAppear can fire twice).
+    private var started = false
     /// The defender's table — the mat under the 3D dice.
     var tableMat: DiceTableMat
     /// The room around the mat — the tabletop under the 3D table.
@@ -259,8 +267,35 @@ final class DiceBattleViewModel {
     // MARK: - Lifecycle
 
     func startMatch() {
-        guard case .intro = phase else { return }
+        guard case .intro = phase, !started else { return }
+        started = true
+        // The fight opens at once (latency pass 2026-12-17): VS slams in, the
+        // dice can be picked up, and /match/start runs underneath. The pill
+        // only shows if the server is still silent after a beat.
+        if opponentType == .pvp || opponentType == .bot { versusBeat = true }
+        SFXManager.shared.play(.battleStart)
+        armTableEarly()
         flowTask = Task { [weak self] in await self?.performStart() }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1.2))
+            guard let self, case .intro = self.phase, self.match == nil else { return }
+            self.slowStart = true
+        }
+    }
+
+    /// Round 1's dice can be picked up and shaken while /match/start is in
+    /// flight (`DiceTableScene.armEarly`); a flick waits in the hand for the roll.
+    private func armTableEarly() {
+        guard case .intro = phase, match == nil, !autoMode, let table else { return }
+        table.armEarly()
+        awaitingThrow = true
+        hint = Self.throwHint
+    }
+
+    /// The thin "Connecting" pill: only while the first answer is overdue.
+    var showsConnecting: Bool {
+        guard case .intro = phase else { return false }
+        return match == nil && slowStart
     }
 
     func cancel() {
@@ -292,7 +327,6 @@ final class DiceBattleViewModel {
             // The match id seeds the dice skins: redraw before the first throw,
             // so the dice waiting in the trays already wear this match's look.
             table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
-            SFXManager.shared.play(.battleStart)
             await rollIn(dice.roll)
             beginDecide()
         } catch let APIError.clientError(status, _, _) where status == 404 {
@@ -352,11 +386,10 @@ final class DiceBattleViewModel {
         tumbling = []
         table.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
         awaitingThrow = true
-        let throwHint = "Hold your dice, shake them and flick them up the table."
-        hint = autoMode ? "" : throwHint
+        hint = autoMode ? "" : Self.throwHint
         await table.throwRound(roll: roll, auto: autoMode)
         awaitingThrow = false
-        if hint == throwHint { hint = "" }
+        if hint == Self.throwHint { hint = "" }
         if Task.isCancelled { return }
         if let m = match, m.omen {
             HapticManager.heavy()
@@ -364,7 +397,12 @@ final class DiceBattleViewModel {
         }
     }
 
-    func attachTable(_ scene: DiceTableScene) { table = scene }
+    static let throwHint = "Hold your dice, shake them and flick them up the table."
+
+    func attachTable(_ scene: DiceTableScene) {
+        table = scene
+        armTableEarly()
+    }
 
     func detachTable(_ scene: DiceTableScene) {
         if table === scene { table = nil }
@@ -674,6 +712,7 @@ final class DiceBattleViewModel {
                 try? await Task.sleep(for: .seconds(0.4 * sm))
 
             case "strike":
+                if e.from == "p", e.out == "crit" { playerLandedCrit = true }
                 await animateStrike(e, sm: sm)
 
             case "rune":
@@ -936,7 +975,25 @@ final class DiceBattleViewModel {
             return
         }
 
-        async let completion = completeMatch()
+        // Arena fights open the result screen right after the KO beat and the
+        // rewards land on it (latency pass 2026-12-17). The settlement runs on
+        // its own task: leaving this screen must not cancel it.
+        if settlesInBackground {
+            let provisional = provisionalCombatData(won: won, winnerId: winnerId)
+            appState.pendingLoot = []
+            appState.combatRewardsNeedCredit = false
+            appState.combatSettlingMatchId = matchId
+            appState.combatResult = provisional
+            appState.combatData = provisional
+            let state = appState
+            let id = matchId
+            Task { @MainActor in await Self.settle(matchId: id, appState: state) }
+            try? await Task.sleep(for: endingCard)
+            phase = .finished(winnerId: won ? attackerCharacterId : defenderCharacterId)
+            return
+        }
+
+        async let completion = Self.completeMatch(matchId: matchId)
         try? await Task.sleep(for: endingCard)
         phase = .completing
         let outcome = await completion
@@ -953,7 +1010,100 @@ final class DiceBattleViewModel {
         }
     }
 
-    private func completeMatch() async -> Result<CombatData, Error> {
+    /// Arena fights (pvp / bot) settle behind the result screen.
+    var settlesInBackground: Bool { opponentType == .pvp || opponentType == .bot }
+
+    /// The result as the duel showed it, for the result screen to open on
+    /// while `/pvp/match/complete` is in flight: who won and the final HP.
+    /// Gold, XP, rating and loot stay nil until the server answers. The log
+    /// is one line per side, so the stars and the near-miss line read the
+    /// same totals the server's log will give.
+    private func provisionalCombatData(won: Bool, winnerId: String?) -> CombatData {
+        let me = attackerProfile
+        let rival = defenderProfile
+        let player = CombatFighter(
+            id: attackerCharacterId, characterName: me?.name ?? appState.currentCharacter?.characterName ?? "Hero",
+            characterClass: me?.characterClass ?? appState.currentCharacter?.characterClass ?? .warrior,
+            origin: appState.currentCharacter?.origin, level: me?.level ?? appState.currentCharacter?.level ?? 1,
+            maxHp: playerMaxHp, currentHp: playerHp, avatar: me?.avatar ?? appState.currentCharacter?.avatar)
+        let enemy = CombatFighter(
+            id: defenderCharacterId, characterName: rival?.name ?? enemyName,
+            characterClass: rival?.characterClass ?? .warrior, origin: nil, level: rival?.level ?? 1,
+            maxHp: enemyMaxHp, currentHp: enemyHp, avatar: rival?.avatar)
+        func line(_ attacker: String, _ damage: Int, crit: Bool) -> CombatLog {
+            CombatLog(attackerId: attacker, action: "attack", targetZone: nil, defendZone: nil,
+                      damage: max(0, damage), isCrit: crit, isMiss: false, isDodge: false, isBlocked: false,
+                      statusApplied: nil, heal: nil, damageType: nil, skillUsed: nil)
+        }
+        let result = CombatResultInfo(
+            isWin: won, winnerId: winnerId ?? (won ? attackerCharacterId : defenderCharacterId),
+            goldReward: nil, xpReward: nil, turnsTaken: nil, ratingChange: nil,
+            ratingBefore: nil, ratingAfter: nil, tierChange: nil, firstWinBonus: nil,
+            leveledUp: nil, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil)
+        return CombatData(
+            player: player, enemy: enemy,
+            combatLog: [line(attackerCharacterId, enemyMaxHp - enemyHp, crit: playerLandedCrit),
+                        line(defenderCharacterId, playerMaxHp - playerHp, crit: false)],
+            result: result, source: opponentType == .bot ? "bot" : "pvp", matchId: matchId)
+    }
+
+    /// Settles a finished arena duel and hands the real result to the result
+    /// screen. `completeMatch` already retries a dropped connection; past
+    /// that, the screen keeps the provisional result and a toast offers a retry
+    /// (an unsettled duel would be forfeited at the next start).
+    static func settle(matchId: String, appState: AppState) async {
+        let outcome = await completeMatch(matchId: matchId)
+        let stillWaiting = appState.combatSettling && appState.combatResult?.matchId == matchId
+        if appState.combatSettlingMatchId == matchId { appState.combatSettlingMatchId = nil }
+
+        switch outcome {
+        case .success(let data):
+            guard stillWaiting else {
+                // The player left the result screen first: the reward is on
+                // the server, a reload puts it on the hero.
+                await CharacterService(appState: appState).loadCharacter()
+                return
+            }
+            appState.pendingLoot = (data.loot ?? []).map { PendingLootItem($0) }
+            appState.combatRewardsNeedCredit = true
+            appState.combatResult = data
+            appState.combatData = data
+        case .failure(let error):
+            await settlementFailed(matchId: matchId, error: error, appState: appState)
+        }
+    }
+
+    /// The settlement didn't go through: say so and offer a retry. A retry
+    /// that lands later reports the reward in a toast and reloads the hero
+    /// (the result screen has moved on by then).
+    private static func settlementFailed(matchId: String, error: Error, appState: AppState) async {
+        if case APIError.clientError(let status, _, _) = error, status == 409 {
+            // Settled already: an earlier answer got lost on the way back.
+            await CharacterService(appState: appState).loadCharacter()
+            return
+        }
+        appState.showToast(
+            "Couldn't settle the fight",
+            subtitle: (error as? APIError)?.errorDescription ?? "",
+            type: .error,
+            actionLabel: "Retry",
+            action: {
+                Task { @MainActor in
+                    switch await completeMatch(matchId: matchId) {
+                    case .success(let data):
+                        await CharacterService(appState: appState).loadCharacter()
+                        let gold = data.result.goldReward ?? 0
+                        let xp = data.result.xpReward ?? 0
+                        appState.showToast("Fight settled", subtitle: "+\(gold) gold · +\(xp) XP", type: .reward)
+                    case .failure(let again):
+                        await settlementFailed(matchId: matchId, error: again, appState: appState)
+                    }
+                }
+            }
+        )
+    }
+
+    private static func completeMatch(matchId: String) async -> Result<CombatData, Error> {
         let request = InteractiveMatchCompleteRequest(matchId: matchId)
         do {
             // Rewards are settled here: retry a dropped connection.
