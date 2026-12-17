@@ -287,9 +287,11 @@ struct CharacterSelectionView: View {
                 .tracking(4)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 8, y: 2)
-            Text("Swipe to choose who walks through")
+            Text(isForgeCardSelected ? "Another race, another class." : "Swipe to choose who walks through")
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .contentTransition(.opacity)
+                .animation(MotionConstants.snappy, value: isForgeCardSelected)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -844,43 +846,192 @@ enum HeroCardTier: Int {
 
 // MARK: - Forge card
 
-/// The last card of the deck: forge another hero.
+/// The last card of the deck: forge another hero. Painted like the hero cards
+/// (2026-12-17, Art: "пустую карточку героя нужно сделать кастом как и другие
+/// карточки персонажей, а не шаблонный элемент"): the oak-and-iron frame of a
+/// level-1 hero, and in its window an anvil before the hooded shape of a hero not
+/// yet forged (`ForgeScenes/forge-card-anvil`). The forge light, the embers and a
+/// hammer strike every few seconds are code (`GateForgeLife`). Still with Reduce
+/// Motion; stops off screen.
 struct GateForgeCard: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var start = Date()
+    @State private var isVisible = false
+
     var body: some View {
-        VStack(spacing: LayoutConstants.spaceMD) {
-            Image(systemName: "plus")
-                .font(DarkFantasyTheme.iconCinematic)
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .frame(width: 96, height: 96)
-                .overlay(
-                    Circle().strokeBorder(DarkFantasyTheme.goldDim, style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
-                )
-                .shadow(color: DarkFantasyTheme.goldGlow, radius: 12)
-            Text("FORGE A NEW HERO")
-                .font(DarkFantasyTheme.section)
-                .tracking(3)
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, LayoutConstants.spaceSM)
-            Text("Another race, another class.\nSame gold, same gems.")
-                .font(DarkFantasyTheme.uiLabel)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .multilineTextAlignment(.center)
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let g = HeroCardTier.iron.geometry
+            let win = CGRect(x: g.windowL * w, y: g.windowT * h,
+                             width: (g.windowR - g.windowL) * w, height: (g.windowB - g.windowT) * h)
+            let still = reduceMotion
+            let paused = still || !isVisible || scenePhase != .active
+            let begun = start
+
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                    .fill(DarkFantasyTheme.bgSecondary)
+                    .frame(width: win.width + w * 0.04, height: win.height + w * 0.04)
+                    .offset(x: win.minX - w * 0.02, y: win.minY - w * 0.02)
+
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { timeline in
+                    let t: Double = still ? 0 : max(0, timeline.date.timeIntervalSince(begun))
+                    let strike = GateForgeLife.strike(at: t)
+                    ZStack {
+                        Image("forge-card-anvil")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: win.width, height: win.height)
+                            .clipped()
+                            .offset(x: CGFloat(strike.shake))
+                        Canvas { ctx, size in
+                            GateForgeLife.paint(&ctx, size: size, time: t, still: still)
+                        }
+                        .blendMode(.screen)
+                    }
+                }
+                .frame(width: win.width, height: win.height)
+                .overlay(alignment: .bottom) { plate }
+                .clipped()
+                .offset(x: win.minX, y: win.minY)
+
+                // Level socket: a "+" where the level will be.
+                Circle()
+                    .fill(DarkFantasyTheme.bgAbyss)
+                    .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
+                    .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
+                Image(HeroCardTier.iron.asset)
+                    .resizable()
+                    .frame(width: w, height: h)
+                    .allowsHitTesting(false)
+                Text("+")
+                    .font(DarkFantasyTheme.title)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .shadow(color: DarkFantasyTheme.glowEmber.opacity(0.8), radius: 6)
+                    .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
+                    .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
+            }
+            .frame(width: w, height: h, alignment: .topLeading)
+            .shadow(color: DarkFantasyTheme.glowEmber.opacity(0.35), radius: 18)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 12, y: 8)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusXL)
-                .fill(DarkFantasyTheme.bgSecondary.opacity(0.75))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusXL)
-                .strokeBorder(DarkFantasyTheme.goldDim, style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
-        )
         .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Forge a new hero")
+        .accessibilityHint("Another race, another class. Same gold and gems.")
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var plate: some View {
+        VStack(spacing: LayoutConstants.space2XS) {
+            Text("FORGE A NEW HERO")
+                .font(DarkFantasyTheme.cardTitle)
+                .tracking(2)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+                .shadow(color: DarkFantasyTheme.glowEmber.opacity(0.6), radius: 8)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text("Same gold & gems")
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, LayoutConstants.spaceXS)
+        .padding(.top, LayoutConstants.spaceLG)
+        .padding(.bottom, LayoutConstants.spaceSM)
+        .frame(maxWidth: .infinity)
+        .background(
+            LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.9)],
+                           startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.45))
+        )
+    }
+}
+
+/// The forge card's light and life: torch, anvil glow, the hooded shape breathing,
+/// embers, and a hammer strike every 2.6 s (flash, sparks, a shudder). Pure
+/// functions of time, like `ForgeBackdropView`. Positions are fractions of the art.
+enum GateForgeLife {
+    static let strikePeriod = 2.6
+    static let anvil = (x: 0.5, y: 0.58)
+    static let torch = (x: 0.13, y: 0.22)
+
+    /// Seconds since the last strike, its flash (1 → 0) and the art's sideways shudder.
+    static func strike(at t: Double) -> (age: Double, flash: Double, shake: Double) {
+        guard t > 1.2 else { return (age: 9, flash: 0, shake: 0) }
+        let age = (t - 1.2).truncatingRemainder(dividingBy: strikePeriod)
+        let flash = max(0, 1 - age / 0.5)
+        let shake = age < 0.32 ? sin(age * 60) * 2 * (1 - age / 0.32) : 0
+        return (age: age, flash: flash, shake: shake)
+    }
+
+    static func paint(_ ctx: inout GraphicsContext, size: CGSize, time t: Double, still: Bool) {
+        let w = Double(size.width), h = Double(size.height)
+        guard w > 0, h > 0 else { return }
+        let fire = DarkFantasyTheme.forgeFireLight
+        let flicker = still ? 0.85 : 0.78 + 0.12 * sin(t * 7.3) + 0.1 * sin(t * 13.1 + 1.7)
+
+        // Torch.
+        glowPool(ctx, x: torch.x * w, y: torch.y * h, rx: w * 0.3, ry: w * 0.3, color: fire, alpha: 0.6 * flicker)
+        // Anvil glow, and the flash of a strike over it.
+        glowPool(ctx, x: anvil.x * w, y: anvil.y * h, rx: w * 0.46, ry: h * 0.24, color: DarkFantasyTheme.glowEmber,
+                 alpha: 0.6 * (still ? 0.85 : 0.8 + 0.2 * sin(t * 5.1)))
+        // The hooded shape breathes.
+        let breath = still ? 0.7 : 0.4 + 0.6 * (0.5 + 0.5 * sin(t * 1.6))
+        glowPool(ctx, x: 0.52 * w, y: 0.3 * h, rx: w * 0.18, ry: h * 0.3, color: fire, alpha: 0.16 * breath)
+        guard !still else { return }
+
+        let s = strike(at: t)
+        if s.flash > 0 {
+            glowPool(ctx, x: anvil.x * w, y: (anvil.y - 0.02) * h, rx: w * 0.5, ry: h * 0.3,
+                     color: DarkFantasyTheme.forgeDust, alpha: 0.95 * s.flash)
+        }
+
+        // Embers off the anvil.
+        for i in 0..<18 {
+            var rng = ForgeRandom(seed: 0xA4F1 &+ UInt64(i))
+            let life = rng.range(1.4, 3.0)
+            let u = (t + rng.range(0, life)).truncatingRemainder(dividingBy: life) / life
+            let x = w * rng.range(0.32, 0.68) + sin(t * 2 + Double(i)) * 4
+            let y = h * anvil.y - rng.range(16, 40) * u * life
+            let a = min(u / 0.15, 1) * min((1 - u) / 0.4, 1)
+            dot(ctx, x: x, y: y, r: rng.range(0.6, 1.6), color: DarkFantasyTheme.glowWarm, alpha: a)
+        }
+
+        // The strike's sparks, thrown up and falling back.
+        if s.age < 1.1 {
+            var rng = ForgeRandom(seed: UInt64(max(0, t - 1.2) / strikePeriod) &* 131 &+ 5)
+            for _ in 0..<26 {
+                let a = rng.range(.pi * 1.1, .pi * 1.9)
+                let v = rng.range(40, 130)
+                let x = w * anvil.x + rng.range(-10, 10) + cos(a) * v * s.age
+                let y = h * (anvil.y - 0.02) + sin(a) * v * s.age + 0.5 * 180 * s.age * s.age
+                dot(ctx, x: x, y: y, r: rng.range(0.7, 1.8), color: DarkFantasyTheme.glowWarm, alpha: 1 - s.age / 1.1)
+            }
+        }
+    }
+
+    private static func glowPool(_ ctx: GraphicsContext, x: Double, y: Double, rx: Double, ry: Double,
+                                 color: Color, alpha: Double) {
+        var c = ctx
+        c.translateBy(x: CGFloat(x), y: CGFloat(y))
+        c.scaleBy(x: 1, y: CGFloat(ry / rx))
+        let gradient = Gradient(colors: [color.opacity(alpha), color.opacity(alpha * 0.35), color.opacity(0)])
+        c.fill(Path(ellipseIn: CGRect(x: -rx, y: -rx, width: rx * 2, height: rx * 2)),
+               with: .radialGradient(gradient, center: .zero, startRadius: 0, endRadius: CGFloat(rx)))
+    }
+
+    private static func dot(_ ctx: GraphicsContext, x: Double, y: Double, r: Double, color: Color, alpha: Double) {
+        guard alpha > 0.02 else { return }
+        let halo = r * 4
+        ctx.fill(Path(ellipseIn: CGRect(x: x - halo, y: y - halo, width: halo * 2, height: halo * 2)),
+                 with: .radialGradient(Gradient(colors: [color.opacity(0.4 * alpha), color.opacity(0)]),
+                                       center: CGPoint(x: x, y: y), startRadius: 0, endRadius: CGFloat(halo)))
+        ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(color.opacity(alpha)))
     }
 }
 

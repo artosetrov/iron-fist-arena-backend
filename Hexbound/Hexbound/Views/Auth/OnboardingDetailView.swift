@@ -1,29 +1,38 @@
 import SwiftUI
 
-/// Hero creation — "Forge Stage" (2026-10-16 redesign, concept A).
+/// Hero creation — "Forge Stage" (2026-10-16 redesign, concept A; 2026-12-17
+/// scenes and hero card).
 ///
-/// One shared stage: the hero's portrait stays centre-screen and reacts to
-/// every choice (race / gender / look → portrait, class → aura colour, name →
-/// title). Below it a single panel per step: Origin → Class → Name. Pressing
-/// FORGE runs the in-view ceremony (`ForgeCeremonyView`) and reveals the hero
-/// with the stats the server actually granted.
+/// One shared stage: the hero's card stays centre-screen and reacts to every
+/// choice (race / gender / look → portrait, class → crest, colour and bonuses,
+/// name → the name plate). Behind it the origin's place (`ForgeBackdropView`),
+/// with the class's layer once a class is chosen. Below it a single panel per
+/// step: Origin → Class → Name, where the Chronicler checks the name
+/// (`ForgeChroniclerDesk`). Pressing FORGE runs the in-view ceremony
+/// (`ForgeCeremonyView`) and reveals the hero with the stats the server actually
+/// granted.
 struct OnboardingDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var vm = OnboardingViewModel()
     @FocusState private var nameFocused: Bool
-    @State private var auraPulse = false
+    /// The step panel's height: the card takes what is left.
+    @State private var panelHeight: CGFloat = 320
+    /// The card on screen (global), for the class layer of the backdrop.
+    @State private var cardFrame: CGRect = .zero
 
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                DarkFantasyTheme.bgPrimary.ignoresSafeArea()
-                aura(height: geo.size.height)
+                ForgeBackdropView(
+                    origin: vm.selectedOrigin ?? .human,
+                    heroClass: vm.step >= 1 || vm.phase != .editing ? vm.selectedClass : nil,
+                    cardFrame: vm.phase == .editing ? cardFrame : .zero
+                )
 
                 switch vm.phase {
                 case .editing:
-                    editingLayout(height: geo.size.height)
+                    editingLayout(size: geo.size)
                         .transition(.opacity)
                 case .forging, .revealed:
                     ForgeCeremonyView(vm: vm) {
@@ -37,7 +46,6 @@ struct OnboardingDetailView: View {
         .navigationBarHidden(true)
         .onAppear {
             AudioManager.shared.playBGM("main-theme.mp3")
-            if !reduceMotion { auraPulse = true }
         }
         .onDisappear {
             AudioManager.shared.stopBGM()
@@ -48,57 +56,50 @@ struct OnboardingDetailView: View {
         }
     }
 
-    // MARK: - Aura
-
-    private func aura(height: CGFloat) -> some View {
-        RadialGradient(
-            colors: [
-                vm.accentColor.opacity(0.45),
-                vm.accentColor.opacity(0.10),
-                .clear
-            ],
-            center: UnitPoint(x: 0.5, y: 0.28),
-            startRadius: 0,
-            endRadius: height * 0.42
-        )
-        .opacity(auraPulse ? 1 : 0.7)
-        .animation(
-            reduceMotion ? nil : .easeInOut(duration: 2.4).repeatForever(autoreverses: true),
-            value: auraPulse
-        )
-        .animation(MotionConstants.smooth, value: vm.accentColor)
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-    }
-
     // MARK: - Editing layout
 
-    private func editingLayout(height: CGFloat) -> some View {
-        // Portrait shrinks when the keyboard is up so the name field stays visible.
-        let portrait = nameFocused ? min(120, height * 0.16) : min(250, max(150, height * 0.29))
+    private func editingLayout(size: CGSize) -> some View {
+        // The card takes the height the step panel leaves (the panel measures
+        // itself); with the keyboard up the card shrinks and folds its stats.
+        let topBarHeight = LayoutConstants.touchMin + LayoutConstants.spaceSM
+        let lookRow: CGFloat = showsLookPicker ? 40 : 0
+        let spare = size.height - topBarHeight - panelHeight - lookRow - LayoutConstants.spaceMD * 3
+        let widthCap = (size.width - 2 * LayoutConstants.screenPadding) * (showsLookPicker ? 0.7 : 0.78)
+        let cardWidth = max(120, min(292, widthCap, spare / ForgeHeroCard.aspect))
+        // With the keyboard up on a short screen the Chronicler and the field win.
+        let cardFits = spare / ForgeHeroCard.aspect >= 110
 
         return VStack(spacing: 0) {
             topBar
                 .padding(.top, LayoutConstants.spaceSM)
 
-            heroStage(size: portrait)
-                .padding(.top, LayoutConstants.spaceSM)
-                .animation(MotionConstants.smooth, value: nameFocused)
+            Spacer(minLength: LayoutConstants.spaceSM)
+
+            if cardFits {
+                heroStage(cardWidth: cardWidth.rounded())
+                    .animation(MotionConstants.smooth, value: nameFocused)
+                    .transition(.opacity)
+            }
 
             Spacer(minLength: LayoutConstants.spaceSM)
 
-            Group {
-                switch vm.step {
-                case 0: ForgeOriginPanel(vm: vm)
-                case 1: ForgeClassPanel(vm: vm)
-                default: ForgeNamePanel(vm: vm, nameFocused: $nameFocused) { forge() }
+            // A stable container: while one panel replaces another both sit in it,
+            // so its height (what the card sizes against) never doubles.
+            ZStack(alignment: .bottom) {
+                Group {
+                    switch vm.step {
+                    case 0: ForgeOriginPanel(vm: vm)
+                    case 1: ForgeClassPanel(vm: vm)
+                    default: ForgeNamePanel(vm: vm, nameFocused: $nameFocused) { forge() }
+                    }
                 }
+                .id(vm.step)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .move(edge: .bottom)),
+                    removal: .opacity
+                ))
             }
-            .id(vm.step)
-            .transition(.asymmetric(
-                insertion: .opacity.combined(with: .move(edge: .bottom)),
-                removal: .opacity
-            ))
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
 
             if !vm.errorMessage.isEmpty {
                 Text(vm.errorMessage)
@@ -222,61 +223,94 @@ struct OnboardingDetailView: View {
 
     static let stepNames = ["ORIGIN", "CLASS", "NAME"]
 
-    private func heroStage(size: CGFloat) -> some View {
+    private func heroStage(cardWidth: CGFloat) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            // Step 1: the look picker sits on the portrait it changes.
-            HStack(spacing: LayoutConstants.spaceMS) {
+            // Step 1: the look picker sits on the card it changes.
+            HStack(spacing: LayoutConstants.spaceSM) {
                 if showsLookPicker { lookArrow(left: true) }
 
-                ForgePortrait(skin: vm.selectedSkin, accent: vm.accentColor, size: size)
-                    .overlay(alignment: .bottom) {
-                        if showsLookPicker {
-                            Text("LOOK \(vm.lookCounter)")
-                                .font(DarkFantasyTheme.caption.weight(.semibold))
-                                .tracking(1.5)
-                                .foregroundStyle(DarkFantasyTheme.textOnGold)
-                                .padding(.horizontal, LayoutConstants.spaceSM)
-                                .padding(.vertical, LayoutConstants.space2XS)
-                                .background(Capsule().fill(DarkFantasyTheme.gold))
-                                .offset(y: LayoutConstants.spaceSM)
-                                .contentTransition(.numericText())
-                        }
-                    }
-                    .contentShape(Circle())
-                    .gesture(
-                        DragGesture(minimumDistance: 24)
-                            .onEnded { value in
-                                guard showsLookPicker, abs(value.translation.width) > 40 else { return }
-                                SFXManager.shared.play(.uiSlide)
-                                withAnimation(MotionConstants.smooth) {
-                                    value.translation.width < 0 ? vm.nextLook() : vm.prevLook()
-                                }
+                ZStack {
+                    forgeCard
+                        // A new origin or gender deals a new card; a new look only
+                        // cross-fades the portrait inside it.
+                        .id("\(vm.selectedOrigin?.rawValue ?? "")-\(vm.selectedGender.rawValue)")
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .offset(x: 36)),
+                            removal: .opacity.combined(with: .offset(x: -36))
+                        ))
+                }
+                .frame(width: cardWidth, height: (cardWidth * ForgeHeroCard.aspect).rounded())
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { cardFrame = $0 }
+                .onDisappear { cardFrame = .zero }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 24)
+                        .onEnded { value in
+                            guard showsLookPicker, abs(value.translation.width) > 40 else { return }
+                            SFXManager.shared.play(.uiSlide)
+                            withAnimation(MotionConstants.smooth) {
+                                value.translation.width < 0 ? vm.nextLook() : vm.prevLook()
                             }
-                    )
-                    .accessibilityLabel("\(vm.heroLine) \(vm.selectedClass?.displayName ?? "")")
+                        }
+                )
 
                 if showsLookPicker { lookArrow(left: false) }
             }
-            .padding(.bottom, showsLookPicker ? LayoutConstants.spaceSM : 0)
 
-            VStack(spacing: LayoutConstants.space2XS) {
-                Text(vm.heroLine)
-                    .font(DarkFantasyTheme.uiLabel.weight(.semibold))
-                    .tracking(3)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                Text(vm.stageTitle)
-                    .font(nameFocused ? DarkFantasyTheme.title : DarkFantasyTheme.cinematicTitle)
-                    .tracking(5)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .shadow(color: vm.accentColor.opacity(0.75), radius: 14)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .contentTransition(.opacity)
-                    .animation(MotionConstants.snappy, value: vm.stageTitle)
+            if showsLookPicker {
+                Text("LOOK \(vm.lookCounter)")
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .tracking(1.5)
+                    .foregroundStyle(DarkFantasyTheme.textOnGold)
+                    .padding(.horizontal, LayoutConstants.spaceSM)
+                    .padding(.vertical, LayoutConstants.space2XS)
+                    .background(Capsule().fill(DarkFantasyTheme.gold))
+                    .contentTransition(.numericText())
+                    .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var forgeCard: some View {
+        let origin = vm.selectedOrigin ?? .human
+        return ForgeHeroCard(
+            skin: vm.selectedSkin,
+            origin: origin,
+            gender: vm.selectedGender,
+            heroClass: vm.step >= 1 ? vm.selectedClass : nil,
+            name: vm.characterName,
+            tiles: cardTiles,
+            status: cardStatus.text,
+            statusColor: cardStatus.color
+        )
+    }
+
+    /// Origin step: what the origin adds. Class and name steps: what the class adds.
+    private var cardTiles: [ForgeCardTile] {
+        let bonuses = vm.step == 0 ? vm.originBonuses : vm.classBonuses
+        return bonuses.prefix(3).map { bonus in
+            ForgeCardTile(
+                id: bonus.key,
+                value: bonus.value > 0 ? "+\(bonus.value)" : "−\(abs(bonus.value))",
+                label: ForgeStat.short(bonus.key),
+                color: bonus.value > 0 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger
+            )
+        }
+    }
+
+    private var cardStatus: (text: String, color: Color) {
+        switch vm.step {
+        case 0:
+            return ("Origin bonus", DarkFantasyTheme.gold)
+        case 1:
+            let difficulty = ForgeClassPanel.difficulty(vm.selectedClass ?? .warrior)
+            return (["Easy to play", "Medium", "Hard to master"][difficulty - 1], DarkFantasyTheme.gold)
+        default:
+            return vm.nameAvailability == .available
+                ? ("Name sealed", DarkFantasyTheme.success)
+                : ("Awaiting a name", DarkFantasyTheme.gold)
+        }
     }
 }
 

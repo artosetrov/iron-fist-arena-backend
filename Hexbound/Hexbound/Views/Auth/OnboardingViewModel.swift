@@ -117,6 +117,14 @@ enum ForgeStat {
         }
     }
 
+    /// Three letters for a card tile: "STR", "LCK".
+    static func short(_ key: String) -> String {
+        switch key {
+        case "luk": "LCK"
+        default: key.uppercased()
+        }
+    }
+
     static func value(_ key: String, of character: Character) -> Int? {
         switch key {
         case "str": character.strength
@@ -182,6 +190,9 @@ final class OnboardingViewModel {
     /// Minimum time the forging ceremony stays on screen, even if the
     /// server answers instantly — the anvil needs a moment.
     static let minForgeDuration: Duration = .milliseconds(2600)
+    /// The Chronicler reads at least this long before his verdict, even when the
+    /// server answers at once (`ForgeChroniclerDesk`). Cached answers stay instant.
+    static let minNameCheck: Duration = .milliseconds(700)
     static let totalSteps = 3
 
     // MARK: - Can Proceed
@@ -408,26 +419,33 @@ final class OnboardingViewModel {
         nameAvailability = .checking
 
         nameCheckTask = Task {
+            let began = ContinuousClock.now
             if !immediate {
                 try? await Task.sleep(for: .milliseconds(300))
                 guard !Task.isCancelled else { return }
             }
 
+            let resolved: NameAvailability
             do {
                 let result: NameAvailabilityResponse = try await APIClient.shared.get(
                     APIEndpoints.checkName,
                     params: ["name": name]
                 )
                 guard !Task.isCancelled else { return }
-
-                let resolved: NameAvailability = result.available ? .available : .taken
+                resolved = result.available ? .available : .taken
                 nameCache[name.lowercased()] = (result: resolved, at: Date())
-                nameAvailability = resolved
             } catch {
                 guard !Task.isCancelled else { return }
                 // On network error, allow proceed (server will validate on create)
-                nameAvailability = .available
+                resolved = .available
             }
+
+            let read = began.duration(to: .now)
+            if read < Self.minNameCheck {
+                try? await Task.sleep(for: Self.minNameCheck - read)
+                guard !Task.isCancelled else { return }
+            }
+            nameAvailability = resolved
         }
     }
 
@@ -465,6 +483,28 @@ final class OnboardingViewModel {
         "slayer", "hunter", "walker", "born", "forge", "guard", "axe", "fist",
         "maw", "fire", "tooth", "scale", "howl", "wind", "shade", "helm"
     ]
+
+    /// Names the Chronicler offers when the typed one is taken: the same root with
+    /// another ending, letters and digits only, at most 16 characters.
+    var nameSuggestions: [String] {
+        let root = String(characterName.unicodeScalars
+            .filter { CharacterSet.alphanumerics.contains($0) }
+            .map(Character.init))
+        guard root.count >= 3 else { return [] }
+        // A stable pick per name, so the chips don't reshuffle on every redraw.
+        let seed = root.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7FFF_FFFF }
+        let lower = root.lowercased()
+        var picks: [String] = []
+        for i in 0..<nameSuffixes.count where picks.count < 3 {
+            let suffix = nameSuffixes[(seed + i * 7) % nameSuffixes.count]
+            guard !lower.hasSuffix(suffix) else { continue }
+            let candidate = String(root.prefix(16 - suffix.count)) + suffix
+            if candidate.count >= 3, candidate.lowercased() != lower, !picks.contains(candidate) {
+                picks.append(candidate)
+            }
+        }
+        return picks
+    }
 
     func generateRandomName() {
         let prefix = namePrefixes.randomElement() ?? "Iron"
