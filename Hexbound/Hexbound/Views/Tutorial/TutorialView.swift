@@ -587,52 +587,66 @@ private struct GateAmbience: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || scenePhase != .active)) { context in
-            let t = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
-            GeometryReader { geo in
-                ZStack {
-                    Image("bg-title")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .scaleEffect(1.1) // static: room for the drift
-                        .offset(x: sin(t / 23) * 6, y: sin(t / 17) * 8)
-                        .clipped()
+            scene(at: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate)
+        }
+    }
 
-                    if finale {
-                        RadialGradient(
-                            colors: [DarkFantasyTheme.gateSealLight, DarkFantasyTheme.gateDoorLight.opacity(0.55), .clear],
-                            center: UnitPoint(x: 0.5, y: 0.47), startRadius: 0, endRadius: geo.size.width * 0.42)
-                            .opacity(0.7 + 0.2 * sin(t * 1.6))
-                            .blendMode(.screen)
-                    }
+    // `scene` and `drawFogAndEmbers` used to be one expression inside `body`.
+    // Xcode 16 (CI) gave up on it: "unable to type-check this expression in
+    // reasonable time". Same picture, split up, with the time-driven numbers typed.
+    private func scene(at t: TimeInterval) -> some View {
+        let driftX = CGFloat(sin(t / 23) * 6)
+        let driftY = CGFloat(sin(t / 17) * 8)
+        let glow: Double = 0.7 + 0.2 * sin(t * 1.6)
+        return GeometryReader { geo in
+            ZStack {
+                Image("bg-title")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .scaleEffect(1.1) // static: room for the drift
+                    .offset(x: driftX, y: driftY)
+                    .clipped()
 
-                    Canvas { gc, size in
-                        // Fog band across the gate
-                        gc.drawLayer { layer in
-                            layer.addFilter(.blur(radius: 28))
-                            let w = size.width * 1.3
-                            let rect = CGRect(x: (size.width - w) / 2 + sin(t / 9) * 30,
-                                              y: size.height * 0.36, width: w, height: size.height * 0.16)
-                            layer.fill(Path(ellipseIn: rect), with: .color(DarkFantasyTheme.gateFog.opacity(0.16)))
-                        }
-                        // Embers rising from the bottom
-                        for i in 0..<14 {
-                            let seed = Double(i)
-                            let period = 6.0 + (seed.truncatingRemainder(dividingBy: 4))
-                            let p = (t / period + seed * 0.618).truncatingRemainder(dividingBy: 1)
-                            let baseX = abs(sin(seed * 12.9898) * 43758.5453).truncatingRemainder(dividingBy: 1)
-                            let x = baseX * size.width + sin(t * 0.8 + seed) * 10
-                            let y = size.height * 0.92 - p * size.height * 0.55
-                            let a = sin(p * .pi)
-                            let r = i.isMultiple(of: 3) ? 1.2 : 1.8
-                            gc.fill(Path(ellipseIn: CGRect(x: x - r * 3, y: y - r * 3, width: r * 6, height: r * 6)),
-                                    with: .color(DarkFantasyTheme.gateEmber.opacity(0.18 * a)))
-                            gc.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                                    with: .color(DarkFantasyTheme.gateEmber.opacity(0.9 * a)))
-                        }
-                    }
+                if finale {
+                    RadialGradient(
+                        colors: [DarkFantasyTheme.gateSealLight, DarkFantasyTheme.gateDoorLight.opacity(0.55), .clear],
+                        center: UnitPoint(x: 0.5, y: 0.47), startRadius: 0, endRadius: geo.size.width * 0.42)
+                        .opacity(glow)
+                        .blendMode(.screen)
+                }
+
+                Canvas { gc, size in
+                    drawFogAndEmbers(in: &gc, size: size, t: t)
                 }
             }
+        }
+    }
+
+    private func drawFogAndEmbers(in gc: inout GraphicsContext, size: CGSize, t: TimeInterval) {
+        // Fog band across the gate
+        let fogWidth: CGFloat = size.width * 1.3
+        let fogSway = CGFloat(sin(t / 9) * 30)
+        let fogRect = CGRect(x: (size.width - fogWidth) / 2 + fogSway,
+                             y: size.height * 0.36, width: fogWidth, height: size.height * 0.16)
+        gc.drawLayer { layer in
+            layer.addFilter(.blur(radius: 28))
+            layer.fill(Path(ellipseIn: fogRect), with: .color(DarkFantasyTheme.gateFog.opacity(0.16)))
+        }
+        // Embers rising from the bottom
+        for i in 0..<14 {
+            let seed = Double(i)
+            let period: Double = 6.0 + seed.truncatingRemainder(dividingBy: 4)
+            let p: Double = (t / period + seed * 0.618).truncatingRemainder(dividingBy: 1)
+            let baseX: Double = abs(sin(seed * 12.9898) * 43758.5453).truncatingRemainder(dividingBy: 1)
+            let x: CGFloat = CGFloat(baseX) * size.width + CGFloat(sin(t * 0.8 + seed) * 10)
+            let y: CGFloat = size.height * 0.92 - CGFloat(p) * size.height * 0.55
+            let a: Double = sin(p * .pi)
+            let r: CGFloat = i.isMultiple(of: 3) ? 1.2 : 1.8
+            gc.fill(Path(ellipseIn: CGRect(x: x - r * 3, y: y - r * 3, width: r * 6, height: r * 6)),
+                    with: .color(DarkFantasyTheme.gateEmber.opacity(0.18 * a)))
+            gc.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                    with: .color(DarkFantasyTheme.gateEmber.opacity(0.9 * a)))
         }
     }
 }
