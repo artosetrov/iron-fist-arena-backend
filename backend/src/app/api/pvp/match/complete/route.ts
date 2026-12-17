@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { grantDungeonClearFrame, grantRankFrames } from '@/lib/game/portrait-frames'
+import { getPvpLadderRanges } from '@/lib/game/live-config'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
@@ -589,6 +591,10 @@ export async function POST(req: NextRequest) {
             },
           })
           if (dungeonIsComplete) {
+            // A full clear pays the dungeon's portrait frame (once per account).
+            await grantDungeonClearFrame(tx, attacker.userId, dungeonRun.dungeonId)
+          }
+          if (dungeonIsComplete) {
             await tx.dungeonRun.delete({ where: { id: dungeonRun.id } })
           } else if (dungeonNextFloorData) {
             await tx.dungeonRun.update({
@@ -689,6 +695,17 @@ export async function POST(req: NextRequest) {
         }
       })(),
     ])
+
+    // Arena rank frames: a climb into Gold / Diamond / Grandmaster pays the
+    // tier's portrait frame. Post-commit and best-effort — /game/init and the
+    // frame list catch up on anything missed here.
+    if (attackerNewRating > attacker.pvpRating) {
+      try {
+        await grantRankFrames(prisma, attacker.userId, attackerNewRating, await getPvpLadderRanges())
+      } catch (e) {
+        console.error('Rank frame grant (match/complete):', e)
+      }
+    }
 
     // Guild challenges: pvp_wins only credits actual player-vs-player wins.
     // Bot/dungeon fights still count toward gold_earned.

@@ -477,6 +477,11 @@ struct DuelFighterCard: View {
     /// the classic combat header sizing in `CombatDetailView`.
     private var tileSize: CGFloat { tileSizeOverride ?? (compact ? 80 : 130) }
 
+    /// The painted portrait frame this fighter wears (arched duel tiles only).
+    private var frameArt: PortraitFrameArt? {
+        arched ? PortraitFrameArt.named(profile?.frame) : nil
+    }
+
     private var tileShape: AnyShape {
         arched ? AnyShape(DicePortraitArchShape()) : AnyShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
     }
@@ -495,20 +500,14 @@ struct DuelFighterCard: View {
                 .overlay(alignment: .bottom) {
                     if nameInside { namePlate }
                 }
-                .overlay(
-                    tileShape.stroke(borderColor, lineWidth: arched ? 6 : (nameInside ? 3 : 2))
-                )
-                .clipShape(tileShape)
-                .overlay(
-                    tileShape
-                        .stroke(DarkFantasyTheme.gold.opacity(arched ? 0.85 : (nameInside ? 0.55 : 0)), lineWidth: arched ? 2 : 1)
-                        .padding(arched ? -1 : -1.5)
-                )
-                .overlay {
-                    if arched {
-                        tileShape.stroke(DarkFantasyTheme.bgAbyss, lineWidth: 3).padding(-3.5)
-                    }
-                }
+                .modifier(DuelPortraitRim(
+                    shape: tileShape,
+                    arched: arched,
+                    nameInside: nameInside,
+                    sideColor: borderColor,
+                    frameArt: frameArt,
+                    tile: CGSize(width: tileSize, height: tileSize * tileAspect)
+                ))
                 .shadow(color: arched ? DarkFantasyTheme.gold.opacity(0.18) : .clear, radius: 6)
                 .shadow(color: arched ? DarkFantasyTheme.bgAbyss.opacity(0.85) : .clear, radius: 12, y: 8)
                 // YOU / ENEMY corner ribbon — replaces the old dedicated
@@ -1551,6 +1550,47 @@ private struct MicroLogRow: View {
         case .block: return DarkFantasyTheme.info
         case .dodge: return DarkFantasyTheme.textTertiary
         case .miss:  return DarkFantasyTheme.textTertiary
+        }
+    }
+}
+
+/// The rim of a duel portrait. Without a frame: the side-coloured ring with a gold
+/// edge (green you, red enemy). With a painted frame: the portrait is cut to the
+/// frame's window and the arch is drawn over it; a thin side-coloured line stays
+/// inside the window so YOU / ENEMY still reads at a glance.
+private struct DuelPortraitRim: ViewModifier {
+    let shape: AnyShape
+    let arched: Bool
+    let nameInside: Bool
+    let sideColor: Color
+    let frameArt: PortraitFrameArt?
+    let tile: CGSize
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let frameArt {
+            content
+                // The frame's own window mask cuts the portrait (the arch shape is a
+                // little tighter than some windows and would leave a gap).
+                .overlay(shape.stroke(sideColor, lineWidth: 2.5).padding(2))
+                .clipped()
+                .portraitFrame(frameArt, tile: tile)
+        } else {
+            content
+                .overlay(
+                    shape.stroke(sideColor, lineWidth: arched ? 6 : (nameInside ? 3 : 2))
+                )
+                .clipShape(shape)
+                .overlay(
+                    shape
+                        .stroke(DarkFantasyTheme.gold.opacity(arched ? 0.85 : (nameInside ? 0.55 : 0)), lineWidth: arched ? 2 : 1)
+                        .padding(arched ? -1 : -1.5)
+                )
+                .overlay {
+                    if arched {
+                        shape.stroke(DarkFantasyTheme.bgAbyss, lineWidth: 3).padding(-3.5)
+                    }
+                }
         }
     }
 }

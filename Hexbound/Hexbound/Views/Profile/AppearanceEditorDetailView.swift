@@ -9,6 +9,9 @@ struct AppearanceEditorDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var vm: AppearanceEditorViewModel?
+    @State private var framesVM: PortraitFramesViewModel?
+    /// 0 = LOOKS (skins), 1 = FRAMES (portrait frames).
+    @State private var tab = 0
 
     private static let heroSize: CGFloat = 156
     private static let controlSize: CGFloat = 48
@@ -31,21 +34,29 @@ struct AppearanceEditorDetailView: View {
                             .tint(DarkFantasyTheme.gold)
                     } else {
                         VStack(spacing: 0) {
-                            VStack(spacing: LayoutConstants.sectionGap) {
-                                heroRow(vm: vm)
-                                filterRow(vm: vm)
-                            }
-                            .padding(.horizontal, LayoutConstants.screenPadding)
-                            .padding(.top, LayoutConstants.spaceSM)
-                            .padding(.bottom, LayoutConstants.spaceMS)
+                            TabSwitcher(tabs: ["LOOKS", "FRAMES"], selectedIndex: $tab)
+                                .padding(.horizontal, LayoutConstants.screenPadding)
+                                .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
 
-                            ScrollView {
-                                galleryGrid(vm: vm)
-                                    .padding(.horizontal, LayoutConstants.screenPadding)
-                                    .padding(.bottom, LayoutConstants.spaceMD)
-                            }
+                            if tab == 1, let framesVM {
+                                PortraitFrameGalleryView(vm: framesVM)
+                            } else {
+                                VStack(spacing: LayoutConstants.sectionGap) {
+                                    heroRow(vm: vm)
+                                    filterRow(vm: vm)
+                                }
+                                .padding(.horizontal, LayoutConstants.screenPadding)
+                                .padding(.top, LayoutConstants.spaceSM)
+                                .padding(.bottom, LayoutConstants.spaceMS)
 
-                            bottomBar(vm: vm)
+                                ScrollView {
+                                    galleryGrid(vm: vm)
+                                        .padding(.horizontal, LayoutConstants.screenPadding)
+                                        .padding(.bottom, LayoutConstants.spaceMD)
+                                }
+
+                                bottomBar(vm: vm)
+                            }
                         }
                     }
                 }
@@ -96,6 +107,9 @@ struct AppearanceEditorDetailView: View {
                 let newVM = AppearanceEditorViewModel(appState: appState, cache: cache)
                 vm = newVM
                 Task { await newVM.fetchSkins() }
+            }
+            if framesVM == nil {
+                framesVM = PortraitFramesViewModel(appState: appState)
             }
         }
         .onChange(of: vm?.didSave ?? false) { _, saved in

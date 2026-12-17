@@ -149,18 +149,48 @@ struct DiceForgedRibbon: View {
     /// Fixed width so the two ribbons of a row match; nil = hug the text.
     var width: CGFloat? = nil
 
-    var body: some View {
+    // The painted iron ribbon (`dice-ribbon-iron`, docs/06_game_systems/PORTRAIT_FRAMES.md):
+    // 40 pt tall at its native size; the plate is its top 73 %, the curled tails
+    // hang below it. The forked ends and tails (54 pt each side) never stretch.
+    private static let paintedHeight: CGFloat = 40
+    private static let plateHeight: CGFloat = 29
+    private static let capInset: CGFloat = 54
+    private static let textInset: CGFloat = 30
+
+    private var label: some View {
         Text(text)
             .font(DarkFantasyTheme.diceRibbon)
             .tracking(1.8)
             .foregroundStyle(textColor)
             .lineLimit(1)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
-            .padding(.horizontal, 18)
-            .padding(.vertical, LayoutConstants.space2XS + 1)
-            .frame(width: width)
-            .background(DiceForgedPlate(shape: DiceRibbonShape(), top: tone.top, bottom: tone.bottom, edge: 1.5))
-            .fixedSize(horizontal: width == nil, vertical: true)
+    }
+
+    var body: some View {
+        if tone == .iron {
+            // Laid out as the plate alone; the tails spill below without pushing
+            // the next ribbon down.
+            label
+                .padding(.horizontal, Self.textInset)
+                .frame(minWidth: Self.capInset * 2, minHeight: Self.plateHeight, maxHeight: Self.plateHeight)
+                .frame(width: width)
+                .background(alignment: .top) {
+                    Image("dice-ribbon-iron")
+                        .resizable(capInsets: EdgeInsets(top: 0, leading: Self.capInset, bottom: 0, trailing: Self.capInset),
+                                   resizingMode: .stretch)
+                        .frame(height: Self.paintedHeight)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 4, y: 3)
+                        .accessibilityHidden(true)
+                }
+                .fixedSize(horizontal: width == nil, vertical: true)
+        } else {
+            label
+                .padding(.horizontal, 18)
+                .padding(.vertical, LayoutConstants.space2XS + 1)
+                .frame(width: width)
+                .background(DiceForgedPlate(shape: DiceRibbonShape(), top: tone.top, bottom: tone.bottom, edge: 1.5))
+                .fixedSize(horizontal: width == nil, vertical: true)
+        }
     }
 }
 

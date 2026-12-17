@@ -1,0 +1,56 @@
+# Portrait frames
+
+*Source of truth: `backend/src/lib/game/portrait-frames.ts` (catalog, prices, grants) + `Hexbound/Hexbound/Views/Components/PortraitFrameArt.swift` (art geometry). Added 2026-12-17.*
+
+A portrait frame is a painted arch the hero wears around their portrait in the dice duel. Cosmetic only: no stats.
+
+## Catalog
+
+| Key | Name | How to get it |
+|---|---|---|
+| `iron-warden` | Iron Warden | Shop, 2,500 gold |
+| `bone-carver` | Bone Carver | Shop, 8,000 gold |
+| `dragon-hoard` | Dragon Hoard | Shop, 400 gems |
+| `fungal-grotto` | Fungal Grotto | Full clear of Fungal Grotto |
+| `frozen-abyss` | Frozen Abyss | Full clear of Frozen Abyss |
+| `infernal-throne` | Infernal Throne | Full clear of Infernal Throne |
+| `arena-gold` | Gilded Laurel | Reach Gold in the arena |
+| `arena-diamond` | Diamond Edge | Reach Diamond |
+| `arena-grandmaster` | Crowned Skull | Reach Grandmaster |
+
+Prices sit on the skin ladder (`prisma/seed-appearances.ts`): uncommon 2,500 gold, rare 8,000 gold, epic 400 gems.
+
+## Data
+
+- Ownership is per account: `cosmetics` row, `type = frame`, `ref_id = <key>` (the same table battle pass and achievement frames already write to).
+- The worn frame is per hero: `characters.portrait_frame` (nullable; null = the plain code-drawn ring). Migration `20261217_portrait_frames`.
+- Rank frames read the hero's peak rating (`highest_pvp_rank`), so dropping a tier never takes a frame back.
+
+## Grants
+
+- Dungeon frames: granted inside the clear transaction in `/api/dungeons/fight`, `/api/dungeons/run/[id]/fight` and the dungeon path of `/api/pvp/match/complete`. `dungeon_progress.completed` is overwritten by the next run, so ownership is never derived from it at read time except for the catch-up below.
+- Rank frames: post-commit in `/api/pvp/match/complete` when the rating went up (best-effort).
+- Catch-up: `syncEarnedFrames` runs in `/api/game/init` (best-effort) and in both frame endpoints — covers heroes who earned a frame before frames shipped and any path without a hook.
+
+## API
+
+- `GET /api/characters/:id/frame` → `{ equipped, frames: [{ key, name, owned, source: { kind, currency, price, dungeon_name, tier_name } }], wallet }`
+- `PATCH /api/characters/:id/frame` `{ frame: key | null }` → wears it. A shop frame the account doesn't own is bought in the same call under the user row lock (Serializable); dungeon / rank frames answer 400 `This frame is not earned yet` until earned. → `{ equipped, purchased, wallet }`
+- `/api/pvp/match/start` carries `frame` on `attacker` and `defender` (null for bots and bosses).
+
+## Client
+
+- Picker: Appearance editor → FRAMES tab (`PortraitFrameGalleryView`). Owned frames equip on tap (optimistic); shop frames go through a confirmation sheet (GET MORE → shop when short); locked frames say how to earn them.
+- Battle: `DuelFighterCard` (arched duel tiles) → `DuelPortraitRim`. With a frame the portrait is cut to the frame's window mask and the art is drawn over it, spilling past the tile; a thin green / red line inside the window keeps YOU / ENEMY readable. Without one, the old ring.
+- Assets: `Assets.xcassets/PortraitFrames/portrait-frame-<key>` + `-mask` (same canvas). Window rects are in `PortraitFrameArt.all`; every window is 1.14 tall per unit of width, the duel arch.
+- Round ribbons (`DiceForgedRibbon`, tone `.iron`: ROUND / FATIGUE / phase / FLICK / NEXT) now use the painted `DiceSkins/dice-ribbon-iron` with cap insets (54 pt ends never stretch); strike / guard slot ribbons on the table keep the code-drawn plate. Approved exception to "no PNG for UI chrome", like the reward card frames.
+
+## Art
+
+Generated 2026-12-17 (Higgsfield `nano_banana_3`, style bible verbatim, anchor `achievement-rank-grandmaster`), keyed, then a band cut from each frame's straight sides so the window fits the 1.14 arch. Job ids and the process: project doc `HERO_FRAMES_RIBBONS_2026-12-17.md`; full-res sources and `frames.json` in `User/Frames/` on the Mac.
+
+## Not done
+
+- Frames on the arena deck, profile sheet and leaderboard (only the duel and the picker show them).
+- Bots wear no frame.
+- Admin: granting a frame by hand (a `cosmetics` row works today).

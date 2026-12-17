@@ -24,6 +24,8 @@ enum APIEndpoints {
     static func setStance(_ id: String) -> String { "/api/characters/\(id)/stance" }
     static func changeOrigin(_ id: String) -> String { "/api/characters/\(id)/origin" }
     static func changeAppearance(_ id: String) -> String { "/api/characters/\(id)/appearance" }
+    /// GET the portrait frame catalog + ownership; PATCH { frame } to wear / buy one.
+    static func characterFrame(_ id: String) -> String { "/api/characters/\(id)/frame" }
 
     // MARK: - Combat
     static let combatStatus = "/api/combat/status"
