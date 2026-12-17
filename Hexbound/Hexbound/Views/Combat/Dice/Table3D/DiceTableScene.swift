@@ -120,6 +120,9 @@ final class DiceTableScene {
     private var roundWaiter: CheckedContinuation<Void, Never>?
     private var pendingRound: PendingRound?
     private var autoThrowAt: Double?
+    /// A flick that came before the round's roll (`armEarly`): the dice keep
+    /// rattling in the hand until `throwRound` brings the roll, then fly.
+    private var queuedFlick: (angle: Float, speed: Float)?
     private var hopWaiters: [Slot: CheckedContinuation<Void, Never>] = [:]
     private var lastImpactSound: Double = -1
     private var lastImpactHaptic: Double = -1
@@ -165,6 +168,7 @@ final class DiceTableScene {
     func teardown() {
         updateSub?.cancel()
         updateSub = nil
+        queuedFlick = nil
         let pending = tweens
         tweens.removeAll()
         pending.forEach { $0.done?() }
@@ -359,7 +363,9 @@ final class DiceTableScene {
     /// throw for them on `auto` / after a few idle seconds), play it, slide
     /// the dice into their slots. Returns when they rest there.
     func throwRound(roll: DiceRollView, auto: Bool) async {
-        if inSlots || dice.values.contains(where: { $0.entity.isEnabled && $0.entity.position.y > Self.half + 0.05 }) {
+        // Dice already in the hand (picked up early, see `armEarly`) stay there.
+        let inHand = hold != nil || queuedFlick != nil
+        if !inHand, inSlots || dice.values.contains(where: { $0.entity.isEnabled && $0.entity.position.y > Self.half + 0.05 }) {
             await collect()
         }
         overlay.labelsVisible = false
@@ -369,7 +375,24 @@ final class DiceTableScene {
         publishOverlay(force: true)
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
             roundWaiter = cont
+            if let flick = queuedFlick {
+                queuedFlick = nil
+                performThrow(angle: flick.angle, speed: flick.speed)
+            }
         }
+    }
+
+    /// The first round's dice can be picked up and shaken while the server
+    /// is still rolling them (`/pvp/match/start` in flight), so the fight
+    /// opens on the player's own gesture instead of a wait. A flick before
+    /// the roll arrives keeps the dice rattling in the hand; `throwRound`
+    /// throws them the moment it has the faces.
+    func armEarly() {
+        guard pendingRound == nil, roundWaiter == nil, !overlay.awaitingThrow, !inSlots else { return }
+        overlay.labelsVisible = false
+        overlay.awaitingThrow = true
+        autoThrowAt = nil
+        publishOverlay(force: true)
     }
 
     /// AUTO pressed while the dice wait in the tray.
@@ -383,7 +406,11 @@ final class DiceTableScene {
     }
 
     private func performThrow(angle: Float, speed: Float) {
-        guard let round = pendingRound else { return }
+        guard let round = pendingRound else {
+            // Flicked before the roll came in: rattle on until `throwRound`.
+            if hold != nil { queuedFlick = (angle, speed) }
+            return
+        }
         pendingRound = nil
         autoThrowAt = nil
         overlay.awaitingThrow = false
@@ -790,6 +817,8 @@ final class DiceTableScene {
         guard var h = hold else { return }
         let moved = simd_length(h.point - h.previous) / max(dt, 0.001)
         h.shake = h.shake * 0.9 + moved * 0.1
+        // Flicked before the roll came in: the fist keeps shaking until it does.
+        if queuedFlick != nil { h.shake = max(h.shake, 9) }
         h.previous = h.point
         for (i, slot) in [Slot.pa, .pd].enumerated() {
             guard let die = dice[slot] else { continue }

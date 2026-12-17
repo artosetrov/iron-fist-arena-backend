@@ -1157,6 +1157,12 @@ struct InteractiveBattleRouteView: View {
                 appState.showToast("Match ended", type: .info)
             }
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+        case .finished where vm.settlesInBackground:
+            // Arena duel: the VM has put the result on appState already —
+            // provisional until /match/complete lands, then the real one — and
+            // the result screen fills the rewards in (latency pass 2026-12-17).
+            if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+            appState.mainPath.append(AppRoute.combatResult)
         case .finished:
             if let data = vm.finalCombatData {
                 // CombatResultDetailView reads appState.combatResult (NOT
