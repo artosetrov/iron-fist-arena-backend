@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "hud-quest-keeper.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
