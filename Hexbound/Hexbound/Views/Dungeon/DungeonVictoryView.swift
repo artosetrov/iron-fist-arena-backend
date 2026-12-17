@@ -63,9 +63,11 @@ struct DungeonVictoryView: View {
     private var stars: [StarCondition] {
         let hp = vm.hpFractionAfterBattle ?? 1.0
         return [
-            StarCondition(label: "Win", earned: true),
-            StarCondition(label: "50% HP", earned: hp > 0.5),
-            StarCondition(label: "75% HP", earned: hp > 0.75)
+            StarCondition(label: "Win", earned: true, spoken: "Win the fight: earned"),
+            StarCondition(label: "50%+ HP", earned: hp >= 0.5,
+                          spoken: "Keep half your HP: \(hp >= 0.5 ? "earned" : "missed")"),
+            StarCondition(label: "75%+ HP", earned: hp >= 0.75,
+                          spoken: "Keep three quarters of your HP: \(hp >= 0.75 ? "earned" : "missed")")
         ]
     }
 
@@ -157,22 +159,9 @@ struct DungeonVictoryView: View {
         )
     }
 
+    /// One row, a short label each — the same stars as the arena card.
     private var starsRow: some View {
-        HStack(spacing: LayoutConstants.spaceMD) {
-            ForEach(Array(stars.enumerated()), id: \.offset) { _, star in
-                VStack(spacing: 0) {
-                    Image(systemName: star.earned ? "star.fill" : "star")
-                        .font(DarkFantasyTheme.section)
-                        .foregroundStyle(star.earned ? DarkFantasyTheme.goldBright : DarkFantasyTheme.borderMedium)
-                    Text(star.label)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(star.earned ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textTertiary)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("\(star.label): \(star.earned ? "earned" : "missed")"))
-            }
-        }
-        .frame(maxWidth: .infinity)
+        RewardCardStars(stars: stars)
     }
 
     // MARK: Rewards

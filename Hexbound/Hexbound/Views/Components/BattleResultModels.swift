@@ -6,8 +6,11 @@ import SwiftUI
 /// The player sees the label whether earned or not — missed conditions act as
 /// replayability hooks ("next time try to…").
 struct StarCondition {
+    /// One short line (the stars sit in one row): "Win", "50%+ HP", "Crit".
     let label: String
     let earned: Bool
+    /// What VoiceOver reads; nil reads the label with earned / missed.
+    var spoken: String? = nil
 }
 
 struct BattleResultConfig {
@@ -114,6 +117,8 @@ struct DuelResultInfo {
     let ratingBefore: Int?
     let rivalName: String
     let rivalSkinKey: String?
+    /// The rival's id: picks the pool portrait a skinless bot shows everywhere.
+    let rivalSeed: String?
     let rivalClass: CharacterClass
     let rivalLevel: Int
     let onViewRival: (() -> Void)?

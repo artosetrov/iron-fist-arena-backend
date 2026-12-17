@@ -257,16 +257,25 @@ struct CombatResultDetailView: View {
             let hpRemaining = max(0, playerMaxHp - damageTaken + playerHeals)
             let hpFraction = Double(hpRemaining) / Double(playerMaxHp)
             let landedCrit = data.combatLog.contains { $0.attackerId == playerId && $0.isCrit }
+            // One short line each: the three stars share one row (two-line
+            // labels read as a mess — Art, 2026-12-17). A missed HP star still
+            // says by how much (QA 2026-12-16): "49% HP" with an empty star.
+            let hpPercent = Int((hpFraction * 100).rounded(.down))
+            let keptHalf = hpFraction >= 0.5
             return [
-                StarCondition(label: "Win the fight", earned: true),
-                // A missed star says by how much (it was "Keep 50% HP" at
-                // 49% with no number — QA 2026-12-16). Short form: the star
-                // slot fits ~8 characters a line over two lines.
+                StarCondition(label: "Win", earned: true, spoken: "Win the fight: earned"),
                 StarCondition(
-                    label: hpFraction > 0.5 ? "Keep 50% HP" : "50% HP · had \(Int((hpFraction * 100).rounded(.down)))%",
-                    earned: hpFraction > 0.5
+                    label: keptHalf ? "50%+ HP" : "\(hpPercent)% HP",
+                    earned: keptHalf,
+                    spoken: keptHalf
+                        ? "Keep half your HP: earned"
+                        : "Keep half your HP: missed, you had \(hpPercent) percent"
                 ),
-                StarCondition(label: "Land a crit", earned: landedCrit)
+                StarCondition(
+                    label: "Crit",
+                    earned: landedCrit,
+                    spoken: "Land a critical hit: \(landedCrit ? "earned" : "missed")"
+                )
             ]
         }()
 
@@ -343,7 +352,9 @@ struct CombatResultDetailView: View {
     private func cardStyle(_ res: CombatResultInfo) -> (family: RewardCardFamily, tier: RewardCardTier?, art: RewardCardArt?) {
         guard let data = combatData else { return (.arena, nil, nil) }
         let enemy = data.enemy
-        let rival = RewardCardArt.hero(skinKey: enemy.avatar, characterClass: enemy.characterClass, mirrored: true)
+        // The seed: a skinless bot shows the same pool portrait as in the arena
+        // deck and the fight (was the class icon on a navy plate — Art, 2026-12-17).
+        let rival = RewardCardArt.hero(skinKey: enemy.avatar, characterClass: enemy.characterClass, mirrored: true, seed: enemy.id)
 
         switch source {
         case "arena", "pvp", "challenge":
@@ -388,6 +399,7 @@ struct CombatResultDetailView: View {
             ratingBefore: ratingBefore,
             rivalName: enemy.characterName,
             rivalSkinKey: enemy.avatar,
+            rivalSeed: enemy.id,
             rivalClass: enemy.characterClass,
             rivalLevel: enemy.level,
             onViewRival: {
