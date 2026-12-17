@@ -260,9 +260,10 @@ struct CombatResultDetailView: View {
             return [
                 StarCondition(label: "Win the fight", earned: true),
                 // A missed star says by how much (it was "Keep 50% HP" at
-                // 49% with no number — QA 2026-12-16).
+                // 49% with no number — QA 2026-12-16). Short form: the star
+                // slot fits ~8 characters a line over two lines.
                 StarCondition(
-                    label: hpFraction > 0.5 ? "Keep 50% HP" : "Keep 50% HP — \(Int((hpFraction * 100).rounded(.down)))%",
+                    label: hpFraction > 0.5 ? "Keep 50% HP" : "50% HP · had \(Int((hpFraction * 100).rounded(.down)))%",
                     earned: hpFraction > 0.5
                 ),
                 StarCondition(label: "Land a crit", earned: landedCrit)

@@ -534,11 +534,16 @@ final class OnboardingViewModel {
         if !allSkins.isEmpty {
             cache.cacheSkins(allSkins)
         }
-        // First hero → lore cinematic; additional heroes → selection screen.
+        // First hero → lore cinematic. An additional hero goes straight in:
+        // "ENTER HEXBOUND" used to drop it back at the gate for a second
+        // "ENTER AS …" tap (QA 2026-12-16). Same entry as the gate's own.
         if appState.userCharacters.count <= 1 {
             appState.currentScreen = .loreIntro(heroName: character.characterName)
         } else {
-            appState.currentScreen = .characterSelect
+            appState.currentScreen = .game
+            Task { [appState, cache] in
+                await GameInitService(appState: appState, cache: cache).loadGameData()
+            }
         }
         appState.authPath = NavigationPath()
 

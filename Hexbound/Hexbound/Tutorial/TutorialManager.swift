@@ -373,6 +373,37 @@ final class TutorialManager {
     private(set) var ftueCompleted: Set<String>
     /// Whether user has dismissed the FTUE screen entirely
     private(set) var ftueDismissed: Bool
+    /// Hero whose FTUE progress is loaded. FTUE used to be device-wide, so a
+    /// second hero opened at "2/3 steps complete" with no fight (QA 2026-12-16).
+    private var ftueCharacterId: String?
+
+    private var ftueDoneKey: String {
+        ftueCharacterId.map { "\(AppConstants.udFTUECompleted).\($0)" } ?? AppConstants.udFTUECompleted
+    }
+    private var ftueDismissedKey: String {
+        ftueCharacterId.map { "\(AppConstants.udFTUEDismissed).\($0)" } ?? AppConstants.udFTUEDismissed
+    }
+
+    /// Switch FTUE progress to this hero. A hero from before per-hero FTUE
+    /// (has fought, no saved key) carries the old device-wide progress; a
+    /// hero with no fights starts clean.
+    func loadFTUE(characterId: String, hasFought: Bool) {
+        guard ftueCharacterId != characterId else { return }
+        ftueCharacterId = characterId
+        if let saved = defaults.stringArray(forKey: ftueDoneKey) {
+            ftueCompleted = Set(saved)
+            ftueDismissed = defaults.bool(forKey: ftueDismissedKey)
+            return
+        }
+        if hasFought {
+            ftueCompleted = Set(defaults.stringArray(forKey: AppConstants.udFTUECompleted) ?? [])
+            ftueDismissed = defaults.bool(forKey: AppConstants.udFTUEDismissed)
+        } else {
+            ftueCompleted = []
+            ftueDismissed = false
+        }
+        persistFTUE()
+    }
 
     /// State of a specific FTUE objective
     func ftueState(for objective: FTUEObjective) -> FTUEObjectiveState {
@@ -424,7 +455,7 @@ final class TutorialManager {
     /// Dismiss the FTUE screen permanently
     func dismissFTUE() {
         ftueDismissed = true
-        defaults.set(true, forKey: AppConstants.udFTUEDismissed)
+        defaults.set(true, forKey: ftueDismissedKey)
     }
 
     /// Reset FTUE (for dev/testing)
@@ -432,11 +463,11 @@ final class TutorialManager {
         ftueCompleted.removeAll()
         ftueDismissed = false
         persistFTUE()
-        defaults.set(false, forKey: AppConstants.udFTUEDismissed)
     }
 
     private func persistFTUE() {
-        defaults.set(Array(ftueCompleted), forKey: AppConstants.udFTUECompleted)
+        defaults.set(Array(ftueCompleted), forKey: ftueDoneKey)
+        defaults.set(ftueDismissed, forKey: ftueDismissedKey)
     }
 
     // MARK: - Server-Synced Tutorial (Hard Guided + Quests)

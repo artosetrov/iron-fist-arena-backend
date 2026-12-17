@@ -294,6 +294,7 @@ extension BattleResultCardView {
                 )
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
+                .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
                 .opacity(isRevealed ? 1 : 0)
         }

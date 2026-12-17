@@ -226,6 +226,9 @@ struct HexboundApp: App {
     /// Navigates to .tutorial route with a small delay so the Hub renders first.
     private func checkFTUE() {
         let tutorial = TutorialManager.shared
+        if let hero = appState.currentCharacter {
+            tutorial.loadFTUE(characterId: hero.id, hasFought: hero.pvpWins + hero.pvpLosses > 0)
+        }
         guard tutorial.shouldShowFTUE else { return }
 
         // QA 2026-12-16: the full-screen tutorial was pushed on every launch.
