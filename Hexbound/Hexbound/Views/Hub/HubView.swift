@@ -60,7 +60,12 @@ struct HubView: View {
             TutorialQuestBanner(
                 questId: activeQuest.questId,
                 title: title,
+                goal: questGoal(for: activeQuest.questId, target: activeQuest.target) ?? title,
                 npcMessage: npcMessage,
+                destination: questDestination(for: activeQuest.questId) ?? "Go",
+                rewardGold: activeQuest.rewards?.gold ?? 0,
+                rewardConsumable: activeQuest.rewards?.consumableType,
+                rewardConsumableAmount: activeQuest.rewards?.consumableAmount ?? 0,
                 progress: activeQuest.progress,
                 target: activeQuest.target,
                 isCompleted: activeQuest.isCompleted,
@@ -68,6 +73,34 @@ struct HubView: View {
                 onTap: { navigateToQuestTarget(activeQuest.questId) },
                 onClaim: { claimQuestReward(activeQuest.questId) }
             )
+        }
+    }
+
+    /// The quest's goal in a few words, for the compact banner.
+    private func questGoal(for questId: String, target: Int) -> String? {
+        switch questId {
+        case "equip_gear": return "Put on a piece of armor"
+        case "win_3_pvp": return "Win \(target) Arena fights"
+        case "first_dungeon": return "Clear floor 1 of a dungeon"
+        case "start_mining": return "Start a dig in the Gold Mine"
+        case "try_tavern": return "Play a game in the Tavern"
+        case "explore_endgame": return "Open the Battle Pass"
+        case "join_guild": return "Join a guild"
+        default: return nil
+        }
+    }
+
+    /// Where the banner's button goes — named on the button.
+    private func questDestination(for questId: String) -> String? {
+        switch questId {
+        case "equip_gear": return "Shop"
+        case "win_3_pvp": return "Arena"
+        case "first_dungeon": return "Dungeon"
+        case "start_mining": return "Mine"
+        case "try_tavern": return "Tavern"
+        case "explore_endgame": return "Pass"
+        case "join_guild": return "Guild"
+        default: return nil
         }
     }
 
@@ -305,7 +338,8 @@ struct HubView: View {
                 .buttonStyle(.compactPrimary)
                 .animation(nil, value: showDungeonMap)
                 .disabled(mapTransitionPhase != .idle)
-                .accessibilityLabel(showDungeonMap ? "Go to Adventures" : "Go to Castle")
+                // Says where it goes, like the label on it (was swapped — QA 2026-12-16).
+                .accessibilityLabel(showDungeonMap ? "Go to Castle" : "Go to Adventures")
                 .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
             }
         }

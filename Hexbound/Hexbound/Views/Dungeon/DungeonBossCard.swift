@@ -84,6 +84,122 @@ struct BossArtImage: View {
 
 /// Full-body boss standing in a pool of light on a dark floor. Static light
 /// only — no idle glow, no pulsing.
+/// The boss's own corner of its dungeon: the painted trail map, framed on
+/// the clearing where this boss stands (`DungeonTrailConfig.stands`). Every
+/// boss gets a different slice of the same art, so no extra paintings ship
+/// (Art, 2026-12-16: "каждому боссу атмосферный фон").
+struct BossLairBackdrop: View {
+    let dungeonId: String?
+    /// Boss number 1…10, the same as `BossInfo.id`.
+    let bossIndex: Int
+    /// How much of the map's height the frame shows: 1 / zoom.
+    var zoom: CGFloat = 2.4
+    /// Drifting motes in the dungeon's colour; nil = still air.
+    var embers: Color? = nil
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    // Explicit: the private environment value must not narrow the memberwise init.
+    init(dungeonId: String?, bossIndex: Int, zoom: CGFloat = 2.4, embers: Color? = nil) {
+        self.dungeonId = dungeonId
+        self.bossIndex = bossIndex
+        self.zoom = zoom
+        self.embers = embers
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            if let config = DungeonTrailConfig.config(for: dungeonId),
+               config.stands.indices.contains(bossIndex - 1),
+               UIImage(named: config.background) != nil {
+                let stand = config.stands[bossIndex - 1]
+                let h = geo.size.height * zoom
+                let w = max(h * DungeonTrailConfig.imageAspect, geo.size.width)
+                // The boss's feet at the stage's centre, near the bottom;
+                // clamped so the art always covers the frame.
+                let x = min(0, max(geo.size.width - w, geo.size.width / 2 - stand.x * w))
+                let y = min(0, max(geo.size.height - h, geo.size.height * 0.86 - stand.y * h))
+                ZStack(alignment: .topLeading) {
+                    Image(config.background)
+                        .resizable()
+                        .frame(width: w, height: h)
+                        .offset(x: x, y: y)
+                    // Darken toward the edges so the boss and the HUD stay on top.
+                    RadialGradient(
+                        colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.5)],
+                        center: UnitPoint(x: 0.5, y: 0.75),
+                        startRadius: geo.size.width * 0.22,
+                        endRadius: geo.size.width * 0.8
+                    )
+                    LinearGradient(
+                        colors: [DarkFantasyTheme.bgAbyss.opacity(0.55), .clear, .clear, DarkFantasyTheme.bgPrimary.opacity(0.6)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    if let embers, !reduceMotion {
+                        LairEmbers(color: embers)
+                    }
+                }
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+                .clipped()
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Motes drifting up through the lair, in the dungeon's colour. Code, not
+/// paint (ART_STYLE_GUIDE: particles are never baked into a PNG).
+private struct LairEmbers: View {
+    let color: Color
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+            Canvas { context, size in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                for i in 0..<14 {
+                    let seed = Double(i) * 0.731
+                    let period = 4.2 + (seed * 1.9).truncatingRemainder(dividingBy: 1.8)
+                    let phase = ((t / period) + seed).truncatingRemainder(dividingBy: 1)
+                    let x = size.width * ((seed * 4.7).truncatingRemainder(dividingBy: 1))
+                        + sin(t * 1.1 + seed * 7) * 10
+                    let y = size.height * (0.95 - 0.75 * phase)
+                    let alpha = phase < 0.15 ? phase / 0.15 : (1 - phase)
+                    let r = 1.0 + 1.8 * (1 - phase)
+                    context.opacity = alpha * 0.8
+                    context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                                 with: .color(color))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// The boss breathes: a slow rise and settle, so the stage isn't a still
+/// picture (Art, 2026-12-16: "экран с боссом … анимации"). Off with Reduce Motion.
+struct BossIdleMotion: ViewModifier {
+    var amplitude: CGFloat = 3
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var up = false
+
+    init(amplitude: CGFloat = 3) { self.amplitude = amplitude }
+
+    func body(content: Content) -> some View {
+        content
+            .offset(y: reduceMotion ? 0 : (up ? -amplitude : amplitude * 0.4))
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { up = true }
+            }
+    }
+}
+
+extension View {
+    func bossIdle(amplitude: CGFloat = 3) -> some View { modifier(BossIdleMotion(amplitude: amplitude)) }
+}
+
 struct BossStageArt: View {
     let boss: BossInfo
     var style: BossArtStyle = .lit

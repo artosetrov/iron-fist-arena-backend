@@ -216,6 +216,9 @@ struct TutorialQuestState: Decodable, Identifiable, Equatable {
     let rewardClaimed: Bool
     let title: String?
     let npcMessage: String?
+    /// What the quest pays (gold already paid on this account shows as 0).
+    /// Optional: older servers don't send it.
+    var rewards: TutorialQuestRewardPayload? = nil
 }
 
 struct AvailableTutorialQuest: Decodable, Identifiable, Equatable {
@@ -280,7 +283,7 @@ struct TutorialQuestProgressResponse: Decodable {
     let justCompleted: Bool
 }
 
-struct TutorialQuestRewardPayload: Decodable {
+struct TutorialQuestRewardPayload: Decodable, Equatable {
     let gold: Int?
     let itemCatalogId: String?
     let consumableType: String?
