@@ -20,6 +20,13 @@ private struct ShopBuyResponse: Decodable {
     let gold: Int?
     let gems: Int?
     let character: ShopCurrencySnapshot?
+    /// The new inventory row — its id lets the client equip the item right
+    /// after buying ("Buy & Equip").
+    let inventoryItem: BoughtInventoryRef?
+}
+
+private struct BoughtInventoryRef: Decodable {
+    let id: String
 }
 
 private struct ShopBuyConsumableRequest: Encodable {
@@ -110,8 +117,10 @@ final class ShopService {
 
     // MARK: - Buy Item
 
-    func buy(catalogId: String) async -> Bool {
-        guard let charId = appState.currentCharacter?.id else { return false }
+    /// Buys one equipment item. Returns nil on failure; on success, the id of
+    /// the new inventory row ("" if the server didn't send one).
+    func buy(catalogId: String) async -> String? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
         do {
             let response: ShopBuyResponse = try await APIClient.shared.post(
                 APIEndpoints.shopBuy,
@@ -122,7 +131,7 @@ final class ShopService {
             // BUG-58: server incremented Big Spender (gold_spent) quest — refresh.
             refreshDailyQuestsAfterGoldSpend()
             refreshInventoryInBackground()
-            return true
+            return response.inventoryItem?.id ?? ""
         } catch let error as APIError {
             switch error {
             case .clientError(_, let message, _):
@@ -135,10 +144,10 @@ final class ShopService {
             default:
                 appState.showToast("Purchase failed", subtitle: "Check your gold balance and try again", type: .error)
             }
-            return false
+            return nil
         } catch {
             appState.showToast("Purchase failed", subtitle: "Check your gold balance and try again", type: .error)
-            return false
+            return nil
         }
     }
 

@@ -4,31 +4,54 @@ extension BattleResultCardView {
 
     // MARK: - Rewards
 
-    /// Gold and XP as reward cells (`RewardCells`), then the rating line, in
-    /// the order they tick up. Each fades in on its beat; a cell glows once its
-    /// counter lands, the rating line dips. `ratingBefore` turns the rating
-    /// line into "+22  1240 → 1262".
+    /// Everything the fight paid, in one panel (`RewardCells`), the most
+    /// important line first: the arena rating when it moved (the PvP reward),
+    /// then gold and XP with the level bar. The first-win bonus is a tag on the
+    /// panel's edge. Replaced a first-win pill, a rating plate and two boxed
+    /// cells — four frames that read as one mush (Art, 2026-12-17).
+    /// `ratingBefore` turns the rating line into "Arena rating · 1240 → 1254".
     func rewardsSection(ratingBefore: Int?) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            if !rewardCellItems.isEmpty {
-                RewardCells(items: rewardCellItems)
+        rewardsPanel(ratingBefore: ratingBefore)
+            .overlay {
+                if config.rewardsPending { rewardsTallying }
             }
+    }
 
-            if let change = config.ratingChange, change != 0 {
-                ratingRow(change: change, before: ratingBefore)
+    /// While the server is still counting (a dice duel's result opens before
+    /// /pvp/match/complete answers): a quiet line over the waiting panel, whose
+    /// amounts stay hidden until the real ones count up.
+    var rewardsTallying: some View {
+        Text("Counting the spoils…")
+            .font(DarkFantasyTheme.body)
+            .foregroundStyle(DarkFantasyTheme.textSecondary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .shimmer(duration: 1.6)
+            .allowsHitTesting(false)
+            .accessibilityLabel(Text("Counting the rewards"))
+    }
+
+    @ViewBuilder
+    private func rewardsPanel(ratingBefore: Int?) -> some View {
+        let change = config.ratingChange ?? 0
+        let tag: String? = config.firstWinBonus ? "FIRST WIN ×2" : nil
+        if change != 0 {
+            RewardCells(items: rewardCellItems, tag: tag) {
+                ratingHeadline(change: change, before: ratingBefore)
                     .opacity(ratingPulseOpacity)
                     .opacity(ratingItemVisible ? 1 : 0)
             }
+        } else {
+            RewardCells(items: rewardCellItems, tag: tag)
         }
-        .padding(.vertical, LayoutConstants.spaceXS)
     }
 
-    /// The gold and XP cells, counted by this card's own tick-up.
+    /// The gold and XP, counted by this card's own tick-up. No balance line:
+    /// the card is about what this fight paid.
     var rewardCellItems: [RewardCell.Item] {
         var items: [RewardCell.Item] = []
         if let gold = config.goldReward, gold > 0 {
             items.append(RewardCell.Item(kind: .gold, amount: gold, shown: goldDisplay,
-                                         total: config.goldTotal, isVisible: goldItemVisible))
+                                         isVisible: goldItemVisible))
         }
         if let xp = config.xpReward, xp > 0 {
             items.append(RewardCell.Item(kind: .xp, amount: xp, shown: xpDisplay,
@@ -37,18 +60,44 @@ extension BattleResultCardView {
         return items
     }
 
-    func ratingRow(change: Int, before: Int?) -> some View {
-        let direction = change > 0 ? "up" : "down"
-        let label = before.map { "\($0) → \($0 + change)" } ?? "Rating"
-        let spoken = before.map { "Rating \(direction) \(abs(change)), \($0) to \($0 + change)" }
-            ?? "Rating \(direction) \(abs(change))"
+    /// The rating change, big: the arena's own reward.
+    func ratingHeadline(change: Int, before: Int?) -> some View {
+        let up = change > 0
+        let color = up ? DarkFantasyTheme.success : DarkFantasyTheme.danger
+        let spoken = before.map { "Arena rating \(up ? "up" : "down") \(abs(change)), \($0) to \($0 + change)" }
+            ?? "Arena rating \(up ? "up" : "down") \(abs(change))"
 
-        return RewardCardRow(
-            icon: change > 0 ? "reward-rating-up" : "reward-rating-down",
-            value: ratingDisplay > 0 ? "+\(ratingDisplay)" : "\(ratingDisplay)",
-            label: label,
-            color: change > 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger
-        )
+        return VStack(spacing: 0) {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Image(up ? "reward-rating-up" : "reward-rating-down")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+                Text(ratingDisplay > 0 ? "+\(ratingDisplay)" : "\(ratingDisplay)")
+                    .font(DarkFantasyTheme.cinematicTitle)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .foregroundStyle(color)
+                    .shadow(color: color.opacity(0.45), radius: 10)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+            }
+            if let before {
+                ViewThatFits(in: .horizontal) {
+                    Text("Arena rating · \(before) → \(before + change)")
+                    Text("\(before) → \(before + change)")
+                }
+                .font(DarkFantasyTheme.body)
+                .monospacedDigit()
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .lineLimit(1)
+            } else {
+                Text("Arena rating")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(spoken))
     }
 
@@ -191,76 +240,6 @@ extension BattleResultCardView {
             }
         }
         .padding(.top, LayoutConstants.spaceSM)
-    }
-
-    // MARK: - Victory Stars
-
-    @ViewBuilder
-    func victoryStarsView(conditions: [StarCondition]) -> some View {
-        HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
-            ForEach(Array(conditions.enumerated()), id: \.offset) { index, cond in
-                victoryStarSlot(condition: cond, index: index)
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder
-    func victoryStarSlot(condition: StarCondition, index: Int) -> some View {
-        let isRevealed = index < revealedStars
-        let isEarned = condition.earned
-
-        VStack(spacing: LayoutConstants.spaceXS) {
-            ZStack {
-                // Soft glow behind earned star — fades in with the reveal
-                if isEarned {
-                    Circle()
-                        .fill(DarkFantasyTheme.goldBright.opacity(0.30))
-                        .frame(width: LayoutConstants.icon2XL + 12, height: LayoutConstants.icon2XL + 12)
-                        .blur(radius: 14)
-                        .opacity(isRevealed ? 1 : 0)
-                }
-
-                Image(systemName: isEarned ? "star.fill" : "star")
-                    .font(DarkFantasyTheme.title)
-                    .bold()
-                    .foregroundStyle(
-                        isEarned
-                            ? DarkFantasyTheme.goldBright
-                            : DarkFantasyTheme.borderMedium.opacity(0.45)
-                    )
-                    .shadow(
-                        color: isEarned ? DarkFantasyTheme.gold.opacity(0.7) : .clear,
-                        radius: isRevealed ? 12 : 0
-                    )
-                    .rotationEffect(.degrees(isRevealed ? 0 : (isEarned ? -60 : 0)))
-                    .offset(y: isRevealed ? 0 : (isEarned ? -24 : -4))
-                    .opacity(isRevealed ? 1 : 0)
-            }
-            .frame(height: LayoutConstants.icon2XL + 4)
-            .glowPulse(
-                color: DarkFantasyTheme.goldBright,
-                intensity: 0.5,
-                isActive: isRevealed && isEarned
-            )
-
-            Text(condition.label.uppercased())
-                .font(DarkFantasyTheme.body)
-                .tracking(0.8)
-                .foregroundStyle(
-                    isRevealed && isEarned
-                        ? DarkFantasyTheme.textSecondary
-                        : DarkFantasyTheme.textTertiary.opacity(0.55)
-                )
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity)
-                .opacity(isRevealed ? 1 : 0)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: LayoutConstants.icon2XL + 40, alignment: .top)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(condition.label): \(isEarned ? "earned" : "missed")"))
     }
 
     // MARK: - Loot Section
@@ -574,16 +553,11 @@ extension BattleResultCardView {
                 .opacity(showTitle ? 1 : 0)
 
             if let conditions = config.starConditions, config.isVictory, !conditions.isEmpty {
-                duelStarsRow(conditions)
+                RewardCardStars(stars: conditions, revealed: revealedStars)
             }
 
             if let subtitle = config.subtitle {
                 subtitleText(subtitle)
-            }
-
-            if config.firstWinBonus {
-                firstWinBadge
-                    .opacity(showRewards ? 1 : 0)
             }
 
             if hasRewards {
@@ -612,90 +586,64 @@ extension BattleResultCardView {
 
     // MARK: Duel rival
 
-    /// Who the fight was against (painted big above), with their profile and a
-    /// message one tap away.
+    static let rivalPortraitSize: CGFloat = 34
+
+    /// Who the fight was against (painted big above): name and level, their
+    /// portrait opens the profile, the inbox writes to them. No tiles — two
+    /// boxed icons beside the name were more clutter (Art, 2026-12-17).
     func duelRivalRow(_ duel: DuelResultInfo) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("VS \(duel.rivalName.uppercased())")
+        HStack(spacing: LayoutConstants.spaceXS) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(duel.rivalName)
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(1)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.9)
                 Text("Lv \(duel.rivalLevel) · \(duel.rivalClass.displayName)")
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
 
             if let onView = duel.onViewRival {
-                duelIconButton(
-                    asset: duel.rivalClass.iconAsset,
-                    label: "View \(duel.rivalName)'s profile",
-                    action: onView
-                )
+                Button {
+                    HapticManager.light()
+                    onView()
+                } label: {
+                    AvatarImageView(
+                        skinKey: duel.rivalSkinKey,
+                        characterClass: duel.rivalClass,
+                        size: Self.rivalPortraitSize,
+                        deterministicSeed: duel.rivalSeed,
+                        showsFallbackPlate: false
+                    )
+                    .scaleEffect(x: -1, y: 1)
+                    .background(Circle().fill(DarkFantasyTheme.medallionIron))
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.55), lineWidth: 1.5))
+                    .frame(width: Self.duelActionSize, height: Self.duelActionSize)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.scalePress)
+                .accessibilityLabel("View \(duel.rivalName)'s profile")
             }
             if let onMessage = duel.onMessageRival {
-                duelIconButton(
-                    asset: "hud-inbox",
-                    label: "Message \(duel.rivalName)",
-                    action: onMessage
-                )
-            }
-        }
-    }
-
-    func duelIconButton(asset: String, label: String, action: @escaping () -> Void) -> some View {
-        Button {
-            HapticManager.light()
-            action()
-        } label: {
-            Image(asset)
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                .frame(width: Self.duelActionSize, height: Self.duelActionSize)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .stroke(DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacityStrong), lineWidth: 1)
-                )
-        }
-        .buttonStyle(.scalePress)
-        .accessibilityLabel(label)
-    }
-
-    // MARK: Duel stars
-
-    @ViewBuilder
-    func duelStarsRow(_ conditions: [StarCondition]) -> some View {
-        HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
-            ForEach(Array(conditions.enumerated()), id: \.offset) { index, condition in
-                let isRevealed = index < revealedStars
-                VStack(spacing: LayoutConstants.space2XS) {
-                    Image(systemName: condition.earned ? "star.fill" : "star")
-                        .font(DarkFantasyTheme.section)
-                        .foregroundStyle(
-                            condition.earned
-                                ? DarkFantasyTheme.goldBright
-                                : DarkFantasyTheme.borderMedium.opacity(DarkFantasyTheme.opacityHeavy)
-                        )
-                    Text(condition.label)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(condition.earned ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textTertiary)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
+                Button {
+                    HapticManager.light()
+                    onMessage()
+                } label: {
+                    Image("hud-inbox")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+                        .frame(width: Self.duelActionSize, height: Self.duelActionSize)
+                        .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity)
-                .opacity(isRevealed ? 1 : 0)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(condition.label): \(condition.earned ? "earned" : "missed")")
+                .buttonStyle(.scalePress)
+                .accessibilityLabel("Message \(duel.rivalName)")
             }
         }
     }

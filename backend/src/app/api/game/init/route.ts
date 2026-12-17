@@ -23,7 +23,14 @@ import { freePvpPerDay, getPremiumExpiresAt, PREMIUM_ENTITLEMENT_USER_SELECT } f
 import { resolveAllFlags } from '@/lib/game/feature-flags'
 import { grantDailyGemCard } from '@/lib/game/gem-card'
 import { QuestType } from '@prisma/client'
-import { getUpgradeStatBonus } from '@/lib/game/item-balance'
+import {
+  getUpgradeStatBonus,
+  getUpgradeCost,
+  getUpgradeProtectionCost,
+  getUpgradeDowngradeThreshold,
+  REPAIR_GOLD_PER_POINT,
+  REPAIR_RARITY_MULTIPLIERS,
+} from '@/lib/game/item-balance'
 import { buildEffectiveItemStats } from '@/lib/game/item-stats'
 
 // Quest metadata for formatting
@@ -296,6 +303,13 @@ export async function GET(req: NextRequest) {
     ])
 
     const upgradeStatBonus = await getUpgradeStatBonus()
+    // Prices the client shows on the upgrade / repair buttons. It used to
+    // compute its own (lower) numbers; these are the ones the routes charge.
+    const [upgradeCosts, upgradeProtectionGems, upgradeDowngradeFrom] = await Promise.all([
+      Promise.all(upgradeChancesConfig.map((_: number, level: number) => getUpgradeCost(level))),
+      getUpgradeProtectionCost(),
+      getUpgradeDowngradeThreshold(),
+    ])
 
     const config = {
       staminaMax: staminaConfig.MAX,
@@ -309,6 +323,13 @@ export async function GET(req: NextRequest) {
       freePvpPerDay: freePvpPerDay(userRecord, staminaConfig.FREE_PVP_PER_DAY),
       upgradeChances: upgradeChancesConfig,
       upgradeStatBonusPerLevel: upgradeStatBonus,
+      // upgradeCosts[n] = gold to attempt +n → +n+1 (/shop/upgrade).
+      upgradeCosts,
+      // Protection only matters from this level up (failure there loses a level).
+      upgradeProtectionGems,
+      upgradeDowngradeFrom,
+      repairGoldPerPoint: REPAIR_GOLD_PER_POINT,
+      repairRarityMultipliers: REPAIR_RARITY_MULTIPLIERS,
       maxLevel: prestigeConfig.MAX_LEVEL,
       statPointsPerLevel: prestigeConfig.STAT_POINTS_PER_LEVEL,
       pvpWinGold: goldRewardsConfig.PVP_WIN_BASE,

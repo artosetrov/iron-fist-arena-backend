@@ -13,6 +13,9 @@ import SwiftUI
 ///   gating is the primary conversion moment.
 /// - `.soft` — compact inline nudge with inline pill CTA and dismiss
 ///   button. Used in-hub as a gentle reminder after level 3+.
+/// - `.strip` — one tappable line (title + "SAVE ›"), no gold fill. Used on
+///   the hero gate, where the full card pushed the ENTER button off screen
+///   and its gold button competed with ENTER (QA 2026-12-16).
 ///
 /// Does NOT compete with a bottom gold primary CTA — uses a tonal
 /// background with inner border rather than a full gold fill, so the
@@ -21,6 +24,7 @@ struct GuestGateCTA: View {
     enum Variant {
         case prominent
         case soft
+        case strip
     }
 
     let variant: Variant
@@ -58,6 +62,8 @@ struct GuestGateCTA: View {
                     prominentBody
                 case .soft:
                     softBody
+                case .strip:
+                    stripBody
                 }
             }
             .transition(.move(edge: .top).combined(with: .opacity))
@@ -173,6 +179,49 @@ struct GuestGateCTA: View {
             RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
                 .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
         )
+    }
+
+    // MARK: - Strip Variant
+
+    private var stripBody: some View {
+        Button {
+            HapticManager.medium()
+            SFXManager.shared.play(.uiTap)
+            onSignUp()
+        } label: {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Image("icon-padlock")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+                Text(title)
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: LayoutConstants.spaceXS)
+                Text(hasProgress ? "SAVE" : "SIGN UP")
+                    .font(DarkFantasyTheme.buttonLabelCompact)
+                    .tracking(1)
+                    .foregroundStyle(DarkFantasyTheme.gold)
+                Image(systemName: "chevron.right")
+                    .font(DarkFantasyTheme.badge)
+                    .foregroundStyle(DarkFantasyTheme.gold)
+            }
+            .padding(.horizontal, LayoutConstants.spaceMD)
+            .frame(minHeight: LayoutConstants.touchMin)
+            .background(
+                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
+                    .fill(DarkFantasyTheme.bgElevated.opacity(0.9))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
+                    .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title) \(ctaLabel.capitalized)")
     }
 
     // MARK: - Icon Badge

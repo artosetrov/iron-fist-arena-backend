@@ -3,6 +3,7 @@ import AuthenticationServices
 
 struct LoginView: View {
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @State private var vm = LoginViewModel()
 
     var body: some View {
@@ -176,7 +177,7 @@ struct LoginView: View {
             }
         }
         .onAppear {
-            vm.setup(appState: appState)
+            vm.setup(appState: appState, cache: cache)
         }
         .alert("Reset Password", isPresented: $vm.showForgotPassword) {
             TextField("Email", text: $vm.forgotEmail)

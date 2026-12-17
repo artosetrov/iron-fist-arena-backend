@@ -244,6 +244,104 @@ extension ItemDetailSheet {
         }
     }
 
+    // MARK: - Compare vs worn piece
+
+    /// Shop and bag only: an equipped item, a consumable or an opponent's
+    /// item has nothing to compare against.
+    var showsCompare: Bool {
+        !viewMode && !isEquipped && item.itemType != .consumable && !item.effectiveStats.isEmpty
+    }
+
+    private static let compareKeys = ["str", "agi", "vit", "end", "int", "wis", "luk", "cha"]
+
+    /// (key, delta) for every primary stat either piece touches.
+    var compareDeltas: [(key: String, delta: Int)] {
+        let new = item.effectiveStats
+        let old = comparedItem?.effectiveStats ?? [:]
+        return Self.compareKeys.compactMap { key in
+            guard new[key] != nil || old[key] != nil else { return nil }
+            return (key, (new[key] ?? 0) - (old[key] ?? 0))
+        }
+    }
+
+    /// Mirrors backend calculateMaxHp: 80 + 5 × VIT + 3 × END.
+    var maxHpDelta: Int {
+        let d = Dictionary(uniqueKeysWithValues: compareDeltas.map { ($0.key, $0.delta) })
+        return (d["vit"] ?? 0) * 5 + (d["end"] ?? 0) * 3
+    }
+
+    @ViewBuilder
+    var compareSection: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("WHAT IT CHANGES")
+                    .font(DarkFantasyTheme.caption.weight(.semibold))
+                    .tracking(1.2)
+                    .foregroundStyle(DarkFantasyTheme.gold)
+                Spacer(minLength: LayoutConstants.spaceSM)
+                Text(comparedItem.map { "vs \($0.displayName)" } ?? "Slot is empty")
+                    .font(DarkFantasyTheme.caption)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(1)
+            }
+            ForEach(compareDeltas, id: \.key) { row in
+                compareRow(key: row.key, delta: row.delta)
+            }
+            if maxHpDelta != 0 {
+                Divider().overlay(DarkFantasyTheme.borderSubtle)
+                HStack {
+                    Text("Max HP")
+                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    Spacer()
+                    if let hp = currentMaxHp {
+                        Text("\(hp) → \(hp + maxHpDelta)")
+                            .font(DarkFantasyTheme.body.weight(.semibold))
+                            .foregroundStyle(maxHpDelta > 0 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.textDanger)
+                            .monospacedDigit()
+                    } else {
+                        Text(maxHpDelta > 0 ? "+\(maxHpDelta)" : "\(maxHpDelta)")
+                            .font(DarkFantasyTheme.body.weight(.semibold))
+                            .foregroundStyle(maxHpDelta > 0 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.textDanger)
+                            .monospacedDigit()
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(LayoutConstants.spaceSM)
+        .background(
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                .fill(DarkFantasyTheme.bgTertiary.opacity(0.55))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                .strokeBorder(DarkFantasyTheme.borderSubtle, lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private func compareRow(key: String, delta: Int) -> some View {
+        let stat = StatType(rawValue: key.uppercased())
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Text(stat?.fullName ?? key.uppercased())
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+            if let effect = stat?.shortEffect {
+                Text("· \(effect)")
+                    .font(DarkFantasyTheme.caption)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: LayoutConstants.spaceXS)
+            Text(delta > 0 ? "+\(delta)" : delta < 0 ? "−\(-delta)" : "0")
+                .font(DarkFantasyTheme.body.weight(.semibold))
+                .foregroundStyle(delta > 0 ? DarkFantasyTheme.textSuccess : delta < 0 ? DarkFantasyTheme.textDanger : DarkFantasyTheme.textSecondary)
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: - Stats Chip Row (inline + flow)
 
     @ViewBuilder

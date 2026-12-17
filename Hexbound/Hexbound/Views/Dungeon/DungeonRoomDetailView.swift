@@ -222,6 +222,9 @@ struct DungeonRoomDetailView: View {
     @ViewBuilder
     private var compactHeroWidget: some View {
         if let char = appState.currentCharacter {
+            // The Hub's medallion (Art, 2026-12-16) — since #55 every context
+            // draws it, and `.dungeon` adds the HUD fade the hub gets from its
+            // own HUD. Stamina stays; gold and gems don't matter here.
             UnifiedHeroWidget(
                 character: char,
                 context: .dungeon,
@@ -274,7 +277,15 @@ struct DungeonRoomDetailView: View {
             VStack(spacing: 0) {
                 // The boss, full height, in a pool of light
                 ZStack(alignment: .topLeading) {
+                    // Its corner of the dungeon, with the dungeon's motes in the air.
+                    BossLairBackdrop(dungeonId: vm.dungeon?.id, bossIndex: boss.id,
+                                     embers: state == .locked ? nil : vm.dungeon?.themeColor)
+                        .opacity(state == .locked ? 0.45 : 1)
+                        .id("lair-\(boss.id)")
+                        .transition(.opacity)
+
                     BossStageArt(boss: boss, style: BossArtStyle(state))
+                        .bossIdle(amplitude: state == .locked ? 0 : 3)
                         .id(boss.id)
                         .transition(.opacity)
 
@@ -598,7 +609,15 @@ struct DungeonRoomDetailView: View {
     // MARK: - Potion Usage
 
     private func useHealthPotion() async {
-        guard var items = appState.cachedInventory else { return }
+        // Straight from the tutorial into a dungeon the bag isn't loaded yet;
+        // "Use potion" silently did nothing (QA 2026-12-16). Load it first.
+        if appState.cachedInventory == nil {
+            _ = await InventoryService(appState: appState).loadInventory()
+        }
+        guard var items = appState.cachedInventory else {
+            appState.showToast("Couldn't open your bag", subtitle: "Check connection and try again", type: .error)
+            return
+        }
         guard let potion = items.first(where: { $0.consumableType?.contains("health_potion") == true }) else {
             appState.showToast("No health potions available", type: .error)
             return
@@ -645,7 +664,15 @@ struct DungeonRoomDetailView: View {
     }
 
     private func useStaminaPotion() async {
-        guard var items = appState.cachedInventory else { return }
+        // Straight from the tutorial into a dungeon the bag isn't loaded yet;
+        // "Use potion" silently did nothing (QA 2026-12-16). Load it first.
+        if appState.cachedInventory == nil {
+            _ = await InventoryService(appState: appState).loadInventory()
+        }
+        guard var items = appState.cachedInventory else {
+            appState.showToast("Couldn't open your bag", subtitle: "Check connection and try again", type: .error)
+            return
+        }
         guard let potion = items.first(where: { $0.consumableType?.contains("stamina_potion") == true }) else {
             appState.showToast("No stamina potions available", type: .error)
             return

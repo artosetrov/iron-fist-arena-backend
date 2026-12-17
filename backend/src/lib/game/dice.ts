@@ -685,6 +685,9 @@ export function publicView(s: DiceState) {
       set_face_cost: s.cfg.SET_FACE_COST,
       focus_max: s.cfg.FOCUS_MAX,
       window_ms: s.cfg.WINDOW_MS,
+      // HP fraction at which a boss starts rolling a second attack die — the
+      // client marks it on the boss HP bar (display only).
+      boss_phase2_hp: s.cfg.BOSS_PHASE2_HP,
     },
   }
 }

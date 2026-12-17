@@ -22,9 +22,12 @@
  * never decoded-and-trusted: this row grants paid entitlements, so a forged
  * DID_RENEW would be free premium forever.
  *
- * Idempotency: Apple retries on non-2xx. We always return 200 after
- * processing to prevent duplicate deliveries, and our upserts are
- * idempotent by user_id + latest_transaction_id.
+ * Idempotency: Apple retries on non-2xx. Gems are credited at most once per
+ * Apple transactionId: the credit and an `iap_transactions` row keyed by that
+ * id commit together, and /verify-receipt checks the same table, so a renewal
+ * delivered both here and by the app on next launch pays once. Database
+ * failures answer 500 so Apple redelivers; payloads that will never succeed
+ * answer 200.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -73,6 +76,75 @@ interface JWSRenewalInfoDecodedPayload {
   productId: string
 }
 
+
+// ──────────────────────────────────────────────
+// Refunds of one-time purchases
+// ──────────────────────────────────────────────
+
+/**
+ * Claw back what a refunded one-time receipt credited. Returns false when the
+ * transaction is not a one-time purchase we recorded (e.g. a subscription),
+ * so the caller falls through to subscription handling.
+ *
+ * Balances never go below zero: whatever was already spent stays spent, and
+ * the shortfall is logged for support. A Monthly Gem Card loses the 30 days
+ * the purchase added. Bundle consumables are not taken back. Idempotent: the row flips from
+ * 'verified' to 'refunded' exactly once.
+ */
+async function revokeOneTimePurchase(transactionId: string): Promise<boolean> {
+  const row = await prisma.iapTransaction.findUnique({ where: { transactionId } })
+  if (!row) return false
+  const product = IAP_PRODUCTS[row.productId]
+  if (product?.subscription) return false
+  if (row.status === 'refunded') return true
+
+  const gems = row.gemsAwarded > 0 ? row.gemsAwarded : (product?.gems ?? 0)
+  const gold = product?.gold ?? 0
+
+  const result = await prisma.$transaction(async (dbTx) => {
+    const flipped = await dbTx.iapTransaction.updateMany({
+      where: { id: row.id, status: { not: 'refunded' } },
+      data: { status: 'refunded' },
+    })
+    if (flipped.count !== 1) return null
+    const rows = await dbTx.$queryRawUnsafe<Array<{ gems: number; gold: number }>>(
+      `SELECT gems, gold FROM users WHERE id = $1 FOR UPDATE`,
+      row.userId,
+    )
+    const user = rows[0]
+    if (!user) return null
+    const takeGems = Math.min(gems, Math.max(user.gems, 0))
+    const takeGold = Math.min(gold, Math.max(user.gold, 0))
+    if (takeGems > 0 || takeGold > 0) {
+      await dbTx.user.update({
+        where: { id: row.userId },
+        data: { gems: { decrement: takeGems }, gold: { decrement: takeGold } },
+      })
+    }
+    // A refunded Monthly Gem Card stops paying: take back the 30 days it
+    // added (startOrExtendGemCard adds 30 to an active card).
+    if (product?.monthlyGemCard) {
+      await dbTx.$executeRaw`UPDATE daily_gem_cards
+           SET days_remaining = GREATEST(days_remaining - 30, 0),
+               expires_at = expires_at - INTERVAL '30 days'
+         WHERE user_id = ${row.userId}`
+    }
+    return { takeGems, takeGold }
+  })
+
+  if (result) {
+    console.warn('[apple-webhook] one-time purchase refunded', {
+      userId: row.userId,
+      productId: row.productId,
+      transactionId,
+      gemsClawedBack: result.takeGems,
+      gemsShortfall: gems - result.takeGems,
+      goldClawedBack: result.takeGold,
+      goldShortfall: gold - result.takeGold,
+    })
+  }
+  return true
+}
 
 // ──────────────────────────────────────────────
 // Handler
@@ -136,14 +208,23 @@ export async function POST(req: NextRequest) {
     // `findFirst({ where: { originalTransactionId: undefined } })`, which in
     // Prisma means "no filter" — i.e. it would return, and then mutate, an
     // unrelated player's subscription.
-    if (!tx.originalTransactionId) {
-      console.warn('[apple-webhook] transaction has no originalTransactionId', notificationType)
+    if (!tx.originalTransactionId || !tx.transactionId) {
+      console.warn('[apple-webhook] transaction has no (original)TransactionId', notificationType)
       return NextResponse.json({ ok: true })
     }
 
     if (!notificationType) {
       console.warn('[apple-webhook] payload has no notificationType', tx.originalTransactionId)
       return NextResponse.json({ ok: true })
+    }
+
+    // Refund of a one-time purchase (gem pack, bundle, gem card). These have
+    // no premium_subscriptions row; the receipt lives in iap_transactions.
+    // CONSUMPTION_REQUEST is NOT a refund: Apple is only asking for usage data
+    // while it decides, so it is acknowledged and nothing changes.
+    if (notificationType === 'REFUND' || notificationType === 'REVOKE') {
+      const clawedBack = await revokeOneTimePurchase(tx.transactionId)
+      if (clawedBack) return NextResponse.json({ ok: true })
     }
 
     // Look up the existing subscription by original_transaction_id.
@@ -155,8 +236,8 @@ export async function POST(req: NextRequest) {
     if (!sub) {
       // No matching subscription — this can happen if a user subscribes
       // through a flow we haven't seen (e.g. family share, cross-device).
-      // Log for monitoring; Apple will keep retrying and we'll backfill
-      // once /verify-receipt sees a transaction from the same user.
+      // Log for monitoring; /verify-receipt seeds the row once the app sends
+      // a transaction from the same user.
       console.warn('[apple-webhook] no subscription for original_tx_id', tx.originalTransactionId, notificationType)
       return NextResponse.json({ ok: true })
     }
@@ -195,57 +276,75 @@ export async function POST(req: NextRequest) {
 
       case 'REFUND':
       case 'REVOKE':
-      case 'CONSUMPTION_REQUEST':
         // Apple reversed the charge — revoke entitlement immediately.
         updates.status = 'refunded'
         break
 
       default:
-        // Unknown / non-actionable (TEST, PRICE_INCREASE, etc.) — ack and move on.
+        // Non-actionable (CONSUMPTION_REQUEST, TEST, PRICE_INCREASE, etc.).
         console.log('[apple-webhook] non-actionable notification', notificationType, subtype)
         return NextResponse.json({ ok: true })
-    }
-
-    if (Object.keys(updates).length > 0) {
-      await prisma.premiumSubscription.update({
-        where: { id: sub.id },
-        data: updates,
-      })
     }
 
     // Renewal gems. The Premium Pass is sold as "+300 gems per renewal"
     // (IAP_PRODUCTS.premium_pass_monthly.subscription.monthlyGems); the first
     // allotment is credited by /verify-receipt, every later one here.
-    // Idempotent against Apple retries: grant only when this renewal's
-    // transactionId was not yet recorded on the row (AUDIT-2026-10-13 H4).
-    if (notificationType === 'DID_RENEW' && sub.latestTransactionId !== tx.transactionId) {
-      const monthlyGems = IAP_PRODUCTS[sub.productId]?.subscription?.monthlyGems ?? 0
-      if (monthlyGems > 0) {
-        await prisma.$transaction(async (dbTx) => {
-          // Re-check under the row to beat a concurrent duplicate delivery.
-          const claimed = await dbTx.$executeRawUnsafe(
-            `UPDATE "premium_subscriptions"
-                SET "renewal_gems_tx_id" = $2
-              WHERE "id" = $1
-                AND ("renewal_gems_tx_id" IS NULL OR "renewal_gems_tx_id" <> $2)`,
-            sub.id,
-            tx.transactionId,
-          )
-          if (claimed === 1) {
-            await dbTx.user.update({
-              where: { id: sub.userId },
-              data: { gems: { increment: monthlyGems } },
-            })
-          }
+    const monthlyGems = notificationType === 'DID_RENEW'
+      ? IAP_PRODUCTS[sub.productId]?.subscription?.monthlyGems ?? 0
+      : 0
+
+    try {
+      // State change and gem credit commit together: a failure leaves neither,
+      // and the 500 below makes Apple redeliver.
+      await prisma.$transaction(async (dbTx) => {
+        if (Object.keys(updates).length > 0) {
+          await dbTx.premiumSubscription.update({ where: { id: sub.id }, data: updates })
+        }
+        if (monthlyGems <= 0) return
+
+        // One credit per Apple transactionId, shared with /verify-receipt. If
+        // the app already sent this renewal, the row exists and nothing is
+        // credited; if we credit first, /verify-receipt answers 409.
+        // skipDuplicates (ON CONFLICT DO NOTHING) keeps the Postgres
+        // transaction usable, unlike catching a P2002.
+        const claimed = await dbTx.iapTransaction.createMany({
+          data: [{
+            userId: sub.userId,
+            productId: sub.productId,
+            transactionId: tx.transactionId,
+            receiptData: 'apple-notification:DID_RENEW',
+            gemsAwarded: monthlyGems,
+            status: 'verified',
+            verifiedAt: new Date(),
+          }],
+          skipDuplicates: true,
         })
-      }
+        if (claimed.count !== 1) return
+
+        await dbTx.user.update({
+          where: { id: sub.userId },
+          data: { gems: { increment: monthlyGems } },
+        })
+        await dbTx.$executeRawUnsafe(
+          `UPDATE "premium_subscriptions" SET "renewal_gems_tx_id" = $2 WHERE "id" = $1`,
+          sub.id,
+          tx.transactionId,
+        )
+      })
+    } catch (error) {
+      console.error('[apple-webhook] database error, asking Apple to redeliver', notificationType, error)
+      return NextResponse.json({ error: 'temporary failure' }, { status: 500 })
     }
 
     return NextResponse.json({ ok: true })
   } catch (error) {
+    if (error instanceof SyntaxError) {
+      // Malformed body: redelivery cannot help.
+      console.error('[apple-webhook] malformed body', error)
+      return NextResponse.json({ ok: true })
+    }
+    // Anything else (database, network) is temporary: let Apple redeliver.
     console.error('[apple-webhook] error', error)
-    // Return 200 even on errors to stop Apple retries for malformed payloads.
-    // Real failures will still surface in logs for investigation.
-    return NextResponse.json({ ok: true })
+    return NextResponse.json({ error: 'temporary failure' }, { status: 500 })
   }
 }

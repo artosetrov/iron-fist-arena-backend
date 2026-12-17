@@ -172,7 +172,9 @@ final class InventoryService {
 
     // MARK: - Equip
 
-    func equip(inventoryId: String) async -> [Item]? {
+    /// - Parameter countsForFTUE: `false` for the automatic starter-weapon equip,
+    ///   so it doesn't tick the player's own "Gear up" objective.
+    func equip(inventoryId: String, countsForFTUE: Bool = true) async -> [Item]? {
         guard let charId = appState.currentCharacter?.id else { return nil }
         do {
             let response: InventorySnapshotResponse = try await APIClient.shared.post(
@@ -180,7 +182,7 @@ final class InventoryService {
                 body: InventoryMutationBody(characterId: charId, inventoryId: inventoryId)
             )
             // FTUE: mark gear up complete on first equip
-            TutorialManager.shared.completeFTUEObjective(.gearUp)
+            if countsForFTUE { TutorialManager.shared.completeFTUEObjective(.gearUp) }
             // No haptic here: the EQUIP button already fired one on the tap.
             // This one landed a round trip later and read as lag.
             appState.currentCharacter?.inventorySlots = response.inventorySlots

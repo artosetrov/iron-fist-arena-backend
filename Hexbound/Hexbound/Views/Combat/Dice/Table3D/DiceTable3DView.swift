@@ -137,8 +137,9 @@ struct DiceTable3DView: View {
             if let p = overlay.labelPoints[.chipTheirs] { DiceChipView(chip: vm.chipO).scaleEffect(chipScale).position(p) }
 
             if let next = m?.bossNext, let p = overlay.labelPoints[.bossNext] {
+                // Violet like the "shows next strike" power it belongs to.
                 DiceForgedRibbon(text: "NEXT: \(DiceZone.of(face: next).label.uppercased())",
-                                 tone: .iron, textColor: DarkFantasyTheme.danger)
+                                 tone: .iron, textColor: DarkFantasyTheme.btnPurpleBright)
                     .position(p)
             }
 
@@ -151,7 +152,21 @@ struct DiceTable3DView: View {
                         .padding(.horizontal, LayoutConstants.spaceXS)
                         .padding(.vertical, LayoutConstants.space2XS)
                         .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusXS).fill(tag.color))
-                        .position(x: p.x, y: p.y - overlay.dieSize * 0.7)
+                        // On the die's top edge: at 0.7 it rode up into the
+                        // chip and the "THEIR GUARD" ribbon (Art, 2026-12-16).
+                        .position(x: p.x, y: p.y - overlay.dieSize * 0.38)
+                }
+            }
+
+            // Boss powers on its dice, matching the header (Art, 2026-12-16):
+            // the foretold attack die glows violet, the enraged second die red.
+            if m?.o.boss == true {
+                if let p = overlay.slotPoints[.oa] {
+                    bossDieGlow(DarkFantasyTheme.rarityEpic, icon: "eye.fill", size: overlay.dieSize).position(p)
+                }
+                if m?.roll.o.a2 != nil, let p = overlay.slotPoints[.oa2] {
+                    // Tight to the small die: it sits right beside the main one.
+                    bossDieGlow(DarkFantasyTheme.danger, icon: "flame.fill", size: overlay.dieSize * 0.72, ring: 1.08).position(p)
                 }
             }
 
@@ -166,6 +181,27 @@ struct DiceTable3DView: View {
         }
         .opacity(visible ? 1 : 0)
         .animation(.easeOut(duration: 0.2), value: visible)
+    }
+
+    private func bossDieGlow(_ color: Color, icon: String, size: CGFloat, ring: CGFloat = 1.22) -> some View {
+        ZStack(alignment: .bottomTrailing) {
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
+                .stroke(color.opacity(0.5), lineWidth: 7)
+                .blur(radius: 5)
+                .frame(width: size * ring, height: size * ring)
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
+                .stroke(color, lineWidth: 2.5)
+                .frame(width: size * ring, height: size * ring)
+            Image(systemName: icon)
+                .font(DarkFantasyTheme.badge)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .padding(LayoutConstants.spaceXS)
+                .background(Circle().fill(color))
+                .offset(x: LayoutConstants.spaceSM, y: LayoutConstants.spaceSM)
+        }
+        .frame(width: size * ring, height: size * ring)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// One width for all four slot ribbons: as wide as the gap between the two columns allows.

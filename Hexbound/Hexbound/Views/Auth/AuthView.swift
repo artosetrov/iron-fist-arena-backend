@@ -42,6 +42,7 @@ enum AuthMode: Hashable {
 /// leaving the screen. No social auth here — Apple / Google live on WelcomeView only.
 struct AuthView: View {
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
 
     @State private var mode: AuthMode
     @State private var email = ""
@@ -173,7 +174,7 @@ struct AuthView: View {
             }
         }
         .onAppear {
-            loginVM.setup(appState: appState)
+            loginVM.setup(appState: appState, cache: cache)
             registerVM.setup(appState: appState)
         }
         .alert("Reset Password", isPresented: $loginVM.showForgotPassword) {

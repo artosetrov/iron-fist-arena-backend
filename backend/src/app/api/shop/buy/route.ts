@@ -3,7 +3,6 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
-import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
@@ -85,7 +84,8 @@ export async function POST(req: NextRequest) {
       // W3.D5 — Weekly BP challenge: Spendthrift slot
       updateWeeklyChallengeProgress(prisma, character_id, 'gold_spent', item.buyPrice),
     ])
-    updateTutorialQuestProgress(prisma, character_id, 'equip_gear').catch(() => {})
+    // "Warrior's Gear" now completes on equipping armor (inventory/equip),
+    // not on buying — buying a robe no longer ticks a defense quest.
 
     return NextResponse.json({
       inventoryItem: result.inventoryItem,

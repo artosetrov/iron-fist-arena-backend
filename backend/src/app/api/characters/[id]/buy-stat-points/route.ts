@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { lockCharacterRow, lockUserRow } from '@/lib/row-locks'
 import { recalculateDerivedStats } from '@/lib/game/equipment-stats'
 import { invalidateSkillCache, invalidatePassiveCache } from '@/lib/game/combat-loader'
 import { rateLimit } from '@/lib/rate-limit'
@@ -22,7 +23,9 @@ export async function POST(
     const { id } = await params
 
     const result = await prisma.$transaction(async (tx) => {
-      // Lock character row
+      // Lock character row: without it parallel purchases all read the same
+      // purchasesToday and pay the first-tier price past the daily limit.
+      await lockCharacterRow(tx, id)
       const character = await tx.character.findUnique({
         where: { id },
         select: {
@@ -59,10 +62,7 @@ export async function POST(
       if (price === undefined) throw new Error('DAILY_LIMIT_REACHED')
 
       // Check gems on user
-      const dbUser = await tx.user.findUnique({
-        where: { id: user.id },
-        select: { gems: true },
-      })
+      const dbUser = await lockUserRow(tx, user.id)
       if (!dbUser || dbUser.gems < price) {
         throw new Error('NOT_ENOUGH_GEMS')
       }

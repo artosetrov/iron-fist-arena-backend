@@ -140,7 +140,9 @@ struct RewardCardArt: Equatable {
         /// An asset: a boss, a reward illustration, an item.
         case image(String)
         /// A hero portrait, resolved like everywhere else (`AvatarImageView`).
-        case avatar(skinKey: String?, characterClass: CharacterClass)
+        /// `seed` (the character's id) picks the same pool portrait a skinless
+        /// bot shows in the arena deck and the fight, instead of a class icon.
+        case avatar(skinKey: String?, characterClass: CharacterClass, seed: String?)
         /// Scene only.
         case none
     }
@@ -162,8 +164,8 @@ struct RewardCardArt: Equatable {
     }
 
     /// A hero portrait, big, cut by the fade.
-    static func hero(skinKey: String?, characterClass: CharacterClass, mirrored: Bool = false) -> RewardCardArt {
-        RewardCardArt(subject: .avatar(skinKey: skinKey, characterClass: characterClass), fill: 1.0, sink: 0.06, mirrored: mirrored)
+    static func hero(skinKey: String?, characterClass: CharacterClass, mirrored: Bool = false, seed: String? = nil) -> RewardCardArt {
+        RewardCardArt(subject: .avatar(skinKey: skinKey, characterClass: characterClass, seed: seed), fill: 1.0, sink: 0.06, mirrored: mirrored)
     }
 
     /// An object (gold, a chest, an item) standing in the scene.

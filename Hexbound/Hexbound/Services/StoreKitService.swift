@@ -94,6 +94,12 @@ final class StoreKitService: ObservableObject {
     /// different account. Set by GameInitService once the user is known.
     var appAccountToken: UUID?
 
+    /// Called after the server credits a purchase, including ones delivered
+    /// later through `Transaction.updates` (Ask to Buy, interrupted purchases)
+    /// and the Retry path, so the wallet on screen catches up. Set by
+    /// GameInitService.
+    var onCredited: (() -> Void)?
+
     private var transactionListener: Task<Void, Error>?
 
     private init() {
@@ -243,6 +249,7 @@ final class StoreKitService: ObservableObject {
                 APIEndpoints.iapVerify,
                 body: body
             )
+            onCredited?()
             return .granted(response)
         } catch let error as APIError {
             guard let status = error.statusCode else { throw error }

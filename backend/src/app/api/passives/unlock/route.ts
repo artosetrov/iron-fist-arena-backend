@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { lockCharacterRow, lockUserRow } from '@/lib/row-locks'
 import { canUnlockNode, getRankCosts, getMaxRank, spentPassivePoints } from '@/lib/game/passives'
 import { getPassivesConfig } from '@/lib/game/live-config'
 import { recalculateFullDerivedStats } from '@/lib/game/build-stats'
@@ -42,7 +43,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'rank must be an integer 1..3' }, { status: 400 })
     }
 
+    // Loaded before the transaction: config reads go through the global
+    // client and must not run while the transaction holds a connection.
+    const passivesConfig = await getPassivesConfig()
+
     const result = await prisma.$transaction(async (tx) => {
+      // Concurrent unlocks must not spend the same points twice.
+      await lockCharacterRow(tx, character_id)
       const character = await tx.character.findUnique({
         where: { id: character_id },
         select: { userId: true, class: true, passivePointsAvailable: true },
@@ -72,7 +79,6 @@ export async function POST(req: NextRequest) {
       // Cap on TOTAL investment. A normal 1→50 earns 49 SP; prestige keeps the
       // tree and re-earns points on the replay, so without this cap a P1 would
       // hold a double tree. The cap is live-config `passives.max_passive_points`.
-      const passivesConfig = await getPassivesConfig()
       const invested = await tx.characterPassive.findMany({
         where: { characterId: character_id },
         select: { currentRank: true, node: { select: { cost: true } } },

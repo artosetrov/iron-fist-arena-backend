@@ -82,7 +82,7 @@ struct VictoryOverlayView: View {
         guard let hero = appState.currentCharacter else {
             return RewardCardArt(subject: .none, backdrop: "onboarding-victory")
         }
-        return .hero(skinKey: hero.avatar, characterClass: hero.characterClass)
+        return .hero(skinKey: hero.avatar, characterClass: hero.characterClass, seed: hero.id)
     }
 
     /// Reward lines, revealed one after another.

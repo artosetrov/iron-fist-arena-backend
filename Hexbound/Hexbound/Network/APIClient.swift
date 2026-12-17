@@ -9,7 +9,15 @@ actor APIClient {
     private let encoder: JSONEncoder
     private var authToken: String?
     /// Shared refresh task — parallel 401s await the same refresh instead of failing.
-    private var refreshTask: Task<String?, Never>?
+    private var refreshTask: Task<RefreshOutcome, Never>?
+
+    private enum RefreshOutcome: Sendable {
+        case refreshed(String)
+        /// Supabase refused the refresh token: the session is over.
+        case rejected
+        /// Offline, timeout, 429/5xx: try again later, keep the session.
+        case unavailable(Error)
+    }
 
     /// Phase 2 (2026-04-13, M-1): in-flight GET dedup. Two rapid taps
     /// hitting the same endpoint+params await the same URLSession task
@@ -129,7 +137,8 @@ actor APIClient {
         method: String,
         endpoint: String,
         params: [String: String] = [:],
-        body: Encodable? = nil
+        body: Encodable? = nil,
+        isRetry: Bool = false
     ) async throws -> Data {
         // Every backend route lives under /api — base URL carries no prefix.
         // Ten tutorial/referral call sites once used "/tutorial…" and 404'd
@@ -173,18 +182,32 @@ actor APIClient {
         case 401:
             let isAuthEndpoint = endpoint.contains("/auth/")
             if !isAuthEndpoint {
+                // A 401 right after a fresh token means the server refuses
+                // this account (banned, no user row) — refreshing again would
+                // loop forever. End the session instead.
+                if isRetry {
+                    onUnauthorized?()
+                    throw APIError.unauthorized
+                }
                 // Attempt token refresh — parallel 401s share the same task
-                if let refreshed = await attemptTokenRefresh() {
+                switch await attemptTokenRefresh() {
+                case .refreshed(let refreshed):
                     self.authToken = refreshed
                     // Retry the original request once with new token.
                     // Skip the dedup wrapper — we're already inside the
                     // in-flight Task for this GET, and re-entering
                     // `request()` would deadlock awaiting ourselves.
                     return try await performRequest(
-                        method: method, endpoint: endpoint, params: params, body: body
+                        method: method, endpoint: endpoint, params: params, body: body,
+                        isRetry: true
                     )
+                case .unavailable(let error):
+                    // Could not reach the auth service: a network error, not
+                    // an expired session. Surface it without logging out.
+                    throw error
+                case .rejected:
+                    onUnauthorized?()
                 }
-                onUnauthorized?()
             }
             throw APIError.unauthorized
         case 429:
@@ -210,7 +233,7 @@ actor APIClient {
 
     // MARK: - Token Refresh
 
-    private func attemptTokenRefresh() async -> String? {
+    private func attemptTokenRefresh() async -> RefreshOutcome {
         // If a refresh is already in-flight, await that same task instead of
         // failing immediately. This prevents the second parallel 401 from
         // throwing unauthorized while the first is still refreshing.
@@ -218,15 +241,17 @@ actor APIClient {
             return await existing.value
         }
 
-        let task = Task<String?, Never> {
-            guard let refreshToken = KeychainManager.shared.refreshToken else { return nil }
+        let task = Task<RefreshOutcome, Never> {
+            guard let refreshToken = KeychainManager.shared.refreshToken else { return .rejected }
             do {
                 let result = try await SupabaseAuthClient.shared.refreshToken(refreshToken)
                 KeychainManager.shared.saveAccessToken(result.accessToken)
                 KeychainManager.shared.saveRefreshToken(result.refreshToken)
-                return result.accessToken
+                return .refreshed(result.accessToken)
+            } catch APIError.unauthorized {
+                return .rejected
             } catch {
-                return nil
+                return .unavailable(error)
             }
         }
         refreshTask = task

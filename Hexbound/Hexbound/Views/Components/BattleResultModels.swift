@@ -6,8 +6,11 @@ import SwiftUI
 /// The player sees the label whether earned or not — missed conditions act as
 /// replayability hooks ("next time try to…").
 struct StarCondition {
+    /// One short line (the stars sit in one row): "Win", "50%+ HP", "Crit".
     let label: String
     let earned: Bool
+    /// What VoiceOver reads; nil reads the label with earned / missed.
+    var spoken: String? = nil
 }
 
 struct BattleResultConfig {
@@ -64,6 +67,12 @@ struct BattleResultConfig {
     var cardFamily: RewardCardFamily = .arena
     var cardTier: RewardCardTier? = nil
     var cardArt: RewardCardArt? = nil
+
+    /// The server hasn't counted the rewards yet (a dice duel's result opens
+    /// while /pvp/match/complete is in flight, latency pass 2026-12-17). The
+    /// reward values are placeholders that keep the panel's layout; the card
+    /// counts the real ones up when this turns false.
+    var rewardsPending: Bool = false
 }
 
 extension BattleResultConfig {
@@ -114,6 +123,8 @@ struct DuelResultInfo {
     let ratingBefore: Int?
     let rivalName: String
     let rivalSkinKey: String?
+    /// The rival's id: picks the pool portrait a skinless bot shows everywhere.
+    let rivalSeed: String?
     let rivalClass: CharacterClass
     let rivalLevel: Int
     let onViewRival: (() -> Void)?

@@ -292,19 +292,44 @@ extension ItemDetailSheet {
                 shopWarning(shop.isGemPurchase ? "Not enough gems" : "Not enough gold")
             }
 
-            Button {
-                shop.onBuy(effectiveQty)
-            } label: {
-                if shop.isBuying {
-                    HexPulseLoader(.compact)
-                        .tint(DarkFantasyTheme.textOnGold)
-                } else {
-                    Text("BUY")
+            if let buyAndEquip = shop.onBuyAndEquip {
+                // Gear: one tap buys and wears it — the purchase used to end
+                // in the bag, three screens away from the EQUIP button.
+                Button {
+                    buyAndEquip()
+                } label: {
+                    if shop.isBuying {
+                        HexPulseLoader(.compact)
+                            .tint(DarkFantasyTheme.textOnGold)
+                    } else {
+                        Text("BUY & EQUIP")
+                    }
                 }
+                .buttonStyle(.primary)
+                .disabled(!shop.canAfford || !shop.meetsLevel || shop.isBuying)
+                .opacity(shop.canAfford && shop.meetsLevel ? 1.0 : 0.5)
+
+                Button("BUY ONLY") {
+                    shop.onBuy(effectiveQty)
+                }
+                .buttonStyle(.secondary)
+                .disabled(!shop.canAfford || !shop.meetsLevel || shop.isBuying)
+                .opacity(shop.canAfford && shop.meetsLevel ? 1.0 : 0.5)
+            } else {
+                Button {
+                    shop.onBuy(effectiveQty)
+                } label: {
+                    if shop.isBuying {
+                        HexPulseLoader(.compact)
+                            .tint(DarkFantasyTheme.textOnGold)
+                    } else {
+                        Text("BUY")
+                    }
+                }
+                .buttonStyle(.primary)
+                .disabled(!shop.canAfford || !shop.meetsLevel || shop.isBuying)
+                .opacity(shop.canAfford && shop.meetsLevel ? 1.0 : 0.5)
             }
-            .buttonStyle(.primary)
-            .disabled(!shop.canAfford || !shop.meetsLevel || shop.isBuying)
-            .opacity(shop.canAfford && shop.meetsLevel ? 1.0 : 0.5)
         }
         .onAppear { purchaseQuantity = 1 }
     }
@@ -494,7 +519,9 @@ extension ItemDetailSheet {
 
             upgradeStatsPreview
 
-            if currentUpgradeLevel >= 5 {
+            // Below the downgrade level a failure loses nothing, and the
+            // server no longer charges protection there.
+            if currentUpgradeLevel >= Item.upgradeDowngradeFrom {
                 Toggle(isOn: $useProtection) {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         HStack(spacing: LayoutConstants.spaceXS) {
@@ -504,10 +531,10 @@ extension ItemDetailSheet {
                         }
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        CurrencyDisplay(gold: 0, gems: 30, size: .mini, currencyType: .gems, animated: false)
+                        CurrencyDisplay(gold: 0, gems: Item.upgradeProtectionGems, size: .mini, currencyType: .gems, animated: false)
                     }
                 }
-                .disabled(playerGems < 30)
+                .disabled(playerGems < Item.upgradeProtectionGems)
                 .tint(DarkFantasyTheme.purple)
             }
 

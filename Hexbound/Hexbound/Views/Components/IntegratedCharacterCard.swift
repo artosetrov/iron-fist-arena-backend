@@ -40,6 +40,9 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
 
     var onTapPortrait: (() -> Void)? = nil
     var onTapSlot: ((Item) -> Void)? = nil
+    /// Tap on an empty slot (slot key, e.g. "helmet"). When set, empty slots
+    /// show a "+" and lead to the Shop instead of doing nothing.
+    var onTapEmptySlot: ((String) -> Void)? = nil
 
     @ViewBuilder var portraitInfo: () -> PortraitInfo
     @ViewBuilder var footer: () -> Footer
@@ -398,8 +401,32 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 context: .equipment(slotAsset: slotAsset)
             ) { }
             .frame(width: size, height: size)
+            .overlay {
+                // QA 2026-12-16: empty slots were dead taps. With a handler they
+                // carry a "+" and open the Shop on the right tab.
+                if let onTapEmptySlot {
+                    Button { onTapEmptySlot(slot) } label: {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .overlay(alignment: .bottomTrailing) {
+                                Image(systemName: "plus")
+                                    .font(DarkFantasyTheme.badge)
+                                    .foregroundStyle(DarkFantasyTheme.gold.opacity(0.7))
+                                    .padding(LayoutConstants.spaceXS + LayoutConstants.space2XS)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Empty \(emptySlotName(slot)) slot")
+                    .accessibilityHint("Opens the Shop")
+                }
+            }
         }
     }
+}
+
+/// "ring2" → "ring", "helmet" → "helmet" — for VoiceOver on empty slots.
+private func emptySlotName(_ slot: String) -> String {
+    slot.trimmingCharacters(in: .decimalDigits)
 }
 
 // MARK: - Convenience initializers for common call-site shapes

@@ -106,6 +106,10 @@ enum MotionConstants {
     static let ratingTickMaxDuration: Double = 1.5
     /// Completion pulse opacity dip duration (no scale, opacity only)
     static let rewardCompletionPulse: Double = 0.20
+    /// Rewards still being counted by the server (a dice duel's result opens
+    /// before /pvp/match/complete answers): the buttons come in this long after
+    /// the rewards were due, answer or not, so the card never traps the player.
+    static let rewardsPendingButtonsDelay: Double = 4.0
 
     // MARK: - Progress Bar
 

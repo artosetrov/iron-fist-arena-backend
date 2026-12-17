@@ -180,7 +180,7 @@ struct NPCHint: Identifiable, Equatable {
     static let arena = NPCHint(
         id: "arena_intro",
         npcName: "Arena Master",
-        message: "Choose your opponent wisely! You get free fights daily. Keep your HP above 10% or you won't be able to fight.",
+        message: "Pick a rival. The bar on each card is your win chance — green is safer. Free fights left today are shown up top.",
         category: .onboard
     )
 

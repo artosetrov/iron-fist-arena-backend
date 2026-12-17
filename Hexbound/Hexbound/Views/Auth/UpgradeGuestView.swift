@@ -293,6 +293,8 @@ final class UpgradeGuestViewModel {
 
             // No longer a guest
             appState.isGuest = false
+            // Persist it: after a relaunch the account must not come back as a guest.
+            KeychainManager.shared.saveIsGuest(false)
             appState.showToast("Account created!", subtitle: "Your progress is now saved forever", type: .reward)
 
             // Pop back to settings
@@ -398,6 +400,8 @@ final class UpgradeGuestViewModel {
 
             // No longer a guest
             appState.isGuest = false
+            // Persist it: after a relaunch the account must not come back as a guest.
+            KeychainManager.shared.saveIsGuest(false)
             appState.showToast(
                 "Account linked!",
                 subtitle: "Your progress is now saved forever",

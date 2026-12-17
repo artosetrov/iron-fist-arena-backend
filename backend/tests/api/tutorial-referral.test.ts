@@ -130,6 +130,7 @@ describe('/api/tutorial/referral', () => {
 
   it('POST stores the canonical referrer character id while returning the friend code to clients', async () => {
     const tx = {
+      milestoneClaim: { createMany: vi.fn(async () => ({ count: 1 })) },
       $queryRawUnsafe: vi.fn()
         .mockResolvedValueOnce([{
           id: 'char-1',
@@ -200,6 +201,7 @@ describe('/api/tutorial/referral', () => {
   // second character on the same account could enter the first one's code.
   it('POST refuses a code that belongs to another character on the same account', async () => {
     const tx = {
+      milestoneClaim: { createMany: vi.fn(async () => ({ count: 1 })) },
       $queryRawUnsafe: vi.fn()
         .mockResolvedValueOnce([{
           id: 'char-2',

@@ -48,6 +48,14 @@ enum EnemyPortraitResolver {
         return nil
     }
 
+    /// The dungeon whose roster holds this boss — picks its lair backdrop.
+    static func dungeonId(forBossName name: String, cache: GameDataCache) -> String? {
+        let lowered = name.lowercased()
+        return dungeonSources(cache).first { dungeon in
+            dungeon.bosses.contains { $0.name.lowercased() == lowered }
+        }?.id
+    }
+
     /// The opponent id a dungeon boss fight is started with
     /// ("Rusty Golem" → "boss_rusty_golem").
     static func opponentId(for boss: BossInfo) -> String {

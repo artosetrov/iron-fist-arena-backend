@@ -310,6 +310,20 @@ enum StatType: String, CaseIterable {
         }
     }
 
+    /// What one point buys, in two or three words (Forge bonuses, stat rows).
+    var shortEffect: String {
+        switch self {
+        case .strength:     "Attack power"
+        case .agility:      "Dodge chance"
+        case .vitality:     "Max HP"
+        case .endurance:    "Armor"
+        case .intelligence: "Magic attack"
+        case .wisdom:       "Magic resist"
+        case .luck:         "Crit chance"
+        case .charisma:     "Gold & XP"
+        }
+    }
+
     var iconAsset: String {
         switch self {
         case .strength:     "icon-strength"

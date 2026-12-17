@@ -28,6 +28,7 @@ import { spentPassivePoints } from '@/lib/game/passives'
 
 function makeTx(opts: { available: number; invested: { currentRank: number; node: { cost: number } }[] }) {
   const tx = {
+    $queryRaw: vi.fn(async () => [{ user_id: 'user-1' }]),
     character: {
       findUnique: vi.fn(async () => ({ userId: 'user-1', class: 'warrior', passivePointsAvailable: opts.available })),
       update: vi.fn(async () => ({})),

@@ -44,7 +44,7 @@ struct NPCSpeechBubble: View {
                     Text(message)
                         .font(.custom("Inter-Regular", size: 18))
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .lineLimit(3)
+                        .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
                         .opacity(typewriterEnabled ? 0 : 1)
 
@@ -52,7 +52,7 @@ struct NPCSpeechBubble: View {
                         Text(typewriterText)
                             .font(.custom("Inter-Regular", size: 18))
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
-                            .lineLimit(3)
+                            .lineLimit(nil)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

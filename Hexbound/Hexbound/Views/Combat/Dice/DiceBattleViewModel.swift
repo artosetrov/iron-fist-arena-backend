@@ -108,6 +108,14 @@ final class DiceBattleViewModel {
 
     /// The dice wait in the tray for the player's throw (3D table only).
     var awaitingThrow = false
+    /// The VS slam over the table at the opening (arena fights).
+    var versusBeat = false
+    /// /match/start has been silent for a beat: the Connecting pill shows.
+    private(set) var slowStart = false
+    /// The player landed at least one crit (the result screen's crit star).
+    private var playerLandedCrit = false
+    /// `startMatch` ran (onAppear can fire twice).
+    private var started = false
     /// The defender's table — the mat under the 3D dice.
     var tableMat: DiceTableMat
     /// The room around the mat — the tabletop under the 3D table.
@@ -259,8 +267,35 @@ final class DiceBattleViewModel {
     // MARK: - Lifecycle
 
     func startMatch() {
-        guard case .intro = phase else { return }
+        guard case .intro = phase, !started else { return }
+        started = true
+        // The fight opens at once (latency pass 2026-12-17): VS slams in, the
+        // dice can be picked up, and /match/start runs underneath. The pill
+        // only shows if the server is still silent after a beat.
+        if opponentType == .pvp || opponentType == .bot { versusBeat = true }
+        SFXManager.shared.play(.battleStart)
+        armTableEarly()
         flowTask = Task { [weak self] in await self?.performStart() }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1.2))
+            guard let self, case .intro = self.phase, self.match == nil else { return }
+            self.slowStart = true
+        }
+    }
+
+    /// Round 1's dice can be picked up and shaken while /match/start is in
+    /// flight (`DiceTableScene.armEarly`); a flick waits in the hand for the roll.
+    private func armTableEarly() {
+        guard case .intro = phase, match == nil, !autoMode, let table else { return }
+        table.armEarly()
+        awaitingThrow = true
+        hint = Self.throwHint
+    }
+
+    /// The thin "Connecting" pill: only while the first answer is overdue.
+    var showsConnecting: Bool {
+        guard case .intro = phase else { return false }
+        return match == nil && slowStart
     }
 
     func cancel() {
@@ -292,7 +327,6 @@ final class DiceBattleViewModel {
             // The match id seeds the dice skins: redraw before the first throw,
             // so the dice waiting in the trays already wear this match's look.
             table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
-            SFXManager.shared.play(.battleStart)
             await rollIn(dice.roll)
             beginDecide()
         } catch let APIError.clientError(status, _, _) where status == 404 {
@@ -352,11 +386,10 @@ final class DiceBattleViewModel {
         tumbling = []
         table.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
         awaitingThrow = true
-        let throwHint = "Hold your dice, shake them and flick them up the table."
-        hint = autoMode ? "" : throwHint
+        hint = autoMode ? "" : Self.throwHint
         await table.throwRound(roll: roll, auto: autoMode)
         awaitingThrow = false
-        if hint == throwHint { hint = "" }
+        if hint == Self.throwHint { hint = "" }
         if Task.isCancelled { return }
         if let m = match, m.omen {
             HapticManager.heavy()
@@ -364,7 +397,12 @@ final class DiceBattleViewModel {
         }
     }
 
-    func attachTable(_ scene: DiceTableScene) { table = scene }
+    static let throwHint = "Hold your dice, shake them and flick them up the table."
+
+    func attachTable(_ scene: DiceTableScene) {
+        table = scene
+        armTableEarly()
+    }
 
     func detachTable(_ scene: DiceTableScene) {
         if table === scene { table = nil }
@@ -395,9 +433,23 @@ final class DiceBattleViewModel {
         if autoMode { runAuto() }
     }
 
+    /// A new hero's first round waits for the player. Round 1 used to fight
+    /// itself a few seconds after the throw, before the player had read the
+    /// omen or found FIGHT — the game seemed to play alone (QA 2026-12-16).
+    /// The server doesn't enforce the window (rules.windowMs is a client hint).
+    private var isLearningRound: Bool {
+        guard round == 1, let hero = appState.currentCharacter else { return false }
+        return hero.pvpWins + hero.pvpLosses < 3
+    }
+
     private func startTimer() {
         timerTask?.cancel()
         timeRemaining = windowSeconds
+        if isLearningRound && !autoMode {
+            timerTask = nil
+            hint = "Take your time: tap a die to change it, then FIGHT."
+            return
+        }
         timerTask = Task { [weak self] in
             while let self, self.timeRemaining > 0 {
                 try? await Task.sleep(for: .milliseconds(100))
@@ -536,24 +588,80 @@ final class DiceBattleViewModel {
     }
 
     private func performResolve() async {
+        let matchId = self.matchId
+        let request = DiceResolveRequest(matchId: matchId, round: round)
+        let res: DiceResolveResponse
         do {
-            let res: DiceResolveResponse = try await APIClient.shared.post(
-                APIEndpoints.pvpDiceResolve,
-                body: DiceResolveRequest(matchId: matchId, round: round)
-            )
-            await play(res.events)
-            if Task.isCancelled { return }
-            apply(res.dice, syncHp: true)
-            if res.matchFinished || res.dice.finished {
-                await finish(winnerId: res.winnerId)
+            // Stamina is already paid for this match: a dropped connection
+            // must not throw the player out of it. Retry transient failures.
+            res = try await Self.withNetworkRetry { () async throws -> DiceResolveResponse in
+                try await APIClient.shared.post(APIEndpoints.pvpDiceResolve, body: request)
+            }
+        } catch {
+            // A retry of a round the server already resolved (the first
+            // answer was lost) gets 409 with the match as it stands now.
+            // Continue from there instead of failing.
+            if let synced = Self.resyncedMatch(from: error) {
+                apply(synced, syncHp: true)
+                if synced.finished {
+                    await finish(winnerId: synced.winner == "p" ? attackerCharacterId : defenderCharacterId)
+                    return
+                }
+                await rollIn(synced.roll)
+                beginDecide()
                 return
             }
-            try? await Task.sleep(for: .seconds(reduceMotion ? 0.2 : 0.55))
-            await rollIn(res.dice.roll)
-            beginDecide()
-        } catch {
             phase = .error(message: (error as? APIError)?.errorDescription ?? "Round failed")
+            return
         }
+        await play(res.events)
+        if Task.isCancelled { return }
+        apply(res.dice, syncHp: true)
+        if res.matchFinished || res.dice.finished {
+            await finish(winnerId: res.winnerId)
+            return
+        }
+        try? await Task.sleep(for: .seconds(reduceMotion ? 0.2 : 0.55))
+        await rollIn(res.dice.roll)
+        beginDecide()
+    }
+
+    // MARK: - Network resilience
+
+    /// Runs `operation`, retrying up to two more times (0.6 s, 1.2 s) when the
+    /// failure is transient: no connection, a timeout, or a 5xx.
+    private static func withNetworkRetry<T>(
+        _ operation: () async throws -> T
+    ) async throws -> T {
+        var delay = 0.6
+        for attempt in 1...3 {
+            do {
+                return try await operation()
+            } catch {
+                guard attempt < 3, isTransient(error), !Task.isCancelled else { throw error }
+                try? await Task.sleep(for: .seconds(delay))
+                delay *= 2
+            }
+        }
+        return try await operation()
+    }
+
+    private static func isTransient(_ error: Error) -> Bool {
+        if error is URLError { return true }
+        if case APIError.serverError = error { return true }
+        return false
+    }
+
+    /// The match view a 409 "Stale round" answer carries, if any.
+    private static func resyncedMatch(from error: Error) -> DiceMatchView? {
+        guard case APIError.clientError(409, _, let body?) = error,
+              let dice = body["dice"],
+              JSONSerialization.isValidJSONObject(dice),
+              let data = try? JSONSerialization.data(withJSONObject: dice)
+        else { return nil }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try? decoder.decode(DiceMatchView.self, from: data)
     }
 
     // MARK: - Event playback
@@ -604,6 +712,7 @@ final class DiceBattleViewModel {
                 try? await Task.sleep(for: .seconds(0.4 * sm))
 
             case "strike":
+                if e.from == "p", e.out == "crit" { playerLandedCrit = true }
                 await animateStrike(e, sm: sm)
 
             case "rune":
@@ -678,6 +787,7 @@ final class DiceBattleViewModel {
                 fxImageManager.trigger(fx, defenderPos: defenderPos, attackerPos: attackerPos, speed: sm)
             }
             withAnimation(.easeInOut(duration: 0.1)) { if mine { enemyFlash = true } else { playerFlash = true } }
+            sprayBlood(onto: mine ? .enemy : .player, crit: crit)
             popup(text: crit ? "\(dmg)!" : "\(dmg)", color: crit ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary, crit: crit, onEnemy: mine)
             if let heal = e.heal, heal > 0 {
                 popup(text: "+\(heal)", color: DarkFantasyTheme.success, crit: false, onEnemy: !mine)
@@ -696,6 +806,14 @@ final class DiceBattleViewModel {
         withAnimation(.easeIn(duration: 0.15 * sm)) { playerSlideX = 0; enemySlideX = 0 }
         lunging = nil
         try? await Task.sleep(for: .seconds((out == "crit" ? 0.55 : 0.4) * sm))
+    }
+
+    /// Blood from the struck portrait onto the 3D table (Art, 2026-12-17).
+    private func sprayBlood(onto defender: DuelSide, crit: Bool) {
+        guard let table, let portrait = portraitFrames[defender] else { return }
+        let target = CGPoint(x: portrait.midX,
+                             y: portrait.midY + (defender == .enemy ? 0.3 : -0.3) * portrait.height)
+        table.bloodSpray(at: target, crit: crit)
     }
 
     /// Duel strike on the full table (prototype H1, Art 2026-12-11): the defender's
@@ -757,6 +875,7 @@ final class DiceBattleViewModel {
             }
             withAnimation(.easeInOut(duration: 0.1)) { if mine { enemyFlash = true } else { playerFlash = true } }
             portraitShakes[defender, default: 0] += 1
+            table.bloodSpray(at: target, crit: crit)
             splat = Splat(side: defender, damage: dmg, crit: crit)
             let shown = splat?.id
             Task { @MainActor [weak self] in
@@ -835,7 +954,9 @@ final class DiceBattleViewModel {
         // 1.6 s ending card plays. These used to run one after the other
         // (card, then the round trip), so the result screen came 1.6 s +
         // RTT after the KO; now it comes after max(1.6 s, RTT).
-        let endingCard: Duration = .seconds(1.6)
+        // With no in-fight end card (it duplicated the result screen) the
+        // pause is just the KO beat; a boss win keeps 1.6 s for its kill overlay.
+        let endingCard: Duration = won && opponentType == .dungeonBoss ? .seconds(1.6) : .seconds(0.8)
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
         // room) and its response goes back to the rush screen.
@@ -854,7 +975,25 @@ final class DiceBattleViewModel {
             return
         }
 
-        async let completion = completeMatch()
+        // Arena fights open the result screen right after the KO beat and the
+        // rewards land on it (latency pass 2026-12-17). The settlement runs on
+        // its own task: leaving this screen must not cancel it.
+        if settlesInBackground {
+            let provisional = provisionalCombatData(won: won, winnerId: winnerId)
+            appState.pendingLoot = []
+            appState.combatRewardsNeedCredit = false
+            appState.combatSettlingMatchId = matchId
+            appState.combatResult = provisional
+            appState.combatData = provisional
+            let state = appState
+            let id = matchId
+            Task { @MainActor in await Self.settle(matchId: id, appState: state) }
+            try? await Task.sleep(for: endingCard)
+            phase = .finished(winnerId: won ? attackerCharacterId : defenderCharacterId)
+            return
+        }
+
+        async let completion = Self.completeMatch(matchId: matchId)
         try? await Task.sleep(for: endingCard)
         phase = .completing
         let outcome = await completion
@@ -871,12 +1010,106 @@ final class DiceBattleViewModel {
         }
     }
 
-    private func completeMatch() async -> Result<CombatData, Error> {
+    /// Arena fights (pvp / bot) settle behind the result screen.
+    var settlesInBackground: Bool { opponentType == .pvp || opponentType == .bot }
+
+    /// The result as the duel showed it, for the result screen to open on
+    /// while `/pvp/match/complete` is in flight: who won and the final HP.
+    /// Gold, XP, rating and loot stay nil until the server answers. The log
+    /// is one line per side, so the stars and the near-miss line read the
+    /// same totals the server's log will give.
+    private func provisionalCombatData(won: Bool, winnerId: String?) -> CombatData {
+        let me = attackerProfile
+        let rival = defenderProfile
+        let player = CombatFighter(
+            id: attackerCharacterId, characterName: me?.name ?? appState.currentCharacter?.characterName ?? "Hero",
+            characterClass: me?.characterClass ?? appState.currentCharacter?.characterClass ?? .warrior,
+            origin: appState.currentCharacter?.origin, level: me?.level ?? appState.currentCharacter?.level ?? 1,
+            maxHp: playerMaxHp, currentHp: playerHp, avatar: me?.avatar ?? appState.currentCharacter?.avatar)
+        let enemy = CombatFighter(
+            id: defenderCharacterId, characterName: rival?.name ?? enemyName,
+            characterClass: rival?.characterClass ?? .warrior, origin: nil, level: rival?.level ?? 1,
+            maxHp: enemyMaxHp, currentHp: enemyHp, avatar: rival?.avatar)
+        func line(_ attacker: String, _ damage: Int, crit: Bool) -> CombatLog {
+            CombatLog(attackerId: attacker, action: "attack", targetZone: nil, defendZone: nil,
+                      damage: max(0, damage), isCrit: crit, isMiss: false, isDodge: false, isBlocked: false,
+                      statusApplied: nil, heal: nil, damageType: nil, skillUsed: nil)
+        }
+        let result = CombatResultInfo(
+            isWin: won, winnerId: winnerId ?? (won ? attackerCharacterId : defenderCharacterId),
+            goldReward: nil, xpReward: nil, turnsTaken: nil, ratingChange: nil,
+            ratingBefore: nil, ratingAfter: nil, tierChange: nil, firstWinBonus: nil,
+            leveledUp: nil, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil)
+        return CombatData(
+            player: player, enemy: enemy,
+            combatLog: [line(attackerCharacterId, enemyMaxHp - enemyHp, crit: playerLandedCrit),
+                        line(defenderCharacterId, playerMaxHp - playerHp, crit: false)],
+            result: result, source: opponentType == .bot ? "bot" : "pvp", matchId: matchId)
+    }
+
+    /// Settles a finished arena duel and hands the real result to the result
+    /// screen. `completeMatch` already retries a dropped connection; past
+    /// that, the screen keeps the provisional result and a toast offers a retry
+    /// (an unsettled duel would be forfeited at the next start).
+    static func settle(matchId: String, appState: AppState) async {
+        let outcome = await completeMatch(matchId: matchId)
+        let stillWaiting = appState.combatSettling && appState.combatResult?.matchId == matchId
+        if appState.combatSettlingMatchId == matchId { appState.combatSettlingMatchId = nil }
+
+        switch outcome {
+        case .success(let data):
+            guard stillWaiting else {
+                // The player left the result screen first: the reward is on
+                // the server, a reload puts it on the hero.
+                await CharacterService(appState: appState).loadCharacter()
+                return
+            }
+            appState.pendingLoot = (data.loot ?? []).map { PendingLootItem($0) }
+            appState.combatRewardsNeedCredit = true
+            appState.combatResult = data
+            appState.combatData = data
+        case .failure(let error):
+            await settlementFailed(matchId: matchId, error: error, appState: appState)
+        }
+    }
+
+    /// The settlement didn't go through: say so and offer a retry. A retry
+    /// that lands later reports the reward in a toast and reloads the hero
+    /// (the result screen has moved on by then).
+    private static func settlementFailed(matchId: String, error: Error, appState: AppState) async {
+        if case APIError.clientError(let status, _, _) = error, status == 409 {
+            // Settled already: an earlier answer got lost on the way back.
+            await CharacterService(appState: appState).loadCharacter()
+            return
+        }
+        appState.showToast(
+            "Couldn't settle the fight",
+            subtitle: (error as? APIError)?.errorDescription ?? "",
+            type: .error,
+            actionLabel: "Retry",
+            action: {
+                Task { @MainActor in
+                    switch await completeMatch(matchId: matchId) {
+                    case .success(let data):
+                        await CharacterService(appState: appState).loadCharacter()
+                        let gold = data.result.goldReward ?? 0
+                        let xp = data.result.xpReward ?? 0
+                        appState.showToast("Fight settled", subtitle: "+\(gold) gold · +\(xp) XP", type: .reward)
+                    case .failure(let again):
+                        await settlementFailed(matchId: matchId, error: again, appState: appState)
+                    }
+                }
+            }
+        )
+    }
+
+    private static func completeMatch(matchId: String) async -> Result<CombatData, Error> {
+        let request = InteractiveMatchCompleteRequest(matchId: matchId)
         do {
-            let data: CombatData = try await APIClient.shared.post(
-                APIEndpoints.pvpMatchComplete,
-                body: InteractiveMatchCompleteRequest(matchId: matchId)
-            )
+            // Rewards are settled here: retry a dropped connection.
+            let data = try await Self.withNetworkRetry { () async throws -> CombatData in
+                try await APIClient.shared.post(APIEndpoints.pvpMatchComplete, body: request)
+            }
             return .success(data)
         } catch {
             return .failure(error)

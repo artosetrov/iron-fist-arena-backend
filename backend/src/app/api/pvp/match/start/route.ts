@@ -14,6 +14,7 @@ import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
 import { randomUUID } from 'crypto'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
+import { forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
 import { createDiceState, publicView, rollRound } from '@/lib/game/dice'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
@@ -98,12 +99,16 @@ export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  if (!(await rateLimit(`pvp-match-start:${user.id}`, 10, 60_000))) {
+  // Rate limit and kill switch (admin → Feature Flags → pvp_enabled) are read
+  // together; the answers are checked in the old order.
+  const [withinLimit, pvpOn] = await Promise.all([
+    rateLimit(`pvp-match-start:${user.id}`, 10, 60_000),
+    isKillSwitchOn('pvp_enabled', user.id),
+  ])
+  if (!withinLimit) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
-
-  // Kill switch (admin → Feature Flags → pvp_enabled).
-  if (!(await isKillSwitchOn('pvp_enabled', user.id))) {
+  if (!pvpOn) {
     return NextResponse.json(
       { error: 'The Arena is closed for maintenance. Please try again soon.', code: 'PVP_DISABLED' },
       { status: 503 },
@@ -156,6 +161,22 @@ export async function POST(req: NextRequest) {
     // defender is synthesized from a generator / dungeon state respectively.
     // Both rows are read in parallel; the checks below run in the same order
     // as before, so error responses are unchanged.
+    // Settle duels this character walked away from before opening a new one
+    // (loss counted, see pvp-forfeit.ts). Scoped to the caller's own
+    // characters; the ownership check below still guards everything else.
+    const owned = await prisma.character.findFirst({
+      where: { id: character_id, userId: user.id },
+      select: { id: true },
+    })
+    if (owned) {
+      try {
+        await forfeitAbandonedMatches(prisma, character_id)
+      } catch (error) {
+        // Never block a new fight on the cleanup; the next start retries it.
+        console.error('pvp match start: forfeit failed', error)
+      }
+    }
+
     const [attacker, defender] = await Promise.all([
       prisma.character.findUnique({ where: { id: character_id }, select }),
       opponentType === 'pvp'
@@ -260,12 +281,17 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Combat config, both fighters' stats and the dice config are independent.
-    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG] = await Promise.all([
+    // Combat config, both fighters' stats, the dice config and the players'
+    // dice loadouts are independent of each other.
+    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO] = await Promise.all([
       initCombatConfig(),
       loadCombatCharacter(attacker.id),
       opponentType === 'pvp' && defender ? loadCombatCharacter(defender.id) : Promise.resolve(null),
       getDiceConfig(),
+      loadDiceLoadout(attacker.id, attacker.class, attacker.level),
+      opponentType === 'pvp' && defender
+        ? loadDiceLoadout(defender.id, defender.class, defender.level)
+        : Promise.resolve(null),
     ])
     let attackerStats = loadedAttackerStats
     // Rush: buffs + artifacts change the hero's stats, and HP% carries over.
@@ -295,16 +321,14 @@ export async function POST(req: NextRequest) {
     // and per-strike hit at match start; the whole duel then runs on this
     // state. Active slots / consumables don't exist in dice combat.
     const matchId = randomUUID()
-    const [hitP, hitO, loadoutP, loadoutO] = await Promise.all([
+    const [hitP, hitO] = await Promise.all([
       diceHitProfile(attackerStats, defenderStats),
       diceHitProfile(defenderStats, attackerStats),
-      loadDiceLoadout(attacker.id, attacker.class, attacker.level),
-      opponentType === 'pvp' && defender
-        ? loadDiceLoadout(defender.id, defender.class, defender.level)
-        : opponentType === 'bot'
-          ? Promise.resolve(botDiceLoadout(opponent_id, defenderStats.class, defenderStats.level))
-          : Promise.resolve(emptyLoadout()),
     ])
+    const loadoutO = playerLoadoutO
+      ?? (opponentType === 'bot'
+        ? botDiceLoadout(opponent_id, defenderStats.class, defenderStats.level)
+        : emptyLoadout())
     const diceState = createDiceState(
       {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,

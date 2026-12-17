@@ -20,6 +20,13 @@ struct DungeonMapBuildingView: View {
         terrainSize.height * building.relativeSize
     }
 
+    private var accessibilityName: String {
+        if isLocked { return "\(building.label), locked" + (requiredLevel.map { " until level \($0)" } ?? "") }
+        if isCompleted { return "\(building.label), cleared" }
+        if isNext { return "\(building.label), your next dungeon" }
+        return building.label
+    }
+
     var body: some View {
         let posX = terrainSize.width * building.relativeX
         let posY = terrainSize.height * building.relativeY
@@ -65,6 +72,12 @@ struct DungeonMapBuildingView: View {
                 }
             }
         }
+        // The map's dungeons were invisible to VoiceOver — a bare image with
+        // a tap gesture (QA 2026-12-16). One button per dungeon.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(accessibilityName))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { handleTap() }
         .position(x: posX, y: posY)
         .onTapGesture {
             handleTap()

@@ -104,7 +104,7 @@ Themes and palettes per key: project doc `DICE_3D_THROW_2026-11-15.md` §7. The 
 
 Art's review of the first build: the black around the table and the 75 pt portraits looked unfinished, the wooden frame round the board was ugly, the labels looked like template UI. Prototype with the variants (A table · B duel · C scene): artifact "Hexbound — 3D-бросок костей (прототип)"; Art picked **A**.
 
-**Duel screen (`DiceBattleView.duelTableScreen`).** The `ARView` fills the screen (`fullBleed`). The header (portraits with name and level on the tile — `DuelFighterCard(nameInside:)`) and the hint + AUTO / FIGHT block sit over it on fades into `bgAbyss`; their heights are measured and passed to the scene as `frameInsets`, and the camera frames the mat **between them, edge to edge** (left/right inset −2). The ROUND / phase ribbons hang over the mat's far border, clear of the tray. Portrait edge = what the mat leaves (`duelPortraitSize`, 84–176; ≈130 pt on a Pro Max). Boss fights keep their stage, with the table under it in a frame.
+**Duel screen (`DiceBattleView.duelTableScreen`).** The `ARView` fills the screen (`fullBleed`). The header (portraits with name and level on the tile — `DuelFighterCard(nameInside:)`) and the hint + AUTO / FIGHT block sit over it on fades into `bgAbyss`; their heights are measured and passed to the scene as `frameInsets`, and the camera frames the mat **between them, edge to edge** (left/right inset −2). The ROUND / phase ribbons hang over the mat's far border, clear of the tray. Portrait edge = what the mat leaves (`duelPortraitSize`, 84–176; ≈130 pt on a Pro Max). Boss fights use the same duel screen (Art, 2026-12-17: the boss on top, the hero at the bottom, like the arena): the boss's portrait over its lair backdrop (`topShade`), its HP with the enrage mark, its two powers and Focus beside it (`bossColumnHeight` sets the top zone when it runs taller than the portrait); the subtitle reads "BOSS · LV N" and the arch glows red once it enrages. Only Reduce Motion keeps the flat boss stage, with the hero's strip moved down by the controls.
 
 **Scene (`DiceTableScene`).** No rims: the mat is a thin dark leather sheet (`lip` 0.025) on the tabletop. Camera tilt 0.26 (was 0.38). The tabletop is an **unlit** plane `groundWidth` 7.4 wide, depth from the art's aspect, centred under the mat; the mat's contact shadow and fades to `bgAbyss` on all four edges are baked into the image, and the view's background is `bgAbyss`, so no edge ever shows. Dice still bounce off invisible walls at the mat's edge (the baked throws are unchanged).
 
@@ -134,6 +134,27 @@ Art's review of PR #35 on his phone: the result plaques covered the dice, and he
 
 Portrait frames are published in window coordinates (`portraitFrames`); the scene ray-casts them onto the table. With no frames (boss fights, the 2D lanes) the attack die lunges at the guard die as before. No scale animations: the shield and the burst come in with offset + opacity.
 
+**Blood on the board (2026-12-17, prototype 2026-12-16).** Every hit (`hit`, `pierce`, `crit`) sprays blood from the struck portrait back across the board (`DiceTableScene.bloodSpray(at:crit:)`, called from `flyStrike` and from the lunge path when the portrait frame is known): 24 drops (44 on a crit) fly under gravity, and each one that lands leaves a stain; a big splat lands under the portrait. Stains stay for the whole fight (oldest go past 110) and are cleared in `teardown`. Splats are drawn once in code (`DiceBloodSplat`: the prototype's seeded ellipses in three passes, a colour texture plus a grey mask used as the material's opacity), 3 big and 4 small; past the mat they land on the tabletop.
+
 **Throw cue (`DiceThrowCue`).** Three gold chevrons (52 × 26, 8 pt stroke, dark edge + gold glow) that stay in place while a light wave runs up them, bottom first (1.3 s), and the stack bobs ±6 pt — both continuous, so nothing snaps at the loop seam (the prototype's first version jumped 26 pt each cycle). Under them a FLICK ribbon; the cue's bottom edge sits on the cue point above your tray.
 
 **Type.** Dice fonts lifted to the 16 pt floor: `diceRibbon`, `diceChipKeyword`, `diceChipTag`, `diceSeal` 16; crit numerals 46 (`diceChipCrit`). New colours `diceSplatHot`, `diceCritEmber`.
+
+## 10. No waiting at either end of a duel (2026-12-17)
+
+Art: "a long pause before the fight while it loads, and at the end before the modal". The server half is PR #65: the functions moved next to the database (`pdx1`), and `/pvp/match/complete` answers before quests, battle pass and achievements, which now run after the response. The client half:
+
+- **Opening.** The battle screen paints both portraits from cached data on the first frame, as before.
+  - **VS slam.** For arena fights (pvp and bot), VS slams onto the table (`DiceVersusSlam`) with `battleStart` and a heavy haptic.
+  - **Dice are live at once.** Round 1's dice can be picked up and shaken while `/pvp/match/start` is still in flight (`DiceTableScene.armEarly`, `DiceBattleViewModel.armTableEarly`).
+  - **Early flick.** A flick before the roll arrives is queued (`queuedFlick`). The dice keep rattling in the fist (`updateHold`) until `throwRound` brings the faces, then fly with that flick. `throwRound` doesn't call `collect()` while the dice are in the hand.
+  - **Connecting pill.** The "Connecting · rolling the dice" pill shows only when the answer is more than 1.2 s late (`showsConnecting`). Reduce Motion (no table) keeps the old flow apart from that delay.
+- **Closing.** For arena fights the result screen no longer waits for `/pvp/match/complete`.
+  - **At the killing blow**, `finish` puts a provisional `CombatData` on `appState`: winner, final HP, and a one-line-per-side log, so the stars and the near-miss line read right. It also sets `combatSettlingMatchId` and starts the settlement on its own task (`settle`), which leaving the screen can't cancel.
+  - **After the 0.8 s KO beat**, `handleTerminal` opens the result screen.
+  - **Fast answer.** If the answer came during the beat (the usual case), the screen opens on real data.
+  - **Slow answer.** The card opens with `rewardsPending`: the rewards panel is laid out with placeholder values, hidden, under "Counting the spoils…". The real amounts count up when the answer lands (`BattleResultCardView.runRewardsPhase`), and the reward goes on the hero then (`CombatResultDetailView.settleRewards`).
+  - **Buttons.** They come in at most 4 s after the rewards were due (`MotionConstants.rewardsPendingButtonsDelay`), answer or not.
+  - **Failure.** The card keeps the provisional result and an error toast offers Retry. A 409 means the match was settled already, so the hero is just reloaded.
+- **Loot fix.** Dice fights now hand their loot to the result screen (`appState.pendingLoot` from the answer). Before, a dice fight's loot never showed, and a classic fight's old loot could linger.
+- **Bosses and Rush** keep their flows: the boss kill overlay already covers the settlement, and the Rush screen applies its own result.
