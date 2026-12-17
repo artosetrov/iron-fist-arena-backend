@@ -243,6 +243,11 @@ struct GoldMineMiniGameView: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    /// Game-loop ticker. Built once per view instead of inside `body`, where a
+    /// fresh 60 Hz timer was created and resubscribed on every redraw. The
+    /// loop is driven by `now`, so the cadence change doesn't affect play.
+    private let ticker = Timer.publish(every: 1.0 / 60.0, on: .main, in: .common).autoconnect()
+
     // MARK: Game state
     @State private var drops: [FallingDrop] = []
     @State private var caughtGold: Int = 0
@@ -356,7 +361,7 @@ struct GoldMineMiniGameView: View {
             // Preload minigame SFX for instant playback
             SFXManager.shared.preload([.coinsJingle, .magicShimmer, .uiRewardClaim])
         }
-        .onReceive(Timer.publish(every: 1.0 / 60.0, on: .main, in: .common).autoconnect()) { now in
+        .onReceive(ticker) { now in
             guard !gameEnded else { return }
             tick(now: now)
         }
