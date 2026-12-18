@@ -199,14 +199,15 @@ struct DiceBattleView: View {
     private static let duelEdge: CGFloat = 14
     private static let sideGap: CGFloat = 18
     private static let hintHeight: CGFloat = 44   // two lines — the hint changes with the phase, the layout doesn't
-    /// Beside your portrait: HP bar, Focus pips, the hint, AUTO / FIGHT.
+    /// Beside your portrait: HP bar (its rails — the forged caps hang over), Focus
+    /// pips, the hint, AUTO / FIGHT.
     private static var sideColumnHeight: CGFloat {
-        LayoutConstants.widgetBarHeight + 14 + hintHeight + LayoutConstants.buttonHeightLG + 3 * LayoutConstants.spaceSM
+        ForgedHPBarStyle.hero.railBox + 14 + hintHeight + LayoutConstants.buttonHeightLG + 3 * LayoutConstants.spaceSM
     }
     /// Beside a boss's portrait: HP with the enrage mark, its two powers
     /// (stacked), Focus pips and the round ribbon.
     private static var bossColumnHeight: CGFloat {
-        LayoutConstants.widgetBarHeight + 2 * 20 + LayoutConstants.spaceXS + 14 + 30
+        ForgedHPBarStyle.boss.railBox + 2 * 20 + LayoutConstants.spaceXS + 14 + 30
             + 5 * LayoutConstants.spaceSM + LayoutConstants.spaceXS
     }
 
@@ -332,9 +333,9 @@ struct DiceBattleView: View {
                     bossHPBar
                     bossPowers
                 } else {
-                    sideHPBar(current: vm.enemyHp, max: vm.enemyMaxHp)
+                    sideHPBar(.enemy)
                 }
-                FocusPipsView(focus: vm.enemyFocus, max: vm.focusMax)
+                focusAndSeals(.enemy)
                 duelRoundRibbons
                     .padding(.top, LayoutConstants.spaceXS)
             }
@@ -343,21 +344,16 @@ struct DiceBattleView: View {
         }
     }
 
-    /// The boss's HP beside its portrait, with the red mark where it enrages.
+    /// The boss's HP beside its portrait: the skull-capped forged bar, its iron fang
+    /// where it enrages; past it the skull roars and the frame pulses.
     private var bossHPBar: some View {
-        sideHPBar(current: vm.enemyHp, max: vm.enemyMaxHp)
-            .overlay {
-                if let t = bossPhase2 {
-                    GeometryReader { geo in
-                        Rectangle()
-                            .fill(DarkFantasyTheme.danger)
-                            .frame(width: 2)
-                            .shadow(color: DarkFantasyTheme.danger, radius: 3)
-                            .offset(x: geo.size.width * t - 1)
-                    }
-                    .allowsHitTesting(false)
-                }
-            }
+        ForgedHPBar(
+            current: vm.enemyHp,
+            maximum: vm.enemyMaxHp,
+            style: .boss,
+            effects: HPBarEffects(dice: vm.match?.o, enrageAt: bossPhase2, enraged: bossEnraged),
+            hugsRails: true
+        )
     }
 
     /// Its powers: it shows its next strike; low on HP it strikes twice.
@@ -382,8 +378,8 @@ struct DiceBattleView: View {
         HStack(alignment: .bottom, spacing: Self.sideGap) {
             duelPortrait(.player, edge: edge)
             VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                sideHPBar(current: vm.playerHp, max: vm.playerMaxHp)
-                FocusPipsView(focus: vm.playerFocus, max: vm.focusMax)
+                sideHPBar(.player)
+                focusAndSeals(.player)
                 Text(vm.hint)
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -440,14 +436,33 @@ struct DiceBattleView: View {
         .zIndex(1)
     }
 
-    /// HP beside a duel portrait: the widget bar in a gold rim.
-    private func sideHPBar(current: Int, max: Int) -> some View {
-        HPBarView(currentHp: current, maxHp: max, size: .widget, showTextInside: true, pulseOnCritical: true)
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.widgetBarRadius)
-                    .stroke(DarkFantasyTheme.goldDim, lineWidth: 1.5)
-            )
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 3)
+    /// HP beside a duel portrait: your forged bar (the heart) or theirs (the
+    /// spearhead), with what the fight is doing to that side.
+    private func sideHPBar(_ side: DuelSide) -> some View {
+        let player = side == .player
+        return ForgedHPBar(
+            current: player ? vm.playerHp : vm.enemyHp,
+            maximum: player ? vm.playerMaxHp : vm.enemyMaxHp,
+            style: player ? .hero : .foe,
+            effects: HPBarEffects(dice: player ? vm.match?.p : vm.match?.o),
+            hugsRails: true
+        )
+    }
+
+    /// Focus pips under the bar's window, the side's effect seals at its far end.
+    /// The seals overlay the row, so one appearing never moves the column.
+    private func focusAndSeals(_ side: DuelSide) -> some View {
+        let player = side == .player
+        // Right under a bar, the pips start where its window does (clear of the
+        // end cap); a boss's sit under its power chips, flush left.
+        let indent = !player && boss != nil
+            ? 0 : (player ? ForgedHPBarStyle.hero : .foe).art.window.leading - LayoutConstants.spaceXS
+        return FocusPipsView(focus: player ? vm.playerFocus : vm.enemyFocus, max: vm.focusMax)
+            .padding(.leading, indent)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .trailing) {
+                HPStatusBadges(effects: HPBarEffects(dice: player ? vm.match?.p : vm.match?.o))
+            }
     }
 
     /// ROUND · FATIGUE · the phase, in a row when they fit beside their portrait, else stacked.
@@ -578,9 +593,7 @@ struct DiceBattleView: View {
     }
 
     private func bossNameplate(_ boss: BossInfo) -> some View {
-        let fraction = Double(vm.enemyHp) / Double(max(vm.enemyMaxHp, 1))
-
-        return VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
                 Text(boss.name.uppercased())
                     .font(DarkFantasyTheme.cardTitle)
@@ -599,29 +612,12 @@ struct DiceBattleView: View {
                     .contentTransition(.numericText())
             }
 
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(DarkFantasyTheme.dungeonHpGradient)
-                        .frame(width: geo.size.width * max(0, min(1, fraction)))
-                        .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
-                        .animation(.easeOut(duration: 0.35), value: vm.enemyHp)
-                    // Where it enrages: below this mark it strikes twice.
-                    if let t = bossPhase2 {
-                        Rectangle()
-                            .fill(DarkFantasyTheme.danger)
-                            .frame(width: 2)
-                            .shadow(color: DarkFantasyTheme.danger, radius: 3)
-                            .offset(x: geo.size.width * t - 1)
-                    }
-                }
-            }
-            .frame(height: 12)
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .stroke(DarkFantasyTheme.danger.opacity(DarkFantasyTheme.opacityMedium), lineWidth: 1)
+            ForgedHPBar(
+                current: vm.enemyHp,
+                maximum: vm.enemyMaxHp,
+                style: .boss,
+                effects: HPBarEffects(dice: vm.match?.o, enrageAt: bossPhase2, enraged: bossEnraged),
+                showsNumber: false
             )
 
             HStack(spacing: LayoutConstants.spaceXS) {

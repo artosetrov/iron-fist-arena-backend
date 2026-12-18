@@ -5,10 +5,11 @@
 ## Ornamental Design System (CRITICAL)
 
 All UI uses pure SwiftUI ornamental system — **no PNG assets for UI chrome**. Primitives in `OrnamentalStyles.swift`.
+Approved painted-chrome exceptions (Art's sign-off each): reward card frames, portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`).
 
 **Components:**
 - `RadialGlowBackground` — replaces flat `bgSecondary` fill. Always use for panels.
-- `BarFillHighlight` — top-edge shine. **All progress bars** (HP, XP, Stamina) via `.overlay(BarFillHighlight(cornerRadius:))`
+- `BarFillHighlight` — top-edge shine. **All code-drawn progress bars** (XP, Stamina, progress) via `.overlay(BarFillHighlight(cornerRadius:))`. HP bars are the painted forged bars (below).
 - `DiamondDividerMotif` — center motif for dividers
 - `CornerBracketOverlay`, `CornerDiamondOverlay`, `SideDiamondOverlay` — corner/edge accents
 - `InnerBorderOverlay` — inset gradient stroke
@@ -200,7 +201,7 @@ Equipment-first layout on Hero page (INVENTORY tab only). Portrait + bars + equi
 - **Stamina bar ON TOP** — orange bar above equipment grid, not below
 - Portrait: 2×3 cell grid with name + CLASS overlay (gradient transparent→black, Oswald 16px), level badge "Lv. X" (gold capsule top-right), class icon badge (top-left), gradient fade on avatar bottom, low-HP red pulse overlay
 - Portrait spacing: `LayoutConstants.heroPortraitSideGap` controls gap between side slots and portrait
-- Bars: HP 24px tall with text centered inside; XP 20px tall with absolute values not percentage; Stamina 20px tall (orange gradient)
+- Bars: HP is the hero's forged bar (`HPBarView(size: .large)`, rails 30 pt, number in the window); XP 20px tall with absolute values not percentage; Stamina 20px tall (orange gradient)
 - **Stance preview** — full-width card with zone assets (NOT emoji pills). Shows attack zone left, "STANCE" label center, defense zone right. Uses `StanceSelectorViewModel.zoneAsset(for:)` and `.zoneColor(for:)`. Tappable → `onEditStance`.
 - Action pills: repair all (conditional), stat points (conditional), heal (conditional)
 - **Durability ring overlay** on equipment slots — `DurabilityRingOverlay` shows remaining durability as partial border ring when < 100%
@@ -238,6 +239,15 @@ Signature: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:
 - Dead-end rule: a toast that blocks an action (no stamina, active dungeon run, not enough gems) MUST carry an `actionLabel` that resolves it — `Refill`, `Abandon`, `Shop`. See `CharacterService.showOutOfStamina`.
 - Error toasts: always include `actionLabel: "Retry"` + retry closure
 - 401 → `SessionExpiredModalView` (blocking modal, NOT toast)
+
+### Forged HP bars
+Every HP bar is painted (2026-12-18, Art: "custom, not AI-looking, all states"): `ForgedHPBar` in `Views/Components/HPBarView.swift`; `HPBarView` keeps the old call sites (`.compact` → the slim bar + number beside it, `.widget` / `.large` → the hero bar).
+- **Styles** (`ForgedHPBarStyle`): `.hero` (you: blued iron, gold edge, heart ruby), `.foe` (PvP opponents and monsters: blackened iron, barbed spearhead; `mirrored: true` grows from the right), `.boss` (horned crowned skull; `hp-frame-boss-enraged` when enraged), `.compact` (16 pt, lists and under portraits). Geometry (`art`: caps, window, rails) comes from `scripts/hp_bar_assets.py` — regenerate it with the art, never hand-tune.
+- **Drawing**: frame `resizable(capInsets:)` (caps never stretch); in the window: trough → painted blood cropped by width (never stretched, so it doesn't slide) → chunks → ink edge → cracks; effect strips sit on the rails, so the window stays clear for the number (Oswald 16, bone, ink outline; never scaled below 16 — `scale` shrinks the art only).
+- **States, all code over the sprites**: hit (bone trail holds 0.35 s, drains 0.6 s, frame shakes), heal (pale chunk, blood grows into it), shield (`hp-fill-steel` past the blood), DoT (`HPBarEffects.dots`: what poison / burn / bleed take next round, tinted `hp-fill-neutral`, + ooze / flames / drips on the rails), frozen (frost strips + frost over the blood), low < 25 % (`hp-fill-blood-low`, cracks, red pulse), boss enrage (`enrageAt` fang on the rails, `enraged` roaring skull + pulse), 0 HP (frame greyed). Reduce Motion: no trail, no shake, no drips, the glow holds still.
+- **Effects** come from the fight: `HPBarEffects(dice: vm.match?.p / .o)` reads the dice duel's `dots`, `frozen`, `stunned`. `HPStatusBadges` shows them as seals (`hp-status-*`, DoT with rounds left) — in the duel they overlay the Focus pips row, so a seal never moves the column.
+- **Layout**: `hugsRails: true` makes the bar take only its rails (+2 pt) — the end caps hang over the neighbours (the duel columns, `HPBarView` large). Without it the bar takes the art's full height.
+- New art or regenerated frames: `docs/08_prompts/HP_BARS_PROMPTS.md`, then `python3 scripts/hp_bar_assets.py <masters>` and paste the printed geometry into `ForgedHPBarStyle.art`.
 
 ### NPC Guide Widget
 `NPCGuideWidget` (`Views/Components/NPCGuideWidget.swift`) is the one NPC speech widget for every screen: shop merchant, arena coach, hub onboarding, contextual hints, tutorial tooltips (`TutorialTooltipView` wraps it), Fortune's wheel mode. `MerchantStripView` is legacy and unused.
@@ -464,7 +474,7 @@ All GeometryReader-based progress bars MUST clamp width fraction to `[0, 1]`:
 ```swift
 .frame(width: geo.size.width * max(0, min(1, fraction)))
 ```
-Pattern: see `UnifiedHeroWidget` and `HPBarView` for correct `max(0.02, min(1, ...))`.
+Pattern: see `UnifiedHeroWidget` for correct `max(0.02, min(1, ...))` (the forged HP bar clamps in `HPSpan`).
 
 ### Async Closures in Sync Parameters
 `ErrorStateView` and similar components expect `() -> Void` closures. When calling async functions inside, ALWAYS wrap in `Task {}`:

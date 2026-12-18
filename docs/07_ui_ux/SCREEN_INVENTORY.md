@@ -165,7 +165,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `CurrencyDisplay` | `CurrencyDisplay.swift` | Gold/gems amount display with icon |
 | `GuestGateView` | `GuestGateView.swift` | Full-screen guest upgrade prompt |
 | `GuestNudgeBanner` | `GuestNudgeBanner.swift` | Inline banner prompting guest → full account |
-| `HPBarView` | `HPBarView.swift` | Health bar (green→amber→red gradient) |
+| `HPBarView` / `ForgedHPBar` | `HPBarView.swift` | Painted forged HP bars (hero / foe / boss / compact) with fight effects and `HPStatusBadges` |
 | `ItemImageView` | `ItemImageView.swift` | Item icon with rarity-colored border |
 | `LevelUpModalView` | `LevelUpModalView.swift` | Level-up celebration modal |
 | `LoadingOverlay` | `LoadingOverlay.swift` | Fullscreen loading spinner |
