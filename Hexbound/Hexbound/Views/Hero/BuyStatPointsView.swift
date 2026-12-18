@@ -439,19 +439,16 @@ struct BuyStatPointsView: View {
                 Button {
                     vm.purchase()
                 } label: {
-                    if vm.isPurchasing {
-                        HexPulseLoader.onGold()
-                    } else {
-                        HStack(spacing: LayoutConstants.spaceXS) {
-                            Text("BUY FOR \(price)")
-                            Image("icon-gems")
-                                .resizable()
-                                .frame(width: 14, height: 14)
-                        }
-                        .font(DarkFantasyTheme.body)
+                    HStack(spacing: LayoutConstants.spaceXS) {
+                        Text("BUY FOR \(price)")
+                        Image("icon-gems")
+                            .resizable()
+                            .frame(width: 14, height: 14)
                     }
+                    .font(DarkFantasyTheme.body)
                 }
                 .buttonStyle(.primary)
+                .buttonLoading(vm.isPurchasing)
                 .disabled(vm.isPurchasing)
             }
             .padding(.horizontal, LayoutConstants.spaceMD)

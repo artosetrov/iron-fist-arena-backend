@@ -226,7 +226,7 @@ struct DailyLoginDetailView: View {
                 Task { await vm.claimReward() }
             } label: {
                 if vm.isClaiming {
-                    HexPulseLoader(.compact)
+                    ForgedCogLoader()
                         .tint(DarkFantasyTheme.textOnGold)
                 } else {
                     Text("OPEN THE CHEST")

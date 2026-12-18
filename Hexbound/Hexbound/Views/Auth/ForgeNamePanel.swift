@@ -96,13 +96,10 @@ struct ForgeNamePanel: View {
                 .animation(MotionConstants.snappy, value: vm.nameAvailability)
 
             Button(action: onForge) {
-                if vm.isCreating {
-                    HexPulseLoader.onGold()
-                } else {
-                    Text("FORGE HERO")
-                }
+                Text("FORGE HERO")
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
+            .buttonLoading(vm.isCreating)
             .disabled(!vm.canProceed || vm.isCreating)
             .padding(.top, LayoutConstants.spaceXS)
         }

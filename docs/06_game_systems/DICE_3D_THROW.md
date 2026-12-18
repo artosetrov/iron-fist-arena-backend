@@ -60,7 +60,8 @@ cd scripts/dice-throws && npm install && npm run generate
 | `.../DiceTable3DView.swift` | SwiftUI host, touch layer, labels / chips / status tags / throw cue, VoiceOver actions |
 | `DiceBattleViewModel.swift` | drives the table: `throwOnTable`, hop on reroll, enemy act, lunge, pulse, `tableMat` |
 | `DiceBattleView.swift` | 3D vs 2D, layout (table ≈ width × 1.3, portraits take the rest), `DiceEndCard` |
-| `Views/Combat/Dice/DiceStrikeFX.swift` | duel: arched portrait shape, shield over a portrait, damage burst, throw cue, AUTO icon (§9) |
+| `Views/Combat/Dice/DiceStrikeFX.swift` | duel: arched portrait shape, shield over a portrait, the overlay over a portrait, throw cue, AUTO icon (§9) |
+| `Views/Combat/Dice/DiceImpactFX.swift` | what a blow looks like when it lands: `DiceStrikeElement`, `DiceImpactView`, the marks that stay, the light of a status (§9, *Painted impact*) |
 | `Persistence/SFXCatalog.swift` + `Audio/SFX/dice_hit*.wav`, `dice_shake*.wav` | synthesised dice sounds (pass `check_audio_levels.py`) |
 | backend `lib/game/dice-tables.ts` | `dice_table` in `/pvp/match/start` |
 
@@ -129,10 +130,27 @@ Art's review of PR #35 on his phone: the result plaques covered the dice, and he
 **Strikes (`DiceBattleViewModel.flyStrike`, `DiceTableScene.raiseGuard / throwStrike / returnHome / shake`).** Per strike event, same server outcome as before:
 1. the defender's guard die arcs (0.34 s, one turn) onto their portrait and disappears behind it; a heater shield with the class emblem for the guarded zone drops onto the portrait (`DiceShieldFXView`, `.combatShield`);
 2. the strike die winds up (0.15 s) and flies end over end (0.43 s, 2¼ turns) into the portrait — its lower part for the enemy, the upper part for you;
-3. block: the shield rings (keyframe wobble) and "Blocked" pops; miss: the shield fades, "Missed!"; hit: the shield flies apart, the portrait flashes and shakes, a starburst with the damage (`DiceSplatView`; gold, bigger, "CRIT" on a crit, plus a camera jolt) — the same VFX, sounds and haptics as before;
+3. block: the shield rings (keyframe wobble) and "Blocked" pops; miss: the shield fades, "Missed!"; hit: the shield flies apart, the portrait flashes and shakes, the blow bursts on the portrait with its damage (see *Painted impact* below) and the camera jolts — the same sounds and haptics as before;
 4. the guard die drops out of the portrait and both dice hop home.
 
-Portrait frames are published in window coordinates (`portraitFrames`); the scene ray-casts them onto the table. With no frames (boss fights, the 2D lanes) the attack die lunges at the guard die as before. No scale animations: the shield and the burst come in with offset + opacity.
+Portrait frames are published in window coordinates (`portraitFrames`); the scene ray-casts them onto the table. With no frames (boss fights, the 2D lanes) the attack die lunges at the guard die as before. The shield comes in with offset + opacity.
+
+**Painted impact (2026-12-18, `DiceImpactFX.swift`).** Art: "rethink every effect of the fight … not only blood but ice or fire … the hits of the dice should carry the physics and the force of the blow". The code-drawn starburst (`DiceSplatView`) is gone. A blow is built the same way every time, from painted sprites (`Assets.xcassets/FX`), and the element only swaps the set:
+
+1. the streak of the swing (`fx-slash`) is on the portrait when the die arrives;
+2. hit-stop: everything holds for 60 ms (90 ms on a crit) — `flyStrike` sleeps, the burst waits;
+3. the element's burst springs open (`fx-<element>-burst`, `-great` on a crit) with white sparks over it (screen blend); a crit and a block add the shock ring and two puffs of dust;
+4. the portrait shakes (as before) and the table jerks on every blow that goes through (`table.shake`: 0.22, crit 0.45, block 0.16);
+5. six shards of the element fly out fast and fall with weight (ten with stone chips on a crit; stone only on a block);
+6. a mark stays at the portrait's side until the fight is over (the last three; a crit also leaves one crack), cut to the portrait's arch, clear of the face and the name;
+7. the number comes last and outlives the burst.
+
+- **Element** (`DiceStrikeElement`): a blow takes the element of the rune it sets off — the rune's own event follows the strike, so `strikeElement(at:in:)` looks ahead: `bleed` blood, `burn` fire, `poison` poison, `stun` lightning; a blow that sets off nothing draws blood. `freeze` shows frost on the fighter who froze, `stun` lightning on the one stunned (`.status`, smaller, no number); a tick of lasting damage at the top of a round is a small burst of its element (`.tick`).
+- **A status lights the portrait while it lasts** (`DiceStatusTintView`, from `vm.match?.p / .o`): frost on a frozen fighter holds still, fire and poison breathe, lightning flickers on a stunned one. Reduce Motion: the light holds still.
+- Everything is driven by the clock (`TimelineView`): a `Splat` knows when it landed and its shards' courses come from its seed, so a redraw never reshuffles them. `vm.splats` holds what is landing now (each drops itself after 1.5 s), `vm.strikeMarks` what stays.
+- On the 3D duel the classic screens' image effect (`CombatFXImageOverlay`) no longer plays over the painted burst; the particle VFX and the sound that goes with it do. The lunge path (boss fights, the 2D lanes, Reduce Motion) is unchanged.
+- Timings: `MotionConstants`, *Duel strike*. Sprites: `python3 scripts/fx_assets.py <cut pieces>` (the six effect sheets, `docs/08_prompts/UI_KIT_PROMPTS.md`). Canvas, six live scenes: https://claude.ai/artifact/DiQfTKSUgYUMN5DLGzB5xZ, row 4.
+- Not seen on a device (2026-12-18): compiled in CI, composed from the exported sprites with the same numbers; the timings are the canvas's and will want tuning.
 
 **Blood on the board (2026-12-17, prototype 2026-12-16).** Every hit (`hit`, `pierce`, `crit`) sprays blood from the struck portrait back across the board (`DiceTableScene.bloodSpray(at:crit:)`, called from `flyStrike` and from the lunge path when the portrait frame is known): 24 drops (44 on a crit) fly under gravity, and each one that lands leaves a stain; a big splat lands under the portrait. Stains stay for the whole fight (oldest go past 110) and are cleared in `teardown`. Splats are drawn once in code (`DiceBloodSplat`: the prototype's seeded ellipses in three passes, a colour texture plus a grey mask used as the material's opacity), 3 big and 4 small; past the mat they land on the tabletop.
 

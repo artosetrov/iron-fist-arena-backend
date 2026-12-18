@@ -535,15 +535,11 @@ struct OnboardingCinematicView: View {
                     SFXManager.shared.play(.uiConfirm)
                     enterGame()
                 } label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        if isEntering {
-                            HexPulseLoader.onGold()
-                        }
-                        Text(isEntering ? "ENTERING..." : "ENTER HEXBOUND")
-                    }
-                    .frame(maxWidth: .infinity)
+                    Text(isEntering ? "ENTERING..." : "ENTER HEXBOUND")
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
+                .buttonLoading(isEntering)
                 .disabled(isEntering)
                 .transition(.opacity.combined(with: .offset(y: 20)))
             } else {

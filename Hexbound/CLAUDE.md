@@ -2,10 +2,14 @@
 
 > Parent rules: see root `CLAUDE.md` for architecture, enums, tokens, deploy, git.
 
-## Ornamental Design System (CRITICAL)
+## Painted kit «Плита» first (CRITICAL)
 
-All UI uses pure SwiftUI ornamental system — **no PNG assets for UI chrome**. Primitives in `OrnamentalStyles.swift`.
-Approved painted-chrome exceptions (Art's sign-off each): reward card frames, portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`), the talent tree's node frames, lane banners and vault backdrop (`Assets.xcassets/TalentTree`).
+Since 2026-12-18 interface chrome is **painted** (Art: "every interface element custom and painted, not only buttons"): the «Плита» kit — `Theme/ForgedKit.swift`, `Views/Components/ForgedSeal.swift`, `Assets.xcassets/ForgedKit` (see *Forged kit* under UI Components). Buttons, tabs, modal and card panels, dividers, progress bars, switches and the loader are kit pieces. Do not hand-roll a new button, panel or bar from shapes.
+Other painted families (Art's sign-off each): reward card frames, item card frames, item slots (`Assets.xcassets/ItemSlots`, see *ItemCardView*), portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`), the talent tree's node frames, lane banners and vault backdrop (`Assets.xcassets/TalentTree`), the notification ribbon and its pieces (`Assets.xcassets/Herald`, see *Notifications*), the effects of a blow (`Assets.xcassets/FX`, see *Duel strike effects*).
+
+## Ornamental Design System
+
+The pure-SwiftUI ornamental system (primitives in `OrnamentalStyles.swift`) draws what has no painted piece yet: hand-rolled modals, HUD cards, rings, rarity cards. It is being replaced screen by screen — when you touch such a surface, move it to the kit (`.modalOverlay()`, `.panelCard()`, a shared button style) rather than adding ornaments.
 
 **Components:**
 - `RadialGlowBackground` — replaces flat `bgSecondary` fill. Always use for panels.
@@ -33,10 +37,10 @@ Approved painted-chrome exceptions (Art's sign-off each): reward card frames, po
 
 **Exceptions:**
 - Circle shapes (XP rings, stat rings): use `RadialGradient` directly
-- Flat `bgSecondary`: HubView background, ToastOverlayView, ScreenCatalogView (dev)
+- Flat `bgSecondary`: HubView background, ScreenCatalogView (dev)
 - `Color.white`/`.black`: ONLY in ornamental overlays at 0.06–0.08 opacity
 
-**Press state:** `.brightness(-0.06)` not `.opacity(0.85)`.
+**Press state:** `.brightness(-0.06)` not `.opacity(0.85)` on code-drawn surfaces. Kit buttons swap to their painted pressed plate instead.
 **Shadows:** Always dual — type-colored glow + dark `bgAbyss`. Never single flat shadow.
 
 ## GPU Performance (CRITICAL)
@@ -125,7 +129,7 @@ When using `.repeatForever()` on value-driven animations (offset, rotation, opac
 - Never use `.delay()` with `.repeatForever(autoreverses: false)` on position/offset — the delay fires only once, then the snap repeats every cycle.
 
 ### Fight Button Style
-`FightButtonStyle` — **no animation**. Only `opacity(isPressed ? 0.85 : 1)` for press feedback. No shine overlays, `scaleEffect`, breathing, or `.animation()` modifiers.
+`FightButtonStyle` — the ember plate, **no animation**. The press is the painted pressed plate and the light under it. No shine overlays, `scaleEffect`, breathing, or `.animation()` modifiers.
 
 ### Glow Effects
 Tap-only, not idle. Default `opacity: 0`, `shadowRadius: 0`. Only glow on `.isPressed`.
@@ -138,7 +142,7 @@ Tap-only, not idle. Default `opacity: 0`, `shadowRadius: 0`. Only glow on `.isPr
 - **Catalog**: `SFX` enum (same file) — all available sound effect keys. If a WAV file is missing from bundle, playback is silently skipped (no crash)
 - **Audio files**: `Resources/Audio/SFX/*.wav` — 16-bit 44.1kHz WAV, dark fantasy style
 - **Combat mapping**: `SFX.from(vfxType:)` maps `VFXEffectType` → `SFX` enum case. Always call SFX alongside VFX triggers in `CombatViewModel.animateTurn()`
-- **UI sounds**: Button styles (`PrimaryButtonStyle`, `SecondaryButtonStyle`, `DangerButtonStyle`, `NavGridButtonStyle`) already trigger SFX via `onChange(of: configuration.isPressed)`. `TabSwitcher` triggers on tap and swipe.
+- **UI sounds**: every shared button style already triggers its SFX on press (`ForgedButtonChrome` in `ButtonStyles.swift`). `TabSwitcher` triggers on tap and swipe.
 - **Adding new SFX**: (1) Add `.wav` to `Resources/Audio/SFX/`, (2) add case to `SFX` enum, (3) add to `project.pbxproj` (PBXBuildFile + PBXFileReference + PBXGroup + PBXResourcesBuildPhase), (4) call `SFXManager.shared.play(.newCase)` at trigger point
 - **Preloading**: `SFXManager.shared.preload([...])` on screen appear for latency-critical sounds (combat preloads all hit/block/miss)
 - **Rules**: SFX on meaningful interactions only (never scroll/passive; the one passive exception is weather — `.thunderRumble` with the lightning of the hub storm and of `AmbientStormView`). Pair with `HapticManager`, not replace. Keep files short (< 1s UI, < 0.7s hits). Respect `isMuted`.
@@ -191,20 +195,16 @@ Character summary display. Contexts: `.hub`, `.arena`, `.dungeon`, `.hero`. Neve
 - Deprecated: `HubCharacterCard.swift`, `HubCharacterCardWrapper`
 
 ### HeroIntegratedCard
-Equipment-first layout on Hero page (INVENTORY tab only). Portrait + bars + equipment grid + action pills.
-- Component: `Views/Components/HeroIntegratedCard.swift`
-- Combines: equipment grid + portrait + name/class overlay + Stamina/HP/XP bars + stance card + action pills
+Equipment-first layout on Hero page (INVENTORY tab only). Portrait + equipment grid + footer.
+- Component: `Views/Components/IntegratedCharacterCard.swift` (generic: your hero, and someone else's on a profile)
 - STATUS tab: stat points → grouped stats → respec → derived stats → equipment bonuses
 - Sticky tabs above ScrollView, gold capsule badge on STATUS tab when stat points available
 - Universal slots: `amulet` accepts amulet OR necklace; `relic` accepts relic OR accessory OR weapon off-hand
-- **Card layout order** (top to bottom): Stamina bar → equipment grid → divider → HP bar → XP bar → stance card → action pills
-- **Stamina bar ON TOP** — orange bar above equipment grid, not below
-- Portrait: 2×3 cell grid with name + CLASS overlay (gradient transparent→black, Oswald 16px), level badge "Lv. X" (gold capsule top-right), class icon badge (top-left), gradient fade on avatar bottom, low-HP red pulse overlay
-- Portrait spacing: `LayoutConstants.heroPortraitSideGap` controls gap between side slots and portrait
-- Bars: HP is the hero's forged bar (`HPBarView(size: .large)`, rails 30 pt, number in the window); XP 20px tall with absolute values not percentage; Stamina 20px tall (orange gradient)
-- **Stance preview** — full-width card with zone assets (NOT emoji pills). Shows attack zone left, "STANCE" label center, defense zone right. Uses `StanceSelectorViewModel.zoneAsset(for:)` and `.zoneColor(for:)`. Tappable → `onEditStance`.
-- Action pills: repair all (conditional), stat points (conditional), heal (conditional)
-- **Durability ring overlay** on equipment slots — `DurabilityRingOverlay` shows remaining durability as partial border ring when < 100%
+- **Portrait = the hero in his frame** (2026-12-18, `HeroDollPortrait`): a 2×3 cell holding the painted portrait frame the hero wears (`display.portraitFrameKey` → `PortraitFrameArt.worn`, the standard arch when null), the whole figure in its window, the level on the gold seal (`hero-level-seal`, upper right), the class crest on the kit's round stud (upper left), the name on the iron ribbon across the frame's foot (`HeroNameRibbon`), the class line, then the `portraitInfo` slot. Low HP reddens the window and pulses the frame's glow. Sizes are fractions of the cell: `LayoutConstants.heroFrame*`. Do not bring back the full-bleed avatar, the glow border or the shimmer.
+- `portraitInfo`: `CharacterPortraitXPInfo` (your hero: the kit's `ForgedProgressBar` + "XP n / m") or `CharacterPortraitRankInfo` (a profile).
+- A profile's doll shows the standard arch: `OpponentProfile` carries no frame (the server sends it only with a duel).
+- Footer: HP is the hero's forged bar (`HPBarView(size: .large)`, rails 30 pt, number in the window)
+- **Slots** are painted (`ItemCardView(.equipment(...))`, see below): no E tag in the doll, durability is the bar along the bottom of the opening, an empty socket shows its slot icon and — with `onTapEmptySlot` — the painted plus that leads to the Shop
 - Layout tokens: `LayoutConstants.hero*` for card/slot sizing and bar heights
 - Stance is separate `StanceDisplayView` below the card
 
@@ -214,8 +214,16 @@ Two-slot layout: Attack (red) | Divider | Defense (blue). Use `isInteractive: tr
 - Zone icons: `icon-helmet`, `icon-chest`, `icon-legs`
 
 ### ItemCardView
-Single source of truth for item cells. Contexts: `.inventory()`, `.shop()`, `.equipment()`, `.loot`, `.preview`.
+Single source of truth for item cells. Contexts: `.inventory()`, `.shop()`, `.equipment()`, `.loot`, `.preview`, `.offerReward()`, `.battlePass()`.
+- **A cell is a painted slot** (2026-12-18, Art: "custom frames for items … all states"): a forged frame per rarity (`slot-frame-<rarity>`, the empty socket `slot-frame-empty`) over a leather bed lit in the rarity's colour; the item lies over the frame's inner lip. The pieces live in `Views/Inventory/ItemSlotFrame.swift`; only `ItemCardView` puts them together. Never draw a rarity stroke, corner brackets or a glow shadow round a cell again.
+- **States are painted pieces, code writes the characters**: worn = gold shield + E (not in the doll or a profile, where everything is worn) · better / worse / locked = round studs top-left · broken = stud top-right + crack + grey art · +N = iron tab (+1…+5) or ember tab (+6…+10, a light runs over +10) at the bottom · stack = "x10" tab bottom-right, "2H" tab top-left · price = the shelf with `CurrencyDisplay(.mini)` (red when the hero can't pay), sale = crimson tag + struck old price · buying = the kit's two cogs · battle pass: locked 50 %, claimable gold corners, claimed green seal.
+- **Durability is a bar** along the bottom of the opening (`DarkFantasyTheme.durabilityColor`), hidden at 100 %. The contour ring (`DurabilityRingOverlay`) is gone.
+- **Nothing covers a frame.** Crests rise above a cell (horns, wings: 9 % of a side) and tabs hang below it, so rows of slots are `LayoutConstants.inventoryRowGap` (12) apart, never 8, and a cell gets no opaque background of its own.
+- The shop's "beats what you wear" stud: `.betterMark(vm.isUpgrade(item) == true)` — the slot draws it, do not overlay your own arrow.
+- Empty bag / stash cells: `ItemSlotEmptyView()`. Press: `ItemSlotPressStyle` (darker, 1 pt down).
+- Tab lettering is `DarkFantasyTheme.itemSlotTab` (Oswald 16); tabs keep one height at every cell size.
 - Price: `CurrencyDisplay` with `.mini` (never SF Symbols)
+- Art and geometry: masters → `python3 scripts/item_slot_assets.py <masters>` writes `Assets.xcassets/ItemSlots` and `Theme/ItemSlotMetrics.swift` (never edit by hand). Prompts and jobs: `docs/08_prompts/ITEM_SLOT_FRAMES_PROMPTS.md`.
 - Deprecated: `ShopItemCardView.swift`
 
 ### Reward cards (every victory / reward window)
@@ -243,12 +251,39 @@ Every item opens as a painted card: `ItemDetailSheet` fills `ItemModalCard` (`Vi
 Always use for gold/gems display. Sizes: `.standard` (36px), `.compact` (14px), `.mini` (12px).
 - Types: `.both`, `.gold`, `.gems`. Never use SF Symbols for currency.
 
-### Toast System
-Signature: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:)`. First arg positional.
-- Types: `.achievement`, `.levelUp`, `.rankUp`, `.quest`, `.reward`, `.success`, `.info`, `.error` (`.success` exists since 2026-05; prefer `.reward` for anything that gave the player something)
-- Dead-end rule: a toast that blocks an action (no stamina, active dungeon run, not enough gems) MUST carry an `actionLabel` that resolves it — `Refill`, `Abandon`, `Shop`. See `CharacterService.showOutOfStamina`.
-- Error toasts: always include `actionLabel: "Retry"` + retry closure
-- 401 → `SessionExpiredModalView` (blocking modal, NOT toast)
+### Notifications (the ribbon, the wallet)
+Since 2026-12-18 there is no card at the bottom (Art: "a system of custom notifications for every activity … not a dull widget"). One event, one channel — picked by what changed:
+- **Flow** — something went up or down, so it flies to where it lives. `appState.currencyFlights.gain(.gold, amount:, from: anchor)` sends coins from a place on screen into the wallet (each lands with `coin_drop`, the counter catches up coin by coin, "+75" over it, `coins_jingle` at the end); `.spend(_, amount:, to:)` sends the price out of the wallet. No words. Call it in the same turn as the balance change and before the source view goes; on a server rollback call `.settle(_:)`. All three return `false` when this screen has no wallet (or nowhere to fly) — then use the ribbon.
+- **Refusal** — the hero can't pay: `appState.currencyFlights.refuse(.gold, missing:)` — the wallet shakes, turns red, a crimson tag under it says "NEED 320 MORE", `ui_error`. Only where the way out (GET MORE) sits beside the wallet; otherwise the ribbon with an `actionLabel`.
+- **Ribbon** — everything with no place on this screen: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:)` (first arg positional). The forged iron ribbon drops from under the header (`HeraldRibbonView`, held by `ToastOverlayView`): a medallion with the type's mark (`ToastType.heraldAsset`), the title in capitals, an optional second line, one action on a kit plate. `showCelebration` goes out on it too.
+- **The wallet** is the `CurrencyDisplay` the screen pays from, marked `.wallet()` — one per screen (the hero's bag, the shop). Views say where coins fly from and to with `.flightAnchor(id)` (`FlightAnchors.inventoryCell(id)`, `.shopTile(id)`).
+- Types: `.achievement`, `.levelUp`, `.rankUp`, `.quest`, `.reward`, `.success`, `.info`, `.error` (prefer `.reward` for anything that gave the player something)
+- Dead-end rule: a ribbon that blocks an action (no stamina, active dungeon run, not enough gems) MUST carry an `actionLabel` that resolves it — `Refill`, `Abandon`, `Shop`. See `CharacterService.showOutOfStamina`.
+- Error ribbons: always include `actionLabel: "Retry"` + retry closure
+- 401 → `SessionExpiredModalView` (blocking modal, NOT a ribbon)
+- Not in code yet: the **Seal** channel (rare big moments) — level, rank and rewards keep their own ceremonies.
+- Art and geometry: `python3 scripts/herald_assets.py <masters>` → `Assets.xcassets/Herald` + `Theme/HeraldMetrics.swift` (never edit by hand); dust, ring, sparks, chips → `python3 scripts/fx_assets.py <cut pieces>` → `Assets.xcassets/FX`. Sources and jobs: `docs/08_prompts/NOTIFICATIONS_FX_ASSETS.md`.
+
+### Forged kit «Плита»
+The painted interface kit (2026-12-18, Art's pick A of the UI kit canvas): slabs of forged metal with cut corners and rivets. AI paints, code rules — the sprites carry no text, glow or shadow.
+- **Plates** — `ForgedPlate(family:state:)`. Families: `.gold` (the main action), `.iron` (second), `.smoke` (the quiet outline), `.crimson` (danger), `.amethyst` (premium), `.ember` (fight), `.cobalt` (guard). States `.normal` / `.pressed` / `.disabled`, each its own painted plate (one grey plate for every disabled fill). Two end caps over a tiled middle: any width, any height (drawn for 56 pt), nothing stretches. Narrower than 1.45 × its height it becomes the square plate (`ForgedIconPlate`). Caption colour: `family.ink`.
+- **Buttons** — only through the shared styles in `Theme/ButtonStyles.swift`; they all run on `ForgedButtonChrome`. `.primary` gold · `.secondary`, `.neutral`, `.navGrid`, `.combatControl` iron · `.ghost`, `.dangerOutline`, `.compactOutline`, `.getMore` outline · `.danger`, `.dangerCompact` crimson · `.fight`, `.compactFight` ember · `.premium` amethyst · toggles gold when on. Press = the pressed plate, the caption sinks 1 pt, the plate lights up (glow + depth); at rest depth only. Apple / Google sign-in stay brand-standard.
+- **Busy button** — `.buttonLoading(isBusy)` on the button: the caption stays, a cog turns at each end of the plate (a meshed pair in the middle of a compact button), taps are ignored. Do not swap the caption for a loader. `ForgedCogLoader` is for old spots that still do.
+- **Panels** — `ForgedPanel` / `.forgedPanel(small:glow:)`, a 9-slice (30 pt corners, 22 pt `small`). `.modalOverlay(accent:)` (so `GameModal`), `.panelCard(highlight:)` and `.infoPanel()` are this panel; the accent is the light around it.
+- **Divider** — `ForgedDivider` (`GoldDivider` = rail + gold boss, `OrnamentalDivider` = the bare rail).
+- **Progress** — `ForgedProgressBar(fraction:height:tint:)`: bed, fill, forged frame; the fill is uncovered, never stretched; `tint` recolours the grey fill. HP keeps its own forged bars.
+- **Switch** — `.toggleStyle(.forged)`. **Tabs** — `TabSwitcher`: a gold plate sliding in the outline trough.
+- **Loader** — `ForgedSeal(size:)`: the gear ticks behind the hex frame, the dial turns like a lock, the stone breathes light, the rivets run. No scale. `HexPulseLoader` wraps it at the old sizes; Reduce Motion stops the turning.
+- **Art and geometry** — masters → `python3 scripts/ui_kit_assets.py <masters>` writes `Assets.xcassets/ForgedKit` and `Theme/ForgedKitMetrics.swift` (never edit by hand). A family joins `FAMILIES` in that script when code starts to draw it. Prompts, jobs and the cutting pipeline: `docs/08_prompts/UI_KIT_PROMPTS.md`, `scripts/ui-kit/`.
+
+### Duel strike effects
+What a blow looks like when it lands on a duel portrait is painted (2026-12-18, Art: "not only blood but ice or fire … the force of the blow"): `Views/Combat/Dice/DiceImpactFX.swift`, sprites in `Assets.xcassets/FX`.
+- **One order, always**: the swing's streak → hit-stop (60 ms, 90 on a crit) → the element's burst with white sparks (ring and dust on a crit or a block) → the portrait shakes, the table jerks → shards fly out and fall → a mark stays → the number comes last. `DiceImpactView` plays it from the clock; `flyStrike` sleeps through the hit-stop.
+- **Element** (`DiceStrikeElement`: blood, fire, ice, poison, bolt) follows the duel's own states — `DiceBattleViewModel.strikeElement(at:in:)` looks ahead to the rune event the strike sets off. Never pick an element in the view.
+- **To show something on a portrait**: `land(Splat(side:damage:crit:element:kind:))` in the view model — `.hit`, `.blocked`, `.status` (frozen, stunned), `.tick` (lasting damage). Do not draw a new burst from shapes.
+- **Marks** (`vm.strikeMarks`, the last three per side, one crack) sit at the portrait's sides, cut to its arch — keep the face and the name clear.
+- **A lasting status lights the portrait** (`DiceStatusTintView`, from `vm.match?.p / .o`). The HP bar already shows the same status on its rails; this is the portrait's share.
+- Timings: `MotionConstants`, *Duel strike*. New or regenerated sprites: `python3 scripts/fx_assets.py <cut pieces>`. Full description: `docs/06_game_systems/DICE_3D_THROW.md`, *Painted impact*.
 
 ### Forged HP bars
 Every HP bar is painted (2026-12-18, Art: "custom, not AI-looking, all states"): `ForgedHPBar` in `Views/Components/HPBarView.swift`; `HPBarView` keeps the old call sites (`.compact` → the slim bar + number beside it, `.widget` / `.large` → the hero bar).
@@ -395,7 +430,7 @@ Every `TabSwitcher` must use:
 Token: `tabSwitcherPaddingV = 8`. Do NOT use raw `spaceSM` or skip vertical padding.
 
 ### Close/Dismiss Buttons
-Always use `.buttonStyle(.closeButton)` (`CloseButtonStyle`). The label is just `Image(systemName: "xmark")`, the style handles everything (32×32 circle, `bgTertiary` fill, `textSecondary` 14pt bold icon, opacity press effect).
+Always use `.buttonStyle(.closeButton)` (`CloseButtonStyle`). The label is just `Image(systemName: "xmark")` — it keeps the layout and the accessibility; the style draws the kit's round iron stud with a forged cross over it (32×32, painted pressed state).
 
 ## CodingKeys vs convertFromSnakeCase (CRITICAL)
 
@@ -549,7 +584,9 @@ If an overlay must stay visible while `appState.currentScreen` changes (loading 
 
 zIndex layers currently in use (keep ordered): Loading 100, LevelUp 120, DailyLogin 150, HeroForge 200, SessionExpired 250.
 
-**Reference root overlays** (`HexboundApp.swift`): `OfflineBanner`, `CelebrationBannerOverlay`, `ToastOverlayView`, `LoadingOverlay`, `LevelUpModalView`, Daily Login popup, `SessionExpiredModalView`, `HeroForgeOverlayView`. All follow this pattern.
+**Reference root overlays** (`HexboundApp.swift`): `OfflineBanner`, `NotificationLayersView` (`CurrencyFlightOverlay`, coins in flight, under `ToastOverlayView`, the ribbon), `LoadingOverlay`, `LevelUpModalView`, Daily Login popup, `SessionExpiredModalView`, `HeroForgeOverlayView`. All follow this pattern.
+
+**The root chain is cut into `let` steps** in `HexboundApp.body` (`screens` → `layered` → the app's wiring). As one expression it was past what the type checker takes: one more bare `.overlay { }` failed the build with "unable to type-check this expression in reasonable time" (CI, 2026-12-18, twice). A new root layer joins the step it belongs to, with `alignment:` spelled out on its `.overlay`; if the error comes back, cut that step in two.
 
 ## UI/UX Design Rules
 

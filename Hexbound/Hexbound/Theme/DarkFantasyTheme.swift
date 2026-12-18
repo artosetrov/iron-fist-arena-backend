@@ -324,6 +324,57 @@ enum DarkFantasyTheme {
     static let diceSheetRuneDesc = Color(hex: 0xBCB4D2)
     static let diceSheetNeed = Color(hex: 0xFF9A7A)       // "NEED 1 MORE"
 
+    // MARK: - Forged kit «Плита» (painted plates, panels, bars, the loading seal; 2026-12-18)
+
+    // Caption colour on each painted plate (the gold plate uses `textOnGold`).
+    static let forgedInkIron = Color(hex: 0xF0EAD8)
+    static let forgedInkSmoke = Color(hex: 0xE4DFD0)
+    static let forgedInkCrimson = Color(hex: 0xFBEFE6)
+    static let forgedInkCobalt = Color(hex: 0xEAF1FA)
+    static let forgedInkAmethyst = Color(hex: 0xF6EEFF)
+    static let forgedInkEmber = Color(hex: 0xFFF3E4)
+    static let forgedInkDisabled = Color(hex: 0x26262E)       // on the grey disabled plate
+    static let forgedInkSmokeDisabled = Color(hex: 0x8A8A96)  // on the disabled outline plate
+    static let forgedInkEngrave = Color(hex: 0xFFECAA)        // light hairline under letters on gold
+    // The seal's light: its core stone, the lit rivets, the glow on a busy button.
+    static let forgedGlowCore = Color(hex: 0xFFFAE1)
+    static let forgedGlowAmber = Color(hex: 0xFFBE50)
+    static let forgedGlowEmber = Color(hex: 0xFF9628)
+
+    // MARK: - Item slots (a painted frame per rarity and its state pieces; 2026-12-18)
+
+    static let itemSlotLevelInk = Color(hex: 0xFFD66B)        // +1…+5 on the iron tab
+    static let itemSlotLevelInkHot = Color(hex: 0xFFF0C2)     // +6…+10 on the ember tab
+    static let itemSlotCountInk = Color(hex: 0xF0EAD8)        // x10 on the count tab
+    static let itemSlotTwoHandInk = Color(hex: 0xF0A040)      // 2H
+    static let itemSlotWornInk = Color(hex: 0x2A1B06)         // the E on the gold shield
+    static let itemSlotSaleInk = Color(hex: 0xFFF1E6)         // −30% on the crimson tag
+    static let itemSlotPriceGold = Color(hex: 0xFFD66B)
+    static let itemSlotPriceShort = Color(hex: 0xFF7A6E)      // a price the hero can't pay
+    static let itemSlotVeil = Color(hex: 0x781016)            // over an item the hero can't wear
+    static let itemSlotBarBed = Color(hex: 0x0A0A0E)          // the durability bar's trough
+    static let itemSlotCornerGlow = Color(hex: 0xFFCD5A)      // light on the gold corner brackets
+    // The hero in his frame on the Hero screen
+    static let heroSealInk = Color(hex: 0x3A2606)             // the level on the gold seal
+
+    // MARK: - Notifications (the ribbon, the wallet's answers; 2026-12-18)
+
+    static let heraldInk = Color(hex: 0xF3E6C4)               // a ribbon's line
+    static let heraldSubInk = Color(hex: 0xC9C2AE)            // its second line
+    static let walletGainInk = Color(hex: 0x8CF09A)           // "+75" beside the wallet
+
+    // MARK: - Duel strike effects (the light a status throws on a portrait; 2026-12-18)
+
+    static let fxTintFire = Color(hex: 0xFF8C1E)              // burning
+    static let fxTintFireDeep = Color(hex: 0xFF500A)
+    static let fxTintIce = Color(hex: 0x96D2FF)               // frozen, top
+    static let fxTintIceDeep = Color(hex: 0x3C7DEB)           // frozen, bottom
+    static let fxTintPoison = Color(hex: 0x78DC3C)            // poisoned
+    static let fxTintPoisonDeep = Color(hex: 0x3CA014)
+    static let fxTintBolt = Color(hex: 0xFFFFDC)              // stunned
+    static let fxTintBoltDeep = Color(hex: 0xFFF08C)
+    static let fxTintBlood = Color(hex: 0xC81E1E)             // bleeding
+
     // MARK: - Dungeon Colors
 
     static let bgDungeonDeep = Color(hex: 0x0C0C18)
@@ -688,6 +739,14 @@ enum DarkFantasyTheme {
     static let diceSheetTitle = Font.custom("Oswald-Regular", size: 24)
     static let diceSheetAction = Font.custom("Oswald-Regular", size: 22)
     static let diceSheetVerdict = Font.custom("Oswald-Regular", size: 32)
+    // Item slots (2026-12-18): what is written on a slot's tabs and tags
+    static let itemSlotTab = Font.custom("Oswald-Regular", size: 16)
+    // The hero in his frame: the level on the seal, the name on the iron ribbon
+    static let heroSealLevel = Font.custom("Oswald-Regular", size: 20)
+    static let heroRibbonName = Font.custom("Oswald-Regular", size: 16)
+    // Notifications (2026-12-18): a ribbon's line, "+75" beside the wallet, "NEED 320 MORE" under it
+    static let heraldTitle = Font.custom("Oswald-Regular", size: 16)
+    static let heraldTag = Font.custom("Oswald-Regular", size: 18)
 
     // Storybook narration (Dungeon Rush "The Descent" tale lines) — system serif italic
     static let tale = Font.system(size: 17, design: .serif).italic()

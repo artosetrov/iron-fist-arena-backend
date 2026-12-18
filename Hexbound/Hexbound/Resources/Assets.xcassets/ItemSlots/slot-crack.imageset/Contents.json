@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "slot-crack.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "slot-crack@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "slot-crack@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

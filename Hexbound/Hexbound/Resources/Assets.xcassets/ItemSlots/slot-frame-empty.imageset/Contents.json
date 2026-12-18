@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "slot-frame-empty.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "slot-frame-empty@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "slot-frame-empty@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

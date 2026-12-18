@@ -199,13 +199,10 @@ struct UpgradeGuestView: View {
                         SFXManager.shared.play(.uiConfirm)
                         Task { await vm.upgrade(appState: appState) }
                     } label: {
-                        if vm.isLoading {
-                            HexPulseLoader.onGold()
-                        } else {
-                            Text("CREATE ACCOUNT")
-                        }
+                        Text("CREATE ACCOUNT")
                     }
                     .buttonStyle(.primary(enabled: vm.isValid))
+                    .buttonLoading(vm.isLoading)
                     .disabled(!vm.isValid || vm.isLoading)
                     .padding(.horizontal, LayoutConstants.screenPadding)
 

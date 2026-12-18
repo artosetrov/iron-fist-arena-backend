@@ -34,6 +34,12 @@ enum ItemCardContext {
 
 /// **Single source of truth** for item cell rendering across the entire game.
 ///
+/// Since 2026-12-18 a cell is a painted slot (`ItemSlotFrame.swift`): a forged
+/// frame per rarity over a leather bed, the item lying over the frame's lip, and
+/// painted state pieces — the gold shield of a worn item, studs for better /
+/// worse / locked / broken, the +N tab, the count tab, the price shelf, the sale
+/// tag, the claimed seal. Durability is a bar along the bottom of the opening.
+///
 /// Usage:
 /// ```
 /// ItemCardView(item: myItem, context: .inventory(equippedItem: equipped, canEquip: true)) { handleTap() }
@@ -62,6 +68,9 @@ struct ItemCardView: View {
     var isBroken: Bool = false
     var itemType: ItemType? = nil
     var isTwoHanded: Bool = false
+    /// The caller knows this item beats what the hero wears (the shop does) —
+    /// the slot draws the green stud. Set with `.betterMark(_:)`.
+    var showsBetterMark: Bool = false
 
     // MARK: - Context & action
 
@@ -155,11 +164,6 @@ struct ItemCardView: View {
         DarkFantasyTheme.rarityColor(for: rarity)
     }
 
-
-    private var isHighRarity: Bool {
-        rarity == .epic || rarity == .legendary
-    }
-
     private var hasDurability: Bool {
         maxDurability != nil && (maxDurability ?? 0) > 0
     }
@@ -233,418 +237,296 @@ struct ItemCardView: View {
         bpState == .claimed
     }
 
+    // MARK: - Slot state
+
+    /// The doll and a profile's equipment grid: everything there is worn, so the
+    /// gold shield would only repeat itself.
+    private var isDollSlot: Bool {
+        if case .equipment = context { return true }
+        return false
+    }
+
+    private var showsWornTag: Bool {
+        isEquipped && !isDollSlot && !isEmptySlot
+    }
+
+    /// Wrong level or class, or a shop item out of reach: red veil, dim art.
+    private var looksLocked: Bool {
+        if isEmptySlot { return false }
+        return !inventoryCanEquip || !shopCanInteract
+    }
+
+    private var dimsArt: Bool {
+        looksLocked || bpIsLocked || bpIsClaimed
+    }
+
+    /// 0…1 while the item is worn down but not broken; `nil` hides the bar.
+    private var shownDurability: Double? {
+        guard hasDurability, !isEmptySlot, !isBroken else { return nil }
+        let fraction = durabilityFraction
+        return fraction < 1.0 ? max(0, fraction) : nil
+    }
+
+    /// The stud in the top-left corner.
+    private var cornerMark: ItemSlotMark.Kind? {
+        if isEmptySlot { return nil }
+        switch context {
+        case .inventory:
+            if !inventoryCanEquip && !isEquipped { return .locked }
+            if let delta = comparisonDelta { return delta > 0 ? .better : .worse }
+            return showsBetterMark ? .better : nil
+        case .shop(_, _, _, let meetsLevel, _, _, _):
+            if !meetsLevel { return .locked }
+            return showsBetterMark ? .better : nil
+        default:
+            return showsBetterMark ? .better : nil
+        }
+    }
+
+    /// What stands on the shelf across the bottom of the opening.
+    private enum Strip {
+        case price(amount: Int, isGem: Bool, original: Int?, canAfford: Bool)
+        case label(String)
+
+        var hasTwoLines: Bool {
+            if case .price(_, _, let original, _) = self { return original != nil }
+            return false
+        }
+    }
+
+    private var strip: Strip? {
+        if isEmptySlot { return nil }
+        switch context {
+        case .shop(let price, let isGem, let canAfford, _, _, let originalPrice, let discountPct):
+            var original: Int? = nil
+            if let was = originalPrice, discountPct != nil, was > price { original = was }
+            return .price(amount: price, isGem: isGem, original: original, canAfford: canAfford)
+        case .offerReward(let label):
+            return .label(label)
+        default:
+            return nil
+        }
+    }
+
+    private var salePercent: Int? {
+        if case .shop(_, _, _, _, _, _, let discountPct) = context, let pct = discountPct, pct > 0 {
+            return pct
+        }
+        return nil
+    }
+
+    /// +N, when nothing else stands at the bottom of the slot.
+    private var shownLevel: Int? {
+        guard strip == nil, !isEmptySlot, let level = upgradeLevel, level > 0 else { return nil }
+        return level
+    }
+
+    private func shelfHeight(_ strip: Strip, side: CGFloat) -> CGFloat {
+        strip.hasTwoLines
+            ? max(side * ItemSlotLayout.shelfTwoLines, 40)
+            : max(side * ItemSlotLayout.shelfLine, 20)
+    }
+
+    private var accessibilityText: String {
+        if isEmptySlot { return "Empty slot" }
+        var parts = ["\(rarity.rawValue.capitalized) item"]
+        if isEquipped { parts.append("equipped") }
+        if isBroken { parts.append("broken") }
+        if !inventoryCanEquip { parts.append("cannot be equipped") }
+        if let level = upgradeLevel, level > 0 { parts.append("upgrade \(level)") }
+        if let qty = quantity, qty > 1 { parts.append("\(qty) in the stack") }
+        if let fraction = shownDurability { parts.append("durability \(Int((fraction * 100).rounded())) percent") }
+        if let delta = comparisonDelta { parts.append(delta > 0 ? "better than equipped" : "worse than equipped") }
+        switch context {
+        case .shop(let price, let isGem, let canAfford, let meetsLevel, _, _, let discountPct):
+            parts.append("\(price) \(isGem ? "gems" : "gold")")
+            if let pct = discountPct, pct > 0 { parts.append("\(pct) percent off") }
+            if !meetsLevel { parts.append("level too low") } else if !canAfford { parts.append("not enough to buy") }
+        case .offerReward(let label):
+            parts.append(label)
+        case .battlePass(let state, _):
+            switch state {
+            case .locked: parts.append("locked")
+            case .claimable: parts.append("ready to claim")
+            case .claimed: parts.append("claimed")
+            }
+        default:
+            break
+        }
+        return parts.joined(separator: ", ")
+    }
+
     // MARK: - Body
 
     var body: some View {
         Button(action: onTap) {
-            cellContent
+            // A square that takes what the grid gives it; the painted pieces are
+            // sized from its side and may hang past it (crests, tabs, studs).
+            Color.clear
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    GeometryReader { geo in
+                        slot(side: min(geo.size.width, geo.size.height))
+                            .frame(width: geo.size.width, height: geo.size.height)
+                    }
+                }
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.scalePress(0.95))
+        .buttonStyle(ItemSlotPressStyle())
         .disabled(isEmptySlot || bpIsLocked || bpIsClaimed)
+        .accessibilityLabel(Text(accessibilityText))
     }
 
-    @ViewBuilder
-    private var cellContent: some View {
-        cellBase
-            .modifier(CellOrnamentalsModifier(
-                isEmptySlot: isEmptySlot,
-                isEquipped: isEquipped,
-                isBroken: isBroken,
-                isHighRarity: isHighRarity,
-                hasDurability: hasDurability,
-                durabilityFraction: durabilityFraction,
-                shopCanInteract: shopCanInteract,
-                inventoryCanEquip: inventoryCanEquip,
-                bpIsLocked: bpIsLocked,
-                bpIsClaimed: bpIsClaimed,
-                bpState: bpState,
-                rarityColor: rarityColor,
-                rarity: rarity
-            ))
+    /// The caller knows this item beats what the hero wears: draw the green stud.
+    func betterMark(_ shows: Bool) -> ItemCardView {
+        var copy = self
+        copy.showsBetterMark = shows
+        return copy
     }
 
-    /// Inner ZStack layers + context overlays (split out for type-checker relief)
-    @ViewBuilder
-    private var cellBase: some View {
-        ZStack {
-            // MARK: - Layer 1: Gradient background
-            if isEmptySlot {
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .fill(DarkFantasyTheme.bgTertiary.opacity(0.4))
-            } else {
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .fill(LinearGradient(
-                        colors: [
-                            rarityColor.opacity(0.10),
-                            DarkFantasyTheme.bgAbyss.opacity(0.95)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ))
-            }
+    // MARK: - The slot, bottom layer to top
 
-            // MARK: - Layer 2: Radial glow for epic/legendary
-            if isHighRarity && !isEmptySlot {
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                rarityColor.opacity(0.12),
-                                Color.clear
-                            ],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: 60
-                        )
-                    )
+    private func slot(side: CGFloat) -> some View {
+        let opening = side * ItemSlotMetrics.opening
+        let strip = self.strip
+        let shelf: CGFloat? = strip.map { shelfHeight($0, side: side) }
+        return ZStack {
+            ItemSlotBed(
+                side: side,
+                glow: isEmptySlot ? nil : rarityColor,
+                glowOpacity: ItemSlotLayout.glow(rarity)
+            )
+            if let shelf {
+                shelfPlate(height: shelf, side: side, opening: opening)
             }
-
-            // MARK: - Layer 3: Item image / empty slot / buying spinner
-            if shopIsBuying {
-                HexPulseLoader(.compact)
-                    .tint(DarkFantasyTheme.gold)
-            } else if isEmptySlot {
-                emptySlotPlaceholder
-            } else {
-                // Uniform item sizing: ItemImageView applies alphaTrimmed() +
-                // aspectRatio(.fit), so items with varying transparent padding
-                // in source PNGs end up at the same visual size inside this
-                // square frame. spaceXS padding gives a consistent safe area
-                // so trimmed items don't touch the rarity border.
-                ItemImageView(
-                    imageKey: imageKey,
-                    imageUrl: imageUrl,
-                    systemIcon: systemIcon,
-                    systemIconColor: systemIconColor,
-                    placeholderIcon: fallbackIcon
-                )
-                .autoLoad()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(LayoutConstants.spaceXS)
+            ItemSlotFrameImage(rarity: isEmptySlot ? nil : rarity, side: side)
+            centre(side: side, shelf: shelf, twoLines: strip?.hasTwoLines ?? false)
+            stateOverlays(side: side, opening: opening)
+            if let strip, let shelf {
+                stripLabel(strip)
+                    .frame(width: opening, height: shelf)
+                    .offset(y: shelfCentreY(height: shelf, side: side, opening: opening))
             }
-
-            // MARK: - Layer 4: Bottom vignette
-            if !isEmptySlot {
-                VStack {
-                    Spacer()
-                    LinearGradient(
-                        colors: [
-                            Color.clear,
-                            DarkFantasyTheme.bgAbyss.opacity(0.85)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(height: 28)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius))
-            }
-
-            // MARK: - Layer 5: Corner accents
-            if !isEmptySlot {
-                CornerAccentsOverlay(
-                    cornerRadius: LayoutConstants.cardRadius,
-                    color: DarkFantasyTheme.borderMedium.opacity(0.6),
-                    length: 10,
-                    lineWidth: 1.5
-                )
-            }
+            marks(side: side)
         }
-        // MARK: - Context-specific overlays
-        .overlay(alignment: .topLeading) { topLeadingOverlay }
-        .overlay(alignment: .topTrailing) { topTrailingOverlay }
-        .overlay(alignment: .bottom) { bottomOverlay }
-        .overlay(alignment: .bottomTrailing) { bottomTrailingOverlay }
-        .aspectRatio(1, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius))
+        .frame(width: side, height: side)
+        .opacity(bpIsLocked ? 0.5 : (shopCanInteract ? 1 : 0.8))
     }
-}
 
-// MARK: - Cell Ornamentals Modifier (split for type-checker relief)
+    /// The shelf sits on the opening's bottom edge, a hair under the frame's lip.
+    private func shelfCentreY(height: CGFloat, side: CGFloat, opening: CGFloat) -> CGFloat {
+        opening / 2 + side * 0.01 - height / 2
+    }
 
-/// Borders, diamonds, shadows, durability ring — extracted to keep the main body under
-/// Swift's type-checker complexity ceiling.
-private struct CellOrnamentalsModifier: ViewModifier {
-    let isEmptySlot: Bool
-    let isEquipped: Bool
-    let isBroken: Bool
-    let isHighRarity: Bool
-    let hasDurability: Bool
-    let durabilityFraction: Double
-    let shopCanInteract: Bool
-    let inventoryCanEquip: Bool
-    let bpIsLocked: Bool
-    let bpIsClaimed: Bool
-    let bpState: BPRewardState?
-    let rarityColor: Color
-    let rarity: ItemRarity
+    private func shelfPlate(height: CGFloat, side: CGFloat, opening: CGFloat) -> some View {
+        Image(decorative: "slot-shelf")
+            .resizable(capInsets: EdgeInsets(top: 6, leading: 8, bottom: 4, trailing: 8), resizingMode: .stretch)
+            .frame(width: opening + side * 0.04, height: height)
+            .offset(y: shelfCentreY(height: height, side: side, opening: opening))
+            .allowsHitTesting(false)
+    }
 
-    /// Outer border color accounting for BP state
-    private var outerBorderColor: Color {
-        if isEmptySlot { return DarkFantasyTheme.borderSubtle }
-        if isBroken { return DarkFantasyTheme.danger }
-        if !inventoryCanEquip { return DarkFantasyTheme.danger.opacity(0.8) }
-        // Battle Pass: claimable = gold, claimed = success, locked = rarity default
-        if let bp = bpState {
-            switch bp {
-            case .claimable: return DarkFantasyTheme.goldBright
-            case .claimed: return DarkFantasyTheme.success.opacity(0.6)
-            case .locked: return rarityColor.opacity(0.4)
-            }
+    /// The item, the empty socket's icon, or the cogs of a purchase in flight.
+    @ViewBuilder
+    private func centre(side: CGFloat, shelf: CGFloat?, twoLines: Bool) -> some View {
+        if shopIsBuying {
+            ForgedCogLoader(height: side * 0.30)
+                .offset(y: -side * 0.06)
+        } else if isEmptySlot {
+            emptySlotIcon(side: side)
+        } else {
+            // With a shelf under it the art is smaller and moves up to stay clear of the price.
+            let fit: CGFloat = shelf == nil ? 1 : (twoLines ? 0.70 : 0.84)
+            let box = side * ItemSlotLayout.art * fit
+            let lift = (shelf ?? 0) * 0.46 + side * 0.01
+            // ItemImageView trims transparent padding and fits, so every item
+            // ends up the same visual size in its box.
+            ItemImageView(
+                imageKey: imageKey,
+                imageUrl: imageUrl,
+                systemIcon: systemIcon,
+                systemIconColor: systemIconColor,
+                placeholderIcon: fallbackIcon
+            )
+            .autoLoad()
+            .frame(width: box, height: box)
+            .saturation(isBroken ? 0 : (dimsArt ? 0.5 : 1))
+            .brightness(isBroken ? -0.22 : (dimsArt ? -0.25 : 0))
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 1.5, y: 2)
+            .offset(y: -lift)
         }
-        return rarityColor.opacity(isEquipped ? 1.0 : 0.7)
     }
-
-    private var outerBorderWidth: CGFloat {
-        if isEmptySlot { return 1 }
-        if bpState == .claimable { return 2.5 }
-        if isEquipped { return 3 }
-        return 2.5
-    }
-
-    /// Opacity accounting for BP locked state
-    private var resolvedOpacity: Double {
-        if bpIsLocked { return 0.5 }
-        if !shopCanInteract { return 0.5 }
-        if !inventoryCanEquip { return 0.55 }
-        return 1.0
-    }
-
-    func body(content: Content) -> some View {
-        content
-            // MARK: - Inner bevel border (ornamental gradient)
-            .innerBorder(
-                cornerRadius: LayoutConstants.cardRadius - 2,
-                inset: 2,
-                color: isEmptySlot ? Color.clear : rarityColor.opacity(0.15)
-            )
-            // MARK: - Inner bevel stroke (subtle)
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: isEmptySlot ? 1 : 2)
-                    .padding(isEmptySlot ? 0 : 1)
-            )
-            // MARK: - Outer rarity border (+ BP state awareness)
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .stroke(outerBorderColor, lineWidth: outerBorderWidth)
-            )
-            // MARK: - Corner diamonds (non-empty slots)
-            .cornerDiamonds(color: isEmptySlot ? Color.clear : rarityColor.opacity(0.5), size: isEmptySlot ? 0 : 4)
-            // MARK: - Durability ring
-            .overlay {
-                if hasDurability && durabilityFraction < 1.0 {
-                    DurabilityRingOverlay(
-                        fraction: durabilityFraction,
-                        cornerRadius: LayoutConstants.cardRadius
-                    )
-                }
-            }
-            // MARK: - BP claimed checkmark badge
-            .overlay(alignment: .topTrailing) {
-                if bpIsClaimed {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(DarkFantasyTheme.uiLabel)
-                        .foregroundStyle(DarkFantasyTheme.success)
-                        .background(Circle().fill(DarkFantasyTheme.bgAbyss))
-                        .padding(LayoutConstants.spaceXS)
-                }
-            }
-            // MARK: - Enhanced glow shadows
-            .shadow(
-                color: isEmptySlot ? Color.clear : DarkFantasyTheme.rarityGlow(for: rarity),
-                radius: isHighRarity ? 14 : 6
-            )
-            .shadow(
-                color: isHighRarity && !isEmptySlot ? rarityColor.opacity(0.25) : Color.clear,
-                radius: 4
-            )
-            // MARK: - BP claimable gold glow
-            .shadow(
-                color: bpState == .claimable ? DarkFantasyTheme.goldBright.opacity(0.3) : Color.clear,
-                radius: 8
-            )
-            // MARK: - Dimming (shop / inventory / BP locked)
-            .opacity(resolvedOpacity)
-    }
-}
-
-// MARK: - ItemCardView private helpers (continued)
-
-private extension ItemCardView {
-
-    // MARK: - Empty Slot Placeholder
 
     @ViewBuilder
-    var emptySlotPlaceholder: some View {
+    private func emptySlotIcon(side: CGFloat) -> some View {
         if case .equipment(let slotAsset) = context, let assetName = slotAsset {
-            Image(assetName)
+            Image(decorative: assetName)
                 .renderingMode(.template)
-                .resizable().scaledToFit()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(LayoutConstants.spaceLG)
-                .foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.25))
-                .saturation(0)
+                .resizable()
+                .scaledToFit()
+                .frame(width: side * 0.42, height: side * 0.42)
+                .foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.5))
         }
     }
 
-    // MARK: - Top-Leading Overlay
-
+    /// Veil, crack and the durability bar: everything that lies on the item.
     @ViewBuilder
-    var topLeadingOverlay: some View {
-        switch context {
-        case .inventory:
-            // BUG-63: ineligible items (wrong level/class) show a red lock badge
-            // in the top-leading corner. Uses the shared `icon-padlock` asset
-            // (same one as BuildingUnlockCeremony / DungeonMapBuildingView) so
-            // the visual language is consistent across the game. Takes priority
-            // over comparison arrows (no point comparing stats for an item you
-            // can't wear) and over the two-handed pill.
-            if !inventoryCanEquip && !isEquipped {
-                Image("icon-padlock")
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .padding(LayoutConstants.spaceXS)
-                    .background(
-                        Circle()
-                            .fill(DarkFantasyTheme.danger.opacity(0.9))
-                    )
-                    .shadow(color: DarkFantasyTheme.danger.opacity(0.6), radius: 4)
-                    .padding(LayoutConstants.spaceXS)
-            } else if let delta = comparisonDelta {
-                Image(systemName: delta > 0 ? "arrow.up" : "arrow.down")
-                    .font(DarkFantasyTheme.body.bold())
-                    .foregroundStyle(delta > 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger)
-                    .padding(LayoutConstants.spaceXS)
-                    .background(
-                        Circle()
-                            .fill(DarkFantasyTheme.bgSecondary.opacity(0.9))
-                    )
-                    .padding(LayoutConstants.spaceXS)
-            } else if isTwoHanded {
-                twoHandedBadge
-            }
-        default:
-            if isTwoHanded {
-                twoHandedBadge
-            } else {
-                EmptyView()
-            }
+    private func stateOverlays(side: CGFloat, opening: CGFloat) -> some View {
+        if looksLocked {
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                .fill(DarkFantasyTheme.itemSlotVeil.opacity(0.22))
+                .frame(width: opening, height: opening)
+                .allowsHitTesting(false)
+        }
+        if isBroken && !isEmptySlot {
+            Image(decorative: "slot-crack")
+                .resizable()
+                .scaledToFit()
+                .frame(width: side * 0.66, height: side * 0.66)
+                .opacity(0.9)
+                .allowsHitTesting(false)
+        }
+        if let fraction = shownDurability {
+            durabilityBar(fraction: fraction, side: side, opening: opening)
         }
     }
 
-    /// Compact "2H" badge for two-handed weapons on the card grid
-    private var twoHandedBadge: some View {
-        Text("2H")
-            .font(DarkFantasyTheme.body.weight(.heavy))
-            .foregroundStyle(DarkFantasyTheme.stamina)
-            .padding(.horizontal, LayoutConstants.spaceXS)
-            .padding(.vertical, LayoutConstants.space2XS)
-            .background(
-                Capsule()
-                    .fill(DarkFantasyTheme.bgSecondary.opacity(0.9))
-            )
-            .overlay(
-                Capsule()
-                    .stroke(DarkFantasyTheme.stamina.opacity(0.4), lineWidth: 1)
-            )
-            .padding(LayoutConstants.spaceXS)
-    }
-
-    // MARK: - Top-Trailing Overlay
-
-    @ViewBuilder
-    var topTrailingOverlay: some View {
-        if isEquipped {
-            // Equipped badge — shown in any context
-            EquippedBadge()
-                .padding(LayoutConstants.spaceXS)
-        } else if isBroken {
-            // Broken indicator — equipment context
-            Text("!")
-                .font(DarkFantasyTheme.body.bold())
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                .background(Circle().fill(DarkFantasyTheme.danger))
-                .padding(LayoutConstants.spaceXS)
+    /// Durability: a bar along the bottom of the opening, green → orange → red.
+    /// (It used to be a line round the cell's contour.)
+    private func durabilityBar(fraction: Double, side: CGFloat, opening: CGFloat) -> some View {
+        let width = opening - side * 0.07
+        let height = max(4, side * 0.058)
+        let color = DarkFantasyTheme.durabilityColor(fraction: fraction)
+        // Its bottom edge sits a little above the opening's; a +N tab pushes it up.
+        var centreY = opening / 2 - side * 0.025 - height / 2
+        if shownLevel != nil {
+            let tabTop = side / 2 + side * ItemSlotLayout.levelDrop - ItemSlotLayout.tabHeight
+            centreY = min(centreY, tabTop - 2 - height / 2)
         }
-    }
-
-    // MARK: - Bottom Overlay
-
-    @ViewBuilder
-    var bottomOverlay: some View {
-        if isEmptySlot {
-            EmptyView()
-        } else if case .shop(let price, let isGem, _, _, _, let originalPrice, let discountPct) = context {
-            // Shop price bar with optional discount
-            shopPriceBar(price: price, isGem: isGem, originalPrice: originalPrice, discountPct: discountPct)
-        } else if case .offerReward(let label) = context {
-            // Offer reward label bar (mirrors shop price bar structurally, text-only)
-            offerRewardBar(label: label)
-        } else if let upg = upgradeLevel, upg > 0 {
-            // Upgrade level only (rarity stars shown in detail sheet)
-            Text("+\(upg)")
-                .font(DarkFantasyTheme.caption.bold())
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .shadow(color: DarkFantasyTheme.goldGlow, radius: 2)
-                .padding(.bottom, LayoutConstants.spaceXS)
+        let clamped = CGFloat(max(0, min(1, fraction)))
+        return ZStack(alignment: .leading) {
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                .fill(DarkFantasyTheme.itemSlotBarBed)
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                .fill(color)
+                .frame(width: max(height, width * clamped))
         }
+        .frame(width: width, height: height)
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                .stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1)
+        )
+        .offset(y: centreY)
+        .allowsHitTesting(false)
     }
 
-    // MARK: - Bottom-Trailing Overlay
-
+    /// The price (with the struck old price above it on sale) or an offer's label.
     @ViewBuilder
-    var bottomTrailingOverlay: some View {
-        if let qty = quantity, qty > 1 {
-            Text("x\(qty)")
-                .font(DarkFantasyTheme.body.bold())
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .padding(.horizontal, LayoutConstants.spaceXS)
-                .padding(.vertical, LayoutConstants.space2XS)
-                .background(DarkFantasyTheme.bgElevated.opacity(0.85))
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusXS))
-                .padding(LayoutConstants.spaceXS)
-        }
-    }
-
-    // MARK: - Offer Reward Bar
-
-    /// Bottom label strip for `.offerReward` context — mirrors `shopPriceBar` structurally
-    /// (translucent abyss background, gold text, bottom-radius clip) but shows a single
-    /// plain-text label like "×500" or "FREE" instead of a price.
-    @ViewBuilder
-    func offerRewardBar(label: String) -> some View {
-        Text(label)
-            .font(DarkFantasyTheme.badge)
-            .foregroundStyle(DarkFantasyTheme.goldBright)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, LayoutConstants.spaceXS)
-            .padding(.vertical, LayoutConstants.space2XS)
-            .frame(maxWidth: .infinity)
-            .background(DarkFantasyTheme.bgAbyss.opacity(0.75))
-            .clipShape(
-                .rect(
-                    topLeadingRadius: 0,
-                    bottomLeadingRadius: LayoutConstants.cardRadius,
-                    bottomTrailingRadius: LayoutConstants.cardRadius,
-                    topTrailingRadius: 0
-                )
-            )
-    }
-
-    // MARK: - Shop Price Bar
-
-    @ViewBuilder
-    func shopPriceBar(price: Int, isGem: Bool, originalPrice: Int? = nil, discountPct: Int? = nil) -> some View {
-        ZStack(alignment: .topTrailing) {
+    private func stripLabel(_ strip: Strip) -> some View {
+        switch strip {
+        case .price(let amount, let isGem, let original, let canAfford):
             VStack(spacing: 0) {
-                // Strikethrough original price (if discounted)
-                if let original = originalPrice, let _ = discountPct, original > price {
+                if let original {
                     CurrencyDisplay(
                         gold: isGem ? 0 : original,
                         gems: isGem ? original : nil,
@@ -653,44 +535,97 @@ private extension ItemCardView {
                         animated: false
                     )
                     .strikethrough(color: DarkFantasyTheme.danger.opacity(0.8))
-                    .opacity(0.5)
+                    .opacity(0.6)
                 }
-
-                // Current (sale) price
                 CurrencyDisplay(
-                    gold: isGem ? 0 : price,
-                    gems: isGem ? price : nil,
+                    gold: isGem ? 0 : amount,
+                    gems: isGem ? amount : nil,
                     size: .mini,
                     currencyType: isGem ? .gems : .gold,
-                    animated: false
+                    animated: false,
+                    textColorOverride: canAfford ? nil : DarkFantasyTheme.itemSlotPriceShort
                 )
             }
-            .padding(.horizontal, LayoutConstants.spaceXS)
-            .padding(.vertical, LayoutConstants.space2XS)
-            .frame(maxWidth: .infinity)
-            .background(DarkFantasyTheme.bgAbyss.opacity(0.65))
-            .clipShape(
-                .rect(
-                    topLeadingRadius: 0,
-                    bottomLeadingRadius: LayoutConstants.cardRadius,
-                    bottomTrailingRadius: LayoutConstants.cardRadius,
-                    topTrailingRadius: 0
-                )
-            )
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        case .label(let text):
+            Text(text)
+                .font(DarkFantasyTheme.itemSlotTab)
+                .foregroundStyle(DarkFantasyTheme.itemSlotPriceGold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
+                .padding(.horizontal, LayoutConstants.space2XS)
+        }
+    }
 
-            // Discount badge (top-right corner of price bar)
-            if let pct = discountPct, pct > 0 {
-                Text("-\(pct)%")
-                    .font(DarkFantasyTheme.body.bold())
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .padding(.horizontal, LayoutConstants.spaceXS)
-                    .padding(.vertical, LayoutConstants.space2XS)
-                    .background(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .fill(DarkFantasyTheme.danger)
-                    )
-                    .offset(x: 4, y: -8)
-            }
+    /// Studs, tags and tabs: the painted pieces that hang on the frame.
+    @ViewBuilder
+    private func marks(side: CGFloat) -> some View {
+        let half = side / 2
+        let stud = side * ItemSlotLayout.mark
+        let studReach = half + side * ItemSlotLayout.markOut - stud / 2
+
+        // top-left: locked / better / worse, else 2H
+        if let mark = cornerMark {
+            ItemSlotMark(kind: mark, size: stud)
+                .offset(x: -studReach, y: -studReach)
+        } else if isTwoHanded && !isEmptySlot {
+            let height = ItemSlotLayout.smallTabHeight
+            let width = height * ItemSlotMetrics.countTabAspect
+            ItemSlotTab(kind: .count, text: "2H", ink: DarkFantasyTheme.itemSlotTwoHandInk, height: height)
+                .offset(x: -half - side * 0.03 + width / 2, y: -half - side * 0.03 + height / 2)
+        }
+
+        // top-right: worn, else broken; in the shop, the sale tag
+        if showsWornTag {
+            let width = max(22, side * ItemSlotLayout.wornWidth)
+            let height = width / ItemSlotMetrics.wornTagAspect
+            ItemSlotWornTag(width: width)
+                .offset(x: half + side * ItemSlotLayout.wornOutX - width / 2,
+                        y: -half - side * ItemSlotLayout.wornOutY + height / 2)
+        } else if isBroken && !isEmptySlot {
+            ItemSlotMark(kind: .broken, size: stud)
+                .offset(x: studReach, y: -studReach)
+        }
+        if let percent = salePercent {
+            let width = max(54, side * ItemSlotLayout.saleWidth)
+            let height = width / ItemSlotMetrics.saleTagAspect
+            ItemSlotSaleTag(percent: percent, width: width)
+                .offset(x: half + side * ItemSlotLayout.saleOutX - width / 2,
+                        y: -half + side * ItemSlotLayout.saleTop + height / 2)
+        }
+
+        // bottom: +N in the middle, the stack count in the corner
+        if let level = shownLevel {
+            ItemSlotTab(
+                kind: level >= 6 ? .levelHot : .level,
+                text: "+\(level)",
+                ink: level >= 6 ? DarkFantasyTheme.itemSlotLevelInkHot : DarkFantasyTheme.itemSlotLevelInk,
+                glints: level >= 10
+            )
+            .offset(y: half + side * ItemSlotLayout.levelDrop - ItemSlotLayout.tabHeight / 2)
+        }
+        if let qty = quantity, qty > 1, !isEmptySlot {
+            let height = ItemSlotLayout.tabHeight
+            let width = height * ItemSlotMetrics.countTabAspect
+            ItemSlotTab(kind: .count, text: "x\(qty)", ink: DarkFantasyTheme.itemSlotCountInk)
+                .offset(x: half + side * ItemSlotLayout.countOutX - width / 2,
+                        y: half + side * ItemSlotLayout.countOutY - height / 2)
+        }
+
+        // battle pass: taken / ready to take
+        if bpIsClaimed {
+            Image(decorative: "slot-seal-claimed")
+                .resizable()
+                .interpolation(.high)
+                .frame(width: side * 0.56, height: side * 0.56)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
+                .offset(y: -side * 0.02)
+                .allowsHitTesting(false)
+        }
+        if bpState == .claimable {
+            ItemSlotCorners(side: side)
         }
     }
 }
@@ -740,34 +675,5 @@ struct CornerAccentsOverlay: View {
             }
         }
         .allowsHitTesting(false)
-    }
-}
-
-// MARK: - Durability Ring Overlay (contour around icon)
-
-struct DurabilityRingOverlay: View {
-    let fraction: Double
-    var cornerRadius: CGFloat = 12
-    var lineWidth: CGFloat = 2.5
-
-    private var durabilityColor: Color {
-        DarkFantasyTheme.durabilityColor(fraction: fraction)
-    }
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .stroke(durabilityColor.opacity(0.15), lineWidth: lineWidth)
-
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .trim(from: 0, to: fraction)
-                .stroke(
-                    durabilityColor,
-                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
-                )
-                .shadow(color: durabilityColor.opacity(0.5), radius: 3)
-                .rotationEffect(.degrees(-90))
-        }
-        .padding(lineWidth / 2)
     }
 }

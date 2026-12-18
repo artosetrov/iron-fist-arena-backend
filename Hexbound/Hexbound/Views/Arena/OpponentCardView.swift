@@ -105,7 +105,7 @@ struct OpponentCardView: View {
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     if isFighting {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                             .tint(DarkFantasyTheme.textOnGold)
                     } else {
                         HStack(spacing: LayoutConstants.spaceXS) {

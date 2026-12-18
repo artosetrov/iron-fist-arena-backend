@@ -235,14 +235,20 @@ final class ShopViewModel {
         buyingOfferId = offer.id
         guard canAffordOffer(offer) else {
             buyingOfferId = nil
-            appState.showToast(
-                offer.isGemPurchase ? "Not enough gems!" : "Not enough gold!",
-                type: .error,
-                actionLabel: "GET MORE",
-                action: { [weak appState] in
-                    appState?.mainPath.append(AppRoute.currencyPurchase())
-                }
-            )
+            // The wallet answers for itself (GET MORE sits right beside it);
+            // the ribbon only if this screen shows no wallet.
+            let currency: FlightCurrency = offer.isGemPurchase ? .gems : .gold
+            let missing = offer.salePrice - (offer.isGemPurchase ? gems : gold)
+            if !appState.currencyFlights.refuse(currency, missing: missing) {
+                appState.showToast(
+                    offer.isGemPurchase ? "Not enough gems!" : "Not enough gold!",
+                    type: .error,
+                    actionLabel: "GET MORE",
+                    action: { [weak appState] in
+                        appState?.mainPath.append(AppRoute.currencyPurchase())
+                    }
+                )
+            }
             return
         }
 
@@ -527,6 +533,13 @@ final class ShopViewModel {
             gold: item.isGemPurchase ? 0 : -totalCost,
             gems: item.isGemPurchase ? -totalCost : (isGemPack ? gemPackGemsAmount : 0)
         )
+        // The price leaves the wallet for the item's tile (its place is read
+        // here, before an equipment tile goes); a gem pack sends its gems back.
+        let paidWith: FlightCurrency = item.isGemPurchase ? .gems : .gold
+        let coinsFlew = appState.currencyFlights.spend(paidWith, amount: totalCost, to: FlightAnchors.shopTile(item.id))
+        if isGemPack {
+            appState.currencyFlights.gain(.gems, amount: gemPackGemsAmount, from: FlightAnchors.shopTile(item.id))
+        }
 
         // Remove from list immediately (equipment only) — and from the
         // cache, so re-entering the shop doesn't show it for sale again.
@@ -542,9 +555,13 @@ final class ShopViewModel {
         showItemDetail = false
         selectedItem = nil
         lastPurchasedItemId = item.id
-        // Confirmation on the tap; a failure replaces it with the error.
-        let toastMsg = qty > 1 ? "\(qty)× \(item.itemName) purchased!" : "\(item.itemName) purchased!"
-        appState.showToast(toastMsg, type: .reward)
+        // Confirmation on the tap: the coins that just flew to the tile, or —
+        // with no wallet or tile to fly between — the ribbon. A failure replaces
+        // it with the error.
+        if !coinsFlew {
+            let toastMsg = qty > 1 ? "\(qty)× \(item.itemName) purchased!" : "\(item.itemName) purchased!"
+            appState.showToast(toastMsg, type: .reward)
+        }
         // No `invalidateCache("inventory")` here any more: emptying the
         // cache on the tap broke the potion buttons on Hero/Arena until a
         // refetch. ShopService revalidates it in the background once the
@@ -591,6 +608,8 @@ final class ShopViewModel {
                 // Revert by DELTA (not by snapshot) so a second purchase made
                 // while this one was in flight keeps its own deduction.
                 appState.revertRewardCredit(spend)
+                appState.currencyFlights.settle(paidWith)
+                if isGemPack { appState.currencyFlights.settle(.gems) }
                 if let removedIndex, !items.contains(where: { $0.id == item.id }) {
                     items.insert(item, at: min(removedIndex, items.count))
                     cache.cacheShop(items)

@@ -243,11 +243,13 @@ extension HeroDetailView {
         VStack(spacing: LayoutConstants.spaceSM) {
             // Header + count
             HStack(spacing: LayoutConstants.spaceSM) {
+                // The screen's wallet: a sale's coins fly into it.
                 CurrencyDisplay(
                     gold: vm.gold,
                     gems: appState.currentCharacter?.gems ?? 0,
                     animated: false
                 )
+                .wallet()
 
                 // Stamina inline (number display)
                 if let char = appState.currentCharacter {
@@ -282,7 +284,7 @@ extension HeroDetailView {
                 let slots = vm.gridSlots
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.inventoryGap), count: LayoutConstants.inventoryCols),
-                    spacing: LayoutConstants.inventoryGap
+                    spacing: LayoutConstants.inventoryRowGap
                 ) {
                     ForEach(slots) { slot in
                         if let item = slot.item {
@@ -299,19 +301,11 @@ extension HeroDetailView {
                             ) {
                                 vm.selectItem(item)
                             }
+                            // where a sale's coins fly from
+                            .flightAnchor(FlightAnchors.inventoryCell(item.id))
                         } else {
-                            // Empty slot — same structure as SkeletonInventoryItem
-                            VStack {
-                                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                                    .fill(DarkFantasyTheme.bgTertiary.opacity(0.4))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                                            .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                                    )
-                                    .innerBorder(cornerRadius: LayoutConstants.cardRadius - 1, inset: 1, color: DarkFantasyTheme.borderMedium.opacity(0.06))
-                            }
-                            .frame(maxWidth: .infinity)
-                            .aspectRatio(1, contentMode: .fit)
+                            // Empty slot — the painted empty socket
+                            ItemSlotEmptyView()
                         }
                     }
                 }
@@ -329,6 +323,7 @@ extension HeroDetailView {
                     }
                     .buttonStyle(.secondary)
                     .disabled(vm.gold < vm.expandCost)
+                    .flightAnchor(FlightAnchors.inventoryExpand)
                     .padding(.horizontal, LayoutConstants.screenPadding)
                 }
             }
@@ -340,7 +335,7 @@ extension HeroDetailView {
     func inventoryLoadingGrid() -> some View {
         LazyVGrid(
             columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.inventoryGap), count: LayoutConstants.inventoryCols),
-            spacing: LayoutConstants.inventoryGap
+            spacing: LayoutConstants.inventoryRowGap
         ) {
             ForEach(0..<12, id: \.self) { _ in
                 SkeletonInventoryItem()

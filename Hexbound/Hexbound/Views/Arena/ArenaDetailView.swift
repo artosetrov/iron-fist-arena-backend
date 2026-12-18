@@ -554,7 +554,7 @@ struct ArenaDetailView: View {
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     if isFighting {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                             .tint(.textPrimary)
                     } else {
                         Text("FIGHT")
@@ -684,7 +684,7 @@ struct ArenaDetailView: View {
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     if vm.fightingOpponentId == entry.id {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                             .tint(.textPrimary)
                             .scaleEffect(0.8)
                     } else {
