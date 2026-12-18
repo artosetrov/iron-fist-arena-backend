@@ -24,6 +24,8 @@ struct PortraitFrameArt: Equatable, Sendable {
             PortraitFrameArt(key: key, aspect: aspect, window: CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0))
         }
         let list = [
+            // Everyone's frame until they wear another (null on the server).
+            art(PortraitFrameArt.standardKey, 1.1150, 0.1313, 0.8687, 0.1270, 0.8810),
             art("iron-warden", 1.1696, 0.1320, 0.8687, 0.1684, 0.8865),
             art("bone-carver", 1.1591, 0.1272, 0.8728, 0.1468, 0.8801),
             art("dragon-hoard", 1.2524, 0.1193, 0.8800, 0.2138, 0.9064),
@@ -37,9 +39,23 @@ struct PortraitFrameArt: Equatable, Sendable {
         return Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
     }()
 
+    /// The plain wood-and-iron arch every hero, bot and boss wears by default.
+    /// Not in the server catalog: a null (or unknown) frame reads as this one.
+    static let standardKey = "standard"
+
+    static var standard: PortraitFrameArt {
+        all[standardKey] ?? PortraitFrameArt(key: standardKey, aspect: 1.115,
+                                             window: CGRect(x: 0.1313, y: 0.127, width: 0.7374, height: 0.754))
+    }
+
     static func named(_ key: String?) -> PortraitFrameArt? {
         guard let key else { return nil }
         return all[key]
+    }
+
+    /// What a fighter actually wears: their frame, else the standard one.
+    static func worn(_ key: String?) -> PortraitFrameArt {
+        named(key) ?? standard
     }
 
     /// The canvas size that puts the window exactly on a `tile`-sized portrait,
@@ -99,5 +115,68 @@ struct PortraitFrameThumb<Portrait: View>: View {
                 .accessibilityHidden(true)
         }
         .frame(width: w, height: h)
+    }
+}
+
+/// How a portrait sits in a frame's window (2026-12-18, Art: "the hero must not be
+/// cropped, he must sit in the frame" — and no blur above him). Portraits are about
+/// square and the window is 1.14 tall, so filling it cut heads, horns and hair under
+/// the arch. Instead the portrait is fitted to the window's width and stands on its
+/// bottom edge; the headroom above is one flat colour taken from the portrait's own
+/// top edge (its painted backdrop), and the top of the portrait fades into it.
+struct HeadroomPortrait: View {
+    let image: UIImage
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let fittedH = image.size.width > 0 ? w * image.size.height / image.size.width : w
+            ZStack(alignment: .bottom) {
+                Color(uiColor: image.topEdgeColor)
+                Image(uiImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: w, height: fittedH)
+                    .mask {
+                        LinearGradient(
+                            stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12)],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                    }
+            }
+            .frame(width: w, height: h, alignment: .bottom)
+            .clipped()
+        }
+    }
+}
+
+extension UIImage {
+    private static let edgeColors = NSCache<UIImage, UIColor>()
+
+    /// The average colour of the top 3 % of the image — a portrait's backdrop.
+    /// Measured once per image (one 1×1 draw) and cached.
+    var topEdgeColor: UIColor {
+        if let hit = Self.edgeColors.object(forKey: self) { return hit }
+        var color = UIColor(DarkFantasyTheme.bgSecondary)
+        if let cg = cgImage {
+            let strip = max(1, cg.height * 3 / 100)
+            if let top = cg.cropping(to: CGRect(x: 0, y: 0, width: cg.width, height: strip)) {
+                var px = [UInt8](repeating: 0, count: 4)
+                let space = CGColorSpaceCreateDeviceRGB()
+                if let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                       space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+                    ctx.interpolationQuality = .medium
+                    ctx.draw(top, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+                    let a = CGFloat(px[3]) / 255
+                    if a > 0.05 {
+                        color = UIColor(red: CGFloat(px[0]) / 255 / a, green: CGFloat(px[1]) / 255 / a,
+                                        blue: CGFloat(px[2]) / 255 / a, alpha: 1)
+                    }
+                }
+            }
+        }
+        Self.edgeColors.setObject(color, forKey: self)
+        return color
     }
 }

@@ -477,9 +477,10 @@ struct DuelFighterCard: View {
     /// the classic combat header sizing in `CombatDetailView`.
     private var tileSize: CGFloat { tileSizeOverride ?? (compact ? 80 : 130) }
 
-    /// The painted portrait frame this fighter wears (arched duel tiles only).
+    /// The painted portrait frame this fighter wears (arched duel tiles only):
+    /// their own, else the standard wood-and-iron arch — bots and bosses too.
     private var frameArt: PortraitFrameArt? {
-        arched ? PortraitFrameArt.named(profile?.frame) : nil
+        arched ? PortraitFrameArt.worn(profile?.frame) : nil
     }
 
     private var tileShape: AnyShape {
@@ -669,27 +670,42 @@ struct DuelFighterCard: View {
 
         if isEnemy,
            let bossAsset = EnemyPortraitResolver.bossPortraitImage(for: profile.name, cache: cache),
-           UIImage(named: bossAsset) != nil {
-            Image(bossAsset)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFill()
+           let bossImage = UIImage(named: bossAsset) {
+            framedOrFilled(bossImage, assetName: bossAsset)
                 .scaleEffect(x: mirrorScale, y: 1)
         } else if isEnemy,
                   let rushAsset = EnemyPortraitResolver.rushEnemyPortrait(for: profile.name) {
-            Image(rushAsset)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFill()
-                .scaleEffect(x: mirrorScale, y: 1)
+            Group {
+                if let rushImage = UIImage(named: rushAsset) {
+                    framedOrFilled(rushImage, assetName: rushAsset)
+                } else {
+                    Image(rushAsset).resizable().interpolation(.high).scaledToFill()
+                }
+            }
+            .scaleEffect(x: mirrorScale, y: 1)
         } else {
             AvatarImageView(
                 skinKey: profile.avatar,
                 characterClass: profile.characterClass,
                 size: 200,
-                deterministicSeed: profile.id
+                deterministicSeed: profile.id,
+                standsInFrame: arched
             )
             .scaleEffect(x: mirrorScale, y: 1)
+        }
+    }
+
+    /// Framed (arched) tiles: the whole figure stands in the window
+    /// (`HeadroomPortrait`); other tiles keep the cropped fill.
+    @ViewBuilder
+    private func framedOrFilled(_ image: UIImage, assetName: String) -> some View {
+        if arched {
+            HeadroomPortrait(image: image)
+        } else {
+            Image(assetName)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFill()
         }
     }
 }
@@ -1560,7 +1576,8 @@ private struct MicroLogRow: View {
     }
 }
 
-/// The rim of a duel portrait. Without a frame: the side-coloured ring with a gold
+/// The rim of a portrait tile. Arched duel tiles always get a painted frame (the
+/// standard one at least); other tiles keep the side-coloured ring with a gold
 /// edge (green you, red enemy). With a painted frame: the portrait is cut to the
 /// frame's window and the arch is drawn over it; a thin side-coloured line stays
 /// inside the window so YOU / ENEMY still reads at a glance.

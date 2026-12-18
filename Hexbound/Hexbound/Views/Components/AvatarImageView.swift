@@ -19,6 +19,10 @@ struct AvatarImageView: View {
     /// painted scene (a reward card's illustration) the plate reads as a pasted
     /// square, so the scene passes false and gets the emblem cut out.
     var showsFallbackPlate: Bool = true
+    /// In a portrait frame's window: fill the given space, the whole portrait
+    /// standing on the bottom edge (`HeadroomPortrait`) instead of a cropped
+    /// `size`×`size` square.
+    var standsInFrame: Bool = false
 
     @State private var resolvedImage: UIImage?
     @State private var isLoading = false
@@ -47,13 +51,18 @@ struct AvatarImageView: View {
 
     // MARK: - Rendered Image
 
+    @ViewBuilder
     private func renderedImage(_ image: UIImage) -> some View {
-        Image(uiImage: image)
-            .resizable()
-            .interpolation(.high)
-            .scaledToFill()
-            .frame(width: size, height: size)
-            .clipped()
+        if standsInFrame {
+            HeadroomPortrait(image: image)
+        } else {
+            Image(uiImage: image)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipped()
+        }
     }
 
     // MARK: - Class Pool Fallback
