@@ -131,6 +131,7 @@ enum ClientAnalyticsEvent: String {
     case dungeonRunEnd = "dungeon_run_end"
     case shopPurchase = "shop_purchase"
     case pvpFightStart = "pvp_fight_start"
+    case pushPrompt = "push_prompt"
 }
 
 private struct ClientEventPayload: Encodable {
@@ -162,8 +163,39 @@ final class AnalyticsService {
     private let flushInterval: Duration = .seconds(15)
     /// Set by GameInitService once a character is active.
     var currentCharacterId: String?
+    /// Last screen sent by `trackRoute`; SwiftUI may fire onAppear twice for one landing.
+    private var lastRoute: String?
+    /// Last `session_start` sent, to drop the reload that follows the welcome gift.
+    private var lastSessionStart: (characterId: String, at: Date)?
 
     private init() {}
+
+    /// A screen or route as an analytics value: the case name only. Arguments
+    /// (a hero's name, a character id) stay out of analytics.
+    nonisolated static func screenName(_ screen: Any) -> String {
+        String(String(describing: screen).prefix(while: { $0 != "(" }))
+    }
+
+    /// One event per screen the player lands on inside the game, so a session
+    /// reads as a path: hub, arena, interactiveBattle, combatResult, hub.
+    /// Only the three top-level states used to be sent, and a newcomer's
+    /// first minutes inside the game were invisible (funnel 2026-12-18).
+    func trackRoute(_ name: String) {
+        guard name != lastRoute else { return }
+        lastRoute = name
+        track(.screenView, ["screen": .string(name), "kind": "route"])
+    }
+
+    /// `session_start`, once per visit. Game data loads twice in a hero's
+    /// first minute (the welcome gift reloads it), which doubled the count.
+    func trackSessionStart(characterId: String, level: Int, characterClass: String) {
+        if let last = lastSessionStart, last.characterId == characterId,
+           Date().timeIntervalSince(last.at) < 60 {
+            return
+        }
+        lastSessionStart = (characterId: characterId, at: Date())
+        track(.sessionStart, ["level": .int(level), "class": .string(characterClass)])
+    }
 
     /// Queue a client event. Never throws, never blocks the caller.
     /// Props must not contain PII — ids, enums and numbers only.
