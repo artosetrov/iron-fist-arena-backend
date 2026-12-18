@@ -343,46 +343,35 @@ struct DescentHeroStatus: View {
     }
 }
 
-/// A health bar with its numbers inside. The hero's grows from the left; the
-/// foe's, across from it in the duel strip, from the right.
+/// A health bar with its numbers inside: the hero's forged bar (the heart),
+/// growing from the left; the foe's (the spearhead), across from it in the duel
+/// strip, flipped to grow from the right. Fits whatever height the caller gives
+/// it — the art scales to the rails, the end caps hang over.
 struct DescentHPBar: View {
     let value: Int
     let maxValue: Int
+    /// Kept for callers: the forged bar paints its own blood.
     let fill: LinearGradient
     let label: String
     var fromTrailing = false
+    /// Kept for callers: the forged bar darkens and pulses below 25 % on its own.
     var isLow = false
+    /// Kept for callers: the number sits in the middle of the window.
     var labelAlignment: Alignment? = nil
-
-    private var fraction: Double {
-        maxValue > 0 ? Double(value) / Double(maxValue) : 0
-    }
 
     var body: some View {
         GeometryReader { geo in
-            ZStack(alignment: fromTrailing ? .trailing : .leading) {
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(DarkFantasyTheme.bgAbyss)
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(fill)
-                    .frame(width: geo.size.width * max(0, min(1, fraction)))
-                    .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusSM))
-                    .animation(.easeOut(duration: MotionConstants.normal), value: value)
-                Text(label)
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
-                    .padding(.horizontal, LayoutConstants.spaceSM)
-                    .frame(maxWidth: .infinity, alignment: labelAlignment ?? (fromTrailing ? .trailing : .leading))
-            }
+            let style: ForgedHPBarStyle = fromTrailing ? .foe : .hero
+            ForgedHPBar(
+                current: value,
+                maximum: maxValue,
+                style: style,
+                text: label,
+                mirrored: fromTrailing,
+                hugsRails: true,
+                scale: max(0.5, geo.size.height / style.railBox)
+            )
         }
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .stroke(isLow ? DarkFantasyTheme.danger.opacity(0.8) : DarkFantasyTheme.borderMedium, lineWidth: 1)
-        )
         .accessibilityElement()
         .accessibilityLabel("Health \(value) of \(maxValue)")
     }

@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "hp-status-freeze.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "hp-status-freeze@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "hp-status-freeze@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

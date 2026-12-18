@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "hp-fill-neutral.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "hp-fill-neutral@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "hp-fill-neutral@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
