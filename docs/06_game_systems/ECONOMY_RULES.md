@@ -372,6 +372,18 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 **Rule:** the first 30 minutes must contain at least one **"I got something rare"** moment (uncommon+ item, gem grant, or class-defining unlock).
 
+**Shipped (2026-12-18):** the Hub quest chain as the server runs it (`TUTORIAL_QUESTS`, `LIVE_TUTORIAL_QUEST_IDS` in `lib/game/tutorial.ts`). Quest gold is paid once per account.
+
+| Level | Quest | Counted when | Reward |
+|---|---|---|---|
+| 1 | Warrior's Gear | a non-weapon item is equipped | 200 gold |
+| 1 | Battle Hardened | an arena win, bot or player, ×3 | 300 gold + 1 medium HP potion |
+| 3 | Into the Depths | a boss win | 200 gold |
+| 5 | Gold Vein | a dig is started | 250 gold |
+| 10 | Path of Glory | the battle pass is opened | 400 gold |
+
+Until this date only the first two existed for players: nothing created the later rows, and the second one was not counted in dice combat. "Gold Vein" and "Path of Glory" were designed with an instant mine and a battle-pass level as rewards; the claim never could grant either, so they pay gold until it can. "Brotherhood" (join a guild, level 15) stays off: there is no guild to join. A quest is shown only if the server counts it and the claim can pay it.
+
 ---
 
 ## R16 — Live-tuning safety
