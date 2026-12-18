@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { cacheGet, cacheSet } from '@/lib/cache'
 import { getMaxRank } from '@/lib/game/passives'
+import { getPassivesConfig } from '@/lib/game/live-config'
 
 const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
 
@@ -19,10 +20,22 @@ export async function GET(req: NextRequest) {
 
     const character = await prisma.character.findUnique({
       where: { id: characterId },
-      select: { userId: true, passivePointsAvailable: true },
+      select: { userId: true, passivePointsAvailable: true, lastFreeRespecAt: true },
     })
     if (!character) return NextResponse.json({ error: 'Character not found' }, { status: 404 })
     if (character.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+
+    // Free weekly respec (same rule as /passives/respec), so the Talents tab can
+    // say "free" before the player taps. Not cached: it changes with time.
+    const PASSIVES = await getPassivesConfig()
+    const windowMs = PASSIVES.FREE_RESPEC_WINDOW_DAYS * 24 * 60 * 60 * 1000
+    const lastFree = character.lastFreeRespecAt
+    const freeRespecAvailable = lastFree == null || Date.now() - lastFree.getTime() >= windowMs
+    const respec = {
+      free_respec_available: freeRespecAvailable,
+      next_free_respec_at: freeRespecAvailable || !lastFree ? null : new Date(lastFree.getTime() + windowMs).toISOString(),
+      respec_gem_cost: PASSIVES.RESPEC_GEM_COST,
+    }
 
     // v2 — added isActivatable + active_* fields
     const cacheKey = `passives:char:v2:${characterId}`
@@ -31,6 +44,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({
         passive_points_available: character.passivePointsAvailable,
         unlocked_nodes: cached,
+        ...respec,
       })
     }
 
@@ -77,6 +91,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       passive_points_available: character.passivePointsAvailable,
       unlocked_nodes,
+      ...respec,
     })
   } catch (error) {
     console.error('passives character error:', error)

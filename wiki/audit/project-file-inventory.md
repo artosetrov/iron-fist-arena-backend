@@ -3706,15 +3706,15 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Hero/HeroDetailView.swift
 - Hexbound/Hexbound/Views/Hero/HeroInventoryTab.swift
 - Hexbound/Hexbound/Views/Hero/HeroStatsTab.swift
-- Hexbound/Hexbound/Views/Hero/Talents/ActiveSkillPickerRow.swift
-- Hexbound/Hexbound/Views/Hero/Talents/ActiveSkillPickerSheet.swift
 - Hexbound/Hexbound/Views/Hero/Talents/ActiveSlotsBar.swift _(deleted in working tree)_
 - Hexbound/Hexbound/Views/Hero/Talents/PassiveTreeViewModel.swift
+- Hexbound/Hexbound/Views/Hero/Talents/TalentBuildSheet.swift
 - Hexbound/Hexbound/Views/Hero/Talents/TalentDetailSheet.swift
 - Hexbound/Hexbound/Views/Hero/Talents/TalentNodeView.swift
 - Hexbound/Hexbound/Views/Hero/Talents/TalentsSummaryCard.swift
 - Hexbound/Hexbound/Views/Hero/Talents/TalentsTabView.swift
 - Hexbound/Hexbound/Views/Hero/Talents/TalentTreeCanvas.swift
+- Hexbound/Hexbound/Views/Hero/Talents/TalentTreeLayout.swift
 - Hexbound/Hexbound/Views/Hub/BuildingBadge.swift
 - Hexbound/Hexbound/Views/Hub/BuildingLockOverlay.swift _(deleted in working tree)_
 - Hexbound/Hexbound/Views/Hub/BuildingUnlockCatalog.swift

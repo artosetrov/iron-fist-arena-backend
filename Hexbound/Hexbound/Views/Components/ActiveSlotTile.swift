@@ -3,9 +3,10 @@
 //  Hexbound
 //
 //  Shared visual primitive for the Active Skills loadout slot. Used in:
-//    • TalentsSummaryCard.activeSkillsRow — Hero / Talents tab editor
 //    • ActiveSkillsHUD                     — combat predict screen HUD
 //    • InteractiveBattleView Strike screen — locked consumable shell tile
+//  (The Talents tab's loadout editor went away with the talent tree redesign,
+//  2026-12-18 — dice fights don't read active slots.)
 //
 //  The two existing surfaces used to ship parallel slot rendering with
 //  drifting chrome (different border thickness, different empty-state

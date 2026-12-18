@@ -2,195 +2,89 @@
 //  TalentsSummaryCard.swift
 //  Hexbound
 //
-//  Top summary card on the TALENTS tab: skill-points counter + 4-slot active-skill
-//  loadout grid. Replaces the older separate SP banner + ActiveSlotsBar pair.
-//
-//  Slot count is driven by `vm.maxActiveSlots`. When the player has 3 slots
-//  unlocked, the 4th tile renders as a "premium" placeholder that prompts
-//  to unlock with gems (Phase 4 backend).
+//  The points strip over the talent tree (2026-12-18 redesign): skill points
+//  left (after anything staged), how they come in, and the two ways out of the
+//  tree — BUILD (what the tree gives you) and ? (how it works).
 //
 
 import SwiftUI
 
 struct TalentsSummaryCard: View {
-    @Bindable var vm: PassiveTreeViewModel
-
-    /// Cost in gems to unlock the 4th active slot. Mirrors backend balance constant.
-    let premiumSlotGemCost: Int
-    /// Called when the locked premium tile is tapped. Host presents confirm.
-    let onTapPremiumSlot: () -> Void
-
-    /// Max slots achievable (including premium). 4 today.
-    private let maxSlotsEver: Int = 4
+    let pointsLeft: Int
+    let stagedSP: Int
+    let onBuild: () -> Void
+    let onHelp: () -> Void
 
     var body: some View {
-        // Compressed ~30pt vs. original to free vertical space for the
-        // 460pt talent canvas (so HERO header + tabs + summary + canvas +
-        // reset all fit one iPhone screen). Padding ratchets:
-        // outer spaceMS→spaceSM, divider/spRow vertical pads removed, slots
-        // capped at compact height.
-        VStack(spacing: 0) {
-            spRow
-            divider
-            activeSkillsRow
-        }
-        .padding(LayoutConstants.spaceSM)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.bgSecondary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
-    }
+        HStack(spacing: LayoutConstants.spaceMS) {
+            Rectangle()
+                .fill(DarkFantasyTheme.goldGradient)
+                .frame(width: 14, height: 14)
+                .rotationEffect(.degrees(45))
+                .shadow(color: DarkFantasyTheme.goldGlow, radius: 6)
+                .accessibilityHidden(true)
 
-    // MARK: - Skill points row
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
+                    Text("\(pointsLeft)")
+                        .font(DarkFantasyTheme.talentHudPoints)
+                        .foregroundStyle(pointsLeft > 0 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+                        .monospacedDigit()
+                    Text(pointsLeft == 1 ? "SKILL POINT" : "SKILL POINTS")
+                        .font(DarkFantasyTheme.talentLabelFont)
+                        .tracking(2)
+                        .foregroundStyle(DarkFantasyTheme.talentLabelLit)
+                }
+                Text(stagedSP > 0 ? "\(stagedSP) SP staged" : "+1 every level")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(stagedSP > 0 ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentMuted)
+            }
+            .accessibilityElement(children: .combine)
 
-    private var spRow: some View {
-        HStack(spacing: LayoutConstants.spaceMD) {
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("SKILL POINTS")
-                    .font(DarkFantasyTheme.badge)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            Spacer(minLength: 0)
+
+            Button(action: onBuild) {
+                Text("BUILD")
+                    .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(2)
-                HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
-                    Text("\(vm.pointsAvailableAfterPending) available")
-                        .font(DarkFantasyTheme.cardTitle)
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                    if vm.hasPendingChanges {
-                        Text("(−\(vm.pendingCost) pending)")
-                            .font(DarkFantasyTheme.caption)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    }
-                }
+                    .foregroundStyle(DarkFantasyTheme.talentLabelLit)
+                    .padding(.horizontal, LayoutConstants.spaceMD)
+                    .frame(height: 44)
+                    .background(hudButtonBackground)
             }
-            Spacer()
-            unlockedCountPill
-        }
-    }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Your build")
 
-    private var unlockedCountPill: some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            GameGlyph("sparkles")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-            Text("\(vm.unlockedNodes.count)")
-                .font(DarkFantasyTheme.uiLabel.bold())
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-            Text("/\(vm.nodes.count)")
-                .font(DarkFantasyTheme.caption)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
+            Button(action: onHelp) {
+                Text("?")
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.talentLabelLit)
+                    .frame(width: 44, height: 44)
+                    .background(hudButtonBackground)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("How talents work")
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceXS)
+        .padding(.leading, LayoutConstants.spaceMD + 2)
+        .padding(.trailing, LayoutConstants.spaceMS)
+        .frame(height: 64)
         .background(
-            Capsule().fill(DarkFantasyTheme.bgPrimary)
+            LinearGradient(
+                colors: [DarkFantasyTheme.talentPanelTop.opacity(0.97), DarkFantasyTheme.talentPanelBottom.opacity(0.95)],
+                startPoint: .top, endPoint: .bottom
+            )
         )
-        .overlay(
-            Capsule().stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
+        .overlay(alignment: .top) { Rectangle().fill(DarkFantasyTheme.talentBlockEdge).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(DarkFantasyTheme.talentBlockEdge).frame(height: 1) }
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 10, y: 8)
     }
 
-    // MARK: - Divider
-
-    private var divider: some View {
-        Rectangle()
-            .fill(DarkFantasyTheme.borderSubtle)
-            .frame(height: 1)
-            .padding(.vertical, LayoutConstants.spaceXS)
-    }
-
-    // MARK: - Active skills row
-
-    private var activeSkillsRow: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Text("ACTIVE SKILLS")
-                    .font(DarkFantasyTheme.badge)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .tracking(2)
-                Text("·")
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Text("\(vm.activeSlots.count) / \(vm.maxActiveSlots) equipped")
-                    .font(DarkFantasyTheme.caption)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-            }
-
-            HStack(spacing: LayoutConstants.spaceSM) {
-                ForEach(0..<maxSlotsEver, id: \.self) { index in
-                    slotTile(index: index)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-        }
-        .padding(.bottom, LayoutConstants.space2XS)
-    }
-
-    // MARK: - Slot tile
-    //
-    // Combat v3.1 unification (2026-05-03): all 3 slot variants
-    // (empty / filled / premium-locked) now flow through the shared
-    // `ActiveSlotTile` primitive in `Views/Components/`. Talents and
-    // combat use the same chrome — same border, same number style,
-    // same gold left bar, same premium gem treatment. The old inline
-    // `emptySlotTile`, `filledSlotTile`, `premiumSlotTile`,
-    // `slotChrome`, `slotNumber`, and `premiumAccent` helpers were
-    // collapsed into this adapter.
-
-    @ViewBuilder
-    private func slotTile(index: Int) -> some View {
-        let isPremium = index >= vm.maxActiveSlots
-        if isPremium {
-            ActiveSlotTile(
-                slotNumber: index,
-                state: .premium(gemCost: premiumSlotGemCost),
-                isDisabled: vm.isMutating,
-                action: {
-                    onTapPremiumSlot()
-                    HapticManager.light()
-                }
+    private var hudButtonBackground: some View {
+        RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+            .fill(DarkFantasyTheme.talentBlockFill.opacity(0.6))
+            .overlay(
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                    .strokeBorder(DarkFantasyTheme.talentPanelEdge.opacity(0.7), lineWidth: 1)
             )
-            .accessibilityLabel("Unlock 4th active slot for \(premiumSlotGemCost) gems")
-        } else if let slot = vm.activeSlots.first(where: { $0.slotIndex == index }) {
-            ActiveSlotTile(
-                slotNumber: index,
-                state: .filled(iconKind(for: slot)),
-                isDisabled: vm.isMutating,
-                action: {
-                    vm.openActiveSkillPicker(focusedSlotIndex: index)
-                    HapticManager.light()
-                }
-            )
-        } else {
-            ActiveSlotTile(
-                slotNumber: index,
-                state: .empty,
-                isDisabled: vm.isMutating,
-                action: {
-                    vm.openActiveSkillPicker(focusedSlotIndex: index)
-                    HapticManager.light()
-                }
-            )
-        }
-    }
-
-    /// Adapter: project the talents-page `ActiveSlot` model onto the
-    /// shared tile's `ActiveSlotTileIcon`. Consumables prefer the
-    /// catalog asset by `consumable_type` key (e.g. `health_potion_medium`)
-    /// and fall back to the `cross.vial.fill` SF Symbol when no asset
-    /// is bundled. Talent slots use the action-type SF Symbol.
-    private func iconKind(for slot: ActiveSlot) -> ActiveSlotTileIcon {
-        switch slot.kind {
-        case .consumable:
-            if let key = slot.consumableType, UIImage(named: key) != nil {
-                return .asset(key)
-            }
-            return .sfSymbol("cross.vial.fill")
-        case .talent:
-            return .sfSymbol(slot.activeActionType?.sfSymbol ?? "sparkles")
-        }
     }
 }

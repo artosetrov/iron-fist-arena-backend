@@ -129,6 +129,13 @@ struct CharacterPassiveUnlocked: Codable, Identifiable, Hashable {
 struct CharacterPassiveResponse: Codable {
     let passivePointsAvailable: Int
     let unlockedNodes: [CharacterPassiveUnlocked]
+
+    // Talents redesign (2026-12-18): the free weekly respec, so the Talents tab
+    // can say "free" before the player taps. Optional — older backends omit them.
+    let freeRespecAvailable: Bool?
+    /// ISO8601; when the next free respec unlocks (null when one is free now).
+    let nextFreeRespecAt: String?
+    let respecGemCost: Int?
 }
 
 // MARK: - Mutations

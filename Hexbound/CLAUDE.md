@@ -5,7 +5,7 @@
 ## Ornamental Design System (CRITICAL)
 
 All UI uses pure SwiftUI ornamental system — **no PNG assets for UI chrome**. Primitives in `OrnamentalStyles.swift`.
-Approved painted-chrome exceptions (Art's sign-off each): reward card frames, portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`).
+Approved painted-chrome exceptions (Art's sign-off each): reward card frames, portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`), the talent tree's node frames, lane banners and vault backdrop (`Assets.xcassets/TalentTree`).
 
 **Components:**
 - `RadialGlowBackground` — replaces flat `bgSecondary` fill. Always use for panels.
@@ -259,6 +259,15 @@ Every HP bar is painted (2026-12-18, Art: "custom, not AI-looking, all states"):
 - **Layout**: `hugsRails: true` makes the bar take only its rails (+2 pt) — the end caps hang over the neighbours (the duel columns, `HPBarView` large). Without it the bar takes the art's full height.
 - **Hero header** (`UnifiedHeroWidget`, hub / arena / dungeon): the `.hero` bar under the name at full height (no `hugsRails` — the heart would touch the name), max `medallionHpBarMaxWidth`; the number only while wounded (`showsNumber: isInjured`), no separate HP line.
 - New art or regenerated frames: `docs/08_prompts/HP_BARS_PROMPTS.md`, then `python3 scripts/hp_bar_assets.py <masters>` and paste the printed geometry into `ForgedHPBarStyle.art`.
+
+### Talent tree (Hero → TALENTS)
+The forged tree (2026-12-18, Art's "Talent tree" canvas) in `Views/Hero/Talents/`:
+- **Tab**: `TalentsTabView` is rendered by `HeroDetailView.talentsTab(_:)` *outside* the hero ScrollView — it owns the space under the tabs. Points strip (`TalentsSummaryCard`) pinned on top, the tree scrolls over `talent-vault-bg`, and the node card (`TalentDetailSheet`), the staged dock (UNDO · APPLY), the TALENTS FORGED toast and the BUILD / ? sheets (`TalentBuildSheet`, `TalentHelpSheet`) sit over it, pinned to the bottom. Never put the tree back inside a ScrollView: the APPLY bar went below the fold that way.
+- **Layout** (`TalentTreeLayout`): kinds from the node key (`rune` / `found` / `key` / `ult` / lane group), lanes = columns of talents ordered by the foundation stats that feed them, keystones under their lanes, ultimates under their keystone. Lane names, banners and colours: `TalentLaneCatalog` (by the lane's top node key). A new class or lane → add its row there and its banner (`talent-banner-<class>-<lane>`).
+- **Card**: values from the node's bonus per rank (rank r = `bonusValue × r`, `build-stats.ts`) via `TalentStat`; rune lines from `node.rune` (the rune engine), not from the catalog `description`. Cooldown reduction is labelled as doing nothing in dice fights. A locked node shows the cheapest path (`PassiveTreeViewModel.pathTo`) and STAGE PATH; when the card opens the tree parks the node just above it (`park-<id>` markers).
+- **Staging**: LEARN only stages (`pendingRanks`); APPLY → `commitPending()` (BFS first unlocks, then rank-ups one call each). The active-skill loadout, potion loadout and 4th-slot purchase are gone from this tab — dice fights don't read them.
+- **Respec**: free once a week — `/passives/character` sends `free_respec_available` / `next_free_respec_at`; a free respec answers `gemsRemaining: 0`, so only the paid path updates gems.
+- **Art**: `python3 scripts/talent_tree_assets.py <masters>` cuts frames, banners and the backdrop (prompts and job ids: `docs/08_prompts/TALENT_TREE_PROMPTS.md`); glows, veins and the forge flash are code.
 
 ### NPC Guide Widget
 `NPCGuideWidget` (`Views/Components/NPCGuideWidget.swift`) is the one NPC speech widget for every screen: shop merchant, arena coach, hub onboarding, contextual hints, tutorial tooltips (`TutorialTooltipView` wraps it), Fortune's wheel mode. `MerchantStripView` is legacy and unused.
