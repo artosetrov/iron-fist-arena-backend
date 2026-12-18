@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { defenseIsPaid } from '@/lib/game/defender-reward'
 import { minFightHp, restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { runCombat, initCombatConfig } from '@/lib/game/combat'
@@ -271,8 +272,13 @@ export async function POST(req: NextRequest) {
 
     // Build defender update
     const defenderNewRating = attackerWon ? newLoserRating : newWinnerRating
-    const defenderGoldReward = Math.floor((attackerWon ? GOLD_REWARDS.PVP_LOSS_BASE : GOLD_REWARDS.PVP_WIN_BASE) * GOLD_REWARDS.DEFENDER_REWARD_SHARE)
-    const defenderXpReward = Math.floor((attackerWon ? XP_REWARDS.PVP_LOSS_XP : XP_REWARDS.PVP_WIN_XP) * GOLD_REWARDS.DEFENDER_REWARD_SHARE)
+    // The first few defenses of a day pay the defender; after that an attack
+    // mints nothing for them (lib/game/defender-reward.ts).
+    const defenderShare = (await defenseIsPaid(prisma, defender.id, now, GOLD_REWARDS.DEFENDER_PAID_PER_DAY))
+      ? GOLD_REWARDS.DEFENDER_REWARD_SHARE
+      : 0
+    const defenderGoldReward = Math.floor((attackerWon ? GOLD_REWARDS.PVP_LOSS_BASE : GOLD_REWARDS.PVP_WIN_BASE) * defenderShare)
+    const defenderXpReward = Math.floor((attackerWon ? XP_REWARDS.PVP_LOSS_XP : XP_REWARDS.PVP_WIN_XP) * defenderShare)
     // The defender's HP is left alone: they did not play this fight, and an
     // attack while they were away used to leave them unable to start one.
     const defenderUpdate: Record<string, unknown> = {

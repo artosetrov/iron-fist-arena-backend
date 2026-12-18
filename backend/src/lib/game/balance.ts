@@ -189,6 +189,10 @@ export const GOLD_REWARDS = {
   // active player earned ~2 100/day for being attacked. One third keeps the
   // "your castle held" moment without a second income stream.
   DEFENDER_REWARD_SHARE: 0.34,
+  // Defenses that pay per UTC day. Past it an attack still moves the
+  // defender's rating and record but mints nothing: an alt that loses to its
+  // main on purpose is limited only by its own stamina (lib/game/defender-reward.ts).
+  DEFENDER_PAID_PER_DAY: 5,
 } as const;
 
 // --- XP rewards ---

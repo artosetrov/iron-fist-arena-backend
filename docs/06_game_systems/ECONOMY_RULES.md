@@ -204,7 +204,7 @@ Stamina is the only session limiter. A dice fight starts at full HP, and a hero 
 Consequences to know:
 - HP potions no longer gate play. Outside a fight they only refill the bar; dice combat has no in-fight use for them yet (the classic `/pvp/strike` mode did). They need a job or should leave the shop — open.
 - The forced potion spend was about 70 gold per fight for a new player (24% of fights × ~300 gold) and was never in the sink model, so the simulator's numbers do not move.
-- Losing on purpose to feed a defender used to cost the attacker a potion or a 150-minute wait per fight. Now only stamina limits it: 21 fights a day, 51 gold each to the defender (`DEFENDER_REWARD_SHARE`). The defender share still has no daily cap (2026-10-16 audit, open).
+- Losing on purpose to feed a defender used to cost the attacker a potion or a 150-minute wait per fight; now only the attacker's stamina limits it (21 fights a day, 51 gold and 51 XP each to the defender). So the defender share got its daily cap the same day: the first **5** completed defenses of a UTC day pay (`GOLD_REWARDS.DEFENDER_PAID_PER_DAY`, live key `gold_rewards.defender_paid_per_day`, `lib/game/defender-reward.ts`), later ones move rating and record only. At most 255 gold a day from being attacked, whatever the number of attackers. This closes the 2026-10-16 audit item.
 - Dungeon Rush v1 is unchanged: there HP is the run's own resource between rooms.
 
 ---
