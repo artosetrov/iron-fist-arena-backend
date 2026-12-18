@@ -1,6 +1,6 @@
 {
 "takenAt":"2026-12-18",
-"source":"production items table, equipment only",
+"source":"production items table, equipment only; legendary buy prices as of migration 20261218_legendary_shop_price",
 "items":[
 {
 "id":"acc_wooden_shield",
@@ -878,7 +878,7 @@
 "rarity":"legendary",
 "level":15,
 "cls":null,
-"buy":7500,
+"buy":22500,
 "sell":1875,
 "drop":0.3,
 "stats":{
@@ -923,7 +923,7 @@
 "rarity":"legendary",
 "level":15,
 "cls":"warrior",
-"buy":8000,
+"buy":24000,
 "sell":2000,
 "drop":0.3,
 "stats":{
@@ -1253,7 +1253,7 @@
 "rarity":"legendary",
 "level":30,
 "cls":null,
-"buy":12000,
+"buy":36000,
 "sell":3000,
 "drop":0.2,
 "stats":{
@@ -1269,7 +1269,7 @@
 "rarity":"legendary",
 "level":30,
 "cls":null,
-"buy":12000,
+"buy":36000,
 "sell":3000,
 "drop":0.2,
 "stats":{
@@ -1285,7 +1285,7 @@
 "rarity":"legendary",
 "level":30,
 "cls":null,
-"buy":12000,
+"buy":36000,
 "sell":3000,
 "drop":0.2,
 "stats":{
@@ -1301,7 +1301,7 @@
 "rarity":"legendary",
 "level":30,
 "cls":null,
-"buy":12000,
+"buy":36000,
 "sell":3000,
 "drop":0.2,
 "stats":{
@@ -1317,7 +1317,7 @@
 "rarity":"legendary",
 "level":30,
 "cls":"warrior",
-"buy":15000,
+"buy":45000,
 "sell":3750,
 "drop":0.2,
 "stats":{
@@ -1333,7 +1333,7 @@
 "rarity":"legendary",
 "level":32,
 "cls":null,
-"buy":14000,
+"buy":42000,
 "sell":3500,
 "drop":0.2,
 "stats":{
@@ -1349,7 +1349,7 @@
 "rarity":"legendary",
 "level":32,
 "cls":null,
-"buy":14000,
+"buy":42000,
 "sell":3500,
 "drop":0.2,
 "stats":{
@@ -1365,7 +1365,7 @@
 "rarity":"legendary",
 "level":35,
 "cls":null,
-"buy":16000,
+"buy":48000,
 "sell":4000,
 "drop":0.15,
 "stats":{
@@ -1381,7 +1381,7 @@
 "rarity":"legendary",
 "level":35,
 "cls":null,
-"buy":16000,
+"buy":48000,
 "sell":4000,
 "drop":0.15,
 "stats":{
@@ -1397,7 +1397,7 @@
 "rarity":"legendary",
 "level":35,
 "cls":null,
-"buy":18000,
+"buy":54000,
 "sell":4500,
 "drop":0.15,
 "stats":{
@@ -1413,7 +1413,7 @@
 "rarity":"legendary",
 "level":35,
 "cls":null,
-"buy":15000,
+"buy":45000,
 "sell":3750,
 "drop":0.15,
 "stats":{
@@ -1429,7 +1429,7 @@
 "rarity":"legendary",
 "level":35,
 "cls":"mage",
-"buy":18000,
+"buy":54000,
 "sell":4500,
 "drop":0.15,
 "stats":{
@@ -1445,7 +1445,7 @@
 "rarity":"legendary",
 "level":40,
 "cls":null,
-"buy":20000,
+"buy":60000,
 "sell":5000,
 "drop":0.1,
 "stats":{
@@ -1461,7 +1461,7 @@
 "rarity":"legendary",
 "level":40,
 "cls":"warrior",
-"buy":22000,
+"buy":66000,
 "sell":5500,
 "drop":0.1,
 "stats":{
@@ -1477,7 +1477,7 @@
 "rarity":"legendary",
 "level":42,
 "cls":null,
-"buy":20000,
+"buy":60000,
 "sell":5000,
 "drop":0.1,
 "stats":{
@@ -1493,7 +1493,7 @@
 "rarity":"legendary",
 "level":42,
 "cls":null,
-"buy":20000,
+"buy":60000,
 "sell":5000,
 "drop":0.1,
 "stats":{
@@ -1509,7 +1509,7 @@
 "rarity":"legendary",
 "level":43,
 "cls":null,
-"buy":21000,
+"buy":63000,
 "sell":5250,
 "drop":0.1,
 "stats":{
@@ -1525,7 +1525,7 @@
 "rarity":"legendary",
 "level":44,
 "cls":null,
-"buy":22000,
+"buy":66000,
 "sell":5500,
 "drop":0.1,
 "stats":{
@@ -1541,7 +1541,7 @@
 "rarity":"legendary",
 "level":44,
 "cls":"tank",
-"buy":25000,
+"buy":75000,
 "sell":6250,
 "drop":0.1,
 "stats":{
@@ -1557,7 +1557,7 @@
 "rarity":"legendary",
 "level":44,
 "cls":"warrior",
-"buy":25000,
+"buy":75000,
 "sell":6250,
 "drop":0.1,
 "stats":{
@@ -1573,7 +1573,7 @@
 "rarity":"legendary",
 "level":44,
 "cls":"rogue",
-"buy":25000,
+"buy":75000,
 "sell":6250,
 "drop":0.1,
 "stats":{
@@ -1589,7 +1589,7 @@
 "rarity":"legendary",
 "level":44,
 "cls":"mage",
-"buy":25000,
+"buy":75000,
 "sell":6250,
 "drop":0.1,
 "stats":{
@@ -1605,7 +1605,7 @@
 "rarity":"legendary",
 "level":45,
 "cls":null,
-"buy":24000,
+"buy":72000,
 "sell":6000,
 "drop":0.1,
 "stats":{
@@ -1621,7 +1621,7 @@
 "rarity":"legendary",
 "level":46,
 "cls":null,
-"buy":26000,
+"buy":78000,
 "sell":6500,
 "drop":0.1,
 "stats":{
@@ -1637,7 +1637,7 @@
 "rarity":"legendary",
 "level":46,
 "cls":null,
-"buy":25000,
+"buy":75000,
 "sell":6250,
 "drop":0.1,
 "stats":{
@@ -1653,7 +1653,7 @@
 "rarity":"legendary",
 "level":48,
 "cls":null,
-"buy":28000,
+"buy":84000,
 "sell":7000,
 "drop":0.08,
 "stats":{
@@ -1669,7 +1669,7 @@
 "rarity":"legendary",
 "level":48,
 "cls":null,
-"buy":28000,
+"buy":84000,
 "sell":7000,
 "drop":0.08,
 "stats":{
@@ -1685,7 +1685,7 @@
 "rarity":"legendary",
 "level":48,
 "cls":null,
-"buy":27000,
+"buy":81000,
 "sell":6750,
 "drop":0.08,
 "stats":{
@@ -1701,7 +1701,7 @@
 "rarity":"legendary",
 "level":50,
 "cls":null,
-"buy":32000,
+"buy":96000,
 "sell":8000,
 "drop":0.08,
 "stats":{
@@ -1717,7 +1717,7 @@
 "rarity":"legendary",
 "level":50,
 "cls":"warrior",
-"buy":32000,
+"buy":96000,
 "sell":8000,
 "drop":0.08,
 "stats":{
@@ -1733,7 +1733,7 @@
 "rarity":"legendary",
 "level":50,
 "cls":"tank",
-"buy":32000,
+"buy":96000,
 "sell":8000,
 "drop":0.08,
 "stats":{
@@ -1749,7 +1749,7 @@
 "rarity":"legendary",
 "level":50,
 "cls":"rogue",
-"buy":32000,
+"buy":96000,
 "sell":8000,
 "drop":0.08,
 "stats":{
@@ -1765,7 +1765,7 @@
 "rarity":"legendary",
 "level":50,
 "cls":"mage",
-"buy":32000,
+"buy":96000,
 "sell":8000,
 "drop":0.08,
 "stats":{

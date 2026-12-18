@@ -47,7 +47,7 @@ import { MILESTONES } from '../src/lib/game/milestones'
 export const SIM_REPAIR_GOLD_PER_POINT = 5
 /** item-balance.ts `REPAIR_RARITY_MULTIPLIERS`. */
 export const SIM_REPAIR_RARITY_MULTIPLIERS: Record<Rarity, number> = {
-  common: 1.0, uncommon: 1.2, rare: 1.5, epic: 2.0, legendary: 3.0,
+  common: 1.0, uncommon: 1.2, rare: 1.5, epic: 1.5, legendary: 2.0,
 }
 /** loot.ts `GEAR_AWARE_ALPHA`: a drop must reach this share of the worn item's power. */
 const GEAR_AWARE_ALPHA = 0.9
@@ -473,18 +473,19 @@ function main(): void {
   const seed = argNumber('--seed', 20261218)
   const days = argNumber('--days', BASELINE.days)
   const winRate = argNumber('--wr', BASELINE.winRate)
-  const softRepair: Record<Rarity, number> = { ...SIM_REPAIR_RARITY_MULTIPLIERS, epic: 1.5, legendary: 2 }
+  // The rules before 2026-12-18, kept as what-ifs: legendary gear at a third of
+  // today's shop price, and repairs at epic x2 / legendary x3.
+  const oldRepair: Record<Rarity, number> = { ...SIM_REPAIR_RARITY_MULTIPLIERS, epic: 2, legendary: 3 }
 
   for (const fightsPerDay of [argNumber('--fights', BASELINE.fightsPerDay), 8]) {
     const base: Scenario = { ...BASELINE, fightsPerDay, days, winRate }
     const scenarios: Scenario[] = [
       { ...base, name: 'live' },
-      { ...base, name: 'legendary x3 in shop', legendaryPriceMult: 3 },
+      { ...base, name: 'old legendary price', legendaryPriceMult: 1 / 3 },
+      { ...base, name: 'old repair multipliers', repairMult: oldRepair },
+      { ...base, name: 'old price + old repair', legendaryPriceMult: 1 / 3, repairMult: oldRepair },
       { ...base, name: 'no legendary in shop', shopMaxRarity: 'epic' },
-      { ...base, name: 'repair epic 1.5 / leg 2', repairMult: softRepair },
-      { ...base, name: 'leg x3 + soft repair', legendaryPriceMult: 3, repairMult: softRepair },
       { ...base, name: 'quadratic xp', xpCurve: 'quadratic' },
-      { ...base, name: 'quadratic, leg x3, soft', xpCurve: 'quadratic', legendaryPriceMult: 3, repairMult: softRepair },
     ]
     console.log(`\n=== ${fightsPerDay} fights/day, win rate ${winRate}, ${players} players, ${days} days, seed ${seed}`)
     for (const scenario of scenarios) printResult(runScenario(scenario, { players, seed }))
