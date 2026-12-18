@@ -104,7 +104,7 @@ struct PortraitFrameThumb<Portrait: View>: View {
         let w = width
         let h = width * art.aspect
         ZStack {
-            portrait()
+            FramedPortraitFit { portrait() }
                 .frame(width: w * art.window.width, height: h * art.window.height)
                 .clipped()
                 .position(x: w * art.window.midX, y: h * art.window.midY)
@@ -115,5 +115,39 @@ struct PortraitFrameThumb<Portrait: View>: View {
                 .accessibilityHidden(true)
         }
         .frame(width: w, height: h)
+    }
+}
+
+/// How a portrait sits in a frame's window (2026-12-18, Art: "the hero must not be
+/// cropped, he must sit in the frame"). Portraits are about square and the window
+/// is 1.14 tall, so filling it cut the top of the head (horns, hair) under the
+/// arch. Instead the portrait is fitted to the window's width and stands on its
+/// bottom edge; the headroom above is the same portrait, blurred, and the top of
+/// the sharp one fades into it so there is no seam.
+struct FramedPortraitFit<Portrait: View>: View {
+    @ViewBuilder var portrait: () -> Portrait
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack(alignment: .bottom) {
+                portrait()
+                    .frame(width: w, height: h)
+                    .blur(radius: 10, opaque: true)
+                    .clipped()
+                portrait()
+                    .frame(width: w, height: min(w, h))
+                    .clipped()
+                    .mask {
+                        LinearGradient(
+                            stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.18)],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                    }
+            }
+            .frame(width: w, height: h)
+        }
+        .accessibilityElement(children: .ignore)
     }
 }

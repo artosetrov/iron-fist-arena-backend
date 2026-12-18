@@ -641,7 +641,12 @@ struct DuelFighterCard: View {
         ZStack {
             DarkFantasyTheme.bgSecondary
             if let profile {
-                avatarContent(for: profile)
+                if arched {
+                    // Framed duel tile: the whole hero stands in the window.
+                    FramedPortraitFit { avatarContent(for: profile) }
+                } else {
+                    avatarContent(for: profile)
+                }
             } else {
                 // Quiet skeleton — no spinner, no jitter. Triggers only in
                 // the rare case where pre-fight cache didn't have the
