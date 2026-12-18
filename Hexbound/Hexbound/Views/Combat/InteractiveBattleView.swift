@@ -641,12 +641,7 @@ struct DuelFighterCard: View {
         ZStack {
             DarkFantasyTheme.bgSecondary
             if let profile {
-                if arched {
-                    // Framed duel tile: the whole hero stands in the window.
-                    FramedPortraitFit { avatarContent(for: profile) }
-                } else {
-                    avatarContent(for: profile)
-                }
+                avatarContent(for: profile)
             } else {
                 // Quiet skeleton — no spinner, no jitter. Triggers only in
                 // the rare case where pre-fight cache didn't have the
@@ -675,27 +670,42 @@ struct DuelFighterCard: View {
 
         if isEnemy,
            let bossAsset = EnemyPortraitResolver.bossPortraitImage(for: profile.name, cache: cache),
-           UIImage(named: bossAsset) != nil {
-            Image(bossAsset)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFill()
+           let bossImage = UIImage(named: bossAsset) {
+            framedOrFilled(bossImage, assetName: bossAsset)
                 .scaleEffect(x: mirrorScale, y: 1)
         } else if isEnemy,
                   let rushAsset = EnemyPortraitResolver.rushEnemyPortrait(for: profile.name) {
-            Image(rushAsset)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFill()
-                .scaleEffect(x: mirrorScale, y: 1)
+            Group {
+                if let rushImage = UIImage(named: rushAsset) {
+                    framedOrFilled(rushImage, assetName: rushAsset)
+                } else {
+                    Image(rushAsset).resizable().interpolation(.high).scaledToFill()
+                }
+            }
+            .scaleEffect(x: mirrorScale, y: 1)
         } else {
             AvatarImageView(
                 skinKey: profile.avatar,
                 characterClass: profile.characterClass,
                 size: 200,
-                deterministicSeed: profile.id
+                deterministicSeed: profile.id,
+                standsInFrame: arched
             )
             .scaleEffect(x: mirrorScale, y: 1)
+        }
+    }
+
+    /// Framed (arched) tiles: the whole figure stands in the window
+    /// (`HeadroomPortrait`); other tiles keep the cropped fill.
+    @ViewBuilder
+    private func framedOrFilled(_ image: UIImage, assetName: String) -> some View {
+        if arched {
+            HeadroomPortrait(image: image)
+        } else {
+            Image(assetName)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFill()
         }
     }
 }

@@ -159,7 +159,7 @@ struct PortraitFrameGalleryView: View {
     @ViewBuilder
     private var heroPortrait: some View {
         if let char = vm.character {
-            AvatarImageView(skinKey: char.avatar, characterClass: char.characterClass, size: 160)
+            AvatarImageView(skinKey: char.avatar, characterClass: char.characterClass, size: 160, standsInFrame: true)
         } else {
             DarkFantasyTheme.bgTertiary
         }
