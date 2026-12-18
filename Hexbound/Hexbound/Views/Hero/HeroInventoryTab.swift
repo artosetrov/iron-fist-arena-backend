@@ -284,7 +284,7 @@ extension HeroDetailView {
                 let slots = vm.gridSlots
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.inventoryGap), count: LayoutConstants.inventoryCols),
-                    spacing: LayoutConstants.inventoryGap
+                    spacing: LayoutConstants.inventoryRowGap
                 ) {
                     ForEach(slots) { slot in
                         if let item = slot.item {
@@ -335,7 +335,7 @@ extension HeroDetailView {
     func inventoryLoadingGrid() -> some View {
         LazyVGrid(
             columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.inventoryGap), count: LayoutConstants.inventoryCols),
-            spacing: LayoutConstants.inventoryGap
+            spacing: LayoutConstants.inventoryRowGap
         ) {
             ForEach(0..<12, id: \.self) { _ in
                 SkeletonInventoryItem()

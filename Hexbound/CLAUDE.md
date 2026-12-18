@@ -218,6 +218,7 @@ Single source of truth for item cells. Contexts: `.inventory()`, `.shop()`, `.eq
 - **A cell is a painted slot** (2026-12-18, Art: "custom frames for items … all states"): a forged frame per rarity (`slot-frame-<rarity>`, the empty socket `slot-frame-empty`) over a leather bed lit in the rarity's colour; the item lies over the frame's inner lip. The pieces live in `Views/Inventory/ItemSlotFrame.swift`; only `ItemCardView` puts them together. Never draw a rarity stroke, corner brackets or a glow shadow round a cell again.
 - **States are painted pieces, code writes the characters**: worn = gold shield + E (not in the doll or a profile, where everything is worn) · better / worse / locked = round studs top-left · broken = stud top-right + crack + grey art · +N = iron tab (+1…+5) or ember tab (+6…+10, a light runs over +10) at the bottom · stack = "x10" tab bottom-right, "2H" tab top-left · price = the shelf with `CurrencyDisplay(.mini)` (red when the hero can't pay), sale = crimson tag + struck old price · buying = the kit's two cogs · battle pass: locked 50 %, claimable gold corners, claimed green seal.
 - **Durability is a bar** along the bottom of the opening (`DarkFantasyTheme.durabilityColor`), hidden at 100 %. The contour ring (`DurabilityRingOverlay`) is gone.
+- **Nothing covers a frame.** Crests rise above a cell (horns, wings: 9 % of a side) and tabs hang below it, so rows of slots are `LayoutConstants.inventoryRowGap` (12) apart, never 8, and a cell gets no opaque background of its own.
 - The shop's "beats what you wear" stud: `.betterMark(vm.isUpgrade(item) == true)` — the slot draws it, do not overlay your own arrow.
 - Empty bag / stash cells: `ItemSlotEmptyView()`. Press: `ItemSlotPressStyle` (darker, 1 pt down).
 - Tab lettering is `DarkFantasyTheme.itemSlotTab` (Oswald 16); tabs keep one height at every cell size.
@@ -567,7 +568,7 @@ zIndex layers currently in use (keep ordered): Loading 100, LevelUp 120, DailyLo
 
 **Reference root overlays** (`HexboundApp.swift`): `OfflineBanner`, `NotificationLayersView` (`CurrencyFlightOverlay`, coins in flight, under `ToastOverlayView`, the ribbon), `LoadingOverlay`, `LevelUpModalView`, Daily Login popup, `SessionExpiredModalView`, `HeroForgeOverlayView`. All follow this pattern.
 
-**The root chain is at the type checker's limit.** One more `.overlay` on `HexboundApp.body` fails the build with "unable to type-check this expression in reasonable time" (CI, 2026-12-18). A new root layer goes inside an existing overlay's view (as `NotificationLayersView` does) or the chain gets split first.
+**The root chain is cut into `let` steps** in `HexboundApp.body` (`screens` → `layered` → the app's wiring). As one expression it was past what the type checker takes: one more bare `.overlay { }` failed the build with "unable to type-check this expression in reasonable time" (CI, 2026-12-18, twice). A new root layer joins the step it belongs to, with `alignment:` spelled out on its `.overlay`; if the error comes back, cut that step in two.
 
 ## UI/UX Design Rules
 

@@ -20,7 +20,12 @@ struct HexboundApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
+            // The root chain is cut into steps with `let` (`screens`, `layered`,
+            // then the app's wiring). As one expression it was past what the
+            // type checker takes — "unable to type-check this expression in
+            // reasonable time" (CI, 2026-12-18) — and one more `.overlay`
+            // tipped it over. A new root layer joins the step it belongs to.
+            let screens = ZStack {
                 // `currentScreen` starts at `.auth`, so a cold start opens on
                 // the title screen in its launch state.
                 switch appState.currentScreen {
@@ -111,12 +116,13 @@ struct HexboundApp: App {
                 }
             }
 
+            let layered = screens
             // Notifications — what flies (coins to and from the wallet, the
             // wallet's answers) and, over it, the ribbon that drops from under
             // the header (a card at the bottom until 2026-12-18). Above every
-            // ceremony, see the note above. One overlay for both: this chain is
-            // as long as the type checker will take.
-            .overlay { NotificationLayersView().environment(appState) }
+            // ceremony, see the note above. `alignment:` is spelled out on
+            // purpose: with a bare `.overlay { }` here the build failed twice.
+            .overlay(alignment: .top) { NotificationLayersView().environment(appState) }
 
             // Blocking — nothing underneath is actionable while these are up
             .overlay { if appState.isLoading { LoadingOverlay() } }
@@ -132,6 +138,7 @@ struct HexboundApp: App {
                         .transition(.opacity)
                 }
             }
+            layered
             // The environment goes on AFTER the overlays, so every overlay
             // inherits it too: an `.environment` written above an `.overlay`
             // reaches only the content it wraps. The reward cards
