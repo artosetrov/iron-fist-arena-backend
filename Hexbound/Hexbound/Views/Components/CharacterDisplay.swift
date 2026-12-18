@@ -18,6 +18,9 @@ protocol CharacterDisplay {
     var maxHp: Int { get }
     var hpPercentage: Double { get }
     var prestigeLevel: Int? { get }
+    /// The painted portrait frame this character wears (`PortraitFrameArt` key);
+    /// nil = the standard arch.
+    var portraitFrameKey: String? { get }
 }
 
 // MARK: - Character conformance
@@ -26,10 +29,14 @@ extension Character: CharacterDisplay {
     /// `Character.prestige` is stored as `prestige` but serialized as `prestigeLevel`.
     /// Expose it under the protocol name so both conformers read the same way from UI.
     var prestigeLevel: Int? { prestige }
+    var portraitFrameKey: String? { portraitFrame }
 }
 
 // MARK: - OpponentProfile conformance
 
 extension OpponentProfile: CharacterDisplay {
-    // All required members already exist with matching names — no bridging needed.
+    // The other members already exist with matching names — no bridging needed.
+    /// A profile does not carry the frame yet (the server sends it only with a
+    /// duel), so someone else's doll shows the standard arch.
+    var portraitFrameKey: String? { nil }
 }

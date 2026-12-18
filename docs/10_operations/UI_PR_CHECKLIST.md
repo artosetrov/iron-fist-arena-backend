@@ -52,7 +52,7 @@ Use this checklist for every PR that touches Views, Theme, or any user-facing co
 - [ ] Cards follow `bgSecondary` background + `cardRadius` corner radius pattern, or use `.panelCard()` / `.rarityCard()` modifiers
 - [ ] Equipped items show gold "E" badge (top-right)
 - [ ] Rarity borders use `DarkFantasyTheme.rarityColor(for:)` and `.rarityGlow(for:)`
-- [ ] Durability uses `DarkFantasyTheme.durabilityColor(fraction:)` via `DurabilityRingOverlay`
+- [ ] Durability uses `DarkFantasyTheme.durabilityColor(fraction:)` — in an item cell it is the bar `ItemCardView` draws along the bottom of the opening
 
 ## Error Handling & Toasts
 

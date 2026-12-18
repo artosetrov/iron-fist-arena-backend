@@ -22,5 +22,12 @@ with `work/` and `out/` beside it:
 5. **Export** — from the repo root: `python3 scripts/ui_kit_assets.py <working folder>/masters`
    (needs `pip install imagequant`). Writes the imagesets and `Theme/ForgedKitMetrics.swift`.
 
+**Item slots** (2026-12-18, `docs/08_prompts/ITEM_SLOT_FRAMES_PROMPTS.md`): `prompts_items.py` (frames, tabs, marks) →
+`item_cut.py` (key with the violet restored, cut by the opening; writes `out/item_meta.json`) → `collect_item_masters.py`
+(`masters_items/` + `item_slots.json`) → from the repo root `python3 scripts/item_slot_assets.py <working folder>/masters_items`.
+
+**Battle effects**: `prompts_fx.py` → `fx_cut.py` (a piece is a cluster of blobs — the big bursts reach down between the
+small shards, so the sheets are not cut with straight lines; writes `out/fx-*.png` and `out/fx_meta.json`).
+
 These are the session's working scripts, kept so a sheet can be redone the same way; they expect the sheet
 layouts described in the prompts and are not general tools.

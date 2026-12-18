@@ -341,6 +341,23 @@ enum DarkFantasyTheme {
     static let forgedGlowAmber = Color(hex: 0xFFBE50)
     static let forgedGlowEmber = Color(hex: 0xFF9628)
 
+    // MARK: - Item slots (a painted frame per rarity and its state pieces; 2026-12-18)
+
+    static let itemSlotLevelInk = Color(hex: 0xFFD66B)        // +1…+5 on the iron tab
+    static let itemSlotLevelInkHot = Color(hex: 0xFFF0C2)     // +6…+10 on the ember tab
+    static let itemSlotCountInk = Color(hex: 0xF0EAD8)        // x10 on the count tab
+    static let itemSlotTwoHandInk = Color(hex: 0xF0A040)      // 2H
+    static let itemSlotWornInk = Color(hex: 0x2A1B06)         // the E on the gold shield
+    static let itemSlotSaleInk = Color(hex: 0xFFF1E6)         // −30% on the crimson tag
+    static let itemSlotPriceGold = Color(hex: 0xFFD66B)
+    static let itemSlotPriceGems = Color(hex: 0x8FE3FF)
+    static let itemSlotPriceShort = Color(hex: 0xFF7A6E)      // a price the hero can't pay
+    static let itemSlotVeil = Color(hex: 0x781016)            // over an item the hero can't wear
+    static let itemSlotBarBed = Color(hex: 0x0A0A0E)          // the durability bar's trough
+    static let itemSlotCornerGlow = Color(hex: 0xFFCD5A)      // light on the gold corner brackets
+    // The hero in his frame on the Hero screen
+    static let heroSealInk = Color(hex: 0x3A2606)             // the level on the gold seal
+
     // MARK: - Dungeon Colors
 
     static let bgDungeonDeep = Color(hex: 0x0C0C18)
@@ -705,6 +722,11 @@ enum DarkFantasyTheme {
     static let diceSheetTitle = Font.custom("Oswald-Regular", size: 24)
     static let diceSheetAction = Font.custom("Oswald-Regular", size: 22)
     static let diceSheetVerdict = Font.custom("Oswald-Regular", size: 32)
+    // Item slots (2026-12-18): what is written on a slot's tabs and tags
+    static let itemSlotTab = Font.custom("Oswald-Regular", size: 16)
+    // The hero in his frame: the level on the seal, the name on the iron ribbon
+    static let heroSealLevel = Font.custom("Oswald-Regular", size: 20)
+    static let heroRibbonName = Font.custom("Oswald-Regular", size: 16)
 
     // Storybook narration (Dungeon Rush "The Descent" tale lines) — system serif italic
     static let tale = Font.system(size: 17, design: .serif).italic()

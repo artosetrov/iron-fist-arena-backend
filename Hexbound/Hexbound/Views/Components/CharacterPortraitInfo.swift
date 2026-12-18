@@ -16,28 +16,23 @@ struct CharacterPortraitXPInfo: View {
     let xpPercentage: Double
 
     var body: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-            Text("XP \(experience)/\(xpNeeded)")
-                .font(DarkFantasyTheme.caption)
-                .foregroundStyle(DarkFantasyTheme.xpRing)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 3)
+        // The kit's forged bar, the XP count under it (the hero stands in his
+        // frame now, so this sits under the name ribbon, not over the avatar).
+        VStack(spacing: LayoutConstants.space2XS) {
+            ForgedProgressBar(
+                fraction: xpPercentage,
+                height: LayoutConstants.heroFrameXpBar,
+                tint: DarkFantasyTheme.xpRing
+            )
+            .animation(.easeInOut(duration: MotionConstants.reward), value: xpPercentage)
 
-            // Thin XP progress bar (3pt tall, capsule shape)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(DarkFantasyTheme.xpRingTrack)
-                        .frame(height: 3)
-                    Capsule()
-                        .fill(DarkFantasyTheme.xpRing)
-                        .frame(width: geo.size.width * xpPercentage, height: 3)
-                        .shadow(color: DarkFantasyTheme.xpRing.opacity(0.5), radius: 3)
-                        .animation(.easeInOut(duration: 1.0), value: xpPercentage)
-                }
-            }
-            .frame(height: 3)
+            Text("XP \(experience) / \(xpNeeded)")
+                .font(DarkFantasyTheme.caption)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Experience \(experience) of \(xpNeeded)")
     }

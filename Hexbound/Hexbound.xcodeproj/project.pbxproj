@@ -298,6 +298,7 @@
 		7B9C1D3E5F7A9B1C3D5E7F8B /* Social.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B9C1D3E5F7A9B1C3D5E7F8C /* Social.swift */; };
 		7C34F34CE92289C3C6C31628 /* combat_miss_4.caf in Resources */ = {isa = PBXBuildFile; fileRef = 95BD4ADC3DB6FF5585115CF7 /* combat_miss_4.caf */; };
 		7C6DB2C84DB9BB54722F72DF /* IntegratedCharacterCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E37329D32F92ED2611F92FB2 /* IntegratedCharacterCard.swift */; };
+		AD287C8A2FB6C1DC3BF3D399 /* HeroFramedPortrait.swift in Sources */ = {isa = PBXBuildFile; fileRef = D44C8C09CAC584D583EE1046 /* HeroFramedPortrait.swift */; };
 		7E339D4512751A2F0641487A /* gold_mine.caf in Resources */ = {isa = PBXBuildFile; fileRef = E37BC4A280221454D32B1517 /* gold_mine.caf */; };
 		7E48ED0272881566EF3B0F2D /* combat_shield_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7E06CD0596AD36E563E8E620 /* combat_shield_3.caf */; };
 		7F2B29DE95EE00C146B1F70E /* amb_anvil_ambient.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = C5216DBB76B3635BF0402C26 /* amb_anvil_ambient.mp3 */; };
@@ -310,6 +311,7 @@
 		8380A79FD977F53D662B3661 /* ItemDetailActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B312FE20E15FB7A18E120B9 /* ItemDetailActions.swift */; };
 		8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */; };
 		4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190DF4F2A93128DE1525C495 /* ItemModalCard.swift */; };
+		2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */; };
 		8394D02039030683CC15DC76 /* PvPService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F22D92AB4A3E0BFA40954F /* PvPService.swift */; };
 		84E41B106E5AC37AC2BE6EC8 /* hit_true_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 6307593A6A8467F6791F1103 /* hit_true_3.caf */; };
 		850b12f3254266fef3d33289 /* BuildingBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = a094119bdc4ac5d80724a699 /* BuildingBadge.swift */; };
@@ -337,6 +339,7 @@
 		92770A80367263C6EF378362 /* CardStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF33E718E8879D96022545A /* CardStyles.swift */; };
 		85C24BBCD5A6445D0A756627 /* ForgedKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CF1699F83C61A7609309B0 /* ForgedKit.swift */; };
 		28B6D19831203BC8D9DDFC42 /* ForgedKitMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = B541DFE5BDFCE29358D6CC2C /* ForgedKitMetrics.swift */; };
+		8DF1DF10D31390B72C84AD1C /* ItemSlotMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15382A5D10F86B8D4F6254FC /* ItemSlotMetrics.swift */; };
 		9284496670692885430BC264 /* Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = 218B22634BDF8DD52EFCB0D6 /* Item.swift */; };
 		936bc7da30515e5a4d639a03 /* XPRingShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9c81fbfec3c7f5bf18396ab5 /* XPRingShape.swift */; };
 		941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 476A9CFCA1A9D35CCC98890C /* AppConstants.swift */; };
@@ -728,6 +731,7 @@
 		2B312FE20E15FB7A18E120B9 /* ItemDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailActions.swift; sourceTree = "<group>"; };
 		2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailSections.swift; sourceTree = "<group>"; };
 		190DF4F2A93128DE1525C495 /* ItemModalCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemModalCard.swift; sourceTree = "<group>"; };
+		4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemSlotFrame.swift; sourceTree = "<group>"; };
 		2CA09FFED80BD238E20EE3E4 /* dungeon_door_close_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_door_close_2.caf; sourceTree = "<group>"; };
 		2E4A238B86CA38072EB508BC /* gold_mine_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gold_mine_2.caf; sourceTree = "<group>"; };
 		2E6AFEE7B85E79332868470B /* amb_rain_loop.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_rain_loop.caf; sourceTree = "<group>"; };
@@ -996,6 +1000,7 @@
 		ACF33E718E8879D96022545A /* CardStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStyles.swift; sourceTree = "<group>"; };
 		D1CF1699F83C61A7609309B0 /* ForgedKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgedKit.swift; sourceTree = "<group>"; };
 		B541DFE5BDFCE29358D6CC2C /* ForgedKitMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgedKitMetrics.swift; sourceTree = "<group>"; };
+		15382A5D10F86B8D4F6254FC /* ItemSlotMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemSlotMetrics.swift; sourceTree = "<group>"; };
 		AD40BDBCA20D23E4447ED1C6 /* BattlePassDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlePassDetailView.swift; sourceTree = "<group>"; };
 		AD555B870A9D9EA891464BF8 /* combat_heal_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = combat_heal_2.caf; sourceTree = "<group>"; };
 		ADE51BBD5FCAAC0F04E83401 /* Hexbound.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Hexbound.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1118,6 +1123,7 @@
 		E188C114F17088F505906852 /* LeaderboardEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardEntry.swift; sourceTree = "<group>"; };
 		E346B03754B3C185D915074B /* hit_critical_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_critical_2.caf; sourceTree = "<group>"; };
 		E37329D32F92ED2611F92FB2 /* IntegratedCharacterCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegratedCharacterCard.swift; sourceTree = "<group>"; };
+		D44C8C09CAC584D583EE1046 /* HeroFramedPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroFramedPortrait.swift; sourceTree = "<group>"; };
 		E37BC4A280221454D32B1517 /* gold_mine.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gold_mine.caf; sourceTree = "<group>"; };
 		E3F5A7B9C1D3E5F7A9B1C3D5 /* ActiveQuestBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveQuestBanner.swift; sourceTree = "<group>"; };
 		E46AD811BEAA64586B3C2E86 /* HexboundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexboundApp.swift; sourceTree = "<group>"; };
@@ -1334,6 +1340,7 @@
 				2B312FE20E15FB7A18E120B8 /* ItemDetailSheet.swift */,
 				2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */,
 				190DF4F2A93128DE1525C495 /* ItemModalCard.swift */,
+				4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */,
 			);
 			path = Inventory;
 			sourceTree = "<group>";
@@ -1652,6 +1659,7 @@
 				6FAD6A83C84EAD299CC19411 /* CharacterDisplay.swift */,
 				6C1892A44F2E9F60825C782E /* CharacterPortraitInfo.swift */,
 				E37329D32F92ED2611F92FB2 /* IntegratedCharacterCard.swift */,
+				D44C8C09CAC584D583EE1046 /* HeroFramedPortrait.swift */,
 				B2C3D4E5F60718A9B0C1D2E4 /* OfflineBannerView.swift */,
 				D676FF4D263CD89706EC11CB /* CelebrationBannerView.swift */,
 				82B3E41C6190D8AE925913E0 /* InlineFeedback.swift */,
@@ -2007,6 +2015,7 @@
 				ACF33E718E8879D96022545A /* CardStyles.swift */,
 				D1CF1699F83C61A7609309B0 /* ForgedKit.swift */,
 				B541DFE5BDFCE29358D6CC2C /* ForgedKitMetrics.swift */,
+				15382A5D10F86B8D4F6254FC /* ItemSlotMetrics.swift */,
 				E9F11BB0848FCB358D6CBFB2 /* DarkFantasyTheme.swift */,
 				4D5B668A6A6E8C6D0D1CD8B4 /* LayoutConstants.swift */,
 				30C35ED5B2B0062810232D52 /* ZLayer.swift */,
@@ -2610,6 +2619,7 @@
 				92770A80367263C6EF378362 /* CardStyles.swift in Sources */,
 				85C24BBCD5A6445D0A756627 /* ForgedKit.swift in Sources */,
 				28B6D19831203BC8D9DDFC42 /* ForgedKitMetrics.swift in Sources */,
+				8DF1DF10D31390B72C84AD1C /* ItemSlotMetrics.swift in Sources */,
 				e44a8653832909c9ce18e3c6 /* CardLevelBadge.swift in Sources */,
 				D02E6A6D35E30A1F4A58F74F /* EquippedBadge.swift in Sources */,
 				E5AB8CE71D5D326878C5CD99 /* Character.swift in Sources */,
@@ -2752,6 +2762,7 @@
 				867AD63D2EA83A7C48FDA067 /* CharacterDisplay.swift in Sources */,
 				FEF22085A9926BC6841BD45A /* CharacterPortraitInfo.swift in Sources */,
 				7C6DB2C84DB9BB54722F72DF /* IntegratedCharacterCard.swift in Sources */,
+				AD287C8A2FB6C1DC3BF3D399 /* HeroFramedPortrait.swift in Sources */,
 				E33F5024DE17C6563145B8DF /* HexboundApp.swift in Sources */,
 				C1A00001CITY00000001 /* CityBuildingConfig.swift in Sources */,
 				C1A00001CITY00000002 /* CityBuildingLabel.swift in Sources */,
@@ -2775,6 +2786,7 @@
 				8380A79FD977F53D662B3660 /* ItemDetailSheet.swift in Sources */,
 				8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */,
 				4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */,
+				2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */,
 				60AA3C7D4E914FAF3DBA1D9B /* ItemImageView.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D2 /* BattleResultAnimations.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D0 /* BattleResultCardView.swift in Sources */,

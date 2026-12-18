@@ -173,18 +173,8 @@ struct StashDetailView: View {
                         vm.selectItem(item)
                     }
                 } else {
-                    // Empty slot
-                    VStack {
-                        RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                            .fill(DarkFantasyTheme.bgTertiary.opacity(0.4))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                            )
-                            .innerBorder(cornerRadius: LayoutConstants.cardRadius - 1, inset: 1, color: DarkFantasyTheme.borderMedium.opacity(0.06))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .aspectRatio(1, contentMode: .fit)
+                    // Empty slot — the painted empty socket
+                    ItemSlotEmptyView()
                 }
             }
         }

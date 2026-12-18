@@ -5,7 +5,7 @@
 ## Painted kit «Плита» first (CRITICAL)
 
 Since 2026-12-18 interface chrome is **painted** (Art: "every interface element custom and painted, not only buttons"): the «Плита» kit — `Theme/ForgedKit.swift`, `Views/Components/ForgedSeal.swift`, `Assets.xcassets/ForgedKit` (see *Forged kit* under UI Components). Buttons, tabs, modal and card panels, dividers, progress bars, switches and the loader are kit pieces. Do not hand-roll a new button, panel or bar from shapes.
-Other painted families (Art's sign-off each): reward card frames, item card frames, portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`).
+Other painted families (Art's sign-off each): reward card frames, item card frames, item slots (`Assets.xcassets/ItemSlots`, see *ItemCardView*), portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`).
 
 ## Ornamental Design System
 
@@ -195,20 +195,16 @@ Character summary display. Contexts: `.hub`, `.arena`, `.dungeon`, `.hero`. Neve
 - Deprecated: `HubCharacterCard.swift`, `HubCharacterCardWrapper`
 
 ### HeroIntegratedCard
-Equipment-first layout on Hero page (INVENTORY tab only). Portrait + bars + equipment grid + action pills.
-- Component: `Views/Components/HeroIntegratedCard.swift`
-- Combines: equipment grid + portrait + name/class overlay + Stamina/HP/XP bars + stance card + action pills
+Equipment-first layout on Hero page (INVENTORY tab only). Portrait + equipment grid + footer.
+- Component: `Views/Components/IntegratedCharacterCard.swift` (generic: your hero, and someone else's on a profile)
 - STATUS tab: stat points → grouped stats → respec → derived stats → equipment bonuses
 - Sticky tabs above ScrollView, gold capsule badge on STATUS tab when stat points available
 - Universal slots: `amulet` accepts amulet OR necklace; `relic` accepts relic OR accessory OR weapon off-hand
-- **Card layout order** (top to bottom): Stamina bar → equipment grid → divider → HP bar → XP bar → stance card → action pills
-- **Stamina bar ON TOP** — orange bar above equipment grid, not below
-- Portrait: 2×3 cell grid with name + CLASS overlay (gradient transparent→black, Oswald 16px), level badge "Lv. X" (gold capsule top-right), class icon badge (top-left), gradient fade on avatar bottom, low-HP red pulse overlay
-- Portrait spacing: `LayoutConstants.heroPortraitSideGap` controls gap between side slots and portrait
-- Bars: HP is the hero's forged bar (`HPBarView(size: .large)`, rails 30 pt, number in the window); XP 20px tall with absolute values not percentage; Stamina 20px tall (orange gradient)
-- **Stance preview** — full-width card with zone assets (NOT emoji pills). Shows attack zone left, "STANCE" label center, defense zone right. Uses `StanceSelectorViewModel.zoneAsset(for:)` and `.zoneColor(for:)`. Tappable → `onEditStance`.
-- Action pills: repair all (conditional), stat points (conditional), heal (conditional)
-- **Durability ring overlay** on equipment slots — `DurabilityRingOverlay` shows remaining durability as partial border ring when < 100%
+- **Portrait = the hero in his frame** (2026-12-18, `HeroFramedPortrait`): a 2×3 cell holding the painted portrait frame the hero wears (`display.portraitFrameKey` → `PortraitFrameArt.worn`, the standard arch when null), the whole figure in its window, the level on the gold seal (`hero-level-seal`, upper right), the class crest on the kit's round stud (upper left), the name on the iron ribbon across the frame's foot (`HeroNameRibbon`), the class line, then the `portraitInfo` slot. Low HP reddens the window and pulses the frame's glow. Sizes are fractions of the cell: `LayoutConstants.heroFrame*`. Do not bring back the full-bleed avatar, the glow border or the shimmer.
+- `portraitInfo`: `CharacterPortraitXPInfo` (your hero: the kit's `ForgedProgressBar` + "XP n / m") or `CharacterPortraitRankInfo` (a profile).
+- A profile's doll shows the standard arch: `OpponentProfile` carries no frame (the server sends it only with a duel).
+- Footer: HP is the hero's forged bar (`HPBarView(size: .large)`, rails 30 pt, number in the window)
+- **Slots** are painted (`ItemCardView(.equipment(...))`, see below): no E tag in the doll, durability is the bar along the bottom of the opening, an empty socket shows its slot icon and — with `onTapEmptySlot` — the painted plus that leads to the Shop
 - Layout tokens: `LayoutConstants.hero*` for card/slot sizing and bar heights
 - Stance is separate `StanceDisplayView` below the card
 
@@ -218,8 +214,15 @@ Two-slot layout: Attack (red) | Divider | Defense (blue). Use `isInteractive: tr
 - Zone icons: `icon-helmet`, `icon-chest`, `icon-legs`
 
 ### ItemCardView
-Single source of truth for item cells. Contexts: `.inventory()`, `.shop()`, `.equipment()`, `.loot`, `.preview`.
+Single source of truth for item cells. Contexts: `.inventory()`, `.shop()`, `.equipment()`, `.loot`, `.preview`, `.offerReward()`, `.battlePass()`.
+- **A cell is a painted slot** (2026-12-18, Art: "custom frames for items … all states"): a forged frame per rarity (`slot-frame-<rarity>`, the empty socket `slot-frame-empty`) over a leather bed lit in the rarity's colour; the item lies over the frame's inner lip. The pieces live in `Views/Inventory/ItemSlotFrame.swift`; only `ItemCardView` puts them together. Never draw a rarity stroke, corner brackets or a glow shadow round a cell again.
+- **States are painted pieces, code writes the characters**: worn = gold shield + E (not in the doll or a profile, where everything is worn) · better / worse / locked = round studs top-left · broken = stud top-right + crack + grey art · +N = iron tab (+1…+5) or ember tab (+6…+10, a light runs over +10) at the bottom · stack = "x10" tab bottom-right, "2H" tab top-left · price = the shelf with `CurrencyDisplay(.mini)` (red when the hero can't pay), sale = crimson tag + struck old price · buying = the kit's two cogs · battle pass: locked 50 %, claimable gold corners, claimed green seal.
+- **Durability is a bar** along the bottom of the opening (`DarkFantasyTheme.durabilityColor`), hidden at 100 %. The contour ring (`DurabilityRingOverlay`) is gone.
+- The shop's "beats what you wear" stud: `.betterMark(vm.isUpgrade(item) == true)` — the slot draws it, do not overlay your own arrow.
+- Empty bag / stash cells: `ItemSlotEmptyView()`. Press: `ItemSlotPressStyle` (darker, 1 pt down).
+- Tab lettering is `DarkFantasyTheme.itemSlotTab` (Oswald 16); tabs keep one height at every cell size.
 - Price: `CurrencyDisplay` with `.mini` (never SF Symbols)
+- Art and geometry: masters → `python3 scripts/item_slot_assets.py <masters>` writes `Assets.xcassets/ItemSlots` and `Theme/ItemSlotMetrics.swift` (never edit by hand). Prompts and jobs: `docs/08_prompts/ITEM_SLOT_FRAMES_PROMPTS.md`.
 - Deprecated: `ShopItemCardView.swift`
 
 ### Reward cards (every victory / reward window)
