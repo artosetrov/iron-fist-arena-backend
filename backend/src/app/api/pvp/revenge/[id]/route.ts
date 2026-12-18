@@ -16,6 +16,7 @@ import {
   chaGoldBonus,
 } from '@/lib/game/balance'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
+import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { applyLevelUp } from '@/lib/game/progression'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { degradeEquipment } from '@/lib/game/durability'
@@ -263,6 +264,7 @@ export async function POST(
     if (attackerWon) {
       await Promise.all([
         updateDailyQuestProgress(prisma, attacker.id, 'pvp_wins'),
+        updateTutorialQuestProgress(prisma, attacker.id, 'win_3_pvp'),
         // W3.D5 — Weekly BP challenges
         updateWeeklyChallengeProgress(prisma, attacker.id, 'pvp_wins'),
       ])

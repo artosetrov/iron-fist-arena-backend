@@ -22,6 +22,7 @@ import {
 import { cacheDeletePrefix } from '@/lib/cache'
 import { applyLevelUp } from '@/lib/game/progression'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
+import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
 import { degradeEquipment } from '@/lib/game/durability'
 import { updateMultipleAchievements } from '@/lib/game/achievements'
@@ -400,6 +401,7 @@ export async function POST(req: NextRequest) {
       (async () => {
         return await Promise.all([
           attackerWon ? updateDailyQuestProgress(prisma, attacker.id, 'pvp_wins') : Promise.resolve(),
+          attackerWon ? updateTutorialQuestProgress(prisma, attacker.id, 'win_3_pvp') : Promise.resolve(),
           // W3.D5 — Weekly BP challenges
           attackerWon ? updateWeeklyChallengeProgress(prisma, attacker.id, 'pvp_wins') : Promise.resolve(),
           awardBattlePassXp(prisma, attacker.id, BATTLE_PASS.BP_XP_PER_PVP),
