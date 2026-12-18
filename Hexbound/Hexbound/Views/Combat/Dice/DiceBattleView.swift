@@ -199,11 +199,14 @@ struct DiceBattleView: View {
     private static let duelEdge: CGFloat = 14
     private static let sideGap: CGFloat = 18
     private static let hintHeight: CGFloat = 44   // two lines — the hint changes with the phase, the layout doesn't
-    /// Beside your portrait: HP bar (its rails — the forged caps hang over), Focus
-    /// pips, the hint, AUTO / FIGHT.
+    /// Beside your portrait, like theirs at the top: HP bar (its rails — the
+    /// forged caps hang over), Focus pips, the hint.
     private static var sideColumnHeight: CGFloat {
-        ForgedHPBarStyle.hero.railBox + 14 + hintHeight + LayoutConstants.buttonHeightLG + 3 * LayoutConstants.spaceSM
+        LayoutConstants.spaceSM + ForgedHPBarStyle.hero.railBox + 14 + hintHeight + 2 * LayoutConstants.spaceSM
     }
+    /// AUTO / FIGHT across the whole screen under your portrait (Art, 2026-12-18:
+    /// beside the portrait the buttons were squeezed).
+    private static var controlsHeight: CGFloat { LayoutConstants.spaceSM + LayoutConstants.buttonHeightLG }
     /// Beside a boss's portrait: HP with the enrage mark, its two powers
     /// (stacked), Focus pips and the round ribbon.
     private static var bossColumnHeight: CGFloat {
@@ -217,12 +220,14 @@ struct DiceBattleView: View {
         boss != nil ? max(tall, Self.bossColumnHeight) : tall
     }
 
-    /// Portrait edge for the duel: what the screen-wide mat leaves above and below
-    /// it, between 84 and min(150, 36 % of the width). Each zone is the taller of
-    /// its portrait and the column beside it (yours always; a boss's too).
+    /// Portrait edge for the duel: what the screen-wide mat and your controls row
+    /// leave above and below it, between 84 and min(150, 36 % of the width). Each
+    /// zone is the taller of its portrait and the column beside it (yours always;
+    /// a boss's too).
     private func duelPortraitSize(_ size: CGSize) -> CGFloat {
         let mat = (size.width + 4) * Self.duelMatAspect
         let free = size.height - mat - 2 * LayoutConstants.spaceSM + Self.portraitOverlap - Self.matGap
+            - Self.controlsHeight
         let top: CGFloat = boss != nil ? Self.bossColumnHeight : 0
         let bottom = Self.sideColumnHeight
         let height: CGFloat
@@ -247,7 +252,7 @@ struct DiceBattleView: View {
         let edge = duelPortraitSize(geo.size)
         let tall = (edge * Self.portraitAspect).rounded()
         let upperZone = topZone(tall: tall)
-        let bottomZone = max(tall, Self.sideColumnHeight)
+        let bottomZone = max(tall, Self.sideColumnHeight) + Self.controlsHeight
         let insets = EdgeInsets(top: safe.top + LayoutConstants.spaceSM + upperZone - Self.portraitOverlap, leading: -2,
                                 bottom: safe.bottom + LayoutConstants.spaceSM + bottomZone + Self.matGap, trailing: -2)
         DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true)
@@ -273,7 +278,7 @@ struct DiceBattleView: View {
             enemyRow(edge: edge)
                 .padding(.top, LayoutConstants.spaceSM)
             Spacer(minLength: 0)
-            playerRow(edge: edge, tall: tall, zone: bottomZone)
+            playerRow(edge: edge, tall: tall)
                 .padding(.bottom, LayoutConstants.spaceSM)
         }
         .padding(.leading, Self.duelEdge)
@@ -373,34 +378,37 @@ struct DiceBattleView: View {
         bossPower(icon: "flame.fill", text: enrageText, tint: DarkFantasyTheme.danger, active: bossEnraged)
     }
 
-    /// Your portrait; beside it HP, Focus, the hint and AUTO / FIGHT at the bottom.
-    private func playerRow(edge: CGFloat, tall: CGFloat, zone: CGFloat) -> some View {
-        HStack(alignment: .bottom, spacing: Self.sideGap) {
-            duelPortrait(.player, edge: edge)
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                sideHPBar(.player)
-                focusAndSeals(.player)
-                Text(vm.hint)
-                    .font(DarkFantasyTheme.uiLabel)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, minHeight: Self.hintHeight, maxHeight: Self.hintHeight, alignment: .topLeading)
-                    .animation(.easeInOut(duration: 0.2), value: vm.hint)
-                Spacer(minLength: 0)
-                HStack(spacing: LayoutConstants.spaceSM + 2) {
-                    autoIconButton
-                    DiceFightButton(
-                        remainingFraction: vm.windowSeconds > 0 ? vm.timeRemaining / vm.windowSeconds : 0,
-                        isCritical: vm.phase.isDeciding && vm.timeRemaining <= 2,
-                        enabled: vm.phase.isDeciding,
-                        action: { vm.fight() }
-                    )
+    /// Your portrait with HP, Focus and the hint beside it, like theirs at the
+    /// top; AUTO / FIGHT across the whole screen under them.
+    private func playerRow(edge: CGFloat, tall: CGFloat) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            HStack(alignment: .top, spacing: Self.sideGap) {
+                duelPortrait(.player, edge: edge)
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                    sideHPBar(.player)
+                    focusAndSeals(.player)
+                    Text(vm.hint)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity, minHeight: Self.hintHeight, maxHeight: Self.hintHeight, alignment: .topLeading)
+                        .animation(.easeInOut(duration: 0.2), value: vm.hint)
                 }
+                .padding(.top, LayoutConstants.spaceSM)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.top, tall >= Self.sideColumnHeight ? LayoutConstants.spaceXS : 0)
-            .frame(height: zone)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: max(tall, Self.sideColumnHeight), alignment: .top)
+
+            HStack(spacing: LayoutConstants.spaceSM + 2) {
+                autoIconButton
+                DiceFightButton(
+                    remainingFraction: vm.windowSeconds > 0 ? vm.timeRemaining / vm.windowSeconds : 0,
+                    isCritical: vm.phase.isDeciding && vm.timeRemaining <= 2,
+                    enabled: vm.phase.isDeciding,
+                    action: { vm.fight() }
+                )
+            }
         }
     }
 
