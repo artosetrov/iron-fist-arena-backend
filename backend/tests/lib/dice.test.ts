@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 import {
-  aiDecide, applyAction, createDiceState, DEFAULT_DICE_CONFIG, isOmen, previewStrike, publicView,
+  aiDecide, applyAction, createDiceState, DEFAULT_DICE_CONFIG, isOmen, previewFaces, previewStrike, publicView,
   resolveRound, rollRound, strikeCalc, validateAction, zoneOf, type DiceState, type SideInit,
 } from '@/lib/game/dice'
 import { RUNES, runeByNodeKey, socketsForLevel, socketUnlockLevel } from '@/lib/game/runes'
@@ -196,6 +196,53 @@ describe('round flow', () => {
     setRoll(s, [0, 0], [2, 2])
     expect(previewStrike(s, 'p').out).toBe('crit')
     expect(zoneOf(5)).toBe('legs')
+  })
+
+  it('face preview: each attack face into their guard, their strike into each guard face', () => {
+    const s = createDiceState(side('p'), side('o'))
+    setRoll(s, [2, 4], [2, 0]) // you: chest / legs · they: chest / head
+    const before = JSON.stringify(s.roll)
+    const f = previewFaces(s)
+    expect(JSON.stringify(s.roll)).toBe(before) // the real roll is untouched
+    expect(f.a.map((c) => c.out)).toEqual(['blocked', 'blocked', 'hit', 'hit', 'hit', 'hit'])
+    expect(f.a[4].opens).toBeGreaterThan(0) // legs sweep
+    expect(f.d.map((c) => c.out)).toEqual(['hit', 'hit', 'blocked', 'blocked', 'hit', 'hit'])
+    // the face the die shows now is exactly the plain preview
+    expect(f.a[2]).toEqual(previewStrike(s, 'p'))
+    expect(f.d[4]).toEqual(previewStrike(s, 'o'))
+    const view = publicView(s)
+    expect(view.face_preview?.a[0]).toEqual(view.preview.p && { ...view.preview.p, out: 'blocked', expected: 0, opens: false })
+    expect(view.face_preview?.d).toHaveLength(6)
+  })
+
+  it('face preview re-checks the Omen for the swapped face', () => {
+    const s = createDiceState(side('p'), side('o'))
+    setRoll(s, [0, 2], [0, 0]) // three heads; a head guard would make it four
+    expect(isOmen(s)).toBe(false)
+    const f = previewFaces(s)
+    expect(f.d[0].out).toBe('crit') // Omen: no blocks
+    expect(f.d[2].out).toBe('crit') // plain head strike past a chest guard
+    expect(f.d[0].expected).toBeGreaterThan(0)
+  })
+
+  it('preview damage carries fatigue and Beast vulnerability, like resolve', () => {
+    const cfg = DEFAULT_DICE_CONFIG
+    const s = createDiceState(side('p'), side('o', { atk: [null, null, 'warrior.beast', null, null, null] }))
+    setRoll(s, [2, 4], [3, 0]) // their attack shows a bare chest face
+    const plain = Math.round(100 * cfg.DAMAGE_SCALE * cfg.CHEST_MULT)
+    expect(previewStrike(s, 'p').expected).toBe(plain)
+    s.round = cfg.FATIGUE_START_ROUND + 2
+    expect(previewStrike(s, 'p').expected).toBe(Math.round(100 * cfg.DAMAGE_SCALE * (1 + 2 * cfg.FATIGUE_PER_ROUND) * cfg.CHEST_MULT))
+    s.round = 1
+    setRoll(s, [2, 4], [2, 0]) // now it shows Beast: they take more
+    expect(previewStrike(s, 'p').expected).toBe(Math.round(100 * cfg.DAMAGE_SCALE * 1.15 * cfg.CHEST_MULT))
+  })
+
+  it('face preview is gone once the match is over', () => {
+    const s = createDiceState(side('p'), side('o'))
+    setRoll(s, [0, 0], [2, 2])
+    s.finished = true
+    expect(publicView(s).face_preview).toBeNull()
   })
 })
 

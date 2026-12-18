@@ -247,6 +247,55 @@ export const TUTORIAL_QUESTS: TutorialQuestDef[] = ALL_TUTORIAL_QUESTS.filter(
   (quest) => GAMBLING_MINIGAMES_ENABLED || !GAMBLING_TUTORIAL_QUEST_IDS.has(quest.id),
 )
 
+/**
+ * Quests that work end to end, and the only ones handed to players:
+ *  - the server counts them itself: an `updateTutorialQuestProgress(..., '<id>')`
+ *    call on a live route;
+ *  - the claim can pay what they promise (gold, a consumable or an item).
+ * tests/lib/tutorial-quest-chain.test.ts pins both.
+ *
+ * Not live yet, so never shown (a quest stuck at 0/1, or one whose reward
+ * never arrives, is worse than no quest):
+ *  - start_mining, explore_endgame: counted, but the claim cannot grant an
+ *    instant mine or a battle-pass level;
+ *  - join_guild: there is no guild to join.
+ */
+export const LIVE_TUTORIAL_QUEST_IDS: ReadonlySet<string> = new Set([
+  'equip_gear',
+  'win_3_pvp',
+  'first_dungeon',
+  'try_tavern',
+])
+
+/**
+ * Quests a hero has unlocked by level and has no row for yet.
+ *
+ * Rows used to be created for the two level-1 quests only (welcome gift). The
+ * later ones had no creator at all, so the chain ended after "win 3 arena
+ * fights" and the Hub banner went blank (funnel 2026-12-18). GET /api/tutorial
+ * now creates what this returns: live quests only.
+ */
+export function tutorialQuestsToUnlock(
+  level: number,
+  existingQuestIds: Iterable<string>,
+): TutorialQuestDef[] {
+  const existing = new Set(existingQuestIds)
+  return TUTORIAL_QUESTS.filter(
+    (quest) =>
+      quest.unlockLevel <= level
+      && LIVE_TUTORIAL_QUEST_IDS.has(quest.id)
+      && !existing.has(quest.id),
+  )
+}
+
+/**
+ * The tutorial quest a won dice match counts toward. An arena win counts
+ * whether the opponent was a bot or a player: a new hero meets bots first.
+ */
+export function tutorialQuestForWin(opponentType: string): 'win_3_pvp' | 'first_dungeon' {
+  return opponentType === 'dungeon_boss' ? 'first_dungeon' : 'win_3_pvp'
+}
+
 // ── Helper: update tutorial quest progress (fire-and-forget) ─────────
 /**
  * Increment tutorial quest progress for a character.
@@ -254,7 +303,8 @@ export const TUTORIAL_QUESTS: TutorialQuestDef[] = ALL_TUTORIAL_QUESTS.filter(
  * - Finds the TutorialQuest row matching characterId + questId.
  * - If found and not yet completed, atomically increments progress.
  * - Auto-marks as completed when progress >= target.
- * - Does nothing if quest doesn't exist yet (quest auto-created at unlock level).
+ * - Does nothing if the quest has no row yet (GET /api/tutorial creates rows
+ *   once the hero reaches the quest's unlock level).
  * - Silently swallows errors (non-critical path).
  *
  * Call this from game endpoints after the relevant action succeeds,
