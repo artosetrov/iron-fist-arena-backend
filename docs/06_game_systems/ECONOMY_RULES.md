@@ -195,6 +195,18 @@ target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
 - First refill in the player's lifetime: **15 gems** (one-time, served via offer). This is Wave 1's hook.
 - Offline stamina regen bonus (M7 backlog): when the player has been offline 4+ hours, regen rate doubles to 1 per 4 minutes. Compensates for sleep without rewarding active grinders.
 
+### R8.1 — Health between fights
+
+Stamina is the only session limiter. A dice fight starts at full HP, and a hero needs 30% of max HP to start one (`MIN_FIGHT_HP_FRACTION` in `lib/game/fight-hp.ts`).
+
+**Shipped (2026-12-18):** a fight never leaves the hero under that 30% (`restHpAfterFight`), and an attack does not change the defender's HP. Before, the HP saved after a fight was the real leftover: 0 after a loss, and under the gate after 4 of the 23 wins in the first store cohort (6 of 25 fights in all). The next fight then needed a potion (300–350 gold after a loss, about two PvP wins at that level) or 150 minutes of regen, and that is where sessions ended, with 121–180 of 180 stamina unspent.
+
+Consequences to know:
+- HP potions no longer gate play. Outside a fight they only refill the bar; dice combat has no in-fight use for them yet (the classic `/pvp/strike` mode did). They need a job or should leave the shop — open.
+- The forced potion spend was about 70 gold per fight for a new player (24% of fights × ~300 gold) and was never in the sink model, so the simulator's numbers do not move.
+- Losing on purpose to feed a defender used to cost the attacker a potion or a 150-minute wait per fight. Now only stamina limits it: 21 fights a day, 51 gold each to the defender (`DEFENDER_REWARD_SHARE`). The defender share still has no daily cap (2026-10-16 audit, open).
+- Dungeon Rush v1 is unchanged: there HP is the run's own resource between rooms.
+
 ---
 
 ## R9 — Gem economy rules

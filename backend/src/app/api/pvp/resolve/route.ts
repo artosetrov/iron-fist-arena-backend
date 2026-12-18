@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { runCombat, initCombatConfig } from '@/lib/game/combat'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
@@ -249,8 +250,9 @@ export async function POST(req: NextRequest) {
     // Build base attacker update (stamina fields added inside transaction after row lock)
     const attackerFinalHp = Math.max(combatResult.finalHp[attacker.id] ?? 0, 0)
     const defenderFinalHp = Math.max(combatResult.finalHp[defender.id] ?? 0, 0)
+    const attackerRestHp = restHpAfterFight(attackerFinalHp, attacker.maxHp)
     const baseAttackerUpdate: Record<string, unknown> = {
-      currentHp: attackerFinalHp,
+      currentHp: attackerRestHp,
       lastHpUpdate: now,
       pvpRating: attackerNewRating,
       pvpCalibrationGames: { increment: 1 },
@@ -279,9 +281,9 @@ export async function POST(req: NextRequest) {
     const defenderNewRating = attackerWon ? newLoserRating : newWinnerRating
     const defenderGoldReward = Math.floor((attackerWon ? GOLD_REWARDS.PVP_LOSS_BASE : GOLD_REWARDS.PVP_WIN_BASE) * GOLD_REWARDS.DEFENDER_REWARD_SHARE)
     const defenderXpReward = Math.floor((attackerWon ? XP_REWARDS.PVP_LOSS_XP : XP_REWARDS.PVP_WIN_XP) * GOLD_REWARDS.DEFENDER_REWARD_SHARE)
+    // The defender's HP is left alone: they did not play this fight, and an
+    // attack while they were away used to leave them unable to start one.
     const defenderUpdate: Record<string, unknown> = {
-      currentHp: defenderFinalHp,
-      lastHpUpdate: now,
       pvpCalibrationGames: { increment: 1 },
       currentXp: { increment: defenderXpReward },
     }
@@ -557,7 +559,7 @@ export async function POST(req: NextRequest) {
       server_winner_id: winnerId,
       client_matches: clientMatchesServer,
       post_combat_hp: {
-        player: attackerFinalHp,
+        player: attackerRestHp,
         enemy: defenderFinalHp,
         max: attacker.maxHp,
       },
@@ -721,10 +723,11 @@ async function resolveBotFight(
   const attackerNewRating = Math.max(0, attacker.pvpRating + ratingChange)
 
   const attackerFinalHp = Math.max(combatResult.finalHp[attacker.id] ?? 0, 0)
+  const attackerRestHp = restHpAfterFight(attackerFinalHp, attacker.maxHp)
 
   // Build attacker update
   const baseAttackerUpdate: Record<string, unknown> = {
-    currentHp: attackerFinalHp,
+    currentHp: attackerRestHp,
     lastHpUpdate: now,
     pvpRating: attackerNewRating,
     pvpCalibrationGames: { increment: 1 },
@@ -892,7 +895,7 @@ async function resolveBotFight(
     client_matches: clientMatchesServer,
     is_bot_fight: true,
     post_combat_hp: {
-      player: attackerFinalHp,
+      player: attackerRestHp,
       enemy: Math.max(combatResult.finalHp[opponent_id] ?? 0, 0),
       max: attacker.maxHp,
     },
