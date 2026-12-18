@@ -7,6 +7,11 @@ import SwiftUI
 // difficulty, and shows the one number that decides the pick: the win chance.
 // The full comparison is a drawer (`ArenaVersusPanel`) the player opens on
 // demand; FIGHT stays at the bottom of the screen.
+//
+// Card face reworked 2026-12-18 (Art's pick A, canvas "Hexbound — Arena hero
+// card"): the portrait fills the window over the class mat (`HeroCardFace`),
+// the name is shown as typed, the win chance is a ring on the frame's corner
+// opposite the level. Rating and win rate moved to the STATS drawer.
 
 // MARK: - Odds
 
@@ -44,11 +49,13 @@ enum OpponentDifficulty {
 
     /// Worded as odds: the tier comes from the win chance, so "MEDIUM"
     /// next to "WIN CHANCE 59%" said the same thing twice (QA 2026-12-16).
+    /// Since 2026-12-18 the card shows only the number in this colour; the word
+    /// is for VoiceOver.
     var label: String {
         switch self {
-        case .easy: "FAVORED"
-        case .medium: "EVEN"
-        case .hard: "RISKY"
+        case .easy: "Favored"
+        case .medium: "Even"
+        case .hard: "Risky"
         }
     }
 
@@ -177,8 +184,9 @@ struct ArenaDeckPager: View {
 
 // MARK: - Card
 
-/// One opponent: painted frame by level, art facing the player, name, class,
-/// difficulty, win chance, rating and win rate. Same frame geometry as
+/// One opponent: painted frame by level; inside it the class mat, the portrait
+/// facing the player, name and class (`HeroCardFace`); the level in the socket
+/// and the win chance in a ring on the opposite corner. Same frame geometry as
 /// `GateHeroCard`.
 struct ArenaDeckCard: View {
     let opponent: Opponent
@@ -194,8 +202,6 @@ struct ArenaDeckCard: View {
 
     private var tier: HeroCardTier { HeroCardTier(level: opponent.level) }
     private var difficulty: OpponentDifficulty { OpponentDifficulty(winChance: winChance) }
-    private var classColor: Color { DarkFantasyTheme.classColor(for: opponent.characterClass) }
-    private var winRate: Int { ArenaOdds.winRate(wins: opponent.pvpWins, losses: opponent.pvpLosses) }
 
     var body: some View {
         GeometryReader { geo in
@@ -203,52 +209,47 @@ struct ArenaDeckCard: View {
             let g = tier.geometry
             let win = CGRect(x: g.windowL * w, y: g.windowT * h,
                              width: (g.windowR - g.windowL) * w, height: (g.windowB - g.windowT) * h)
-            let bottomBlock: CGFloat = 84
-            let artRect = CGRect(x: win.minX, y: win.minY, width: win.width, height: win.height - bottomBlock)
+            let bleed = w * LayoutConstants.heroFaceBleed
+            let ring = max(LayoutConstants.heroFaceOddsMin, w * LayoutConstants.heroFaceOddsShare)
 
             ZStack(alignment: .topLeading) {
-                // 1. Card body under the frame.
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                    .fill(DarkFantasyTheme.bgSecondary)
-                    .frame(width: win.width + w * 0.04, height: win.height + w * 0.04)
-                    .offset(x: win.minX - w * 0.02, y: win.minY - w * 0.02)
+                // 1. The face: class mat, portrait, name and class. Runs a little
+                //    under the frame so no seam shows at the window's edge.
+                HeroCardFace(
+                    name: opponent.characterName,
+                    characterClass: opponent.characterClass,
+                    skinKey: opponent.avatar,
+                    seed: opponent.id,
+                    mirrored: true,
+                    window: win.size,
+                    bleed: bleed
+                )
+                .overlay {
+                    if isCurrent && !reduceMotion {
+                        LinearGradient(
+                            colors: [.clear, DarkFantasyTheme.goldBright.opacity(0.16), .clear],
+                            startPoint: UnitPoint(x: shine, y: 0.2),
+                            endPoint: UnitPoint(x: shine + 0.4, y: 0.8)
+                        )
+                        .allowsHitTesting(false)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
+                .offset(x: win.minX - bleed, y: win.minY - bleed)
 
-                // 2. Art + name.
-                art(in: artRect)
-                    .offset(x: artRect.minX, y: artRect.minY)
-
-                // Difficulty, top-right of the art window.
-                Text(difficulty.label)
-                    .font(DarkFantasyTheme.body.bold())
-                    .tracking(1.5)
-                    .foregroundStyle(difficulty.color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .badgeCapsule(color: difficulty.color)
-                    .background(Capsule().fill(DarkFantasyTheme.bgAbyss.opacity(0.7)))
-                    .fixedSize()
-                    .frame(width: win.width - LayoutConstants.spaceSM, alignment: .trailing)
-                    .offset(x: win.minX, y: win.minY + LayoutConstants.spaceSM)
-
-                // 3. Win chance + rating + win rate.
-                odds
-                    .padding(.horizontal, LayoutConstants.spaceSM)
-                    .frame(width: win.width, height: bottomBlock - LayoutConstants.spaceXS, alignment: .top)
-                    .offset(x: win.minX, y: artRect.maxY + LayoutConstants.spaceXS)
-
-                // 4. Level socket backing.
+                // 2. Level socket backing.
                 Circle()
                     .fill(DarkFantasyTheme.bgAbyss)
                     .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
                     .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
 
-                // 5. The frame.
+                // 3. The frame.
                 Image(tier.asset)
                     .resizable()
                     .frame(width: w, height: h)
                     .allowsHitTesting(false)
 
-                // 6. Level in the socket.
+                // 4. Level in the socket.
                 Text("\(opponent.level)")
                     .font(DarkFantasyTheme.cardTitle.weight(.bold))
                     .foregroundStyle(tier.levelColor)
@@ -256,6 +257,10 @@ struct ArenaDeckCard: View {
                     .minimumScaleFactor(0.6)
                     .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
                     .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
+
+                // 5. Win chance on the opposite corner, in the difficulty's colour.
+                HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: ring)
+                    .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
             }
             .frame(width: w, height: h, alignment: .topLeading)
             .shadow(color: isCurrent ? difficulty.color.opacity(0.6) : .clear, radius: 24)
@@ -264,7 +269,7 @@ struct ArenaDeckCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(opponent.characterName), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label.capitalized), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
+            "\(opponent.characterName), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
         )
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .onAppear {
@@ -272,116 +277,6 @@ struct ArenaDeckCard: View {
             withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: true)) { shine = 1.3 }
         }
         .onDisappear { shine = -0.6 }
-    }
-
-    private func art(in rect: CGRect) -> some View {
-        ZStack(alignment: .bottom) {
-            // Enemies face the player (mirrored), as in combat and VS views.
-            AvatarImageView(
-                skinKey: opponent.avatar,
-                characterClass: opponent.characterClass,
-                size: rect.width,
-                deterministicSeed: opponent.id
-            )
-            .scaleEffect(x: -1, y: 1)
-            .frame(width: rect.width, height: rect.height)
-            .clipped()
-            .background(
-                RadialGradient(colors: [difficulty.color.opacity(0.35), DarkFantasyTheme.bgAbyss],
-                               center: .center, startRadius: 0, endRadius: rect.width)
-            )
-
-            LinearGradient(colors: [.clear, DarkFantasyTheme.bgSecondary], startPoint: .top, endPoint: .bottom)
-                .frame(height: rect.height * 0.45)
-
-            VStack(spacing: 0) {
-                Text(opponent.characterName.uppercased())
-                    .font(DarkFantasyTheme.title)
-                    .tracking(2)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4, y: 1)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(opponent.characterClass.iconAsset)
-                        .resizable().scaledToFit()
-                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                    Text(opponent.characterClass.displayName.uppercased())
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .tracking(1.5)
-                        .foregroundStyle(classColor)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-            }
-            .padding(.horizontal, LayoutConstants.spaceXS)
-            .padding(.bottom, LayoutConstants.spaceXS)
-        }
-        .frame(width: rect.width, height: rect.height)
-        .overlay {
-            if isCurrent && !reduceMotion {
-                LinearGradient(
-                    colors: [.clear, DarkFantasyTheme.goldBright.opacity(0.16), .clear],
-                    startPoint: UnitPoint(x: shine, y: 0.2),
-                    endPoint: UnitPoint(x: shine + 0.4, y: 0.8)
-                )
-                .allowsHitTesting(false)
-            }
-        }
-        .clipped()
-    }
-
-    private var odds: some View {
-        VStack(spacing: LayoutConstants.spaceXS) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("WIN CHANCE")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: LayoutConstants.space2XS)
-                Text("\(winChance)%")
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(difficulty.color)
-                    .monospacedDigit()
-            }
-
-            GeometryReader { bar in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(DarkFantasyTheme.bgAbyss.opacity(0.7))
-                    Capsule()
-                        .fill(difficulty.color)
-                        .frame(width: bar.size.width * max(0.02, min(1, CGFloat(winChance) / 100)))
-                        .overlay(BarFillHighlight(cornerRadius: 3))
-                }
-            }
-            .frame(height: 6)
-
-            HStack(spacing: LayoutConstants.spaceSM) {
-                numberChip("icon-pvp-rating", "\(opponent.pvpRating)", label: "Rating")
-                Spacer(minLength: 0)
-                // A rival with no fights has no rate — "0%" read as "loses
-                // every time".
-                numberChip("icon-wins", opponent.pvpWins + opponent.pvpLosses == 0 ? "—" : "\(winRate)%", label: "Win rate")
-            }
-        }
-    }
-
-    private func numberChip(_ asset: String, _ value: String, label: String) -> some View {
-        HStack(spacing: LayoutConstants.space2XS) {
-            Image(asset)
-                .resizable().scaledToFit()
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-            Text(value)
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        // The card has no room for a visible word; VoiceOver gets one.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label) \(value)")
     }
 }
 
@@ -413,6 +308,8 @@ struct ArenaVersusPanel: View {
                 mine: ArenaOdds.winRate(wins: character.pvpWins, losses: character.pvpLosses),
                 theirs: ArenaOdds.winRate(wins: opponent.pvpWins, losses: opponent.pvpLosses),
                 suffix: "%"),
+            // Off the card since 2026-12-18: rating and win rate live here.
+            Row(label: "Rating", mine: character.pvpRating, theirs: opponent.pvpRating),
             Row(label: "Level", mine: character.level, theirs: opponent.level)
         ]
     }

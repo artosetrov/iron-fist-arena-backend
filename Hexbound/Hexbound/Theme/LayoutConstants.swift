@@ -286,4 +286,20 @@ extension LayoutConstants {
     /// The arcane circle on the card face sits this share of the texture's
     /// width below its top edge.
     static let itemCardFaceCircle: CGFloat = 0.3868
+
+    // MARK: Hero card face (2026-12-18)
+    /// The face reaches this share of the card's width under the frame on each side.
+    static let heroFaceBleed: CGFloat = 0.02
+    /// Portrait width as a share of the window's width: the bust fills the
+    /// window's height and stands on its bottom edge; heads stay inside.
+    static let heroFacePortraitScale: CGFloat = 1.46
+    /// The skins keep ~3% of empty space under the bust: pushed below the edge.
+    static let heroFacePortraitDrop: CGFloat = 0.03
+    /// Share of the face covered by the dark scrim under the name.
+    static let heroFaceScrimShare: CGFloat = 0.52
+    /// The win-chance ring: share of the card's width, never smaller than the
+    /// minimum (so "95%" stays at 16 pt or more), and its stroke.
+    static let heroFaceOddsShare: CGFloat = 0.21
+    static let heroFaceOddsMin: CGFloat = 46
+    static let heroFaceOddsLine: CGFloat = 3.5
 }
