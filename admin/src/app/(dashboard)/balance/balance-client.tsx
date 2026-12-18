@@ -150,6 +150,7 @@ const BALANCE_TABS: TabDef[] = [
           { key: 'gold_rewards.training_loss', label: 'Training Loss', description: 'Gold reward for training loss', defaultValue: 20, unit: 'gold', step: 5 },
           { key: 'gold_rewards.revenge_multiplier', label: 'Revenge Multiplier', description: 'Gold multiplier for revenge matches', defaultValue: 1.5, unit: 'x', step: 0.1, min: 1 },
           { key: 'gold_rewards.defender_reward_share', label: 'Defender Share', description: 'Share of the base reward paid to the defender of an incoming attack (0.34 = one third)', defaultValue: 0.34, unit: 'x', step: 0.01, min: 0, max: 1 },
+          { key: 'gold_rewards.defender_paid_per_day', label: 'Paid Defenses / Day', description: 'How many completed defenses pay the defender per UTC day; later ones move rating only', defaultValue: 5, unit: 'defenses', step: 1, min: 0 },
         ],
       },
       {

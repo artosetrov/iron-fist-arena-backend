@@ -118,6 +118,7 @@ Formula: `xpForLevel(level) = 100 * level + 20 * level²`
 | `TRAINING_LOSS` | `10` |
 | `REVENGE_MULTIPLIER` | `1.5` |
 | `DEFENDER_REWARD_SHARE` | `0.34` |
+| `DEFENDER_PAID_PER_DAY` | `5` |
 
 
 ### XP_REWARDS

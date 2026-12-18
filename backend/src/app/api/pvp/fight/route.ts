@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { defenseIsPaid } from '@/lib/game/defender-reward'
+import { minFightHp, restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { runCombat, initCombatConfig } from '@/lib/game/combat'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
@@ -154,11 +156,11 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Check minimum HP threshold (30% of maxHp) — block fights when near death
-    // HP regen intentionally NOT used in Arena — players must use potions (consistent with /pvp/prepare)
+    // Minimum HP to start a fight (lib/game/fight-hp.ts). A fight no longer
+    // leaves the hero under it, so this only catches HP lowered some other way.
     const currentHp = attacker.currentHp
 
-    const minHpRequired = Math.ceil(attacker.maxHp * 0.3)
+    const minHpRequired = minFightHp(attacker.maxHp)
     if (currentHp < minHpRequired) {
       return NextResponse.json(
         {
@@ -240,9 +242,10 @@ export async function POST(req: NextRequest) {
     const attackerNewRating = attackerWon ? newWinnerRating : newLoserRating
     const attackerFinalHp = Math.max(combatResult.finalHp[attacker.id] ?? 0, 0)
     const defenderFinalHp = Math.max(combatResult.finalHp[defender.id] ?? 0, 0)
+    const attackerRestHp = restHpAfterFight(attackerFinalHp, attacker.maxHp)
 
     const baseAttackerUpdate: Record<string, unknown> = {
-      currentHp: attackerFinalHp,
+      currentHp: attackerRestHp,
       lastHpUpdate: now,
       pvpRating: attackerNewRating,
       pvpCalibrationGames: { increment: 1 },
@@ -269,11 +272,16 @@ export async function POST(req: NextRequest) {
 
     // Build defender update
     const defenderNewRating = attackerWon ? newLoserRating : newWinnerRating
-    const defenderGoldReward = Math.floor((attackerWon ? GOLD_REWARDS.PVP_LOSS_BASE : GOLD_REWARDS.PVP_WIN_BASE) * GOLD_REWARDS.DEFENDER_REWARD_SHARE)
-    const defenderXpReward = Math.floor((attackerWon ? XP_REWARDS.PVP_LOSS_XP : XP_REWARDS.PVP_WIN_XP) * GOLD_REWARDS.DEFENDER_REWARD_SHARE)
+    // The first few defenses of a day pay the defender; after that an attack
+    // mints nothing for them (lib/game/defender-reward.ts).
+    const defenderShare = (await defenseIsPaid(prisma, defender.id, now, GOLD_REWARDS.DEFENDER_PAID_PER_DAY))
+      ? GOLD_REWARDS.DEFENDER_REWARD_SHARE
+      : 0
+    const defenderGoldReward = Math.floor((attackerWon ? GOLD_REWARDS.PVP_LOSS_BASE : GOLD_REWARDS.PVP_WIN_BASE) * defenderShare)
+    const defenderXpReward = Math.floor((attackerWon ? XP_REWARDS.PVP_LOSS_XP : XP_REWARDS.PVP_WIN_XP) * defenderShare)
+    // The defender's HP is left alone: they did not play this fight, and an
+    // attack while they were away used to leave them unable to start one.
     const defenderUpdate: Record<string, unknown> = {
-      currentHp: defenderFinalHp,
-      lastHpUpdate: now,
       pvpRating: defenderNewRating,
       pvpCalibrationGames: { increment: 1 },
       currentXp: { increment: defenderXpReward },
@@ -315,7 +323,7 @@ export async function POST(req: NextRequest) {
 
       // Re-check HP gate inside transaction (prevents TOCTOU race where
       // another fight damages the player between pre-check and lock acquisition)
-      const lockedMinHp = Math.ceil(lockedRow.max_hp * 0.3)
+      const lockedMinHp = minFightHp(lockedRow.max_hp)
       if (lockedRow.current_hp < lockedMinHp) {
         throw new Error('NOT_ENOUGH_HP')
       }
@@ -508,7 +516,7 @@ export async function POST(req: NextRequest) {
         passive_points_awarded: levelUpResult?.passivePointsAwarded,
       },
       post_combat_hp: {
-        player: attackerFinalHp,
+        player: attackerRestHp,
         enemy: defenderFinalHp,
       },
       rewards: { gold: goldReward, xp: xpReward },

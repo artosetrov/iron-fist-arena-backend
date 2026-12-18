@@ -61,6 +61,7 @@ const {
     PVP_LOSS_BASE: 10,
     REVENGE_MULTIPLIER: 1.5,
     DEFENDER_REWARD_SHARE: 0.34,
+    DEFENDER_PAID_PER_DAY: 5,
   })),
   mockGetXpRewardsConfig: vi.fn(async () => ({
     PVP_WIN_XP: 20,
@@ -88,6 +89,10 @@ const {
     // (2026-10-14). Null = ticket issued before the snapshot existed.
     pvpBattleTicket: {
       findUnique: vi.fn(async () => ({ attackerStance: null })),
+    },
+    // Defenses the defender was already paid for today (the daily cap).
+    pvpMatch: {
+      count: vi.fn(async () => 0),
     },
     $transaction: vi.fn(),
   },

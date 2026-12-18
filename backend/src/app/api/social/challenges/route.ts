@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { runCombat, initCombatConfig } from '@/lib/game/combat'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { getKFactor } from '@/lib/game/elo'
@@ -515,7 +516,7 @@ async function handleAccept(character: ChallengeActor, body: ChallengeDecisionBo
         pvpWins: true, pvpLosses: true, pvpWinStreak: true, pvpLossStreak: true,
         pvpRating: true, pvpCalibrationGames: true, highestPvpRank: true,
         firstWinToday: true, firstWinDate: true,
-        currentHp: true,
+        currentHp: true, maxHp: true,
         // Premium entitlement (Forever or active subscription) for gold bonus
         user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
       },
@@ -526,7 +527,7 @@ async function handleAccept(character: ChallengeActor, body: ChallengeDecisionBo
         id: true, userId: true, level: true, cha: true,
         pvpWins: true, pvpLosses: true, pvpWinStreak: true, pvpLossStreak: true,
         pvpRating: true, pvpCalibrationGames: true, highestPvpRank: true,
-        currentHp: true,
+        currentHp: true, maxHp: true,
         // Premium entitlement (Forever or active subscription) for gold bonus
         user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
       },
@@ -610,7 +611,7 @@ async function handleAccept(character: ChallengeActor, body: ChallengeDecisionBo
           pvpLossStreak: 0,
           pvpCalibrationGames: { increment: 1 },
           highestPvpRank: Math.max(winner.highestPvpRank, newWinnerRating),
-          currentHp: Math.max(1, winnerFinalHp),
+          currentHp: restHpAfterFight(winnerFinalHp, winner.maxHp),
           currentXp: { increment: winnerXp },
           lastHpUpdate: resolvedAt,
         },
@@ -624,7 +625,7 @@ async function handleAccept(character: ChallengeActor, body: ChallengeDecisionBo
           pvpLossStreak: { increment: 1 },
           pvpWinStreak: 0,
           pvpCalibrationGames: { increment: 1 },
-          currentHp: Math.max(1, loserFinalHp),
+          currentHp: restHpAfterFight(loserFinalHp, loser.maxHp),
           currentXp: { increment: loserXp },
           lastHpUpdate: resolvedAt,
         },

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame, grantRankFrames } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { defenseIsPaid } from '@/lib/game/defender-reward'
+import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { getKFactor } from '@/lib/game/elo'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
@@ -255,6 +257,9 @@ export async function POST(req: NextRequest) {
     const last = choices[choices.length - 1]
     const attackerFinalHp = Math.max(0, last.attacker_hp_after)
     const defenderFinalHp = Math.max(0, last.defender_hp_after)
+    // What the attacker walks away with: never under what the next fight
+    // needs (lib/game/fight-hp.ts). Who won is still read from the real end HP.
+    const attackerRestHp = restHpAfterFight(attackerFinalHp, attacker.maxHp)
 
     // Winner already decided during /strike when match_finished went true
     let attackerWon: boolean
@@ -414,7 +419,7 @@ export async function POST(req: NextRequest) {
     const nextZoneProfile = updateZoneProfile(parseZoneProfile(attacker.zoneProfile), profileRounds)
 
     const baseAttackerUpdate: Record<string, unknown> = {
-      currentHp: attackerFinalHp,
+      currentHp: attackerRestHp,
       lastHpUpdate: now,
       currentXp: { increment: xpReward },
       lastPlayed: now,
@@ -446,11 +451,16 @@ export async function POST(req: NextRequest) {
     }
 
     // Defender side-effects only apply for real PvP opponents. Bots have no DB row.
-    const defenderGoldReward = Math.floor((attackerWon ? GOLD_REWARDS.PVP_LOSS_BASE : GOLD_REWARDS.PVP_WIN_BASE) * GOLD_REWARDS.DEFENDER_REWARD_SHARE)
-    const defenderXpReward   = Math.floor((attackerWon ? XP_REWARDS.PVP_LOSS_XP    : XP_REWARDS.PVP_WIN_XP) * GOLD_REWARDS.DEFENDER_REWARD_SHARE)
+    // The first few defenses of a day pay the defender; after that an attack
+    // mints nothing for them (lib/game/defender-reward.ts).
+    const defenderShare = isPvp && defender && (await defenseIsPaid(prisma, defender.id, now, GOLD_REWARDS.DEFENDER_PAID_PER_DAY))
+      ? GOLD_REWARDS.DEFENDER_REWARD_SHARE
+      : 0
+    const defenderGoldReward = Math.floor((attackerWon ? GOLD_REWARDS.PVP_LOSS_BASE : GOLD_REWARDS.PVP_WIN_BASE) * defenderShare)
+    const defenderXpReward   = Math.floor((attackerWon ? XP_REWARDS.PVP_LOSS_XP    : XP_REWARDS.PVP_WIN_XP) * defenderShare)
+    // The defender's HP is left alone: they did not play this fight, and an
+    // attack while they were away used to leave them unable to start one.
     const defenderUpdate: Record<string, unknown> = {
-      currentHp: defenderFinalHp,
-      lastHpUpdate: now,
       pvpCalibrationGames: { increment: 1 },
       currentXp: { increment: defenderXpReward },
     }
@@ -748,7 +758,7 @@ export async function POST(req: NextRequest) {
       player: {
         id: attacker.id, character_name: attacker.characterName,
         class: attacker.class, origin: attacker.origin, level: attacker.level,
-        max_hp: attacker.maxHp, current_hp: attackerFinalHp, avatar: attacker.avatar,
+        max_hp: attacker.maxHp, current_hp: attackerRestHp, avatar: attacker.avatar,
       },
       enemy: {
         id: defenderProxy.id, character_name: defenderProxy.characterName,
@@ -772,7 +782,9 @@ export async function POST(req: NextRequest) {
         stat_points_awarded: levelUpResult?.statPointsAwarded,
         passive_points_awarded: levelUpResult?.passivePointsAwarded,
       },
-      post_combat_hp: { player: attackerFinalHp, enemy: defenderFinalHp },
+      // The app copies `player` into the hero and checks the next boss fight
+      // against it, so it is the saved value, not the fight's last number.
+      post_combat_hp: { player: attackerRestHp, enemy: defenderFinalHp },
       rewards: { gold: goldReward, xp: xpReward },
       activeEvents: eventMultipliers.activeEvents,
       loot,

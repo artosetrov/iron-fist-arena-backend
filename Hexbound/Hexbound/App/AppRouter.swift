@@ -185,7 +185,12 @@ struct MainRouterView: View {
         @Bindable var state = appState
         NavigationStack(path: $state.mainPath) {
             HubView()
-                .navigationDestination(for: AppRoute.self) { MainRouterView.destination(for: $0) }
+                // Every landing is one analytics event (see AnalyticsService.trackRoute).
+                .onAppear { AnalyticsService.shared.trackRoute("hub") }
+                .navigationDestination(for: AppRoute.self) { route in
+                    MainRouterView.destination(for: route)
+                        .onAppear { AnalyticsService.shared.trackRoute(AnalyticsService.screenName(route)) }
+                }
         }
     }
 

@@ -1,6 +1,10 @@
-• New: Prestige at max level, Refill stamina with gems, abandon a stuck dungeon run
-• New: Report players and messages; Help & Support in Settings
-• Fixed: bot and boss fights now complete correctly; tutorial progress saves
-• Fixed: Big Spender quest updates right after a purchase
-• Economy: levelling rebalanced — reaching level 50 is now achievable
-• Battle Pass seasons roll over automatically
+• Real 3D dice: every duel is thrown onto the table
+• New duel screen: rivals and bosses face you, and every hit lands on a portrait
+• Hero Forge: a new way to create your hero, with origin scenes
+• Gate of Trials: a short guided start, with rewards along the way
+• Arena: swipe through opponents, clearer ranks and rewards
+• Hand-painted health bars, item cards, portrait frames and icons across the game
+• Faster fights and a smaller download
+• Optional reminders when your stamina is full or your mine cart is ready
+• Fixed: quests count wins in dice duels, and a lost fight no longer blocks the next one
+• More reliable purchases and wallet updates

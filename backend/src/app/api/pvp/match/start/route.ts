@@ -4,6 +4,7 @@ import { wearableFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
+import { minFightHp } from '@/lib/game/fight-hp'
 import { isKillSwitchOn } from '@/lib/game/feature-flags'
 import { rateLimit } from '@/lib/rate-limit'
 import { createSeededRng, diceHitProfile, initCombatConfig, type CharacterStats } from '@/lib/game/combat'
@@ -257,7 +258,7 @@ export async function POST(req: NextRequest) {
     // consumed its own resource (staminaless per-floor fights preserve parity
     // with the classic /dungeons/run/:id/fight endpoint).
     const preHp = attacker.currentHp
-    const minHp = Math.ceil(attacker.maxHp * 0.3)
+    const minHp = minFightHp(attacker.maxHp)
     // Rush carries its own HP% between rooms — the character HP gate doesn't apply.
     const isRush = opponentType === 'dungeon_rush'
     if (!isRush && preHp < minHp) {
@@ -360,7 +361,7 @@ export async function POST(req: NextRequest) {
       )
       if (!locked) throw new Error('ATTACKER_NOT_FOUND')
 
-      const lockedMinHp = Math.ceil(locked.max_hp * 0.3)
+      const lockedMinHp = minFightHp(locked.max_hp)
       if (!isRush && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
 
       const lockedSt = await calculateCurrentStamina(

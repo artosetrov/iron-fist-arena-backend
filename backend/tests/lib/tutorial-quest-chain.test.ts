@@ -38,12 +38,18 @@ describe('tutorialQuestsToUnlock', () => {
     expect(ids(2, ['equip_gear', 'win_3_pvp'])).toEqual([])
   })
 
-  it('adds the dungeon quest at level 3', () => {
+  it('adds the dungeon quest at level 3, the mine at 5, the battle pass at 10', () => {
     expect(ids(3, ['equip_gear', 'win_3_pvp'])).toEqual(['first_dungeon'])
+    expect(ids(4, ['equip_gear', 'win_3_pvp', 'first_dungeon'])).toEqual([])
+    expect(ids(5, ['equip_gear', 'win_3_pvp', 'first_dungeon'])).toEqual(['start_mining'])
+    expect(ids(10, ['equip_gear', 'win_3_pvp', 'first_dungeon', 'start_mining'])).toEqual(['explore_endgame'])
   })
 
   it('never adds a quest twice, and never one that is not live', () => {
-    expect(ids(50, ['equip_gear', 'win_3_pvp', 'first_dungeon'])).toEqual([])
+    const all = ['equip_gear', 'win_3_pvp', 'first_dungeon', 'start_mining', 'explore_endgame']
+    expect(ids(50, all)).toEqual([])
+    // "Join a guild" unlocks at 15 and has no guild to join.
+    expect(ids(50, [])).not.toContain('join_guild')
   })
 
   it('returns quests in chain order', () => {
@@ -61,7 +67,9 @@ describe('live tutorial quests', () => {
     equip_gear: ['inventory/equip/route.ts'],
     win_3_pvp: ['pvp/resolve/route.ts', 'pvp/fight/route.ts', 'pvp/revenge/[id]/route.ts'],
     first_dungeon: ['dungeons/fight/route.ts', 'dungeons/run/[id]/fight/route.ts'],
+    start_mining: ['minigames/gold-mine/start/route.ts'],
     try_tavern: ['minigames/shell-game/guess/route.ts'],
+    explore_endgame: ['battle-pass/route.ts'],
   }
 
   it('each one is counted on a route', () => {
