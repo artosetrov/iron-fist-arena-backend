@@ -111,13 +111,12 @@ struct HexboundApp: App {
                 }
             }
 
-            // What flies — coins to and from the wallet, the wallet's answers.
-            // Above the ceremonies and the screens' own modals, never a touch.
-            .overlay { CurrencyFlightOverlay().environment(appState) }
-
-            // The ribbon — above every ceremony, see the note above. It drops
-            // from under the header (it was a card at the bottom until 2026-12-18).
-            .overlay(alignment: .top) { ToastOverlayView().environment(appState) }
+            // Notifications — what flies (coins to and from the wallet, the
+            // wallet's answers) and, over it, the ribbon that drops from under
+            // the header (a card at the bottom until 2026-12-18). Above every
+            // ceremony, see the note above. One overlay for both: this chain is
+            // as long as the type checker will take.
+            .overlay { NotificationLayersView().environment(appState) }
 
             // Blocking — nothing underneath is actionable while these are up
             .overlay { if appState.isLoading { LoadingOverlay() } }

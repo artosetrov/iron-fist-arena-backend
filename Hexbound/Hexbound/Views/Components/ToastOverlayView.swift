@@ -20,3 +20,15 @@ struct ToastOverlayView: View {
         .animation(MotionConstants.ribbonDrop, value: appState.toasts.first?.id)
     }
 }
+
+/// Both notification layers of the app's root, as one overlay: what flies
+/// (`CurrencyFlightOverlay`, the whole screen, never a touch) and the ribbon at
+/// the top over it.
+struct NotificationLayersView: View {
+    var body: some View {
+        ZStack(alignment: .top) {
+            CurrencyFlightOverlay()
+            ToastOverlayView()
+        }
+    }
+}

@@ -565,7 +565,9 @@ If an overlay must stay visible while `appState.currentScreen` changes (loading 
 
 zIndex layers currently in use (keep ordered): Loading 100, LevelUp 120, DailyLogin 150, HeroForge 200, SessionExpired 250.
 
-**Reference root overlays** (`HexboundApp.swift`): `OfflineBanner`, `CurrencyFlightOverlay` (coins in flight), `ToastOverlayView` (the ribbon), `LoadingOverlay`, `LevelUpModalView`, Daily Login popup, `SessionExpiredModalView`, `HeroForgeOverlayView`. All follow this pattern.
+**Reference root overlays** (`HexboundApp.swift`): `OfflineBanner`, `NotificationLayersView` (`CurrencyFlightOverlay`, coins in flight, under `ToastOverlayView`, the ribbon), `LoadingOverlay`, `LevelUpModalView`, Daily Login popup, `SessionExpiredModalView`, `HeroForgeOverlayView`. All follow this pattern.
+
+**The root chain is at the type checker's limit.** One more `.overlay` on `HexboundApp.body` fails the build with "unable to type-check this expression in reasonable time" (CI, 2026-12-18). A new root layer goes inside an existing overlay's view (as `NotificationLayersView` does) or the chain gets split first.
 
 ## UI/UX Design Rules
 
