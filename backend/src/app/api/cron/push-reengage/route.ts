@@ -23,12 +23,20 @@ export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET
   const auth = req.headers.get('authorization')
   if (!secret || auth !== `Bearer ${secret}`) {
+    // Booleans only, never the values: enough to tell "CRON_SECRET is not set
+    // in this environment" from "the caller sent no or a wrong header".
+    console.warn(
+      `cron push-reengage: unauthorized (secretConfigured=${Boolean(secret)}, authHeaderPresent=${Boolean(auth)})`,
+    )
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   try {
     const enabled = await getGameConfig<boolean>(REENGAGE.CONFIG_KEY, false)
-    if (enabled !== true) return NextResponse.json({ enabled: false, sent: 0 })
+    if (enabled !== true) {
+      console.log('cron push-reengage: switched off (push.reengage_enabled is not true)')
+      return NextResponse.json({ enabled: false, sent: 0 })
+    }
 
     const now = new Date()
     const oldest = new Date(now.getTime() - REENGAGE.MAX_INACTIVE_DAYS * 24 * HOUR_MS)
@@ -51,7 +59,10 @@ export async function GET(req: NextRequest) {
       },
       take: MAX_USERS_PER_RUN,
     })
-    if (users.length === 0) return NextResponse.json({ enabled: true, sent: 0, failed: 0, byKind: {} })
+    if (users.length === 0) {
+      console.log('cron push-reengage: no account with an active push token')
+      return NextResponse.json({ enabled: true, sent: 0, failed: 0, byKind: {} })
+    }
 
     const userIds = users.map((u) => u.id)
     const characterIds = users.flatMap((u) => u.characters.map((c) => c.id))
@@ -118,6 +129,11 @@ export async function GET(req: NextRequest) {
       counts[kind] = ids.length
     }
 
+    // One line per run, counts only: the route is otherwise silent, and a
+    // silent cron cannot be told from one that never ran.
+    console.log(
+      `cron push-reengage: accounts=${users.length} picked=${JSON.stringify(counts)} sent=${sent} failed=${failed}`,
+    )
     return NextResponse.json({ enabled: true, sent, failed, byKind: counts })
   } catch (error) {
     console.error('cron push-reengage error:', error)
