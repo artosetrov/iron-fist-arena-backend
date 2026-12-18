@@ -184,7 +184,8 @@ struct ItemDetailSheet: View {
                     itemCard
                         .frame(width: width)
                         .frame(maxHeight: LayoutConstants.itemCardMaxHeight)
-                        .padding(.top, LayoutConstants.spaceMD)
+                        // Room for the crest, which rises up to 23 pt above the card.
+                        .padding(.top, LayoutConstants.spaceLG)
 
                     actionButtons
                         .frame(width: width)

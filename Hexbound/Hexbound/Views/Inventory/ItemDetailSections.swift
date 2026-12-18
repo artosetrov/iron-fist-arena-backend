@@ -429,9 +429,9 @@ extension ItemDetailSheet {
     var compareDeltas: [(key: String, delta: Int)] {
         let new = item.effectiveStats
         let old = comparedItem?.effectiveStats ?? [:]
-        return Self.compareKeys.compactMap { key in
+        return Self.compareKeys.compactMap { key -> (key: String, delta: Int)? in
             guard new[key] != nil || old[key] != nil else { return nil }
-            return (key, (new[key] ?? 0) - (old[key] ?? 0))
+            return (key: key, delta: (new[key] ?? 0) - (old[key] ?? 0))
         }
     }
 
@@ -620,7 +620,6 @@ extension ItemDetailSheet {
     var classLockPanel: some View {
         let hero = playerClass?.displayName ?? "hero"
         let chestHint = onDeposit != nil ? " The shared chest keeps it for your other heroes." : ""
-""
         return ItemModalPanel(accent: DarkFantasyTheme.itemCardLoss.opacity(0.45)) {
             panelLabel("\(classRestrictionName.uppercased()) ONLY", color: DarkFantasyTheme.itemCardLoss)
             Text("Your \(hero) can't wear it.\(chestHint)")
