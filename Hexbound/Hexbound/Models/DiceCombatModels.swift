@@ -102,6 +102,14 @@ struct DicePreviewPair: Decodable, Sendable, Equatable {
     let o: DiceStrikePreview?
 }
 
+/// The die sheet's six-face grid (`face_preview`, server since 2026-12-18):
+/// `a[f]` = your strike if your attack die showed face f, `d[f]` = their strike
+/// if your guard die showed face f. Server math — the client only shows it.
+struct DiceFacePreview: Decodable, Sendable, Equatable {
+    let a: [DiceStrikePreview]
+    let d: [DiceStrikePreview]
+}
+
 struct DiceRules: Decodable, Sendable, Equatable {
     let rerollCost: Int
     let setFaceCost: Int
@@ -135,6 +143,8 @@ struct DiceMatchView: Decodable, Sendable, Equatable {
     let p: DiceSideView
     let o: DiceSideView
     let preview: DicePreviewPair
+    /// Optional: older servers don't send it (the grid then shows zones only).
+    let facePreview: DiceFacePreview?
     let rules: DiceRules
 }
 

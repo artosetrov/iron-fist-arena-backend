@@ -297,6 +297,33 @@ enum DarkFantasyTheme {
     static let diceSplatHot = Color(hex: 0xFF6A4A)        // damage burst on a portrait, centre
     static let diceCritEmber = Color(hex: 0x8A1A08)       // crit burst rim, crit numeral shadow
 
+    // MARK: - Die sheet (tap a die: what it does this round, its six faces; 2026-12-18)
+
+    static let diceSheetAttack = Color(hex: 0xD9573F)     // attack die ring + badge
+    static let diceSheetAttackText = Color(hex: 0xFFB09A) // "ATTACK DIE", the struck zone
+    static let diceSheetGuard = Color(hex: 0x4F7FE0)      // guard die ring + badge, block edge
+    static let diceSheetGuardText = Color(hex: 0xA9C4FF)  // "GUARD DIE", the covered zone
+    static let diceSheetHitTint = Color(hex: 0xE8402A)    // struck zone washed over the figure
+    static let diceSheetGuardTint = Color(hex: 0x4A7FE8)  // covered zone washed over the figure
+    static let diceSheetGuardGlow = Color(hex: 0x8FB4FF)  // its highlight
+    static let diceSheetCritText = Color(hex: 0xFFC29E)   // CRIT verdict + face label
+    static let diceSheetCritEdge = Color(hex: 0xFF8A4A)
+    static let diceSheetCritFill = Color(hex: 0x3B1608)
+    static let diceSheetHitText = Color(hex: 0xFFAAA0)    // HIT / YOU TAKE verdict + face label
+    static let diceSheetHitFill = Color(hex: 0x2C1212)
+    static let diceSheetBlockText = Color(hex: 0xB3CAFF)  // BLOCKED verdict
+    static let diceSheetBlockFill = Color(hex: 0x132036)
+    static let diceSheetSafeText = Color(hex: 0xA5E8B3)   // YOU BLOCK verdict + face label
+    static let diceSheetSafeFill = Color(hex: 0x11281A)
+    static let diceSheetFaceDim = Color(hex: 0x6F7590)    // a face that does nothing
+    static let diceSheetRuneSeal = Color(hex: 0x4B3480)   // rune plaque seal
+    static let diceSheetRuneTop = Color(hex: 0x2C2045)    // rune plaque fill
+    static let diceSheetRuneBottom = Color(hex: 0x1A1730)
+    static let diceSheetRuneEdge = Color(hex: 0x7B5CC4)
+    static let diceSheetRuneText = Color(hex: 0xDCCBFF)
+    static let diceSheetRuneDesc = Color(hex: 0xBCB4D2)
+    static let diceSheetNeed = Color(hex: 0xFF9A7A)       // "NEED 1 MORE"
+
     // MARK: - Dungeon Colors
 
     static let bgDungeonDeep = Color(hex: 0x0C0C18)
@@ -657,6 +684,10 @@ enum DarkFantasyTheme {
     static let diceChipCrit = Font.custom("Oswald-Regular", size: 46)
     static let diceChipTag = Font.custom("Oswald-Regular", size: 16)
     static let diceSeal = Font.custom("Oswald-Regular", size: 16)
+    // Die sheet (2026-12-18)
+    static let diceSheetTitle = Font.custom("Oswald-Regular", size: 24)
+    static let diceSheetAction = Font.custom("Oswald-Regular", size: 22)
+    static let diceSheetVerdict = Font.custom("Oswald-Regular", size: 32)
 
     // Storybook narration (Dungeon Rush "The Descent" tale lines) — system serif italic
     static let tale = Font.system(size: 17, design: .serif).italic()
