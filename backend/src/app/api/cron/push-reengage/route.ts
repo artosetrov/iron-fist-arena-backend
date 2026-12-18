@@ -13,6 +13,14 @@ import {
 const HOUR_MS = 3_600_000
 const MAX_USERS_PER_RUN = 500
 
+/** Env vars the push transport reads (lib/push/send.ts). */
+const PUSH_ENV_NAMES = ['APNS_AUTH_KEY', 'APNS_BUNDLE_ID', 'APNS_ENV', 'APNS_KEY_ID', 'APNS_TEAM_ID', 'NODE_ENV'] as const
+
+/** Which of them are set, as booleans. Names only, never values. */
+function pushEnvStatus(): string {
+  return PUSH_ENV_NAMES.map((name) => `${name}=${Boolean(process.env[name])}`).join(' ')
+}
+
 /**
  * Hourly: one "come back" push for players who have been away about a day.
  * Does nothing until live-config `push.reengage_enabled` is true. The rules
@@ -26,7 +34,7 @@ export async function GET(req: NextRequest) {
     // Booleans only, never the values: enough to tell "CRON_SECRET is not set
     // in this environment" from "the caller sent no or a wrong header".
     console.warn(
-      `cron push-reengage: unauthorized (secretConfigured=${Boolean(secret)}, authHeaderPresent=${Boolean(auth)})`,
+      `cron push-reengage: unauthorized (secretConfigured=${Boolean(secret)}, authHeaderPresent=${Boolean(auth)}) ${pushEnvStatus()}`,
     )
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
@@ -132,7 +140,7 @@ export async function GET(req: NextRequest) {
     // One line per run, counts only: the route is otherwise silent, and a
     // silent cron cannot be told from one that never ran.
     console.log(
-      `cron push-reengage: accounts=${users.length} picked=${JSON.stringify(counts)} sent=${sent} failed=${failed}`,
+      `cron push-reengage: accounts=${users.length} picked=${JSON.stringify(counts)} sent=${sent} failed=${failed} ${pushEnvStatus()}`,
     )
     return NextResponse.json({ enabled: true, sent, failed, byKind: counts })
   } catch (error) {
