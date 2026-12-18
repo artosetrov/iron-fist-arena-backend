@@ -195,7 +195,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | /passives/tree | Yes | Full passive tree |
-| GET | /passives/character | Yes | Unlocked nodes |
+| GET | /passives/character | Yes | Unlocked nodes + free weekly respec state (`free_respec_available`, `next_free_respec_at`, `respec_gem_cost`) |
 | POST | /passives/unlock | Yes | Spend point |
 | POST | /passives/respec | Yes | Reset tree |
 | POST | /passives/connections | Admin | Manage connections |

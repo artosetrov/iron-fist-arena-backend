@@ -331,95 +331,118 @@ struct HeroDetailView: View {
                 .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.bottom, LayoutConstants.spaceSM)
 
-            ScrollView {
-                VStack(spacing: LayoutConstants.spaceMD) {
-                    // ── Tab-specific content ──
-                    switch selectedTab {
-                    case .equipment:
-                        // Hero card only on Inventory tab
-                        IntegratedCharacterCard(
-                            display: char,
-                            equippedItems: equippedItems,
-                            onTapPortrait: { appState.mainPath.append(AppRoute.appearanceEditor) },
-                            onTapSlot: { item in inventoryVM?.selectItem(item) },
-                            onTapEmptySlot: { slot in
-                                // Weapons tab for the weapon slot, Equipment for the rest.
-                                appState.shopInitialTab = slot == "weapon" ? 1 : 2
-                                appState.mainPath.append(AppRoute.shop)
-                            },
-                            portraitInfo: {
-                                CharacterPortraitXPInfo(
-                                    experience: char.experience ?? 0,
-                                    xpNeeded: char.xpNeeded,
-                                    xpPercentage: char.xpPercentage
-                                )
-                            },
-                            footer: {
-                                HPBarView(
-                                    currentHp: char.currentHp,
-                                    maxHp: char.maxHp,
-                                    size: .large,
-                                    label: "HP"
-                                )
-                            }
-                        )
-
-                        // Low HP / no potions — only shows when it matters.
-                        lowResourcesWidget(char)
-
-                        // The bag sits right under the hero. It used to start
-                        // two screens down, below repair, dice and quest cards,
-                        // so a fresh purchase looked lost (QA 2026-12-16).
-                        if let vm = inventoryVM {
-                            inventoryInlineContent(vm)
-                        }
-
-                        // ── Repair Equipment widget ──
-                        repairEquipmentWidget(equippedItems, char: char)
-
-                        // ── Dice widget (dice combat replaced the stance pick) ──
-                        DiceSummaryButton { selectedTab = .dice }
-                            .padding(.horizontal, LayoutConstants.screenPadding)
-
-                        ActiveQuestBanner(questTypes: ["item_upgrade", "consumable_use"])
-                            .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    case .stats:
-                        if let vm = characterVM {
-                            statsTabContent(char, vm: vm)
-                        }
-
-                    case .talents:
-                        if let vm = talentVM {
-                            TalentsTabView(vm: vm)
-                        } else {
-                            Color.clear
-                                .frame(height: 1)
-                                .onAppear {
-                                    talentVM = PassiveTreeViewModel(
-                                        service: PassiveTreeService(appState: appState),
-                                        appState: appState,
-                                        characterId: char.id
+            if selectedTab == .talents {
+                // The talent tree owns the space under the tabs: its own scroll,
+                // a pinned points strip, and a card / APPLY dock that stay on screen.
+                talentsTab(char)
+            } else {
+                ScrollView {
+                    VStack(spacing: LayoutConstants.spaceMD) {
+                        // ── Tab-specific content ──
+                        switch selectedTab {
+                        case .equipment:
+                            // Hero card only on Inventory tab
+                            IntegratedCharacterCard(
+                                display: char,
+                                equippedItems: equippedItems,
+                                onTapPortrait: { appState.mainPath.append(AppRoute.appearanceEditor) },
+                                onTapSlot: { item in inventoryVM?.selectItem(item) },
+                                onTapEmptySlot: { slot in
+                                    // Weapons tab for the weapon slot, Equipment for the rest.
+                                    appState.shopInitialTab = slot == "weapon" ? 1 : 2
+                                    appState.mainPath.append(AppRoute.shop)
+                                },
+                                portraitInfo: {
+                                    CharacterPortraitXPInfo(
+                                        experience: char.experience ?? 0,
+                                        xpNeeded: char.xpNeeded,
+                                        xpPercentage: char.xpPercentage
+                                    )
+                                },
+                                footer: {
+                                    HPBarView(
+                                        currentHp: char.currentHp,
+                                        maxHp: char.maxHp,
+                                        size: .large,
+                                        label: "HP"
                                     )
                                 }
-                        }
+                            )
 
-                    case .dice:
-                        if let vm = diceVM {
-                            DiceTabView(vm: vm, onOpenTalents: { selectedTab = .talents })
-                        } else {
-                            Color.clear
-                                .frame(height: 1)
-                                .onAppear {
-                                    diceVM = DiceTabViewModel(appState: appState, characterId: char.id)
-                                }
+                            // Low HP / no potions — only shows when it matters.
+                            lowResourcesWidget(char)
+
+                            // The bag sits right under the hero. It used to start
+                            // two screens down, below repair, dice and quest cards,
+                            // so a fresh purchase looked lost (QA 2026-12-16).
+                            if let vm = inventoryVM {
+                                inventoryInlineContent(vm)
+                            }
+
+                            // ── Repair Equipment widget ──
+                            repairEquipmentWidget(equippedItems, char: char)
+
+                            // ── Dice widget (dice combat replaced the stance pick) ──
+                            DiceSummaryButton { selectedTab = .dice }
+                                .padding(.horizontal, LayoutConstants.screenPadding)
+
+                            ActiveQuestBanner(questTypes: ["item_upgrade", "consumable_use"])
+                                .padding(.horizontal, LayoutConstants.screenPadding)
+
+                        case .stats:
+                            if let vm = characterVM {
+                                statsTabContent(char, vm: vm)
+                            }
+
+                        case .talents:
+                            EmptyView()   // rendered by talentsTab(_:) outside the ScrollView
+
+                        case .dice:
+                            if let vm = diceVM {
+                                DiceTabView(vm: vm, onOpenTalents: { selectedTab = .talents })
+                            } else {
+                                Color.clear
+                                    .frame(height: 1)
+                                    .onAppear {
+                                        diceVM = DiceTabViewModel(appState: appState, characterId: char.id)
+                                    }
+                            }
                         }
                     }
+                    .padding(.top, LayoutConstants.spaceMD)
+                    .padding(.bottom, LayoutConstants.spaceLG)
                 }
-                .padding(.top, LayoutConstants.spaceMD)
-                .padding(.bottom, LayoutConstants.spaceLG)
+                .animation(.none, value: selectedTab)
             }
-            .animation(.none, value: selectedTab)
+        }
+    }
+
+    // MARK: - Talents tab
+
+    @ViewBuilder
+    func talentsTab(_ char: Character) -> some View {
+        if let vm = talentVM {
+            TalentsTabView(
+                vm: vm,
+                diceRunes: diceVM?.data?.runes ?? [],
+                onOpenDice: { selectedTab = .dice },
+                onForged: { Task { await diceVM?.load() } }
+            )
+            .task(id: char.id) {
+                // The tree shows where each learned rune sits on the dice.
+                if diceVM == nil { diceVM = DiceTabViewModel(appState: appState, characterId: char.id) }
+                if diceVM?.data == nil { await diceVM?.load() }
+            }
+        } else {
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onAppear {
+                    talentVM = PassiveTreeViewModel(
+                        service: PassiveTreeService(appState: appState),
+                        appState: appState,
+                        characterId: char.id
+                    )
+                }
         }
     }
 

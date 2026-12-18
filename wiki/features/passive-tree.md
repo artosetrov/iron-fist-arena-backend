@@ -15,7 +15,8 @@ Players allocate talent points into a node-based passive tree for permanent stat
 
 - **iOS screen:** `Hexbound/Hexbound/Views/Hero/HeroDetailView.swift` → Talents tab
 - **iOS host:** `Hexbound/Hexbound/Views/Hero/Talents/TalentsTabView.swift`
-- **Player action:** Hero screen → Talents tab → tap node → allocate / respec; tap Active Slots → bind skill
+- **Player action:** Hero screen → Talents tab → tap node → LEARN (stages) / STAGE PATH → APPLY; BUILD sheet → reset (free once a week)
+- **2026-12-18 redesign:** forged tree (painted frames, lane banners, veins, path preview) — the tab no longer edits active slots or potions (dice fights don't read them); the active-slot routes stay for old clients
 
 ## Backend
 
@@ -64,17 +65,18 @@ Players allocate talent points into a node-based passive tree for permanent stat
 
 ### Views
 
-- `Hexbound/Hexbound/Views/Hero/Talents/TalentsTabView.swift` — tab host
-- `Hexbound/Hexbound/Views/Hero/Talents/TalentTreeCanvas.swift` — zoom/pan node canvas
-- `Hexbound/Hexbound/Views/Hero/Talents/TalentNodeView.swift` — single node
-- `Hexbound/Hexbound/Views/Hero/Talents/TalentDetailSheet.swift` — tap-node modal
-- `Hexbound/Hexbound/Views/Hero/Talents/TalentsSummaryCard.swift` — top talents summary card with the live active-slot row
-- `Hexbound/Hexbound/Views/Components/ActiveSlotTile.swift` — shared slot primitive reused by Talents and Interactive Combat
-- `Hexbound/Hexbound/Views/Hero/Talents/ActiveSkillPickerSheet.swift` + `ActiveSkillPickerRow.swift` — skill picker
+- `Hexbound/Hexbound/Views/Hero/Talents/TalentsTabView.swift` — tab host (outside the hero ScrollView): points strip, tree scroll, card, staged dock, forged toast, sheets
+- `Hexbound/Hexbound/Views/Hero/Talents/TalentTreeLayout.swift` — node kinds, lanes, positions, links, `TalentStat` value words
+- `Hexbound/Hexbound/Views/Hero/Talents/TalentTreeCanvas.swift` — banners, links (groove / vein / staged / path / chain), nodes
+- `Hexbound/Hexbound/Views/Hero/Talents/TalentNodeView.swift` — single node (painted frame, socket, pips, label, step badge)
+- `Hexbound/Hexbound/Views/Hero/Talents/TalentDetailSheet.swift` — node card bottom panel (+ shared panel pieces, flow layout)
+- `Hexbound/Hexbound/Views/Hero/Talents/TalentBuildSheet.swift` — YOUR BUILD sheet + HOW TALENTS WORK sheet
+- `Hexbound/Hexbound/Views/Hero/Talents/TalentsSummaryCard.swift` — points strip (skill points, BUILD, ?)
+- `Hexbound/Hexbound/Views/Components/ActiveSlotTile.swift` — slot primitive, now only used by Interactive Combat
 
 ### ViewModel
 
-- `Hexbound/Hexbound/Views/Hero/Talents/PassiveTreeViewModel.swift` — tree state, allocation, picker state
+- `Hexbound/Hexbound/Views/Hero/Talents/PassiveTreeViewModel.swift` — tree state, staging, path to a locked node, commit, respec (free weekly)
 
 ### Services
 

@@ -962,3 +962,82 @@ extension DarkFantasyTheme {
     static let heroFaceName = Font.custom("Oswald-Regular", size: 24).weight(.medium)
     static let heroFaceOdds = Font.custom("Oswald-Regular", size: 19).weight(.semibold)
 }
+
+// MARK: - Talent tree (2026-12-18)
+//
+// The forged talent tree (Art's "Talent tree" canvas): painted frames and lane
+// banners over the vault backdrop, glowing veins for learned links. Lane colours
+// match each banner's cloth, lifted so the names pass 4.5:1 on the dark vault.
+extension DarkFantasyTheme {
+    // Lanes — warrior
+    static let talentLaneResilience = Color(hex: 0x9DBFE3)
+    static let talentLaneFaith = Color(hex: 0xEBCB7E)
+    static let talentLaneExecutioner = Color(hex: 0xD3CABC)
+    static let talentLaneBerserker = Color(hex: 0xEC6A55)
+    static let talentLaneCrusader = Color(hex: 0xD9C79A)
+    // Lanes — rogue
+    static let talentLaneAssassin = Color(hex: 0xE07A6F)
+    static let talentLaneDuelist = Color(hex: 0xB9C4CF)
+    static let talentLaneSaboteur = Color(hex: 0xD8B65A)
+    // Lanes — mage
+    static let talentLanePyromancer = Color(hex: 0xF29A52)
+    static let talentLaneArcanist = Color(hex: 0x9FB4F0)
+    static let talentLaneCryomancer = Color(hex: 0xA8DDF5)
+    // Lanes — tank
+    static let talentLaneProtector = Color(hex: 0xE58B6E)
+    static let talentLaneWarden = Color(hex: 0xC9C2AE)
+    static let talentLaneJuggernaut = Color(hex: 0xD9A26B)
+    /// Foundation / no lane.
+    static let talentLaneNeutral = Color(hex: 0xE9DDBE)
+
+    // Links
+    static let talentGroove = Color(hex: 0x2B2219)        // empty channel every link runs in
+    static let talentGrooveEdge = Color(hex: 0x050403)    // its dark rim
+    static let talentChain = Color(hex: 0x6B5840)         // dotted chain to a lesser rune
+    static let talentVein = Color(hex: 0xF2B54A)          // learned: molten vein
+    static let talentVeinCore = Color(hex: 0xFFE9B0)      // the vein's hot core
+    static let talentVeinGlow = Color(hex: 0xFF9A2E)      // glow around a vein
+    static let talentStaged = Color(hex: 0xFFF1C9)        // staged, not applied: running light
+    static let talentPath = Color(hex: 0xE8D7A8)          // path to a locked node
+    static let talentReach = Color(hex: 0xE9B44C)         // next step from what is learned
+
+    // Nodes
+    static let talentSocketTop = Color(hex: 0x221B14)
+    static let talentSocketBottom = Color(hex: 0x050403)
+    static let talentMoltenLight = Color(hex: 0xE9B25C)
+    static let talentMoltenMid = Color(hex: 0xB8621F)
+    static let talentMoltenDeep = Color(hex: 0x5E230A)
+    static let talentMoltenEdge = Color(hex: 0x1F0B04)
+    static let talentStagedDeep = Color(hex: 0xD8B36A)
+    static let talentStagedEdge = Color(hex: 0x3A2A12)
+    static let talentPipOff = Color(hex: 0x231C15)
+    static let talentPipOffEdge = Color(hex: 0x5A4A35)
+    static let talentPipOn = Color(hex: 0xE3A33C)
+    static let talentLabel = Color(hex: 0xD9C9A3)
+    static let talentLabelLit = Color(hex: 0xF6E7C4)
+    static let talentLabelLocked = Color(hex: 0x8A8170)
+
+    // Card, dock and sheets
+    static let talentPanelTop = Color(hex: 0x261C14)
+    static let talentPanelBottom = Color(hex: 0x15100C)
+    static let talentPanelEdge = Color(hex: 0xA08A64)
+    static let talentBlockFill = Color(hex: 0x0B0806)
+    static let talentBlockEdge = Color(hex: 0x4A3C2C)
+    static let talentMuted = Color(hex: 0xC9B48A)
+    static let talentHint = Color(hex: 0xA6977A)
+    static let talentGood = Color(hex: 0x9BD08F)
+    static let talentBad = Color(hex: 0xF08C7A)
+    static let talentFlavor = Color(hex: 0xB8A47E)
+
+    static let talentHudPoints = Font.custom("Oswald-Regular", size: 30)
+    static let talentLabelFont = Font.custom("Oswald-Regular", size: 16)
+    static let talentLaneName = Font.custom("Oswald-Regular", size: 16)
+    static let talentCardTag = Font.custom("Oswald-Regular", size: 16)
+    static let talentCardName = Font.custom("Oswald-Regular", size: 28)
+    static let talentCardValue = Font.custom("Oswald-Regular", size: 34)
+    static let talentCardValueSmall = Font.custom("Oswald-Regular", size: 22)
+    static let talentStepNumber = Font.custom("Oswald-Regular", size: 16)
+    static let talentSheetTitle = Font.custom("Oswald-Regular", size: 28)
+    static let talentToastTitle = Font.custom("Oswald-Regular", size: 22)
+    static let talentFlavorFont = Font.custom("Georgia-Italic", size: 16)
+}
