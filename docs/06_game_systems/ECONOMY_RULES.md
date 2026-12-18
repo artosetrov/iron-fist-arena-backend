@@ -36,6 +36,8 @@ The economy must serve, in order:
 **Allowed:**
 - Gold ↔ Gem conversion in-game (Gold Mine Boost, Gem Pack shop). One-way: gold buys gems, gems buy stamina/scrolls/skips. Conversion rates are intentionally unfavorable for grinders so that whales aren't undercut.
 
+**Shipped (2026-12-18):** the Gem Pack shop is switched off (`GOLD_GEM_PACKS_ENABLED` in `gem-packs.ts`). One large pack a day was up to 3,000 gems a month against the R9.2 budget of 250–320. The catalog and the daily cap stay in code for a small, deliberate return; the Gold Mine boost is unchanged.
+
 ---
 
 ## R3 — Reward scaling matches cost scaling

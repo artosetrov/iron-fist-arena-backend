@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
-import { GEM_PACKS, GEM_PACK_DAILY_PURCHASE_CAP, getGemPack } from '@/lib/game/gem-packs'
+import { GEM_PACKS, GEM_PACK_DAILY_PURCHASE_CAP, GOLD_GEM_PACKS_ENABLED, getGemPack } from '@/lib/game/gem-packs'
 import { currentDailyValue } from '@/lib/game/daily-counter'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
@@ -27,6 +27,15 @@ export async function POST(req: NextRequest) {
 
   if (!(await shopRateLimit(user.id)) || !(await rateLimit(`shop-buy-gems:${user.id}`, 10, 60_000))) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+  }
+
+  // The shop no longer lists gem packs (GOLD_GEM_PACKS_ENABLED). This answers
+  // a client that still shows a cached list, before any wallet is read.
+  if (!GOLD_GEM_PACKS_ENABLED) {
+    return NextResponse.json(
+      { error: 'Gem packs are no longer sold for gold.', code: 'GEM_PACKS_DISABLED' },
+      { status: 410 },
+    )
   }
 
   try {
