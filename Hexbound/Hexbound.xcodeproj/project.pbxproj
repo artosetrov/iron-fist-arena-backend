@@ -298,7 +298,7 @@
 		7B9C1D3E5F7A9B1C3D5E7F8B /* Social.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B9C1D3E5F7A9B1C3D5E7F8C /* Social.swift */; };
 		7C34F34CE92289C3C6C31628 /* combat_miss_4.caf in Resources */ = {isa = PBXBuildFile; fileRef = 95BD4ADC3DB6FF5585115CF7 /* combat_miss_4.caf */; };
 		7C6DB2C84DB9BB54722F72DF /* IntegratedCharacterCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E37329D32F92ED2611F92FB2 /* IntegratedCharacterCard.swift */; };
-		AD287C8A2FB6C1DC3BF3D399 /* HeroFramedPortrait.swift in Sources */ = {isa = PBXBuildFile; fileRef = D44C8C09CAC584D583EE1046 /* HeroFramedPortrait.swift */; };
+		AD287C8A2FB6C1DC3BF3D399 /* HeroDollPortrait.swift in Sources */ = {isa = PBXBuildFile; fileRef = D44C8C09CAC584D583EE1046 /* HeroDollPortrait.swift */; };
 		7E339D4512751A2F0641487A /* gold_mine.caf in Resources */ = {isa = PBXBuildFile; fileRef = E37BC4A280221454D32B1517 /* gold_mine.caf */; };
 		7E48ED0272881566EF3B0F2D /* combat_shield_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7E06CD0596AD36E563E8E620 /* combat_shield_3.caf */; };
 		7F2B29DE95EE00C146B1F70E /* amb_anvil_ambient.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = C5216DBB76B3635BF0402C26 /* amb_anvil_ambient.mp3 */; };
@@ -1123,7 +1123,7 @@
 		E188C114F17088F505906852 /* LeaderboardEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardEntry.swift; sourceTree = "<group>"; };
 		E346B03754B3C185D915074B /* hit_critical_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_critical_2.caf; sourceTree = "<group>"; };
 		E37329D32F92ED2611F92FB2 /* IntegratedCharacterCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegratedCharacterCard.swift; sourceTree = "<group>"; };
-		D44C8C09CAC584D583EE1046 /* HeroFramedPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroFramedPortrait.swift; sourceTree = "<group>"; };
+		D44C8C09CAC584D583EE1046 /* HeroDollPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroDollPortrait.swift; sourceTree = "<group>"; };
 		E37BC4A280221454D32B1517 /* gold_mine.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gold_mine.caf; sourceTree = "<group>"; };
 		E3F5A7B9C1D3E5F7A9B1C3D5 /* ActiveQuestBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveQuestBanner.swift; sourceTree = "<group>"; };
 		E46AD811BEAA64586B3C2E86 /* HexboundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexboundApp.swift; sourceTree = "<group>"; };
@@ -1659,7 +1659,7 @@
 				6FAD6A83C84EAD299CC19411 /* CharacterDisplay.swift */,
 				6C1892A44F2E9F60825C782E /* CharacterPortraitInfo.swift */,
 				E37329D32F92ED2611F92FB2 /* IntegratedCharacterCard.swift */,
-				D44C8C09CAC584D583EE1046 /* HeroFramedPortrait.swift */,
+				D44C8C09CAC584D583EE1046 /* HeroDollPortrait.swift */,
 				B2C3D4E5F60718A9B0C1D2E4 /* OfflineBannerView.swift */,
 				D676FF4D263CD89706EC11CB /* CelebrationBannerView.swift */,
 				82B3E41C6190D8AE925913E0 /* InlineFeedback.swift */,
@@ -2762,7 +2762,7 @@
 				867AD63D2EA83A7C48FDA067 /* CharacterDisplay.swift in Sources */,
 				FEF22085A9926BC6841BD45A /* CharacterPortraitInfo.swift in Sources */,
 				7C6DB2C84DB9BB54722F72DF /* IntegratedCharacterCard.swift in Sources */,
-				AD287C8A2FB6C1DC3BF3D399 /* HeroFramedPortrait.swift in Sources */,
+				AD287C8A2FB6C1DC3BF3D399 /* HeroDollPortrait.swift in Sources */,
 				E33F5024DE17C6563145B8DF /* HexboundApp.swift in Sources */,
 				C1A00001CITY00000001 /* CityBuildingConfig.swift in Sources */,
 				C1A00001CITY00000002 /* CityBuildingLabel.swift in Sources */,

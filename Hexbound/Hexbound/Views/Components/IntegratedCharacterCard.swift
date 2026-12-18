@@ -24,7 +24,7 @@ import SwiftUI
 ///
 /// ## What it draws
 /// - Adaptive grid sized via `GeometryReader` (no hardcoded width from `UIScreen`)
-/// - The portrait cell is `HeroFramedPortrait` (2026-12-18): the hero stands in the
+/// - The portrait cell is `HeroDollPortrait` (2026-12-18): the hero stands in the
 ///   painted frame he wears (`display.portraitFrameKey`, the standard arch when he
 ///   wears none), level on a gold seal, class on an iron stud, name on the iron
 ///   ribbon, the class line, then the `portraitInfo` slot
@@ -142,7 +142,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
     // MARK: - Character Portrait (the hero in the frame he wears)
 
     private func characterPortrait(width: CGFloat, height: CGFloat) -> some View {
-        HeroFramedPortrait(
+        HeroDollPortrait(
             name: display.characterName,
             characterClass: display.characterClass,
             avatar: display.avatar,

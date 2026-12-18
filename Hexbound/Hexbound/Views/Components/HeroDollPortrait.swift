@@ -11,7 +11,7 @@ import SwiftUI
 /// caller's info (XP for your hero, rank and rating for someone else's).
 ///
 /// A null or unknown frame key is the standard wood-and-iron arch.
-struct HeroFramedPortrait<Info: View>: View {
+struct HeroDollPortrait<Info: View>: View {
     let name: String
     let characterClass: CharacterClass
     let avatar: String?

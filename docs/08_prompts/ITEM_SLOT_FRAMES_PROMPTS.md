@@ -5,7 +5,7 @@ Painted item slots (Art, with a screenshot of Hero → Inventory: "кастом 
 ещё показывается прочность предмета и есть состояния его апгрейда").
 
 Canvas (frames, every state on every rarity, the Hero screen, the frame try-on): https://claude.ai/artifact/DiQfTKSUgYUMN5DLGzB5xZ, row 3
-Code: `Views/Inventory/ItemSlotFrame.swift` (the pieces), `Views/Inventory/ItemCardView.swift` (the slot), `Views/Components/HeroFramedPortrait.swift`
+Code: `Views/Inventory/ItemSlotFrame.swift` (the pieces), `Views/Inventory/ItemCardView.swift` (the slot), `Views/Components/HeroDollPortrait.swift`
 (the hero in his frame) · assets: `Assets.xcassets/ItemSlots/` · exporter: `scripts/item_slot_assets.py` → `Theme/ItemSlotMetrics.swift`
 · prompt texts and cutting: `scripts/ui-kit/prompts_items.py`, `item_cut.py`, `collect_item_masters.py`.
 

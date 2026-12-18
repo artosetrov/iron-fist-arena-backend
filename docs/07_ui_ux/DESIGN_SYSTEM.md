@@ -1052,7 +1052,7 @@ RadialGlowBackground(
 `scripts/item_slot_assets.py` → `Assets.xcassets/ItemSlots`, `Theme/ItemSlotMetrics.swift` (руками не править). Промпты и задания:
 `docs/08_prompts/ITEM_SLOT_FRAMES_PROMPTS.md`.
 
-**Герой в рамке.** В центре куклы (`IntegratedCharacterCard`) стоит `HeroFramedPortrait`: герой в той рамке портрета, которую носит
+**Герой в рамке.** В центре куклы (`IntegratedCharacterCard`) стоит `HeroDollPortrait`: герой в той рамке портрета, которую носит
 (`Character.portraitFrame`; без неё — стандартная арка), уровень на золотой печати, класс на круглой заклёпке, имя на железной ленте
 поперёк подножия рамы, под ней класс и слот информации (XP — кованая полоса `ForgedProgressBar`). Чужой профиль пока всегда в
 стандартной арке: сервер отдаёт рамку только вместе с дуэлью.

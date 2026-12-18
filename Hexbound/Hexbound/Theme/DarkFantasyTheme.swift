@@ -350,7 +350,6 @@ enum DarkFantasyTheme {
     static let itemSlotWornInk = Color(hex: 0x2A1B06)         // the E on the gold shield
     static let itemSlotSaleInk = Color(hex: 0xFFF1E6)         // −30% on the crimson tag
     static let itemSlotPriceGold = Color(hex: 0xFFD66B)
-    static let itemSlotPriceGems = Color(hex: 0x8FE3FF)
     static let itemSlotPriceShort = Color(hex: 0xFF7A6E)      // a price the hero can't pay
     static let itemSlotVeil = Color(hex: 0x781016)            // over an item the hero can't wear
     static let itemSlotBarBed = Color(hex: 0x0A0A0E)          // the durability bar's trough
