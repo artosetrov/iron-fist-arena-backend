@@ -60,12 +60,41 @@ final class DiceBattleViewModel {
         var stage: Stage
     }
 
-    /// The damage burst on a portrait when a strike lands.
+    /// What lands on a portrait (`DiceImpactView` plays it): a blow with its number,
+    /// a blocked blow, a status taking hold, a tick of lasting damage.
     struct Splat: Equatable, Identifiable {
+        enum Kind: Equatable {
+            /// A strike that went through: burst, shards, the number.
+            case hit
+            /// A strike the shield took: sparks, a ring, dust and stone — no blood, no number.
+            case blocked
+            /// A status taking hold (frozen, stunned): the element's burst, no number.
+            case status
+            /// Poison, fire or a bleed taking its due at the top of a round.
+            case tick
+        }
         let id = UUID()
         let side: DuelSide
         let damage: Int
         let crit: Bool
+        var element: DiceStrikeElement = .blood
+        var kind: Kind = .hit
+        /// When it landed: the effect is drawn from the clock.
+        let started = Date()
+        /// The shards' courses come from this, so a redraw never reshuffles them.
+        let seed = UInt64.random(in: 1...UInt64.max)
+    }
+
+    /// What a blow leaves on a portrait until the fight is over.
+    struct StrikeMark: Equatable, Identifiable {
+        let id = UUID()
+        let element: DiceStrikeElement
+        /// A crit also cracks the portrait.
+        let cracked: Bool
+        /// Where, from the portrait's centre, in portrait widths.
+        let offset: CGSize
+        /// The crack's turn, in degrees.
+        let turn: Double
     }
 
     struct Banner: Equatable, Identifiable {
@@ -140,7 +169,12 @@ final class DiceBattleViewModel {
     var damagePopups: [DamagePopup] = []
     /// Duel on the full 3D table: strikes fly into the portraits.
     var strikeShield: StrikeShield?
-    var splat: Splat?
+    /// What is landing on the portraits right now (each drops itself when it is over).
+    var splats: [Splat] = []
+    /// What the blows have left on each portrait: the last three marks.
+    var strikeMarks: [DuelSide: [StrikeMark]] = [:]
+    /// How many marks each portrait has taken (they alternate sides).
+    @ObservationIgnored private var markCounts: [DuelSide: Int] = [:]
     /// Bumped on a hit — that portrait shakes.
     var portraitShakes: [DuelSide: Int] = [:]
     /// Portrait frames in window coordinates, published by the duel layout. Empty
@@ -668,7 +702,7 @@ final class DiceBattleViewModel {
 
     private func play(_ events: [DiceEvent]) async {
         let sm = reduceMotion ? 0.35 : 1.0
-        for e in events {
+        for (index, e) in events.enumerated() {
             if Task.isCancelled { return }
             switch e.t {
             case "act":
@@ -697,6 +731,8 @@ final class DiceBattleViewModel {
             case "dot":
                 let onPlayer = e.side == "p"
                 popup(text: "−\(e.dmg ?? 0) \(Self.dotName(e.kind))", color: DarkFantasyTheme.danger, crit: false, onEnemy: !onPlayer)
+                land(Splat(side: onPlayer ? .player : .enemy, damage: 0, crit: false,
+                           element: DiceStrikeElement(effect: e.kind), kind: .tick))
                 SFXManager.shared.play(.combatPoison)
                 syncHp(e.hp)
                 try? await Task.sleep(for: .seconds(0.55 * sm))
@@ -713,7 +749,7 @@ final class DiceBattleViewModel {
 
             case "strike":
                 if e.from == "p", e.out == "crit" { playerLandedCrit = true }
-                await animateStrike(e, sm: sm)
+                await animateStrike(e, element: Self.strikeElement(at: index, in: events), sm: sm)
 
             case "rune":
                 await animateRune(e, sm: sm)
@@ -725,7 +761,62 @@ final class DiceBattleViewModel {
         activeLane = nil
     }
 
-    private func animateStrike(_ e: DiceEvent, sm: Double) async {
+    /// A blow takes the element of the rune it sets off. The rune's own event follows
+    /// the strike (the attacker's die, `bleed` / `poison` / `burn` / `stun`), so the
+    /// strike looks ahead for it; a blow that sets off nothing draws blood.
+    static func strikeElement(at index: Int, in events: [DiceEvent]) -> DiceStrikeElement {
+        guard events.indices.contains(index) else { return .blood }
+        let strike = events[index]
+        for next in events.dropFirst(index + 1) {
+            if next.t == "strike" || next.t == "act" { break }
+            guard next.t == "rune", next.side == strike.from, next.die == "a" else { continue }
+            switch next.fx {
+            case "bleed", "poison", "burn", "stun":
+                return DiceStrikeElement(effect: next.fx)
+            default:
+                continue
+            }
+        }
+        return .blood
+    }
+
+    /// Something lands on a portrait; it drops itself when its effect is over.
+    private func land(_ splat: Splat) {
+        guard portraitFrames[splat.side] != nil else { return }   // no duel portraits (boss fights, 2D lanes)
+        splats.append(splat)
+        let id = splat.id
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(MotionConstants.strikeImpactLife))
+            self?.splats.removeAll { $0.id == id }
+        }
+    }
+
+    /// The blow leaves its mark on the portrait: the last three stay, and one crack.
+    /// Marks sit at the portrait's sides, left and right in turn, above the name —
+    /// the face stays clear.
+    private func leaveMark(on side: DuelSide, element: DiceStrikeElement, crit: Bool) {
+        var marks = strikeMarks[side] ?? []
+        let alreadyCracked = marks.contains { $0.cracked }
+        markCounts[side, default: 0] += 1
+        let leftSide = (markCounts[side] ?? 0).isMultiple(of: 2)
+        marks.append(StrikeMark(
+            element: element,
+            cracked: crit && !alreadyCracked,
+            offset: CGSize(width: (leftSide ? -1 : 1) * Double.random(in: 0.3...0.42),
+                           height: Double.random(in: -0.3...0.08)),
+            turn: Double.random(in: -25...25)
+        ))
+        if marks.count > 3 {
+            // keep the crack when its mark goes
+            let dropped = marks.removeFirst()
+            if dropped.cracked, let first = marks.first {
+                marks[0] = StrikeMark(element: first.element, cracked: true, offset: first.offset, turn: dropped.turn)
+            }
+        }
+        strikeMarks[side] = marks
+    }
+
+    private func animateStrike(_ e: DiceEvent, element: DiceStrikeElement, sm: Double) async {
         let mine = e.from == "p"
         let slot: Slot = mine ? .pa : (e.die == "a2" ? .oa2 : .oa)
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
@@ -748,7 +839,7 @@ final class DiceBattleViewModel {
             .compactMap { $0 }.joined(separator: " · ")
 
         if let table, slot != .oa2, let portrait = portraitFrames[mine ? .enemy : .player] {
-            await flyStrike(e, table: table, slot: slot, mine: mine, portrait: portrait, detail: detail, sm: sm)
+            await flyStrike(e, element: element, table: table, slot: slot, mine: mine, portrait: portrait, detail: detail, sm: sm)
             return
         }
 
@@ -821,7 +912,7 @@ final class DiceBattleViewModel {
     /// the board into it — it rings off the shield on a block and smashes through
     /// otherwise — then both dice hop home. Same server outcome, same VFX and sounds
     /// as the lunge; the damage shows as a burst on the portrait.
-    private func flyStrike(_ e: DiceEvent, table: DiceTableScene, slot: Slot, mine: Bool,
+    private func flyStrike(_ e: DiceEvent, element: DiceStrikeElement, table: DiceTableScene, slot: Slot, mine: Bool,
                            portrait: CGRect, detail: String, sm: Double) async {
         let defender: DuelSide = mine ? .enemy : .player
         let out = e.out ?? "hit"
@@ -832,7 +923,6 @@ final class DiceBattleViewModel {
         let target = CGPoint(x: portrait.midX,
                              y: portrait.midY + (defender == .enemy ? 0.3 : -0.3) * portrait.height)
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
-        let attackerPos = mine ? playerAvatarPos : enemyAvatarPos
         lunging = slot
 
         // 1. Guard die → shield.
@@ -855,12 +945,19 @@ final class DiceBattleViewModel {
             strikeShield?.stage = .clang
             vfxManager.trigger(.block, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatBlock)
+            // sparks, a ring, dust and stone off the shield — the bar does not move
+            land(Splat(side: defender, damage: 0, crit: false, kind: .blocked))
+            table.shake(MotionConstants.strikeKickBlocked)
             popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
             setChip(mine, Chip(text: "BLOCKED", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
             HapticManager.light()
         default:
             let crit = out == "crit"
             strikeShield?.stage = .broken
+            // The blow lands: the streak of the swing is on the portrait and
+            // everything holds for a moment (the hit-stop) before it bursts.
+            land(Splat(side: defender, damage: dmg, crit: crit, element: element))
+            try? await Task.sleep(for: .seconds((crit ? MotionConstants.strikeHitStopCrit : MotionConstants.strikeHitStop) * sm))
             let log = CombatLog(
                 attackerId: mine ? attackerCharacterId : defenderCharacterId,
                 action: nil, targetZone: e.zone?.rawValue, defendZone: e.guardZone?.rawValue,
@@ -870,25 +967,21 @@ final class DiceBattleViewModel {
             let vfx = VFXEffectType.from(log)
             vfxManager.trigger(vfx, at: defenderPos, speed: sm)
             SFXManager.shared.play(SFX.from(vfxType: vfx))
-            if let fx = CombatFXAssetMap.fxForTurn(log, isPlayerAttacking: mine) {
-                fxImageManager.trigger(fx, defenderPos: defenderPos, attackerPos: attackerPos, speed: sm)
-            }
+            // The painted burst on the portrait (`DiceImpactView`) is the picture of
+            // the hit here; the classic screens' image effect would only sit on top of it.
             withAnimation(.easeInOut(duration: 0.1)) { if mine { enemyFlash = true } else { playerFlash = true } }
             portraitShakes[defender, default: 0] += 1
             table.bloodSpray(at: target, crit: crit)
-            splat = Splat(side: defender, damage: dmg, crit: crit)
-            let shown = splat?.id
-            Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .seconds(1.4))
-                if self?.splat?.id == shown { self?.splat = nil }
-            }
+            leaveMark(on: defender, element: element, crit: crit)
             if let heal = e.heal, heal > 0 {
                 popup(text: "+\(heal)", color: DarkFantasyTheme.success, crit: false, onEnemy: !mine)
             }
             let name = crit ? "CRIT" : out == "pierce" ? "PIERCE" : "HIT"
             setChip(mine, Chip(text: "\(name) −\(dmg)", detail: detail.isEmpty ? nil : detail,
                                style: crit ? .crit : out == "pierce" ? .pierce : .hit, big: true))
-            if crit { table.shake(); HapticManager.heavy() } else { HapticManager.medium() }
+            // the table jerks with every blow that goes through, twice as hard on a crit
+            table.shake(crit ? MotionConstants.strikeKickCrit : MotionConstants.strikeKick)
+            if crit { HapticManager.heavy() } else { HapticManager.medium() }
             if mine { stats.dealt += dmg } else { stats.taken += dmg }
         }
         syncHp(e.hp)
@@ -928,9 +1021,11 @@ final class DiceBattleViewModel {
             SFXManager.shared.play(.combatPoison)
         case "stun":
             popup(text: "Stun!", color: DarkFantasyTheme.gold, crit: false, onEnemy: mine)
+            land(Splat(side: mine ? .enemy : .player, damage: 0, crit: false, element: .bolt, kind: .status))
             SFXManager.shared.play(.combatSpecial)
         case "freeze":
             popup(text: "Frozen", color: DarkFantasyTheme.cyan, crit: false, onEnemy: mine)
+            land(Splat(side: mine ? .enemy : .player, damage: 0, crit: false, element: .ice, kind: .status))
             SFXManager.shared.play(.combatShield)
         case "taunt":
             popup(text: "Taunted", color: DarkFantasyTheme.gold, crit: false, onEnemy: mine)

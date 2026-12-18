@@ -18,6 +18,8 @@ Every piece is cut from a sheet that already exists:
 | `Herald/herald-mark-check` | the kit's gold check (`ctl-A-check`, `scripts/ui-kit/cut_A.py`) | `scripts/herald_assets.py` |
 | `Herald/herald-need-tag` | the item slots' crimson swallowtail (`tag-sale`, `scripts/ui-kit/item_cut.py`), mirrored: rivet left, notch right | `scripts/herald_assets.py` |
 | `FX/fx-dust-1…3`, `fx-ring`, `fx-sparks`, `fx-chip-1…4` | the shared effect sheet, job `4136f9cd-5d34-4f4f-b918-c0df0dd07763` (`scripts/ui-kit/fx_cut.py`) | `scripts/fx_assets.py --only impact` |
+| `FX/fx-slash`, `fx-crack-great` (the duel) | the same shared sheet | `scripts/fx_assets.py --only strike` |
+| `FX/fx-<blood\|fire\|ice\|poison\|bolt>-burst`, `-great`, `-mark`, `-bit-1…6` (the duel) | the five element sheets, jobs in `UI_KIT_PROMPTS.md` | `scripts/fx_assets.py --only <element>` |
 | flying coin, gem | `rush2-fx-coin` (the Descent's coin), `icon-gems` | already in the catalogue |
 | medallion | the kit's round stud `fk-icon-round`; marks: `hud-quests`, `hud-gift`, `icon-wins`, `icon-fortune-x3`, `reward-level-up`, `fk-mark-cross` | already in the catalogue |
 
@@ -30,8 +32,10 @@ Every piece is cut from a sheet that already exists:
    where the flat plate ends, how wide a tail is, how far the curls under the plate's ends reach — and the tag's ends, and writes them
    to `Theme/HeraldMetrics.swift` (never edit it by hand). Measured: plate 43.9 of 60 pt (its iron face is 5.3…38.3 pt), tails 37.8 pt,
    caps 67 pt.
-3. Effect pieces: `python3 scripts/fx_assets.py <fx_cut.py's out folder> --only impact` → `Assets.xcassets/FX`. A piece is exported at
-   the largest size the game draws it; the elements' bursts, shards and marks join the same folder with the duel's effects.
+3. Effect pieces: `python3 scripts/fx_assets.py <fx_cut.py's out folder>` → `Assets.xcassets/FX` (56 imagesets, about 3.2 MB of PNG;
+   `--only <group>` for one group). A piece is exported at the largest size the game draws it; the two largest sprites (a burst,
+   a crit's burst) a little under that, to keep the bundle small. How the duel plays them: `docs/06_game_systems/DICE_3D_THROW.md`,
+   *Painted impact*.
 
 ## What code adds
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Painted effect pieces (2026-12-18) into Assets.xcassets/FX: dust, the shock ring, sparks, stone chips —
-and, with the duel's effects, the elements' bursts, shards and marks.
+Painted effect pieces (2026-12-18) into Assets.xcassets/FX: dust, the shock ring, sparks, stone chips,
+the swing's streak, the crack of a crit, and the five elements of a blow (blood, fire, ice, poison,
+lightning), each with a burst, a great burst, six shards and the mark it leaves.
 
 Input: the folder scripts/ui-kit/fx_cut.py writes (`fx-<name>.png`, alpha PNGs cut from the six effect sheets;
 docs/08_prompts/UI_KIT_PROMPTS.md lists the Higgsfield jobs).
@@ -25,7 +26,15 @@ except ImportError:
     imagequant = None
     print("note: imagequant is not installed — writing unquantised PNGs", file=sys.stderr)
 
-# group -> { piece: the longer side in points }
+def element(name):
+    """An element's set: the burst, the great burst of a crit, the mark it leaves, six shards."""
+    return {f"fx-{name}-burst": 184, f"fx-{name}-great": 224, f"fx-{name}-mark": 96,
+            **{f"fx-{name}-bit-{i}": 30 for i in range(1, 7)}}
+
+
+# group -> { piece: the longer side in points } — the largest the game draws it
+# (a duel portrait is at most 141 pt wide; a burst is drawn up to 1.38 of that and a crit's up to
+# 1.78 — the two largest sprites are exported a little under that to keep the bundle small)
 GROUPS = {
     # what lands with a thud: a sold item, a seal, a blocked blow
     "impact": {
@@ -33,6 +42,14 @@ GROUPS = {
         "fx-ring": 200, "fx-sparks": 240,
         "fx-chip-1": 28, "fx-chip-2": 28, "fx-chip-3": 28, "fx-chip-4": 28,
     },
+    # a blow in the duel: the streak of the swing, the crack a crit leaves on the frame
+    "strike": {"fx-slash": 150, "fx-crack-great": 160},
+    # the five elements of a blow (the duel's states: bleed, burn, freeze, poison, stun)
+    "blood": element("blood"),
+    "fire": element("fire"),
+    "ice": element("ice"),
+    "poison": element("poison"),
+    "bolt": element("bolt"),
 }
 total = {"files": 0, "bytes": 0}
 

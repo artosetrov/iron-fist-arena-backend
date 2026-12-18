@@ -363,6 +363,18 @@ enum DarkFantasyTheme {
     static let heraldSubInk = Color(hex: 0xC9C2AE)            // its second line
     static let walletGainInk = Color(hex: 0x8CF09A)           // "+75" beside the wallet
 
+    // MARK: - Duel strike effects (the light a status throws on a portrait; 2026-12-18)
+
+    static let fxTintFire = Color(hex: 0xFF8C1E)              // burning
+    static let fxTintFireDeep = Color(hex: 0xFF500A)
+    static let fxTintIce = Color(hex: 0x96D2FF)               // frozen, top
+    static let fxTintIceDeep = Color(hex: 0x3C7DEB)           // frozen, bottom
+    static let fxTintPoison = Color(hex: 0x78DC3C)            // poisoned
+    static let fxTintPoisonDeep = Color(hex: 0x3CA014)
+    static let fxTintBolt = Color(hex: 0xFFFFDC)              // stunned
+    static let fxTintBoltDeep = Color(hex: 0xFFF08C)
+    static let fxTintBlood = Color(hex: 0xC81E1E)             // bleeding
+
     // MARK: - Dungeon Colors
 
     static let bgDungeonDeep = Color(hex: 0x0C0C18)

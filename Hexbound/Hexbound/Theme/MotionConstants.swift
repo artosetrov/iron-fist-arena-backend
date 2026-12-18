@@ -240,3 +240,36 @@ extension MotionConstants {
     /// One pass of the light over a ribbon that has just dropped.
     static let ribbonGlint: Double = 0.8
 }
+
+// MARK: - Duel strike (2026-12-18): one blow, always in this order
+extension MotionConstants {
+    /// The blow lands and everything holds: this is where its weight comes from.
+    static let strikeHitStop: Double = 0.06
+    static let strikeHitStopCrit: Double = 0.09
+    /// The streak of the swing fades this fast once the hold is over.
+    static let strikeSlashFade: Double = 0.10
+    /// The element's burst springs open, settles, then thins out.
+    static let strikeBurstIn: Double = 0.16
+    static let strikeBurstSettle: Double = 0.40
+    static let strikeBurstLife: Double = 0.72
+    /// White sparks over the burst.
+    static let strikeSparksLife: Double = 0.24
+    /// The shock ring and the dust of a crit or a block.
+    static let strikeRingLife: Double = 0.58
+    static let strikeDustLife: Double = 0.65
+    /// Shards fly out fast, then fall with weight.
+    static let strikeShardOut: Double = 0.37
+    static let strikeShardFall: Double = 0.52
+    /// The number comes last, stays readable, then floats off.
+    static let strikeNumberIn: Double = 0.12
+    static let strikeNumberHold: Double = 1.0
+    static let strikeNumberOut: Double = 0.4
+    /// When the whole effect is over and can be dropped.
+    static let strikeImpactLife: Double = 1.5
+    /// How hard the table jerks: a hit, a crit, a blocked blow.
+    static let strikeKick: Float = 0.22
+    static let strikeKickCrit: Float = 0.45
+    static let strikeKickBlocked: Float = 0.16
+    /// One breath of the light a lasting status throws on a portrait.
+    static let statusTintPulse: Double = 1.6
+}

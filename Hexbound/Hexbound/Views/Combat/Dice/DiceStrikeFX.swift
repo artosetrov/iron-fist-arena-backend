@@ -4,9 +4,10 @@
 //
 //  The dice duel in the Hearthstone layout (prototype H1, Art 2026-12-11/14):
 //  the arched portrait frame, the guard die turned into a shield over its
-//  owner's portrait, the damage burst when a strike lands, the throw cue
-//  (gold chevrons with a light wave running up) and the AUTO icon. All code —
-//  no baked text or glow; colours from the DarkFantasyTheme dice tokens.
+//  owner's portrait, the throw cue (gold chevrons with a light wave running up)
+//  and the AUTO icon — all code, colours from the DarkFantasyTheme dice tokens.
+//  What a blow looks like when it lands (the painted bursts, shards and marks,
+//  2026-12-18) is in DiceImpactFX.swift.
 //
 
 import SwiftUI
@@ -48,7 +49,9 @@ struct DicePortraitArchShape: InsettableShape {
 
 // MARK: - Strike effects over a portrait
 
-/// The shield and the damage burst for one side, centred on its portrait.
+/// Everything the fight draws over one side's portrait, bottom to top: the light
+/// of a lasting status, the marks blows have left, the guard shield, and what is
+/// landing right now.
 struct DiceStrikeFXOverlay: View {
     let vm: DiceBattleViewModel
     let side: DuelSide
@@ -57,13 +60,15 @@ struct DiceStrikeFXOverlay: View {
 
     var body: some View {
         ZStack {
+            DiceStatusTintView(state: side == .player ? vm.match?.p : vm.match?.o)
+            DiceStrikeMarksView(marks: vm.strikeMarks[side] ?? [], width: width)
             if let shield = vm.strikeShield, shield.side == side {
                 DiceShieldFXView(shield: shield, width: width * 0.66)
                     .id(shield.id)
             }
-            if let splat = vm.splat, splat.side == side {
-                DiceSplatView(splat: splat)
-                    .id(splat.id)
+            ForEach(vm.splats.filter { $0.side == side }) { splat in
+                // your die flies up into their portrait, theirs down into yours
+                DiceImpactView(splat: splat, width: width, fromBelow: side == .enemy)
             }
         }
         .allowsHitTesting(false)
@@ -112,71 +117,8 @@ struct DiceShieldFXView: View {
     }
 }
 
-/// "−47" on a starburst; a crit is bigger, gold and says so.
-struct DiceSplatView: View {
-    let splat: DiceBattleViewModel.Splat
-
-    @State private var stage = 0   // 0 hidden · 1 shown · 2 floating off
-
-    var body: some View {
-        let size: CGFloat = splat.crit ? 128 : 96
-        VStack(spacing: 0) {
-            if splat.crit {
-                Text("CRIT")
-                    .font(DarkFantasyTheme.diceChipKeyword)
-                    .tracking(2.5)
-                    .foregroundStyle(DarkFantasyTheme.diceForgeGoldLight)
-            }
-            Text("−\(splat.damage)")
-                .font(splat.crit ? DarkFantasyTheme.diceChipCrit : DarkFantasyTheme.diceChipValue)
-                .monospacedDigit()
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .shadow(color: splat.crit ? DiceFXColors.critEmber : DiceFXColors.bloodDeep, radius: 0, y: 3)
-                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 6)
-        }
-        .frame(width: size, height: size)
-        .background {
-            DiceStarburstShape()
-                .fill(RadialGradient(colors: splat.crit
-                                     ? [DarkFantasyTheme.diceForgeGoldLight, DarkFantasyTheme.diceNumberHot, DiceFXColors.critEmber]
-                                     : [DiceFXColors.bloodBright, DarkFantasyTheme.danger, DiceFXColors.bloodDeep],
-                                     center: .center, startRadius: 2, endRadius: size * 0.55))
-                .shadow(color: splat.crit ? DarkFantasyTheme.diceNumberHot.opacity(0.8) : .clear, radius: 16)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4, y: 4)
-        }
-        .offset(y: stage == 0 ? 12 : (stage == 1 ? 0 : -28))
-        .opacity(stage == 1 ? 1 : 0)
-        .task {
-            withAnimation(.spring(response: 0.2, dampingFraction: 0.5)) { stage = 1 }
-            try? await Task.sleep(for: .seconds(0.9))
-            withAnimation(.easeIn(duration: 0.4)) { stage = 2 }
-        }
-    }
-}
-
-/// An 18-point burst (the prototype's splat outline, in unit coordinates).
-struct DiceStarburstShape: Shape {
-    private static let xs: [CGFloat] = [0.50, 0.59, 0.82, 0.74, 1.00, 0.78, 0.96, 0.70, 0.64,
-                                        0.50, 0.36, 0.30, 0.04, 0.22, 0.00, 0.26, 0.18, 0.41]
-    private static let ys: [CGFloat] = [0.00, 0.22, 0.08, 0.32, 0.38, 0.52, 0.74, 0.70, 0.96,
-                                        0.78, 0.96, 0.70, 0.74, 0.52, 0.38, 0.32, 0.08, 0.22]
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let corners = zip(Self.xs, Self.ys).map { x, y in
-            CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
-        }
-        p.addLines(corners)
-        p.closeSubpath()
-        return p
-    }
-}
-
-/// Splat and shield shades, named for what they do here.
+/// Shield shades, named for what they do here.
 private enum DiceFXColors {
-    static let bloodBright = DarkFantasyTheme.diceSplatHot
-    static let bloodDeep = DarkFantasyTheme.diceStrikeBottom
-    static let critEmber = DarkFantasyTheme.diceCritEmber
     static let shieldDeep = DarkFantasyTheme.diceGuardBottom
 }
 

@@ -5,7 +5,7 @@
 ## Painted kit «Плита» first (CRITICAL)
 
 Since 2026-12-18 interface chrome is **painted** (Art: "every interface element custom and painted, not only buttons"): the «Плита» kit — `Theme/ForgedKit.swift`, `Views/Components/ForgedSeal.swift`, `Assets.xcassets/ForgedKit` (see *Forged kit* under UI Components). Buttons, tabs, modal and card panels, dividers, progress bars, switches and the loader are kit pieces. Do not hand-roll a new button, panel or bar from shapes.
-Other painted families (Art's sign-off each): reward card frames, item card frames, item slots (`Assets.xcassets/ItemSlots`, see *ItemCardView*), portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`), the notification ribbon and its pieces (`Assets.xcassets/Herald`, see *Notifications*).
+Other painted families (Art's sign-off each): reward card frames, item card frames, item slots (`Assets.xcassets/ItemSlots`, see *ItemCardView*), portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`), the notification ribbon and its pieces (`Assets.xcassets/Herald`, see *Notifications*), the effects of a blow (`Assets.xcassets/FX`, see *Duel strike effects*).
 
 ## Ornamental Design System
 
@@ -274,6 +274,15 @@ The painted interface kit (2026-12-18, Art's pick A of the UI kit canvas): slabs
 - **Switch** — `.toggleStyle(.forged)`. **Tabs** — `TabSwitcher`: a gold plate sliding in the outline trough.
 - **Loader** — `ForgedSeal(size:)`: the gear ticks behind the hex frame, the dial turns like a lock, the stone breathes light, the rivets run. No scale. `HexPulseLoader` wraps it at the old sizes; Reduce Motion stops the turning.
 - **Art and geometry** — masters → `python3 scripts/ui_kit_assets.py <masters>` writes `Assets.xcassets/ForgedKit` and `Theme/ForgedKitMetrics.swift` (never edit by hand). A family joins `FAMILIES` in that script when code starts to draw it. Prompts, jobs and the cutting pipeline: `docs/08_prompts/UI_KIT_PROMPTS.md`, `scripts/ui-kit/`.
+
+### Duel strike effects
+What a blow looks like when it lands on a duel portrait is painted (2026-12-18, Art: "not only blood but ice or fire … the force of the blow"): `Views/Combat/Dice/DiceImpactFX.swift`, sprites in `Assets.xcassets/FX`.
+- **One order, always**: the swing's streak → hit-stop (60 ms, 90 on a crit) → the element's burst with white sparks (ring and dust on a crit or a block) → the portrait shakes, the table jerks → shards fly out and fall → a mark stays → the number comes last. `DiceImpactView` plays it from the clock; `flyStrike` sleeps through the hit-stop.
+- **Element** (`DiceStrikeElement`: blood, fire, ice, poison, bolt) follows the duel's own states — `DiceBattleViewModel.strikeElement(at:in:)` looks ahead to the rune event the strike sets off. Never pick an element in the view.
+- **To show something on a portrait**: `land(Splat(side:damage:crit:element:kind:))` in the view model — `.hit`, `.blocked`, `.status` (frozen, stunned), `.tick` (lasting damage). Do not draw a new burst from shapes.
+- **Marks** (`vm.strikeMarks`, the last three per side, one crack) sit at the portrait's sides, cut to its arch — keep the face and the name clear.
+- **A lasting status lights the portrait** (`DiceStatusTintView`, from `vm.match?.p / .o`). The HP bar already shows the same status on its rails; this is the portrait's share.
+- Timings: `MotionConstants`, *Duel strike*. New or regenerated sprites: `python3 scripts/fx_assets.py <cut pieces>`. Full description: `docs/06_game_systems/DICE_3D_THROW.md`, *Painted impact*.
 
 ### Forged HP bars
 Every HP bar is painted (2026-12-18, Art: "custom, not AI-looking, all states"): `ForgedHPBar` in `Views/Components/HPBarView.swift`; `HPBarView` keeps the old call sites (`.compact` → the slim bar + number beside it, `.widget` / `.large` → the hero bar).
