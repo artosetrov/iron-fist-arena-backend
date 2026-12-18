@@ -192,6 +192,21 @@ struct HexboundApp: App {
             .onOpenURL { url in
                 _ = GoogleSignInHelper.handle(url)
             }
+            // The game's own question before the system permission alert.
+            // A plain alert for now: the wording and the two-step flow are
+            // what matters, the painted version can replace it.
+            .alert(
+                "Want a heads-up?",
+                isPresented: Binding(
+                    get: { pushService.isSoftPromptPresented },
+                    set: { shown in if !shown { pushService.declineSoftPrompt() } }
+                )
+            ) {
+                Button("Notify me") { Task { await pushService.acceptSoftPrompt() } }
+                Button("Not now", role: .cancel) { pushService.declineSoftPrompt() }
+            } message: {
+                Text("We'll tell you when your stamina is full and your mine cart is ready.")
+            }
             .onChange(of: scenePhase) { _, phase in
                 // Don't lose buffered analytics when the app is suspended.
                 if phase == .background || phase == .inactive {
