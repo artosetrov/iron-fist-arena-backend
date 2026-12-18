@@ -439,7 +439,9 @@ async function main() {
         itemType: item.itemType,
         rarity: item.rarity,
         itemLevel: item.itemLevel,
-        buyPrice: item.buyPrice,
+        // Legendary gear sells at 12x its sell price (migration
+        // 20261218_legendary_shop_price); the rows above still carry the old 4x.
+        buyPrice: item.rarity === 'legendary' ? item.sellPrice * 12 : item.buyPrice,
         sellPrice: item.sellPrice,
         baseStats: item.baseStats,
         description: item.description,

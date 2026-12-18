@@ -470,8 +470,13 @@ export async function calculatePricefromPower(powerScore: number): Promise<{ sel
 
 /** Gold per missing durability point, before the rarity multiplier. */
 export const REPAIR_GOLD_PER_POINT = 5
+// 2026-12-18: epic 2.0 -> 1.5, legendary 3.0 -> 2.0. On the catalog simulator
+// (scripts/simulate-progression.ts) a full-stamina player in bought gear paid
+// 48% of everything earned in 90 days to repairs; ECONOMY_RULES R7.1 asks for
+// 25-35%. With these two steps the same player pays 33%. The client reads this
+// table from /api/game/init, so the price it shows follows without an update.
 export const REPAIR_RARITY_MULTIPLIERS: Record<string, number> = {
-  common: 1.0, uncommon: 1.2, rare: 1.5, epic: 2.0, legendary: 3.0,
+  common: 1.0, uncommon: 1.2, rare: 1.5, epic: 1.5, legendary: 2.0,
 }
 
 /**

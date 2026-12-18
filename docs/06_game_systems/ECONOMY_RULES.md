@@ -141,6 +141,8 @@ BASE = 120, PER_LEVEL = 20  (W3.D3, retained)
 
 Repair is a **lumpy sink**, not a per-fight tax. Durability decays over many fights; a full-set repair cycle should land at 25–35% of gold earned during that cycle. If sink-ratio simulator shows repair contributing < 20% or > 45%, retune.
 
+**Shipped (2026-12-18):** the game charges `missing durability × 5 gold × rarity multiplier` (1 / 1.2 / 1.5 / 1.5 / 2) with no level term: `REPAIR_GOLD_PER_POINT` and `REPAIR_RARITY_MULTIPLIERS` in `item-balance.ts`. The `BASE + level × PER_LEVEL` formula above is what `economy-simulator.ts` still bills; nothing in the game uses it. Epic and legendary multipliers came down from 2 / 3 after `npm run sim:progression` showed repairs at 48% of a full-stamina player's income (33% now).
+
 ### R7.2 — Upgrade cost (gold)
 ```
 upgrade_cost(N) = round(150 × N^1.4)    (N is the target level, +1 through +10)
@@ -339,6 +341,8 @@ A higher rarity must always feel like an upgrade over a lower one. An unlucky ep
 **Shipped (`item-balance.ts`, 2026-10-17 note):** the table is the per-level
 base — sell = base × itemLevel (an L50 legendary sells for 20,000), shop buy =
 sell × 4. The flat numbers above were the original spec.
+
+**Shipped (2026-12-18):** shop and sell prices are stored per item in the `items` table (119 rows); neither table above is charged. Legendary gear sells in the shop at 12× its sell price (was 4×, migration `20261218_legendary_shop_price`): 22,500–96,000 gold. At 4× a full-stamina player owned all twelve legendary slots on day 30; at 12× it is day 55.
 
 These are **trash-removal prices**, not economic value. Players who actually want to monetize a duplicate use the **shard system** (M2 backlog): auto-dismantle below player level → essence shards → reforge / reroll / transmog sinks.
 
