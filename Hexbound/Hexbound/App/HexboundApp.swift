@@ -192,10 +192,32 @@ struct HexboundApp: App {
             .onOpenURL { url in
                 _ = GoogleSignInHelper.handle(url)
             }
+            // The game's own question before the system permission alert.
+            // A plain alert for now: the wording and the two-step flow are
+            // what matters, the painted version can replace it.
+            .alert(
+                "Want a heads-up?",
+                isPresented: Binding(
+                    get: { pushService.isSoftPromptPresented },
+                    set: { shown in if !shown { pushService.declineSoftPrompt() } }
+                )
+            ) {
+                Button("Notify me") { Task { await pushService.acceptSoftPrompt() } }
+                Button("Not now", role: .cancel) { pushService.declineSoftPrompt() }
+            } message: {
+                Text("We'll tell you when your stamina is full and your mine cart is ready.")
+            }
             .onChange(of: scenePhase) { _, phase in
                 // Don't lose buffered analytics when the app is suspended.
                 if phase == .background || phase == .inactive {
                     AnalyticsService.shared.flush()
+                }
+                // Leaving: remind the player when there is something to come
+                // back for. Back: nothing left to remind about.
+                if phase == .background {
+                    scheduleReminders()
+                } else if phase == .active {
+                    pushService.cancelReminders()
                 }
             }
             .onChange(of: appState.currentCharacter?.pvpWins ?? 0) { oldWins, newWins in
@@ -242,6 +264,23 @@ struct HexboundApp: App {
 
     /// Show FTUE tutorial screen if the player hasn't completed or dismissed it.
     /// Navigates to .tutorial route with a small delay so the Hub renders first.
+    /// Works out when stamina refills and when the next mine cart is ready,
+    /// and hands both to the reminder scheduler. Local notifications: no
+    /// server and no APNs key involved.
+    private func scheduleReminders() {
+        guard appState.currentScreen == .game, let hero = appState.currentCharacter else { return }
+        let minutesPerPoint = cache.gameConfig?.staminaRegenMinutes ?? 8
+        let missing = max(0, hero.maxStamina - hero.currentStamina)
+        let staminaFullIn: TimeInterval? = missing > 0 ? TimeInterval(missing * minutesPerPoint * 60) : nil
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let mineReadyAt = cache.goldMineSlots
+            .filter { $0.status == .mining }
+            .compactMap { slot in slot.endsAt.flatMap { formatter.date(from: $0) } }
+            .min()
+        Task { await pushService.scheduleReminders(staminaFullIn: staminaFullIn, mineReadyAt: mineReadyAt) }
+    }
+
     private func checkFTUE() {
         let tutorial = TutorialManager.shared
         if let hero = appState.currentCharacter {

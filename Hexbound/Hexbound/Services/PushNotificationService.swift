@@ -17,7 +17,12 @@ final class PushNotificationService {
     func registerOnGameEntry(pvpWins: Int) async {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         permissionStatus = settings.authorizationStatus
-        if settings.authorizationStatus == .notDetermined && pvpWins == 0 { return }
+        if settings.authorizationStatus == .notDetermined {
+            // Never asked yet: the in-game question goes first, and only for
+            // a player who has already won a fight.
+            if pvpWins > 0 { await offerSoftPromptIfDue() }
+            return
+        }
         await requestPermissionAndRegister()
     }
 
@@ -27,7 +32,7 @@ final class PushNotificationService {
         guard settings.authorizationStatus == .notDetermined else { return }
         // Let the victory card land before the system alert.
         try? await Task.sleep(for: .seconds(2.5))
-        await requestPermissionAndRegister()
+        await offerSoftPromptIfDue()
     }
 
     /// Request push notification permission and register with APNS.
@@ -106,5 +111,107 @@ final class PushNotificationService {
     /// Store token for later unregister use.
     func storeToken(_ deviceToken: Data) {
         lastKnownToken = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
+    }
+
+    // MARK: - Asking in the game first
+
+    /// True while the in-game "want reminders?" question is on screen.
+    var isSoftPromptPresented = false
+
+    private static let softPromptLastAskedKey = "push_soft_prompt_last_asked"
+    private static let softPromptAskCountKey = "push_soft_prompt_ask_count"
+    private static let softPromptMaxAsks = 3
+    private static let softPromptMinInterval: TimeInterval = 3 * 24 * 60 * 60
+
+    /// Shows the game's own question before the system alert. iOS shows an
+    /// app's permission alert once; a "Not now" here keeps that one chance
+    /// for a later ask (three asks at most, three days apart).
+    func offerSoftPromptIfDue() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        permissionStatus = settings.authorizationStatus
+        guard settings.authorizationStatus == .notDetermined, !isSoftPromptPresented else { return }
+
+        let defaults = UserDefaults.standard
+        let asked = defaults.integer(forKey: Self.softPromptAskCountKey)
+        guard asked < Self.softPromptMaxAsks else { return }
+        if let last = defaults.object(forKey: Self.softPromptLastAskedKey) as? Date,
+           Date().timeIntervalSince(last) < Self.softPromptMinInterval {
+            return
+        }
+        defaults.set(Date(), forKey: Self.softPromptLastAskedKey)
+        defaults.set(asked + 1, forKey: Self.softPromptAskCountKey)
+        isSoftPromptPresented = true
+    }
+
+    /// The player said yes in the game: now show the system alert.
+    func acceptSoftPrompt() async {
+        isSoftPromptPresented = false
+        await requestPermissionAndRegister()
+    }
+
+    /// The player said not now: the system alert stays unused.
+    func declineSoftPrompt() {
+        isSoftPromptPresented = false
+    }
+
+    // MARK: - Local reminders
+
+    private static let staminaReminderId = "reminder.stamina_full"
+    private static let mineReminderId = "reminder.mine_ready"
+    private static var reminderIds: [String] { [staminaReminderId, mineReminderId] }
+
+    /// A reminder sooner than this after leaving is noise.
+    private static let minimumReminderDelay: TimeInterval = 30 * 60
+
+    /// Schedules "come back" reminders when the app goes to the background.
+    /// They are local notifications: no server and no APNs key, only the
+    /// permission the player already gave. The texts match the server's
+    /// automatic pushes (backend/src/lib/push/reengage.ts).
+    func scheduleReminders(staminaFullIn: TimeInterval?, mineReadyAt: Date?) async {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: Self.reminderIds)
+
+        let settings = await center.notificationSettings()
+        permissionStatus = settings.authorizationStatus
+        guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+
+        if let delay = staminaFullIn, delay >= Self.minimumReminderDelay {
+            await addReminder(
+                id: Self.staminaReminderId,
+                body: "Your stamina is full. The arena is waiting.",
+                after: delay
+            )
+        }
+        if let readyAt = mineReadyAt {
+            let delay = readyAt.timeIntervalSinceNow
+            if delay >= Self.minimumReminderDelay {
+                await addReminder(
+                    id: Self.mineReminderId,
+                    body: "Your mine cart is full. Come collect the gold.",
+                    after: delay
+                )
+            }
+        }
+    }
+
+    /// Drops pending reminders: the player is back in the game.
+    func cancelReminders() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.reminderIds)
+    }
+
+    private func addReminder(id: String, body: String, after delay: TimeInterval) async {
+        let content = UNMutableNotificationContent()
+        content.title = "Hexbound"
+        content.body = body
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+        do {
+            try await UNUserNotificationCenter.current().add(request)
+        } catch {
+            #if DEBUG
+            print("[Push] Reminder \(id) not scheduled: \(error)")
+            #endif
+        }
     }
 }
