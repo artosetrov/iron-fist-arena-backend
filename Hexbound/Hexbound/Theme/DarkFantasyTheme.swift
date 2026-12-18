@@ -944,3 +944,21 @@ extension DarkFantasyTheme {
     static let itemCardStamp = Font.custom("Oswald-Regular", size: 40)
     static let itemCardFlavor = Font.custom("Georgia-Italic", size: 16)
 }
+
+// MARK: - Hero card face (2026-12-18)
+// The inside of the painted hero cards (arena deck): class mat, portrait, name,
+// and the win-chance ring on the frame's corner (Art's pick A, "Hexbound — Arena hero card").
+
+extension DarkFantasyTheme {
+    /// Hero name on the card: bone, not gold — the art and the odds carry the colour.
+    static let heroFaceNameInk = Color(hex: 0xF4E8CC)
+    /// Warm light behind the head, over the dimmed class mat.
+    static let heroFaceBackLight = Color(hex: 0xFFE2B4).opacity(0.16)
+    // The win-chance ring: a dark socket with a bronze rim, like the level socket opposite.
+    static let heroFaceRingRim = Color(hex: 0x8A6E45)
+    static let heroFaceRingRimDark = Color(hex: 0x2A2118)
+    static let heroFaceRingCenter = Color(hex: 0x1B1922)
+
+    static let heroFaceName = Font.custom("Oswald-Regular", size: 24).weight(.medium)
+    static let heroFaceOdds = Font.custom("Oswald-Regular", size: 19).weight(.semibold)
+}
