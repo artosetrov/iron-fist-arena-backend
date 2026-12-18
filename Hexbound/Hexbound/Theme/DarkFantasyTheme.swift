@@ -142,6 +142,20 @@ enum DarkFantasyTheme {
     static let hpBloodFill = Color(hex: 0xB8352B)            // Medallion HP fill (hpBlood below is the older combat red)
     static let hpBloodHighlight = Color(hex: 0xE0574A)       // Top edge of the HP fill
     static let hpBloodTrack = Color(hex: 0x2A0F0C)           // Empty HP track
+
+    // MARK: - Forged HP bars (painted frames, 2026-12-18)
+    // The blood, the trough and the frames are painted; these tint the neutral
+    // strip (`hp-fill-neutral`) for the chunks code adds, and draw the ink.
+    static let hpBarText = Color(hex: 0xF6EAD0)              // The number on the bar
+    static let hpBarDeadText = Color(hex: 0x8C7F6C)          // The number at 0 HP
+    static let hpBarInk = Color(hex: 0x140A0B)               // Edge of the blood, outline of the number
+    static let hpBarInkSoft = Color(hex: 0x3B2A1E)           // Edge of a ghost / heal chunk
+    static let hpGhostTint = Color(hex: 0xF4E9CE)            // Damage trail: what a hit just took
+    static let hpHealTint = Color(hex: 0xD2F29A)             // What a heal is about to add
+    static let hpPoisonTint = Color(hex: 0x86A834)           // What poison takes next round
+    static let hpBurnTint = Color(hex: 0xF09A3A)             // What burning takes next round
+    static let hpBleedTint = Color(hex: 0xE8B4A4)            // What bleeding takes next round
+    static let hpFrostTint = Color(hex: 0xBFE3F2)            // Frost over the blood while frozen
     /// See-through fade behind the hero medallion header (hub HUD, arena, dungeon):
     /// 72% → 50% → 22% → clear, top to bottom.
     static let hudFade = LinearGradient(

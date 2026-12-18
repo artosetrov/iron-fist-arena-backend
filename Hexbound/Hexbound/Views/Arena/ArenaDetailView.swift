@@ -479,26 +479,14 @@ struct ArenaDetailView: View {
     @ViewBuilder
     private func arenaReadiness(_ vm: ArenaViewModel) -> some View {
         if let char = vm.character {
-            let hpPct = char.maxHp > 0 ? Double(char.currentHp) / Double(char.maxHp) : 0
             HStack(spacing: LayoutConstants.spaceMS) {
-                // HP
+                // HP: the slim forged bar (2026-12-18)
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Text("HP")
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .tracking(1)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(DarkFantasyTheme.hpBloodTrack)
-                        GeometryReader { geo in
-                            Capsule()
-                                .fill(hpPct < 0.3 ? DarkFantasyTheme.hpCriticalGradient
-                                      : (hpPct < 0.6 ? DarkFantasyTheme.hpMediumGradient : DarkFantasyTheme.hpGoodGradient))
-                                .frame(width: max(6, geo.size.width * hpPct))
-                                .overlay(BarFillHighlight(cornerRadius: 4))
-                        }
-                    }
-                    .frame(height: 8)
-                    .clipShape(Capsule())
+                    ForgedHPBar(current: char.currentHp, maximum: char.maxHp, style: .compact, showsNumber: false)
                     Text("\(char.currentHp)/\(char.maxHp)")
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .monospacedDigit()
