@@ -291,8 +291,8 @@ struct WelcomeView: View {
 
 // MARK: - Launch loader
 
-/// Stands where the sign-in actions will be: what the launch is doing, and a
-/// forged rail for how far along it is.
+/// Stands where the sign-in actions will be: the forged seal at work, what the
+/// launch is doing, and the painted bar for how far along it is.
 private struct TitleBootLoader: View {
     let stage: BootStage
 
@@ -309,6 +309,8 @@ private struct TitleBootLoader: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceMS) {
+            ForgedSeal(size: 72)
+
             ZStack {
                 Text(lineStage.label)
                     .font(DarkFantasyTheme.buttonLabelCompact)
@@ -323,8 +325,8 @@ private struct TitleBootLoader: View {
                     ))
             }
 
-            BootProgressRail(progress: progress)
-                .frame(width: 220, height: 8)
+            ForgedProgressBar(fraction: Double(progress), height: 18)
+                .frame(width: 240)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .opacity(isShown ? 1 : 0)
@@ -360,44 +362,6 @@ private struct TitleBootLoader: View {
         case .ready:
             withAnimation(.easeOut(duration: MotionConstants.fast)) { progress = 1 }
         }
-    }
-}
-
-/// Thin forged rail: a dark groove, a gold fill, a diamond at each end.
-private struct BootProgressRail: View {
-    let progress: CGFloat
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(DarkFantasyTheme.bgAbyss.opacity(0.7))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .stroke(DarkFantasyTheme.goldDim.opacity(0.6), lineWidth: 1)
-                    )
-
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(
-                        LinearGradient(
-                            colors: [DarkFantasyTheme.goldDim, DarkFantasyTheme.gold, DarkFantasyTheme.goldBright],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(width: geo.size.width * max(0, min(1, progress)))
-                    .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
-            }
-        }
-        .overlay(alignment: .leading) { endDiamond.offset(x: -LayoutConstants.spaceSM) }
-        .overlay(alignment: .trailing) { endDiamond.offset(x: LayoutConstants.spaceSM) }
-    }
-
-    private var endDiamond: some View {
-        Rectangle()
-            .fill(DarkFantasyTheme.gold)
-            .frame(width: 7, height: 7)
-            .rotationEffect(.degrees(45))
     }
 }
 

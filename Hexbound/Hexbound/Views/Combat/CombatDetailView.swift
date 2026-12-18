@@ -593,7 +593,7 @@ struct CombatDetailView: View {
             } label: {
                 if vm.isNavigatingToResult {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                             .tint(DarkFantasyTheme.textOnGold)
                         Text("LOADING...")
                     }

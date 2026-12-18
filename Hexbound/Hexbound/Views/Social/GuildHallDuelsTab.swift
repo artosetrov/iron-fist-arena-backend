@@ -180,7 +180,7 @@ extension GuildHallDetailView {
                 } label: {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         if isProcessing {
-                            HexPulseLoader(.compact)
+                            ForgedCogLoader()
                                 .tint(DarkFantasyTheme.textOnGold)
                                 .scaleEffect(0.7)
                         } else {
@@ -290,7 +290,7 @@ extension GuildHallDetailView {
                     } label: {
                         HStack(spacing: LayoutConstants.spaceXS) {
                             if isProcessing {
-                                HexPulseLoader(.compact)
+                                ForgedCogLoader()
                                     .tint(DarkFantasyTheme.danger)
                                     .scaleEffect(0.6)
                             } else {

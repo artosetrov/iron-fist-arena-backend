@@ -468,6 +468,7 @@ struct SettingsDetailView: View {
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
         }
+        .toggleStyle(.forged)
         .tint(DarkFantasyTheme.gold)
         .accessibilityLabel(label)
         .accessibilityValue(isOn.wrappedValue ? "enabled" : "disabled")

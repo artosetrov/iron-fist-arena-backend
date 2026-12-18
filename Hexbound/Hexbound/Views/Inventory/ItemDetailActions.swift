@@ -357,7 +357,7 @@ extension ItemDetailSheet {
     var strikingButton: some View {
         Button {} label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                HexPulseLoader(.compact)
+                ForgedCogLoader()
                     .tint(DarkFantasyTheme.textOnGold)
                 Text("STRIKING…")
             }
@@ -466,7 +466,7 @@ extension ItemDetailSheet {
                     buyAndEquip()
                 } label: {
                     if shop.isBuying {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                             .tint(DarkFantasyTheme.textOnGold)
                     } else {
                         Text("BUY & EQUIP")
@@ -487,7 +487,7 @@ extension ItemDetailSheet {
                     shop.onBuy(effectiveQty)
                 } label: {
                     if shop.isBuying {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                             .tint(DarkFantasyTheme.textOnGold)
                     } else {
                         Text("BUY")

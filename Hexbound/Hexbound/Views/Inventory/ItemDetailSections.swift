@@ -736,6 +736,7 @@ extension ItemDetailSheet {
                         }
                     }
                 }
+                .toggleStyle(.forged)
                 .tint(DarkFantasyTheme.success)
                 .disabled(playerGems < Item.upgradeProtectionGems)
             }

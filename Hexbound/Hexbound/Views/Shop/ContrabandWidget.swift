@@ -269,7 +269,7 @@ private struct AvailableCrate: View {
             } label: {
                 Group {
                     if isClaiming {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                     } else {
                         Text(ctaTitle)
                             .font(DarkFantasyTheme.buttonLabel)

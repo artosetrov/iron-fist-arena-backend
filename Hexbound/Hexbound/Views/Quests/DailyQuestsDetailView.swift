@@ -219,13 +219,10 @@ struct DailyQuestsDetailView: View {
                         burstQuestId = quest.id
                         Task { await vm.claimQuest(quest) }
                     } label: {
-                        if isClaiming {
-                            HexPulseLoader.onGold()
-                        } else {
-                            Text("CLAIM REWARD")
-                        }
+                        Text("CLAIM REWARD")
                     }
                     .buttonStyle(.primary)
+                    .buttonLoading(isClaiming)
                     .disabled(isClaiming)
                 } else {
                     if !quest.rewardClaimed {
@@ -500,13 +497,10 @@ struct DailyQuestsDetailView: View {
                     SFXManager.shared.play(.uiQuestComplete)
                     Task { await vm.claimBonus() }
                 } label: {
-                    if vm.isClaimingBonus {
-                        HexPulseLoader.onGold()
-                    } else {
-                        Text("CLAIM")
-                    }
+                    Text("CLAIM")
                 }
                 .buttonStyle(.compactPrimary)
+                .buttonLoading(vm.isClaimingBonus)
                 .disabled(vm.isClaimingBonus)
             }
         }

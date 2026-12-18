@@ -506,14 +506,11 @@ extension HeroDetailView {
                                 showPrestigeConfirm = false
                                 Task { await vm.prestige() }
                             } label: {
-                                if vm.isPrestiging {
-                                    HexPulseLoader.onGold()
-                                } else {
-                                    Text("ASCEND")
-                                        .font(DarkFantasyTheme.body)
-                                }
+                                Text("ASCEND")
+                                    .font(DarkFantasyTheme.body)
                             }
                             .buttonStyle(.primary)
+                            .buttonLoading(vm.isPrestiging)
                             .disabled(vm.isPrestiging)
                         }
                     }
@@ -596,21 +593,18 @@ extension HeroDetailView {
                             vm.respecStats()
                             showRespecConfirm = false
                         } label: {
-                            if vm.isRespeccing {
-                                HexPulseLoader.onGold()
-                            } else {
-                                HStack(spacing: LayoutConstants.spaceXS) {
-                                    Text("CONFIRM")
-                                    Text("(\(gemCost)")
-                                    Image("icon-gems")
-                                        .resizable()
-                                        .frame(width: 14, height: 14)
-                                    Text(")")
-                                }
-                                .font(DarkFantasyTheme.body)
+                            HStack(spacing: LayoutConstants.spaceXS) {
+                                Text("CONFIRM")
+                                Text("(\(gemCost)")
+                                Image("icon-gems")
+                                    .resizable()
+                                    .frame(width: 14, height: 14)
+                                Text(")")
                             }
+                            .font(DarkFantasyTheme.body)
                         }
                         .buttonStyle(.primary)
+                        .buttonLoading(vm.isRespeccing)
                         .disabled(!canAfford || vm.isRespeccing)
                     }
                 }

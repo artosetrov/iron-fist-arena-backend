@@ -398,7 +398,7 @@ struct BossDetailSheet: View {
                     onFight()
                 } label: {
                     if isFighting {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                     } else {
                         // BUG-42: Training Camp practice enemies are not
                         // "bosses" — only real bosses get "FIGHT BOSS".

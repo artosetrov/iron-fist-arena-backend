@@ -391,6 +391,7 @@ struct AppearanceEditorDetailView: View {
                 primaryLabel(vm: vm)
             }
             .buttonStyle(.primary(enabled: vm.primaryEnabled))
+            .buttonLoading(vm.isSaving)
             .disabled(!vm.primaryEnabled)
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
@@ -409,31 +410,27 @@ struct AppearanceEditorDetailView: View {
 
     @ViewBuilder
     private func primaryLabel(vm: AppearanceEditorViewModel) -> some View {
-        if vm.isSaving {
-            HexPulseLoader.onGold()
-        } else {
-            switch vm.selectedStatus ?? .equipped {
-            case .gems(let price):
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("BUY FOR")
-                    CurrencyDisplay(
-                        gold: 0, gems: price, size: .mini, currencyType: .gems,
-                        animated: false, textColorOverride: DarkFantasyTheme.textOnGold
-                    )
-                }
-            case .gold(let price):
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("BUY FOR")
-                    CurrencyDisplay(
-                        gold: price, size: .mini, currencyType: .gold,
-                        animated: false, textColorOverride: DarkFantasyTheme.textOnGold
-                    )
-                }
-            case .owned:
-                Text("EQUIP")
-            case .equipped:
-                Text("EQUIPPED")
+        switch vm.selectedStatus ?? .equipped {
+        case .gems(let price):
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Text("BUY FOR")
+                CurrencyDisplay(
+                    gold: 0, gems: price, size: .mini, currencyType: .gems,
+                    animated: false, textColorOverride: DarkFantasyTheme.textOnGold
+                )
             }
+        case .gold(let price):
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Text("BUY FOR")
+                CurrencyDisplay(
+                    gold: price, size: .mini, currencyType: .gold,
+                    animated: false, textColorOverride: DarkFantasyTheme.textOnGold
+                )
+            }
+        case .owned:
+            Text("EQUIP")
+        case .equipped:
+            Text("EQUIPPED")
         }
     }
 

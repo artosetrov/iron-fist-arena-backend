@@ -297,6 +297,23 @@ enum DarkFantasyTheme {
     static let diceSplatHot = Color(hex: 0xFF6A4A)        // damage burst on a portrait, centre
     static let diceCritEmber = Color(hex: 0x8A1A08)       // crit burst rim, crit numeral shadow
 
+    // MARK: - Forged kit «Плита» (painted plates, panels, bars, the loading seal; 2026-12-18)
+
+    // Caption colour on each painted plate (the gold plate uses `textOnGold`).
+    static let forgedInkIron = Color(hex: 0xF0EAD8)
+    static let forgedInkSmoke = Color(hex: 0xE4DFD0)
+    static let forgedInkCrimson = Color(hex: 0xFBEFE6)
+    static let forgedInkCobalt = Color(hex: 0xEAF1FA)
+    static let forgedInkAmethyst = Color(hex: 0xF6EEFF)
+    static let forgedInkEmber = Color(hex: 0xFFF3E4)
+    static let forgedInkDisabled = Color(hex: 0x26262E)       // on the grey disabled plate
+    static let forgedInkSmokeDisabled = Color(hex: 0x8A8A96)  // on the disabled outline plate
+    static let forgedInkEngrave = Color(hex: 0xFFECAA)        // light hairline under letters on gold
+    // The seal's light: its core stone, the lit rivets, the glow on a busy button.
+    static let forgedGlowCore = Color(hex: 0xFFFAE1)
+    static let forgedGlowAmber = Color(hex: 0xFFBE50)
+    static let forgedGlowEmber = Color(hex: 0xFF9628)
+
     // MARK: - Dungeon Colors
 
     static let bgDungeonDeep = Color(hex: 0x0C0C18)

@@ -2,10 +2,14 @@
 
 > Parent rules: see root `CLAUDE.md` for architecture, enums, tokens, deploy, git.
 
-## Ornamental Design System (CRITICAL)
+## Painted kit «Плита» first (CRITICAL)
 
-All UI uses pure SwiftUI ornamental system — **no PNG assets for UI chrome**. Primitives in `OrnamentalStyles.swift`.
-Approved painted-chrome exceptions (Art's sign-off each): reward card frames, portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`).
+Since 2026-12-18 interface chrome is **painted** (Art: "every interface element custom and painted, not only buttons"): the «Плита» kit — `Theme/ForgedKit.swift`, `Views/Components/ForgedSeal.swift`, `Assets.xcassets/ForgedKit` (see *Forged kit* under UI Components). Buttons, tabs, modal and card panels, dividers, progress bars, switches and the loader are kit pieces. Do not hand-roll a new button, panel or bar from shapes.
+Other painted families (Art's sign-off each): reward card frames, item card frames, portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`).
+
+## Ornamental Design System
+
+The pure-SwiftUI ornamental system (primitives in `OrnamentalStyles.swift`) draws what has no painted piece yet: hand-rolled modals, HUD cards, rings, rarity cards. It is being replaced screen by screen — when you touch such a surface, move it to the kit (`.modalOverlay()`, `.panelCard()`, a shared button style) rather than adding ornaments.
 
 **Components:**
 - `RadialGlowBackground` — replaces flat `bgSecondary` fill. Always use for panels.
@@ -36,7 +40,7 @@ Approved painted-chrome exceptions (Art's sign-off each): reward card frames, po
 - Flat `bgSecondary`: HubView background, ToastOverlayView, ScreenCatalogView (dev)
 - `Color.white`/`.black`: ONLY in ornamental overlays at 0.06–0.08 opacity
 
-**Press state:** `.brightness(-0.06)` not `.opacity(0.85)`.
+**Press state:** `.brightness(-0.06)` not `.opacity(0.85)` on code-drawn surfaces. Kit buttons swap to their painted pressed plate instead.
 **Shadows:** Always dual — type-colored glow + dark `bgAbyss`. Never single flat shadow.
 
 ## GPU Performance (CRITICAL)
@@ -125,7 +129,7 @@ When using `.repeatForever()` on value-driven animations (offset, rotation, opac
 - Never use `.delay()` with `.repeatForever(autoreverses: false)` on position/offset — the delay fires only once, then the snap repeats every cycle.
 
 ### Fight Button Style
-`FightButtonStyle` — **no animation**. Only `opacity(isPressed ? 0.85 : 1)` for press feedback. No shine overlays, `scaleEffect`, breathing, or `.animation()` modifiers.
+`FightButtonStyle` — the ember plate, **no animation**. The press is the painted pressed plate and the light under it. No shine overlays, `scaleEffect`, breathing, or `.animation()` modifiers.
 
 ### Glow Effects
 Tap-only, not idle. Default `opacity: 0`, `shadowRadius: 0`. Only glow on `.isPressed`.
@@ -138,7 +142,7 @@ Tap-only, not idle. Default `opacity: 0`, `shadowRadius: 0`. Only glow on `.isPr
 - **Catalog**: `SFX` enum (same file) — all available sound effect keys. If a WAV file is missing from bundle, playback is silently skipped (no crash)
 - **Audio files**: `Resources/Audio/SFX/*.wav` — 16-bit 44.1kHz WAV, dark fantasy style
 - **Combat mapping**: `SFX.from(vfxType:)` maps `VFXEffectType` → `SFX` enum case. Always call SFX alongside VFX triggers in `CombatViewModel.animateTurn()`
-- **UI sounds**: Button styles (`PrimaryButtonStyle`, `SecondaryButtonStyle`, `DangerButtonStyle`, `NavGridButtonStyle`) already trigger SFX via `onChange(of: configuration.isPressed)`. `TabSwitcher` triggers on tap and swipe.
+- **UI sounds**: every shared button style already triggers its SFX on press (`ForgedButtonChrome` in `ButtonStyles.swift`). `TabSwitcher` triggers on tap and swipe.
 - **Adding new SFX**: (1) Add `.wav` to `Resources/Audio/SFX/`, (2) add case to `SFX` enum, (3) add to `project.pbxproj` (PBXBuildFile + PBXFileReference + PBXGroup + PBXResourcesBuildPhase), (4) call `SFXManager.shared.play(.newCase)` at trigger point
 - **Preloading**: `SFXManager.shared.preload([...])` on screen appear for latency-critical sounds (combat preloads all hit/block/miss)
 - **Rules**: SFX on meaningful interactions only (never scroll/passive; the one passive exception is weather — `.thunderRumble` with the lightning of the hub storm and of `AmbientStormView`). Pair with `HapticManager`, not replace. Keep files short (< 1s UI, < 0.7s hits). Respect `isMuted`.
@@ -249,6 +253,18 @@ Signature: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:
 - Dead-end rule: a toast that blocks an action (no stamina, active dungeon run, not enough gems) MUST carry an `actionLabel` that resolves it — `Refill`, `Abandon`, `Shop`. See `CharacterService.showOutOfStamina`.
 - Error toasts: always include `actionLabel: "Retry"` + retry closure
 - 401 → `SessionExpiredModalView` (blocking modal, NOT toast)
+
+### Forged kit «Плита»
+The painted interface kit (2026-12-18, Art's pick A of the UI kit canvas): slabs of forged metal with cut corners and rivets. AI paints, code rules — the sprites carry no text, glow or shadow.
+- **Plates** — `ForgedPlate(family:state:)`. Families: `.gold` (the main action), `.iron` (second), `.smoke` (the quiet outline), `.crimson` (danger), `.amethyst` (premium), `.ember` (fight), `.cobalt` (guard). States `.normal` / `.pressed` / `.disabled`, each its own painted plate (one grey plate for every disabled fill). Two end caps over a tiled middle: any width, any height (drawn for 56 pt), nothing stretches. Narrower than 1.45 × its height it becomes the square plate (`ForgedIconPlate`). Caption colour: `family.ink`.
+- **Buttons** — only through the shared styles in `Theme/ButtonStyles.swift`; they all run on `ForgedButtonChrome`. `.primary` gold · `.secondary`, `.neutral`, `.navGrid`, `.combatControl` iron · `.ghost`, `.dangerOutline`, `.compactOutline`, `.getMore` outline · `.danger`, `.dangerCompact` crimson · `.fight`, `.compactFight` ember · `.premium` amethyst · toggles gold when on. Press = the pressed plate, the caption sinks 1 pt, the plate lights up (glow + depth); at rest depth only. Apple / Google sign-in stay brand-standard.
+- **Busy button** — `.buttonLoading(isBusy)` on the button: the caption stays, a cog turns at each end of the plate (a meshed pair in the middle of a compact button), taps are ignored. Do not swap the caption for a loader. `ForgedCogLoader` is for old spots that still do.
+- **Panels** — `ForgedPanel` / `.forgedPanel(small:glow:)`, a 9-slice (30 pt corners, 22 pt `small`). `.modalOverlay(accent:)` (so `GameModal`), `.panelCard(highlight:)` and `.infoPanel()` are this panel; the accent is the light around it.
+- **Divider** — `ForgedDivider` (`GoldDivider` = rail + gold boss, `OrnamentalDivider` = the bare rail).
+- **Progress** — `ForgedProgressBar(fraction:height:tint:)`: bed, fill, forged frame; the fill is uncovered, never stretched; `tint` recolours the grey fill. HP keeps its own forged bars.
+- **Switch** — `.toggleStyle(.forged)`. **Tabs** — `TabSwitcher`: a gold plate sliding in the outline trough.
+- **Loader** — `ForgedSeal(size:)`: the gear ticks behind the hex frame, the dial turns like a lock, the stone breathes light, the rivets run. No scale. `HexPulseLoader` wraps it at the old sizes; Reduce Motion stops the turning.
+- **Art and geometry** — masters → `python3 scripts/ui_kit_assets.py <masters>` writes `Assets.xcassets/ForgedKit` and `Theme/ForgedKitMetrics.swift` (never edit by hand). A family joins `FAMILIES` in that script when code starts to draw it. Prompts, jobs and the cutting pipeline: `docs/08_prompts/UI_KIT_PROMPTS.md`, `scripts/ui-kit/`.
 
 ### Forged HP bars
 Every HP bar is painted (2026-12-18, Art: "custom, not AI-looking, all states"): `ForgedHPBar` in `Views/Components/HPBarView.swift`; `HPBarView` keeps the old call sites (`.compact` → the slim bar + number beside it, `.widget` / `.large` → the hero bar).
@@ -386,7 +402,7 @@ Every `TabSwitcher` must use:
 Token: `tabSwitcherPaddingV = 8`. Do NOT use raw `spaceSM` or skip vertical padding.
 
 ### Close/Dismiss Buttons
-Always use `.buttonStyle(.closeButton)` (`CloseButtonStyle`). The label is just `Image(systemName: "xmark")`, the style handles everything (32×32 circle, `bgTertiary` fill, `textSecondary` 14pt bold icon, opacity press effect).
+Always use `.buttonStyle(.closeButton)` (`CloseButtonStyle`). The label is just `Image(systemName: "xmark")` — it keeps the layout and the accessibility; the style draws the kit's round iron stud with a forged cross over it (32×32, painted pressed state).
 
 ## CodingKeys vs convertFromSnakeCase (CRITICAL)
 

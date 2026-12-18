@@ -190,7 +190,7 @@ struct BattleInviteBanner: View {
                 } label: {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         if isAccepting {
-                            HexPulseLoader(.compact)
+                            ForgedCogLoader()
                                 .tint(DarkFantasyTheme.textOnGold)
                                 .scaleEffect(0.7)
                         } else {
@@ -210,7 +210,7 @@ struct BattleInviteBanner: View {
                 } label: {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         if isDeclining {
-                            HexPulseLoader(.compact)
+                            ForgedCogLoader()
                                 .tint(DarkFantasyTheme.textSecondary)
                                 .scaleEffect(0.7)
                         } else {
@@ -470,7 +470,7 @@ struct QuestRewardWidget: View {
                 claimQuest(quest)
             } label: {
                 if claimingId == quest.id {
-                    HexPulseLoader(.compact)
+                    ForgedCogLoader()
                         .tint(DarkFantasyTheme.textOnGold)
                         .frame(width: 60)
                 } else {

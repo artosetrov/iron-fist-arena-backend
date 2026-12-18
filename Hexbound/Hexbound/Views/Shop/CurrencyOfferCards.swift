@@ -61,7 +61,7 @@ struct StarterBundleCard: View {
                 PriceButtonLabel(price: price, isLoading: priceLoading, isPurchasing: isPurchasing)
             }
             .buttonStyle(.primary)
-            .allowsHitTesting(!isPurchasing)
+            .buttonLoading(isPurchasing)
             .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
@@ -128,7 +128,7 @@ struct BundleOfferCard: View {
                     .frame(minHeight: ShopArt.compactLabelHeight)
             }
             .buttonStyle(.compactPrimary)
-            .allowsHitTesting(!isPurchasing)
+            .buttonLoading(isPurchasing)
             .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
@@ -175,7 +175,7 @@ struct GemPackTile: View {
                     .frame(minHeight: ShopArt.compactLabelHeight)
             }
             .buttonStyle(.compactPrimary)
-            .allowsHitTesting(!isPurchasing)
+            .buttonLoading(isPurchasing)
             .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
         }
         // Same top inset with or without a ribbon, so tiles in a row line up.
@@ -222,7 +222,7 @@ struct GemPackWideCard: View {
                         .frame(minHeight: ShopArt.compactLabelHeight)
                 }
                 .buttonStyle(.compactPrimary)
-                .allowsHitTesting(!isPurchasing)
+                .buttonLoading(isPurchasing)
                 .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
             }
         }
@@ -338,7 +338,7 @@ struct MonthlyGemCardOffer: View {
                 PriceButtonLabel(price: price, isLoading: priceLoading, isPurchasing: isPurchasing, verb: verb)
             }
             .buttonStyle(.primary)
-            .allowsHitTesting(!isPurchasing)
+            .buttonLoading(isPurchasing)
             .accessibilityLabel(buyLabel(terms.active ? "\(terms.days) more days of the Monthly Gem Card" : "Monthly Gem Card",
                                          price: price, isPurchasing: isPurchasing))
         }
@@ -481,8 +481,9 @@ struct BonusPill: View {
     }
 }
 
-/// Content of a buy button: the localized price, a placeholder while StoreKit
-/// is still loading, or a loader while the purchase runs.
+/// Content of a buy button: the localized price, or a placeholder while
+/// StoreKit is still loading. While the purchase runs the price stays and the
+/// button turns its cogs (`.buttonLoading(isPurchasing)` at the call site).
 struct PriceButtonLabel: View {
     let price: String?
     let isLoading: Bool
@@ -492,9 +493,7 @@ struct PriceButtonLabel: View {
 
     var body: some View {
         Group {
-            if isPurchasing {
-                HexPulseLoader(.compact, tintColor: DarkFantasyTheme.textOnGold)
-            } else if let price {
+            if let price {
                 Text(verb.map { "\($0) · \(price)" } ?? price)
             } else if isLoading {
                 HStack(spacing: LayoutConstants.spaceXS) {

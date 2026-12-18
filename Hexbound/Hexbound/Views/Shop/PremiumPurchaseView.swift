@@ -248,22 +248,16 @@ struct PremiumPurchaseView: View {
             Button {
                 buyPremium()
             } label: {
-                if isPurchasing {
-                    HexPulseLoader(.compact)
-                        .tint(.textPrimary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: LayoutConstants.buttonHeightLG)
-                } else {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        GameGlyph("crown.fill")
-                            .font(DarkFantasyTheme.cardTitle)
-                        Text("UNLOCK PREMIUM — \(price)")
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: LayoutConstants.buttonHeightLG)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    GameGlyph("crown.fill")
+                        .font(DarkFantasyTheme.cardTitle)
+                    Text("UNLOCK PREMIUM — \(price)")
                 }
+                .frame(maxWidth: .infinity)
+                .frame(height: LayoutConstants.buttonHeightLG)
             }
             .buttonStyle(PremiumButtonStyle())
+            .buttonLoading(isPurchasing)
             .disabled(isPurchasing)
 
             // Error message

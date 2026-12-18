@@ -226,7 +226,7 @@ private struct OfferCard: View {
             } label: {
                 Group {
                     if isBuying {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                     } else {
                         Text(ctaLabel)
                             .font(DarkFantasyTheme.buttonLabelCompact)
