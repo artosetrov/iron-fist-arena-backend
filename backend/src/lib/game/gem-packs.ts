@@ -58,6 +58,19 @@ export const GEM_PACKS: Record<GemPackCatalogId, GemPackDef> = {
  */
 export const GEM_PACK_DAILY_PURCHASE_CAP = 1
 
+/**
+ * Master switch for buying gems with gold. Off since 2026-12-18.
+ *
+ * Gems are the premium currency (ECONOMY_RULES R2, R9). A gold price for them
+ * makes every gem sink (stamina refills, protection scrolls, the Battle Pass)
+ * a gold sink at 75 gold a gem, and one large pack a day is up to 3,000 gems
+ * a month against an F2P budget of 250-320 (R9.2). While this is off the shop
+ * does not list the packs and /api/shop/buy-gems refuses them. The catalog and
+ * the daily cap stay, so the conversion can come back as a small, deliberate
+ * faucet instead of a second wallet.
+ */
+export const GOLD_GEM_PACKS_ENABLED: boolean = false
+
 export function isGemPackCatalogId(id: string): id is GemPackCatalogId {
   return id === 'gem_pack_small' || id === 'gem_pack_medium' || id === 'gem_pack_large'
 }

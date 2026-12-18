@@ -3,7 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { ItemType, Rarity } from '@prisma/client'
 import { TWO_HANDED_CATALOG_IDS } from '@/lib/game/item-constants'
-import { GEM_PACKS, isGemPackCatalogId } from '@/lib/game/gem-packs'
+import { GEM_PACKS, GOLD_GEM_PACKS_ENABLED, isGemPackCatalogId } from '@/lib/game/gem-packs'
 import {
   DIRECT_PURCHASE_CONSUMABLES,
   getConsumablePriceMap,
@@ -198,6 +198,8 @@ export async function GET(req: NextRequest) {
 
         // For gem packs, check required level
         if (isGemPack) {
+          // Gold no longer buys gems: do not list what cannot be bought.
+          if (!GOLD_GEM_PACKS_ENABLED) return null
           const requiredLevel = GEM_PACK_REQUIRED_LEVELS[catalogId] ?? 1
           if (character.level < requiredLevel) return null
         }

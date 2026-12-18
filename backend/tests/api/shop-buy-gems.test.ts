@@ -18,6 +18,12 @@ vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: mockRateLimit, shopRateLimit: mockRateLimit }))
 vi.mock('@/lib/game/daily-quests', () => ({ updateDailyQuestProgress: quests.daily }))
 vi.mock('@/lib/game/weekly-challenges', () => ({ updateWeeklyChallengeProgress: quests.weekly }))
+// The daily cap only runs while gold can buy gems; the shipped default is off
+// (see shop-buy-gems-disabled.test.ts).
+vi.mock('@/lib/game/gem-packs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/game/gem-packs')>()),
+  GOLD_GEM_PACKS_ENABLED: true,
+}))
 
 import { POST } from '@/app/api/shop/buy-gems/route'
 import { GEM_PACK_DAILY_PURCHASE_CAP } from '@/lib/game/gem-packs'
