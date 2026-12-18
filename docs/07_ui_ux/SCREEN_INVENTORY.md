@@ -29,7 +29,8 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
 | Hub | `HubView.swift` | default, loading | Main home: stamina bar, character card, city map, floating buttons |
-| Hero Detail | `HeroDetailView.swift` | INVENTORY tab, STATUS tab, stat points banner | Character equipment (INVENTORY tab via `IntegratedCharacterCard`), Repair Equipment widget (mass repair all damaged equipped items), stats & stat allocation (STATUS tab), stance display |
+| Hero Detail | `HeroDetailView.swift` | INVENTORY tab, STATUS tab, TALENTS tab, DICE tab, stat points banner | Character equipment (INVENTORY tab via `IntegratedCharacterCard`), Repair Equipment widget (mass repair all damaged equipped items), stats & stat allocation (STATUS tab), stance display |
+| Talents tab | `TalentsTabView.swift` | tree, node card (talent / locked + path / rune / keystone / ultimate), staged dock, TALENTS FORGED toast, BUILD sheet, ? sheet, loading, load failed | Forged talent tree (2026-12-18): LEARN stages, APPLY forges; the tab owns the space under the tabs so the card and APPLY stay on screen |
 | City Map | `CityMapView.swift` | default | Interactive hub map with buildings |
 | City Building | `CityBuildingView.swift` | default | Individual building on city map (with `CityBuildingConfig`, `CityBuildingLabel`) |
 | City Map Effects | `CityMapEffects.swift` | — | Ambient particle/glow effects on city map |

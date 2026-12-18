@@ -2,630 +2,632 @@
 //  TalentDetailSheet.swift
 //  Hexbound
 //
-//  Bottom sheet showing a passive node's details and the unlock CTA.
-//  Style mirrors ItemDetailSheet patterns — CardStyles modal, gold CTA.
+//  The node card of the forged talent tree (2026-12-18 redesign). A bottom
+//  panel that leaves the node in view above it (the tree parks the node there):
+//
+//    tag · name · rank            "TALENT · FAITH" / Iron Will / Rank 1 of 3
+//    what it gives                +3% → +6% Magic resist, and what that means in a fight
+//    rank chips                   each rank's value and SP
+//    rune block                   keystones, ultimates and lesser runes: the rune and its die
+//    path block                   locked node: the steps there, their SP, one tap to stage
+//    needs / leads to · flavor
+//    footer, always on screen     UNDO · LEARN / STAGE PATH / SOCKET IN DICE
+//
+//  Values are computed from the node's bonus (per rank, `build-stats.ts`),
+//  rune lines from the rune engine (`runes.ts` via the tree API) — not from the
+//  catalog descriptions, which promised things the server doesn't do.
 //
 
 import SwiftUI
 
 struct TalentDetailSheet: View {
+    let vm: PassiveTreeViewModel
     let node: PassiveNode
-    let isUnlocked: Bool
-    let isPending: Bool
-    let isUnlockable: Bool
-    /// Points still available AFTER current pending allocation — what the user can still spend.
-    let pointsAvailable: Int
-    let isMutating: Bool
-    /// Callbacks are rank-aware: `onStage` advances the staged target rank by
-    /// one (locked→1 for single-rank, rank N→N+1 for ranked). `onUnstage`
-    /// rolls back one rank step (or clears the key when returning to
-    /// committed rank).
-    let onStage: () -> Void
-    let onUnstage: () -> Void
+    let layout: TalentTreeLayout
+    let path: TalentPath?
+    let diceRunes: [DiceRuneEntry]
+    let maxHeight: CGFloat
+    let bottomInset: CGFloat
     let onClose: () -> Void
+    let onOpenDice: () -> Void
 
-    // Interactive Combat v1 — Active Slot controls.
-    // equippedSlotIndex == nil → node is not currently in any slot.
-    let equippedSlotIndex: Int?
-    let onEquip: () -> Void
-    let onUnequip: () -> Void
-
-    // Talents v2 — ranked metadata. Defaults let older call sites keep compiling
-    // while the callers are being migrated.
-    var currentRank: Int = 0
-    var maxRank: Int = 1
-    var pendingTargetRank: Int? = nil
-    /// Cost to advance from the current EFFECTIVE rank to the next rank; nil
-    /// when at max. Computed in the VM.
-    var nextRankCost: Int? = nil
-
-    private var isRanked: Bool { maxRank > 1 }
-    private var effectiveRank: Int { max(currentRank, pendingTargetRank ?? 0) }
-    private var canAdvance: Bool {
-        guard effectiveRank < maxRank else { return false }
-        guard let cost = nextRankCost else { return false }
-        return pointsAvailable >= cost
-    }
-    private var canRollback: Bool {
-        (pendingTargetRank ?? 0) > currentRank
-    }
-
-    /// Fallback for legacy copy: "STAGE — N SP" for single-rank unlockable.
-    private var stageSingleCost: Int { node.rankCostSchedule.first ?? node.cost }
-    private var canAfford: Bool { pointsAvailable >= stageSingleCost }
-
-    private var tierLabel: String {
-        switch node.bonusType {
-        case "ultimate": return "ULTIMATE"
-        case "keystone": return "KEYSTONE"
-        default:         return "TIER \(node.tier)"
-        }
-    }
-
-    /// Rarity-style stroke + ornament tint so the modal frame echoes the
-    /// node's role on the tree:
-    ///   - activatable ultimates → epic purple (matches the canvas border)
-    ///   - keystones → gold
-    ///   - everything else → subtle gold-dim
-    private var frameAccent: Color {
-        if node.isActivatable == true { return DarkFantasyTheme.rarityEpic }
-        switch node.bonusType {
-        case "keystone", "ultimate": return DarkFantasyTheme.gold
-        default:                     return DarkFantasyTheme.goldDim
-        }
-    }
+    private var kind: TalentNodeKind { layout.kinds[node.id] ?? TalentNodeKind(node: node) }
+    private var committed: Int { vm.committedRank(for: node.id) }
+    private var eff: Int { vm.effectiveRank(for: node.id) }
+    private var maxRank: Int { node.maxRankResolved }
+    private var pathStyle: TalentLaneStyle { layout.pathStyle(of: node.id) }
 
     var body: some View {
-        // ItemDetailSheet template parity. The hosting view (TalentsTabView)
-        // owns the tap-to-close backdrop, so this body only owns the modal
-        // chrome itself: top bar with close, ScrollView body, pinned actions,
-        // rich frame (RadialGlowBackground + surfaceLighting + innerBorder +
-        // cornerBrackets + cornerDiamonds + accent stroke).
         VStack(spacing: 0) {
-            // Top bar — close button only
-            HStack {
-                Spacer()
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                }
-                .buttonStyle(.closeButton)
-                .accessibilityLabel("Close talent detail")
+            Capsule()
+                .fill(DarkFantasyTheme.talentPanelEdge.opacity(0.6))
+                .frame(width: 40, height: 5)
+                .padding(.top, LayoutConstants.spaceSM)
+                .padding(.bottom, LayoutConstants.spaceXS)
+                .accessibilityHidden(true)
+
+            if vm.hasPendingChanges { stagedStrip }
+
+            ViewThatFits(in: .vertical) {
+                content
+                ScrollView(showsIndicators: false) { content }
+                    .mask {
+                        VStack(spacing: 0) {
+                            Color.black
+                            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                                .frame(height: 26)
+                        }
+                    }
             }
-            .padding(.horizontal, LayoutConstants.cardPadding)
-            .padding(.top, LayoutConstants.spaceMD)
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
-                    // Compact header — node tile + tier label + name
-                    header
-
-                    // Effect chip — canonical stat-effect string from
-                    // `description`. Always rendered (Tank proxy-bonuses
-                    // intentionally leave bonusStat NULL).
-                    if !node.description.isEmpty {
-                        effectChip(node.description)
-                    }
-
-                    // Flavor prose — narrative copy. Hidden when NULL/empty.
-                    if let flavor = node.flavor, !flavor.isEmpty {
-                        flavorLine(flavor)
-                    }
-
-                    // Dice combat — the rune this node grants (socket it in Hero → Dice).
-                    if let rune = node.rune {
-                        runeBlock(rune)
-                    }
-
-                    // Hairline divider between narrative and mechanical sections
-                    Rectangle()
-                        .fill(DarkFantasyTheme.borderSubtle)
-                        .frame(height: 1)
-
-                    // Rank ladder (only ranked nodes — keystones/ultimates skip)
-                    if isRanked {
-                        rankLadder
-                    }
-                }
-                .padding(.horizontal, LayoutConstants.cardPadding)
-                .padding(.vertical, LayoutConstants.spaceSM)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicators(.hidden)
-
-            // Action buttons pinned at bottom
-            VStack(spacing: LayoutConstants.spaceSM) {
-                cta
-                if isUnlocked, node.isActivatable == true {
-                    activeSlotCTA
-                }
-            }
-            .padding(.horizontal, LayoutConstants.cardPadding)
-            .padding(.vertical, LayoutConstants.spaceMD)
+            footer
         }
+        .frame(maxWidth: .infinity)
+        .frame(maxHeight: maxHeight, alignment: .top)
+        .background(TalentPanelBackground())
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+    }
+
+    // MARK: - Staged strip
+
+    private var stagedStrip: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Text(vm.pendingSummary.isEmpty ? "Changes staged" : vm.pendingSummary)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.talentStaged)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("APPLY \(vm.pendingCost) SP") { vm.commitPending() }
+                .buttonStyle(.compactPrimary)
+                .frame(minHeight: 44)
+                .disabled(vm.isMutating)
+        }
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.vertical, LayoutConstants.spaceXS)
         .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.modalRadius
-            )
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                .fill(DarkFantasyTheme.talentStaged.opacity(0.06))
+                .overlay(
+                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                        .strokeBorder(DarkFantasyTheme.talentStaged.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                )
         )
-        .surfaceLighting(cornerRadius: LayoutConstants.modalRadius, topHighlight: 0.08, bottomShadow: 0.14)
-        .innerBorder(cornerRadius: LayoutConstants.modalRadius - 3, inset: 3, color: frameAccent.opacity(0.12))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.modalRadius)
-                .stroke(frameAccent.opacity(0.5), lineWidth: 2)
-        )
-        .cornerBrackets(color: frameAccent.opacity(0.5), length: 18, thickness: 2.0)
-        .cornerDiamonds(color: frameAccent.opacity(0.4), size: 6)
-        .shadow(color: frameAccent.opacity(0.18), radius: 10, y: 0)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 32, y: 8)
-        .frame(maxHeight: UIScreen.main.bounds.height * 0.75)
+        .padding(.horizontal, LayoutConstants.spaceMD + 2)
+        .padding(.bottom, LayoutConstants.spaceSM)
+    }
+
+    // MARK: - Content
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+            header
+            if node.isRanked && node.raisesStat { valueBlock }
+            if showRanks { rankChips }
+            if node.rune != nil { runeBlock }
+            if let path { pathBlock(path) }
+            if path == nil { links }
+            if let flavor = node.flavor, !flavor.isEmpty { flavorLine(flavor) }
+        }
+        .padding(.horizontal, LayoutConstants.spaceMD + 2)
+        .padding(.bottom, LayoutConstants.spaceMS)
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    // MARK: - Header
+    private var showRanks: Bool { maxRank > 1 && node.raisesStat && path == nil }
 
-    /// Compact header — talent tile preview + tier label + name. Close button
-    /// lives in the modal's top bar (parent body), so it's not duplicated here.
-    /// Tier label tints with the frame accent so activatable ultimates read as
-    /// purple "ULTIMATE" while keystones stay gold.
-    private var header: some View {
-        HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
-            TalentNodeView(
-                node: node,
-                state: isUnlocked
-                    ? .unlocked
-                    : (isPending ? .pending : (isUnlockable ? .unlockable : .locked)),
-                currentRank: currentRank,
-                stagedRank: pendingTargetRank ?? 0
-            )
-            .padding(.top, node.maxRankResolved > 1 ? 10 : 0)
+    // MARK: Header
 
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text(tierLabel)
-                    .font(DarkFantasyTheme.badge)
-                    .foregroundStyle(frameAccent)
-                    .tracking(2)
-                Text(node.name)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-            }
-            Spacer()
+    private var tag: String {
+        switch kind {
+        case .rune:
+            return "RUNE · \(dieWord)"
+        case .stat:
+            return "STAT · FOUNDATION"
+        default:
+            return "\(kind.cardTag) · \(pathStyle.name)"
         }
     }
 
-    // MARK: - Effect chip + flavor line
+    private var tagColor: Color {
+        switch kind {
+        case .rune: return DarkFantasyTheme.talentMuted
+        case .stat: return DarkFantasyTheme.talentLaneNeutral
+        default: return pathStyle.color
+        }
+    }
 
-    /// Effect chip — sparkles icon + the canonical effect string from
-    /// `node.description`. Always rendered when description is non-empty,
-    /// regardless of whether `bonusStat` is set (Tank proxy-bonuses leave
-    /// it NULL by design).
-    private func effectChip(_ text: String) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            GameGlyph("sparkles")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-            Text(text)
-                .font(DarkFantasyTheme.uiLabel.bold())
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
+    private var rankLine: String {
+        if maxRank > 1 {
+            if eff == 0 { return "Not learned · \(maxRank) ranks" }
+            return "Rank \(eff) of \(maxRank)" + (eff > committed ? " · staged" : "")
+        }
+        if eff == 0 { return "Not learned · \(node.rankCostSchedule.first ?? node.cost) SP" }
+        return eff > committed ? "Staged · press Apply" : "Learned"
+    }
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: LayoutConstants.spaceMS) {
+            TalentCardArt(kind: kind, icon: layout.icons[node.id], lit: eff > 0, staged: eff > committed, locked: !vm.isReachable(node) && eff == 0)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tag)
+                    .font(DarkFantasyTheme.talentCardTag)
+                    .tracking(1.5)
+                    .foregroundStyle(tagColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.9)
+                Text(node.cardName)
+                    .font(DarkFantasyTheme.talentCardName)
+                    .foregroundStyle(DarkFantasyTheme.talentLabelLit)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(rankLine)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.talentMuted)
+            }
+            Spacer(minLength: 0)
+            Button(action: onClose) {
+                Image(systemName: "xmark")
+            }
+            .buttonStyle(.closeButton)
+            .accessibilityLabel("Close")
+        }
+        .padding(.top, LayoutConstants.spaceXS)
+    }
+
+    // MARK: Value
+
+    private var valueBlock: some View {
+        let stat = node.talentStat
+        let nowText = eff > 0 ? stat.format(node.statValue(atRank: eff)) : "—"
+        let nextRank = min(maxRank, eff + 1)
+        let nextText = eff < maxRank ? stat.format(node.statValue(atRank: nextRank)) : "MAX"
+        let fight: String = {
+            if stat == .maxHp, let hp = vm.maxHpPreview(node: node, atRank: nextRank) {
+                return eff < maxRank ? "Your Max HP: \(hp.now) → \(hp.next)" : "Your Max HP: \(hp.now)"
+            }
+            return stat.meaning(node.statValue(atRank: nextRank))
+        }()
+        return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
+                Text(nowText)
+                    .font(DarkFantasyTheme.talentCardValue)
+                    .foregroundStyle(eff > 0 ? DarkFantasyTheme.talentLabelLit : DarkFantasyTheme.talentMuted)
+                Text("→")
+                    .font(DarkFantasyTheme.talentCardValueSmall)
+                    .foregroundStyle(DarkFantasyTheme.talentMuted)
+                    .accessibilityLabel("then")
+                Text(nextText)
+                    .font(DarkFantasyTheme.talentCardValue)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                Text(stat.name)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.talentMuted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
+            Rectangle().fill(DarkFantasyTheme.talentBlockEdge.opacity(0.7)).frame(height: 1)
+            Text(fight)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(stat.isDeadInDice ? DarkFantasyTheme.talentBad : DarkFantasyTheme.talentLabelLit)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .fill(DarkFantasyTheme.bgTertiary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
+        .padding(LayoutConstants.spaceMS + 2)
+        .background(TalentBlockBackground())
     }
 
-    /// Flavor line — narrative prose (Tank tree shipped 2026-05-01). Italic
-    /// body, secondary text color. Pattern matches BossRevealOverlayView,
-    /// InboxRowView challenge messages, and DungeonInfoSheet flavor text.
-    private func flavorLine(_ text: String) -> some View {
-        Text(text)
-            .font(DarkFantasyTheme.body.italic())
-            .foregroundStyle(DarkFantasyTheme.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    // MARK: - CTA
-
-    @ViewBuilder
-    private var cta: some View {
-        if isRanked {
-            rankedCTA
-        } else {
-            flatCTA
-        }
-    }
-
-    /// Legacy single-rank CTA (keystones, ultimates, and any v1 non-ranked
-    /// nodes). Shows STAGE / UNSTAGE / UNLOCKED / LOCKED exactly like before.
-    @ViewBuilder
-    private var flatCTA: some View {
-        if isUnlocked {
-            unlockedPill
-        } else if isPending {
-            unstageButton
-        } else if !isUnlockable {
-            lockedPill
-        } else {
-            Button(action: onStage) {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    if isMutating {
-                        ProgressView()
-                            .tint(DarkFantasyTheme.textOnGold)
-                    }
-                    Text(canAfford ? "STAGE — \(stageSingleCost) SP" : "NOT ENOUGH POINTS")
-                        .font(DarkFantasyTheme.buttonLabel)
-                        .tracking(1)
+    private var rankChips: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            ForEach(1...maxRank, id: \.self) { r in
+                let cost = node.rankCostSchedule.indices.contains(r - 1) ? node.rankCostSchedule[r - 1] : node.cost
+                let isOn = r <= committed
+                let isStaged = r > committed && r <= eff
+                HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
+                    Text(node.talentStat.format(node.statValue(atRank: r)))
+                        .font(DarkFantasyTheme.itemCardValue)
+                        .foregroundStyle(isOn ? DarkFantasyTheme.goldBright : (isStaged ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentLabel))
+                    Text("\(cost) SP")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.talentHint)
                 }
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(!canAfford || isMutating)
-            .opacity(canAfford ? 1 : 0.6)
-        }
-    }
-
-    /// Ranked CTA (Talents v2). Shows a progression-aware control:
-    ///   - locked (effectiveRank == 0, not unlockable) → LOCKED pill
-    ///   - can unlock/advance → primary "UNLOCK — N SP" / "RANK UP — N SP"
-    ///   - at max rank → MAX RANK pill
-    ///   - with a staged rank above committed → additional rollback row
-    @ViewBuilder
-    private var rankedCTA: some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            if effectiveRank == 0 && !isUnlockable {
-                lockedPill
-            } else if effectiveRank >= maxRank {
-                maxRankPill
-            } else {
-                advanceButton
-            }
-
-            if canRollback {
-                rollbackButton
-            }
-        }
-    }
-
-    /// Primary rank-advance button. Copy depends on whether the next step is
-    /// the first-time unlock or a rank-up of an already-unlocked node.
-    private var advanceButton: some View {
-        let cost = nextRankCost ?? stageSingleCost
-        let isFirstUnlock = currentRank == 0 && (pendingTargetRank ?? 0) == 0
-        let label: String = {
-            if pointsAvailable < cost { return "NOT ENOUGH POINTS" }
-            if isFirstUnlock { return "UNLOCK — \(cost) SP" }
-            if pendingTargetRank != nil && (pendingTargetRank ?? 0) < maxRank {
-                // Additional stack on top of what's already staged — keep the CTA sharp.
-                return "STAGE RANK \(effectiveRank + 1) — \(cost) SP"
-            }
-            return "RANK UP — \(cost) SP"
-        }()
-
-        return Button(action: onStage) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                if isMutating {
-                    ProgressView()
-                        .tint(DarkFantasyTheme.textOnGold)
-                }
-                Text(label)
-                    .font(DarkFantasyTheme.buttonLabel)
-                    .tracking(1)
-            }
-        }
-        .buttonStyle(PrimaryButtonStyle())
-        .disabled(!canAdvance || isMutating)
-        .opacity(canAdvance ? 1 : 0.6)
-    }
-
-    /// Rollback a single staged rank step (→ committed floor).
-    private var rollbackButton: some View {
-        Button(action: onUnstage) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image(systemName: "arrow.uturn.backward.circle")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                Text("UNSTAGE RANK \(pendingTargetRank ?? effectiveRank)")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .tracking(2)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .fill(DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(
-                        DarkFantasyTheme.gold.opacity(0.6),
-                        style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])
-                    )
-            )
-        }
-        .buttonStyle(.plain)
-        .disabled(isMutating)
-    }
-
-    // MARK: - Rank ladder (Talents v2)
-
-    /// Per-rank cost ladder: "1 SP → 2 SP → 3 SP" with the current committed
-    /// rank filled gold, pending ranks dashed, remainder muted.
-    private var rankLadder: some View {
-        let costs = node.rankCostSchedule
-        return HStack(spacing: 0) {
-            ForEach(costs.indices, id: \.self) { i in
-                rankLadderStep(index: i, cost: costs[i])
-                if i < costs.count - 1 {
-                    Rectangle()
-                        .fill(DarkFantasyTheme.borderSubtle)
-                        .frame(height: 1)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, LayoutConstants.spaceXS)
-                }
-            }
-        }
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .fill(DarkFantasyTheme.bgTertiary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
-    }
-
-    /// One step on the rank ladder. States mirror the pip strip on the tile.
-    @ViewBuilder
-    private func rankLadderStep(index i: Int, cost: Int) -> some View {
-        let isCommitted = i < currentRank
-        let isStaged = i >= currentRank && i < (pendingTargetRank ?? 0)
-        let isNext = i == effectiveRank && effectiveRank < maxRank
-        let color: Color = {
-            if isCommitted { return DarkFantasyTheme.gold }
-            if isStaged    { return DarkFantasyTheme.goldBright }
-            if isNext      { return DarkFantasyTheme.goldDim }
-            return DarkFantasyTheme.textDisabled
-        }()
-
-        VStack(spacing: 2) {
-            ZStack {
-                Circle()
-                    .fill(isCommitted ? DarkFantasyTheme.gold : Color.clear)
-                Circle()
-                    .strokeBorder(
-                        color,
-                        style: StrokeStyle(
-                            lineWidth: 1.5,
-                            dash: isStaged ? [2, 2] : []
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                        .fill(isOn ? DarkFantasyTheme.gold.opacity(0.12) : DarkFantasyTheme.talentBlockFill.opacity(0.5))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                        .strokeBorder(
+                            isOn ? DarkFantasyTheme.gold.opacity(0.8) : (isStaged ? DarkFantasyTheme.talentStaged.opacity(0.8) : DarkFantasyTheme.talentBlockEdge),
+                            style: StrokeStyle(lineWidth: 1, dash: isStaged ? [4, 3] : [])
                         )
-                    )
-                Text("\(i + 1)")
-                    .font(DarkFantasyTheme.badge)
-                    .fontWeight(.bold)
-                    .foregroundStyle(
-                        isCommitted ? DarkFantasyTheme.textOnGold : color
-                    )
-            }
-            .frame(width: 22, height: 22)
-
-            Text("\(cost) SP")
-                .font(DarkFantasyTheme.caption)
-                .foregroundStyle(
-                    isCommitted || isStaged
-                        ? DarkFantasyTheme.textPrimary
-                        : DarkFantasyTheme.textSecondary
                 )
-        }
-    }
-
-    /// "MAX RANK" decoration — shown when both committed and staged reach the
-    /// ceiling so the player sees why there's no more rank-up button.
-    private var maxRankPill: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            GameGlyph("crown.fill")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-            Text("MAX RANK")
-                .font(DarkFantasyTheme.buttonLabel)
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .tracking(2)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, LayoutConstants.spaceMD)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                .fill(DarkFantasyTheme.bgTertiary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                .stroke(DarkFantasyTheme.gold, lineWidth: 1)
-        )
-    }
-
-    private var unstageButton: some View {
-        Button(action: onUnstage) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image(systemName: "minus.circle")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                Text("UNSTAGE — REFUND \(stageSingleCost) SP")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .tracking(2)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Rank \(r): \(node.talentStat.format(node.statValue(atRank: r))) for \(cost) skill points\(isOn ? ", learned" : (isStaged ? ", staged" : ""))")
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, LayoutConstants.spaceMD)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .fill(DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(DarkFantasyTheme.gold.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-            )
         }
-        .buttonStyle(.plain)
-        .disabled(isMutating)
     }
 
-    private var unlockedPill: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "checkmark.seal.fill")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-            Text("UNLOCKED")
-                .font(DarkFantasyTheme.buttonLabel)
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .tracking(2)
+    // MARK: Rune
+
+    private var dieWord: String { node.rune?.die == "grd" ? "GUARD DIE" : "ATTACK DIE" }
+
+    private var runeTierWord: String {
+        switch node.rune?.tier {
+        case "great": return "GREAT RUNE"
+        case "path": return "PATH RUNE"
+        default: return "LESSER RUNE"
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, LayoutConstants.spaceMD)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                .fill(DarkFantasyTheme.bgTertiary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                .stroke(DarkFantasyTheme.gold, lineWidth: 1)
-        )
     }
 
-    // MARK: - Active slot CTA
+    /// Where a learned rune sits on the dice, from the Dice tab's loadout.
+    private var socketLine: (text: String, ok: Bool)? {
+        guard committed > 0, let entry = diceRunes.first(where: { $0.nodeKey == node.nodeKey }) else { return nil }
+        if let placed = entry.socketed {
+            let die = placed.die == "grd" ? "guard" : "attack"
+            return ("On the \(DiceZone.of(face: placed.face).label.uppercased()) face of your \(die) die", true)
+        }
+        return ("Not socketed yet — put it on a face in Dice", false)
+    }
 
     @ViewBuilder
-    private var activeSlotCTA: some View {
-        if let slotIndex = equippedSlotIndex {
-            Button(action: onUnequip) {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "xmark.circle")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                    Text("UNEQUIP (SLOT \(slotIndex + 1))")
-                        .font(DarkFantasyTheme.buttonLabelCompact)
-                        .tracking(2)
+    private var runeBlock: some View {
+        if let rune = node.rune {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                if kind == .keystone || kind == .ultimate, node.raisesStat {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("ALWAYS ON")
+                            .font(DarkFantasyTheme.talentCardTag)
+                            .tracking(1.5)
+                            .foregroundStyle(DarkFantasyTheme.talentHint)
+                        Spacer(minLength: LayoutConstants.spaceSM)
+                        Text("\(node.talentStat.format(node.statValue(atRank: 1))) \(node.talentStat.name)")
+                            .font(DarkFantasyTheme.talentCardValueSmall)
+                            .foregroundStyle(node.talentStat.isDeadInDice ? DarkFantasyTheme.talentBad : DarkFantasyTheme.goldBright)
+                    }
+                    if node.talentStat.isDeadInDice {
+                        Text(node.talentStat.meaning(0))
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.talentBad)
+                    }
+                    Rectangle().fill(DarkFantasyTheme.talentBlockEdge.opacity(0.7)).frame(height: 1)
                 }
-                .foregroundStyle(DarkFantasyTheme.danger)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, LayoutConstants.spaceMS)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .fill(DarkFantasyTheme.bgSecondary)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .stroke(DarkFantasyTheme.danger.opacity(0.5), lineWidth: 1)
-                )
-            }
-            .buttonStyle(.plain)
-            .disabled(isMutating)
-        } else {
-            Button(action: onEquip) {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    GameGlyph("bolt.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                    Text("EQUIP AS ACTIVE")
-                        .font(DarkFantasyTheme.buttonLabelCompact)
-                        .tracking(2)
+                HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
+                    if UIImage(named: rune.asset) != nil {
+                        Image(rune.asset)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 34, height: 42)
+                            .accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                        Text("\(runeTierWord) · \(dieWord)")
+                            .font(DarkFantasyTheme.talentCardTag)
+                            .tracking(1.5)
+                            .foregroundStyle(DarkFantasyTheme.talentLaneFaith)
+                        Text(rune.desc)
+                            .font(DarkFantasyTheme.talentCardValueSmall)
+                            .foregroundStyle(DarkFantasyTheme.talentLabelLit)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, LayoutConstants.spaceMS)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .fill(DarkFantasyTheme.bgSecondary)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .stroke(DarkFantasyTheme.gold.opacity(0.6), lineWidth: 1)
-                )
+                Text(kind == .rune
+                     ? "Fires when its face of the \(dieWord.lowercased()) lands: about 1 round in 6."
+                     : "Socket: \(dieWord.lowercased()) · fires about 1 round in 6")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.talentHint)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let line = socketLine {
+                    Text(line.text)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(line.ok ? DarkFantasyTheme.talentGood : DarkFantasyTheme.talentStaged)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .buttonStyle(.plain)
-            .disabled(isMutating)
+            .padding(LayoutConstants.spaceMS + 2)
+            .background(TalentBlockBackground())
         }
     }
 
-    private var lockedPill: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Image("icon-padlock")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(DarkFantasyTheme.textDisabled)
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-            Text("LOCKED")
-                .font(DarkFantasyTheme.buttonLabel)
-                .foregroundStyle(DarkFantasyTheme.textDisabled)
-                .tracking(2)
+    // MARK: Path
+
+    private func pathBlock(_ path: TalentPath) -> some View {
+        let have = vm.pointsAvailableAfterPending
+        let level = vm.level
+        let haveLine = path.total <= have
+            ? "You have \(have) SP — enough for all of it."
+            : "You have \(have) SP · \(path.total - have) more by level \(level + path.total - have)."
+        return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("PATH")
+                    .font(DarkFantasyTheme.talentCardTag)
+                    .tracking(1.5)
+                    .foregroundStyle(DarkFantasyTheme.talentHint)
+                Spacer()
+                Text("\(path.steps.count) \(path.steps.count == 1 ? "step" : "steps") · \(path.total) SP")
+                    .font(DarkFantasyTheme.talentCardTag)
+                    .tracking(1)
+                    .foregroundStyle(DarkFantasyTheme.talentPath)
+            }
+            TalentFlowLayout(spacing: LayoutConstants.spaceSM - 2) {
+                ForEach(Array(path.steps.enumerated()), id: \.element.id) { i, step in
+                    let isGoal = step.id == node.id
+                    HStack(spacing: LayoutConstants.spaceXS + 2) {
+                        Text("\(i + 1)")
+                            .font(DarkFantasyTheme.talentStepNumber)
+                            .foregroundStyle(DarkFantasyTheme.textOnGold)
+                            .frame(minWidth: 24, minHeight: 24)
+                            .background(Circle().fill(DarkFantasyTheme.talentPath))
+                        Text(step.cardName)
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(isGoal ? DarkFantasyTheme.goldBright : DarkFantasyTheme.talentLabelLit)
+                        Text("\(step.rankCostSchedule.first ?? step.cost) SP")
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.talentHint)
+                    }
+                    .padding(.leading, 3)
+                    .padding(.trailing, LayoutConstants.spaceSM + 2)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(DarkFantasyTheme.talentPath.opacity(0.08)))
+                    .overlay(Capsule().strokeBorder(isGoal ? DarkFantasyTheme.goldBright : DarkFantasyTheme.talentPath.opacity(0.35), lineWidth: 1))
+                }
+            }
+            Text(haveLine)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.talentMuted)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, LayoutConstants.spaceMD)
+        .padding(LayoutConstants.spaceMS + 2)
+        .background(TalentBlockBackground())
+    }
+
+    // MARK: Links + flavor
+
+    private var links: some View {
+        let myY = layout.positions[node.id]?.y ?? 0
+        let neighbors = (layout.adjacency[node.id] ?? []).compactMap { vm.node($0) }
+        let isRune = kind == .rune
+        let from = isRune ? neighbors : neighbors.filter { n in
+            let y = layout.positions[n.id]?.y ?? 0
+            return y < myY || (y == myY && layout.kinds[n.id] != .rune)
+        }
+        let to = isRune ? [] : neighbors.filter { n in
+            (layout.positions[n.id]?.y ?? 0) > myY && layout.kinds[n.id] != .rune
+        }
+        let anyLit = from.contains { vm.effectiveRank(for: $0.id) > 0 }
+        return VStack(alignment: .leading, spacing: 2) {
+            if node.isStartNode {
+                Text("✓ Open from the start")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.talentGood)
+            } else if !from.isEmpty {
+                Text((anyLit ? "✓ Needs " : "✕ Needs ") + from.map(\.cardName).joined(separator: " or "))
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(anyLit ? DarkFantasyTheme.talentGood : DarkFantasyTheme.talentBad)
+            }
+            if !to.isEmpty {
+                Text("Leads to " + to.map(\.cardName).joined(separator: ", "))
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.talentHint)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func flavorLine(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            Rectangle().fill(DarkFantasyTheme.talentPanelEdge.opacity(0.22)).frame(height: 1)
+            Text(text)
+                .font(DarkFantasyTheme.talentFlavorFont)
+                .foregroundStyle(DarkFantasyTheme.talentFlavor)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: - Footer (always on screen)
+
+    private enum Action {
+        case learn, socket, stagePath(maxSteps: Int?), none
+    }
+
+    private var primary: (label: String, enabled: Bool, action: Action, note: String?) {
+        if kind == .rune && committed > 0 {
+            return ("SOCKET IN DICE", true, .socket, nil)
+        }
+        if eff >= maxRank {
+            return (maxRank > 1 ? "MAX RANK" : (eff > committed ? "STAGED" : "LEARNED"), false, .none, nil)
+        }
+        if !vm.isReachable(node) {
+            guard let path else { return ("LOCKED", false, .none, nil) }
+            let can = vm.affordablePrefix(of: path)
+            if can.steps == path.steps.count {
+                return ("STAGE PATH · \(path.total) SP", true, .stagePath(maxSteps: nil), nil)
+            }
+            if can.steps > 0 {
+                let word = can.steps == 1 ? "STEP" : "STEPS"
+                return ("STAGE FIRST \(can.steps) \(word) · \(can.sp) SP", true, .stagePath(maxSteps: can.steps), nil)
+            }
+            return ("NEED \(path.total) SP", false, .none, "Next point at level \(vm.level + 1).")
+        }
+        let next = vm.nextRankCost(for: node) ?? 0
+        let label = (eff > 0 ? "LEARN RANK \(eff + 1)" : "LEARN") + " · \(next) SP"
+        let enabled = vm.canStageRankUp(node)
+        let left = vm.pointsAvailableAfterPending
+        let note = enabled ? nil : "Need \(next) SP — you have \(left). Next point at level \(vm.level + 1)."
+        return (label, enabled, .learn, note)
+    }
+
+    private var footer: some View {
+        let p = primary
+        let canUndo = eff > committed
+        return VStack(spacing: LayoutConstants.spaceSM) {
+            if let note = p.note {
+                Text(note)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.talentHint)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: LayoutConstants.spaceSM + 2) {
+                if canUndo {
+                    Button(maxRank > 1 ? "UNDO RANK \(eff)" : "UNDO") { vm.unstageRankStep(node) }
+                        .buttonStyle(.ghost)
+                        .frame(width: maxRank > 1 ? 150 : 110)
+                        .disabled(vm.isMutating)
+                }
+                Button(p.label) { perform(p.action) }
+                    .buttonStyle(.primary)
+                    .disabled(!p.enabled || vm.isMutating)
+            }
+        }
+        .padding(.horizontal, LayoutConstants.spaceMD + 2)
+        .padding(.top, LayoutConstants.spaceMS)
+        .padding(.bottom, max(bottomInset, LayoutConstants.spaceMS) + LayoutConstants.spaceSM)
         .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                .fill(DarkFantasyTheme.bgDisabled)
+            DarkFantasyTheme.talentPanelBottom
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 8, y: -6)
+                .mask { Rectangle().padding(.top, -20) }
         )
+    }
+
+    private func perform(_ action: Action) {
+        switch action {
+        case .learn:
+            vm.stageNextRank(node)
+        case .socket:
+            onOpenDice()
+        case .stagePath(let maxSteps):
+            vm.stagePath(to: node, maxSteps: maxSteps)
+        case .none:
+            break
+        }
     }
 }
 
-// MARK: - Dice rune block
+// MARK: - Pieces shared by the card, dock and sheets
 
-private extension TalentDetailSheet {
-    func runeBlock(_ rune: PassiveNodeRune) -> some View {
-        HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
-            Image(rune.asset)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: 48, height: 54)
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("\(rune.name.uppercased()) · \(rune.die == "atk" ? "ATTACK" : "GUARD") DIE")
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                Text(rune.desc)
-                    .font(DarkFantasyTheme.uiLabel)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Unlocking this node grants the rune. Socket it in Hero → Dice.")
-                    .font(DarkFantasyTheme.caption)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(LayoutConstants.spaceMS)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .fill(DarkFantasyTheme.bgTertiary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .stroke(DarkFantasyTheme.gold.opacity(0.4), lineWidth: 1)
-        )
+/// The panel material: dark leather-brown, a bronze top edge, rounded top corners.
+struct TalentPanelBackground: View {
+    var body: some View {
+        UnevenRoundedRectangle(topLeadingRadius: LayoutConstants.radius2XL, topTrailingRadius: LayoutConstants.radius2XL)
+            .fill(LinearGradient(colors: [DarkFantasyTheme.talentPanelTop, DarkFantasyTheme.talentPanelBottom], startPoint: .top, endPoint: .bottom))
+            .overlay(
+                UnevenRoundedRectangle(topLeadingRadius: LayoutConstants.radius2XL, topTrailingRadius: LayoutConstants.radius2XL)
+                    .stroke(DarkFantasyTheme.talentPanelEdge.opacity(0.9), lineWidth: 1)
+                    .mask { LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .center) }
+            )
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 22, y: -10)
+            .ignoresSafeArea(edges: .bottom)
     }
 }
 
+/// An inset block inside a panel.
+struct TalentBlockBackground: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
+            .fill(DarkFantasyTheme.talentBlockFill.opacity(0.55))
+            .overlay(
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
+                    .strokeBorder(DarkFantasyTheme.talentBlockEdge, lineWidth: 1)
+            )
+    }
+}
+
+/// The node's frame and emblem, small, for card headers and the help sheet.
+struct TalentCardArt: View {
+    let kind: TalentNodeKind
+    let icon: String?
+    var lit = false
+    var staged = false
+    var locked = false
+    var size: CGFloat = 64
+
+    var body: some View {
+        let s = kind.socket
+        let d = size * max(s.diameter, 0.6)
+        ZStack {
+            if kind != .rune {
+                Group {
+                    if kind == .keystone {
+                        RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                    } else {
+                        Circle()
+                    }
+                }
+                .foregroundStyle(
+                    RadialGradient(
+                        colors: staged
+                            ? [DarkFantasyTheme.talentStaged, DarkFantasyTheme.talentStagedDeep, DarkFantasyTheme.talentStagedEdge]
+                            : (lit
+                               ? [DarkFantasyTheme.talentMoltenLight, DarkFantasyTheme.talentMoltenMid, DarkFantasyTheme.talentMoltenDeep, DarkFantasyTheme.talentMoltenEdge]
+                               : [DarkFantasyTheme.talentSocketTop, DarkFantasyTheme.talentSocketBottom]),
+                        center: .center, startRadius: 0, endRadius: d * 0.6
+                    )
+                )
+                .frame(width: d, height: d)
+                .offset(x: (s.center.x - 0.5) * size, y: (s.center.y - 0.5) * size)
+            }
+            if let icon {
+                Image(icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: kind == .rune ? size * 0.62 : d * 0.9, height: kind == .rune ? size * 0.76 : d * 0.9)
+                    .offset(x: (s.center.x - 0.5) * size, y: (s.center.y - 0.5) * size)
+                    .grayscale(locked ? 1 : 0)
+                    .brightness(locked ? -0.35 : 0)
+            }
+            if let frame = kind.frameAsset, UIImage(named: frame) != nil {
+                Image(frame)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+                    .saturation(locked ? 0.4 : 1)
+                    .brightness(locked ? -0.25 : 0)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Wraps chips onto as many lines as they need.
+struct TalentFlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var lineHeight: CGFloat = 0
+        var widest: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > maxWidth {
+                y += lineHeight + spacing
+                x = 0
+                lineHeight = 0
+            }
+            x += size.width + spacing
+            lineHeight = max(lineHeight, size.height)
+            widest = max(widest, x - spacing)
+        }
+        return CGSize(width: proposal.width ?? widest, height: y + lineHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var lineHeight: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX {
+                y += lineHeight + spacing
+                x = bounds.minX
+                lineHeight = 0
+            }
+            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            lineHeight = max(lineHeight, size.height)
+        }
+    }
+}
