@@ -102,6 +102,10 @@ enum LayoutConstants {
 
     static let inventoryCols = 4
     static let inventoryGap: CGFloat = spaceSM             // 8
+    /// Between rows of painted slots (the bag, the stash): an epic's horns or a
+    /// legendary's wings rise above a cell and a level tab hangs below one — the
+    /// row gap holds both, so no frame is ever covered by its neighbour.
+    static let inventoryRowGap: CGFloat = spaceMS          // 12
     static let shopCols = 4
     static let shopGap: CGFloat = spaceSM                  // 8 — unified with inventory
     /// Canonical size for a single item-card tile in any fixed-width context

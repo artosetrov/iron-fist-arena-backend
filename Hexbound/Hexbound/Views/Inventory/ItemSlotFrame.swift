@@ -32,9 +32,12 @@ enum ItemSlotLayout {
     static let saleOutX: CGFloat = 0.07
     static let saleTop: CGFloat = 0.02
     /// How far the level tab hangs below the slot, and the count tab out of its corner.
-    static let levelDrop: CGFloat = 0.075
+    /// Kept small: a tab under one cell and the crest of the cell below it (horns
+    /// and wings rise 9 % of a side) share the row gap — `LayoutConstants.inventoryRowGap`,
+    /// `heroSlotGap` — and must not meet.
+    static let levelDrop: CGFloat = 0.04
     static let countOutX: CGFloat = 0.04
-    static let countOutY: CGFloat = 0.055
+    static let countOutY: CGFloat = 0.04
     /// Gold corner brackets.
     static let corner: CGFloat = 0.30
     static let cornerOut: CGFloat = 0.075

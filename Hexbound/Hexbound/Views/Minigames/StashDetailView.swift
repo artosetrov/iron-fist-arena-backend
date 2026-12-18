@@ -162,7 +162,7 @@ struct StashDetailView: View {
         let slots = vm.gridSlots
         LazyVGrid(
             columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.inventoryGap), count: LayoutConstants.inventoryCols),
-            spacing: LayoutConstants.inventoryGap
+            spacing: LayoutConstants.inventoryRowGap
         ) {
             ForEach(slots) { slot in
                 if let item = slot.item {
@@ -193,7 +193,7 @@ struct StashDetailView: View {
     private func stashLoadingGrid() -> some View {
         LazyVGrid(
             columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.inventoryGap), count: LayoutConstants.inventoryCols),
-            spacing: LayoutConstants.inventoryGap
+            spacing: LayoutConstants.inventoryRowGap
         ) {
             ForEach(0..<20, id: \.self) { _ in
                 SkeletonInventoryItem()
