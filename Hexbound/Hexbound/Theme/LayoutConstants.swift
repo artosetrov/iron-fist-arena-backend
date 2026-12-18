@@ -259,3 +259,31 @@ enum LayoutConstants {
     static let bannerTopInset: CGFloat = 94                // Status bar (50) + nav bar (44) for overlays
     static let cinematicPaddingH: CGFloat = 40             // Horizontal padding for cinematic ceremonies
 }
+
+// MARK: - Item cards (2026-12-18)
+//
+// `ItemModalCard`: the painted frames are drawn for a 370 pt wide card.
+extension LayoutConstants {
+    static let itemCardMaxWidth: CGFloat = 370
+    static let itemCardMaxHeight: CGFloat = 640
+    /// The card face runs this far under the frame's rails.
+    static let itemCardFaceInset: CGFloat = 13
+    /// Content inset from the card's edges: a rail (26) and a gap.
+    static let itemCardContentInset: CGFloat = 36
+    /// The art starts below the tallest crest.
+    static let itemCardCrestClear: CGFloat = 64
+    static let itemCardArtMin: CGFloat = 112
+    static let itemCardArtMax: CGFloat = 150
+    /// Share of the card height the art may take, between the two bounds.
+    static let itemCardArtShare: CGFloat = 0.24
+    /// Tags and badges sit inside the corner ornaments.
+    static let itemCardTagInset: CGFloat = 38
+    static let itemCardTagTop: CGFloat = 72
+    static let itemCardTagHeight: CGFloat = 28
+    static let itemCardStatHeight: CGFloat = 40
+    static let itemCardPipHeight: CGFloat = 10
+    static let itemCardRing: CGFloat = 54
+    /// The arcane circle on the card face sits this share of the texture's
+    /// width below its top edge.
+    static let itemCardFaceCircle: CGFloat = 0.3868
+}

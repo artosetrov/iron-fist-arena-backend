@@ -230,26 +230,12 @@ struct StashDetailView: View {
             onClose: { vm.showItemDetail = false },
             playerLevel: appState.currentCharacter?.gearLevel ?? 1,
             playerClass: appState.currentCharacter?.characterClass,
-            viewMode: true
-        )
-        .overlay(alignment: .bottom) {
-            // Withdraw button at the bottom
-            withdrawButton(vm: vm, item: item)
-        }
-    }
-
-    private func withdrawButton(vm: StashViewModel, item: Item) -> some View {
-        Button {
-            let _ = Task { await vm.withdraw(item) }
-            vm.showItemDetail = false
-        } label: {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "arrow.down.to.line")
-                Text("WITHDRAW TO INVENTORY")
+            // TAKE TO BAG is the card's own action now — the old overlay
+            // button sat on top of the card and covered CLOSE.
+            onWithdraw: {
+                let _ = Task { await vm.withdraw(item) }
+                vm.showItemDetail = false
             }
-        }
-        .buttonStyle(.primary)
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.bottom, LayoutConstants.spaceLG)
+        )
     }
 }
