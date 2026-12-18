@@ -369,13 +369,47 @@ function ctxFor(s: DiceState, from: SideId, atkFace: number, omen: boolean): Str
   }
 }
 
-/** Deterministic preview of `from`'s main strike on the current roll (UI chips + AI). */
+/** Late-fight fatigue: every strike hits harder after FATIGUE_START_ROUND. */
+function fatigueMult(s: DiceState): number {
+  return 1 + Math.max(0, s.round - s.cfg.FATIGUE_START_ROUND) * s.cfg.FATIGUE_PER_ROUND
+}
+
+/** Beast's price: a side whose attack die shows Beast takes more from every strike. */
+function beastVuln(s: DiceState, side: SideId): number {
+  return runeSlug(s[side].atk[s.roll[side].a]) === 'beast' ? RP.beast.selfVuln : 1
+}
+
+/**
+ * Deterministic preview of `from`'s main strike on the current roll (UI chips + AI).
+ * `expected` is the resolve formula minus its two rolls: fatigue and Beast's
+ * vulnerability are in (2026-12-18 — the die sheet shows the number), the
+ * ±DAMAGE_VARIANCE roll is not, and a miss chance counts as an expectation.
+ */
 export function previewStrike(s: DiceState, from: SideId): StrikeCalc & { expected: number } {
   const omen = isOmen(s)
   const calc = strikeCalc(ctxFor(s, from, s.roll[from].a, omen), s.cfg)
   const stunned = s[from].stunned
-  const expected = stunned ? 0 : Math.round(s[from].hit * s.cfg.DAMAGE_SCALE * calc.mult * (1 - calc.missChance))
+  const unit = s[from].hit * s.cfg.DAMAGE_SCALE * fatigueMult(s) * beastVuln(s, other(from))
+  const expected = stunned ? 0 : Math.round(unit * calc.mult * (1 - calc.missChance))
   return { ...calc, expected }
+}
+
+const FACES = [0, 1, 2, 3, 4, 5]
+
+/**
+ * The die sheet's six-face grid (2026-12-18): `a[f]` is the player's strike if
+ * their attack die showed face f, `d[f]` is the opponent's strike if the
+ * player's guard die showed face f. Same math as `previewStrike` on the
+ * visible roll with one face swapped (Omen re-checked), so the client never
+ * re-derives the rules. The AI's hidden action is not in `s.roll`, so this
+ * shows nothing the plain preview doesn't.
+ */
+export function previewFaces(s: DiceState) {
+  const withP = (die: 'a' | 'd', face: number): DiceState => ({ ...s, roll: { ...s.roll, p: { ...s.roll.p, [die]: face } } })
+  return {
+    a: FACES.map((f) => previewStrike(withP('a', f), 'p')),
+    d: FACES.map((f) => previewStrike(withP('d', f), 'o')),
+  }
 }
 
 // --- AI -------------------------------------------------------------------------
@@ -482,7 +516,7 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
   }
 
   // 3. strikes by initiative (boss phase 2 adds a second, weaker strike)
-  const fatigue = 1 + Math.max(0, s.round - cfg.FATIGUE_START_ROUND) * cfg.FATIGUE_PER_ROUND
+  const fatigue = fatigueMult(s)
   const pFirst = playerStrikesFirst(s)
   const order: Array<{ from: SideId; die: 'a' | 'a2' }> = pFirst
     ? [{ from: 'p', die: 'a' }, { from: 'o', die: 'a' }]
@@ -519,7 +553,7 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
 
     const gr = D.opened > 0 ? null : runeSlug(D.grd[guardFace])
     const scale = step.die === 'a2' ? cfg.BOSS_SECOND_DIE_MULT : 1
-    const vuln = runeSlug(D.atk[s.roll[to].a]) === 'beast' ? RP.beast.selfVuln : 1
+    const vuln = beastVuln(s, to)
     const variance = 1 - cfg.DAMAGE_VARIANCE + rng() * cfg.DAMAGE_VARIANCE * 2
     const unit = A.hit * cfg.DAMAGE_SCALE * fatigue * scale
     const freeze = (rune: string) => {
@@ -664,6 +698,7 @@ export function publicView(s: DiceState) {
   const oPrev = s.finished ? null : previewStrike(s, 'o')
   const chip = (c: ReturnType<typeof previewStrike> | null) =>
     c ? { out: c.out, expected: c.expected, miss_chance: c.missChance, opens: c.opens > 0, halved: c.halved } : null
+  const faces = s.finished ? null : previewFaces(s)
   return {
     round: s.round,
     max_rounds: s.cfg.MAX_ROUNDS,
@@ -680,6 +715,8 @@ export function publicView(s: DiceState) {
     p: side(s.p),
     o: side(s.o),
     preview: { p: chip(pPrev), o: chip(oPrev) },
+    // Die sheet grid: what each face of the player's attack / guard die would do.
+    face_preview: faces ? { a: faces.a.map(chip), d: faces.d.map(chip) } : null,
     rules: {
       reroll_cost: s.cfg.REROLL_COST,
       set_face_cost: s.cfg.SET_FACE_COST,
