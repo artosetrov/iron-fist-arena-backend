@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import type { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { minFightHp } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
@@ -144,7 +145,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Check minimum HP threshold (30% of maxHp) — block fights when low HP, use potions to heal
-    const minHpRequired = Math.ceil(attacker.maxHp * 0.3)
+    const minHpRequired = minFightHp(attacker.maxHp)
     console.log(`[HP-SYNC] pvp/prepare: currentHp=${currentHp}, maxHp=${attacker.maxHp}, minRequired=${minHpRequired}`)
     if (currentHp < minHpRequired) {
       console.warn('pvp prepare: HP check failed', { characterId: character_id, currentHp, minHpRequired, maxHp: attacker.maxHp })
