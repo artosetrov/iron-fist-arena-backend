@@ -202,8 +202,14 @@ struct HexboundApp: App {
                     set: { shown in if !shown { pushService.declineSoftPrompt() } }
                 )
             ) {
-                Button("Notify me") { Task { await pushService.acceptSoftPrompt() } }
-                Button("Not now", role: .cancel) { pushService.declineSoftPrompt() }
+                Button("Notify me") {
+                    AnalyticsService.shared.track(.pushPrompt, ["stage": "accepted"])
+                    Task { await pushService.acceptSoftPrompt() }
+                }
+                Button("Not now", role: .cancel) {
+                    AnalyticsService.shared.track(.pushPrompt, ["stage": "declined"])
+                    pushService.declineSoftPrompt()
+                }
             } message: {
                 Text("We'll tell you when your stamina is full and your mine cart is ready.")
             }
@@ -239,7 +245,7 @@ struct HexboundApp: App {
                 }
             }
             .onChange(of: appState.currentScreen) { oldScreen, screen in
-                AnalyticsService.shared.track(.screenView, ["screen": .string(String(describing: screen))])
+                AnalyticsService.shared.track(.screenView, ["screen": .string(AnalyticsService.screenName(screen))])
                 if screen == .game {
                     // Entering game — request push, check tutorial
                     let wins = appState.currentCharacter?.pvpWins ?? 0

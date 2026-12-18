@@ -98,6 +98,9 @@ export const CLIENT_EVENT_NAMES = [
   'dungeon_run_end',
   'shop_purchase',
   'pvp_fight_start',
+  // The notification question: stage = asked | accepted | declined (the game's
+  // own question), granted | denied (the iOS alert that follows a yes).
+  'push_prompt',
 ] as const
 export type ClientEventName = (typeof CLIENT_EVENT_NAMES)[number]
 

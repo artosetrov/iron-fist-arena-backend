@@ -39,9 +39,15 @@ final class PushNotificationService {
     /// Should be called after user logs in and has a valid auth token.
     func requestPermissionAndRegister() async {
         let center = UNUserNotificationCenter.current()
+        // Only the first answer is an event: later calls return the stored
+        // answer without showing anything.
+        let firstAnswer = await center.notificationSettings().authorizationStatus == .notDetermined
 
         do {
             let granted = try await center.requestAuthorization(options: [.alert, .badge, .sound])
+            if firstAnswer {
+                AnalyticsService.shared.track(.pushPrompt, ["stage": .string(granted ? "granted" : "denied")])
+            }
             if granted {
                 // Register with APNS — this triggers AppDelegate.didRegisterForRemoteNotificationsWithDeviceToken
                 UIApplication.shared.registerForRemoteNotifications()
@@ -141,6 +147,7 @@ final class PushNotificationService {
         defaults.set(Date(), forKey: Self.softPromptLastAskedKey)
         defaults.set(asked + 1, forKey: Self.softPromptAskCountKey)
         isSoftPromptPresented = true
+        AnalyticsService.shared.track(.pushPrompt, ["stage": "asked", "ask": .int(asked + 1)])
     }
 
     /// The player said yes in the game: now show the system alert.
