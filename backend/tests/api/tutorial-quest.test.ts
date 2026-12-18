@@ -40,25 +40,7 @@ describe('POST /api/tutorial/quest', () => {
     mockRateLimit.mockResolvedValue(true)
   })
 
-  it('returns 409 when progressing a quest that is not unlocked yet', async () => {
-    prismaMock.$transaction.mockImplementation(
-      async (callback: (tx: {
-        character: { findUnique: ReturnType<typeof vi.fn> }
-        tutorialQuest: {
-          findUnique: ReturnType<typeof vi.fn>
-          create: ReturnType<typeof vi.fn>
-        }
-      }) => Promise<unknown>) => callback({
-        character: {
-          findUnique: vi.fn(async () => ({ userId: 'user-1', level: 1 })),
-        },
-        tutorialQuest: {
-          findUnique: vi.fn(async () => null),
-          create: vi.fn(async () => ({})),
-        },
-      }),
-    )
-
+  it('refuses progress reported by the app: the server counts it', async () => {
     const response = await POST(
       makeNextRequest('http://localhost/api/tutorial/quest', {
         method: 'POST',
@@ -71,29 +53,11 @@ describe('POST /api/tutorial/quest', () => {
       }),
     )
 
-    expect(response.status).toBe(409)
-    await expect(response.json()).resolves.toEqual({
-      error: 'Quest not unlocked yet',
-    })
-  })
-
-  it('rejects non-positive progress amounts before entering the transaction', async () => {
-    const response = await POST(
-      makeNextRequest('http://localhost/api/tutorial/quest', {
-        method: 'POST',
-        body: JSON.stringify({
-          character_id: 'char-1',
-          quest_id: 'equip_gear',
-          action: 'progress',
-          amount: 0,
-        }),
-      }),
-    )
-
-    expect(response.status).toBe(400)
+    expect(response.status).toBe(410)
     expect(prismaMock.$transaction).not.toHaveBeenCalled()
     await expect(response.json()).resolves.toEqual({
-      error: 'amount must be a positive integer',
+      error: 'Quest progress is counted by the server.',
+      code: 'QUEST_PROGRESS_SERVER_ONLY',
     })
   })
 

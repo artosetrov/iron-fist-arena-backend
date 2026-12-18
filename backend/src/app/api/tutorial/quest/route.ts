@@ -13,7 +13,6 @@ type TutorialQuestBody = {
   character_id?: string
   quest_id?: string
   action?: TutorialQuestAction
-  amount?: number
 }
 
 function isTutorialQuestError(
@@ -21,7 +20,6 @@ function isTutorialQuestError(
   code:
     | 'NOT_FOUND'
     | 'FORBIDDEN'
-    | 'QUEST_LOCKED'
     | 'USER_NOT_FOUND'
     | 'QUEST_NOT_FOUND'
     | 'QUEST_NOT_COMPLETED'
@@ -43,11 +41,14 @@ function hasConsumableReward(
 
 /**
  * POST /api/tutorial/quest
- * Update quest progress or claim reward.
- * Body: { character_id, quest_id, action: "progress" | "claim", amount?: number }
+ * Claim the reward of a completed tutorial quest.
+ * Body: { character_id, quest_id, action: "claim" }
  *
- * action="progress": increment quest progress by amount (default 1)
- * action="claim": claim reward for completed quest
+ * action="progress" is gone (410). Progress is counted by the server on the
+ * route where the thing happens (updateTutorialQuestProgress), and quest rows
+ * are created by GET /api/tutorial. The old branch let a client mark any
+ * unlocked quest done without doing it and then claim the reward; no app build
+ * ever called it.
  */
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json() as TutorialQuestBody
-    const { character_id, quest_id, action, amount = 1 } = body
+    const { character_id, quest_id, action } = body
 
     if (!character_id || !quest_id || !action) {
       return NextResponse.json(
@@ -72,8 +73,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'action must be "progress" or "claim"' }, { status: 400 })
     }
 
-    if (action === 'progress' && (!Number.isInteger(amount) || amount <= 0)) {
-      return NextResponse.json({ error: 'amount must be a positive integer' }, { status: 400 })
+    if (action === 'progress') {
+      return NextResponse.json(
+        { error: 'Quest progress is counted by the server.', code: 'QUEST_PROGRESS_SERVER_ONLY' },
+        { status: 410 },
+      )
     }
 
     const questDef = TUTORIAL_QUESTS.find((q) => q.id === quest_id)
@@ -81,20 +85,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unknown quest_id' }, { status: 400 })
     }
 
-    if (action === 'progress') {
-      return await handleProgress(user.id, character_id, quest_id, questDef, amount)
-    } else {
-      return await handleClaim(user.id, character_id, quest_id, questDef)
-    }
+    return await handleClaim(user.id, character_id, quest_id, questDef)
   } catch (error) {
     if (isTutorialQuestError(error, 'NOT_FOUND')) {
       return NextResponse.json({ error: 'Character not found' }, { status: 404 })
     }
     if (isTutorialQuestError(error, 'FORBIDDEN')) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-    }
-    if (isTutorialQuestError(error, 'QUEST_LOCKED')) {
-      return NextResponse.json({ error: 'Quest not unlocked yet' }, { status: 409 })
     }
     if (isTutorialQuestError(error, 'USER_NOT_FOUND')) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
@@ -117,77 +114,6 @@ export async function POST(req: NextRequest) {
     console.error('tutorial quest error:', error)
     return NextResponse.json({ error: 'Failed to update quest' }, { status: 500 })
   }
-}
-
-async function handleProgress(
-  userId: string,
-  characterId: string,
-  questId: string,
-  questDef: TutorialQuestDef,
-  amount: number
-) {
-  const result = await prisma.$transaction(async (tx) => {
-    // Verify ownership
-    const character = await tx.character.findUnique({
-      where: { id: characterId },
-      select: { userId: true, level: true },
-    })
-    if (!character) throw new Error('NOT_FOUND')
-    if (character.userId !== userId) throw new Error('FORBIDDEN')
-
-    // Ensure quest exists (create if character reached unlock level)
-    let quest = await tx.tutorialQuest.findUnique({
-      where: {
-        characterId_questId: { characterId, questId },
-      },
-    })
-
-    if (!quest) {
-      if (character.level < questDef.unlockLevel) {
-        throw new Error('QUEST_LOCKED')
-      }
-      quest = await tx.tutorialQuest.create({
-        data: {
-          characterId,
-          questId,
-          target: questDef.target,
-        },
-      })
-    }
-
-    if (quest.isCompleted) {
-      return { quest, justCompleted: false }
-    }
-
-    const newProgress = Math.min(quest.progress + amount, quest.target)
-    const justCompleted = newProgress >= quest.target
-
-    const updated = await tx.tutorialQuest.update({
-      where: { id: quest.id },
-      data: {
-        progress: newProgress,
-        isCompleted: justCompleted,
-        completedAt: justCompleted ? new Date() : undefined,
-      },
-    })
-
-    return { quest: updated, justCompleted }
-  })
-
-  if (result.justCompleted) {
-    logTutorialEvent({
-      event: 'tutorial_quest_done',
-      characterId,
-      questId,
-      progress: result.quest.progress,
-      target: result.quest.target,
-    })
-  }
-
-  return NextResponse.json({
-    quest: result.quest,
-    justCompleted: result.justCompleted,
-  })
 }
 
 async function handleClaim(

@@ -9,6 +9,7 @@ import {
   REFERRAL_BONUS,
   BUILDING_UNLOCK_LEVELS,
   TUTORIAL_QUESTS,
+  tutorialQuestsToUnlock,
   generateReferralCode,
   getReferralLinkValues,
   normalizeReferralCode,
@@ -54,8 +55,35 @@ export async function GET(req: NextRequest) {
       unlockedBuildings[building] = character.level >= level
     }
 
-    // Find next available quest (not yet created)
-    const completedQuestIds = new Set(character.tutorialQuests.map((q) => q.questId))
+    // Hand out the quests this hero has unlocked since the last visit. Not
+    // before the welcome gift (it creates the level-1 rows itself and would
+    // fail on a duplicate), not after a skip, not after prestige.
+    let questRows = character.tutorialQuests
+    const chainRunning =
+      character.tutorialStep >= 1 && !character.tutorialSkipped && character.prestigeLevel === 0
+    if (chainRunning) {
+      const toUnlock = tutorialQuestsToUnlock(character.level, questRows.map((q) => q.questId))
+      if (toUnlock.length > 0) {
+        await prisma.tutorialQuest.createMany({
+          data: toUnlock.map((quest) => ({
+            characterId: character.id,
+            questId: quest.id,
+            target: quest.target,
+          })),
+          skipDuplicates: true,
+        })
+        questRows = await prisma.tutorialQuest.findMany({ where: { characterId: character.id } })
+      }
+    }
+    // The Hub shows the first unclaimed quest, so the order is part of the
+    // contract: always the chain's order, never whatever the table returns.
+    const chainOrder = new Map(TUTORIAL_QUESTS.map((quest, index) => [quest.id, index]))
+    questRows = [...questRows].sort(
+      (a, b) => (chainOrder.get(a.questId) ?? chainOrder.size) - (chainOrder.get(b.questId) ?? chainOrder.size),
+    )
+
+    // Unlocked quests that still have no row: the ones that are not live yet.
+    const completedQuestIds = new Set(questRows.map((q) => q.questId))
     const availableQuests = TUTORIAL_QUESTS.filter(
       (q) => character.level >= q.unlockLevel && !completedQuestIds.has(q.id)
     )
@@ -93,7 +121,7 @@ export async function GET(req: NextRequest) {
       unlockedBuildings,
       // A "Try Your Luck" row created before the store build dropped the
       // Shell Game would point at a game the app no longer has.
-      quests: character.tutorialQuests
+      quests: questRows
         .filter((quest) => GAMBLING_MINIGAMES_ENABLED || !GAMBLING_TUTORIAL_QUEST_IDS.has(quest.questId))
         .map((quest) => ({ ...quest, rewards: rewardsFor(quest.questId) })),
       availableQuests: availableQuests.map((q) => ({

@@ -24,7 +24,7 @@ import { afterResponse } from '@/lib/after-response'
 import { applyLevelUp } from '@/lib/game/progression'
 import { track as trackAnalytics } from '@/lib/analytics'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
-import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
+import { tutorialQuestForWin, updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
 import { degradeEquipment } from '@/lib/game/durability'
 import { updateMultipleAchievements } from '@/lib/game/achievements'
@@ -696,11 +696,13 @@ export async function POST(req: NextRequest) {
       attackerWon
         ? afterCommit('daily quest', updateDailyQuestProgress(prisma, attacker.id, questKey), undefined)
         : Promise.resolve(),
-      // The tutorial's "win 3 arena fights" step. Only /pvp/resolve advanced
-      // it, so in dice PvP, the live mode, the step could not complete and
-      // the chain stopped there for every new player (funnel 2026-12-18).
-      attackerWon && isPvp
-        ? afterCommit('tutorial quest', updateTutorialQuestProgress(prisma, attacker.id, 'win_3_pvp'), undefined)
+      // Tutorial steps. An arena win counts toward "win 3 arena fights"
+      // against a bot as well as a player (a new hero meets bots first); a
+      // boss win counts toward "first dungeon". Only the pre-dice routes
+      // counted them, so neither step could complete in live combat
+      // (funnel 2026-12-18).
+      attackerWon
+        ? afterCommit('tutorial quest', updateTutorialQuestProgress(prisma, attacker.id, tutorialQuestForWin(opponentType)), undefined)
         : Promise.resolve(),
       attackerWon
         ? afterCommit('weekly challenge', updateWeeklyChallengeProgress(prisma, attacker.id, isDungeonBoss ? 'dungeons_complete' : 'pvp_wins'), undefined)
