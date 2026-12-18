@@ -199,3 +199,11 @@ extension MotionConstants {
         }
     }
 }
+
+// MARK: - Item cards (2026-12-18)
+extension MotionConstants {
+    /// One slow turn of the light rays behind an item card's art.
+    static let itemCardRaysTurn: Double = 50
+    /// The art drifts up and down this far, on `breathing`.
+    static let itemCardFloat: CGFloat = 4
+}

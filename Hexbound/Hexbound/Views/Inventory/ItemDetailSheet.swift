@@ -1,5 +1,10 @@
 import SwiftUI
 
+/// Every item opens here: the hero's bag and equipment, the shop, the shared
+/// chest. Since 2026-12-18 the item is a painted card (`ItemModalCard`) — a
+/// frame per rarity, the art large and without a tile — with the actions under
+/// it. The card's content: `ItemDetailSections.swift`; the actions:
+/// `ItemDetailActions.swift`.
 struct ItemDetailSheet: View {
     let item: Item
     let comparedItem: Item?
@@ -28,6 +33,17 @@ struct ItemDetailSheet: View {
     var onDeposit: (() -> Void)? = nil
     /// The wearer's Max HP now — lets the compare block show "176 → 202".
     var currentMaxHp: Int? = nil
+    /// Shared chest: the one action is taking the item back to the bag. It
+    /// used to float over the card and cover its close button.
+    var onWithdraw: (() -> Void)? = nil
+    /// The hero's stamina and its cap — a stamina potion shows what it restores.
+    var heroStamina: (current: Int, max: Int)? = nil
+    /// The blacksmith's verdict, shown on the card. The card stays open while
+    /// the anvil works (`isUpgrading`) and shows the result as a stamp.
+    var upgradeOutcome: ItemUpgradeOutcome? = nil
+    var isUpgrading: Bool = false
+    /// The player has read the verdict: clear it.
+    var onUpgradeOutcomeSeen: (() -> Void)? = nil
 
     struct ShopContext {
         let price: Int
@@ -79,7 +95,7 @@ struct ItemDetailSheet: View {
     /// consumables don't "equip" and already-equipped items obviously passed
     /// the check at some point so we don't want to paint them red.
     var shouldCheckEquipEligibility: Bool {
-        !viewMode && shopMode == nil && item.itemType != .consumable && !isEquipped
+        !viewMode && shopMode == nil && onWithdraw == nil && item.itemType != .consumable && !isEquipped
     }
 
     var levelMet: Bool {
@@ -96,21 +112,6 @@ struct ItemDetailSheet: View {
     /// Overall: can this item be equipped right now?
     var canEquipNow: Bool {
         levelMet && classMet && !isBroken
-    }
-
-    /// Human-readable reason the EQUIP button is disabled (shown above buttons).
-    var equipBlockedReason: String? {
-        guard shouldCheckEquipEligibility else { return nil }
-        if !levelMet {
-            return "Requires Level \(item.itemLevel) (You: Level \(playerLevel))"
-        }
-        if !classMet, let restriction = item.classRestriction {
-            return "\(restriction.capitalized) class only"
-        }
-        if isBroken {
-            return "Item is broken — repair it first"
-        }
-        return nil
     }
 
     /// Contextual equip SFX based on item type — metal clank vs cloth rustle vs magic shimmer.
@@ -145,85 +146,105 @@ struct ItemDetailSheet: View {
         guard let dur = item.durability, let maxDur = item.maxDurability else { return false }
         return dur < maxDur
     }
+    /// Worn far enough that repairing is the next thing to do.
+    var isWorn: Bool {
+        hasDurability && !isBroken && durabilityFraction <= 0.3
+    }
     var repairCost: Int { item.repairCost ?? 0 }
     var durabilityFraction: Double {
         guard let dur = item.durability, let maxDur = item.maxDurability, maxDur > 0 else { return 0 }
         return Double(dur) / Double(maxDur)
     }
     var durabilityColor: Color {
-        if durabilityFraction > 0.6 { return DarkFantasyTheme.success }
-        if durabilityFraction > 0.3 { return DarkFantasyTheme.stamina }
-        return DarkFantasyTheme.danger
-    }
-    var durabilityGradient: LinearGradient {
-        LinearGradient(
-            colors: [durabilityColor, durabilityColor.opacity(0.7)],
-            startPoint: .leading, endPoint: .trailing
-        )
+        DarkFantasyTheme.durabilityColor(fraction: durabilityFraction)
     }
 
     var body: some View {
-        GameModal(
-            accent: rarityColor,
-            // The card scrolls. A swipe-down dismiss would compete with the
-            // ScrollView for the same drag, so the close button and a tap
-            // outside are the two ways out.
-            dismissOnSwipeDown: false,
-            // Full width, as before — the ornamental frame is wide enough that
-            // the default 320 would crop the stat chips.
-            maxWidth: .infinity,
-            onDismiss: onClose
-        ) {
-            VStack(spacing: 0) {
-                // Top bar — close button only (mockup parity)
-                HStack {
-                    Spacer()
-                    Button { onClose() } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .buttonStyle(.closeButton)
-                    .accessibilityLabel("Close item detail")
+        GeometryReader { geo in
+            let width = min(geo.size.width - 2 * LayoutConstants.spaceMS, LayoutConstants.itemCardMaxWidth)
+            ZStack {
+                DarkFantasyTheme.bgBackdrop
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture { onClose() }
+                    // VoiceOver reaches the card directly; the backdrop is a
+                    // pointer affordance, not content.
+                    .accessibilityHidden(true)
+
+                RadialGradient(
+                    colors: [rarityColor.opacity(DarkFantasyTheme.opacityMedium), rarityColor.opacity(0)],
+                    center: UnitPoint(x: 0.5, y: 0.4),
+                    startRadius: 0,
+                    endRadius: max(geo.size.height, 1) * 0.5
+                )
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+
+                VStack(spacing: LayoutConstants.spaceMS) {
+                    itemCard
+                        .frame(width: width)
+                        .frame(maxHeight: LayoutConstants.itemCardMaxHeight)
+                        // Room for the crest, which rises up to 23 pt above the card.
+                        .padding(.top, LayoutConstants.spaceLG)
+
+                    actionButtons
+                        .frame(width: width)
                 }
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
-                        // Compact header — 72px icon + title + rarity + meta + class/level
-                        headerSection
-
-                        // Effect pills (only when specialEffect or uniquePassive is set)
-                        effectsPillRow
-
-                        // Flavor text + optional set name
-                        flavorSection
-
-                        // Hairline divider between narrative and mechanical sections
-                        sectionDivider
-
-                        // Inline stat chips
-                        statChipRow
-
-                        // What it changes on the hero vs the piece worn now
-                        if showsCompare {
-                            compareSection
-                        }
-
-                        // Twin meters: Durability | Upgrade (flexible)
-                        twinMeters
-                    }
-                    .padding(.vertical, LayoutConstants.spaceSM)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .scrollIndicators(.hidden)
-
-                // Action buttons pinned to bottom
-                actionButtons
-                    .padding(.top, LayoutConstants.spaceMD)
+                .padding(.bottom, LayoutConstants.spaceSM)
+                .frame(width: geo.size.width, height: geo.size.height)
             }
-            // Same 75%-of-screen cap as before, less the frame's own padding,
-            // so the card's total footprint is unchanged.
-            .frame(maxHeight: UIScreen.main.bounds.height * 0.75 - LayoutConstants.spaceLG * 2)
-            .fixedSize(horizontal: false, vertical: true)
+        }
+        // Opacity only — the project does not scale modals in.
+        .transition(.opacity)
+    }
+
+    // MARK: - Card
+
+    private var itemCard: some View {
+        GeometryReader { geo in
+            ItemModalCard(
+                item: item,
+                artSize: ItemModalCardStyle.artSize(forCardHeight: geo.size.height),
+                treatment: artTreatment
+            ) {
+                cardStage
+            } content: {
+                cardScroll
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .overlay(alignment: .topTrailing) {
+            Button { onClose() } label: {
+                Image(systemName: "xmark")
+            }
+            .buttonStyle(.closeButton)
+            .accessibilityLabel("Close item detail")
+            .offset(x: LayoutConstants.spaceSM, y: -LayoutConstants.spaceSM)
         }
     }
 
+    /// The content under the art scrolls when the screen is short; the flavor
+    /// line sits at the bottom of the card when there is room.
+    private var cardScroll: some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: LayoutConstants.spaceMS) {
+                    cardContent
+                    Spacer(minLength: 0)
+                    flavorSection
+                }
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: geo.size.height, alignment: .top)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
+        }
+    }
+
+    private var artTreatment: ItemModalArtTreatment {
+        if isBroken { return .drained }
+        if let outcome = upgradeOutcome, case .dropped = outcome { return .drained }
+        if shouldCheckEquipEligibility && !levelMet { return .dimmed }
+        return .normal
+    }
 }

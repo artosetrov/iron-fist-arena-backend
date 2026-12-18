@@ -3,24 +3,35 @@ import SwiftUI
 extension ItemDetailSheet {
     // MARK: - Action Buttons — Orchestrator
     //
-    // Contextual rules:
+    // One gold button, the next thing to do; up to three quieter ones under it.
+    //   • sell confirm       → Keep it / Sell (rare and up ask first)
     //   • viewMode           → Close only
+    //   • shared chest       → Take to bag
     //   • shopMode           → Buy (+ qty stepper for stackable consumables)
-    //   • showUpgradeConfirm → Cancel / Upgrade panel
+    //   • blacksmith         → Upgrade / Back, then the verdict: Done / Try again
     //   • consumable         → Use (+ Sell)
-    //   • isEquipped         → Unequip (+ Upgrade)
-    //   • unequipped equippable → Equip (+ Stash / Upgrade / Sell)
+    //   • isEquipped         → Repair when worn, else Upgrade (+ Unequip / Repair)
+    //   • unequipped         → Equip (+ Upgrade / Stash / Sell); when the hero
+    //                          can't wear it: Repair, the shared chest, or a locked button
 
     @ViewBuilder
     var actionButtons: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            if viewMode {
+            if showSellConfirm {
+                sellConfirmPanel
+            } else if viewMode {
                 Button("CLOSE") { onClose() }
                     .buttonStyle(.secondary)
+            } else if let onWithdraw {
+                stashActionRow(onWithdraw)
             } else if let shop = shopMode {
                 shopBuySection(shop)
+            } else if isUpgrading {
+                strikingButton
+            } else if let outcome = upgradeOutcome {
+                outcomeActionRow(outcome)
             } else if showUpgradeConfirm {
-                upgradeConfirmPanel
+                upgradeConfirmRow
             } else if item.itemType == .consumable {
                 consumableActionRow
             } else if isEquipped {
@@ -29,18 +40,24 @@ extension ItemDetailSheet {
                 unequippedActionRow
             }
         }
-        .confirmationDialog(
-            "SELL \(item.displayName)?",
-            isPresented: $showSellConfirm,
-            titleVisibility: .visible
-        ) {
-            Button("Sell for \(item.sellPrice ?? 0) gold", role: .destructive) {
-                SFXManager.shared.play(.uiSell)
-                onSell()
+    }
+
+    // MARK: - Shared chest
+
+    func stashActionRow(_ onWithdraw: @escaping () -> Void) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            Button {
+                HapticManager.medium()
+                onWithdraw()
+            } label: {
+                Text("TAKE TO BAG")
             }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This \(item.rarity.displayName) item will be lost permanently.")
+            .buttonStyle(.primary)
+
+            Text("The chest is shared by all your heroes.")
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .multilineTextAlignment(.center)
         }
     }
 
@@ -49,202 +66,352 @@ extension ItemDetailSheet {
     @ViewBuilder
     var consumableActionRow: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Button("USE") {
+            Button {
                 HapticManager.medium()
                 onUse()
+            } label: {
+                Text(isStaminaPotion ? "DRINK" : "USE")
             }
             .buttonStyle(.primary)
 
             if (item.sellPrice ?? 0) > 0 {
-                secondaryActionButton(
-                    label: "SELL",
-                    icon: nil,
-                    trailingPrice: item.sellPrice ?? 0
-                ) {
-                    HapticManager.light()
-                    if item.rarity.tier >= 2 {
-                        showSellConfirm = true
-                    } else {
-                        SFXManager.shared.play(.uiSell)
-                        onSell()
-                    }
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    sellButton
                 }
             }
         }
     }
 
-    // MARK: - Row: Equipped (Unequip + Upgrade)
+    // MARK: - Row: Equipped (Repair when worn, else Upgrade; Unequip)
 
     @ViewBuilder
     var equippedActionRow: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Button("UNEQUIP") {
-                HapticManager.light()
-                SFXManager.shared.play(.uiUnequip)
-                onUnequip()
-            }
-            .buttonStyle(.primary)
-
-            if canUpgrade {
-                secondaryActionButton(
-                    label: "UPGRADE",
-                    icon: "chart.line.uptrend.xyaxis",
-                    trailingPrice: nil
-                ) {
+            if (isBroken || isWorn) && repairCost > 0 {
+                repairPrimaryButton
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    unequipButton
+                    if canUpgrade { upgradeSecondaryButton }
+                }
+            } else if canUpgrade {
+                Button {
                     HapticManager.medium()
                     showUpgradeConfirm = true
+                } label: {
+                    Text("UPGRADE TO +\(currentUpgradeLevel + 1)")
+                }
+                .buttonStyle(.primary)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    unequipButton
+                    if isDamaged && repairCost > 0 { repairSecondaryButton }
+                }
+            } else {
+                Button {
+                    HapticManager.light()
+                    SFXManager.shared.play(.uiUnequip)
+                    onUnequip()
+                } label: {
+                    Text("UNEQUIP")
+                }
+                .buttonStyle(.primary)
+                if isDamaged && repairCost > 0 {
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        repairSecondaryButton
+                    }
                 }
             }
         }
     }
 
-    // MARK: - Row: Unequipped Equippable (Equip + Stash/Upgrade/Sell)
+    // MARK: - Row: Unequipped Equippable
 
     @ViewBuilder
     var unequippedActionRow: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            // BUG-63: reason line above the CTA when equip is blocked.
-            if let reason = equipBlockedReason {
-                equipBlockedPill(reason: reason)
-            }
-
-            Button {
-                HapticManager.medium()
-                SFXManager.shared.play(equipSFX)
-                onEquip()
-            } label: {
-                Text("EQUIP")
-            }
-            .buttonStyle(.primary)
-            .disabled(!canEquipNow)
-            .opacity(canEquipNow ? 1 : 0.5)
-
-            secondaryButtonsGrid
-        }
-    }
-
-    @ViewBuilder
-    var secondaryButtonsGrid: some View {
-        let slots = secondaryButtonSlots
-        if !slots.isEmpty {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
-                    secondaryActionButton(
-                        label: slot.label,
-                        icon: slot.icon,
-                        trailingPrice: slot.price,
-                        action: slot.action
-                    )
-                }
-            }
-        }
-    }
-
-    /// Build the list of secondary slots (Stash / Upgrade / Sell) in the
-    /// order Stash → Upgrade → Sell when all present. Slots hide themselves
-    /// when their prerequisite closure/condition is missing.
-    private var secondaryButtonSlots: [SecondarySlot] {
-        var slots: [SecondarySlot] = []
-        if let onDeposit, item.isEquipped != true {
-            slots.append(SecondarySlot(
-                label: "STASH",
-                icon: "shippingbox.and.arrow.backward.fill",
-                price: nil,
-                action: {
-                    HapticManager.light()
-                    onDeposit()
-                }
-            ))
-        }
-        if canUpgrade {
-            slots.append(SecondarySlot(
-                label: "UPGRADE",
-                icon: "chart.line.uptrend.xyaxis",
-                price: nil,
-                action: {
-                    HapticManager.medium()
-                    showUpgradeConfirm = true
-                }
-            ))
-        }
-        if (item.sellPrice ?? 0) > 0 {
-            let price = item.sellPrice ?? 0
-            slots.append(SecondarySlot(
-                label: "SELL",
-                icon: nil,
-                price: price,
-                action: {
-                    HapticManager.light()
-                    if item.rarity.tier >= 2 {
-                        showSellConfirm = true
-                    } else {
-                        SFXManager.shared.play(.uiSell)
-                        onSell()
+            if !levelMet {
+                // BUG-63: the reason is on the card; the button says when.
+                Button {} label: {
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        Image("icon-padlock")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                        Text("LOCKED · LEVEL \(item.itemLevel)")
                     }
                 }
-            ))
-        }
-        return slots
-    }
-
-    struct SecondarySlot {
-        let label: String
-        let icon: String?
-        let price: Int?
-        let action: () -> Void
-    }
-
-    // MARK: - Secondary Action Button (compact)
-
-    /// Compact button that fits into a 3-up grid. Icon on left, label center,
-    /// optional gold price on right. Uses `.secondary` button style chrome.
-    @ViewBuilder
-    func secondaryActionButton(
-        label: String,
-        icon: String?,
-        trailingPrice: Int?,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button {
-            action()
-        } label: {
-            HStack(spacing: LayoutConstants.space2XS) {
-                if let icon {
-                    GameGlyph(icon)
-                        .font(DarkFantasyTheme.caption.weight(.semibold))
-                        .opacity(0.75)
+                .buttonStyle(.primary)
+                .disabled(true)
+                .opacity(0.5)
+                .accessibilityLabel("Locked until level \(item.itemLevel)")
+                secondaryRow(includeUpgrade: false)
+            } else if !classMet {
+                if let onDeposit {
+                    Button {
+                        HapticManager.light()
+                        onDeposit()
+                    } label: {
+                        Text("SEND TO SHARED CHEST")
+                    }
+                    .buttonStyle(.primary)
+                    if (item.sellPrice ?? 0) > 0 {
+                        HStack(spacing: LayoutConstants.spaceSM) { sellButton }
+                    }
+                } else {
+                    Button {} label: {
+                        Text("\(classRestrictionName.uppercased()) ONLY")
+                    }
+                    .buttonStyle(.primary)
+                    .disabled(true)
+                    .opacity(0.5)
+                    secondaryRow(includeUpgrade: false)
                 }
-                Text(label)
-                if let price = trailingPrice {
-                    Text("\(price)")
-                        .font(DarkFantasyTheme.caption.weight(.bold))
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                        .monospacedDigit()
+            } else if isBroken && repairCost > 0 {
+                repairPrimaryButton
+                secondaryRow(includeUpgrade: false)
+            } else {
+                Button {
+                    HapticManager.medium()
+                    SFXManager.shared.play(equipSFX)
+                    onEquip()
+                } label: {
+                    Text("EQUIP")
                 }
+                .buttonStyle(.primary)
+                .disabled(!canEquipNow)
+                .opacity(canEquipNow ? 1 : 0.5)
+                secondaryRow(includeUpgrade: canUpgrade)
             }
-            .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// Upgrade / Stash / Sell, each only when it applies.
+    @ViewBuilder
+    func secondaryRow(includeUpgrade: Bool) -> some View {
+        let hasStash = onDeposit != nil && item.isEquipped != true
+        let hasSell = (item.sellPrice ?? 0) > 0
+        if includeUpgrade || hasStash || hasSell {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                if includeUpgrade { upgradeSecondaryButton }
+                if hasStash, let onDeposit {
+                    Button {
+                        HapticManager.light()
+                        onDeposit()
+                    } label: {
+                        Text("STASH")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.secondary)
+                }
+                if hasSell { sellButton }
+            }
+        }
+    }
+
+    // MARK: - Buttons used by several rows
+
+    var unequipButton: some View {
+        Button {
+            HapticManager.light()
+            SFXManager.shared.play(.uiUnequip)
+            onUnequip()
+        } label: {
+            Text("UNEQUIP")
+                .frame(maxWidth: .infinity)
         }
         .buttonStyle(.secondary)
     }
 
-    @ViewBuilder
-    func equipBlockedPill(reason: String) -> some View {
-        Text(reason)
-            .font(DarkFantasyTheme.body.bold())
-            .foregroundStyle(DarkFantasyTheme.danger)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, LayoutConstants.spaceSM)
-            .padding(.vertical, LayoutConstants.spaceXS)
+    var upgradeSecondaryButton: some View {
+        Button {
+            HapticManager.medium()
+            showUpgradeConfirm = true
+        } label: {
+            Text("UPGRADE")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.secondary)
+    }
+
+    var repairPrimaryButton: some View {
+        Button {
+            HapticManager.medium()
+            SFXManager.shared.play(.uiTap)
+            onRepair()
+        } label: {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Text("REPAIR ·")
+                CurrencyDisplay(gold: repairCost, size: .compact, currencyType: .gold, animated: false,
+                                textColorOverride: DarkFantasyTheme.textOnGold)
+            }
+        }
+        .buttonStyle(.primary)
+        .accessibilityLabel("Repair for \(repairCost) gold")
+    }
+
+    var repairSecondaryButton: some View {
+        Button {
+            HapticManager.medium()
+            SFXManager.shared.play(.uiTap)
+            onRepair()
+        } label: {
+            HStack(spacing: LayoutConstants.spaceXS) {
+                Text("REPAIR")
+                CurrencyDisplay(gold: repairCost, size: .mini, currencyType: .gold, animated: false)
+            }
             .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(DarkFantasyTheme.danger.opacity(DarkFantasyTheme.opacityLight))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(DarkFantasyTheme.danger.opacity(0.3), lineWidth: 1)
-            )
-            .accessibilityLabel("Cannot equip: \(reason)")
+        }
+        .buttonStyle(.secondary)
+        .accessibilityLabel("Repair for \(repairCost) gold")
+    }
+
+    var sellButton: some View {
+        let price = item.sellPrice ?? 0
+        return Button {
+            HapticManager.light()
+            if item.rarity.tier >= 2 {
+                showSellConfirm = true
+            } else {
+                SFXManager.shared.play(.uiSell)
+                onSell()
+            }
+        } label: {
+            HStack(spacing: LayoutConstants.spaceXS) {
+                Text("SELL")
+                CurrencyDisplay(gold: price, size: .mini, currencyType: .gold, animated: false)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.secondary)
+        .accessibilityLabel("Sell for \(price) gold")
+    }
+
+    // MARK: - Sell confirm (rare and up)
+
+    var sellConfirmPanel: some View {
+        let price = item.sellPrice ?? 0
+        return VStack(spacing: LayoutConstants.spaceSM) {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Text("SELL \(item.displayName.uppercased())?")
+                    .font(DarkFantasyTheme.itemCardLabel)
+                    .tracking(1.2)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(2)
+                Spacer(minLength: LayoutConstants.spaceXS)
+                CurrencyDisplay(gold: price, size: .compact, currencyType: .gold, animated: false)
+            }
+            Text("This \(item.rarity.displayName.lowercased()) item will be lost permanently.")
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textDanger)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Button {
+                    showSellConfirm = false
+                } label: {
+                    Text("KEEP IT")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.secondary)
+
+                Button {
+                    SFXManager.shared.play(.uiSell)
+                    showSellConfirm = false
+                    onSell()
+                } label: {
+                    Text("SELL")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.danger)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    // MARK: - Blacksmith
+
+    var upgradeConfirmRow: some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            Button {
+                HapticManager.medium()
+                onUpgrade(useProtection)
+            } label: {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Text("UPGRADE ·")
+                    CurrencyDisplay(gold: upgradeCost, size: .compact, currencyType: .gold, animated: false,
+                                    textColorOverride: DarkFantasyTheme.textOnGold)
+                }
+            }
+            .buttonStyle(.primary)
+            .accessibilityLabel("Upgrade for \(upgradeCost) gold")
+
+            Button {
+                showUpgradeConfirm = false
+                useProtection = false
+            } label: {
+                Text("BACK")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.secondary)
+        }
+    }
+
+    var strikingButton: some View {
+        Button {} label: {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                HexPulseLoader(.compact)
+                    .tint(DarkFantasyTheme.textOnGold)
+                Text("STRIKING…")
+            }
+        }
+        .buttonStyle(.primary)
+        .disabled(true)
+    }
+
+    @ViewBuilder
+    func outcomeActionRow(_ outcome: ItemUpgradeOutcome) -> some View {
+        let again = outcome.level < 10 && !isBroken
+        let nextChance = outcome.level < upgradeChances.count ? upgradeChances[outcome.level] : 0
+        VStack(spacing: LayoutConstants.spaceSM) {
+            if case .success = outcome {
+                Button {
+                    finishUpgradeOutcome(again: false)
+                } label: {
+                    Text("DONE")
+                }
+                .buttonStyle(.primary)
+                if again {
+                    Button {
+                        finishUpgradeOutcome(again: true)
+                    } label: {
+                        Text("UPGRADE TO +\(outcome.level + 1) · \(nextChance)%")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.secondary)
+                }
+            } else {
+                if again {
+                    Button {
+                        finishUpgradeOutcome(again: true)
+                    } label: {
+                        Text("TRY AGAIN · \(nextChance)%")
+                    }
+                    .buttonStyle(.primary)
+                }
+                Button {
+                    finishUpgradeOutcome(again: false)
+                } label: {
+                    Text("DONE")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.secondary)
+            }
+        }
+    }
+
+    /// Clears the verdict; "again" reopens the blacksmith at the new level.
+    func finishUpgradeOutcome(again: Bool) {
+        useProtection = false
+        showUpgradeConfirm = again
+        onUpgradeOutcomeSeen?()
     }
 
     // MARK: - Shop Buy Section
@@ -346,9 +513,9 @@ extension ItemDetailSheet {
     func totalRow(totalPrice: Int, isGemPurchase: Bool) -> some View {
         HStack {
             Text("TOTAL")
-                .font(DarkFantasyTheme.caption.weight(.semibold))
+                .font(DarkFantasyTheme.itemCardLabel)
                 .tracking(1.2)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
+                .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             Spacer()
             CurrencyDisplay(
                 gold: isGemPurchase ? 0 : totalPrice,
@@ -366,8 +533,8 @@ extension ItemDetailSheet {
         HStack(spacing: LayoutConstants.space2XS) {
             Spacer()
             Text("Balance after:")
-                .font(DarkFantasyTheme.caption)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             CurrencyDisplay(
                 gold: balanceAfter,
                 size: .mini,
@@ -383,16 +550,16 @@ extension ItemDetailSheet {
         VStack(spacing: LayoutConstants.spaceXS) {
             HStack {
                 Text("QUANTITY")
-                    .font(DarkFantasyTheme.caption.weight(.semibold))
+                    .font(DarkFantasyTheme.itemCardLabel)
                     .tracking(1.2)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                 Spacer()
                 HStack(spacing: LayoutConstants.space2XS) {
                     Text("max")
-                        .font(DarkFantasyTheme.caption)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     Text("\(maxQty)")
-                        .font(DarkFantasyTheme.caption.weight(.semibold))
+                        .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }
             }
@@ -465,6 +632,7 @@ extension ItemDetailSheet {
             )
             .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.4), length: 10, thickness: 1)
             .compositingGroup()
+            .shadow(color: DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacitySoft), radius: 6)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
 
             HStack(spacing: LayoutConstants.spaceXS) {
@@ -500,114 +668,5 @@ extension ItemDetailSheet {
         }
         .buttonStyle(.compactOutline(color: chipColor, fillOpacity: isSelected ? 0.18 : 0.04))
         .accessibilityLabel("Set quantity to \(value)")
-    }
-
-    // MARK: - Upgrade Confirm Panel
-
-    @ViewBuilder
-    var upgradeConfirmPanel: some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            HStack {
-                Text("+\(currentUpgradeLevel) → +\(currentUpgradeLevel + 1)")
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                Spacer()
-                Text("\(upgradeChance)% chance")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(upgradeChance == 100 ? DarkFantasyTheme.success : DarkFantasyTheme.textSecondary)
-            }
-
-            upgradeStatsPreview
-
-            // Below the downgrade level a failure loses nothing, and the
-            // server no longer charges protection there.
-            if currentUpgradeLevel >= Item.upgradeDowngradeFrom {
-                Toggle(isOn: $useProtection) {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        HStack(spacing: LayoutConstants.spaceXS) {
-                            GameGlyph("icon-protection-scroll")
-                                .font(DarkFantasyTheme.body.weight(.semibold))
-                            Text("Protection Scroll")
-                        }
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        CurrencyDisplay(gold: 0, gems: Item.upgradeProtectionGems, size: .mini, currencyType: .gems, animated: false)
-                    }
-                }
-                .disabled(playerGems < Item.upgradeProtectionGems)
-                .tint(DarkFantasyTheme.purple)
-            }
-
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Button("CANCEL") {
-                    showUpgradeConfirm = false
-                    useProtection = false
-                }
-                .buttonStyle(.secondary)
-
-                Button {
-                    HapticManager.medium()
-                    onUpgrade(useProtection)
-                    showUpgradeConfirm = false
-                    useProtection = false
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Text("UPGRADE ·")
-                        CurrencyDisplay(gold: upgradeCost, size: .mini, currencyType: .gold, animated: false)
-                    }
-                }
-                .buttonStyle(.primary)
-            }
-        }
-        .padding(LayoutConstants.cardPadding)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.bgTertiary.opacity(0.8))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.gold.opacity(0.4), lineWidth: 1)
-        )
-    }
-
-    // MARK: - Upgrade Stats Preview
-
-    @ViewBuilder
-    var upgradeStatsPreview: some View {
-        let stats = item.effectiveStats
-        let upgradeIncrement = item.upgradeIncrementPerStat
-        if !stats.isEmpty {
-            VStack(spacing: LayoutConstants.spaceXS) {
-                ForEach(stats.sorted(by: { $0.key < $1.key }), id: \.key) { key, currentValue in
-                    HStack {
-                        Text(Item.statLabels[key] ?? key.uppercased())
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.statColor(for: key))
-                        Spacer()
-                        Text("\(currentValue)")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        Text("→")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        Text("\(currentValue + upgradeIncrement)")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.success)
-                        Text("(+\(upgradeIncrement))")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.success.opacity(0.7))
-                    }
-                }
-            }
-            .padding(LayoutConstants.spaceSM)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .fill(DarkFantasyTheme.success.opacity(0.05))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .stroke(DarkFantasyTheme.success.opacity(0.2), lineWidth: 1)
-            )
-        }
     }
 }

@@ -229,6 +229,16 @@ Every window that pays the player or ends a fight is a painted card: `RewardCard
 - CLAIMED! sources pass `family:` / `tier:` / `art:` on `ClaimRewardConfig`; shop builders use `ClaimRewardConfig.fromOfferContents(…, family:)`.
 - New frames or regenerated art: `docs/08_prompts/REWARD_CARD_FRAMES_PROMPTS.md`, then `python3 scripts/reward_card_frames.py <dir>` (regenerates `RewardCardFrameMetrics.swift` — never edit it by hand).
 
+### Item cards (every item detail)
+Every item opens as a painted card: `ItemDetailSheet` fills `ItemModalCard` (`Views/Inventory/ItemModalCard.swift`; content in `ItemDetailSections.swift`, actions in `ItemDetailActions.swift`). Never build an item detail from a plain panel or `GameModal`.
+- **Frame = rarity**: `ItemCardFrames/item-frame-<rarity>` (oak and iron, bronze and emerald, silver and sapphire, dark gold with horns, gold with wings), drawn for a 370 pt card and stretched with `Image.resizable(capInsets:)` — only rails and plain bars stretch. The crest rises above the card (`ItemModalCardStyle.crestRise`), the bottom ornament hangs below; content keeps `bottomClearance` above the ornament. Cap insets come out of `scripts/item_card_frames.py` — never edit them by hand.
+- **Face and art**: `item-card-face` (arcane circle centred behind the art), rarity glow, slow light rays (stop on disappear, off with Reduce Motion), the item art large with no tile. Broken or failed art is `.drained`, level-locked `.dimmed`.
+- **Over the art**: at most two tags top-left (`ItemModalTag`: EQUIPPED, ▲ BETTER, WORN, LEVEL n / CLASS ONLY, MAXED), the upgrade level or stack count top-right (`ItemModalBadge`), and in the blacksmith the `+n → +n+1` pill or the verdict stamp (`ItemModalStamp`).
+- **Content**: rarity · kind, name in the rarity tint (`DarkFantasyTheme.itemCardTint`), level · class line (red when the hero can't wear it), effect pills, stats as a two-column grid with ▲/▼ against the worn piece, the VS / Max HP panel, then wear + upgrade pips or the reason it's locked; the flavor line sits at the bottom. The content scrolls inside the card on short screens; the buttons stay under the card.
+- **Actions**: one gold button, the next thing to do (EQUIP, REPAIR when broken or worn, UPGRADE TO +n, TAKE TO BAG, DRINK…), up to three secondary under it. Rare and up confirm a sale in place (KEEP IT / SELL).
+- **Blacksmith**: UPGRADE keeps the card open — `InventoryViewModel.isUpgrading` shows STRIKING…, then `upgradeOutcome` lands as a stamp (+n UPGRADED, +n FAILED with a crack, +n PROTECTED) with DONE / TRY AGAIN. Closed meanwhile → the old toast.
+- New frames or face: `docs/08_prompts/ITEM_CARD_FRAMES_PROMPTS.md`, then `python3 scripts/item_card_frames.py <dir>`.
+
 ### CurrencyDisplay
 Always use for gold/gems display. Sizes: `.standard` (36px), `.compact` (14px), `.mini` (12px).
 - Types: `.both`, `.gold`, `.gems`. Never use SF Symbols for currency.

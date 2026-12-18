@@ -58,7 +58,10 @@ struct HeroDetailView: View {
                         onUse: { let _ = Task { await vm.useItem(item) } },
                         onUpgrade: { useProtection in let _ = Task { await vm.upgrade(item, useProtection: useProtection) } },
                         onRepair: { vm.repair(item) },
-                        onClose: { vm.showItemDetail = false },
+                        onClose: {
+                            vm.showItemDetail = false
+                            vm.upgradeOutcome = nil
+                        },
                         // BUG-63: pass player level + class so the sheet can
                         // paint the required-level / class-restriction red and
                         // disable EQUIP before the user taps it.
@@ -67,7 +70,11 @@ struct HeroDetailView: View {
                         onDeposit: item.isEquipped != true && item.itemType != .consumable
                             ? { let _ = Task { await vm.depositToStash(item) } }
                             : nil,
-                        currentMaxHp: char.maxHp
+                        currentMaxHp: char.maxHp,
+                        heroStamina: (current: char.currentStamina, max: char.maxStamina),
+                        upgradeOutcome: vm.upgradeOutcome,
+                        isUpgrading: vm.isUpgrading,
+                        onUpgradeOutcomeSeen: { vm.upgradeOutcome = nil }
                     )
                     .transition(.opacity)
                 }

@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "item-frame-common.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "item-frame-common@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "item-frame-common@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

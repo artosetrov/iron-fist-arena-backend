@@ -856,3 +856,60 @@ extension DarkFantasyTheme {
     static let gateQuote = Font.custom("Georgia-Italic", size: 15)
     static let gateRewardValue = Font.custom("Oswald-Regular", size: 22)
 }
+
+// MARK: - Item cards (2026-12-18)
+//
+// The painted item card (`ItemModalCard`): a frame per rarity over a leather
+// card face. The tints are lighter cuts of the rarity colours so names and
+// labels on the dark face pass 4.5:1.
+extension DarkFantasyTheme {
+    static let itemCardTintCommon = Color(hex: 0xD4D4D4)
+    static let itemCardTintUncommon = Color(hex: 0x7FE27F)
+    static let itemCardTintRare = Color(hex: 0x93B3FF)
+    static let itemCardTintEpic = Color(hex: 0xCC94F5)
+    static let itemCardTintLegendary = Color(hex: 0xFFD35E)
+
+    static func itemCardTint(for rarity: ItemRarity) -> Color {
+        switch rarity {
+        case .common: itemCardTintCommon
+        case .uncommon: itemCardTintUncommon
+        case .rare: itemCardTintRare
+        case .epic: itemCardTintEpic
+        case .legendary: itemCardTintLegendary
+        }
+    }
+
+    // Card face and the panels on it
+    static let itemCardFace = Color(hex: 0x17161E)
+    static let itemCardScrim = Color(hex: 0x09090E)
+    static let itemCardPanel = Color(hex: 0x0B0B11)
+    static let itemCardEffect = Color(hex: 0xFFD86B)
+    static let itemCardLoss = Color(hex: 0xFF7B7B)
+    static let itemCardWarning = Color(hex: 0xFFB547)
+    static let itemCardSaved = Color(hex: 0x9AF5C6)
+    static let itemCardBadgeTop = Color(hex: 0x2C2416)
+    static let itemCardBadgeBottom = Color(hex: 0x15110B)
+    static let itemCardPipLight = Color(hex: 0xFFE08A)
+    static let itemCardPipEmpty = Color(hex: 0x1E1D27)
+    static let itemCardCrackShadow = Color(hex: 0x1A0606)
+    // Stamps on the art: upgraded, failed, protected, broken
+    static let itemCardStampGoldTop = Color(hex: 0xFFE7A0)
+    static let itemCardStampGoldBottom = Color(hex: 0xD4A537)
+    static let itemCardStampGoldEdge = Color(hex: 0xFFF3C4)
+    static let itemCardStampRedTop = Color(hex: 0xB0242C)
+    static let itemCardStampRedBottom = Color(hex: 0x76141A)
+    static let itemCardStampRedEdge = Color(hex: 0xFF9C9C)
+    static let itemCardStampMintTop = Color(hex: 0xB8F7D4)
+    static let itemCardStampMintBottom = Color(hex: 0x4CC487)
+    static let itemCardStampMintEdge = Color(hex: 0xE2FFF0)
+    static let itemCardStampMintInk = Color(hex: 0x0E2A1B)
+
+    static let itemCardName = Font.custom("Oswald-Regular", size: 26)
+    static let itemCardNameLong = Font.custom("Oswald-Regular", size: 22)
+    static let itemCardLabel = Font.custom("Oswald-Regular", size: 16)
+    static let itemCardValue = Font.custom("Oswald-Regular", size: 20)
+    static let itemCardBadge = Font.custom("Oswald-Regular", size: 20)
+    static let itemCardLevel = Font.custom("Oswald-Regular", size: 26)
+    static let itemCardStamp = Font.custom("Oswald-Regular", size: 40)
+    static let itemCardFlavor = Font.custom("Georgia-Italic", size: 16)
+}

@@ -10,6 +10,10 @@ final class InventoryViewModel {
     var isLoading = false
     var selectedItem: Item?
     var showItemDetail = false
+    /// The blacksmith's verdict on the open card; nil when there is none.
+    var upgradeOutcome: ItemUpgradeOutcome?
+    /// True while the server rolls an upgrade — the card shows STRIKING….
+    var isUpgrading = false
     var totalSlots: Int = 28
     var errorMessage: String? = nil
 
@@ -151,6 +155,7 @@ final class InventoryViewModel {
 
     func selectItem(_ item: Item) {
         selectedItem = item
+        upgradeOutcome = nil
         showItemDetail = true
     }
 
@@ -368,32 +373,65 @@ final class InventoryViewModel {
     }
 
     func upgrade(_ item: Item, useProtection: Bool) async {
-        showItemDetail = false
+        guard !isUpgrading else { return }
+        // The card stays open: it shows STRIKING… while the server rolls
+        // (the result is server-authoritative) and then the verdict as a stamp.
+        isUpgrading = true
+        upgradeOutcome = nil
         HapticManager.medium()
+        defer { isUpgrading = false }
 
-        // Upgrade must wait for server result (success/fail/level-change is server-authoritative)
-        // But we dismiss UI instantly and show result as toast
         guard let result = await shopService.upgrade(inventoryId: item.id, useProtection: useProtection) else { return }
-        items = items.map { existing in
-            guard existing.id == item.id else { return existing }
+        let levelChange = result.newLevel - (item.upgradeLevel ?? 0)
+        let apply: (Item) -> Item = { existing in
             var updated = existing
+            // The server's effective stats were read before the roll: move
+            // them with the level so the card and the bag show the new numbers.
+            if levelChange != 0, let stats = existing.authoritativeEffectiveStats, !stats.isEmpty {
+                let step = existing.upgradeIncrementPerStat
+                updated.authoritativeEffectiveStats = stats.mapValues { $0 + levelChange * step }
+            }
             updated.upgradeLevel = result.newLevel
             return updated
         }
+        items = items.map { $0.id == item.id ? apply($0) : $0 }
+        if let open = selectedItem, open.id == item.id {
+            selectedItem = apply(open)
+        }
         appState.cachedInventory = items
         appState.invalidateCache("quests")
+
+        let outcome: ItemUpgradeOutcome
         if result.success {
+            outcome = .success(level: result.newLevel)
             SFXManager.shared.play(.anvilStrike)
             SFXManager.shared.play(.enchantGlow)
             HapticManager.success()
-            appState.showToast("⬆ \(item.itemName) +\(result.newLevel)!", type: .reward)
         } else if result.protectionUsed {
-            appState.showToast("Protected — level kept at +\(result.newLevel)", type: .info)
+            outcome = .protected(level: result.newLevel)
+            HapticManager.light()
         } else if result.levelLost {
+            outcome = .dropped(level: result.newLevel)
             HapticManager.error()
-            appState.showToast("Failed! Dropped to +\(result.newLevel)", type: .error)
         } else {
+            outcome = .failed(level: result.newLevel)
             HapticManager.error()
+        }
+
+        // The card is still open on this item: it shows the verdict. Closed
+        // meanwhile: a toast, as before.
+        if showItemDetail, selectedItem?.id == item.id {
+            upgradeOutcome = outcome
+            return
+        }
+        switch outcome {
+        case .success(let level):
+            appState.showToast("⬆ \(item.itemName) +\(level)!", type: .reward)
+        case .protected(let level):
+            appState.showToast("Protected — level kept at +\(level)", type: .info)
+        case .dropped(let level):
+            appState.showToast("Failed! Dropped to +\(level)", type: .error)
+        case .failed:
             appState.showToast("Upgrade failed", subtitle: "Level unchanged", type: .error)
         }
     }
