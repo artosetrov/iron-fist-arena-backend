@@ -25,6 +25,7 @@
     "docs:balance": "tsx scripts/generate-balance-docs.ts",
     "docs:balance:check": "tsx scripts/generate-balance-docs.ts --check",
     "sim:economy": "tsx scripts/simulate-economy.ts",
+    "sim:progression": "tsx scripts/simulate-progression.ts",
     "test:economy-sim": "vitest run tests/economy/sink-ratio.test.ts"
   },
   "dependencies": {
