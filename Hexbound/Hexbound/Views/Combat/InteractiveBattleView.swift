@@ -477,9 +477,10 @@ struct DuelFighterCard: View {
     /// the classic combat header sizing in `CombatDetailView`.
     private var tileSize: CGFloat { tileSizeOverride ?? (compact ? 80 : 130) }
 
-    /// The painted portrait frame this fighter wears (arched duel tiles only).
+    /// The painted portrait frame this fighter wears (arched duel tiles only):
+    /// their own, else the standard wood-and-iron arch — bots and bosses too.
     private var frameArt: PortraitFrameArt? {
-        arched ? PortraitFrameArt.named(profile?.frame) : nil
+        arched ? PortraitFrameArt.worn(profile?.frame) : nil
     }
 
     private var tileShape: AnyShape {
@@ -1560,7 +1561,8 @@ private struct MicroLogRow: View {
     }
 }
 
-/// The rim of a duel portrait. Without a frame: the side-coloured ring with a gold
+/// The rim of a portrait tile. Arched duel tiles always get a painted frame (the
+/// standard one at least); other tiles keep the side-coloured ring with a gold
 /// edge (green you, red enemy). With a painted frame: the portrait is cut to the
 /// frame's window and the arch is drawn over it; a thin side-coloured line stays
 /// inside the window so YOU / ENEMY still reads at a glance.

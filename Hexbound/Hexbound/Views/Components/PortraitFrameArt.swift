@@ -24,6 +24,8 @@ struct PortraitFrameArt: Equatable, Sendable {
             PortraitFrameArt(key: key, aspect: aspect, window: CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0))
         }
         let list = [
+            // Everyone's frame until they wear another (null on the server).
+            art(PortraitFrameArt.standardKey, 1.1150, 0.1313, 0.8687, 0.1270, 0.8810),
             art("iron-warden", 1.1696, 0.1320, 0.8687, 0.1684, 0.8865),
             art("bone-carver", 1.1591, 0.1272, 0.8728, 0.1468, 0.8801),
             art("dragon-hoard", 1.2524, 0.1193, 0.8800, 0.2138, 0.9064),
@@ -37,9 +39,23 @@ struct PortraitFrameArt: Equatable, Sendable {
         return Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
     }()
 
+    /// The plain wood-and-iron arch every hero, bot and boss wears by default.
+    /// Not in the server catalog: a null (or unknown) frame reads as this one.
+    static let standardKey = "standard"
+
+    static var standard: PortraitFrameArt {
+        all[standardKey] ?? PortraitFrameArt(key: standardKey, aspect: 1.115,
+                                             window: CGRect(x: 0.1313, y: 0.127, width: 0.7374, height: 0.754))
+    }
+
     static func named(_ key: String?) -> PortraitFrameArt? {
         guard let key else { return nil }
         return all[key]
+    }
+
+    /// What a fighter actually wears: their frame, else the standard one.
+    static func worn(_ key: String?) -> PortraitFrameArt {
+        named(key) ?? standard
     }
 
     /// The canvas size that puts the window exactly on a `tile`-sized portrait,

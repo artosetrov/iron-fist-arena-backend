@@ -54,27 +54,25 @@ struct PortraitFrameGalleryView: View {
 
     // MARK: - Tiles
 
+    /// The standard frame: what the hero wears when no other frame is on.
     private var noFrameTile: some View {
         let selected = vm.equippedKey == nil
         return Button {
             vm.takeOff()
         } label: {
             tileChrome(selected: selected, dimmed: false) {
-                heroPortrait
-                    .frame(width: Self.thumbWidth * 0.74, height: Self.thumbWidth * 0.74 * 1.14)
-                    .clipShape(DicePortraitArchShape())
-                    .overlay(DicePortraitArchShape().stroke(DarkFantasyTheme.gold.opacity(0.85), lineWidth: 2))
+                PortraitFrameThumb(art: .standard, width: Self.thumbWidth) { heroPortrait }
                     .frame(width: Self.thumbWidth, height: Self.thumbHeight, alignment: .bottom)
             } name: {
-                "No frame"
+                "Standard"
             } status: {
-                Text(selected ? "Equipped" : "Plain ring")
+                Text(selected ? "Equipped" : "Free")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(selected ? DarkFantasyTheme.success : DarkFantasyTheme.textSecondary)
             }
         }
         .buttonStyle(.scalePress)
-        .accessibilityLabel("No frame, \(selected ? "equipped" : "plain ring")")
+        .accessibilityLabel("Standard frame, \(selected ? "equipped" : "free")")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 

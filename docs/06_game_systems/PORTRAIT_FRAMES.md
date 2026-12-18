@@ -4,6 +4,10 @@
 
 A portrait frame is a painted arch the hero wears around their portrait in the dice duel. Cosmetic only: no stats.
 
+## Standard frame
+
+Every hero, bot and boss wears a painted frame in the duel. Without one of their own it is the **standard** arch (`portrait-frame-standard`: worn dark oak bound with iron straps, 2026-12-18, Art: "должна быть стандартная рамка у всех, но кастомная"). It is client-only — not in the server catalog, never bought, `portrait_frame = null` on the server. Wood was picked over plain iron and stone so every shop frame (metal) reads as an upgrade.
+
 ## Catalog
 
 | Key | Name | How to get it |
@@ -23,7 +27,7 @@ Prices sit on the skin ladder (`prisma/seed-appearances.ts`): uncommon 2,500 gol
 ## Data
 
 - Ownership is per account: `cosmetics` row, `type = frame`, `ref_id = <key>` (the same table battle pass and achievement frames already write to).
-- The worn frame is per hero: `characters.portrait_frame` (nullable; null = the plain code-drawn ring). Migration `20261217_portrait_frames`.
+- The worn frame is per hero: `characters.portrait_frame` (nullable; null = the **standard** frame). Migration `20261217_portrait_frames`.
 - Rank frames read the hero's peak rating (`highest_pvp_rank`), so dropping a tier never takes a frame back.
 
 ## Grants
@@ -40,8 +44,8 @@ Prices sit on the skin ladder (`prisma/seed-appearances.ts`): uncommon 2,500 gol
 
 ## Client
 
-- Picker: Appearance editor → FRAMES tab (`PortraitFrameGalleryView`). Owned frames equip on tap (optimistic); shop frames go through a confirmation sheet (GET MORE → shop when short); locked frames say how to earn them.
-- Battle: `DuelFighterCard` (arched duel tiles) → `DuelPortraitRim`. With a frame the portrait is cut to the frame's window mask and the art is drawn over it, spilling past the tile; a thin green / red line inside the window keeps YOU / ENEMY readable. Without one, the old ring.
+- Picker: Hero → tap the portrait → Appearance editor → FRAMES tab (`PortraitFrameGalleryView`). First tile is Standard (free, wearing it = null). Owned frames equip on tap (optimistic); shop frames go through a confirmation sheet (GET MORE → shop when short); locked frames say how to earn them.
+- Battle: `DuelFighterCard` (arched duel tiles) → `DuelPortraitRim`. Arched tiles always wear a frame (`PortraitFrameArt.worn`: their own, else standard): the portrait is cut to the frame's window mask and the art is drawn over it, spilling past the tile; a thin green / red line inside the window keeps YOU / ENEMY readable. Non-arched tiles keep the old ring.
 - Assets: `Assets.xcassets/PortraitFrames/portrait-frame-<key>` + `-mask` (same canvas). Window rects are in `PortraitFrameArt.all`; every window is 1.14 tall per unit of width, the duel arch.
 - Round ribbons (`DiceForgedRibbon`, tone `.iron`: ROUND / FATIGUE / phase / FLICK / NEXT) now use the painted `DiceSkins/dice-ribbon-iron` with cap insets (54 pt ends never stretch); strike / guard slot ribbons on the table keep the code-drawn plate. Approved exception to "no PNG for UI chrome", like the reward card frames.
 
@@ -52,5 +56,5 @@ Generated 2026-12-17 (Higgsfield `nano_banana_3`, style bible verbatim, anchor `
 ## Not done
 
 - Frames on the arena deck, profile sheet and leaderboard (only the duel and the picker show them).
-- Bots wear no frame.
+- Bots and bosses wear the standard frame (none of the catalog frames).
 - Admin: granting a frame by hand (a `cosmetics` row works today).
