@@ -174,7 +174,9 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `SkeletonViews` | `SkeletonViews.swift` | Loading placeholder cards |
 | `StaminaBarView` | `StaminaBarView.swift` | Stamina bar with recovery timer |
 | `TabSwitcher` | `TabSwitcher.swift` | Multi-tab segment selector |
-| `ToastOverlayView` | `ToastOverlayView.swift` | Notification toasts (7 types: success, error, info, warning, gold, gems, xp) |
+| `ToastOverlayView` | `ToastOverlayView.swift` | Holds the notification ribbon at the root (`HeraldRibbonView`, drops from under the header; 8 `ToastType`s) |
+| `CurrencyFlightOverlay` | `CurrencyFlightOverlay.swift` | Coins flying to and from the wallet, "+75", "NEED 320 MORE" (root overlay) |
+| `WalletCounter` | `WalletCounter.swift` | A counter of the screen's wallet (`CurrencyDisplay(...).wallet()`) |
 | `VictoryParticlesView` | `VictoryParticlesView.swift` | Particle confetti for victory screens |
 
 ### Theme-Level Components (`Theme/CardStyles.swift`)
@@ -204,7 +206,6 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `StatPointsBadge` | `StatPointsBadge.swift` | Available stat points indicator |
 | `OrnamentalTitle` | `OrnamentalTitle.swift` | Screen/section title with ornaments |
 | `EventBannerView` | `EventBannerView.swift` | Limited-time event banner |
-| `CelebrationBannerView` | `CelebrationBannerView.swift` | Victory/achievement celebration |
 | `LowHPPotionBanner` | `LowHPPotionBanner.swift` | Low HP warning with potion CTA |
 | `SessionExpiredModalView` | `SessionExpiredModalView.swift` | Session timeout modal |
 

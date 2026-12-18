@@ -209,6 +209,9 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 onTapSlot?(item)
             }
             .frame(width: size, height: size)
+            // a worn item answers to the same name as in the bag: a repair's
+            // coins fly here
+            .flightAnchor(FlightAnchors.inventoryCell(item.id))
         } else {
             ItemCardView(
                 rarity: .common,

@@ -190,7 +190,10 @@ struct ShopDetailView: View {
     @ViewBuilder
     private func currencyBar(_ vm: ShopViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
+            // The screen's wallet: a purchase's coins leave it, and it answers
+            // when the hero can't pay.
             CurrencyDisplay(gold: vm.gold, gems: vm.gems)
+                .wallet()
 
             Spacer()
 
@@ -373,6 +376,8 @@ struct ShopDetailView: View {
             ) { vm.selectItem(item) }
             .betterMark(upgrade == true)
             .accessibilityLabel(Self.tileA11y(item, upgrade: upgrade))
+            // where a purchase's coins fly to
+            .flightAnchor(FlightAnchors.shopTile(item.id))
 
             Text(item.itemName)
                 .font(DarkFantasyTheme.caption.weight(.semibold))

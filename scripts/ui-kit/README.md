@@ -29,5 +29,10 @@ with `work/` and `out/` beside it:
 **Battle effects**: `prompts_fx.py` → `fx_cut.py` (a piece is a cluster of blobs — the big bursts reach down between the
 small shards, so the sheets are not cut with straight lines; writes `out/fx-*.png` and `out/fx_meta.json`).
 
+**Notifications** (2026-12-18, `docs/08_prompts/NOTIFICATIONS_FX_ASSETS.md`): no sheet of their own — the ribbon's master keyed and
+cropped, `masters/mark-check.png` and `masters_items/tag-sale.png` (as `need-tag.png`) go to `masters_herald/`, then from the repo
+root `python3 scripts/herald_assets.py <working folder>/masters_herald`; the effect pieces: `python3 scripts/fx_assets.py
+<working folder>/out --only impact`.
+
 These are the session's working scripts, kept so a sheet can be redone the same way; they expect the sheet
 layouts described in the prompts and are not general tools.

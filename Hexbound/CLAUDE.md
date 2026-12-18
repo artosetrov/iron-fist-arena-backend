@@ -5,7 +5,7 @@
 ## Painted kit «Плита» first (CRITICAL)
 
 Since 2026-12-18 interface chrome is **painted** (Art: "every interface element custom and painted, not only buttons"): the «Плита» kit — `Theme/ForgedKit.swift`, `Views/Components/ForgedSeal.swift`, `Assets.xcassets/ForgedKit` (see *Forged kit* under UI Components). Buttons, tabs, modal and card panels, dividers, progress bars, switches and the loader are kit pieces. Do not hand-roll a new button, panel or bar from shapes.
-Other painted families (Art's sign-off each): reward card frames, item card frames, item slots (`Assets.xcassets/ItemSlots`, see *ItemCardView*), portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`).
+Other painted families (Art's sign-off each): reward card frames, item card frames, item slots (`Assets.xcassets/ItemSlots`, see *ItemCardView*), portrait frames + the iron round ribbon, forged HP bars (`Assets.xcassets/HPBars`), the notification ribbon and its pieces (`Assets.xcassets/Herald`, see *Notifications*).
 
 ## Ornamental Design System
 
@@ -37,7 +37,7 @@ The pure-SwiftUI ornamental system (primitives in `OrnamentalStyles.swift`) draw
 
 **Exceptions:**
 - Circle shapes (XP rings, stat rings): use `RadialGradient` directly
-- Flat `bgSecondary`: HubView background, ToastOverlayView, ScreenCatalogView (dev)
+- Flat `bgSecondary`: HubView background, ScreenCatalogView (dev)
 - `Color.white`/`.black`: ONLY in ornamental overlays at 0.06–0.08 opacity
 
 **Press state:** `.brightness(-0.06)` not `.opacity(0.85)` on code-drawn surfaces. Kit buttons swap to their painted pressed plate instead.
@@ -250,12 +250,18 @@ Every item opens as a painted card: `ItemDetailSheet` fills `ItemModalCard` (`Vi
 Always use for gold/gems display. Sizes: `.standard` (36px), `.compact` (14px), `.mini` (12px).
 - Types: `.both`, `.gold`, `.gems`. Never use SF Symbols for currency.
 
-### Toast System
-Signature: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:)`. First arg positional.
-- Types: `.achievement`, `.levelUp`, `.rankUp`, `.quest`, `.reward`, `.success`, `.info`, `.error` (`.success` exists since 2026-05; prefer `.reward` for anything that gave the player something)
-- Dead-end rule: a toast that blocks an action (no stamina, active dungeon run, not enough gems) MUST carry an `actionLabel` that resolves it — `Refill`, `Abandon`, `Shop`. See `CharacterService.showOutOfStamina`.
-- Error toasts: always include `actionLabel: "Retry"` + retry closure
-- 401 → `SessionExpiredModalView` (blocking modal, NOT toast)
+### Notifications (the ribbon, the wallet)
+Since 2026-12-18 there is no card at the bottom (Art: "a system of custom notifications for every activity … not a dull widget"). One event, one channel — picked by what changed:
+- **Flow** — something went up or down, so it flies to where it lives. `appState.currencyFlights.gain(.gold, amount:, from: anchor)` sends coins from a place on screen into the wallet (each lands with `coin_drop`, the counter catches up coin by coin, "+75" over it, `coins_jingle` at the end); `.spend(_, amount:, to:)` sends the price out of the wallet. No words. Call it in the same turn as the balance change and before the source view goes; on a server rollback call `.settle(_:)`. All three return `false` when this screen has no wallet (or nowhere to fly) — then use the ribbon.
+- **Refusal** — the hero can't pay: `appState.currencyFlights.refuse(.gold, missing:)` — the wallet shakes, turns red, a crimson tag under it says "NEED 320 MORE", `ui_error`. Only where the way out (GET MORE) sits beside the wallet; otherwise the ribbon with an `actionLabel`.
+- **Ribbon** — everything with no place on this screen: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:)` (first arg positional). The forged iron ribbon drops from under the header (`HeraldRibbonView`, held by `ToastOverlayView`): a medallion with the type's mark (`ToastType.heraldAsset`), the title in capitals, an optional second line, one action on a kit plate. `showCelebration` goes out on it too.
+- **The wallet** is the `CurrencyDisplay` the screen pays from, marked `.wallet()` — one per screen (the hero's bag, the shop). Views say where coins fly from and to with `.flightAnchor(id)` (`FlightAnchors.inventoryCell(id)`, `.shopTile(id)`).
+- Types: `.achievement`, `.levelUp`, `.rankUp`, `.quest`, `.reward`, `.success`, `.info`, `.error` (prefer `.reward` for anything that gave the player something)
+- Dead-end rule: a ribbon that blocks an action (no stamina, active dungeon run, not enough gems) MUST carry an `actionLabel` that resolves it — `Refill`, `Abandon`, `Shop`. See `CharacterService.showOutOfStamina`.
+- Error ribbons: always include `actionLabel: "Retry"` + retry closure
+- 401 → `SessionExpiredModalView` (blocking modal, NOT a ribbon)
+- Not in code yet: the **Seal** channel (rare big moments) — level, rank and rewards keep their own ceremonies.
+- Art and geometry: `python3 scripts/herald_assets.py <masters>` → `Assets.xcassets/Herald` + `Theme/HeraldMetrics.swift` (never edit by hand); dust, ring, sparks, chips → `python3 scripts/fx_assets.py <cut pieces>` → `Assets.xcassets/FX`. Sources and jobs: `docs/08_prompts/NOTIFICATIONS_FX_ASSETS.md`.
 
 ### Forged kit «Плита»
 The painted interface kit (2026-12-18, Art's pick A of the UI kit canvas): slabs of forged metal with cut corners and rivets. AI paints, code rules — the sprites carry no text, glow or shadow.
@@ -559,7 +565,7 @@ If an overlay must stay visible while `appState.currentScreen` changes (loading 
 
 zIndex layers currently in use (keep ordered): Loading 100, LevelUp 120, DailyLogin 150, HeroForge 200, SessionExpired 250.
 
-**Reference root overlays** (`HexboundApp.swift`): `OfflineBanner`, `CelebrationBannerOverlay`, `ToastOverlayView`, `LoadingOverlay`, `LevelUpModalView`, Daily Login popup, `SessionExpiredModalView`, `HeroForgeOverlayView`. All follow this pattern.
+**Reference root overlays** (`HexboundApp.swift`): `OfflineBanner`, `CurrencyFlightOverlay` (coins in flight), `ToastOverlayView` (the ribbon), `LoadingOverlay`, `LevelUpModalView`, Daily Login popup, `SessionExpiredModalView`, `HeroForgeOverlayView`. All follow this pattern.
 
 ## UI/UX Design Rules
 

@@ -149,6 +149,10 @@ enum LayoutConstants {
     static let heroFrameRibbonOverlap: CGFloat = 12        // how far the name ribbon climbs onto the frame's foot
     static let heroFrameXpBar: CGFloat = 14                // the XP bar under the class line
 
+    // MARK: - Notifications (2026-12-18)
+    static let heraldRibbonTop: CGFloat = 48               // the ribbon hangs just under a 44 pt header
+    static let heraldRibbonMaxWidth: CGFloat = 430         // and never grows wider than a phone
+
     // MARK: - Card Portrait System (unified aspect ratio — all portrait cards)
 
     /// Aspect ratio for all portrait cards (Arena, Boss, Hero selection).

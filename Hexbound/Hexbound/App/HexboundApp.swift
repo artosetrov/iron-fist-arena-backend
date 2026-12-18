@@ -48,7 +48,7 @@ struct HexboundApp: App {
             // decided nothing. See `Theme/ZLayer.swift`.
             //
             // Bottom to top:
-            //   banners → ceremonies → toasts → blocking overlays
+            //   banners → ceremonies → what flies → the ribbon → blocking overlays
             //
             // Toasts sit above the ceremonies on purpose: a "Claim failed"
             // notice fired while a reward modal is up used to render behind
@@ -57,7 +57,6 @@ struct HexboundApp: App {
 
             // Banners — passive, never block input
             .overlay(alignment: .top) { OfflineBannerView() }
-            .overlay(alignment: .top) { CelebrationBannerOverlay().environment(appState) }
 
             // Ceremonies — one at a time, governed by AppState's modal queue
             .overlay { if appState.showLevelUpModal { LevelUpModalView().environment(appState) } }
@@ -112,8 +111,13 @@ struct HexboundApp: App {
                 }
             }
 
-            // Toasts — above every ceremony, see the note above
-            .overlay(alignment: .bottom) { ToastOverlayView().environment(appState) }
+            // What flies — coins to and from the wallet, the wallet's answers.
+            // Above the ceremonies and the screens' own modals, never a touch.
+            .overlay { CurrencyFlightOverlay().environment(appState) }
+
+            // The ribbon — above every ceremony, see the note above. It drops
+            // from under the header (it was a card at the bottom until 2026-12-18).
+            .overlay(alignment: .top) { ToastOverlayView().environment(appState) }
 
             // Blocking — nothing underneath is actionable while these are up
             .overlay { if appState.isLoading { LoadingOverlay() } }

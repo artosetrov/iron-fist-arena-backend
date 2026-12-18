@@ -11,6 +11,10 @@ import SwiftUI
 /// - `.both` (default) — Shows gold and optionally gems
 /// - `.gold` — Shows only gold amount
 /// - `.gems` — Shows only gems amount
+///
+/// The screen's wallet — the balance the hero pays from — is marked `.wallet()`:
+/// coins of a sale fly into it, a purchase's coins leave it, and it answers when
+/// the hero can't pay (`WalletCounter`, `CurrencyFlightCenter`). One per screen.
 struct CurrencyDisplay: View {
     let gold: Int
     var gems: Int? = nil
@@ -31,6 +35,17 @@ struct CurrencyDisplay: View {
 
     /// Override text color for all currencies (e.g. textOnGold inside gold buttons).
     var textColorOverride: Color? = nil
+
+    /// This display is the screen's wallet. Set with `.wallet()`.
+    var isWallet: Bool = false
+
+    /// Marks this display as the screen's wallet: flying coins land on it, the
+    /// counter catches up coin by coin, and it shakes when the hero can't pay.
+    func wallet() -> CurrencyDisplay {
+        var copy = self
+        copy.isWallet = true
+        return copy
+    }
 
     enum CurrencyType {
         case both   // Gold + gems (default)
@@ -109,7 +124,8 @@ struct CurrencyDisplay: View {
                     icon: "icon-gold",
                     value: gold,
                     color: textColorOverride ?? size.goldColor,
-                    label: "Gold"
+                    label: "Gold",
+                    currency: .gold
                 )
             }
 
@@ -121,7 +137,8 @@ struct CurrencyDisplay: View {
                         icon: "icon-gems",
                         value: gemsValue,
                         color: textColorOverride ?? size.gemsColor,
-                        label: "Gems"
+                        label: "Gems",
+                        currency: .gems
                     )
                 }
             }
@@ -144,27 +161,40 @@ struct CurrencyDisplay: View {
     // MARK: - Currency Item
 
     @ViewBuilder
-    private func currencyItem(icon: String, value: Int, color: Color, label: String) -> some View {
-        HStack(spacing: size.spacing) {
-            Image(icon)
-                .resizable()
-                .scaledToFit()
-                .frame(width: size.iconSize, height: size.iconSize)
-            if animated {
-                NumberTickUpText(
-                    value: value,
-                    color: color,
-                    font: size.font
-                )
-                .lineLimit(1)
-            } else {
-                Text("\(value)")
-                    .font(size.font)
-                    .foregroundStyle(color)
-                    .monospacedDigit()
+    private func currencyItem(icon: String, value: Int, color: Color, label: String, currency: FlightCurrency) -> some View {
+        if isWallet {
+            WalletCounter(
+                currency: currency,
+                icon: icon,
+                value: value,
+                color: color,
+                iconSize: size.iconSize,
+                font: size.font,
+                spacing: size.spacing,
+                label: label
+            )
+        } else {
+            HStack(spacing: size.spacing) {
+                Image(icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size.iconSize, height: size.iconSize)
+                if animated {
+                    NumberTickUpText(
+                        value: value,
+                        color: color,
+                        font: size.font
+                    )
                     .lineLimit(1)
+                } else {
+                    Text("\(value)")
+                        .font(size.font)
+                        .foregroundStyle(color)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
             }
+            .accessibilityLabel("\(label): \(value)")
         }
-        .accessibilityLabel("\(label): \(value)")
     }
 }

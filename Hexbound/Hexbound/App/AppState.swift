@@ -287,34 +287,20 @@ final class AppState {
         enqueueModal(.dailyLogin)
     }
 
-    // MARK: - Celebration Banner (Layer 3 — milestone events)
-    var celebrationBanner: CelebrationBanner?
-    private var celebrationDismissTask: Task<Void, Never>?
+    // MARK: - Milestone news (a rare drop, a cleared dungeon)
 
+    /// A milestone goes out on the notification ribbon, like every other piece of
+    /// news (it had a banner of its own until 2026-12-18).
     func showCelebration(_ type: CelebrationType, title: String, subtitle: String = "") {
-        // Cancel pending dismiss
-        celebrationDismissTask?.cancel()
-
         HapticManager.medium()
-        withAnimation(MotionConstants.spring) {
-            celebrationBanner = CelebrationBanner(type: type, title: title, subtitle: subtitle)
-        }
-
-        // Auto-dismiss after duration
-        let duration = type.displayDuration
-        celebrationDismissTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(duration))
-            guard !Task.isCancelled else { return }
-            self?.dismissCelebration()
-        }
+        showToast(title, subtitle: subtitle, type: type.toastType)
     }
 
-    func dismissCelebration() {
-        celebrationDismissTask?.cancel()
-        withAnimation(.easeOut(duration: MotionConstants.overlayFade)) {
-            celebrationBanner = nil
-        }
-    }
+    // MARK: - Notifications: what flies (coins to and from the wallet)
+
+    /// The «Поток» and «Отказ» channels: coins in flight and the wallet's answers.
+    /// The ribbon («Лента») is `showToast`.
+    let currencyFlights = CurrencyFlightCenter()
 
     // MARK: - Push Deep Links
 
@@ -911,15 +897,9 @@ struct ToastMessage: Identifiable {
     var action: (() -> Void)? = nil
 }
 
-// MARK: - Celebration Banner
+// MARK: - Milestones
 
-struct CelebrationBanner: Identifiable {
-    let id = UUID()
-    let type: CelebrationType
-    let title: String
-    let subtitle: String
-}
-
+/// What kind of milestone `showCelebration` announces.
 enum CelebrationType {
     case achievement
     case levelUp
@@ -928,34 +908,15 @@ enum CelebrationType {
     case rareDrop
     case dungeonClear
 
-    var color: Color {
+    /// The ribbon it goes out on.
+    var toastType: ToastType {
         switch self {
-        case .achievement: DarkFantasyTheme.toastAchievement
-        case .levelUp: DarkFantasyTheme.toastLevelUp
-        case .rankUp: DarkFantasyTheme.toastRankUp
-        case .questComplete: DarkFantasyTheme.toastQuest
-        case .rareDrop: DarkFantasyTheme.toastReward
-        case .dungeonClear: DarkFantasyTheme.toastQuest
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .achievement: "trophy.fill"
-        case .levelUp: "arrow.up.circle.fill"
-        case .rankUp: "crown.fill"
-        case .questComplete: "scroll.fill"
-        case .rareDrop: "sparkles"
-        case .dungeonClear: "flag.checkered"
-        }
-    }
-
-    /// How long the banner stays visible (seconds)
-    var displayDuration: Double {
-        switch self {
-        case .levelUp, .rankUp: 4.0
-        case .achievement, .dungeonClear: 3.5
-        case .questComplete, .rareDrop: 3.0
+        case .achievement: .achievement
+        case .levelUp: .levelUp
+        case .rankUp: .rankUp
+        case .questComplete: .quest
+        case .rareDrop: .reward
+        case .dungeonClear: .quest
         }
     }
 }

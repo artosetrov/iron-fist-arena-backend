@@ -357,6 +357,12 @@ enum DarkFantasyTheme {
     // The hero in his frame on the Hero screen
     static let heroSealInk = Color(hex: 0x3A2606)             // the level on the gold seal
 
+    // MARK: - Notifications (the ribbon, the wallet's answers; 2026-12-18)
+
+    static let heraldInk = Color(hex: 0xF3E6C4)               // a ribbon's line
+    static let heraldSubInk = Color(hex: 0xC9C2AE)            // its second line
+    static let walletGainInk = Color(hex: 0x8CF09A)           // "+75" beside the wallet
+
     // MARK: - Dungeon Colors
 
     static let bgDungeonDeep = Color(hex: 0x0C0C18)
@@ -726,6 +732,9 @@ enum DarkFantasyTheme {
     // The hero in his frame: the level on the seal, the name on the iron ribbon
     static let heroSealLevel = Font.custom("Oswald-Regular", size: 20)
     static let heroRibbonName = Font.custom("Oswald-Regular", size: 16)
+    // Notifications (2026-12-18): a ribbon's line, "+75" beside the wallet, "NEED 320 MORE" under it
+    static let heraldTitle = Font.custom("Oswald-Regular", size: 16)
+    static let heraldTag = Font.custom("Oswald-Regular", size: 18)
 
     // Storybook narration (Dungeon Rush "The Descent" tale lines) — system serif italic
     static let tale = Font.system(size: 17, design: .serif).italic()

@@ -243,11 +243,13 @@ extension HeroDetailView {
         VStack(spacing: LayoutConstants.spaceSM) {
             // Header + count
             HStack(spacing: LayoutConstants.spaceSM) {
+                // The screen's wallet: a sale's coins fly into it.
                 CurrencyDisplay(
                     gold: vm.gold,
                     gems: appState.currentCharacter?.gems ?? 0,
                     animated: false
                 )
+                .wallet()
 
                 // Stamina inline (number display)
                 if let char = appState.currentCharacter {
@@ -299,6 +301,8 @@ extension HeroDetailView {
                             ) {
                                 vm.selectItem(item)
                             }
+                            // where a sale's coins fly from
+                            .flightAnchor(FlightAnchors.inventoryCell(item.id))
                         } else {
                             // Empty slot — the painted empty socket
                             ItemSlotEmptyView()
@@ -319,6 +323,7 @@ extension HeroDetailView {
                     }
                     .buttonStyle(.secondary)
                     .disabled(vm.gold < vm.expandCost)
+                    .flightAnchor(FlightAnchors.inventoryExpand)
                     .padding(.horizontal, LayoutConstants.screenPadding)
                 }
             }

@@ -207,3 +207,36 @@ extension MotionConstants {
     /// The art drifts up and down this far, on `breathing`.
     static let itemCardFloat: CGFloat = 4
 }
+
+// MARK: - Notifications (2026-12-18): coins in flight, the wallet, the ribbon
+extension MotionConstants {
+    /// Coins fan out of the sold item's cell one after another…
+    static let flightPopStagger: Double = 0.03
+    /// …each taking this long to pop out,
+    static let flightPop: Double = 0.30
+    /// then they leave for the wallet, the first after this long, one every `flightLaunchStagger`,
+    static let flightFirstLaunch: Double = 0.42
+    static let flightLaunchStagger: Double = 0.07
+    /// and each flies this long.
+    static let flightTravel: Double = 0.50
+    /// Spent coins leave the wallet one every this long.
+    static let flightSpendStagger: Double = 0.06
+    /// A landed coin fades this fast.
+    static let flightLandFade: Double = 0.10
+    /// One flip of a flying coin.
+    static let flightCoinFlip: Double = 0.46
+    /// The wallet's icon hops for this long when a coin lands in it.
+    static let walletHop: Double = 0.12
+    /// The counter rolls to its next value this fast.
+    static let walletRoll: Double = 0.18
+    /// "+75" beside the wallet: how long it stays.
+    static let walletTagLife: Double = 1.6
+    /// "Need 320 more" under the wallet: how long it stays.
+    static let walletRefusalLife: Double = 2.4
+    /// Dust where a sold item lay.
+    static let flightPuffLife: Double = 0.75
+    /// The ribbon drops in on this spring and leaves on `snappy`.
+    static let ribbonDrop = Animation.spring(response: 0.42, dampingFraction: 0.62)
+    /// One pass of the light over a ribbon that has just dropped.
+    static let ribbonGlint: Double = 0.8
+}
