@@ -196,8 +196,7 @@ enum LayoutConstants {
     static let medallionShieldHeight: CGFloat = 30
     static let medallionShieldOverhang: CGFloat = 14       // How far the shield hangs below the ring
     static let medallionPipSize: CGFloat = 26              // Stat points dot (min width/height)
-    static let medallionHpBarHeight: CGFloat = 12
-    static let medallionHpBarMaxWidth: CGFloat = 170
+    static let medallionHpBarMaxWidth: CGFloat = 200        // The hero's forged HP bar under the name
     static let medallionChipHeight: CGFloat = 30           // Gold / gems / stamina chips
     static let medallionChipIcon: CGFloat = 20
     /// Hub: how far the maps fade in from their top edge (`DarkFantasyTheme.sceneTopFade`).

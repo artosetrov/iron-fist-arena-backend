@@ -4,8 +4,8 @@ import SwiftUI
 /// (hub, arena, dungeon, hero) since 2026-12-17.
 ///
 /// The portrait sits in a medallion whose ring is the XP bar, the level on a
-/// shield under it, a red dot for unspent stat points; name + blood-red HP bar
-/// beside it (HP numbers only when wounded); gold / gems / stamina as chips on
+/// shield under it, a red dot for unspent stat points; name + the hero's forged
+/// HP bar beside it (its number only while wounded); gold / gems / stamina as chips on
 /// the right (gems on hub and hero only, as before). Near a level-up (≥90% XP)
 /// the ring glows. No card: on the hub it sits on the screen's `bgPrimary`, the
 /// city map fading in from halfway down it (`HubView`); in the other contexts
@@ -80,13 +80,6 @@ struct UnifiedHeroWidget: View {
                     .minimumScaleFactor(0.7)
 
                 medallionHpBar
-
-                if isInjured {
-                    Text("HP \(character.currentHp) / \(character.maxHp)")
-                        .font(DarkFantasyTheme.body)
-                        .monospacedDigit()
-                        .foregroundStyle(isCriticalHP ? DarkFantasyTheme.textDanger : DarkFantasyTheme.medallionParchmentDim)
-                }
             }
             .padding(.top, LayoutConstants.spaceSM)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -238,28 +231,17 @@ struct UnifiedHeroWidget: View {
         .frame(width: LayoutConstants.medallionShieldWidth, height: LayoutConstants.medallionShieldHeight)
     }
 
+    /// The hero's forged bar (heart ruby) under the name — the same bar as in the
+    /// fight. Its number sits in the window, only while the hero is wounded; low
+    /// HP darkens, cracks and pulses on its own.
     private var medallionHpBar: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(DarkFantasyTheme.hpBloodTrack)
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(DarkFantasyTheme.hpBloodFill)
-                    .overlay(alignment: .top) {
-                        Rectangle()
-                            .fill(DarkFantasyTheme.hpBloodHighlight)
-                            .frame(height: 3)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusXS))
-                    .frame(width: geo.size.width * max(0, min(hpPercent, 1)))
-            }
-        }
-        .frame(maxWidth: LayoutConstants.medallionHpBarMaxWidth)
-        .frame(height: LayoutConstants.medallionHpBarHeight)
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                .stroke(DarkFantasyTheme.medallionRim, lineWidth: 1)
+        ForgedHPBar(
+            current: character.currentHp,
+            maximum: character.maxHp,
+            style: .hero,
+            showsNumber: isInjured
         )
+        .frame(maxWidth: LayoutConstants.medallionHpBarMaxWidth)
     }
 
     private func medallionChip(icon: String, text: String, color: Color, label: String, word: String? = nil) -> some View {
