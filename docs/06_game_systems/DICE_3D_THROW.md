@@ -5,7 +5,7 @@
 
 ## 0. What changed for the player
 
-- The dice lanes are a 3D table (RealityKit). At round start you **hold your dice, shake them and flick them up the table**; the enemy throws from the far end a beat later. Dice bounce off the edges of the mat and each other, settle, then slide into the same four slots as before (your strike vs their guard, their strike vs your guard) with the same chips (`HIT ~72 · SWEEP`, `BLOCKED`, `1ST`).
+- The dice lanes are a 3D table (RealityKit). At round start you **hold your dice, shake them and flick them up the table**; the enemy throws from the far end a beat later. Dice bounce off the edges of the mat and each other, settle, then slide into the same four slots as before (your strike vs their guard, their strike vs your guard). Each lane's verdict sits between its dice on a kit plate (`HIT 72` gold, `BLOCKED` iron, `YOU BLOCK` cobalt, `CRIT 70` crimson; see *Board lettering*).
 - AUTO throws for you; after 7 idle seconds the table throws by itself (PvP pacing).
 - Focus actions are physical: **reroll** = the die jumps and tumbles again (it starts on tap, before the server answers); **set face** = the die lifts and turns over.
 - Strikes: the attack die lunges at the guard die; block = a clang and a small wobble, hit = a hard knock.
@@ -115,7 +115,12 @@ Art's review of the first build: the black around the table and the 75 pt portra
 Pen and ink illustration of <SURFACE>, seen from straight above in a top-down bird's-eye view, the <surface> fills the whole frame edge to edge, bold black ink outlines on every element, colored with <BASE> tones with <ACCENT> accents, props only along the outer edges and corners: <PROPS>, the large centre (about the middle 80 percent of the width and 60 percent of the height) is plain empty <surface> with no objects, lit by one key light from the upper left, warm bone-coloured key, cool slate-grey shadows, no cast shadow on the ground, comic book lineart style, crisp sharp black outlines, fantasy RPG rulebook illustration, same ink style and palette as the reference image, not a painting, not concept art, not a 3D render, no blur, no glow, no fog, no text, letters or logos, no particles, no people, no hands
 ```
 
-**Forged lettering (`DiceForgedLabels.swift`).** Slot names on gold-edged swallowtail ribbons — red for strikes, blue for guards, one width per row; `1ST` is a gold seal pinned to the outer end of the strike ribbon (the lettering stays centred over the die). The result chip is a notched plaque: keyword on top, big centred numerals (no tilde), the detail on a small gold ribbon under it; a crit is a bigger, hotter plaque with 56 pt gold numerals and a glow; a block is a steel heater shield. Round, phase, fatigue and the throw cue use the iron ribbon. Colours and fonts: `DarkFantasyTheme.dice*`. `DiceChipView(compact: true)` in the 2D lanes and the Descent panels.
+**Board lettering (`DiceForgedLabels.swift`, 2026-12-19, Art's duel board canvas, pick A).** Every piece on the 3D table comes from the «Плита» kit:
+- **Verdict per lane** (`DiceVerdictPlate`, 136 × 40 pt, at `.chipMine` / `.chipTheirs`), between the dice. The plate's metal says what the blow means for the player: your lane — gold hit or pierce, ember crit, iron BLOCKED, smoke miss; their lane — cobalt YOU BLOCK, crimson hit, pierce or crit, smoke miss. A crit keeps a glow (warm on yours, red on theirs); a change of verdict throws a short flare (off with Reduce Motion). The words follow the action sheet. Numbers drop the tilde; a resolved blow shows `−28`. The detail (`SWEEP`, `40% MISS`, `CUT`) hangs under the plate on an iron tab.
+- **Order** — the kit's round stud with 1 or 2 on the verdict's outer end, from `vm.playerStrikesFirst`. It replaced the `1ST` seal.
+- **ATTACK / GUARD** (`DiceLaneLabel`, smoke plate 128 × 32), the die sheet's names, under your two dice only, at `.yourStrike` / `.yourGuard`. The opponent's dice carry no label.
+- **Arrows** (`DiceLaneArrow`, `ui-arrow-up` / `ui-arrow-down`) between each verdict and the opponent's die above it, sized to that gap (`.theirFront`), left out under 22 pt.
+- The four slot ribbons (THEIR GUARD, ENEMY STRIKE, YOUR STRIKE, YOUR GUARD) and the big code-drawn table chips are gone. Round, phase, fatigue, the throw cue and the boss's NEXT use the painted iron ribbon. The 2D lanes and the Descent panels keep the compact code-drawn chip (`DiceChipView`). Fonts: `DarkFantasyTheme.diceVerdict*`, `diceLaneLabel`, `diceOrderCoin`.
 
 ## 9. Hearthstone layout and strikes into the portraits (2026-12-14)
 

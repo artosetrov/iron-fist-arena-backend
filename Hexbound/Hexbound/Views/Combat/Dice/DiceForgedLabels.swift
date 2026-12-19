@@ -2,14 +2,18 @@
 //  DiceForgedLabels.swift
 //  Hexbound
 //
-//  Lettering on the dice table, made to look forged rather than like UI
-//  pills (Art, 2026-12-10): gold-edged swallowtail ribbons for the slots
-//  (red = strike, blue = guard), a gold seal for who strikes first, a
-//  notched plaque with big numerals for a hit (bigger and hotter for a
-//  crit), a steel heater shield for a block. On the 3D table the number
-//  sits on top and its caption underneath ("HIT · SWEEP"), so the plaque
-//  stays low and clear of the dice (Art, 2026-12-11). Shapes and fills are
-//  code — no baked text — and colours come from the DarkFantasyTheme dice tokens.
+//  Lettering on the dice table.
+//
+//  The 3D table is built from the «Плита» kit (2026-12-19, Art's duel board
+//  canvas, pick A): one verdict plate per lane between the dice, whose metal
+//  says what the blow means for the player; ATTACK and GUARD on smoke plates
+//  under the player's own two dice; the order of the round's blows on the
+//  kit's round stud; the painted arrows for the way each blow travels. The
+//  four slot ribbons, the "1ST" seal and the big code-drawn chips are gone.
+//
+//  Still drawn in code: the compact chip of the 2D lanes (a notched plaque,
+//  a heater shield for a block). The round, the phase, fatigue, the throw cue
+//  and the boss's next strike sit on the painted iron ribbon.
 //
 
 import SwiftUI
@@ -119,35 +123,13 @@ struct DiceForgedPlate<S: InsettableShape>: View {
     }
 }
 
-// MARK: - Ribbons
+// MARK: - Iron ribbon
 
-enum DiceRibbonTone {
-    case strike, guardSide, iron
-
-    var top: Color {
-        switch self {
-        case .strike: return DarkFantasyTheme.diceStrikeTop
-        case .guardSide: return DarkFantasyTheme.diceGuardTop
-        case .iron: return DarkFantasyTheme.diceIronTop
-        }
-    }
-
-    var bottom: Color {
-        switch self {
-        case .strike: return DarkFantasyTheme.diceStrikeBottom
-        case .guardSide: return DarkFantasyTheme.diceGuardBottom
-        case .iron: return DarkFantasyTheme.diceIronBottom
-        }
-    }
-}
-
-/// A slot name, the round, the phase — bone lettering on a gold-edged ribbon.
+/// The round, the phase, fatigue, the throw cue, the boss's next strike —
+/// bone lettering on the painted iron ribbon.
 struct DiceForgedRibbon: View {
     let text: String
-    var tone: DiceRibbonTone = .iron
     var textColor: Color = DarkFantasyTheme.diceLetterBone
-    /// Fixed width so the two ribbons of a row match; nil = hug the text.
-    var width: CGFloat? = nil
 
     // The painted iron ribbon (`dice-ribbon-iron`, docs/06_game_systems/PORTRAIT_FRAMES.md):
     // 40 pt tall at its native size; the plate is its top 73 %, the curled tails
@@ -157,76 +139,246 @@ struct DiceForgedRibbon: View {
     private static let capInset: CGFloat = 54
     private static let textInset: CGFloat = 30
 
-    private var label: some View {
+    var body: some View {
+        // Laid out as the plate alone; the tails spill below without pushing
+        // the next ribbon down.
         Text(text)
             .font(DarkFantasyTheme.diceRibbon)
             .tracking(1.8)
             .foregroundStyle(textColor)
             .lineLimit(1)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
+            .padding(.horizontal, Self.textInset)
+            .frame(minWidth: Self.capInset * 2, minHeight: Self.plateHeight, maxHeight: Self.plateHeight)
+            .background(alignment: .top) {
+                Image("dice-ribbon-iron")
+                    .resizable(capInsets: EdgeInsets(top: 0, leading: Self.capInset, bottom: 0, trailing: Self.capInset),
+                               resizingMode: .stretch)
+                    .frame(height: Self.paintedHeight)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 4, y: 3)
+                    .accessibilityHidden(true)
+            }
+            .fixedSize()
+    }
+}
+
+// MARK: - The 3D table: verdicts, lane labels, arrows
+
+/// What one lane's blow comes to, on the kit's plate. The metal says what it
+/// means for the player, whichever die it is: gold — you hit, ember — your
+/// crit, iron — your blow went into their shield, cobalt — you blocked theirs,
+/// crimson — they hit you, smoke — a miss or nothing yet. The words follow the
+/// action sheet's verdicts: BLOCKED in your lane, YOU BLOCK in theirs.
+struct DiceVerdictPlate: View {
+    enum Lane {
+        /// Your strike die against their guard.
+        case attack
+        /// Their strike die against your guard.
+        case defense
     }
 
-    var body: some View {
-        if tone == .iron {
-            // Laid out as the plate alone; the tails spill below without pushing
-            // the next ribbon down.
-            label
-                .padding(.horizontal, Self.textInset)
-                .frame(minWidth: Self.capInset * 2, minHeight: Self.plateHeight, maxHeight: Self.plateHeight)
-                .frame(width: width)
-                .background(alignment: .top) {
-                    Image("dice-ribbon-iron")
-                        .resizable(capInsets: EdgeInsets(top: 0, leading: Self.capInset, bottom: 0, trailing: Self.capInset),
-                                   resizingMode: .stretch)
-                        .frame(height: Self.paintedHeight)
-                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 4, y: 3)
-                        .accessibilityHidden(true)
-                }
-                .fixedSize(horizontal: width == nil, vertical: true)
-        } else {
-            label
-                .padding(.horizontal, 18)
-                .padding(.vertical, LayoutConstants.space2XS + 1)
-                .frame(width: width)
-                .background(DiceForgedPlate(shape: DiceRibbonShape(), top: tone.top, bottom: tone.bottom, edge: 1.5))
-                .fixedSize(horizontal: width == nil, vertical: true)
+    let chip: DiceBattleViewModel.Chip
+    let lane: Lane
+    /// 1 or 2: which blow of the round lands first. nil hides the coin.
+    var order: Int?
+
+    /// One size for both lanes, so the two plates match whatever they say.
+    static let size = CGSize(width: 136, height: 40)
+    private static let coinSize: CGFloat = 30
+    private static let tabHeight: CGFloat = 26
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Light that runs off the plate when its verdict turns (a reroll made BLOCKED a HIT).
+    @State private var flare: Double = 0
+
+    // Explicit init — the `@State private` var would make the memberwise one private.
+    init(chip: DiceBattleViewModel.Chip, lane: Lane, order: Int? = nil) {
+        self.chip = chip
+        self.lane = lane
+        self.order = order
+    }
+
+    var family: ForgedPlateFamily {
+        switch (lane, chip.style) {
+        case (_, .wait), (_, .miss): return .smoke
+        case (.attack, .hit), (.attack, .pierce): return .gold
+        case (.attack, .crit): return .ember
+        case (.attack, .blocked): return .iron
+        case (.defense, .blocked): return .cobalt
+        case (.defense, .hit), (.defense, .pierce), (.defense, .crit): return .crimson
         }
     }
-}
 
-/// Who strikes first: a gold seal pinned to the end of the strike ribbon.
-struct DiceFirstSeal: View {
-    var size: CGFloat = 34
+    /// "HIT ~42" → ("HIT", "42"); "CRIT −90" → ("CRIT", "−90"); "BLOCKED" →
+    /// ("BLOCKED", nil), or ("YOU BLOCK", nil) in their lane.
+    private var parts: (keyword: String, value: String?) {
+        for separator in [" ~", " −"] {
+            let pieces = chip.text.components(separatedBy: separator)
+            if pieces.count == 2 {
+                return (pieces[0], separator == " −" ? "−" + pieces[1] : pieces[1])
+            }
+        }
+        if lane == .defense, chip.style == .blocked { return ("YOU BLOCK", nil) }
+        return (chip.text, nil)
+    }
+
+    /// A crit keeps its heat: warm on yours, red on theirs.
+    private var glow: Color {
+        guard chip.style == .crit else { return .clear }
+        return lane == .attack ? DarkFantasyTheme.diceNumberHot : DarkFantasyTheme.danger
+    }
+
+    private var flareColor: Color {
+        switch family {
+        case .gold: return DarkFantasyTheme.goldBright
+        case .ember: return DarkFantasyTheme.diceNumberHot
+        case .cobalt: return DarkFantasyTheme.zoneChest
+        case .crimson: return DarkFantasyTheme.danger
+        case .iron, .smoke, .amethyst: return DarkFantasyTheme.diceLetterBone
+        }
+    }
 
     var body: some View {
-        Text("1ST")
-            .font(DarkFantasyTheme.diceSeal)
-            .foregroundStyle(DarkFantasyTheme.bgAbyss.opacity(0.85))
-            .frame(width: size, height: size)
-            .background(
-                Circle().fill(RadialGradient(
-                    colors: [DarkFantasyTheme.diceForgeGoldLight, DarkFantasyTheme.gold, DarkFantasyTheme.diceForgeGoldDark],
-                    center: UnitPoint(x: 0.36, y: 0.3), startRadius: 1, endRadius: size * 0.62))
-            )
-            .overlay(Circle().strokeBorder(DarkFantasyTheme.diceForgeGoldDark, lineWidth: 1.5))
-            .overlay(Circle().inset(by: 3.5).strokeBorder(DarkFantasyTheme.gold.opacity(0.5), lineWidth: 1))
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
-            .accessibilityLabel(Text("Strikes first"))
+        caption
+            .padding(.leading, order == nil ? 0 : Self.coinSize * 0.55)
+            .frame(width: Self.size.width, height: Self.size.height)
+            .background(ForgedPlate(family: family))
+            .shadow(color: glow.opacity(0.7), radius: 10)
+            .shadow(color: flareColor.opacity(flare * 0.85), radius: 16)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 3)
+            .overlay(alignment: .leading) { coin }
+            .overlay(alignment: .bottom) { detailTab }
+            .opacity(chip.style == .wait ? 0.75 : 1)
+            .animation(.easeOut(duration: 0.15), value: chip)
+            .onChange(of: family) { _, _ in flareUp() }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(spoken))
+    }
+
+    @ViewBuilder
+    private var caption: some View {
+        let p = parts
+        Group {
+            if let value = p.value {
+                HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS + 2) {
+                    Text(p.keyword)
+                        .font(DarkFantasyTheme.diceVerdictKeyword)
+                        .tracking(2.5)
+                    Text(value)
+                        .font(DarkFantasyTheme.diceVerdictValue)
+                        .monospacedDigit()
+                }
+            } else {
+                Text(p.keyword)
+                    .font(DarkFantasyTheme.diceVerdictWord)
+                    .tracking(2)
+            }
+        }
+        .foregroundStyle(family.ink)
+        .shadow(color: family.inkShadow, radius: 0, y: 1)
+        .lineLimit(1)
+    }
+
+    /// Which blow lands first, pinned to the plate's outer end.
+    @ViewBuilder
+    private var coin: some View {
+        if let order {
+            Text("\(order)")
+                .font(DarkFantasyTheme.diceOrderCoin)
+                .foregroundStyle(order == 1 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.diceLetterBone.opacity(0.8))
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
+                .frame(width: Self.coinSize, height: Self.coinSize)
+                .background(ForgedIconPlate(kind: .round))
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
+                .offset(x: -Self.coinSize * 0.5)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// SWEEP, 40% MISS, CUT — on an iron tab hanging under the plate.
+    @ViewBuilder
+    private var detailTab: some View {
+        if let detail = chip.detail {
+            Text(detail)
+                .font(DarkFantasyTheme.diceChipTag)
+                .tracking(1.2)
+                .foregroundStyle(ForgedPlateFamily.iron.ink)
+                .shadow(color: ForgedPlateFamily.iron.inkShadow, radius: 0, y: 1)
+                .lineLimit(1)
+                .padding(.horizontal, LayoutConstants.spaceMS)
+                .frame(height: Self.tabHeight)
+                .background(ForgedPlate(family: .iron))
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 2)
+                .fixedSize()
+                .offset(y: Self.tabHeight - 4)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var spoken: String {
+        let p = parts
+        var line = (lane == .attack ? "Your strike: " : "Their strike: ")
+            + ([p.keyword, p.value].compactMap { $0 }.joined(separator: " ")).lowercased()
+        if let order { line += order == 1 ? ", lands first" : ", lands second" }
+        if let detail = chip.detail { line += ", \(detail.lowercased())" }
+        return line
+    }
+
+    private func flareUp() {
+        guard !reduceMotion else { return }
+        flare = 1
+        withAnimation(.easeOut(duration: MotionConstants.reward)) { flare = 0 }
     }
 }
 
-// MARK: - Result chip (the expected outcome of a strike)
+/// Under the player's two dice: what each of them is for, in the words of the
+/// die sheet and the hints (attack die, guard die). The opponent's dice carry no label: they sit on top, and the
+/// lane's arrow shows where their blow goes.
+struct DiceLaneLabel: View {
+    let text: String
 
+    static let size = CGSize(width: 128, height: 32)
+
+    var body: some View {
+        Text(text)
+            .font(DarkFantasyTheme.diceLaneLabel)
+            .tracking(3)
+            .foregroundStyle(ForgedPlateFamily.smoke.ink)
+            .shadow(color: ForgedPlateFamily.smoke.inkShadow, radius: 0, y: 1)
+            .lineLimit(1)
+            .frame(width: Self.size.width, height: Self.size.height)
+            .background(ForgedPlate(family: .smoke))
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 2)
+    }
+}
+
+/// The way a lane's blow travels: up from your strike die into their guard,
+/// down from their strike die into yours.
+struct DiceLaneArrow: View {
+    let up: Bool
+    var size: CGFloat = 32
+
+    var body: some View {
+        Image(up ? "ui-arrow-up" : "ui-arrow-down")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Compact chip (the 2D lanes)
+
+/// The expected outcome of a strike in the 2D lanes: a notched plaque with
+/// the keyword over big numerals, a steel heater shield for a block.
 struct DiceChipView: View {
     let chip: DiceBattleViewModel.Chip
-    /// Smaller type and plate for lists and lanes (the 2D table, the Descent);
-    /// the full size is for the 3D table.
-    var compact: Bool = false
 
     /// "CRIT ~90" → ("CRIT", "90"); "HIT −28" → ("HIT", "−28"); "BLOCKED" →
     /// ("BLOCKED", nil). The tilde goes: the digits sit centred under the
-    /// keyword (Art, 2026-12-10). The resolved hit used to keep "HIT −28" on
-    /// one line and looked like a different plate (Art, 2026-12-16).
+    /// keyword (Art, 2026-12-10).
     private var parts: (keyword: String, value: String?) {
         for separator in [" ~", " −"] {
             let pieces = chip.text.components(separatedBy: separator)
@@ -237,20 +389,11 @@ struct DiceChipView: View {
         return (chip.text, nil)
     }
 
-    /// One size for every chip on the 3D table, so the two columns match
-    /// whatever they say — "HIT · SWEEP" next to "HIT" made one plate bigger
-    /// than the other (Art, 2026-12-16).
-    private static let tableChipSize = CGSize(width: 124, height: 84)
-
     private var isCrit: Bool { chip.style == .crit }
 
     var body: some View {
         Group {
-            if compact {
-                if chip.style == .blocked { shield } else { plate }
-            } else {
-                if chip.style == .blocked { tableShield } else { tablePlate }
-            }
+            if chip.style == .blocked { shield } else { plate }
         }
         .animation(.easeOut(duration: 0.15), value: chip)
         .accessibilityElement(children: .ignore)
@@ -263,8 +406,7 @@ struct DiceChipView: View {
         let p = parts
         return VStack(spacing: LayoutConstants.space2XS) {
             Text(p.keyword)
-                .font(p.value == nil ? (compact ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.section)
-                                     : (compact ? DarkFantasyTheme.diceChipTag : DarkFantasyTheme.diceChipKeyword))
+                .font(p.value == nil ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.diceChipTag)
                 .tracking(p.value == nil ? 2 : 4)
                 .foregroundStyle(keywordColor)
                 .lineLimit(1)
@@ -272,8 +414,7 @@ struct DiceChipView: View {
                 .padding(.leading, p.value == nil ? 2 : 4)   // tracking adds space after the last letter — balance it
             if let value = p.value {
                 Text(value)
-                    .font(compact ? (isCrit ? DarkFantasyTheme.title : DarkFantasyTheme.section)
-                                  : (isCrit ? DarkFantasyTheme.diceChipCrit : DarkFantasyTheme.diceChipValue))
+                    .font(isCrit ? DarkFantasyTheme.title : DarkFantasyTheme.section)
                     .foregroundStyle(LinearGradient(colors: valueColors, startPoint: .top, endPoint: .bottom))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -282,10 +423,10 @@ struct DiceChipView: View {
                     .shadow(color: isCrit ? DarkFantasyTheme.diceNumberHot.opacity(0.6) : .clear, radius: 10)
             }
         }
-        .padding(.horizontal, compact ? LayoutConstants.spaceMS : LayoutConstants.spaceMD)
-        .padding(.top, compact ? LayoutConstants.spaceXS + 2 : LayoutConstants.spaceSM)
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.top, LayoutConstants.spaceXS + 2)
         .padding(.bottom, chip.detail == nil ? LayoutConstants.spaceSM + 2 : LayoutConstants.spaceMD)
-        .frame(minWidth: compact ? 84 : (isCrit ? 128 : 108))
+        .frame(minWidth: 84)
         .background(
             DiceForgedPlate(shape: DiceNotchedPlateShape(), top: plateTop, bottom: plateBottom,
                             glow: isCrit ? DarkFantasyTheme.diceNumberHot.opacity(0.55) : .clear)
@@ -341,7 +482,7 @@ struct DiceChipView: View {
         let p = parts
         let word = p.keyword == "BLOCKED" ? "BLOCK" : p.keyword
         return Text(word)
-            .font(compact ? DarkFantasyTheme.section : DarkFantasyTheme.title)
+            .font(DarkFantasyTheme.section)
             .tracking(2)
             .padding(.leading, 2)
             .foregroundStyle(LinearGradient(colors: [DarkFantasyTheme.textPrimary, DarkFantasyTheme.zoneChest], startPoint: .top, endPoint: .bottom))
@@ -350,8 +491,8 @@ struct DiceChipView: View {
             .minimumScaleFactor(0.7)
             .padding(.horizontal, LayoutConstants.spaceMD)
             .padding(.top, LayoutConstants.spaceSM)
-            .padding(.bottom, compact ? LayoutConstants.spaceMD + 2 : LayoutConstants.spaceLG)
-            .frame(minWidth: compact ? 90 : 116)
+            .padding(.bottom, LayoutConstants.spaceMD + 2)
+            .frame(minWidth: 90)
             .background(DiceForgedPlate(shape: DiceShieldShape(), top: DarkFantasyTheme.diceGuardTop,
                                         bottom: DarkFantasyTheme.diceGuardBottom))
             .overlay(alignment: .bottom) {
@@ -360,90 +501,6 @@ struct DiceChipView: View {
                         .offset(y: 9)
                 }
             }
-    }
-
-    // MARK: 3D table — number on top, caption underneath
-
-    private var tablePlate: some View {
-        let p = parts
-        return VStack(spacing: 0) {
-            if let value = p.value {
-                Text(value)
-                    .font(isCrit ? DarkFantasyTheme.diceChipCrit : DarkFantasyTheme.diceChipValue)
-                    .foregroundStyle(LinearGradient(colors: valueColors, startPoint: .top, endPoint: .bottom))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
-                    .shadow(color: isCrit ? DarkFantasyTheme.diceNumberHot.opacity(0.6) : .clear, radius: 10)
-                    .padding(.bottom, -LayoutConstants.spaceXS)   // Oswald's line box runs tall under the digits
-            }
-            caption(keyword: p.keyword, big: p.value == nil)
-        }
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.top, LayoutConstants.space2XS)
-        .padding(.bottom, LayoutConstants.spaceXS)
-        .frame(width: Self.tableChipSize.width, height: Self.tableChipSize.height)
-        .background(
-            DiceForgedPlate(shape: DiceNotchedPlateShape(), top: plateTop, bottom: plateBottom,
-                            glow: isCrit ? DarkFantasyTheme.diceNumberHot.opacity(0.55) : .clear)
-        )
-        .opacity(chip.style == .wait ? 0.7 : 1)
-    }
-
-    /// Under a number: one line, "HIT · SWEEP", shrunk to fit the plate.
-    /// A word with no number (MISSED, STUNNED) is the headline, so its detail
-    /// takes a second line.
-    @ViewBuilder
-    private func caption(keyword: String, big: Bool) -> some View {
-        let word = Text(keyword)
-            .font(big ? DarkFantasyTheme.section : DarkFantasyTheme.diceChipKeyword)
-            .tracking(big ? 2 : 2.5)
-            .foregroundStyle(keywordColor)
-        if let detail = chip.detail {
-            let rest = Text(detail)
-                .font(DarkFantasyTheme.diceChipTag)
-                .tracking(1.2)
-                .foregroundStyle(DarkFantasyTheme.diceForgeGoldLight)
-            if big {
-                VStack(spacing: 0) {
-                    word.lineLimit(1).minimumScaleFactor(0.6)
-                    rest.lineLimit(1).minimumScaleFactor(0.6)
-                }
-            } else {
-                (word + Text(" · ").font(DarkFantasyTheme.diceChipTag).foregroundStyle(keywordColor) + rest)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-            }
-        } else {
-            word.lineLimit(1).minimumScaleFactor(0.6)
-        }
-    }
-
-    private var tableShield: some View {
-        let p = parts
-        let word = p.keyword == "BLOCKED" ? "BLOCK" : p.keyword
-        return VStack(spacing: 0) {
-            Text(word)
-                .font(DarkFantasyTheme.section)
-                .tracking(2)
-                .padding(.leading, 2)
-                .foregroundStyle(LinearGradient(colors: [DarkFantasyTheme.textPrimary, DarkFantasyTheme.zoneChest], startPoint: .top, endPoint: .bottom))
-                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
-            if let detail = chip.detail {
-                Text(detail)
-                    .font(DarkFantasyTheme.diceChipTag)
-                    .tracking(1.2)
-                    .foregroundStyle(DarkFantasyTheme.zoneChest)
-            }
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.bottom, LayoutConstants.spaceMD)   // room for the point
-        .frame(width: Self.tableChipSize.width, height: Self.tableChipSize.height)
-        .background(DiceForgedPlate(shape: DiceShieldShape(shoulder: 0.66), top: DarkFantasyTheme.diceGuardTop,
-                                    bottom: DarkFantasyTheme.diceGuardBottom))
     }
 
     // MARK: Tag — the detail line (SWEEP, 40% MISS, …) on a small ribbon

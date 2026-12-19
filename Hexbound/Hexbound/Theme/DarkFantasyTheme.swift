@@ -729,14 +729,19 @@ enum DarkFantasyTheme {
     static let arenaRating = Font.custom("Oswald-Regular", size: 36)   // Rating in the arena rank medallion
     static let buttonLabel = Font.custom("Oswald-Regular", size: 18)
     static let buttonLabelCompact = Font.custom("Oswald-Regular", size: 16) // Compact/small buttons
-    // Dice table lettering (ribbons, plaques, seal, damage burst) — Oswald, sized for the
+    // Dice table lettering (ribbons, plaques, damage burst) — Oswald, sized for the
     // 3D table; nothing under the 16 pt floor.
     static let diceRibbon = Font.custom("Oswald-Regular", size: 16)
     static let diceChipKeyword = Font.custom("Oswald-Regular", size: 16)
     static let diceChipValue = Font.custom("Oswald-Regular", size: 36)
     static let diceChipCrit = Font.custom("Oswald-Regular", size: 46)
     static let diceChipTag = Font.custom("Oswald-Regular", size: 16)
-    static let diceSeal = Font.custom("Oswald-Regular", size: 16)
+    // Duel board (2026-12-19): the verdict plates, the lane labels, the order coin
+    static let diceVerdictKeyword = Font.custom("Oswald-Regular", size: 17)
+    static let diceVerdictValue = Font.custom("Oswald-Regular", size: 26)
+    static let diceVerdictWord = Font.custom("Oswald-Regular", size: 20)
+    static let diceLaneLabel = Font.custom("Oswald-Regular", size: 17)
+    static let diceOrderCoin = Font.custom("Oswald-Regular", size: 18)
     // Die sheet (2026-12-18)
     static let diceSheetTitle = Font.custom("Oswald-Regular", size: 24)
     static let diceSheetAction = Font.custom("Oswald-Regular", size: 22)

@@ -288,6 +288,20 @@ What a blow looks like when it lands on a duel portrait is painted (2026-12-18, 
 - **A lasting status lights the portrait** (`DiceStatusTintView`, from `vm.match?.p / .o`). The HP bar already shows the same status on its rails; this is the portrait's share.
 - Timings: `MotionConstants`, *Duel strike*. New or regenerated sprites: `python3 scripts/fx_assets.py <cut pieces>`. Full description: `docs/06_game_systems/DICE_3D_THROW.md`, *Painted impact*.
 
+### Duel board (lettering on the 3D table)
+Kit pieces only (2026-12-19, Art's duel board canvas, pick A), in `Views/Combat/Dice/DiceForgedLabels.swift`, placed by `DiceTable3DView.labels()`:
+- **One verdict per lane** (`DiceVerdictPlate`) between the dice. Its metal says what the blow means for the player, not which die it is:
+
+  | Lane | Gold | Ember | Iron | Cobalt | Crimson | Smoke |
+  |---|---|---|---|---|---|---|
+  | `.attack` (your strike, `vm.chipP`) | hit, pierce | crit | BLOCKED | — | — | miss, wait |
+  | `.defense` (their strike, `vm.chipO`) | — | — | — | YOU BLOCK | hit, pierce, crit | miss, wait |
+
+  Never one colour for both lanes' blocks: one is bad for the player, the other good. Detail (SWEEP, 40% MISS) goes on an iron tab under the plate.
+- **Order**: 1 / 2 on the kit's round stud at the verdict's end, from `vm.playerStrikesFirst`.
+- **ATTACK / GUARD**: smoke plates under the player's two dice only, the die sheet's names for them. The opponent's dice get no labels; the painted arrows (`ui-arrow-up` / `-down`, `DiceLaneArrow`) show where each blow goes.
+- No per-die ribbons and no code-drawn plaques on this table. The compact `DiceChipView` is for the 2D lanes and the Descent only.
+
 ### Forged HP bars
 Every HP bar is painted (2026-12-18, Art: "custom, not AI-looking, all states"): `ForgedHPBar` in `Views/Components/HPBarView.swift`; `HPBarView` keeps the old call sites (`.compact` → the slim bar + number beside it, `.widget` / `.large` → the hero bar).
 - **Styles** (`ForgedHPBarStyle`): `.hero` (you: blued iron, gold edge, heart ruby), `.foe` (PvP opponents and monsters: blackened iron, barbed spearhead; `mirrored: true` grows from the right), `.boss` (horned crowned skull; `hp-frame-boss-enraged` when enraged), `.compact` (16 pt, lists and under portraits). Geometry (`art`: caps, window, rails) comes from `scripts/hp_bar_assets.py` — regenerate it with the art, never hand-tune.
