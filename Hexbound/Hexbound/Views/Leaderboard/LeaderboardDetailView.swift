@@ -8,7 +8,8 @@ struct LeaderboardDetailView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            // The hall of champions (2026-12-19).
+            ScreenBackdrop(image: "bg-hall-of-champions")
 
             if let vm {
                 VStack(spacing: 0) {

@@ -124,7 +124,7 @@ struct OnboardingDetailView: View {
 
     private var topBar: some View {
         HStack {
-            circleButton(asset: "ui-arrow-left", label: "Back") {
+            backButton {
                 SFXManager.shared.play(.uiBack)
                 nameFocused = false
                 if vm.step == 0 {
@@ -198,15 +198,13 @@ struct OnboardingDetailView: View {
         .accessibilityLabel(left ? "Previous look" : "Next look")
     }
 
-    private func circleButton(asset: String, label: String, action: @escaping () -> Void) -> some View {
+    /// Back: the same painted gold arrow as `HubLogoButton`.
+    private func backButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(asset)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 22, height: 22)
+            ForgedBackArrow()
         }
-        .buttonStyle(.forgedIcon(.iron, size: 44))
-        .accessibilityLabel(label)
+        .buttonStyle(.forgedBack)
+        .accessibilityLabel("Back")
     }
 
     /// A step on the rail: gold plate when done or current (a check when done),

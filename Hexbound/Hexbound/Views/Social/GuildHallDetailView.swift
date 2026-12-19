@@ -16,7 +16,13 @@ struct GuildHallDetailView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            // A conversation happens at the raven post (2026-12-19); the hall
+            // itself keeps its painted header.
+            if vm?.selectedTab == .scrolls, vm?.activeThreadCharacterId != nil {
+                ScreenBackdrop(image: "bg-raven-post", scrim: .text)
+            } else {
+                DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            }
 
             if let vm {
                 // Thread view is full-screen, replaces the tabs entirely

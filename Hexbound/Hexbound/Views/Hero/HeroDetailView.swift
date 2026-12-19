@@ -40,7 +40,8 @@ struct HeroDetailView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            // The hero's armory, behind every tab (2026-12-19).
+            ScreenBackdrop(image: "bg-armory")
 
             if let char = appState.currentCharacter {
                 tabContent(char)

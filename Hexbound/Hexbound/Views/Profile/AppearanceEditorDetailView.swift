@@ -25,7 +25,8 @@ struct AppearanceEditorDetailView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            // The wardrobe with its tall mirror (2026-12-19).
+            ScreenBackdrop(image: "bg-wardrobe")
 
             if let vm {
                 Group {
