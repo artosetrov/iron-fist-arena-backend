@@ -361,6 +361,10 @@
 		347B85B2A73DC626E06694B0 /* GameModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922F770E2C97B6C494DAE513 /* GameModal.swift */; };
 		9AF6F86AEA5D94BD62F8078A /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DBBD58BF6237C9AE1DD128F /* EmptyStateView.swift */; };
 		DEF32729036E1D9DB9980014 /* HexboundCrest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D06C9521DBE04E00DDFC09 /* HexboundCrest.swift */; };
+		C4E57A0000000000000000B2 /* HexboundCrestRibbon.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E57A0000000000000000B1 /* HexboundCrestRibbon.swift */; };
+		C4E57A0000000000000000B4 /* HexboundCrestHands.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E57A0000000000000000B3 /* HexboundCrestHands.swift */; };
+		C4E57A0000000000000000B6 /* HexboundCrestSoul.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E57A0000000000000000B5 /* HexboundCrestSoul.swift */; };
+		C4E57A0000000000000000B8 /* HexboundCrest.metal in Sources */ = {isa = PBXBuildFile; fileRef = C4E57A0000000000000000B7 /* HexboundCrest.metal */; };
 		3DF44613D4FA1F1D124C9B09 /* RewardCardFrameMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = E945E6DC3A6BEC2A49562550 /* RewardCardFrameMetrics.swift */; };
 		1C97C0113BE6CD9DF68EEF56 /* RewardCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0BBDC57D6173B6E2BD5CAF5 /* RewardCard.swift */; };
 		6F8FFAB37CE5846BEB8FD665 /* RewardCardStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A337CEC4016981217FAB143 /* RewardCardStyle.swift */; };
@@ -771,6 +775,10 @@
 		922F770E2C97B6C494DAE513 /* GameModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModal.swift; sourceTree = "<group>"; };
 		3DBBD58BF6237C9AE1DD128F /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		F0D06C9521DBE04E00DDFC09 /* HexboundCrest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexboundCrest.swift; sourceTree = "<group>"; };
+		C4E57A0000000000000000B1 /* HexboundCrestRibbon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexboundCrestRibbon.swift; sourceTree = "<group>"; };
+		C4E57A0000000000000000B3 /* HexboundCrestHands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexboundCrestHands.swift; sourceTree = "<group>"; };
+		C4E57A0000000000000000B5 /* HexboundCrestSoul.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexboundCrestSoul.swift; sourceTree = "<group>"; };
+		C4E57A0000000000000000B7 /* HexboundCrest.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = HexboundCrest.metal; sourceTree = "<group>"; };
 		E945E6DC3A6BEC2A49562550 /* RewardCardFrameMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardCardFrameMetrics.swift; sourceTree = "<group>"; };
 		D0BBDC57D6173B6E2BD5CAF5 /* RewardCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardCard.swift; sourceTree = "<group>"; };
 		5A337CEC4016981217FAB143 /* RewardCardStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardCardStyle.swift; sourceTree = "<group>"; };
@@ -1643,6 +1651,10 @@
 				922F770E2C97B6C494DAE513 /* GameModal.swift */,
 				3DBBD58BF6237C9AE1DD128F /* EmptyStateView.swift */,
 				F0D06C9521DBE04E00DDFC09 /* HexboundCrest.swift */,
+				C4E57A0000000000000000B1 /* HexboundCrestRibbon.swift */,
+				C4E57A0000000000000000B3 /* HexboundCrestHands.swift */,
+				C4E57A0000000000000000B5 /* HexboundCrestSoul.swift */,
+				C4E57A0000000000000000B7 /* HexboundCrest.metal */,
 				E945E6DC3A6BEC2A49562550 /* RewardCardFrameMetrics.swift */,
 				D0BBDC57D6173B6E2BD5CAF5 /* RewardCard.swift */,
 				5A337CEC4016981217FAB143 /* RewardCardStyle.swift */,
@@ -2848,6 +2860,10 @@
 				347B85B2A73DC626E06694B0 /* GameModal.swift in Sources */,
 				9AF6F86AEA5D94BD62F8078A /* EmptyStateView.swift in Sources */,
 				DEF32729036E1D9DB9980014 /* HexboundCrest.swift in Sources */,
+				C4E57A0000000000000000B2 /* HexboundCrestRibbon.swift in Sources */,
+				C4E57A0000000000000000B4 /* HexboundCrestHands.swift in Sources */,
+				C4E57A0000000000000000B6 /* HexboundCrestSoul.swift in Sources */,
+				C4E57A0000000000000000B8 /* HexboundCrest.metal in Sources */,
 				3DF44613D4FA1F1D124C9B09 /* RewardCardFrameMetrics.swift in Sources */,
 				1C97C0113BE6CD9DF68EEF56 /* RewardCard.swift in Sources */,
 				6F8FFAB37CE5846BEB8FD665 /* RewardCardStyle.swift in Sources */,
