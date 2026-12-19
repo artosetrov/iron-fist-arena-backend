@@ -71,6 +71,8 @@ struct DiceImpactView: View {
     let width: CGFloat
     /// The blow comes from below (your die into their portrait) or from above.
     let fromBelow: Bool
+    /// How far the number may spill past the portrait's leading edge.
+    var leadingRoom: CGFloat = .infinity
 
     private var isHit: Bool { splat.kind == .hit }
     private var isBlocked: Bool { splat.kind == .blocked }
@@ -285,32 +287,38 @@ struct DiceImpactView: View {
 
     // MARK: 7 · the number
 
-    /// "−47"; a crit is bigger, gold-edged and says so. It arrives after the burst
-    /// has opened and outlives it.
+    /// "−47", big over the portrait (Art, 2026-12-19: "the numbers of a blow much
+    /// bigger and more visible"): bone on a thick ink edge; a crit larger, in gold,
+    /// with CRIT over it. It arrives after the burst has opened and outlives it.
+    /// Centred on the portrait; wider than it, it spills past the leading edge only
+    /// as far as `leadingRoom` and grows the other way.
     private func number(at time: Double) -> some View {
         let start = hold + MotionConstants.strikeBurstIn * 0.75
         let arrive = CGFloat(Self.easeOut(Self.ramp(time, start, start + MotionConstants.strikeNumberIn)))
         let leave = CGFloat(Self.ramp(time, MotionConstants.strikeNumberHold,
                                       MotionConstants.strikeNumberHold + MotionConstants.strikeNumberOut))
         // up into place, then floating off
-        let rise: CGFloat = 12 * (1 - arrive) - 28 * leave
+        let rise: CGFloat = 16 * (1 - arrive) - 40 * leave
         let alpha: Double = time < start ? 0 : Double(arrive * (1 - leave))
-        return VStack(spacing: 0) {
-            if splat.crit {
-                Text("CRIT")
-                    .font(DarkFantasyTheme.diceChipKeyword)
-                    .tracking(2.5)
-                    .foregroundStyle(DarkFantasyTheme.diceForgeGoldLight)
+        let crit = splat.crit
+        let room = leadingRoom
+        let side = width
+        return VStack(spacing: -6) {
+            if crit {
+                DiceStrikeNumberLabel(text: "CRIT", font: DarkFantasyTheme.diceStrikeCrit,
+                                      fill: DarkFantasyTheme.diceForgeGoldLight,
+                                      drop: DarkFantasyTheme.diceCritEmber, edge: 2.5, tracking: 3)
             }
-            Text("−\(splat.damage)")
-                .font(splat.crit ? DarkFantasyTheme.diceChipCrit : DarkFantasyTheme.diceChipValue)
-                .monospacedDigit()
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .shadow(color: splat.crit ? DarkFantasyTheme.diceCritEmber : DarkFantasyTheme.diceStrikeBottom, radius: 0, y: 3)
+            DiceStrikeNumberLabel(text: "−\(splat.damage)",
+                                  font: crit ? DarkFantasyTheme.diceStrikeNumberCrit : DarkFantasyTheme.diceStrikeNumber,
+                                  fill: crit ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary,
+                                  drop: crit ? DarkFantasyTheme.diceCritEmber : DarkFantasyTheme.diceStrikeBottom,
+                                  edge: crit ? 4 : 3.5)
         }
-        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 5)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2)
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 8)
         .fixedSize()
+        .alignmentGuide(.leading) { d in min((d.width - side) / 2, room) }
+        .frame(width: side, alignment: .leading)
         .offset(y: rise)
         .opacity(alpha)
     }
@@ -326,6 +334,45 @@ struct DiceImpactView: View {
     /// Fast first, then slowing down.
     private static func easeOut(_ u: Double) -> Double {
         1 - pow(1 - u, 3)
+    }
+}
+
+/// A blow's number or word: the fill over a thick ink edge (eight offset copies)
+/// and a coloured drop under it, so it reads over blood, fire and the portrait.
+private struct DiceStrikeNumberLabel: View {
+    let text: String
+    let font: Font
+    let fill: Color
+    let drop: Color
+    /// The ink edge's thickness.
+    let edge: CGFloat
+    var tracking: CGFloat = 0
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<8, id: \.self) { index in
+                glyphs
+                    .foregroundStyle(DarkFantasyTheme.bgAbyss)
+                    .offset(x: edge * Self.compass[index].x, y: edge * Self.compass[index].y)
+            }
+            glyphs
+                .foregroundStyle(fill)
+        }
+        .compositingGroup()
+        .shadow(color: drop, radius: 0, y: 4)
+    }
+
+    private var glyphs: some View {
+        Text(text)
+            .font(font)
+            .tracking(tracking)
+            .monospacedDigit()
+    }
+
+    /// The eight directions the edge is drawn in.
+    private static let compass: [CGPoint] = (0..<8).map { (index: Int) -> CGPoint in
+        let angle = Double(index) * Double.pi / 4
+        return CGPoint(x: cos(angle), y: sin(angle))
     }
 }
 
