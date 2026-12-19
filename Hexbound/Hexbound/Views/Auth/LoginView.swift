@@ -78,61 +78,16 @@ struct LoginView: View {
                                 .frame(height: 1)
                         }
 
-                        HStack(spacing: LayoutConstants.spaceMD) {
-                            // Apple — programmatic sign in via regular Button
-                            Button {
+                        SocialSignInButtons(
+                            onApple: {
                                 SFXManager.shared.play(.uiTap)
                                 vm.triggerAppleSignIn(appState: appState)
-                            } label: {
-                                HStack(spacing: LayoutConstants.spaceSM) {
-                                    Image(systemName: "apple.logo")
-                                        .font(DarkFantasyTheme.section.weight(.medium))
-                                    Text("Sign in with Apple")
-                                        .font(DarkFantasyTheme.cardTitle.weight(.semibold))
-                                }
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: LayoutConstants.buttonHeightLG)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                        .fill(DarkFantasyTheme.bgSecondary)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                        .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Sign in with Apple")
-
-                            // Google — same bgSecondary background
-                            Button {
+                            },
+                            onGoogle: {
                                 SFXManager.shared.play(.uiTap)
                                 Task { await vm.handleGoogleSignIn(appState: appState) }
-                            } label: {
-                                HStack(spacing: LayoutConstants.spaceSM) {
-                                    Text("G")
-                                        .font(DarkFantasyTheme.googleLogo)
-                                    Text("Sign in with Google")
-                                        .font(DarkFantasyTheme.cardTitle.weight(.semibold))
-                                }
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: LayoutConstants.buttonHeightLG)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                        .fill(DarkFantasyTheme.bgSecondary)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                        .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius))
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Sign in with Google")
-                        }
+                        )
                     }
 
                     // 5. Secondary actions

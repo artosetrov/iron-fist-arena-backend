@@ -767,9 +767,16 @@ enum DarkFantasyTheme {
     static let iconSmall = Font.system(size: 14)                      // Small emoji/SF Symbols
     static let iconMini = Font.system(size: 12)                       // Mini emoji indicators
     static let iconFlame = Font.system(size: 11, design: .rounded)    // Smallest allowed icon (min 11pt)
-    static let googleLogo = Font.system(size: 22, weight: .bold, design: .rounded)  // Google "G" branding
+    static let brandButtonTitle = Font.system(size: 19, weight: .medium)  // Sign in with Google title (SF beside Apple's own button)
     static let debugMono = Font.system(size: 12, weight: .medium, design: .monospaced) // Dev tools only
     static let debugMonoSmall = Font.system(size: 10, design: .monospaced)            // Catalog IDs
+
+    // MARK: - Brand sign-in (Google's light theme, 2026-12-19)
+    // Google's branding guidelines: white face, #747775 hairline, #1F1F1F title.
+    // Not house colours — do not reuse them for anything but `SocialSignInButtons`.
+    static let googleButtonFill = Color(hex: 0xFFFFFF)
+    static let googleButtonStroke = Color(hex: 0x747775)
+    static let googleButtonText = Color(hex: 0x1F1F1F)
 
     // MARK: - Opacity Scale
 
