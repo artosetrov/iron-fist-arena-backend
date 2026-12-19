@@ -13,6 +13,8 @@ struct Opponent: Codable, Identifiable {
     let armor: Int?
     let gearScore: Int?
     let avatar: String?
+    /// The hall his card stands in (nil for bots and old servers: by level).
+    var heroHall: String? = nil
 
     // Base stats for preview
     let strength: Int?
@@ -34,6 +36,7 @@ struct Opponent: Codable, Identifiable {
         case armor
         case gearScore
         case avatar
+        case heroHall
         case strength = "str"               // JSON: "str" (Prisma 3-letter field)
         case agility = "agi"
         case vitality = "vit"
