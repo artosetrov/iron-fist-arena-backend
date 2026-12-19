@@ -771,6 +771,7 @@ struct GateHeroCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
+        .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)

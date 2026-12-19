@@ -220,6 +220,9 @@ struct SessionSummaryView: View {
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
         .frame(maxWidth: .infinity, minHeight: 96)
         .ledgerPanel(highlighted: false)
         .accessibilityElement(children: .ignore)
