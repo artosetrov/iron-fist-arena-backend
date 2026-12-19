@@ -1,4 +1,6 @@
 import { DESCENT_DUNGEON_ID } from '@/lib/game/descent/content'
+import { diceFightSides, isDescentState, type DescentState } from '@/lib/game/descent/engine'
+import type { DiceState } from '@/lib/game/dice'
 import { NextRequest, NextResponse } from 'next/server'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
@@ -26,8 +28,8 @@ import {
   RUSH_ARTIFACTS, type RushArtifact, type RushState,
 } from '@/lib/game/dungeon-rush'
 
-type OpponentType = 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush'
-const VALID_OPPONENT_TYPES: readonly OpponentType[] = ['pvp', 'bot', 'dungeon_boss', 'dungeon_rush']
+type OpponentType = 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush' | 'descent'
+const VALID_OPPONENT_TYPES: readonly OpponentType[] = ['pvp', 'bot', 'dungeon_boss', 'dungeon_rush', 'descent']
 function isOpponentType(v: unknown): v is OpponentType {
   return typeof v === 'string' && (VALID_OPPONENT_TYPES as readonly string[]).includes(v)
 }
@@ -143,7 +145,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Cannot fight yourself' }, { status: 400 })
     }
 
-    if ((opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush') && typeof dungeon_run_id !== 'string') {
+    if ((opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent') && typeof dungeon_run_id !== 'string') {
       return NextResponse.json(
         { error: `dungeon_run_id required for ${opponentType} opponent_type` },
         { status: 400 },
@@ -253,6 +255,51 @@ export async function POST(req: NextRequest) {
       ? generateRushEnemy(rushRoom.index, rushRoom.type, rushRoom.seed)
       : null
 
+    // Descent (2026-12-19) — the current fight of the caller's Descent run,
+    // played on the arena's dice board and taken back by
+    // /dungeon-rush/v2/act { action: 'settle_fight', match_id }. Both sides
+    // come from the run (its HP, relics, the mob's traits as runes).
+    const isDescent = opponentType === 'descent'
+    let descentState: DescentState | null = null
+    let descentResume: DiceState | null = null
+    if (isDescent) {
+      const run = await prisma.dungeonRun.findFirst({
+        where: { id: dungeon_run_id as string, characterId: attacker.id, difficulty: 'rush', dungeonId: DESCENT_DUNGEON_ID },
+      })
+      if (!run || !isDescentState(run.state)) {
+        return NextResponse.json({ error: 'No active descent found' }, { status: 404 })
+      }
+      descentState = run.state as unknown as DescentState
+      if (descentState.screen !== 'combat' || !descentState.combat) {
+        return NextResponse.json({ error: 'There is nothing to fight.' }, { status: 409 })
+      }
+      // One fight = one duel. A finished duel must be taken back first; a
+      // duel left mid-way is replaced, and the new one starts from the HP it
+      // had — walking out does not heal anyone.
+      const earlier = await prisma.pvpMatch.findMany({
+        where: { player1Id: attacker.id, dungeonRunId: run.id, opponentType: 'descent', status: 'in_progress' },
+        orderBy: { createdAt: 'desc' },
+      })
+      for (const m of earlier) {
+        const snap = m.opponentSnapshot as unknown as { descent_seq?: number } | null
+        const d = (m.interactiveActives as unknown as { dice?: DiceState } | null)?.dice
+        if (snap?.descent_seq !== descentState.seq || !d) continue
+        if (d.finished) {
+          return NextResponse.json(
+            { error: 'This fight is over. Taking its result back.', code: 'DESCENT_SETTLE', match_id: m.id },
+            { status: 409 },
+          )
+        }
+        if (!descentResume) descentResume = d
+      }
+      if (earlier.length) {
+        await prisma.pvpMatch.updateMany({
+          where: { id: { in: earlier.map((m) => m.id) }, status: 'in_progress' },
+          data: { status: 'abandoned' },
+        })
+      }
+    }
+
     // Pre-check HP + stamina (authoritative re-check happens inside transaction).
     // Dungeon boss fights skip the PvP stamina gate — dungeon entry already
     // consumed its own resource (staminaless per-floor fights preserve parity
@@ -261,14 +308,14 @@ export async function POST(req: NextRequest) {
     const minHp = minFightHp(attacker.maxHp)
     // Rush carries its own HP% between rooms — the character HP gate doesn't apply.
     const isRush = opponentType === 'dungeon_rush'
-    if (!isRush && preHp < minHp) {
+    if (!isRush && !isDescent && preHp < minHp) {
       return NextResponse.json(
         { error: 'Not enough health to fight. Use a health potion first!',
           currentHp: preHp, minHealthRequired: minHp, maxHp: attacker.maxHp },
         { status: 400 }
       )
     }
-    const skipStaminaGate = opponentType === 'dungeon_boss' || isRush
+    const skipStaminaGate = opponentType === 'dungeon_boss' || isRush || isDescent
     const preStamina = await calculateCurrentStamina(
       attacker.currentStamina, attacker.maxStamina,
       attacker.lastStaminaUpdate ?? new Date()
@@ -307,8 +354,25 @@ export async function POST(req: NextRequest) {
       attackerMaxHp = attackerStats.maxHp
       attackerStartHp = effectiveHp(attackerMaxHp, rushState.currentHpPercent)
     }
+    let descentSides: ReturnType<typeof diceFightSides> | null = null
+    if (isDescent && descentState) {
+      descentSides = diceFightSides(descentState, DICE_CFG.DAMAGE_SCALE)
+      attackerMaxHp = descentSides.hero.maxHp
+      attackerStartHp = descentResume ? Math.max(1, descentResume.p.hp) : descentSides.hero.hp
+    }
+    const descentFoe = descentSides?.foe ?? null
+    const descentCombat = descentState?.combat ?? null
     const defenderStats: CharacterStats =
-      opponentType === 'pvp' && defender && loadedDefenderStats
+      descentFoe && descentCombat
+        ? {
+            ...generateBotCombatStats(opponent_id, attackerStats, 0),
+            id: `descent_${descentCombat.key}`,
+            name: descentFoe.name,
+            level: descentCombat.level,
+            maxHp: descentFoe.maxHp,
+            avatar: descentCombat.art,
+          }
+        : opponentType === 'pvp' && defender && loadedDefenderStats
         ? loadedDefenderStats
         : opponentType === 'dungeon_boss' && dungeonBoss
           ? dungeonEnemyToCharacterStats(dungeonBoss)
@@ -323,25 +387,33 @@ export async function POST(req: NextRequest) {
     // and per-strike hit at match start; the whole duel then runs on this
     // state. Active slots / consumables don't exist in dice combat.
     const matchId = randomUUID()
-    const [hitP, hitO] = await Promise.all([
-      diceHitProfile(attackerStats, defenderStats),
-      diceHitProfile(defenderStats, attackerStats),
-    ])
-    const loadoutO = playerLoadoutO
+    const [hitP, hitO] = descentSides
+      ? [
+          { hit: descentSides.hero.hit, lifesteal: descentSides.hero.lifesteal },
+          { hit: descentSides.foe.hit, lifesteal: descentSides.foe.lifesteal },
+        ]
+      : await Promise.all([
+          diceHitProfile(attackerStats, defenderStats),
+          diceHitProfile(defenderStats, attackerStats),
+        ])
+    const loadoutO = descentSides
+      ? { atk: descentSides.foe.atk, grd: descentSides.foe.grd }
+      : playerLoadoutO
       ?? (opponentType === 'bot'
         ? botDiceLoadout(opponent_id, defenderStats.class, defenderStats.level)
         : emptyLoadout())
     const diceState = createDiceState(
       {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,
-        hit: hitP.hit, lifesteal: hitP.lifesteal, agi: attackerStats.agi,
+        hit: hitP.hit, lifesteal: hitP.lifesteal, agi: descentSides ? descentSides.hero.agi : attackerStats.agi,
         atk: loadoutP.atk, grd: loadoutP.grd,
       },
       {
         id: defenderStats.id, name: defenderStats.name, maxHp: defenderStats.maxHp,
-        hit: hitO.hit, lifesteal: hitO.lifesteal, agi: defenderStats.agi,
+        hp: descentFoe ? (descentResume ? Math.max(1, descentResume.o.hp) : descentFoe.hp) : undefined,
+        hit: hitO.hit, lifesteal: hitO.lifesteal, agi: descentFoe ? descentFoe.agi : defenderStats.agi,
         atk: loadoutO.atk, grd: loadoutO.grd,
-        boss: opponentType === 'dungeon_boss' || (isRush && rushRoom?.type === 'miniboss'),
+        boss: opponentType === 'dungeon_boss' || (isRush && rushRoom?.type === 'miniboss') || (descentFoe?.boss ?? false),
       },
       DICE_CFG,
     )
@@ -362,7 +434,7 @@ export async function POST(req: NextRequest) {
       if (!locked) throw new Error('ATTACKER_NOT_FOUND')
 
       const lockedMinHp = minFightHp(locked.max_hp)
-      if (!isRush && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
+      if (!isRush && !isDescent && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
 
       const lockedSt = await calculateCurrentStamina(
         locked.current_stamina, locked.max_stamina,
@@ -406,13 +478,17 @@ export async function POST(req: NextRequest) {
               ...(isRush && rushRoom
                 ? { rush_room: { index: rushRoom.index, seed: rushRoom.seed, type: rushRoom.type } }
                 : {}),
+              // Descent: pins the fight (run step) this duel was started for.
+              ...(isDescent && descentState && descentCombat
+                ? { descent_seq: descentState.seq, descent_mob: descentCombat.key, descent_kind: descentCombat.kind }
+                : {}),
             }
           : null
 
       const matchTypeForDb =
         opponentType === 'bot'
           ? 'bot'
-          : opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush'
+          : opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent'
             ? opponentType
             : 'ranked'
 
@@ -441,7 +517,7 @@ export async function POST(req: NextRequest) {
           opponentType,
           opponentSnapshot: opponentSnapshot as unknown as Prisma.InputJsonValue,
           botKey: opponentType === 'bot' ? opponent_id : null,
-          dungeonRunId: opponentType === 'dungeon_boss' || isRush ? (dungeon_run_id as string) : null,
+          dungeonRunId: opponentType === 'dungeon_boss' || isRush || isDescent ? (dungeon_run_id as string) : null,
           bossKey: opponentType === 'dungeon_boss' ? defenderStats.id : null,
         },
       })
@@ -455,7 +531,7 @@ export async function POST(req: NextRequest) {
     // looks like "enemy HP dropped before first strike". Use maxHp for both.
     // The 30% HP gate on the attacker above still prevents near-death PvP.
     const startAttackerHp = attackerStartHp
-    const startDefenderHp = defenderStats.maxHp
+    const startDefenderHp = descentFoe ? diceState.o.hp : defenderStats.maxHp
 
     const defenderPayload = opponentType === 'pvp' && defender
       ? {
@@ -507,7 +583,7 @@ export async function POST(req: NextRequest) {
       dice_table: diceTableFor({
         opponentType,
         defenderClass: defenderStats.class,
-        rushRoomType: isRush ? rushRoom?.type ?? null : null,
+        rushRoomType: isRush ? rushRoom?.type ?? null : isDescent ? descentCombat?.kind ?? null : null,
       }),
     })
   } catch (error) {

@@ -113,6 +113,7 @@ final class DescentViewModel {
     var bannerToken = 0
 
     @ObservationIgnored private var autoTask: Task<Void, Never>?
+    @ObservationIgnored private var duelTask: Task<Void, Never>?
     @ObservationIgnored private var bannerTask: Task<Void, Never>?
     @ObservationIgnored private var footstepTask: Task<Void, Never>?
 
@@ -145,8 +146,48 @@ final class DescentViewModel {
     /// Screen appeared: fetch the active run (resume) or show the intro.
     /// Skipped mid-request, and while a finished run's result is on screen.
     func load() async {
+        // Back from a duel on the dice board: the run already took it back.
+        if let settled = appState.pendingDescentResult {
+            appState.pendingDescentResult = nil
+            apply(settled.view, playFx: true)
+            applyRewards(settled)
+            phase = .playing
+            return
+        }
         guard !isBusy, snapshot?.isOver != true else { return }
         await refresh()
+    }
+
+    // MARK: - The duel
+
+    /// Every fight in the game is fought on the same dice board (Art,
+    /// 2026-12-19: "one interface for every fight"). The run's foe goes to
+    /// the battle screen as a `descent` match; the result comes back through
+    /// `appState.pendingDescentResult` (see `load()`).
+    func openDuel() {
+        guard let s = snapshot, s.screenKind == .combat, let c = s.combat, !isBusy,
+              let hero = appState.currentCharacter else { return }
+        duelTask?.cancel()
+        appState.pendingDescentResult = nil
+        appState.mainPath.append(AppRoute.interactiveBattle(
+            characterId: hero.id,
+            opponentId: "descent_\(c.key)",
+            attackerMaxHp: s.hero.maxHp,
+            defenderMaxHp: c.maxHp,
+            opponentType: .descent,
+            dungeonRunId: s.runId
+        ))
+    }
+
+    /// A fight was just entered: let the foe stand on the scene for a beat,
+    /// then step onto the dice board.
+    private func openDuelSoon() {
+        duelTask?.cancel()
+        duelTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.1))
+            guard !Task.isCancelled else { return }
+            self?.openDuel()
+        }
     }
 
     private func refresh() async {
@@ -197,6 +238,7 @@ final class DescentViewModel {
 
     func onDisappear() {
         stopAuto()
+        duelTask?.cancel()
         bannerTask?.cancel()
         footstepTask?.cancel()
     }
@@ -401,6 +443,9 @@ final class DescentViewModel {
         if playFx {
             playScreenChange(from: previous, to: view)
             play(view.fx, in: view)
+        }
+        if playFx, previous?.screenKind != .combat, view.screenKind == .combat {
+            openDuelSoon()
         }
     }
 
