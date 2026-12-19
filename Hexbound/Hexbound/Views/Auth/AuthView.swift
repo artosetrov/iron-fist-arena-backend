@@ -172,6 +172,7 @@ struct AuthView: View {
                     }
                 }
             }
+            .noGlassPlatter()
         }
         .onAppear {
             loginVM.setup(appState: appState, cache: cache)

@@ -50,6 +50,7 @@ struct ScreenLayout<Content: View>: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text(title)
                     .font(DarkFantasyTheme.cardTitle)
@@ -106,5 +107,27 @@ struct ScreenBackdrop: View {
         }
         let at: [CGFloat] = [0, 0.15, 0.36, 0.58, 0.80, 1]
         return zip(o, at).map { Gradient.Stop(color: base.opacity($0), location: $1) }
+    }
+}
+
+// MARK: - Bar items without iOS 26's glass platter
+
+extension ToolbarItem {
+    /// iOS 26 sets every bar item on a shared Liquid Glass platter: the dark
+    /// rounded square behind the back arrow that Art asked to remove
+    /// (2026-12-19). Our bar items are painted controls with their own
+    /// shapes, so they go without it. The SDK check keeps the project building
+    /// with Xcode 16 (no iOS 26 SDK there, and no platter either).
+    @ToolbarContentBuilder
+    func noGlassPlatter() -> some ToolbarContent {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            sharedBackgroundVisibility(.hidden)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }

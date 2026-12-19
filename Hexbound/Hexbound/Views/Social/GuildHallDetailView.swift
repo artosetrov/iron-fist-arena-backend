@@ -87,6 +87,7 @@ struct GuildHallDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
         }
         .task {
             guard let charId = appState.currentCharacter?.id else { return }

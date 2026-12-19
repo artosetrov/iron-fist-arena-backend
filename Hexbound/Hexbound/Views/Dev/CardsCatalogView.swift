@@ -29,6 +29,7 @@ struct CardsCatalogView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("CARDS & ORNAMENTAL")
                     .font(DarkFantasyTheme.section)

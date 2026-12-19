@@ -38,6 +38,7 @@ struct DesignSystemPreview: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("DESIGN SYSTEM")
                     .font(DarkFantasyTheme.section)

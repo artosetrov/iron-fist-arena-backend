@@ -24,6 +24,7 @@ struct BuyStatPointsView: View {
                     }
                 }
             }
+            .noGlassPlatter()
         }
         .task {
             let service = CharacterService(appState: appState)

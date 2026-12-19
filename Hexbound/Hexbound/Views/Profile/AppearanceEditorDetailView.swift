@@ -70,6 +70,7 @@ struct AppearanceEditorDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("APPEARANCE")
                     .font(DarkFantasyTheme.section)
@@ -88,6 +89,7 @@ struct AppearanceEditorDetailView: View {
                 }
                 .accessibilityLabel("Switch hero")
             }
+            .noGlassPlatter()
         }
         .sheet(
             isPresented: Binding(

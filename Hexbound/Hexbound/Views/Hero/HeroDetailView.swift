@@ -98,6 +98,7 @@ struct HeroDetailView: View {
                     showUnsavedPoints = true
                 } : nil)
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("HERO")
                     .font(DarkFantasyTheme.section)
@@ -112,6 +113,7 @@ struct HeroDetailView: View {
                 .buttonStyle(.forgedIcon(.round))
                 .accessibilityLabel("Settings")
             }
+            .noGlassPlatter()
         }
         .alert("Save your stat points?", isPresented: $showUnsavedPoints) {
             Button("Save") {

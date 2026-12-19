@@ -30,6 +30,7 @@ struct BadgesCatalogView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("BADGES & PILLS")
                     .font(DarkFantasyTheme.section)

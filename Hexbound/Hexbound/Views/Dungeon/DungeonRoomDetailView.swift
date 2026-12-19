@@ -143,6 +143,7 @@ struct DungeonRoomDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text(vm?.dungeon?.name.uppercased() ?? "DUNGEON")
                     .font(DarkFantasyTheme.section)
@@ -158,6 +159,7 @@ struct DungeonRoomDetailView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Dungeon info")
             }
+            .noGlassPlatter()
         }
         .onAppear {
             if stackDepth == nil { stackDepth = appState.mainPath.count }

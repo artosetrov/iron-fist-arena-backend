@@ -179,11 +179,13 @@ struct ArenaDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .navigationBarTrailing) {
                 if let vm, vm.selectedTab == 0, !vm.opponents.isEmpty {
                     refreshButton(vm)
                 }
             }
+            .noGlassPlatter()
         }
         // confirmation dialog removed — revenge triggers directly from button
         .onAppear {

@@ -514,6 +514,7 @@ Toolkit (latency pass 2026-10-15 — `qa-reports/LATENCY_AUDIT_2026-10-15.md`):
 **Never use `@Environment(\.dismiss)`** for screens in the programmatic `NavigationStack(path: $appState.mainPath)`. It can desync the path binding and cause navigation loops.
 - Use `appState.mainPath.removeLast()` instead.
 - `HubLogoButton` already implements this pattern — always use it for back navigation (the painted gold arrow `ui-back-gold`, no plate, `.forgedBack`, since 2026-12-19).
+- **Bar items go without iOS 26's glass platter:** end every `ToolbarItem(placement: .navigationBarLeading / .navigationBarTrailing)` with `.noGlassPlatter()` (`ScreenLayout.swift`). iOS 26 sets bar items on a shared Liquid Glass platter — the dark rounded square Art saw behind the back arrow (2026-12-19); our bar items are painted controls.
 - `dismiss()` is only safe for sheets (`.sheet`, `.fullScreenCover`) and non-path-based navigation.
 - **Do NOT use the hexbound-logo for back navigation.**
 

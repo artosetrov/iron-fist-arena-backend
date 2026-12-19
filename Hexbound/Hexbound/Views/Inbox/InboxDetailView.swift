@@ -52,6 +52,7 @@ struct InboxDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
         }
         .task {
             await viewModel.fetchAll(characterId: characterId)

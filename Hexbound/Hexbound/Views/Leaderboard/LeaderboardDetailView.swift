@@ -66,6 +66,7 @@ struct LeaderboardDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
         }
         .onAppear {
             AmbientManager.shared.setZone(.hallOfFame)
