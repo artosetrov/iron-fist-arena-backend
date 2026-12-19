@@ -310,6 +310,36 @@ struct CloseButtonStyle: ButtonStyle {
     }
 }
 
+// MARK: - Icon button (a glyph on a forged plate)
+
+/// A glyph on the kit's square iron, square gold or round plate: back, settings
+/// and other header buttons. The pressed plate is painted; the glyph sinks 1 pt.
+/// The touch area stays at least `LayoutConstants.touchMin`.
+struct ForgedIconButtonStyle: ButtonStyle {
+    var kind: ForgedIconPlateKind = .iron
+    var size: CGFloat = 40
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .offset(y: pressed ? 1 : 0)
+            .frame(width: size, height: size)
+            .background(
+                ForgedIconPlate(kind: kind, state: pressed ? .pressed : .normal)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 2, y: 1)
+            )
+            .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
+            .contentShape(Rectangle())
+    }
+}
+
+extension ButtonStyle where Self == ForgedIconButtonStyle {
+    /// A header glyph on a forged plate (`.iron`, `.gold`, `.round`).
+    static func forgedIcon(_ kind: ForgedIconPlateKind = .iron, size: CGFloat = 40) -> ForgedIconButtonStyle {
+        ForgedIconButtonStyle(kind: kind, size: size)
+    }
+}
+
 // MARK: - Social Auth Button (Apple / Google sign-in)
 // Not painted: both brands set the look of their own sign-in button.
 

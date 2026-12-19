@@ -19,14 +19,13 @@ struct HubLogoButton: View {
                 dismiss()
             }
         } label: {
+            // the arrow on the kit's iron plate (2026-12-19, the Hero board)
             Image("ui-arrow-left")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 28, height: 28)
+                .frame(width: 22, height: 22)
         }
-        .buttonStyle(.plain)
-        .contentShape(Rectangle())
-        .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
+        .buttonStyle(.forgedIcon(.iron))
         .accessibilityLabel("Go back")
     }
 }

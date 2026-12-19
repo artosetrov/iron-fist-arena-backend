@@ -71,6 +71,9 @@ struct ItemCardView: View {
     /// The caller knows this item beats what the hero wears (the shop does) —
     /// the slot draws the green stud. Set with `.betterMark(_:)`.
     var showsBetterMark: Bool = false
+    /// The level the hero needs to wear it (the shop, when the hero is below it):
+    /// "LV 24" on an iron tab across the dimmed art. Set with `.needsLevel(_:)`.
+    var neededLevel: Int? = nil
 
     // MARK: - Context & action
 
@@ -341,7 +344,9 @@ struct ItemCardView: View {
         case .shop(let price, let isGem, let canAfford, let meetsLevel, _, _, let discountPct):
             parts.append("\(price) \(isGem ? "gems" : "gold")")
             if let pct = discountPct, pct > 0 { parts.append("\(pct) percent off") }
-            if !meetsLevel { parts.append("level too low") } else if !canAfford { parts.append("not enough to buy") }
+            if !meetsLevel {
+                parts.append(neededLevel.map { "needs level \($0)" } ?? "level too low")
+            } else if !canAfford { parts.append("not enough to buy") }
         case .offerReward(let label):
             parts.append(label)
         case .battlePass(let state, _):
@@ -381,6 +386,13 @@ struct ItemCardView: View {
     func betterMark(_ shows: Bool) -> ItemCardView {
         var copy = self
         copy.showsBetterMark = shows
+        return copy
+    }
+
+    /// The shop: pass `item.requiredLevel` when the hero is below it, else nil.
+    func needsLevel(_ level: Int?) -> ItemCardView {
+        var copy = self
+        copy.neededLevel = level
         return copy
     }
 
@@ -596,6 +608,14 @@ struct ItemCardView: View {
                         y: -half + side * ItemSlotLayout.saleTop + height / 2)
         }
 
+        // across the art: the level the hero still needs (the shop)
+        if let need = neededLevel, !isEmptySlot {
+            let height = max(ItemSlotLayout.tabHeight, side * 0.62 / ItemSlotMetrics.countTabAspect)
+            ItemSlotTab(kind: .count, text: "LV \(need)", ink: DarkFantasyTheme.itemSlotNeedInk,
+                        height: height, grows: true)
+                .offset(y: -side * 0.06)
+        }
+
         // bottom: +N in the middle, the stack count in the corner
         if let level = shownLevel {
             ItemSlotTab(
@@ -625,7 +645,7 @@ struct ItemCardView: View {
                 .allowsHitTesting(false)
         }
         if bpState == .claimable {
-            ItemSlotCorners(side: side)
+            ItemSlotCorners(side: side, breathes: true)
         }
     }
 }

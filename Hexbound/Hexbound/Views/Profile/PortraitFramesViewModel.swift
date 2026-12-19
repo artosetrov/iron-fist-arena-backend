@@ -72,8 +72,9 @@ enum PortraitFrameStatus: Equatable {
 // MARK: - View model
 
 /// The FRAMES tab of the appearance editor (docs/06_game_systems/PORTRAIT_FRAMES.md).
-/// Owned frames equip on tap; shop frames go through a confirmation sheet and
-/// are bought + worn in one call; dungeon and rank frames say how to earn them.
+/// A try-on (2026-12-19, the canvas board "Рамка героя: примерка"): a tap on a
+/// frame puts it on the hero at the top; one button then wears it, buys it (the
+/// coins leave the wallet) or says how it is earned.
 @MainActor @Observable
 final class PortraitFramesViewModel {
     private let appState: AppState
@@ -83,8 +84,12 @@ final class PortraitFramesViewModel {
 
     var frames: [PortraitFrameEntry] = []
     var isLoading = false
-    /// A shop frame waiting for the purchase sheet's confirmation.
-    var pendingPurchase: PortraitFrameEntry?
+    /// The frame tried on; nil with `hasPicked` = the standard arch.
+    private(set) var pickedKey: String?
+    private(set) var hasPicked = false
+
+    /// Where a purchase's coins fly to: the hero on the stage.
+    static let stageAnchor = "portrait-frame-stage"
 
     init(appState: AppState) {
         self.appState = appState
@@ -110,6 +115,67 @@ final class PortraitFramesViewModel {
             return .dungeon(entry.source.dungeonName ?? "the dungeon")
         default:
             return .rank(entry.source.tierName ?? "the next tier")
+        }
+    }
+
+    // MARK: Try-on
+
+    /// What the stage shows: the frame tried on, else the one worn.
+    var previewKey: String? { hasPicked ? pickedKey : equippedKey }
+
+    var previewEntry: PortraitFrameEntry? {
+        previewKey.flatMap { key in frames.first { $0.key == key } }
+    }
+
+    /// The standard arch reads as an owned frame (worn when nothing else is).
+    var previewStatus: PortraitFrameStatus {
+        if let entry = previewEntry { return status(of: entry) }
+        return equippedKey == nil ? .equipped : .owned
+    }
+
+    var previewName: String { previewEntry?.name ?? "Standard" }
+
+    /// One line: where the frame comes from.
+    var previewHow: String {
+        guard let entry = previewEntry else { return "Every hero has it." }
+        if entry.owned { return "Yours. Worn on the hero screen, in every duel and on your profile." }
+        switch status(of: entry) {
+        case .gold(let p): return "Shop · \(p.formatted()) gold."
+        case .gems(let p): return "Shop · \(p.formatted()) gems."
+        case .dungeon(let name): return "Trophy: clear \(name) to earn it."
+        case .rank(let tier): return "Arena trophy: reach \(tier) to earn it."
+        default: return ""
+        }
+    }
+
+    func pick(_ key: String?) {
+        guard !hasPicked || pickedKey != key else { return }
+        hasPicked = true
+        pickedKey = key
+        SFXManager.shared.play(.uiTap)
+        HapticManager.selection()
+    }
+
+    /// The stage's button: wear, buy, or nothing (a trophy not earned yet).
+    func actOnPreview() {
+        switch previewStatus {
+        case .equipped, .dungeon, .rank:
+            return
+        case .owned:
+            wear(previewKey)
+        case .gold(let p), .gems(let p):
+            let currency: FlightCurrency = previewStatus == .gems(p) ? .gems : .gold
+            let balance = currency == .gems ? (character?.gems ?? 0) : (character?.gold ?? 0)
+            guard balance >= p else {
+                // No dead end: the wallet answers, else a ribbon that leads to the shop.
+                if !appState.currencyFlights.refuse(currency, missing: p - balance) {
+                    appState.showToast("Not enough \(currency == .gems ? "gems" : "gold")",
+                                       subtitle: "\((p - balance).formatted()) more to buy \(previewName)",
+                                       type: .error, actionLabel: "Shop") { [weak self] in self?.openShop() }
+                }
+                return
+            }
+            wear(previewKey)
         }
     }
 
@@ -139,41 +205,8 @@ final class PortraitFramesViewModel {
         }
     }
 
-    // MARK: Taps
-
-    func tap(_ entry: PortraitFrameEntry) {
-        let status = status(of: entry)
-        switch status {
-        case .equipped:
-            return
-        case .owned:
-            wear(entry.key)
-        case .gold, .gems:
-            HapticManager.light()
-            SFXManager.shared.play(.uiTap)
-            pendingPurchase = entry
-        case .dungeon(let name):
-            HapticManager.light()
-            appState.showToast("\(entry.name) is a dungeon trophy", subtitle: "Clear \(name) to earn it", type: .info)
-        case .rank(let tier):
-            HapticManager.light()
-            appState.showToast("\(entry.name) is an arena trophy", subtitle: "Reach \(tier) in the Arena to earn it", type: .info)
-        }
-    }
-
     func openShop() {
         appState.mainPath.append(AppRoute.shop)
-    }
-
-    func takeOff() {
-        guard equippedKey != nil else { return }
-        wear(nil)
-    }
-
-    func confirmPurchase() {
-        guard let entry = pendingPurchase else { return }
-        pendingPurchase = nil
-        wear(entry.key)
     }
 
     // MARK: Wear (optimistic)
@@ -198,11 +231,15 @@ final class PortraitFramesViewModel {
         case .gold, .gems: bought = true
         default: bought = false
         }
+        // The price leaves the wallet for the hero; with nowhere to fly, a ribbon.
+        let flown: FlightCurrency? = bought ? flyPrice(status) : nil
         if bought, let entry {
             markOwned(entry.key, true)
             SFXManager.shared.play(.uiPurchase)
             HapticManager.success()
-            appState.showToast("\(entry.name) unlocked", subtitle: "Your hero wears it into battle", type: .reward)
+            if flown == nil {
+                appState.showToast("\(entry.name) unlocked", subtitle: "Your hero wears it into battle", type: .reward)
+            }
         } else {
             SFXManager.shared.play(.uiConfirm)
             HapticManager.selection()
@@ -223,11 +260,20 @@ final class PortraitFramesViewModel {
                 appState.currentCharacter?.gold = prevGold
                 appState.currentCharacter?.gems = prevGems
                 if bought, let entry { markOwned(entry.key, false) }
+                if let flown { appState.currencyFlights.settle(flown) }
                 let message = (error as? APIError)?.localizedDescription ?? "Couldn't change the frame"
                 appState.showToast("Frame not changed", subtitle: message, type: .error, actionLabel: "Retry") {
                     self.wear(key)
                 }
             }
+        }
+    }
+
+    private func flyPrice(_ status: PortraitFrameStatus) -> FlightCurrency? {
+        switch status {
+        case .gold(let p): return appState.currencyFlights.spend(.gold, amount: p, to: Self.stageAnchor) ? .gold : nil
+        case .gems(let p): return appState.currencyFlights.spend(.gems, amount: p, to: Self.stageAnchor) ? .gems : nil
+        default: return nil
         }
     }
 

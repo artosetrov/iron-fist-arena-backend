@@ -176,6 +176,9 @@ struct ItemSlotTab: View {
     var height: CGFloat = ItemSlotLayout.tabHeight
     /// +10: a light runs over the tab.
     var glints: Bool = false
+    /// A longer word ("LV 24"): the tab grows past its painted width instead of
+    /// shrinking the letters below 16 pt.
+    var grows: Bool = false
 
     var body: some View {
         let width = height * kind.aspect
@@ -187,7 +190,9 @@ struct ItemSlotTab: View {
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
             .padding(.horizontal, height * 0.26)
             .offset(y: -1)
-            .frame(width: width, height: height)
+            .fixedSize(horizontal: grows, vertical: false)
+            .frame(minWidth: grows ? width : nil)
+            .frame(width: grows ? nil : width, height: height)
             .background {
                 Image(decorative: kind.asset)
                     .resizable()
@@ -311,19 +316,38 @@ struct ItemSlotMark: View {
 /// Four gold brackets round a slot: a reward that can be taken.
 struct ItemSlotCorners: View {
     let side: CGFloat
+    /// A taller box (a frame tile): the corners go to its own corners.
+    var height: CGFloat? = nil
+    /// Ready to claim: the light round the corners breathes. Stops off screen
+    /// and holds still with Reduce Motion.
+    var breathes: Bool = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var lit = false
 
     var body: some View {
-        let size = side * ItemSlotLayout.corner
-        let reach = side / 2 + side * ItemSlotLayout.cornerOut - size / 2
+        let tall = height ?? side
+        let short = min(side, tall)
+        let size = short * ItemSlotLayout.corner * (height == nil ? 1 : 0.7)
+        let out = short * ItemSlotLayout.cornerOut
+        let reach = side / 2 + out - size / 2
+        let reachY = tall / 2 + out - size / 2
+        let glow: Double = breathes ? (lit ? 1.0 : 0.35) : 0.8
+        let radius: CGFloat = breathes && lit ? 6 : 3
         ZStack {
-            corner("slot-corner-tl", size: size).offset(x: -reach, y: -reach)
-            corner("slot-corner-tr", size: size).offset(x: reach, y: -reach)
-            corner("slot-corner-bl", size: size).offset(x: -reach, y: reach)
-            corner("slot-corner-br", size: size).offset(x: reach, y: reach)
+            corner("slot-corner-tl", size: size).offset(x: -reach, y: -reachY)
+            corner("slot-corner-tr", size: size).offset(x: reach, y: -reachY)
+            corner("slot-corner-bl", size: size).offset(x: -reach, y: reachY)
+            corner("slot-corner-br", size: size).offset(x: reach, y: reachY)
         }
-        .frame(width: side, height: side)
-        .shadow(color: DarkFantasyTheme.itemSlotCornerGlow.opacity(0.8), radius: 3)
+        .frame(width: side, height: tall)
+        .shadow(color: DarkFantasyTheme.itemSlotCornerGlow.opacity(glow), radius: radius)
         .allowsHitTesting(false)
+        .onAppear {
+            guard breathes, !reduceMotion else { return }
+            withAnimation(MotionConstants.breathing) { lit = true }
+        }
+        .onDisappear { lit = false }
     }
 
     private func corner(_ name: String, size: CGFloat) -> some View {

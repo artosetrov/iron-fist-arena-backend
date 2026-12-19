@@ -198,7 +198,7 @@ Character summary display. Contexts: `.hub`, `.arena`, `.dungeon`, `.hero`. Neve
 Equipment-first layout on Hero page (INVENTORY tab only). Portrait + equipment grid + footer.
 - Component: `Views/Components/IntegratedCharacterCard.swift` (generic: your hero, and someone else's on a profile)
 - STATUS tab: stat points → grouped stats → respec → derived stats → equipment bonuses
-- Sticky tabs above ScrollView, gold capsule badge on STATUS tab when stat points available
+- Sticky tabs above ScrollView; unspent points show as "+N" on the kit's red stud (`fk-stud`) over the STATUS tab. Header: back on the iron plate (`HubLogoButton`), settings on the round plate (`.forgedIcon(.round)`)
 - Universal slots: `amulet` accepts amulet OR necklace; `relic` accepts relic OR accessory OR weapon off-hand
 - **Portrait = the hero in his frame** (2026-12-18, `HeroDollPortrait`): a 2×3 cell holding the painted portrait frame the hero wears (`display.portraitFrameKey` → `PortraitFrameArt.worn`, the standard arch when null), the whole figure in its window, the level on the gold seal (`hero-level-seal`, upper right), the class crest on the kit's round stud (upper left), the name on the iron ribbon across the frame's foot (`HeroNameRibbon`), the class line, then the `portraitInfo` slot. Low HP reddens the window and pulses the frame's glow. Sizes are fractions of the cell: `LayoutConstants.heroFrame*`. Do not bring back the full-bleed avatar, the glow border or the shimmer.
 - `portraitInfo`: `CharacterPortraitXPInfo` (your hero: the kit's `ForgedProgressBar` + "XP n / m") or `CharacterPortraitRankInfo` (a profile).
@@ -220,6 +220,7 @@ Single source of truth for item cells. Contexts: `.inventory()`, `.shop()`, `.eq
 - **Durability is a bar** along the bottom of the opening (`DarkFantasyTheme.durabilityColor`), hidden at 100 %. The contour ring (`DurabilityRingOverlay`) is gone.
 - **Nothing covers a frame.** Crests rise above a cell (horns, wings: 9 % of a side) and tabs hang below it, so rows of slots are `LayoutConstants.inventoryRowGap` (12) apart, never 8, and a cell gets no opaque background of its own.
 - The shop's "beats what you wear" stud: `.betterMark(vm.isUpgrade(item) == true)` — the slot draws it, do not overlay your own arrow.
+- The shop's level lock: `.needsLevel(vm.meetsLevel(item) ? nil : item.requiredLevel)` — "LV 24" on an iron tab across the dimmed art, beside the padlock stud. Battle-pass "claimable" corners breathe (`ItemSlotCorners(breathes:)`).
 - Empty bag / stash cells: `ItemSlotEmptyView()`. Press: `ItemSlotPressStyle` (darker, 1 pt down).
 - Tab lettering is `DarkFantasyTheme.itemSlotTab` (Oswald 16); tabs keep one height at every cell size.
 - Price: `CurrencyDisplay` with `.mini` (never SF Symbols)
@@ -272,6 +273,7 @@ The painted interface kit (2026-12-18, Art's pick A of the UI kit canvas): slabs
 - **Panels** — `ForgedPanel` / `.forgedPanel(small:glow:)`, a 9-slice (30 pt corners, 22 pt `small`). `.modalOverlay(accent:)` (so `GameModal`), `.panelCard(highlight:)` and `.infoPanel()` are this panel; the accent is the light around it.
 - **Divider** — `ForgedDivider` (`GoldDivider` = rail + gold boss, `OrnamentalDivider` = the bare rail).
 - **Progress** — `ForgedProgressBar(fraction:height:tint:)`: bed, fill, forged frame; the fill is uncovered, never stretched; `tint` recolours the grey fill. HP keeps its own forged bars.
+- **Icon buttons** — `.buttonStyle(.forgedIcon(.iron | .gold | .round, size:))`: a glyph on the square or round plate, painted pressed state, touch area ≥ 48. **Counter badge** — `fk-stud`, the red stud (cut from the small-controls sheet `ctl-A-stud`, exported by hand at 26 pt; `ui_kit_assets.py` does not write it).
 - **Switch** — `.toggleStyle(.forged)`. **Tabs** — `TabSwitcher`: a gold plate sliding in the outline trough.
 - **Loader** — `ForgedSeal(size:)`: the gear ticks behind the hex frame, the dial turns like a lock, the stone breathes light, the rivets run. No scale. `HexPulseLoader` wraps it at the old sizes; Reduce Motion stops the turning.
 - **Art and geometry** — masters → `python3 scripts/ui_kit_assets.py <masters>` writes `Assets.xcassets/ForgedKit` and `Theme/ForgedKitMetrics.swift` (never edit by hand). A family joins `FAMILIES` in that script when code starts to draw it. Prompts, jobs and the cutting pipeline: `docs/08_prompts/UI_KIT_PROMPTS.md`, `scripts/ui-kit/`.
@@ -495,7 +497,7 @@ Toolkit (latency pass 2026-10-15 — `qa-reports/LATENCY_AUDIT_2026-10-15.md`):
 ### dismiss() vs mainPath
 **Never use `@Environment(\.dismiss)`** for screens in the programmatic `NavigationStack(path: $appState.mainPath)`. It can desync the path binding and cause navigation loops.
 - Use `appState.mainPath.removeLast()` instead.
-- `HubLogoButton` already implements this pattern — always use it for back navigation (28×28 `ui-arrow-left`).
+- `HubLogoButton` already implements this pattern — always use it for back navigation (`ui-arrow-left` on the kit's iron plate, `.forgedIcon(.iron)`, since 2026-12-19).
 - `dismiss()` is only safe for sheets (`.sheet`, `.fullScreenCover`) and non-path-based navigation.
 - **Do NOT use the hexbound-logo for back navigation.**
 
