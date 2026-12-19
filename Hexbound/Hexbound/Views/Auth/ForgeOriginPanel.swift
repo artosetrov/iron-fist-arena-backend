@@ -48,33 +48,24 @@ struct ForgeOriginPanel: View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack {
                 Text("ORIGIN BONUS")
-                    .font(DarkFantasyTheme.caption.weight(.semibold))
+                    .font(DarkFantasyTheme.heroRibbonName)
                     .tracking(2)
-                    .foregroundStyle(DarkFantasyTheme.goldDim)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
                 Spacer()
-                Text("added to your starting stats")
-                    .font(DarkFantasyTheme.caption)
+                Text("to starting stats")
+                    .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }
+            ForgedDivider()
 
             ForEach(vm.originBonuses) { bonus in
                 ForgeBonusRow(bonus: bonus)
             }
         }
-        .padding(LayoutConstants.spaceMS)
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.gold.opacity(0.06),
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-        .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.35), length: 12, thickness: 1.5)
-        .compositingGroup()
+        .forgedPanel(small: true)
         .animation(MotionConstants.snappy, value: vm.originBonuses)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Origin bonuses")
@@ -82,34 +73,18 @@ struct ForgeOriginPanel: View {
 
     // MARK: - Gender
 
+    /// The kit's switcher: a gold plate sliding in the outline trough.
     private var genderToggle: some View {
-        HStack(spacing: 0) {
-            genderSegment(.male, title: "Male")
-            genderSegment(.female, title: "Female")
-        }
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
+        TabSwitcher(tabs: ["MALE", "FEMALE"], selectedIndex: genderIndex)
     }
 
-    private func genderSegment(_ gender: CharacterGender, title: String) -> some View {
-        let selected = vm.selectedGender == gender
-        return Button {
-            SFXManager.shared.play(.uiToggle)
-            withAnimation(MotionConstants.smooth) { vm.selectGender(gender) }
-        } label: {
-            Text(title.uppercased())
-                .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1)
-                .foregroundStyle(selected ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textSecondary)
-                .frame(maxWidth: .infinity)
-                .frame(height: LayoutConstants.touchMin)
-                .background(selected ? DarkFantasyTheme.gold : DarkFantasyTheme.bgSecondary)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+    private var genderIndex: Binding<Int> {
+        Binding(
+            get: { vm.selectedGender == .female ? 1 : 0 },
+            set: { index in
+                withAnimation(MotionConstants.smooth) { vm.selectGender(index == 1 ? .female : .male) }
+            }
+        )
     }
 }
 
@@ -137,7 +112,7 @@ struct ForgeBonusRow: View {
             Spacer(minLength: LayoutConstants.spaceSM)
             if let stat {
                 Text(stat.shortEffect)
-                    .font(DarkFantasyTheme.caption)
+                    .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
             }

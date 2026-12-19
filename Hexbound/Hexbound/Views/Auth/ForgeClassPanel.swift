@@ -45,14 +45,11 @@ struct ForgeClassPanel: View {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         // Label first — three bars alone never said "3 of 3".
                         Text(["EASY", "MEDIUM", "HARD"][Self.difficulty(cls) - 1])
-                            .font(DarkFantasyTheme.caption.weight(.semibold))
+                            .font(DarkFantasyTheme.body.weight(.semibold))
                             .tracking(1)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        ForEach(0..<3, id: \.self) { i in
-                            Capsule()
-                                .fill(i < Self.difficulty(cls) ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle)
-                                .frame(width: 18, height: 6)
-                        }
+                        ForgedProgressBar(fraction: Double(Self.difficulty(cls)) / 3, height: 12)
+                            .frame(width: 64)
                     }
                     .accessibilityElement()
                     .accessibilityLabel(["Easy", "Medium", "Hard"][Self.difficulty(cls) - 1])
@@ -64,15 +61,9 @@ struct ForgeClassPanel: View {
                 }
                 .animation(MotionConstants.snappy, value: vm.classBonuses)
             }
-            .padding(LayoutConstants.spaceMS)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .fill(DarkFantasyTheme.bgSecondary.opacity(0.85))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
+            .padding(.horizontal, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceMS)
+            .forgedPanel(small: true, glow: accent.opacity(0.25))
 
             Button {
                 SFXManager.shared.play(.uiTap)
