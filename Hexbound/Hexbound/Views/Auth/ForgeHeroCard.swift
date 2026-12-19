@@ -57,8 +57,11 @@ struct ForgeHeroCard: View {
             let win = CGRect(x: g.windowL * w, y: g.windowT * h,
                              width: (g.windowR - g.windowL) * w, height: (g.windowB - g.windowT) * h)
             let compact = w < 200
-            // Stats + status have a fixed height, the art takes the rest.
-            let bottomBlock: CGFloat = compact ? 0 : 76
+            // Stats + status have a fixed height, the art takes the rest. The name
+            // rides the iron ribbon across the seam (2026-12-19: it used to sit on
+            // the hero's chin).
+            let ribbonDrop: CGFloat = 16
+            let bottomBlock: CGFloat = compact ? 0 : 76 + ribbonDrop
             let artRect = CGRect(x: win.minX, y: win.minY, width: win.width, height: win.height - bottomBlock)
 
             ZStack(alignment: .topLeading) {
@@ -72,8 +75,9 @@ struct ForgeHeroCard: View {
                 ZStack(alignment: .bottom) {
                     portrait(size: artRect.size)
                     LinearGradient(colors: [.clear, DarkFantasyTheme.bgSecondary], startPoint: .top, endPoint: .bottom)
-                        .frame(height: artRect.height * 0.42)
+                        .frame(height: artRect.height * 0.3)
                     namePlate(compact: compact)
+                        .padding(.bottom, compact ? 0 : 18)
                 }
                 .frame(width: artRect.width, height: artRect.height)
                 .overlay {
@@ -88,6 +92,13 @@ struct ForgeHeroCard: View {
                 }
                 .clipped()
                 .offset(x: artRect.minX, y: artRect.minY)
+
+                // 2b. The name on the iron ribbon, across the seam under the art.
+                HeroNameRibbon(text: trimmedName.isEmpty ? "Nameless" : trimmedName,
+                               width: win.width + w * 0.06)
+                    .opacity(trimmedName.isEmpty ? 0.8 : 1)
+                    .contentTransition(.opacity)
+                    .offset(x: win.minX - w * 0.03, y: artRect.maxY - 18)
 
                 // 3. Class crest, top-right of the window, once a class is chosen.
                 if let heroClass {
@@ -122,7 +133,7 @@ struct ForgeHeroCard: View {
                     }
                     .padding(.horizontal, LayoutConstants.spaceXS)
                     .frame(width: win.width, height: bottomBlock - LayoutConstants.spaceXS, alignment: .top)
-                    .offset(x: win.minX, y: artRect.maxY + LayoutConstants.spaceXS)
+                    .offset(x: win.minX, y: artRect.maxY + ribbonDrop + LayoutConstants.spaceXS)
                     .animation(MotionConstants.snappy, value: tiles)
                 }
 
@@ -181,14 +192,6 @@ struct ForgeHeroCard: View {
 
     private func namePlate(compact: Bool) -> some View {
         VStack(spacing: 0) {
-            Text(trimmedName.isEmpty ? "NAMELESS" : trimmedName.uppercased())
-                .font(compact ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.title)
-                .tracking(2)
-                .foregroundStyle(DarkFantasyTheme.goldBright.opacity(trimmedName.isEmpty ? 0.4 : 1))
-                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4, y: 1)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .contentTransition(.opacity)
             if !compact {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Image(origin.iconAsset)
@@ -201,6 +204,7 @@ struct ForgeHeroCard: View {
                         .foregroundStyle(heroClass == nil ? DarkFantasyTheme.textSecondary : accent)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
                 }
             }
         }
@@ -223,10 +227,7 @@ struct ForgeHeroCard: View {
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .fill(DarkFantasyTheme.bgAbyss.opacity(0.6))
-        )
+        .background(ForgedPanel(small: true))
     }
 
     private var accessibilityText: String {
