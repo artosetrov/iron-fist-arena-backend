@@ -1,134 +1,339 @@
 import SwiftUI
 
-struct LeaderboardRowView: View {
-    @Environment(GameDataCache.self) private var cache
-    let entry: LeaderboardEntry
-    let isSelf: Bool
-    let valueLabel: String
-    let onTap: (() -> Void)?
+// MARK: - The hall of champions (2026-12-19)
+//
+// Canvas "кит v2 и экраны", board Л1 (Art: "этот список супер скучный и
+// выглядит шаблонно"). The top three stand on a podium — each hero in the arch
+// frame, a place seal (gold / silver / bronze) on top, the name and the value
+// under. Everyone else is a forged row: place, the hero in a small gilt arch,
+// name and class line, the rank crest and the value in gold. Your own row is
+// pinned at the bottom of the screen with a gold light and a YOU tag.
 
-    private let avatarSize: CGFloat = 40
+/// What a board ranks by, and how its value reads.
+enum LadderValueKind {
+    case rating, level, gold
+
+    init(tabKey: String) {
+        switch tabKey {
+        case "level": self = .level
+        case "gold": self = .gold
+        default: self = .rating
+        }
+    }
+
+    func format(_ value: Int) -> String {
+        value >= 10_000 ? "\(value / 1000)k" : "\(value)"
+    }
+
+    var spokenName: String {
+        switch self {
+        case .rating: "rating"
+        case .level: "level"
+        case .gold: "gold"
+        }
+    }
+}
+
+/// The glyph beside a value: the rank crest on the rating board, the XP
+/// crystal on the level board, coins on the gold board.
+struct LadderValueIcon: View {
+    let kind: LadderValueKind
+    let tierKey: String?
+    let size: CGFloat
 
     var body: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            // Rank badge
-            rankBadge
+        if let asset {
+            Image(decorative: asset)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: size, height: size * 1.08)
+        }
+    }
 
-            // Portrait
-            portraitView
+    private var asset: String? {
+        switch kind {
+        case .rating: tierKey.flatMap { ArenaRankMedallion.crestAsset(forTierKey: $0) }
+        case .level: "icon-xp"
+        case .gold: "icon-gold"
+        }
+    }
+}
 
-            // Name + class
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(entry.characterName)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(isSelf ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
-                    .lineLimit(1)
+/// A hero's face in the small gilt arch the rows use.
+struct LadderArch: View {
+    let avatar: String?
+    let characterClass: CharacterClass
+    var size = CGSize(width: 34, height: 40)
 
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(className)
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+    var body: some View {
+        let arch = UnevenRoundedRectangle(
+            topLeadingRadius: size.width / 2,
+            bottomLeadingRadius: 5,
+            bottomTrailingRadius: 5,
+            topTrailingRadius: size.width / 2
+        )
+        AvatarImageView(skinKey: avatar, characterClass: characterClass, size: size.width)
+            .frame(width: size.width, height: size.height)
+            .background(DarkFantasyTheme.bgTertiary)
+            .clipShape(arch)
+            .overlay {
+                arch.stroke(DarkFantasyTheme.bgAbyss, lineWidth: 5)
+                arch.stroke(DarkFantasyTheme.gold, lineWidth: 2)
+            }
+            .depthShadow(.panel)
+            .accessibilityHidden(true)
+    }
+}
 
-                    if let lvl = entry.level {
-                        Text("Lv.\(lvl)")
-                            .font(DarkFantasyTheme.body.weight(.semibold))
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
+/// The place on its seal: 1 gold, 2 silver, 3 bronze.
+struct LadderPlaceSeal: View {
+    let place: Int
+    let size: CGFloat
+
+    var body: some View {
+        Text("\(place)")
+            .font(place == 1 ? DarkFantasyTheme.heroSealLevel : DarkFantasyTheme.ladderSealPlace)
+            .foregroundStyle(ink)
+            .shadow(color: DarkFantasyTheme.forgedInkEngrave.opacity(0.55), radius: 0, y: 1)
+            .frame(width: size, height: size)
+            .background {
+                Image(decorative: asset)
+                    .resizable()
+                    .interpolation(.high)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
+            }
+            .accessibilityHidden(true)
+    }
+
+    private var asset: String {
+        switch place {
+        case 1: "hero-level-seal"
+        case 2: "ladder-seal-silver"
+        default: "ladder-seal-bronze"
+        }
+    }
+
+    private var ink: Color {
+        switch place {
+        case 1: DarkFantasyTheme.heroSealInk
+        case 2: DarkFantasyTheme.ladderSealInkSilver
+        default: DarkFantasyTheme.ladderSealInkBronze
+        }
+    }
+}
+
+/// YOU, on a gold tag.
+struct LadderYouTag: View {
+    var body: some View {
+        Text("YOU")
+            .font(DarkFantasyTheme.ladderYouTag)
+            .foregroundStyle(DarkFantasyTheme.ladderYouInk)
+            .padding(.horizontal, 6)
+            .frame(height: 22)
+            .background(RoundedRectangle(cornerRadius: 3).fill(DarkFantasyTheme.ladderYouFill))
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Row
+
+/// One hero on the board, on a forged plate.
+struct LeaderboardRowView: View {
+    /// `nil` place: you are not on the board yet (your pinned row).
+    let place: Int?
+    let name: String
+    let characterClass: CharacterClass
+    let avatar: String?
+    let level: Int?
+    let value: Int
+    let tierKey: String?
+    let valueKind: LadderValueKind
+    let isSelf: Bool
+    let onTap: (() -> Void)?
+
+    init(entry: LeaderboardEntry, isSelf: Bool, valueKind: LadderValueKind, onTap: (() -> Void)?) {
+        self.place = entry.rank
+        self.name = entry.characterName
+        self.characterClass = CharacterClass(rawValue: entry.characterClass) ?? .warrior
+        self.avatar = entry.avatar
+        self.level = entry.level
+        self.value = entry.value
+        self.tierKey = entry.tierKey
+        self.valueKind = valueKind
+        self.isSelf = isSelf
+        self.onTap = onTap
+    }
+
+    init(place: Int?, name: String, characterClass: CharacterClass, avatar: String?, level: Int?,
+         value: Int, tierKey: String?, valueKind: LadderValueKind, isSelf: Bool, onTap: (() -> Void)?) {
+        self.place = place
+        self.name = name
+        self.characterClass = characterClass
+        self.avatar = avatar
+        self.level = level
+        self.value = value
+        self.tierKey = tierKey
+        self.valueKind = valueKind
+        self.isSelf = isSelf
+        self.onTap = onTap
+    }
+
+    var body: some View {
+        Button {
+            onTap?()
+        } label: {
+            HStack(spacing: 10) {
+                // A search result has no place; your own row says "—" until you have one.
+                if place != nil || isSelf {
+                    Text(place.map { "\($0)" } ?? "—")
+                        .font(DarkFantasyTheme.ladderPlaceFont)
+                        .foregroundStyle(isSelf ? DarkFantasyTheme.goldBright : DarkFantasyTheme.ladderPlace)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .monospacedDigit()
+                        .frame(width: (place ?? 0) > 99 ? 38 : 28)
+                }
+
+                LadderArch(avatar: avatar, characterClass: characterClass)
+
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        Text(name)
+                            .font(DarkFantasyTheme.ladderNameFont)
+                            .foregroundStyle(DarkFantasyTheme.ladderName)
+                            .lineLimit(1)
+                        if isSelf { LadderYouTag() }
                     }
+                    Text(subline)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.ladderSub)
+                        .lineLimit(1)
+                }
 
-                    // W3.D5 — BAL-05: tier badge resolved server-side from pvpRating
-                    // Optional: gold leaderboard entries with no character have nil.
-                    if let tierKey = entry.tierKey, !tierKey.isEmpty {
-                        TierBadge(
-                            tierKey: tierKey,
-                            division: entry.division,
-                            size: .compact,
-                            label: entry.tierLabel
-                        )
+                Spacer(minLength: 4)
+
+                LadderValueIcon(kind: valueKind, tierKey: tierKey, size: 26)
+                Text(valueKind.format(value))
+                    .font(DarkFantasyTheme.ladderValueFont)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .frame(minWidth: 46, alignment: .trailing)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 64)
+            .forgedPanel(small: true, glow: isSelf ? DarkFantasyTheme.goldBright.opacity(0.4) : .clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(onTap == nil)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(spoken))
+        .accessibilityHint(hint)
+    }
+
+    private var hint: Text {
+        if onTap == nil { return Text(isSelf ? "This is you" : "") }
+        return isSelf ? Text("Shows your place in the list") : Text("Opens the profile")
+    }
+
+    private var subline: String {
+        if let level { return "\(characterClass.displayName) · \(level)" }
+        return characterClass.displayName
+    }
+
+    private var spoken: String {
+        let at = place.map { "Place \($0)" } ?? "Not ranked yet"
+        return "\(at), \(name), \(subline), \(valueKind.spokenName) \(value)"
+    }
+}
+
+// MARK: - Podium
+
+/// The top three: second on the left, first raised in the middle, third right.
+struct LeaderboardPodium: View {
+    let entries: [LeaderboardEntry]
+    let valueKind: LadderValueKind
+    let myCharacterId: String?
+    let onTap: (LeaderboardEntry) -> Void
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: LayoutConstants.spaceSM) {
+            slot(at: 1, place: 2)
+            slot(at: 0, place: 1)
+                .padding(.bottom, 32)
+            slot(at: 2, place: 3)
+        }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.top, LayoutConstants.spaceMD)
+        .background {
+            // The champions' light.
+            RadialGradient(
+                colors: [DarkFantasyTheme.ladderYouFill.opacity(0.26), .clear],
+                center: UnitPoint(x: 0.5, y: 0.42),
+                startRadius: 0,
+                endRadius: 170
+            )
+            .accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder
+    private func slot(at index: Int, place: Int) -> some View {
+        if entries.indices.contains(index) {
+            let entry = entries[index]
+            let window: CGFloat = place == 1 ? 82 : 64
+            let tile = CGSize(width: window, height: (window * LayoutConstants.heroFrameWindowAspect).rounded())
+            let seal: CGFloat = place == 1 ? 44 : 36
+            let isMe = entry.characterId == myCharacterId
+
+            Button {
+                onTap(entry)
+            } label: {
+                VStack(spacing: 4) {
+                    AvatarImageView(
+                        skinKey: entry.avatar,
+                        characterClass: CharacterClass(rawValue: entry.characterClass) ?? .warrior,
+                        size: window,
+                        standsInFrame: true
+                    )
+                    .frame(width: tile.width, height: tile.height)
+                    .clipped()
+                    .portraitFrame(.standard, tile: tile)
+                    .overlay(alignment: .top) {
+                        LadderPlaceSeal(place: place, size: seal)
+                            .offset(y: -window * 0.2 - seal * 0.5)
+                    }
+                    // Room for the arch's crest and foot, which spill past the tile.
+                    .padding(.top, window * 0.2 + seal * 0.5)
+                    .padding(.bottom, window * 0.2)
+
+                    Text(entry.characterName)
+                        .font(place == 1 ? DarkFantasyTheme.ladderPodiumNameTop : DarkFantasyTheme.ladderPodiumName)
+                        .foregroundStyle(isMe ? DarkFantasyTheme.goldBright : DarkFantasyTheme.ladderName)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+
+                    HStack(spacing: 5) {
+                        LadderValueIcon(kind: valueKind, tierKey: entry.tierKey, size: 22)
+                        Text(valueKind.format(entry.value))
+                            .font(place == 1 ? DarkFantasyTheme.ladderPodiumValueTop : DarkFantasyTheme.ladderPodiumValue)
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .monospacedDigit()
                     }
                 }
+                .frame(maxWidth: .infinity)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4, y: 2)
+                .contentShape(Rectangle())
             }
-
-            Spacer()
-
-            // Value
-            Text(formattedValue)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .frame(minWidth: 50, alignment: .trailing)
+            .buttonStyle(.plain)
+            .disabled(isMe)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Place \(place), \(entry.characterName), \(valueKind.spokenName) \(entry.value)"))
+            .accessibilityHint(isMe ? Text("This is you") : Text("Opens the profile"))
+        } else {
+            Color.clear.frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.vertical, LayoutConstants.spaceXS + 2)
-        .background(
-            RadialGlowBackground(
-                baseColor: isSelf ? DarkFantasyTheme.gold.opacity(0.06) : DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .innerBorder(cornerRadius: LayoutConstants.panelRadius - 1, inset: 1,
-                     color: isSelf ? DarkFantasyTheme.gold.opacity(0.2) : DarkFantasyTheme.borderSubtle.opacity(0.3))
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.2), radius: 2, y: 1)
-        .onTapGesture {
-            if !isSelf { onTap?() }
-        }
-    }
-
-    // MARK: - Rank Badge
-
-    private var rankBadge: some View {
-        ZStack {
-            if entry.rank <= 3 {
-                Circle()
-                    .fill(rankColor.opacity(0.15))
-                    .frame(width: 28, height: 28)
-            }
-            Text("\(entry.rank)")
-                .font(entry.rank <= 3 ? DarkFantasyTheme.body : DarkFantasyTheme.body)
-                .foregroundStyle(rankColor)
-        }
-        .frame(width: 30)
-    }
-
-    // MARK: - Portrait
-
-    private var portraitView: some View {
-        let charClass = CharacterClass(rawValue: entry.characterClass) ?? .warrior
-        return AvatarImageView(
-            skinKey: entry.avatar,
-            characterClass: charClass,
-            size: avatarSize
-        )
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .stroke(isSelf ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle, lineWidth: 1.5)
-        )
-    }
-
-    // MARK: - Helpers
-
-    private var className: String {
-        // BUG-28 (QA 2026-04-10): Route through CharacterClass.displayName
-        // so Leaderboard matches Arena / Comparison / Hero Detail fantasy
-        // names (Assassin / Guardian) instead of raw rogue / tank labels.
-        CharacterClass(rawValue: entry.characterClass)?.displayName
-            ?? entry.characterClass.capitalized
-    }
-
-    private var rankColor: Color {
-        switch entry.rank {
-        case 1: DarkFantasyTheme.goldBright
-        case 2: DarkFantasyTheme.rankSilver
-        case 3: DarkFantasyTheme.rankBronze
-        default: DarkFantasyTheme.textSecondary
-        }
-    }
-
-    private var formattedValue: String {
-        if entry.value >= 10000 {
-            return "\(entry.value / 1000)k"
-        }
-        return "\(entry.value)"
     }
 }
