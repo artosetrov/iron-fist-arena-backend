@@ -63,8 +63,9 @@ struct ForgeChroniclerDesk: View {
     private var verdictKey: String { "\(mood)-\(trimmed.lowercased())" }
 
     var body: some View {
-        let height: CGFloat = compact ? 116 : 150
-        let ledgerHeight: CGFloat = compact ? 48 : 56
+        let height: CGFloat = compact ? 124 : 158
+        // The painted scroll (`forge-scroll`, 72 pt) — its paper band is the middle two thirds.
+        let ledgerHeight: CGFloat = compact ? 58 : 68
         let scribeHeight = height - ledgerHeight * 0.4 - 4
         let scribeWidth = scribeHeight * 0.98
 
@@ -161,38 +162,30 @@ struct ForgeChroniclerDesk: View {
     // MARK: - Ledger
 
     private var ledger: some View {
-        ZStack(alignment: .leading) {
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .fill(LinearGradient(colors: [DarkFantasyTheme.parchmentPaper, DarkFantasyTheme.forgeLedgerShade],
-                                     startPoint: .top, endPoint: .bottom))
+        // An old scroll between two oak rollers (2026-12-19, Art: "не тетрадка
+        // разлинованная, а свиток, старая бумага"). The rollers never stretch;
+        // the names are written on the paper band between them.
+        GeometryReader { geo in
+            let paperTop = geo.size.height * 0.17
+            let paperBottom = geo.size.height * 0.18
+            ZStack(alignment: .leading) {
+                Image(decorative: "forge-scroll")
+                    .resizable(capInsets: EdgeInsets(top: 0, leading: 18, bottom: 0, trailing: 18),
+                               resizingMode: .stretch)
 
-            // Ruled lines and the red margin.
-            Canvas { ctx, size in
-                var y = Self.rowHeight
-                while y < size.height {
-                    ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)),
-                             with: .color(DarkFantasyTheme.parchmentInkSoft.opacity(0.28)))
-                    y += Self.rowHeight
-                }
-                ctx.fill(Path(CGRect(x: 38, y: 0, width: 1, height: size.height)),
-                         with: .color(DarkFantasyTheme.forgeLedgerRule.opacity(0.45)))
+                entry
+                    .padding(.leading, 34)
+                    .padding(.trailing, 64)
+                    .padding(.top, paperTop)
+                    .padding(.bottom, paperBottom)
+                    .frame(maxHeight: .infinity)
+                    .clipped()
+
+                seal
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, 26)
             }
-
-            entry
-                .padding(.leading, 48)
-                .padding(.trailing, 56)
-                .frame(maxHeight: .infinity)
-                .clipped()
-
-            seal
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.trailing, LayoutConstants.spaceSM)
         }
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .stroke(DarkFantasyTheme.forgeLedgerBinding, lineWidth: 2)
-        )
         .shadow(color: DarkFantasyTheme.forgeFireLight.opacity(0.12), radius: 10)
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 8, y: 4)
     }
@@ -243,41 +236,34 @@ struct ForgeChroniclerDesk: View {
         let begun = start
         let names = Self.ledgerNames
         let row = Self.rowHeight
-        return TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { timeline in
-            let t = timeline.date.timeIntervalSince(begun)
-            let loop = row * CGFloat(names.count)
-            let shift = CGFloat((t * 170).truncatingRemainder(dividingBy: Double(loop)))
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(0..<(names.count * 2), id: \.self) { i in
-                    Text(verbatim: names[i % names.count])
-                        .font(DarkFantasyTheme.ledgerScript)
-                        .foregroundStyle(DarkFantasyTheme.parchmentInk.opacity(0.75))
-                        .frame(height: row, alignment: .center)
+        // The names hang in an overlay of a clear box: an overlay never sizes its
+        // host, so the column (20 rows) can't stretch the page — it did, and the
+        // ledger covered the whole screen (2026-12-19).
+        return Color.clear.overlay(alignment: .top) {
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { timeline in
+                let t = timeline.date.timeIntervalSince(begun)
+                let loop = row * CGFloat(names.count)
+                let shift = CGFloat((t * 170).truncatingRemainder(dividingBy: Double(loop)))
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(0..<(names.count * 2), id: \.self) { i in
+                        Text(verbatim: names[i % names.count])
+                            .font(DarkFantasyTheme.ledgerScript)
+                            .foregroundStyle(DarkFantasyTheme.parchmentInk.opacity(0.75))
+                            .frame(height: row, alignment: .center)
+                    }
                 }
+                .offset(y: -shift)
             }
-            .offset(y: -shift)
-            .frame(maxHeight: .infinity, alignment: .top)
         }
         .clipped()
     }
 
     private var seal: some View {
-        ZStack {
-            Circle().fill(DarkFantasyTheme.forgeWaxSeal)
-            Circle().stroke(DarkFantasyTheme.forgeWaxSealDark, lineWidth: 2.5)
-            Circle().inset(by: 7).stroke(DarkFantasyTheme.forgeWaxSealLight.opacity(0.6), lineWidth: 1.5)
-            Path { p in
-                // A diamond sigil pressed into the wax.
-                p.move(to: CGPoint(x: 20, y: 8))
-                p.addLine(to: CGPoint(x: 26, y: 19))
-                p.addLine(to: CGPoint(x: 20, y: 32))
-                p.addLine(to: CGPoint(x: 14, y: 19))
-                p.closeSubpath()
-            }
-            .fill(DarkFantasyTheme.forgeWaxSealLight.opacity(0.85))
+        // The painted red wax (the Descent map's seal).
+        Image(decorative: "rush2-map-seal")
+            .resizable()
+            .scaledToFit()
             .frame(width: 40, height: 40)
-        }
-        .frame(width: 40, height: 40)
         .rotationEffect(.degrees(sealed ? -12 : -32))
         .offset(y: sealed ? 0 : -22)
         .opacity(sealed ? 1 : 0)

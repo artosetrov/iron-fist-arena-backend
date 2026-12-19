@@ -84,8 +84,6 @@ struct TutorialView: View {
         HStack {
             // QA 2026-12-16: back keeps the tutorial; Skip ends it for good.
             HubLogoButton()
-                .background(Circle().fill(DarkFantasyTheme.bgAbyss.opacity(0.7)))
-                .overlay(Circle().stroke(DarkFantasyTheme.gateCardEdge.opacity(0.4), lineWidth: 1))
                 .accessibilityLabel("Back to the city")
             Spacer()
             Text("GATE OF HEXBOUND")
@@ -95,14 +93,12 @@ struct TutorialView: View {
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 8)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
+            // The count on the kit's round stud (gold once the gate is open).
             Text("\(brokenShown)/\(objectives.count)")
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .foregroundStyle(finale ? DarkFantasyTheme.gateSealLight : DarkFantasyTheme.gateTitleGold)
+                .foregroundStyle(finale ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.forgedInkIron)
                 .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
-                .background(Circle().fill(DarkFantasyTheme.bgAbyss.opacity(0.7)))
-                .overlay(Circle().stroke(
-                    finale ? DarkFantasyTheme.gateSealRing : DarkFantasyTheme.gateCardEdge.opacity(0.4),
-                    lineWidth: 1))
+                .background(ForgedIconPlate(kind: finale ? .gold : .round))
                 .accessibilityLabel("\(brokenShown) of \(objectives.count) trials done")
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
@@ -141,14 +137,15 @@ struct TutorialView: View {
             Image(NPCSpeaker.tavern.face)
                 .resizable()
                 .scaledToFill()
-                .frame(width: LayoutConstants.icon3XL, height: LayoutConstants.icon3XL)
+                .frame(width: LayoutConstants.icon3XL - 10, height: LayoutConstants.icon3XL - 10)
                 .clipShape(Circle())
-                .overlay(Circle().stroke(DarkFantasyTheme.gateCardEdge, lineWidth: 2))
+                .padding(5)
+                .background(ForgedIconPlate(kind: .round))
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text("GROTHMUND · TAVERN KEEPER")
-                    .font(DarkFantasyTheme.badge)
+                    .font(DarkFantasyTheme.heroRibbonName)
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
                 Text(finale
@@ -163,21 +160,7 @@ struct TutorialView: View {
             .padding(.horizontal, LayoutConstants.spaceMS)
             .padding(.vertical, LayoutConstants.spaceSM)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                UnevenRoundedRectangle(
-                    topLeadingRadius: LayoutConstants.radiusXL,
-                    bottomLeadingRadius: LayoutConstants.radiusXS,
-                    bottomTrailingRadius: LayoutConstants.radiusXL,
-                    topTrailingRadius: LayoutConstants.radiusXL)
-                .fill(DarkFantasyTheme.bgAbyss.opacity(0.88))
-                .overlay(
-                    UnevenRoundedRectangle(
-                        topLeadingRadius: LayoutConstants.radiusXL,
-                        bottomLeadingRadius: LayoutConstants.radiusXS,
-                        bottomTrailingRadius: LayoutConstants.radiusXL,
-                        topTrailingRadius: LayoutConstants.radiusXL)
-                    .stroke(DarkFantasyTheme.gold.opacity(0.28), lineWidth: 1))
-            )
+            .forgedPanel(small: true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -189,17 +172,18 @@ struct TutorialView: View {
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack {
                 Text("TRIAL \(objective.numeral) OF III")
-                    .font(DarkFantasyTheme.gateNumeral)
+                    .font(DarkFantasyTheme.heroRibbonName)
                     .tracking(3)
                     .foregroundStyle(DarkFantasyTheme.gateLabel)
                 Spacer()
                 if objective == .firstBattle {
+                    // A small iron plate of the kit.
                     Text("A LOSS COUNTS TOO")
-                        .font(DarkFantasyTheme.badge)
+                        .font(DarkFantasyTheme.heroRibbonName)
                         .foregroundStyle(DarkFantasyTheme.textSuccess)
-                        .padding(.horizontal, LayoutConstants.spaceSM)
-                        .padding(.vertical, LayoutConstants.space2XS)
-                        .overlay(Capsule().stroke(DarkFantasyTheme.textSuccess.opacity(0.4), lineWidth: 1))
+                        .padding(.horizontal, LayoutConstants.spaceMD)
+                        .frame(height: 34)
+                        .background(ForgedPlate(family: .iron))
                 }
             }
             Text(objective.trialName)
@@ -214,7 +198,7 @@ struct TutorialView: View {
             rewardTiles(gold: objective.rewardGold, xp: objective.rewardXP, gems: objective.rewardGems)
                 .padding(.top, LayoutConstants.spaceSM)
             Text("Break all three seals to open the gate.")
-                .font(DarkFantasyTheme.caption)
+                .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                 .padding(.top, LayoutConstants.spaceXS)
         }
@@ -231,7 +215,7 @@ struct TutorialView: View {
         let gems = objectives.reduce(0) { $0 + $1.rewardGems }
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             Text("ALL TRIALS COMPLETE")
-                .font(DarkFantasyTheme.gateNumeral)
+                .font(DarkFantasyTheme.heroRibbonName)
                 .tracking(3)
                 .foregroundStyle(DarkFantasyTheme.gateLabel)
             Text("Gatebreaker")
@@ -250,14 +234,11 @@ struct TutorialView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The kit's forged panel (2026-12-19, Art: "все плашки кастомные из ассетов").
     private var gateCardBackground: some View {
-        RoundedRectangle(cornerRadius: LayoutConstants.radiusXL)
-            .fill(LinearGradient(
-                colors: [DarkFantasyTheme.gateCardTop, DarkFantasyTheme.gateCardBottom],
-                startPoint: .top, endPoint: .bottom))
-            .overlay(RoundedRectangle(cornerRadius: LayoutConstants.radiusXL)
-                .stroke(DarkFantasyTheme.gateCardEdge, lineWidth: 1))
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 20, y: 10)
+        ForgedPanel()
+            .shadow(color: DarkFantasyTheme.gateSealMid.opacity(0.18), radius: 18)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 20, y: 10)
     }
 
     @ViewBuilder
@@ -289,7 +270,7 @@ struct TutorialView: View {
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
                 if !finale {
-                    Image(systemName: shownObjective.fallbackIcon)
+                    GameGlyph(shownObjective.fallbackIcon)
                         .font(DarkFantasyTheme.body.bold())
                 }
                 Text(finale ? "TO THE CITY" : shownObjective.gateCTA)
@@ -426,7 +407,7 @@ private struct GateSeal: View {
             .frame(width: current + LayoutConstants.spaceMS, height: current + LayoutConstants.spaceMS)
 
             Text(label)
-                .font(DarkFantasyTheme.gateNumeral)
+                .font(DarkFantasyTheme.heroRibbonName)
                 .foregroundStyle(face == .locked ? DarkFantasyTheme.gateIronGlyph : DarkFantasyTheme.gateSealLight)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4)
                 .lineLimit(1)
@@ -443,40 +424,26 @@ private struct GateSeal: View {
         return objective.numeral
     }
 
-    private var goldFill: RadialGradient {
-        RadialGradient(
-            colors: [DarkFantasyTheme.gateSealLight, DarkFantasyTheme.gateSealMid, DarkFantasyTheme.gateSealDeep],
-            center: UnitPoint(x: 0.4, y: 0.35), startRadius: 2, endRadius: current * 0.6)
-    }
-
     private var currentFace: some View {
         ZStack {
             Circle()
                 .stroke(DarkFantasyTheme.gateSealRing, lineWidth: 2)
                 .frame(width: current + LayoutConstants.spaceMS, height: current + LayoutConstants.spaceMS)
                 .opacity(glow ? 0.9 : 0.2)
-            Circle()
-                .fill(goldFill)
+            // The painted gold seal with the trial's shield (`gate-seal-open`).
+            Image(decorative: "gate-seal-open")
+                .resizable()
                 .frame(width: current, height: current)
                 .shadow(color: DarkFantasyTheme.gateSealMid.opacity(glow ? 0.9 : 0.45), radius: glow ? 22 : 10)
-            Image(systemName: objective.fallbackIcon)
-                .font(.system(size: 30, weight: .bold))
-                .foregroundStyle(DarkFantasyTheme.gateSealInk)
         }
     }
 
     private var lockedFace: some View {
         ZStack {
-            Circle()
-                .fill(RadialGradient(
-                    colors: [DarkFantasyTheme.gateIronLight, DarkFantasyTheme.gateIronDark],
-                    center: UnitPoint(x: 0.4, y: 0.35), startRadius: 2, endRadius: small * 0.6))
-                .overlay(Circle().stroke(DarkFantasyTheme.gateIronEdge, lineWidth: 2))
+            Image(decorative: "gate-seal-locked")
+                .resizable()
                 .frame(width: small, height: small)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 8, y: 4)
-            Image(systemName: "lock.fill")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(DarkFantasyTheme.gateIronGlyph)
         }
     }
 
@@ -509,8 +476,9 @@ private struct GateSeal: View {
     }
 
     private func half(size: CGFloat, leading: Bool) -> some View {
-        Circle()
-            .fill(goldFill)
+        // The painted cracked wax, cut down the middle; the halves drift apart.
+        Image(decorative: "gate-seal-broken")
+            .resizable()
             .frame(width: size, height: size)
             .mask(
                 Rectangle()
@@ -540,7 +508,7 @@ private struct RewardTile: View {
                     .font(DarkFantasyTheme.gateRewardValue)
                     .foregroundStyle(tint)
                 Text(label)
-                    .font(DarkFantasyTheme.badge)
+                    .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
             Spacer(minLength: 0)
@@ -548,8 +516,7 @@ private struct RewardTile: View {
         .padding(.horizontal, LayoutConstants.spaceMS)
         .padding(.vertical, LayoutConstants.spaceSM)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).fill(tint.opacity(0.08)))
-        .overlay(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).stroke(tint.opacity(0.25), lineWidth: 1))
+        .forgedPanel(small: true, glow: tint.opacity(0.22))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(value) \(label.lowercased())")
     }
