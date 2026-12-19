@@ -97,15 +97,15 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 // portrait keeps its firelight.
                 LinearGradient(
                     stops: [
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.22), location: 0.35),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.38), location: 0.7),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 1),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.4), location: 0),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.05), location: 0.3),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.15), location: 0.7),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.85), location: 1),
                     ],
                     startPoint: .top, endPoint: .bottom
                 )
                 RadialGradient(
-                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.55)],
+                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.3)],
                     center: UnitPoint(x: 0.5, y: 0.4),
                     startRadius: 90, endRadius: 340
                 )

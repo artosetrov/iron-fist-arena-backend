@@ -39,6 +39,9 @@ struct HeroDollPortrait<Info: View>: View {
                 standsInFrame: true
             )
             .frame(width: windowW, height: windowH)
+            // The class's own backdrop behind the figure (Art, 2026-12-19: the
+            // hall is the room around the card; the window keeps the class).
+            .background(HeroCardMat(characterClass: characterClass, size: tile))
             .overlay {
                 // Low HP: the window reddens (the frame's glow pulses below).
                 if isLowHp {

@@ -219,8 +219,7 @@ struct ArenaDeckCard: View {
                     seed: opponent.id,
                     mirrored: true,
                     window: win.size,
-                    bleed: bleed,
-                    hall: opponent.heroHall ?? HeroHall.forLevel(opponent.level)
+                    bleed: bleed
                 )
                 .overlay {
                     if isCurrent && !reduceMotion {
