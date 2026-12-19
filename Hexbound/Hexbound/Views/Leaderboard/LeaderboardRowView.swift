@@ -60,8 +60,9 @@ struct LadderValueIcon: View {
     }
 }
 
-/// A hero's face in the small gilt arch the rows use.
-struct LadderArch: View {
+/// A hero's face in a small gilt arch: the leaderboard rows, the conversation
+/// header.
+struct ArchPortrait: View {
     let avatar: String?
     let characterClass: CharacterClass
     var size = CGSize(width: 34, height: 40)
@@ -195,7 +196,7 @@ struct LeaderboardRowView: View {
                         .frame(width: (place ?? 0) > 99 ? 38 : 28)
                 }
 
-                LadderArch(avatar: avatar, characterClass: characterClass)
+                ArchPortrait(avatar: avatar, characterClass: characterClass)
 
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {

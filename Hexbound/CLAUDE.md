@@ -340,7 +340,7 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 2026-12-19, canvas "кит v2 и экраны" board Л1 (Art: the list was "super boring and templated"). `LeaderboardDetailView` + pieces in `Views/Leaderboard/LeaderboardRowView.swift`:
 - `ScreenBackdrop(image: "bg-hall-of-champions")` behind everything; title in the bar, the search lens on the round plate (`.forgedIcon(.round)`) opens the field in a forged trough under it.
 - **Podium** (`LeaderboardPodium`): 2nd · 1st (raised) · 3rd — the hero in the standard arch (`portraitFrame(.standard, tile:)`), the place on its seal (`LadderPlaceSeal`: `hero-level-seal` / `ladder-seal-silver` / `ladder-seal-bronze`), name, value with its glyph (`LadderValueIcon`: rank crest on Rating, `icon-xp` on Level, `icon-gold` on Gold).
-- **Rows** (`LeaderboardRowView`) on `ForgedPanel(small:)`, 64 pt: place, the hero in a small gilt arch (`LadderArch`), name + class · level, glyph, value in gold. Search results use the same row without a place.
+- **Rows** (`LeaderboardRowView`) on `ForgedPanel(small:)`, 64 pt: place, the hero in a small gilt arch (`ArchPortrait`), name + class · level, glyph, value in gold. Search results use the same row without a place.
 - **Your row** is pinned at the bottom (`safeAreaInset`) with a gold light and the YOU tag; a tap scrolls the list to you; off the board it shows your hero with "—".
 
 ### Guild Hall (Social Hub)
