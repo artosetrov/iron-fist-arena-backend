@@ -435,6 +435,8 @@ struct DescentActRequest: Encodable {
     let nodeId: String?
     let i: Int?
     let k: String?
+    /// `settle_fight` only: the finished dice duel to take back into the run.
+    var matchId: String? = nil
 }
 
 /// Everything the player can do. Wire names match `ACTION_TYPES` on the server.
@@ -460,6 +462,8 @@ enum DescentAction: Equatable {
     case descend
     case escape
     case abandon
+    /// Not a player action: takes a finished dice duel back into the run.
+    case settleFight(matchId: String)
 
     var wireName: String {
         switch self {
@@ -484,6 +488,7 @@ enum DescentAction: Equatable {
         case .descend: "descend"
         case .escape: "escape"
         case .abandon: "abandon"
+        case .settleFight: "settle_fight"
         }
     }
 
@@ -498,9 +503,11 @@ enum DescentAction: Equatable {
         case .takeRelic(let k): key = k
         default: break
         }
+        var matchId: String?
+        if case .settleFight(let id) = self { matchId = id }
         return DescentActRequest(
             characterId: characterId, runId: runId, seq: seq,
-            action: wireName, nodeId: nodeId, i: index, k: key
+            action: wireName, nodeId: nodeId, i: index, k: key, matchId: matchId
         )
     }
 }

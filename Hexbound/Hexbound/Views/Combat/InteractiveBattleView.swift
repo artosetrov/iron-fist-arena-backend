@@ -683,6 +683,12 @@ struct DuelFighterCard: View {
                 }
             }
             .scaleEffect(x: mirrorScale, y: 1)
+        } else if isEnemy,
+                  let descentArt = profile.avatar, descentArt.hasPrefix("rush2-"),
+                  let descentImage = UIImage(named: descentArt) {
+            // Descent foes: the server sends the mob's own art key as its avatar.
+            framedOrFilled(descentImage, assetName: descentArt)
+                .scaleEffect(x: mirrorScale, y: 1)
         } else {
             AvatarImageView(
                 skinKey: profile.avatar,
@@ -1159,6 +1165,10 @@ struct InteractiveBattleRouteView: View {
     private func handleTerminal(_ phase: DiceBattleViewModel.Phase,
                                 vm: DiceBattleViewModel) {
         switch phase {
+        case .finished where vm.opponentType == .descent:
+            // Descent: back to the run; it applies
+            // `appState.pendingDescentResult` on reappear.
+            if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
         case .finished where vm.opponentType == .dungeonRush:
             // Rush: back to the rush screen; it applies
             // `appState.pendingRushFightResult` on reappear.

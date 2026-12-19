@@ -9,6 +9,8 @@ enum InteractiveOpponentType: String, Hashable, Codable, Sendable {
     case dungeonBoss = "dungeon_boss"
     /// Dice combat in a Dungeon Rush combat room — settled by /dungeon-rush/fight.
     case dungeonRush = "dungeon_rush"
+    /// Dice combat in a Descent fight — taken back by /dungeon-rush/v2/act settle_fight.
+    case descent
 }
 
 enum AppRoute: Hashable, Codable {
