@@ -95,6 +95,12 @@ final class DiceBattleViewModel {
         let offset: CGSize
         /// The crack's turn, in degrees.
         let turn: Double
+        /// Which of the element's painted marks, and how it lies: mirrored or not,
+        /// a little bigger or smaller, a little turned — so no two marks repeat.
+        var variant: Int = 0
+        var mirrored = false
+        var size: Double = 1
+        var tilt: Double = 0
     }
 
     struct Banner: Equatable, Identifiable {
@@ -799,18 +805,26 @@ final class DiceBattleViewModel {
         let alreadyCracked = marks.contains { $0.cracked }
         markCounts[side, default: 0] += 1
         let leftSide = (markCounts[side] ?? 0).isMultiple(of: 2)
+        // A different painting from the marks already on this portrait, when there is one.
+        let taken = Set(marks.filter { $0.element == element }.map { $0.variant % element.markVariants })
+        let free = (0..<element.markVariants).filter { !taken.contains($0) }
         marks.append(StrikeMark(
             element: element,
             cracked: crit && !alreadyCracked,
             offset: CGSize(width: (leftSide ? -1 : 1) * Double.random(in: 0.3...0.42),
                            height: Double.random(in: -0.3...0.08)),
-            turn: Double.random(in: -25...25)
+            turn: Double.random(in: -25...25),
+            variant: free.randomElement() ?? Int.random(in: 0..<element.markVariants),
+            mirrored: Bool.random(),
+            size: crit ? Double.random(in: 1.05...1.2) : Double.random(in: 0.82...1.05),
+            tilt: Double.random(in: -12...12)
         ))
         if marks.count > 3 {
             // keep the crack when its mark goes
             let dropped = marks.removeFirst()
             if dropped.cracked, let first = marks.first {
-                marks[0] = StrikeMark(element: first.element, cracked: true, offset: first.offset, turn: dropped.turn)
+                marks[0] = StrikeMark(element: first.element, cracked: true, offset: first.offset, turn: dropped.turn,
+                                      variant: first.variant, mirrored: first.mirrored, size: first.size, tilt: first.tilt)
             }
         }
         strikeMarks[side] = marks

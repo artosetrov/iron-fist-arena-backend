@@ -198,6 +198,7 @@ final class DiceTableScene {
     private func build() {
         camera.camera.fieldOfViewInDegrees = 34
         root.addChild(camera)
+        DiceBloodSplat.prewarm()   // paint the stains now, not on the first blow
 
         let key = DirectionalLight()
         key.light.color = UIColor(red: 1, green: 0.88, blue: 0.72, alpha: 1)
@@ -724,8 +725,10 @@ final class DiceTableScene {
         let onMat = abs(x) < half.x && abs(z) < half.y
         let entity = ModelEntity(mesh: DiceBloodSplat.stainMesh, materials: [art.material])
         entity.position = [x, (onMat ? 0.002 : -0.046) + Float(stains.count) * 0.00002, z]
-        entity.orientation = simd_quatf(angle: angle, axis: [0, 1, 0])
-        let stretch: Float = big ? 1 : 0.75
+        // Along the throw, give or take a little, so no two stains of one shape match.
+        entity.orientation = simd_quatf(angle: angle + Float.random(in: -0.35...0.35), axis: [0, 1, 0])
+        let stretch: Float = big ? Float.random(in: 0.85...1.1) : Float.random(in: 0.6...0.9)
+        let size = size * (big ? Float.random(in: 0.85...1.2) : 1)
         entity.scale = [size * 0.3, 1, size * 0.3 * stretch]
         root.addChild(entity)
         stains.append(entity)
