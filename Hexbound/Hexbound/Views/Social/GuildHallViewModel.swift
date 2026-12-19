@@ -819,6 +819,27 @@ class GuildHallViewModel {
         }
     }
 
+    /// DUEL from a conversation's header (2026-12-19): the same flow as
+    /// `challenge(_:)` — stamina pre-check, send, toast, reload.
+    func challengeThreadPartner() {
+        guard let id = activeThreadCharacterId, let name = activeThreadCharacterName else { return }
+        challenge(MetWarrior(
+            id: id,
+            name: name,
+            characterClass: CharacterClass(rawValue: activeThreadCharacterClass ?? "") ?? .warrior,
+            level: 0,
+            avatar: activeThreadCharacterAvatar,
+            lastFight: ""
+        ))
+    }
+
+    /// A duel to the conversation partner is waiting for their answer.
+    var threadPartnerChallengeSent: Bool {
+        guard let id = activeThreadCharacterId else { return false }
+        return challengeSentIds.contains(id)
+            || outgoingChallenges.contains { $0.defender.id == id && $0.status == "pending" }
+    }
+
     func challenge(_ warrior: MetWarrior) {
         guard !challengeSentIds.contains(warrior.id) else { return } // double-tap guard
         // Sending costs PvP stamina server-side (api/social/challenges).
