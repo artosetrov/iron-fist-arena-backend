@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// Ornamental stat group header — centered gold label with diamond-tipped gradient lines.
-/// Used as section dividers in stat grids (CharacterProfileView, HeroDetailView).
+/// A section header on the kit (kit v2, 2026-12-19): the forged rail with the
+/// section's word on an iron tag in the middle. Used over the stat groups
+/// (HeroDetailView STATUS, CharacterProfileView) and the status sections
+/// (ARENA, DERIVED, GEAR BONUSES).
 ///
 /// Usage:
 /// ```swift
 /// StatGroupHeader("Offensive")
-/// StatGroupHeader("Defensive")
 /// ```
 struct StatGroupHeader: View {
     let label: String
@@ -16,35 +17,14 @@ struct StatGroupHeader: View {
     }
 
     var body: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            // Left line with diamond end
-            HStack(spacing: 0) {
-                Rectangle()
-                    .fill(LinearGradient(colors: [.clear, DarkFantasyTheme.goldDim.opacity(0.4)], startPoint: .leading, endPoint: .trailing))
-                    .frame(height: 1)
-                Rectangle()
-                    .fill(DarkFantasyTheme.goldDim.opacity(0.5))
-                    .frame(width: 4, height: 4)
-                    .rotationEffect(.degrees(45))
-            }
-
-            Text(label)
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.gold.opacity(0.6))
-                .lineLimit(1)
-                .fixedSize()
-
-            // Right line with diamond start
-            HStack(spacing: 0) {
-                Rectangle()
-                    .fill(DarkFantasyTheme.goldDim.opacity(0.5))
-                    .frame(width: 4, height: 4)
-                    .rotationEffect(.degrees(45))
-                Rectangle()
-                    .fill(LinearGradient(colors: [DarkFantasyTheme.goldDim.opacity(0.4), .clear], startPoint: .leading, endPoint: .trailing))
-                    .frame(height: 1)
-            }
+        HStack(spacing: 0) {
+            ForgedDivider(showsBoss: false)
+            ForgedTag(text: label.uppercased(), ink: DarkFantasyTheme.statSectionInk)
+                .padding(.horizontal, -2)
+            ForgedDivider(showsBoss: false)
         }
-        .padding(.top, LayoutConstants.spaceXS)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(.isHeader)
     }
 }

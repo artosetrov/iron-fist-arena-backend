@@ -304,6 +304,10 @@ struct ForgedProgressBar: View {
     /// A tug of war: the rest of the window is filled too, in this colour (the
     /// other side's share), instead of showing the bed.
     var restTint: Color? = nil
+    /// The part of `fraction` that is the value's own (the rest came from
+    /// gear): drawn dimmer, so the two read apart on one bar (the hero's stat
+    /// plates, 2026-12-19). Clamped to `fraction`.
+    var base: Double? = nil
 
     var body: some View {
         let clamped = CGFloat(max(0, min(1, fraction)))
@@ -327,6 +331,14 @@ struct ForgedProgressBar: View {
                     let window = Self.window(in: geo.size)
                     Rectangle()
                         .frame(width: window.minX + window.width * clamped)
+                }
+            }
+            if let base {
+                let own = min(clamped, CGFloat(max(0, base)))
+                Canvas { context, size in
+                    let window = Self.window(in: size)
+                    let rect = CGRect(x: window.minX, y: window.minY, width: window.width * own, height: window.height)
+                    context.fill(Path(rect), with: .color(DarkFantasyTheme.bgAbyss.opacity(0.38)))
                 }
             }
             Canvas { context, size in
