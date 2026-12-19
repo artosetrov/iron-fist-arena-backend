@@ -369,6 +369,23 @@ final class DiceBattleViewModel {
             table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
             await rollIn(dice.roll)
             beginDecide()
+        } catch let APIError.clientError(409, _, body)
+                    where opponentType == .descent && (body?["code"] as? String) == "DESCENT_SETTLE" {
+            // This fight's duel already ended but never went back into the run
+            // (the app closed, the network dropped): take it back now.
+            guard let runId = dungeonRunId, let finished = body?["match_id"] as? String else {
+                phase = .error(message: "Failed to start match")
+                return
+            }
+            phase = .completing
+            let outcome = await DescentService(appState: appState).settleFight(runId: runId, matchId: finished)
+            switch outcome {
+            case .success(let result):
+                appState.pendingDescentResult = result
+                phase = .finished(winnerId: "")
+            case .failure(let failure):
+                phase = .error(message: failure.message)
+            }
         } catch let APIError.clientError(status, _, _) where status == 404 {
             phase = .unavailable
         } catch {
@@ -1080,6 +1097,24 @@ final class DiceBattleViewModel {
                 phase = .finished(winnerId: won ? attackerCharacterId : defenderCharacterId)
             } else {
                 phase = .error(message: "Couldn't settle the rush room")
+            }
+            return
+        }
+
+        // Descent: the run takes the duel back (HP, the spoils or the end of
+        // the run) and its response goes back to the Descent screen.
+        if opponentType == .descent, let runId = dungeonRunId {
+            let service = DescentService(appState: appState)
+            async let settled = service.settleFight(runId: runId, matchId: matchId)
+            try? await Task.sleep(for: endingCard)
+            phase = .completing
+            let outcome = await settled
+            switch outcome {
+            case .success(let result):
+                appState.pendingDescentResult = result
+                phase = .finished(winnerId: won ? attackerCharacterId : defenderCharacterId)
+            case .failure(let failure):
+                phase = .error(message: failure.message)
             }
             return
         }

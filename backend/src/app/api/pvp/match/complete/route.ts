@@ -140,6 +140,10 @@ export async function POST(req: NextRequest) {
     if (opponentType === 'dungeon_rush') {
       return NextResponse.json({ error: 'Rush fights finish via /api/dungeon-rush/fight', code: 'RUSH_MATCH' }, { status: 409 })
     }
+    // Descent fights go back into the run (/dungeon-rush/v2/act settle_fight).
+    if (opponentType === 'descent') {
+      return NextResponse.json({ error: 'Descent fights finish via /api/dungeon-rush/v2/act', code: 'DESCENT_MATCH' }, { status: 409 })
+    }
     const isBot = opponentType === 'bot'
     const isDungeonBoss = opponentType === 'dungeon_boss'
     const isPvp = opponentType === 'pvp'

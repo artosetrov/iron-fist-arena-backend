@@ -122,6 +122,9 @@ final class AppState {
     /// Dice combat in Dungeon Rush: the settled room result, handed from the
     /// battle screen back to `DungeonRushViewModel` when the rush view reappears.
     var pendingRushFightResult: DungeonRushFightResponse?
+    /// Dice combat in the Descent: the run after the duel was taken back,
+    /// handed from the battle screen to `DescentViewModel` when it reappears.
+    var pendingDescentResult: DescentActResponse?
     /// Dice combat against a dungeon boss: the settled match, handed from the
     /// battle screen back to `DungeonRoomViewModel` (victory / defeat overlay
     /// over the dungeon) instead of the arena-style result screen.
@@ -861,6 +864,7 @@ final class AppState {
         pendingLoot = []
         pendingDungeonBossResult = nil
         pendingRushFightResult = nil
+        pendingDescentResult = nil
         resolveResult = nil
         cachedInventory = nil
         cachedTypedQuests = nil

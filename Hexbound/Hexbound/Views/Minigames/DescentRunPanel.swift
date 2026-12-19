@@ -196,12 +196,15 @@ struct DescentRunPanel: View {
     @ViewBuilder
     private func combatPanel(_ s: DescentSnapshot) -> some View {
         if let c = s.combat {
-            DescentDiceTray(round: c.lastRound, rolling: vm.isRollingRound)
+            // The fight itself is on the dice board (as on the arena); here the
+            // foe stands on the scene and the flask can be drunk before it.
             DescentVerdict(
                 lines: c.verdict,
-                hint: s.hero.isLow && s.hero.potions > 0 ? "Low health — drink a potion" : nil,
-                notice: vm.autoNotice,
-                warning: c.windup ? "Crushing blow next round · Brace" : nil
+                hint: s.hero.isLow && s.hero.potions > 0
+                    ? "Low health — drink before you fight"
+                    : "Roll the dice as on the arena. Its traits ride on its dice.",
+                notice: nil,
+                warning: nil
             )
         }
     }
@@ -541,39 +544,17 @@ struct DescentRunActions: View {
         return option.roomType == .boss ? "Face the guardian" : "Take this path"
     }
 
-    /// One row, as on the arena: AUTO beside the gold FIGHT button, then Brace
-    /// and the flask. Fleeing sits on the scene (`DescentCombatStage`).
-    /// Nothing greys out while a round is in flight (`perform` ignores taps
-    /// then) — the tumbling dice show the wait instead of a flickering button.
+    /// The gold FIGHT button opens the duel on the dice board; the flask
+    /// beside it is drunk before the fight (there is no flask inside a duel).
+    /// Fleeing sits on the scene (`DescentCombatStage`).
     private func combatActions(_ s: DescentSnapshot, combat c: DescentCombat) -> some View {
         let potionOff = s.hero.potions == 0 || s.hero.hp >= s.hero.maxHp
         return HStack(spacing: LayoutConstants.spaceSM) {
-            Button { vm.toggleAuto() } label: {
-                Text("AUTO")
-            }
-            .buttonStyle(.combatToggle(isActive: vm.autoFight))
-            .frame(width: 64)
-            .accessibilityLabel("Auto-fight")
-            .accessibilityValue(vm.autoFight ? "On" : "Off")
-            Button("Strike") { vm.perform(.strike) }
+            Button(c.isBoss ? "Face the guardian" : "Fight") { vm.openDuel() }
                 .buttonStyle(.primary)
-                .disabled(vm.autoFight)
-            Button { vm.perform(.brace) } label: {
-                Text("BRACE")
-            }
-            .buttonStyle(.combatControl)
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .strokeBorder(DarkFantasyTheme.danger, lineWidth: c.windup ? 2 : 0)
-                    .allowsHitTesting(false)
-            )
-            .frame(width: 80)
-            .disabled(vm.autoFight)
-            .opacity(vm.autoFight ? 0.45 : 1)
-            .accessibilityLabel("Brace")
-            .accessibilityHint(c.windup ? "A crushing blow is coming" : "")
+                .disabled(vm.isBusy)
             Button {
-                vm.perform(.potion)
+                vm.perform(.drink)
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Image("rush2-icon-potion")
@@ -585,9 +566,9 @@ struct DescentRunActions: View {
                 }
             }
             .buttonStyle(.combatControl)
-            .frame(width: 64)
-            .disabled(vm.autoFight || potionOff)
-            .opacity(vm.autoFight || potionOff ? 0.45 : 1)
+            .frame(width: 72)
+            .disabled(potionOff)
+            .opacity(potionOff ? 0.45 : 1)
             .accessibilityLabel("Drink a potion, \(s.hero.potions) left")
         }
     }

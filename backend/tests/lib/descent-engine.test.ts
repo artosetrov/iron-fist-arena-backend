@@ -254,3 +254,77 @@ describe('descent engine', () => {
     expect(cleared).toBeGreaterThan(0)
   })
 })
+
+// --- Dice duel (fights on the arena's board, 2026-12-19) ---------------------
+import { createDiceState, rollRound, resolveRound } from '../../src/lib/game/dice'
+import { DICE } from '../../src/lib/game/balance'
+import { diceFightSides, settleDiceFight } from '../../src/lib/game/descent/engine'
+
+/** Walk a seeded run until it stands in a fight. */
+function runToFight(seed: number): DescentState {
+  const rng = mulberry32(seed)
+  let s = createRun(SCALE, rng)
+  for (let i = 0; i < 400 && s.screen !== 'combat'; i++) {
+    if (s.screen === 'result') s = createRun(SCALE, rng)
+    s = applyAction(s, botAction(s, rng), rng).state
+  }
+  return s
+}
+
+describe('descent dice duel', () => {
+  it('builds both sides from the run', () => {
+    const s = runToFight(11)
+    expect(s.screen).toBe('combat')
+    const { hero, foe } = diceFightSides(s, DICE.DAMAGE_SCALE)
+    expect(hero.hp).toBe(s.hp)
+    expect(hero.maxHp).toBe(s.maxHp)
+    expect(foe.hp).toBe(s.combat!.hp)
+    expect(hero.hit).toBeCloseTo(120 * s.dmgMult / DICE.DAMAGE_SCALE, 0)
+    expect(foe.atk).toHaveLength(6)
+    expect(foe.grd).toHaveLength(6)
+  })
+
+  it('refuses outside a fight', () => {
+    const s = createRun(SCALE, mulberry32(1))
+    expect(() => diceFightSides(s, DICE.DAMAGE_SCALE)).toThrow(DescentError)
+  })
+
+  it('a won duel pays out like a won fight; a lost one ends the run', () => {
+    const s = runToFight(23)
+    const won = settleDiceFight(s, { won: true, heroHp: s.hp - 50, foeHp: 0 }, mulberry32(2))
+    expect(won.state.combat).toBeNull()
+    expect(['spoils', 'relic']).toContain(won.state.screen)
+    expect(won.state.hp).toBe(Math.max(0, s.hp - 50))
+    expect(won.state.seq).toBe(s.seq + 1)
+    expect(won.effects.some((e) => e.type === 'kill')).toBe(true)
+
+    const lost = settleDiceFight(s, { won: false, heroHp: 0, foeHp: 10 }, mulberry32(3))
+    expect(lost.state.screen).toBe('result')
+    expect(lost.state.outcome).toBe('dead')
+  })
+
+  it('a whole duel on the real dice engine settles', () => {
+    const s = runToFight(37)
+    const { hero, foe } = diceFightSides(s, DICE.DAMAGE_SCALE)
+    const d = createDiceState(
+      { id: 'p', ...hero },
+      { id: 'o', ...foe },
+      { ...DICE },
+    )
+    const rng = mulberry32(9)
+    rollRound(d, rng)
+    for (let i = 0; i < 40 && !d.finished; i++) resolveRound(d, rng, rng)
+    expect(d.finished).toBe(true)
+    const out = settleDiceFight(s, { won: d.winner === 'p', heroHp: d.p.hp, foeHp: d.o.hp }, rng)
+    expect(out.state.screen === 'result' || out.state.combat === null).toBe(true)
+  })
+
+  it('drinks a potion before stepping into a fight', () => {
+    const s = runToFight(41)
+    s.hp = Math.round(s.maxHp / 2)
+    s.potions = 1
+    const out = applyAction(s, { type: 'drink' }, mulberry32(4))
+    expect(out.state.hp).toBeGreaterThan(s.hp)
+    expect(out.state.screen).toBe('combat')
+  })
+})
