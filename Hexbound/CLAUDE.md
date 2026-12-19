@@ -350,6 +350,7 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 - Services: `SocialService`, `ChallengeService`, `MessageService` (all singletons)
 - Any player can message any player (not restricted to friends)
 - Deep-link: `AppRoute.guildHallMessage(characterId:characterName:)`
+- **A conversation is the raven post** (2026-12-19, canvas boards С1 / С2): `ScreenBackdrop(image: "bg-raven-post", scrim: .text)`, no bars of its own. Header: back, the name in gold + class, the rival in `ArchPortrait` (opens the profile). Status row: `ForgedTag`s (friendship, head-to-head W – L) and a DUEL plate (`.compactFight`, `vm.challengeThreadPartner()`, SENT while a duel to them is pending). Their letters on `ForgedPanel(small:)`, yours on the painted parchment (`scroll-parchment`, 9-slice, 14 pt caps) with the red wax stud (`fk-stud`) once delivered; the time under each in Oswald. A duel they sent you is a card at the end of the thread (ACCEPT / DECLINE). Quick replies `.compactOutline`, the field on the smoke plate, send `.forgedIcon(.gold)`. Empty: `empty-scrolls`.
 
 ### Hub Building System
 Config: `CityBuildingConfig.swift` → `defaultCityBuildings`. Set `route: nil` only for route-less editor/config placeholders that should stay hidden from the normal player-facing hub path until a real runtime route exists.

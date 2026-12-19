@@ -40,3 +40,12 @@ Job `8b0a35c9-f8f7-491b-9075-a1bd6d43d247` (1:1, 1k; picked over the spearhead v
 > Pen and ink illustration of a single game interface back arrow pointing to the left, a chunky forged gold arrow with a broad triangular arrowhead and a short thick straight shaft, bevelled metal edges and a lightly hammered surface, bold black ink outlines on every element, colored with warm polished gold and dark bronze tones and bright yellow gold accents, a thin dark bronze bevel line running inside the outline, the same gold metal and line weight as the reference images, lit by one key light from the upper left, warm bone-coloured key, cool slate-grey shadows, no cast shadow on the ground, isolated on a flat magenta background, centred with margin, one subject only, comic book lineart style, crisp sharp black outlines, fantasy RPG rulebook illustration, not a painting, not concept art, not a 3D render, no blur, no glow, no fog, no text, letters or logos, no particles, no plate, no frame, no circle behind it
 
 Ingest: `python3 scripts/ingest_generated_sprite.py <raw.png> ui-back-gold --pt 34 --margin 6` → 34×30 pt.
+
+## Message parchment — `scroll-parchment`
+
+Your own letters in a conversation sit on it (9-slice, `resizable(capInsets: 14 pt)`, `.stretch`). Job
+`7359f5ca-4e47-4150-8417-42bfc930a1dc` (4:3, 1k), anchor `bg-black-market`.
+
+> Pen and ink illustration of a single blank rectangular sheet of old parchment seen flat from the front, filling most of the frame, straight overall edges with small irregular nicks and gentle tears along all four sides, softly rounded corners, a thin brown inked border line running parallel to the edge just inside it, plain empty writing surface in the middle with faint even paper grain and a few light stains near the edges only, bold black ink outlines on every element, colored with warm beige and pale tan parchment tones and soft sepia brown accents, lit by one key light from the upper left, warm bone-coloured key, cool slate-grey shadows, no cast shadow on the ground, isolated on a flat magenta background, centred with margin, one subject only, comic book lineart style, crisp sharp black outlines, fantasy RPG rulebook illustration, not a painting, not concept art, not a 3D render, no blur, no glow, no fog, no text, letters or logos, no particles, no rolled ends, no seal, no ribbon
+
+Ingest: `python3 scripts/ingest_generated_sprite.py <raw.png> scroll-parchment --pt 120 --margin 2` → 120×86 pt.
