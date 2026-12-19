@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "crest-banner.png",
+      "filename": "crest-hand-thumb.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "crest-banner@2x.png",
+      "filename": "crest-hand-thumb@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "crest-banner@3x.png",
+      "filename": "crest-hand-thumb@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

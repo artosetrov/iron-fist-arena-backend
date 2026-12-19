@@ -18,7 +18,9 @@ Players launch as guest; upgrade to a persisted account via Email / Google / App
     (2026-10-16: `SplashView` is gone. The system launch screen is plain `launch-background` ink — Info.plist
     `UILaunchScreen.UIColorName` — and the title screen plays the intro: art up from the dark, the layered
     `HexboundCrest` assembles (plate, chains, bony hands, gem, wordmark struck with a code-drawn forge glow,
-    banner; layers in `Assets.xcassets/Crest`, prompts in `docs/08_prompts/CREST_LAYERS_PROMPTS.md`), and a
+    the motto ribbon; layers in `Assets.xcassets/Crest`, prompts in `docs/08_prompts/CREST_LAYERS_PROMPTS.md`)
+    and then stays alive (2026-12-19: the ribbon waves, the bony fingers drum, a hero presses out of the slate
+    every 9 s — `HexboundCrestRibbon/Hands/Soul.swift`, `HexboundCrest.metal`), and a
     `TitleBootLoader` stands where the actions will be. `HexboundApp` drives it with the `bootStage`
     environment value — `.openingGate` → `.summoningHero` (session restored, loading the world) → `.ready` — then
     either the actions rise into the loader's place or the screen cross-fades into the game. Minimum 2 s.)
