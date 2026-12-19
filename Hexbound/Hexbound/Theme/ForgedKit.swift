@@ -226,9 +226,23 @@ struct ForgedTag: View {
     var icon: String? = nil
     var ink: Color = DarkFantasyTheme.textSecondary
     var height: CGFloat = 26
+    /// A gem set before the word, in this colour (a look's rarity).
+    var dot: Color? = nil
 
     var body: some View {
         HStack(spacing: 5) {
+            if let dot {
+                Circle()
+                    .fill(RadialGradient(
+                        colors: [DarkFantasyTheme.forgedGlowCore, dot, dot.opacity(0.75)],
+                        center: UnitPoint(x: 0.35, y: 0.3),
+                        startRadius: 0,
+                        endRadius: 6
+                    ))
+                    .frame(width: 10, height: 10)
+                    .overlay(Circle().stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5))
+                    .shadow(color: dot.opacity(0.8), radius: 3)
+            }
             if let icon {
                 Image(decorative: icon)
                     .resizable()
