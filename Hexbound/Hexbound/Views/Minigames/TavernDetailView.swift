@@ -257,6 +257,7 @@ struct TavernDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("TAVERN")
                     .font(DarkFantasyTheme.section)

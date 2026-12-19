@@ -73,6 +73,7 @@ struct CharacterSelectionView: View {
                             appState.logout()
                         }
                     }
+                    .noGlassPlatter()
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button { appState.authPath.append(AppRoute.settings) } label: {
@@ -83,6 +84,7 @@ struct CharacterSelectionView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Settings")
                 }
+                .noGlassPlatter()
             }
             .toolbarBackground(.hidden, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in

@@ -27,6 +27,7 @@ struct ProgressBarsCatalogView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("PROGRESS BARS")
                     .font(DarkFantasyTheme.section)

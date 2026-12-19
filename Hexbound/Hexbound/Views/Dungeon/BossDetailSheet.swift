@@ -114,9 +114,11 @@ struct BossDetailSheet: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton { dismiss() }
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .navigationBarTrailing) {
                 statusPill
             }
+            .noGlassPlatter()
         }
         .onAppear { maybeTriggerReveal() }
     }

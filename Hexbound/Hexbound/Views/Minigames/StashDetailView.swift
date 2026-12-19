@@ -32,6 +32,7 @@ struct StashDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("CHEST")
                     .font(DarkFantasyTheme.section)

@@ -33,6 +33,7 @@ struct FortuneTableDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("FORTUNE'S TABLE")
                     .font(DarkFantasyTheme.section)

@@ -45,6 +45,7 @@ struct SettingsDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("SETTINGS")
                     .font(DarkFantasyTheme.section)

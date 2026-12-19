@@ -83,6 +83,7 @@ struct DungeonMapEditorView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("DUNGEON MAP EDITOR")
                     .font(DarkFantasyTheme.section)
@@ -99,6 +100,7 @@ struct DungeonMapEditorView: View {
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.danger)
             }
+            .noGlassPlatter()
         }
     }
 

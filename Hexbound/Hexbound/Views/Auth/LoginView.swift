@@ -130,6 +130,7 @@ struct LoginView: View {
                     }
                 }
             }
+            .noGlassPlatter()
         }
         .onAppear {
             vm.setup(appState: appState, cache: cache)

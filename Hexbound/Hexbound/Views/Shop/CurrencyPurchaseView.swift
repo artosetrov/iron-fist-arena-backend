@@ -145,6 +145,7 @@ struct CurrencyPurchaseView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("GET CURRENCY")
                     .font(DarkFantasyTheme.title)

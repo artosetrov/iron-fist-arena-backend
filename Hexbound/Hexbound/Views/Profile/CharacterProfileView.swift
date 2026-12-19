@@ -47,6 +47,7 @@ struct CharacterProfileView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text(characterName)
                     .font(DarkFantasyTheme.cardTitle)

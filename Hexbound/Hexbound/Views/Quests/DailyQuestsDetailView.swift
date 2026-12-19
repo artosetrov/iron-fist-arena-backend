@@ -84,6 +84,7 @@ struct DailyQuestsDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("DAILY QUESTS")
                     .font(DarkFantasyTheme.section)

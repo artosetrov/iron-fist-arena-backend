@@ -363,6 +363,7 @@ struct UnavailableRouteView: View {
                     }
                 }
             }
+            .noGlassPlatter()
         }
     }
 }

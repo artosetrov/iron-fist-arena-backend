@@ -43,6 +43,7 @@ struct FortuneWheelDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("FORTUNE WHEEL")
                     .font(DarkFantasyTheme.section)
@@ -51,6 +52,7 @@ struct FortuneWheelDetailView: View {
             ToolbarItem(placement: .navigationBarTrailing) {
                 MinigameGoldPill(gold: vm?.gold ?? appState.currentCharacter?.gold ?? 0)
             }
+            .noGlassPlatter()
         }
         .sheet(isPresented: $showOdds) {
             oddsSheet

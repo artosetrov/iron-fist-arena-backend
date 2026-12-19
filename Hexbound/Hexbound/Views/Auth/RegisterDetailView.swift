@@ -127,6 +127,7 @@ struct RegisterDetailView: View {
                     }
                 }
             }
+            .noGlassPlatter()
         }
         .onAppear { vm.setup(appState: appState) }
     }

@@ -74,6 +74,7 @@ struct DungeonTrailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text(vm?.dungeon?.name.uppercased() ?? "DUNGEON")
                     .font(DarkFantasyTheme.section)
@@ -92,6 +93,7 @@ struct DungeonTrailView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Dungeon info")
             }
+            .noGlassPlatter()
         }
         .sheet(isPresented: $showDungeonInfo) {
             if let dungeon = vm?.dungeon {

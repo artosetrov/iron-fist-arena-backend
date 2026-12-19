@@ -85,6 +85,7 @@ struct BattlePassDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("BATTLE PASS")
                     .font(DarkFantasyTheme.section)
