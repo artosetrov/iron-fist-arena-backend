@@ -554,16 +554,8 @@ struct CharacterSelectionView: View {
             }
             .buttonStyle(.primary)
 
-            if appState.isGuest {
-                Button {
-                    appState.authPath.append(AppRoute.register)
-                } label: {
-                    Text("Or create an account")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                }
-                .buttonStyle(.ghost)
-            }
+            // One way to an account: the guest card at the top (2026-12-19,
+            // Art: "why two create-account buttons").
 
             Spacer()
         }

@@ -217,7 +217,15 @@ final class UpgradeGuestViewModel {
     var password = ""
     var isLoading = false
     var errorMessage: String?
+    /// What happens once the account exists. Default: back out of Settings
+    /// (`mainPath`). The auth screen's sign-up passes its own (pop `authPath`).
+    var onSuccess: ((AppState) -> Void)?
     private var appleSignInHelper: AppleSignInHelper?
+
+    private func finish(_ appState: AppState) {
+        if let onSuccess { onSuccess(appState); return }
+        if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+    }
 
     var isValid: Bool {
         !email.isEmpty && email.contains("@") && password.count >= 6 && !username.isEmpty
@@ -251,11 +259,7 @@ final class UpgradeGuestViewModel {
             // Persist it: after a relaunch the account must not come back as a guest.
             KeychainManager.shared.saveIsGuest(false)
             appState.showToast("Account created!", subtitle: "Your progress is now saved forever", type: .reward)
-
-            // Pop back to settings
-            if !appState.mainPath.isEmpty {
-                appState.mainPath.removeLast()
-            }
+            finish(appState)
         } catch let error as APIError {
             errorMessage = error.userMessage
         } catch {
@@ -362,11 +366,7 @@ final class UpgradeGuestViewModel {
                 subtitle: "Your progress is now saved forever",
                 type: .reward
             )
-
-            // Pop back to settings
-            if !appState.mainPath.isEmpty {
-                appState.mainPath.removeLast()
-            }
+            finish(appState)
         } catch let error as APIError {
             errorMessage = error.userMessage
         } catch {
