@@ -147,7 +147,10 @@ final class BossArtPacks {
     /// Requests are held for the whole session: the system may purge a
     /// pack's files once its request is released.
     @ObservationIgnored private var held: [String: NSBundleResourceRequest] = [:]
-    @ObservationIgnored private var inFlight: Set<String> = []
+    /// Requests the system is still loading, by tag. The completion handler
+    /// looks its request up here instead of capturing it: the request type is
+    /// not Sendable.
+    @ObservationIgnored private var inFlight: [String: NSBundleResourceRequest] = [:]
     @ObservationIgnored private var lastAttempt: [String: Date] = [:]
 
     private struct Pack {
@@ -237,18 +240,17 @@ final class BossArtPacks {
     }
 
     private func request(_ tag: String, urgent: Bool) {
-        guard held[tag] == nil, !inFlight.contains(tag) else { return }
+        guard held[tag] == nil, inFlight[tag] == nil else { return }
         // Offline or out of space: don't retry on every frame.
         if let last = lastAttempt[tag], Date().timeIntervalSince(last) < 30 { return }
         lastAttempt[tag] = Date()
-        inFlight.insert(tag)
 
         let request = NSBundleResourceRequest(tags: [tag])
         request.loadingPriority = urgent ? NSBundleResourceRequestLoadingPriorityUrgent : 0.5
+        inFlight[tag] = request
         request.beginAccessingResources { [weak self] error in
             Task { @MainActor in
-                guard let self else { return }
-                self.inFlight.remove(tag)
+                guard let self, let request = self.inFlight.removeValue(forKey: tag) else { return }
                 guard error == nil else {
                     #if DEBUG
                     print("[BossArtPacks] \(tag) failed: \(error?.localizedDescription ?? "")")
