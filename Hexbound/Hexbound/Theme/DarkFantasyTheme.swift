@@ -372,6 +372,13 @@ enum DarkFantasyTheme {
     static let scrollQuickInk = Color(hex: 0xE9CF8A)           // quick replies on smoke plates
     static let scrollDuelInk = Color(hex: 0xFFB070)            // "… calls you to a duel"
     static let scrollDuelGlow = Color(hex: 0xFF7828)           // the light around that card
+    // The armory (hero STATUS, 2026-12-19)
+    static let statSectionInk = Color(hex: 0xE9CF8A)          // OFFENSIVE / ARENA on the section tag
+    static let statNameInk = Color(hex: 0xE9CF8A)             // STRENGTH on a stat plate
+    static let statEffectInk = Color(hex: 0xB9B2A3)           // "Damage 100"
+    static let statWinInk = Color(hex: 0x7FD17F)
+    static let statLossInk = Color(hex: 0xFF8A73)
+    static let statTierInk = Color(hex: 0xD3DAE2)              // SILVER I beside the crest
 
     // MARK: - Notifications (the ribbon, the wallet's answers; 2026-12-18)
 
@@ -780,6 +787,15 @@ enum DarkFantasyTheme {
     static let scrollThreadName = Font.custom("Oswald-Regular", size: 26)
     static let scrollTime = Font.custom("Oswald-Regular", size: 16)
     static let scrollDuelTitle = Font.custom("Oswald-Regular", size: 20)
+    // The armory (hero STATUS, 2026-12-19)
+    static let statPlateName = Font.custom("Oswald-Regular", size: 19)
+    static let statPlateTotal = Font.custom("Oswald-Regular", size: 38)
+    static let statPlateEffect = Font.custom("Oswald-Regular", size: 17)
+    static let statArenaTier = Font.custom("Oswald-Regular", size: 20)
+    static let statArenaRating = Font.custom("Oswald-Regular", size: 52)
+    static let statPlaqueValue = Font.custom("Oswald-Regular", size: 21)
+    static let statLedgerValue = Font.custom("Oswald-Regular", size: 20)
+    static let statBonusTag = Font.custom("Oswald-Regular", size: 17)
     // Notifications (2026-12-18): a ribbon's line, "+75" beside the wallet, "NEED 320 MORE" under it
     static let heraldTitle = Font.custom("Oswald-Regular", size: 16)
     static let heraldTag = Font.custom("Oswald-Regular", size: 18)
