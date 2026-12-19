@@ -108,7 +108,7 @@ struct HeroDetailView: View {
                         .resizable()
                         .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.forgedIcon(.round))
                 .accessibilityLabel("Settings")
             }
         }

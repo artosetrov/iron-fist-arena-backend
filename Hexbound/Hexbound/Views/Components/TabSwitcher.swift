@@ -133,19 +133,19 @@ struct TabSwitcher: View {
         }
     }
 
+    /// The kit's red stud (`fk-stud`) with the count on it (2026-12-19, the Hero board).
+    /// Two digits and more stretch it sideways a little.
     private func pointsBadge(_ count: Int) -> some View {
         Text(badgeStyle == .points ? "+\(count)" : (count > 99 ? "99+" : "\(count)"))
             .font(DarkFantasyTheme.body.weight(.semibold))
-            .foregroundStyle(DarkFantasyTheme.textOnGold)
-            .padding(.horizontal, LayoutConstants.spaceXS)
-            .padding(.vertical, LayoutConstants.space2XS)
-            .background(Capsule().fill(DarkFantasyTheme.goldBright))
-            .overlay(
-                Capsule().stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5)
-            )
+            .foregroundStyle(DarkFantasyTheme.badgeStudInk)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 0, y: 1)
+            .padding(.horizontal, 6)
+            .frame(minWidth: 28, minHeight: 28)
+            .background(Image(decorative: "fk-stud").resizable())
             .shadow(
-                color: DarkFantasyTheme.goldBright.opacity(badgePulse ? 0.8 : 0.2),
-                radius: badgePulse ? 10 : 4
+                color: DarkFantasyTheme.danger.opacity(badgePulse ? 0.7 : 0.15),
+                radius: badgePulse ? 8 : 3
             )
     }
 }
