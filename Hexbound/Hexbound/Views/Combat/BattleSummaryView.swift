@@ -200,6 +200,7 @@ private struct CollapsibleRoundBlock: View {
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(netDamageColor)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                 .font(DarkFantasyTheme.badge)

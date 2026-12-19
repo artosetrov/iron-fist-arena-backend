@@ -138,6 +138,7 @@ extension ItemDetailSheet {
                 .tracking(2.5)
                 .foregroundStyle(tint)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(item.itemName.uppercased())
                 .font(item.itemName.count > 18 ? DarkFantasyTheme.itemCardNameLong : DarkFantasyTheme.itemCardName)
                 .tracking(0.6)
@@ -335,6 +336,7 @@ extension ItemDetailSheet {
                 .tracking(1)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Spacer(minLength: LayoutConstants.spaceXS)
             Text(entry.value.map { "\($0)" } ?? "—")
                 .strikethrough(struck)
@@ -465,6 +467,7 @@ extension ItemDetailSheet {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 } else {
                     Text("Empty slot")
                         .font(DarkFantasyTheme.body)
@@ -503,6 +506,7 @@ extension ItemDetailSheet {
             .tracking(1.5)
             .foregroundStyle(color)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
     }
 
     var panelDivider: some View {

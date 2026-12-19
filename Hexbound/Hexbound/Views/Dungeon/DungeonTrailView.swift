@@ -537,6 +537,7 @@ private struct TrailBossNode: View {
                 Text(boss.name.uppercased())
                     .foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .font(isCurrent ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.buttonLabelCompact)
             .padding(.horizontal, LayoutConstants.spaceMS)

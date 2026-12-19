@@ -204,12 +204,14 @@ struct LeaderboardRowView: View {
                             .font(DarkFantasyTheme.ladderNameFont)
                             .foregroundStyle(DarkFantasyTheme.ladderName)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         if isSelf { LadderYouTag() }
                     }
                     Text(subline)
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderSub)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
                 Spacer(minLength: 4)
@@ -220,6 +222,7 @@ struct LeaderboardRowView: View {
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .monospacedDigit()
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(minWidth: 46, alignment: .trailing)
             }
             .padding(.horizontal, 14)

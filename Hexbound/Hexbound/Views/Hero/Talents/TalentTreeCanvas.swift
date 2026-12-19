@@ -78,6 +78,7 @@ struct TalentTreeCanvas: View {
                     .tracking(0.8)
                     .foregroundStyle(lane.style.color)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .fixedSize()
                     .shadow(color: .black, radius: 2, y: 1)
                     .shadow(color: .black.opacity(0.9), radius: 6)

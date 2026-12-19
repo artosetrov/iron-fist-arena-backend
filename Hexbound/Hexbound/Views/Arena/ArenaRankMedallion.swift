@@ -37,6 +37,7 @@ struct ArenaRankMedallion: View {
                             .foregroundStyle(DarkFantasyTheme.textPrimary)
                             .monospacedDigit()
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         rankLine
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -96,6 +97,7 @@ struct ArenaRankMedallion: View {
                 .tracking(1.5)
                 .foregroundStyle(rank.color)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             if let progress {
                 Text("· \(progress.ratingToNext) to \(nextShortLabel(progress))")
                     .font(DarkFantasyTheme.body)

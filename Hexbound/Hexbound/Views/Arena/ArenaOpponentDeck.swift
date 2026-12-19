@@ -323,15 +323,16 @@ struct ArenaVersusPanel: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceMD)
+        .padding(.horizontal, LayoutConstants.spaceMD + 4)
+        .padding(.vertical, LayoutConstants.spaceMD + 4)
         .overlay(alignment: .topTrailing) {
             Button(action: onClose) {
                 Image(systemName: "xmark")
             }
             .buttonStyle(.closeButton)
             .accessibilityLabel("Close comparison")
-            .offset(x: 6, y: -6)
+            // Inside the panel's corner, not hanging off it.
+            .padding(LayoutConstants.spaceSM)
         }
         .forgedPanel(glow: difficulty.color.opacity(0.22))
     }

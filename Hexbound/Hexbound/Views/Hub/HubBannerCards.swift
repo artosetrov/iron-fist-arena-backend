@@ -168,6 +168,7 @@ struct BattleInviteBanner: View {
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     HStack(spacing: LayoutConstants.spaceSM) {
                         Text("Lv.\(challenge.challenger.level)")
@@ -460,6 +461,7 @@ struct QuestRewardWidget: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 rewardRow(gold: quest.rewardGold, xp: quest.rewardXp, gems: quest.rewardGems)
             }

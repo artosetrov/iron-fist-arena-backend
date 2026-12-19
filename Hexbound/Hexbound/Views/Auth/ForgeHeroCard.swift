@@ -226,6 +226,7 @@ struct ForgeHeroCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
+        .padding(.horizontal, LayoutConstants.spaceMS)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ForgedPanel(small: true))
     }

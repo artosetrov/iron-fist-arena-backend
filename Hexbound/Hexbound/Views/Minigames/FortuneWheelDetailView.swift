@@ -249,6 +249,7 @@ struct FortuneWheelDetailView: View {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.info)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
         }

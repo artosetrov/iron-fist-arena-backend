@@ -545,7 +545,7 @@ extension GuildHallDetailView {
             }
         }
         .padding(.vertical, 18)
-        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.horizontal, LayoutConstants.screenPadding + 4)
         .frame(maxWidth: .infinity)
         .forgedPanel(glow: DarkFantasyTheme.scrollDuelGlow.opacity(0.35))
         .padding(.horizontal, LayoutConstants.spaceMS)

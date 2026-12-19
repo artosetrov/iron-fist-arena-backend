@@ -501,6 +501,7 @@ struct DungeonInfoSheet: View {
                     .foregroundStyle(themeColor)
                     .tracking(2)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: true, vertical: false)
                 diamondMotif
             }

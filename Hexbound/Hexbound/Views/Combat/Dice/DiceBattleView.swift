@@ -744,6 +744,7 @@ struct DiceBattleView: View {
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     if let level = profile?.level {
                         Text("· Lv \(level)")
                             .font(DarkFantasyTheme.body)

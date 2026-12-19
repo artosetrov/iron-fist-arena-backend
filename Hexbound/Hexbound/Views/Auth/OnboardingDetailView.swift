@@ -413,7 +413,7 @@ struct ForgeChoiceTile: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
-            .padding(.horizontal, LayoutConstants.space2XS)
+            .padding(.horizontal, LayoutConstants.spaceMS)
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .forgedPanel(small: true, glow: isSelected ? accent.opacity(0.55) : .clear)

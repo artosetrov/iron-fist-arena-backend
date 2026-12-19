@@ -42,6 +42,7 @@ struct WalletCounter: View {
                 .foregroundStyle(refused ? DarkFantasyTheme.itemSlotPriceShort : color)
                 .monospacedDigit()
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .contentTransition(.numericText(value: Double(shown)))
                 .animation(.easeOut(duration: MotionConstants.walletRoll), value: shown)
                 .animation(.easeOut(duration: MotionConstants.fast), value: refused)

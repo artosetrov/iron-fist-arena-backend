@@ -112,6 +112,7 @@ struct InboxRowView: View {
                             message.isRead
                                 ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     Spacer(minLength: LayoutConstants.spaceXS)
 
@@ -125,6 +126,7 @@ struct InboxRowView: View {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     Text("·")
                         .font(DarkFantasyTheme.body)
@@ -135,6 +137,7 @@ struct InboxRowView: View {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .layoutPriority(1)
 
                     Spacer(minLength: LayoutConstants.spaceXS)
@@ -751,6 +754,7 @@ struct InboxRowView: View {
                                 .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
                             Text("Write to \(battle.opponentName)")
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
                         .frame(maxWidth: .infinity)
                     }

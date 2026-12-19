@@ -33,11 +33,13 @@ struct BPRewardNodeView: View {
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             } else {
                 Text(reward.rewardName)
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
             // Status

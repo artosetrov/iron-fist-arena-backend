@@ -56,6 +56,7 @@ struct OpponentCardView: View {
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     HStack(spacing: LayoutConstants.spaceXS) {
                         Text("Lv.\(opponent.level)")

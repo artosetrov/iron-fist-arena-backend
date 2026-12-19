@@ -93,6 +93,7 @@ struct WidgetPill: View {
                 .font(DarkFantasyTheme.body.weight(.semibold))
                 .foregroundStyle(textColor)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             // Count badge (right-aligned)
             if let count = count {

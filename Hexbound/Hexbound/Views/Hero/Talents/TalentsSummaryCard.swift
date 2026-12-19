@@ -43,48 +43,25 @@ struct TalentsSummaryCard: View {
 
             Spacer(minLength: 0)
 
-            Button(action: onBuild) {
-                Text("BUILD")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2)
-                    .foregroundStyle(DarkFantasyTheme.talentLabelLit)
-                    .padding(.horizontal, LayoutConstants.spaceMD)
-                    .frame(height: 44)
-                    .background(hudButtonBackground)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Your build")
+            Button("BUILD", action: onBuild)
+                .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
+                .accessibilityLabel("Your build")
 
             Button(action: onHelp) {
                 Text("?")
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.talentLabelLit)
-                    .frame(width: 44, height: 44)
-                    .background(hudButtonBackground)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.forgedIcon(.iron, size: 44))
             .accessibilityLabel("How talents work")
         }
-        .padding(.leading, LayoutConstants.spaceMD + 2)
-        .padding(.trailing, LayoutConstants.spaceMS)
-        .frame(height: 64)
-        .background(
-            LinearGradient(
-                colors: [DarkFantasyTheme.talentPanelTop.opacity(0.97), DarkFantasyTheme.talentPanelBottom.opacity(0.95)],
-                startPoint: .top, endPoint: .bottom
-            )
-        )
-        .overlay(alignment: .top) { Rectangle().fill(DarkFantasyTheme.talentBlockEdge).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(DarkFantasyTheme.talentBlockEdge).frame(height: 1) }
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 10, y: 8)
-    }
-
-    private var hudButtonBackground: some View {
-        RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-            .fill(DarkFantasyTheme.talentBlockFill.opacity(0.6))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                    .strokeBorder(DarkFantasyTheme.talentPanelEdge.opacity(0.7), lineWidth: 1)
-            )
+        // On the kit's forged panel, inside the screen margins: the strip used
+        // to run edge to edge on a flat gradient (2026-12-19 polish pass).
+        .padding(.leading, LayoutConstants.spaceLG)
+        .padding(.trailing, LayoutConstants.spaceMD)
+        .frame(height: 76)
+        .forgedPanel(small: true)
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.vertical, LayoutConstants.spaceXS)
     }
 }

@@ -256,6 +256,7 @@ private struct GemAmountLabel: View {
                 .foregroundStyle(accent)
                 .monospacedDigit()
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text("GEMS")
                 .font(DarkFantasyTheme.body)
                 .tracking(2)
@@ -396,6 +397,7 @@ struct PremiumUnlockCard: View {
             Button(action: onOpen) {
                 Text(ctaTitle)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
                     .frame(height: LayoutConstants.buttonHeightLG)
             }
@@ -510,6 +512,7 @@ struct PriceButtonLabel: View {
             }
         }
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity)
     }
 }
@@ -532,6 +535,7 @@ struct PackageRewardRow: View {
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(reward.label)

@@ -171,6 +171,7 @@ struct HeroCardFace: View {
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.classColor(for: characterClass))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
         .subtleShadow()

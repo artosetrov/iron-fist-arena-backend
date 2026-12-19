@@ -155,6 +155,7 @@ extension GuildHallDetailView {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Text("Lv.\(request.level)")
@@ -235,6 +236,7 @@ extension GuildHallDetailView {
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textPrimary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
 
                         Text("Pending...")
                             .font(DarkFantasyTheme.body)
@@ -341,11 +343,13 @@ extension GuildHallDetailView {
                             .font(DarkFantasyTheme.body.weight(.semibold))
                             .foregroundStyle(DarkFantasyTheme.textPrimary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
 
                         Text("Lv.\(warrior.level) · \(warrior.lastFight)")
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
 
                     Spacer(minLength: 0)

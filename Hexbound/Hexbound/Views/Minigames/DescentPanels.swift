@@ -262,6 +262,7 @@ struct DescentCardTitle: View {
             .tracking(tracking)
             .foregroundStyle(style)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .fixedSize()
     }
 
@@ -765,6 +766,7 @@ struct DescentDiceTray: View {
                 .tracking(1.5)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             HStack(spacing: LayoutConstants.spaceXS) {
                 die(.attack, zone: attack, ringed: blocked, mine: yours)
                     .opacity(attackSpent && !rolling ? 0.4 : 1)
@@ -907,6 +909,7 @@ struct DescentItemsList: View {
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DescentStyle.rarityColor(item.rarity))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         Spacer(minLength: 0)
                         Text(item.isShard ? "×\(item.amount)" : item.rarity.uppercased())
                             .font(DarkFantasyTheme.buttonLabelCompact)

@@ -186,12 +186,14 @@ struct CurrencyDisplay: View {
                         font: size.font
                     )
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 } else {
                     Text("\(value)")
                         .font(size.font)
                         .foregroundStyle(color)
                         .monospacedDigit()
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
             .accessibilityLabel("\(label): \(value)")

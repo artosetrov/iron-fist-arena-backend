@@ -396,6 +396,7 @@ struct RewardCardStars: View {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(star.earned ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textTertiaryAA)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .fixedSize()
                 }
                 .opacity(index < revealed ? 1 : 0)

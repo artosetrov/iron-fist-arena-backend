@@ -182,6 +182,7 @@ struct HeraldRibbonView: View {
             .tracking(0.8)
             .foregroundStyle(DarkFantasyTheme.heraldInk)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
     }
 
     // MARK: - Action
