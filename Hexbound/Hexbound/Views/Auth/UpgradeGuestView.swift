@@ -31,62 +31,19 @@ struct UpgradeGuestView: View {
                     }
                     .padding(.top, LayoutConstants.spaceLG)
 
-                    // OAuth buttons — Apple & Google
-                    VStack(spacing: LayoutConstants.spaceMD) {
-                        // Apple Sign In — programmatic
-                        Button {
+                    // Apple & Google — brand-standard (SocialSignInButtons.swift)
+                    SocialSignInButtons(
+                        purpose: .continue,
+                        onApple: {
                             SFXManager.shared.play(.uiTap)
                             vm.triggerAppleSignIn(appState: appState)
-                        } label: {
-                            HStack(spacing: LayoutConstants.spaceSM) {
-                                Image(systemName: "apple.logo")
-                                    .font(DarkFantasyTheme.section.weight(.medium))
-                                Text("CONTINUE WITH APPLE")
-                                    .font(DarkFantasyTheme.body)
-                            }
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: LayoutConstants.buttonHeightLG)
-                            .background(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .fill(DarkFantasyTheme.bgSecondary)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius))
-                        }
-                        .disabled(vm.isLoading)
-                        .accessibilityLabel("Continue with Apple")
-
-                        // Google Sign In
-                        Button {
+                        },
+                        onGoogle: {
                             SFXManager.shared.play(.uiTap)
                             Task { await vm.handleGoogleSignIn(appState: appState) }
-                        } label: {
-                            HStack(spacing: LayoutConstants.spaceSM) {
-                                Text("G")
-                                    .font(DarkFantasyTheme.googleLogo)
-                                Text("CONTINUE WITH GOOGLE")
-                                    .font(DarkFantasyTheme.body)
-                            }
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: LayoutConstants.buttonHeightLG)
-                            .background(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .fill(DarkFantasyTheme.bgSecondary)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                            )
                         }
-                        .buttonStyle(.plain)
-                        .disabled(vm.isLoading)
-                        .accessibilityLabel("Continue with Google")
-                    }
+                    )
+                    .disabled(vm.isLoading)
                     .padding(.horizontal, LayoutConstants.screenPadding)
 
                     // Divider — "OR"
