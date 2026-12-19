@@ -1,3 +1,4 @@
+import { shownHall } from '@/lib/game/hero-halls'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -69,6 +70,7 @@ export async function GET(req: NextRequest) {
       magicResist: true,
       gender: true,
       avatar: true,
+      heroHall: true,
       gearScore: true,
       str: true,
       agi: true,
@@ -153,6 +155,8 @@ export async function GET(req: NextRequest) {
     const sorted = candidates
       .map((opp) => ({
         ...opp,
+        // The room his card stands in (by level, or the one he wears).
+        heroHall: shownHall(opp.heroHall, opp.level),
         ratingDiff: Math.abs((opp.pvpRating ?? 1000) - playerRating),
         levelDiff: Math.abs(opp.level - character.level),
         gearDiff: Math.abs((opp.gearScore ?? 0) - playerGearScore),

@@ -95,7 +95,7 @@ export async function GET(req: NextRequest) {
         where: { id: characterId },
         select: {
           id: true, userId: true, characterName: true, class: true, origin: true,
-          gender: true, avatar: true, portraitFrame: true, level: true,
+          gender: true, avatar: true, portraitFrame: true, heroHall: true, level: true,
           str: true, agi: true, vit: true, end: true, int: true, wis: true, luk: true, cha: true,
           statPointsAvailable: true, passivePointsAvailable: true, currentXp: true,
           currentStamina: true, maxStamina: true, lastStaminaUpdate: true,

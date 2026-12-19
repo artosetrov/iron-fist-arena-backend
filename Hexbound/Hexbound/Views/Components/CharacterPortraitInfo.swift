@@ -28,7 +28,7 @@ struct CharacterPortraitXPInfo: View {
 
             Text("XP \(experience) / \(xpNeeded)")
                 .font(DarkFantasyTheme.caption)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }

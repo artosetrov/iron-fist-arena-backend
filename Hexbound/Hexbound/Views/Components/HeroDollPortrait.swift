@@ -39,6 +39,9 @@ struct HeroDollPortrait<Info: View>: View {
                 standsInFrame: true
             )
             .frame(width: windowW, height: windowH)
+            // The class's own backdrop behind the figure (Art, 2026-12-19: the
+            // hall is the room around the card; the window keeps the class).
+            .background(HeroCardMat(characterClass: characterClass, size: tile))
             .overlay {
                 // Low HP: the window reddens (the frame's glow pulses below).
                 if isLowHp {
@@ -62,32 +65,44 @@ struct HeroDollPortrait<Info: View>: View {
             HeroNameRibbon(text: name, width: min(size.width, windowW + 44))
                 .padding(.top, -LayoutConstants.heroFrameRibbonOverlap)
 
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Text(characterClass.displayName.uppercased())
-                    .font(DarkFantasyTheme.heroRibbonName)
-                    .tracking(1.5)
-                    .foregroundStyle(DarkFantasyTheme.classColor(for: characterClass))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                if let prestige, prestige > 0 {
-                    Text("P\(prestige)")
-                        .font(DarkFantasyTheme.caption.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.cyan)
-                        .padding(.horizontal, LayoutConstants.spaceXS)
-                        .padding(.vertical, LayoutConstants.space2XS)
-                        .background(
-                            Capsule()
-                                .fill(DarkFantasyTheme.cyan.opacity(0.15))
-                                .overlay(Capsule().stroke(DarkFantasyTheme.cyan.opacity(0.3), lineWidth: 1))
-                        )
-                        .accessibilityLabel(Text("Prestige \(prestige)"))
+            // Class and info sit on a soft dark plaque: the hero's hall shows
+            // behind the card, and the words must read on any room
+            // (Art, 2026-12-19: "проверь чтобы вся инфа читалась").
+            VStack(spacing: LayoutConstants.space2XS) {
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Text(characterClass.displayName.uppercased())
+                        .font(DarkFantasyTheme.heroRibbonName)
+                        .tracking(1.5)
+                        .foregroundStyle(DarkFantasyTheme.classColor(for: characterClass))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    if let prestige, prestige > 0 {
+                        Text("P\(prestige)")
+                            .font(DarkFantasyTheme.caption.weight(.semibold))
+                            .foregroundStyle(DarkFantasyTheme.cyan)
+                            .padding(.horizontal, LayoutConstants.spaceXS)
+                            .padding(.vertical, LayoutConstants.space2XS)
+                            .background(
+                                Capsule()
+                                    .fill(DarkFantasyTheme.cyan.opacity(0.15))
+                                    .overlay(Capsule().stroke(DarkFantasyTheme.cyan.opacity(0.3), lineWidth: 1))
+                            )
+                            .accessibilityLabel(Text("Prestige \(prestige)"))
+                    }
                 }
-            }
-            .padding(.top, LayoutConstants.space2XS)
 
-            info()
-                .padding(.top, LayoutConstants.space2XS)
-                .padding(.horizontal, LayoutConstants.spaceXS)
+                info()
+                    .padding(.horizontal, LayoutConstants.spaceXS)
+            }
+            .padding(.vertical, LayoutConstants.space2XS)
+            .padding(.horizontal, LayoutConstants.spaceXS)
+            .background(
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                    .fill(DarkFantasyTheme.bgAbyss.opacity(0.62))
+                    .blur(radius: 5)
+            )
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 1.5, y: 1)
+            .padding(.top, LayoutConstants.space2XS)
         }
         .frame(width: size.width, height: size.height, alignment: .top)
         .contentShape(Rectangle())
