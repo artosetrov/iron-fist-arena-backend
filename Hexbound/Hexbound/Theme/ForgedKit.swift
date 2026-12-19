@@ -215,6 +215,46 @@ extension View {
     }
 }
 
+// MARK: - Tag
+
+/// A word on the iron count tab (`slot-tab-count`), with a painted icon before
+/// it if there is one: status lines (REQUEST SENT, 3 – 1, TODAY). Kit v2
+/// (2026-12-19): tags replace the tinted capsules. The tab's ends keep their
+/// shape, the middle stretches with the word.
+struct ForgedTag: View {
+    let text: String
+    var icon: String? = nil
+    var ink: Color = DarkFantasyTheme.textSecondary
+    var height: CGFloat = 26
+
+    var body: some View {
+        HStack(spacing: 5) {
+            if let icon {
+                Image(decorative: icon)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 18, height: 18)
+            }
+            Text(text)
+                .font(DarkFantasyTheme.itemSlotTab)
+                .tracking(1)
+                .foregroundStyle(ink)
+                .lineLimit(1)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: height)
+        .background {
+            Image(decorative: "slot-tab-count")
+                .resizable(capInsets: EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10), resizingMode: .stretch)
+                .interpolation(.high)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
+        }
+        .fixedSize()
+    }
+}
+
 // MARK: - Divider
 
 /// A forged rail with a gold boss at its middle.

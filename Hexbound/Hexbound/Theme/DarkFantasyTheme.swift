@@ -366,6 +366,12 @@ enum DarkFantasyTheme {
     static let ladderPlace = Color(hex: 0xB9B2A3)             // the place number on a row
     static let ladderYouFill = Color(hex: 0xF2C94C)           // the YOU tag
     static let ladderYouInk = Color(hex: 0x2A1A08)
+    // The raven post (a conversation, 2026-12-19)
+    static let scrollParchmentInk = Color(hex: 0x2B1D0E)      // your words on the parchment
+    static let scrollTimeInk = Color(hex: 0x8A8374)            // the time under a letter
+    static let scrollQuickInk = Color(hex: 0xE9CF8A)           // quick replies on smoke plates
+    static let scrollDuelInk = Color(hex: 0xFFB070)            // "… calls you to a duel"
+    static let scrollDuelGlow = Color(hex: 0xFF7828)           // the light around that card
 
     // MARK: - Notifications (the ribbon, the wallet's answers; 2026-12-18)
 
@@ -770,6 +776,10 @@ enum DarkFantasyTheme {
     static let ladderPodiumValueTop = Font.custom("Oswald-Regular", size: 22)
     static let ladderSealPlace = Font.custom("Oswald-Regular", size: 17)
     static let ladderYouTag = Font.custom("Oswald-Regular", size: 16)
+    // The raven post (a conversation, 2026-12-19)
+    static let scrollThreadName = Font.custom("Oswald-Regular", size: 26)
+    static let scrollTime = Font.custom("Oswald-Regular", size: 16)
+    static let scrollDuelTitle = Font.custom("Oswald-Regular", size: 20)
     // Notifications (2026-12-18): a ribbon's line, "+75" beside the wallet, "NEED 320 MORE" under it
     static let heraldTitle = Font.custom("Oswald-Regular", size: 16)
     static let heraldTag = Font.custom("Oswald-Regular", size: 18)
