@@ -212,23 +212,24 @@ struct ForgeHeroCard: View {
         .padding(.bottom, LayoutConstants.spaceXS)
     }
 
+    /// One line on the kit's smoke plate (2026-12-19, Art: "the text runs out
+    /// of the frames" — two lines in a 46 pt small panel put the label on its rim).
     private func tile(_ tile: ForgeCardTile) -> some View {
-        VStack(spacing: 0) {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(tile.value)
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(tile.color)
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
             Text(tile.label)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .font(DarkFantasyTheme.uiLabel.weight(.semibold))
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ForgedPanel(small: true))
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity)
+        .frame(height: 38)
+        .background(ForgedPlate(family: .smoke))
     }
 
     private var accessibilityText: String {
