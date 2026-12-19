@@ -278,7 +278,7 @@ export async function POST(req: NextRequest) {
       // had — walking out does not heal anyone.
       const earlier = await prisma.pvpMatch.findMany({
         where: { player1Id: attacker.id, dungeonRunId: run.id, opponentType: 'descent', status: 'in_progress' },
-        orderBy: { createdAt: 'desc' },
+        orderBy: { playedAt: 'desc' },
       })
       for (const m of earlier) {
         const snap = m.opponentSnapshot as unknown as { descent_seq?: number } | null
