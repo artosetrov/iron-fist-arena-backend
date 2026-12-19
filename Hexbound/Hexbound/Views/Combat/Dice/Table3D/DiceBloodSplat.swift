@@ -12,6 +12,14 @@
 //  blood, wetter middle) plus a faint wet highlight — into a colour texture
 //  and a grey mask the material uses for opacity.
 //
+//  2026-12-19 (Art: "I see the background of the blood asset … more varied
+//  assets, now it's as if there are only these"): the empty texels of a stain
+//  are cut out (`opacityThreshold`). Before, they were only see-through, and
+//  the wet blood's highlight and the room's reflection still lit the whole
+//  plane — every stain sat in a pale square. And there are more shapes: six big
+//  splats and eight drops, each seed with its own number of blots, satellites
+//  and streaks, placed with a little turn and stretch of their own.
+//
 
 import RealityKit
 import UIKit
@@ -24,8 +32,15 @@ enum DiceBloodSplat {
     }
 
     /// Big splats for the landing under the portrait, small ones for drops.
-    static let big: [Art] = [977, 1954, 2931].compactMap { make(seed: UInt32($0), big: true) }
-    static let drops: [Art] = [2452, 3065, 3678, 4291].compactMap { make(seed: UInt32($0), big: false) }
+    static let big: [Art] = [977, 1954, 2931, 3908, 4885, 5862].compactMap { make(seed: UInt32($0), big: true) }
+    static let drops: [Art] = [2452, 3065, 3678, 4291, 4904, 5517, 6130, 6743]
+        .compactMap { make(seed: UInt32($0), big: false) }
+
+    /// Draws every stain now (the scene calls it while the table loads), so the
+    /// first blow of a fight doesn't stop to paint fourteen textures.
+    static func prewarm() {
+        _ = big.count + drops.count
+    }
 
     static let dropMesh = MeshResource.generateSphere(radius: 1)
     static let stainMesh = MeshResource.generatePlane(width: 1, depth: 1)
@@ -53,25 +68,27 @@ enum DiceBloodSplat {
     private static func blots(seed: UInt32, big: Bool) -> [Blot] {
         var rr = Seeded(state: seed)
         var out: [Blot] = []
+        // Each seed has its own build: a fat pool or a thin one, many satellites or few.
+        let core = big ? 9 + Int(rr.next() * 10) : 3 + Int(rr.next() * 6)
+        let satellites = big ? 14 + Int(rr.next() * 22) : 4 + Int(rr.next() * 12)
+        let streaks = big ? 2 + Int(rr.next() * 6) : Int(rr.next() * 4)
+        let spread = 0.75 + rr.next() * 0.5
         // The pool: overlapping ellipses, pushed a little against the spray.
-        let core = big ? 14 : 6
         for i in 0..<core {
             let a = rr.next() * .pi * 2
-            let d = i == 0 ? 0 : rr.next() * (big ? 34 : 20)
+            let d = i == 0 ? 0 : rr.next() * (big ? 34 : 20) * spread
             let r = (big ? 16 : 14) + rr.next() * (big ? 22 : 16)
             out.append(Blot(x: cos(a) * d * 1.5 - (big ? 18 : 8), y: sin(a) * d * 0.7,
                             rx: r * 1.25, ry: r * (0.65 + rr.next() * 0.25), rot: (rr.next() - 0.5) * 0.6))
         }
         // Satellites thrown forward (+x is the direction of the spray).
-        let satellites = big ? 26 : 10
         for _ in 0..<satellites {
             let a = (rr.next() - 0.5) * .pi * (big ? 1.4 : 1.2)
-            let d = (big ? 62 : 42) + rr.next() * (big ? 56 : 60)
+            let d = ((big ? 62 : 42) + rr.next() * (big ? 56 : 60)) * min(1, spread + 0.1)
             let size = 2 + rr.next() * (big ? 8 : 6)
             out.append(Blot(x: cos(a) * d, y: sin(a) * d, rx: size * (1 + rr.next() * 1.8), ry: size, rot: a))
         }
         // A few long streaks.
-        let streaks = big ? 6 : 2
         for _ in 0..<streaks {
             let a = (rr.next() - 0.5) * 0.9
             let d = 46 + rr.next() * 50
@@ -132,6 +149,9 @@ enum DiceBloodSplat {
         material.roughness = .init(floatLiteral: 0.3)
         material.metallic = .init(floatLiteral: 0)
         material.blending = .transparent(opacity: .init(scale: 1, texture: .init(mask)))
+        // Cut the empty texels out: see-through alone still lets the highlight and
+        // the room's reflection light the whole plane (the pale squares).
+        material.opacityThreshold = 0.5
         return Art(material: material)
     }
 }

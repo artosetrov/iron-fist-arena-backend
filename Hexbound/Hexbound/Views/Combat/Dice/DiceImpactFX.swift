@@ -44,8 +44,14 @@ enum DiceStrikeElement: String, Sendable, CaseIterable {
     var burstAsset: String { "fx-\(rawValue)-burst" }
     /// The burst of a crit.
     var greatAsset: String { "fx-\(rawValue)-great" }
-    /// What stays on the portrait.
-    var markAsset: String { "fx-\(rawValue)-mark" }
+    /// How many painted marks the element has: blood six (Art, 2026-12-19:
+    /// "more varied … now it's as if there are only these"), the rest one.
+    var markVariants: Int { self == .blood ? 6 : 1 }
+
+    /// What stays on the portrait: one of the element's marks.
+    func markAsset(_ variant: Int) -> String {
+        markVariants > 1 ? "fx-\(rawValue)-mark-\(abs(variant) % markVariants + 1)" : "fx-\(rawValue)-mark"
+    }
 
     /// One of the element's six shards.
     func bitAsset(_ index: Int) -> String {
@@ -346,11 +352,14 @@ struct DiceStrikeMarksView: View {
                         .rotationEffect(.degrees(mark.turn))
                         .opacity(0.5)
                 }
-                Image(decorative: mark.element.markAsset)
+                Image(decorative: mark.element.markAsset(mark.variant))
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(width: width * mark.element.markWidth, height: width * mark.element.markWidth)
+                    .frame(width: width * mark.element.markWidth * mark.size,
+                           height: width * mark.element.markWidth * mark.size)
+                    .scaleEffect(x: mark.mirrored ? -1 : 1, y: 1)   // mirroring keeps the drips running down
+                    .rotationEffect(.degrees(mark.tilt))
                     .offset(x: mark.offset.width * width, y: mark.offset.height * width)
                     .opacity(0.9)
                     .transition(.opacity)
