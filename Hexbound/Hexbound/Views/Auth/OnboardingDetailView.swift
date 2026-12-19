@@ -137,21 +137,25 @@ struct OnboardingDetailView: View {
             Spacer()
 
             // Named steps: the player always knows where they are and what's left.
-            HStack(spacing: LayoutConstants.spaceSM) {
-                ForEach(0..<OnboardingViewModel.totalSteps, id: \.self) { i in
-                    VStack(spacing: LayoutConstants.spaceXS) {
-                        Text(Self.stepNames[i])
-                            .font(DarkFantasyTheme.caption.weight(.semibold))
-                            .tracking(1.5)
-                            .foregroundStyle(i == vm.step ? DarkFantasyTheme.goldBright
-                                             : (i < vm.step ? DarkFantasyTheme.gold : DarkFantasyTheme.textTertiary))
-                        Capsule()
-                            .fill(i == vm.step ? DarkFantasyTheme.goldBright
-                                  : (i < vm.step ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle))
-                            .frame(width: i == vm.step ? 34 : 22, height: 3)
-                            .shadow(color: i == vm.step ? DarkFantasyTheme.goldGlow : .clear, radius: 4)
+            // Three forged studs on an iron rail (2026-12-19, Art: "более кастомно"):
+            // done and current are gold, ahead is iron; the current step's name under it.
+            VStack(spacing: LayoutConstants.space2XS) {
+                HStack(spacing: 0) {
+                    ForEach(0..<OnboardingViewModel.totalSteps, id: \.self) { i in
+                        if i > 0 {
+                            ForgedDivider(showsBoss: false)
+                                .frame(width: 14)
+                                .opacity(i <= vm.step ? 1 : 0.5)
+                        }
+                        stepStud(i)
                     }
                 }
+                Text(Self.stepNames[vm.step])
+                    .font(DarkFantasyTheme.heroRibbonName)
+                    .tracking(2)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+                    .contentTransition(.opacity)
             }
             .animation(MotionConstants.spring, value: vm.step)
             .accessibilityElement()
@@ -161,25 +165,17 @@ struct OnboardingDetailView: View {
 
             // Labeled: a lone die read as "roll name" on step 3 and meant nothing on step 1.
             Button {
-                SFXManager.shared.play(.uiTap)
                 withAnimation(MotionConstants.smooth) { vm.randomizeHero() }
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Image("ui-dice")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+                        .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
                     Text("RANDOM")
-                        .font(DarkFantasyTheme.caption.weight(.semibold))
-                        .tracking(1)
-                        .foregroundStyle(DarkFantasyTheme.gold)
                 }
-                .padding(.horizontal, LayoutConstants.spaceMS)
-                .frame(height: LayoutConstants.touchMin)
-                .background(Capsule().fill(DarkFantasyTheme.bgSecondary.opacity(0.85)))
-                .overlay(Capsule().stroke(DarkFantasyTheme.gold.opacity(0.45), lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
             .accessibilityLabel("Random hero")
         }
     }
@@ -196,12 +192,9 @@ struct OnboardingDetailView: View {
             Image(left ? "ui-arrow-left" : "ui-arrow-right")
                 .resizable()
                 .scaledToFit()
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
-                .background(Circle().fill(DarkFantasyTheme.bgSecondary.opacity(0.85)))
-                .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.4), lineWidth: 1))
+                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.forgedIcon(.round, size: 44))
         .accessibilityLabel(left ? "Previous look" : "Next look")
     }
 
@@ -210,13 +203,32 @@ struct OnboardingDetailView: View {
             Image(asset)
                 .resizable()
                 .scaledToFit()
-                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
-                .background(Circle().fill(DarkFantasyTheme.bgSecondary.opacity(0.85)))
-                .overlay(Circle().stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1))
+                .frame(width: 22, height: 22)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.forgedIcon(.iron, size: 44))
         .accessibilityLabel(label)
+    }
+
+    /// A step on the rail: gold plate when done or current (a check when done),
+    /// iron when ahead.
+    private func stepStud(_ i: Int) -> some View {
+        let done = i < vm.step
+        let current = i == vm.step
+        return ZStack {
+            ForgedIconPlate(kind: done || current ? .gold : .iron)
+            if done {
+                Image(decorative: "herald-mark-check")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+            } else {
+                Text("\(i + 1)")
+                    .font(DarkFantasyTheme.heroRibbonName)
+                    .foregroundStyle(current ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.forgedInkIron)
+            }
+        }
+        .frame(width: 30, height: 30)
+        .opacity(done || current ? 1 : 0.75)
     }
 
     // MARK: - Hero stage
@@ -388,38 +400,35 @@ struct ForgeChoiceTile: View {
 
     var body: some View {
         Button(action: action) {
+            // The kit's small forged panel; the chosen one wears the slot's gold
+            // corners and the accent's light (2026-12-19, Art: "более кастомно").
             VStack(spacing: LayoutConstants.space2XS) {
                 Image(asset)
                     .resizable()
                     .scaledToFit()
                     .frame(width: height * 0.5, height: height * 0.5)
                     .opacity(isSelected ? 1 : 0.7)
+                    .saturation(isSelected ? 1 : 0.6)
                 Text(title)
-                    .font(DarkFantasyTheme.caption.weight(.semibold))
-                    .foregroundStyle(isSelected ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textSecondary)
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .foregroundStyle(isSelected ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.75)
             }
+            .padding(.horizontal, LayoutConstants.space2XS)
             .frame(maxWidth: .infinity)
             .frame(height: height)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .fill(
-                        isSelected
-                        ? AnyShapeStyle(LinearGradient(
-                            colors: [accent.opacity(0.28), DarkFantasyTheme.bgSecondary],
-                            startPoint: .top, endPoint: .bottom))
-                        : AnyShapeStyle(DarkFantasyTheme.bgSecondary)
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .stroke(isSelected ? DarkFantasyTheme.goldBright : DarkFantasyTheme.borderSubtle,
-                            lineWidth: isSelected ? 2 : 1)
-            )
-            .shadow(color: isSelected ? accent.opacity(0.45) : .clear, radius: 9)
+            .forgedPanel(small: true, glow: isSelected ? accent.opacity(0.55) : .clear)
+            .overlay {
+                if isSelected {
+                    GeometryReader { geo in
+                        ItemSlotCorners(side: geo.size.width, height: geo.size.height)
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ItemSlotPressStyle())
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
