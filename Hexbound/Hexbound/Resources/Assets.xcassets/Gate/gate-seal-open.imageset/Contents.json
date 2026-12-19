@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "gate-seal-open.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "gate-seal-open@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "gate-seal-open@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
