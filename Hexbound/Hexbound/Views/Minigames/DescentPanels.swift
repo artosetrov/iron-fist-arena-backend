@@ -775,7 +775,7 @@ struct DescentDiceTray: View {
                     .opacity(0.6)
                 die(.guardDie, zone: guardZone, ringed: blocked, mine: !yours)
             }
-            DiceChipView(chip: rolling ? Chip(text: "…", style: .wait) : chip, compact: true)
+            DiceChipView(chip: rolling ? Chip(text: "…", style: .wait) : chip)
         }
         .frame(maxWidth: .infinity)
     }

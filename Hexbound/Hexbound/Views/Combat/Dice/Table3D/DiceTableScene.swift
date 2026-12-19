@@ -41,7 +41,13 @@ final class DiceTableOverlay {
 }
 
 enum DiceTableLabel: Hashable {
-    case theirGuard, yourStrike, enemyStrike, yourGuard, chipMine, chipTheirs, bossNext
+    /// Under your two dice: the ATTACK and GUARD labels.
+    case yourStrike, yourGuard
+    /// The middle of each lane: its verdict.
+    case chipMine, chipTheirs
+    /// Where the opponent's dice meet the table, nearest you: the lane arrows end there.
+    case theirFront
+    case bossNext
 }
 
 @MainActor
@@ -1024,12 +1030,11 @@ final class DiceTableScene {
         let h = Self.half
         var labels: [DiceTableLabel: CGPoint] = [:]
         func put(_ key: DiceTableLabel, _ w: SIMD3<Float>) { if let s = view.project(w) { labels[key] = s } }
-        put(.theirGuard, [od.x, DiceCube.edge + 0.05, od.z - h - 0.16])
-        put(.enemyStrike, [oa.x, DiceCube.edge + 0.05, oa.z - h - 0.16])
         put(.yourStrike, [pa.x, 0, pa.z + h + 0.2])
         put(.yourGuard, [pd.x, 0, pd.z + h + 0.2])
         put(.chipMine, [pa.x, 0.02, 0])
         put(.chipTheirs, [oa.x, 0.02, 0])
+        put(.theirFront, [od.x, 0, od.z + h])
         put(.bossNext, [oa.x + 0.55, DiceCube.edge + 0.05, oa.z - h - 0.62])
         if let a = view.project([pa.x - h, DiceCube.edge, pa.z]), let b = view.project([pa.x + h, DiceCube.edge, pa.z]) {
             overlay.dieSize = abs(b.x - a.x)
