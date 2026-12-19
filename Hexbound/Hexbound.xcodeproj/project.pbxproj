@@ -214,6 +214,7 @@
 		50BA6A3A30789BC202A01C2A /* StaminaBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4FF07BEAA46D906846F3946 /* StaminaBarView.swift */; };
 		50BDBEB825D56CF4C576F162 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8295F58FEE8531E138102511 /* LoginView.swift */; };
 		50BDBEB825D56CF4C576F163 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8295F58FEE8531E138102512 /* WelcomeView.swift */; };
+		7E97B5AD701BEC1780007F06 /* SocialSignInButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFD8FCF39FBF47A67B2FDDC /* SocialSignInButtons.swift */; };
 		50EE3B465FD846F749B06FBC /* ScreenLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF81E118A6812E0F4273F368 /* ScreenLayout.swift */; };
 		5171B41A35F2E62A243FBCFE /* DailyLoginData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C589255AB5D68E6FCFE847 /* DailyLoginData.swift */; };
 		517BAE0300AC0F8E88D17AE9 /* Opponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 056220C532DB828C69C4C356 /* Opponent.swift */; };
@@ -898,6 +899,7 @@
 		81E2A337BA5EDD13AC2FF2F3 /* HubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubView.swift; sourceTree = "<group>"; };
 		8295F58FEE8531E138102511 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		8295F58FEE8531E138102512 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		0EFD8FCF39FBF47A67B2FDDC /* SocialSignInButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialSignInButtons.swift; sourceTree = "<group>"; };
 		82B3E41C6190D8AE925913E0 /* InlineFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineFeedback.swift; sourceTree = "<group>"; };
 		83a34fb364f863267172b919 /* PortraitStatRings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitStatRings.swift; sourceTree = "<group>"; };
 		851C837AEE3485F0447C5271 /* DailyQuestsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyQuestsViewModel.swift; sourceTree = "<group>"; };
@@ -1531,6 +1533,7 @@
 				A1B2C3D4E5F60718A9B0C1D3 /* ForgeClassPanel.swift */,
 				8295F58FEE8531E138102511 /* LoginView.swift */,
 				8295F58FEE8531E138102512 /* WelcomeView.swift */,
+				0EFD8FCF39FBF47A67B2FDDC /* SocialSignInButtons.swift */,
 				02F525698FF57035C2C32D1B /* LoginViewModel.swift */,
 				C32A0D0D13CFB0AAECC6847C /* HeroForgeOverlayView.swift */,
 				A1B2C3D4E5F60718A9B0C1D7 /* ForgeNamePanel.swift */,
@@ -2848,6 +2851,7 @@
 				50BDBEB825D56CF4C576F162 /* LoginView.swift in Sources */,
 				CD54FB28E7F0F028713D0554 /* AuthView.swift in Sources */,
 				50BDBEB825D56CF4C576F163 /* WelcomeView.swift in Sources */,
+				7E97B5AD701BEC1780007F06 /* SocialSignInButtons.swift in Sources */,
 				99741C9FEC95AB98FE84F48E /* AuthBackground.swift in Sources */,
 				EA6DA3C33DF151344CE8AFB4 /* LoginViewModel.swift in Sources */,
 				34A9736F58B7E41F8EC88EC6 /* LootDetailView.swift in Sources */,

@@ -74,68 +74,18 @@ struct RegisterDetailView: View {
                             .frame(height: 1)
                     }
 
-                    // Social auth row — matching WelcomeView
-                    HStack(spacing: LayoutConstants.spaceMD) {
-                        // Apple
-                        Button {
+                    // Sign up with Apple / Google — brand-standard (SocialSignInButtons.swift)
+                    SocialSignInButtons(
+                        purpose: .signUp,
+                        onApple: {
                             SFXManager.shared.play(.uiTap)
                             vm.triggerAppleSignIn(appState: appState)
-                        } label: {
-                            HStack(spacing: LayoutConstants.spaceSM) {
-                                Image(systemName: "apple.logo")
-                                    .font(DarkFantasyTheme.cardTitle.weight(.medium))
-                                Text("Sign in with Apple")
-                                    .font(DarkFantasyTheme.body)
-                            }
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: LayoutConstants.buttonHeightLG)
-                            .background(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .fill(DarkFantasyTheme.bgSecondary)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius))
+                        },
+                        onGoogle: {
+                            SFXManager.shared.play(.uiTap)
+                            Task { await vm.handleGoogleSignIn(appState: appState) }
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Sign up with Apple")
-
-                        // Google
-                        ZStack {
-                            Button {
-                                SFXManager.shared.play(.uiTap)
-                                Task { await vm.handleGoogleSignIn(appState: appState) }
-                            } label: {
-                                Color.clear
-                            }
-                            .buttonStyle(.plain)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                            HStack(spacing: LayoutConstants.spaceSM) {
-                                Text("G")
-                                    .font(DarkFantasyTheme.googleLogo)
-                                Text("Sign in with Google")
-                                    .font(DarkFantasyTheme.body)
-                            }
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                            .allowsHitTesting(false)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: LayoutConstants.buttonHeightLG)
-                        .background(
-                            RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                .fill(DarkFantasyTheme.bgSecondary)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                        )
-                        .contentShape(Rectangle())
-                        .accessibilityLabel("Sign up with Google")
-                    }
+                    )
 
                     // Back to login
                     Button("Already have an account? LOG IN") {

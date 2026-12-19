@@ -149,7 +149,7 @@ struct WelcomeView: View {
     // MARK: - Actions
 
     private var actions: some View {
-        VStack(spacing: LayoutConstants.spaceLG) {
+        VStack(spacing: LayoutConstants.sectionGap) {
             // PLAY — hero CTA. One tap = in the game.
             Button {
                 SFXManager.shared.play(.uiConfirm)
@@ -178,62 +178,18 @@ struct WelcomeView: View {
             }
             .launchReveal(step: 1, hidden: isBooting)
 
-            // Social auth row — consistent background on both buttons
-            HStack(spacing: LayoutConstants.spaceMD) {
-                // Apple — programmatic sign in via regular Button
-                Button {
+            // Sign in with Apple / Google — brand-standard, not kit plates
+            // (SocialSignInButtons.swift says why).
+            SocialSignInButtons(
+                onApple: {
                     SFXManager.shared.play(.uiTap)
                     vm.triggerAppleSignIn(appState: appState)
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: "apple.logo")
-                            .font(DarkFantasyTheme.section.weight(.medium))
-                        Text("Sign in with Apple")
-                            .font(DarkFantasyTheme.cardTitle.weight(.semibold))
-                    }
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: LayoutConstants.buttonHeightLG)
-                    .background(
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .fill(DarkFantasyTheme.bgSecondary)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Sign in with Apple")
-
-                // Google
-                Button {
+                },
+                onGoogle: {
                     SFXManager.shared.play(.uiTap)
                     Task { await vm.handleGoogleSignIn(appState: appState) }
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Text("G")
-                            .font(DarkFantasyTheme.googleLogo)
-                        Text("Sign in with Google")
-                            .font(DarkFantasyTheme.cardTitle.weight(.semibold))
-                    }
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: LayoutConstants.buttonHeightLG)
-                    .background(
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .fill(DarkFantasyTheme.bgSecondary)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Sign in with Google")
-            }
+            )
             .launchReveal(step: 2, hidden: isBooting)
 
             // Email auth — text links (sign up / log in). No more duplicate social row.
