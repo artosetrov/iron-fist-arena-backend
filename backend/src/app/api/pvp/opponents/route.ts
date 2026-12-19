@@ -2,7 +2,8 @@ import { shownHall } from '@/lib/game/hero-halls'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { shouldFaceBots, generateBotOpponentCard, NPC_FIGHT_THRESHOLD } from '@/lib/game/npc-bots'
+import { shouldFaceBots, generateBotOpponentCard, botClassFor, NPC_FIGHT_THRESHOLD } from '@/lib/game/npc-bots'
+import { pickBotFighters } from '@/lib/game/bot-roster'
 import type { CharacterClassType } from '@/lib/game/combat'
 import { excludeOwnCharacters } from '@/lib/game/pvp-opponent'
 import { getMatchmakingConfig } from '@/lib/game/live-config'
@@ -189,15 +190,21 @@ export async function GET(req: NextRequest) {
       // bot, or the preview HP and win chance lie. Falls back to the plain
       // card if the stats can't be loaded.
       const playerStats = await loadCombatCharacter(characterId).catch(() => null)
-      const bots: Record<string, unknown>[] = []
-      for (let i = 0; i < botsNeeded; i++) {
-        bots.push(generateBotOpponentCard(
+      // A fresh draw from the 80-fighter roster on every call: one face per
+      // card, different origins while there are any left (bot-roster.ts).
+      const playerClass = character.class as CharacterClassType
+      const fighters = pickBotFighters(
+        Array.from({ length: botsNeeded }, (_, i) => botClassFor(playerClass, totalFights + i)),
+      )
+      const bots: Record<string, unknown>[] = fighters.map((fighter, i) =>
+        generateBotOpponentCard(
           character.level,
-          character.class as CharacterClassType,
+          playerClass,
           totalFights + i,
           playerStats ? { playerStats, totalFights } : undefined,
-        ))
-      }
+          fighter,
+        ),
+      )
       // Bots first, then real opponents to fill remaining slots
       opponents = [...bots, ...sorted.slice(0, MAX_OPPONENTS - botsNeeded)]
     }
