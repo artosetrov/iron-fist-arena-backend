@@ -82,6 +82,9 @@ struct HeroCardFace: View {
     /// every side (so no seam shows at the window's edge).
     let window: CGSize
     let bleed: CGFloat
+    /// The hero's hall (`HeroHall` key) stands behind him instead of the class
+    /// mat — the room other players see on his card (Art, 2026-12-19).
+    var hall: String? = nil
 
     private var size: CGSize {
         CGSize(width: window.width + bleed * 2, height: window.height + bleed * 2)
@@ -91,7 +94,16 @@ struct HeroCardFace: View {
         let portrait = window.width * LayoutConstants.heroFacePortraitScale
 
         ZStack(alignment: .bottom) {
-            HeroCardMat(characterClass: characterClass, size: size)
+            if let hall, UIImage(named: HeroHall.asset(hall)) != nil {
+                Image(HeroHall.asset(hall))
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size.width, height: size.height, alignment: .top)
+                    .clipped()
+                    .accessibilityHidden(true)
+            } else {
+                HeroCardMat(characterClass: characterClass, size: size)
+            }
 
             // Light behind the head, darker edges.
             EllipticalGradient(

@@ -10,7 +10,7 @@ enum HeroTab: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .equipment: "GEAR"
+        case .equipment: "HERO"
         case .stats: "STATUS"
         case .talents: "TALENTS"
         case .dice: "DICE"
@@ -352,7 +352,6 @@ struct HeroDetailView: View {
                                     appState.shopInitialTab = slot == "weapon" ? 1 : 2
                                     appState.mainPath.append(AppRoute.shop)
                                 },
-                                backdrop: "bg-hero-hall",
                                 portraitInfo: {
                                     CharacterPortraitXPInfo(
                                         experience: char.experience ?? 0,

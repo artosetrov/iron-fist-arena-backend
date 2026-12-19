@@ -1,3 +1,4 @@
+import { shownHall } from '@/lib/game/hero-halls'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { calculateCurrentHp } from '@/lib/game/hp-regen'
@@ -83,6 +84,8 @@ export async function GET(
       gender: raw.gender,
       avatar: raw.avatar,
       level: raw.level,
+      // The room his card shows (by level, or the one he wears).
+      heroHall: shownHall(raw.heroHall, raw.level),
       prestigeLevel: raw.prestigeLevel,
       // HP
       currentHp: hpResult.hp,

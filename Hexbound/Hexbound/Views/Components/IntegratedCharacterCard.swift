@@ -42,8 +42,8 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
     /// Tap on an empty slot (slot key, e.g. "helmet"). When set, empty slots
     /// show a "+" and lead to the Shop instead of doing nothing.
     var onTapEmptySlot: ((String) -> Void)? = nil
-    /// A painted room the hero stands in (Art, 2026-12-19: "not just a blue
-    /// plate"). Nil keeps the plain card.
+    /// Overrides the room the hero stands in (a try-on). Nil = his own hall
+    /// (`display.heroHallKey`: by level, or the one he wears).
     var backdrop: String? = nil
 
     @ViewBuilder var portraitInfo: () -> PortraitInfo
@@ -84,9 +84,10 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
 
     @ViewBuilder
     private var cardBackground: some View {
-        if let backdrop {
+        let hall = backdrop ?? HeroHall.asset(display.heroHallKey)
+        if UIImage(named: hall) != nil {
             ZStack {
-                Image(backdrop)
+                Image(hall)
                     .resizable()
                     .scaledToFill()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -97,8 +98,8 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 LinearGradient(
                     stops: [
                         .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.1), location: 0.35),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.25), location: 0.7),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.22), location: 0.35),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.38), location: 0.7),
                         .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 1),
                     ],
                     startPoint: .top, endPoint: .bottom

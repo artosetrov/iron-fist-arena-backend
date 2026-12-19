@@ -10,7 +10,8 @@ struct AppearanceEditorDetailView: View {
     @Environment(GameDataCache.self) private var cache
     @State private var vm: AppearanceEditorViewModel?
     @State private var framesVM: PortraitFramesViewModel?
-    /// 0 = LOOKS (skins), 1 = FRAMES (portrait frames).
+    @State private var hallsVM: HeroHallsViewModel?
+    /// 0 = LOOKS (skins), 1 = FRAMES (portrait frames), 2 = HALLS (hero halls).
     @State private var tab = 0
 
     private static let heroSize: CGFloat = 156
@@ -34,11 +35,13 @@ struct AppearanceEditorDetailView: View {
                             .tint(DarkFantasyTheme.gold)
                     } else {
                         VStack(spacing: 0) {
-                            TabSwitcher(tabs: ["LOOKS", "FRAMES"], selectedIndex: $tab)
+                            TabSwitcher(tabs: ["LOOKS", "FRAMES", "HALLS"], selectedIndex: $tab)
                                 .padding(.horizontal, LayoutConstants.screenPadding)
                                 .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
 
-                            if tab == 1, let framesVM {
+                            if tab == 2, let hallsVM {
+                                HeroHallGalleryView(vm: hallsVM)
+                            } else if tab == 1, let framesVM {
                                 PortraitFrameGalleryView(vm: framesVM)
                             } else {
                                 VStack(spacing: LayoutConstants.sectionGap) {
@@ -107,6 +110,9 @@ struct AppearanceEditorDetailView: View {
                 let newVM = AppearanceEditorViewModel(appState: appState, cache: cache)
                 vm = newVM
                 Task { await newVM.fetchSkins() }
+            }
+            if hallsVM == nil {
+                hallsVM = HeroHallsViewModel(appState: appState)
             }
             if framesVM == nil {
                 framesVM = PortraitFramesViewModel(appState: appState)

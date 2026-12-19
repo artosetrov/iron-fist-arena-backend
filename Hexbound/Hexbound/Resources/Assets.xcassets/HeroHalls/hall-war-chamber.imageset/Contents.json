@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "bg-hero-hall.jpg",
+      "filename": "hall-war-chamber.jpg",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "bg-hero-hall@2x.jpg",
+      "filename": "hall-war-chamber@2x.jpg",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "bg-hero-hall@3x.jpg",
+      "filename": "hall-war-chamber@3x.jpg",
       "idiom": "universal",
       "scale": "3x"
     }
