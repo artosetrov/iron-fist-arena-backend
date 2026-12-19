@@ -261,6 +261,9 @@ struct ForgedProgressBar: View {
     /// nil = the painted gold fill. A colour = the grey fill tinted with it
     /// (stamina, a tier's metal).
     var tint: Color? = nil
+    /// A tug of war: the rest of the window is filled too, in this colour (the
+    /// other side's share), instead of showing the bed.
+    var restTint: Color? = nil
 
     var body: some View {
         let clamped = CGFloat(max(0, min(1, fraction)))
@@ -268,6 +271,12 @@ struct ForgedProgressBar: View {
         ZStack {
             Canvas { context, size in
                 ForgedThreePart.tile("fk-bar-bed", aspect: 6, in: Self.window(in: size), context: &context)
+            }
+            if let restTint {
+                Canvas { context, size in
+                    ForgedThreePart.tile("fk-bar-fill-neutral", aspect: 6, in: Self.window(in: size), context: &context)
+                }
+                .colorMultiply(restTint)
             }
             Canvas { context, size in
                 ForgedThreePart.tile(fillName, aspect: 6, in: Self.window(in: size), context: &context)

@@ -593,8 +593,8 @@ struct ArenaDetailView: View {
                 .font(DarkFantasyTheme.iconMedium)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .rotationEffect(.degrees(refreshRotation))
-                .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)
         }
+        .buttonStyle(.forgedIcon(.round))
         .disabled(vm.isRefreshing)
         .accessibilityLabel("Find new opponents")
     }
