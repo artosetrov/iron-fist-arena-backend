@@ -116,6 +116,7 @@ struct StanceSelectorDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("COMBAT STANCE")
                     .font(DarkFantasyTheme.cardTitle)

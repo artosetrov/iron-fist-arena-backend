@@ -52,6 +52,7 @@ struct BlackMarketDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
         }
         .task {
             if vm == nil {

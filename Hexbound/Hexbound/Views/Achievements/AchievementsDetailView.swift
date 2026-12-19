@@ -82,6 +82,7 @@ struct AchievementsDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("ACHIEVEMENTS")
                     .font(DarkFantasyTheme.section)

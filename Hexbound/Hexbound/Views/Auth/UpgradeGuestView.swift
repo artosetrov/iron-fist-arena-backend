@@ -186,6 +186,7 @@ struct UpgradeGuestView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("REGISTER")
                     .font(DarkFantasyTheme.title)

@@ -340,6 +340,42 @@ extension ButtonStyle where Self == ForgedIconButtonStyle {
     }
 }
 
+// MARK: - Back (the painted gold arrow)
+
+/// Back: the painted gold arrow (`ui-back-gold`) on its own, no plate under it
+/// (2026-12-19, Art: the thin arrow on the iron plate was hard to see and the
+/// plate read as a second background). An ink drop and a dark halo lift it off
+/// busy backdrops; pressed it dims and sinks 1 pt. Touch area `touchMin`.
+struct ForgedBackButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 2)
+            .dualShadow(glowColor: DarkFantasyTheme.bgAbyss.opacity(0.55), glowRadius: 6, depth: .text)
+            .opacity(pressed ? 0.8 : 1)
+            .offset(y: pressed ? 1 : 0)
+            .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
+            .contentShape(Rectangle())
+    }
+}
+
+extension ButtonStyle where Self == ForgedBackButtonStyle {
+    /// The painted gold back arrow, no plate.
+    static var forgedBack: ForgedBackButtonStyle { ForgedBackButtonStyle() }
+}
+
+/// The painted gold back arrow at its header size. Use with `.forgedBack`.
+struct ForgedBackArrow: View {
+    var body: some View {
+        Image("ui-back-gold")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 34, height: 30)
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Social Auth Button (Apple / Google sign-in)
 // Not painted: both brands set the look of their own sign-in button.
 

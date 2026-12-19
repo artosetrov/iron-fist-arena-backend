@@ -133,6 +133,7 @@ struct PremiumPurchaseView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     GameGlyph("crown.fill")

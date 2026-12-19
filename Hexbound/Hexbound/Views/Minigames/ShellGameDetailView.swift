@@ -54,6 +54,7 @@ struct ShellGameDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("SHELL GAME")
                     .font(DarkFantasyTheme.section)
@@ -62,6 +63,7 @@ struct ShellGameDetailView: View {
             ToolbarItem(placement: .navigationBarTrailing) {
                 MinigameGoldPill(gold: vm?.gold ?? appState.currentCharacter?.gold ?? 0)
             }
+            .noGlassPlatter()
         }
         .sheet(isPresented: $showRules) {
             MinigameInfoSheet(

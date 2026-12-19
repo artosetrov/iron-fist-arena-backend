@@ -25,7 +25,8 @@ struct AppearanceEditorDetailView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            // The wardrobe with its tall mirror (2026-12-19).
+            ScreenBackdrop(image: "bg-wardrobe")
 
             if let vm {
                 Group {
@@ -69,6 +70,7 @@ struct AppearanceEditorDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("APPEARANCE")
                     .font(DarkFantasyTheme.section)
@@ -87,6 +89,7 @@ struct AppearanceEditorDetailView: View {
                 }
                 .accessibilityLabel("Switch hero")
             }
+            .noGlassPlatter()
         }
         .sheet(
             isPresented: Binding(

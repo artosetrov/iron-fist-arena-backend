@@ -26,6 +26,7 @@ struct ScreenCatalogView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("SCREEN CATALOG")
                     .font(DarkFantasyTheme.section)

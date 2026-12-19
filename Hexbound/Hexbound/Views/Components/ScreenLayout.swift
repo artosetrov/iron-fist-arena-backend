@@ -19,13 +19,10 @@ struct HubLogoButton: View {
                 dismiss()
             }
         } label: {
-            // the arrow on the kit's iron plate (2026-12-19, the Hero board)
-            Image("ui-arrow-left")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 22, height: 22)
+            // the painted gold arrow, no plate under it (2026-12-19, Art)
+            ForgedBackArrow()
         }
-        .buttonStyle(.forgedIcon(.iron))
+        .buttonStyle(.forgedBack)
         .accessibilityLabel("Go back")
     }
 }
@@ -53,11 +50,84 @@ struct ScreenLayout<Content: View>: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text(title)
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
         }
+    }
+}
+
+// MARK: - Screen Backdrop (a painted room behind a whole screen)
+
+/// The room a screen happens in, painted in the house pen-and-ink style
+/// (2026-12-19, canvas "кит v2 и экраны"): the hall of champions behind the
+/// leaderboard, the raven post behind a conversation, the armory behind the
+/// hero, the wardrobe behind appearance. Fills the screen like the shop's
+/// backdrop and stays put while the content scrolls. The scrim keeps the scene
+/// open behind the title and darkens it under the lists; the vignette closes
+/// the corners.
+struct ScreenBackdrop: View {
+    enum Scrim {
+        /// Rows on painted plates: the scene shows between them.
+        case standard
+        /// Free text on the scene (a message thread): a darker middle.
+        case text
+    }
+
+    let image: String
+    var scrim: Scrim = .standard
+
+    var body: some View {
+        ZStack {
+            DarkFantasyTheme.bgPrimary
+            GeometryReader { geo in
+                Image(image)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+            }
+            LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+            DescentVignette(strength: 0.6)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var stops: [Gradient.Stop] {
+        let base = DarkFantasyTheme.bgPrimary
+        let o: [Double] = switch scrim {
+        case .standard: [0.74, 0.34, 0.40, 0.70, 0.86, 0.94]
+        case .text: [0.76, 0.42, 0.56, 0.74, 0.88, 0.95]
+        }
+        let at: [CGFloat] = [0, 0.15, 0.36, 0.58, 0.80, 1]
+        return zip(o, at).map { Gradient.Stop(color: base.opacity($0), location: $1) }
+    }
+}
+
+// MARK: - Bar items without iOS 26's glass platter
+
+extension ToolbarItem {
+    /// iOS 26 sets every bar item on a shared Liquid Glass platter: the dark
+    /// rounded square behind the back arrow that Art asked to remove
+    /// (2026-12-19). Our bar items are painted controls with their own
+    /// shapes, so they go without it. The SDK check keeps the project building
+    /// with Xcode 16 (no iOS 26 SDK there, and no platter either).
+    @ToolbarContentBuilder
+    func noGlassPlatter() -> some ToolbarContent {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            sharedBackgroundVisibility(.hidden)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }
