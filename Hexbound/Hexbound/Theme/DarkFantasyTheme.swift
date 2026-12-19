@@ -358,6 +358,14 @@ enum DarkFantasyTheme {
     static let itemSlotCornerGlow = Color(hex: 0xFFCD5A)      // light on the gold corner brackets
     // The hero in his frame on the Hero screen
     static let heroSealInk = Color(hex: 0x3A2606)             // the level on the gold seal
+    // The hall of champions (leaderboard, 2026-12-19)
+    static let ladderSealInkSilver = Color(hex: 0x23282F)     // "2" on the silver seal
+    static let ladderSealInkBronze = Color(hex: 0x2E1606)     // "3" on the bronze seal
+    static let ladderName = Color(hex: 0xF4EDE0)              // a name on a row or the podium
+    static let ladderSub = Color(hex: 0x9A927F)               // class · level under it
+    static let ladderPlace = Color(hex: 0xB9B2A3)             // the place number on a row
+    static let ladderYouFill = Color(hex: 0xF2C94C)           // the YOU tag
+    static let ladderYouInk = Color(hex: 0x2A1A08)
 
     // MARK: - Notifications (the ribbon, the wallet's answers; 2026-12-18)
 
@@ -752,6 +760,16 @@ enum DarkFantasyTheme {
     // The hero in his frame: the level on the seal, the name on the iron ribbon
     static let heroSealLevel = Font.custom("Oswald-Regular", size: 20)
     static let heroRibbonName = Font.custom("Oswald-Regular", size: 16)
+    // The hall of champions (leaderboard, 2026-12-19): rows and the podium
+    static let ladderPlaceFont = Font.custom("Oswald-Regular", size: 19)
+    static let ladderNameFont = Font.custom("Oswald-Regular", size: 18)
+    static let ladderValueFont = Font.custom("Oswald-Regular", size: 21)
+    static let ladderPodiumName = Font.custom("Oswald-Regular", size: 17)
+    static let ladderPodiumNameTop = Font.custom("Oswald-Regular", size: 19)
+    static let ladderPodiumValue = Font.custom("Oswald-Regular", size: 19)
+    static let ladderPodiumValueTop = Font.custom("Oswald-Regular", size: 22)
+    static let ladderSealPlace = Font.custom("Oswald-Regular", size: 17)
+    static let ladderYouTag = Font.custom("Oswald-Regular", size: 16)
     // Notifications (2026-12-18): a ribbon's line, "+75" beside the wallet, "NEED 320 MORE" under it
     static let heraldTitle = Font.custom("Oswald-Regular", size: 16)
     static let heraldTag = Font.custom("Oswald-Regular", size: 18)

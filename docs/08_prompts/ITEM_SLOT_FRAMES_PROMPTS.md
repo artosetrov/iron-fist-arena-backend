@@ -60,3 +60,19 @@ All three sheets passed on the first roll.
 The slot and the hero's frame compiled in CI and their layout numbers were drawn out with the exported assets, but as of 2026-12-18
 nobody has looked at them on a phone. Watch for: the art's size against the lip on small tiles (72 pt loot tiles), the two-line sale
 shelf on a three-column shop tile, the level tab over the durability bar, a frame with a long foot (Gilded Laurel) under the class line.
+
+## Place seals for the leaderboard podium (2026-12-19)
+
+`ladder-seal-silver` (2nd) and `ladder-seal-bronze` (3rd), next to `hero-level-seal` (1st) in `ItemSlots/`. Made as edits of
+`hero-level-seal` (upscaled onto magenta as the only reference) so the three share one outline: ART_STYLE_GUIDE template, subject
+"the same round forged seal medallion as the reference image, keeping exactly its shape, rim, bevels, rivets and empty smooth centre,
+re-coloured in polished silver" (cool steel grey and white silver, pale blue-grey accents) / "in worn bronze" (warm copper brown and
+dark bronze, rust orange accents), "an empty plain centre with no number". Model `nano_banana_3`, 1:1, 1k.
+
+| Seal | Job |
+|---|---|
+| silver | `89849103-a72d-4fec-af70-e3aeeff8b407` |
+| bronze | `39008330-fe66-4290-86cc-de751dd8a9c8` |
+
+Ingest: `python3 scripts/ingest_generated_sprite.py <raw.png> ladder-seal-<metal> --pt 46 --margin 3`, then moved into `ItemSlots/`.
+The place number is code (`LadderPlaceSeal`): Oswald, `heroSealInk` / `ladderSealInkSilver` / `ladderSealInkBronze`.

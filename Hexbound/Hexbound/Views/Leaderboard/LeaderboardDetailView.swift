@@ -1,9 +1,14 @@
 import SwiftUI
 
+/// The hall of champions (2026-12-19, canvas "кит v2 и экраны", board Л1): the
+/// painted hall behind it, the top three on a podium, everyone else on forged
+/// rows, your own row pinned at the bottom. Search opens from the lens in the
+/// header. Pieces: `LeaderboardRowView.swift`.
 struct LeaderboardDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var vm: LeaderboardViewModel?
+    @State private var searchOpen = false
     @FocusState private var isSearchFocused: Bool
 
     var body: some View {
@@ -13,14 +18,10 @@ struct LeaderboardDetailView: View {
 
             if let vm {
                 VStack(spacing: 0) {
-                    // Screen title
-                    OrnamentalTitle("LEADERBOARD", titleSize: LayoutConstants.textSection)
-                        .padding(.top, LayoutConstants.spaceSM)
+                    if searchOpen {
+                        searchBar(vm: vm)
+                    }
 
-                    // Search bar
-                    searchBar(vm: vm)
-
-                    // Tab switcher (hidden during active search)
                     if !vm.isSearchActive {
                         TabSwitcher(
                             tabs: LeaderboardViewModel.tabs,
@@ -33,10 +34,8 @@ struct LeaderboardDetailView: View {
                         .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
                         .accessibilityLabel("Leaderboard tabs: \(LeaderboardViewModel.tabs.joined(separator: ", "))")
                         .accessibilityValue("Current tab: \(LeaderboardViewModel.tabs[vm.selectedTab])")
-
                     }
 
-                    // Content
                     if vm.isSearchActive {
                         searchResultsContent(vm: vm)
                     } else if vm.showsErrorState {
@@ -50,21 +49,40 @@ struct LeaderboardDetailView: View {
                         }
                         .padding(.horizontal, LayoutConstants.screenPadding)
                         .padding(.vertical, LayoutConstants.spaceSM)
+                        Spacer(minLength: 0)
                     } else if vm.currentEntries.isEmpty {
                         EmptyStateView.leaderboard
                     } else {
-                        leaderboardList(vm: vm)
+                        hall(vm: vm)
                     }
                 }
                 .transaction { $0.animation = nil }
             }
-
         }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
+            }
+            .noGlassPlatter()
+            ToolbarItem(placement: .principal) {
+                Text("LEADERBOARD")
+                    .font(DarkFantasyTheme.section)
+                    .tracking(2)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    toggleSearch()
+                } label: {
+                    // TODO: replace with asset — no painted lens in the catalog yet.
+                    Image(systemName: searchOpen ? "xmark" : "magnifyingglass")
+                        .font(DarkFantasyTheme.iconMedium)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                }
+                .buttonStyle(.forgedIcon(.round))
+                .accessibilityLabel(searchOpen ? "Close search" : "Search by name")
             }
             .noGlassPlatter()
         }
@@ -80,22 +98,142 @@ struct LeaderboardDetailView: View {
         }
     }
 
-    // MARK: - Search Bar
+    // MARK: - The hall
 
     @ViewBuilder
+    private func hall(vm: LeaderboardViewModel) -> some View {
+        let kind = LadderValueKind(tabKey: LeaderboardViewModel.tabKeys[vm.selectedTab])
+        let entries = vm.currentEntries
+        let rest = Array(entries.dropFirst(3))
+
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    LeaderboardPodium(
+                        entries: Array(entries.prefix(3)),
+                        valueKind: kind,
+                        myCharacterId: vm.myCharacterId,
+                        onTap: openProfile
+                    )
+
+                    ForgedDivider()
+                        .padding(.horizontal, LayoutConstants.screenPadding)
+                        .padding(.vertical, LayoutConstants.spaceXS)
+
+                    LazyVStack(spacing: 6) {
+                        ForEach(Array(rest.enumerated()), id: \.element.id) { index, entry in
+                            let isMe = entry.characterId == vm.myCharacterId
+                            LeaderboardRowView(
+                                entry: entry,
+                                isSelf: isMe,
+                                valueKind: kind,
+                                onTap: isMe ? nil : { openProfile(entry) }
+                            )
+                            .id(entry.characterId)
+                            .staggeredAppear(index: min(index, 8))
+                        }
+                    }
+                    .padding(.horizontal, LayoutConstants.screenPadding)
+                }
+                .padding(.bottom, LayoutConstants.spaceMD)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                pinnedSelf(vm: vm, kind: kind, proxy: proxy)
+            }
+        }
+    }
+
+    /// Your own row, always on screen: from the board when you are on it (a tap
+    /// brings the list to you), else your hero with no place yet.
+    @ViewBuilder
+    private func pinnedSelf(vm: LeaderboardViewModel, kind: LadderValueKind, proxy: ScrollViewProxy) -> some View {
+        if let me = appState.currentCharacter {
+            let mine = vm.currentEntries.first { $0.characterId == me.id }
+            Group {
+                if let mine {
+                    LeaderboardRowView(entry: mine, isSelf: true, valueKind: kind) {
+                        withAnimation(MotionConstants.smooth) {
+                            proxy.scrollTo(mine.characterId, anchor: .center)
+                        }
+                    }
+                } else {
+                    LeaderboardRowView(
+                        place: nil,
+                        name: me.characterName,
+                        characterClass: me.characterClass,
+                        avatar: me.avatar,
+                        level: me.level,
+                        value: value(of: me, kind: kind),
+                        tierKey: me.pvpRank.key,
+                        valueKind: kind,
+                        isSelf: true,
+                        onTap: nil
+                    )
+                }
+            }
+            .padding(.horizontal, LayoutConstants.screenPadding)
+            .padding(.top, LayoutConstants.spaceLG)
+            .padding(.bottom, LayoutConstants.spaceSM)
+            .background {
+                LinearGradient(
+                    stops: [
+                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0), location: 0),
+                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.92), location: 0.45),
+                        .init(color: DarkFantasyTheme.bgPrimary, location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea(edges: .bottom)
+                .allowsHitTesting(false)
+            }
+        }
+    }
+
+    private func value(of hero: Character, kind: LadderValueKind) -> Int {
+        switch kind {
+        case .rating: hero.pvpRating
+        case .level: hero.level
+        case .gold: hero.gold
+        }
+    }
+
+    private func openProfile(_ entry: LeaderboardEntry) {
+        appState.mainPath.append(AppRoute.characterProfile(
+            characterId: entry.characterId,
+            characterName: entry.characterName
+        ))
+    }
+
+    private func toggleSearch() {
+        if searchOpen {
+            vm?.clearSearch()
+            isSearchFocused = false
+            searchOpen = false
+        } else {
+            searchOpen = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { isSearchFocused = true }
+        }
+    }
+
+    // MARK: - Search
+
+    /// The name field in a forged trough, under the header.
     private func searchBar(vm: LeaderboardViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
+            // TODO: replace with asset — no painted lens in the catalog yet.
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
-                .frame(width: LayoutConstants.iconMD)
+                .font(DarkFantasyTheme.iconMedium)
+                .foregroundStyle(DarkFantasyTheme.goldDim)
+                .accessibilityHidden(true)
 
             TextField("", text: Binding(
                 get: { vm.searchText },
                 set: { vm.searchText = $0 }
-            ), prompt: Text("Search by name...")
-                .foregroundStyle(DarkFantasyTheme.textTertiary))
+            ), prompt: Text("Search by name…")
+                .foregroundStyle(DarkFantasyTheme.ladderSub))
                 .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .foregroundStyle(DarkFantasyTheme.ladderName)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .focused($isSearchFocused)
@@ -107,112 +245,20 @@ struct LeaderboardDetailView: View {
             if vm.isSearchActive {
                 Button {
                     vm.clearSearch()
-                    isSearchFocused = false
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
-                        .contentShape(Rectangle())
+                    Image(systemName: "xmark")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.closeButton)
                 .accessibilityLabel("Clear search")
             }
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
         .frame(height: LayoutConstants.inputHeight)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                .fill(DarkFantasyTheme.bgTertiary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                .stroke(
-                    isSearchFocused ? DarkFantasyTheme.goldDim : DarkFantasyTheme.borderSubtle,
-                    lineWidth: 1
-                )
-        )
+        .forgedPanel(small: true, glow: isSearchFocused ? DarkFantasyTheme.gold.opacity(0.35) : .clear)
         .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.vertical, LayoutConstants.spaceXS)
+        .padding(.top, LayoutConstants.spaceXS)
+        .padding(.bottom, LayoutConstants.spaceSM)
     }
-
-    // MARK: - Your Rank Banner
-
-    @ViewBuilder
-    private func yourRankBanner(vm: LeaderboardViewModel) -> some View {
-        HStack {
-            Text("Your Position:")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .accessibilityLabel("Your leaderboard position")
-            if let rank = vm.myRank {
-                HStack(spacing: 0) {
-                    Text("#")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                    NumberTickUpText(
-                        value: rank,
-                        color: DarkFantasyTheme.goldBright,
-                        font: DarkFantasyTheme.body
-                    )
-                    .accessibilityLabel("Rank \(rank)")
-                }
-            } else {
-                Text("Not ranked")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    .accessibilityLabel("You are not currently ranked")
-            }
-            Spacer()
-        }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .accessibilityElement(children: .combine)
-        .background(DarkFantasyTheme.bgSecondary)
-        .overlay(
-            Rectangle()
-                .fill(DarkFantasyTheme.gold.opacity(0.2))
-                .frame(height: 1),
-            alignment: .bottom
-        )
-    }
-
-    // MARK: - Leaderboard List
-
-    @ViewBuilder
-    private func leaderboardList(vm: LeaderboardViewModel) -> some View {
-        let tabKey = LeaderboardViewModel.tabKeys[vm.selectedTab]
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(spacing: LayoutConstants.spaceXS) {
-                    ForEach(Array(vm.currentEntries.enumerated()), id: \.element.id) { index, entry in
-                        let isMe = entry.characterId == vm.myCharacterId
-                        LeaderboardRowView(
-                            entry: entry,
-                            isSelf: isMe,
-                            valueLabel: tabKey,
-                            onTap: {
-                                appState.mainPath.append(AppRoute.characterProfile(
-                                    characterId: entry.characterId,
-                                    characterName: entry.characterName
-                                ))
-                            }
-                        )
-                        .id(entry.characterId)
-                        .staggeredAppear(index: index)
-                        .glowPulse(color: DarkFantasyTheme.goldBright, intensity: 0.3, isActive: isMe)
-                    }
-                }
-                .padding(.horizontal, LayoutConstants.screenPadding)
-                .padding(.vertical, LayoutConstants.spaceSM)
-            }
-            .transition(.opacity.combined(with: .scale(scale: 0.98)))
-            .onChange(of: vm.currentEntries.count) {
-                scrollToSelf(proxy: proxy, vm: vm)
-            }
-        }
-    }
-
-    // MARK: - Search Results
 
     @ViewBuilder
     private func searchResultsContent(vm: LeaderboardViewModel) -> some View {
@@ -225,160 +271,69 @@ struct LeaderboardDetailView: View {
                     .tint(DarkFantasyTheme.gold)
                 Text("Searching...")
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(DarkFantasyTheme.ladderSub)
                 Spacer()
             }
         } else if vm.searchError {
-            // Fix #4: Error state with retry
             VStack(spacing: LayoutConstants.spaceMD) {
                 Spacer()
-                Image(systemName: "wifi.exclamationmark")
-                    .font(DarkFantasyTheme.cinematicTitle)
-                    .foregroundStyle(DarkFantasyTheme.danger)
                 Text("Search failed")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Button {
-                    vm.retrySearch()
-                } label: {
-                    Text("Retry")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                        .padding(.horizontal, LayoutConstants.spaceLG)
-                        .padding(.vertical, LayoutConstants.spaceSM)
-                        .background(
-                            RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                .stroke(DarkFantasyTheme.gold, lineWidth: 1)
-                        )
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Retry search")
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.ladderName)
+                Button("RETRY") { vm.retrySearch() }
+                    .buttonStyle(.secondary)
+                    .fixedSize()
+                    .accessibilityLabel("Retry search")
                 Spacer()
             }
         } else if vm.searchResults.isEmpty && trimmedCount >= 2 {
-            VStack(spacing: LayoutConstants.spaceMD) {
+            VStack(spacing: LayoutConstants.spaceSM) {
                 Spacer()
-                Image(systemName: "person.slash")
-                    .font(DarkFantasyTheme.cinematicTitle)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
                 Text("No warriors found")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.ladderName)
                 Text("Try a different name")
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(DarkFantasyTheme.ladderSub)
                 Spacer()
             }
         } else if trimmedCount < 2 {
-            VStack(spacing: LayoutConstants.spaceMD) {
+            VStack {
                 Spacer()
                 Text("Type at least 2 characters")
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(DarkFantasyTheme.ladderSub)
                 Spacer()
             }
         } else {
             ScrollView {
-                LazyVStack(spacing: LayoutConstants.spaceXS) {
+                LazyVStack(spacing: 6) {
                     ForEach(Array(vm.searchResults.enumerated()), id: \.element.id) { index, result in
-                        searchResultRow(result: result, index: index)
+                        let isMe = result.characterId == vm.myCharacterId
+                        LeaderboardRowView(
+                            place: nil,
+                            name: result.characterName,
+                            characterClass: CharacterClass(rawValue: result.characterClass) ?? .warrior,
+                            avatar: result.avatar,
+                            level: result.level,
+                            value: result.rating,
+                            tierKey: nil,
+                            valueKind: .rating,
+                            isSelf: isMe,
+                            onTap: isMe ? nil : {
+                                appState.mainPath.append(AppRoute.characterProfile(
+                                    characterId: result.characterId,
+                                    characterName: result.characterName
+                                ))
+                            }
+                        )
+                        .staggeredAppear(index: min(index, 8))
                     }
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.vertical, LayoutConstants.spaceSM)
             }
             .scrollDismissesKeyboard(.interactively)
-        }
-    }
-
-    // MARK: - Search Result Row
-
-    private let searchAvatarSize: CGFloat = 40
-
-    @ViewBuilder
-    private func searchResultRow(result: LeaderboardSearchResult, index: Int) -> some View {
-        let isMe = result.characterId == vm?.myCharacterId
-        let charClass = CharacterClass(rawValue: result.characterClass) ?? .warrior
-        Button {
-            guard !isMe else { return }
-            appState.mainPath.append(AppRoute.characterProfile(
-                characterId: result.characterId,
-                characterName: result.characterName
-            ))
-        } label: {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                // Portrait (Fix #1/#2 — avatar instead of emoji)
-                AvatarImageView(
-                    skinKey: result.avatar,
-                    characterClass: charClass,
-                    size: searchAvatarSize
-                )
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .stroke(
-                            isMe ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle,
-                            lineWidth: 1.5
-                        )
-                )
-
-                // Name + class
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text(result.characterName)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(isMe ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
-                        .lineLimit(1)
-
-                    Text("Lv.\(result.level) • \(result.characterClass.capitalized)")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-
-                Spacer()
-
-                // Rating
-                VStack(alignment: .trailing, spacing: LayoutConstants.space2XS) {
-                    Text("\(result.rating)")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                    Text("Rating")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-            }
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceMS)
-            .background(
-                RadialGlowBackground(
-                    baseColor: isMe ? DarkFantasyTheme.gold.opacity(0.08) : DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.3,
-                    cornerRadius: LayoutConstants.cardRadius
-                )
-            )
-            .innerBorder(
-                cornerRadius: LayoutConstants.cardRadius - 1,
-                inset: 1,
-                color: isMe ? DarkFantasyTheme.gold.opacity(0.2) : DarkFantasyTheme.borderSubtle.opacity(0.3)
-            )
-            .cardShadow()
-        }
-        .buttonStyle(.plain)
-        .disabled(isMe)
-        .staggeredAppear(index: index)
-        .accessibilityLabel("\(result.characterName), Level \(result.level) \(result.characterClass), Rating \(result.rating)")
-        .accessibilityHint(isMe ? "This is you" : "Tap to view profile")
-    }
-
-    // MARK: - Helpers
-
-    private func scrollToSelf(proxy: ScrollViewProxy, vm: LeaderboardViewModel) {
-        guard let myId = vm.myCharacterId else { return }
-        guard vm.currentEntries.contains(where: { $0.characterId == myId }) else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            withAnimation(.easeInOut(duration: MotionConstants.normal)) {
-                proxy.scrollTo(myId, anchor: .center)
-            }
         }
     }
 }
