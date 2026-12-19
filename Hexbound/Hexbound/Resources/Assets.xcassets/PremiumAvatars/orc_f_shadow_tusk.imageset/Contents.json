@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "orc_f_shadow_tusk.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "orc_f_shadow_tusk@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "orc_f_shadow_tusk@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

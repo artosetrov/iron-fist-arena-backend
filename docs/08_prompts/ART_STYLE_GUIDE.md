@@ -124,7 +124,8 @@ Our palette is bone, beige, grey stone — keying on white eats edges and highli
 | Scale / texel density varies | Fixed canvas and fill ratio per class (§4); normalise in code |
 | Halo or fringe around the sprite | Key colour + un-mix edges (§5) |
 | Key background painted as stripes / gradient / a framed card instead of a flat fill (≈1 in 100 generations) | `ingest_generated_sprite.py` prints `WARNING … background was not flat` when >1 % of opaque pixels are key-hued → **regenerate**, adding "The ENTIRE background is one flat, uniform, solid … edge to edge, no pattern, no stripes, no frame, no border". Never ship it, never try to key it harder |
-| Gibberish detail (pseudo-runes, extra fingers, melted props) | Exclude "text, letters, logos" in the prompt (decorative glyphs are part of the style — keep them, but review them at 100%); review at 100%; regenerate |
+| Gibberish detail (pseudo-runes, extra fingers, melted props) | Exclude "text, letters, logos" in the prompt (decorative glyphs are part of the style — keep them, but review them at 100%); runes that read as Latin letters count as text (moon_seer, lich_queen, hellfire_empress, stone_mother, crypt_warden were redrawn without them); review at 100%; regenerate |
+| Head size jumps from one hero avatar to the next (a hat, wings or a weapon changes the crop) | Never bbox-crop avatars: place them on the avatar grid with `scripts/avatar_grid.py` (eye 0.375, chin 0.525, head centre 0.5; `PREMIUM_AVATARS_PROMPTS.md`, «Сетка аватаров»). A bust too short or cut at the side: pad the generation smaller on the key colour and ask the model to finish it; `outpaint_image` re-composes the scene |
 | Different design between views/states of one character | Golden anchor + edit-based variants (§3) |
 | A frozen "postcard" | Not an art problem — motion/feedback (`pulse` agent) |
 

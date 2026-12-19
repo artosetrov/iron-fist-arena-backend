@@ -12,14 +12,32 @@ final class GameDataCache {
     private(set) var skins: [AppearanceSkin] = []
     private var skinsByKey: [String: AppearanceSkin] = [:]
 
+    /// Ten dog skins were redrawn as other beasts under new keys on 2026-12-19
+    /// (migration `20261219_avatar_grid_beastfolk`); this build bundles only the new art.
+    /// Arena bots (`bot-roster.ts`) and older records still send the old keys, which
+    /// store builds from before that date render with the old art.
+    static let renamedSkins: [String: String] = [
+        "dogfolk_f_boxer": "dogfolk_f_lioness",
+        "dogfolk_f_bastion_matriarch": "dogfolk_f_ursa_matriarch",
+        "dogfolk_f_poodle_enchantress": "dogfolk_f_owl_seer",
+        "dogfolk_f_shepherd_guard": "dogfolk_f_tortoise_warden",
+        "dogfolk_m_bulldog": "dogfolk_m_bull_brute",
+        "dogfolk_m_jackal": "dogfolk_m_rat_cutpurse",
+        "dogfolk_m_shadow_hound": "dogfolk_m_panther_shade",
+        "dogfolk_m_beagle_scholar": "dogfolk_m_toad_shaman",
+        "dogfolk_m_mastiff": "dogfolk_m_boar_bulwark",
+        "dogfolk_m_iron_saint": "dogfolk_m_croc_warlord",
+    ]
+
     func skinImageURL(for skinKey: String?) -> URL? {
-        guard let key = skinKey else { return nil }
-        return skinsByKey[key]?.resolvedImageURL
+        guard let raw = skinKey else { return nil }
+        return skinsByKey[Self.renamedSkins[raw] ?? raw]?.resolvedImageURL
     }
 
     /// Returns the local asset key for a skin, preferring imageKey, falling back to skinKey.
     func skinImageKey(for skinKey: String?) -> String? {
-        guard let key = skinKey else { return nil }
+        guard let raw = skinKey else { return nil }
+        let key = Self.renamedSkins[raw] ?? raw
         return skinsByKey[key]?.resolvedImageKey ?? key
     }
 

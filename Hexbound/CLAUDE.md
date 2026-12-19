@@ -399,6 +399,9 @@ Any card/banner/widget floating over the map **must use `DarkFantasyTheme.bgSeco
 ### Enemy Avatar Mirroring
 In combat, VS, and comparison views, **mirror the enemy avatar horizontally** with `.scaleEffect(x: -1, y: 1)`. Player faces right (default), enemy faces left (mirrored). Applies to: `CombatDetailView`, `ArenaDeckCard`, `ArenaVersusPanel`.
 
+### Hero Avatars — One Grid
+Every skin portrait in `Assets.xcassets/PremiumAvatars` sits on one square grid (2026-12-19): eye line 0.375, chin 0.525, head centre 0.5 of the canvas, bust running off the bottom edge. Views can therefore crop and scale every skin the same way. New or redrawn skins go through `python3 scripts/avatar_grid.py` with measured eye/chin/centre (entries in `scripts/avatar_grid.json`), never through the bbox ingest. Prompts, the grid and the fix for cut-off generations: `docs/08_prompts/PREMIUM_AVATARS_PROMPTS.md`. Race `dogfolk` is shown as **Beastfolk** (`CharacterOrigin.displayName`); keep the raw value.
+
 ### Assets vs Emojis
 Replace emojis with game assets when available. Add `assetIcon` computed property to models.
 
