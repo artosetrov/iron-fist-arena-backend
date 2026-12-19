@@ -101,6 +101,7 @@ struct TierBadge: View {
                 .textCase(.uppercase)
                 .tracking(0.5)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, size.horizontalPadding)
         .frame(height: size.height)

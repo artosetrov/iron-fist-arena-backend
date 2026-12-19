@@ -165,8 +165,8 @@ struct PortraitFrameGalleryView: View {
                 statusLabel(status)
                     .frame(height: LayoutConstants.iconMD)
             }
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .padding(.horizontal, LayoutConstants.spaceXS)
+            .padding(.vertical, LayoutConstants.spaceMS)
+            .padding(.horizontal, LayoutConstants.spaceSM + 2)
             .frame(maxWidth: .infinity)
             .background(ForgedPanel(small: true))
             .overlay {

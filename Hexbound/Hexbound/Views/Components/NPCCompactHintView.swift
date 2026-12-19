@@ -33,6 +33,7 @@ struct NPCCompactHintView: View {
                     .font(.custom("Inter-Regular", size: 18))
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
             Spacer(minLength: 0)

@@ -140,6 +140,7 @@ extension GuildHallDetailView {
                             .foregroundStyle(DarkFantasyTheme.goldDim)
                             .italic()
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                 }
 
@@ -391,6 +392,7 @@ extension GuildHallDetailView {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 HStack(spacing: LayoutConstants.spaceSM) {
                     HStack(spacing: LayoutConstants.space2XS) {

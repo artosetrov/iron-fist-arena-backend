@@ -334,6 +334,7 @@ struct DescentHeroStatus: View {
         .font(DarkFantasyTheme.buttonLabelCompact)
         .foregroundStyle(tint)
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .fixedSize()
         .padding(.leading, 6)
         .padding(.trailing, 8)

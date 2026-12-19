@@ -120,6 +120,7 @@ private struct WalletGainTagView: View {
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .fixedSize()
                 .opacity(Double(appear * (1 - leave)))
                 .offset(y: 8 * (1 - appear) - 8 * CGFloat(min(1, max(0, t))))

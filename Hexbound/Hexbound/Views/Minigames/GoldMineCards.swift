@@ -140,6 +140,7 @@ struct MineTunnelLevel: View {
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(economy.rewardMin) to \(economy.rewardMax) gold per cart")
@@ -439,6 +440,7 @@ struct MineChip: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(color)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 if price != nil {
                     MineIcon(name: "icon-gems", size: 16)
                 }

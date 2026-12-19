@@ -30,6 +30,7 @@ struct OpponentStatCell: View {
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(statColor)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             Spacer(minLength: 4)
 

@@ -75,6 +75,10 @@ private struct ForgedButtonChrome: View {
             .textCase(uppercase ? .uppercase : nil)
             .tracking(tracking)
             .foregroundStyle(colour)
+            // A caption never runs past the plate: one line, shrinking before it
+            // reaches the end caps (Art, 2026-12-19 polish pass).
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .shadow(color: family.inkShadow, radius: 0, y: 1)
             // Oswald's capitals sit low in their line box.
             .padding(.bottom, fontSize * 0.09)
@@ -688,7 +692,9 @@ struct PremiumButtonStyle: ButtonStyle {
         ForgedButtonChrome(
             configuration: configuration,
             family: .amethyst,
-            layout: .natural,
+            // Was `.natural`: callers that set no frame let the caption run
+            // into the end caps ("BUY POINTS", 2026-12-19).
+            layout: .fullWidth(height: LayoutConstants.buttonHeightLG),
             glow: DarkFantasyTheme.premiumPink.opacity(0.35),
             sound: .uiTapHeavy
         )

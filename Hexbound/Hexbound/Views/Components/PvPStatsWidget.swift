@@ -114,6 +114,7 @@ struct PvPStatsWidget: View {
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .tracking(1)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .fixedSize()
                 }
             }
@@ -328,6 +329,7 @@ struct PvPStatsWidget: View {
         VStack(spacing: LayoutConstants.space2XS) {
             content()
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(label)
                 .font(DarkFantasyTheme.caption.weight(.semibold))
                 .foregroundStyle(DarkFantasyTheme.textTertiary)

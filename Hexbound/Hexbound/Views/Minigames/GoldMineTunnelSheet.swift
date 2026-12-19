@@ -183,6 +183,7 @@ struct MineTunnelSheet: View {
         }
         .font(DarkFantasyTheme.body)
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .padding(.horizontal, LayoutConstants.spaceMS)
         .padding(.vertical, LayoutConstants.spaceMS)
         .background(

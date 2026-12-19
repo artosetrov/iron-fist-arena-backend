@@ -247,6 +247,7 @@ private struct InboxConversationRow: View {
                             hasUnread ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textSecondary
                         )
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     Spacer(minLength: LayoutConstants.spaceXS)
 
@@ -264,6 +265,7 @@ private struct InboxConversationRow: View {
                             hasUnread ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textTertiary
                         )
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     Spacer(minLength: LayoutConstants.spaceXS)
 

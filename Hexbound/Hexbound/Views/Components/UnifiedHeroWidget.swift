@@ -265,6 +265,7 @@ struct UnifiedHeroWidget: View {
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
         .padding(.leading, LayoutConstants.spaceXS + LayoutConstants.space2XS)

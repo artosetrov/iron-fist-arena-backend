@@ -755,6 +755,7 @@ struct NPCNameplate: View {
                 .tracking(2.5)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .fixedSize()
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
         }

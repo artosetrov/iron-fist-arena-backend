@@ -178,6 +178,7 @@ struct TutorialFightView: View {
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             Text(subtitle)
                 .font(DarkFantasyTheme.caption)

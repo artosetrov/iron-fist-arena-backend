@@ -188,6 +188,7 @@ struct RewardCellsTag: View {
                 .tracking(1)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .fixedSize()
         }
         .padding(.leading, LayoutConstants.spaceXS)
@@ -406,6 +407,7 @@ struct RewardCell: View {
                 .shadow(color: DarkFantasyTheme.dangerGlow, radius: 3)
         }
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .frame(height: contextRowHeight)
     }
 
@@ -422,6 +424,7 @@ struct RewardCell: View {
                 .monospacedDigit()
         }
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .frame(height: contextRowHeight)
     }
 

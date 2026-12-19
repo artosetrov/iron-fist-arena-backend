@@ -105,6 +105,7 @@ private struct GoogleBrandButton: View {
                     .font(DarkFantasyTheme.brandButtonTitle)
                     .foregroundStyle(DarkFantasyTheme.googleButtonText)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .padding(.horizontal, LayoutConstants.spaceMD)
             .frame(maxWidth: .infinity)

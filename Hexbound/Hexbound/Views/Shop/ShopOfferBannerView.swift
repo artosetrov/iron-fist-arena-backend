@@ -119,12 +119,14 @@ private struct OfferCard: View {
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .tracking(0.5)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 if let desc = offer.displayDescription {
                     Text(desc)
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
                 if let remaining = offer.timeRemaining {

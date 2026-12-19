@@ -183,6 +183,7 @@ extension HeroDetailView {
                         .font(DarkFantasyTheme.statPlateEffect)
                         .foregroundStyle(DarkFantasyTheme.statEffectInk)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
                 // Spending points: − (once some went here), what a point gives, +.
@@ -220,7 +221,8 @@ extension HeroDetailView {
                     Text(stat.description)
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderName)
-                        .padding(LayoutConstants.spaceMS)
+                        .padding(.horizontal, LayoutConstants.spaceMD)
+                        .padding(.vertical, LayoutConstants.spaceMS)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .forgedPanel(small: true)
                         .transition(.opacity)
@@ -267,6 +269,7 @@ extension HeroDetailView {
                             .tracking(2)
                             .foregroundStyle(DarkFantasyTheme.statTierInk)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         if streak != 0 {
                             ForgedTag(
                                 text: streak > 0 ? "↑\(streak) STREAK" : "↓\(-streak) STREAK",
@@ -351,9 +354,11 @@ extension HeroDetailView {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 10)
+        // Clear of the panel's rim and rivets (the words sat on the bottom rim).
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
-        .frame(height: 58)
+        .frame(minHeight: 72)
         .forgedPanel(small: true)
         .accessibilityElement(children: .combine)
     }
@@ -511,7 +516,7 @@ extension HeroDetailView {
                     .buttonStyle(.premium)
                 }
             }
-            .padding(LayoutConstants.cardPadding)
+            .padding(LayoutConstants.cardPadding + 4)
             .forgedPanel(glow: DarkFantasyTheme.gold.opacity(0.3))
             .padding(.horizontal, LayoutConstants.spaceMS)
         }

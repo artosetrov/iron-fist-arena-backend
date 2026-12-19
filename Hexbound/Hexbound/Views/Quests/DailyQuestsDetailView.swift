@@ -361,6 +361,7 @@ struct DailyQuestsDetailView: View {
                 .foregroundStyle(DarkFantasyTheme.cyan)
                 .monospacedDigit()
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .fixedSize()
         }
         .accessibilityElement(children: .ignore)

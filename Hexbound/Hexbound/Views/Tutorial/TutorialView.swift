@@ -157,8 +157,8 @@ struct TutorialView: View {
                     .id(finale ? "finale" : shownObjective.id)
                     .transition(.opacity)
             }
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceSM)
+            .padding(.horizontal, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .frame(maxWidth: .infinity, alignment: .leading)
             .forgedPanel(small: true)
         }
@@ -181,6 +181,8 @@ struct TutorialView: View {
                     Text("A LOSS COUNTS TOO")
                         .font(DarkFantasyTheme.heroRibbonName)
                         .foregroundStyle(DarkFantasyTheme.textSuccess)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .padding(.horizontal, LayoutConstants.spaceMD)
                         .frame(height: 34)
                         .background(ForgedPlate(family: .iron))
@@ -411,6 +413,7 @@ private struct GateSeal: View {
                 .foregroundStyle(face == .locked ? DarkFantasyTheme.gateIronGlyph : DarkFantasyTheme.gateSealLight)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .fixedSize()
         }
         .onAppear {
@@ -513,8 +516,8 @@ private struct RewardTile: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .frame(maxWidth: .infinity)
         .forgedPanel(small: true, glow: tint.opacity(0.22))
         .accessibilityElement(children: .combine)
