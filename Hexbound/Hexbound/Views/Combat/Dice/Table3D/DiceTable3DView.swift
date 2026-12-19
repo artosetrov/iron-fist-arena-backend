@@ -4,8 +4,9 @@
 //
 //  The 3D dice table in the battle screen: the RealityKit view, the touch
 //  layer (hold · shake · flick, tap a die) and the SwiftUI pieces drawn over
-//  it — slot labels, result chips, status tags, the throw cue. Replaces the
-//  2D lanes (DiceTableView) unless Reduce Motion is on.
+//  it — the lane verdicts, ATTACK / GUARD under your dice, the arrows of
+//  the two blows, status tags, the throw cue. Replaces the 2D lanes
+//  (DiceTableView) unless Reduce Motion is on.
 //
 
 import RealityKit
@@ -118,28 +119,42 @@ struct DiceTable3DView: View {
 
     // MARK: - Overlay
 
+    /// The board, all of it from the «Плита» kit (2026-12-19, Art's duel board
+    /// canvas, pick A): a verdict plate per lane between the dice, ATTACK and
+    /// GUARD under your own two dice, an arrow for the way each blow goes, and
+    /// on the verdicts the order the two blows land in.
     @ViewBuilder
     private func labels(_ overlay: DiceTableOverlay) -> some View {
         let visible = overlay.labelsVisible && overlay.ready
         let m = vm.match
-        let width = ribbonWidth(overlay)
         // Grow with the dice on big phones, never below the 16 pt type floor.
-        let chipScale = max(1, min(1.1, overlay.dieSize / 72))
+        let scale = max(1, min(1.1, overlay.dieSize / 72))
         ZStack {
-            slotLabel("THEIR GUARD", tone: .guardSide, width: width, at: overlay.labelPoints[.theirGuard])
-            slotLabel("YOUR STRIKE", tone: .strike, width: width, first: m != nil && vm.playerStrikesFirst,
-                      sealLeading: true, at: overlay.labelPoints[.yourStrike])
-            slotLabel("ENEMY STRIKE", tone: .strike, width: width, first: m != nil && !vm.playerStrikesFirst,
-                      at: overlay.labelPoints[.enemyStrike])
-            slotLabel("YOUR GUARD", tone: .guardSide, width: width, at: overlay.labelPoints[.yourGuard])
+            if let p = overlay.labelPoints[.yourStrike] {
+                DiceLaneLabel(text: "ATTACK").scaleEffect(scale).position(p)
+            }
+            if let p = overlay.labelPoints[.yourGuard] {
+                DiceLaneLabel(text: "GUARD").scaleEffect(scale).position(p)
+            }
 
-            if let p = overlay.labelPoints[.chipMine] { DiceChipView(chip: vm.chipP).scaleEffect(chipScale).position(p) }
-            if let p = overlay.labelPoints[.chipTheirs] { DiceChipView(chip: vm.chipO).scaleEffect(chipScale).position(p) }
+            laneArrow(up: true, verdict: overlay.labelPoints[.chipMine], scale: scale, overlay: overlay)
+            laneArrow(up: false, verdict: overlay.labelPoints[.chipTheirs], scale: scale, overlay: overlay)
+
+            if let p = overlay.labelPoints[.chipMine] {
+                DiceVerdictPlate(chip: vm.chipP, lane: .attack, order: order(m, mine: true))
+                    .scaleEffect(scale)
+                    .position(p)
+            }
+            if let p = overlay.labelPoints[.chipTheirs] {
+                DiceVerdictPlate(chip: vm.chipO, lane: .defense, order: order(m, mine: false))
+                    .scaleEffect(scale)
+                    .position(p)
+            }
 
             if let next = m?.bossNext, let p = overlay.labelPoints[.bossNext] {
                 // Violet like the "shows next strike" power it belongs to.
                 DiceForgedRibbon(text: "NEXT: \(DiceZone.of(face: next).label.uppercased())",
-                                 tone: .iron, textColor: DarkFantasyTheme.btnPurpleBright)
+                                 textColor: DarkFantasyTheme.btnPurpleBright)
                     .position(p)
             }
 
@@ -153,7 +168,7 @@ struct DiceTable3DView: View {
                         .padding(.vertical, LayoutConstants.space2XS)
                         .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusXS).fill(tag.color))
                         // On the die's top edge: at 0.7 it rode up into the
-                        // chip and the "THEIR GUARD" ribbon (Art, 2026-12-16).
+                        // chip and the old slot ribbon (Art, 2026-12-16).
                         .position(x: p.x, y: p.y - overlay.dieSize * 0.38)
                 }
             }
@@ -204,25 +219,22 @@ struct DiceTable3DView: View {
         .accessibilityHidden(true)
     }
 
-    /// One width for all four slot ribbons: as wide as the gap between the two columns allows.
-    private func ribbonWidth(_ overlay: DiceTableOverlay) -> CGFloat? {
-        guard let a = overlay.labelPoints[.theirGuard], let b = overlay.labelPoints[.enemyStrike] else { return nil }
-        return max(150, min(176, abs(b.x - a.x) - 12))
+    /// 1 for the blow that lands first this round, 2 for the other; none before the match.
+    private func order(_ m: DiceMatchView?, mine: Bool) -> Int? {
+        guard m != nil else { return nil }
+        return vm.playerStrikesFirst == mine ? 1 : 2
     }
 
-    private func slotLabel(_ text: String, tone: DiceRibbonTone, width: CGFloat?, first: Bool = false,
-                           sealLeading: Bool = false, at point: CGPoint?) -> some View {
-        Group {
-            if let point {
-                DiceForgedRibbon(text: text, tone: tone, width: width)
-                    // The seal hangs off the ribbon's outer end, so the lettering stays centred over the die.
-                    .overlay(alignment: sealLeading ? .leading : .trailing) {
-                        if first {
-                            DiceFirstSeal()
-                                .offset(x: sealLeading ? -19 : 19)
-                        }
-                    }
-                    .position(point)
+    /// In the gap between a lane's verdict and the opponent's die above it,
+    /// sized to that gap; left out where the table is too tight for it.
+    @ViewBuilder
+    private func laneArrow(up: Bool, verdict: CGPoint?, scale: CGFloat, overlay: DiceTableOverlay) -> some View {
+        if let verdict, let front = overlay.labelPoints[.theirFront] {
+            let plateTop = verdict.y - DiceVerdictPlate.size.height * scale / 2
+            let gap = plateTop - front.y
+            if gap >= 22 {
+                DiceLaneArrow(up: up, size: min(32, gap - 6))
+                    .position(x: verdict.x, y: (front.y + plateTop) / 2)
             }
         }
     }

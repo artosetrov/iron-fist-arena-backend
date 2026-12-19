@@ -979,7 +979,7 @@ struct DiceTableView: View {
                 .scaledToFit()
                 .frame(width: 12, height: 12)
                 .opacity(0.6)
-            DiceChipView(chip: chip, compact: true)
+            DiceChipView(chip: chip)
         }
         .frame(minHeight: 44)
     }
