@@ -1,5 +1,6 @@
 import { PrismaClient, CharacterClass, CharacterOrigin, ItemType, Rarity } from '@prisma/client'
 import { randomUUID } from 'crypto'
+import { BOT_ROSTER } from '../src/lib/game/bot-roster'
 
 const prisma = new PrismaClient()
 const DEFAULT_SUPABASE_URL = 'https://gqnyozmqbhgzprsftdzp.supabase.co'
@@ -8,11 +9,6 @@ const SUPABASE_PUBLIC_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_SUP
 const CLASSES: CharacterClass[] = ['warrior', 'rogue', 'mage', 'tank']
 const ORIGINS: CharacterOrigin[] = ['human', 'orc', 'skeleton', 'demon', 'dogfolk']
 const GENDERS = ['male', 'female'] as const
-
-const AVATARS_BY_GENDER: Record<string, string[]> = {
-  male: ['warlord', 'knight', 'barbarian', 'shadow'],
-  female: ['valkyrie', 'sorceress', 'enchantress', 'huntress'],
-}
 
 const NAME_PREFIXES = [
   'Iron', 'Shadow', 'Crimson', 'Storm', 'Void', 'Blood', 'Ash', 'Frost',
@@ -102,8 +98,9 @@ async function main() {
       const cls = CLASSES[(level * 3 + b) % CLASSES.length]
       const origin = ORIGINS[(level + b) % ORIGINS.length]
       const gender = GENDERS[(level + b) % 2]
-      const avatars = AVATARS_BY_GENDER[gender]
-      const avatar = avatars[(level * 3 + b) % avatars.length]
+      // A bundled hero skin of the bot's origin, gender and class (the arena bot roster)
+      const skins = BOT_ROSTER.filter((f) => f.origin === origin && f.gender === gender && f.class === cls)
+      const avatar = skins.length > 0 ? skins[(level * 3 + b) % skins.length].skinKey : undefined
       const rating = pvpRatingForLevel(level)
       const wins = randInt(level * 2, level * 5)
       const losses = randInt(level, level * 3)

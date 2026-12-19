@@ -9,8 +9,14 @@ enum CharacterOrigin: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The `dogfolk` case keeps its raw value (database enum, saved heroes, asset names),
+    /// but the race is shown as Beastfolk: since 2026-12-19 its skins are bears, crocodiles,
+    /// boars, owls and other beasts, not only dogs.
     var displayName: String {
-        rawValue.capitalized
+        switch self {
+        case .dogfolk: "Beastfolk"
+        default: rawValue.capitalized
+        }
     }
 
     var icon: String {
@@ -49,7 +55,7 @@ enum CharacterOrigin: String, Codable, CaseIterable, Identifiable {
         case .orc: "Brutal and powerful. Born warriors with primal strength."
         case .skeleton: "Undying resilience. Immune to poison, resistant to bleed."
         case .demon: "Infernal power. Dark magic runs through their veins."
-        case .dogfolk: "Pack hunters. Enhanced senses and swift reflexes."
+        case .dogfolk: "Beasts of every kind, from wolves to crocodiles. Keen senses and swift reflexes."
         }
     }
 }

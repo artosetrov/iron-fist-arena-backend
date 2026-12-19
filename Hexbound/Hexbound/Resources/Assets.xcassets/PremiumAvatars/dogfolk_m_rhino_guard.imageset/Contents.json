@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "dogfolk_m_rhino_guard.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "dogfolk_m_rhino_guard@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "dogfolk_m_rhino_guard@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
