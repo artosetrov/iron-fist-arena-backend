@@ -243,6 +243,20 @@ final class AppState {
     // used to disappear mid-transition.
     var isForgingHero = false
 
+    // MARK: - Gate arrival (portal P2, 2026-12-19)
+    //
+    // The second half of ENTER: after the rift's flash the hero comes back out
+    // of the light in his frame, lands, then flies into the hub's medallion as
+    // the hub shows. Root-owned (`GateArrivalOverlay` in HexboundApp) so it
+    // survives the characterSelect → game switch it hides. Set by
+    // `CharacterSelectionView.primaryAction`, cleared by the overlay (or by
+    // the hero select screen when entering fails).
+    var gateArrival: GateArrival?
+    /// The hub medallion's frame in window space, reported by
+    /// `UnifiedHeroWidget` (hub): where the arriving hero flies to. Not
+    /// observed — the arrival reads it on every frame anyway.
+    @ObservationIgnored var heroMedallionFrame: CGRect?
+
     // MARK: - Daily Login "shown today" (BUG-53)
     //
     // Persisted in UserDefaults by calendar day so auto-open survives every
