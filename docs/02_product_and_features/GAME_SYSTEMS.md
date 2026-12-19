@@ -218,7 +218,8 @@ The retention layer is a set of connected systems, not isolated checklists:
 
 - **Daily Login:** live 7-day cycle with popup + calendar view
 - **Daily Quests:** rotating tracked objectives with bonus overlap and tutorial
-  interaction
+  interaction; a hero is only given quests for buildings already opened
+  (dungeon quest from level 4, mine quest from level 6; ECONOMY_RULES R6.5)
 - **Battle Pass:** seasonal free/premium reward track with weekly challenge
   feeds
 - **Achievements:** claimable long-tail progression goals

@@ -252,7 +252,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 |--------|------|------|---------|
 | GET | /daily-login | Yes | Login state |
 | POST | /daily-login/claim | Yes | Claim reward |
-| GET | /quests/daily | Yes | Quest list |
+| GET | /quests/daily | Yes | Quest list; the first call of a UTC day draws three quests the hero's level has opened |
 | POST | /quests/daily/bonus | Yes | Claim bonus |
 
 ## Mail

@@ -129,6 +129,11 @@ Anything with < 5% drop rate must also have an alternate **deterministic acquisi
 
 If a player cannot point to a deterministic ladder for any "rare" reward, the rare reward does not exist for them emotionally and they will churn.
 
+### R6.5 — A daily quest only where the hero can do it
+The three quests of a day are drawn from the quests whose building the hero has opened (`pickDailyQuests` in `lib/game/daily-quest-unlocks.ts`, levels from `BUILDING_UNLOCK_LEVELS`): the dungeon quest from level 4, the mine quest from level 6. Arena, Shop and Hero quests (PvP wins, gold spent, item upgrades, consumables) are open from level 1.
+
+**Shipped (2026-12-19).** The draw used to ignore level. With six quest types on offer, four new heroes in five got a dungeon or a mine quest while the hub still showed that building locked, and the daily bonus (500 gold, 300 XP, 3 gems) needs all three quests of the day. In the 60 days before, players completed 12 of 102 daily quests: 6 of 21 PvP quests, 0 of 14 dungeon quests, 1 of 16 mine quests. Targets and rewards did not change; a level 1–3 hero's average quest pays about 163 gold instead of 167.
+
 ---
 
 ## R7 — Cost shape rules
@@ -202,8 +207,9 @@ Stamina is the only session limiter. A dice fight starts at full HP, and a hero 
 **Shipped (2026-12-18):** a fight never leaves the hero under that 30% (`restHpAfterFight`), and an attack does not change the defender's HP. Before, the HP saved after a fight was the real leftover: 0 after a loss, and under the gate after 4 of the 23 wins in the first store cohort (6 of 25 fights in all). The next fight then needed a potion (300–350 gold after a loss, about two PvP wins at that level) or 150 minutes of regen, and that is where sessions ended, with 121–180 of 180 stamina unspent.
 
 Consequences to know:
-- HP potions no longer gate play. Outside a fight they only refill the bar; dice combat has no in-fight use for them yet (the classic `/pvp/strike` mode did). They need a job or should leave the shop — open.
-- The forced potion spend was about 70 gold per fight for a new player (24% of fights × ~300 gold) and was never in the sink model, so the simulator's numbers do not move.
+- HP potions no longer gate play. Outside a fight they refill the bar, and each one drunk counts toward the Alchemist quests (daily: 1–3 consumables for 150 gold and 80 XP; weekly: 10–20). Dice combat has no in-fight use for them yet (the classic `/pvp/strike` mode did).
+- **They stay in the shop (decided 2026-12-19).** Taking them off the shelf is not a server-only change. The Hero screen sends a player under 50% HP to the shop for one, and the Alchemist quests would be left with stamina potions alone, which are capped at 2 a day. Sales are small: the client logged 14 consumable purchases between 2026-10-15 and 2026-12-17, all HP potions, 16 of them, about 4,150 gold at list price, all before the HP floor. The fix belongs to a client release: either a potion gets a job in a dice fight, or potions, the low-HP prompts and the Alchemist quests leave together.
+- The forced potion spend was about 70 gold per fight for a new player (24% of fights × ~300 gold). The simulator carries its own HP-potion sink for the three archetypes (0.2 / 0.8 / 1.8 small potions a day, 38 / 152 / 342 gold), which the HP floor makes too high. Without it the 30-day sink ratio goes from 0.68 / 0.69 / 0.62 to 0.64 / 0.65 / 0.59 (casual / active / whale), above the floors of 0.48 / 0.45 / 0.50; the simulator is left as it is until sales after the floor can be measured.
 - Losing on purpose to feed a defender used to cost the attacker a potion or a 150-minute wait per fight; now only the attacker's stamina limits it (21 fights a day, 51 gold and 51 XP each to the defender). So the defender share got its daily cap the same day: the first **5** completed defenses of a UTC day pay (`GOLD_REWARDS.DEFENDER_PAID_PER_DAY`, live key `gold_rewards.defender_paid_per_day`, `lib/game/defender-reward.ts`), later ones move rating and record only. At most 255 gold a day from being attacked, whatever the number of attackers. This closes the 2026-10-16 audit item.
 - Dungeon Rush v1 is unchanged: there HP is the run's own resource between rooms.
 
