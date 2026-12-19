@@ -73,7 +73,8 @@ struct HexboundApp: App {
                 // purely by `appState.showDailyLoginPopup`, flipped once by
                 // `GameInitService.loadGameData()` and only re-flipped on an
                 // explicit tile tap in the hub.
-                if appState.showDailyLoginPopup {
+                // Waits for the gate arrival to land in the medallion.
+                if appState.showDailyLoginPopup && appState.gateArrival == nil {
                     DailyLoginDetailView()
                         .environment(appState)
                         .environment(cache)
@@ -138,7 +139,16 @@ struct HexboundApp: App {
                         .transition(.opacity)
                 }
             }
-            layered
+            // The gate arrival (portal P2) — over everything: the hero select →
+            // hub switch happens under its veil. Its own step, like the others.
+            let arrived = layered
+            .overlay {
+                if let arrival = appState.gateArrival {
+                    GateArrivalOverlay(arrival: arrival)
+                        .transition(.opacity)
+                }
+            }
+            arrived
             // The environment goes on AFTER the overlays, so every overlay
             // inherits it too: an `.environment` written above an `.overlay`
             // reaches only the content it wraps. The reward cards

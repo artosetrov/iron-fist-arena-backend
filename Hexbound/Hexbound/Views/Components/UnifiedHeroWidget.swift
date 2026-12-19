@@ -194,6 +194,12 @@ struct UnifiedHeroWidget: View {
             }
         }
         .frame(width: size, height: size)
+        // The gate arrival flies the hero into this medallion (hub only).
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .global)
+        } action: { frame in
+            if context == .hub { appState.heroMedallionFrame = frame }
+        }
         .overlay(alignment: .bottom) {
             levelShield
                 .offset(y: LayoutConstants.medallionShieldOverhang)
