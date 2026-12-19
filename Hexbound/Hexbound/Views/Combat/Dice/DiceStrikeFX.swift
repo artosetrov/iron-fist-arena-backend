@@ -57,6 +57,9 @@ struct DiceStrikeFXOverlay: View {
     let side: DuelSide
     /// Portrait width.
     let width: CGFloat
+    /// How far a blow's number may spill past the portrait's leading edge (the duel
+    /// portraits sit at the screen's edge); a wider number grows the other way.
+    var leadingRoom: CGFloat = .infinity
 
     var body: some View {
         ZStack {
@@ -68,7 +71,7 @@ struct DiceStrikeFXOverlay: View {
             }
             ForEach(vm.splats.filter { $0.side == side }) { splat in
                 // your die flies up into their portrait, theirs down into yours
-                DiceImpactView(splat: splat, width: width, fromBelow: side == .enemy)
+                DiceImpactView(splat: splat, width: width, fromBelow: side == .enemy, leadingRoom: leadingRoom)
             }
         }
         .allowsHitTesting(false)

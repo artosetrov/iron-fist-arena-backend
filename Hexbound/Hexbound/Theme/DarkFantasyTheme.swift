@@ -732,10 +732,11 @@ enum DarkFantasyTheme {
     // Dice table lettering (ribbons, plaques, damage burst) — Oswald, sized for the
     // 3D table; nothing under the 16 pt floor.
     static let diceRibbon = Font.custom("Oswald-Regular", size: 16)
-    static let diceChipKeyword = Font.custom("Oswald-Regular", size: 16)
-    static let diceChipValue = Font.custom("Oswald-Regular", size: 36)
-    static let diceChipCrit = Font.custom("Oswald-Regular", size: 46)
     static let diceChipTag = Font.custom("Oswald-Regular", size: 16)
+    // A blow's number over a duel portrait (2026-12-19, Art: "much bigger and more visible")
+    static let diceStrikeNumber = Font.custom("Oswald-Regular", size: 64)
+    static let diceStrikeNumberCrit = Font.custom("Oswald-Regular", size: 84)
+    static let diceStrikeCrit = Font.custom("Oswald-Regular", size: 26)
     // Duel board (2026-12-19): the verdict plates, the lane labels, the order coin
     static let diceVerdictKeyword = Font.custom("Oswald-Regular", size: 17)
     static let diceVerdictValue = Font.custom("Oswald-Regular", size: 26)

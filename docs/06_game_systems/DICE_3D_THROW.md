@@ -126,7 +126,7 @@ Pen and ink illustration of <SURFACE>, seen from straight above in a top-down bi
 
 Art's review of PR #35 on his phone: the result plaques covered the dice, and he wanted the heroes the way Hearthstone has them — his at the bottom, the enemy's at the top — with the strikes flying across the board. Prototype first (same artifact, variant **H1 · Портрет слева**), then this.
 
-**Duel screen (`DiceBattleView.duelTableScreen`).** Their portrait top-left, yours bottom-left (`duelEdge` 14 pt). Beside theirs: HP (widget bar in a gold rim), Focus pips, then ROUND · FATIGUE · phase ribbons (one row when they fit, else stacked). Beside yours: HP, Focus, the hint (two lines, fixed height), AUTO / FIGHT at the bottom. Their portrait runs 22 pt over the mat's far border; the mat stops 6 pt above your portrait or your column, whichever is taller. The edge comes from the height the screen-wide mat leaves (`duelPortraitSize`, 84 … min(150, 36 % of the width)); the camera is framed from the same numbers (no measured heights). Portraits are arched (`DuelFighterCard(arched: true, tileAspect: 1.14, showsHPBar: false)`, shape `DicePortraitArchShape`): side-coloured edge, gold ring, dark ring, no YOU / ENEMY ribbon.
+**Duel screen (`DiceBattleView.duelTableScreen`).** Their portrait top-left, yours bottom-left (`duelEdge` 14 pt). Beside theirs: HP (widget bar in a gold rim), Focus pips, then ROUND · FATIGUE · phase ribbons (one row when they fit, else stacked). Beside yours: HP, Focus, the hint (two lines, fixed height), down to the portrait's foot. Since 2026-12-19 (Art: "mine should climb onto the table like the opponent's … the controls the full width … the health bars a bit shorter") both portraits run 22 pt over the mat — theirs over the far border, yours over the near one — AUTO / FIGHT run the width of the screen under your row (`duelControls`, 12 pt below it), the column starts 26 pt from the tile (the painted frame hangs ~13 pt past it) and the HP bar with its Focus row takes 86 % of the column (`barShare`). The edge comes from the height the screen-wide mat and the controls leave (`duelPortraitSize`, 84 … min(150, 36 % of the width)); the camera is framed from the same numbers (no measured heights). Portraits are arched (`DuelFighterCard(arched: true, tileAspect: 1.14, showsHPBar: false)`, shape `DicePortraitArchShape`): side-coloured edge, gold ring, dark ring, no YOU / ENEMY ribbon.
 
 **AUTO** is icon only: a die (`ui-dice`) in a turning arrow (`DiceAutoIcon`, `DiceCycleArrowShape`), 56 × 56 beside FIGHT, VoiceOver "Auto battle, On/Off". `CombatToggleButtonStyle` takes a `height`.
 
@@ -148,7 +148,7 @@ Portrait frames are published in window coordinates (`portraitFrames`); the scen
 4. the portrait shakes (as before) and the table jerks on every blow that goes through (`table.shake`: 0.22, crit 0.45, block 0.16);
 5. six shards of the element fly out fast and fall with weight (ten with stone chips on a crit; stone only on a block);
 6. a mark stays at the portrait's side until the fight is over (the last three; a crit also leaves one crack), cut to the portrait's arch, clear of the face and the name;
-7. the number comes last and outlives the burst.
+7. the number comes last and outlives the burst: Oswald 64 (`diceStrikeNumber`) in bone, a crit 84 in gold with CRIT over it (`diceStrikeNumberCrit`, `diceStrikeCrit`), on a thick ink edge (`DiceStrikeNumberLabel`, eight offset copies) — Art, 2026-12-19: "much bigger and more visible". Wider than the portrait, it spills past the screen-side edge only by `leadingRoom` and grows inward.
 
 - **Element** (`DiceStrikeElement`): a blow takes the element of the rune it sets off — the rune's own event follows the strike, so `strikeElement(at:in:)` looks ahead: `bleed` blood, `burn` fire, `poison` poison, `stun` lightning; a blow that sets off nothing draws blood. `freeze` shows frost on the fighter who froze, `stun` lightning on the one stunned (`.status`, smaller, no number); a tick of lasting damage at the top of a round is a small burst of its element (`.tick`).
 - **A status lights the portrait while it lasts** (`DiceStatusTintView`, from `vm.match?.p / .o`): frost on a frozen fighter holds still, fire and poison breathe, lightning flickers on a stunned one. Reduce Motion: the light holds still.
@@ -161,7 +161,7 @@ Portrait frames are published in window coordinates (`portraitFrames`); the scen
 
 **Throw cue (`DiceThrowCue`).** Three gold chevrons (52 × 26, 8 pt stroke, dark edge + gold glow) that stay in place while a light wave runs up them, bottom first (1.3 s), and the stack bobs ±6 pt — both continuous, so nothing snaps at the loop seam (the prototype's first version jumped 26 pt each cycle). Under them a FLICK ribbon; the cue's bottom edge sits on the cue point above your tray.
 
-**Type.** Dice fonts lifted to the 16 pt floor: `diceRibbon`, `diceChipKeyword`, `diceChipTag`, `diceSeal` 16; crit numerals 46 (`diceChipCrit`). New colours `diceSplatHot`, `diceCritEmber`.
+**Type.** Dice fonts lifted to the 16 pt floor: `diceRibbon`, `diceChipTag` 16 (the strike numbers are `diceStrikeNumber` 64 / `diceStrikeNumberCrit` 84 since 2026-12-19). New colours `diceSplatHot`, `diceCritEmber`.
 
 ## 10. No waiting at either end of a duel (2026-12-17)
 
