@@ -98,6 +98,7 @@ struct CharacterProfileView: View {
                 IntegratedCharacterCard(
                     display: profile,
                     equippedItems: profile.equipment ?? [],
+                    backdrop: "bg-hero-hall",
                     portraitInfo: {
                         CharacterPortraitRankInfo(
                             rank: profile.pvpRank,

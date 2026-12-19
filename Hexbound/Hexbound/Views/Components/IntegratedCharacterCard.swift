@@ -42,6 +42,9 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
     /// Tap on an empty slot (slot key, e.g. "helmet"). When set, empty slots
     /// show a "+" and lead to the Shop instead of doing nothing.
     var onTapEmptySlot: ((String) -> Void)? = nil
+    /// A painted room the hero stands in (Art, 2026-12-19: "not just a blue
+    /// plate"). Nil keeps the plain card.
+    var backdrop: String? = nil
 
     @ViewBuilder var portraitInfo: () -> PortraitInfo
     @ViewBuilder var footer: () -> Footer
@@ -71,15 +74,46 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
             footer()
                 .padding(LayoutConstants.heroCardPadding)
         }
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius)
-                .fill(DarkFantasyTheme.bgCardGradient)
-        )
+        .background { cardBackground }
         .overlay(
             RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius)
                 .stroke(DarkFantasyTheme.bgCardBorder, lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius))
+    }
+
+    @ViewBuilder
+    private var cardBackground: some View {
+        if let backdrop {
+            ZStack {
+                Image(backdrop)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .clipped()
+                // Slots stay readable: the room falls into shadow at the top,
+                // around the edges and under the HP bar; the alcove behind the
+                // portrait keeps its firelight.
+                LinearGradient(
+                    stops: [
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.1), location: 0.35),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.25), location: 0.7),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                RadialGradient(
+                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.55)],
+                    center: UnitPoint(x: 0.5, y: 0.4),
+                    startRadius: 90, endRadius: 340
+                )
+            }
+            .accessibilityHidden(true)
+        } else {
+            RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius)
+                .fill(DarkFantasyTheme.bgCardGradient)
+        }
     }
 
     // MARK: - Equipment Grid (GeometryReader for precise adaptive layout)
