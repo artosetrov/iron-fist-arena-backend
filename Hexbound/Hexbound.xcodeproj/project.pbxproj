@@ -396,6 +396,10 @@
 		A1B2C3D4E5F6789012340005 /* NPCSpeechBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6789012340006 /* NPCSpeechBubble.swift */; };
 		A1B2C3D4E5F6A7B8C9D0E1F0 /* BadgesCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B8C9D0E1F1 /* BadgesCatalogView.swift */; };
 		A1B2C3D4E5F6A7B8C9D0E1F4 /* DungeonBossCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B8C9D0E1F5 /* DungeonBossCard.swift */; };
+		B055F1000000000000000002 /* BossCinematics.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055F1000000000000000001 /* BossCinematics.swift */; };
+		B055F1000000000000000012 /* BossIntroOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055F1000000000000000011 /* BossIntroOverlay.swift */; };
+		B055F1000000000000000022 /* BossShatterOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055F1000000000000000021 /* BossShatterOverlay.swift */; };
+		B055F1000000000000000032 /* BossAwakeningOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055F1000000000000000031 /* BossAwakeningOverlay.swift */; };
 		A1B2C3D4E5F6A7B8C9D0E2F0 /* CardsCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B8C9D0E2F1 /* CardsCatalogView.swift */; };
 		A1B2C3D4E5F6A7B8C9D0E3F0 /* ComponentsCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B8C9D0E3F1 /* ComponentsCatalogView.swift */; };
 		A1B2C3D4E5F6A7B8C9D0E4F0 /* ModalsCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B8C9D0E4F1 /* ModalsCatalogView.swift */; };
@@ -977,6 +981,10 @@
 		A1B2C3D4E5F6789012340006 /* NPCSpeechBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCSpeechBubble.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6A7B8C9D0E1F1 /* BadgesCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgesCatalogView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6A7B8C9D0E1F5 /* DungeonBossCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonBossCard.swift; sourceTree = "<group>"; };
+		B055F1000000000000000001 /* BossCinematics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossCinematics.swift; sourceTree = "<group>"; };
+		B055F1000000000000000011 /* BossIntroOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossIntroOverlay.swift; sourceTree = "<group>"; };
+		B055F1000000000000000021 /* BossShatterOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossShatterOverlay.swift; sourceTree = "<group>"; };
+		B055F1000000000000000031 /* BossAwakeningOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossAwakeningOverlay.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6A7B8C9D0E2F1 /* CardsCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsCatalogView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6A7B8C9D0E3F1 /* ComponentsCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentsCatalogView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6A7B8C9D0E4F1 /* ModalsCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModalsCatalogView.swift; sourceTree = "<group>"; };
@@ -2142,6 +2150,10 @@
 			children = (
 				2880159F81C0DEC1DDB3CB6F /* BossDetailSheet.swift */,
 				A1B2C3D4E5F6A7B8C9D0E1F5 /* DungeonBossCard.swift */,
+				B055F1000000000000000001 /* BossCinematics.swift */,
+				B055F1000000000000000011 /* BossIntroOverlay.swift */,
+				B055F1000000000000000021 /* BossShatterOverlay.swift */,
+				B055F1000000000000000031 /* BossAwakeningOverlay.swift */,
 				A1B2C3D4E5F60001AABB0002 /* DungeonInfoSheet.swift */,
 				42A1B2C3D4E5F60DM1CF001 /* DungeonMapBuildingConfig.swift */,
 				42A1B2C3D4E5F60DM2BV001 /* DungeonMapBuildingView.swift */,
@@ -2644,6 +2656,10 @@
 				2640A473732509AAF202AEC2 /* BattlePreloader.swift in Sources */,
 				F75D1FC0F949F61232E576D6 /* BossDetailSheet.swift in Sources */,
 				A1B2C3D4E5F6A7B8C9D0E1F4 /* DungeonBossCard.swift in Sources */,
+				B055F1000000000000000002 /* BossCinematics.swift in Sources */,
+				B055F1000000000000000012 /* BossIntroOverlay.swift in Sources */,
+				B055F1000000000000000022 /* BossShatterOverlay.swift in Sources */,
+				B055F1000000000000000032 /* BossAwakeningOverlay.swift in Sources */,
 				558F8F3C3614A51F648F9622 /* CachedAssetImage.swift in Sources */,
 				d76bd676315957bf3aa6ad1d /* Challenge.swift in Sources */,
 				55ED2F4293172AA050CFC300 /* CharacterSelectionView.swift in Sources */,

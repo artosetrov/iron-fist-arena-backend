@@ -1189,3 +1189,26 @@ extension DarkFantasyTheme {
     static let crestCrackInk = Color(hex: 0x0F080A)
     static let crestSoulShadow = Color(hex: 0x08060A)
 }
+
+// MARK: - Boss cinematics (2026-12-20)
+//
+// The intro before a boss fight, the boss breaking apart after the killing
+// blow and the next boss awakening (`BossIntroOverlay`, `BossShatterOverlay`,
+// `BossAwakeningOverlay`): the light of the cracks, the rim on a silhouette,
+// the wax of the seal a new boss sleeps under.
+
+extension DarkFantasyTheme {
+    /// Fire in the cracks running over a boss before it breaks: core, body, edge.
+    static let bossCrackCore = Color(hex: 0xFFF3C4)
+    static let bossCrackFire = Color(hex: 0xFFB347)
+    static let bossCrackEdge = Color(hex: 0xFF6A1A)
+    /// The rim of a boss rising out of the dark, and the glow it leaves on the floor.
+    static let bossEmberRim = Color(hex: 0xFF7A2E)
+    /// Ash the broken boss leaves in the air.
+    static let bossAsh = Color(hex: 0x4A3A5C)
+    /// The stage number pressed into the seal's wax, and the light on its edge.
+    static let bossSealInk = Color(hex: 0x5E1010)
+    static let bossSealEdge = Color(hex: 0xFF9682)
+    /// Red light behind a sealed boss.
+    static let bossSealGlow = Color(hex: 0x781010)
+}

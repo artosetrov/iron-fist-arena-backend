@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Redesigned dungeon detail sheet: portrait header, boss progress, rewards,
-/// dungeon stats, lore, and full boss list with gold-checkmark states.
+/// The dungeon's sheet (canvas board Б6, 2026-12-20): its trail as a banner
+/// with the name, level / energy / bosses on forged tags, your path as the
+/// boss medallions, rewards on painted slots, the lore on parchment.
 struct DungeonInfoSheet: View {
 
     let dungeon: DungeonInfo
@@ -17,9 +18,6 @@ struct DungeonInfoSheet: View {
     private var currentStamina: Int { appState.currentCharacter?.currentStamina ?? 0 }
     private var themeColor: Color { dungeon.themeColor }
     private var totalBosses: Int { dungeon.totalBosses }
-    private var progressFraction: Double {
-        totalBosses > 0 ? Double(defeatedCount) / Double(totalBosses) : 0
-    }
     /// Loot previews shared by all bosses in this dungeon.
     private var dungeonLoot: [LootPreview] { dungeon.bosses.first?.loot ?? [] }
 
@@ -31,38 +29,18 @@ struct DungeonInfoSheet: View {
                 .ignoresSafeArea()
 
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-
-                    // ── Portrait ──────────────────────────────────
-                    portraitSection
-
-                    VStack(alignment: .leading, spacing: 0) {
-
-                        // ── Boss progress ─────────────────────────
-                        progressSection
-                            .padding(.top, LayoutConstants.spaceMD)
-
-                        // ── Rewards ───────────────────────────────
-                        GoldDivider()
-                            .padding(.vertical, LayoutConstants.spaceMD)
+                VStack(alignment: .leading, spacing: LayoutConstants.sectionGap) {
+                    header
+                    tagsRow
+                    pathSection
+                    if !dungeonLoot.isEmpty {
                         rewardsSection
-
-                        // ── Dungeon stats ─────────────────────────
-                        GoldDivider()
-                            .padding(.vertical, LayoutConstants.spaceMD)
-                        statsSection
-
-                        // ── Lore ──────────────────────────────────
-                        GoldDivider()
-                            .padding(.vertical, LayoutConstants.spaceMD)
-                        loreSection
-
-                        // Boss list removed — already shown on main dungeon page (FIX #6)
-
-                        Spacer(minLength: onEnter != nil ? 120 : 40)
                     }
-                    .padding(.horizontal, LayoutConstants.screenPadding)
+                    loreSection
+                    Spacer(minLength: onEnter != nil ? 120 : LayoutConstants.spaceLG)
                 }
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.top, LayoutConstants.spaceMD)
             }
         }
         .presentationDetents([.large])
@@ -70,407 +48,200 @@ struct DungeonInfoSheet: View {
         .safeAreaInset(edge: .bottom) {
             if onEnter != nil { enterCTA }
         }
-        // Boss detail sheet removed — boss list is on main dungeon page (FIX #6)
     }
 
-    // MARK: - Portrait Header
+    // MARK: - Header (canvas board Б6, 2026-12-20)
 
-    @ViewBuilder
-    private var portraitSection: some View {
+    /// The dungeon's painted trail as a banner, its name over the foot of it.
+    private var header: some View {
         ZStack(alignment: .bottomLeading) {
-
-            // Art: gradient + radial glow + big emoji
-            ZStack {
-                Rectangle()
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                themeColor.opacity(0.28),
-                                DarkFantasyTheme.bgAbyss.opacity(0.92),
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-
-                // Radial glow (uses circle path, not RadialGlowBackground)
-                RadialGradient(
-                    gradient: Gradient(colors: [themeColor.opacity(0.20), .clear]),
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: 180
-                )
-
-                AssetPlaceholderView(systemIcon: "map.fill")
-                    .frame(width: 88, height: 88)
-                    .opacity(0.30)
-                    .offset(y: -8)
+            Group {
+                if let trail = DungeonTrailConfig.config(for: dungeon.id)?.background, UIImage(named: trail) != nil {
+                    Image(trail)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFill()
+                } else {
+                    themeColor.opacity(0.25)
+                }
             }
-            .frame(height: 200)
+            .frame(height: Self.bannerHeight)
+            .frame(maxWidth: .infinity)
             .clipped()
-            // Bottom scrim for title overlay
-            .overlay(alignment: .bottom) {
-                LinearGradient(
-                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.96)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: 90)
+            .overlay {
+                LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.92)],
+                               startPoint: .center, endPoint: .bottom)
             }
-            // Ornamental frame
-            .cornerBrackets(color: themeColor.opacity(0.45), length: 18, thickness: 1.5)
-            .cornerDiamonds(color: themeColor.opacity(0.40), size: 6)
-            // Close button
-            .overlay(alignment: .topTrailing) {
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .frame(width: 30, height: 30)
-                        .background(
-                            Circle()
-                                .fill(DarkFantasyTheme.bgAbyss.opacity(0.72))
-                                .overlay(Circle().stroke(DarkFantasyTheme.borderMedium, lineWidth: 1))
-                        )
-                }
-                .buttonStyle(.plain)
-                .padding(LayoutConstants.spaceMS)
-                .accessibilityLabel("Close dungeon info")
-            }
+            .accessibilityHidden(true)
 
-            // Title + meta chips
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text(dungeon.name.uppercased())
-                    .font(DarkFantasyTheme.title)
-                    .foregroundStyle(themeColor)
-                    .tracking(2)
-                    .shadow(color: themeColor.opacity(0.45), radius: 10)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3)
-
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    metaChip(icon: "arrow.up.right",
-                             text: "Lv. \(dungeon.minLevel)–\(dungeon.maxLevel)",
-                             color: themeColor)
-                    metaChip(icon: GameIcon.stamina,
-                             text: "\(dungeon.energyCost) Energy",
-                             color: DarkFantasyTheme.stamina)
-                    metaChip(icon: "person.3.fill",
-                             text: "\(dungeon.totalBosses) Bosses",
-                             color: DarkFantasyTheme.textSecondary)
-                }
+            Text(dungeon.name.uppercased())
+                .font(DarkFantasyTheme.title)
+                .tracking(3)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, LayoutConstants.spaceMD)
+                .padding(.bottom, LayoutConstants.spaceMS)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+        .padding(LayoutConstants.spaceSM)
+        .background(ForgedPanel(small: true))
+        .overlay(alignment: .topTrailing) {
+            Button { dismiss() } label: {
+                Image(systemName: "xmark")
             }
-            .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.bottom, LayoutConstants.spaceMS)
+            .buttonStyle(.closeButton)
+            .padding(LayoutConstants.spaceMS)
+            .accessibilityLabel("Close dungeon info")
         }
     }
 
-    private func metaChip(icon: String, text: String, color: Color) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            GameGlyph(icon)
-                .font(DarkFantasyTheme.body.weight(.semibold))
-            Text(text)
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .fontWeight(.semibold)
+    private var tagsRow: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            ForgedTag(text: "LV \(dungeon.minLevel)–\(dungeon.maxLevel)", ink: DarkFantasyTheme.gold, height: 30)
+            ForgedTag(text: "\(dungeon.energyCost) ENERGY", icon: "icon-stamina", ink: DarkFantasyTheme.xpRing, height: 30)
+            ForgedTag(text: "\(totalBosses) BOSSES", ink: DarkFantasyTheme.textSecondary, height: 30)
         }
-        .foregroundStyle(color)
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(
-            Capsule()
-                .fill(DarkFantasyTheme.bgAbyss.opacity(0.68))
-                .overlay(Capsule().stroke(color.opacity(0.28), lineWidth: 1))
-        )
+        .frame(maxWidth: .infinity)
     }
 
-    // MARK: - Progress
+    // MARK: - Your path
 
-    @ViewBuilder
-    private var progressSection: some View {
-        VStack(spacing: LayoutConstants.spaceXS) {
+    private var pathSection: some View {
+        let bosses = dungeon.bosses
+        let done = min(defeatedCount, bosses.count)
+        return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            StatGroupHeader("Your path")
+            BossPathRow(
+                bosses: bosses,
+                state: { index in
+                    index < done ? .defeated : (index == done ? .current : .locked)
+                },
+                selectedIndex: done
+            ) { _ in }
+            .allowsHitTesting(false)
             HStack {
-                Text("PROGRESS")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .tracking(1.5)
-                Spacer()
-                Text("\(defeatedCount) / \(totalBosses) Bosses")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .monospacedDigit()
-            }
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    // Track
-                    RoundedRectangle(cornerRadius: LayoutConstants.heroBarRadius)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: LayoutConstants.heroBarRadius)
-                                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                        )
-
-                    // Fill
-                    if progressFraction > 0 {
-                        RoundedRectangle(cornerRadius: LayoutConstants.heroBarRadius)
-                            .fill(
-                                progressFraction >= 1.0
-                                    ? LinearGradient(
-                                        colors: [DarkFantasyTheme.goldDim, DarkFantasyTheme.gold, DarkFantasyTheme.goldBright],
-                                        startPoint: .leading, endPoint: .trailing)
-                                    : DarkFantasyTheme.progressGradient
-                            )
-                            .frame(width: geo.size.width * progressFraction)
-                            .overlay(BarFillHighlight(cornerRadius: LayoutConstants.heroBarRadius))
-                            .animation(.easeOut(duration: 0.5), value: defeatedCount)
-                    }
+                Text("\(done) of \(totalBosses) defeated")
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                Spacer(minLength: LayoutConstants.spaceSM)
+                if let next = bosses[safe: done] {
+                    Text("Next: ").foregroundStyle(DarkFantasyTheme.textSecondary)
+                        + Text(next.name).foregroundStyle(DarkFantasyTheme.textPrimary).bold()
+                } else {
+                    Text("All cleared").foregroundStyle(DarkFantasyTheme.textStatusGood)
                 }
             }
-            .frame(height: LayoutConstants.spaceSM)
+            .font(DarkFantasyTheme.body)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
         }
     }
 
     // MARK: - Rewards
 
-    @ViewBuilder
     private var rewardsSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            sectionHeader(label: "REWARDS")
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    ForEach(dungeonLoot.prefix(6)) { loot in
-                        rewardTile(loot)
-                    }
+            StatGroupHeader("Rewards")
+            HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
+                ForEach(dungeonLoot.prefix(4)) { loot in
+                    rewardSlot(loot)
                 }
-                .padding(.horizontal, LayoutConstants.space2XS) // prevent shadow clipping
             }
+            .frame(maxWidth: .infinity)
         }
     }
 
-    @ViewBuilder
-    private func rewardTile(_ loot: LootPreview) -> some View {
+    /// A reward on the painted item slot: leather bed lit in its rarity, the
+    /// common frame, its name under it.
+    private func rewardSlot(_ loot: LootPreview) -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
             ZStack {
-                // Rarity-tinted background
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                loot.rarity.color.opacity(0.18),
-                                DarkFantasyTheme.bgSecondary,
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 56, height: 56)
-
-                // Asset or emoji
+                Image("slot-bed")
+                    .resizable()
+                    .interpolation(.high)
                 if let key = loot.resolvedImageKey, UIImage(named: key) != nil {
                     Image(key)
                         .resizable()
+                        .interpolation(.high)
                         .scaledToFit()
-                        .frame(width: 38, height: 38)
+                        .padding(10)
                 } else {
-                    AssetPlaceholderView(systemIcon: "cube.fill")
-                        .frame(width: 26, height: 26)
+                    GameGlyph(loot.icon)
+                        .font(DarkFantasyTheme.iconMedium)
+                        .foregroundStyle(loot.rarity.color)
                 }
+                Image("slot-frame-common")
+                    .resizable()
+                    .interpolation(.high)
             }
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(loot.rarity.color.opacity(0.55), lineWidth: 1.5)
-            )
-            .shadow(color: loot.rarity.color.opacity(0.22), radius: 6)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.4), radius: 3, y: 2)
+            .frame(width: 64, height: 64)
+            .shadow(color: loot.rarity == .common ? .clear : loot.rarity.color.opacity(0.45), radius: 8)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 2)
 
             Text(loot.name)
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(width: 56)
-        }
-    }
-
-    // MARK: - Stats Grid
-
-    @ViewBuilder
-    private var statsSection: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            sectionHeader(label: "DUNGEON INFO")
-
-            HStack(spacing: LayoutConstants.spaceSM) {
-                statTile(
-                    value: "Lv. \(dungeon.minLevel)–\(dungeon.maxLevel)",
-                    label: "Level",
-                    icon: "arrow.up.right",
-                    color: themeColor
-                )
-                statTile(
-                    value: "\(dungeon.energyCost)",
-                    label: "Energy",
-                    icon: GameIcon.stamina,
-                    color: DarkFantasyTheme.stamina
-                )
-                statTile(
-                    value: "\(dungeon.totalBosses)",
-                    label: "Bosses",
-                    icon: "person.3.fill",
-                    color: DarkFantasyTheme.textSecondary
-                )
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func statTile(value: String, label: String, icon: String, color: Color) -> some View {
-        VStack(spacing: LayoutConstants.spaceXS) {
-            GameGlyph(icon)
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(color)
-
-            Text(value)
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .minimumScaleFactor(0.65)
-                .lineLimit(1)
-                .multilineTextAlignment(.center)
-
-            Text(label)
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, LayoutConstants.spaceMS)
-        .padding(.horizontal, LayoutConstants.spaceXS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.radiusMD
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.radiusMD, topHighlight: 0.06, bottomShadow: 0.10)
-        .innerBorder(
-            cornerRadius: LayoutConstants.radiusMD - 2,
-            inset: 2,
-            color: color.opacity(0.08)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .stroke(color.opacity(0.22), lineWidth: 1)
-        )
-        .cornerBrackets(color: color.opacity(0.25), length: 8, thickness: 1)
-        .compositingGroup()
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(loot.name), \(loot.detail)"))
     }
 
     // MARK: - Lore
 
-    @ViewBuilder
     private var loreSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            sectionHeader(label: "LORE")
-
+            StatGroupHeader("Lore")
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 Text(dungeon.description)
                     .font(DarkFantasyTheme.body.italic())
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .foregroundStyle(DarkFantasyTheme.scrollParchmentInk)
                     .lineSpacing(4)
-
                 Text(extendedLore)
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(DarkFantasyTheme.scrollParchmentInk)
                     .lineSpacing(4)
             }
-            .padding(LayoutConstants.cardPadding)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: themeColor.opacity(0.07),
-                    glowIntensity: 0.3,
-                    cornerRadius: LayoutConstants.radiusMD
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.radiusMD, topHighlight: 0.05, bottomShadow: 0.08)
-            .innerBorder(
-                cornerRadius: LayoutConstants.radiusMD - 2,
-                inset: 2,
-                color: themeColor.opacity(0.07)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                    .stroke(themeColor.opacity(0.14), lineWidth: 1)
-            )
-            .cornerBrackets(color: themeColor.opacity(0.22), length: 10, thickness: 1)
-            .compositingGroup()
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(LayoutConstants.spaceMD + 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                Image(decorative: "scroll-parchment")
+                    .resizable(capInsets: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14), resizingMode: .stretch)
+                    .interpolation(.high)
+                    .dualShadow(glowColor: .clear, depth: .panel)
+            }
         }
     }
 
-    // Boss list removed — FIX #6: bosses are shown on the main dungeon page, not here
-
     // MARK: - Enter CTA (sticky bottom)
 
-    @ViewBuilder
     private var enterCTA: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-
-            // Energy badge
-            VStack(spacing: LayoutConstants.spaceXS) {
-                GameGlyph(GameIcon.stamina)
-                    .font(DarkFantasyTheme.body.bold())
-                    .foregroundStyle(DarkFantasyTheme.stamina)
-                Text("\(dungeon.energyCost)")
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.stamina)
-                Text("Energy")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.stamina.opacity(0.60))
-            }
-            .frame(width: 64)
-            .padding(.vertical, LayoutConstants.spaceMS)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.stamina.opacity(0.08),
-                    glowIntensity: 0.4,
-                    cornerRadius: LayoutConstants.radiusMD
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.radiusMD, topHighlight: 0.06, bottomShadow: 0.10)
-            .innerBorder(
-                cornerRadius: LayoutConstants.radiusMD - 2,
-                inset: 2,
-                color: DarkFantasyTheme.stamina.opacity(0.08)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                    .stroke(DarkFantasyTheme.stamina.opacity(0.30), lineWidth: 1)
-            )
-            .cornerBrackets(color: DarkFantasyTheme.stamina.opacity(0.25), length: 8, thickness: 1)
-            .compositingGroup()
-
-            // Primary CTA
-            Button {
-                HapticManager.medium()
-                dismiss()
-                onEnter?()
-            } label: {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    GameGlyph("figure.fencing")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                    Text("ENTER DUNGEON")
-                        .font(DarkFantasyTheme.cardTitle)
+        Button {
+            HapticManager.medium()
+            dismiss()
+            onEnter?()
+        } label: {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Text("ENTER DUNGEON")
+                HStack(spacing: LayoutConstants.space2XS) {
+                    Image("icon-stamina")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                    Text("\(dungeon.energyCost)")
                 }
+                .opacity(currentStamina >= dungeon.energyCost ? 1 : 0.6)
             }
-            .buttonStyle(.primary)
-            .frame(maxWidth: .infinity)
         }
+        .buttonStyle(.primary)
+        .accessibilityLabel(Text("Enter dungeon, costs \(dungeon.energyCost) energy"))
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.vertical, LayoutConstants.spaceMS)
-        .padding(.bottom, LayoutConstants.spaceSM)
         .background(
             LinearGradient(
                 colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.95)],
@@ -481,59 +252,7 @@ struct DungeonInfoSheet: View {
         )
     }
 
-    // MARK: - Section Header (theme-coloured diamond motif)
-
-    private func sectionHeader(label: String) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [.clear, themeColor.opacity(0.35)],
-                        startPoint: .leading, endPoint: .trailing
-                    )
-                )
-                .frame(height: 1)
-
-            HStack(spacing: LayoutConstants.spaceXS) {
-                diamondMotif
-                Text(label)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(themeColor)
-                    .tracking(2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: true, vertical: false)
-                diamondMotif
-            }
-            .fixedSize(horizontal: true, vertical: false)
-
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [themeColor.opacity(0.35), .clear],
-                        startPoint: .leading, endPoint: .trailing
-                    )
-                )
-                .frame(height: 1)
-        }
-    }
-
-    private var diamondMotif: some View {
-        HStack(spacing: LayoutConstants.space2XS) {
-            Rectangle()
-                .fill(themeColor)
-                .frame(width: 5, height: 5)
-                .rotationEffect(.degrees(45))
-            Rectangle()
-                .fill(themeColor.opacity(0.40))
-                .frame(width: 3, height: 3)
-                .rotationEffect(.degrees(45))
-            Rectangle()
-                .fill(themeColor)
-                .frame(width: 5, height: 5)
-                .rotationEffect(.degrees(45))
-        }
-    }
+    private static let bannerHeight: CGFloat = 150
 
     // MARK: - Extended Lore
 
