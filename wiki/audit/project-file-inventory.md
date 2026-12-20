@@ -3687,7 +3687,11 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Dev/ModalsCatalogView.swift
 - Hexbound/Hexbound/Views/Dev/ProgressBarsCatalogView.swift
 - Hexbound/Hexbound/Views/Dev/ScreenCatalogView.swift
+- Hexbound/Hexbound/Views/Dungeon/BossAwakeningOverlay.swift
+- Hexbound/Hexbound/Views/Dungeon/BossCinematics.swift
 - Hexbound/Hexbound/Views/Dungeon/BossDetailSheet.swift
+- Hexbound/Hexbound/Views/Dungeon/BossIntroOverlay.swift
+- Hexbound/Hexbound/Views/Dungeon/BossShatterOverlay.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonBossCard.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonDefeatView.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonInfoSheet.swift
