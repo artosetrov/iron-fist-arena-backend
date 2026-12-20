@@ -359,7 +359,8 @@ struct HeroDetailView: View {
                                     CharacterPortraitXPInfo(
                                         experience: char.experience ?? 0,
                                         xpNeeded: char.xpNeeded,
-                                        xpPercentage: char.xpPercentage
+                                        xpPercentage: char.xpPercentage,
+                                        isMaxLevel: char.level >= (cache.gameConfig?.maxLevel ?? Character.maxLevel)
                                     )
                                 },
                                 footer: {
