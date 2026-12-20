@@ -18,6 +18,10 @@ struct ContextualHintOverlay: ViewModifier {
     @Environment(AppState.self) private var appState
     @State private var showCompact = false
     @State private var dismissed = false
+    /// The hint is scheduled 0.8 s after appear; by then the player may have
+    /// left (hub → Arena), and the guide popped up behind the next screen
+    /// (QA 2026-12-20, B21).
+    @State private var isOnScreen = false
 
     func body(content: Content) -> some View {
         let hintManager = NPCHintManager.shared
@@ -88,7 +92,9 @@ struct ContextualHintOverlay: ViewModifier {
                 dismissed = false
                 showCompact = false
             }
+            .onDisappear { isOnScreen = false }
             .onAppear {
+                isOnScreen = true
                 guard let hint, let charId = appState.currentCharacter?.id else { return }
                 dismissed = false
 
@@ -98,6 +104,7 @@ struct ContextualHintOverlay: ViewModifier {
                 if !hasSeen {
                     // First visit — show full widget after delay
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        guard isOnScreen else { return }
                         hintManager.tryShow(hint, for: charId)
                     }
                 } else if hint.compactText != nil, !compactDismissed {

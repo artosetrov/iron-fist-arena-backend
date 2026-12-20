@@ -335,6 +335,18 @@ struct HexboundApp: App {
     }
 
     private func checkAutoLogin() async -> AutoLoginResult {
+        let first = await raceAutoLogin()
+        // A slow or failed first try (cold launch, debugger attach, a blip)
+        // keeps the tokens but answers .noTokens, which landed a returning
+        // guest on the login screen (QA 2026-12-20, B44). Tokens still there
+        // means the session is alive: try once more before showing login.
+        if first == .noTokens, KeychainManager.shared.refreshToken != nil {
+            return await raceAutoLogin()
+        }
+        return first
+    }
+
+    private func raceAutoLogin() async -> AutoLoginResult {
         // Race: auto-login vs 10s timeout — first to finish wins
         await withTaskGroup(of: AutoLoginResult?.self, returning: AutoLoginResult.self) { group in
             group.addTask { @MainActor in

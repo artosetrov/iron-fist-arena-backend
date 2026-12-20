@@ -11,7 +11,11 @@ struct DungeonMapBuildingView: View {
     var isNext: Bool = false
     /// Dungeon's required level — overlay shows "LV X".
     var requiredLevel: Int? = nil
+    /// Replaces "LV X" when the real gate is something else ("CLEAR …").
+    var lockCaption: String? = nil
     let onTap: (DungeonMapBuilding) -> Void
+    /// A locked dungeon says why instead of ignoring the tap.
+    var onLockedTap: ((DungeonMapBuilding) -> Void)? = nil
 
     @State private var isPressed = false
     @State private var glowPulse = false
@@ -21,7 +25,10 @@ struct DungeonMapBuildingView: View {
     }
 
     private var accessibilityName: String {
-        if isLocked { return "\(building.label), locked" + (requiredLevel.map { " until level \($0)" } ?? "") }
+        if isLocked {
+            if let lockCaption { return "\(building.label), locked. \(lockCaption.capitalized) first" }
+            return "\(building.label), locked" + (requiredLevel.map { " until level \($0)" } ?? "")
+        }
         if isCompleted { return "\(building.label), cleared" }
         if isNext { return "\(building.label), your next dungeon" }
         return building.label
@@ -44,6 +51,7 @@ struct DungeonMapBuildingView: View {
 
             // Label above building
             dungeonLabel
+                .offset(x: labelShift(centerX: posX))
 
             // Building sprite with lock overlay — mirrors `CityBuildingView`
             // so closed dungeons read the same way as closed hub buildings:
@@ -67,7 +75,8 @@ struct DungeonMapBuildingView: View {
                 if isLocked {
                     BuildingLockOverlay(
                         requiredLevel: requiredLevel,
-                        spriteHeight: buildingHeight
+                        spriteHeight: buildingHeight,
+                        caption: lockCaption
                     )
                 }
             }
@@ -99,6 +108,15 @@ struct DungeonMapBuildingView: View {
     }
 
     // MARK: - Label
+
+    /// The hub's floating buttons cover the right ~88 pt of the map; a plate
+    /// centred under them read "SCORCHED MIN…" (QA 2026-12-20, B33). Slide it
+    /// left just enough to clear them (the estimate is generous on purpose).
+    private func labelShift(centerX: CGFloat) -> CGFloat {
+        let halfWidth = CGFloat(building.label.count) * 5.5 + LayoutConstants.spaceMS + 14
+        let rightLimit = terrainSize.width - 88
+        return min(0, rightLimit - (centerX + halfWidth))
+    }
 
     @ViewBuilder
     private var dungeonLabel: some View {
@@ -173,8 +191,8 @@ struct DungeonMapBuildingView: View {
 
     private func handleTap() {
         guard !isLocked else {
-            // Haptic for locked
             HapticManager.warning()
+            onLockedTap?(building)
             return
         }
 

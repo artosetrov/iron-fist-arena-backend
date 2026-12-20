@@ -80,6 +80,10 @@ struct DungeonTrailView: View {
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.arenaRankGold)
                     .tracking(2)
+                    // Sized once to its final width: the toolbar measured the
+                    // placeholder and cut "TRAINING CAMP" to "TRAININ" (QA 2026-12-20, B41).
+                    .lineLimit(1)
+                    .fixedSize()
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .subtleShadow()

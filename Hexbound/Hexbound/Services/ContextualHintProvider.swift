@@ -130,15 +130,9 @@ enum ContextualHintProvider {
         currentLossStreak: Int,
         staminaCostPerFight: Int
     ) -> NPCHint? {
-        // Priority 1: HP critical + no potions
-        if character.hpPercentage < 0.30 && potionCount == 0 {
-            return .arenaLowHpNoPotions
-        }
-
-        // Priority 2: HP critical + has potions
-        if character.hpPercentage < 0.30 && potionCount > 0 {
-            return .arenaLowHpPotions
-        }
+        // No low-HP hints in the Arena: duels start at full HP
+        // (backend fight-hp.ts), so a potion tip here sold nothing
+        // (QA 2026-12-20, B22).
 
         // Priority 3: Not enough stamina
         if character.currentStamina < staminaCostPerFight {

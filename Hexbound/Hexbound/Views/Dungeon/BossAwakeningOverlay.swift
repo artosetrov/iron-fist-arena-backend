@@ -60,15 +60,20 @@ struct BossAwakeningOverlay: View {
     ]
 
     var body: some View {
-        GeometryReader { geo in
-            let size = geo.size
-            let insets = geo.safeAreaInsets
-            TimelineView(.animation) { timeline in
-                let t = reduceMotion ? Self.end : timeline.date.timeIntervalSince(start)
-                scene(t: t, size: size, insets: insets)
+        // The insets come from a reader that keeps the safe area: one that
+        // ignores it reports zero, and the letterbox title landed under the
+        // Dynamic Island (QA 2026-12-20, B49).
+        GeometryReader { safe in
+            let insets = safe.safeAreaInsets
+            GeometryReader { geo in
+                let size = geo.size
+                TimelineView(.animation) { timeline in
+                    let t = reduceMotion ? Self.end : timeline.date.timeIntervalSince(start)
+                    scene(t: t, size: size, insets: insets)
+                }
             }
+            .ignoresSafeArea()
         }
-        .ignoresSafeArea()
         .contentShape(Rectangle())
         .onTapGesture { skip() }
         .accessibilityElement(children: .contain)

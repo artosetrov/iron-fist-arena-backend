@@ -602,6 +602,13 @@ struct OnboardingCinematicView: View {
     }
 
     private func handleContinue() {
+        // A line still typing: the first tap finishes it, the next one moves
+        // on. Jumping to the next panel cut the line mid-word
+        // ("Even the rats have a r") — QA 2026-12-20, B5.
+        if !captionDone, activeCaption >= 0 {
+            skipTypewriter()
+            return
+        }
         if allRevealed && captionDone && !isLastPage {
             goToPage(direction: 1)
         } else if allRevealed && captionDone && isLastPage && !showFinal {
