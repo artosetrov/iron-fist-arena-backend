@@ -17,6 +17,7 @@
 		9D4DC9EE936B81D0F770F640 /* DiceActionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B55D082BC59D5C738A00CAAD /* DiceActionSheet.swift */; };
 		5D1A21D991F148D9167033CE /* DiceVersusSlam.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15C7339CA1727D7D010FB64B /* DiceVersusSlam.swift */; };
 		06D6DB805B6FEA5C1F04C596 /* DuelStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36DD0E574F37D136BC5FFC90 /* DuelStage.swift */; };
+		24C4A717838FD9999F9078AC /* DuelShatter3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15D69446FE29AD74F5AFB88E /* DuelShatter3D.swift */; };
 		D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */; };
 		51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */; };
 		D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CE100C0DE0000000000A02 /* DiceLook.swift */; };
@@ -642,6 +643,7 @@
 		B55D082BC59D5C738A00CAAD /* DiceActionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceActionSheet.swift; sourceTree = "<group>"; };
 		15C7339CA1727D7D010FB64B /* DiceVersusSlam.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceVersusSlam.swift; sourceTree = "<group>"; };
 		36DD0E574F37D136BC5FFC90 /* DuelStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelStage.swift; sourceTree = "<group>"; };
+		15D69446FE29AD74F5AFB88E /* DuelShatter3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelShatter3D.swift; sourceTree = "<group>"; };
 		350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceStrikeFX.swift; sourceTree = "<group>"; };
 		5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceImpactFX.swift; sourceTree = "<group>"; };
 		D1CE100C0DE0000000000A02 /* DiceLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceLook.swift; sourceTree = "<group>"; };
@@ -1752,6 +1754,7 @@
 				B55D082BC59D5C738A00CAAD /* DiceActionSheet.swift */,
 				15C7339CA1727D7D010FB64B /* DiceVersusSlam.swift */,
 				36DD0E574F37D136BC5FFC90 /* DuelStage.swift */,
+				15D69446FE29AD74F5AFB88E /* DuelShatter3D.swift */,
 				350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */,
 				5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */,
 				D1CE100C0DE0000000000B02 /* DicePanelArt.swift */,
@@ -2699,6 +2702,7 @@
 				9D4DC9EE936B81D0F770F640 /* DiceActionSheet.swift in Sources */,
 				5D1A21D991F148D9167033CE /* DiceVersusSlam.swift in Sources */,
 				06D6DB805B6FEA5C1F04C596 /* DuelStage.swift in Sources */,
+				24C4A717838FD9999F9078AC /* DuelShatter3D.swift in Sources */,
 				D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */,
 				51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */,
 				D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */,

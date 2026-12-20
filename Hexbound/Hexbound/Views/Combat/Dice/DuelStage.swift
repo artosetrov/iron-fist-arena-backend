@@ -230,6 +230,8 @@ struct DuelFinaleOverlay: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date()
     @State private var shards: [StageShard] = []
+    /// The card breaking in 3D (`DuelShatter3D.swift`); nil = the flat shards.
+    @State private var shatter: CardShatterScene?
 
     /// The beats, in seconds (the view model holds the screen for 3.4 s).
     private static let fly = 0.55, crack = 0.62, burst = 1.15, banner = 1.25
@@ -244,10 +246,19 @@ struct DuelFinaleOverlay: View {
             }
             .onAppear {
                 start = Date()
-                shards = StageShard.make(card: CGSize(width: cw, height: cw * DuelStageCard.aspect),
-                                         seed: loser?.id ?? "duel")
+                let card = CGSize(width: cw, height: cw * DuelStageCard.aspect)
+                shards = StageShard.make(card: card, seed: loser?.id ?? "duel")
                 if finale.won { HapticManager.victory() } else { HapticManager.defeat() }
+                if !reduceMotion { shatter = makeShatter(card: card, size: geo.size) }
             }
+            .task {
+                // The seams open at the crack beat, the card bursts at the burst beat.
+                try? await Task.sleep(for: .seconds(Self.crack))
+                shatter?.begin(burstIn: Self.burst - Self.crack)
+                try? await Task.sleep(for: .seconds(Self.burst - Self.crack))
+                HapticManager.heavy()
+            }
+            .onDisappear { shatter?.stop() }
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
@@ -269,6 +280,17 @@ struct DuelFinaleOverlay: View {
                         .frame(width: cw, height: ch)
                         .opacity(1 - StageEase.phase(t, 0.6, 0.5))
                         .position(center)
+                } else if let shatter {
+                    // Flies in as a view; from the crack on the 3D pieces take over.
+                    if t < Self.crack {
+                        whole(t: t, loser: loser, size: size, space: space, cw: cw, ch: ch, center: center)
+                    }
+                    CardShatterView(scene: shatter)
+                        .frame(width: size.width, height: size.height)
+                        .opacity(t >= Self.crack ? 1 : 0)
+                    if t >= Self.burst {
+                        ShatterDebris(center: center, cardWidth: cw, won: finale.won, t: t - Self.burst)
+                    }
                 } else if t < Self.burst {
                     whole(t: t, loser: loser, size: size, space: space, cw: cw, ch: ch, center: center)
                 } else {
@@ -289,6 +311,24 @@ struct DuelFinaleOverlay: View {
                 .frame(width: size.width, height: size.height, alignment: .top)
         }
         .frame(width: size.width, height: size.height)
+    }
+
+    /// Renders the loser's card and builds its 3D pieces (before it lands, so
+    /// the swap at the crack is seamless).
+    @MainActor
+    private func makeShatter(card: CGSize, size: CGSize) -> CardShatterScene? {
+        guard let loser else { return nil }
+        let renderer = ImageRenderer(content:
+            DuelStageCard(profile: loser, mirrored: finale.loser == .enemy)
+                .frame(width: card.width, height: card.height)
+        )
+        renderer.scale = 3
+        guard let image = renderer.cgImage else { return nil }
+        return CardShatterScene(.init(
+            image: image, cardSize: card,
+            center: CGPoint(x: size.width / 2, y: size.height * 0.6),
+            viewSize: size, seed: loser.id, won: finale.won
+        ))
     }
 
     private func flash(_ t: Double) -> Double {
