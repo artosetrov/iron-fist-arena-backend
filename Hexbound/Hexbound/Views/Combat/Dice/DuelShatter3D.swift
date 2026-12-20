@@ -34,9 +34,22 @@ enum CardFracture {
         let rays = 13
         let big = max(card.width, card.height)
         let rings: [CGFloat] = [0.11, 0.26, 0.45, 0.72, 1.7].map { $0 * big }
-        var angles: [Double] = (0..<rays).map { (Double($0) + 0.15 + 0.7 * rng.next()) / Double(rays) * 2 * .pi }
-        angles.append(angles[0] + 2 * .pi)
-        var radius: [[CGFloat]] = (0..<rays).map { _ in rings.map { $0 * CGFloat(0.78 + 0.44 * rng.next()) } }
+        var angles: [Double] = []
+        var radius: [[CGFloat]] = []
+        for i in 0..<rays {
+            let jitter: Double = 0.15 + 0.7 * rng.next()
+            let a: Double = (Double(i) + jitter) / Double(rays) * 2 * Double.pi
+            angles.append(a)
+        }
+        angles.append(angles[0] + 2 * Double.pi)
+        for _ in 0..<rays {
+            var row: [CGFloat] = []
+            for ring in rings {
+                let k: Double = 0.78 + 0.44 * rng.next()
+                row.append(ring * CGFloat(k))
+            }
+            radius.append(row)
+        }
         radius.append(radius[0])
         func point(_ ray: Int, _ ring: Int) -> CGPoint {
             CGPoint(x: impact.x + cos(angles[ray]) * radius[ray][ring],
@@ -221,7 +234,7 @@ final class CardShatterScene {
 
         // The furnace showing through the cracks.
         glowMaterial.color = .init(tint: backLight.light.color)
-        glowMaterial.blending = .transparent(opacity: 0)
+        glowMaterial.blending = .transparent(opacity: .init(floatLiteral: 0))
         let plate = ModelEntity(mesh: .generatePlane(width: w * 0.9, height: h * 0.9), materials: [glowMaterial])
         plate.position = center + [0, 0, -thickness * 0.9]
         root.addChild(plate)
