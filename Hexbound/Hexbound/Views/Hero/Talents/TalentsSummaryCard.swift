@@ -12,6 +12,9 @@ import SwiftUI
 struct TalentsSummaryCard: View {
     let pointsLeft: Int
     let stagedSP: Int
+    /// The tree hasn't loaded yet — don't claim "0 SKILL POINTS" for the
+    /// ~2 s before the real count arrives (QA 2026-12-20, B25).
+    var isLoading: Bool = false
     let onBuild: () -> Void
     let onHelp: () -> Void
 
@@ -26,11 +29,11 @@ struct TalentsSummaryCard: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
-                    Text("\(pointsLeft)")
+                    Text(isLoading ? "–" : "\(pointsLeft)")
                         .font(DarkFantasyTheme.talentHudPoints)
-                        .foregroundStyle(pointsLeft > 0 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+                        .foregroundStyle(!isLoading && pointsLeft > 0 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                         .monospacedDigit()
-                    Text(pointsLeft == 1 ? "SKILL POINT" : "SKILL POINTS")
+                    Text(!isLoading && pointsLeft == 1 ? "SKILL POINT" : "SKILL POINTS")
                         .font(DarkFantasyTheme.talentLabelFont)
                         .tracking(2)
                         .foregroundStyle(DarkFantasyTheme.talentLabelLit)

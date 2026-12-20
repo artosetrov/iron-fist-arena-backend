@@ -131,8 +131,15 @@ extension BattleResultCardView {
                 }
             }
 
-            // Hero counter: big current XP / needed
-            if let xpNeeded = config.xpNeeded {
+            // Hero counter: big current XP / needed. At the level cap there is
+            // no next level — say so instead of "444 / 6,360" (QA 2026-12-20, B47).
+            if xpConfig.displayLevel >= Character.maxLevel {
+                Text("MAX LEVEL")
+                    .font(DarkFantasyTheme.section)
+                    .tracking(2)
+                    .foregroundStyle(DarkFantasyTheme.xpRing)
+                    .frame(maxWidth: .infinity)
+            } else if let xpNeeded = config.xpNeeded {
                 HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
                     Text("\(xpHeroDisplay)")
                         .font(DarkFantasyTheme.title)
@@ -186,7 +193,7 @@ extension BattleResultCardView {
                         .overlay(
                             BarFillHighlight(cornerRadius: LayoutConstants.radiusLG)
                         )
-                        .frame(width: geo.size.width * max(0, min(xpConfig.progress, 1.0)))
+                        .frame(width: geo.size.width * (xpConfig.displayLevel >= Character.maxLevel ? 1 : max(0, min(xpConfig.progress, 1.0))))
                         .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG))
                         .shadow(color: DarkFantasyTheme.xpRing.opacity(0.5), radius: 10, y: 0)
                 }

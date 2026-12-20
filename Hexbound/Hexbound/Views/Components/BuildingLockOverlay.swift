@@ -25,6 +25,9 @@ struct BuildingLockOverlay: View {
     /// gets a compact one. Passed as the sprite's `buildingHeight`.
     let spriteHeight: CGFloat
 
+    /// Overrides the pill text when the gate is not a level ("CLEAR …").
+    var caption: String? = nil
+
     private var padlockSize: CGFloat {
         // 28…52pt, scales with sprite height
         min(max(spriteHeight * 0.32, 28), 52)
@@ -76,8 +79,10 @@ struct BuildingLockOverlay: View {
 
     @ViewBuilder
     private var levelPill: some View {
-        let text = requiredLevel.map { "LV \($0)" } ?? "SOON"
+        let text = caption ?? requiredLevel.map { "LV \($0)" } ?? "SOON"
         Text(text)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .font(DarkFantasyTheme.badge)
             .textCase(.uppercase)
             .tracking(1)
@@ -96,6 +101,7 @@ struct BuildingLockOverlay: View {
     // MARK: - Accessibility
 
     private var accessibilityText: String {
+        if let caption { return "Locked. \(caption.capitalized) first." }
         if let lvl = requiredLevel {
             return "Locked. Unlocks at level \(lvl)."
         }

@@ -185,6 +185,10 @@ struct DungeonRoomDetailView: View {
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(accentOrange)
                     .tracking(2)
+                    // Sized once to its final width: the toolbar measured the
+                    // placeholder and cut "TRAINING CAMP" to "TRAININ" (QA 2026-12-20, B41).
+                    .lineLimit(1)
+                    .fixedSize()
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { showDungeonInfo = true } label: {

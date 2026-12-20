@@ -33,15 +33,18 @@ export function shouldFaceBots(pvpWins: number, pvpLosses: number): boolean {
 }
 
 // --- Bot stat scaling per fight number ---
-// Fight 1: 65% stats (easy win), Fight 2: 80%, Fight 3: 90%
-const BOT_DIFFICULTY: Record<number, number> = {
-  0: 0.65,
-  1: 0.80,
-  2: 0.90,
+// Fight 1: 50% stats, Fight 2: 65%, Fight 3: 80%. At 65% a fresh L1 warrior
+// on auto lost the very first arena fight to a rogue bot (11 rounds, the bot
+// stuck at 44/131 for five rounds) — QA 2026-12-20, B13. The first fights of a
+// new player must be near-certain wins; the dice supply the tension.
+export const BOT_DIFFICULTY: Record<number, number> = {
+  0: 0.5,
+  1: 0.65,
+  2: 0.8,
 }
 
 function getBotDifficulty(totalFights: number): number {
-  return BOT_DIFFICULTY[totalFights] ?? 0.90
+  return BOT_DIFFICULTY[totalFights] ?? 0.8
 }
 
 /** The bot fighter an id names: `npc_{class}_{fightIndex}_{timestamp}_{rosterIndex}`.

@@ -76,7 +76,12 @@ final class CharacterViewModel {
             }
             return String(format: "Dodge %.1f%%", Double(agi) * 0.3)
         case .vitality:
-            return "HP \(80 + vit * 5 + end * 3)"
+            // Gear Max HP rides on top of the stat formula: the card said
+            // 170 while the bar said 180 with a +10 robe on (QA 2026-12-20,
+            // B29). The server's maxHp holds the gear; the saved stats don't.
+            let saved = 80 + (char.vitality ?? 0) * 5 + (char.endurance ?? 0) * 3
+            let gearHp = max(0, char.maxHp - saved)
+            return "HP \(80 + vit * 5 + end * 3 + gearHp)"
         case .endurance:
             return "Armor \(end * 2 + Int(Double(str) * 0.5))"
         case .intelligence:

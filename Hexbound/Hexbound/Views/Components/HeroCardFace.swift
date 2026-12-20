@@ -219,7 +219,10 @@ struct HeroCardOddsRing: View {
                 .foregroundStyle(color)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                // "60%" must fit the small ring on deck cards — it was
+                // truncating to "60…" (QA 2026-12-20, B7).
+                .minimumScaleFactor(0.5)
+                .allowsTightening(true)
                 .padding(.horizontal, line + 4)
         }
         .frame(width: diameter, height: diameter)

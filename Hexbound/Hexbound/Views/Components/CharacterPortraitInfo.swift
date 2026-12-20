@@ -14,19 +14,22 @@ struct CharacterPortraitXPInfo: View {
     let experience: Int
     let xpNeeded: Int
     let xpPercentage: Double
+    /// At the level cap there is no next level: the bar is full and reads
+    /// MAX LEVEL instead of "XP 408 / 6,360" (QA 2026-12-20, B45).
+    var isMaxLevel: Bool = false
 
     var body: some View {
         // The kit's forged bar, the XP count under it (the hero stands in his
         // frame now, so this sits under the name ribbon, not over the avatar).
         VStack(spacing: LayoutConstants.space2XS) {
             ForgedProgressBar(
-                fraction: xpPercentage,
+                fraction: isMaxLevel ? 1 : xpPercentage,
                 height: LayoutConstants.heroFrameXpBar,
                 tint: DarkFantasyTheme.xpRing
             )
             .animation(.easeInOut(duration: MotionConstants.reward), value: xpPercentage)
 
-            Text("XP \(experience) / \(xpNeeded)")
+            Text(isMaxLevel ? "MAX LEVEL" : "XP \(experience) / \(xpNeeded)")
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
@@ -34,7 +37,7 @@ struct CharacterPortraitXPInfo: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Experience \(experience) of \(xpNeeded)")
+        .accessibilityLabel(isMaxLevel ? "Maximum level" : "Experience \(experience) of \(xpNeeded)")
     }
 }
 

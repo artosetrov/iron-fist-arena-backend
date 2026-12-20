@@ -108,13 +108,10 @@ struct ArenaRankMedallion: View {
         }
     }
 
-    /// "II" when the next step is a division of the same tier, else the full
-    /// next label ("Gold III").
+    /// Always the full next label ("Silver I", "Gold III"). A bare "I"/"II"
+    /// read as truncated text in the header (QA 2026-12-20, B6).
     private func nextShortLabel(_ p: PvPRankProgress) -> String {
-        if p.next.key == p.current.key, let division = p.next.division, !division.isEmpty {
-            return division
-        }
-        return p.next.label
+        p.next.label
     }
 
     private var streakBadge: some View {

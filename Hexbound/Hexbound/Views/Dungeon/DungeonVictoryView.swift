@@ -245,7 +245,8 @@ struct DungeonVictoryView: View {
         let level = appState.currentCharacter?.level ?? displayLevel
         let xp = appState.currentCharacter?.experience ?? 0
         let needed = DungeonRoomViewModel.xpNeededForLevel(level)
-        let fraction = min(max(xpBarProgress, 0), 1)
+        let isMax = level >= Character.maxLevel
+        let fraction = isMax ? 1 : min(max(xpBarProgress, 0), 1)
 
         return HStack(spacing: LayoutConstants.spaceSM) {
             Text(showLevelUpFlash ? "LEVEL UP!" : "LV \(displayLevel)")
@@ -271,13 +272,14 @@ struct DungeonVictoryView: View {
             }
             .frame(height: 10)
 
-            Text("\(xp) / \(needed)")
+            // No next level at the cap (QA 2026-12-20, B47).
+            Text(isMax ? "MAX" : "\(xp) / \(needed)")
                 .font(DarkFantasyTheme.body.weight(.semibold))
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .monospacedDigit()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Level \(level), \(xp) of \(needed) XP"))
+        .accessibilityLabel(Text(isMax ? "Level \(level), maximum level" : "Level \(level), \(xp) of \(needed) XP"))
     }
 
     // MARK: Progress

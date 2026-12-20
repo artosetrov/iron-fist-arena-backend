@@ -97,10 +97,17 @@ final class AppState {
     /// Leave a combat result for the hub — via the session summary when the
     /// player has just played a series. Clears combat state either way.
     func leaveCombatToHub() {
-        combatData = nil
-        combatResult = nil
         invalidateCache("quests")
         mainPath = NavigationPath()
+        // Clear the fight only after the result screen has slid away:
+        // clearing first re-rendered it as "Could not start the battle"
+        // during the pop (QA 2026-12-20, B14). Skip if a new fight was
+        // pushed in the meantime.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            guard self.mainPath.isEmpty else { return }
+            self.combatData = nil
+            self.combatResult = nil
+        }
         guard fightsSinceSessionSummary >= Self.sessionSummaryAutoThreshold,
               let charId = currentCharacter?.id else { return }
         fightsSinceSessionSummary = 0
@@ -887,6 +894,8 @@ final class AppState {
         StoreKitService.shared.appAccountToken = nil
         StoreKitService.shared.onCredited = nil
         KeychainManager.shared.clearAll()
+        // An explicit sign-out: no silent guest restore on the next launch.
+        KeychainManager.shared.setGuestOnDevice(false)
     }
 
     func invalidateCache(_ key: String) {

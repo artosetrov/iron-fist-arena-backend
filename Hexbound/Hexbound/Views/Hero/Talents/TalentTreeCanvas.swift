@@ -35,6 +35,9 @@ struct TalentTreeCanvas: View {
             banners
             staticEdges(sets)
             flowingEdges(sets)
+            // Lane names over the links: the vertical veins ran through the
+            // letters ("RESI|ENCE", "EXECUT|ONER") — QA 2026-12-20, B26.
+            laneNames
             ForEach(vm.nodes) { node in
                 if let p = layout.positions[node.id] {
                     let nodeLook = makeLook(for: node, pathIndex: pathIndex)
@@ -73,6 +76,15 @@ struct TalentTreeCanvas: View {
                         .position(x: lane.x, y: layout.bannerTop + TalentTreeLayout.bannerSize.height / 2)
                         .accessibilityHidden(true)
                 }
+            }
+        }
+        .frame(width: layout.width, height: layout.height, alignment: .topLeading)
+        .allowsHitTesting(false)
+    }
+
+    private var laneNames: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(layout.lanes) { lane in
                 Text(lane.style.name)
                     .font(DarkFantasyTheme.talentLaneName)
                     .tracking(0.8)

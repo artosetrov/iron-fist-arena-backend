@@ -67,6 +67,9 @@ enum AppConstants {
     static let keychainRefreshToken = "hexbound_refresh_token"
     static let keychainIsGuest = "hexbound_is_guest"
     static let keychainDeviceId = "hexbound_device_id"
+    /// "1" while this device's guest hero may be restored silently on launch.
+    /// Set by guest login, cleared only by an explicit sign-out (B44).
+    static let keychainGuestOnDevice = "hexbound_guest_on_device"
 
     // MARK: - UserDefaults Keys
     static let udRememberMe = "remember_me"
