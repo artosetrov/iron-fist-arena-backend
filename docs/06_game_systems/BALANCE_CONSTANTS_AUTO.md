@@ -278,7 +278,7 @@ Formula: `xpForLevel(level) = 100 * level + 20 * level²`
 | `CRIT_MULTIPLIER` | `1.5` |
 | `MAX_CRIT_CHANCE` | `50` |
 | `MAX_DODGE_CHANCE` | `30` |
-| `ROGUE_DODGE_BONUS` | `4` |
+| `ROGUE_DODGE_BONUS` | `2` |
 | `TANK_DAMAGE_REDUCTION` | `0.85` |
 | `DAMAGE_VARIANCE` | `0.1` |
 | `POISON_ARMOR_PENETRATION` | `0.3` |
