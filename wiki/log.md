@@ -2,7 +2,7 @@
 
 ## [2026-12-20] art | A boss pit for every dungeon
 
-Art: "да сделай" (the pits for the dungeons other than Training Camp). Nine new imagesets, `bg-pit-desecrated-catacombs`, `-volcanic-forge`, `-fungal-grotto`, `-scorched-mines`, `-frozen-abyss`, `-realm-of-light`, `-shadow-realm`, `-clockwork-citadel`, `-infernal-throne` (JPEG q76, @3x 1530×2720), made with the Training Camp pit as the golden anchor and checked on a phone frame with a boss standing in each. No code change: `BossPitBackdrop` picks them up by name. Jobs, picks and prompts: `docs/08_prompts/BOSS_FLOW_PROMPTS.md`.
+Art: "да сделай" (the pits for the dungeons other than Training Camp). Nine new imagesets, `bg-pit-desecrated-catacombs`, `-volcanic-forge`, `-fungal-grotto`, `-scorched-mines`, `-frozen-abyss`, `-realm-of-light`, `-shadow-realm`, `-clockwork-citadel`, `-infernal-throne` (JPEG q76, @3x 1530×2720), made with the Training Camp pit as the golden anchor and checked on a phone frame with a boss standing in each. Then a tenth, `bg-pit-abyssal-depths` (a drowned temple; the dungeon is seeded but has no trail map). No code change: `BossPitBackdrop` picks them up by name. Jobs, picks and prompts: `docs/08_prompts/BOSS_FLOW_PROMPTS.md`.
 
 ## [2026-12-20] feature | Boss flow cinematics, forged die sheet, daily quests on the board
 

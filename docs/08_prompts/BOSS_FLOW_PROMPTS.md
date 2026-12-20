@@ -20,6 +20,7 @@ imagesets, @3x 1530×2720, @2x 1020×1813, @1x 510×907, quality 76.
 | `bg-pit-shadow-realm` | Shadow Realm boss pit (same screens) | `b4f533de-ccf3-4484-8bb9-94032ef54e92` | `a83b392f-a5d0-41ef-a75f-ef966ba8ad4d` |
 | `bg-pit-clockwork-citadel` | Clockwork Citadel boss pit (same screens) | `ae26945a-41a1-42f1-a8c1-33d59f036c1e` | `1629eea2-2e12-4719-87a3-f51c89ec78ba` |
 | `bg-pit-infernal-throne` | Infernal Throne boss pit (same screens) | `0ea4c851-b6e0-4cdd-93ce-fef5c85b682d` | `4a14e38b-0e3b-49bb-b219-6f33b35f9259` |
+| `bg-pit-abyssal-depths` | Abyssal Depths boss pit (same screens) | `eeab07d4-d727-494a-a670-489a8e570b04` | `96ac4779-126c-4836-bf9d-0fe2e708245f` |
 | `bg-quest-board` | Daily quests (`ScreenBackdrop`) | `555cc2d2-d4ec-4eeb-8087-1cbf3cc74624` | `73ac6d52-…` |
 
 `bg-quest-board`: a room with the quest board, the template's tail, anchor `bg-hall-of-champions`; the full prompt is
@@ -31,7 +32,7 @@ stored with its job.
 
 The boss stands on the middle of the sand: the screens put its feet at 0.62–0.66 of the screen height.
 
-### Pits for the other nine dungeons (2026-12-20, Art: "да сделай")
+### Pits for the other ten dungeons (2026-12-20, Art: "да сделай")
 
 Every dungeon now has its pit; `BossPit.asset(for:)` finds `bg-pit-<dungeon id with hyphens>`, and a dungeon added
 later without one falls back to its boss's corner of the trail map (`BossLairBackdrop`).
@@ -39,7 +40,8 @@ later without one falls back to its boss's corner of the trail map (`BossLairBac
 Same model and size, two variants each, the pick is in the table above. References, in this order: the approved
 Training Camp pit `8d18613c-381a-4058-9a8f-129ad5f9e7c9` (golden anchor: camera, framing, the empty middle floor)
 and `bg-hall-of-champions` `175e7278-3494-4479-9fe5-d89702f31dd7` (style). Places and accents come from
-`DUNGEON_TRAIL_MAPS_PROMPTS.md`. Picked on a phone frame (440×956 pt, `scaledToFill`, the room's scrim, a boss of
+`DUNGEON_TRAIL_MAPS_PROMPTS.md`; Abyssal Depths (seeded in `backend/prisma/seed-dungeons.ts`, no trail map yet) got its
+own drowned-temple subject, made after the other nine. Picked on a phone frame (440×956 pt, `scaledToFill`, the room's scrim, a boss of
 the dungeon with its feet at 0.64): every floor stays clear where the boss stands.
 
 Each prompt is the opening below + the dungeon's subject + the tail. One change from the Training Camp prompt:
@@ -91,6 +93,9 @@ Subjects (each ends with its palette and accents, then the tail):
 **infernal_throne**
 
 > Pen and ink illustration of the Infernal Throne boss pit, the burning hell-citadel of an archfiend, seen from the arena floor, a round arena of cracked black stone and blood-red flagstones with a low ring of obsidian spikes, a towering black stone dais with a huge empty horned throne of bones and iron against the back wall, chained pillars with horned skulls, two fire pits at the left and right edges with flat crimson-orange flames, iron cages and spiked chains at the far side, brimstone vents and faceless demonic statues near the walls, the stone floor in the middle wide, empty and flat with faint cracks so a large creature can stand there, a dark smoky sky tinted red in the upper third, bold black ink outlines on every element, colored with muted black stone, charcoal, dried-blood red and dark iron with hellfire crimson-orange accents, …
+**abyssal_depths**
+
+> Pen and ink illustration of the Abyssal Depths boss pit, a drowned temple on the ocean floor beneath the world, seen from the sunken floor, a round arena of cracked flagstones crusted with barnacles and patches of coral with a low ring of sea-worn stones, a sunken temple wall with a heavy barnacled iron gate hung with rusted anchor chains in the back, two tall coral-crusted iron braziers at the left and right edges with flat pale teal flames, the broken hull of a sunken ship and a toppled figurehead at the far side, giant clam shells, kelp, old anchors and a rusted treasure chest near the walls, the flagstone floor in the middle wide, empty and flat with faint cracks and a little sand so a large creature can stand there, a dark deep-water gloom with long hanging kelp and the shadowed keel of a sunken ship overhead in the upper third, bold black ink outlines on every element, colored with muted deep teal, slate blue, charcoal and bone white with sea green and pale coral accents, …
 
 ## Sprites the cinematics reuse (no new art)
 
