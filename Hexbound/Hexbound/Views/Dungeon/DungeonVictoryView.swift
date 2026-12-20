@@ -3,8 +3,9 @@ import SwiftUI
 /// Victory over a dungeon boss (classic or dice fight), on a painted reward
 /// card over the dungeon: the fallen boss standing on its lair, the stars,
 /// rewards (gold and XP cells — the XP cell carries the level bar —, loot,
-/// never PvP rating), the dungeon's progress, and the next boss already
-/// revealed with FIGHT NEXT.
+/// never PvP rating), the dungeon's progress, and the next boss still under
+/// its seal: CONTINUE closes the card and it awakens (`BossAwakeningOverlay`,
+/// canvas board Б5, 2026-12-20), with FIGHT NOW there.
 ///
 /// The card is the dungeon family; its tier is the boss's level, lifted by
 /// the best drop (`RewardCardTier`). The stage shrinks the illustration, then
@@ -16,9 +17,6 @@ import SwiftUI
 struct DungeonVictoryView: View {
     @Environment(AppState.self) private var appState
     let vm: DungeonRoomViewModel
-    /// FIGHT NEXT — the parent closes this overlay and starts the intro for
-    /// the next boss (energy check included).
-    var onFightNext: () -> Void = {}
 
     // XP bar animation state — mirrors CombatResultDetailView.
     @State private var xpBarProgress: CGFloat = 0
@@ -86,16 +84,26 @@ struct DungeonVictoryView: View {
         return RewardCardTier.best(readings)
     }
 
-    /// The fallen boss on its lair; the best reward when the boss has no art.
+    /// SLAIN over the boss's pit: the boss broke apart a moment ago
+    /// (`BossShatterOverlay`), so the card shows the stamp, not the boss
+    /// standing (2026-12-20). The best reward when no boss is known.
     private var cardArt: RewardCardArt {
-        RewardCardArt.dungeonBoss(defeatedBoss, dungeonId: vm.dungeon?.id)
-            ?? .headline(
+        guard defeatedBoss != nil else {
+            return .headline(
                 gold: vm.victoryGold,
                 gems: 0,
                 xp: vm.victoryXP,
                 items: lootDisplays.map { (imageKey: $0.imageKey, rarity: $0.rarity) },
                 hasConsumables: lootDisplays.contains { $0.fallbackIcon == ItemType.consumable.icon }
             )
+        }
+        var art = RewardCardArt.object("rush2-stamp-slain", fill: 0.46)
+        if let pit = BossPit.asset(for: vm.dungeon?.id) {
+            art.backdrop = pit
+        } else if let trail = DungeonTrailConfig.config(for: vm.dungeon?.id)?.background, UIImage(named: trail) != nil {
+            art.backdrop = trail
+        }
+        return art
     }
 
     // MARK: Body
@@ -346,40 +354,36 @@ struct DungeonVictoryView: View {
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text(next.name.uppercased())
-                    .font(DarkFantasyTheme.title)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text("Lv \(next.level) · \(next.hp) HP")
+                Text("Something stirs behind the seal…")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
             }
             .padding(.leading, LayoutConstants.spaceMS)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            BossStageArt(boss: next, mirrored: true, light: DarkFantasyTheme.purple)
-                .frame(width: Self.nextBossArtWidth, height: Self.nextBossHeight)
+            // Still asleep: its shape in the dark, the seal over it.
+            ZStack {
+                BossStageArt(boss: next, style: .silhouette, mirrored: true, light: DarkFantasyTheme.danger)
+                Image("rush2-map-seal")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 40, height: 40)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
+            }
+            .frame(width: Self.nextBossArtWidth, height: Self.nextBossHeight)
         }
         .frame(height: Self.nextBossHeight)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.bgTertiary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacityStrong), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius))
-        .accessibilityElement(children: .combine)
+        .background(ForgedPanel(small: true))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Next, stage \(next.id): still sealed"))
     }
 
     // MARK: Buttons
 
     @ViewBuilder
     private var buttons: some View {
-        let cost = vm.dungeon?.energyCost ?? 10
         VStack(spacing: LayoutConstants.spaceXS) {
             if vm.isDungeonComplete {
                 Button {
@@ -390,39 +394,15 @@ struct DungeonVictoryView: View {
                 }
                 .buttonStyle(.primary)
             } else {
-                Button {
-                    // A level-up earned here is shown first — otherwise its
-                    // modal would land on the intro or the battle.
-                    if deliverLevelUpIfPending() { return }
-                    onFightNext()
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Text("FIGHT NEXT")
-                        // Inside an open run the next fight is free.
-                        if !vm.hasActiveRun {
-                            HStack(spacing: LayoutConstants.space2XS) {
-                                Image("icon-stamina")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                                Text("\(cost)")
-                            }
-                            .opacity(vm.stamina >= cost ? 1 : 0.6)
-                        }
-                    }
-                }
-                .buttonStyle(.primary)
-                .accessibilityLabel(Text(vm.hasActiveRun
-                                         ? "Fight next boss"
-                                         : "Fight next boss, costs \(cost) energy"))
-
+                // The next boss awakens when the card closes; its FIGHT NOW
+                // goes straight into the intro.
                 Button {
                     deliverLevelUpIfPending()
                     vm.proceedToNextBoss()
                 } label: {
-                    Text(isTraining ? "Back to camp" : "Back to the dungeon")
+                    Text("CONTINUE")
                 }
-                .buttonStyle(.ghost)
+                .buttonStyle(.primary)
             }
         }
     }

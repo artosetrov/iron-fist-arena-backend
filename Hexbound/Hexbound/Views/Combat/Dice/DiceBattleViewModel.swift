@@ -1081,8 +1081,9 @@ final class DiceBattleViewModel {
         // (card, then the round trip), so the result screen came 1.6 s +
         // RTT after the KO; now it comes after max(1.6 s, RTT).
         // With no in-fight end card (it duplicated the result screen) the
-        // pause is just the KO beat; a boss win keeps 1.6 s for its kill overlay.
-        let endingCard: Duration = won && opponentType == .dungeonBoss ? .seconds(1.6) : .seconds(0.8)
+        // pause is just the KO beat; a boss win holds 2.7 s for the boss to
+        // break apart and SLAIN to land (`BossShatterOverlay`, 2026-12-20).
+        let endingCard: Duration = won && opponentType == .dungeonBoss ? .seconds(2.7) : .seconds(0.8)
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
         // room) and its response goes back to the rush screen.

@@ -10,16 +10,19 @@ struct DailyQuestsDetailView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            // The quest board's room (2026-12-20, canvas board Д1).
+            ScreenBackdrop(image: "bg-quest-board")
 
             if let vm {
                 VStack(spacing: 0) {
-                    // Reset timer
-                    Text(vm.resetTimeText)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        .padding(.top, LayoutConstants.spaceSM)
-                        .accessibilityLabel("Daily quests reset: \(vm.resetTimeText)")
+                    // Reset timer on a forged tag
+                    TimelineView(.periodic(from: .now, by: 60)) { _ in
+                        ForgedTag(text: "NEW QUESTS IN \(timeUntilReset().uppercased())",
+                                  icon: "icon-hourglass", ink: DarkFantasyTheme.gold, height: 28)
+                    }
+                    .padding(.top, LayoutConstants.spaceSM)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Daily quests reset: \(vm.resetTimeText)")
 
                     if vm.quests.isEmpty {
                         // No data to show. Decide between skeleton and error:
@@ -56,14 +59,16 @@ struct DailyQuestsDetailView: View {
                         // the bottom so the "finish them all" goal is always in view.
                         VStack(spacing: 0) {
                             ScrollView {
-                                LazyVStack(spacing: LayoutConstants.spaceMS) {
+                                LazyVStack(spacing: LayoutConstants.spaceMD) {
                                     ForEach(Array(vm.sortedQuests.enumerated()), id: \.element.id) { index, quest in
                                         questCard(quest, vm: vm)
                                             .staggeredAppear(index: index)
                                     }
                                 }
-                                .padding(.horizontal, LayoutConstants.screenPadding)
-                                .padding(.vertical, LayoutConstants.spaceSM)
+                                .padding(.horizontal, LayoutConstants.screenPadding - LayoutConstants.spaceXS)
+                                .padding(.top, LayoutConstants.spaceMS)
+                                // Clear of the chest's art, which rises over the panel.
+                                .padding(.bottom, LayoutConstants.spaceXL)
                             }
 
                             chestBar(vm: vm)
@@ -139,10 +144,13 @@ struct DailyQuestsDetailView: View {
 
     // MARK: - Layout
 
-    private static let bannerHeight: CGFloat = 104
+    private static let bannerHeight: CGFloat = 92
     private static let bannerTextWidth: CGFloat = 220
-    private static let chestArtSize: CGFloat = 56
-    private static let rewardTileHeight: CGFloat = 44
+    private static let chestArtSize: CGFloat = 84
+    /// How far the chest rises over the panel's top edge.
+    private static let chestRise: CGFloat = 34
+    /// CLAIM on a card and on the chest: a 44 pt plate.
+    private static let actionHeight: CGFloat = 44
     private static let goButtonMinHeight: CGFloat = 28   // + compactOutline padding = 44pt target
 
 
@@ -199,20 +207,24 @@ struct DailyQuestsDetailView: View {
         }
     }
 
-    // MARK: - Quest Card (B — art banner + one clear action)
+    // MARK: - Quest Card (Д1 — the painted banner on a forged card)
 
     @ViewBuilder
     private func questCard(_ quest: Quest, vm: DailyQuestsViewModel) -> some View {
         let isClaiming = vm.claimingQuestId == quest.id
         let destination = destinationRoute(for: quest)
 
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             questBanner(quest)
 
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                if quest.canClaim {
-                    rewardTiles(quest)
+            if !quest.rewardClaimed {
+                progressRow(quest)
+            }
 
+            HStack(spacing: LayoutConstants.spaceSM) {
+                rewardTags(quest)
+                Spacer(minLength: 0)
+                if quest.canClaim {
                     Button {
                         HapticManager.success()
                         SFXManager.shared.play(.uiQuestComplete)
@@ -220,65 +232,53 @@ struct DailyQuestsDetailView: View {
                         burstQuestId = quest.id
                         Task { await vm.claimQuest(quest) }
                     } label: {
-                        Text("CLAIM REWARD")
+                        Text("CLAIM")
+                            .tracking(2)
+                            .padding(.horizontal, LayoutConstants.spaceSM)
+                            .frame(minHeight: Self.actionHeight)
                     }
-                    .buttonStyle(.primary)
+                    .buttonStyle(.compactPrimary)
                     .buttonLoading(isClaiming)
                     .disabled(isClaiming)
-                } else {
-                    if !quest.rewardClaimed {
-                        progressRow(quest)
-                    }
-
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        rewardChips(quest)
-                        Spacer(minLength: 0)
-                        if quest.rewardClaimed {
-                            HStack(spacing: LayoutConstants.spaceXS) {
-                                Image(systemName: "checkmark")
-                                    .font(DarkFantasyTheme.body.bold())
-                                Text("Claimed")
-                                    .font(DarkFantasyTheme.body)
-                            }
-                            .foregroundStyle(DarkFantasyTheme.success)
-                        } else if let destination {
-                            Button {
-                                navigate(to: destination)
-                            } label: {
-                                HStack(spacing: LayoutConstants.spaceXS) {
-                                    Text(destinationLabel(for: quest))
-                                    Image("ui-arrow-right")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                                }
-                                .frame(minHeight: Self.goButtonMinHeight)
-                            }
-                            .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
+                    .accessibilityLabel(Text("Claim reward"))
+                } else if quest.rewardClaimed {
+                    Text("Claimed")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textStatusGood)
+                } else if let destination {
+                    Button {
+                        navigate(to: destination)
+                    } label: {
+                        HStack(spacing: LayoutConstants.spaceXS) {
+                            Text(destinationLabel(for: quest))
+                            Image("ui-arrow-right")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
                         }
+                        .frame(minHeight: Self.goButtonMinHeight)
                     }
+                    .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
                 }
             }
-            .padding(LayoutConstants.spaceMS)
         }
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(
-                    quest.canClaim ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle,
-                    lineWidth: quest.canClaim ? 1.5 : 1
-                )
-        )
-        .cardShadow()
-        .opacity(quest.rewardClaimed ? 0.6 : 1)
+        .padding(LayoutConstants.spaceMD)
+        .opacity(quest.rewardClaimed ? 0.62 : 1)
+        .forgedPanel(small: true, glow: quest.canClaim ? DarkFantasyTheme.goldGlow : .clear)
+        .overlay(alignment: .topTrailing) {
+            // Handed in: the green seal stamped across the card's corner.
+            if quest.rewardClaimed {
+                Image("slot-seal-claimed")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 66, height: 66)
+                    .rotationEffect(.degrees(-14))
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
+                    .offset(x: -10, y: 10)
+                    .accessibilityHidden(true)
+            }
+        }
         .overlay {
             if showQuestBurst && burstQuestId == quest.id {
                 GeometryReader { geo in
@@ -291,8 +291,8 @@ struct DailyQuestsDetailView: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// Title, task and (when finished) a "Done" pill over the quest's
-    /// painted scene, which fills the whole banner.
+    /// Title and task over the quest's painted scene, which fills the whole
+    /// banner; a gold hairline frames it inside the card.
     private func questBanner(_ quest: Quest) -> some View {
         ZStack {
             DarkFantasyTheme.bgTertiary
@@ -312,8 +312,8 @@ struct DailyQuestsDetailView: View {
                 // Keeps the title and task readable over the painting.
                 LinearGradient(
                     stops: [
-                        .init(color: DarkFantasyTheme.bgSecondary.opacity(0.88), location: 0),
-                        .init(color: DarkFantasyTheme.bgSecondary.opacity(0.62), location: 0.45),
+                        .init(color: DarkFantasyTheme.bgSecondary.opacity(0.9), location: 0),
+                        .init(color: DarkFantasyTheme.bgSecondary.opacity(0.66), location: 0.45),
                         .init(color: DarkFantasyTheme.bgSecondary.opacity(0), location: 0.8)
                     ],
                     startPoint: .leading,
@@ -326,7 +326,9 @@ struct DailyQuestsDetailView: View {
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                     Text(quest.title.uppercased())
                         .font(DarkFantasyTheme.section)
+                        .tracking(1)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
 
@@ -334,14 +336,6 @@ struct DailyQuestsDetailView: View {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(2)
-
-                    if quest.canClaim {
-                        Text("Done \(quest.target) / \(quest.target)")
-                            .font(DarkFantasyTheme.body.bold())
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-                            .badgeCapsule(color: DarkFantasyTheme.gold)
-                            .padding(.top, LayoutConstants.space2XS)
-                    }
                 }
                 .frame(maxWidth: Self.bannerTextWidth, alignment: .leading)
                 Spacer(minLength: 0)
@@ -349,148 +343,115 @@ struct DailyQuestsDetailView: View {
             .padding(.horizontal, LayoutConstants.spaceMS)
         }
         .frame(height: Self.bannerHeight)
-        .clipped()
+        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                .stroke(DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacityStrong), lineWidth: 1)
+        )
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 2, y: 1)
     }
 
-    /// Segmented bar plus the count it stands for — "1 / 4", never a bare bar.
+    /// The kit's forged bar plus the count it stands for — "1 / 4", never a bare bar.
     private func progressRow(_ quest: Quest) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            SegmentedProgressBar(progress: quest.progress, target: quest.target)
-            Text("\(min(quest.progress, quest.target)) / \(quest.target)")
-                .font(DarkFantasyTheme.body.bold())
-                .foregroundStyle(DarkFantasyTheme.cyan)
+        let done = min(quest.progress, quest.target)
+        let fraction = quest.target > 0 ? Double(done) / Double(quest.target) : 0
+        return HStack(spacing: LayoutConstants.spaceSM) {
+            ForgedProgressBar(fraction: fraction, height: 22)
+            Text("\(done) / \(quest.target)")
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(quest.canClaim ? DarkFantasyTheme.goldBright : DarkFantasyTheme.xpRing)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .fixedSize()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Progress \(min(quest.progress, quest.target)) of \(quest.target)")
+        .accessibilityLabel("Progress \(done) of \(quest.target)")
     }
 
-    /// Inline rewards for an unfinished / claimed quest.
-    private func rewardChips(_ quest: Quest) -> some View {
-        HStack(spacing: LayoutConstants.spaceMS) {
+    /// The quest's rewards, each on a forged tag.
+    private func rewardTags(_ quest: Quest) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS + 2) {
             if quest.rewardGold > 0 {
-                rewardChip(asset: "icon-gold", value: quest.rewardGold, color: DarkFantasyTheme.goldBright, label: "gold")
+                rewardTag(asset: "icon-gold", value: quest.rewardGold, color: DarkFantasyTheme.goldBright, label: "gold")
             }
             if quest.rewardXp > 0 {
-                rewardChip(asset: "icon-xp", value: quest.rewardXp, color: DarkFantasyTheme.xpRing, label: "XP")
+                rewardTag(asset: "icon-xp", value: quest.rewardXp, color: DarkFantasyTheme.xpRing, label: "XP")
             }
             if let gems = quest.rewardGems, gems > 0 {
-                rewardChip(asset: "icon-gems", value: gems, color: DarkFantasyTheme.cyan, label: "gems")
+                rewardTag(asset: "icon-gems", value: gems, color: DarkFantasyTheme.cyan, label: "gems")
             }
         }
     }
 
-    private func rewardChip(asset: String, value: Int, color: Color, label: String) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Image(asset)
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-            Text("\(value)")
-                .font(DarkFantasyTheme.body.bold())
-                .foregroundStyle(color)
-                .monospacedDigit()
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(value) \(label)")
-    }
-
-    /// Equal-width reward tiles for a quest that is ready to claim.
-    private func rewardTiles(_ quest: Quest) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            if quest.rewardGold > 0 {
-                rewardTile(asset: "icon-gold", value: quest.rewardGold, color: DarkFantasyTheme.goldBright, label: "gold")
-            }
-            if quest.rewardXp > 0 {
-                rewardTile(asset: "icon-xp", value: quest.rewardXp, color: DarkFantasyTheme.xpRing, label: "XP")
-            }
-            if let gems = quest.rewardGems, gems > 0 {
-                rewardTile(asset: "icon-gems", value: gems, color: DarkFantasyTheme.cyan, label: "gems")
-            }
-        }
-    }
-
-    private func rewardTile(asset: String, value: Int, color: Color, label: String) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Image(asset)
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-            Text("\(value)")
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(color)
-                .monospacedDigit()
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.rewardTileHeight)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .fill(DarkFantasyTheme.bgTertiary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(color.opacity(DarkFantasyTheme.opacityMedium), lineWidth: 1)
-        )
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(value) \(label)")
+    private func rewardTag(asset: String, value: Int, color: Color, label: String) -> some View {
+        ForgedTag(text: "\(value)", icon: asset, ink: color, height: 28)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(value) \(label)")
     }
 
     // MARK: - Daily Chest (pinned)
 
+    /// The day's chest on a forged panel: the chest rises over its top edge,
+    /// one seal per quest handed in, the chest's own rewards, CLAIM when all are in.
     @ViewBuilder
     private func chestBar(vm: DailyQuestsViewModel) -> some View {
-        HStack(spacing: LayoutConstants.spaceMS) {
-            Image("rush-node-treasure")
+        HStack(alignment: .center, spacing: LayoutConstants.spaceMS) {
+            Image(vm.bonusClaimedToday ? "rush2-chest-gold-open" : "rush2-chest-gold-closed")
                 .resizable()
+                .interpolation(.high)
                 .scaledToFit()
                 .frame(width: Self.chestArtSize, height: Self.chestArtSize)
+                .shadow(color: vm.canClaimBonus ? DarkFantasyTheme.goldGlow : .clear, radius: 14)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 3)
+                .padding(.top, -Self.chestRise)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS + 2) {
                 HStack {
                     Text("DAILY CHEST")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
-                        .tracking(1)
+                        .tracking(1.5)
                     Spacer(minLength: 0)
                     Text("\(vm.claimedCount) / \(vm.quests.count)")
-                        .font(DarkFantasyTheme.body.bold())
+                        .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .monospacedDigit()
                 }
 
-                SegmentedProgressBar(
-                    progress: vm.claimedCount,
-                    target: vm.quests.count,
-                    isBonus: true
-                )
+                // One socket per quest: the green seal once it is handed in.
+                HStack(spacing: LayoutConstants.spaceXS + 2) {
+                    ForEach(0..<vm.quests.count, id: \.self) { index in
+                        Image(index < vm.claimedCount ? "slot-seal-claimed" : "fk-icon-round-disabled")
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .frame(width: 28, height: 28)
+                    }
+                }
+                .accessibilityHidden(true)
 
                 if vm.bonusClaimedToday {
                     TimelineView(.periodic(from: .now, by: 60)) { _ in
                         Text("Claimed · next chest in \(timeUntilReset())")
                             .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.success)
+                            .foregroundStyle(DarkFantasyTheme.textStatusGood)
                     }
                 } else {
                     // Real chest amounts from GET /api/quests/daily
                     // (`daily_bonus_reward`); the old hard-coded 500 / 10
                     // left out the 300 XP the server also grants.
                     let chest = vm.bonusReward
-                    HStack(spacing: LayoutConstants.spaceMS) {
+                    HStack(spacing: LayoutConstants.spaceXS + 2) {
                         if chest.gold > 0 {
-                            rewardChip(asset: "icon-gold", value: chest.gold, color: DarkFantasyTheme.goldBright, label: "gold")
+                            rewardTag(asset: "icon-gold", value: chest.gold, color: DarkFantasyTheme.goldBright, label: "gold")
                         }
                         if chest.xp > 0 {
-                            rewardChip(asset: "icon-xp", value: chest.xp, color: DarkFantasyTheme.xpRing, label: "XP")
+                            rewardTag(asset: "icon-xp", value: chest.xp, color: DarkFantasyTheme.xpRing, label: "XP")
                         }
                         if chest.gems > 0 {
-                            rewardChip(asset: "icon-gems", value: chest.gems, color: DarkFantasyTheme.cyan, label: "gems")
+                            rewardTag(asset: "icon-gems", value: chest.gems, color: DarkFantasyTheme.cyan, label: "gems")
                         }
                     }
                 }
@@ -503,24 +464,20 @@ struct DailyQuestsDetailView: View {
                     Task { await vm.claimBonus() }
                 } label: {
                     Text("CLAIM")
+                        .tracking(2)
+                        .padding(.horizontal, LayoutConstants.spaceSM)
+                        .frame(minHeight: Self.actionHeight)
                 }
                 .buttonStyle(.compactPrimary)
                 .buttonLoading(vm.isClaimingBonus)
                 .disabled(vm.isClaimingBonus)
             }
         }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, LayoutConstants.spaceMS)
-        .padding(.bottom, LayoutConstants.spaceMD)
-        .background(
-            DarkFantasyTheme.bgSecondary
-                .overlay(alignment: .top) {
-                    Rectangle()
-                        .fill(DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacityStrong))
-                        .frame(height: 1)
-                }
-                .ignoresSafeArea(edges: .bottom)
-        )
+        .padding(.horizontal, LayoutConstants.spaceMD + LayoutConstants.spaceXS)
+        .padding(.vertical, LayoutConstants.spaceMD)
+        .forgedPanel(glow: vm.canClaimBonus ? DarkFantasyTheme.goldGlow : .clear)
+        .padding(.horizontal, LayoutConstants.spaceSM)
+        .padding(.bottom, LayoutConstants.spaceXS)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Daily chest, \(vm.claimedCount) of \(vm.quests.count) quests claimed")
     }
@@ -567,28 +524,9 @@ struct DailyQuestsDetailView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, LayoutConstants.spaceMD)
+                .padding(.vertical, LayoutConstants.spaceLG)
                 .padding(.horizontal, LayoutConstants.spaceLG)
-                .background(
-                    RadialGlowBackground(
-                        baseColor: DarkFantasyTheme.bgSecondary,
-                        glowColor: DarkFantasyTheme.bgTertiary,
-                        glowIntensity: 0.4,
-                        cornerRadius: LayoutConstants.cardRadius
-                    )
-                )
-                .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.08, bottomShadow: 0.12)
-                .innerBorder(
-                    cornerRadius: LayoutConstants.cardRadius - 2,
-                    inset: 2,
-                    color: DarkFantasyTheme.gold.opacity(0.08)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                        .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
-                )
-                .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.3), length: 14, thickness: 1.5)
-                .cardShadow()
+                .forgedPanel(glow: DarkFantasyTheme.goldGlow)
                 .padding(.horizontal, LayoutConstants.screenPadding)
 
                 Spacer(minLength: LayoutConstants.spaceXL)
