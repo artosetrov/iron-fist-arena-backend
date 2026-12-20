@@ -7,6 +7,12 @@
 // skin decides the class:
 //   slots 5–6 warrior · 7–8 rogue · 9–10 mage · 11–12 tank
 // and each class has two fighting styles that lean the stat budget one way.
+//
+// Ten Beastfolk skins were redrawn as other beasts under new keys on 2026-12-19
+// (bulldog → bull_brute, boxer → lioness, …; migration
+// 20261219_avatar_grid_beastfolk). The roster keeps the old keys: store builds
+// from before then carry only that art, and later builds map the old keys to
+// the new beasts (GameDataCache.renamedSkins). Names stay as they are.
 // =============================================================================
 
 import type { CharacterClassType } from './combat'
