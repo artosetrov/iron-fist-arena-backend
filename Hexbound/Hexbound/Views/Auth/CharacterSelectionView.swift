@@ -266,7 +266,12 @@ struct CharacterSelectionView: View {
             let reserved: CGFloat = crestHeight + 22 + LayoutConstants.touchComfortable * 2
                 + LayoutConstants.spaceMD * 6 + LayoutConstants.spaceLG * 2
             let heightCap = max(200, geo.size.height - reserved)
-            let cardWidth = min(300, geo.size.width * 0.72, (heightCap / GateHeroCard.aspect).rounded(.down))
+            // The slot's iron frame takes room above and below the card: size the
+            // card so the whole slot fits between the title and the picker.
+            let slotFit = (heightCap + LayoutConstants.spaceLG * 2) / GateCardSlot.heightPerCard
+            let cardWidth = min(300, geo.size.width * 0.72,
+                                (geo.size.width - LayoutConstants.spaceXS * 2) / GateCardSlot.widthPerCard,
+                                (heightCap / GateHeroCard.aspect).rounded(.down), slotFit.rounded(.down))
             let cardHeight = GateHeroCard.height(forWidth: cardWidth)
             VStack(spacing: LayoutConstants.spaceMD) {
                 deckHeader
@@ -363,7 +368,7 @@ struct CharacterSelectionView: View {
             .scrollClipDisabled()
             .scrollDisabled(entering)
         }
-        .frame(height: cardHeight + LayoutConstants.spaceLG * 2)
+        .frame(height: max(cardHeight + LayoutConstants.spaceLG * 2, cardWidth * GateCardSlot.heightPerCard))
         // The slot in the wall the chosen hero sits in. Wider than the card by
         // its iron frame; its void centred on the card.
         .background {
@@ -393,10 +398,12 @@ struct CharacterSelectionView: View {
                     AvatarImageView(skinKey: hero.avatar, characterClass: hero.characterClass, size: on ? 52 : 44)
                         .frame(width: on ? 52 : 44, height: on ? 52 : 44)
                         .clipShape(Circle())
-                        .opacity(on ? 1 : 0.6)
+                        .opacity(on ? 1 : 0.8)
+                        // A dark socket under each face so it reads over the iron.
+                        .background(Circle().fill(DarkFantasyTheme.bgAbyss).padding(-3))
                         .overlay(
-                            Circle().stroke(on ? DarkFantasyTheme.goldBright : DarkFantasyTheme.borderSubtle,
-                                            lineWidth: on ? 2 : 1)
+                            Circle().stroke(on ? DarkFantasyTheme.goldBright : DarkFantasyTheme.goldDim,
+                                            lineWidth: on ? 2 : 1.5)
                         )
                         .shadow(color: on ? DarkFantasyTheme.classColor(for: hero.characterClass).opacity(0.85) : .clear,
                                 radius: 8)
@@ -412,6 +419,7 @@ struct CharacterSelectionView: View {
                         .font(DarkFantasyTheme.iconMedium)
                         .foregroundStyle(DarkFantasyTheme.gold)
                         .frame(width: 44, height: 44)
+                        .background(Circle().fill(DarkFantasyTheme.bgAbyss))
                         .overlay(
                             Circle().strokeBorder(DarkFantasyTheme.goldDim,
                                                   style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
@@ -422,6 +430,11 @@ struct CharacterSelectionView: View {
                 .accessibilityLabel("Forge a new hero")
             }
         }
+        // The row sits on a smoked plate of its own (2026-12-20, Art: the faces got
+        // lost over the slot's iron).
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceXS)
+        .background(ForgedPlate(family: .smoke))
         .animation(MotionConstants.spring, value: deckPosition)
     }
 
@@ -1596,7 +1609,10 @@ struct GateCardSlot: View {
     /// the slot's width per card width (the void a little wider than the card).
     static let aspect: CGFloat = SlotArt.aspect
     static let voidCenterY: CGFloat = (SlotArt.voidTop + SlotArt.voidBottom) / 2
-    static let widthPerCard: CGFloat = 1.04 / (SlotArt.voidRight - SlotArt.voidLeft)
+    /// The card covers the void's inner bevel a little: a slimmer frame around it.
+    static let widthPerCard: CGFloat = 1.0 / (SlotArt.voidRight - SlotArt.voidLeft)
+    /// Room the slot needs, top to bottom, per card width (its void centred on the card).
+    static let heightPerCard: CGFloat = widthPerCard * aspect * (1 + 2 * abs(0.5 - voidCenterY))
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var flare: Double = 0
