@@ -218,7 +218,7 @@ function baseDamage(c: CharacterStats): number {
   // Fallback if config not loaded
   switch (c.class) {
     case 'warrior':
-      return c.str * 1.5 + c.level * 2;
+      return c.str * 1.9 + c.level * 2;
     case 'tank':
       return c.str * 1.3 + c.vit * 0.3 + c.level * 2;
     case 'rogue':

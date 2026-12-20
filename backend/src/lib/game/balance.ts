@@ -429,7 +429,7 @@ export const COMBAT = {
   CRIT_MULTIPLIER: 1.5,
   MAX_CRIT_CHANCE: 50,
   MAX_DODGE_CHANCE: 30,
-  ROGUE_DODGE_BONUS: 4,         // W3.D2 partial restore (was 3, original 5)
+  ROGUE_DODGE_BONUS: 2,         // 2026-12-20: 4 → 2 with alternating initiative (dice class balance)
   TANK_DAMAGE_REDUCTION: 0.85,  // tanks take 15% less damage
   DAMAGE_VARIANCE: 0.10,        // ±10% damage variance
   POISON_ARMOR_PENETRATION: 0.3, // poison ignores 30% of armor (was 50%)
