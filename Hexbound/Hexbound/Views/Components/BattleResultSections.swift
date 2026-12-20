@@ -661,7 +661,10 @@ extension BattleResultCardView {
 
     @ViewBuilder
     func compactXpRow(_ xpConfig: XPBarConfig) -> some View {
-        let fraction = min(max(xpConfig.progress, 0), 1)
+        // At the cap there is no next level: full bar, MAX (QA 2026-12-20,
+        // the arena card still read "148 / 6,360" at level 50; B47's sibling).
+        let isMax = xpConfig.displayLevel >= Character.maxLevel
+        let fraction = isMax ? 1 : min(max(xpConfig.progress, 0), 1)
 
         VStack(spacing: LayoutConstants.spaceXS) {
             HStack(spacing: LayoutConstants.spaceSM) {
@@ -687,7 +690,12 @@ extension BattleResultCardView {
                 }
                 .frame(height: Self.duelBarHeight)
 
-                if let xpNeeded = config.xpNeeded {
+                if isMax {
+                    Text("MAX")
+                        .font(DarkFantasyTheme.body.bold())
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .fixedSize()
+                } else if let xpNeeded = config.xpNeeded {
                     Text("\(xpHeroDisplay) / \(xpNeeded)")
                         .font(DarkFantasyTheme.body.bold())
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
