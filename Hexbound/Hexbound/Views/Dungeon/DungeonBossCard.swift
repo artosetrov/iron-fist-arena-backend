@@ -151,7 +151,7 @@ struct BossLairBackdrop: View {
 
 /// Motes drifting up through the lair, in the dungeon's colour. Code, not
 /// paint (ART_STYLE_GUIDE: particles are never baked into a PNG).
-private struct LairEmbers: View {
+struct LairEmbers: View {
     let color: Color
 
     var body: some View {
@@ -258,7 +258,9 @@ struct BossStageArt: View {
 }
 
 /// Round portrait medallion used on the dungeon path, the victory screen and
-/// teasers. Defeated bosses go grey with a check, locked ones are silhouettes.
+/// teasers. Defeated bosses go grey under the green seal of a quest handed in,
+/// the current one burns gold, locked ones are silhouettes under a padlock
+/// (2026-12-20, canvas board Б1).
 struct BossMedallion: View {
     let boss: BossInfo
     let state: BossState
@@ -267,7 +269,7 @@ struct BossMedallion: View {
 
     private var ringColor: Color {
         switch state {
-        case .defeated: return DarkFantasyTheme.success
+        case .defeated: return isSelected ? DarkFantasyTheme.goldDim : DarkFantasyTheme.borderMedium
         case .current: return DarkFantasyTheme.goldBright
         case .locked: return isSelected ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.borderMedium
         }
@@ -279,19 +281,28 @@ struct BossMedallion: View {
             BossArtImage(boss: boss, kind: .portrait, style: BossArtStyle(state), contentMode: .fill)
                 .frame(width: size, height: size)
                 .clipShape(Circle())
+            if state == .locked {
+                Image("icon-padlock")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size * 0.42, height: size * 0.42)
+                    .opacity(0.85)
+                    .accessibilityHidden(true)
+            }
         }
         .frame(width: size, height: size)
         .overlay(
-            Circle().stroke(ringColor, lineWidth: state == .current || isSelected ? 2.5 : 1.5)
+            Circle().stroke(ringColor, lineWidth: state == .current ? 3 : (isSelected ? 2.5 : 2))
         )
+        .shadow(color: state == .current ? DarkFantasyTheme.goldGlow : .clear, radius: 10)
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 1)
         .overlay(alignment: .bottomTrailing) {
             if state == .defeated {
-                Image(systemName: "checkmark")
-                    .font(DarkFantasyTheme.body.bold())
-                    .foregroundStyle(DarkFantasyTheme.bgAbyss)
-                    .frame(width: 20, height: 20)
-                    .background(Circle().fill(DarkFantasyTheme.success))
-                    .offset(x: 4, y: 4)
+                Image("slot-seal-claimed")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: max(16, size * 0.56), height: max(16, size * 0.56))
+                    .offset(x: 5, y: 5)
                     .accessibilityHidden(true)
             }
         }
@@ -336,13 +347,15 @@ struct BossPathRow: View {
                 let step = geo.size.width / CGFloat(max(bosses.count, 1))
                 let reached = CGFloat(currentIndex ?? bosses.count - 1)
                 ZStack(alignment: .leading) {
-                    Rectangle()
-                        .fill(DarkFantasyTheme.borderMedium)
-                        .frame(height: 2)
-                    Rectangle()
-                        .fill(DarkFantasyTheme.gold)
-                        .frame(width: max(0, step * reached), height: 2)
+                    Capsule()
+                        .fill(DarkFantasyTheme.bgTertiary)
+                        .frame(height: 4)
+                    Capsule()
+                        .fill(LinearGradient(colors: [DarkFantasyTheme.goldDim, DarkFantasyTheme.gold],
+                                             startPoint: .leading, endPoint: .trailing))
+                        .frame(width: max(0, step * reached), height: 4)
                 }
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
                 .padding(.horizontal, step / 2)
                 .frame(maxHeight: .infinity)
             }

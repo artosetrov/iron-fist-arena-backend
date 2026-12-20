@@ -145,11 +145,13 @@ struct DiceBattleView: View {
                         .zIndex(10)
                 }
 
-                // Killing blow on a dungeon boss — replaces the in-table
-                // VICTORY card while the match settles.
+                // Killing blow on a dungeon boss: it cracks with fire and
+                // breaks apart, SLAIN stamps down (canvas board Б4) while the
+                // match settles; the victory card follows in the dungeon.
                 if let boss, showsKillOverlay {
-                    BossKillOverlay(
+                    BossShatterOverlay(
                         boss: boss,
+                        dungeonId: bossDungeonId,
                         rounds: min(vm.round, vm.maxRounds),
                         dealt: vm.stats.dealt,
                         taken: vm.stats.taken,
@@ -1158,133 +1160,4 @@ struct DiceBannerView: View {
 
 // The die sheet (reroll / set face) lives in DiceActionSheet.swift.
 
-// MARK: - Boss killing blow
-
-/// Full-screen beat after the KO on a dungeon boss, while the match settles:
-/// the boss goes grey, a red slash cuts across, DEFEATED stamps down, then
-/// the fight in three numbers. Opacity-only motion.
-struct BossKillOverlay: View {
-    let boss: BossInfo
-    let rounds: Int
-    let dealt: Int
-    let taken: Int
-    let counting: Bool
-
-    @State private var slashShown = false
-    @State private var stampShown = false
-
-    var body: some View {
-        ZStack {
-            DarkFantasyTheme.bgAbyss.opacity(0.96)
-                .ignoresSafeArea()
-
-            VStack(spacing: LayoutConstants.spaceLG) {
-                VStack(spacing: LayoutConstants.space2XS) {
-                    Text("LV \(boss.level)")
-                        .font(DarkFantasyTheme.body)
-                        .tracking(3)
-                        .foregroundStyle(DarkFantasyTheme.goldDim)
-                    Text(boss.name.uppercased())
-                        .font(DarkFantasyTheme.cinematicTitle)
-                        .tracking(1)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
-                .padding(.top, LayoutConstants.spaceXL)
-
-                ZStack {
-                    BossStageArt(boss: boss, style: .defeated, mirrored: true, light: DarkFantasyTheme.danger)
-
-                    KillSlashShape()
-                        .fill(DarkFantasyTheme.danger)
-                        .opacity(slashShown ? 1 : 0)
-                        .allowsHitTesting(false)
-
-                    Text("DEFEATED")
-                        .font(DarkFantasyTheme.combatCallout)
-                        .tracking(6)
-                        .foregroundStyle(DarkFantasyTheme.danger)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .padding(.horizontal, LayoutConstants.spaceLG)
-                        .padding(.vertical, LayoutConstants.spaceSM)
-                        .background(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                                .fill(DarkFantasyTheme.bgAbyss.opacity(DarkFantasyTheme.opacityHeavy))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                                .stroke(DarkFantasyTheme.danger, lineWidth: 4)
-                        )
-                        .rotationEffect(.degrees(-12))
-                        .opacity(stampShown ? 1 : 0)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    statTile("\(rounds)", rounds == 1 ? "round" : "rounds", DarkFantasyTheme.textPrimary)
-                    statTile("\(dealt)", "dealt", DarkFantasyTheme.goldBright)
-                    statTile("\(taken)", "taken", taken == 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger)
-                }
-                .padding(.horizontal, LayoutConstants.screenPadding)
-
-                Text("Counting the spoils…")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    .opacity(counting ? 1 : 0)
-                    .padding(.bottom, LayoutConstants.spaceLG)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(boss.name) defeated in \(rounds) rounds. Dealt \(dealt), took \(taken)."))
-        .onAppear {
-            withAnimation(.easeOut(duration: 0.15).delay(0.05)) { slashShown = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                HapticManager.stamp()
-                withAnimation(.easeOut(duration: 0.15)) { stampShown = true }
-            }
-        }
-    }
-
-    private func statTile(_ value: String, _ label: String, _ color: Color) -> some View {
-        VStack(spacing: 0) {
-            Text(value)
-                .font(DarkFantasyTheme.section)
-                .foregroundStyle(color)
-                .monospacedDigit()
-            Text(label)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
-        .frame(maxWidth: .infinity)
-        .frame(height: 64)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.bgSecondary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(color.opacity(DarkFantasyTheme.opacityMedium), lineWidth: 1)
-        )
-    }
-}
-
-/// A thin blade-stroke from lower left to upper right, tapered at both ends.
-private struct KillSlashShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let start = CGPoint(x: rect.minX + rect.width * 0.06, y: rect.maxY - rect.height * 0.08)
-        let end = CGPoint(x: rect.maxX - rect.width * 0.04, y: rect.minY + rect.height * 0.10)
-        let half: CGFloat = 5
-        path.move(to: start)
-        path.addLine(to: CGPoint(x: (start.x + end.x) / 2 - half, y: (start.y + end.y) / 2 - half))
-        path.addLine(to: end)
-        path.addLine(to: CGPoint(x: (start.x + end.x) / 2 + half, y: (start.y + end.y) / 2 + half))
-        path.closeSubpath()
-        return path
-    }
-}
+// The killing blow on a dungeon boss lives in BossShatterOverlay.swift.

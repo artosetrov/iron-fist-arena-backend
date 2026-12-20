@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// The dungeon screen: a path of boss medallions across the top and the
-/// boss you are about to fight standing full-height on a lit stage below.
-/// FIGHT plays a short letterbox intro (`BossIntroOverlay`) and starts the
-/// match; the result comes back here as the victory / defeat overlay.
+/// boss you are about to fight standing full-height in its pit below
+/// (`BossPitBackdrop`, canvas board Б1, 2026-12-20). FIGHT plays the intro
+/// (`BossIntroOverlay`) and starts the match; the result comes back here as
+/// the victory / defeat overlay, and a new boss awakens
+/// (`BossAwakeningOverlay`) when the victory closes.
 struct DungeonRoomDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
@@ -25,9 +27,33 @@ struct DungeonRoomDetailView: View {
 
     var body: some View {
         ZStack {
-            // Deep dark gradient background
             DarkFantasyTheme.bgDungeonGradient
-            .ignoresSafeArea()
+                .ignoresSafeArea()
+
+            // The selected boss's pit fills the screen; the scrim keeps the
+            // header and the buttons readable over it.
+            if let vm, let boss = vm.selectedBoss, !vm.isLoading, vm.errorMessage == nil {
+                let state = vm.bossState(at: vm.selectedBossIndex)
+                BossPitBackdrop(dungeonId: vm.dungeon?.id, bossIndex: boss.id,
+                                embers: state == .locked ? nil : vm.dungeon?.themeColor)
+                    .opacity(state == .locked ? 0.5 : 1)
+                    .ignoresSafeArea()
+                    .id("pit-\(vm.dungeon?.id ?? "")-\(BossPit.asset(for: vm.dungeon?.id) == nil ? boss.id : 0)")
+                    .transition(.opacity)
+                LinearGradient(
+                    stops: [
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.88), location: 0),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0.24),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.05), location: 0.42),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.2), location: 0.62),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 0.86),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.96), location: 1)
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+            }
 
             if let vm {
                 Group {
@@ -56,7 +82,7 @@ struct DungeonRoomDetailView: View {
 
                     // Victory overlay
                     if vm.showVictory {
-                        DungeonVictoryView(vm: vm, onFightNext: { fightNextBoss(vm: vm) })
+                        DungeonVictoryView(vm: vm)
                             .transition(.opacity)
                     }
 
@@ -66,14 +92,21 @@ struct DungeonRoomDetailView: View {
                             .transition(.opacity)
                     }
 
-                    // Boss unlock ceremony — plays after the victory modal
-                    // closes (BACK TO CAMP), when a new boss has just become
-                    // available in the dungeon. Reuses the same reveal
-                    // animation as hub building unlocks (locked → glow → revealed).
+                    // The next boss awakens when the victory closes (canvas
+                    // board Б5): its seal breaks, it rises out of the dark.
+                    // FIGHT NOW goes straight into its intro.
                     if let boss = vm.pendingBossUnlock {
-                        BossUnlockCeremony(boss: boss) {
-                            vm.dismissBossUnlock()
-                        }
+                        BossAwakeningOverlay(
+                            boss: boss,
+                            dungeonId: vm.dungeon?.id,
+                            dungeonName: vm.dungeon?.name ?? "Dungeon",
+                            energyCost: vm.hasActiveRun ? nil : (vm.dungeon?.energyCost ?? 10),
+                            onFight: {
+                                vm.dismissBossUnlock()
+                                startFight(vm: vm, boss: boss)
+                            },
+                            onLater: { vm.dismissBossUnlock() }
+                        )
                         .transition(.opacity)
                         .zIndex(ZLayer.modal)
                     }
@@ -86,7 +119,9 @@ struct DungeonRoomDetailView: View {
             // over it (or the fight could not start), so the dungeon never
             // flashes between the two.
             if let boss = introBoss {
-                BossIntroOverlay(boss: boss, stageLabel: introStageLabel(for: boss)) {
+                BossIntroOverlay(boss: boss, stageLabel: introStageLabel(for: boss),
+                                 dungeonId: vm?.dungeon?.id,
+                                 accent: vm?.dungeon?.themeColor ?? DarkFantasyTheme.bossBorderPurple) {
                     Task {
                         let depth = appState.mainPath.count
                         await vm?.fight()
@@ -152,11 +187,12 @@ struct DungeonRoomDetailView: View {
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { showDungeonInfo = true } label: {
-                    Image(systemName: "info.circle")
-                        .font(DarkFantasyTheme.cardTitle)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    Image("icon-map")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 22, height: 22)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.forgedIcon(.round, size: 40))
                 .accessibilityLabel("Dungeon info")
             }
             .noGlassPlatter()
@@ -257,12 +293,10 @@ struct DungeonRoomDetailView: View {
                 vm.selectBoss(at: index)
             }
 
-            Text(vm.isDungeonComplete
-                 ? "ALL \(total) CLEARED"
-                 : "STAGE \(min(vm.defeatedCount + 1, total)) OF \(total)")
-                .font(DarkFantasyTheme.body)
-                .tracking(1.5)
-                .foregroundStyle(vm.isDungeonComplete ? DarkFantasyTheme.success : DarkFantasyTheme.textSecondary)
+            ForgedTag(text: vm.isDungeonComplete
+                      ? "ALL \(total) CLEARED"
+                      : "STAGE \(min(vm.defeatedCount + 1, total)) OF \(total)",
+                      ink: vm.isDungeonComplete ? DarkFantasyTheme.textStatusGood : DarkFantasyTheme.gold)
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.top, LayoutConstants.spaceSM)
@@ -279,14 +313,7 @@ struct DungeonRoomDetailView: View {
             VStack(spacing: 0) {
                 // The boss, full height, in a pool of light
                 ZStack(alignment: .topLeading) {
-                    // Its corner of the dungeon, with the dungeon's motes in the air.
-                    BossLairBackdrop(dungeonId: vm.dungeon?.id, bossIndex: boss.id,
-                                     embers: state == .locked ? nil : vm.dungeon?.themeColor)
-                        .opacity(state == .locked ? 0.45 : 1)
-                        .id("lair-\(boss.id)")
-                        .transition(.opacity)
-
-                    BossStageArt(boss: boss, style: BossArtStyle(state))
+                    BossStageArt(boss: boss, style: BossArtStyle(state), light: vm.dungeon?.themeColor ?? DarkFantasyTheme.gold)
                         .bossIdle(amplitude: state == .locked ? 0 : 3)
                         .id(boss.id)
                         .transition(.opacity)
@@ -310,8 +337,10 @@ struct DungeonRoomDetailView: View {
                 VStack(spacing: LayoutConstants.space2XS) {
                     Text(state == .locked ? "???" : boss.name.uppercased())
                         .font(DarkFantasyTheme.cinematicTitle)
-                        .tracking(1)
+                        .tracking(2)
                         .foregroundStyle(stageNameColor(state))
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
 
@@ -373,80 +402,49 @@ struct DungeonRoomDetailView: View {
     private func stageBadge(boss: BossInfo, state: BossState) -> some View {
         switch state {
         case .current:
-            Text("\(boss.isRealBoss ? "Boss" : "Sparring") · Lv \(boss.level)")
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .badgeCapsule(color: DarkFantasyTheme.gold)
-        case .defeated:
-            Text("Defeated")
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.success)
-                .badgeCapsule(color: DarkFantasyTheme.success)
-        case .locked:
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image("icon-padlock")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                Text("Locked")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Text("\(boss.level)")
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.textOnGold)
+                    .frame(width: 46, height: 46)
+                    .background(Image("hero-level-seal").resizable().scaledToFit())
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
+                    .accessibilityLabel(Text("Level \(boss.level)"))
+                Text(boss.isRealBoss ? "BOSS" : "SPARRING")
+                    .font(DarkFantasyTheme.diceRibbon)
+                    .tracking(2)
+                    .foregroundStyle(ForgedPlateFamily.crimson.ink)
+                    .shadow(color: ForgedPlateFamily.crimson.inkShadow, radius: 0, y: 1)
+                    .padding(.horizontal, LayoutConstants.spaceMD)
+                    .frame(height: 30)
+                    .background(ForgedPlate(family: .crimson))
+                    .fixedSize()
             }
-            .foregroundStyle(DarkFantasyTheme.textSecondary)
-            .badgeCapsule(color: DarkFantasyTheme.textSecondary)
+        case .defeated:
+            ForgedTag(text: "DEFEATED", icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
+        case .locked:
+            ForgedTag(text: "LOCKED", icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
         }
     }
 
     // MARK: Stat chips
 
     private func statChips(boss: BossInfo) -> some View {
-        let dropIcons: [String] = boss.loot
-            .compactMap { $0.resolvedImageKey }
-            .filter { UIImage(named: $0) != nil }
-            .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        let drops = boss.loot
+            .filter { $0.resolvedImageKey.map { UIImage(named: $0) != nil } ?? false }
+            .prefix(2)
 
         return HStack(spacing: LayoutConstants.spaceSM) {
-            stageChip {
-                Text("HP")
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Text("\(boss.hp)")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(DarkFantasyTheme.danger)
-                    .monospacedDigit()
-            }
-            .accessibilityElement(children: .combine)
-
-            if !dropIcons.isEmpty {
-                stageChip {
-                    Text("Drops")
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    ForEach(Array(dropIcons.prefix(3)), id: \.self) { key in
-                        Image(key)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                    }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Drops: \(boss.loot.prefix(3).map(\.name).joined(separator: ", "))"))
+            ForgedTag(text: "\(boss.hp) HP", ink: DarkFantasyTheme.diceSheetHitText, height: 30)
+                .accessibilityLabel(Text("\(boss.hp) HP"))
+            ForEach(Array(drops)) { loot in
+                ForgedTag(text: loot.rarity == .common ? loot.detail : loot.rarity.displayName,
+                          icon: loot.resolvedImageKey,
+                          ink: loot.rarity == .common ? DarkFantasyTheme.goldBright : DarkFantasyTheme.rarityColor(for: loot.rarity),
+                          height: 30)
+                    .accessibilityLabel(Text("Drops \(loot.name), \(loot.detail)"))
             }
         }
-    }
-
-    private func stageChip<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            content()
-        }
-        .font(DarkFantasyTheme.body)
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .frame(height: LayoutConstants.buttonHeightSM)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .fill(DarkFantasyTheme.bgSecondary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
     }
 
     // MARK: Actions
@@ -517,30 +515,33 @@ struct DungeonRoomDetailView: View {
            nextIndex < bosses.count,
            let current = vm.currentBoss {
             HStack(spacing: LayoutConstants.spaceMS) {
-                BossArtImage(boss: bosses[nextIndex], kind: .full, style: .silhouette)
-                    .frame(width: 44, height: 44)
+                // The next boss sleeps under its seal until this one falls.
+                ZStack {
+                    BossArtImage(boss: bosses[nextIndex], kind: .full, style: .silhouette)
+                        .frame(width: 44, height: 44)
+                    Image("rush2-map-seal")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 26, height: 26)
+                        .offset(x: 12, y: 12)
+                }
+                .frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Next · Stage \(nextIndex + 1)")
+                    Text("NEXT · STAGE \(nextIndex + 1)")
+                        .font(DarkFantasyTheme.diceRibbon)
+                        .tracking(1.5)
+                        .foregroundStyle(DarkFantasyTheme.gold)
+                    Text("Beat \(current.name) to break its seal")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    Text("Beat \(current.name) to reveal")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .fill(DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .stroke(DarkFantasyTheme.borderMedium, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-            )
+            .padding(.horizontal, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceSM + 2)
+            .background(ForgedPanel(small: true))
             .accessibilityElement(children: .combine)
         }
     }
@@ -582,25 +583,6 @@ struct DungeonRoomDetailView: View {
         guard vm.canFightSelectedBoss else { return }
         vm.prewarmRunIfNeeded()
         introBoss = boss
-    }
-
-    /// FIGHT NEXT on the victory screen: straight into the next boss — no
-    /// unlock ceremony, the victory screen already revealed it. The intro
-    /// fades in over the victory screen, which closes underneath it.
-    private func fightNextBoss(vm: DungeonRoomViewModel) {
-        guard let next = vm.currentBoss else {
-            vm.proceedToNextBoss(ceremony: false)
-            return
-        }
-        startFight(vm: vm, boss: next)
-        if introBoss != nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                vm.proceedToNextBoss(ceremony: false)
-            }
-        } else {
-            // No energy (the refill toast is up) — just put the boss on stage.
-            vm.proceedToNextBoss(ceremony: false)
-        }
     }
 
     private func introStageLabel(for boss: BossInfo) -> String {
@@ -718,149 +700,5 @@ struct DungeonRoomDetailView: View {
                 }
             }
         }
-    }
-}
-
-
-// MARK: - Pre-fight intro
-
-/// Pre-fight cinematic: letterbox bars, the boss's name huge and faded in
-/// the back, the full-body art in a pool of light, then the title card —
-/// "SPARRING MATCH" for training partners, "BOSS FIGHT" for real bosses.
-/// Opacity-only motion; tap anywhere to skip. Calls `onFinish` once.
-/// The run start is already in flight underneath (`prewarmRunIfNeeded`),
-/// so the intro costs no network time of its own.
-struct BossIntroOverlay: View {
-    let boss: BossInfo
-    let stageLabel: String
-    let onFinish: () -> Void
-
-    @State private var chromeShown = false
-    @State private var artShown = false
-    @State private var titleShown = false
-    @State private var finished = false
-
-    /// Total time on screen before the fight starts on its own.
-    private static let holdSeconds: Double = 1.4
-    private static let barHeight: CGFloat = 64
-
-    private var fightLabel: String {
-        boss.isRealBoss ? "BOSS FIGHT" : "SPARRING MATCH"
-    }
-
-    var body: some View {
-        ZStack {
-            DarkFantasyTheme.bgPrimary
-                .ignoresSafeArea()
-
-            // Giant faded name in the back — decorative
-            Text(boss.name.uppercased())
-                .font(DarkFantasyTheme.bossBackdropTitle)
-                .foregroundStyle(DarkFantasyTheme.bgTertiary.opacity(0.6))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.35)
-                .padding(.horizontal, LayoutConstants.spaceSM)
-                .padding(.top, Self.barHeight + LayoutConstants.spaceXL)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .opacity(chromeShown ? 1 : 0)
-                .accessibilityHidden(true)
-
-            VStack(spacing: 0) {
-                letterbox(top: true)
-
-                BossStageArt(boss: boss)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.top, LayoutConstants.spaceXL)
-                    .opacity(artShown ? 1 : 0)
-
-                titleBlock
-                    .padding(.top, LayoutConstants.spaceSM)
-                    .padding(.bottom, LayoutConstants.spaceLG)
-                    .opacity(titleShown ? 1 : 0)
-
-                letterbox(top: false)
-            }
-        }
-        .contentShape(Rectangle())
-        .onTapGesture { finish() }
-        .accessibilityAction(named: Text("Skip intro")) { finish() }
-        .onAppear { run() }
-    }
-
-    private var titleBlock: some View {
-        VStack(spacing: LayoutConstants.spaceXS) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Rectangle()
-                    .fill(DarkFantasyTheme.gold)
-                    .frame(width: 36, height: 1)
-                Text(fightLabel)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .tracking(4)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                Rectangle()
-                    .fill(DarkFantasyTheme.gold)
-                    .frame(width: 36, height: 1)
-            }
-            Text(boss.name.uppercased())
-                .font(DarkFantasyTheme.bossNameHero)
-                .tracking(1)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Text("LV \(boss.level) · \(boss.hp) HP")
-                .font(DarkFantasyTheme.body)
-                .tracking(1)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-        }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func letterbox(top: Bool) -> some View {
-        ZStack {
-            if top {
-                Text(stageLabel)
-                    .font(DarkFantasyTheme.body)
-                    .tracking(3)
-                    .foregroundStyle(DarkFantasyTheme.goldDim)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-            } else {
-                Text(finished ? "Entering the ring…" : "Tap to skip")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.barHeight)
-        .background(
-            DarkFantasyTheme.bgAbyss
-                .ignoresSafeArea(edges: top ? .top : .bottom)
-        )
-        .overlay(alignment: top ? .bottom : .top) {
-            Rectangle()
-                .fill(DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacityStrong))
-                .frame(height: 1)
-        }
-        .opacity(chromeShown ? 1 : 0)
-    }
-
-    private func run() {
-        HapticManager.heavy()
-        SFXManager.shared.play(.gongHit)
-        AudioManager.shared.duckBGM(for: .ceremony)
-        withAnimation(.easeOut(duration: 0.2)) { chromeShown = true }
-        withAnimation(.easeOut(duration: 0.35).delay(0.1)) { artShown = true }
-        withAnimation(.easeOut(duration: 0.3).delay(0.35)) { titleShown = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.holdSeconds) { finish() }
-    }
-
-    private func finish() {
-        guard !finished else { return }
-        finished = true
-        AudioManager.shared.restoreBGM(for: .ceremony)
-        onFinish()
     }
 }
