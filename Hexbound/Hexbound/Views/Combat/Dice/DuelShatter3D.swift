@@ -480,10 +480,14 @@ struct ShatterDebris: View {
         } symbols: {
             Image("fx-ring").resizable().tag("ring")
             Image("fx-sparks").resizable().tag("sparks")
-            ForEach(1...3, id: \.self) { Image("fx-dust-\($0)").resizable().tag("dust\($0)") }
-            ForEach(1...4, id: \.self) { Image("fx-chip-\($0)").resizable().tag("chip\($0)") }
+            // One ForEach with string ids: two Int ForEach (1...3, 1...4) gave the
+            // symbols duplicate ids 1–3 and crashed the finale (2026-12-20).
+            ForEach(Self.debris, id: \.self) { name in
+                Image("fx-\(name)").resizable().tag(name.replacingOccurrences(of: "-", with: ""))
+            }
         }
         .colorMultiply(won ? DarkFantasyTheme.goldBright : .white)
         .allowsHitTesting(false)
     }
+    private static let debris = ["dust-1", "dust-2", "dust-3", "chip-1", "chip-2", "chip-3", "chip-4"]
 }
