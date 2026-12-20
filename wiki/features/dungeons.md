@@ -19,6 +19,8 @@ Players select a dungeon, enter a room, fight enemies round-by-round, progress t
   - `Hexbound/Hexbound/Views/Dungeon/DungeonRoomDetailView.swift` — active room combat
   - `Hexbound/Hexbound/Views/Dungeon/DungeonVictoryView.swift` / `DungeonDefeatView.swift` — run resolution
   - `Hexbound/Hexbound/Views/Dungeon/BossDetailSheet.swift`, `DungeonInfoSheet.swift`, `LootPreviewSheet.swift` — info modals
+  - `Hexbound/Hexbound/Views/Dungeon/BossCinematics.swift` — the boss flow's shared pieces (`Cine` clock helpers, `BossPitBackdrop`, letterbox, name plate)
+  - `Hexbound/Hexbound/Views/Dungeon/BossIntroOverlay.swift`, `BossShatterOverlay.swift`, `BossAwakeningOverlay.swift` — before a fight, after the killing blow, the next boss awakening (2026-12-20)
   - `Hexbound/Hexbound/Views/Dungeon/DungeonMapEditorView.swift` — dev/admin map tuning UI
 - **Player action:** Hub → Dungeon building → select dungeon → Start → advance rooms
 
@@ -92,6 +94,7 @@ Players select a dungeon, enter a room, fight enemies round-by-round, progress t
 - **Seed determinism.** Run seed chosen at start; rooms/drops derive from seed so admin can replay for bug investigation.
 - **Achievement hook.** `dungeons_complete` quest + achievement counters fire on final boss clear, not on individual rooms.
 - **Loot only on clear.** Abandon = no loot. Defeat = no loot. Victory = full drop table roll.
+- **Boss flow (2026-12-20).** FIGHT → `BossIntroOverlay` → the dice duel → KO → `BossShatterOverlay` (the duel holds a boss win's KO beat 2.7 s) → pop → `DungeonVictoryView` (SLAIN over the pit, next boss sealed, CONTINUE) → `BossAwakeningOverlay` (FIGHT NOW → intro, LATER → the room). The awakening replaced `BossUnlockCeremony` and the victory card's FIGHT NEXT; it sets `bossRevealSeen_<name>_<id>`, so a real boss's dossier reveal doesn't replay. Pits: `bg-pit-<dungeon id>`; only Training Camp has one so far, others fall back to their trail lair.
 - **Boss reveal ceremony.** On first `.current` open of a real boss (`isRealBoss == true`), `BossDetailSheet.onAppear` fires `AppState.presentBossReveal(_:)` once per boss (UserDefaults `bossRevealSeen_<name>_<id>`). Practice enemies (Training Camp dummies) are skipped. See [[why-boss-reveal-ceremony]].
 
 ## Tests / fixtures

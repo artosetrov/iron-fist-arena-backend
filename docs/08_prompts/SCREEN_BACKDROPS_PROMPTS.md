@@ -19,6 +19,8 @@ Shipped as JPEG imagesets, @3x 1530×2720, @2x 1020×1813, @1x 510×907, quality
 | `bg-raven-post` | A conversation (Guild Hall → Scrolls → thread) | `77cd6487-4f13-47f3-931e-7a70baece2c5` |
 | `bg-armory` | Hero (every tab) | `065e828d-4656-47c7-93b9-4db52293c70b` |
 | `bg-wardrobe` | Appearance | `4ba6c348-dab5-4f41-90bc-a7b40725aba3` |
+| `bg-quest-board` | Daily quests (2026-12-20) | `555cc2d2-d4ec-4eeb-8087-1cbf3cc74624` — see `BOSS_FLOW_PROMPTS.md` |
+| `bg-pit-training-camp` | Training Camp boss pit (2026-12-20, not a `ScreenBackdrop`: `BossPitBackdrop`) | `8d18613c-381a-4058-9a8f-129ad5f9e7c9` — prompt in `BOSS_FLOW_PROMPTS.md` |
 
 Common tail of every backdrop prompt:
 

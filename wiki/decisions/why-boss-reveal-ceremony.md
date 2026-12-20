@@ -93,3 +93,11 @@ Single tap anywhere outside CTA/close short-circuits to the `.ready` phase (chip
 - [[dungeons]]
 - [[design-principles]] (root overlays, one-goal-per-screen)
 - [[design-system]] (Ornamental primitives)
+
+## Update 2026-12-20 — the awakening after a victory
+
+Art asked for the new-boss reveal to be "a really cool animation, like creating a hero — not just circles". The
+post-victory unlock ring (`BossUnlockCeremony`) became `BossAwakeningOverlay`: the victory card's CONTINUE closes it
+and the next boss breaks its seal and rises, with FIGHT NOW / LATER. The concern above (stacking on the result flow's
+modals) is met by playing it only after the victory card closes, as the old ring did. It writes
+`bossRevealSeen_<name>_<id>`, so the dossier-first reveal described here plays only when the awakening didn't.

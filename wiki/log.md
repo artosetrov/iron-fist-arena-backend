@@ -1,5 +1,12 @@
 # Hexbound Wiki — Log
 
+## [2026-12-20] feature | Boss flow cinematics, forged die sheet, daily quests on the board
+
+Art's picks from the canvas "Hexbound — кит v2 и экраны" (boards К1/К2, Д1, Б1–Б6).
+- **New:** `BossCinematics.swift` (`Cine`, `BossPitBackdrop`, letterbox, name plate), `BossIntroOverlay.swift` (moved out of `DungeonRoomDetailView` and rebuilt), `BossShatterOverlay.swift` (replaces `BossKillOverlay`), `BossAwakeningOverlay.swift` (replaces `BossUnlockCeremony`); imagesets `bg-pit-training-camp`, `bg-quest-board`.
+- **Changed:** `DungeonRoomDetailView` (the pit behind the screen, medallions, seal + crimson plate, tags, sealed next boss), `BossDetailSheet` (card frame, stat panels, parchment lore), `DungeonInfoSheet` (trail banner, tags, path, slots, parchment), `DungeonVictoryView` (SLAIN over the pit, sealed next boss, CONTINUE), `DungeonBossCard` (medallions), `DiceActionSheet` (kit), `DailyQuestsDetailView` (kit), `DiceBattleViewModel` (boss KO beat 2.7 s).
+- **Docs:** `Hexbound/CLAUDE.md` (Motion → Boss flow, Daily quests, the die sheet), `docs/08_prompts/BOSS_FLOW_PROMPTS.md`, `SCREEN_BACKDROPS_PROMPTS.md`, `ASSET_PROMPTS_INDEX.md`, `wiki/features/dungeons.md`, `wiki/systems/dungeons.md`, `wiki/decisions/why-boss-reveal-ceremony.md`, `wiki/features/quests.md`, inventory.
+
 ## [2026-05-06] audit | Block 321 project overview stamina and reward bounds parity
 
 Closed a more meaningful source-of-truth drift right next to the Arena/PvP cleanup: `PROJECT_OVERVIEW.md` was still carrying the older `120 stamina / 1 per min / 20 stamina PvP` model and a set of brittle reward ranges that no longer belonged in the top-level overview.
