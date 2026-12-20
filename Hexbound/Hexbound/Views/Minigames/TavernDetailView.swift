@@ -491,6 +491,7 @@ struct TavernDetailView: View {
             .font(DarkFantasyTheme.buttonLabelCompact)
             .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .fixedSize()
             .padding(.horizontal, LayoutConstants.spaceMS)
             .padding(.vertical, LayoutConstants.spaceXS)
@@ -526,6 +527,7 @@ struct TavernDetailView: View {
                 }
             }
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .fixedSize()
             .padding(.horizontal, LayoutConstants.spaceMS)
             .padding(.vertical, LayoutConstants.spaceXS)

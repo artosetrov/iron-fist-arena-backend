@@ -115,6 +115,7 @@ struct ForgeBonusRow: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
         .accessibilityElement(children: .combine)

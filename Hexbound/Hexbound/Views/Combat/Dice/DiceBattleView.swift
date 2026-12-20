@@ -744,6 +744,7 @@ struct DiceBattleView: View {
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     if let level = profile?.level {
                         Text("· Lv \(level)")
                             .font(DarkFantasyTheme.body)
@@ -1256,6 +1257,9 @@ struct BossKillOverlay: View {
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
         .frame(maxWidth: .infinity)
         .frame(height: 64)
         .background(

@@ -34,6 +34,7 @@ struct ContextualHintBar: View {
                         .font(DarkFantasyTheme.body.weight(.medium))
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
                 if let sublabel = hint.compactSublabel {
@@ -41,6 +42,7 @@ struct ContextualHintBar: View {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
 

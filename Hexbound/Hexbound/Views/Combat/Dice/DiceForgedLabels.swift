@@ -147,6 +147,7 @@ struct DiceForgedRibbon: View {
             .tracking(1.8)
             .foregroundStyle(textColor)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
             .padding(.horizontal, Self.textInset)
             .frame(minWidth: Self.capInset * 2, minHeight: Self.plateHeight, maxHeight: Self.plateHeight)
@@ -277,6 +278,7 @@ struct DiceVerdictPlate: View {
         .foregroundStyle(family.ink)
         .shadow(color: family.inkShadow, radius: 0, y: 1)
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
 
     /// Which blow lands first, pinned to the plate's outer end.
@@ -305,6 +307,7 @@ struct DiceVerdictPlate: View {
                 .foregroundStyle(ForgedPlateFamily.iron.ink)
                 .shadow(color: ForgedPlateFamily.iron.inkShadow, radius: 0, y: 1)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .padding(.horizontal, LayoutConstants.spaceMS)
                 .frame(height: Self.tabHeight)
                 .background(ForgedPlate(family: .iron))
@@ -346,6 +349,8 @@ struct DiceLaneLabel: View {
             .foregroundStyle(ForgedPlateFamily.smoke.ink)
             .shadow(color: ForgedPlateFamily.smoke.inkShadow, radius: 0, y: 1)
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, Self.size.height * 0.3)
             .frame(width: Self.size.width, height: Self.size.height)
             .background(ForgedPlate(family: .smoke))
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 2)

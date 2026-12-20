@@ -287,11 +287,13 @@ struct DescentGateStage: View {
 /// глубин", variant F. The longest name (THE SHADOW WARRENS) shrinks to fit a line.
 struct DescentInkedTitle: View {
     let text: String
+    /// The gate screen reuses the treatment at its own size.
+    var font: Font = DarkFantasyTheme.depthTitle
 
     var body: some View {
         let ink = DarkFantasyTheme.titleInk
         Text(text)
-            .font(DarkFantasyTheme.depthTitle)
+            .font(font)
             .tracking(1)
             .lineLimit(1)
             .minimumScaleFactor(0.6)

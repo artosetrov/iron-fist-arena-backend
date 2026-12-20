@@ -217,7 +217,7 @@ struct CrestSoul: View {
                 )
             )
             .layerEffect(
-                ShaderLibrary.crestRelief(.float(1.2), .float(0.9 + 0.9 * b.push)),
+                ShaderLibrary.crestRelief(.float(1.2), .float(0.6 + 0.7 * b.push)),
                 maxSampleOffset: CGSize(width: 2, height: 2)
             )
             .distortionEffect(

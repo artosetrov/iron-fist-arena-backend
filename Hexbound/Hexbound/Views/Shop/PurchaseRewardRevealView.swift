@@ -199,6 +199,7 @@ struct PurchaseRewardRevealView: View {
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 }
                 .opacity(visible ? 1 : 0)
                 .offset(y: visible ? 0 : LayoutConstants.spaceSM)

@@ -39,7 +39,9 @@ enum AuthMode: Hashable {
 
 /// Unified Log in / Sign up screen. Replaces the old LoginView + RegisterDetailView
 /// split. Driven by a tab toggle at the top so the user can switch modes without
-/// leaving the screen. No social auth here — Apple / Google live on WelcomeView only.
+/// leaving the screen. Apple and Google sit on top (2026-12-19, Art: "can I make
+/// an account straight with Google and Apple?"). A guest's sign-up goes through
+/// the guest upgrade, so the heroes and progress come along.
 struct AuthView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
@@ -51,6 +53,7 @@ struct AuthView: View {
 
     @State private var loginVM = LoginViewModel()
     @State private var registerVM = RegisterViewModel()
+    @State private var upgradeVM = UpgradeGuestViewModel()
 
     init(initialMode: AuthMode) {
         _mode = State(initialValue: initialMode)
@@ -86,6 +89,35 @@ struct AuthView: View {
                         modeToggleButton(label: "LOG IN", target: .signin)
                         modeToggleButton(label: "SIGN UP", target: .signup)
                     }
+
+                    // Apple & Google — brand-standard (SocialSignInButtons.swift)
+                    SocialSignInButtons(
+                        purpose: mode == .signup ? .signUp : .signIn,
+                        onApple: {
+                            SFXManager.shared.play(.uiTap)
+                            if upgradesGuest { upgradeVM.triggerAppleSignIn(appState: appState) }
+                            else { loginVM.triggerAppleSignIn(appState: appState) }
+                        },
+                        onGoogle: {
+                            SFXManager.shared.play(.uiTap)
+                            Task {
+                                if upgradesGuest { await upgradeVM.handleGoogleSignIn(appState: appState) }
+                                else { await loginVM.handleGoogleSignIn(appState: appState) }
+                            }
+                        }
+                    )
+                    .disabled(isLoading)
+
+                    HStack(spacing: LayoutConstants.spaceMD) {
+                        ForgedDivider(showsBoss: false, railHeight: 6)
+                        Text("OR WITH EMAIL")
+                            .font(DarkFantasyTheme.body.weight(.semibold))
+                            .tracking(1.5)
+                            .foregroundStyle(DarkFantasyTheme.textTertiary)
+                            .fixedSize()
+                        ForgedDivider(showsBoss: false, railHeight: 6)
+                    }
+                    .accessibilityHidden(true)
 
                     // Form
                     VStack(spacing: LayoutConstants.spaceMD) {
@@ -177,6 +209,9 @@ struct AuthView: View {
         .onAppear {
             loginVM.setup(appState: appState, cache: cache)
             registerVM.setup(appState: appState)
+            upgradeVM.onSuccess = { state in
+                if !state.authPath.isEmpty { state.authPath.removeLast() }
+            }
         }
         .alert("Reset Password", isPresented: $loginVM.showForgotPassword) {
             TextField("Email", text: $loginVM.forgotEmail)
@@ -194,11 +229,16 @@ struct AuthView: View {
     // MARK: - Derived State
 
     private var isLoading: Bool {
-        loginVM.isLoading || registerVM.isLoading
+        loginVM.isLoading || registerVM.isLoading || upgradeVM.isLoading
     }
 
+    /// A guest signing up keeps the heroes they already made: the account is
+    /// the guest upgraded, not a new one.
+    private var upgradesGuest: Bool { appState.isGuest && mode == .signup }
+
     private var currentMessage: String {
-        mode == .signin ? loginVM.errorMessage : registerVM.errorMessage
+        if upgradesGuest, let message = upgradeVM.errorMessage, !message.isEmpty { return message }
+        return mode == .signin ? loginVM.errorMessage : registerVM.errorMessage
     }
 
     // MARK: - Actions
@@ -209,6 +249,19 @@ struct AuthView: View {
             loginVM.email = email
             loginVM.password = password
             Task { await loginVM.login(appState: appState) }
+        case .signup where upgradesGuest:
+            guard password == confirmPassword else {
+                upgradeVM.errorMessage = "Passwords don't match"
+                return
+            }
+            upgradeVM.email = email
+            upgradeVM.password = password
+            upgradeVM.username = email.split(separator: "@").first.map(String.init) ?? "player"
+            guard upgradeVM.isValid else {
+                upgradeVM.errorMessage = "Enter an email and a password of 6+ characters"
+                return
+            }
+            Task { await upgradeVM.upgrade(appState: appState) }
         case .signup:
             registerVM.email = email
             registerVM.password = password
@@ -228,6 +281,7 @@ struct AuthView: View {
             // Clear errors and confirm field when switching modes so the form feels fresh.
             loginVM.errorMessage = ""
             registerVM.errorMessage = ""
+            upgradeVM.errorMessage = nil
             if target == .signin {
                 confirmPassword = ""
             }

@@ -738,6 +738,8 @@ enum DarkFantasyTheme {
     static let cinematicTitle = Font.custom("Oswald-Regular", size: 40)
     /// A depth's name on the Descent's gate screen: hand-drawn gothic (Pirata One, OFL), Art's pick 2026-11-15.
     static let depthTitle = Font.custom("PirataOne-Regular", size: 58)
+    /// The gate screen's title on its skull crest (2026-12-19, Art's pick "B" + the crest).
+    static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
     /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
     static let ledgerScript = Font.custom("Georgia-Italic", size: 21)
     static let bossNameHero = Font.custom("Oswald-Regular", size: 52)       // Boss name on the pre-fight intro

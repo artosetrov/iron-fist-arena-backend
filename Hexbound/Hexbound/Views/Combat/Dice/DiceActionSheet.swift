@@ -253,6 +253,7 @@ struct DiceActionSheet: View {
                     .font(DarkFantasyTheme.diceRibbon)
                     .foregroundStyle(outcome.map { faceColor($0) } ?? DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .allowsTightening(true)
             }
             .padding(.top, 3)
@@ -682,6 +683,7 @@ private struct VerdictBox: View {
                 .font(DarkFantasyTheme.diceRibbon)
                 .tracking(1.2)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .allowsTightening(true)
             if let value = verdict.value {
                 Text(value)

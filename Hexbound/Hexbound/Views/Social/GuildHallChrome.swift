@@ -186,6 +186,7 @@ struct GuildSectionLabel: View {
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .foregroundStyle(trailingColor)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
         .accessibilityElement(children: .combine)

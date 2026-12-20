@@ -243,6 +243,7 @@ struct TalentNodeView: View {
             .tracking(crown ? 1 : 0.3)
             .foregroundStyle(labelColor)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .fixedSize()
             .shadow(color: .black, radius: 2, y: 1)
             .shadow(color: .black.opacity(0.9), radius: 6)

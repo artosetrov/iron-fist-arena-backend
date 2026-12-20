@@ -396,6 +396,7 @@ struct CombatDetailView: View {
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             // Level + Class — BUG-28: use displayName (fantasy name) for
             // consistency with onboarding / Arena / Comparison (Assassin /

@@ -94,6 +94,7 @@ struct OrnamentalSectionHeader: View {
                     .tracking(2)
                     .textCase(.uppercase)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 Rectangle()
                     .fill(accentColor.opacity(0.5))

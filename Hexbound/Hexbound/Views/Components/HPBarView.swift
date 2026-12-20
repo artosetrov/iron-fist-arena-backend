@@ -679,6 +679,7 @@ struct HPBarView: View {
                         .monospacedDigit()
                         .foregroundStyle(DarkFantasyTheme.hpBarText)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .fixedSize()
                         .contentTransition(.numericText())
                         .animation(MotionConstants.smooth, value: currentHp)

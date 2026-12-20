@@ -361,6 +361,7 @@ struct DailyQuestsDetailView: View {
                 .foregroundStyle(DarkFantasyTheme.cyan)
                 .monospacedDigit()
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .fixedSize()
         }
         .accessibilityElement(children: .ignore)
@@ -423,6 +424,9 @@ struct DailyQuestsDetailView: View {
                 .foregroundStyle(color)
                 .monospacedDigit()
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
         .frame(maxWidth: .infinity)
         .frame(height: Self.rewardTileHeight)
         .background(

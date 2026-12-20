@@ -347,6 +347,7 @@ struct ItemModalTag: View {
                 .tracking(1.5)
                 .foregroundStyle(foreground)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, LayoutConstants.spaceSM)
         .frame(height: LayoutConstants.itemCardTagHeight)

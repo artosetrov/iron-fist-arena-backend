@@ -354,6 +354,7 @@ struct FortuneTableDetailView: View {
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(seat.isYou ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 if let style = FortuneTableStyle.styleLabel(seat.style) {
                     Text(style)
                         .font(DarkFantasyTheme.body)
@@ -508,6 +509,7 @@ struct FortuneTableDetailView: View {
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
                         .padding(.horizontal, LayoutConstants.spaceMS)
                         .padding(.vertical, LayoutConstants.spaceSM)

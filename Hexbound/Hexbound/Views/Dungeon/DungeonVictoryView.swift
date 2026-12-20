@@ -345,6 +345,7 @@ struct DungeonVictoryView: View {
                     .tracking(1)
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text(next.name.uppercased())
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)

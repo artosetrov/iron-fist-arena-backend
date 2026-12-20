@@ -90,6 +90,7 @@ extension BattleResultCardView {
                 .monospacedDigit()
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             } else {
                 Text("Arena rating")
                     .font(DarkFantasyTheme.body)
@@ -459,6 +460,7 @@ extension BattleResultCardView {
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             Spacer(minLength: 0)
 
@@ -685,6 +687,7 @@ extension BattleResultCardView {
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .fixedSize()
                 }
             }

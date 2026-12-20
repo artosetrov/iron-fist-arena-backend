@@ -125,6 +125,7 @@ struct ActiveQuestBanner: View {
                     .font(DarkFantasyTheme.body.weight(.bold))
                     .monospacedDigit()
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .fixedSize()
                     .foregroundStyle(DarkFantasyTheme.bgAbyss)
                     .padding(.horizontal, LayoutConstants.spaceXS)
@@ -160,6 +161,7 @@ struct ActiveQuestBanner: View {
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
             Spacer(minLength: LayoutConstants.spaceXS)
@@ -194,6 +196,7 @@ struct ActiveQuestBanner: View {
                     .foregroundStyle(DarkFantasyTheme.cyan)
                     .monospacedDigit()
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: true, vertical: false)
 
                 // Mini progress bar

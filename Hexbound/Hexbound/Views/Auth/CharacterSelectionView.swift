@@ -256,7 +256,9 @@ struct CharacterSelectionView: View {
             // account the "Save your progress" banner takes ~130pt, and with a
             // width-only card the CTA fell off the bottom: no way to enter or
             // forge from here (QA 2026-12-16). The card now shrinks to fit.
-            let reserved: CGFloat = 56 + LayoutConstants.touchComfortable * 2
+            // Header: the skull crest (382:1258) plus the subtitle line.
+            let crestHeight = min(370, geo.size.width - LayoutConstants.spaceXS * 2) * Self.crestAspect
+            let reserved: CGFloat = crestHeight + 22 + LayoutConstants.touchComfortable * 2
                 + LayoutConstants.spaceMD * 6 + LayoutConstants.spaceLG * 2
             let heightCap = max(200, geo.size.height - reserved)
             let cardWidth = min(300, geo.size.width * 0.72, (heightCap / GateHeroCard.aspect).rounded(.down))
@@ -278,13 +280,28 @@ struct CharacterSelectionView: View {
         }
     }
 
+    /// Height over width of `gate-title-crest`.
+    private static let crestAspect: CGFloat = 382.0 / 1258.0
+
     private var deckHeader: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text("THE GATE AWAITS")
-                .font(DarkFantasyTheme.title)
-                .tracking(4)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 8, y: 2)
+            // The skull crest is painted; the title is typeset on its plaque
+            // in the Descent's inked gothic (2026-12-19, Art: "something custom").
+            Image("gate-title-crest")
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 370)
+                .overlay(alignment: .top) {
+                    GeometryReader { geo in
+                        DescentInkedTitle(text: "The Gate Awaits", font: DarkFantasyTheme.gateTitle)
+                            // Inside the plaque face: 22–78% of the width, centred at 47% of the height.
+                            .frame(width: geo.size.width * 0.56)
+                            .position(x: geo.size.width / 2, y: geo.size.height * 0.47)
+                    }
+                }
+                .padding(.horizontal, LayoutConstants.spaceXS)
+                .accessibilityElement()
+                .accessibilityLabel("The Gate Awaits")
             Text(isForgeCardSelected ? "Another race, another class." : "Swipe to choose who walks through")
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -554,16 +571,8 @@ struct CharacterSelectionView: View {
             }
             .buttonStyle(.primary)
 
-            if appState.isGuest {
-                Button {
-                    appState.authPath.append(AppRoute.register)
-                } label: {
-                    Text("Or create an account")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                }
-                .buttonStyle(.ghost)
-            }
+            // One way to an account: the guest card at the top (2026-12-19,
+            // Art: "why two create-account buttons").
 
             Spacer()
         }
@@ -779,6 +788,7 @@ struct GateHeroCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
+        .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)

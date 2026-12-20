@@ -407,11 +407,14 @@ struct ForgeChoiceTile: View {
                     .frame(width: height * 0.5, height: height * 0.5)
                     .opacity(isSelected ? 1 : 0.7)
                     .saturation(isSelected ? 1 : 0.6)
+                // Inside the rim: five tiles leave ~50 pt of face, and
+                // "Beastfolk" ran over the bolts at 16 pt.
                 Text(title)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .font(DarkFantasyTheme.uiLabel.weight(.semibold))
                     .foregroundStyle(isSelected ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, LayoutConstants.spaceSM)
             }
             .padding(.horizontal, LayoutConstants.space2XS)
             .frame(maxWidth: .infinity)

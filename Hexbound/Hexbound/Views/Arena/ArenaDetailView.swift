@@ -514,6 +514,7 @@ struct ArenaDetailView: View {
                 }
                 .font(DarkFantasyTheme.body.weight(.semibold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .fixedSize()
             }
             .padding(.horizontal, LayoutConstants.spaceXS)
@@ -664,6 +665,7 @@ struct ArenaDetailView: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Text("Lv.\(entry.attackerLevel)")
@@ -740,6 +742,7 @@ struct ArenaDetailView: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Image(match.opponentClass.iconAsset)

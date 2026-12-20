@@ -565,6 +565,7 @@ struct DuelFighterCard: View {
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
             // HP bar with fraction overlaid inside (showTextInside: true).
@@ -1525,6 +1526,7 @@ private struct MicroLogRow: View {
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             Spacer(minLength: LayoutConstants.space2XS)
 
@@ -1532,6 +1534,7 @@ private struct MicroLogRow: View {
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(resultColor)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, LayoutConstants.spaceSM)
         .padding(.vertical, LayoutConstants.space2XS)
