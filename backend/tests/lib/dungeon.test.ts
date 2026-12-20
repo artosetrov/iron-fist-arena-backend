@@ -64,7 +64,7 @@ describe('dungeon.ts', () => {
           str: 28,
           agi: 11,
           armor: 14,
-          magicResist: 10,
+          magicResist: 4, // defense × 0.3 × 1.4 (BOSS_MAGIC_RESIST_FACTOR, 2026-12-20)
           isBoss: true,
         },
       ],

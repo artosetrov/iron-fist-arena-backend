@@ -71,6 +71,9 @@ const DIFFICULTY_MULTIPLIERS: Record<string, number> = {
 // HP takes a smaller step than the stats: ×1.4 on HP *and* defense pushed
 // every hard-mode boss past the 15-turn cap for a level-appropriate hero
 // (2026-10-16 balance audit §5). Hard now hits harder but dies on time.
+/** Boss magic resist as a share of its defense (DB bosses). */
+export const BOSS_MAGIC_RESIST_FACTOR = 0.3;
+
 const DIFFICULTY_HP_MULTIPLIERS: Record<string, number> = {
   easy: 0.8,
   normal: 1.0,
@@ -364,7 +367,10 @@ export async function generateDungeonFloorFromDB(
             str: isTutorialDummy ? 0 : Math.round((boss.damage ?? 15) * diffMult),
             agi: isTutorialDummy ? 0 : Math.round((boss.speed ?? 10) * diffMult),
             armor: Math.round((boss.defense ?? 10) * diffMult),
-            magicResist: Math.round(((boss.defense ?? 10) * 0.7) * diffMult),
+            // 0.3 (was 0.7): bosses resisted magic almost like armor, so a mage
+            // won 23% on a floor where a warrior wins 50% (QA 2026-12-20, runCombat
+            // sim on the v2 boss values). Only magic damage reads this.
+            magicResist: Math.round(((boss.defense ?? 10) * BOSS_MAGIC_RESIST_FACTOR) * diffMult),
             isBoss: true,
             isPassive: isTutorialDummy || undefined,
           }],
