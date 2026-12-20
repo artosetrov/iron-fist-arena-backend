@@ -110,112 +110,147 @@ struct DuelCurtainIntro: View {
     let onDone: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var start = Date()
+
+    // Performance pass (2026-12-20, Art: "the curtain stutters"): no per-frame
+    // body. Each beat flips a state inside `withAnimation`, so only offsets,
+    // scales, rotations and opacities animate — the render server interpolates
+    // them. The cards and the VS are drawn once into images (their shadows
+    // baked in), and the drapes carry no live shadow.
+    @State private var cardsIn = false
+    @State private var enemyIn = false
+    @State private var open = false
+    @State private var fly = false
+    @State private var vanish = false
     @State private var targets: [DuelSide: CGRect] = [:]
+    @State private var cardImages: [DuelSide: UIImage] = [:]
+    @State private var vsImage: UIImage?
+    @State private var origin: CGPoint = .zero
 
     /// The beats, in seconds.
-    private static let cardsIn = 0.15, parts = 1.15, fly = 1.55, done = 2.35
+    private static let parts = 1.15, flyAt = 1.55, done = 2.35
+    /// Room around a pre-rendered card for its baked shadow.
+    private static let shadowPad: CGFloat = 28
 
     var body: some View {
         GeometryReader { geo in
-            let space = StageSpace(origin: geo.frame(in: .global).origin)
-            TimelineView(.animation(paused: reduceMotion)) { tl in
-                let t = reduceMotion ? Self.done : tl.date.timeIntervalSince(start)
-                stage(t: t, size: geo.size, space: space)
+            let size = geo.size
+            ZStack {
+                DarkFantasyTheme.bgAbyss.opacity(open ? 0 : 0.92)
+                drapes(size)
+                Image("duel-valance").resizable()
+                    .scaledToFit()
+                    .frame(width: size.width + 24)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .offset(y: open ? -size.width * 0.45 : 0)
+                cards(size)
+                if let vsImage {
+                    Image(uiImage: vsImage)
+                        .opacity(cardsIn && !fly ? 1 : 0)
+                        .position(x: size.width / 2, y: size.height * 0.49)
+                }
+            }
+            .frame(width: size.width, height: size.height)
+            .onAppear {
+                origin = geo.frame(in: .global).origin
+                prepare(cardWidth: Self.cardWidth(size))
             }
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .task {
-            start = Date()
-            if reduceMotion {
-                try? await Task.sleep(for: .seconds(0.4))
-                onDone()
-                return
-            }
-            SFXManager.shared.play(.battleStart)
-            try? await Task.sleep(for: .seconds(Self.fly - 0.05))
-            targets[.player] = portraitFrame(.player)
-            targets[.enemy] = portraitFrame(.enemy)
-            try? await Task.sleep(for: .seconds(Self.done - Self.fly + 0.05))
-            onDone()
-        }
+        .task { await play() }
     }
 
-    @ViewBuilder
-    private func stage(t: Double, size: CGSize, space: StageSpace) -> some View {
-        let open = StageEase.inOutCubic(StageEase.phase(t, Self.parts, 0.85))
+    private static func cardWidth(_ size: CGSize) -> CGFloat { min(size.width * 0.42, 190) }
+
+    private func drapes(_ size: CGSize) -> some View {
         let half = size.width / 2
-        ZStack {
-            // Behind the curtain: the darkness the table comes out of.
-            DarkFantasyTheme.bgAbyss.opacity(0.92 * (1 - open))
-
-            // The two drapes, the left one painted, the right its mirror.
-            HStack(spacing: 0) {
-                Image("duel-curtain").resizable()
-                    .frame(width: half + 18, height: size.height + 40)
-                    .offset(x: -(half + 30) * open)
-                Image("duel-curtain").resizable()
-                    .scaleEffect(x: -1, y: 1)
-                    .frame(width: half + 18, height: size.height + 40)
-                    .offset(x: (half + 30) * open)
-            }
-            .frame(width: size.width + 36)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 18)
-
-            // The valance rises away last.
-            Image("duel-valance").resizable()
-                .scaledToFit()
-                .frame(width: size.width + 24)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .offset(y: -CGFloat(StageEase.phase(t, Self.parts + 0.25, 0.7)) * size.width * 0.45)
-
-            cards(t: t, size: size, space: space)
+        // A dark fold where the drapes meet, instead of a live shadow.
+        let seam = LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.7)],
+                                  startPoint: .leading, endPoint: .trailing)
+        return HStack(spacing: 0) {
+            Image("duel-curtain").resizable()
+                .frame(width: half + 18, height: size.height + 40)
+                .overlay(alignment: .trailing) { seam.frame(width: 26) }
+                .offset(x: open ? -(half + 30) : 0)
+            Image("duel-curtain").resizable()
+                .scaleEffect(x: -1, y: 1)
+                .frame(width: half + 18, height: size.height + 40)
+                .overlay(alignment: .leading) { seam.frame(width: 26).scaleEffect(x: -1, y: 1) }
+                .offset(x: open ? half + 30 : 0)
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: size.width + 36)
     }
 
     @ViewBuilder
-    private func cards(t: Double, size: CGSize, space: StageSpace) -> some View {
-        let cw = min(size.width * 0.42, 190)
-        let ch = cw * DuelStageCard.aspect
-        let rest: [DuelSide: CGPoint] = [
-            .enemy: CGPoint(x: size.width * 0.66, y: size.height * 0.36),
-            .player: CGPoint(x: size.width * 0.34, y: size.height * 0.62),
-        ]
-        let from: [DuelSide: CGPoint] = [
-            .enemy: CGPoint(x: size.width + cw, y: size.height * 0.18),
-            .player: CGPoint(x: -cw, y: size.height * 0.82),
-        ]
+    private func cards(_ size: CGSize) -> some View {
+        let cw = Self.cardWidth(size)
         ForEach([DuelSide.enemy, .player], id: \.self) { side in
-            if let profile = side == .player ? player : enemy {
-                let enter = StageEase.outBack(StageEase.phase(t, Self.cardsIn + (side == .enemy ? 0.12 : 0), 0.55))
-                let fly = StageEase.outCubic(StageEase.phase(t, Self.fly, 0.55))
-                let target = space.local(targets[side])
-                let restPoint = rest[side]!
-                let startPoint = from[side]!
-                let entered = CGPoint(x: StageEase.lerp(startPoint.x, restPoint.x, enter),
-                                      y: StageEase.lerp(startPoint.y, restPoint.y, enter))
-                let end = target.map { CGPoint(x: $0.midX, y: $0.midY) } ?? restPoint
+            if let image = cardImages[side] {
+                let shown = side == .enemy ? enemyIn : cardsIn
+                let rest = side == .enemy
+                    ? CGPoint(x: size.width * 0.66, y: size.height * 0.36)
+                    : CGPoint(x: size.width * 0.34, y: size.height * 0.62)
+                let from = side == .enemy
+                    ? CGPoint(x: size.width + cw, y: size.height * 0.18)
+                    : CGPoint(x: -cw, y: size.height * 0.82)
+                let target = targets[side].map { $0.offsetBy(dx: -origin.x, dy: -origin.y) }
+                let end = target.map { CGPoint(x: $0.midX, y: $0.midY) } ?? rest
                 let endScale = target.map { $0.width / cw * 1.08 } ?? 0.6
+                let at = fly ? end : (shown ? rest : from)
                 let tilt: Double = side == .enemy ? 6 : -6
-                // The card turns into the portrait: it fades as it lands on it.
-                let vanish = StageEase.phase(t, Self.fly + 0.38, 0.3)
+                Image(uiImage: image)
+                    .rotationEffect(.degrees(fly ? 0 : tilt))
+                    .scaleEffect(fly ? endScale : 1)
+                    .position(at)
+                    .opacity(vanish ? 0 : 1)
+            }
+        }
+    }
+
+    /// Cards and VS drawn once, with their shadows baked in.
+    @MainActor
+    private func prepare(cardWidth cw: CGFloat) {
+        guard !reduceMotion else { return }
+        let ch = cw * DuelStageCard.aspect
+        for side in [DuelSide.player, .enemy] {
+            guard let profile = side == .player ? player : enemy else { continue }
+            let glow = side == .player ? DarkFantasyTheme.gold : DarkFantasyTheme.danger
+            let renderer = ImageRenderer(content:
                 DuelStageCard(profile: profile, mirrored: side == .enemy)
                     .frame(width: cw, height: ch)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 16, y: 10)
-                    .shadow(color: (side == .player ? DarkFantasyTheme.gold : DarkFantasyTheme.danger).opacity(0.45 * (1 - fly)), radius: 22)
-                    .rotationEffect(.degrees(tilt * (1 - fly)))
-                    .scaleEffect(StageEase.lerp(1, endScale, fly))
-                    .position(x: StageEase.lerp(entered.x, end.x, fly), y: StageEase.lerp(entered.y, end.y, fly))
-                    .opacity(1 - vanish)
-            }
+                    .shadow(color: glow.opacity(0.4), radius: 18)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 14, y: 10)
+                    .padding(Self.shadowPad)
+            )
+            renderer.scale = UIScreen.main.scale
+            cardImages[side] = renderer.uiImage
         }
-        // VS between them while the curtain is shut.
-        DescentInkedTitle(text: "VS", font: DarkFantasyTheme.depthTitle)
-            .opacity(StageEase.phase(t, Self.cardsIn + 0.4, 0.2) * (1 - StageEase.phase(t, Self.fly - 0.1, 0.25)))
-            .position(x: size.width / 2, y: size.height * 0.49)
+        let vs = ImageRenderer(content: DescentInkedTitle(text: "VS", font: DarkFantasyTheme.depthTitle).padding(16))
+        vs.scale = UIScreen.main.scale
+        vsImage = vs.uiImage
+    }
+
+    private func play() async {
+        if reduceMotion {
+            try? await Task.sleep(for: .seconds(0.4))
+            onDone()
+            return
+        }
+        SFXManager.shared.play(.battleStart)
+        try? await Task.sleep(for: .seconds(0.15))
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) { cardsIn = true }
+        try? await Task.sleep(for: .seconds(0.12))
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) { enemyIn = true }
+        try? await Task.sleep(for: .seconds(Self.parts - 0.27))
+        withAnimation(.easeInOut(duration: 0.85)) { open = true }
+        try? await Task.sleep(for: .seconds(Self.flyAt - Self.parts))
+        targets[.player] = portraitFrame(.player)
+        targets[.enemy] = portraitFrame(.enemy)
+        withAnimation(.easeOut(duration: 0.55)) { fly = true }
+        withAnimation(.easeIn(duration: 0.3).delay(0.38)) { vanish = true }
+        try? await Task.sleep(for: .seconds(Self.done - Self.flyAt))
+        onDone()
     }
 }
 
@@ -232,6 +267,8 @@ struct DuelFinaleOverlay: View {
     @State private var shards: [StageShard] = []
     /// The card breaking in 3D (`DuelShatter3D.swift`); nil = the flat shards.
     @State private var shatter: CardShatterScene?
+    /// The loser's card drawn once — the flight animates an image, not the live card.
+    @State private var cardImage: UIImage?
 
     /// The beats, in seconds (the view model holds the screen for 3.4 s).
     private static let fly = 0.55, crack = 0.62, burst = 1.15, banner = 1.25
@@ -324,6 +361,7 @@ struct DuelFinaleOverlay: View {
         )
         renderer.scale = 3
         guard let image = renderer.cgImage else { return nil }
+        cardImage = UIImage(cgImage: image, scale: 3, orientation: .up)
         return CardShatterScene(.init(
             image: image, cardSize: card,
             center: CGPoint(x: size.width / 2, y: size.height * 0.6),
@@ -349,14 +387,17 @@ struct DuelFinaleOverlay: View {
         // The card trembles as it cracks.
         let shake = crack > 0 ? CGFloat(sin(t * 70) * 3.5 * crack) : 0
         ZStack {
-            DuelStageCard(profile: loser, mirrored: finale.loser == .enemy)
+            if let cardImage {
+                Image(uiImage: cardImage).resizable()
+            } else {
+                DuelStageCard(profile: loser, mirrored: finale.loser == .enemy)
+            }
             Canvas { ctx, _ in
                 StageShard.drawCracks(ctx, shards: shards, progress: crack)
             }
         }
         .frame(width: cw, height: ch)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 18, y: 10)
-        .shadow(color: (finale.won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger).opacity(0.5 * crack), radius: 26)
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 10, y: 8)
         .rotationEffect(.degrees(-8 * (1 - fly)))
         .scaleEffect(StageEase.lerp(startScale, 1, fly))
         .position(x: StageEase.lerp(startPoint.x, center.x, fly) + shake,
@@ -519,7 +560,7 @@ struct DuelBannerDrop: View {
             Image(won ? "duel-banner-victory" : "duel-banner-defeat")
                 .resizable()
                 .frame(width: width, height: h)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 16, y: 10)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 8, y: 6)
             DescentInkedTitle(text: won ? "Victory" : "Defeat", font: DarkFantasyTheme.duelVerdict)
                 .frame(width: width * 0.56)
                 .position(x: width / 2, y: h * bandY)
