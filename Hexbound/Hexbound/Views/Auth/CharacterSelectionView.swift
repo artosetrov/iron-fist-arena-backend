@@ -20,6 +20,8 @@ struct CharacterSelectionView: View {
     /// When ENTER was pressed: drives the rift (`GateRift`).
     @State private var enterStart: Date?
     @State private var gatePulse = false
+    /// Bumped when a hero settles into the slot: its rim flares.
+    @State private var seatTick = 0
 
     private static let forgeCardID = "forge-new-hero"
 
@@ -177,16 +179,19 @@ struct CharacterSelectionView: View {
             let s = enterStart.map { timeline.date.timeIntervalSince($0) } ?? 0
             let center = GateRift.center(in: geo.size)
             ZStack {
-                Image("bg-title")
+                // The crypt sanctum (2026-12-20, Art: "another background, a slot
+                // for the card, not so bright — all the focus on the card").
+                Image("bg-gate-crypt")
                     .resizable()
                     .scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
                     .clipped()
+                    .overlay(DarkFantasyTheme.bgAbyss.opacity(0.5))
 
                 // Rune glow inside the arch — takes the selected class colour.
                 RadialGradient(
-                    colors: [accent.opacity(0.55), accent.opacity(0.12), .clear],
-                    center: UnitPoint(x: 0.5, y: 0.22),
+                    colors: [accent.opacity(0.3), accent.opacity(0.06), .clear],
+                    center: UnitPoint(x: 0.5, y: 0.31),
                     startRadius: 0,
                     endRadius: geo.size.width * 0.55
                 )
@@ -331,7 +336,7 @@ struct CharacterSelectionView: View {
                             content
                                 .scaleEffect(phase.isIdentity ? 1 : 0.84)
                                 .rotationEffect(.degrees(phase.value * 6))
-                                .opacity(phase.isIdentity ? 1 : 0.5)
+                                .opacity(phase.isIdentity ? 1 : 0.35)
                         }
                     }
                     if vm.canCreateNewHero {
@@ -344,7 +349,7 @@ struct CharacterSelectionView: View {
                                 content
                                     .scaleEffect(phase.isIdentity ? 1 : 0.84)
                                     .rotationEffect(.degrees(phase.value * 6))
-                                    .opacity(phase.isIdentity ? 1 : 0.5)
+                                    .opacity(phase.isIdentity ? 1 : 0.35)
                             }
                     }
                 }
@@ -359,8 +364,19 @@ struct CharacterSelectionView: View {
             .scrollDisabled(entering)
         }
         .frame(height: cardHeight + LayoutConstants.spaceLG * 2)
+        // The slot in the wall the chosen hero sits in. Wider than the card by
+        // its iron frame; its void centred on the card.
+        .background {
+            GateCardSlot(accent: accent, seat: seatTick)
+                .frame(width: cardWidth * GateCardSlot.widthPerCard,
+                       height: cardWidth * GateCardSlot.widthPerCard * GateCardSlot.aspect)
+                .offset(y: cardWidth * GateCardSlot.widthPerCard * GateCardSlot.aspect * (0.5 - GateCardSlot.voidCenterY))
+                .opacity(entering ? 0 : 1)
+                .allowsHitTesting(false)
+        }
         .onChange(of: deckPosition) { _, newValue in
             guard let newValue else { return }
+            seatTick += 1
             if newValue != Self.forgeCardID {
                 vm.selectedCharacterId = newValue
             }
@@ -1564,4 +1580,64 @@ struct GateArrivalOverlay: View {
         try? await Task.sleep(for: .seconds(T.linger))
         appState.gateArrival = nil
     }
+}
+
+// MARK: - The slot in the wall
+
+/// An empty card socket in the crypt wall: forged iron, claw clamps, the
+/// horned skull above and a rune lock below (`gate-card-slot`, 2026-12-20).
+/// The selected hero card sits in its void; when a new hero settles in, the
+/// rim flares in the class colour.
+struct GateCardSlot: View {
+    let accent: Color
+    let seat: Int
+
+    /// Painted art: height ÷ width, the void's rect as shares of the image, and
+    /// the slot's width per card width (the void a little wider than the card).
+    static let aspect: CGFloat = SlotArt.aspect
+    static let voidCenterY: CGFloat = (SlotArt.voidTop + SlotArt.voidBottom) / 2
+    static let widthPerCard: CGFloat = 1.04 / (SlotArt.voidRight - SlotArt.voidLeft)
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var flare: Double = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let void = CGRect(x: SlotArt.voidLeft * w, y: SlotArt.voidTop * h,
+                              width: (SlotArt.voidRight - SlotArt.voidLeft) * w,
+                              height: (SlotArt.voidBottom - SlotArt.voidTop) * h)
+            ZStack(alignment: .topLeading) {
+                Image("gate-card-slot")
+                    .resizable()
+                    .frame(width: w, height: h)
+                    // Dimmed: the card carries the light, not the wall.
+                    .overlay(DarkFantasyTheme.bgAbyss.opacity(0.35).blendMode(.multiply))
+                // The class light leaking round the card's edges.
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                    .stroke(accent, lineWidth: 6)
+                    .blur(radius: 10)
+                    .opacity(0.35 + 0.65 * flare)
+                    .frame(width: void.width, height: void.height)
+                    .offset(x: void.minX, y: void.minY)
+            }
+            .frame(width: w, height: h, alignment: .topLeading)
+        }
+        .onChange(of: seat) { _, _ in
+            guard !reduceMotion else { return }
+            flare = 1
+            withAnimation(.easeOut(duration: 0.7)) { flare = 0 }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Measured from `gate-card-slot` (2026-12-20): the image's height ÷ width and
+/// the dark void's edges as shares of the image.
+private enum SlotArt {
+    static let aspect: CGFloat = 1.2659
+    static let voidLeft: CGFloat = 0.1625
+    static let voidRight: CGFloat = 0.8380
+    static let voidTop: CGFloat = 0.1703
+    static let voidBottom: CGFloat = 0.8795
 }

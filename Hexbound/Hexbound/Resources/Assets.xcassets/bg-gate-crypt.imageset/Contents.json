@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "bg-gate-crypt.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "bg-gate-crypt@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "bg-gate-crypt@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

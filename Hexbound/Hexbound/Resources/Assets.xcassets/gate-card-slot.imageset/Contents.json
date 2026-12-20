@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "gate-card-slot.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "gate-card-slot@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "gate-card-slot@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
