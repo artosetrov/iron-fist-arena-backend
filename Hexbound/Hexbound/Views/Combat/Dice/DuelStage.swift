@@ -152,11 +152,12 @@ struct DuelCurtainIntro: View {
                 }
             }
             .frame(width: size.width, height: size.height)
-            .onAppear {
-                origin = geo.frame(in: .global).origin
-                prepare(cardWidth: Self.cardWidth(size))
-            }
+            .onAppear { prepare(cardWidth: Self.cardWidth(size)) }
         }
+        // Kept live, not read once on appear: the duel screen is often still
+        // sliding in then, and an origin from mid-push sent the cards wide of
+        // the portraits (Art, 2026-12-20).
+        .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
