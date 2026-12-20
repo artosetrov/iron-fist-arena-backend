@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "bg-pit-fungal-grotto.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "bg-pit-fungal-grotto@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "bg-pit-fungal-grotto@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
