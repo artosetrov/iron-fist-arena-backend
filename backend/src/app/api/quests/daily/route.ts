@@ -47,6 +47,18 @@ const QUEST_POOL: QuestPoolEntry[] = [
   { questType: 'gold_mine_collect', minTarget: 1, maxTarget: 3, rewardGold: 100, rewardXp: 100, rewardGems: 2 },
 ]
 
+/**
+ * A spending quest asks for what the wallet can pay today: at most ~60 % of
+ * the gold on hand, in steps of 50, never under 100. A fresh hero with 562
+ * gold drew "Spend 1,310 gold" (QA 2026-12-20, B16).
+ */
+function questTarget(quest: Pick<QuestPoolEntry, 'questType' | 'minTarget' | 'maxTarget'>, gold: number): number {
+  const rolled = randomInt(quest.minTarget, quest.maxTarget)
+  if (quest.questType !== 'gold_spent') return rolled
+  const affordable = Math.max(100, Math.floor((gold * 0.6) / 50) * 50)
+  return Math.min(rolled, affordable)
+}
+
 function isQuestType(value: string): value is QuestType {
   return value in QUEST_META
 }
@@ -149,7 +161,7 @@ export async function GET(req: NextRequest) {
     const [character, quests_raw, questPool, questMeta] = await Promise.all([
       prisma.character.findUnique({
         where: { id: characterId },
-        select: { id: true, userId: true, level: true, dailyBonusDate: true },
+        select: { id: true, userId: true, level: true, dailyBonusDate: true, user: { select: { gold: true } } },
       }),
       prisma.dailyQuest.findMany({
         where: { characterId, day: today },
@@ -174,7 +186,7 @@ export async function GET(req: NextRequest) {
       const createData = selected.map((quest) => ({
         characterId,
         questType: quest.questType,
-        target: randomInt(quest.minTarget, quest.maxTarget),
+        target: questTarget(quest, character.user?.gold ?? 0),
         rewardGold: quest.rewardGold,
         rewardXp: quest.rewardXp,
         rewardGems: quest.rewardGems,

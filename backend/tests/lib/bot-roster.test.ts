@@ -12,6 +12,7 @@ import {
   styleMultiplier,
 } from '@/lib/game/bot-roster'
 import {
+  BOT_DIFFICULTY,
   botClassFor,
   botFighterForId,
   generateBotCombatStats,
@@ -128,12 +129,13 @@ describe('bot ids, cards and fights', () => {
 
   it('a style moves points, it does not add them', () => {
     const plainTotal = (['str', 'agi', 'vit', 'end', 'int', 'wis'] as const)
-      .reduce((acc, stat) => acc + Math.floor(player[stat] * 0.65), 0)
+      .reduce((acc, stat) => acc + Math.floor(player[stat] * BOT_DIFFICULTY[0]), 0)
     for (const fighter of BOT_ROSTER) {
       const id = `npc_${fighter.class}_0_1_${fighter.index}`
       const bot = generateBotCombatStats(id, player, 0)
       const total = bot.str + bot.agi + bot.vit + bot.end + bot.int + bot.wis
-      expect(Math.abs(total - plainTotal)).toBeLessThanOrEqual(6)
+      // floor() per stat plus the max(1) clamp drift a point or so each at 50%.
+      expect(Math.abs(total - plainTotal)).toBeLessThanOrEqual(8)
     }
   })
 
