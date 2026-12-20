@@ -3,6 +3,26 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
 /**
+ * Rating the victim lost in the fight that earned the revenge. The victim was
+ * either side of that match: the defender who got beaten, or the attacker who
+ * lost. Never negative; 0 when the match row is gone.
+ */
+function revengeRatingLost(
+  victimId: string,
+  match: {
+    player1Id: string
+    player1RatingBefore: number; player1RatingAfter: number
+    player2RatingBefore: number; player2RatingAfter: number
+  } | null,
+): number {
+  if (!match) return 0
+  const lost = match.player1Id === victimId
+    ? match.player1RatingBefore - match.player1RatingAfter
+    : match.player2RatingBefore - match.player2RatingAfter
+  return Math.max(0, lost)
+}
+
+/**
  * GET /api/pvp/revenge?character_id=xxx
  * Returns available revenge entries for the character.
  *
@@ -37,6 +57,12 @@ export async function GET(req: NextRequest) {
           attacker: {
             select: { id: true, characterName: true, class: true, level: true, pvpRating: true, avatar: true },
           },
+          match: {
+            select: {
+              player1Id: true, player1RatingBefore: true, player1RatingAfter: true,
+              player2RatingBefore: true, player2RatingAfter: true,
+            },
+          },
         },
         orderBy: { createdAt: 'desc' },
         take: 20,
@@ -57,7 +83,7 @@ export async function GET(req: NextRequest) {
       attacker_class: r.attacker.class,
       attacker_level: r.attacker.level,
       attacker_rating: r.attacker.pvpRating,
-      rating_lost: 0,
+      rating_lost: revengeRatingLost(r.victimId, r.match),
       created_at: r.createdAt.toISOString(),
     }))
 

@@ -19,6 +19,9 @@ import { Prisma } from '@prisma/client'
 import { randomUUID } from 'crypto'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
+import { checkChallengeEntry, checkRevengeEntry, type PvpMatchKind } from '@/lib/game/pvp-match-kind'
+import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
+import { afterResponse } from '@/lib/after-response'
 import { createDiceState, publicView, rollRound } from '@/lib/game/dice'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
@@ -77,7 +80,11 @@ function dungeonEnemyToCharacterStats(enemy: Enemy): CharacterStats {
  *
  * Gate: `INTERACTIVE_COMBAT_V1` env flag. 404 when off.
  *
- * Body: { character_id, opponent_id }
+ * Body: { character_id, opponent_id, opponent_type?, dungeon_run_id?,
+ *         revenge_id?, challenge_id? }
+ * `revenge_id` / `challenge_id` (player opponents only) open an arena revenge
+ * or accept a guild-hall challenge as a dice duel (lib/game/pvp-match-kind.ts):
+ * the revenge entry is spent and the challenge accepted with this match.
  * Returns: { match_id, attacker{...}, defender{...}, stamina, max_rounds }
  */
 
@@ -127,6 +134,8 @@ export async function POST(req: NextRequest) {
       opponent_id,
       opponent_type: rawOpponentType,
       dungeon_run_id,
+      revenge_id,
+      challenge_id,
     } = body ?? {}
 
     if (typeof character_id !== 'string' || typeof opponent_id !== 'string') {
@@ -144,6 +153,21 @@ export async function POST(req: NextRequest) {
     if (opponentType === 'pvp' && character_id === opponent_id) {
       return NextResponse.json({ error: 'Cannot fight yourself' }, { status: 400 })
     }
+
+    // Arena revenge and guild-hall challenges are duels against a player
+    // (lib/game/pvp-match-kind.ts). The old auto-combat paths (/pvp/resolve
+    // with revenge_id, the challenge accept) stay for older app builds.
+    const revengeId = typeof revenge_id === 'string' && revenge_id.length > 0 ? revenge_id : null
+    const challengeId = typeof challenge_id === 'string' && challenge_id.length > 0 ? challenge_id : null
+    if (revengeId && challengeId) {
+      return NextResponse.json({ error: 'A duel is a revenge or a challenge, not both' }, { status: 400 })
+    }
+    if ((revengeId || challengeId) && opponentType !== 'pvp') {
+      return NextResponse.json({ error: 'Revenge and challenges are fought against a player' }, { status: 400 })
+    }
+    const matchKind: PvpMatchKind = revengeId ? 'revenge' : challengeId ? 'challenge' : 'ranked'
+    const isRevenge = matchKind === 'revenge'
+    const isChallenge = matchKind === 'challenge'
 
     if ((opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent') && typeof dungeon_run_id !== 'string') {
       return NextResponse.json(
@@ -198,6 +222,31 @@ export async function POST(req: NextRequest) {
     }
     if (opponentType === 'bot' && !isNpcBot(opponent_id)) {
       return NextResponse.json({ error: 'Invalid bot opponent id (expected npc_* prefix)' }, { status: 400 })
+    }
+
+    // The revenge entry / challenge must be the caller's and still open. The
+    // transaction below spends / accepts it again under a conditional update,
+    // so two taps can't open two duels on one entry.
+    if (revengeId) {
+      const entry = await prisma.revengeQueue.findUnique({
+        where: { id: revengeId },
+        select: { victimId: true, attackerId: true, isUsed: true, expiresAt: true },
+      })
+      const check = checkRevengeEntry(entry, attacker.id, opponent_id, new Date())
+      if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
+    }
+    if (challengeId) {
+      const entry = await prisma.challenge.findUnique({
+        where: { id: challengeId },
+        select: { challengerId: true, defenderId: true, status: true, expiresAt: true },
+      })
+      const check = checkChallengeEntry(entry, attacker.id, opponent_id, new Date())
+      if (!check.ok) {
+        if (check.expired) {
+          await prisma.challenge.updateMany({ where: { id: challengeId, status: 'pending' }, data: { status: 'expired' } })
+        }
+        return NextResponse.json({ error: check.error }, { status: check.status })
+      }
     }
 
     // For dungeon_boss, pre-load the run so we can bail early with a clean
@@ -315,14 +364,17 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
-    const skipStaminaGate = opponentType === 'dungeon_boss' || isRush || isDescent
+    // A challenge is free for the one who accepts it: the challenger paid on send.
+    const skipStaminaGate = opponentType === 'dungeon_boss' || isRush || isDescent || isChallenge
     const preStamina = await calculateCurrentStamina(
       attacker.currentStamina, attacker.maxStamina,
       attacker.lastStaminaUpdate ?? new Date()
     )
     const freePvpAllowance = freePvpPerDay(attacker.user, STAMINA.FREE_PVP_PER_DAY)
     const preFreeUsed = isNewUtcDay(attacker.freePvpDate) ? 0 : attacker.freePvpToday
-    const preHasFree = preFreeUsed < freePvpAllowance
+    // Revenge costs stamina like any fight and never uses a free one
+    // (the same rule as /pvp/resolve).
+    const preHasFree = !isRevenge && preFreeUsed < freePvpAllowance
     if (!skipStaminaGate && !preHasFree && preStamina.stamina < STAMINA.PVP_COST) {
       return NextResponse.json(
         { error: 'Not enough stamina', currentStamina: preStamina.stamina, required: STAMINA.PVP_COST },
@@ -441,7 +493,7 @@ export async function POST(req: NextRequest) {
         locked.last_stamina_update ?? new Date()
       )
       const lockedFreeUsed = isNewUtcDay(locked.free_pvp_date) ? 0 : locked.free_pvp_today
-      const lockedHasFree = lockedFreeUsed < freePvpAllowance
+      const lockedHasFree = !isRevenge && lockedFreeUsed < freePvpAllowance
       // Dungeon boss fights don't consume PvP stamina / free-fight slot.
       const cost = skipStaminaGate ? 0 : lockedHasFree ? 0 : STAMINA.PVP_COST
       if (!skipStaminaGate && !lockedHasFree && lockedSt.stamina < STAMINA.PVP_COST) {
@@ -458,6 +510,24 @@ export async function POST(req: NextRequest) {
         attackerUpdate.freePvpDate = now
       }
       await tx.character.update({ where: { id: attacker.id }, data: attackerUpdate })
+
+      // Revenge: the entry is spent with the stamina, so it can't open a
+      // second duel or be tried again after a walk-out (a forfeit is a loss).
+      if (revengeId) {
+        const spent = await tx.revengeQueue.updateMany({
+          where: { id: revengeId, victimId: attacker.id, attackerId: opponent_id, isUsed: false, expiresAt: { gt: now } },
+          data: { isUsed: true },
+        })
+        if (spent.count !== 1) throw new Error('REVENGE_UNAVAILABLE')
+      }
+      // Challenge: accepted here, closed by /match/complete.
+      if (challengeId) {
+        const taken = await tx.challenge.updateMany({
+          where: { id: challengeId, defenderId: attacker.id, challengerId: opponent_id, status: 'pending', expiresAt: { gt: now } },
+          data: { status: 'accepted', respondedAt: now },
+        })
+        if (taken.count !== 1) throw new Error('CHALLENGE_UNAVAILABLE')
+      }
 
       // Non-PvP opponents don't exist as DB rows — stash their combat stats on
       // the match so /strike + /complete can reload them without touching
@@ -490,7 +560,7 @@ export async function POST(req: NextRequest) {
           ? 'bot'
           : opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent'
             ? opponentType
-            : 'ranked'
+            : matchKind
 
       const match = await tx.pvpMatch.create({
         data: {
@@ -508,7 +578,7 @@ export async function POST(req: NextRequest) {
           goldReward: 0,
           xpReward: 0,
           matchType: matchTypeForDb,
-          isRevenge: false,
+          isRevenge,
           status: 'in_progress',
           interactiveStrikeIndex: 0,
           interactiveTimeoutAt: timeoutAt,
@@ -522,8 +592,15 @@ export async function POST(req: NextRequest) {
         },
       })
 
+      if (challengeId) {
+        await tx.challenge.update({ where: { id: challengeId }, data: { matchId: match.id } })
+      }
+
       return { match, newStamina: staminaAfter }
     })
+    if (challengeId) {
+      afterResponse(`pvp match/start invite ${challengeId}`, () => updateBattleInviteStatus(prisma, challengeId, 'accepted'))
+    }
 
     // Interactive Combat is a discrete duel — both fighters enter at full HP.
     // Classic `/fight` used persisted currentHp but the UI never rendered it;
@@ -562,6 +639,7 @@ export async function POST(req: NextRequest) {
       max_rounds: MAX_ROUNDS,
       timeout_at: timeoutAt.toISOString(),
       opponent_type: opponentType,
+      match_kind: opponentType === 'pvp' ? matchKind : null,
       attacker: {
         id: attacker.id,
         character_name: attacker.characterName,
@@ -593,6 +671,12 @@ export async function POST(req: NextRequest) {
       }
       if (error.message === 'NOT_ENOUGH_HP') {
         return NextResponse.json({ error: 'Not enough health to fight. Use a health potion first!' }, { status: 400 })
+      }
+      if (error.message === 'REVENGE_UNAVAILABLE') {
+        return NextResponse.json({ error: 'Revenge is no longer available' }, { status: 409 })
+      }
+      if (error.message === 'CHALLENGE_UNAVAILABLE') {
+        return NextResponse.json({ error: 'Challenge is no longer pending' }, { status: 409 })
       }
     }
     const detail = error instanceof Error ? error.message : String(error)

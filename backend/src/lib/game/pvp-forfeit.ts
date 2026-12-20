@@ -42,7 +42,7 @@ export async function forfeitAbandonedMatches(
       opponentType: { in: ['pvp', 'bot'] },
     },
     select: {
-      id: true, opponentType: true, player2Id: true,
+      id: true, opponentType: true, player2Id: true, matchType: true,
       player2RatingBefore: true, interactiveActives: true,
     },
     orderBy: { playedAt: 'asc' },
@@ -91,6 +91,15 @@ export async function forfeitAbandonedMatches(
         },
       })
       if (closed.count !== 1) return false
+
+      // A challenge accepted as a dice duel closes with it: the challenger
+      // sees it lost by the one who walked out (lib/game/pvp-match-kind.ts).
+      if (match.matchType === 'challenge') {
+        await tx.challenge.updateMany({
+          where: { matchId: match.id, status: 'accepted' },
+          data: { status: 'completed', completedAt: now },
+        })
+      }
 
       await tx.character.update({
         where: { id: characterId },

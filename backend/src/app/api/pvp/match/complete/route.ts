@@ -40,6 +40,8 @@ import { lockDungeonRunForUpdate } from '@/lib/game/dungeon-run-lock'
 import { Prisma } from '@prisma/client'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { isZone, parseZoneProfile, updateZoneProfile, type ProfileRoundRecord } from '@/lib/game/zone-policy'
+import { challengePay, pvpMatchKind, revengeWinGold } from '@/lib/game/pvp-match-kind'
+import { createBattleResultMail } from '@/lib/game/battle-mail'
 
 interface DungeonRunFightState {
   enemies: Enemy[]
@@ -147,6 +149,11 @@ export async function POST(req: NextRequest) {
     const isBot = opponentType === 'bot'
     const isDungeonBoss = opponentType === 'dungeon_boss'
     const isPvp = opponentType === 'pvp'
+    // Arena revenge and guild-hall challenges are player duels with their own
+    // pay (lib/game/pvp-match-kind.ts); /match/start stored the kind.
+    const matchKind = isPvp ? pvpMatchKind(match.matchType, match.isRevenge) : 'ranked'
+    const isRevengeMatch = matchKind === 'revenge'
+    const isChallengeMatch = matchKind === 'challenge'
 
     if (isPvp && !match.player2Id) {
       return NextResponse.json(
@@ -330,6 +337,8 @@ export async function POST(req: NextRequest) {
     let rawXpReward = 0          // unscaled XP (dungeon only, for DR reporting)
     let dungeonXpMultiplier = 1.0
     let dungeonClearsAfter = 0    // for training DR response
+    // A challenge pays the challenger too (computed with the attacker's pay).
+    let challengeDefenderPay: { gold: number; xp: number } | null = null
 
     const dungeonRun =
       isDungeonBoss && match.dungeonRunId
@@ -369,9 +378,25 @@ export async function POST(req: NextRequest) {
         goldReward = 0
         xpReward = 0
       }
+    } else if (isChallengeMatch && defender) {
+      // A challenge pays both sides the way the old accept did: no streak,
+      // first-win or event bonuses; the winner's gold ×1.2.
+      const pay = (side: { level: number; cha: number; user: Parameters<typeof goldBonusMultiplier>[0] }, won: boolean) =>
+        challengePay(
+          { level: side.level, cha: side.cha, premiumGold: goldBonusMultiplier(side.user) },
+          won,
+          { ...GOLD_REWARDS, ...XP_REWARDS },
+          levelScaledReward,
+          chaGoldBonus,
+        )
+      const mine = pay(attacker, attackerWon)
+      const theirs = pay(defender, !attackerWon)
+      goldReward = mine.gold
+      xpReward = mine.xp
+      challengeDefenderPay = theirs
     } else {
       goldReward = attackerWon
-        ? levelScaledReward(GOLD_REWARDS.PVP_WIN_BASE, attacker.level)
+        ? revengeWinGold(levelScaledReward(GOLD_REWARDS.PVP_WIN_BASE, attacker.level), matchKind, GOLD_REWARDS.REVENGE_MULTIPLIER)
         : levelScaledReward(GOLD_REWARDS.PVP_LOSS_BASE, attacker.level)
       xpReward = attackerWon
         ? levelScaledReward(XP_REWARDS.PVP_WIN_XP, attacker.level)
@@ -397,7 +422,7 @@ export async function POST(req: NextRequest) {
     // firstWin logic applies to the PvP/bot path only; dungeons don't
     // participate in the per-day PvP win bonus. eventMultipliers is loaded
     // here (once) for the response payload and loot/achievement side-effects.
-    const firstWin = !isDungeonBoss && attackerWon && isNewUtcDay(attacker.firstWinDate)
+    const firstWin = !isDungeonBoss && !isChallengeMatch && attackerWon && isNewUtcDay(attacker.firstWinDate)
     const eventMultipliers = await getActiveEventMultipliers()
 
     const now = new Date()
@@ -457,16 +482,18 @@ export async function POST(req: NextRequest) {
     // Defender side-effects only apply for real PvP opponents. Bots have no DB row.
     // The first few defenses of a day pay the defender; after that an attack
     // mints nothing for them (lib/game/defender-reward.ts).
-    const defenderShare = isPvp && defender && (await defenseIsPaid(prisma, defender.id, now, GOLD_REWARDS.DEFENDER_PAID_PER_DAY))
+    const defenderShare = isPvp && defender && !isChallengeMatch && (await defenseIsPaid(prisma, defender.id, now, GOLD_REWARDS.DEFENDER_PAID_PER_DAY))
       ? GOLD_REWARDS.DEFENDER_REWARD_SHARE
       : 0
     const defenderGoldReward = Math.floor((attackerWon ? GOLD_REWARDS.PVP_LOSS_BASE : GOLD_REWARDS.PVP_WIN_BASE) * defenderShare)
     const defenderXpReward   = Math.floor((attackerWon ? XP_REWARDS.PVP_LOSS_XP    : XP_REWARDS.PVP_WIN_XP) * defenderShare)
+    // A challenger is paid in full (they sent the challenge), not a defense share.
+    const defenderPay = challengeDefenderPay ?? { gold: defenderGoldReward, xp: defenderXpReward }
     // The defender's HP is left alone: they did not play this fight, and an
     // attack while they were away used to leave them unable to start one.
     const defenderUpdate: Record<string, unknown> = {
       pvpCalibrationGames: { increment: 1 },
-      currentXp: { increment: defenderXpReward },
+      currentXp: { increment: defenderPay.xp },
     }
     if (!attackerWon) {
       defenderUpdate.pvpWins = { increment: 1 }
@@ -535,7 +562,10 @@ export async function POST(req: NextRequest) {
           loserId: loserCharacterId,
           combatLog: JSON.parse(JSON.stringify(combat_log)) as Prisma.InputJsonValue,
           turnsTaken: combat_log.length,
-          goldReward, xpReward,
+          // A challenge row carries the winner's pay, as the old accept wrote it
+          // (the guild hall's finished-duels list reads it).
+          goldReward: isChallengeMatch && !attackerWon ? defenderPay.gold : goldReward,
+          xpReward: isChallengeMatch && !attackerWon ? defenderPay.xp : xpReward,
           status: 'completed',
         },
       })
@@ -553,11 +583,21 @@ export async function POST(req: NextRequest) {
         // defender at once, and writing the absolute value read before the
         // transaction lost all but the last change.
         await tx.$executeRaw`UPDATE characters SET pvp_rating = GREATEST(0, pvp_rating + ${defenderNewRating - defender.pvpRating}) WHERE id = ${defender.id}`
-        await tx.user.update({ where: { id: defender.userId }, data: { gold: { increment: defenderGoldReward } } })
-        const expiresAt = new Date(now.getTime() + 72 * 60 * 60 * 1000)
-        await tx.revengeQueue.create({
-          data: { victimId: loserId, attackerId: winnerId, matchId: match.id, expiresAt },
-        })
+        await tx.user.update({ where: { id: defender.userId }, data: { gold: { increment: defenderPay.gold } } })
+        // A ranked loss earns a revenge. A revenge or a challenge doesn't
+        // (no revenge chains; the old paths minted none either).
+        if (matchKind === 'ranked') {
+          const expiresAt = new Date(now.getTime() + 72 * 60 * 60 * 1000)
+          await tx.revengeQueue.create({
+            data: { victimId: loserId, attackerId: winnerId, matchId: match.id, expiresAt },
+          })
+        }
+        if (isChallengeMatch) {
+          await tx.challenge.updateMany({
+            where: { matchId: match.id },
+            data: { status: 'completed', completedAt: now },
+          })
+        }
       }
 
       // Dungeon-specific: advance the run's floor counter or delete on
@@ -644,7 +684,7 @@ export async function POST(req: NextRequest) {
     //   - bot : same as PvP minus defender level-up (no DB row)
     //   - dungeon_boss : dungeons_complete quest, dungeon_<diff> loot, skip pvp achievements
     const isFinalDungeonBoss = isDungeonBoss && dungeonIsComplete
-    const lootKey: string | null = !attackerWon
+    const lootKey: string | null = !attackerWon || isChallengeMatch
       ? null
       : isDungeonBoss
         ? (isFinalDungeonBoss ? 'boss' : `dungeon_${dungeonRun?.difficulty ?? 'normal'}`)
@@ -678,7 +718,7 @@ export async function POST(req: NextRequest) {
     // their own achievement set which lives in /api/dungeons/*; skip
     // pvp_* here to avoid mis-attributing floor clears as PvP wins.
     const achievementUpdates: { key: string; increment: number; absolute?: boolean }[] = []
-    if (!isDungeonBoss) {
+    if (!isDungeonBoss && !isChallengeMatch) {
       if (attackerWon) {
         const newStreak = attacker.pvpWinStreak + 1
         achievementUpdates.push(
@@ -690,6 +730,12 @@ export async function POST(req: NextRequest) {
           { key: 'pvp_streak_5', increment: newStreak, absolute: true },
           { key: 'pvp_streak_10', increment: newStreak, absolute: true },
         )
+        if (isRevengeMatch) {
+          achievementUpdates.push(
+            { key: 'revenge_first', increment: 1 },
+            { key: 'revenge_wins_10', increment: 1 },
+          )
+        }
       }
       achievementUpdates.push(
         { key: 'rank_silver', increment: attackerNewRating, absolute: true },
@@ -710,6 +756,13 @@ export async function POST(req: NextRequest) {
       attackerWon
         ? afterCommit('daily quest', updateDailyQuestProgress(prisma, attacker.id, questKey), undefined)
         : Promise.resolve(),
+      // A challenge credits its winner even when that is the challenger.
+      isChallengeMatch && !attackerWon && defender
+        ? afterCommit('challenger daily quest', updateDailyQuestProgress(prisma, defender.id, 'pvp_wins'), undefined)
+        : Promise.resolve(),
+      isChallengeMatch && !attackerWon && defender
+        ? afterCommit('challenger weekly challenge', updateWeeklyChallengeProgress(prisma, defender.id, 'pvp_wins'), undefined)
+        : Promise.resolve(),
       // Tutorial steps. An arena win counts toward "win 3 arena fights"
       // against a bot as well as a player (a new hero meets bots first); a
       // boss win counts toward "first dungeon". Only the pre-dice routes
@@ -721,17 +774,44 @@ export async function POST(req: NextRequest) {
       attackerWon
         ? afterCommit('weekly challenge', updateWeeklyChallengeProgress(prisma, attacker.id, isDungeonBoss ? 'dungeons_complete' : 'pvp_wins'), undefined)
         : Promise.resolve(),
-      afterCommit('battle pass', awardBattlePassXp(prisma, attacker.id, bpXpGrant), undefined),
+      isChallengeMatch
+        ? Promise.resolve()
+        : afterCommit('battle pass', awardBattlePassXp(prisma, attacker.id, bpXpGrant), undefined),
       achievementUpdates.length > 0
         ? afterCommit('achievements', updateMultipleAchievements(prisma, attacker.id, achievementUpdates), undefined)
         : Promise.resolve(),
       // Guild challenges: pvp_wins only credits actual player-vs-player wins.
       // Bot/dungeon fights still count toward gold_earned.
-      attackerWon && isPvp
+      attackerWon && isPvp && !isChallengeMatch
         ? afterCommit('guild pvp_wins', incrementGuildChallenge(prisma, 'pvp_wins', 1), undefined)
         : Promise.resolve(),
-      goldReward > 0
+      goldReward > 0 && !isChallengeMatch
         ? afterCommit('guild gold_earned', incrementGuildChallenge(prisma, 'gold_earned', goldReward), undefined)
+        : Promise.resolve(),
+      // The challenger learns how their challenge went (the old accept wrote
+      // the same mail).
+      isChallengeMatch && defender
+        ? afterCommit('challenge mail', createBattleResultMail(prisma, {
+            winnerId: attackerWon ? attacker.id : defender.id,
+            loserId: attackerWon ? defender.id : attacker.id,
+            winnerName: attackerWon ? attacker.characterName : defender.characterName,
+            loserName: attackerWon ? defender.characterName : attacker.characterName,
+            winnerAvatar: attackerWon ? attacker.avatar : defender.avatar,
+            loserAvatar: attackerWon ? defender.avatar : attacker.avatar,
+            winnerClass: attackerWon ? attacker.class : defender.class,
+            loserClass: attackerWon ? defender.class : attacker.class,
+            fightType: 'challenge',
+            matchId: match.id,
+            totalTurns: combat_log.length,
+            winnerRatingBefore: attackerWon ? attacker.pvpRating : defender.pvpRating,
+            winnerRatingAfter: newWinnerRating,
+            winnerGold: attackerWon ? goldReward : defenderPay.gold,
+            winnerXp: attackerWon ? xpReward : defenderPay.xp,
+            loserRatingBefore: attackerWon ? defender.pvpRating : attacker.pvpRating,
+            loserRatingAfter: newLoserRating,
+            loserGold: attackerWon ? defenderPay.gold : goldReward,
+            loserXp: attackerWon ? defenderPay.xp : xpReward,
+          }), undefined)
         : Promise.resolve(),
       // Arena rank frames: a climb into Gold / Diamond / Grandmaster pays the
       // tier's portrait frame. Best-effort: /game/init and the frame list
@@ -792,7 +872,8 @@ export async function POST(req: NextRequest) {
       rewards: { gold: goldReward, xp: xpReward },
       activeEvents: eventMultipliers.activeEvents,
       loot,
-      source: isBot ? 'bot' : isDungeonBoss ? 'dungeon' : 'pvp',
+      source: isBot ? 'bot' : isDungeonBoss ? 'dungeon' : isChallengeMatch ? 'challenge' : 'pvp',
+      match_kind: isPvp ? matchKind : null,
       opponent_type: opponentType,
       // Dungeon-only block — mirrors /api/dungeons/run/[id]/fight response
       // shape so the same iOS screen can render both paths.

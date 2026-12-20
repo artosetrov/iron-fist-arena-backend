@@ -100,6 +100,7 @@ struct GuildHallDetailView: View {
                 viewModel = existing
             } else {
                 viewModel = GuildHallViewModel(characterId: charId, appState: appState)
+                viewModel.cache = cache
                 vm = viewModel
             }
 

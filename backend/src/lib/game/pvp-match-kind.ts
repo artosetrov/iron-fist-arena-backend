@@ -1,0 +1,114 @@
+// =============================================================================
+// pvp-match-kind.ts — revenge and challenge duels on the dice board
+// =============================================================================
+//
+// Arena revenge and guild-hall challenges used to run on the old auto-combat:
+// revenge through /pvp/prepare + /pvp/resolve with a revenge_id, a challenge
+// through the accept action of /social/challenges, which fought the whole duel
+// in one request. Since 2026-12-20 the app plays both as dice duels: the match
+// is opened by /pvp/match/start with `revenge_id` or `challenge_id` and settled
+// by /pvp/match/complete. The old endpoints stay for older app builds.
+//
+// The rules of each kind live here so both paths pay the same:
+//   revenge   — costs stamina and never a free fight, the win pays ×REVENGE
+//               gold, it spends the revenge entry and mints no new one.
+//   challenge — free for the one who accepts (the challenger paid on send),
+//               both sides are paid, the winner's gold ×1.2, no loot, no
+//               revenge entry; the challenge closes with the match.
+
+export type PvpMatchKind = 'ranked' | 'revenge' | 'challenge'
+
+/** The winner's gold multiplier in a challenge duel (both paths). */
+export const CHALLENGE_GOLD_MULTIPLIER = 1.2
+
+/** What a player-vs-player match is, from its stored row. */
+export function pvpMatchKind(matchType: string | null | undefined, isRevenge: boolean | null | undefined): PvpMatchKind {
+  if (matchType === 'challenge') return 'challenge'
+  if (isRevenge === true || matchType === 'revenge') return 'revenge'
+  return 'ranked'
+}
+
+export type EntryCheck =
+  | { ok: true }
+  | { ok: false; status: number; error: string; expired?: boolean }
+
+/** A revenge entry the caller may spend on a duel against `opponentId`. */
+export function checkRevengeEntry(
+  entry: { victimId: string; attackerId: string; isUsed: boolean; expiresAt: Date } | null,
+  characterId: string,
+  opponentId: string,
+  now: Date,
+): EntryCheck {
+  if (!entry) return { ok: false, status: 404, error: 'Revenge entry not found' }
+  if (entry.victimId !== characterId) {
+    return { ok: false, status: 403, error: 'This revenge does not belong to your character' }
+  }
+  if (entry.isUsed) return { ok: false, status: 400, error: 'Revenge has already been used' }
+  if (entry.expiresAt <= now) return { ok: false, status: 400, error: 'Revenge has expired' }
+  if (entry.attackerId !== opponentId) {
+    return { ok: false, status: 400, error: 'Revenge is against another opponent' }
+  }
+  return { ok: true }
+}
+
+/** A pending challenge the caller may accept as a duel against `opponentId`. */
+export function checkChallengeEntry(
+  entry: { challengerId: string; defenderId: string; status: string; expiresAt: Date } | null,
+  characterId: string,
+  opponentId: string,
+  now: Date,
+): EntryCheck {
+  if (!entry) return { ok: false, status: 404, error: 'Challenge not found' }
+  if (entry.defenderId !== characterId) return { ok: false, status: 403, error: 'This challenge is not for you' }
+  if (entry.status !== 'pending') {
+    return { ok: false, status: 409, error: `Challenge is ${entry.status}, not pending` }
+  }
+  if (entry.expiresAt <= now) return { ok: false, status: 410, error: 'Challenge has expired', expired: true }
+  if (entry.challengerId !== opponentId) {
+    return { ok: false, status: 400, error: 'Challenge is from another player' }
+  }
+  return { ok: true }
+}
+
+/** A revenge win's base gold, before CHA and the other bonuses. */
+export function revengeWinGold(base: number, kind: PvpMatchKind, revengeMultiplier: number): number {
+  return kind === 'revenge' ? Math.floor(base * revengeMultiplier) : base
+}
+
+export interface ChallengeSide {
+  level: number
+  cha: number
+  /** goldBonusMultiplier(user): the premium gold bonus, applied last. */
+  premiumGold: number
+}
+
+export interface ChallengePay {
+  gold: number
+  xp: number
+}
+
+/**
+ * What one side of a challenge duel earns, the same as the old accept paid:
+ * win — level-scaled win gold ×1.2, CHA bonus, premium; win XP.
+ * loss — level-scaled loss gold, CHA bonus, premium; loss XP.
+ * No streak, first-win or event multipliers.
+ */
+export function challengePay(
+  side: ChallengeSide,
+  won: boolean,
+  rewards: { PVP_WIN_BASE: number; PVP_LOSS_BASE: number; PVP_WIN_XP: number; PVP_LOSS_XP: number },
+  levelScaled: (base: number, level: number) => number,
+  chaGold: (gold: number, cha: number) => number,
+): ChallengePay {
+  if (won) {
+    const base = levelScaled(rewards.PVP_WIN_BASE, side.level)
+    return {
+      gold: Math.floor(chaGold(Math.round(base * CHALLENGE_GOLD_MULTIPLIER), side.cha) * side.premiumGold),
+      xp: levelScaled(rewards.PVP_WIN_XP, side.level),
+    }
+  }
+  return {
+    gold: Math.floor(chaGold(levelScaled(rewards.PVP_LOSS_BASE, side.level), side.cha) * side.premiumGold),
+    xp: levelScaled(rewards.PVP_LOSS_XP, side.level),
+  }
+}

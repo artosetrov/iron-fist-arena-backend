@@ -41,6 +41,20 @@ struct InteractiveMatchStartRequest: Encodable, Sendable {
     /// Required when `opponentType == "dungeon_boss"`. Points at the active
     /// DungeonRun the boss belongs to.
     let dungeonRunId: String?
+    /// Arena revenge (2026-12-20): the revenge entry this duel spends. The
+    /// server checks it belongs to us and is against `opponentId`.
+    var revengeId: String? = nil
+    /// Guild-hall challenge (2026-12-20): the challenge this duel accepts.
+    var challengeId: String? = nil
+}
+
+/// Who a duel is against, for the duel header before `/match/start` answers
+/// when the rival isn't in the arena's opponent list (a revenge, a challenge).
+struct DuelRivalHint: Hashable, Codable, Sendable {
+    let name: String
+    let level: Int
+    let characterClass: CharacterClass
+    let avatar: String?
 }
 
 struct InteractiveCharacterSnapshot: Decodable, Sendable {

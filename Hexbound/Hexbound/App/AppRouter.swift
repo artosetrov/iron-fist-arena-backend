@@ -43,7 +43,13 @@ enum AppRoute: Hashable, Codable {
         attackerMaxHp: Int,
         defenderMaxHp: Int,
         opponentType: InteractiveOpponentType = .pvp,
-        dungeonRunId: String? = nil
+        dungeonRunId: String? = nil,
+        /// Arena revenge: the revenge entry the duel spends.
+        revengeId: String? = nil,
+        /// Guild-hall challenge: the challenge the duel accepts.
+        challengeId: String? = nil,
+        /// Header for a rival who isn't in the arena's opponent list.
+        rival: DuelRivalHint? = nil
     )
 
     // Arena
@@ -209,14 +215,17 @@ struct MainRouterView: View {
         case .combat: CombatDetailView()
         case .combatResult: CombatResultDetailView()
         case .loot: LootDetailView()
-        case .interactiveBattle(let characterId, let opponentId, let attackerMaxHp, let defenderMaxHp, let opponentType, let dungeonRunId):
+        case .interactiveBattle(let characterId, let opponentId, let attackerMaxHp, let defenderMaxHp, let opponentType, let dungeonRunId, let revengeId, let challengeId, let rival):
             InteractiveBattleRouteView(
                 characterId: characterId,
                 opponentId: opponentId,
                 attackerMaxHp: attackerMaxHp,
                 defenderMaxHp: defenderMaxHp,
                 opponentType: opponentType,
-                dungeonRunId: dungeonRunId
+                dungeonRunId: dungeonRunId,
+                revengeId: revengeId,
+                challengeId: challengeId,
+                rival: rival
             )
         
         // Arena

@@ -283,6 +283,27 @@ struct BattleInviteBanner: View {
         }
 
         guard let charId = appState.currentCharacter?.id else { return }
+
+        // Dice duel (2026-12-20): fought on the dice board, accepted by
+        // /pvp/match/start (see GuildHallViewModel.acceptChallenge). The
+        // auto-fight below is the fallback when dice combat is off.
+        if cache.interactiveCombatEnabled, !appState.interactiveCombatLocallyDisabled,
+           let char = appState.currentCharacter {
+            HapticManager.heavy()
+            cache.cacheIncomingChallenges(cache.incomingChallenges.filter { $0.id != challenge.id })
+            appState.mainPath.append(AppRoute.interactiveBattle(
+                characterId: charId,
+                opponentId: challenge.challenger.id,
+                attackerMaxHp: char.maxHp,
+                defenderMaxHp: char.maxHp,
+                opponentType: .pvp,
+                challengeId: challenge.id,
+                rival: DuelRivalHint(name: challenge.challenger.characterName, level: challenge.challenger.level,
+                                     characterClass: challenge.challenger.classEnum, avatar: challenge.challenger.avatar)
+            ))
+            return
+        }
+
         isAccepting = true
         HapticManager.heavy()
 

@@ -1,5 +1,11 @@
 # Hexbound Wiki — Log
 
+## [2026-12-20] feature | Revenge and challenges on the dice board
+
+Art (screenshots of the arena's Revenge tab and the old DEFEAT log): "если отсюда заходить открывается старый бой везде должен быть новый бой с 3d кубиками". Revenge and guild-hall / hub challenge accepts opened the old auto-combat screen; now they open the dice duel.
+- **Backend:** `/pvp/match/start` takes `revenge_id` / `challenge_id` (spends the revenge / accepts the challenge in its transaction), `/pvp/match/complete` pays each kind its old rules, a forfeited challenge closes, `GET /pvp/revenge` returns the real `rating_lost`. New `lib/game/pvp-match-kind.ts` (+ tests); `CHALLENGE_GOLD_MULTIPLIER` shared with the old accept.
+- **iOS:** `AppRoute.interactiveBattle` carries `revengeId` / `challengeId` / `rival` (`DuelRivalHint`); `ArenaViewModel.revenge`, `GuildHallViewModel.acceptChallenge` and the hub's `BattleInviteBanner` push the duel (classic stays the fallback); the arena reloads revenge on return; no more "-0 rating".
+
 ## [2026-12-20] art | A boss pit for every dungeon
 
 Art: "да сделай" (the pits for the dungeons other than Training Camp). Nine new imagesets, `bg-pit-desecrated-catacombs`, `-volcanic-forge`, `-fungal-grotto`, `-scorched-mines`, `-frozen-abyss`, `-realm-of-light`, `-shadow-realm`, `-clockwork-citadel`, `-infernal-throne` (JPEG q76, @3x 1530×2720), made with the Training Camp pit as the golden anchor and checked on a phone frame with a boss standing in each. Then a tenth, `bg-pit-abyssal-depths` (a drowned temple; the dungeon is seeded but has no trail map). No code change: `BossPitBackdrop` picks them up by name. Jobs, picks and prompts: `docs/08_prompts/BOSS_FLOW_PROMPTS.md`.
