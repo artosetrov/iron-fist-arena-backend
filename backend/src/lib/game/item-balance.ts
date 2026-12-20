@@ -123,7 +123,7 @@ const DEFAULT_SELL_PRICE_BY_RARITY: Record<string, number> = {
 }
 
 const DEFAULT_CLASS_DAMAGE_SCALING: Record<string, ClassDamageScaling> = {
-  warrior: { stat: 'str', multiplier: 1.5, levelBonus: 2 },
+  warrior: { stat: 'str', multiplier: 1.9, levelBonus: 2 }, // 2026-12-20: 1.5 → 1.9, warrior was the weakest class in dice PvP
   tank: { stat: 'str', multiplier: 1.3, levelBonus: 2 },
   rogue: { stat: 'agi', multiplier: 1.5, levelBonus: 2 },
   mage: { stat: 'int', multiplier: 1.4, levelBonus: 2 },
