@@ -35,6 +35,23 @@ final class KeychainManager: Sendable {
         load(for: AppConstants.keychainIsGuest) == "1"
     }
 
+    // MARK: - Guest on this device (QA 2026-12-20, B44)
+
+    /// A guest played on this device and has not signed out. `clearAll()`
+    /// keeps it: a dead or slow session must not strand the guest on the
+    /// login screen when the deviceId can restore the same hero.
+    var hasGuestOnDevice: Bool {
+        load(for: AppConstants.keychainGuestOnDevice) == "1"
+    }
+
+    func setGuestOnDevice(_ on: Bool) {
+        if on {
+            save("1", for: AppConstants.keychainGuestOnDevice)
+        } else {
+            delete(for: AppConstants.keychainGuestOnDevice)
+        }
+    }
+
     // MARK: - Device ID (for guest account persistence)
 
     /// Stable device identifier used to restore guest progress across

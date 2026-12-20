@@ -894,6 +894,8 @@ final class AppState {
         StoreKitService.shared.appAccountToken = nil
         StoreKitService.shared.onCredited = nil
         KeychainManager.shared.clearAll()
+        // An explicit sign-out: no silent guest restore on the next launch.
+        KeychainManager.shared.setGuestOnDevice(false)
     }
 
     func invalidateCache(_ key: String) {

@@ -341,7 +341,21 @@ struct HexboundApp: App {
         // guest on the login screen (QA 2026-12-20, B44). Tokens still there
         // means the session is alive: try once more before showing login.
         if first == .noTokens, KeychainManager.shared.refreshToken != nil {
-            return await raceAutoLogin()
+            let second = await raceAutoLogin()
+            if second != .noTokens { return second }
+        }
+        // The session is gone, but a guest who never signed out can be put
+        // back the way PLAY does it (deviceId). Measured on the simulator:
+        // the retry alone still landed QATester40 on the login screen.
+        if first == .noTokens, KeychainManager.shared.hasGuestOnDevice {
+            let authService = AuthService(appState: appState, cache: cache)
+            let restored = await authService.restoreGuestSession()
+            if restored == .hasCharacter {
+                bootStage = .summoningHero
+                let initService = GameInitService(appState: appState, cache: cache)
+                await initService.loadGameData()
+            }
+            return restored
         }
         return first
     }
