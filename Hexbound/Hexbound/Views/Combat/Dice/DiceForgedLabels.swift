@@ -185,6 +185,10 @@ struct DiceVerdictPlate: View {
 
     /// One size for both lanes, so the two plates match whatever they say.
     static let size = CGSize(width: 136, height: 40)
+    /// Clear of the plate's riveted end caps (Art, 2026-12-20: the words sat
+    /// crooked — centred on the whole plate, half under the coin, the right end
+    /// touching the cap). The words centre between the coin and the far cap.
+    private static let capInset: CGFloat = 13
     private static let coinSize: CGFloat = 30
     private static let tabHeight: CGFloat = 26
 
@@ -241,7 +245,9 @@ struct DiceVerdictPlate: View {
 
     var body: some View {
         caption
-            .padding(.leading, order == nil ? 0 : Self.coinSize * 0.55)
+            .frame(maxWidth: .infinity)
+            .padding(.leading, order == nil ? Self.capInset : Self.coinSize * 0.5 + LayoutConstants.spaceSM)
+            .padding(.trailing, Self.capInset)
             .frame(width: Self.size.width, height: Self.size.height)
             .background(ForgedPlate(family: family))
             .shadow(color: glow.opacity(0.7), radius: 10)
@@ -278,7 +284,7 @@ struct DiceVerdictPlate: View {
         .foregroundStyle(family.ink)
         .shadow(color: family.inkShadow, radius: 0, y: 1)
         .lineLimit(1)
-        .minimumScaleFactor(0.8)
+        .minimumScaleFactor(0.7)
     }
 
     /// Which blow lands first, pinned to the plate's outer end.
