@@ -1161,3 +1161,29 @@ extension DarkFantasyTheme {
     static let talentToastTitle = Font.custom("Oswald-Regular", size: 22)
     static let talentFlavorFont = Font.custom("Georgia-Italic", size: 16)
 }
+
+// MARK: - Title crest (the living logo, 2026-12-19)
+//
+// The motto ribbon, the slate a hero presses out of, and the embers
+// (`HexboundCrest`, `CrestRibbon`, `CrestSoul`). Art's pick B of the tagline
+// concepts: bone paint with an ink rim on blood-red leather.
+
+extension DarkFantasyTheme {
+    /// "Forge your Fate" on the ribbon: hand-drawn gothic (Pirata One, OFL).
+    static let crestMotto = Font.custom("PirataOne-Regular", size: 27)
+    static let crestMottoBone = Color(hex: 0xF3E6C4)
+    static let crestMottoBoneShade = Color(hex: 0xD8C49A)
+    static let crestMottoInk = Color(hex: 0x140A0B)
+
+    // A hero carved in the slate: the portrait's tones mapped onto the plate's stone.
+    static let crestSlateDark = Color(hex: 0x0E1017)
+    static let crestSlateMid = Color(hex: 0x5C6878)
+    static let crestSlateLight = Color(hex: 0xCDD9E4)
+    /// The hero's brightest spots (eyes, runes, gems) burning through the stone.
+    static let crestSoulEmber = Color(hex: 0xE4C8FF)
+    /// Violet light behind the hero and in the cracks.
+    static let crestSoulGlow = Color(hex: 0xB060FF)
+    static let crestCrackGlow = Color(hex: 0xBE78FF)
+    static let crestCrackInk = Color(hex: 0x0F080A)
+    static let crestSoulShadow = Color(hex: 0x08060A)
+}
