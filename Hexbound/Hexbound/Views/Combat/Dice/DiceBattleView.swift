@@ -238,7 +238,10 @@ struct DiceBattleView: View {
     /// far one, yours up over the near one (Art, 2026-12-19: "mine should climb onto
     /// the table like the opponent's").
     private static let portraitOverlap: CGFloat = 22
-    private static let duelEdge: CGFloat = 14
+    /// The portraits' distance from the screen edge. The painted frame hangs
+    /// ~13 pt past the tile, so 14 put it on the edge (Art, 2026-12-20: "not
+    /// pressed against the left edge").
+    private static let duelEdge: CGFloat = 28
     /// Portrait to the column beside it. The painted frame hangs ~13 pt past the
     /// tile, so this leaves the bar's end cap some air.
     private static let sideGap: CGFloat = 26
@@ -338,7 +341,7 @@ struct DiceBattleView: View {
                 .padding(.leading, Self.duelEdge)
                 .padding(.trailing, LayoutConstants.spaceMS)
             duelControls
-                .padding(.horizontal, Self.duelEdge)
+                .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.top, Self.controlsGap)
                 .padding(.bottom, LayoutConstants.spaceSM)
         }

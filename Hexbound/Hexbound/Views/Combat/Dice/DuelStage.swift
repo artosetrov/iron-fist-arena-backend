@@ -110,6 +110,8 @@ struct DuelCurtainIntro: View {
     let onDone: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The card's portrait reads the cache; `ImageRenderer` has no environment of its own.
+    @Environment(GameDataCache.self) private var cache
 
     // Performance pass (2026-12-20, Art: "the curtain stutters"): no per-frame
     // body. Each beat flips a state inside `withAnimation`, so only offsets,
@@ -222,6 +224,7 @@ struct DuelCurtainIntro: View {
                     .shadow(color: glow.opacity(0.4), radius: 18)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 14, y: 10)
                     .padding(Self.shadowPad)
+                    .environment(cache)
             )
             renderer.scale = UIScreen.main.scale
             cardImages[side] = renderer.uiImage
@@ -267,6 +270,8 @@ struct DuelFinaleOverlay: View {
     @State private var shards: [StageShard] = []
     /// The card breaking in 3D (`DuelShatter3D.swift`); nil = the flat shards.
     @State private var shatter: CardShatterScene?
+    /// The card's portrait reads the cache; `ImageRenderer` has no environment of its own.
+    @Environment(GameDataCache.self) private var cache
     /// The loser's card drawn once — the flight animates an image, not the live card.
     @State private var cardImage: UIImage?
 
@@ -358,6 +363,7 @@ struct DuelFinaleOverlay: View {
         let renderer = ImageRenderer(content:
             DuelStageCard(profile: loser, mirrored: finale.loser == .enemy)
                 .frame(width: card.width, height: card.height)
+                .environment(cache)
         )
         renderer.scale = 3
         guard let image = renderer.cgImage else { return nil }
