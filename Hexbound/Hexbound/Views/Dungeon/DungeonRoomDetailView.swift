@@ -171,7 +171,8 @@ struct DungeonRoomDetailView: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar(introBoss == nil ? .visible : .hidden, for: .navigationBar)
+        // The cinematics own the whole screen: no bar over the intro or the awakening.
+        .toolbar(introBoss == nil && vm?.pendingBossUnlock == nil ? .visible : .hidden, for: .navigationBar)
         .animation(MotionConstants.snappy, value: vm?.isFighting)
         .animation(.easeInOut(duration: 0.2), value: introBoss?.id)
         .toolbar {
