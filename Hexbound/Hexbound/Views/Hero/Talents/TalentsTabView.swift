@@ -38,6 +38,7 @@ struct TalentsTabView: View {
             TalentsSummaryCard(
                 pointsLeft: vm.pointsAvailableAfterPending,
                 stagedSP: vm.pendingCost,
+                isLoading: vm.nodes.isEmpty && vm.errorMessage == nil,
                 onBuild: { openSheet(.build) },
                 onHelp: { openSheet(.help) }
             )
