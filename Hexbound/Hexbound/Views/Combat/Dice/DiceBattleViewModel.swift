@@ -196,6 +196,10 @@ final class DiceBattleViewModel {
     private let defenderCharacterId: String
     let opponentType: InteractiveOpponentType
     let dungeonRunId: String?
+    /// Arena revenge: the revenge entry this duel spends (server-checked).
+    let revengeId: String?
+    /// Guild-hall challenge: the challenge this duel accepts (server-checked).
+    let challengeId: String?
     private var timerTask: Task<Void, Never>?
     private var flowTask: Task<Void, Never>?
     private var completeTask: Task<Void, Never>?
@@ -209,6 +213,8 @@ final class DiceBattleViewModel {
          defenderMaxHp: Int,
          opponentType: InteractiveOpponentType,
          dungeonRunId: String?,
+         revengeId: String? = nil,
+         challengeId: String? = nil,
          attackerProfile: FighterProfile?,
          defenderProfile: FighterProfile?) {
         self.appState = appState
@@ -216,6 +222,8 @@ final class DiceBattleViewModel {
         self.defenderCharacterId = defenderCharacterId
         self.opponentType = opponentType
         self.dungeonRunId = dungeonRunId
+        self.revengeId = revengeId
+        self.challengeId = challengeId
         self.attackerProfile = attackerProfile
         self.defenderProfile = defenderProfile
         self.playerHp = attackerMaxHp
@@ -349,7 +357,9 @@ final class DiceBattleViewModel {
             characterId: attackerCharacterId,
             opponentId: defenderCharacterId,
             opponentType: opponentType.rawValue,
-            dungeonRunId: dungeonRunId
+            dungeonRunId: dungeonRunId,
+            revengeId: revengeId,
+            challengeId: challengeId
         )
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(APIEndpoints.pvpMatchStart, body: body)
@@ -1189,7 +1199,9 @@ final class DiceBattleViewModel {
             player: player, enemy: enemy,
             combatLog: [line(attackerCharacterId, enemyMaxHp - enemyHp, crit: playerLandedCrit),
                         line(defenderCharacterId, playerMaxHp - playerHp, crit: false)],
-            result: result, source: opponentType == .bot ? "bot" : "pvp", matchId: matchId)
+            // "challenge" puts GUILD HALL on the result screen, as the server's answer will.
+            result: result, source: challengeId != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
+            matchId: matchId)
     }
 
     /// Settles a finished arena duel and hands the real result to the result

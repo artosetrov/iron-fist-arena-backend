@@ -11,6 +11,7 @@ function makeDb(matches: unknown[]) {
     $queryRaw: vi.fn(async () => [{ pvp_rating: 1000, pvp_calibration_games: 20 }]),
     pvpMatch: { updateMany: vi.fn(async () => ({ count: 1 })) },
     character: { update: vi.fn(async () => ({})) },
+    challenge: { updateMany: vi.fn(async () => ({ count: 1 })) },
   }
   const db = {
     pvpMatch: { findMany: vi.fn(async () => matches) },
@@ -38,6 +39,29 @@ describe('forfeitAbandonedMatches', () => {
       where: { id: 'char-1' },
       data: expect.objectContaining({ pvpRating: 984, pvpLosses: { increment: 1 }, pvpWinStreak: 0 }),
     })
+  })
+
+  it('closes a challenge accepted as a duel and walked out of', async () => {
+    const { db, tx } = makeDb([{
+      id: 'm5', opponentType: 'pvp', matchType: 'challenge', player2Id: 'def-1', player2RatingBefore: 1000,
+      interactiveActives: { dice: { finished: false } },
+    }])
+
+    expect(await forfeitAbandonedMatches(db, 'char-1')).toBe(1)
+    expect(tx.challenge.updateMany).toHaveBeenCalledWith({
+      where: { matchId: 'm5', status: 'accepted' },
+      data: expect.objectContaining({ status: 'completed' }),
+    })
+  })
+
+  it('leaves challenges alone for a ranked forfeit', async () => {
+    const { db, tx } = makeDb([{
+      id: 'm6', opponentType: 'pvp', matchType: 'ranked', player2Id: 'def-1', player2RatingBefore: 1000,
+      interactiveActives: { dice: { finished: false } },
+    }])
+
+    await forfeitAbandonedMatches(db, 'char-1')
+    expect(tx.challenge.updateMany).not.toHaveBeenCalled()
   })
 
   it('uses the small bot loss for bot duels', async () => {

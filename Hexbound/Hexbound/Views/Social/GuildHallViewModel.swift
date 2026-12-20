@@ -63,6 +63,9 @@ class GuildHallViewModel {
     private let messageService = MessageService.shared
     private var characterId: String
     private let appState: AppState
+    /// Set by the guild hall screen: decides whether a challenge is fought on
+    /// the dice board (`interactiveCombatEnabled`).
+    var cache: GameDataCache?
 
     init(characterId: String, appState: AppState) {
         self.characterId = characterId
@@ -534,6 +537,29 @@ class GuildHallViewModel {
             CharacterService.showOutOfStamina(appState: appState, refillGemCost: nil)
             return nil
         }
+        // Dice duel (2026-12-20): an accepted challenge is fought on the dice
+        // board. /pvp/match/start accepts it when the duel opens and
+        // /pvp/match/complete closes it; the one-request auto-fight below is
+        // the fallback when dice combat is off.
+        if let cache, cache.interactiveCombatEnabled, !appState.interactiveCombatLocallyDisabled,
+           let char = appState.currentCharacter {
+            incomingChallenges.removeAll { $0.id == challenge.id }
+            cache.invalidateIncomingChallenges()
+            HapticManager.heavy()
+            appState.mainPath.append(AppRoute.interactiveBattle(
+                characterId: char.id,
+                opponentId: challenge.challenger.id,
+                attackerMaxHp: char.maxHp,
+                // Placeholder until /match/start sends the challenger's real HP.
+                defenderMaxHp: char.maxHp,
+                opponentType: .pvp,
+                challengeId: challenge.id,
+                rival: DuelRivalHint(name: challenge.challenger.characterName, level: challenge.challenger.level,
+                                     characterClass: challenge.challenger.classEnum, avatar: challenge.challenger.avatar)
+            ))
+            return nil
+        }
+
         processingChallengeId = challenge.id
         defer { processingChallengeId = nil }
 

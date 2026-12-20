@@ -352,6 +352,50 @@ final class ArenaViewModel {
     }
 
     func revenge(revengeId: String) async {
+        // Dice duel (2026-12-20, Art: "везде должен быть новый бой с 3d
+        // кубиками"): a revenge is fought on the dice board like any arena
+        // fight. /pvp/match/start spends the entry when the duel opens. The
+        // classic path below is the fallback when dice combat is off.
+        if !appState.interactiveCombatLocallyDisabled,
+           cache.interactiveCombatEnabled,
+           let char = appState.currentCharacter,
+           let entry = revengeList.first(where: { $0.id == revengeId }) {
+            if !cache.isKillSwitchOn("pvp_enabled") {
+                appState.showToast("Arena closed", subtitle: "Back soon — try a dungeon meanwhile", type: .info)
+                return
+            }
+            // A revenge never uses a free fight: it always costs stamina.
+            let staminaCost = cache.gameConfig?.pvpStaminaCost ?? 10
+            if char.currentStamina < staminaCost {
+                CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+                return
+            }
+            // One duel per tap (same guard as fight()).
+            guard fightingOpponentId == nil else { return }
+            fightingOpponentId = revengeId
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(800))
+                if self?.fightingOpponentId == revengeId { self?.fightingOpponentId = nil }
+            }
+            AnalyticsService.shared.track(.pvpFightStart, ["bot": .bool(false)])
+            // Spent once the duel opens; the arena reloads the list when it
+            // shows again, which puts it back if the duel never started.
+            revengeList.removeAll { $0.id == revengeId }
+            cache.cacheRevenge(revengeList)
+            appState.mainPath.append(AppRoute.interactiveBattle(
+                characterId: char.id,
+                opponentId: entry.attackerId,
+                attackerMaxHp: char.maxHp,
+                // Placeholder until /match/start sends the rival's real HP.
+                defenderMaxHp: char.maxHp,
+                opponentType: .pvp,
+                revengeId: revengeId,
+                rival: DuelRivalHint(name: entry.attackerName, level: entry.attackerLevel,
+                                     characterClass: entry.attackerClass, avatar: nil)
+            ))
+            return
+        }
+
         fightingOpponentId = revengeId
 
         // Push first; the combat screen shows "preparing" during the round

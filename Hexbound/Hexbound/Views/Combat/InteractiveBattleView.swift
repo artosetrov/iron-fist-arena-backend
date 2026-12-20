@@ -1095,6 +1095,9 @@ struct InteractiveBattleRouteView: View {
     let defenderMaxHp: Int
     let opponentType: InteractiveOpponentType
     let dungeonRunId: String?
+    var revengeId: String? = nil
+    var challengeId: String? = nil
+    var rival: DuelRivalHint? = nil
 
     @State private var vm: DiceBattleViewModel?
 
@@ -1123,6 +1126,8 @@ struct InteractiveBattleRouteView: View {
                     defenderMaxHp: defenderMaxHp,
                     opponentType: opponentType,
                     dungeonRunId: dungeonRunId,
+                    revengeId: revengeId,
+                    challengeId: challengeId,
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
@@ -1151,6 +1156,11 @@ struct InteractiveBattleRouteView: View {
     private func optimisticDefenderProfile() -> FighterProfile? {
         if let opp = cache.opponents.first(where: { $0.id == opponentId }) {
             return FighterProfile(opponent: opp)
+        }
+        // Revenge / challenge: the rival came with the route.
+        if let rival {
+            return FighterProfile(id: opponentId, name: rival.name, level: rival.level,
+                                  characterClass: rival.characterClass, avatar: rival.avatar)
         }
         // Dungeon boss: the boss list is bundled, so the boss can stand on
         // the stage from the first frame. Class is a placeholder — the boss
@@ -1220,6 +1230,12 @@ struct InteractiveBattleRouteView: View {
             appState.interactiveCombatLocallyDisabled = true
             let oppId = opponentId
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+            // A revenge or a challenge must not fall back to a plain ranked
+            // fight against the same player: say so, the next tap goes classic.
+            if revengeId != nil || challengeId != nil {
+                appState.showToast("Couldn't start the duel", subtitle: "Tap it again", type: .info)
+                return
+            }
             // Set pending id AFTER pop so ArenaDetailView's onChange fires
             // once the arena screen is back in scope.
             if vm.opponentType == .pvp || vm.opponentType == .bot {

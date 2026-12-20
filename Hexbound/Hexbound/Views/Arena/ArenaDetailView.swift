@@ -193,6 +193,9 @@ struct ArenaDetailView: View {
             // The zone carries its own track now — see AmbientZone.bgmTrack.
             AmbientManager.shared.setZone(.arena)
             SFXManager.shared.play(.crowdRoar)
+            // Back from a duel: a revenge may have been spent (or not, if the
+            // duel never opened). The first visit loads everything in .task.
+            if let vm { Task { await vm.loadRevenge() } }
         }
         .onDisappear {
             AmbientManager.shared.setZone(.hub)
@@ -653,13 +656,19 @@ struct ArenaDetailView: View {
                     Text("Lv.\(entry.attackerLevel)")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    Text("-\(entry.ratingLost) rating")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.danger)
+                    // Only a real loss: "-0 rating" used to show on every row
+                    // and wrap onto two lines.
+                    if entry.ratingLost > 0 {
+                        Text("-\(entry.ratingLost) rating")
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.danger)
+                    }
                     Text(entry.timeAgo)
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
 
             Spacer()
