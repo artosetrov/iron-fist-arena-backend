@@ -235,14 +235,32 @@ struct DuelCurtainIntro: View {
         vsImage = vs.uiImage
     }
 
+    /// Returns once three ticks in a row land on time (the main thread is free).
+    @MainActor
+    private static func waitForIdleMainThread(maxWait: Double) async {
+        let clock = ContinuousClock()
+        let start = clock.now
+        var calm = 0
+        while calm < 3, clock.now - start < .seconds(maxWait) {
+            let t0 = clock.now
+            try? await Task.sleep(for: .milliseconds(16))
+            calm = clock.now - t0 < .milliseconds(34) ? calm + 1 : 0
+        }
+    }
+
     private func play() async {
         if reduceMotion {
             try? await Task.sleep(for: .seconds(0.4))
             onDone()
             return
         }
+        // Hold the closed curtain while the duel underneath is still being built
+        // (3D table, first answer): a busy main thread froze the drapes mid-way
+        // and the opening looked hung (Art, 2026-12-20). Wait until frames come
+        // on time again, at most 1.5s, then play every beat on a free thread.
+        await Self.waitForIdleMainThread(maxWait: 1.5)
         SFXManager.shared.play(.battleStart)
-        try? await Task.sleep(for: .seconds(0.15))
+        try? await Task.sleep(for: .seconds(0.1))
         withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) { cardsIn = true }
         try? await Task.sleep(for: .seconds(0.12))
         withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) { enemyIn = true }

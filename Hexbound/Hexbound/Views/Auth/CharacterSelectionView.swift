@@ -1628,7 +1628,9 @@ struct GateCardSlot: View {
                     .resizable()
                     .frame(width: w, height: h)
                     // Dimmed: the card carries the light, not the wall.
-                    .overlay(DarkFantasyTheme.bgAbyss.opacity(0.35).blendMode(.multiply))
+                    // A darkening that keeps the frame's own silhouette (an overlay
+                    // would paint the transparent corners into a box).
+                    .colorMultiply(Color(white: 0.72))
                 // The class light leaking round the card's edges.
                 RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
                     .stroke(accent, lineWidth: 6)
@@ -1651,9 +1653,9 @@ struct GateCardSlot: View {
 /// Measured from `gate-card-slot` (2026-12-20): the image's height ÷ width and
 /// the dark void's edges as shares of the image.
 private enum SlotArt {
-    static let aspect: CGFloat = 1.2659
-    static let voidLeft: CGFloat = 0.1625
+    static let aspect: CGFloat = 1.4365
+    static let voidLeft: CGFloat = 0.1350
     static let voidRight: CGFloat = 0.8380
-    static let voidTop: CGFloat = 0.1703
-    static let voidBottom: CGFloat = 0.8795
+    static let voidTop: CGFloat = 0.1995
+    static let voidBottom: CGFloat = 0.8493
 }

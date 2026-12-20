@@ -7,7 +7,7 @@ selected hero card settles into, so all the focus is on the card.
 
 | Asset | Source job | Notes |
 |---|---|---|
-| `gate-card-slot` | `0cbae66b-314e-4fb1-a9f2-844332f21285`, upscaled `bf7be118-df61-42aa-8fea-612ad9b6b3f2` | Iron card socket: claw clamps, horned skull crest on top, rune lock below. Magenta keyed, cropped to the frame. 430pt @1x/2x/3x. Void edges measured into `SlotArt` in `CharacterSelectionView.swift`. |
+| `gate-card-slot` | first pass `0cbae66b-314e-4fb1-a9f2-844332f21285` (in a stone wall: the cropped wall read as a cut-off box); current: stone removed by edit `bf5160ce-a87a-43c6-8c6b-4283390ee769`, upscaled `6320a2ff-9135-48dd-93af-7b7cf3c39624` | Iron card socket alone: claw clamps, horned skull crest on top, rune lock below. Magenta keyed, own silhouette. 430pt @1x/2x/3x. Void edges measured into `SlotArt` in `CharacterSelectionView.swift`. |
 | `bg-gate-crypt` | `267f4d33-ea5c-4071-9dc2-24e365856463` | Dim crypt with a chained rune door around y≈0.31 (matches `GateRift.center`). JPEG, 510pt wide. |
 
 Model: `nano_banana_3`, anchor `69dd6457-e75f-47c8-a42f-8a51b76c3dc9` as `image_references`.
@@ -26,3 +26,5 @@ dimmed; a class-coloured rim glow flares when a new hero settles in
 (`seatTick`, off under Reduce Motion). The backdrop is `bg-gate-crypt` under a
 `bgAbyss` 0.5 veil, with the class glow moved down to the door and halved.
 Side cards dim to 0.35.
+
+- **Slot, stone removed (edit of the first slot):** "Edit the first reference image: keep the riveted iron card frame exactly identical (same claw clamps, same horned skull shield on top, same rune lock plate at the bottom, same proportions and colours) and remove everything else: no stone wall, no stone blocks, no chains, no rubble. Only the iron frame floating alone, its inner opening pitch black." + the template.

@@ -446,22 +446,36 @@ struct ShatterDebris: View {
                 c.draw(ring, in: CGRect(x: center.x - d / 2, y: center.y - d / 2, width: d, height: d))
             }
             // Chips and dust.
-            for i in 0..<34 {
+            for i in 0..<54 {
                 let isDust = i % 3 == 0
                 let a = rng.next() * 2 * .pi
                 let r1 = rng.next(), r2 = rng.next()
-                let speed: Double = isDust ? 60 + r1 * 90 : 220 + r1 * 420
-                let life: Double = isDust ? 1.4 + r2 * 0.8 : 0.7 + r2 * 0.6
+                let speed: Double = isDust ? 260 + r1 * 380 : 220 + r1 * 420
+                let life: Double = isDust ? 0.5 + r2 * 0.5 : 0.7 + r2 * 0.6
                 guard t < life else { continue }
-                let fall: Double = isDust ? -20 * t : 600 * t * t
+                let fall: Double = isDust ? 260 * t * t : 600 * t * t
                 let x: CGFloat = center.x + CGFloat(cos(a) * speed * t)
                 let y: CGFloat = center.y + CGFloat(sin(a) * speed * t + fall)
                 let roll = rng.next()
                 let dustSize: CGFloat = cardWidth * CGFloat((0.35 + 0.4 * roll) * (0.6 + t))
                 let chipSize = CGFloat(6 + 12 * roll)
                 let size: CGFloat = isDust ? dustSize : chipSize
-                let id = isDust ? "dust\(i % 3 + 1)" : "chip\(i % 4 + 1)"
-                guard let sym = ctx.resolveSymbol(id: id) else { continue }
+                // No dust puffs (2026-12-20, Art: "four sprite clouds look cheap"):
+                // thin ember streaks along their flight instead.
+                if isDust {
+                    let vx = cos(a) * speed * 3.2, vy = sin(a) * speed * 3.2 + 40
+                    let len: Double = 0.045 * (1 - t / life)
+                    var streak = Path()
+                    streak.move(to: CGPoint(x: x, y: y))
+                    streak.addLine(to: CGPoint(x: x - CGFloat(vx * len), y: y - CGFloat(vy * len)))
+                    var e = ctx
+                    e.opacity = 1 - t / life
+                    let hot = won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger
+                    e.stroke(streak, with: .color(hot), style: StrokeStyle(lineWidth: 1.6 + 1.4 * roll, lineCap: .round))
+                    _ = (rng.next(), rng.next())
+                    continue
+                }
+                guard let sym = ctx.resolveSymbol(id: "chip\(i % 4 + 1)") else { continue }
                 var c = ctx
                 c.opacity = (1 - t / life) * (isDust ? 0.55 : 1)
                 c.translateBy(x: x, y: y)
@@ -489,5 +503,5 @@ struct ShatterDebris: View {
         .colorMultiply(won ? DarkFantasyTheme.goldBright : .white)
         .allowsHitTesting(false)
     }
-    private static let debris = ["dust-1", "dust-2", "dust-3", "chip-1", "chip-2", "chip-3", "chip-4"]
+    private static let debris = ["chip-1", "chip-2", "chip-3", "chip-4"]
 }
