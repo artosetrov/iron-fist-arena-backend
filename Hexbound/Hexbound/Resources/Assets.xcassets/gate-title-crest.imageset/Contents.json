@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "gate-title-crest.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "gate-title-crest@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "gate-title-crest@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
