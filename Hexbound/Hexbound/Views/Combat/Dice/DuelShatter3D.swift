@@ -196,8 +196,9 @@ final class CardShatterScene {
 
         let w = Float(s.cardSize.width) * unit, h = Float(s.cardSize.height) * unit
         cardWorld = [w, h]
-        let center = SIMD3<Float>(Float(s.center.x - s.viewSize.width / 2) * unit,
-                                  -Float(s.center.y - s.viewSize.height / 2) * unit, 0)
+        let cx = Float(s.center.x - s.viewSize.width / 2) * unit
+        let cy = Float(s.viewSize.height / 2 - s.center.y) * unit
+        let center = SIMD3<Float>(cx, cy, 0)
         let thickness = w * 0.045
 
         // Light: warm key from the upper left, cold rim, and the furnace behind.
@@ -239,7 +240,7 @@ final class CardShatterScene {
         var edge = PhysicallyBasedMaterial()
         edge.baseColor = .init(tint: UIColor(red: 0.62, green: 0.46, blue: 0.24, alpha: 1))
         edge.roughness = 0.28
-        edge.metallic = 1
+        edge.metallic = 1.0
 
         var rng = ShatterRNG(seed: s.seed + "-motion")
         let polygons = CardFracture.pieces(card: s.cardSize, seed: s.seed)
@@ -247,9 +248,15 @@ final class CardShatterScene {
         let impact = SIMD2<Float>(0, 0)
         for poly in polygons {
             // Card points → world, relative to the card centre (y up).
-            var pts = poly.map { SIMD2<Float>(Float($0.x - s.cardSize.width / 2) * unit, -Float($0.y - s.cardSize.height / 2) * unit) }
-            let uvs0 = poly.map { SIMD2<Float>(Float($0.x / s.cardSize.width), 1 - Float($0.y / s.cardSize.height)) }
-            var uvs = uvs0
+            let halfW = Float(s.cardSize.width / 2), halfH = Float(s.cardSize.height / 2)
+            let cardW = Float(s.cardSize.width), cardH = Float(s.cardSize.height)
+            var pts: [SIMD2<Float>] = []
+            var uvs: [SIMD2<Float>] = []
+            for q in poly {
+                let px = Float(q.x), py = Float(q.y)
+                pts.append(SIMD2<Float>((px - halfW) * unit, (halfH - py) * unit))
+                uvs.append(SIMD2<Float>(px / cardW, 1 - py / cardH))
+            }
             if signedArea(pts) < 0 { pts.reverse(); uvs.reverse() }   // counter-clockwise from the front
             let c = pts.reduce(SIMD2<Float>.zero, +) / Float(pts.count)
             guard let mesh = slab(pts.map { $0 - c }, uvs: uvs, thickness: thickness) else { continue }
@@ -258,22 +265,24 @@ final class CardShatterScene {
             e.position = home
             root.addChild(e)
 
-            var dir = c - impact
-            let len = max(simd_length(dir), 0.0001)
+            var dir: SIMD2<Float> = c - impact
+            let len: Float = max(simd_length(dir), 0.0001)
             dir /= len
-            let reach = len / max(w, h)                      // 0 at the blow, ~0.7 at the corners
-            let speed = visibleHeight * rng.float(0.55, 1.05) * (0.7 + reach)
-            let toCamera = visibleHeight * rng.float(0.25, 0.95) * (1.2 - reach)
-            let crackAxis = simd_normalize(SIMD3<Float>(rng.float(-1, 1), rng.float(-1, 1), rng.float(-0.3, 0.3)) + [0.001, 0, 0])
-            pieces.append(Piece(
-                entity: e,
-                home: home,
-                crackOffset: SIMD3<Float>(dir.x, dir.y, 0) * (w * 0.012 * (0.4 + reach)) + [0, 0, w * rng.float(-0.01, 0.02)],
-                crackAxis: crackAxis,
-                velocity: SIMD3<Float>(dir.x * speed, dir.y * speed + visibleHeight * 0.35, toCamera),
-                axis: simd_normalize(SIMD3<Float>(rng.float(-1, 1), rng.float(-1, 1), rng.float(-1, 1)) + [0, 0.001, 0]),
-                spin: rng.float(4, 11) * (rng.next() < 0.5 ? -1 : 1)
-            ))
+            let reach: Float = len / max(w, h)                // 0 at the blow, ~0.7 at the corners
+            let speed: Float = visibleHeight * rng.float(0.55, 1.05) * (0.7 + reach)
+            let toCamera: Float = visibleHeight * rng.float(0.25, 0.95) * (1.2 - reach)
+            let ca = SIMD3<Float>(rng.float(-1, 1), rng.float(-1, 1), rng.float(-0.3, 0.3))
+            let crackAxis: SIMD3<Float> = simd_normalize(ca + SIMD3<Float>(0.001, 0, 0))
+            let push: Float = w * 0.012 * (0.4 + reach)
+            let lift: Float = w * rng.float(-0.01, 0.02)
+            let crackOffset = SIMD3<Float>(dir.x * push, dir.y * push, lift)
+            let velocity = SIMD3<Float>(dir.x * speed, dir.y * speed + visibleHeight * 0.35, toCamera)
+            let sa = SIMD3<Float>(rng.float(-1, 1), rng.float(-1, 1), rng.float(-1, 1))
+            let spinAxis: SIMD3<Float> = simd_normalize(sa + SIMD3<Float>(0, 0.001, 0))
+            let sign: Float = rng.next() < 0.5 ? -1 : 1
+            let spin: Float = rng.float(4, 11) * sign
+            pieces.append(Piece(entity: e, home: home, crackOffset: crackOffset, crackAxis: crackAxis,
+                                velocity: velocity, axis: spinAxis, spin: spin))
         }
         gravity = -visibleHeight * 2.6
         view.scene.addAnchor(root)
@@ -307,7 +316,8 @@ final class CardShatterScene {
             // Cracking: the seams open a hair, the furnace shows through, the card trembles.
             let k = Float(t / burstAt)
             let ease = 1 - pow(1 - k, 3)
-            let tremble = SIMD3<Float>(Float(sin(t * 83)), Float(cos(t * 71)), 0) * cardWorld.x * 0.006 * k
+            let amp: Float = cardWorld.x * 0.006 * k
+            let tremble = SIMD3<Float>(Float(sin(t * 83)) * amp, Float(cos(t * 71)) * amp, 0)
             for p in pieces {
                 p.entity.position = p.home + p.crackOffset * ease + tremble
                 p.entity.orientation = simd_quatf(angle: 0.05 * ease, axis: p.crackAxis)
@@ -325,15 +335,17 @@ final class CardShatterScene {
                 pos.y += 0.5 * gravity * tau * tau
                 p.entity.position = pos
                 p.entity.orientation = simd_quatf(angle: 0.05, axis: p.crackAxis) * simd_quatf(angle: p.spin * tau, axis: p.axis)
-                let fade = max(0, min(1, 1 - (r - 1.0) / 0.5))
-                p.entity.components.set(OpacityComponent(opacity: Float(fade)))
+                // Past a second the pieces dwindle away (OpacityComponent needs iOS 18).
+                let fade = Float(max(0, min(1, 1 - (r - 1.0) / 0.5)))
+                p.entity.scale = SIMD3<Float>(repeating: max(0.001, fade))
             }
             // The furnace flares and dies; the camera takes the blow.
             let flare = max(0, 1 - r / 0.5)
             setGlow(flare)
             backLight.light.intensity = Float(40000 * flare)
             let shake = Float(max(0, 1 - r / 0.35))
-            camera.position = cameraHome + SIMD3<Float>(Float(sin(r * 90)), Float(cos(r * 77)), 0) * cardWorld.x * 0.03 * shake
+            let jolt: Float = cardWorld.x * 0.03 * shake
+            camera.position = cameraHome + SIMD3<Float>(Float(sin(r * 90)) * jolt, Float(cos(r * 77)) * jolt, 0)
             if r > 1.6 { stop() }
         }
     }
@@ -424,18 +436,25 @@ struct ShatterDebris: View {
             for i in 0..<34 {
                 let isDust = i % 3 == 0
                 let a = rng.next() * 2 * .pi
-                let speed = (isDust ? 60 : 220) + rng.next() * (isDust ? 90 : 420)
-                let life = isDust ? 1.4 + rng.next() * 0.8 : 0.7 + rng.next() * 0.6
+                let r1 = rng.next(), r2 = rng.next()
+                let speed: Double = isDust ? 60 + r1 * 90 : 220 + r1 * 420
+                let life: Double = isDust ? 1.4 + r2 * 0.8 : 0.7 + r2 * 0.6
                 guard t < life else { continue }
-                let x = center.x + CGFloat(cos(a) * speed * t)
-                let y = center.y + CGFloat(sin(a) * speed * t + (isDust ? -20 * t : 600 * t * t))
-                let size = isDust ? cardWidth * CGFloat(0.35 + 0.4 * rng.next()) * CGFloat(0.6 + t) : CGFloat(6 + 12 * rng.next())
+                let fall: Double = isDust ? -20 * t : 600 * t * t
+                let x: CGFloat = center.x + CGFloat(cos(a) * speed * t)
+                let y: CGFloat = center.y + CGFloat(sin(a) * speed * t + fall)
+                let roll = rng.next()
+                let dustSize: CGFloat = cardWidth * CGFloat((0.35 + 0.4 * roll) * (0.6 + t))
+                let chipSize = CGFloat(6 + 12 * roll)
+                let size: CGFloat = isDust ? dustSize : chipSize
                 let id = isDust ? "dust\(i % 3 + 1)" : "chip\(i % 4 + 1)"
                 guard let sym = ctx.resolveSymbol(id: id) else { continue }
                 var c = ctx
                 c.opacity = (1 - t / life) * (isDust ? 0.55 : 1)
                 c.translateBy(x: x, y: y)
-                c.rotate(by: .radians(rng.next() * 6 + t * (rng.next() * 10 - 5)))
+                let r3 = rng.next(), r4 = rng.next()
+                let angle: Double = r3 * 6 + t * (r4 * 10 - 5)
+                c.rotate(by: .radians(angle))
                 c.draw(sym, in: CGRect(x: -size / 2, y: -size / 2, width: size, height: size))
             }
             // Sparks off a winner's strike, embers off a loss.
