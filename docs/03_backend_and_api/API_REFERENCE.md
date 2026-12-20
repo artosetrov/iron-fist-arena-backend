@@ -48,6 +48,7 @@
 | POST | /pvp/match/start | Yes | Interactive Combat v1 — create live match + return initial snapshot |
 | POST | /pvp/strike | Yes | Interactive Combat v1 — resolve ONE round (player + opponent turn) |
 | POST | /pvp/match/complete | Yes | Interactive Combat v1 — finalize match, award rewards, return summary |
+| POST | /pvp/match/forfeit | Yes | Leave an arena duel: settled as a loss now (rating down, no rewards) |
 
 ### Interactive Combat v1 (feature-flagged: `INTERACTIVE_COMBAT_V1=true`)
 
@@ -87,6 +88,13 @@ Resolves ONE round: the player's attack against the opponent, then (if opponent 
 - **Contract note**: `/pvp/strike` now returns `409 Player-vs-player opponent missing` if the row does not actually have a `player2Id`, instead of falling through a null-opponent path.
 - **Rate limit**: IP-based via `rateLimit('pvp:strike:' + ip, ...)`.
 - **Round cap**: `MAX_ROUNDS = 15` — match auto-finishes at round cap if neither player has fallen.
+
+#### `POST /pvp/match/forfeit`
+The player left an arena duel (pvp / bot): it is closed as a loss at once — same Elo as `/complete` (bot loss 10 %), losses and loss streak up, win streak reset, no gold or XP (`lib/game/pvp-forfeit.ts`, `forfeitMatchNow`).
+- **Body**: `{ match_id }`
+- **200**: `{ forfeited: true, rating_before, rating_after, rating_change }`
+- **404** unknown match or not the caller's · **409** already settled, already won (call `/complete`), or not an arena duel · **429** rate limit (10/min)
+- A duel abandoned without this call is still closed as a loss at the next `/pvp/match/start` once its window expires.
 
 #### `POST /pvp/match/complete`
 

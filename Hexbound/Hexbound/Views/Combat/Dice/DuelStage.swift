@@ -1,0 +1,575 @@
+//
+//  DuelStage.swift
+//  Hexbound
+//
+//  The duel's opening and its end, on stage (Art, 2026-12-20).
+//
+//  Opening: a heavy war curtain hides the table. Both hero cards — yours and
+//  the one you picked — slide onto it; the curtain parts on the dice table and
+//  each card flies into its portrait and becomes it.
+//
+//  End: the loser's portrait leaves its place as a hero card, flies to the
+//  centre, cracks and bursts into shards; the painted VICTORY / DEFEAT banner
+//  drops and sways; then the result screen opens. Leaving an arena duel loses
+//  it — the same defeat plays.
+//
+//  Art: `DuelStage/duel-curtain`, `duel-valance`, `duel-banner-victory`,
+//  `duel-banner-defeat` (docs/08_prompts/DUEL_STAGE_PROMPTS.md). The words are
+//  typeset in code on the banners' blank band.
+//
+
+import SwiftUI
+
+// MARK: - Card
+
+/// A fighter as the hero card from the gate and the arena deck: the frame of
+/// their level, the class mat and bust, name and class, the level in the socket.
+struct DuelStageCard: View {
+    let profile: FighterProfile
+    /// The rival faces you.
+    var mirrored = false
+
+    /// `CardFrames/card-frame-N` is 300×402.
+    static let aspect: CGFloat = 402.0 / 300.0
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let tier = HeroCardTier(level: profile.level)
+            let g = tier.geometry
+            let win = CGRect(x: g.windowL * w, y: g.windowT * h,
+                             width: (g.windowR - g.windowL) * w, height: (g.windowB - g.windowT) * h)
+            let bleed = w * LayoutConstants.heroFaceBleed
+            ZStack(alignment: .topLeading) {
+                HeroCardFace(
+                    name: profile.name,
+                    characterClass: profile.characterClass,
+                    skinKey: profile.avatar,
+                    seed: profile.id,
+                    mirrored: mirrored,
+                    window: win.size,
+                    bleed: bleed
+                )
+                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
+                .offset(x: win.minX - bleed, y: win.minY - bleed)
+
+                Circle()
+                    .fill(DarkFantasyTheme.bgAbyss)
+                    .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
+                    .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
+
+                Image(tier.asset)
+                    .resizable()
+                    .frame(width: w, height: h)
+
+                Text("\(profile.level)")
+                    .font(DarkFantasyTheme.cardTitle.weight(.bold))
+                    .foregroundStyle(tier.levelColor)
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.6)
+                    .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
+                    .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
+            }
+            .frame(width: w, height: h, alignment: .topLeading)
+        }
+        .aspectRatio(1 / Self.aspect, contentMode: .fit)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(profile.name), level \(profile.level) \(profile.characterClass.displayName)")
+    }
+}
+
+// MARK: - Shared timing helpers
+
+private enum StageEase {
+    static func clamp(_ x: Double) -> Double { min(1, max(0, x)) }
+    /// 0…1 over [start, start + length].
+    static func phase(_ t: Double, _ start: Double, _ length: Double) -> Double { clamp((t - start) / length) }
+    static func outCubic(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
+    static func inOutCubic(_ x: Double) -> Double { x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2 }
+    /// Overshoots a little, then settles.
+    static func outBack(_ x: Double) -> Double {
+        let c1 = 1.4, c3 = c1 + 1
+        return 1 + c3 * pow(x - 1, 3) + c1 * pow(x - 1, 2)
+    }
+    static func lerp(_ a: CGFloat, _ b: CGFloat, _ x: Double) -> CGFloat { a + (b - a) * CGFloat(x) }
+}
+
+/// Converts the duel's window-space portrait frames into this overlay's space.
+private struct StageSpace {
+    let origin: CGPoint
+    func local(_ r: CGRect?) -> CGRect? { r.map { $0.offsetBy(dx: -origin.x, dy: -origin.y) } }
+}
+
+// MARK: - Opening: the curtain
+
+struct DuelCurtainIntro: View {
+    let player: FighterProfile?
+    let enemy: FighterProfile?
+    /// Where each portrait sits, in window coordinates (read once the curtain parts).
+    let portraitFrame: (DuelSide) -> CGRect?
+    let onDone: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var start = Date()
+    @State private var targets: [DuelSide: CGRect] = [:]
+
+    /// The beats, in seconds.
+    private static let cardsIn = 0.15, parts = 1.15, fly = 1.55, done = 2.35
+
+    var body: some View {
+        GeometryReader { geo in
+            let space = StageSpace(origin: geo.frame(in: .global).origin)
+            TimelineView(.animation(paused: reduceMotion)) { tl in
+                let t = reduceMotion ? Self.done : tl.date.timeIntervalSince(start)
+                stage(t: t, size: geo.size, space: space)
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .task {
+            start = Date()
+            if reduceMotion {
+                try? await Task.sleep(for: .seconds(0.4))
+                onDone()
+                return
+            }
+            SFXManager.shared.play(.battleStart)
+            try? await Task.sleep(for: .seconds(Self.fly - 0.05))
+            targets[.player] = portraitFrame(.player)
+            targets[.enemy] = portraitFrame(.enemy)
+            try? await Task.sleep(for: .seconds(Self.done - Self.fly + 0.05))
+            onDone()
+        }
+    }
+
+    @ViewBuilder
+    private func stage(t: Double, size: CGSize, space: StageSpace) -> some View {
+        let open = StageEase.inOutCubic(StageEase.phase(t, Self.parts, 0.85))
+        let half = size.width / 2
+        ZStack {
+            // Behind the curtain: the darkness the table comes out of.
+            DarkFantasyTheme.bgAbyss.opacity(0.92 * (1 - open))
+
+            // The two drapes, the left one painted, the right its mirror.
+            HStack(spacing: 0) {
+                Image("duel-curtain").resizable()
+                    .frame(width: half + 18, height: size.height + 40)
+                    .offset(x: -(half + 30) * open)
+                Image("duel-curtain").resizable()
+                    .scaleEffect(x: -1, y: 1)
+                    .frame(width: half + 18, height: size.height + 40)
+                    .offset(x: (half + 30) * open)
+            }
+            .frame(width: size.width + 36)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 18)
+
+            // The valance rises away last.
+            Image("duel-valance").resizable()
+                .scaledToFit()
+                .frame(width: size.width + 24)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .offset(y: -CGFloat(StageEase.phase(t, Self.parts + 0.25, 0.7)) * size.width * 0.45)
+
+            cards(t: t, size: size, space: space)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    @ViewBuilder
+    private func cards(t: Double, size: CGSize, space: StageSpace) -> some View {
+        let cw = min(size.width * 0.42, 190)
+        let ch = cw * DuelStageCard.aspect
+        let rest: [DuelSide: CGPoint] = [
+            .enemy: CGPoint(x: size.width * 0.66, y: size.height * 0.36),
+            .player: CGPoint(x: size.width * 0.34, y: size.height * 0.62),
+        ]
+        let from: [DuelSide: CGPoint] = [
+            .enemy: CGPoint(x: size.width + cw, y: size.height * 0.18),
+            .player: CGPoint(x: -cw, y: size.height * 0.82),
+        ]
+        ForEach([DuelSide.enemy, .player], id: \.self) { side in
+            if let profile = side == .player ? player : enemy {
+                let enter = StageEase.outBack(StageEase.phase(t, Self.cardsIn + (side == .enemy ? 0.12 : 0), 0.55))
+                let fly = StageEase.outCubic(StageEase.phase(t, Self.fly, 0.55))
+                let target = space.local(targets[side])
+                let restPoint = rest[side]!
+                let startPoint = from[side]!
+                let entered = CGPoint(x: StageEase.lerp(startPoint.x, restPoint.x, enter),
+                                      y: StageEase.lerp(startPoint.y, restPoint.y, enter))
+                let end = target.map { CGPoint(x: $0.midX, y: $0.midY) } ?? restPoint
+                let endScale = target.map { $0.width / cw * 1.08 } ?? 0.6
+                let tilt: Double = side == .enemy ? 6 : -6
+                // The card turns into the portrait: it fades as it lands on it.
+                let vanish = StageEase.phase(t, Self.fly + 0.38, 0.3)
+                DuelStageCard(profile: profile, mirrored: side == .enemy)
+                    .frame(width: cw, height: ch)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 16, y: 10)
+                    .shadow(color: (side == .player ? DarkFantasyTheme.gold : DarkFantasyTheme.danger).opacity(0.45 * (1 - fly)), radius: 22)
+                    .rotationEffect(.degrees(tilt * (1 - fly)))
+                    .scaleEffect(StageEase.lerp(1, endScale, fly))
+                    .position(x: StageEase.lerp(entered.x, end.x, fly), y: StageEase.lerp(entered.y, end.y, fly))
+                    .opacity(1 - vanish)
+            }
+        }
+        // VS between them while the curtain is shut.
+        DescentInkedTitle(text: "VS", font: DarkFantasyTheme.depthTitle)
+            .opacity(StageEase.phase(t, Self.cardsIn + 0.4, 0.2) * (1 - StageEase.phase(t, Self.fly - 0.1, 0.25)))
+            .position(x: size.width / 2, y: size.height * 0.49)
+    }
+}
+
+// MARK: - End: the shattering card and the banner
+
+struct DuelFinaleOverlay: View {
+    let finale: DiceBattleViewModel.Finale
+    let loser: FighterProfile?
+    /// The loser's portrait in window coordinates; nil = the card rises from the centre.
+    let startFrame: CGRect?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var start = Date()
+    @State private var shards: [StageShard] = []
+
+    /// The beats, in seconds (the view model holds the screen for 3.4 s).
+    private static let fly = 0.55, crack = 0.62, burst = 1.15, banner = 1.25
+
+    var body: some View {
+        GeometryReader { geo in
+            let space = StageSpace(origin: geo.frame(in: .global).origin)
+            let cw = min(geo.size.width * 0.58, 260)
+            TimelineView(.animation) { tl in
+                let t = tl.date.timeIntervalSince(start)
+                stage(t: t, size: geo.size, space: space, cw: cw)
+            }
+            .onAppear {
+                start = Date()
+                shards = StageShard.make(card: CGSize(width: cw, height: cw * DuelStageCard.aspect),
+                                         seed: loser?.id ?? "duel")
+                if finale.won { HapticManager.victory() } else { HapticManager.defeat() }
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityElement()
+        .accessibilityLabel(finale.won ? "Victory" : (finale.forfeited ? "Defeat. You left the fight." : "Defeat"))
+    }
+
+    @ViewBuilder
+    private func stage(t: Double, size: CGSize, space: StageSpace, cw: CGFloat) -> some View {
+        let ch = cw * DuelStageCard.aspect
+        let center = CGPoint(x: size.width / 2, y: size.height * 0.6)
+        ZStack {
+            // The table darkens under the verdict.
+            DarkFantasyTheme.bgAbyss.opacity(0.72 * StageEase.phase(t, 0, 0.45))
+
+            if let loser {
+                if reduceMotion {
+                    DuelStageCard(profile: loser, mirrored: finale.loser == .enemy)
+                        .frame(width: cw, height: ch)
+                        .opacity(1 - StageEase.phase(t, 0.6, 0.5))
+                        .position(center)
+                } else if t < Self.burst {
+                    whole(t: t, loser: loser, size: size, space: space, cw: cw, ch: ch, center: center)
+                } else {
+                    shattered(t: t - Self.burst, loser: loser, cw: cw, ch: ch, center: center)
+                }
+            }
+
+            // The burst's flash: gold for a win, ember red for a loss.
+            RadialGradient(
+                colors: [(finale.won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger).opacity(0.55), .clear],
+                center: UnitPoint(x: 0.5, y: 0.6), startRadius: 0, endRadius: size.width * 0.8
+            )
+            .opacity(reduceMotion ? 0 : flash(t))
+
+            DuelBannerDrop(won: finale.won, forfeited: finale.forfeited, t: t - Self.banner,
+                           width: min(size.width * 0.64, 250), still: reduceMotion)
+                .position(x: size.width / 2, y: 0)
+                .frame(width: size.width, height: size.height, alignment: .top)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    private func flash(_ t: Double) -> Double {
+        let x = t - Self.burst
+        guard x >= 0 else { return 0 }
+        return max(0, 1 - x / 0.45)
+    }
+
+    /// Before the burst: the portrait becomes the card, flies to the centre, cracks.
+    @ViewBuilder
+    private func whole(t: Double, loser: FighterProfile, size: CGSize, space: StageSpace,
+                       cw: CGFloat, ch: CGFloat, center: CGPoint) -> some View {
+        let from = space.local(startFrame)
+        let fly = StageEase.outBack(StageEase.phase(t, 0, Self.fly))
+        let startPoint = from.map { CGPoint(x: $0.midX, y: $0.midY) } ?? center
+        let startScale = from.map { $0.width / cw } ?? 0.4
+        let crack = StageEase.phase(t, Self.crack, Self.burst - Self.crack - 0.05)
+        // The card trembles as it cracks.
+        let shake = crack > 0 ? CGFloat(sin(t * 70) * 3.5 * crack) : 0
+        ZStack {
+            DuelStageCard(profile: loser, mirrored: finale.loser == .enemy)
+            Canvas { ctx, _ in
+                StageShard.drawCracks(ctx, shards: shards, progress: crack)
+            }
+        }
+        .frame(width: cw, height: ch)
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 18, y: 10)
+        .shadow(color: (finale.won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger).opacity(0.5 * crack), radius: 26)
+        .rotationEffect(.degrees(-8 * (1 - fly)))
+        .scaleEffect(StageEase.lerp(startScale, 1, fly))
+        .position(x: StageEase.lerp(startPoint.x, center.x, fly) + shake,
+                  y: StageEase.lerp(startPoint.y, center.y, fly))
+    }
+
+    /// After the burst: the shards fly out, spin and fall.
+    private func shattered(t: Double, loser: FighterProfile, cw: CGFloat, ch: CGFloat, center: CGPoint) -> some View {
+        let origin = CGPoint(x: center.x - cw / 2, y: center.y - ch / 2)
+        let mirrored = finale.loser == .enemy
+        return Canvas { ctx, _ in
+            guard let card = ctx.resolveSymbol(id: 0) else { return }
+            let gold = DarkFantasyTheme.goldBright
+            for shard in shards {
+                let fade = 1 - StageEase.phase(t, 0.45 + shard.delay, 0.8)
+                guard fade > 0 else { continue }
+                var c = ctx
+                let dx = shard.velocity.dx * t
+                let dy = shard.velocity.dy * t + 1100 * t * t / 2
+                c.translateBy(x: origin.x + shard.centroid.x + dx, y: origin.y + shard.centroid.y + dy)
+                c.rotate(by: .radians(shard.spin * t))
+                let s = 1 - 0.25 * StageEase.phase(t, 0, 1.2)
+                c.scaleBy(x: s, y: s)
+                c.translateBy(x: -shard.centroid.x, y: -shard.centroid.y)
+                c.opacity = fade
+                c.clip(to: shard.path)
+                c.draw(card, in: CGRect(x: 0, y: 0, width: cw, height: ch))
+                c.stroke(shard.path, with: .color(gold.opacity(0.55)), lineWidth: 1.2)
+            }
+        } symbols: {
+            DuelStageCard(profile: loser, mirrored: mirrored)
+                .frame(width: cw, height: ch)
+                .tag(0)
+        }
+    }
+}
+
+/// One piece of the shattered card, in card coordinates.
+struct StageShard {
+    let path: Path
+    let centroid: CGPoint
+    let velocity: CGVector
+    let spin: Double
+    let delay: Double
+    /// The crack lines that free this shard (drawn while the card cracks).
+    let edges: [(CGPoint, CGPoint)]
+    /// How far from the impact the edges are, 0…1 (cracks grow outward).
+    let reach: Double
+
+    /// Rays out of an impact point, cut by rings: ~33 pieces, the same for the
+    /// same seed.
+    static func make(card: CGSize, seed: String) -> [StageShard] {
+        var rng = StageRNG(seed: seed)
+        let impact = CGPoint(x: card.width * (0.45 + 0.1 * rng.next()), y: card.height * (0.4 + 0.1 * rng.next()))
+        let rays = 11
+        let big = max(card.width, card.height)
+        let rings: [CGFloat] = [0.16, 0.38, 0.7, 1.6].map { $0 * big }
+        var angles: [Double] = (0..<rays).map { (Double($0) + 0.5 * rng.next()) / Double(rays) * 2 * .pi }
+        angles.append(angles[0] + 2 * .pi)
+        var radius: [[CGFloat]] = []
+        for _ in 0..<rays { radius.append(rings.map { $0 * CGFloat(0.85 + 0.3 * rng.next()) }) }
+        radius.append(radius[0])
+        func point(_ ray: Int, _ ring: Int) -> CGPoint {
+            CGPoint(x: impact.x + cos(angles[ray]) * radius[ray][ring],
+                    y: impact.y + sin(angles[ray]) * radius[ray][ring])
+        }
+        var out: [StageShard] = []
+        for i in 0..<rays {
+            for k in 0..<rings.count {
+                let corners: [CGPoint] = k == 0
+                    ? [impact, point(i, 0), point(i + 1, 0)]
+                    : [point(i, k - 1), point(i, k), point(i + 1, k), point(i + 1, k - 1)]
+                var path = Path()
+                path.addLines(corners)
+                path.closeSubpath()
+                // Pieces wholly off the card carry nothing.
+                let visible = corners.map { CGPoint(x: min(max($0.x, 0), card.width), y: min(max($0.y, 0), card.height)) }
+                let cx = visible.map(\.x).reduce(0, +) / CGFloat(visible.count)
+                let cy = visible.map(\.y).reduce(0, +) / CGFloat(visible.count)
+                let c = CGPoint(x: cx, y: cy)
+                let dir = CGVector(dx: c.x - impact.x, dy: c.y - impact.y)
+                let len = max(1, sqrt(dir.dx * dir.dx + dir.dy * dir.dy))
+                let speed = CGFloat(180 + 140 * Double(k) + 140 * rng.next())
+                let edges: [(CGPoint, CGPoint)] = k == 0
+                    ? [(impact, point(i, 0))]
+                    : [(point(i, k - 1), point(i, k)), (point(i, k - 1), point(i + 1, k - 1))]
+                out.append(StageShard(
+                    path: path, centroid: c,
+                    velocity: CGVector(dx: dir.dx / len * speed, dy: dir.dy / len * speed - 260),
+                    spin: (rng.next() - 0.5) * 9,
+                    delay: rng.next() * 0.25,
+                    edges: edges,
+                    reach: Double(k) / Double(rings.count)
+                ))
+            }
+        }
+        return out
+    }
+
+    /// Ink cracks with a hot edge, growing from the impact.
+    static func drawCracks(_ ctx: GraphicsContext, shards: [StageShard], progress: Double) {
+        guard progress > 0 else { return }
+        var ink = Path(), glow = Path()
+        for shard in shards where shard.reach <= progress {
+            let local = StageEase.clamp((progress - shard.reach) * 4)
+            for (a, b) in shard.edges {
+                let end = CGPoint(x: a.x + (b.x - a.x) * local, y: a.y + (b.y - a.y) * local)
+                ink.move(to: a); ink.addLine(to: end)
+                glow.move(to: a); glow.addLine(to: end)
+            }
+        }
+        ctx.stroke(ink, with: .color(DarkFantasyTheme.bgAbyss.opacity(0.9)), lineWidth: 3.2)
+        ctx.stroke(glow, with: .color(DarkFantasyTheme.goldBright.opacity(0.85)), lineWidth: 1)
+    }
+}
+
+/// SplitMix64 seeded from a string: the same fighter breaks the same way.
+private struct StageRNG {
+    private var state: UInt64
+    init(seed: String) {
+        var h: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in seed.utf8 { h = (h ^ UInt64(byte)) &* 0x100_0000_01b3 }
+        state = h
+    }
+    mutating func next() -> Double {
+        state &+= 0x9e37_79b9_7f4a_7c15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xbf58_476d_1ce4_e5b9
+        z = (z ^ (z >> 27)) &* 0x94d0_49bb_1331_11eb
+        z ^= z >> 31
+        return Double(z >> 11) / Double(1 << 53)
+    }
+}
+
+// MARK: - The banner
+
+/// The painted banner drops from the top, bounces on its rod and sways; the
+/// word sits on its blank band. Victory throws gold sparks, defeat sheds ash.
+struct DuelBannerDrop: View {
+    let won: Bool
+    let forfeited: Bool
+    /// Seconds since the drop began (negative: not yet).
+    let t: Double
+    let width: CGFloat
+    let still: Bool
+
+    /// Painted art: height ÷ width, and the blank band's centre (share of the height).
+    private var aspect: CGFloat { won ? 942.0 / 720.0 : 1019.0 / 675.0 }
+    private var bandY: CGFloat { won ? 0.265 : 0.26 }
+    private var top: CGFloat { 64 }
+
+    var body: some View {
+        let h = width * aspect
+        let drop: Double = still ? 1 : StageEase.outBack(StageEase.phase(t, 0, 0.6))
+        let shown = still ? StageEase.phase(t, 0, 0.3) : (t > 0 ? 1.0 : 0.0)
+        // A damped swing after landing, then a slow idle sway.
+        let landed = max(0, t - 0.5)
+        let swing = still ? 0 : 7 * exp(-2.6 * landed) * sin(landed * 8.5) + 1.2 * sin(t * 1.9)
+        ZStack(alignment: .top) {
+            Image(won ? "duel-banner-victory" : "duel-banner-defeat")
+                .resizable()
+                .frame(width: width, height: h)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 16, y: 10)
+            DescentInkedTitle(text: won ? "Victory" : "Defeat", font: DarkFantasyTheme.duelVerdict)
+                .frame(width: width * 0.56)
+                .position(x: width / 2, y: h * bandY)
+                .frame(width: width, height: h, alignment: .topLeading)
+            if forfeited {
+                Text("You left the fight")
+                    .font(DarkFantasyTheme.uiLabel.weight(.semibold))
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                    .offset(y: h + LayoutConstants.spaceSM)
+            }
+            if !still && t > 0.4 {
+                DuelBannerParticles(won: won, t: t - 0.4, width: width, height: h)
+            }
+        }
+        .frame(width: width, height: h, alignment: .top)
+        .rotationEffect(.degrees(swing), anchor: .top)
+        .offset(y: top + StageEase.lerp(-(h + top + 40), 0, drop))
+        .opacity(shown)
+        .frame(width: width, height: h, alignment: .top)
+    }
+}
+
+/// Gold sparks rising off a victory banner, grey ash drifting off a defeat.
+private struct DuelBannerParticles: View {
+    let won: Bool
+    let t: Double
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        Canvas { ctx, size in
+            var rng = StageRNG(seed: won ? "sparks" : "ash")
+            for _ in 0..<28 {
+                let x0 = CGFloat(rng.next()) * size.width
+                let y0 = CGFloat(0.2 + 0.7 * rng.next()) * size.height
+                let speed = 30 + 50 * rng.next()
+                let life = 1.6 + 1.2 * rng.next()
+                let born = rng.next() * 1.8
+                let age = (t - born).truncatingRemainder(dividingBy: life + 0.4)
+                guard age > 0, age < life else { continue }
+                let k = age / life
+                let drift = CGFloat(sin(age * 2.3 + rng.next() * 6) * 10)
+                let y = won ? y0 - CGFloat(speed * age) : y0 + CGFloat(speed * 0.6 * age)
+                let r: CGFloat = won ? CGFloat(1.5 + 2 * rng.next()) : CGFloat(1.5 + 2.5 * rng.next())
+                let color = won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary
+                let rect = CGRect(x: x0 + drift - r, y: y - r, width: r * 2, height: r * 2)
+                ctx.fill(Path(ellipseIn: rect), with: .color(color.opacity((1 - k) * (won ? 0.95 : 0.6))))
+            }
+        }
+        .frame(width: width + 60, height: height + 120)
+        .offset(y: -60)
+        .allowsHitTesting(false)
+    }
+}
+
+// MARK: - Leaving
+
+/// "Leave the fight?" — leaving an arena duel loses it.
+struct DuelLeaveConfirm: View {
+    let onLeave: () -> Void
+    let onStay: () -> Void
+
+    var body: some View {
+        ZStack {
+            DarkFantasyTheme.bgAbyss.opacity(0.7)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onStay)
+            VStack(spacing: LayoutConstants.spaceMD) {
+                Text("LEAVE THE FIGHT?")
+                    .font(DarkFantasyTheme.section)
+                    .tracking(2)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                Text("Leaving counts as a defeat: you lose rating and get no reward.")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Button("STAY", action: onStay)
+                        .buttonStyle(.secondary)
+                    Button("LEAVE", action: onLeave)
+                        .buttonStyle(.danger)
+                }
+            }
+            .padding(.horizontal, LayoutConstants.spaceLG)
+            .padding(.vertical, LayoutConstants.spaceLG)
+            .forgedPanel()
+            .padding(.horizontal, LayoutConstants.screenPadding)
+        }
+        .accessibilityAddTraits(.isModal)
+    }
+}

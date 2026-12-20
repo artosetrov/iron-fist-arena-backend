@@ -4,7 +4,7 @@ vi.mock('@/lib/game/live-config', () => ({
   getEloConfig: vi.fn(async () => ({ CALIBRATION_GAMES: 10, K_CALIBRATION: 48, K_DEFAULT: 32, MIN_RATING: 0 })),
 }))
 
-import { FORFEIT_SINCE, forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
+import { FORFEIT_SINCE, forfeitAbandonedMatches, forfeitMatchNow } from '@/lib/game/pvp-forfeit'
 
 function makeDb(matches: unknown[]) {
   const tx = {
@@ -78,5 +78,41 @@ describe('forfeitAbandonedMatches', () => {
     expect(raw.pvpMatch.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({ playedAt: { gte: FORFEIT_SINCE } }),
     }))
+  })
+})
+
+describe('forfeitMatchNow', () => {
+  function nowDb(match: unknown) {
+    const { tx, raw } = makeDb([])
+    ;(raw.pvpMatch as Record<string, unknown>).findFirst = vi.fn(async () => match)
+    return { db: raw as never, tx }
+  }
+
+  it('settles an open arena duel as a loss and reports the rating', async () => {
+    const { db, tx } = nowDb({
+      id: 'm1', status: 'in_progress', opponentType: 'pvp', player2Id: 'def-1', player2RatingBefore: 1000,
+      interactiveActives: { dice: { finished: false } },
+    })
+    expect(await forfeitMatchNow(db, 'm1', 'char-1')).toEqual({ ok: true, ratingBefore: 1000, ratingAfter: 984 })
+    expect(tx.pvpMatch.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'm1', status: 'in_progress' },
+    }))
+  })
+
+  it('refuses a duel the player already won', async () => {
+    const { db, tx } = nowDb({
+      id: 'm1', status: 'in_progress', opponentType: 'bot', player2Id: null, player2RatingBefore: 1000,
+      interactiveActives: { dice: { finished: true, winner: 'p' } },
+    })
+    expect(await forfeitMatchNow(db, 'm1', 'char-1')).toMatchObject({ ok: false, status: 409 })
+    expect(tx.pvpMatch.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('refuses a settled match, a dungeon fight and an unknown one', async () => {
+    expect(await forfeitMatchNow(nowDb({ id: 'm', status: 'completed', opponentType: 'pvp' }).db, 'm', 'c'))
+      .toMatchObject({ ok: false, status: 409 })
+    expect(await forfeitMatchNow(nowDb({ id: 'm', status: 'in_progress', opponentType: 'descent' }).db, 'm', 'c'))
+      .toMatchObject({ ok: false, status: 409 })
+    expect(await forfeitMatchNow(nowDb(null).db, 'm', 'c')).toMatchObject({ ok: false, status: 404 })
   })
 })

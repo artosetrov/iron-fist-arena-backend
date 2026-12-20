@@ -143,8 +143,20 @@ final class DiceBattleViewModel {
 
     /// The dice wait in the tray for the player's throw (3D table only).
     var awaitingThrow = false
-    /// The VS slam over the table at the opening (arena fights).
+    /// The curtain opening over the table (arena fights): both hero cards, then
+    /// the curtain parts and they fly into the portraits.
     var versusBeat = false
+    /// The end of the fight on stage: the loser's card flies to the centre and
+    /// shatters, the banner drops; the result screen opens after it.
+    struct Finale: Equatable {
+        let won: Bool
+        let loser: DuelSide
+        /// The player walked out: the defeat came from leaving.
+        var forfeited = false
+    }
+    var finale: Finale?
+    /// The leave request is in flight (the flag button waits).
+    private(set) var forfeiting = false
     /// /match/start has been silent for a beat: the Connecting pill shows.
     private(set) var slowStart = false
     /// The player landed at least one crit (the result screen's crit star).
@@ -358,6 +370,12 @@ final class DiceBattleViewModel {
                 return
             }
             matchId = res.matchId
+            if forfeiting {
+                // Left before the server answered: close the match it just opened.
+                let id = res.matchId
+                _ = try? await APIClient.shared.post(APIEndpoints.pvpMatchForfeit, body: ForfeitRequest(matchId: id)) as ForfeitResponse
+                return
+            }
             attackerProfile = FighterProfile(snapshot: res.attacker)
             defenderProfile = FighterProfile(snapshot: res.defender)
             tableMat = DiceTableMat.resolve(serverKey: res.diceTable, opponentType: opponentType,
@@ -482,7 +500,7 @@ final class DiceBattleViewModel {
     }
 
     private func beginDecide() {
-        guard let m = match, !m.finished else { return }
+        guard let m = match, !m.finished, !forfeiting else { return }
         refreshChips()
         phase = .decide
         refreshHint()
@@ -1069,6 +1087,8 @@ final class DiceBattleViewModel {
     }
 
     private func finish(winnerId: String?) async {
+        // Walking out already ended it as a loss.
+        guard !forfeiting else { return }
         timerTask?.cancel()
         let won = (winnerId ?? "") == attackerCharacterId || (match?.winner == "p")
         endWon = won
@@ -1083,7 +1103,11 @@ final class DiceBattleViewModel {
         // With no in-fight end card (it duplicated the result screen) the
         // pause is just the KO beat; a boss win holds 2.7 s for the boss to
         // break apart and SLAIN to land (`BossShatterOverlay`, 2026-12-20).
-        let endingCard: Duration = won && opponentType == .dungeonBoss ? .seconds(2.7) : .seconds(0.8)
+        // Every other end plays the finale (card shatters, banner drops) before
+        // the result screen (Art, 2026-12-20: "so the win or the loss is really felt").
+        let bossWin = won && opponentType == .dungeonBoss
+        if !bossWin { finale = Finale(won: won, loser: won ? .enemy : .player) }
+        let endingCard: Duration = bossWin ? .seconds(2.7) : Self.finaleDuration
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
         // room) and its response goes back to the rush screen.
@@ -1157,6 +1181,70 @@ final class DiceBattleViewModel {
 
     /// Arena fights (pvp / bot) settle behind the result screen.
     var settlesInBackground: Bool { opponentType == .pvp || opponentType == .bot }
+
+    /// How long the finale holds the screen before the result opens.
+    static let finaleDuration: Duration = .seconds(3.4)
+
+    /// Leaving is offered only in arena duels while the fight runs.
+    var canForfeit: Bool {
+        guard settlesInBackground, !forfeiting, finale == nil else { return false }
+        switch phase {
+        case .intro, .decide, .busy: return true
+        default: return false
+        }
+    }
+
+    /// The player left the duel: it is lost now (2026-12-20, Art: "leaving the
+    /// fight loses it automatically"). The server settles it as a loss; the
+    /// defeat plays out on stage and the result screen opens on it.
+    func forfeit() {
+        guard canForfeit else { return }
+        forfeiting = true
+        timerTask?.cancel()
+        sheetDie = nil
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            var ratingChange: Int?
+            var ratingBefore: Int?
+            var ratingAfter: Int?
+            if !self.matchId.isEmpty {
+                do {
+                    let res: ForfeitResponse = try await APIClient.shared.post(
+                        APIEndpoints.pvpMatchForfeit, body: ForfeitRequest(matchId: self.matchId))
+                    ratingChange = res.ratingChange
+                    ratingBefore = res.ratingBefore
+                    ratingAfter = res.ratingAfter
+                } catch {
+                    if case APIError.clientError(let status, _, _) = error, status == 409 {
+                        // Already over (won or settled): let the fight finish as it is.
+                        self.forfeiting = false
+                        if self.phase.isDeciding { self.resumeTimer() }
+                        return
+                    }
+                    // Unreachable server: the duel is closed as a loss at the
+                    // next start anyway (pvp-forfeit.ts), so leaving still loses it.
+                }
+            }
+            // Before /match/start answered, its task closes the match it opens.
+            if !self.matchId.isEmpty { self.flowTask?.cancel() }
+            self.endWon = false
+            self.phase = .ending
+            self.finale = Finale(won: false, loser: .player, forfeited: true)
+            HapticManager.defeat()
+            SFXManager.shared.play(.battleDefeat)
+
+            var provisional = self.provisionalCombatData(won: false, winnerId: self.defenderCharacterId)
+            provisional = provisional.withForfeit(ratingChange: ratingChange, before: ratingBefore, after: ratingAfter)
+            self.appState.pendingLoot = []
+            self.appState.combatRewardsNeedCredit = false
+            self.appState.combatSettlingMatchId = nil
+            self.appState.combatResult = provisional
+            self.appState.combatData = provisional
+            try? await Task.sleep(for: Self.finaleDuration)
+            await CharacterService(appState: self.appState).loadCharacter()
+            self.phase = .finished(winnerId: self.defenderCharacterId)
+        }
+    }
 
     /// The result as the duel showed it, for the result screen to open on
     /// while `/pvp/match/complete` is in flight: who won and the final HP.

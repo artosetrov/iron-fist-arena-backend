@@ -3,11 +3,11 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 202,
-    "withAuth": 143,
+    "total": 211,
+    "withAuth": 150,
     "admin": 34,
-    "rateLimited": 95,
-    "transactional": 81,
+    "rateLimited": 100,
+    "transactional": 84,
     "namespaces": 41
   },
   "routes": {
@@ -751,6 +751,32 @@
         "hasTransaction": true
       },
       {
+        "url": "/api/characters/:id/frame",
+        "file": "backend/src/app/api/characters/[id]/frame/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/characters/:id/hall",
+        "file": "backend/src/app/api/characters/[id]/hall/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
         "url": "/api/characters/:id/origin",
         "file": "backend/src/app/api/characters/[id]/origin/route.ts",
         "methods": [
@@ -926,6 +952,30 @@
       }
     ],
     "cron": [
+      {
+        "url": "/api/cron/fortune-table-settle",
+        "file": "backend/src/app/api/cron/fortune-table-settle/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/cron/push-reengage",
+        "file": "backend/src/app/api/cron/push-reengage/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
       {
         "url": "/api/cron/push-scheduled",
         "file": "backend/src/app/api/cron/push-scheduled/route.ts",
@@ -1585,6 +1635,54 @@
     ],
     "minigames": [
       {
+        "url": "/api/minigames/fortune-table/join",
+        "file": "backend/src/app/api/minigames/fortune-table/join/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/minigames/fortune-table/state",
+        "file": "backend/src/app/api/minigames/fortune-table/state/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/minigames/fortune-table/status",
+        "file": "backend/src/app/api/minigames/fortune-table/status/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/minigames/fortune-table/topup",
+        "file": "backend/src/app/api/minigames/fortune-table/topup/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
         "url": "/api/minigames/fortune-wheel/spin",
         "file": "backend/src/app/api/minigames/fortune-wheel/spin/route.ts",
         "methods": [
@@ -1966,6 +2064,18 @@
         "rateLimited": true,
         "idempotencyKey": false,
         "hasTransaction": true
+      },
+      {
+        "url": "/api/pvp/match/forfeit",
+        "file": "backend/src/app/api/pvp/match/forfeit/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
       },
       {
         "url": "/api/pvp/match/start",
