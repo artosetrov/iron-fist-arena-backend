@@ -679,3 +679,118 @@ struct DuelLeaveConfirm: View {
         .accessibilityAddTraits(.isModal)
     }
 }
+
+// MARK: - Impact: every blow that goes through
+
+/// One blow that went through, in window coordinates.
+struct DuelImpact: Equatable {
+    let id = UUID()
+    let point: CGPoint
+    let crit: Bool
+    /// A big chunk of the defender's HP: a harder kick.
+    let heavy: Bool
+    let side: DuelSide
+}
+
+/// The screen-wide part of a hit (Art, 2026-12-20: "a kick from every little
+/// animation"): a white-hot flash and a shock ring where the blow lands; on a
+/// crit the world dims to a vignette rimmed in red for a beat, with a second,
+/// gold ring. All of it is shapes and gradients in code — nothing painted.
+struct DuelImpactLayer: View {
+    let impact: DuelImpact
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var origin: CGPoint = .zero
+    @State private var hit = false
+    @State private var ring = false
+    @State private var ring2 = false
+    @State private var dim = false
+
+    var body: some View {
+        GeometryReader { geo in
+            let p = CGPoint(x: impact.point.x - origin.x, y: impact.point.y - origin.y)
+            let r = min(geo.size.width, 420) * (impact.crit ? 0.5 : 0.34)
+            ZStack {
+                if impact.crit {
+                    // The world dims; the edges burn.
+                    RadialGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.78)],
+                                   center: UnitPoint(x: p.x / max(geo.size.width, 1), y: p.y / max(geo.size.height, 1)),
+                                   startRadius: r * 0.5, endRadius: geo.size.height * 0.75)
+                        .opacity(dim ? 1 : 0)
+                    Rectangle()
+                        .strokeBorder(DarkFantasyTheme.danger, lineWidth: 10)
+                        .blur(radius: 14)
+                        .opacity(dim ? 0.85 : 0)
+                }
+                // The flash at the point of the blow.
+                Circle()
+                    .fill(RadialGradient(colors: [.white, DarkFantasyTheme.goldBright.opacity(0.7), .clear],
+                                         center: .center, startRadius: 0, endRadius: r * 0.5))
+                    .frame(width: r, height: r)
+                    .scaleEffect(hit ? 1.25 : 0.4)
+                    .opacity(hit ? 0 : 1)
+                    .blendMode(.plusLighter)
+                    .position(p)
+                // The shock ring.
+                Circle()
+                    .stroke(impact.crit ? DarkFantasyTheme.goldBright : .white, lineWidth: impact.crit ? 5 : 3)
+                    .frame(width: r, height: r)
+                    .scaleEffect(ring ? (impact.crit ? 2.6 : 1.9) : 0.3)
+                    .opacity(ring ? 0 : 0.9)
+                    .position(p)
+                if impact.crit {
+                    Circle()
+                        .stroke(DarkFantasyTheme.danger, lineWidth: 3)
+                        .frame(width: r, height: r)
+                        .scaleEffect(ring2 ? 3.4 : 0.3)
+                        .opacity(ring2 ? 0 : 0.8)
+                        .position(p)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .opacity(reduceMotion ? 0 : 1)
+        .task {
+            withAnimation(.easeOut(duration: 0.22)) { hit = true }
+            withAnimation(.easeOut(duration: impact.crit ? 0.55 : 0.4)) { ring = true }
+            guard impact.crit else { return }
+            withAnimation(.easeOut(duration: 0.08)) { dim = true }
+            withAnimation(.easeOut(duration: 0.7).delay(0.1)) { ring2 = true }
+            try? await Task.sleep(for: .seconds(0.42))
+            withAnimation(.easeIn(duration: 0.35)) { dim = false }
+        }
+    }
+}
+
+/// The screen jolts with a blow: a short damped shake, harder on a heavy hit,
+/// hardest on a crit. Offsets only, so it costs nothing to draw.
+struct DuelScreenShake: ViewModifier {
+    let impact: DuelImpact?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let a: CGFloat = reduceMotion || impact == nil ? 0
+            : impact!.crit ? 11 : impact!.heavy ? 7 : 4
+        content.keyframeAnimator(initialValue: CGSize.zero, trigger: impact?.id) { view, off in
+            view.offset(off)
+        } keyframes: { _ in
+            KeyframeTrack(\.width) {
+                CubicKeyframe(a, duration: 0.035)
+                CubicKeyframe(-a * 0.8, duration: 0.05)
+                CubicKeyframe(a * 0.5, duration: 0.05)
+                CubicKeyframe(-a * 0.25, duration: 0.05)
+                CubicKeyframe(0, duration: 0.06)
+            }
+            KeyframeTrack(\.height) {
+                CubicKeyframe(-a * 0.6, duration: 0.035)
+                CubicKeyframe(a * 0.5, duration: 0.05)
+                CubicKeyframe(-a * 0.3, duration: 0.05)
+                CubicKeyframe(0, duration: 0.11)
+            }
+        }
+    }
+}

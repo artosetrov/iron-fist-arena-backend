@@ -195,6 +195,10 @@ final class DiceBattleViewModel {
     @ObservationIgnored private var markCounts: [DuelSide: Int] = [:]
     /// Bumped on a hit — that portrait shakes.
     var portraitShakes: [DuelSide: Int] = [:]
+    /// The blow that just landed, for the screen-wide impact layer (flash,
+    /// shock ring, crit freeze) and the screen shake (Art, 2026-12-20: "a kick
+    /// from every little animation").
+    var impact: DuelImpact?
     /// Portrait frames in window coordinates, published by the duel layout. Empty
     /// (boss fights, the 2D lanes) = the attack die lunges at the guard die instead.
     @ObservationIgnored var portraitFrames: [DuelSide: CGRect] = [:]
@@ -1006,6 +1010,7 @@ final class DiceBattleViewModel {
             // The blow lands: the streak of the swing is on the portrait and
             // everything holds for a moment (the hit-stop) before it bursts.
             land(Splat(side: defender, damage: dmg, crit: crit, element: element))
+            impact = DuelImpact(point: target, crit: crit, heavy: dmg >= max(8, (mine ? enemyMaxHp : playerMaxHp) / 6), side: defender)
             try? await Task.sleep(for: .seconds((crit ? MotionConstants.strikeHitStopCrit : MotionConstants.strikeHitStop) * sm))
             let log = CombatLog(
                 attackerId: mine ? attackerCharacterId : defenderCharacterId,

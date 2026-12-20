@@ -142,6 +142,12 @@ struct DiceBattleView: View {
                     }
                 }
 
+                if let impact = vm.impact {
+                    DuelImpactLayer(impact: impact)
+                        .id(impact.id)
+                        .zIndex(12)
+                }
+
                 CombatVFXOverlay(vfxManager: vm.vfxManager, speedMultiplier: 1.0)
                     .allowsHitTesting(false)
                 CombatFXImageOverlay(fxManager: vm.fxImageManager)
@@ -198,6 +204,8 @@ struct DiceBattleView: View {
                 }
             }
             .animation(.easeOut(duration: 0.2), value: vm.sheetDie)
+            // The whole screen kicks with a blow that goes through.
+            .modifier(DuelScreenShake(impact: vm.impact))
             .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
             .animation(.easeOut(duration: 0.25), value: showsKillOverlay)
         }
