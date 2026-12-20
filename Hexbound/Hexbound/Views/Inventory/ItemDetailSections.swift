@@ -481,7 +481,11 @@ extension ItemDetailSheet {
                     panelLabel("MAX HP")
                     Spacer(minLength: LayoutConstants.spaceXS)
                     if let hp = currentMaxHp {
-                        Text("\(hp) → \(hp + maxHpDelta)")
+                        // "≈": the server adds prestige and passive % HP on
+                        // top and floors once more, so the real value can
+                        // land a point off (185 → 214 shown, 215 real —
+                        // QA 2026-12-20, B43).
+                        Text("\(hp) → ≈\(hp + maxHpDelta)")
                             .font(DarkFantasyTheme.itemCardValue)
                             .foregroundStyle(DarkFantasyTheme.textPrimary)
                             .monospacedDigit()

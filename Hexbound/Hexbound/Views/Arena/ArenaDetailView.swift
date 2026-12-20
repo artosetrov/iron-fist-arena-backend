@@ -77,7 +77,8 @@ struct ArenaDetailView: View {
                                     // Arena summary strip — rating widget.
                                     arenaSummarySection(vm)
 
-                                    lowHPBanner
+                                    // lowHPBanner removed: duels start at full HP (fight-hp.ts),
+                                    // so "Critical HP! Drink a potion" sold a fix for nothing (QA 2026-12-20, B22).
 
                                     switch vm.selectedTab {
                                     case 1: revengeTab(vm)
@@ -390,7 +391,6 @@ struct ArenaDetailView: View {
                 .padding(.horizontal, LayoutConstants.screenPadding + LayoutConstants.spaceXS)
                 .padding(.top, LayoutConstants.spaceXS)
             }
-            lowHPBanner
 
             if vm.isLoadingOpponents && vm.opponents.isEmpty {
                 HStack(spacing: LayoutConstants.arenaCardGap) {
@@ -480,28 +480,10 @@ struct ArenaDetailView: View {
     /// visible here before (QA 2026-12-16).
     @ViewBuilder
     private func arenaReadiness(_ vm: ArenaViewModel) -> some View {
-        if let char = vm.character {
+        if vm.character != nil {
             HStack(spacing: LayoutConstants.spaceMS) {
-                // HP: the slim forged bar (2026-12-18)
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Text("HP")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .tracking(1)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    ForgedHPBar(current: char.currentHp, maximum: char.maxHp, style: .compact, showsNumber: false)
-                    Text("\(char.currentHp)/\(char.maxHp)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .fixedSize()
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("HP \(char.currentHp) of \(char.maxHp)")
-
-                Rectangle()
-                    .fill(DarkFantasyTheme.borderMedium.opacity(0.25))
-                    .frame(width: 1, height: 18)
-
+                // No HP bar here: a duel always starts at full HP, so the
+                // stored HP told the player something false (QA 2026-12-20, B22).
                 // Cost of the next fight
                 Group {
                     if vm.hasFreePvp {

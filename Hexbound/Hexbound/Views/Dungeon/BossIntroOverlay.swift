@@ -37,16 +37,19 @@ struct BossIntroOverlay: View {
     private static let fightAt: Double = 2.15
 
     var body: some View {
-        GeometryReader { geo in
-            let size = geo.size
-            let insets = geo.safeAreaInsets
-            TimelineView(.animation) { timeline in
-                let t = reduceMotion ? Self.length - 0.4 : timeline.date.timeIntervalSince(start)
-                let dark = darkness(at: timeline.date, t: t)
-                scene(t: t, size: size, insets: insets, dark: dark)
+        // Insets from a reader that keeps the safe area (see BossAwakeningOverlay, B49).
+        GeometryReader { safe in
+            let insets = safe.safeAreaInsets
+            GeometryReader { geo in
+                let size = geo.size
+                TimelineView(.animation) { timeline in
+                    let t = reduceMotion ? Self.length - 0.4 : timeline.date.timeIntervalSince(start)
+                    let dark = darkness(at: timeline.date, t: t)
+                    scene(t: t, size: size, insets: insets, dark: dark)
+                }
             }
+            .ignoresSafeArea()
         }
-        .ignoresSafeArea()
         .contentShape(Rectangle())
         .onTapGesture { finish() }
         .accessibilityElement(children: .ignore)

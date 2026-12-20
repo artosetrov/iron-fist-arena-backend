@@ -57,7 +57,10 @@ struct RewardCard<Header: View, Content: View, Actions: View>: View {
                             headerView(width: w)
                             content()
                                 .padding(.horizontal, w * RewardCardLayout.contentInset)
-                                .padding(.bottom, LayoutConstants.spaceLG)
+                                // Clears the fade at the bottom of the mask, so the
+                                // last row (the sealed "NEXT · STAGE N") scrolls fully
+                                // into view above the buttons (QA 2026-12-20, B49).
+                                .padding(.bottom, LayoutConstants.space2XL)
                         }
                     }
                     .scrollBounceBehavior(.basedOnSize)

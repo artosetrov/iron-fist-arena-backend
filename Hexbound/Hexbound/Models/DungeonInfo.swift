@@ -210,7 +210,7 @@ struct DungeonInfo: Identifiable {
             // now says "won't fight back" to match the new server-side passive
             // behaviour. Straw Dummy is a tutorial target, not a boss fight.
             BossInfo(id: 1, name: "Straw Dummy", level: 1, hp: 120,
-                     description: "A lifeless training target. Won't fight back — strike it as long as you want.",
+                     description: "A lifeless training target. It barely swings back — a safe place to learn the dice.",  // B36 (QA 2026-12-20): the dice duel does show its strikes
                      portraitImage: "boss-straw-dummy-portrait",
                      fullImage: "boss-straw-dummy-full",
                      loot: [

@@ -122,7 +122,9 @@ struct TabSwitcher: View {
                             // so the capsule sits over the cell — not between cells.
                             .position(
                                 x: tabWidth * CGFloat(index) + tabWidth - LayoutConstants.spaceMD,
-                                y: -LayoutConstants.space2XS
+                                // Lifted so the stud clears the label: "+122"
+                                // sat on STATUS / TALENTS (QA 2026-12-20, B28).
+                                y: -LayoutConstants.spaceSM
                             )
                             .accessibilityLabel("\(count) \(tabs[index].lowercased()) points available")
                             .accessibilityHidden(badgeStyle == .count)
@@ -137,11 +139,13 @@ struct TabSwitcher: View {
     /// Two digits and more stretch it sideways a little.
     private func pointsBadge(_ count: Int) -> some View {
         Text(badgeStyle == .points ? "+\(count)" : (count > 99 ? "99+" : "\(count)"))
-            .font(DarkFantasyTheme.body.weight(.semibold))
+            .font(DarkFantasyTheme.badge)
             .foregroundStyle(DarkFantasyTheme.badgeStudInk)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 0, y: 1)
-            .padding(.horizontal, 6)
-            .frame(minWidth: 28, minHeight: 28)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 5)
+            .frame(minWidth: 24, minHeight: 24)
             .background(Image(decorative: "fk-stud").resizable())
             .shadow(
                 color: DarkFantasyTheme.danger.opacity(badgePulse ? 0.7 : 0.15),

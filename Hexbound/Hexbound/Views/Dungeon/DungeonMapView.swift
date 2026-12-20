@@ -36,7 +36,16 @@ struct DungeonMapView: View {
                 ZStack {
                     // Main scrollable map — fills entire screen
                     // Initial scroll position centers on the next available dungeon
-                    let anchorX = nextDungeon?.relativeX ?? 0
+                    // Land the next dungeon ~40 % from the left, clear of the hub's
+                    // right-hand button column that hid its name plate
+                    // (QA 2026-12-20, B33). The anchor puts content point x at
+                    // viewport point x, so solve for the offset instead.
+                    let viewWidth = outerGeo.size.width
+                    let anchorX: CGFloat = {
+                        guard let rel = nextDungeon?.relativeX, terrainWidth > viewWidth else { return 0 }
+                        let a = (rel * terrainWidth - 0.4 * viewWidth) / (terrainWidth - viewWidth)
+                        return min(1, max(0, a))
+                    }()
                     ScrollView(.horizontal, showsIndicators: false) {
                         ZStack(alignment: .topLeading) {
                             // Layer 0: Dark background
@@ -59,8 +68,12 @@ struct DungeonMapView: View {
                                     isCompleted: isDungeonCompleted(building.id),
                                     isNext: building.id == nextId,
                                     requiredLevel: building.minLevel,
+                                    lockCaption: lockCaption(building, in: buildings),
                                     onTap: { tapped in
                                         navigateToDungeon(tapped)
+                                    },
+                                    onLockedTap: { tapped in
+                                        appState.showToast(lockMessage(tapped, in: buildings), type: .info)
                                     }
                                 )
                                 .id(building.id)
@@ -142,6 +155,29 @@ struct DungeonMapView: View {
         // All others: locked until previous dungeon is completed
         let prev = sorted[idx - 1]
         return !isDungeonCompleted(prev.id)
+    }
+
+    /// What actually keeps a dungeon shut. The first one is gated by level;
+    /// every other one by clearing the one before it — the pill said "LV 35"
+    /// to a level-50 hero who still couldn't enter (QA 2026-12-20, B32).
+    private func previousDungeon(_ building: DungeonMapBuilding, in buildings: [DungeonMapBuilding]) -> DungeonMapBuilding? {
+        let sorted = buildings.sorted { $0.sortOrder < $1.sortOrder }
+        guard let idx = sorted.firstIndex(where: { $0.id == building.id }), idx > 0 else { return nil }
+        return sorted[idx - 1]
+    }
+
+    private func lockCaption(_ building: DungeonMapBuilding, in buildings: [DungeonMapBuilding]) -> String? {
+        if let prev = previousDungeon(building, in: buildings), !isDungeonCompleted(prev.id) {
+            return "CLEAR \(prev.label)"
+        }
+        return nil
+    }
+
+    private func lockMessage(_ building: DungeonMapBuilding, in buildings: [DungeonMapBuilding]) -> String {
+        if let prev = previousDungeon(building, in: buildings), !isDungeonCompleted(prev.id) {
+            return "Clear \(prev.label) to unseal \(building.label)"
+        }
+        return "\(building.label) opens at level \(building.minLevel)"
     }
 
     private func isDungeonCompleted(_ dungeonId: String) -> Bool {
