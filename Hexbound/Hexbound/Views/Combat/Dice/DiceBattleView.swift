@@ -515,21 +515,27 @@ struct DiceBattleView: View {
     }
 
     /// ROUND · FATIGUE · the phase, in a row when they fit beside their portrait, else stacked.
+    /// When the row does not fit, YOUR THROW drops before the ribbons stack:
+    /// the FLICK ribbon at your dice already says it, and a stack ran down onto
+    /// the mat over the rival's resting dice (QA 2026-12-21, B10 in the Descent).
     private var duelRoundRibbons: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: LayoutConstants.spaceSM) { roundRibbonList }
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) { roundRibbonList }
+            HStack(spacing: LayoutConstants.spaceSM) { roundRibbonList(phase: true) }
+            if vm.awaitingThrow {
+                HStack(spacing: LayoutConstants.spaceSM) { roundRibbonList(phase: false) }
+            }
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) { roundRibbonList(phase: true) }
         }
         .allowsHitTesting(false)
     }
 
     @ViewBuilder
-    private var roundRibbonList: some View {
+    private func roundRibbonList(phase: Bool) -> some View {
         DiceForgedRibbon(text: "ROUND \(min(vm.round, vm.maxRounds))", textColor: DarkFantasyTheme.gold)
         if let fatigue = vm.fatigueLabel {
             DiceForgedRibbon(text: "FATIGUE \(fatigue)", textColor: DarkFantasyTheme.danger)
         }
-        if !phaseLabel.isEmpty {
+        if phase, !phaseLabel.isEmpty {
             DiceForgedRibbon(text: phaseLabel)
         }
     }
