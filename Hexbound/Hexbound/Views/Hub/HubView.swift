@@ -604,6 +604,13 @@ struct HubView: View {
         let (readySlots, idleSlots) = Self.mineSlotCounts(from: mineCache)
         let hasUnclaimedRewards = appState.cachedTypedQuests?.contains(where: \.canClaim) ?? false
 
+        // One guide at a time: while the Gate of Trials is open it leads (the
+        // Hub's skull quest marker too). The Dungeon Guide popped up over the
+        // armor trial (QA 2026-12-21, B64).
+        if TutorialManager.shared.shouldShowFTUE {
+            hubHint = nil
+            return
+        }
         hubHint = ContextualHintProvider.hubHint(
             character: char,
             totalPvpFights: totalPvpFights,

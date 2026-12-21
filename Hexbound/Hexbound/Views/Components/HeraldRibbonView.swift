@@ -70,6 +70,10 @@ struct HeraldRibbonView: View {
                 glint = 1.2
             }
         }
+        // A ribbon with nothing to do lets taps through: it lies over a
+        // screen's tabs (Hero: HERO / STATUS) and ate the tap meant for them
+        // (QA 2026-12-21, B56). It still leaves on its own timer.
+        .allowsHitTesting(toast.actionLabel != nil && toast.action != nil)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(toast.subtitle.isEmpty ? toast.title : "\(toast.title): \(toast.subtitle)")
         .accessibilityAddTraits(.updatesFrequently)
