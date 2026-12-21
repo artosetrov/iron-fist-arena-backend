@@ -1,15 +1,21 @@
 import SwiftUI
 
+/// Settings, forged (2026-12-21, Art: "make the settings custom, in the game's
+/// style"). A dim hall behind; each section an iron panel with a painted icon
+/// and an inked title over a forged rail; rows on iron icon plates; volumes on
+/// forged bars with a stud knob; confirmations in the game's own modal, not
+/// system alerts.
 struct SettingsDetailView: View {
     @Environment(AppState.self) private var appState
     @State private var vm: SettingsViewModel?
     @State private var showLogoutConfirm = false
     @State private var showDeleteConfirm = false
     @State private var deleteConfirmText = ""
+    @FocusState private var deleteFieldFocused: Bool
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            backdrop
 
             if let vm {
                 ScrollView {
@@ -36,9 +42,15 @@ struct SettingsDetailView: View {
                     .padding(.horizontal, LayoutConstants.screenPadding)
                     .padding(.vertical, LayoutConstants.spaceMD)
                 }
+                .scrollIndicators(.hidden)
                 .transaction { $0.animation = nil }
             }
+
+            if showLogoutConfirm, let vm { logoutModal(vm: vm) }
+            if showDeleteConfirm, let vm { deleteModal(vm: vm) }
         }
+        .animation(.easeOut(duration: MotionConstants.fast), value: showLogoutConfirm)
+        .animation(.easeOut(duration: MotionConstants.fast), value: showDeleteConfirm)
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
@@ -47,9 +59,11 @@ struct SettingsDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("SETTINGS")
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                Text("Settings")
+                    .font(DarkFantasyTheme.gateTitle)
+                    .foregroundStyle(DarkFantasyTheme.gateTitleGold)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                    .accessibilityAddTraits(.isHeader)
             }
         }
         .onAppear {
@@ -57,93 +71,66 @@ struct SettingsDetailView: View {
         }
     }
 
+    /// A dim hall: the guild hall painted, under a heavy veil and a vignette,
+    /// so the panels carry the light.
+    private var backdrop: some View {
+        ZStack {
+            DarkFantasyTheme.bgAbyss
+            Image("bg-guild-hall")
+                .resizable()
+                .scaledToFill()
+                .opacity(0.35)
+            RadialGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.9)],
+                           center: .center, startRadius: 120, endRadius: 560)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+
+    // MARK: - Heroes
+
+    @ViewBuilder
+    private func heroesSection(vm: SettingsViewModel) -> some View {
+        forgedSection("Heroes", icon: "icon-switch-char") {
+            if appState.userCharacters.count > 1 {
+                SettingsLinkRow(icon: "icon-switch-char", title: "Switch Hero",
+                                value: appState.currentCharacter?.characterName) {
+                    HapticManager.medium()
+                    appState.switchToCharacterSelect()
+                }
+                .accessibilityLabel("Switch to a different hero")
+            }
+            if appState.userCharacters.count < 5 {
+                if appState.userCharacters.count > 1 { EtchedGroove() }
+                SettingsLinkRow(icon: "icon-fights", title: "Create New Hero",
+                                value: "\(appState.userCharacters.count)/5") {
+                    HapticManager.medium()
+                    appState.switchToCharacterSelect()
+                }
+                .accessibilityLabel("Create a new hero, \(appState.userCharacters.count) of 5 slots used")
+            }
+        }
+    }
+
     // MARK: - Audio
 
     @ViewBuilder
     private func audioSection(vm: SettingsViewModel) -> some View {
-        settingsCard {
-            sectionHeader("Audio")
-
-            toggleRow("Sound Effects", isOn: Binding(
-                get: { vm.soundEnabled },
-                set: { vm.soundEnabled = $0 }
-            ))
-
-            toggleRow("Music", isOn: Binding(
-                get: { vm.musicEnabled },
-                set: { vm.musicEnabled = $0 }
-            ))
-
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("Music Volume")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Slider(
-                        value: Binding(
-                            get: { vm.bgmVolume },
-                            set: { vm.bgmVolume = $0 }
-                        ),
-                        in: 0...100
-                    )
-                    .tint(DarkFantasyTheme.gold)
-
-                    Text("\(Int(vm.bgmVolume))%")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .frame(width: 40)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("SFX Volume")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Slider(
-                        value: Binding(
-                            get: { vm.sfxVolume },
-                            set: { vm.sfxVolume = $0 }
-                        ),
-                        in: 0...100
-                    )
-                    .tint(DarkFantasyTheme.gold)
-
-                    Text("\(Int(vm.sfxVolume))%")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .frame(width: 40)
-                }
-            }
-
-            toggleRow("NPC Voices", isOn: Binding(
-                get: { vm.npcVoiceEnabled },
-                set: { vm.npcVoiceEnabled = $0 }
-            ))
-
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("Voice Volume")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Slider(
-                        value: Binding(
-                            get: { vm.voiceVolume },
-                            set: { vm.voiceVolume = $0 }
-                        ),
-                        in: 0...100
-                    )
-                    .tint(DarkFantasyTheme.gold)
-
-                    Text("\(Int(vm.voiceVolume))%")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .frame(width: 40)
-                }
-            }
+        forgedSection("Audio", icon: "hud-sound-on") {
+            SettingsToggleRow(icon: "hud-sound-on", title: "Sound Effects",
+                              isOn: Binding(get: { vm.soundEnabled }, set: { vm.soundEnabled = $0 }))
+            ForgedSlider(title: "SFX Volume", value: Binding(get: { vm.sfxVolume }, set: { vm.sfxVolume = $0 }))
+                .disabled(!vm.soundEnabled)
+            EtchedGroove()
+            SettingsToggleRow(icon: "hud-quest-keeper", title: "Music",
+                              isOn: Binding(get: { vm.musicEnabled }, set: { vm.musicEnabled = $0 }))
+            ForgedSlider(title: "Music Volume", value: Binding(get: { vm.bgmVolume }, set: { vm.bgmVolume = $0 }))
+                .disabled(!vm.musicEnabled)
+            EtchedGroove()
+            SettingsToggleRow(icon: "icon-tavern", title: "NPC Voices",
+                              isOn: Binding(get: { vm.npcVoiceEnabled }, set: { vm.npcVoiceEnabled = $0 }))
+            ForgedSlider(title: "Voice Volume", value: Binding(get: { vm.voiceVolume }, set: { vm.voiceVolume = $0 }))
+                .disabled(!vm.npcVoiceEnabled)
         }
     }
 
@@ -151,88 +138,16 @@ struct SettingsDetailView: View {
 
     @ViewBuilder
     private func notificationsSection(vm: SettingsViewModel) -> some View {
-        settingsCard {
-            sectionHeader("Notifications")
-
-            toggleRow("Push Notifications", isOn: Binding(
-                get: { vm.pushNotifications },
-                set: { vm.pushNotifications = $0 }
-            ))
-        }
-    }
-
-    // MARK: - Account
-
-    // MARK: - Heroes
-
-    @ViewBuilder
-    private func heroesSection(vm: SettingsViewModel) -> some View {
-        settingsCard {
-            sectionHeader("Heroes")
-
-            // Switch Hero
-            if appState.userCharacters.count > 1 {
-                Button {
-                    HapticManager.medium()
-                    SFXManager.shared.play(.uiTap)
-                    appState.switchToCharacterSelect()
-                } label: {
-                    HStack {
-                        Image(systemName: "arrow.left.arrow.right")
-                            .foregroundStyle(DarkFantasyTheme.gold)
-                        Text("Switch Hero")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        Spacer()
-                        if let name = appState.currentCharacter?.characterName {
-                            Text(name)
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        }
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    }
-                    .frame(height: LayoutConstants.buttonHeightMD)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.scalePress(0.97))
-                .accessibilityLabel("Switch to a different hero")
-            }
-
-            // Create New Hero
-            if appState.userCharacters.count < 5 {
-                Button {
-                    HapticManager.medium()
-                    SFXManager.shared.play(.uiTap)
-                    // Go to character selection which has the create button
-                    appState.switchToCharacterSelect()
-                } label: {
-                    HStack {
-                        Image(systemName: "plus.circle")
-                            .foregroundStyle(DarkFantasyTheme.gold)
-                        Text("Create New Hero")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        Spacer()
-                        Text("\(appState.userCharacters.count)/5")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    }
-                    .frame(height: LayoutConstants.buttonHeightMD)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.scalePress(0.97))
-                .accessibilityLabel("Create a new hero, \(appState.userCharacters.count) of 5 slots used")
-            }
+        forgedSection("Notifications", icon: "hud-inbox") {
+            SettingsToggleRow(icon: "hud-inbox", title: "Push Notifications",
+                              isOn: Binding(get: { vm.pushNotifications }, set: { vm.pushNotifications = $0 }))
         }
     }
 
     // MARK: - Referral
 
     private var referralSection: some View {
-        settingsCard {
+        forgedSection(nil, icon: nil) {
             ReferralSectionView()
         }
     }
@@ -241,238 +156,335 @@ struct SettingsDetailView: View {
 
     @ViewBuilder
     private func accountSection(vm: SettingsViewModel) -> some View {
-        settingsCard {
-            sectionHeader("Account")
-
-            // Link Account (guest → full account)
-            if appState.isGuest {
+        forgedSection("Account", icon: "icon-padlock") {
+            VStack(spacing: LayoutConstants.spaceSM) {
+                if appState.isGuest {
+                    Button { vm.linkAccount() } label: { Text("Link Account") }
+                        .buttonStyle(.primary)
+                }
                 Button {
-                    vm.linkAccount()
-                } label: {
-                    Text("Link Account")
-                }
-                .buttonStyle(.neutral)
-            }
-
-            // Logout — with confirmation
-            Button {
-                showLogoutConfirm = true
-            } label: {
-                Text("Logout")
-            }
-            .buttonStyle(.dangerOutline)
-            .alert("Logout", isPresented: $showLogoutConfirm) {
-                Button("Cancel", role: .cancel) {}
-                Button("Logout", role: .destructive) { vm.logout() }
-            } message: {
-                Text("Are you sure you want to log out?")
-            }
-
-            // Delete Account — App Store requirement
-            Button {
-                showDeleteConfirm = true
-            } label: {
-                Text("Delete Account")
-            }
-            .buttonStyle(.ghost)
-            .alert("Delete Account", isPresented: $showDeleteConfirm) {
-                TextField("Type DELETE to confirm", text: $deleteConfirmText)
-                Button("Cancel", role: .cancel) { deleteConfirmText = "" }
-                Button("Delete Forever", role: .destructive) {
-                    if deleteConfirmText == "DELETE" {
-                        Task { await vm.deleteAccount() }
-                    }
-                    deleteConfirmText = ""
-                }
-            } message: {
-                Text("This will permanently delete your account and all game data. This action cannot be undone. Type DELETE to confirm.")
+                    SFXManager.shared.play(.uiOpen)
+                    showLogoutConfirm = true
+                } label: { Text("Logout") }
+                    .buttonStyle(.dangerOutline)
+                Button {
+                    SFXManager.shared.play(.uiOpen)
+                    showDeleteConfirm = true
+                } label: { Text("Delete Account") }
+                    .buttonStyle(.ghost)
             }
         }
+    }
+
+    private func logoutModal(vm: SettingsViewModel) -> some View {
+        GameModal(accent: DarkFantasyTheme.danger, dismissOnBackdropTap: true,
+                  onDismiss: { showLogoutConfirm = false }) {
+            VStack(spacing: LayoutConstants.spaceMD) {
+                Text("Leave the realm?")
+                    .font(DarkFantasyTheme.gateTitle)
+                    .foregroundStyle(DarkFantasyTheme.gateTitleGold)
+                    .multilineTextAlignment(.center)
+                Text("You will need to sign in again to return to your heroes.")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .multilineTextAlignment(.center)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Button {
+                        SFXManager.shared.play(.uiCancel)
+                        showLogoutConfirm = false
+                    } label: { Text("Stay") }
+                        .buttonStyle(.neutral)
+                    Button {
+                        showLogoutConfirm = false
+                        vm.logout()
+                    } label: { Text("Logout") }
+                        .buttonStyle(.dangerOutline)
+                }
+            }
+        }
+        .zIndex(ZLayer.modal)
+    }
+
+    private func deleteModal(vm: SettingsViewModel) -> some View {
+        let armed = deleteConfirmText.trimmingCharacters(in: .whitespaces).uppercased() == "DELETE"
+        return GameModal(accent: DarkFantasyTheme.danger, dismissOnBackdropTap: false, dismissOnSwipeDown: false,
+                         onDismiss: closeDelete) {
+            VStack(spacing: LayoutConstants.spaceMD) {
+                Text("Delete account")
+                    .font(DarkFantasyTheme.gateTitle)
+                    .foregroundStyle(DarkFantasyTheme.danger)
+                    .multilineTextAlignment(.center)
+                Text("Every hero, item and coin is destroyed forever. This cannot be undone.")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .multilineTextAlignment(.center)
+                TextField("", text: $deleteConfirmText,
+                          prompt: Text("Type DELETE").foregroundStyle(DarkFantasyTheme.textTertiary))
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .multilineTextAlignment(.center)
+                    .focused($deleteFieldFocused)
+                    .forgedInput(focused: deleteFieldFocused)
+                    .accessibilityLabel("Type DELETE to confirm")
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    Button {
+                        let go = armed
+                        closeDelete()
+                        if go { Task { await vm.deleteAccount() } }
+                    } label: { Text("Delete Forever") }
+                        .buttonStyle(.danger)
+                        .disabled(!armed)
+                        .opacity(armed ? 1 : 0.45)
+                    Button {
+                        SFXManager.shared.play(.uiCancel)
+                        closeDelete()
+                    } label: { Text("Keep my account") }
+                        .buttonStyle(.neutral)
+                }
+            }
+        }
+        .zIndex(ZLayer.modal)
+    }
+
+    private func closeDelete() {
+        deleteFieldFocused = false
+        deleteConfirmText = ""
+        showDeleteConfirm = false
     }
 
     // MARK: - Dev Tools (admin-only, gated by appState.isAdmin)
 
     private var devToolsSection: some View {
-        settingsCard {
-            sectionHeader("Developer Tools")
-
-            Button {
+        forgedSection("Developer Tools", icon: "icon-dev-panel") {
+            SettingsLinkRow(icon: "icon-design-system", title: "Screen Catalog") {
                 appState.mainPath.append(AppRoute.screenCatalog)
-            } label: {
-                HStack {
-                    Image(systemName: "rectangle.stack.fill")
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                    Text("Screen Catalog")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-                .frame(height: LayoutConstants.buttonHeightMD)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.scalePress(0.97))
-
-            Button {
+            EtchedGroove()
+            SettingsLinkRow(icon: "icon-map", title: "Hub Map Editor") {
                 appState.mainPath.append(AppRoute.hubEditor)
-            } label: {
-                HStack {
-                    GameGlyph("map.fill")
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                    Text("Hub Map Editor")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-                .frame(height: LayoutConstants.buttonHeightMD)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.scalePress(0.97))
-
-            Button {
+            EtchedGroove()
+            SettingsLinkRow(icon: "icon-dungeons", title: "Dungeon Map Editor") {
                 appState.mainPath.append(AppRoute.dungeonMapEditor)
-            } label: {
-                HStack {
-                    GameGlyph("map.fill")
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                    Text("Dungeon Map Editor")
-                        .font(DarkFantasyTheme.body)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-                .frame(height: LayoutConstants.buttonHeightMD)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.scalePress(0.97))
         }
     }
-
-    // MARK: - Version
 
     // MARK: - Legal
 
     private var legalSection: some View {
-        settingsCard {
-            sectionHeader("Legal")
-
-            Button {
-                if let url = URL(string: AppConstants.privacyURL) {
-                    UIApplication.shared.open(url)
-                }
-            } label: {
-                HStack {
-                    Image(systemName: "hand.raised.fill")
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                    Text("Privacy Policy")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Spacer()
-                    Image(systemName: "arrow.up.right.square")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-                .frame(height: LayoutConstants.buttonHeightMD)
-                .contentShape(Rectangle())
+        forgedSection("Legal", icon: "icon-protection-scroll") {
+            SettingsLinkRow(icon: "icon-shield", title: "Privacy Policy", external: true) {
+                open(AppConstants.privacyURL)
             }
-            .buttonStyle(.scalePress(0.97))
             .accessibilityLabel("Open privacy policy")
-
-            Button {
-                if let url = URL(string: AppConstants.termsURL) {
-                    UIApplication.shared.open(url)
-                }
-            } label: {
-                HStack {
-                    Image(systemName: "doc.text.fill")
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                    Text("Terms of Service")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Spacer()
-                    Image(systemName: "arrow.up.right.square")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-                .frame(height: LayoutConstants.buttonHeightMD)
-                .contentShape(Rectangle())
+            EtchedGroove()
+            SettingsLinkRow(icon: "icon-protection-scroll", title: "Terms of Service", external: true) {
+                open(AppConstants.termsURL)
             }
-            .buttonStyle(.scalePress(0.97))
             .accessibilityLabel("Open terms of service")
-
+            EtchedGroove()
             // App Store review requires a reachable support contact inside the app.
-            Button {
-                if let url = URL(string: AppConstants.supportURL) {
-                    UIApplication.shared.open(url)
-                }
-            } label: {
-                HStack {
-                    Image(systemName: "questionmark.circle.fill")
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                    Text("Help & Support")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Spacer()
-                    Image(systemName: "arrow.up.right.square")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-                .frame(height: LayoutConstants.buttonHeightMD)
-                .contentShape(Rectangle())
+            SettingsLinkRow(icon: "hud-quest-keeper", title: "Help & Support", external: true) {
+                open(AppConstants.supportURL)
             }
-            .buttonStyle(.scalePress(0.97))
             .accessibilityLabel("Open help and support")
         }
     }
 
+    private func open(_ link: String) {
+        if let url = URL(string: link) { UIApplication.shared.open(url) }
+    }
+
     private var versionLabel: some View {
-        Text("Hexbound v\(AppConstants.appVersion) (\(AppConstants.buildNumber))")
-            .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.textTertiary)
+        ForgedTag(text: "Hexbound v\(AppConstants.appVersion) (\(AppConstants.buildNumber))",
+                  ink: DarkFantasyTheme.textTertiary)
             .frame(maxWidth: .infinity)
             .padding(.top, LayoutConstants.spaceSM)
     }
 
-    // MARK: - Helpers
+    // MARK: - Section
 
+    /// An iron panel: painted icon and inked title over a forged rail, then the rows.
     @ViewBuilder
-    private func settingsCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    private func forgedSection<Content: View>(_ title: String?, icon: String?,
+                                              @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            if let title {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    if let icon {
+                        Image(decorative: icon)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .frame(width: 26, height: 26)
+                    }
+                    Text(title)
+                        .font(DarkFantasyTheme.gateTitle.weight(.regular))
+                        .foregroundStyle(DarkFantasyTheme.gateTitleGold)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                ForgedDivider(showsBoss: false, railHeight: 6)
+                    .padding(.bottom, LayoutConstants.space2XS)
+            }
             content()
         }
-        .padding(LayoutConstants.cardPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-        .cornerBrackets(color: DarkFantasyTheme.borderMedium.opacity(0.2), length: 12, thickness: 1.5)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .padding(.vertical, LayoutConstants.spaceMD + LayoutConstants.space2XS)
+        .forgedPanel()
     }
+}
 
-    @ViewBuilder
-    private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(DarkFantasyTheme.cardTitle)
-            .foregroundStyle(DarkFantasyTheme.gold)
+// MARK: - Rows
+
+/// A painted icon on an iron plate.
+private struct SettingsIcon: View {
+    let asset: String
+    var body: some View {
+        ForgedIconPlate(kind: .iron)
+            .frame(width: 38, height: 38)
+            .overlay {
+                Image(decorative: asset)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
+            }
     }
+}
 
-    @ViewBuilder
-    private func toggleRow(_ label: String, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
-            Text(label)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
+/// A row that goes somewhere: icon, title, an optional value on an iron tab,
+/// and a gold chevron (or the outward arrow for a web page).
+private struct SettingsLinkRow: View {
+    let icon: String
+    let title: String
+    var value: String? = nil
+    var external = false
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            SFXManager.shared.play(.uiTap)
+            action()
+        } label: {
+            HStack(spacing: LayoutConstants.spaceMS) {
+                SettingsIcon(asset: icon)
+                Text(title)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: LayoutConstants.spaceXS)
+                if let value {
+                    ForgedTag(text: value, ink: DarkFantasyTheme.goldBright, height: 24)
+                }
+                Image(systemName: external ? "arrow.up.right" : "chevron.right")
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundStyle(DarkFantasyTheme.gold)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: LayoutConstants.buttonHeightMD)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.scalePress(0.97))
+    }
+}
+
+/// An icon, a title and the forged switch.
+private struct SettingsToggleRow: View {
+    let icon: String
+    let title: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            HStack(spacing: LayoutConstants.spaceMS) {
+                SettingsIcon(asset: icon)
+                    .opacity(isOn ? 1 : 0.55)
+                Text(title)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
         }
         .toggleStyle(.forged)
-        .tint(DarkFantasyTheme.gold)
-        .accessibilityLabel(label)
-        .accessibilityValue(isOn.wrappedValue ? "enabled" : "disabled")
-        .accessibilityAddTraits(.isToggle)
+        .accessibilityLabel(title)
+    }
+}
+
+/// A volume on a forged bar with the round stud as its knob. Drag anywhere on
+/// the bar; a tick every 10%. VoiceOver adjusts it in steps of 10.
+struct ForgedSlider: View {
+    let title: String
+    /// 0…100.
+    @Binding var value: Double
+
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var dragging = false
+
+    private let barHeight: CGFloat = 18
+    private let knob: CGFloat = 30
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+            HStack {
+                Text(title)
+                    .font(DarkFantasyTheme.caption.weight(.semibold))
+                    .tracking(1)
+                    .textCase(.uppercase)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                Spacer()
+                Text("\(Int(value.rounded()))%")
+                    .font(DarkFantasyTheme.itemSlotTab)
+                    .monospacedDigit()
+                    .foregroundStyle(dragging ? DarkFantasyTheme.goldBright : DarkFantasyTheme.gold)
+            }
+            GeometryReader { geo in
+                let track = max(geo.size.width - knob, 1)
+                let f = CGFloat(max(0, min(100, value)) / 100)
+                ZStack(alignment: .leading) {
+                    ForgedProgressBar(fraction: Double(f), height: barHeight)
+                        .padding(.horizontal, knob / 2 - 4)
+                        .frame(maxHeight: .infinity)
+                    ForgedIconPlate(kind: .round, state: dragging ? .pressed : .normal)
+                        .frame(width: knob, height: knob)
+                        .shadow(color: dragging ? DarkFantasyTheme.goldGlow : DarkFantasyTheme.bgAbyss.opacity(0.7),
+                                radius: dragging ? 8 : 2, y: dragging ? 0 : 1)
+                        .offset(x: f * track)
+                }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { g in
+                            if !dragging { dragging = true; HapticManager.light() }
+                            let new = Double(max(0, min(1, (g.location.x - knob / 2) / track))) * 100
+                            if Int(new / 10) != Int(value / 10) { HapticManager.selection() }
+                            value = new
+                        }
+                        .onEnded { _ in
+                            dragging = false
+                            SFXManager.shared.play(.uiToggle)
+                        }
+                )
+            }
+            .frame(height: knob + 6)
+        }
+        .opacity(isEnabled ? 1 : 0.4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue("\(Int(value.rounded())) percent")
+        .accessibilityAdjustableAction { dir in
+            switch dir {
+            case .increment: value = min(100, value + 10)
+            case .decrement: value = max(0, value - 10)
+            @unknown default: break
+            }
+        }
     }
 }
