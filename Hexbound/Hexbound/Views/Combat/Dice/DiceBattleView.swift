@@ -225,10 +225,20 @@ struct DiceBattleView: View {
             + 5 * LayoutConstants.spaceSM + LayoutConstants.spaceXS
     }
 
-    /// The zone at the top of the duel: their portrait, or the column beside a
-    /// boss when that runs taller.
+    /// Beside a rival's portrait: HP bar, Focus pips and the round ribbons, which
+    /// stack (ROUND over YOUR THROW) when they don't fit in a row. That column ran
+    /// past the portrait onto the mat and hid the rival's dice under the ribbons
+    /// (QA 2026-12-21, B10). The mat starts `portraitOverlap` above the zone's foot
+    /// (only the portrait is meant to reach over it), so the column claims that too.
+    private static var rivalColumnHeight: CGFloat {
+        ForgedHPBarStyle.foe.railBox + 14 + 2 * 30
+            + 5 * LayoutConstants.spaceSM + LayoutConstants.spaceXS + portraitOverlap
+    }
+
+    /// The zone at the top of the duel: their portrait, or the column beside it
+    /// when that runs taller.
     private func topZone(tall: CGFloat) -> CGFloat {
-        boss != nil ? max(tall, Self.bossColumnHeight) : tall
+        max(tall, boss != nil ? Self.bossColumnHeight : Self.rivalColumnHeight)
     }
 
     /// Portrait edge for the duel: what the screen-wide mat and the controls under
@@ -238,7 +248,7 @@ struct DiceBattleView: View {
     private func duelPortraitSize(_ size: CGSize) -> CGFloat {
         let mat = (size.width + 4) * Self.duelMatAspect
         let free = size.height - mat - 2 * LayoutConstants.spaceSM - Self.controlsBlock + 2 * Self.portraitOverlap
-        let top: CGFloat = boss != nil ? Self.bossColumnHeight : 0
+        let top: CGFloat = boss != nil ? Self.bossColumnHeight : Self.rivalColumnHeight
         let bottom = Self.sideColumnHeight
         let height: CGFloat
         if free / 2 >= max(top, bottom) {

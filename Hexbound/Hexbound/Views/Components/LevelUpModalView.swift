@@ -113,6 +113,9 @@ struct LevelUpModalView: View {
                 .allowsHitTesting(false)
             }
         }
+        // VoiceOver stays on the ceremony: the victory card underneath kept its
+        // own CONTINUE in the tree, two CONTINUEs at once (QA 2026-12-20, B23).
+        .accessibilityAddTraits(.isModal)
         .onAppear(perform: startCeremony)
         .onDisappear {
             resetState()
