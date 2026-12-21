@@ -8,6 +8,8 @@ import SwiftUI
 /// (a merchant's wares, relic picks, a small phone).
 struct DescentPanel<Content: View, Footer: View>: View {
     let maxHeight: CGFloat
+    /// The scene fades into it from above: no hairline on the top edge.
+    var seamless: Bool = false
     @ViewBuilder let content: () -> Content
     @ViewBuilder let footer: () -> Footer
     @State private var contentHeight: CGFloat = 220
@@ -58,7 +60,9 @@ struct DescentPanel<Content: View, Footer: View>: View {
         .onPreferenceChange(DescentPanelFooterHeightKey.self) { footerHeight = $0 }
         .background(DarkFantasyTheme.bgPrimary)
         .overlay(alignment: .top) {
-            Rectangle().fill(DarkFantasyTheme.borderSubtle).frame(height: 1)
+            if !seamless {
+                Rectangle().fill(DarkFantasyTheme.borderSubtle).frame(height: 1)
+            }
         }
     }
 }

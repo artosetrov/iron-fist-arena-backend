@@ -29,13 +29,8 @@ struct DescentHUD: View {
                     .padding(.bottom, LayoutConstants.spaceSM)
             }
         }
-        .background(
-            LinearGradient(colors: [DarkFantasyTheme.bgDungeonDeep, DarkFantasyTheme.bgAbyss], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .top)
-        )
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(DarkFantasyTheme.borderSubtle).frame(height: 1)
-        }
+        // No bar of its own: the room runs up under the HUD, darkened from
+        // the top by the run screen (2026-12-21).
     }
 
     // MARK: Way-finding

@@ -447,19 +447,19 @@ private struct DescentRunView: View {
             }
     }
 
+    /// Where the scene's visible part ends (the panel's top), in the run's space.
+    @State private var sceneBottom: CGFloat = 0
+    private static let sceneFade: CGFloat = 72
+
     private var runScreen: some View {
         GeometryReader { geo in
-            VStack(spacing: 0) {
-                DescentHUD(
-                    snapshot: snapshot,
-                    canDrink: vm.canDrink,
-                    onMap: { vm.showMap = true; SFXManager.shared.play(.scrollUnfurl) },
-                    onBag: { vm.showBag = true; SFXManager.shared.play(.uiOpen) },
-                    onDrink: { vm.perform(.drink) }
-                )
-
+            ZStack(alignment: .top) {
+                // The room runs edge to edge — up under the HUD and down past
+                // the panel's top, where it fades into it — instead of a boxed
+                // picture between two bars (Art, 2026-12-21).
                 ZStack {
                     stage
+                    DescentAmbientDust(isActive: isActive)
                     DescentFloatersLayer(floaters: vm.floaters)
                     DescentCoinRain(token: vm.coinRainToken, count: vm.coinRainCount)
                     DescentFlashLayer(hurtToken: vm.hurtFlashToken, critToken: vm.critFlashToken)
@@ -467,22 +467,57 @@ private struct DescentRunView: View {
                         DescentBanner(text: banner)
                     }
                 }
-                // The scene takes what the HUD and the panel leave, never more: nothing
-                // on it (a stamp and its dark pool) may push the buttons off the screen.
-                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                .frame(width: geo.size.width, height: max(0, sceneBottom + geo.safeAreaInsets.top + Self.sceneFade))
+                .overlay(alignment: .top) {
+                    // The HUD reads over the painting.
+                    LinearGradient(
+                        colors: [DarkFantasyTheme.bgAbyss.opacity(0.9), DarkFantasyTheme.bgAbyss.opacity(0)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                    .frame(height: geo.safeAreaInsets.top + 110)
+                    .allowsHitTesting(false)
+                }
+                .overlay(alignment: .bottom) {
+                    LinearGradient(
+                        colors: [DarkFantasyTheme.bgPrimary.opacity(0), DarkFantasyTheme.bgPrimary.opacity(0.85), DarkFantasyTheme.bgPrimary],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                    .frame(height: Self.sceneFade * 1.6)
+                    .allowsHitTesting(false)
+                }
                 .clipped()
                 .descentShake(vm.shakeToken)
+                .ignoresSafeArea(edges: .top)
 
-                // Up to 58% of the screen: on a small phone a fork's two cards or the
-                // spoils fit above their button; taller (a merchant, relic picks), the
-                // panel scrolls and the buttons stay put.
-                DescentPanel(maxHeight: geo.size.height * 0.58) {
-                    DescentRunPanel(vm: vm, snapshot: snapshot)
-                } footer: {
-                    DescentRunActions(vm: vm, snapshot: snapshot, onLeave: onLeave)
+                VStack(spacing: 0) {
+                    DescentHUD(
+                        snapshot: snapshot,
+                        canDrink: vm.canDrink,
+                        onMap: { vm.showMap = true; SFXManager.shared.play(.scrollUnfurl) },
+                        onBag: { vm.showBag = true; SFXManager.shared.play(.uiOpen) },
+                        onDrink: { vm.perform(.drink) }
+                    )
+
+                    // The scene's window: nothing on it may push the buttons off.
+                    Color.clear
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("descentRun")).maxY } action: {
+                            sceneBottom = $0
+                        }
+                        .allowsHitTesting(false)
+
+                    // Up to 58% of the screen: on a small phone a fork's two cards or the
+                    // spoils fit above their button; taller (a merchant, relic picks), the
+                    // panel scrolls and the buttons stay put.
+                    DescentPanel(maxHeight: geo.size.height * 0.58, seamless: true) {
+                        DescentRunPanel(vm: vm, snapshot: snapshot)
+                    } footer: {
+                        DescentRunActions(vm: vm, snapshot: snapshot, onLeave: onLeave)
+                    }
+                    .background(DarkFantasyTheme.bgPrimary.ignoresSafeArea(edges: .bottom))
                 }
-                .background(DarkFantasyTheme.bgPrimary.ignoresSafeArea(edges: .bottom))
             }
+            .coordinateSpace(.named("descentRun"))
         }
         .overlay {
             if vm.showMap {
