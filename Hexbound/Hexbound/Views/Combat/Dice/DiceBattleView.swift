@@ -133,7 +133,8 @@ struct DiceBattleView: View {
                             player: vm.attackerProfile,
                             enemy: vm.defenderProfile,
                             portraitFrame: { vm.portraitFrames[$0] },
-                            onDone: { vm.versusBeat = false }
+                            onLand: { vm.portraitsLanded = true },
+                            onDone: { vm.versusBeat = false; vm.portraitsLanded = true }
                         )
                         .zIndex(15)
                     } else {
@@ -545,6 +546,9 @@ struct DiceBattleView: View {
         // An enraged boss burns red around its arch.
         .shadow(color: DarkFantasyTheme.danger.opacity(bossHere != nil && bossEnraged ? 0.75 : 0), radius: 14)
         .frame(width: edge)
+        // Hidden until the curtain's card lands on it (it stays laid out, so
+        // the card knows where to fly).
+        .opacity(vm.portraitsLanded ? 1 : 0)
         // A blow's number may spill past the tile's leading edge only as far as the
         // screen allows (the portraits sit at its edge); wider, it grows inward.
         .overlay { DiceStrikeFXOverlay(vm: vm, side: side, width: edge, leadingRoom: Self.duelEdge - 4) }

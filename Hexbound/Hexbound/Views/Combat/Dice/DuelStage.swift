@@ -107,6 +107,8 @@ struct DuelCurtainIntro: View {
     let enemy: FighterProfile?
     /// Where each portrait sits, in window coordinates (read once the curtain parts).
     let portraitFrame: (DuelSide) -> CGRect?
+    /// The cards have landed on the portraits: show the real ones under them.
+    var onLand: () -> Void = {}
     let onDone: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -265,6 +267,7 @@ struct DuelCurtainIntro: View {
     private func play() async {
         if reduceMotion {
             try? await Task.sleep(for: .seconds(0.4))
+            onLand()
             onDone()
             return
         }
@@ -281,11 +284,23 @@ struct DuelCurtainIntro: View {
         try? await Task.sleep(for: .seconds(Self.parts - 0.27))
         withAnimation(.easeInOut(duration: 0.85)) { open = true }
         try? await Task.sleep(for: .seconds(Self.flyAt - Self.parts))
+        // The portraits must be laid out to fly to: wait for both, at most 0.8s
+        // (the cards used to fly to a guess and fade, and the field looked
+        // empty under the open curtain — Art, 2026-12-21).
+        var waited = 0.0
+        while (portraitFrame(.player) == nil || portraitFrame(.enemy) == nil), waited < 0.8 {
+            try? await Task.sleep(for: .milliseconds(50))
+            waited += 0.05
+        }
         targets[.player] = portraitFrame(.player)
         targets[.enemy] = portraitFrame(.enemy)
         withAnimation(.easeOut(duration: 0.55)) { fly = true }
-        withAnimation(.easeIn(duration: 0.3).delay(0.38)) { vanish = true }
-        try? await Task.sleep(for: .seconds(Self.done - Self.flyAt))
+        // The card lands, the real portrait shows under it, then the card fades:
+        // what flew in is what stays.
+        try? await Task.sleep(for: .seconds(0.5))
+        onLand()
+        withAnimation(.easeIn(duration: 0.2)) { vanish = true }
+        try? await Task.sleep(for: .seconds(max(0.2, Self.done - Self.flyAt - 0.5)))
         onDone()
     }
 }

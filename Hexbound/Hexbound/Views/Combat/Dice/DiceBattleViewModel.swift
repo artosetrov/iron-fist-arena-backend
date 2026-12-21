@@ -146,6 +146,9 @@ final class DiceBattleViewModel {
     /// The curtain opening over the table (arena fights): both hero cards, then
     /// the curtain parts and they fly into the portraits.
     var versusBeat = false
+    /// Off while the curtain's cards are still flying: the field portraits
+    /// show only once the cards land on them.
+    var portraitsLanded = true
     /// The end of the fight on stage: the loser's card flies to the centre and
     /// shatters, the banner drops; the result screen opens after it.
     struct Finale: Equatable {
@@ -348,7 +351,10 @@ final class DiceBattleViewModel {
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
-        if opponentType == .pvp || opponentType == .bot { versusBeat = true }
+        if opponentType == .pvp || opponentType == .bot {
+            versusBeat = true
+            if prefers3DTable { portraitsLanded = false }
+        }
         SFXManager.shared.play(.battleStart)
         armTableEarly()
         flowTask = Task { [weak self] in await self?.performStart() }
