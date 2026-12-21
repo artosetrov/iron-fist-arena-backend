@@ -14,6 +14,8 @@ struct CityBuildingView: View {
     /// Required level for unlock (shown as "LV.X" on lock overlay).
     /// Nil means a route-less placeholder surface that renders as "SOON".
     var requiredLevel: Int? = nil
+    /// A tap on a locked building: opens its card.
+    var onLockedTap: (() -> Void)? = nil
 
     @State private var isPressed = false
     @State private var showLabel = false
@@ -33,7 +35,8 @@ struct CityBuildingView: View {
         VStack(spacing: LayoutConstants.spaceXS) {
             if !spriteOnly {
                 // Label above building (always visible, lowered 10px closer to building)
-                CityBuildingLabel(text: building.label, visible: true, badge: badge, isLocked: isLocked)
+                CityBuildingLabel(text: building.label, visible: true, badge: badge, isLocked: isLocked,
+                                  requirement: isLocked ? (requiredLevel.map { "LV \($0)" } ?? "Soon") : nil)
                     .offset(y: building.labelYOffset * terrainSize.height + 10)
             }
 
@@ -47,21 +50,24 @@ struct CityBuildingView: View {
                             : building.glowColor.opacity(isPressed ? 0.6 : 0),
                         radius: isPressed ? 16 : 0
                     )
-                    .brightness(isLocked ? -0.25 : (isPressed ? -0.06 : 0))
+                    .brightness(isLocked ? (sealed ? -0.12 : -0.25) : (isPressed ? -0.06 : 0))
                     // BUG-57: locked sprite is fully grayscale + dimmed
                     // ~45%. Previous 0.6/0.3 felt identical to an open
                     // building at a glance. `saturation(0)` kills all
                     // colour so only the structured `BuildingLockOverlay`
                     // above it reads as a signal.
-                    .opacity(isLocked ? 0.45 : 1.0)
-                    .saturation(isLocked ? 0.0 : 1.0)
+                    // With its sealed painting (chains, boards, padlock) a
+                    // locked place stays in colour, a little dimmer; without
+                    // one it falls back to the grey sprite and the lock plate.
+                    .opacity(isLocked && !sealed ? 0.45 : 1.0)
+                    .saturation(isLocked ? (sealed ? 0.7 : 0.0) : 1.0)
 
                 // Lock overlay — BUG-57: swapped the bare padlock icon +
                 // tiny "LV.4" text for a reusable `BuildingLockOverlay`
                 // with vignette, gold padlock disc and LV pill. Sits
                 // above the dimmed sprite inside the same ZStack so it
                 // inherits the building's position but its own sizing.
-                if isLocked {
+                if isLocked && !sealed {
                     BuildingLockOverlay(
                         requiredLevel: requiredLevel,
                         spriteHeight: buildingHeight
@@ -84,9 +90,16 @@ struct CityBuildingView: View {
 
     // MARK: - Building Image (with fallback)
 
+    private var sealed: Bool { SealedArt.name(for: building.imageName) != nil }
+
     @ViewBuilder
     private var buildingImage: some View {
-        if UIImage(named: building.imageName) != nil {
+        if isLocked, let art = SealedArt.name(for: building.imageName) {
+            Image(art)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+        } else if UIImage(named: building.imageName) != nil {
             Image(building.imageName)
                 .resizable()
                 .interpolation(.high)
@@ -118,7 +131,8 @@ struct CityBuildingView: View {
 
     private func handleTap() {
         guard !isLocked else {
-            HapticManager.warning()
+            HapticManager.light()
+            onLockedTap?()
             return
         }
 

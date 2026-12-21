@@ -65,6 +65,15 @@ struct HexboundApp: App {
 
             // Ceremonies — one at a time, governed by AppState's modal queue
             .overlay { if appState.showLevelUpModal { LevelUpModalView().environment(appState) } }
+            // A locked building's or dungeon's card.
+            .overlay {
+                if let place = appState.lockedPlace {
+                    LockedPlaceModal(place: place, playerLevel: appState.currentCharacter?.level ?? 1) {
+                        appState.lockedPlace = nil
+                    }
+                }
+            }
+            .animation(.easeOut(duration: MotionConstants.fast), value: appState.lockedPlace)
             .overlay {
                 // BUG-53: Daily Login lives at root level so its lifetime is
                 // decoupled from HubView's NavigationStack. Pop-backs from
