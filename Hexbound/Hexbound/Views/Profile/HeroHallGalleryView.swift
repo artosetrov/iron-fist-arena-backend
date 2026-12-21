@@ -327,9 +327,19 @@ struct HeroHallGalleryView: View {
                 .clipped()
             LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.7)], startPoint: .center, endPoint: .bottom)
             if let char = vm.character {
-                AvatarImageView(skinKey: char.avatar, characterClass: char.characterClass, size: 120, standsInFrame: true)
-                    .frame(width: 120, height: 150)
-                    .padding(.bottom, LayoutConstants.spaceSM)
+                // The hero as the card shows him in this hall: in his own frame,
+                // on his class backdrop. Skins are painted on a backdrop, not cut
+                // out, so set bare on the room they read as a dark slab
+                // (Art, 2026-12-21: "не вытравлена аватарка").
+                let windowW: CGFloat = 96
+                let tile = CGSize(width: windowW, height: (windowW * LayoutConstants.heroFrameWindowAspect).rounded())
+                AvatarImageView(skinKey: char.avatar, characterClass: char.characterClass, size: windowW, standsInFrame: true)
+                    .frame(width: tile.width, height: tile.height)
+                    .background(HeroCardMat(characterClass: char.characterClass, size: tile))
+                    .clipped()
+                    .portraitFrame(PortraitFrameArt.worn(char.portraitFrame), tile: tile)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 8, y: 4)
+                    .padding(.bottom, LayoutConstants.spaceLG)
             }
         }
         .frame(width: Self.stageSize.width, height: Self.stageSize.height)
