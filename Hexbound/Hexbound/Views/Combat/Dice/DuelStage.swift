@@ -4,9 +4,9 @@
 //
 //  The duel's opening and its end, on stage (Art, 2026-12-20).
 //
-//  Opening: a heavy war curtain hides the table. Both hero cards — yours and
-//  the one you picked — slide onto it; the curtain parts on the dice table and
-//  each card flies into its portrait and becomes it.
+//  Opening: a heavy war curtain hides the table. Both fighters — as the arched,
+//  framed portraits of the fight — slide onto it; the curtain parts on the dice
+//  table and each flies into its place and becomes it.
 //
 //  End: the loser's portrait leaves its place as a hero card, flies to the
 //  centre, cracks and bursts into shards; the painted VICTORY / DEFEAT banner
@@ -164,7 +164,7 @@ struct DuelCurtainIntro: View {
         .task { await play() }
     }
 
-    private static func cardWidth(_ size: CGSize) -> CGFloat { min(size.width * 0.42, 190) }
+    private static func cardWidth(_ size: CGSize) -> CGFloat { min(size.width * 0.44, 190) }
 
     private func drapes(_ size: CGSize) -> some View {
         let half = size.width / 2
@@ -199,7 +199,8 @@ struct DuelCurtainIntro: View {
                     : CGPoint(x: -cw, y: size.height * 0.82)
                 let target = targets[side].map { $0.offsetBy(dx: -origin.x, dy: -origin.y) }
                 let end = target.map { CGPoint(x: $0.midX, y: $0.midY) } ?? rest
-                let endScale = target.map { $0.width / cw * 1.08 } ?? 0.6
+                // The same arched portrait as in the fight: it lands at its size, 1:1.
+                let endScale = target.map { $0.width / cw } ?? 0.6
                 let at = fly ? end : (shown ? rest : from)
                 let tilt: Double = side == .enemy ? 6 : -6
                 Image(uiImage: image)
@@ -215,13 +216,24 @@ struct DuelCurtainIntro: View {
     @MainActor
     private func prepare(cardWidth cw: CGFloat) {
         guard !reduceMotion else { return }
-        let ch = cw * DuelStageCard.aspect
+        // The fighters come on as the arched, framed portraits they'll be in
+        // the fight, not as gate cards: what lands is what stays (Art, 2026-12-21).
         for side in [DuelSide.player, .enemy] {
             guard let profile = side == .player ? player : enemy else { continue }
             let glow = side == .player ? DarkFantasyTheme.gold : DarkFantasyTheme.danger
             let renderer = ImageRenderer(content:
-                DuelStageCard(profile: profile, mirrored: side == .enemy)
-                    .frame(width: cw, height: ch)
+                DuelFighterCard(
+                    side: side,
+                    profile: profile,
+                    currentHp: 1,
+                    maxHp: 1,
+                    tileSizeOverride: cw,
+                    nameInside: true,
+                    arched: true,
+                    tileAspect: DiceBattleView.portraitAspect,
+                    showsHPBar: false
+                )
+                    .frame(width: cw)
                     .shadow(color: glow.opacity(0.4), radius: 18)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 14, y: 10)
                     .padding(Self.shadowPad)

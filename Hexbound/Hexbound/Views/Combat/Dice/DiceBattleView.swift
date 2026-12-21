@@ -241,7 +241,7 @@ struct DiceBattleView: View {
     /// The mat on screen at the duel camera, height ÷ width (DiceTableScene.tilt 0.26).
     private static let duelMatAspect: CGFloat = 1.28
     /// Duel portraits: height ÷ width of the arched tile.
-    private static let portraitAspect: CGFloat = 1.14
+    static let portraitAspect: CGFloat = 1.14
     /// Each portrait reaches this far over the mat's border: theirs down over the
     /// far one, yours up over the near one (Art, 2026-12-19: "mine should climb onto
     /// the table like the opponent's").
