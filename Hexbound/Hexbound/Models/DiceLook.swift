@@ -114,5 +114,5 @@ struct DiceLook: Hashable, Sendable {
 
     /// Side of the emblem as a share of the face. The emblem art already
     /// carries its own padding (equal area per emblem), so one size fits all.
-    static let emblemScale: CGFloat = 0.60
+    static let emblemScale: CGFloat = 0.72 // 0.60 read small on the 3D faces (Art, 2026-12-21)
 }
