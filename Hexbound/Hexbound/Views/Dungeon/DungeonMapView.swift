@@ -80,6 +80,23 @@ struct DungeonMapView: View {
                                 .id(building.id)
                             }
 
+                            // Layer 2.5: the signs, over every sprite.
+                            ForEach(buildings) { building in
+                                DungeonMapBuildingView(
+                                    building: building,
+                                    terrainSize: terrainSize,
+                                    isLocked: isDungeonLocked(building, in: buildings),
+                                    isCompleted: isDungeonCompleted(building.id),
+                                    isNext: building.id == nextId,
+                                    requiredLevel: building.minLevel,
+                                    lockCaption: lockCaption(building, in: buildings),
+                                    onTap: { _ in },
+                                    layer: .sign
+                                )
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                            }
+
                             // Layer 3: Fog at bottom
                             FogLayer(width: terrainWidth, height: viewHeight)
                         }

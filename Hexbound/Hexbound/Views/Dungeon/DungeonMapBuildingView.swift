@@ -16,6 +16,11 @@ struct DungeonMapBuildingView: View {
     let onTap: (DungeonMapBuilding) -> Void
     /// A locked dungeon says why instead of ignoring the tap.
     var onLockedTap: ((DungeonMapBuilding) -> Void)? = nil
+    /// The map draws every dungeon twice: sprites first, then signs, so no
+    /// sprite covers another dungeon's sign. `.sign` draws only the sign.
+    var layer: Layer = .sprite
+
+    enum Layer { case sprite, sign }
 
     @State private var isPressed = false
     @State private var glowPulse = false
@@ -46,12 +51,16 @@ struct DungeonMapBuildingView: View {
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .shadow(color: DarkFantasyTheme.gold.opacity(0.8), radius: 8)
                     .offset(y: glowPulse ? 4 : -2)
-                    .opacity(glowPulse ? 1.0 : 0.6)
+                    .opacity(layer == .sign ? 0 : (glowPulse ? 1.0 : 0.6))
             }
 
-            // Label above building
+            // The sign hangs at the dungeon's foot now (2026-12-21): above
+            // it, it sat over the dungeon on the row above or under the hero
+            // header. Its old place is kept empty so admin-tuned positions
+            // still put the sprite where they did.
             dungeonLabel
-                .offset(x: labelShift(centerX: posX))
+                .hidden()
+                .accessibilityHidden(true)
 
             // Building sprite with lock overlay — mirrors `CityBuildingView`
             // so closed dungeons read the same way as closed hub buildings:
@@ -78,6 +87,14 @@ struct DungeonMapBuildingView: View {
                         spriteHeight: buildingHeight,
                         caption: lockCaption
                     )
+                }
+            }
+            .opacity(layer == .sign ? 0 : 1)
+            .overlay(alignment: .bottom) {
+                if layer == .sign {
+                    dungeonLabel
+                        .fixedSize()
+                        .offset(x: labelShift(centerX: posX), y: LayoutConstants.spaceLG)
                 }
             }
         }
