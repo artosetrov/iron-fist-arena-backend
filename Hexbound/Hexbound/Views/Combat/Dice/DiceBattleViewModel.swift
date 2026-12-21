@@ -1339,7 +1339,7 @@ final class DiceBattleViewModel {
 
     private func refreshHint() {
         guard let m = match else { return }
-        if hasActed { hint = "Locked in. Tap FIGHT."; return }
+        if hasActed { hint = "Locked in. Tap Fight."; return }
         if m.omen { hint = "Omen: no blocks this round — every strike crits."; return }
         if playerFocus < rerollCost { hint = "Focus \(playerFocus)/\(focusMax) · a reroll costs \(rerollCost). +1 every round."; return }
         if m.preview.p?.out == "blocked" { hint = "Blocked. Tap your attack die to change it."; return }
@@ -1350,7 +1350,7 @@ final class DiceBattleViewModel {
         }
         if let r = rune(runeKey(.pa)) ?? rune(runeKey(.pd)) { hint = "Rune \(r.name): \(r.desc)."; return }
         if let r = rune(runeKey(.oa)) ?? rune(runeKey(.od)) { hint = "Their rune \(r.name): \(r.desc)."; return }
-        hint = "Tap a die to change it, or FIGHT."
+        hint = "Tap a die to change it, or Fight."
     }
 
     private static func dotName(_ kind: String?) -> String {

@@ -209,7 +209,7 @@ struct DiceBattleView: View {
     /// portrait and stop short of the screen's edge (Art, 2026-12-19: "the health
     /// bars a bit shorter, so it doesn't all stick together").
     private static let barShare: CGFloat = 0.86
-    private static let hintHeight: CGFloat = 36   // two lines — the hint changes with the phase, the layout doesn't
+    private static let hintHeight: CGFloat = 44   // two lines — the hint changes with the phase, the layout doesn't
     /// AUTO / FIGHT run the width of the screen under your portrait (Art, 2026-12-19).
     private static let controlsGap: CGFloat = LayoutConstants.spaceMS
     private static var controlsBlock: CGFloat { LayoutConstants.buttonHeightLG + controlsGap }
