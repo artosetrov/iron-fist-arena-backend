@@ -24,6 +24,8 @@ struct DescentSnapshot: Decodable, Equatable {
     let depthName: String
     let depthBlurb: String
     let guardianName: String
+    /// `rush2-boss-<key>`; nil from a server before the guardian pool (2026-12-21).
+    let guardianKey: String?
     let hero: DescentHero
     let relics: [DescentRelic]
     let bag: DescentBag
@@ -48,6 +50,7 @@ struct DescentSnapshot: Decodable, Equatable {
     var screenKind: DescentScreenKind { DescentScreenKind(rawValue: screen) ?? .unknown }
     var depthRoman: String { DescentText.roman(depth + 1) }
     var isOver: Bool { screenKind == .result }
+    var guardian: String { guardianKey ?? DescentGeometry.defaultGuardian(depthKey) }
 }
 
 enum DescentScreenKind: String {

@@ -169,6 +169,8 @@ export interface DescentState {
   screen: Screen
   depth: number
   map: DescentMap
+  /** Each depth's guardian, drawn from its pool when the run starts. Older runs have none. */
+  guardians?: MobKey[]
   at: string
   prev: string | null
   hp: number
@@ -343,15 +345,23 @@ export function genDepth(d: number, rng: Rng): DescentMap {
   return { rows, startNext: rows[0].map((n) => n.id) }
 }
 
+/** The guardian of depth `d` in this run: the one drawn at its start, or the depth's old one. */
+export function guardianOf(s: Pick<DescentState, 'guardians'>, d: number): MobKey {
+  return s.guardians?.[d] ?? DEPTHS[d].boss
+}
+
 // --- Run creation ----------------------------------------------------------------
 
 export function createRun(scale: RunScale, rng: Rng): DescentState {
+  const map = genDepth(0, rng)
+  const guardians = DEPTHS.map((D) => pick(rng, D.guardians))
   return {
     v: 2,
     seq: 0,
     screen: 'depthCard',
     depth: 0,
-    map: genDepth(0, rng),
+    map,
+    guardians,
     at: 'S',
     prev: null,
     hp: DESCENT.HERO_HP,
@@ -539,7 +549,7 @@ function enterNode(c: Ctx, n: MapNode): void {
   switch (n.type) {
     case 'combat': return startFight(c, { key: pick(c.rng, D.mobs), kind: 'combat' })
     case 'elite': return startFight(c, { key: D.elite, kind: 'elite' })
-    case 'boss': return startFight(c, { key: D.boss, kind: 'boss' })
+    case 'boss': return startFight(c, { key: guardianOf(c.s, d), kind: 'boss' })
     case 'treasure': {
       const tier = weighted<ChestTier>(c.rng, D.chests)
       const T = CHESTS[tier]
