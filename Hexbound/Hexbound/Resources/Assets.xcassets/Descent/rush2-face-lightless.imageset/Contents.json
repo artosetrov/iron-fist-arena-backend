@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "rush2-face-lightless.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "rush2-face-lightless@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "rush2-face-lightless@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -49,6 +49,9 @@ export type MobKey =
   | 'skeleton' | 'ghoul' | 'undead' | 'rat' | 'plague' | 'boneking'
   | 'troll' | 'imp' | 'bandit' | 'goblin' | 'assassin' | 'lordshadows'
   | 'sprite' | 'brute' | 'golem' | 'juggernaut' | 'warden' | 'mimic'
+  // Guardians drawn at random per run (2026-12-21).
+  | 'tailor' | 'maggots' | 'widow' | 'bride'
+  | 'lightless' | 'rotfang' | 'flayer' | 'slagmaw'
 export type NodeType = 'combat' | 'elite' | 'treasure' | 'event' | 'camp' | 'merchant' | 'boss'
 export type RelicKey =
   | 'bloodstone' | 'ironheart' | 'razorfang' | 'siphon' | 'giantsbelt'
@@ -82,6 +85,14 @@ export const MOBS: Record<MobKey, MobDef> = {
   juggernaut: { name: 'Iron Juggernaut', traits: ['heavy'], art: 'rush2-elite-juggernaut', size: 'big' },
   warden: { name: 'Warden of the Depths', traits: ['enrage', 'heavy'], art: 'rush2-boss-warden' },
   mimic: { name: 'Mimic', traits: ['heavy'], art: 'rush2-mimic' },
+  tailor: { name: 'The Flesh Tailor', traits: ['regen'], art: 'rush2-boss-tailor' },
+  maggots: { name: 'Mother of Maggots', traits: ['regen'], art: 'rush2-boss-maggots' },
+  widow: { name: 'The Ossuary Widow', traits: ['dodge'], art: 'rush2-boss-widow' },
+  bride: { name: 'The Pale Bride', traits: ['enrage'], art: 'rush2-boss-bride' },
+  lightless: { name: 'The Lightless Mother', traits: ['dodge', 'enrage'], art: 'rush2-boss-lightless' },
+  rotfang: { name: 'Rotfang the Burrower', traits: ['heavy', 'enrage'], art: 'rush2-boss-rotfang' },
+  flayer: { name: 'The Cinder Flayer', traits: ['enrage', 'heavy'], art: 'rush2-boss-flayer' },
+  slagmaw: { name: 'Slagmaw', traits: ['armor', 'heavy'], art: 'rush2-boss-slagmaw' },
 }
 
 export const TRAITS: Record<TraitKey, string> = {
@@ -108,7 +119,10 @@ export interface DepthDef {
   blurb: string
   mobs: MobKey[]
   elite: MobKey
+  /** The guardian of runs that started before the pool (their state has no `guardians`). */
   boss: MobKey
+  /** One is drawn per run when it starts (`createRun`). */
+  guardians: MobKey[]
   rows: number
   dark: number
   hp: number
@@ -124,21 +138,21 @@ export const DEPTHS: DepthDef[] = [
   {
     key: 'ossuary', name: 'The Ossuary',
     blurb: 'The city\'s last lamp gutters out behind you. Down here, the dead get up again.',
-    mobs: ['skeleton', 'ghoul', 'undead', 'rat'], elite: 'plague', boss: 'boneking', rows: 4, dark: 0.3,
+    mobs: ['skeleton', 'ghoul', 'undead', 'rat'], elite: 'plague', boss: 'boneking', guardians: ['tailor', 'maggots', 'widow', 'bride'], rows: 4, dark: 0.3,
     hp: 270, dmg: 60, gold: 45, xp: 30, bossHp: 640, bossDmg: 78,
     chests: [['wood', 70], ['iron', 25], ['gold', 5]],
   },
   {
     key: 'warrens', name: 'The Shadow Warrens',
     blurb: 'Your torch is the only light for a mile. Something down here hates it.',
-    mobs: ['troll', 'imp', 'bandit', 'goblin'], elite: 'assassin', boss: 'lordshadows', rows: 5, dark: 0.42,
+    mobs: ['troll', 'imp', 'bandit', 'goblin'], elite: 'assassin', boss: 'lordshadows', guardians: ['lordshadows', 'lightless', 'rotfang'], rows: 5, dark: 0.42,
     hp: 330, dmg: 72, gold: 65, xp: 45, bossHp: 720, bossDmg: 80,
     chests: [['wood', 30], ['iron', 50], ['gold', 20]],
   },
   {
     key: 'molten', name: 'The Molten Heart',
     blurb: 'The stone is hot underfoot. The Warden has held this gate for a thousand years.',
-    mobs: ['sprite', 'brute', 'golem'], elite: 'juggernaut', boss: 'warden', rows: 5, dark: 0.5,
+    mobs: ['sprite', 'brute', 'golem'], elite: 'juggernaut', boss: 'warden', guardians: ['warden', 'flayer', 'slagmaw'], rows: 5, dark: 0.5,
     // Guardian III: +15% HP (900 → 1035) and +11% damage (90 → 100), decided 2026-10-16.
     hp: 390, dmg: 82, gold: 90, xp: 65, bossHp: 1035, bossDmg: 100,
     chests: [['wood', 10], ['iron', 45], ['gold', 45]],

@@ -102,9 +102,9 @@ enum DescentGeometry {
         "rush2-bg-molten-hall": 0.259,
         "rush2-bg-molten-elite": 0.325,
         "rush2-bg-molten-arena": 0.335,
-        "rush2-bg-treasure": 0.5,
-        "rush2-bg-campfire": 0.379,
-        "rush2-bg-merchant": 0.324,
+        "rush2-bg-treasure": 0.337,
+        "rush2-bg-campfire": 0.28,
+        "rush2-bg-merchant": 0.283,
         "rush2-bg-entrance": 0.367,
         "rush2-fork-ossuary-1": 0.475,
         "rush2-fork-ossuary-2": 0.434,
@@ -115,17 +115,17 @@ enum DescentGeometry {
         "rush2-fork-molten-1": 0.252,
         "rush2-fork-molten-2": 0.236,
         "rush2-fork-molten-3": 0.249,
-        "rush2-bg-ossuary-gate": 0.359,
-        "rush2-bg-warrens-gate": 0.192,
-        "rush2-bg-molten-gate": 0.269,
-        "rush2-ev-altar": 0.363,
-        "rush2-ev-angel": 0.51,
-        "rush2-ev-bridge": 0.339,
-        "rush2-ev-cache": 0.512,
-        "rush2-ev-explorer": 0.491,
-        "rush2-ev-fountain": 0.444,
-        "rush2-ev-runedoor": 0.445,
-        "rush2-ev-troll": 0.326,
+        "rush2-bg-ossuary-gate": 0.203,
+        "rush2-bg-warrens-gate": 0.172,
+        "rush2-bg-molten-gate": 0.225,
+        "rush2-ev-altar": 0.213,
+        "rush2-ev-angel": 0.295,
+        "rush2-ev-bridge": 0.271,
+        "rush2-ev-cache": 0.304,
+        "rush2-ev-explorer": 0.232,
+        "rush2-ev-fountain": 0.263,
+        "rush2-ev-runedoor": 0.283,
+        "rush2-ev-troll": 0.281,
     ]
 
     /// The guardians' eyes in the gate paintings (`rush2-bg-<depth>-gate`, the
@@ -162,6 +162,9 @@ enum DescentGeometry {
     /// The three rune discs painted on the vault door (`rush2-ev-runedoor`).
     static let runes: [CGPoint] = [CGPoint(x: 0.3056, y: 0.5369), CGPoint(x: 0.5, y: 0.5369), CGPoint(x: 0.6944, y: 0.5369)]
     static let runeRadius: CGFloat = 0.0956
+
+    /// The lantern on the merchant's counter in `rush2-bg-merchant` (repainted 2026-12-21).
+    static let merchantLantern = CGPoint(x: 0.68, y: 0.74)
 
     /// The fire in `rush2-bg-campfire`.
     static let campfire = CGPoint(x: 0.69, y: 0.767)
