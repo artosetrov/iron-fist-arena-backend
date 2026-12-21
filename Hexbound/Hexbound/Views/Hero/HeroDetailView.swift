@@ -382,15 +382,16 @@ struct HeroDetailView: View {
                             // Low HP / no potions — only shows when it matters.
                             lowResourcesWidget(char)
 
+                            // Repair sits right under the hero, where the worn
+                            // gear is — not below the whole bag (Art: "не видно").
+                            repairEquipmentWidget(equippedItems, char: char)
+
                             // The bag sits right under the hero. It used to start
                             // two screens down, below repair, dice and quest cards,
                             // so a fresh purchase looked lost (QA 2026-12-16).
                             if let vm = inventoryVM {
                                 inventoryInlineContent(vm)
                             }
-
-                            // ── Repair Equipment widget ──
-                            repairEquipmentWidget(equippedItems, char: char)
 
                             // ── Dice widget (dice combat replaced the stance pick) ──
                             DiceSummaryButton { selectedTab = .dice }
