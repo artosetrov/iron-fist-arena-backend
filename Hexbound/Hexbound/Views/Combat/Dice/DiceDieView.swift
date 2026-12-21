@@ -115,7 +115,7 @@ struct DiceDieView: View {
                     .padding(size * 0.01)
             }
 
-            if opened { statusTag("OPEN", color: DarkFantasyTheme.danger) }
+            if opened { statusTag("Open", color: DarkFantasyTheme.danger) }
             else if frozen { statusTag("FROZEN", color: DarkFantasyTheme.cyan) }
             else if stunned { statusTag("STUNNED", color: DarkFantasyTheme.gold) }
         }

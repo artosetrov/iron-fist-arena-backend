@@ -153,23 +153,33 @@ struct DiceTable3DView: View {
 
             if let next = m?.bossNext, let p = overlay.labelPoints[.bossNext] {
                 // Violet like the "shows next strike" power it belongs to.
-                DiceForgedRibbon(text: "NEXT: \(DiceZone.of(face: next).label.uppercased())",
+                DiceForgedRibbon(text: "Next: \(DiceZone.of(face: next).label)",
                                  textColor: DarkFantasyTheme.btnPurpleBright)
                     .position(p)
             }
 
+            // What you can change sits on the table under the die: a rune seal
+            // that turns, breathes and sends out a ring, plus a turn badge on
+            // the die's corner (Art, 2026-12-21: no one saw the dice were
+            // tappable; the gold squares sat off the dice).
+            ForEach([DiceBattleViewModel.Slot.pa, .pd], id: \.self) { slot in
+                if let p = overlay.slotPoints[slot], vm.canAct || vm.changed.contains(slot) {
+                    let changed = vm.changed.contains(slot)
+                    DiceTapRing(size: overlay.dieSize, strong: changed, pulses: vm.canAct && !changed)
+                        .position(x: p.x, y: p.y + overlay.dieSize * DiceTapRing.baseDrop)
+                    if vm.canAct {
+                        DiceSwapBadge(changed: changed)
+                            .position(x: p.x + overlay.dieSize * 0.5, y: p.y - overlay.dieSize * 0.36)
+                    }
+                }
+            }
+
             ForEach(statusTags(m), id: \.slot) { tag in
                 if let p = overlay.slotPoints[tag.slot] {
-                    Text(tag.text)
-                        .font(DarkFantasyTheme.badge)
-                        .tracking(1.2)
-                        .foregroundStyle(DarkFantasyTheme.bgAbyss)
-                        .padding(.horizontal, LayoutConstants.spaceXS)
-                        .padding(.vertical, LayoutConstants.space2XS)
-                        .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusXS).fill(tag.color))
+                    ForgedTag(text: tag.text, ink: tag.color, height: 24)
                         // On the die's top edge: at 0.7 it rode up into the
                         // chip and the old slot ribbon (Art, 2026-12-16).
-                        .position(x: p.x, y: p.y - overlay.dieSize * 0.38)
+                        .position(x: p.x, y: p.y - overlay.dieSize * 0.46)
                 }
             }
 
@@ -185,36 +195,23 @@ struct DiceTable3DView: View {
                 }
             }
 
-            ForEach([DiceBattleViewModel.Slot.pa, .pd], id: \.self) { slot in
-                if let p = overlay.slotPoints[slot], vm.canAct || vm.changed.contains(slot) {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                        .stroke(DarkFantasyTheme.goldBright.opacity(vm.changed.contains(slot) ? 1 : 0.65), lineWidth: 2)
-                        .frame(width: overlay.dieSize * 1.3, height: overlay.dieSize * 1.3)
-                        .position(p)
-                }
-            }
         }
         .opacity(visible ? 1 : 0)
         .animation(.easeOut(duration: 0.2), value: visible)
     }
 
     private func bossDieGlow(_ color: Color, icon: String, size: CGFloat, ring: CGFloat = 1.22) -> some View {
-        ZStack(alignment: .bottomTrailing) {
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .stroke(color.opacity(0.5), lineWidth: 7)
-                .blur(radius: 5)
-                .frame(width: size * ring, height: size * ring)
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .stroke(color, lineWidth: 2.5)
-                .frame(width: size * ring, height: size * ring)
+        ZStack {
+            DiceTapRing(size: size * ring / 1.22, tint: color, strong: true, pulses: false)
+                .offset(y: size * DiceTapRing.baseDrop)
             Image(systemName: icon)
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .padding(LayoutConstants.spaceXS)
-                .background(Circle().fill(color))
-                .offset(x: LayoutConstants.spaceSM, y: LayoutConstants.spaceSM)
+                .frame(width: 28, height: 28)
+                .background(ForgedIconPlate(kind: .round))
+                .overlay(Circle().fill(color.opacity(0.35)).padding(5).blendMode(.plusLighter))
+                .offset(x: size * 0.5, y: -size * 0.36)
         }
-        .frame(width: size * ring, height: size * ring)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -272,4 +269,84 @@ private struct DiceARViewContainer: UIViewRepresentable {
 
     func makeUIView(context: Context) -> ARView { scene.makeView() }
     func updateUIView(_ uiView: ARView, context: Context) {}
+}
+
+
+// MARK: - Tap affordance
+
+/// The rune seal under a die you can change: painted (`dice-rune-ring`), laid
+/// flat on the table in perspective, turning slowly over a breathing pool of
+/// light; a ring rolls out of it every 1.6 s while it waits for a tap.
+struct DiceTapRing: View {
+    /// From the die's anchor (its top face) down to where it stands on the table.
+    static let baseDrop: CGFloat = 0.5
+
+    let size: CGFloat
+    var tint: Color = DarkFantasyTheme.goldBright
+    var strong: Bool = false
+    var pulses: Bool = true
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            let w = size * 1.55
+            let breath = 0.75 + 0.25 * sin(t * 2 * .pi / 1.6)
+            ZStack {
+                Ellipse()
+                    .fill(RadialGradient(colors: [tint.opacity(strong ? 0.75 : 0.5), tint.opacity(0)],
+                                         center: .center, startRadius: 0, endRadius: w * 0.5))
+                    .frame(width: w * 1.1, height: w * 0.46)
+                    .opacity(breath)
+                    .blendMode(.plusLighter)
+                Image("dice-rune-ring")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: w, height: w)
+                    .colorMultiply(tint == DarkFantasyTheme.goldBright ? .white : tint)
+                    .rotationEffect(.degrees(reduceMotion ? 0 : t * 14))
+                    .scaleEffect(x: 1, y: 0.38) // lying flat on the table
+                    .opacity(strong ? 1 : 0.85)
+                    .shadow(color: tint.opacity(0.8 * breath), radius: 8)
+                if pulses, !reduceMotion {
+                    let k = (t.truncatingRemainder(dividingBy: 1.6)) / 1.6
+                    Ellipse()
+                        .stroke(tint, lineWidth: 2.5 * (1 - k) + 0.5)
+                        .frame(width: w * (0.9 + 0.6 * k), height: w * 0.38 * (0.9 + 0.6 * k))
+                        .opacity(1 - k)
+                        .blendMode(.plusLighter)
+                }
+            }
+            .frame(width: w * 1.5, height: w * 0.7)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A round forged stud with a turning arrow on a die's corner: "this one
+/// can be changed". It bobs while you can act; gold once you changed it.
+struct DiceSwapBadge: View {
+    let changed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || changed)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            ZStack {
+                ForgedIconPlate(kind: changed ? .gold : .round)
+                DiceCycleArrowShape()
+                    .stroke(changed ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.goldBright,
+                            style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .padding(8)
+                    .rotationEffect(.degrees(reduceMotion || changed ? 0 : sin(t * 2 * .pi / 1.6) * 25))
+            }
+            .frame(width: 30, height: 30)
+            .offset(y: reduceMotion || changed ? 0 : -2.5 * abs(sin(t * .pi / 1.6)))
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 3, y: 2)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 }
