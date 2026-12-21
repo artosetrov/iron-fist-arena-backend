@@ -809,12 +809,12 @@ struct GateHeroCard: View {
                 .foregroundStyle(color)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.5)
             Text(label)
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.5)
         }
         .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
         .frame(maxWidth: .infinity, maxHeight: .infinity)
