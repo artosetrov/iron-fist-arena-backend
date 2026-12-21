@@ -169,7 +169,7 @@ struct DiceTable3DView: View {
                         .position(x: p.x, y: p.y + overlay.dieSize * DiceTapReticle.centerDrop)
                     if vm.canAct {
                         DiceSwapBadge(changed: changed)
-                            .position(x: p.x + overlay.dieSize * 0.62, y: p.y - overlay.dieSize * 0.5)
+                            .position(x: p.x + overlay.dieSize * 0.55, y: p.y - overlay.dieSize * 0.47)
                     }
                 }
             }
@@ -281,7 +281,7 @@ private struct DiceARViewContainer: UIViewRepresentable {
 struct DiceTapReticle: View {
     /// From the slot point (the die's top face) to the middle of the whole
     /// die as it stands on the table, top face and front side together.
-    static let centerDrop: CGFloat = 0.2
+    static let centerDrop: CGFloat = 0.1
 
     let size: CGFloat
     var tint: Color = DarkFantasyTheme.goldBright
@@ -295,12 +295,12 @@ struct DiceTapReticle: View {
             let t = timeline.date.timeIntervalSinceReferenceDate
             let k = (reduceMotion || !pulses) ? 0.5 : 0.5 + 0.5 * sin(t * 2 * .pi / 1.4)
             let spread = 3 + 4 * k
-            let w = size * 1.18 + spread * 2
-            let h = size * 1.42 + spread * 2
+            let w = size * 1.06 + spread * 2
+            let h = size * 1.14 + spread * 2
             ZStack {
-                DiceCornerBrackets(arm: size * 0.26)
+                DiceCornerBrackets(arm: size * 0.2)
                     .stroke(DarkFantasyTheme.bgAbyss.opacity(0.85), style: StrokeStyle(lineWidth: 6.5, lineCap: .round, lineJoin: .round))
-                DiceCornerBrackets(arm: size * 0.26)
+                DiceCornerBrackets(arm: size * 0.2)
                     .stroke(LinearGradient(colors: [DarkFantasyTheme.forgedGlowCore, tint], startPoint: .top, endPoint: .bottom),
                             style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
                     .shadow(color: tint.opacity(strong ? 0.9 : 0.4 + 0.5 * k), radius: 4 + 4 * k)

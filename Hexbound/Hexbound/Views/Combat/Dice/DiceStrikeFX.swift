@@ -165,8 +165,8 @@ private struct DiceShieldFace: View {
                 Image(emblem)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: width * 0.42)
-                    .offset(y: -width * 0.06)
+                    .frame(width: width * 0.66)
+                    .offset(y: -width * 0.04)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 1.5, y: 1.5)
             }
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 6, y: 4)
