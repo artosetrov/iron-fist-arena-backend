@@ -45,7 +45,8 @@ final class ShopViewModel {
     // Purchase animation trigger — set after successful buy, cleared by view
     var lastPurchasedItemId: String?
 
-    static let tabs = ["All", "Weapons", "Equipment", "Potions"]
+    // "Gear", not "Equipment": the word ran past the gold plate on a 393 pt screen (QA 2026-12-21).
+    static let tabs = ["All", "Weapons", "Gear", "Potions"]
     static let tabTypes: [[String]] = [
         [], // all — no filter
         ["weapon"],
@@ -87,6 +88,15 @@ final class ShopViewModel {
             statPointsAwarded: statPointsAwarded,
             passivePointsAwarded: passivePointsAwarded
         )
+    }
+
+    /// The piece the guided tutorial points at: wearable, better than what
+    /// is worn, affordable and allowed at the hero's level. Cheapest first.
+    var guideItemId: String? {
+        items
+            .filter { !$0.isConsumable && !$0.isGemPurchase && isUpgrade($0) == true && canAfford($0) && meetsLevel($0) }
+            .min { $0.goldPrice < $1.goldPrice }?
+            .id
     }
 
     var filteredItems: [ShopItem] {
@@ -507,6 +517,7 @@ final class ShopViewModel {
 
         buyingItemIds.insert(item.id)
         buyingItemId = item.id
+        if !item.isConsumable { GuideManager.shared.fire(.itemBought) }
         // Measured before the purchase: the slot still holds the old piece.
         let hpGain = maxHpGain(item)
 

@@ -667,9 +667,9 @@ struct DuelLeaveConfirm: View {
                 .ignoresSafeArea()
                 .onTapGesture(perform: onStay)
             VStack(spacing: LayoutConstants.spaceMD) {
-                Text("LEAVE THE FIGHT?")
+                Text("Leave the Fight?")
                     .font(DarkFantasyTheme.section)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                 Text("Leaving counts as a defeat: you lose rating and get no reward.")
                     .font(DarkFantasyTheme.body)
@@ -677,9 +677,9 @@ struct DuelLeaveConfirm: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("STAY", action: onStay)
+                    Button("Stay", action: onStay)
                         .buttonStyle(.secondary)
-                    Button("LEAVE", action: onLeave)
+                    Button("Leave", action: onLeave)
                         .buttonStyle(.danger)
                 }
             }

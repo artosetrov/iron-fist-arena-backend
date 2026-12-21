@@ -531,6 +531,19 @@ private struct DescentRunView: View {
                 }
             }
         }
+        // A guardian fight opens on its entrance; then the duel.
+        .overlay {
+            if let intro = vm.guardianIntro {
+                DescentGuardianIntro(
+                    guardianKey: intro.key,
+                    guardianName: intro.name,
+                    depthKey: intro.depthKey,
+                    depthName: intro.depthName,
+                    isActive: vm.walk == nil
+                ) { vm.finishGuardianIntro() }
+                .transition(.opacity)
+            }
+        }
         // "Take this path": the map, the hero walking there; the room shows once he arrives.
         .overlay {
             if let walk = vm.walk {
@@ -561,6 +574,7 @@ private struct DescentRunView: View {
                 roman: s.depthRoman,
                 name: s.depthName,
                 guardian: s.guardianName,
+                guardianKey: s.guardian,
                 isActive: isActive && !vm.showMap && !vm.showBag
             )
         case .fork:

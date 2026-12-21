@@ -79,6 +79,14 @@ struct CityBuildingView: View {
         .onTapGesture {
             handleTap()
         }
+        // VoiceOver: each building is a button by its name (they were only
+        // pictures to it — QA 2026-12-21, B66).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(isLocked && requiredLevel != nil
+                                 ? "\(building.label.capitalized), opens at level \(requiredLevel ?? 0)"
+                                 : building.label.capitalized))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { handleTap() }
         .onLongPressGesture(minimumDuration: 0.4, perform: {}) { pressing in
             // Touch-down feedback: `pressing` flips true the moment the
             // finger lands, long before the tap (touch-up) is recognised.

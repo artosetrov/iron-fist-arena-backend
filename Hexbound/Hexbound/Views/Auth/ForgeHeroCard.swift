@@ -203,7 +203,10 @@ struct ForgeHeroCard: View {
                         .tracking(1.5)
                         .foregroundStyle(heroClass == nil ? DarkFantasyTheme.textSecondary : accent)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        // The name step shrinks the card: "HUMAN WARRIOR" ran to
+                        // "HUMAN WAR…" (QA 2026-12-21).
+                        .minimumScaleFactor(0.5)
+                        .allowsTightening(true)
                         .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
                 }
             }
@@ -225,8 +228,9 @@ struct ForgeHeroCard: View {
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .padding(.horizontal, 14)
+        .minimumScaleFactor(0.5)
+        // 14 pt of side padding left "+3 S…" on the small name-step card.
+        .padding(.horizontal, LayoutConstants.spaceSM)
         .frame(maxWidth: .infinity)
         .frame(height: 38)
         .background(ForgedPlate(family: .smoke))

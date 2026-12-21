@@ -201,6 +201,9 @@ struct ClaimRewardModalView: View {
             }
             .opacity(showCard ? 1 : 0)
         }
+        // VoiceOver stays on the card: the screen under it (CLAIM, UPGRADE…)
+        // was reachable through it (QA 2026-12-21, as B23 / B59).
+        .accessibilityAddTraits(.isModal)
         .onAppear {
             runCeremony()
         }

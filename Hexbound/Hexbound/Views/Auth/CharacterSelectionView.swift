@@ -979,19 +979,22 @@ struct GateForgeCard: View {
 
     private var plate: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text("Forge a New Hero")
+            // Two short lines: one line ran to "FORGE A NE…" on the deck's
+            // card, and "Same gold…" under it (QA 2026-12-21).
+            Text("Forge a\nNew Hero")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(0.5)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.glowEmber.opacity(0.6), radius: 8)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
             Text("Same gold & gems")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.55)
+                .allowsTightening(true)
         }
         .padding(.horizontal, LayoutConstants.spaceXS)
         .padding(.top, LayoutConstants.spaceLG)

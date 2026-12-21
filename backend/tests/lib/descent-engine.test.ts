@@ -222,6 +222,23 @@ describe('descent engine', () => {
     expect(JSON.stringify(runes)).not.toContain('"trap":1')
   })
 
+  it('draws each depth\'s guardian from its pool and fights that one', () => {
+    const seen = DEPTHS.map(() => new Set<string>())
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = createRun(SCALE, mulberry32(seed))
+      expect(s.guardians).toHaveLength(DEPTHS.length)
+      s.guardians!.forEach((g, d) => { expect(DEPTHS[d].guardians).toContain(g); seen[d].add(g) })
+      expect(buildDescentView('run', s).guardianKey).toBe(s.guardians![0])
+    }
+    seen.forEach((set, d) => expect(set.size).toBe(DEPTHS[d].guardians.length))
+  })
+
+  it('keeps the old guardian for a run saved before the pool', () => {
+    const s = createRun(SCALE, mulberry32(7))
+    delete s.guardians
+    expect(buildDescentView('run', s).guardianKey).toBe(DEPTHS[0].boss)
+  })
+
   it('opens a depth on its own line and names what waits below a cleared one', async () => {
     const first = buildDescentView('run', createRun(SCALE, mulberry32(3)))
     expect(first.tale).toBe(DEPTHS[0].blurb)
@@ -239,7 +256,7 @@ describe('descent engine', () => {
             nextDepthName: next.name,
             nextDepthKey: next.key,
             nextGuardianName: expect.any(String),
-            nextGuardianFace: `rush2-face-${next.boss}`,
+            nextGuardianFace: `rush2-face-${s.guardians![s.depth + 1]}`,
             goldMult: 1.4,
             bonusText: '+12% damage, 25% HP restored',
           })

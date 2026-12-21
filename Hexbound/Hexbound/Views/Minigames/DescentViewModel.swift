@@ -179,9 +179,35 @@ final class DescentViewModel {
         ))
     }
 
+    /// The guardian's entrance on screen (`DescentGuardianIntro`), before its duel.
+    struct GuardianIntro: Equatable {
+        let key: String
+        let name: String
+        let depthKey: String
+        let depthName: String
+    }
+    var guardianIntro: GuardianIntro?
+
+    /// The entrance played out (or was tapped away): onto the dice board.
+    func finishGuardianIntro() {
+        guard guardianIntro != nil else { return }
+        duelTask?.cancel()
+        openDuel()
+        // Leave it over the screen while the battle slides in.
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(0.6))
+            self?.guardianIntro = nil
+        }
+    }
+
     /// A fight was just entered: let the foe stand on the scene for a beat,
-    /// then step onto the dice board.
+    /// then step onto the dice board. A guardian makes its entrance first.
     private func openDuelSoon() {
+        if let s = snapshot, let c = s.combat, c.isBoss {
+            duelTask?.cancel()
+            guardianIntro = GuardianIntro(key: s.guardian, name: c.name, depthKey: s.depthKey, depthName: s.depthName)
+            return
+        }
         duelTask?.cancel()
         duelTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.1))

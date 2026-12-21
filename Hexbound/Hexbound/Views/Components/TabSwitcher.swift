@@ -34,7 +34,7 @@ struct TabSwitcher: View {
                     }
                 } label: {
                     // Pirata One reads in title case; older call sites still pass caps.
-                    Text(tabs[index] == tabs[index].uppercased() ? tabs[index].capitalized.replacingOccurrences(of: "Pvp", with: "PvP") : tabs[index])
+                    Text(tabs[index] == tabs[index] ? tabs[index].capitalized.replacingOccurrences(of: "Pvp", with: "PvP") : tabs[index])
                         .font(DarkFantasyTheme.buttonLabelCompact)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)

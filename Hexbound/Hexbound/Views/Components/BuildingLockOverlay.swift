@@ -189,7 +189,7 @@ struct HangingSign<Accessory: View>: View {
             HStack(spacing: LayoutConstants.spaceXS) {
                 Text(text)
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1)
+                    .tracking(0.5)
                     .foregroundStyle(locked ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
                     .lineLimit(1)

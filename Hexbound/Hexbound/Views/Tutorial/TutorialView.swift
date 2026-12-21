@@ -23,6 +23,9 @@ struct TutorialView: View {
     @State private var appeared = false
 
     private var objectives: [FTUEObjective] { FTUEObjective.allCases }
+    private var keeperText: String {
+        finale ? "Three seals, three scars. Hexbound is yours now, Gatebreaker." : shownObjective.gateLine
+    }
     private var finale: Bool { brokenShown >= objectives.count }
     /// The trial on the card: the first seal not drawn as broken.
     private var shownObjective: FTUEObjective {
@@ -76,6 +79,12 @@ struct TutorialView: View {
         .overlay(alignment: .top) { topBar }
         .navigationBarHidden(true)
         .onAppear(perform: start)
+        // Grothmund speaks his line (QA 2026-12-21: the gate was the one
+        // NPC panel with no voice). The line changes as a seal breaks.
+        .onChange(of: keeperText, initial: true) { _, line in
+            NPCVoice.shared.speak(line)
+        }
+        .onDisappear { NPCVoice.shared.stop(keeperText) }
     }
 
     // MARK: - Top bar
@@ -148,9 +157,7 @@ struct TutorialView: View {
                     .font(DarkFantasyTheme.heroRibbonName)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
-                Text(finale
-                     ? "Three seals, three scars. Hexbound is yours now, Gatebreaker."
-                     : shownObjective.gateLine)
+                Text(keeperText)
                     .font(DarkFantasyTheme.gateQuote)
                     .foregroundStyle(DarkFantasyTheme.gateParchment)
                     .fixedSize(horizontal: false, vertical: true)
@@ -309,7 +316,11 @@ struct TutorialView: View {
         case .gearUp:
             appState.mainPath.append(AppRoute.shop)
         case .exploreDungeon:
-            appState.mainPath.append(AppRoute.dungeonMap)
+            // Straight onto the Training Camp road: the bare dungeon map has no
+            // header when pushed from here, its top ran under the notch
+            // (QA 2026-12-21).
+            appState.selectedDungeonId = "training_camp"
+            appState.mainPath.append(AppRoute.dungeonTrail)
         }
     }
 
@@ -500,21 +511,13 @@ private struct RewardTile: View {
     let label: String
     let tint: Color
 
+    /// Side by side when one or two share the row; three (the finale) stack
+    /// icon over value over label, else "+150" and "GOLD" broke letter by
+    /// letter (QA 2026-12-21).
     var body: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Image(icon)
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("+\(value)")
-                    .font(DarkFantasyTheme.gateRewardValue)
-                    .foregroundStyle(tint)
-                Text(label)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-            }
-            Spacer(minLength: 0)
+        ViewThatFits(in: .horizontal) {
+            wide
+            narrow
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
         .padding(.vertical, LayoutConstants.spaceMS)
@@ -522,6 +525,49 @@ private struct RewardTile: View {
         .forgedPanel(small: true, glow: tint.opacity(0.22))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(value) \(label.lowercased())")
+    }
+
+    private var wide: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            iconView
+            VStack(alignment: .leading, spacing: 0) {
+                valueText
+                labelText
+            }
+            .fixedSize()
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var narrow: some View {
+        VStack(spacing: LayoutConstants.space2XS) {
+            iconView
+            valueText
+            labelText
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var iconView: some View {
+        Image(icon)
+            .resizable()
+            .scaledToFit()
+            .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+    }
+
+    private var valueText: some View {
+        Text("+\(value)")
+            .font(DarkFantasyTheme.gateRewardValue)
+            .foregroundStyle(tint)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private var labelText: some View {
+        Text(label)
+            .font(DarkFantasyTheme.body.weight(.semibold))
+            .foregroundStyle(DarkFantasyTheme.textSecondary)
+            .lineLimit(1)
     }
 }
 

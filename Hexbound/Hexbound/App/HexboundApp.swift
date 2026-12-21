@@ -126,13 +126,20 @@ struct HexboundApp: App {
                 }
             }
 
-            let layered = screens
+            let notified = screens
             // Notifications — what flies (coins to and from the wallet, the
             // wallet's answers) and, over it, the ribbon that drops from under
             // the header (a card at the bottom until 2026-12-18). Above every
             // ceremony, see the note above. `alignment:` is spelled out on
             // purpose: with a bare `.overlay { }` here the build failed twice.
             .overlay(alignment: .top) { NotificationLayersView().environment(appState) }
+            // The guided tutorial (2026-12-21): the veil, the lit hole, the
+            // gauntlet and the speech box. Over every screen and the ribbon,
+            // under the blocking overlays; it hides itself while a ceremony,
+            // a loader or the gate's arrival is up.
+            .overlay(alignment: .center) { GuideOverlayView().environment(appState) }
+
+            let layered = notified
 
             // Blocking — nothing underneath is actionable while these are up
             .overlay { if appState.isLoading { LoadingOverlay() } }
@@ -280,9 +287,13 @@ struct HexboundApp: App {
                     // Entering game — request push, check tutorial
                     let wins = appState.currentCharacter?.pvpWins ?? 0
                     Task { await pushService.registerOnGameEntry(pvpWins: wins) }
+                    if let hero = appState.currentCharacter {
+                        GuideManager.shared.begin(heroId: hero.id, fights: hero.pvpWins + hero.pvpLosses)
+                    }
                     checkFTUE()
                     appState.consumePendingPushRouteIfNeeded()
                 } else if screen == .auth {
+                    GuideManager.shared.suspend()
                     // Full logout — unregister push, clear cache
                     Task { await pushService.unregisterToken() }
                     cache.invalidateAll()
@@ -291,6 +302,7 @@ struct HexboundApp: App {
                 // drop the previous hero's data so screens that now show
                 // stale-while-revalidate never flash another hero's state.
                 if screen == .characterSelect, oldScreen == .game {
+                    GuideManager.shared.suspend()
                     cache.invalidateCharacterScoped()
                 }
                 _ = oldScreen // suppress unused warning
@@ -325,6 +337,9 @@ struct HexboundApp: App {
         // A seal that broke (or the finale) is always shown, past the daily limit.
         let sealPending = tutorial.ftueSealBreakPending
         guard tutorial.shouldShowFTUE || sealPending else { return }
+        // The guided tutorial walks a new hero to the first fight itself;
+        // the Gate of Trials opens once a seal breaks.
+        if GuideManager.shared.isRunning && !sealPending { return }
 
         // QA 2026-12-16: the full-screen tutorial was pushed on every launch.
         // Auto-open it once a day per hero; the Hub quest banner covers the rest.

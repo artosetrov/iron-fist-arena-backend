@@ -381,7 +381,8 @@ final class TutorialManager {
     /// Try to present a tooltip. Only succeeds if no other tooltip is active
     /// and this step hasn't been completed yet.
     func tryShow(_ step: TutorialStep) {
-        guard activeStep == nil, shouldShow(step) else { return }
+        // The guided tutorial speaks for itself; no tooltip on top of it.
+        guard activeStep == nil, shouldShow(step), !GuideManager.shared.isRunning else { return }
         withAnimation(.easeOut(duration: 0.3)) {
             activeStep = step
         }
@@ -487,6 +488,11 @@ final class TutorialManager {
         if let saved = defaults.stringArray(forKey: ftueDoneKey) {
             ftueCompleted = Set(saved)
             ftueDismissed = defaults.bool(forKey: ftueDismissedKey)
+            // A hero who fought a dice duel before 1.0.5 never got seal I
+            // (B60): the fight count on the server is the proof.
+            if hasFought, ftueCompleted.insert(FTUEObjective.firstBattle.rawValue).inserted {
+                persistFTUE()
+            }
             loadSealsSeen()
             return
         }

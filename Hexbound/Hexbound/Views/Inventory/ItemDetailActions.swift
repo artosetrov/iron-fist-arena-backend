@@ -475,6 +475,7 @@ extension ItemDetailSheet {
                 .buttonStyle(.primary)
                 .disabled(!shop.canAfford || !shop.meetsLevel || shop.isBuying)
                 .opacity(shop.canAfford && shop.meetsLevel ? 1.0 : 0.5)
+                .guideAnchor(GuideAnchorID.shopBuy)
 
                 Button("Buy Only") {
                     shop.onBuy(effectiveQty)

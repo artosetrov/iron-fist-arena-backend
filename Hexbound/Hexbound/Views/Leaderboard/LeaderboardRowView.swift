@@ -66,6 +66,10 @@ struct ArchPortrait: View {
     let avatar: String?
     let characterClass: CharacterClass
     var size = CGSize(width: 34, height: 40)
+    /// Bots and heroes without a skin get a stable portrait from the class
+    /// pool, not the bare class plate (the ladder's top rows were all plates,
+    /// QA 2026-12-21).
+    var seed: String? = nil
 
     var body: some View {
         let arch = UnevenRoundedRectangle(
@@ -74,7 +78,8 @@ struct ArchPortrait: View {
             bottomTrailingRadius: 5,
             topTrailingRadius: size.width / 2
         )
-        AvatarImageView(skinKey: avatar, characterClass: characterClass, size: size.width)
+        AvatarImageView(skinKey: avatar, characterClass: characterClass, size: size.width,
+                        deterministicSeed: seed)
             .frame(width: size.width, height: size.height)
             .background(DarkFantasyTheme.bgTertiary)
             .clipShape(arch)
@@ -196,7 +201,7 @@ struct LeaderboardRowView: View {
                         .frame(width: (place ?? 0) > 99 ? 38 : 28)
                 }
 
-                ArchPortrait(avatar: avatar, characterClass: characterClass)
+                ArchPortrait(avatar: avatar, characterClass: characterClass, seed: name)
 
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
@@ -300,6 +305,7 @@ struct LeaderboardPodium: View {
                         skinKey: entry.avatar,
                         characterClass: CharacterClass(rawValue: entry.characterClass) ?? .warrior,
                         size: window,
+                        deterministicSeed: entry.characterName,
                         standsInFrame: true
                     )
                     .frame(width: tile.width, height: tile.height)
