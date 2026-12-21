@@ -1201,9 +1201,12 @@ private final class DieEntity {
 
     init(kind: DiceKind) {
         self.kind = kind
-        body = ModelEntity(mesh: .generateBox(size: DiceCube.edge, cornerRadius: 0.06), materials: [])
+        // The face art runs to the edge of the flat face (Art, 2026-12-21: the
+        // picture sat in a wide margin and read small). A tighter bevel (0.03)
+        // leaves a flat face of 92.5% of the edge; the plate takes 92%.
+        body = ModelEntity(mesh: .generateBox(size: DiceCube.edge, cornerRadius: 0.03), materials: [])
         entity.addChild(body)
-        let plateMesh = MeshResource.generatePlane(width: DiceCube.edge * 0.8, height: DiceCube.edge * 0.8)
+        let plateMesh = MeshResource.generatePlane(width: DiceCube.edge * 0.92, height: DiceCube.edge * 0.92)
         for geo in 0..<6 {
             let plate = ModelEntity(mesh: plateMesh, materials: [])
             plate.orientation = DiceCube.decalRotation(geo: geo)
