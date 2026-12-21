@@ -17,6 +17,13 @@ final class AchievementsViewModel {
     var showsErrorState: Bool { errorMessage != nil && achievements.isEmpty }
     var selectedTab = 0
     static let tabs = ["PvP", "Progress", "Ranking"]
+
+    /// One line under the tabs: what this page counts and how its rewards are had.
+    static let tabBlurbs = [
+        "Deeds of the arena: wins in a row and wins in all. Fight duels to fill them.",
+        "Deeds of the road: levels gained and rebirths. They fill as your hero grows.",
+        "Deeds of rank: reach each arena rank by rating. Win duels to climb.",
+    ]
     static let tabCategories = ["pvp", "progression", "ranking"]
 
     private var claimingKeys: Set<String> = []
