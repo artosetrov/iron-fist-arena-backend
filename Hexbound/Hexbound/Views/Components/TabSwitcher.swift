@@ -33,8 +33,11 @@ struct TabSwitcher: View {
                         selectedIndex = index
                     }
                 } label: {
-                    Text(tabs[index])
-                        .font(DarkFantasyTheme.body)
+                    // Pirata One reads in title case; older call sites still pass caps.
+                    Text(tabs[index] == tabs[index].uppercased() ? tabs[index].capitalized.replacingOccurrences(of: "Pvp", with: "PvP") : tabs[index])
+                        .font(DarkFantasyTheme.buttonLabelCompact)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .foregroundStyle(
                             selectedIndex == index ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textSecondary
                         )

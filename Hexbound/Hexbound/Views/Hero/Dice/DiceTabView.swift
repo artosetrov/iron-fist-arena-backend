@@ -43,84 +43,165 @@ struct DiceTabView: View {
         .animation(.easeOut(duration: 0.2), value: vm.picking?.face)
     }
 
-    // MARK: - Intro
+    // MARK: - How it works
 
+    /// Three steps, each with its picture, instead of one paragraph nobody
+    /// read (Art, 2026-12-21: "не понятно что это и как этим пользоваться").
     private func intro(_ data: DiceLoadoutResponse) -> some View {
-        HStack(spacing: LayoutConstants.spaceMS) {
-            ZStack {
-                Image("dice-showcase-guard")
-                    .resizable().scaledToFit()
-                    .frame(width: 64, height: 64)
-                    .rotationEffect(.degrees(8))
-                    .offset(x: 18, y: 6)
-                Image("dice-showcase-attack")
-                    .resizable().scaledToFit()
-                    .frame(width: 64, height: 64)
-                    .rotationEffect(.degrees(-8))
-                    .offset(x: -10)
-            }
-            .frame(width: 96, height: 76)
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            Text("How Your Dice Work")
+                .font(DarkFantasyTheme.section)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+            ForgedDivider(showsBoss: false, railHeight: 5).frame(height: 8)
+            howStep(1, image: "dice-showcase-attack",
+                    title: "You roll two dice",
+                    text: "The attack die picks where you strike; the guard die picks what you cover.")
+            howStep(2, image: "rune-socket-empty",
+                    title: "Set runes on faces",
+                    text: "Tap a face below. When that face lands in a fight, its rune fires.")
+            howStep(3, image: "rune-socket-locked",
+                    title: "Get runes in Talents",
+                    text: "Runes are unlocked in Talents. Setting or moving one is free, any time out of combat.")
+        }
+        .padding(LayoutConstants.spaceMD)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgedWell()
+    }
 
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("Your Dice")
+    private func howStep(_ n: Int, image: String, title: String, text: String) -> some View {
+        HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
+            Image(image)
+                .resizable().scaledToFit()
+                .frame(width: 30, height: 30)
+                .frame(width: 44, height: 44)
+                .background(ForgedIconPlate(kind: .round))
+                .overlay(alignment: .topLeading) {
+                    Text("\(n)")
+                        .font(DarkFantasyTheme.numeral)
+                        .foregroundStyle(DarkFantasyTheme.textOnGold)
+                        .frame(width: 20, height: 20)
+                        .background(Circle().fill(DarkFantasyTheme.goldBright))
+                        .offset(x: -4, y: -4)
+                }
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(0.5)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                Text("A rune fires when its face lands. Unlock runes in Talents, socket them here — free, any time out of combat.")
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                Text(text)
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(LayoutConstants.spaceMS)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(panelBackground)
-        .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.3), length: 14, thickness: 1.5)
-        .compositingGroup()
-        .cardShadow()
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Die panel
 
+    private func dieColor(_ kind: DiceKind) -> Color { kind == .attack ? DarkFantasyTheme.danger : DarkFantasyTheme.info }
+
     private func diePanel(_ kind: DiceKind, data: DiceLoadoutResponse) -> some View {
         let die = data.loadout(kind)
         let columns = Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.spaceSM), count: 3)
-        return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(kind.title)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .tracking(0.5)
-                    .foregroundStyle(kind == .attack ? DarkFantasyTheme.danger : DarkFantasyTheme.info)
-                Spacer()
-                Text("\(die.used)/\(die.sockets) runes")
-                    .font(DarkFantasyTheme.uiLabel)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+        let color = dieColor(kind)
+        let freeSocket = die.used < die.sockets
+        return VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+            // Header: the die itself, what it does, its sockets as gems.
+            HStack(spacing: LayoutConstants.spaceMS) {
+                Image(kind == .attack ? "dice-showcase-attack" : "dice-showcase-guard")
+                    .resizable().scaledToFit()
+                    .frame(width: 52, height: 52)
+                    .shadow(color: color.opacity(0.45), radius: 8)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(kind == .attack ? "Attack Die" : "Guard Die")
+                        .font(DarkFantasyTheme.section)
+                        .foregroundStyle(color)
+                    Text(kind == .attack ? "Where you strike" : "What you cover")
+                        .font(DarkFantasyTheme.uiLabel)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                }
+                Spacer(minLength: 0)
+                socketGems(die, color: color)
             }
 
-            LazyVGrid(columns: columns, spacing: LayoutConstants.spaceSM) {
+            ForgedDivider(showsBoss: false, railHeight: 5).frame(height: 8)
+
+            LazyVGrid(columns: columns, spacing: LayoutConstants.spaceMS) {
                 ForEach(0..<6, id: \.self) { face in
                     faceCell(kind, face: face, data: data)
                 }
             }
 
-            HStack {
-                Text("Rune lands \(Int((die.landChance * 100).rounded()))% of rounds")
-                    .font(DarkFantasyTheme.caption)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-                Spacer()
-                if let next = die.nextSocketLevel {
-                    Text("Next socket at Lv. \(next)")
-                        .font(DarkFantasyTheme.caption)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+            // What to do next, in words.
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Image(die.sockets == 0 ? "rune-socket-locked" : "rune-socket-empty")
+                    .resizable().scaledToFit()
+                    .frame(width: 22, height: 22)
+                    .accessibilityHidden(true)
+                Text(nextStep(die))
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(freeSocket ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+
+            if die.used > 0 {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Text("Runes fire")
+                        .font(DarkFantasyTheme.uiLabel)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    ForgedProgressBar(fraction: die.landChance, height: 18, tint: color)
+                    Text("\(Int((die.landChance * 100).rounded()))%")
+                        .font(DarkFantasyTheme.numeral)
+                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        .monospacedDigit()
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Runes fire in \(Int((die.landChance * 100).rounded())) percent of rounds")
             }
         }
-        .padding(LayoutConstants.spaceMS)
-        .background(panelBackground)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-        .cornerBrackets(color: (kind == .attack ? DarkFantasyTheme.danger : DarkFantasyTheme.info).opacity(0.35), length: 14, thickness: 1.5)
-        .compositingGroup()
-        .cardShadow()
+        .padding(LayoutConstants.spaceMD)
+        .forgedWell(tint: color)
+    }
+
+    private func nextStep(_ die: DiceDieLoadout) -> String {
+        if die.sockets == 0 {
+            return "The first rune socket opens at Lv. \(die.nextSocketLevel ?? 2)."
+        }
+        if die.used < die.sockets {
+            return "A socket is free — tap any face to set a rune."
+        }
+        if let next = die.nextSocketLevel {
+            return "All sockets used. Another opens at Lv. \(next)."
+        }
+        return "All sockets used. Tap a face to swap its rune."
+    }
+
+    /// One gem per socket the die can ever have: set (a rune), open, or still locked.
+    private func socketGems(_ die: DiceDieLoadout, color: Color) -> some View {
+        HStack(spacing: 4) {
+            ForEach(0..<max(die.maxSockets, die.sockets), id: \.self) { i in
+                Group {
+                    if i < die.used {
+                        Circle()
+                            .fill(RadialGradient(colors: [DarkFantasyTheme.forgedGlowCore, color, color.opacity(0.7)],
+                                                 center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 9))
+                            .overlay(Circle().stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5))
+                            .shadow(color: color.opacity(0.8), radius: 4)
+                            .padding(3)
+                    } else {
+                        Image(i < die.sockets ? "rune-socket-empty" : "rune-socket-locked")
+                            .resizable().scaledToFit()
+                            .opacity(i < die.sockets ? 1 : 0.45)
+                    }
+                }
+                .frame(width: 22, height: 22)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(die.used) of \(die.sockets) rune sockets used")
     }
 
     private func faceCell(_ kind: DiceKind, face: Int, data: DiceLoadoutResponse) -> some View {
@@ -130,39 +211,55 @@ struct DiceTabView: View {
         let saving = vm.savingFace?.kind == kind && vm.savingFace?.face == face
         let canAddMore = die.used < die.sockets
         return Button { vm.tapFace(kind, face: face) } label: {
-            VStack(spacing: LayoutConstants.space2XS) {
+            VStack(spacing: LayoutConstants.spaceXS) {
                 ZStack(alignment: .bottomTrailing) {
                     DiceDieView(kind: kind, face: face, runeAsset: rune?.asset, size: 84,
                                 look: .standard(appState.currentCharacter?.characterClass ?? .warrior))
-                    if rune == nil {
-                        Image(canAddMore ? "rune-socket-empty" : "rune-socket-locked")
-                            .resizable().scaledToFit()
-                            .frame(width: 26, height: 26)
-                            .opacity(canAddMore ? 0.9 : 0.55)
-                            .padding(LayoutConstants.spaceXS)
+                    if rune == nil, canAddMore {
+                        // An open socket calls for a rune: it breathes.
+                        DiceFaceSocketHint()
+                            .padding(2)
                     }
                 }
                 .opacity(saving ? 0.5 : 1)
-                Text(rune?.name.uppercased() ?? DiceZone.of(face: face).label.uppercased())
-                    .font(DarkFantasyTheme.badge)
-                    .tracking(1)
-                    .foregroundStyle(rune == nil ? DarkFantasyTheme.textTertiary : DarkFantasyTheme.goldBright)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                if let rune {
+                    Text(rune.name)
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                } else {
+                    ForgedTag(text: DiceZone.of(face: face).label.capitalized, height: 24)
+                }
             }
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(kind.title), \(DiceZone.of(face: face).label) face\(rune.map { ", rune \($0.name)" } ?? ", empty")"))
+        .accessibilityHint(Text("Choose a rune for this face"))
     }
+}
 
-    private var panelBackground: some View {
-        RadialGlowBackground(
-            baseColor: DarkFantasyTheme.bgSecondary,
-            glowColor: DarkFantasyTheme.bgTertiary,
-            glowIntensity: 0.4,
-            cornerRadius: LayoutConstants.cardRadius
-        )
+/// The open socket on a bare face while the die has room: the socket ring
+/// with a slow golden breath and a "+".
+private struct DiceFaceSocketHint: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            let k = reduceMotion ? 1 : 0.6 + 0.4 * sin(t * 2 * .pi / 1.6)
+            Image("rune-socket-empty")
+                .resizable().scaledToFit()
+                .frame(width: 28, height: 28)
+                .overlay {
+                    Image(systemName: "plus")
+                        .font(DarkFantasyTheme.badge)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                }
+                .shadow(color: DarkFantasyTheme.goldBright.opacity(0.9 * k), radius: 6 * k)
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -183,7 +280,7 @@ struct RunePickerOverlay: View {
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(kind == .attack ? "ATTACK" : "GUARD") RUNES")
+                    Text(kind == .attack ? "Attack Runes" : "Guard Runes")
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                     Spacer()
@@ -205,20 +302,20 @@ struct RunePickerOverlay: View {
                     VStack(spacing: LayoutConstants.spaceSM) {
                         if let current = data.rune(vm.runeKey(kind, face: face)) {
                             Button { vm.socket(nil, kind: kind, face: face) } label: {
-                                row(current, trailing: "TAKE OFF", trailingColor: DarkFantasyTheme.danger, dim: false)
+                                row(current, trailing: "Take Off", trailingColor: DarkFantasyTheme.danger, dim: false)
                             }
                             .buttonStyle(.plain)
                         }
                         ForEach(vm.runes(for: kind).filter { $0.key != vm.runeKey(kind, face: face) }) { rune in
                             if rune.owned {
                                 Button { vm.socket(rune, kind: kind, face: face) } label: {
-                                    row(rune, trailing: rune.socketed.map { "MOVE FROM \(DiceZone.of(face: $0.face).label.uppercased())" } ?? "SOCKET",
+                                    row(rune, trailing: rune.socketed.map { "Move from \(DiceZone.of(face: $0.face).label.capitalized)" } ?? "Set",
                                         trailingColor: DarkFantasyTheme.goldBright, dim: false)
                                 }
                                 .buttonStyle(.plain)
                             } else {
                                 Button(action: onOpenTalents) {
-                                    row(rune, trailing: "UNLOCK", trailingColor: DarkFantasyTheme.textTertiary, dim: true,
+                                    row(rune, trailing: "Unlock", trailingColor: DarkFantasyTheme.textTertiary, dim: true,
                                         footnote: "Talents · \(rune.nodeName ?? rune.name) · \(rune.nodeCost ?? 1) SP")
                                 }
                                 .buttonStyle(.plain)
@@ -228,18 +325,8 @@ struct RunePickerOverlay: View {
                 }
                 .frame(maxHeight: 420)
             }
-            .padding(LayoutConstants.spaceMD)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.4,
-                    cornerRadius: LayoutConstants.modalRadius
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.modalRadius, topHighlight: 0.10, bottomShadow: 0.16)
-            .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.3), length: 18, thickness: 1.5)
-            .compositingGroup()
+            .padding(LayoutConstants.spaceLG)
+            .forgedPanel()
             .padding(.horizontal, LayoutConstants.spaceSM)
         }
     }
@@ -256,7 +343,7 @@ struct RunePickerOverlay: View {
                     Text(rune.name)
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(dim ? DarkFantasyTheme.textTertiary : DarkFantasyTheme.textPrimary)
-                    Text(rune.tierLabel.uppercased())
+                    Text(rune.tierLabel)
                         .font(DarkFantasyTheme.badge)
                         .foregroundStyle(rune.tier == "great" ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
                 }
@@ -272,14 +359,13 @@ struct RunePickerOverlay: View {
             }
             Spacer(minLength: LayoutConstants.spaceXS)
             Text(trailing)
-                .font(DarkFantasyTheme.badge)
-                .tracking(1)
+                .font(DarkFantasyTheme.buttonLabelCompact)
                 .foregroundStyle(trailingColor)
                 .multilineTextAlignment(.trailing)
         }
         .padding(LayoutConstants.spaceSM)
         .frame(minHeight: 56)
-        .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).fill(DarkFantasyTheme.bgTertiary))
-        .overlay(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1))
+        .padding(.horizontal, LayoutConstants.spaceXS)
+        .forgedWell(tint: dim ? nil : DarkFantasyTheme.gold)
     }
 }
