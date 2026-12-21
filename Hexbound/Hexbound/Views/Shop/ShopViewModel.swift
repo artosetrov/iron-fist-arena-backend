@@ -45,7 +45,8 @@ final class ShopViewModel {
     // Purchase animation trigger — set after successful buy, cleared by view
     var lastPurchasedItemId: String?
 
-    static let tabs = ["All", "Weapons", "Equipment", "Potions"]
+    // "Gear", not "Equipment": the word ran past the gold plate on a 393 pt screen (QA 2026-12-21).
+    static let tabs = ["All", "Weapons", "Gear", "Potions"]
     static let tabTypes: [[String]] = [
         [], // all — no filter
         ["weapon"],

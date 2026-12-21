@@ -51,6 +51,12 @@ for who, spk in (("merchant", "Merchant"), ("scavenger", "The Scavenger")):
     blk = blk[:blk.index("]")]
     for x in re.findall(r'"([^"]+)"', blk): add(spk, x, f"keeper:{who}")
 
+# 8. Gate of Trials: Grothmund's line per trial + the finale (TutorialView)
+gl = t[t.index("var gateLine"):]; gl = gl[:gl.index("/// One-line goal")]
+for x in re.findall(r'return "([^"]+)"', gl): add("Tavern Keeper", x, "gate")
+tv = open(f"{SRC}/Views/Tutorial/TutorialView.swift").read()
+for x in re.findall(r'\? "(Three seals, three scars[^"]+)"', tv): add("Tavern Keeper", x, "gate:finale")
+
 SPEAKER = {"Tavern Keeper":"tavern","Guide":"tavern","Arena Master":"arena","Merchant":"merchant","Sage":"sage","Healer":"healer",
   "Field Medic":"medic","Blacksmith":"smith","Dungeon Guide":"dungeon","Dungeon Keeper":"dungeon","Mine Foreman":"mine",
   "Herald":"herald","Chronicler":"chronicler","Trickster":"finch","Finch":"finch","Lady Fortuna":"fortuna",

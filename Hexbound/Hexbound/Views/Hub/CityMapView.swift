@@ -142,7 +142,10 @@ struct CityMapView: View {
                             let locked = isBuildinglocked(building)
                             // Clamp label X so it doesn't clip off left/right edges
                             let labelMargin: CGFloat = 60
-                            let posX = min(max(rawPosX, labelMargin), terrainSize.width - labelMargin)
+                            // The right edge is under the hub's icon column at
+                            // full pan: "DUNGEON RUSH" read "DUNGEON" (QA 2026-12-21).
+                            let rightMargin = labelMargin + 76
+                            let posX = min(max(rawPosX, labelMargin), terrainSize.width - rightMargin)
                             CityBuildingLabel(
                                 text: building.label,
                                 visible: true,

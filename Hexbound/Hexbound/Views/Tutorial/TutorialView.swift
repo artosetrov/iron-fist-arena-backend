@@ -23,6 +23,9 @@ struct TutorialView: View {
     @State private var appeared = false
 
     private var objectives: [FTUEObjective] { FTUEObjective.allCases }
+    private var keeperText: String {
+        finale ? "Three seals, three scars. Hexbound is yours now, Gatebreaker." : shownObjective.gateLine
+    }
     private var finale: Bool { brokenShown >= objectives.count }
     /// The trial on the card: the first seal not drawn as broken.
     private var shownObjective: FTUEObjective {
@@ -76,6 +79,12 @@ struct TutorialView: View {
         .overlay(alignment: .top) { topBar }
         .navigationBarHidden(true)
         .onAppear(perform: start)
+        // Grothmund speaks his line (QA 2026-12-21: the gate was the one
+        // NPC panel with no voice). The line changes as a seal breaks.
+        .onChange(of: keeperText, initial: true) { _, line in
+            NPCVoice.shared.speak(line)
+        }
+        .onDisappear { NPCVoice.shared.stop(keeperText) }
     }
 
     // MARK: - Top bar
@@ -148,9 +157,7 @@ struct TutorialView: View {
                     .font(DarkFantasyTheme.heroRibbonName)
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
-                Text(finale
-                     ? "Three seals, three scars. Hexbound is yours now, Gatebreaker."
-                     : shownObjective.gateLine)
+                Text(keeperText)
                     .font(DarkFantasyTheme.gateQuote)
                     .foregroundStyle(DarkFantasyTheme.gateParchment)
                     .fixedSize(horizontal: false, vertical: true)
