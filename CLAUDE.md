@@ -89,7 +89,7 @@ Do not treat old prototype HTML files as current design truth. Historical design
 
 Verify from source before use. Common examples that frequently drift:
 
-- `CharacterClass`: `warrior`, `rogue`, `mage`, `tank`
+- `CharacterClass`: `warrior`, `rogue`, `mage`, `tank` (shown as Warrior, Assassin, Warlock, Guardian)
 - `CharacterOrigin`: `human`, `orc`, `skeleton`, `demon`, `dogfolk`
 - `CharacterGender`: `male`, `female`
 - `QuestType`: confirm in backend before adding/changing
