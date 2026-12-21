@@ -501,10 +501,11 @@ final class DungeonRoomViewModel {
             }
         }
 
+        // Gate of Trials, seal III asks for floor 1, not the whole dungeon: any
+        // boss beaten counts (QA 2026-12-21; it waited for all ten floors).
+        TutorialManager.shared.completeFTUEObjective(.exploreDungeon)
         if isDungeonComplete || serverDungeonComplete {
             runId = ""
-            // FTUE: mark explore dungeon complete
-            TutorialManager.shared.completeFTUEObjective(.exploreDungeon)
         }
 
         // Refresh character data (gold, xp, level may have changed).

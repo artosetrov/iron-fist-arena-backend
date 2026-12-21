@@ -488,6 +488,11 @@ final class TutorialManager {
         if let saved = defaults.stringArray(forKey: ftueDoneKey) {
             ftueCompleted = Set(saved)
             ftueDismissed = defaults.bool(forKey: ftueDismissedKey)
+            // A hero who fought a dice duel before 1.0.5 never got seal I
+            // (B60): the fight count on the server is the proof.
+            if hasFought, ftueCompleted.insert(FTUEObjective.firstBattle.rawValue).inserted {
+                persistFTUE()
+            }
             loadSealsSeen()
             return
         }

@@ -379,7 +379,7 @@ extension BattleResultCardView {
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                     .tracking(1.2)
                 Spacer(minLength: 0)
-                Text("\(config.combatLog.count) rounds")
+                Text("\(config.combatLog.count) \(config.combatLog.count == 1 ? "strike" : "strikes")")
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                 Image(systemName: "chevron.right")
@@ -400,7 +400,7 @@ extension BattleResultCardView {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Combat log, \(config.combatLog.count) rounds")
+        .accessibilityLabel("Combat log, \(config.combatLog.count) strikes")
         .sheet(isPresented: $showCombatLog) {
             combatLogSheet
         }
