@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "guide-corner-bl.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "guide-corner-bl@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "guide-corner-bl@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

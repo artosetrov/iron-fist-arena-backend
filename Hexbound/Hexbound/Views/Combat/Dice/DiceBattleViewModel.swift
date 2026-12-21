@@ -257,6 +257,18 @@ final class DiceBattleViewModel {
         phase.isDeciding && !hasActed && playerFocus >= rerollCost
     }
 
+    /// Round 1 in the guided tutorial's terms (its lines follow the server's preview).
+    var guideContext: GuideBattleContext {
+        GuideBattleContext(
+            yourOut: match?.preview.p?.out,
+            yourDamage: match?.preview.p?.expected ?? 0,
+            theirOut: match?.preview.o?.out,
+            theirDamage: match?.preview.o?.expected ?? 0,
+            canReroll: canAct && !playerFrozen,
+            rerollCost: rerollCost
+        )
+    }
+
     func face(_ slot: Slot) -> Int? {
         guard let s = shown else { return nil }
         switch slot {
@@ -457,6 +469,7 @@ final class DiceBattleViewModel {
         await table.throwRound(roll: roll, auto: autoMode)
         awaitingThrow = false
         if hint == Self.throwHint { hint = "" }
+        GuideManager.shared.fire(.diceLanded)
         if Task.isCancelled { return }
         if let m = match, m.omen {
             HapticManager.heavy()
@@ -468,6 +481,8 @@ final class DiceBattleViewModel {
 
     func attachTable(_ scene: DiceTableScene) {
         table = scene
+        // The guided tutorial reads round 1 from here, so its lines match the roll.
+        GuideManager.shared.battleProvider = { [weak self] in self?.guideContext }
         armTableEarly()
     }
 
@@ -546,6 +561,7 @@ final class DiceBattleViewModel {
     func reroll(_ kind: DiceKind) {
         sheetDie = nil
         submit(DiceActionDTO(type: "reroll", die: kind.combatKey, face: nil))
+        GuideManager.shared.fire(.rerolled)
     }
 
     func setFace(_ kind: DiceKind, face: Int) {
@@ -645,6 +661,7 @@ final class DiceBattleViewModel {
 
     func fight() {
         guard phase.isDeciding, !matchId.isEmpty else { return }
+        GuideManager.shared.fire(.fightPressed)
         sheetDie = nil
         timerTask?.cancel()
         timeRemaining = 0
@@ -1083,6 +1100,7 @@ final class DiceBattleViewModel {
         let won = (winnerId ?? "") == attackerCharacterId || (match?.winner == "p")
         endWon = won
         phase = .ending
+        GuideManager.shared.fire(.battleEnded)
         if won { HapticManager.victory(); SFXManager.shared.play(.battleVictory) }
         else { HapticManager.defeat(); SFXManager.shared.play(.battleDefeat) }
 

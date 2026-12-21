@@ -384,6 +384,7 @@ struct DiceActionSheet: View {
             .buttonStyle(.secondary)
             .disabled(!ok)
             .accessibilityLabel(Text("Reroll, \(m.rerollCost) Focus"))
+            .guideAnchor(GuideAnchorID.battleReroll)
             .accessibilityHint(Text(ok ? "Rolls the die again" : (m.lockReason ?? "Not enough Focus")))
 
             ActionCaption(cost: m.rerollCost, focus: m.focus, locked: !ok, lockReason: m.lockReason, desc: desc)

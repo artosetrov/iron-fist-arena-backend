@@ -54,6 +54,12 @@ struct DiceTable3DView: View {
             labels(overlay)
                 .allowsHitTesting(false)
 
+            if GuideManager.shared.isRunning {
+                guideMarkers(overlay)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+
             if overlay.awaitingThrow && !overlay.holding {
                 // Bottom edge on the cue point, just above your dice in the tray.
                 DiceThrowCue()
@@ -70,6 +76,7 @@ struct DiceTable3DView: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: fullBleed ? 0 : LayoutConstants.cardRadius))
+        .guideAnchor(GuideAnchorID.battleTable)
         .animation(.easeOut(duration: 0.2), value: overlay.awaitingThrow)
         .animation(.easeOut(duration: 0.2), value: overlay.holding)
         .accessibilityElement(children: .contain)
@@ -115,6 +122,59 @@ struct DiceTable3DView: View {
                 touching = false
                 scene.touchEnded(value.location)
             }
+    }
+
+    // MARK: - Guided tutorial marks
+
+    /// Invisible rects the guided tutorial lights (2026-12-21): the tray you
+    /// throw from, their two dice, the two verdicts, your guard die. Only
+    /// while the guide runs; the dice must be at rest except for the tray.
+    @ViewBuilder
+    private func guideMarkers(_ overlay: DiceTableOverlay) -> some View {
+        GeometryReader { geo in
+            let bounds = CGRect(origin: .zero, size: geo.size)
+            let die = overlay.dieSize
+            ZStack(alignment: .topLeading) {
+                if overlay.ready && overlay.awaitingThrow {
+                    let cue = overlay.cuePoint
+                    let tray = CGRect(x: cue.x - 150, y: cue.y - 30, width: 300, height: 190)
+                    Self.mark(tray.intersection(bounds), GuideAnchorID.battleTray)
+                }
+                if overlay.ready && overlay.labelsVisible {
+                    if let r = Self.box([overlay.slotPoints[.oa], overlay.slotPoints[.od], overlay.slotPoints[.oa2]], pad: die * 0.8) {
+                        Self.mark(r.intersection(bounds), GuideAnchorID.battleTheirDice)
+                    }
+                    if let r = Self.box([overlay.labelPoints[.chipMine], overlay.labelPoints[.chipTheirs]], padX: 80, padY: 30) {
+                        Self.mark(r.intersection(bounds), GuideAnchorID.battleVerdicts)
+                    }
+                    if let r = Self.box([overlay.slotPoints[.pd]], pad: die * 0.85) {
+                        Self.mark(r.intersection(bounds), GuideAnchorID.battleGuardDie)
+                    }
+                }
+            }
+        }
+    }
+
+    private static func mark(_ raw: CGRect, _ id: String) -> some View {
+        // No overlap with the view gives `.null` (infinite origin): draw nothing there.
+        let rect: CGRect = (raw.isNull || raw.isInfinite) ? CGRect.zero : raw
+        return Color.clear
+            .frame(width: max(1, rect.width), height: max(1, rect.height))
+            .guideAnchor(rect.isEmpty ? nil : id)
+            // Padding, not offset: the anchor reports its laid-out frame.
+            .padding(.leading, max(0, rect.minX))
+            .padding(.top, max(0, rect.minY))
+    }
+
+    private static func box(_ points: [CGPoint?], pad: CGFloat) -> CGRect? {
+        box(points, padX: pad, padY: pad)
+    }
+
+    private static func box(_ points: [CGPoint?], padX: CGFloat, padY: CGFloat) -> CGRect? {
+        let ps = points.compactMap { $0 }
+        guard let minX = ps.map(\.x).min(), let maxX = ps.map(\.x).max(),
+              let minY = ps.map(\.y).min(), let maxY = ps.map(\.y).max() else { return nil }
+        return CGRect(x: minX - padX, y: minY - padY, width: maxX - minX + 2 * padX, height: maxY - minY + 2 * padY)
     }
 
     // MARK: - Overlay

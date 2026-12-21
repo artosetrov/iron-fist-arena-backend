@@ -1119,6 +1119,7 @@ struct DiceFightButton: View {
         }
         .buttonStyle(.primary(enabled: enabled))
         .disabled(!enabled)
+        .guideAnchor(GuideAnchorID.battleFight)
         .overlay(alignment: .bottom) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {

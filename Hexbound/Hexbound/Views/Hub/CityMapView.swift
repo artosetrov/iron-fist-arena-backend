@@ -50,6 +50,7 @@ struct CityMapView: View {
                 DarkFantasyTheme.bgPrimary.ignoresSafeArea()
 
                 // Main scrollable map
+                ScrollViewReader { mapProxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     ZStack(alignment: .topLeading) {
                         // Layer 0: Sky background
@@ -179,6 +180,13 @@ struct CityMapView: View {
                     }
                     .frame(width: terrainWidth, height: viewHeight)
                     .drawingGroup() // Flatten entire map to Metal texture — major GPU win
+                    // The guided tutorial lights the Arena: a mark over its sprite,
+                    // outside the flattened layer so it reports a real frame.
+                    .overlay(alignment: .topLeading) {
+                        if GuideManager.shared.isRunning {
+                            guideArenaMark(terrainSize: terrainSize)
+                        }
+                    }
                     .background(ScrollBounceDisabler())
                     .background(
                         GeometryReader { innerGeo in
@@ -192,11 +200,43 @@ struct CityMapView: View {
                 }
                 .coordinateSpace(name: "hubScroll")
                 .defaultScrollAnchor(.center)
+                // The guide's "go to the Arena" step brings the Arena to the middle.
+                .onChange(of: GuideManager.shared.hubFocus) { _, focus in
+                    guard focus != nil else { return }
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        mapProxy.scrollTo(Self.guideArenaMarkId, anchor: .center)
+                    }
+                }
+                .task(id: GuideManager.shared.hubFocus) {
+                    guard GuideManager.shared.hubFocus != nil else { return }
+                    try? await Task.sleep(for: .milliseconds(150))
+                    mapProxy.scrollTo(Self.guideArenaMarkId, anchor: .center)
+                }
+                }
                 // scroll offset tracking removed (indicator pill removed)
 
                 // Position indicator pill — removed per UX decision (overlaps ADVENTURES button)
             }
         }
+    }
+
+    static let guideArenaMarkId = "guide-arena-mark"
+
+    /// An invisible rect over the Arena sprite for the guided tutorial: it
+    /// reports its frame (the lit hole) and is the map's scroll target.
+    private func guideArenaMark(terrainSize: CGSize) -> some View {
+        let arena = applyOverrides(cache.hubLayout).first { $0.id == "arena" }
+        let side = terrainSize.height * (arena?.relativeSize ?? 0.3) * 0.9
+        let cx = terrainSize.width * (arena?.relativeX ?? 0.71)
+        let cy = terrainSize.height * (arena?.relativeY ?? 0.27)
+        return Color.clear
+            .frame(width: side, height: side)
+            .guideAnchor(GuideAnchorID.hubArena)
+            .id(Self.guideArenaMarkId)
+            .padding(.leading, max(0, cx - side / 2))
+            .padding(.top, max(0, cy - side / 2))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     /// Buildings that are locked behind level progression.

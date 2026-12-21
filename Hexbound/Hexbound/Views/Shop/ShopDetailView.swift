@@ -33,6 +33,7 @@ struct ShopDetailView: View {
             if let vm {
                 mainContent(vm)
                     .transaction { $0.animation = nil }
+                    .guideAnchor(GuideAnchorID.shopScreen)
             }
 
             merchantOverlay()
@@ -377,6 +378,7 @@ struct ShopDetailView: View {
             ) { vm.selectItem(item) }
             .betterMark(upgrade == true)
             .needsLevel(vm.meetsLevel(item) ? nil : item.requiredLevel)
+            .guideAnchor(item.id == vm.guideItemId ? GuideAnchorID.shopPick : nil)
             .accessibilityLabel(Self.tileA11y(item, upgrade: upgrade))
             // where a purchase's coins fly to
             .flightAnchor(FlightAnchors.shopTile(item.id))
