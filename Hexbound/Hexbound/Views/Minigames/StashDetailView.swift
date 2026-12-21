@@ -74,6 +74,12 @@ struct StashDetailView: View {
                     }
                 } else if vm.isLoading && vm.items.isEmpty {
                     stashLoadingGrid()
+                } else if vm.items.isEmpty {
+                    // An empty chest says how to fill it, up top: under a
+                    // hundred empty sockets the hint was off screen.
+                    EmptyStateView.stash
+                        .padding(.horizontal, LayoutConstants.screenPadding)
+                        .padding(.top, LayoutConstants.spaceLG)
                 } else {
                     stashGrid(vm)
                 }
@@ -125,31 +131,17 @@ struct StashDetailView: View {
                     Button {
                         bvm.sortMode = mode
                     } label: {
-                        HStack(spacing: LayoutConstants.space2XS) {
+                        HStack(spacing: LayoutConstants.spaceXS) {
                             GameGlyph(mode.icon)
-                                .font(DarkFantasyTheme.caption)
+                                .font(DarkFantasyTheme.body)
                             Text(mode.rawValue)
-                                .font(DarkFantasyTheme.caption)
+                                .font(DarkFantasyTheme.body)
                         }
                         .padding(.horizontal, LayoutConstants.spaceSM)
-                        .padding(.vertical, LayoutConstants.spaceXS)
-                        .background(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                                .fill(vm.sortMode == mode
-                                    ? DarkFantasyTheme.gold.opacity(0.2)
-                                    : DarkFantasyTheme.bgTertiary.opacity(0.6))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                                .stroke(vm.sortMode == mode
-                                    ? DarkFantasyTheme.gold.opacity(0.4)
-                                    : DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                        )
-                        .foregroundStyle(vm.sortMode == mode
-                            ? DarkFantasyTheme.gold
-                            : DarkFantasyTheme.textSecondary)
                     }
-                    .buttonStyle(.plain)
+                    // Kit toggle plates, 16 pt captions (the hand-drawn chips
+                    // were 12 pt, under the minimum — QA 2026-12-21).
+                    .buttonStyle(.colorToggle(isActive: vm.sortMode == mode))
                 }
             }
             .padding(.horizontal, LayoutConstants.screenPadding)
@@ -181,12 +173,6 @@ struct StashDetailView: View {
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
 
-        // Empty state — only when the load actually succeeded and returned nothing.
-        if vm.items.isEmpty && !vm.isLoading && !vm.showsErrorState {
-            EmptyStateView.stash
-                .padding(.horizontal, LayoutConstants.screenPadding)
-                .padding(.top, LayoutConstants.spaceXL)
-        }
     }
 
     // MARK: - Loading Grid

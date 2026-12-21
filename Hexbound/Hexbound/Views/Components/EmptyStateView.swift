@@ -279,7 +279,7 @@ extension EmptyStateView {
         EmptyStateView(
             icon: "shippingbox",
             title: "Your Chest Is Empty",
-            message: "Store items here from your inventory to share them between characters."
+            message: "Open an item in your bag and tap STASH: it waits here for every hero you have."
         )
     }
 
