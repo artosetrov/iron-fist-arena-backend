@@ -74,16 +74,22 @@ struct SettingsDetailView: View {
     /// A dim hall: the guild hall painted, under a heavy veil and a vignette,
     /// so the panels carry the light.
     private var backdrop: some View {
-        ZStack {
-            DarkFantasyTheme.bgAbyss
-            Image("bg-guild-hall")
-                .resizable()
-                .scaledToFill()
-                .opacity(0.35)
-            RadialGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.9)],
-                           center: .center, startRadius: 120, endRadius: 560)
-        }
-        .ignoresSafeArea()
+        // The colour takes the screen's size; the painting only fills it. A
+        // scaled-to-fill image as a ZStack child sized the whole screen to the
+        // painting and blew every panel past the edges (2026-12-21).
+        DarkFantasyTheme.bgAbyss
+            .overlay {
+                Image("bg-guild-hall")
+                    .resizable()
+                    .scaledToFill()
+                    .opacity(0.35)
+            }
+            .overlay {
+                RadialGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.9)],
+                               center: .center, startRadius: 120, endRadius: 560)
+            }
+            .clipped()
+            .ignoresSafeArea()
         .accessibilityHidden(true)
     }
 
