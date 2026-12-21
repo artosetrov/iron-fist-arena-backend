@@ -63,6 +63,11 @@ struct ForgeBackdropView: View {
                 .id(origin)
                 .transition(.opacity)
 
+                // The paintings are bright (the skeleton crypt most); the card
+                // sank into them (Art, 2026-12-21: "фон слишком светлый"). Dim
+                // the room so the card is the brightest thing on screen.
+                DarkFantasyTheme.bgAbyss.opacity(0.42)
+
                 TimelineView(.animation(minimumInterval: lowPower ? 1.0 / 20.0 : 1.0 / 30.0, paused: paused)) { timeline in
                     let t: Double = still ? 0 : max(0, timeline.date.timeIntervalSince(begun))
                     let burstAge: Double? = changed.map { timeline.date.timeIntervalSince($0) }
