@@ -1134,6 +1134,10 @@ final class DiceBattleViewModel {
         // rewards land on it (latency pass 2026-12-17). The settlement runs on
         // its own task: leaving this screen must not cancel it.
         if settlesInBackground {
+            // Gate of Trials, seal I ("First Blood", a loss counts too). Only the
+            // old resolve path marked it, so a dice duel never broke the seal and
+            // the armor seal broke first under its name (QA 2026-12-21, B60).
+            TutorialManager.shared.completeFTUEObjective(.firstBattle)
             let provisional = provisionalCombatData(won: won, winnerId: winnerId)
             appState.pendingLoot = []
             appState.combatRewardsNeedCredit = false

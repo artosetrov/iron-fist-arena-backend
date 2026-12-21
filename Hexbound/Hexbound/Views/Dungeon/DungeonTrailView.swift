@@ -105,8 +105,14 @@ struct DungeonTrailView: View {
             }
         }
         .onAppear {
-            if stackDepth == nil { stackDepth = appState.mainPath.count }
+            // On screen = on top: take the depth every time. A trail left under
+            // a second one (a double tap on the map) kept its old depth, so
+            // NEXT never passed `openRoom`'s guard (QA 2026-12-21, B57).
+            stackDepth = appState.mainPath.count
             appState.dungeonTrailDepth = stackDepth
+            // Back from a room: show the stage the fights left, not the one
+            // this screen loaded with.
+            if let vm { Task { await vm.loadState() } }
             AmbientManager.shared.setZone(.dungeon)
         }
         .onDisappear {

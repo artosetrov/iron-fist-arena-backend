@@ -199,8 +199,14 @@ extension HeroDetailView {
                             .accessibilityLabel("Decrease \(stat.fullName)")
                         }
 
-                        ForEach(vm.perPointBenefits(for: stat), id: \.self) { hint in
-                            ForgedTag(text: hint, ink: DarkFantasyTheme.textSuccess, height: 24)
+                        // The − plate takes room once points go here: drop the
+                        // second hint before the row runs past the plate. It
+                        // widened the whole page (QA 2026-12-21, B55).
+                        let hints = vm.perPointBenefits(for: stat)
+                        ViewThatFits(in: .horizontal) {
+                            perPointHints(hints)
+                            perPointHints(Array(hints.prefix(1)))
+                            EmptyView()
                         }
 
                         Spacer(minLength: 0)
@@ -232,6 +238,14 @@ extension HeroDetailView {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .forgedPanel(small: true, glow: delta > 0 ? DarkFantasyTheme.statBoosted.opacity(0.35) : .clear)
+    }
+
+    private func perPointHints(_ hints: [String]) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            ForEach(hints, id: \.self) { hint in
+                ForgedTag(text: hint, ink: DarkFantasyTheme.textSuccess, height: 24)
+            }
+        }
     }
 
     /// "13 base + 3 gear + 2 new" — only the parts that aren't zero.

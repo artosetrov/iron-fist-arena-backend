@@ -79,6 +79,11 @@ struct DungeonRoomDetailView: View {
                             bossStage(vm: vm, roomy: roomy)
                         }
                     }
+                    // Under a result card the stage is out of reach: VoiceOver
+                    // (and the accessibility hit test) pressed FIGHT of the next
+                    // boss through the victory card (QA 2026-12-21, B59).
+                    .accessibilityHidden(vm.showVictory || vm.showDefeat || vm.pendingBossUnlock != nil)
+                    .allowsHitTesting(!(vm.showVictory || vm.showDefeat))
 
                     // Victory overlay
                     if vm.showVictory {

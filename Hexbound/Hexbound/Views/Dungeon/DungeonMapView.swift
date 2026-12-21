@@ -5,6 +5,7 @@ import SwiftUI
 struct DungeonMapView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
+    @State private var lastNavigation = Date.distantPast
 
     /// Optional closures for when presented as a fullScreenCover (from Adventures button).
     /// When nil, falls back to standard NavigationStack behavior.
@@ -188,6 +189,11 @@ struct DungeonMapView: View {
     }
 
     private func navigateToDungeon(_ building: DungeonMapBuilding) {
+        // One push per tap: a second tap while the trail slides in pushed a
+        // second trail, and Back then landed on a stale one (B57).
+        let now = Date()
+        guard now.timeIntervalSince(lastNavigation) > 0.8 else { return }
+        lastNavigation = now
         // Set the selected dungeon context, then open its trail map (the
         // bosses on the road); dungeons without trail art go straight to
         // the room.

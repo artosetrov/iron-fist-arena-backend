@@ -219,10 +219,12 @@ struct DiceBattleView: View {
         ForgedHPBarStyle.hero.railBox + LayoutConstants.spaceSM + 14 + 6 + hintHeight
     }
     /// Beside a boss's portrait: HP with the enrage mark, its two powers
-    /// (stacked), Focus pips and the round ribbon.
+    /// (stacked), Focus pips and the round ribbon. Claims `portraitOverlap` too,
+    /// as the rival's column does: without it ROUND lay on the boss's resting
+    /// dice (QA 2026-12-21, B58).
     private static var bossColumnHeight: CGFloat {
         ForgedHPBarStyle.boss.railBox + 2 * 20 + LayoutConstants.spaceXS + 14 + 30
-            + 5 * LayoutConstants.spaceSM + LayoutConstants.spaceXS
+            + 5 * LayoutConstants.spaceSM + LayoutConstants.spaceXS + portraitOverlap
     }
 
     /// Beside a rival's portrait: HP bar, Focus pips and the round ribbons, which

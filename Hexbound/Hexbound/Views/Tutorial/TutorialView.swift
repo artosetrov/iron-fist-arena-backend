@@ -309,7 +309,11 @@ struct TutorialView: View {
         case .gearUp:
             appState.mainPath.append(AppRoute.shop)
         case .exploreDungeon:
-            appState.mainPath.append(AppRoute.dungeonMap)
+            // Straight onto the Training Camp road: the bare dungeon map has no
+            // header when pushed from here, its top ran under the notch
+            // (QA 2026-12-21).
+            appState.selectedDungeonId = "training_camp"
+            appState.mainPath.append(AppRoute.dungeonTrail)
         }
     }
 
@@ -500,21 +504,13 @@ private struct RewardTile: View {
     let label: String
     let tint: Color
 
+    /// Side by side when one or two share the row; three (the finale) stack
+    /// icon over value over label, else "+150" and "GOLD" broke letter by
+    /// letter (QA 2026-12-21).
     var body: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Image(icon)
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("+\(value)")
-                    .font(DarkFantasyTheme.gateRewardValue)
-                    .foregroundStyle(tint)
-                Text(label)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-            }
-            Spacer(minLength: 0)
+        ViewThatFits(in: .horizontal) {
+            wide
+            narrow
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
         .padding(.vertical, LayoutConstants.spaceMS)
@@ -522,6 +518,49 @@ private struct RewardTile: View {
         .forgedPanel(small: true, glow: tint.opacity(0.22))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(value) \(label.lowercased())")
+    }
+
+    private var wide: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            iconView
+            VStack(alignment: .leading, spacing: 0) {
+                valueText
+                labelText
+            }
+            .fixedSize()
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var narrow: some View {
+        VStack(spacing: LayoutConstants.space2XS) {
+            iconView
+            valueText
+            labelText
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var iconView: some View {
+        Image(icon)
+            .resizable()
+            .scaledToFit()
+            .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+    }
+
+    private var valueText: some View {
+        Text("+\(value)")
+            .font(DarkFantasyTheme.gateRewardValue)
+            .foregroundStyle(tint)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private var labelText: some View {
+        Text(label)
+            .font(DarkFantasyTheme.body.weight(.semibold))
+            .foregroundStyle(DarkFantasyTheme.textSecondary)
+            .lineLimit(1)
     }
 }
 
