@@ -94,111 +94,83 @@ struct PvPStatsWidget: View {
 
     // MARK: - Compact Layout (Arena)
 
-    private var compactLayout: some View {
-        HStack(spacing: 0) {
-            // Rating — hero element
-            HStack(spacing: LayoutConstants.spaceXS + 2) {
-                Image(systemName: data.pvpRank.icon)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(data.pvpRankColor)
+    /// The rank's painted shield when one exists, else its symbol.
+    @ViewBuilder
+    private var rankEmblem: some View {
+        let asset = "achievement-rank-\(data.pvpRank.key)"
+        if UIImage(named: asset) != nil {
+            Image(asset).resizable().scaledToFit()
+        } else {
+            Image(systemName: data.pvpRank.icon)
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(data.pvpRankColor)
+        }
+    }
 
-                VStack(alignment: .leading, spacing: 0) {
+    /// The arena bar as a forged strip (Art, 2026-12-21: "ужасный блок"): the
+    /// rank's shield and the rating big on the left, then record, win rate and
+    /// streak on forged studs, labels in Pirata, numbers in Oswald.
+    private var compactLayout: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            HStack(spacing: LayoutConstants.spaceXS) {
+                rankEmblem
+                    .frame(width: 40, height: 44)
+                    .shadow(color: data.pvpRankColor.opacity(0.5), radius: 6)
+                VStack(alignment: .leading, spacing: -2) {
                     Text("\(data.pvpRating)")
-                        .font(DarkFantasyTheme.numeralLarge)
+                        .font(DarkFantasyTheme.numeralHuge)
                         .foregroundStyle(data.pvpRankColor)
                         .monospacedDigit()
                         .contentTransition(.numericText())
-                    Text("Rating")
-                        // Caption, one line: at body size it wrapped to "RATIN / G" (QA 2026-12-16).
-                        .font(DarkFantasyTheme.caption.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        .tracking(1)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
+                    Text(data.pvpRank.label)
+                        .font(DarkFantasyTheme.buttonLabelCompact)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.7)
                         .fixedSize()
                 }
             }
-            .frame(minWidth: 85, alignment: .leading)
 
             compactDivider
 
-            // Record
-            compactStat(
-                label: "W / L",
-                content: {
-                    HStack(spacing: LayoutConstants.space2XS) {
-                        Text("\(data.pvpWins)")
-                            .foregroundStyle(DarkFantasyTheme.success)
-                        Text("/")
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        Text("\(data.pvpLosses)")
-                            .foregroundStyle(DarkFantasyTheme.danger)
-                    }
-                    .font(DarkFantasyTheme.body)
+            compactStat(label: "Record") {
+                HStack(spacing: 2) {
+                    Text("\(data.pvpWins)").foregroundStyle(DarkFantasyTheme.success)
+                    Text("–").foregroundStyle(DarkFantasyTheme.textTertiary)
+                    Text("\(data.pvpLosses)").foregroundStyle(DarkFantasyTheme.textDanger)
                 }
-            )
+                .font(DarkFantasyTheme.numeral)
+                .monospacedDigit()
+            }
 
-            compactDivider
-
-            // Win Rate
-            compactStat(label: "Win Rate") {
-                // No fights yet → "—", not a red 0% that reads as failure.
+            compactStat(label: "Wins") {
                 if data.pvpWins + data.pvpLosses == 0 {
-                    Text("—")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    Text("—").font(DarkFantasyTheme.numeral).foregroundStyle(DarkFantasyTheme.textTertiary)
                 } else {
                     Text("\(data.pvpWinRate)%")
-                        .font(DarkFantasyTheme.body)
+                        .font(DarkFantasyTheme.numeral)
                         .foregroundStyle(data.pvpWinRateColor)
+                        .monospacedDigit()
                 }
             }
 
-            compactDivider
-
-            // Streak
             compactStat(label: "Streak") {
                 streakBadge(compact: true)
             }
 
-            // Rank (if available)
             if let rank = leaderboardRank {
-                compactDivider
-
-                compactStat(label: "Rank") {
+                compactStat(label: "Place") {
                     Text("#\(rank)")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .font(DarkFantasyTheme.numeral)
+                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        .monospacedDigit()
                 }
             }
         }
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .overlay(alignment: .top) {
-            // Tier accent line at top
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [.clear, data.pvpRankColor.opacity(0.3), .clear],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .frame(height: 1.5)
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius))
-        }
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: data.pvpRankColor.opacity(0.06))
-        .cornerBrackets(color: data.pvpRankColor.opacity(0.2), length: 10, thickness: 1)
-        .cardShadow()
+        .forgedWell(tint: data.pvpRankColor)
     }
 
     // MARK: - Full Layout (Hero/Character Profile)
@@ -326,24 +298,25 @@ struct PvPStatsWidget: View {
 
     @ViewBuilder
     private func compactStat<Content: View>(label: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(spacing: LayoutConstants.space2XS) {
+        VStack(spacing: 2) {
             content()
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
+                .frame(height: 26)
+                .frame(maxWidth: .infinity)
+                .background(ForgedPlate(family: .smoke))
             Text(label)
-                .font(DarkFantasyTheme.caption.weight(.semibold))
+                .font(DarkFantasyTheme.buttonLabelCompact)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
-                .tracking(0.5)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
     }
 
     private var compactDivider: some View {
-        Rectangle()
-            .fill(DarkFantasyTheme.borderMedium.opacity(0.2))
-            .frame(width: 1, height: 28)
+        LinearGradient(colors: [.clear, DarkFantasyTheme.gold.opacity(0.5), .clear], startPoint: .top, endPoint: .bottom)
+            .frame(width: 1.5, height: 44)
     }
 
     @ViewBuilder
@@ -402,16 +375,19 @@ struct PvPStatsWidget: View {
             let color = isWin ? DarkFantasyTheme.success : DarkFantasyTheme.danger
             let isHot = abs >= 5
 
-            HStack(spacing: LayoutConstants.space2XS) {
-                Image(systemName: isWin ? "arrow.up" : "arrow.down")
-                    .font(DarkFantasyTheme.body.bold())
-                Text("\(abs)")
-                    .font(compact ? DarkFantasyTheme.body : DarkFantasyTheme.body)
-                if isHot {
-                    GameGlyph("flame.fill")
-                        .font(DarkFantasyTheme.iconFlame)
-                        .foregroundStyle(DarkFantasyTheme.danger)
+            HStack(spacing: 2) {
+                if isWin {
+                    Image("fx-fire-flame")
+                        .resizable().scaledToFit()
+                        .frame(width: isHot ? 18 : 14, height: isHot ? 18 : 14)
+                        .accessibilityHidden(true)
+                } else {
+                    Image(systemName: "arrow.down")
+                        .font(DarkFantasyTheme.caption.bold())
                 }
+                Text(isWin ? "\(abs)W" : "\(abs)L")
+                    .font(DarkFantasyTheme.numeral)
+                    .monospacedDigit()
             }
             .foregroundStyle(color)
             .padding(.horizontal, compact ? 0 : LayoutConstants.spaceXS + 2)

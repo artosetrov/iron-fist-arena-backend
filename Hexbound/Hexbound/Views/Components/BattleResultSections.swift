@@ -375,28 +375,19 @@ extension BattleResultCardView {
                     .scaledToFit()
                     .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
                 Text("Combat Log")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    .tracking(1.2)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
                 Spacer(minLength: 0)
-                Text("\(config.combatLog.count) rounds")
-                    .font(DarkFantasyTheme.caption)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                Text("\(config.combatLog.count) blows")
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Image(systemName: "chevron.right")
                     .font(DarkFantasyTheme.caption.bold())
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
             }
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .frame(minHeight: LayoutConstants.touchMin)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(DarkFantasyTheme.bgTertiary.opacity(0.5))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                            .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                    )
-            )
+            .padding(.horizontal, LayoutConstants.spaceLG)
+            .frame(height: 52)
+            .background(ForgedPlate(family: .smoke))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -406,16 +397,30 @@ extension BattleResultCardView {
         }
     }
 
+    /// The fight as a chronicle (Art, 2026-12-21: "это ужасно"): over the arena,
+    /// a forged title and what each side dealt, then each blow as a forged row
+    /// — yours from the left in gold, theirs from the right in red — with the
+    /// kind of blow painted and the number big.
     var combatLogSheet: some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
+        let dealt = config.combatLog.filter(\.isPlayerAttacking).reduce(0) { $0 + $1.damage }
+        let taken = config.combatLog.filter { !$0.isPlayerAttacking }.reduce(0) { $0 + $1.damage }
+        return VStack(spacing: LayoutConstants.spaceSM) {
             Text("Combat Log")
-                .font(DarkFantasyTheme.section)
-                .tracking(0.5)
+                .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
                 .padding(.top, LayoutConstants.spaceLG)
                 .accessibilityAddTraits(.isHeader)
+            ForgedDivider(railHeight: 7)
+                .frame(height: 14)
+                .padding(.horizontal, LayoutConstants.spaceXL)
+            HStack(spacing: LayoutConstants.spaceSM) {
+                ForgedTag(text: "You dealt \(dealt)", icon: "fx-physical-slash", ink: DarkFantasyTheme.goldBright, height: 30)
+                ForgedTag(text: "You took \(taken)", icon: "fx-block-silvershield", ink: DarkFantasyTheme.textDanger, height: 30)
+            }
+            .padding(.bottom, LayoutConstants.spaceXS)
             ScrollView {
-                VStack(spacing: LayoutConstants.space2XS) {
+                VStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(Array(config.combatLog.enumerated()), id: \.offset) { index, entry in
                         combatLogRow(index: index + 1, entry: entry)
                     }
@@ -426,63 +431,76 @@ extension BattleResultCardView {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .presentationBackground(DarkFantasyTheme.bgSecondary)
+        .presentationBackground {
+            ZStack {
+                DarkFantasyTheme.bgAbyss
+                Image("bg-arena")
+                    .resizable()
+                    .scaledToFill()
+                    .opacity(0.22)
+                LinearGradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0.2), DarkFantasyTheme.bgAbyss.opacity(0.9)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .clipped()
+        }
     }
 
     @ViewBuilder
     func combatLogRow(index: Int, entry: CombatLogSummaryEntry) -> some View {
-        // Outcome label + color
-        let label: String = {
-            if entry.isMiss { return "MISS" }
-            if entry.isDodge { return "DODGE" }
-            if entry.heal > 0 { return "+\(entry.heal) HP" }
-            if entry.isCrit { return "CRIT −\(entry.damage)" }
-            if entry.isBlocked { return "BLOCKED −\(entry.damage)" }
+        let mine = entry.isPlayerAttacking
+        let (word, icon, ink): (String, String, Color) = {
+            if entry.isMiss { return ("Miss", "fx-physical-arc", DarkFantasyTheme.textTertiary) }
+            if entry.isDodge { return ("Dodged", "fx-physical-arc", DarkFantasyTheme.textTertiary) }
+            if entry.heal > 0 { return ("Heal", "fx-heal-nature", DarkFantasyTheme.success) }
+            if entry.isCrit { return ("Crit", "icon-crit", DarkFantasyTheme.danger) }
+            if entry.isBlocked { return ("Blocked", "fx-block-silvershield", DarkFantasyTheme.info) }
+            return ("Hit", "fx-physical-slash", mine ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
+        }()
+        let number: String = {
+            if entry.isMiss || entry.isDodge { return "—" }
+            if entry.heal > 0 { return "+\(entry.heal)" }
             return "−\(entry.damage)"
         }()
-        let color: Color = {
-            if entry.isMiss || entry.isDodge { return DarkFantasyTheme.textTertiary }
-            if entry.heal > 0 { return DarkFantasyTheme.success }
-            if entry.isCrit { return DarkFantasyTheme.danger }
-            if entry.isBlocked { return DarkFantasyTheme.textSecondary }
-            return DarkFantasyTheme.textPrimary
-        }()
+        let side = mine ? DarkFantasyTheme.gold : DarkFantasyTheme.danger
 
-        HStack(spacing: LayoutConstants.spaceSM) {
-            // Round number chip
+        HStack(spacing: LayoutConstants.spaceMS) {
+            // The round, on a stud.
             Text("\(index)")
-                .font(DarkFantasyTheme.caption.bold())
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
-                .monospacedDigit()
-                .frame(width: 20, alignment: .trailing)
-
-            // Arrow: player → or ← opponent
-            Image(systemName: entry.isPlayerAttacking ? "arrow.right" : "arrow.left")
-                .font(DarkFantasyTheme.caption.bold())
-                .foregroundStyle(entry.isPlayerAttacking ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger)
-                .frame(width: 14)
-
-            // Attacker name
-            Text(entry.attackerName)
-                .font(DarkFantasyTheme.caption)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .frame(width: 36, height: 36)
+                .background(ForgedIconPlate(kind: .round))
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 30, height: 30)
+                .shadow(color: ink.opacity(0.6), radius: 4)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(entry.attackerName)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(mine ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(word)
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(ink)
+            }
             Spacer(minLength: 0)
-
-            // Outcome
-            Text(label)
-                .font(DarkFantasyTheme.caption.bold())
-                .foregroundStyle(color)
+            Text(number)
+                .font(DarkFantasyTheme.numeralLarge)
+                .foregroundStyle(entry.isMiss || entry.isDodge ? DarkFantasyTheme.textTertiary : ink)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
                 .monospacedDigit()
         }
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.vertical, LayoutConstants.space2XS)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .fill(index % 2 == 0 ? DarkFantasyTheme.bgTertiary.opacity(0.25) : Color.clear)
-        )
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedWell(tint: side)
+        // Your blows lean in from the left, theirs from the right.
+        .padding(.leading, mine ? 0 : LayoutConstants.spaceLG)
+        .padding(.trailing, mine ? LayoutConstants.spaceLG : 0)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Blow \(index), \(entry.attackerName), \(word) \(number)")
     }
 
     // MARK: - Buttons
