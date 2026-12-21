@@ -747,6 +747,8 @@ enum DarkFantasyTheme {
     static let depthTitle = Font.custom("PirataOne-Regular", size: 58)
     /// The gate screen's title on its skull crest (2026-12-19, Art's pick "B" + the crest).
     static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
+    /// VICTORY / DEFEAT on the duel's painted banner (2026-12-20).
+    static let duelVerdict = Font.custom("PirataOne-Regular", size: 40)
     /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
     static let ledgerScript = Font.custom("Georgia-Italic", size: 21)
     static let bossNameHero = Font.custom(displayFace, size: 60)       // Boss name on the pre-fight intro
