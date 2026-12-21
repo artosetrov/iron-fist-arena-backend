@@ -270,7 +270,7 @@ enum PlaceLore {
         case "battlepass": "The season's war banner. Every fight fills its track with chests, gold and looks you cannot get anywhere else."
         case "ranks": "The ladder of champions. See where you stand against every fighter in the realm and climb for season rewards."
         case "guild-hall": "Swear an oath with other fighters. A guild shares tribute and fights for its name together."
-        case "black-market": "Contraband from beyond the walls, sold by someone who would rather you did not ask. Rare stock that changes often."
+        case "black-market": "The Scavenger drops by every two hours with loot stripped from the arena and the dungeons. Every other drop is free."
         default: "This place is sealed for now."
         }
     }
