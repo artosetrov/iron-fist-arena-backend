@@ -4,8 +4,11 @@
 # App Identifier (must match Xcode bundle ID)
 app_identifier("com.hexbound.app")
 
-local_appfile = File.join(__dir__, "Appfile.local")
-eval(File.read(local_appfile), binding, local_appfile) if File.exist?(local_appfile)
+# fastlane evals this file without a path, so __dir__ is nil here ("no implicit
+# conversion of nil into String" and the local identity was silently dropped).
+# Look for Appfile.local next to the current directory instead.
+local_appfile = [File.join("fastlane", "Appfile.local"), "Appfile.local"].find { |p| File.exist?(p) }
+eval(File.read(local_appfile), binding, local_appfile) if local_appfile
 
 # CI / secure local overrides should come from environment variables and win over Appfile.local.
 apple_id(ENV["FASTLANE_APPLE_ID"]) if ENV["FASTLANE_APPLE_ID"]
