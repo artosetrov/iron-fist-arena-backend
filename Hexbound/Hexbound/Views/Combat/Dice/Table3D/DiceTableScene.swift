@@ -904,14 +904,20 @@ final class DiceTableScene {
         if scars.count > Self.maxScars {
             scars.removeFirst().removeFromParent()
         }
-        guard kind == .scorch || kind == .bolt, let ember = DiceBoardScars.emberMaterial else { return }
-        let rim = ModelEntity(mesh: DiceBoardScars.plane, materials: [ember])
+        let steps = DiceBoardScars.emberSteps
+        guard kind == .scorch || kind == .bolt, let hot = steps.first else { return }
+        let rim = ModelEntity(mesh: DiceBoardScars.plane, materials: [hot])
         rim.position = [x, y + 0.0004, z]
         rim.scale = [size * 0.75, 1, size * 0.75]
-        rim.components.set(OpacityComponent(opacity: 1))
         root.addChild(rim)
+        var shown = 0
         tweens.append(Tween(start: clock, duration: 1.4, ease: Ease.linear, step: { k in
-            rim.components.set(OpacityComponent(opacity: 1 - k * k))
+            // Cools in steps: swap to the next dimmer ring only when it changes.
+            let step = min(steps.count - 1, Int(k * k * Float(steps.count)))
+            if step != shown {
+                shown = step
+                rim.model?.materials = [steps[step]]
+            }
             let s = size * (0.75 + 0.2 * k)
             rim.scale = [s, 1, s]
         }, done: { rim.removeFromParent() }))

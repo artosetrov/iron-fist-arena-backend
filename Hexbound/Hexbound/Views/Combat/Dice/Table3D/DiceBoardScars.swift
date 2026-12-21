@@ -45,7 +45,7 @@ enum DiceBoardScars {
     /// Paints every scar now (the scene calls it while the table loads).
     static func prewarm() {
         for kind in Kind.allCases { _ = materials(kind) }
-        _ = emberMaterial
+        _ = emberSteps
     }
 
     static func materials(_ kind: Kind) -> [UnlitMaterial] {
@@ -57,8 +57,20 @@ enum DiceBoardScars {
 
     static let plane = MeshResource.generatePlane(width: 1, depth: 1)
 
-    /// The hot rim of a fresh burn: an orange ring the scene fades out.
-    static let emberMaterial: UnlitMaterial? = {
+    /// The hot rim of a fresh burn as it cools: the same ring at falling opacity.
+    /// The scene steps through them (OpacityComponent needs iOS 18; we ship 17).
+    static let emberSteps: [UnlitMaterial] = {
+        guard var ring = emberMaterial else { return [] }
+        return [1, 0.82, 0.64, 0.47, 0.32, 0.19, 0.08].map { (scale: Float) -> UnlitMaterial in
+            if case .transparent(let opacity) = ring.blending {
+                ring.blending = .transparent(opacity: .init(scale: scale, texture: opacity.texture))
+            }
+            return ring
+        }
+    }()
+
+    /// The hot rim of a fresh burn: an orange ring.
+    private static let emberMaterial: UnlitMaterial? = {
         let size = CGSize(width: 128, height: 128)
         let image = renderer(size, opaque: false).image { ctx in
             let g = ctx.cgContext
