@@ -161,3 +161,83 @@ enum BuildingUnlockConfig {
         buildingsUnlocking(at: currentLevel + 1)
     }
 }
+
+// MARK: - Hanging sign
+
+/// A place's name on a plank hung from two chains (2026-12-21, Art: "custom
+/// assets and plaques for the locked places"). The name is set in code on the
+/// painted board (`hub-sign`, a 3-slice: the iron straps and chains keep their
+/// size, the plank stretches). A locked place's board darkens, a padlock sits
+/// in the boss on its left strap, and what opens it hangs under it on an iron
+/// tab.
+struct HangingSign<Accessory: View>: View {
+    let text: String
+    var locked = false
+    /// The next place to go: the board glows.
+    var highlighted = false
+    /// "LV 12", "CLEAR CATACOMBS" — shown under a locked board.
+    var requirement: String? = nil
+    @ViewBuilder var accessory: () -> Accessory
+
+    /// Painted proportions at 56 pt: chain room above the plank, strap caps.
+    private static var height: CGFloat { 56 }
+    private static var chainRoom: CGFloat { 22 }
+    private static var cap: CGFloat { 23 }
+
+    var body: some View {
+        VStack(spacing: -3) {
+            HStack(spacing: LayoutConstants.spaceXS) {
+                Text(text)
+                    .font(DarkFantasyTheme.buttonLabelCompact)
+                    .tracking(1)
+                    .foregroundStyle(locked ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
+                    .lineLimit(1)
+                accessory()
+            }
+            .padding(.leading, Self.cap + 4)
+            .padding(.trailing, Self.cap + 2)
+            .padding(.top, Self.chainRoom)
+            .frame(height: Self.height)
+            .background {
+                Image(decorative: "hub-sign")
+                    .resizable(capInsets: EdgeInsets(top: 0, leading: Self.cap, bottom: 0, trailing: Self.cap),
+                               resizingMode: .stretch)
+                    .interpolation(.high)
+                    .brightness(locked ? -0.22 : 0)
+                    .saturation(locked ? 0.6 : 1)
+                    .shadow(color: highlighted ? DarkFantasyTheme.goldGlow : .clear, radius: 10)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
+            }
+            .overlay(alignment: .topLeading) {
+                if locked {
+                    Image(decorative: "icon-padlock")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 16, height: 16)
+                        .offset(x: -3, y: Self.chainRoom - 4.5)
+                }
+            }
+            .fixedSize()
+            if locked, let requirement {
+                ForgedTag(text: requirement.uppercased(), ink: DarkFantasyTheme.goldBright, height: 24)
+            }
+        }
+    }
+}
+
+extension HangingSign where Accessory == EmptyView {
+    init(text: String, locked: Bool = false, highlighted: Bool = false, requirement: String? = nil) {
+        self.init(text: text, locked: locked, highlighted: highlighted, requirement: requirement) { EmptyView() }
+    }
+}
+
+/// The sealed painting of a place (`<image>-locked`: chained, boarded, a
+/// padlock; a dungeon behind a lowered portcullis), when there is one.
+enum SealedArt {
+    static func name(for imageName: String) -> String? {
+        let sealed = imageName + "-locked"
+        return UIImage(named: sealed) != nil ? sealed : nil
+    }
+}

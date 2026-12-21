@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "building-dungeon-scorched-mines-locked.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "building-dungeon-scorched-mines-locked@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "building-dungeon-scorched-mines-locked@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
