@@ -17,7 +17,7 @@ struct ShopOfferBannerView: View {
             HStack(spacing: LayoutConstants.spaceXS) {
                 GameGlyph("flame")
                     .font(DarkFantasyTheme.body)
-                Text("SPECIAL OFFERS")
+                Text("Special Offers")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                 Spacer()
@@ -114,7 +114,7 @@ private struct OfferCard: View {
     private var headerRow: some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(offer.title.uppercased())
+                Text(offer.title)
                     .font(DarkFantasyTheme.buttonLabel)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .tracking(0.5)
@@ -209,7 +209,7 @@ private struct OfferCard: View {
                         .strikethrough(true, color: DarkFantasyTheme.danger)
                 }
                 if isFree {
-                    Text("FREE")
+                    Text("Free")
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .shadow(color: DarkFantasyTheme.gold.opacity(0.5), radius: 6)

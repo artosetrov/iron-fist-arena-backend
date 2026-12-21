@@ -162,7 +162,7 @@ struct DungeonVictoryView: View {
         RewardCardTitle(
             title: vm.isDungeonComplete
                 ? (isTraining ? "TRAINING COMPLETE!" : "DUNGEON CLEARED!")
-                : "VICTORY!",
+                : "Victory!",
             subtitle: defeatedBoss.map { "\($0.name) · Stage \($0.id)" }
         )
     }
@@ -251,7 +251,7 @@ struct DungeonVictoryView: View {
         return HStack(spacing: LayoutConstants.spaceSM) {
             Text(showLevelUpFlash ? "LEVEL UP!" : "LV \(displayLevel)")
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1)
+                .tracking(0.5)
                 .foregroundStyle(showLevelUpFlash ? DarkFantasyTheme.goldBright : DarkFantasyTheme.xpRing)
                 .padding(.horizontal, LayoutConstants.spaceSM)
                 .padding(.vertical, LayoutConstants.space2XS)
@@ -352,7 +352,7 @@ struct DungeonVictoryView: View {
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text("NEXT · STAGE \(next.id)")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -392,7 +392,7 @@ struct DungeonVictoryView: View {
                     deliverLevelUpIfPending()
                     vm.dismissVictory()
                 } label: {
-                    Text("CLAIM & EXIT")
+                    Text("Claim & Exit")
                 }
                 .buttonStyle(.primary)
             } else {
@@ -402,7 +402,7 @@ struct DungeonVictoryView: View {
                     deliverLevelUpIfPending()
                     vm.proceedToNextBoss()
                 } label: {
-                    Text("CONTINUE")
+                    Text("Continue")
                 }
                 .buttonStyle(.primary)
             }

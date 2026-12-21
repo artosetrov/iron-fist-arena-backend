@@ -57,7 +57,7 @@ struct HeroFramedPortrait: View {
 
                 if showsLevel {
                     Text("\(level)")
-                        .font(DarkFantasyTheme.buttonLabelCompact)
+                        .font(DarkFantasyTheme.numeral)
                         .monospacedDigit()
                         .foregroundStyle(tier.levelColor)
                         .lineLimit(1)
@@ -241,7 +241,7 @@ struct GuildWaxSeal: View {
         .overlay(alignment: .topTrailing) {
             if count > 0 {
                 Text("\(count)")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
+                    .font(DarkFantasyTheme.numeral)
                     .monospacedDigit()
                     .foregroundStyle(DarkFantasyTheme.textOnGold)
                     .padding(.horizontal, LayoutConstants.spaceXS)

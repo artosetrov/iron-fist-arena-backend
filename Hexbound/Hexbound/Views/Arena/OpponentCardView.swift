@@ -112,13 +112,13 @@ struct OpponentCardView: View {
                         HStack(spacing: LayoutConstants.spaceXS) {
                             GameGlyph(GameIcon.battle)
                                 .font(DarkFantasyTheme.body)
-                            Text("FIGHT")
+                            Text("Fight")
                         }
                         if staminaCost > 0 {
                             Text("(\(staminaCost) STA)")
                                 .font(DarkFantasyTheme.body)
                         } else {
-                            Text("FREE")
+                            Text("Free")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.goldBright)
                                 .padding(.horizontal, LayoutConstants.spaceSM)

@@ -357,9 +357,9 @@ struct ArenaVersusPanel: View {
                  alignment: .leading)
             VStack(spacing: LayoutConstants.space2XS) {
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: 64)
-                Text("TO WIN")
+                Text("To Win")
                     .font(DarkFantasyTheme.heroRibbonName)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(difficulty.color)
             }
             .accessibilityElement(children: .ignore)
@@ -404,7 +404,7 @@ struct ArenaVersusPanel: View {
         return VStack(spacing: LayoutConstants.space2XS) {
             HStack {
                 Text("\(r.mine)")
-                    .font(DarkFantasyTheme.cardTitle)
+                    .font(DarkFantasyTheme.numeral)
                     .foregroundStyle(r.mine >= r.theirs ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
                     .monospacedDigit()
                 Spacer()
@@ -413,14 +413,14 @@ struct ArenaVersusPanel: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                    Text(r.label.uppercased())
+                    Text(r.label)
                         .font(DarkFantasyTheme.heroRibbonName)
-                        .tracking(1.5)
+                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
                 Spacer()
                 Text("\(r.theirs)")
-                    .font(DarkFantasyTheme.cardTitle)
+                    .font(DarkFantasyTheme.numeral)
                     .foregroundStyle(r.theirs >= r.mine ? DarkFantasyTheme.danger : DarkFantasyTheme.textTertiary)
                     .monospacedDigit()
             }

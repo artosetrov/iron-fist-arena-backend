@@ -33,7 +33,7 @@ extension GuildHallDetailView {
         case .loaded, .idle:
             // Allies as hero cards — online first (the view model sorts).
             VStack(spacing: LayoutConstants.spaceSM) {
-                GuildSectionLabel(title: "YOUR ALLIES", trailing: "\(vm.friendCount) / \(vm.maxFriends)")
+                GuildSectionLabel(title: "Your Allies", trailing: "\(vm.friendCount) / \(vm.maxFriends)")
                 LazyVGrid(columns: Self.allyColumns, spacing: LayoutConstants.spaceMD) {
                     ForEach(vm.friends) { friend in
                         allyCard(friend, vm: vm)
@@ -45,7 +45,7 @@ extension GuildHallDetailView {
             // Rivals from the Arena, one tap from a banner.
             if !vm.allySuggestions.isEmpty {
                 VStack(spacing: LayoutConstants.spaceSM) {
-                    GuildSectionLabel(title: "WARRIORS YOU'VE FOUGHT", trailing: "from the arena", trailingColor: DarkFantasyTheme.textTertiaryAA)
+                    GuildSectionLabel(title: "Warriors You've Fought", trailing: "from the arena", trailingColor: DarkFantasyTheme.textTertiaryAA)
                     ForEach(vm.allySuggestions) { warrior in
                         metWarriorRow(
                             warrior,
@@ -291,7 +291,7 @@ extension GuildHallDetailView {
                     message: "Raise a banner with warriors you've fought — you'll see when they're online."
                 )
 
-                GuildSectionLabel(title: "WARRIORS YOU'VE FOUGHT", trailing: "from the arena", trailingColor: DarkFantasyTheme.textTertiaryAA)
+                GuildSectionLabel(title: "Warriors You've Fought", trailing: "from the arena", trailingColor: DarkFantasyTheme.textTertiaryAA)
 
                 ForEach(suggestions) { warrior in
                     metWarriorRow(

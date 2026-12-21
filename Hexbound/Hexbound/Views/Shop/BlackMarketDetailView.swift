@@ -77,7 +77,7 @@ struct BlackMarketDetailView: View {
         VStack(spacing: 0) {
             ShopkeeperHeader(
                 style: .blackMarket,
-                title: "BLACK MARKET",
+                title: "Black Market",
                 tagline: "No questions · No refunds",
                 keeperName: "The Scavenger",
                 keeperImage: "npc-scavenger",
@@ -129,7 +129,7 @@ struct BlackMarketDetailView: View {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Image(systemName: "plus")
                         .font(DarkFantasyTheme.body.bold())
-                    Text("GET MORE")
+                    Text("Get More")
                 }
             }
             .buttonStyle(.getMore)

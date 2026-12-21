@@ -100,7 +100,7 @@ struct HeroDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("HERO")
+                Text("Hero")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -115,23 +115,29 @@ struct HeroDetailView: View {
             }
             .noGlassPlatter()
         }
-        .alert("Save your stat points?", isPresented: $showUnsavedPoints) {
-            Button("Save") {
-                characterVM?.saveStats()
-                finishUnsavedExit()
-            }
-            Button("Discard", role: .destructive) {
-                characterVM?.resetChanges()
-                finishUnsavedExit()
-            }
-            Button("Keep editing", role: .cancel) {
-                pendingTab = nil
-                pendingLeave = false
-            }
-        } message: {
-            let n = characterVM?.pointsSpent ?? 0
-            Text("You placed \(n) point\(n == 1 ? "" : "s") but didn't save. If you discard, they go back to your pool.")
-        }
+        .forgedDialog(
+            "Save Your Stat Points?",
+            isPresented: $showUnsavedPoints,
+            medal: .scroll,
+            message: {
+                let n = characterVM?.pointsSpent ?? 0
+                return "You placed \(n) point\(n == 1 ? "" : "s") but didn't save. If you discard, they go back to your pool."
+            }(),
+            actions: [
+                ForgedDialogAction(title: "Save") {
+                    characterVM?.saveStats()
+                    finishUnsavedExit()
+                },
+                ForgedDialogAction(title: "Discard", role: .destructive) {
+                    characterVM?.resetChanges()
+                    finishUnsavedExit()
+                },
+                .cancel("Keep Editing") {
+                    pendingTab = nil
+                    pendingLeave = false
+                },
+            ]
+        )
         .onAppear {
             if characterVM == nil { characterVM = CharacterViewModel(appState: appState) }
             if inventoryVM == nil { inventoryVM = InventoryViewModel(appState: appState) }

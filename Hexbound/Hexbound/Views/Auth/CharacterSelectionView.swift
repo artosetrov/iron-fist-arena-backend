@@ -92,31 +92,30 @@ struct CharacterSelectionView: View {
                 default: UnavailableRouteView()
                 }
             }
-            .alert(
+            .forgedDialog(
                 "Delete Hero?",
                 isPresented: Binding(
                     get: { heroToDelete != nil },
                     set: { if !$0 { heroToDelete = nil } }
-                )
-            ) {
-                Button("Delete Forever", role: .destructive) {
-                    guard let hero = heroToDelete else { return }
-                    heroToDelete = nil
-                    Task {
-                        let success = await vm.deleteCharacter(id: hero.id)
-                        if success {
-                            deckPosition = vm.selectedCharacterId
-                        } else {
-                            appState.showToast("Failed to delete hero", type: .error)
+                ),
+                medal: .skull,
+                message: heroToDelete.map { "\"\($0.characterName)\" will be permanently deleted. This cannot be undone." },
+                actions: [
+                    ForgedDialogAction(title: "Delete Forever", role: .destructive) {
+                        guard let hero = heroToDelete else { return }
+                        heroToDelete = nil
+                        Task {
+                            let success = await vm.deleteCharacter(id: hero.id)
+                            if success {
+                                deckPosition = vm.selectedCharacterId
+                            } else {
+                                appState.showToast("Failed to delete hero", type: .error)
+                            }
                         }
-                    }
-                }
-                Button("Cancel", role: .cancel) { heroToDelete = nil }
-            } message: {
-                if let hero = heroToDelete {
-                    Text("\"\(hero.characterName)\" will be permanently deleted. This cannot be undone.")
-                }
-            }
+                    },
+                    .cancel { heroToDelete = nil },
+                ]
+            )
         }
         .onAppear {
             AudioManager.shared.playBGM("main-theme.mp3")
@@ -437,7 +436,7 @@ struct CharacterSelectionView: View {
             Button(action: primaryAction) {
                 Text(ctaTitle)
                     .font(DarkFantasyTheme.buttonLabel)
-                    .tracking(2)
+                    .tracking(0.5)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
@@ -564,7 +563,7 @@ struct CharacterSelectionView: View {
                 SFXManager.shared.play(.uiConfirm)
                 appState.authPath.append(AppRoute.onboarding)
             } label: {
-                Text("FORGE YOUR HERO")
+                Text("Forge Your Hero")
                     .tracking(1)
                     .frame(maxWidth: 260)
                     .frame(height: 52)
@@ -664,9 +663,9 @@ struct GateHeroCard: View {
                                    startPoint: .top, endPoint: .bottom)
                         .frame(height: artRect.height * 0.42)
                     VStack(spacing: 0) {
-                        Text(character.characterName.uppercased())
+                        Text(character.characterName)
                             .font(DarkFantasyTheme.title)
-                            .tracking(2)
+                            .tracking(0.5)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4, y: 1)
                             .lineLimit(1)
@@ -777,7 +776,7 @@ struct GateHeroCard: View {
     private func statTile(_ value: String, _ label: String, _ color: Color) -> some View {
         VStack(spacing: 0) {
             Text(value)
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(color)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -951,9 +950,9 @@ struct GateForgeCard: View {
 
     private var plate: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text("FORGE A NEW HERO")
+            Text("Forge a New Hero")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.glowEmber.opacity(0.6), radius: 8)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)

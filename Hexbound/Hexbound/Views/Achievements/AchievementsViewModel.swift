@@ -103,7 +103,7 @@ final class AchievementsViewModel {
         let credit = appState.creditRewardOptimistically(gold: gold, gems: gems, xp: xp)
         let hold = appState.holdLevelUpForCeremony()
         let config = ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: achievement.title,
             goldReward: gold,
             gemsReward: gems,

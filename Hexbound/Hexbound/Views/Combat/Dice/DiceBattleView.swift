@@ -398,7 +398,7 @@ struct DiceBattleView: View {
 
     @ViewBuilder
     private var bossPowerChips: some View {
-        bossPower(icon: "eye.fill", text: "SHOWS NEXT STRIKE", tint: DarkFantasyTheme.rarityEpic, active: false)
+        bossPower(icon: "eye.fill", text: "Shows Next Strike", tint: DarkFantasyTheme.rarityEpic, active: false)
         bossPower(icon: "flame.fill", text: enrageText, tint: DarkFantasyTheme.danger, active: bossEnraged)
     }
 
@@ -634,9 +634,9 @@ struct DiceBattleView: View {
     private func bossNameplate(_ boss: BossInfo) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
-                Text(boss.name.uppercased())
+                Text(boss.name)
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -660,7 +660,7 @@ struct DiceBattleView: View {
             )
 
             HStack(spacing: LayoutConstants.spaceXS) {
-                bossPower(icon: "eye.fill", text: "SHOWS NEXT STRIKE", tint: DarkFantasyTheme.rarityEpic, active: false)
+                bossPower(icon: "eye.fill", text: "Shows Next Strike", tint: DarkFantasyTheme.rarityEpic, active: false)
                 bossPower(icon: "flame.fill", text: enrageText, tint: DarkFantasyTheme.danger, active: bossEnraged)
                 Spacer(minLength: 0)
                 FocusPipsView(focus: vm.enemyFocus, max: vm.focusMax)
@@ -797,7 +797,7 @@ struct DiceBattleView: View {
         case .intro: return "ROLLING…"
         case .decide: return vm.hasActed ? "LOCKED IN" : "YOUR MOVE"
         case .busy: return "CLASH"
-        case .ending, .completing, .finished: return vm.endWon == true ? "VICTORY" : "DEFEAT"
+        case .ending, .completing, .finished: return vm.endWon == true ? "Victory" : "Defeat"
         default: return ""
         }
     }
@@ -816,7 +816,7 @@ struct DiceBattleView: View {
     private var bottomBar: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             Button { vm.toggleAuto() } label: {
-                Text("AUTO")
+                Text("Auto")
                     .frame(minWidth: 72)
             }
             .buttonStyle(.combatToggle(isActive: vm.autoMode))
@@ -1046,15 +1046,15 @@ struct DiceEndCard: View {
                         .rotationEffect(.degrees(7))
                         .offset(y: 6)
                 }
-                Text(won ? "VICTORY" : "DEFEAT")
+                Text(won ? "Victory" : "Defeat")
                     .font(DarkFantasyTheme.cinematicTitle)
-                    .tracking(4)
+                    .tracking(0.5)
                     .foregroundStyle(won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger)
                 Text("\(min(vm.round, vm.maxRounds)) rounds · dealt \(vm.stats.dealt) · took \(vm.stats.taken)")
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 if case .completing = vm.phase {
-                    Text("COUNTING THE SPOILS…")
+                    Text("Counting the Spoils…")
                         .font(DarkFantasyTheme.badge)
                         .tracking(2)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
@@ -1096,7 +1096,7 @@ struct DiceFightButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text("FIGHT")
+            Text("Fight")
                 .font(DarkFantasyTheme.buttonLabel)
                 .foregroundStyle(DarkFantasyTheme.textOnGold)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)
@@ -1135,7 +1135,7 @@ struct DiceBannerView: View {
         VStack(spacing: LayoutConstants.space2XS) {
             Text(banner.title)
                 .font(DarkFantasyTheme.combatCallout)
-                .tracking(4)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             if let sub = banner.subtitle {
                 Text(sub.uppercased())

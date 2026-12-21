@@ -257,7 +257,7 @@ struct QuestSheet<Row: View>: View {
                     .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.6), lineWidth: 1.5))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("GROTHMUND · TAVERN KEEPER")
+                    Text("Grothmund · Tavern Keeper")
                         .font(DarkFantasyTheme.badge)
                         .tracking(1.5)
                         .foregroundStyle(DarkFantasyTheme.gold)

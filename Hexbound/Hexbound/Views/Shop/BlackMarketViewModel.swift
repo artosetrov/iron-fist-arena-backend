@@ -72,7 +72,7 @@ final class BlackMarketViewModel {
             guard gold >= offer.price else {
                 HapticManager.error()
                 appState.showToast("Not enough gold!", type: .error,
-                    actionLabel: "GET MORE",
+                    actionLabel: "Get More",
                     action: { [weak appState] in
                         appState?.mainPath.append(AppRoute.currencyPurchase())
                     }
@@ -109,7 +109,7 @@ final class BlackMarketViewModel {
                     passivePointsAwarded: response.passivePointsAwarded
                 )
                 var config = ClaimRewardConfig.fromOfferContents(
-                    title: "CLAIMED!",
+                    title: "Claimed!",
                     subtitle: "Drop #\(response.claimNumber)",
                     contents: response.contents
                 )

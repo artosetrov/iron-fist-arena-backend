@@ -35,7 +35,7 @@ struct FortuneTableDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("FORTUNE'S TABLE")
+                Text("Fortune's Table")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -160,7 +160,7 @@ struct FortuneTableDetailView: View {
                             }
                             Text(tier.title)
                                 .font(DarkFantasyTheme.cardTitle)
-                                .tracking(1.5)
+                                .tracking(0.5)
                         }
                         .foregroundStyle(tier.unlocked ? color : DarkFantasyTheme.textTertiary)
                         Text(tier.unlocked ? "\(tier.minStake.formatted())–\(tier.maxStake.formatted())" : "Level \(tier.minLevel)")
@@ -195,7 +195,7 @@ struct FortuneTableDetailView: View {
         return HStack {
             Text("\(tier?.title ?? "") TABLE")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(color)
             Spacer()
             Text("\(vm.round?.seats.count ?? 0) SEATED")
@@ -253,12 +253,12 @@ struct FortuneTableDetailView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(open ? "BETS CLOSE IN" : vm.phase == .result ? "THE WHEEL HAS SPOKEN" : "BETS ARE CLOSED")
                         .font(DarkFantasyTheme.cardTitle)
-                        .tracking(1.5)
+                        .tracking(0.5)
                         .foregroundStyle(open ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright)
                     Spacer()
                     if open {
                         Text("\(Int(left.rounded(.up)))s")
-                            .font(DarkFantasyTheme.section)
+                            .font(DarkFantasyTheme.numeralLarge)
                             .monospacedDigit()
                             .foregroundStyle(urgent ? DarkFantasyTheme.danger : DarkFantasyTheme.goldBright)
                     }
@@ -276,9 +276,9 @@ struct FortuneTableDetailView: View {
                 .accessibilityHidden(true)
 
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    statBlock(title: "YOUR CHANCE", value: percent(round.yourChance), color: DarkFantasyTheme.goldBright)
-                    statBlock(title: "IF YOU WIN", value: "\(round.payoutIfWin.formatted())", color: DarkFantasyTheme.gold, icon: "icon-gold")
-                    statBlock(title: "ITEM IN CHEST", value: percent(round.chestItemChance), color: DarkFantasyTheme.purple)
+                    statBlock(title: "Your Chance", value: percent(round.yourChance), color: DarkFantasyTheme.goldBright)
+                    statBlock(title: "If You Win", value: "\(round.payoutIfWin.formatted())", color: DarkFantasyTheme.gold, icon: "icon-gold")
+                    statBlock(title: "Item in Chest", value: percent(round.chestItemChance), color: DarkFantasyTheme.purple)
                 }
             }
             .padding(LayoutConstants.spaceMS)
@@ -301,7 +301,7 @@ struct FortuneTableDetailView: View {
                         .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
                 }
                 Text(value)
-                    .font(DarkFantasyTheme.section)
+                    .font(DarkFantasyTheme.numeralLarge)
                     .monospacedDigit()
                     .foregroundStyle(color)
                     .lineLimit(1)
@@ -368,7 +368,7 @@ struct FortuneTableDetailView: View {
                         .resizable()
                         .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
                     Text(seat.stake.formatted())
-                        .font(DarkFantasyTheme.cardTitle)
+                        .font(DarkFantasyTheme.numeral)
                         .monospacedDigit()
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                 }
@@ -401,9 +401,9 @@ struct FortuneTableDetailView: View {
 
     private func rulesPanel(_ vm: FortuneTableViewModel) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            Text("HOW THE TABLE WORKS")
+            Text("How the Table Works")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             ruleLine("person.3.fill", "Up to 6 seats. Regulars join while bets are open.")
             ruleLine("chart.pie.fill", "Your slice of the wheel = your stake ÷ the pot.")
@@ -493,16 +493,16 @@ struct FortuneTableDetailView: View {
 
     private func historyStrip(_ vm: FortuneTableViewModel) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            Text("RECENT ROUNDS")
+            Text("Recent Rounds")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(vm.history) { entry in
                         VStack(spacing: LayoutConstants.space2XS) {
                             Text(entry.won ? "+\(entry.payout.formatted())" : "−\(entry.yourStake.formatted())")
-                                .font(DarkFantasyTheme.cardTitle)
+                                .font(DarkFantasyTheme.numeral)
                                 .monospacedDigit()
                                 .foregroundStyle(entry.won ? DarkFantasyTheme.success : DarkFantasyTheme.danger)
                             Text(entry.won ? "You won" : (entry.winnerName ?? "Lost"))
@@ -574,9 +574,9 @@ struct FortuneTableDetailView: View {
                     winnerSeat = nil
                     Task { await vm.playAgain() }
                 } label: {
-                    Text("NEW ROUND")
+                    Text("New Round")
                         .font(DarkFantasyTheme.cardTitle)
-                        .tracking(1)
+                        .tracking(0.5)
                         .frame(maxWidth: .infinity)
                         .frame(height: LayoutConstants.buttonHeightMD)
                 }
@@ -613,7 +613,7 @@ struct FortuneTableDetailView: View {
                         .minimumScaleFactor(0.8)
                 }
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(1)
+                .tracking(0.5)
                 .frame(maxWidth: .infinity)
                 .frame(height: LayoutConstants.buttonHeightMD)
             }
@@ -625,7 +625,7 @@ struct FortuneTableDetailView: View {
     private func topUpControls(_ vm: FortuneTableViewModel) -> some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                Text("ADD TO YOUR STAKE")
+                Text("Add to Your Stake")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                     .tracking(1)
@@ -647,7 +647,7 @@ struct FortuneTableDetailView: View {
     private func closedLabel(_ text: String) -> some View {
         Text(text)
             .font(DarkFantasyTheme.cardTitle)
-            .tracking(1.5)
+            .tracking(0.5)
             .foregroundStyle(DarkFantasyTheme.goldBright)
             .frame(maxWidth: .infinity)
             .frame(height: LayoutConstants.buttonHeightMD)
@@ -670,7 +670,7 @@ struct FortuneTableDetailView: View {
         } label: {
             Text(label)
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(1)
+                .tracking(0.5)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(

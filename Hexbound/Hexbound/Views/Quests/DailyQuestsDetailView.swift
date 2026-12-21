@@ -91,7 +91,7 @@ struct DailyQuestsDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("DAILY QUESTS")
+                Text("Daily Quests")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -232,7 +232,7 @@ struct DailyQuestsDetailView: View {
                         burstQuestId = quest.id
                         Task { await vm.claimQuest(quest) }
                     } label: {
-                        Text("CLAIM")
+                        Text("Claim")
                             .tracking(2)
                             .padding(.horizontal, LayoutConstants.spaceSM)
                             .frame(minHeight: Self.actionHeight)
@@ -324,9 +324,9 @@ struct DailyQuestsDetailView: View {
 
             HStack {
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text(quest.title.uppercased())
+                    Text(quest.title)
                         .font(DarkFantasyTheme.section)
-                        .tracking(1)
+                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
                         .lineLimit(1)
@@ -358,7 +358,7 @@ struct DailyQuestsDetailView: View {
         return HStack(spacing: LayoutConstants.spaceSM) {
             ForgedProgressBar(fraction: fraction, height: 22)
             Text("\(done) / \(quest.target)")
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(quest.canClaim ? DarkFantasyTheme.goldBright : DarkFantasyTheme.xpRing)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -409,13 +409,13 @@ struct DailyQuestsDetailView: View {
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS + 2) {
                 HStack {
-                    Text("DAILY CHEST")
+                    Text("Daily Chest")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
-                        .tracking(1.5)
+                        .tracking(0.5)
                     Spacer(minLength: 0)
                     Text("\(vm.claimedCount) / \(vm.quests.count)")
-                        .font(DarkFantasyTheme.cardTitle)
+                        .font(DarkFantasyTheme.numeral)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .monospacedDigit()
                 }
@@ -463,7 +463,7 @@ struct DailyQuestsDetailView: View {
                     SFXManager.shared.play(.uiQuestComplete)
                     Task { await vm.claimBonus() }
                 } label: {
-                    Text("CLAIM")
+                    Text("Claim")
                         .tracking(2)
                         .padding(.horizontal, LayoutConstants.spaceSM)
                         .frame(minHeight: Self.actionHeight)
@@ -518,7 +518,7 @@ struct DailyQuestsDetailView: View {
 
                     TimelineView(.periodic(from: .now, by: 60)) { _ in
                         Text(timeUntilReset())
-                            .font(DarkFantasyTheme.cardTitle)
+                            .font(DarkFantasyTheme.numeral)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .monospacedDigit()
                     }

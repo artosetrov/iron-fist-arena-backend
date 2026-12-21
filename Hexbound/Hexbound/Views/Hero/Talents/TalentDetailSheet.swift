@@ -276,7 +276,7 @@ struct TalentDetailSheet: View {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                 if kind == .keystone || kind == .ultimate, node.raisesStat {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("ALWAYS ON")
+                        Text("Always on")
                             .font(DarkFantasyTheme.talentCardTag)
                             .tracking(1.5)
                             .foregroundStyle(DarkFantasyTheme.talentHint)
@@ -339,7 +339,7 @@ struct TalentDetailSheet: View {
             : "You have \(have) SP · \(path.total - have) more by level \(level + path.total - have)."
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack(alignment: .firstTextBaseline) {
-                Text("PATH")
+                Text("Path")
                     .font(DarkFantasyTheme.talentCardTag)
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.talentHint)

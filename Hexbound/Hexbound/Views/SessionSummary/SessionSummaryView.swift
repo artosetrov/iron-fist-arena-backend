@@ -77,9 +77,9 @@ struct SessionSummaryView: View {
 
     private func verdictHeader(_ summary: SessionSummaryData) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("SESSION COMPLETE")
+            Text("Session Complete")
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(4)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
 
             Text("\(summary.wins) – \(summary.losses)")
@@ -91,7 +91,7 @@ struct SessionSummaryView: View {
 
             Text(summary.verdict)
                 .font(DarkFantasyTheme.section)
-                .tracking(6)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gold)
 
             if let results = summary.results, !results.isEmpty {
@@ -132,7 +132,7 @@ struct SessionSummaryView: View {
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(rating.label.uppercased())
+                    Text(rating.label)
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                     Spacer()
@@ -234,9 +234,9 @@ struct SessionSummaryView: View {
     private func questsPanel(_ quests: [SessionQuest]) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             HStack(alignment: .firstTextBaseline) {
-                Text("DAILY QUESTS")
+                Text("Daily Quests")
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
                 Spacer()
                 Text("\(quests.filter(\.done).count) / \(quests.count)")
@@ -276,7 +276,7 @@ struct SessionSummaryView: View {
             Spacer(minLength: LayoutConstants.spaceSM)
 
             if quest.done && !quest.claimed {
-                Button("CLAIM") {
+                Button("Claim") {
                     appState.mainPath.append(AppRoute.dailyQuests)
                 }
                 .buttonStyle(.primary)
@@ -306,7 +306,7 @@ struct SessionSummaryView: View {
                     appState.mainPath.append(AppRoute.arena)
                 }
             } label: {
-                Text("FIGHT AGAIN")
+                Text("Fight Again")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primary)
@@ -314,7 +314,7 @@ struct SessionSummaryView: View {
             Button {
                 onDismiss()
             } label: {
-                Text("RETURN TO CITY")
+                Text("Return to City")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)
@@ -328,9 +328,9 @@ struct SessionSummaryView: View {
 
     private func lootSheet(_ loot: [SessionLoot]) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            Text("LOOT THIS SESSION")
+            Text("Loot This Session")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .padding(.top, LayoutConstants.spaceLG)
 

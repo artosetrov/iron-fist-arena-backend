@@ -155,7 +155,7 @@ struct WelcomeView: View {
                 SFXManager.shared.play(.uiConfirm)
                 Task { await vm.guestLogin(appState: appState) }
             } label: {
-                Text("PLAY")
+                Text("Play")
             }
             .buttonStyle(.primary(enabled: !vm.isLoading))
             .disabled(vm.isLoading)
@@ -270,8 +270,8 @@ private struct TitleBootLoader: View {
             ZStack {
                 Text(lineStage.label)
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .textCase(.uppercase)
-                    .tracking(3)
+                    .textCase(nil) // Pirata One: title case, never capitals (2026-12-21)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .id(lineStage)
                     // Old line out first, new line in after — never both at once.

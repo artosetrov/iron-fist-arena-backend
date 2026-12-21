@@ -127,7 +127,7 @@ struct LadderPlaceSeal: View {
 /// YOU, on a gold tag.
 struct LadderYouTag: View {
     var body: some View {
-        Text("YOU")
+        Text("You")
             .font(DarkFantasyTheme.ladderYouTag)
             .foregroundStyle(DarkFantasyTheme.ladderYouInk)
             .padding(.horizontal, 6)

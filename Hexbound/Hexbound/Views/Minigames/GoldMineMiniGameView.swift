@@ -191,7 +191,7 @@ struct CapMeterView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 HStack {
-                    Text("BONUS GOLD")
+                    Text("Bonus Gold")
                         .font(DarkFantasyTheme.badge)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .tracking(1.2)
@@ -358,18 +358,18 @@ struct GoldMineMiniGameView: View {
             guard !gameEnded else { return }
             tick(now: now)
         }
-        .confirmationDialog(
-            "Skip the bonus round?",
+        .forgedDialog(
+            "Skip the Bonus Round?",
             isPresented: $showSkipConfirm,
-            titleVisibility: .visible
-        ) {
-            Button("Skip", role: .destructive) {
-                Task { await submit(skipped: true) }
-            }
-            Button("Keep playing", role: .cancel) {}
-        } message: {
-            Text("The bonus run is optional — your cart's gold stays safe. You only give up the bonus.")
-        }
+            medal: .flag,
+            message: "The bonus run is optional — your cart's gold stays safe. You only give up the bonus.",
+            actions: [
+                ForgedDialogAction(title: "Skip", role: .destructive) {
+                    Task { await submit(skipped: true) }
+                },
+                .cancel("Keep Playing"),
+            ]
+        )
     }
 
     // MARK: - Subviews
@@ -412,7 +412,7 @@ struct GoldMineMiniGameView: View {
                     .animation(MotionConstants.snappy, value: Int(remainingSec))
                     .accessibilityHidden(true)
                 Text("\(Int(max(0, remainingSec).rounded(.up)))s")
-                    .font(DarkFantasyTheme.section)
+                    .font(DarkFantasyTheme.numeralLarge)
                     .foregroundStyle(timerColor)
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -438,7 +438,7 @@ struct GoldMineMiniGameView: View {
                         )
                         .accessibilityHidden(true)
                     Text("\(caughtCount)")
-                        .font(DarkFantasyTheme.section)
+                        .font(DarkFantasyTheme.numeralLarge)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -575,10 +575,10 @@ struct GoldMineMiniGameView: View {
         VStack(spacing: LayoutConstants.spaceMD) {
             ProgressView()
                 .tint(DarkFantasyTheme.gold)
-            Text("COUNTING LOOT...")
+            Text("Counting Loot...")
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.gold)
-                .tracking(2)
+                .tracking(0.5)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DarkFantasyTheme.bgPrimary.opacity(0.8).ignoresSafeArea())
@@ -629,7 +629,7 @@ struct GoldMineMiniGameView: View {
             .frame(height: 200)
 
             if resultsPhase >= 2 {
-                HeroNameRibbon(text: "LOOT!", width: 240)
+                HeroNameRibbon(text: "Loot!", width: 240)
                     .transition(.opacity.combined(with: .offset(y: -12)))
                     .accessibilityAddTraits(.isHeader)
             }
@@ -637,7 +637,7 @@ struct GoldMineMiniGameView: View {
             // Phase 3: accuracy on a small plate
             if resultsPhase >= 3 {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("ACCURACY")
+                    Text("Accuracy")
                         .font(DarkFantasyTheme.badge)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .tracking(1.2)
@@ -685,13 +685,13 @@ struct GoldMineMiniGameView: View {
                         .scaledToFit()
                         .frame(width: 40, height: 40)
                         .accessibilityHidden(true)
-                    Text("TOTAL")
+                    Text("Total")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.textOnGold)
-                        .tracking(2)
+                        .tracking(0.5)
                     Spacer()
                     Text("+\(shownTotal)")
-                        .font(DarkFantasyTheme.title)
+                        .font(DarkFantasyTheme.numeralHuge)
                         .foregroundStyle(DarkFantasyTheme.textOnGold)
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -730,7 +730,7 @@ struct GoldMineMiniGameView: View {
                     }
                     dismiss()
                 } label: {
-                    Text("COLLECT")
+                    Text("Collect")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
@@ -786,7 +786,7 @@ struct GoldMineMiniGameView: View {
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             Spacer()
             Text(value)
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(color)
                 .monospacedDigit()
         }

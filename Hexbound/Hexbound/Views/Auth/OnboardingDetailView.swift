@@ -152,7 +152,7 @@ struct OnboardingDetailView: View {
                 }
                 Text(Self.stepNames[vm.step])
                     .font(DarkFantasyTheme.heroRibbonName)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
                     .contentTransition(.opacity)
@@ -172,7 +172,7 @@ struct OnboardingDetailView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                    Text("RANDOM")
+                    Text("Random")
                 }
             }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
@@ -268,7 +268,7 @@ struct OnboardingDetailView: View {
             }
 
             if showsLookPicker {
-                Text("LOOK \(vm.lookCounter)")
+                Text("Look \(vm.lookCounter)")
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textOnGold)

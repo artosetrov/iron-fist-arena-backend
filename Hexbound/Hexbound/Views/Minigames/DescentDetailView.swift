@@ -84,7 +84,7 @@ struct DescentPlainHeader: View {
 
     var body: some View {
         ZStack {
-            Text(title.uppercased())
+            Text(title)
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             HStack {
@@ -226,13 +226,13 @@ private struct DescentIntroView: View {
     private var panel: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             VStack(spacing: LayoutConstants.space2XS) {
-                Text("DUNGEON RUSH")
+                Text("Dungeon Rush")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(6)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
-                Text("THE DESCENT")
+                Text("The Descent")
                     .font(DarkFantasyTheme.bossNameHero)
-                    .tracking(3)
+                    .tracking(0.5)
                     .foregroundStyle(LinearGradient(
                         colors: [DarkFantasyTheme.rankChallenger, DarkFantasyTheme.goldBright, DarkFantasyTheme.gold],
                         startPoint: .top, endPoint: .bottom
@@ -267,9 +267,9 @@ private struct DescentIntroView: View {
             .accessibilityLabel("Descend, costs \(vm.staminaCost) stamina")
 
             HStack {
-                Text("STAMINA \(stamina) / \(maxStamina)")
+                Text("Stamina \(stamina) / \(maxStamina)")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(canAfford ? DarkFantasyTheme.textTertiaryAA : DarkFantasyTheme.textDanger)
                 Spacer(minLength: LayoutConstants.spaceSM)
                 Button {
@@ -278,7 +278,7 @@ private struct DescentIntroView: View {
                 } label: {
                     Text("How it works")
                         .font(DarkFantasyTheme.buttonLabelCompact)
-                        .tracking(1.5)
+                        .tracking(0.5)
                         .underline()
                         .foregroundStyle(DarkFantasyTheme.gold)
                         .frame(minHeight: LayoutConstants.touchMin)
@@ -337,9 +337,9 @@ private struct DescentTierLabel: View {
                     )
                 )
                 .zIndex(1)
-            Text(name.uppercased())
+            Text(name)
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.vfxStunGlow)
                 .padding(.leading, 17)
                 .padding(.trailing, 18)
@@ -371,9 +371,9 @@ private struct DescentRulesSheet: View {
 
             VStack(spacing: LayoutConstants.spaceMS) {
                 HStack {
-                    Text("HOW THE DESCENT WORKS")
+                    Text("How the Descent Works")
                         .font(DarkFantasyTheme.section)
-                        .tracking(2)
+                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -504,12 +504,16 @@ private struct DescentRunView: View {
             }
         }
         .animation(.easeInOut(duration: DescentWalk.lead), value: vm.walk == nil)
-        .alert("Abandon the descent?", isPresented: $vm.showAbandonConfirm) {
-            Button("Abandon", role: .destructive) { vm.confirmAbandon() }
-            Button("Keep going", role: .cancel) {}
-        } message: {
-            Text("You climb out, but half of your bag stays in the dark. Stashed loot and experience are safe.")
-        }
+        .forgedDialog(
+            "Abandon the Descent?",
+            isPresented: $vm.showAbandonConfirm,
+            medal: .skull,
+            message: "You climb out, but half of your bag stays in the dark. Stashed loot and experience are safe.",
+            actions: [
+                ForgedDialogAction(title: "Abandon", role: .destructive) { vm.confirmAbandon() },
+                .cancel("Keep Going"),
+            ]
+        )
     }
 
     @ViewBuilder

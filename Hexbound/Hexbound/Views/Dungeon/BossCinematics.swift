@@ -161,9 +161,9 @@ struct CineNamePlate: View {
     let name: String
 
     var body: some View {
-        Text(name.uppercased())
+        Text(name)
             .font(DarkFantasyTheme.cinematicTitle)
-            .tracking(2)
+            .tracking(0.5)
             .foregroundStyle(ForgedPlateFamily.gold.ink)
             .shadow(color: ForgedPlateFamily.gold.inkShadow, radius: 0, y: 1)
             .lineLimit(1)

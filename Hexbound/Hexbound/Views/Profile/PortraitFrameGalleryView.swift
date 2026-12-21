@@ -85,10 +85,10 @@ struct PortraitFrameGalleryView: View {
 
     private var info: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            Text("FRAME ON THE HERO")
+            Text("Frame on the Hero")
                 .font(DarkFantasyTheme.body.weight(.semibold))
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
-            Text(vm.previewName.uppercased())
+            Text(vm.previewName)
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(2)
@@ -113,11 +113,11 @@ struct PortraitFrameGalleryView: View {
     private var actionButton: some View {
         switch vm.previewStatus {
         case .equipped:
-            Button("WORN") {}
+            Button("Worn") {}
                 .buttonStyle(.primary)
                 .disabled(true)
         case .owned:
-            Button("WEAR") { vm.actOnPreview() }
+            Button("Wear") { vm.actOnPreview() }
                 .buttonStyle(.primary)
         case .gold(let price):
             Button { vm.actOnPreview() } label: { buyLabel(price: price, gems: false) }
@@ -128,7 +128,7 @@ struct PortraitFrameGalleryView: View {
                 .buttonStyle(.primary)
                 .accessibilityLabel("Buy for \(price) gems")
         case .dungeon, .rank:
-            Button("NOT EARNED YET") {}
+            Button("Not Earned Yet") {}
                 .buttonStyle(.ghost)
                 .disabled(true)
         }
@@ -136,7 +136,7 @@ struct PortraitFrameGalleryView: View {
 
     private func buyLabel(price: Int, gems: Bool) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Text("BUY")
+            Text("Buy")
             Image(gems ? "icon-gems" : "icon-gold")
                 .resizable()
                 .scaledToFit()
@@ -186,9 +186,9 @@ struct PortraitFrameGalleryView: View {
     private func statusLabel(_ status: PortraitFrameStatus) -> some View {
         switch status {
         case .equipped:
-            Text("WORN").font(DarkFantasyTheme.body.weight(.semibold)).foregroundStyle(DarkFantasyTheme.goldBright)
+            Text("Worn").font(DarkFantasyTheme.body.weight(.semibold)).foregroundStyle(DarkFantasyTheme.goldBright)
         case .owned:
-            Text("OWNED").font(DarkFantasyTheme.body.weight(.semibold)).foregroundStyle(DarkFantasyTheme.success)
+            Text("Owned").font(DarkFantasyTheme.body.weight(.semibold)).foregroundStyle(DarkFantasyTheme.success)
         case .gold(let p):
             CurrencyDisplay(gold: p, size: .mini, currencyType: .gold, animated: false)
         case .gems(let p):

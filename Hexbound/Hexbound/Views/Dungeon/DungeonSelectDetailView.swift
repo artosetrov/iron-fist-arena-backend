@@ -59,7 +59,7 @@ struct DungeonSelectDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("DUNGEONS")
+                Text("Dungeons")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -143,7 +143,7 @@ struct DungeonSelectDetailView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                Text("RETURN TO HUB")
+                Text("Return to Hub")
             }
         }
         .buttonStyle(.primary)
@@ -279,7 +279,7 @@ struct DungeonSelectDetailView: View {
                                 HStack(spacing: LayoutConstants.spaceXS) {
                                     Image(systemName: "checkmark.circle.fill")
                                         .font(DarkFantasyTheme.body)
-                                    Text("COMPLETED")
+                                    Text("Completed")
                                         .font(DarkFantasyTheme.body.weight(.semibold))
                                 }
                                 .foregroundStyle(DarkFantasyTheme.success)
@@ -337,7 +337,7 @@ struct DungeonSelectDetailView: View {
                 VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                     // Name + level
                     HStack {
-                        Text(dungeon.name.uppercased())
+                        Text(dungeon.name)
                             .font(DarkFantasyTheme.cardTitle)
                             .foregroundStyle(isLocked ? DarkFantasyTheme.textDisabled : DarkFantasyTheme.textPrimary)
                             .accessibilityLabel("Dungeon: \(dungeon.name)")

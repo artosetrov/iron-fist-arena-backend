@@ -181,10 +181,10 @@ struct DungeonRoomDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text(vm?.dungeon?.name.uppercased() ?? "DUNGEON")
+                Text(vm?.dungeon?.name ?? "DUNGEON")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(accentOrange)
-                    .tracking(2)
+                    .tracking(0.5)
                     // Sized once to its final width: the toolbar measured the
                     // placeholder and cut "TRAINING CAMP" to "TRAININ" (QA 2026-12-20, B41).
                     .lineLimit(1)
@@ -340,9 +340,9 @@ struct DungeonRoomDetailView: View {
 
                 // Name + hook line
                 VStack(spacing: LayoutConstants.space2XS) {
-                    Text(state == .locked ? "???" : boss.name.uppercased())
+                    Text(state == .locked ? "???" : boss.name)
                         .font(DarkFantasyTheme.cinematicTitle)
-                        .tracking(2)
+                        .tracking(0.5)
                         .foregroundStyle(stageNameColor(state))
                         .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4)
@@ -426,9 +426,9 @@ struct DungeonRoomDetailView: View {
                     .fixedSize()
             }
         case .defeated:
-            ForgedTag(text: "DEFEATED", icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
+            ForgedTag(text: "Defeated", icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
         case .locked:
-            ForgedTag(text: "LOCKED", icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
+            ForgedTag(text: "Locked", icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
         }
     }
 
@@ -501,7 +501,7 @@ struct DungeonRoomDetailView: View {
             Button {
                 selectedBossForDetail = boss
             } label: {
-                Text("OPEN DOSSIER")
+                Text("Open Dossier")
             }
             .buttonStyle(.secondary)
         case .locked:

@@ -109,7 +109,7 @@ struct DungeonMapView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 18, height: 18)
-                            Text("CASTLE")
+                            Text("Castle")
                                 .font(DarkFantasyTheme.section)
                         }
                         .frame(width: 200)

@@ -53,14 +53,14 @@ struct BattlePassDetailView: View {
 
                             // Free Rewards
                             rewardTrackSection(
-                                title: "FREE REWARDS",
+                                title: "Free Rewards",
                                 rewards: vm.freeRewards,
                                 vm: vm
                             )
 
                             // Premium Rewards
                             rewardTrackSection(
-                                title: "PREMIUM REWARDS",
+                                title: "Premium Rewards",
                                 rewards: vm.premiumRewards,
                                 vm: vm
                             )
@@ -87,7 +87,7 @@ struct BattlePassDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("BATTLE PASS")
+                Text("Battle Pass")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -180,7 +180,7 @@ struct BattlePassDetailView: View {
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
                 Image(systemName: "star.fill")
-                Text("UPGRADE TO PREMIUM")
+                Text("Upgrade to Premium")
             }
         }
         .buttonStyle(.primary)

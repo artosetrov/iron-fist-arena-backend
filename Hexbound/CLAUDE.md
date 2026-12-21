@@ -636,3 +636,11 @@ zIndex layers currently in use (keep ordered): Loading 100, LevelUp 120, DailyLo
 - Min touch: 48pt, primary buttons 56pt+. Thumb zone bottom 60%. Max 4-6 visible actions.
 - Loading: skeletons > spinners > blank
 - Read design system files before any design work. Check existing components in `Views/Components/`.
+
+## Headline type and forged blocks (2026-12-21)
+
+- **Headlines are Pirata One** (`DarkFantasyTheme.displayFace`): `title`, `section`, `cardTitle`, `cinematicTitle`, `buttonLabel(Compact)` and the other display tokens. Title case, never caps — no `.uppercased()`, no `.textCase(.uppercase)`, tracking ≤ 0.5 on these tokens. Art: "капс уродкий", Oswald headlines were "шаблонный".
+- **Numbers stay Oswald**: counters with `.monospacedDigit()` use `numeral` / `numeralLarge` / `numeralHuge`, not a Pirata token.
+- **No system dialogs**: `.forgedDialog(title, isPresented:, medal:, message:, field:, actions:)` (in `GameModal.swift`) replaces `.alert` / `.confirmationDialog`. Medals: `.skull` (irreversible loss), `.flag` (give up / skip / report), `.key` (access, purchase), `.scroll` (choice, notice), `.padlock` (session).
+- **No flat rounded rectangles with a 1 pt stroke for blocks inside a card**: `.forgedWell(tint:)` (ForgedKit) — the small iron panel, tinted from below when the block means something (danger for a loss, rarity for a drop). Counters on the HUD sit on `ForgedPlate`.
+- **Shop signboard** is the painted `shop-signboard` (job `6129bb37`, hub-sign `e1966cf1` as anchor), words set in code on the plank.

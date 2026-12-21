@@ -68,27 +68,19 @@ struct RewardCells<Headline: View>: View {
             if hasHeadline {
                 headline
                 if !rows.isEmpty {
-                    Rectangle()
-                        .fill(DarkFantasyTheme.gold.opacity(0.18))
-                        .frame(height: 1)
+                    ForgedDivider(showsBoss: false, railHeight: 5)
+                        .frame(height: 8)
                 }
             }
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 RewardCellRow(items: row)
             }
         }
-        .padding(.top, tag == nil ? LayoutConstants.spaceMS : LayoutConstants.spaceLG)
-        .padding(.bottom, LayoutConstants.spaceMS)
-        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.top, tag == nil ? LayoutConstants.spaceMD : LayoutConstants.spaceLG + LayoutConstants.spaceXS)
+        .padding(.bottom, LayoutConstants.spaceMD)
+        .padding(.horizontal, LayoutConstants.spaceMD)
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.spoilsPanelFill)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.gold.opacity(0.28), lineWidth: 1)
-        )
+        .forgedWell()
         .overlay(alignment: .top) {
             if let tag {
                 RewardCellsTag(text: tag)
@@ -178,31 +170,9 @@ struct RewardCellsTag: View {
     static let height: CGFloat = LayoutConstants.spaceLG + LayoutConstants.spaceXS
 
     var body: some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Image("reward-first-win")
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-            Text(text)
-                .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .fixedSize()
-        }
-        .padding(.leading, LayoutConstants.spaceXS)
-        .padding(.trailing, LayoutConstants.spaceMS)
-        .frame(height: Self.height)
-        .background {
-            ZStack {
-                Capsule().fill(DarkFantasyTheme.bgSecondary)
-                Capsule().fill(DarkFantasyTheme.goldBright.opacity(0.10))
-            }
-        }
-        .overlay(Capsule().stroke(DarkFantasyTheme.goldBright.opacity(0.5), lineWidth: 1))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(text))
+        ForgedTag(text: text, icon: "reward-first-win", ink: DarkFantasyTheme.goldBright, height: Self.height)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(text))
     }
 }
 
@@ -265,7 +235,7 @@ struct RewardCell: View {
                     .scaledToFit()
                     .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
                 Text("+\(shown)")
-                    .font(DarkFantasyTheme.title)
+                    .font(DarkFantasyTheme.numeralHuge)
                     .foregroundStyle(color)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -433,7 +403,7 @@ struct RewardCell: View {
     private func levelBar(_ bar: RewardCellLevel.Bar) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
             Text("\(bar.level)")
-                .font(DarkFantasyTheme.buttonLabelCompact)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .monospacedDigit()
             GeometryReader { geo in
@@ -460,7 +430,7 @@ struct RewardCell: View {
                 .frame(maxHeight: .infinity)
             }
             Text(bar.spilled ? "LEVEL UP" : "\(bar.level + 1)")
-                .font(DarkFantasyTheme.buttonLabelCompact)
+                .font(DarkFantasyTheme.numeral)
                 .tracking(bar.spilled ? 1 : 0)
                 .foregroundStyle(bar.spilled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                 .monospacedDigit()

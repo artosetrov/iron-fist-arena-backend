@@ -67,7 +67,7 @@ struct TutorialFightView: View {
             VStack(spacing: LayoutConstants.spaceMD) {
                 Spacer()
                 HexPulseLoader(.compact)
-                Text("RESOLVING...")
+                Text("Resolving...")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.gold)
                 Spacer()
@@ -121,7 +121,7 @@ struct TutorialFightView: View {
             Button {
                 Task { await vm.resolve(heroName: heroName) }
             } label: {
-                Text("FIGHT")
+                Text("Fight")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primary)
@@ -137,21 +137,21 @@ struct TutorialFightView: View {
             }
             .padding(.bottom, LayoutConstants.spaceMD)
         }
-        .confirmationDialog(
-            "Skip the tutorial?",
+        .forgedDialog(
+            "Skip the Tutorial?",
             isPresented: Binding(
                 get: { vm.showSkipConfirmation },
-                set: { vm.showSkipConfirmation = $0 },
+                set: { vm.showSkipConfirmation = $0 }
             ),
-            titleVisibility: .visible,
-        ) {
-            Button("Skip and go to Hub", role: .destructive) {
-                Task { await vm.skipToHub() }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("You'll miss 150 gold, 50 XP, and a starter weapon. Proceed?")
-        }
+            medal: .flag,
+            message: "You'll miss 150 gold, 50 XP, and a starter weapon.",
+            actions: [
+                ForgedDialogAction(title: "Skip to the Castle", role: .destructive) {
+                    Task { await vm.skipToHub() }
+                },
+                .cancel("Keep Training"),
+            ]
+        )
     }
 
     private func fighterCard(
@@ -208,7 +208,7 @@ struct TutorialFightView: View {
             Button {
                 Task { await vm.preload() }
             } label: {
-                Text("RETRY")
+                Text("Retry")
             }
             .buttonStyle(.secondary)
 

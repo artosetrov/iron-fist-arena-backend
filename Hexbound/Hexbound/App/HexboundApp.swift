@@ -215,24 +215,25 @@ struct HexboundApp: App {
             // The game's own question before the system permission alert.
             // A plain alert for now: the wording and the two-step flow are
             // what matters, the painted version can replace it.
-            .alert(
-                "Want a heads-up?",
+            .forgedDialog(
+                "Want a Heads-Up?",
                 isPresented: Binding(
                     get: { pushService.isSoftPromptPresented },
                     set: { shown in if !shown { pushService.declineSoftPrompt() } }
-                )
-            ) {
-                Button("Notify me") {
-                    AnalyticsService.shared.track(.pushPrompt, ["stage": "accepted"])
-                    Task { await pushService.acceptSoftPrompt() }
-                }
-                Button("Not now", role: .cancel) {
-                    AnalyticsService.shared.track(.pushPrompt, ["stage": "declined"])
-                    pushService.declineSoftPrompt()
-                }
-            } message: {
-                Text("We'll tell you when your stamina is full and your mine cart is ready.")
-            }
+                ),
+                medal: .scroll,
+                message: "We'll tell you when your stamina is full and your mine cart is ready.",
+                actions: [
+                    ForgedDialogAction(title: "Notify Me") {
+                        AnalyticsService.shared.track(.pushPrompt, ["stage": "accepted"])
+                        Task { await pushService.acceptSoftPrompt() }
+                    },
+                    .cancel("Not Now") {
+                        AnalyticsService.shared.track(.pushPrompt, ["stage": "declined"])
+                        pushService.declineSoftPrompt()
+                    },
+                ]
+            )
             .onChange(of: scenePhase) { _, phase in
                 // Don't lose buffered analytics when the app is suspended.
                 if phase == .background || phase == .inactive {

@@ -74,7 +74,7 @@ struct GuildBannerTabs: View {
                         .overlay(alignment: .topTrailing) {
                             if item.badge > 0 {
                                 Text("\(item.badge)")
-                                    .font(DarkFantasyTheme.buttonLabelCompact)
+                                    .font(DarkFantasyTheme.numeral)
                                     .monospacedDigit()
                                     .foregroundStyle(DarkFantasyTheme.textOnGold)
                                     .padding(.horizontal, LayoutConstants.spaceXS)
@@ -111,7 +111,7 @@ struct GuildPennant: View {
                 .accessibilityHidden(true)
             Text(title)
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(isRaised ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -177,7 +177,7 @@ struct GuildSectionLabel: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: LayoutConstants.spaceSM)

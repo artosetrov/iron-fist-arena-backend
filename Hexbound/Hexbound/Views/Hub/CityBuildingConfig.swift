@@ -25,7 +25,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "shop",
         imageName: "building-shop",
-        label: "SHOP",
+        label: "Shop",
         route: .shop,
         relativeX: 0.42,
         relativeY: 0.48,
@@ -36,7 +36,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "battlepass",
         imageName: "building-battlepass",
-        label: "BATTLE PASS",
+        label: "Battle Pass",
         route: .battlePass,
         relativeX: 0.50,
         relativeY: 0.82,
@@ -47,7 +47,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "achievements",
         imageName: "building-achievements",
-        label: "ACHIEVEMENTS",
+        label: "Achievements",
         route: .achievements,
         relativeX: 0.53,
         relativeY: 0.17,
@@ -58,7 +58,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "gold-mine",
         imageName: "building-gold-mine",
-        label: "GOLD MINE",
+        label: "Gold Mine",
         route: .goldMine,
         relativeX: 0.22,
         relativeY: 0.52,
@@ -69,7 +69,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "tavern",
         imageName: "building-tavern",
-        label: "TAVERN",
+        label: "Tavern",
         route: .tavern,
         relativeX: 0.65,
         relativeY: 0.56,
@@ -81,7 +81,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "arena",
         imageName: "building-arena",
-        label: "ARENA",
+        label: "Arena",
         route: .arena,
         relativeX: 0.71,
         relativeY: 0.27,
@@ -92,7 +92,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "dungeon",
         imageName: "building-dungeon",
-        label: "DUNGEON RUSH",
+        label: "Dungeon Rush",
         route: .dungeonRush,
         relativeX: 0.88,
         relativeY: 0.50,
@@ -103,7 +103,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "ranks",
         imageName: "building-ranks",
-        label: "RANKS",
+        label: "Ranks",
         route: .leaderboard,
         relativeX: 0.90,
         relativeY: 0.17,
@@ -115,7 +115,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "guild-hall",
         imageName: "building-guild-hall",
-        label: "GUILD HALL",
+        label: "Guild Hall",
         route: .guildHall,
         relativeX: 0.12,
         relativeY: 0.38,
@@ -126,7 +126,7 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "black-market",
         imageName: "building-black-market",
-        label: "BLACK MARKET",
+        label: "Black Market",
         route: .blackMarket,
         relativeX: 0.78,
         relativeY: 0.75,

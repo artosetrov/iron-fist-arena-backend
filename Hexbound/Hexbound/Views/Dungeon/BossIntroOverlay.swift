@@ -175,9 +175,9 @@ struct BossIntroOverlay: View {
                        opacity: Cine.pulse(t, Self.fightAt - 0.02, Self.fightAt + 0.06, Self.fightAt + 0.4),
                        scale: Cine.mix(0.3, 1.4, Cine.ramp(t, Self.fightAt, Self.fightAt + 0.4)))
                 .position(at)
-            Text("FIGHT!")
+            Text("Fight!")
                 .font(DarkFantasyTheme.combatCallout)
-                .tracking(4)
+                .tracking(0.5)
                 .foregroundStyle(ForgedPlateFamily.ember.ink)
                 .shadow(color: ForgedPlateFamily.ember.inkShadow, radius: 0, y: 1)
                 .padding(.horizontal, 40)

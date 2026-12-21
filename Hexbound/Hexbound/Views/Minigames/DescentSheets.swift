@@ -20,9 +20,9 @@ struct DescentMapSheet: View {
 
             VStack(spacing: LayoutConstants.spaceMS) {
                 HStack {
-                    Text("DEPTH \(snapshot.depthRoman) · \(snapshot.depthName.uppercased())")
+                    Text("Depth \(snapshot.depthRoman) · \(snapshot.depthName)")
                         .font(DarkFantasyTheme.cardTitle)
-                        .tracking(2)
+                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -59,9 +59,9 @@ struct DescentMapSheet: View {
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 20, height: 20)
-                            Text(type.displayName.uppercased())
+                            Text(type.displayName)
                                 .font(DarkFantasyTheme.buttonLabelCompact)
-                                .tracking(1)
+                                .tracking(0.5)
                                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                         }
                     }
@@ -262,9 +262,9 @@ struct DescentWalkOverlay: View {
                 .ignoresSafeArea()
 
             VStack(spacing: LayoutConstants.spaceMS) {
-                Text("DEPTH \(snapshot.depthRoman) · \(snapshot.depthName.uppercased())")
+                Text("Depth \(snapshot.depthRoman) · \(snapshot.depthName)")
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.9)
@@ -290,9 +290,9 @@ struct DescentWalkOverlay: View {
                 }
 
                 VStack(spacing: LayoutConstants.space2XS) {
-                    Text(title.uppercased())
+                    Text(title)
                         .font(DarkFantasyTheme.cardTitle)
-                        .tracking(2)
+                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                     Text(walk.cue)
                         .font(DarkFantasyTheme.tale)
@@ -395,9 +395,9 @@ struct DescentBagSheet: View {
 
             VStack(spacing: LayoutConstants.spaceMS) {
                 HStack {
-                    Text("YOUR BAG")
+                    Text("Your Bag")
                         .font(DarkFantasyTheme.section)
-                        .tracking(2)
+                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                     Spacer()
                     Button(action: onClose) {

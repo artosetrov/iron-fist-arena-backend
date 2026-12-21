@@ -86,9 +86,9 @@ struct TutorialView: View {
             HubLogoButton()
                 .accessibilityLabel("Back to the city")
             Spacer()
-            Text("GATE OF HEXBOUND")
+            Text("Gate of Hexbound")
                 .font(DarkFantasyTheme.section)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gateTitleGold)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 8)
                 .accessibilityAddTraits(.isHeader)
@@ -144,9 +144,9 @@ struct TutorialView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("GROTHMUND · TAVERN KEEPER")
+                Text("Grothmund · Tavern Keeper")
                     .font(DarkFantasyTheme.heroRibbonName)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
                 Text(finale
                      ? "Three seals, three scars. Hexbound is yours now, Gatebreaker."
@@ -171,14 +171,14 @@ struct TutorialView: View {
         let objective = shownObjective
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack {
-                Text("TRIAL \(objective.numeral) OF III")
+                Text("Trial \(objective.numeral) of III")
                     .font(DarkFantasyTheme.heroRibbonName)
-                    .tracking(3)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gateLabel)
                 Spacer()
                 if objective == .firstBattle {
                     // A small iron plate of the kit.
-                    Text("A LOSS COUNTS TOO")
+                    Text("A Loss Counts Too")
                         .font(DarkFantasyTheme.heroRibbonName)
                         .foregroundStyle(DarkFantasyTheme.textSuccess)
                         .lineLimit(1)
@@ -216,9 +216,9 @@ struct TutorialView: View {
         let xp = objectives.reduce(0) { $0 + $1.rewardXP }
         let gems = objectives.reduce(0) { $0 + $1.rewardGems }
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-            Text("ALL TRIALS COMPLETE")
+            Text("All Trials Complete")
                 .font(DarkFantasyTheme.heroRibbonName)
-                .tracking(3)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gateLabel)
             Text("Gatebreaker")
                 .font(DarkFantasyTheme.gateTrialTitle)
@@ -247,13 +247,13 @@ struct TutorialView: View {
     private func rewardTiles(gold: Int, xp: Int, gems: Int) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             if gold > 0 {
-                RewardTile(icon: "icon-gold", value: gold, label: "GOLD", tint: DarkFantasyTheme.goldBright)
+                RewardTile(icon: "icon-gold", value: gold, label: "Gold", tint: DarkFantasyTheme.goldBright)
             }
             if xp > 0 {
                 RewardTile(icon: "icon-xp", value: xp, label: "XP", tint: DarkFantasyTheme.xpRing)
             }
             if gems > 0 {
-                RewardTile(icon: "icon-gems", value: gems, label: "GEMS", tint: DarkFantasyTheme.cyan)
+                RewardTile(icon: "icon-gems", value: gems, label: "Gems", tint: DarkFantasyTheme.cyan)
             }
         }
     }
@@ -290,9 +290,9 @@ struct TutorialView: View {
             tutorial.dismissFTUE()
             appState.mainPath = NavigationPath()
         } label: {
-            Text("SKIP THE TRIALS")
+            Text("Skip the Trials")
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
         }
         .buttonStyle(.ghost)

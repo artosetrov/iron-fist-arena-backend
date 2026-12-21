@@ -72,7 +72,7 @@ struct LootPreviewSheet: View {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 14, height: 14)
-                        Text("DROP INFO")
+                        Text("Drop Info")
                             .font(DarkFantasyTheme.body.weight(.semibold))
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
                             .tracking(1.2)

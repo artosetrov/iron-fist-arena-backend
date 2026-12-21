@@ -30,8 +30,8 @@ struct OrnamentalTitle: View {
             Text(title)
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .tracking(3)
-                .textCase(.uppercase)
+                .tracking(0.5)
+                .textCase(nil) // Pirata One: title case, never capitals (2026-12-21)
                 .shadow(color: accentColor.opacity(0.2), radius: 8)
 
             // Scrollwork divider

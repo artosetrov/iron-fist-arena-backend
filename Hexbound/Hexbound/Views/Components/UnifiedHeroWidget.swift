@@ -229,7 +229,7 @@ struct UnifiedHeroWidget: View {
             MedallionShieldShape()
                 .stroke(DarkFantasyTheme.gold, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
             Text("\(character.level)")
-                .font(DarkFantasyTheme.buttonLabelCompact)
+                .font(DarkFantasyTheme.numeral)
                 .monospacedDigit()
                 .foregroundStyle(DarkFantasyTheme.medallionParchment)
                 .offset(y: -LayoutConstants.spaceXS)
@@ -257,7 +257,7 @@ struct UnifiedHeroWidget: View {
                 .scaledToFit()
                 .frame(width: LayoutConstants.medallionChipIcon, height: LayoutConstants.medallionChipIcon)
             Text(text)
-                .font(DarkFantasyTheme.buttonLabelCompact)
+                .font(DarkFantasyTheme.numeral)
                 .monospacedDigit()
                 .foregroundStyle(color)
             if let word, showsCurrencyWords {

@@ -219,7 +219,7 @@ struct CombatResultDetailView: View {
         if source == "arena" || source == "pvp" || source == "challenge" {
             // "Back to Arena" for arena/pvp, "Guild Hall" for challenges
             if source == "challenge" {
-                buttons.append(ResultButton(title: "GUILD HALL", icon: "building.columns.fill", style: .primary, action: {
+                buttons.append(ResultButton(title: "Guild Hall", icon: "building.columns.fill", style: .primary, action: {
                     appState.combatData = nil
                     appState.combatResult = nil
                     appState.invalidateCache("quests")
@@ -229,7 +229,7 @@ struct CombatResultDetailView: View {
                     }
                 }))
             } else {
-                buttons.append(ResultButton(title: "BACK TO ARENA", icon: GameIcon.battle, style: .primary, action: {
+                buttons.append(ResultButton(title: "Back to Arena", icon: GameIcon.battle, style: .primary, action: {
                     goBack()
                 }))
             }
@@ -237,13 +237,13 @@ struct CombatResultDetailView: View {
             // not as two more full-width buttons.
             // Back to Castle — leaves the arena; after a series this shows the
             // session summary on the way (AppState.leaveCombatToHub).
-            buttons.append(ResultButton(title: "BACK TO CASTLE", style: .ghost, action: {
+            buttons.append(ResultButton(title: "Back to Castle", style: .ghost, action: {
                 appState.leaveCombatToHub()
             }))
         } else {
             // Used to push the session summary after EVERY fight — an extra
             // tap in the core loop. Now only after a series (leaveCombatToHub).
-            buttons.append(ResultButton(title: "CONTINUE", icon: nil, style: .primary, action: {
+            buttons.append(ResultButton(title: "Continue", icon: nil, style: .primary, action: {
                 if appState.currentCharacter != nil {
                     appState.leaveCombatToHub()
                 } else {
@@ -337,7 +337,7 @@ struct CombatResultDetailView: View {
 
         return BattleResultConfig(
             isVictory: isWin,
-            title: isWin ? "VICTORY!" : "DEFEAT",
+            title: isWin ? "Victory!" : "Defeat",
             subtitle: nearMissSubtitle,
             illustrationImage: nil,
             starConditions: starConditions,
@@ -588,7 +588,7 @@ struct CombatResultDetailView: View {
                             GameGlyph("shield.fill")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
-                            Text("STATS")
+                            Text("Stats")
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                                 .tracking(1.2)

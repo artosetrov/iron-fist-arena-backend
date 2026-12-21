@@ -87,7 +87,7 @@ struct DailyQuestsCard: View {
                 .frame(width: 44, height: 44)
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("DAILY QUESTS")
+                Text("Daily Quests")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.gold)
                 if appState.cachedBonusClaimedToday {
@@ -176,7 +176,7 @@ struct BattlePassCard: View {
                 .foregroundStyle(DarkFantasyTheme.gold)
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("BATTLE PASS")
+                Text("Battle Pass")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                 Text(subtitle)
@@ -232,7 +232,7 @@ struct DailyLoginCard: View {
                 .frame(width: 44, height: 44)
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("DAILY LOGIN")
+                Text("Daily Login")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(canClaim ? DarkFantasyTheme.goldBright : DarkFantasyTheme.gold)
                 Text(canClaim ? "Tap to claim today's reward!" : "Reward claimed today ✓")

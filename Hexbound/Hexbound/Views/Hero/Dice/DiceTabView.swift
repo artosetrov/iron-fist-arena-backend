@@ -62,9 +62,9 @@ struct DiceTabView: View {
             .frame(width: 96, height: 76)
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("YOUR DICE")
+                Text("Your Dice")
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                 Text("A rune fires when its face lands. Unlock runes in Talents, socket them here — free, any time out of combat.")
                     .font(DarkFantasyTheme.uiLabel)
@@ -87,9 +87,9 @@ struct DiceTabView: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.spaceSM), count: 3)
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack(alignment: .firstTextBaseline) {
-                Text(kind.title.uppercased())
+                Text(kind.title)
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(kind == .attack ? DarkFantasyTheme.danger : DarkFantasyTheme.info)
                 Spacer()
                 Text("\(die.used)/\(die.sockets) runes")
@@ -253,7 +253,7 @@ struct RunePickerOverlay: View {
                 .opacity(dim ? 0.5 : 1)
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(rune.name.uppercased())
+                    Text(rune.name)
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(dim ? DarkFantasyTheme.textTertiary : DarkFantasyTheme.textPrimary)
                     Text(rune.tierLabel.uppercased())

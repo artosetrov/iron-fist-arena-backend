@@ -43,7 +43,7 @@ extension GuildHallDetailView {
         } else {
             VStack(spacing: LayoutConstants.spaceMS) {
                 GuildSectionLabel(
-                    title: "LETTERS",
+                    title: "Letters",
                     trailing: vm.scrollsBadgeCount > 0 ? "\(vm.scrollsBadgeCount) unopened" : nil
                 )
                 ForEach(Array(vm.conversations.enumerated()), id: \.element.id) { index, convo in
@@ -157,7 +157,7 @@ extension GuildHallDetailView {
                     Text("Failed to load messages")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderSub)
-                    Button("RETRY") {
+                    Button("Retry") {
                         if let targetId = vm.activeThreadCharacterId,
                            let name = vm.activeThreadCharacterName {
                             Task { await vm.openThread(characterId: targetId, characterName: name, avatar: vm.activeThreadCharacterAvatar, characterClass: vm.activeThreadCharacterClass) }
@@ -529,7 +529,7 @@ extension GuildHallDetailView {
                         }
                     }
                 } label: {
-                    Text("ACCEPT")
+                    Text("Accept")
                 }
                 .buttonStyle(.compactPrimary)
                 .buttonLoading(busy)
@@ -538,7 +538,7 @@ extension GuildHallDetailView {
                 Button {
                     _ = vm.declineChallenge(duel)
                 } label: {
-                    Text("DECLINE")
+                    Text("Decline")
                 }
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.ladderPlace))
                 .disabled(busy)

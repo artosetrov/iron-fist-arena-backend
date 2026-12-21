@@ -120,7 +120,7 @@ struct HubEditorDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("HUB EDITOR")
+                Text("Hub Editor")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

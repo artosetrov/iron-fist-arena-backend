@@ -28,7 +28,7 @@ struct TutorialStepCard: View {
             Text(objective.title)
                 .font(DarkFantasyTheme.buttonLabel)
                 .foregroundStyle(state == .locked ? DarkFantasyTheme.textDisabled : DarkFantasyTheme.textPrimary)
-                .tracking(1)
+                .tracking(0.5)
 
             // Subtitle
             Text(objective.subtitle)

@@ -61,7 +61,7 @@ struct DungeonTrailView: View {
             } else if let vm, vm.dungeon != nil {
                 // A dungeon without trail art (the entry points route those
                 // straight to the room): offer the way in.
-                Button("ENTER") { openRoom(at: vm.currentBossIndex) }
+                Button("Enter") { openRoom(at: vm.currentBossIndex) }
                     .buttonStyle(.primary)
                     .padding(.horizontal, LayoutConstants.screenPadding)
             } else {
@@ -76,10 +76,10 @@ struct DungeonTrailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text(vm?.dungeon?.name.uppercased() ?? "DUNGEON")
+                Text(vm?.dungeon?.name ?? "DUNGEON")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.arenaRankGold)
-                    .tracking(2)
+                    .tracking(0.5)
                     // Sized once to its final width: the toolbar measured the
                     // placeholder and cut "TRAINING CAMP" to "TRAININ" (QA 2026-12-20, B41).
                     .lineLimit(1)
@@ -225,7 +225,7 @@ struct DungeonTrailView: View {
                     SFXManager.shared.play(.uiTap)
                     openRoom(at: max(total - 1, 0))
                 } label: {
-                    Text("VIEW BOSSES")
+                    Text("View Bosses")
                 }
                 .buttonStyle(.secondary)
             } else if let boss = vm.currentBoss {

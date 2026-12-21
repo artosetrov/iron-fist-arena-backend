@@ -217,7 +217,7 @@ struct ForgeHeroCard: View {
     private func tile(_ tile: ForgeCardTile) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(tile.value)
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(tile.color)
                 .monospacedDigit()
             Text(tile.label)

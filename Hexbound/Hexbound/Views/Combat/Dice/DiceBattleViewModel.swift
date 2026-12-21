@@ -442,7 +442,7 @@ final class DiceBattleViewModel {
         }
         if let m = match, m.omen {
             HapticManager.heavy()
-            banner = Banner(title: "OMEN", subtitle: "Every block breaks")
+            banner = Banner(title: "Omen", subtitle: "Every block breaks")
         }
     }
 
@@ -460,7 +460,7 @@ final class DiceBattleViewModel {
         if Task.isCancelled { return }
         if let m = match, m.omen {
             HapticManager.heavy()
-            banner = Banner(title: "OMEN", subtitle: "Every block breaks")
+            banner = Banner(title: "Omen", subtitle: "Every block breaks")
         }
     }
 
@@ -771,7 +771,7 @@ final class DiceBattleViewModel {
                 try? await Task.sleep(for: .seconds(0.55 * sm))
 
             case "omen":
-                banner = Banner(title: "OMEN", subtitle: "Every block breaks")
+                banner = Banner(title: "Omen", subtitle: "Every block breaks")
                 try? await Task.sleep(for: .seconds(0.5 * sm))
 
             case "stance":
@@ -871,7 +871,7 @@ final class DiceBattleViewModel {
 
         if out == "stunned" {
             popup(text: "Stunned", color: DarkFantasyTheme.gold, crit: false, onEnemy: !mine)
-            setChip(mine, Chip(text: "STUNNED", style: .miss, big: true))
+            setChip(mine, Chip(text: "Stunned", style: .miss, big: true))
             try? await Task.sleep(for: .seconds(0.7 * sm))
             return
         }
@@ -896,12 +896,12 @@ final class DiceBattleViewModel {
             vfxManager.trigger(.miss, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatMiss)
             popup(text: "Missed!", color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "MISSED", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
+            setChip(mine, Chip(text: "Missed", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
         case "blocked":
             vfxManager.trigger(.block, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatBlock)
             popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "BLOCKED", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
+            setChip(mine, Chip(text: "Blocked", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
             pulse(mine ? .od : .pd)
             HapticManager.light()
         default:
@@ -981,7 +981,7 @@ final class DiceBattleViewModel {
             vfxManager.trigger(.miss, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatMiss)
             popup(text: "Missed!", color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "MISSED", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
+            setChip(mine, Chip(text: "Missed", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
         case "blocked":
             strikeShield?.stage = .clang
             vfxManager.trigger(.block, at: defenderPos, speed: sm)
@@ -990,7 +990,7 @@ final class DiceBattleViewModel {
             land(Splat(side: defender, damage: 0, crit: false, kind: .blocked))
             table.shake(MotionConstants.strikeKickBlocked)
             popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "BLOCKED", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
+            setChip(mine, Chip(text: "Blocked", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
             HapticManager.light()
         default:
             let crit = out == "crit"
@@ -1321,7 +1321,7 @@ final class DiceBattleViewModel {
     }
 
     static func chip(_ p: DiceStrikePreview?, stunned: Bool) -> Chip {
-        if stunned { return Chip(text: "STUNNED", style: .miss) }
+        if stunned { return Chip(text: "Stunned", style: .miss) }
         guard let p else { return Chip(text: "—", style: .wait) }
         var parts: [String] = []
         if p.missChance > 0 { parts.append("\(Int((p.missChance * 100).rounded()))% MISS") }
@@ -1329,8 +1329,8 @@ final class DiceBattleViewModel {
         if p.halved { parts.append("CUT") }
         let detail = parts.isEmpty ? nil : parts.joined(separator: " · ")
         switch p.out {
-        case "blocked": return Chip(text: "BLOCKED", detail: detail, style: .blocked)
-        case "miss": return Chip(text: "MISS", detail: detail, style: .miss)
+        case "blocked": return Chip(text: "Blocked", detail: detail, style: .blocked)
+        case "miss": return Chip(text: "Miss", detail: detail, style: .miss)
         case "crit": return Chip(text: "CRIT ~\(p.expected)", detail: detail, style: .crit)
         case "pierce": return Chip(text: "PIERCE ~\(p.expected)", detail: detail, style: .pierce)
         default: return Chip(text: "HIT ~\(p.expected)", detail: detail, style: .hit)

@@ -408,7 +408,7 @@ struct ArenaDetailView: View {
                     Button {
                         Task { await vm.refreshOpponents() }
                     } label: {
-                        Text("FIND OPPONENTS")
+                        Text("Find Opponents")
                     }
                     .buttonStyle(.secondary)
                     .padding(.horizontal, LayoutConstants.screenPadding)
@@ -516,9 +516,9 @@ struct ArenaDetailView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                    Text("STATS")
+                    Text("Stats")
                         .font(DarkFantasyTheme.buttonLabelCompact)
-                        .tracking(1)
+                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.gold)
                 }
                 .frame(width: 76, height: LayoutConstants.buttonHeightLG)
@@ -545,12 +545,12 @@ struct ArenaDetailView: View {
                         ForgedCogLoader()
                             .tint(.textPrimary)
                     } else {
-                        Text("FIGHT")
+                        Text("Fight")
                         if vm.staminaCost > 0 {
                             Text("(\(vm.staminaCost) STA)")
                                 .font(DarkFantasyTheme.body)
                         } else {
-                            Text("FREE")
+                            Text("Free")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.goldBright)
                                 .padding(.horizontal, LayoutConstants.spaceSM)
@@ -686,7 +686,7 @@ struct ArenaDetailView: View {
                         HStack(spacing: LayoutConstants.spaceXS) {
                             GameGlyph(GameIcon.battle)
                                 .font(DarkFantasyTheme.body)
-                            Text("REVENGE")
+                            Text("Revenge")
                         }
                     }
                 }

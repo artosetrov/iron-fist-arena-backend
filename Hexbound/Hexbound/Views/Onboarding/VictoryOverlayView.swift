@@ -58,7 +58,7 @@ struct VictoryOverlayView: View {
                     artRatio: artRatio,
                     header: {
                         RewardCardTitle(
-                            title: "VICTORY",
+                            title: "Victory",
                             subtitle: "Well fought, \(heroName).",
                             color: DarkFantasyTheme.gold
                         )
@@ -143,7 +143,7 @@ struct VictoryOverlayView: View {
         Button {
             advance()
         } label: {
-            Text("CONTINUE")
+            Text("Continue")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.primary)

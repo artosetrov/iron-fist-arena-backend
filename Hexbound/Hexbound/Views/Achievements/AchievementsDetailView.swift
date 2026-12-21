@@ -84,7 +84,7 @@ struct AchievementsDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("ACHIEVEMENTS")
+                Text("Achievements")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

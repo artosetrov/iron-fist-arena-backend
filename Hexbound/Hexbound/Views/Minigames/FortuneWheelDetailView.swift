@@ -45,7 +45,7 @@ struct FortuneWheelDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("FORTUNE WHEEL")
+                Text("Fortune Wheel")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -222,7 +222,7 @@ struct FortuneWheelDetailView: View {
             MinigameStagePill {
                 GameGlyph("person.3.fill")
                     .font(DarkFantasyTheme.body)
-                Text("FORTUNE'S TABLE")
+                Text("Fortune's Table")
                     .font(DarkFantasyTheme.cardTitle)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -261,7 +261,7 @@ struct FortuneWheelDetailView: View {
 
     private var oddsSheet: some View {
         MinigameInfoSheet(
-            title: "ODDS",
+            title: "Odds",
             rows: (vm?.odds ?? []).map { (label: $0.displayLabel, value: $0.displayPercent) },
             notes: [
                 "Every bet adds 2% to Fortuna's Treasury. Landing on ×5 also pays a share of it: a 1,000 bet takes a fifth, smaller bets less.",
@@ -592,7 +592,7 @@ private struct WheelWedge: Shape {
                         ForEach([50, 100, 200, 500, 1000], id: \.self) { bet in
                             Text("\(bet)")
                                 .font(DarkFantasyTheme.cardTitle)
-                                .tracking(2)
+                                .tracking(0.5)
                                 .foregroundStyle(bet == 100 ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textPrimary)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 34)
@@ -614,10 +614,10 @@ private struct WheelWedge: Shape {
                         HStack(spacing: LayoutConstants.spaceSM) {
                             Image(systemName: "hurricane")
                                 .font(DarkFantasyTheme.cardTitle.bold())
-                            Text("SPIN — 100 GOLD")
+                            Text("Spin — 100 Gold")
                         }
                         .font(DarkFantasyTheme.cardTitle)
-                        .tracking(1)
+                        .tracking(0.5)
                         .frame(maxWidth: .infinity)
                         .frame(height: LayoutConstants.buttonHeightMD)
                     }

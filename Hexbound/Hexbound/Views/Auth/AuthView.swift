@@ -86,8 +86,8 @@ struct AuthView: View {
 
                     // Mode toggle — two ghost labels with gold underline on active
                     HStack(spacing: LayoutConstants.spaceLG) {
-                        modeToggleButton(label: "LOG IN", target: .signin)
-                        modeToggleButton(label: "SIGN UP", target: .signup)
+                        modeToggleButton(label: "Log in", target: .signin)
+                        modeToggleButton(label: "Sign Up", target: .signup)
                     }
 
                     // Apple & Google — brand-standard (SocialSignInButtons.swift)
@@ -110,7 +110,7 @@ struct AuthView: View {
 
                     HStack(spacing: LayoutConstants.spaceMD) {
                         ForgedDivider(showsBoss: false, railHeight: 6)
-                        Text("OR WITH EMAIL")
+                        Text("Or with Email")
                             .font(DarkFantasyTheme.body.weight(.semibold))
                             .tracking(1.5)
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
@@ -213,17 +213,24 @@ struct AuthView: View {
                 if !state.authPath.isEmpty { state.authPath.removeLast() }
             }
         }
-        .alert("Reset Password", isPresented: $loginVM.showForgotPassword) {
-            TextField("Email", text: $loginVM.forgotEmail)
-                .textInputAutocapitalization(.never)
-                .keyboardType(.emailAddress)
-            Button("Cancel", role: .cancel) { }
-            Button("Send Reset Link") {
-                Task { await loginVM.sendPasswordReset(appState: appState) }
-            }
-        } message: {
-            Text("Enter your email and we'll send a password reset link.")
-        }
+        .forgedDialog(
+            "Reset Password",
+            isPresented: $loginVM.showForgotPassword,
+            medal: .key,
+            message: "Enter your email and we'll send a password reset link.",
+            field: ForgedDialogField(
+                placeholder: "Email",
+                text: $loginVM.forgotEmail,
+                keyboard: .emailAddress,
+                autocapitalization: .never
+            ),
+            actions: [
+                ForgedDialogAction(title: "Send Reset Link") {
+                    Task { await loginVM.sendPasswordReset(appState: appState) }
+                },
+                .cancel(),
+            ]
+        )
     }
 
     // MARK: - Derived State

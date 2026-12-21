@@ -383,7 +383,7 @@ struct DescentBanner: View {
             } else {
                 Text(text)
                     .font(DarkFantasyTheme.combatCalloutLarge)
-                    .tracking(4)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 2)
                     .shadow(color: DarkFantasyTheme.goldGlow, radius: 18)

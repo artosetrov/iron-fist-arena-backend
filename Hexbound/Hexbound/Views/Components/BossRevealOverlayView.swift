@@ -228,7 +228,7 @@ struct BossRevealOverlayView: View {
                 statChip(label: "HP", value: formatNumber(data.hp), color: DarkFantasyTheme.danger)
             }
             if data.dropCount > 0 {
-                statChip(label: "DROPS", value: "\(data.dropCount)", color: DarkFantasyTheme.lootGold)
+                statChip(label: "Drops", value: "\(data.dropCount)", color: DarkFantasyTheme.lootGold)
             }
         }
         .frame(maxWidth: .infinity)
@@ -276,8 +276,8 @@ struct BossRevealOverlayView: View {
             HStack(spacing: LayoutConstants.spaceSM) {
                 GameGlyph("bolt.shield.fill")
                     .font(DarkFantasyTheme.cardTitle.bold())
-                Text("CHALLENGE")
-                    .tracking(3)
+                Text("Challenge")
+                    .tracking(0.5)
             }
         }
         .buttonStyle(.fight(accent: data.accent))
@@ -298,7 +298,7 @@ struct BossRevealOverlayView: View {
 
                 Spacer()
 
-                Text("TAP TO SKIP")
+                Text("Tap to Skip")
                     .font(.system(size: 10, weight: .semibold))
                     .tracking(2)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)

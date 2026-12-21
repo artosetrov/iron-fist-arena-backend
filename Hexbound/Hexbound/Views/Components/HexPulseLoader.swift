@@ -62,7 +62,7 @@ struct HexPulseLoader: View {
                     .font(size == .large ? DarkFantasyTheme.section : DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .tracking(size == .large ? 4 : 2)
-                    .textCase(.uppercase)
+                    .textCase(nil) // Pirata One: title case, never capitals (2026-12-21)
                     .shadow(color: DarkFantasyTheme.goldBright.opacity(0.3), radius: 12)
             }
 

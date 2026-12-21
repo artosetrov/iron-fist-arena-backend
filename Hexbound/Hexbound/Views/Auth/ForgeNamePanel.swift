@@ -19,7 +19,7 @@ struct ForgeNamePanel: View {
             .padding(.bottom, LayoutConstants.spaceXS)
 
             HStack {
-                Text("WHAT DO THEY CALL YOU?")
+                Text("What Do They Call You?")
                     .font(DarkFantasyTheme.uiLabel.weight(.semibold))
                     .tracking(2)
                     .foregroundStyle(DarkFantasyTheme.goldDim)
@@ -81,7 +81,7 @@ struct ForgeNamePanel: View {
                 .animation(MotionConstants.snappy, value: vm.nameAvailability)
 
             Button(action: onForge) {
-                Text("FORGE HERO")
+                Text("Forge Hero")
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
             .buttonLoading(vm.isCreating)

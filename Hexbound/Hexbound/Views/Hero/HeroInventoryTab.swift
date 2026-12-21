@@ -140,7 +140,7 @@ extension HeroDetailView {
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
 
-                    Text("REPAIR EQUIPMENT")
+                    Text("Repair Equipment")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
 
@@ -229,7 +229,7 @@ extension HeroDetailView {
                 .frame(width: 36, height: 36)
 
             Text("\(char.currentStamina)")
-                .font(DarkFantasyTheme.title)
+                .font(DarkFantasyTheme.numeralHuge)
                 .foregroundStyle(isLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina)
                 .monospacedDigit()
         }

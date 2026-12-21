@@ -19,7 +19,7 @@ struct FirstWinBonusCard: View {
                         .scaledToFit()
                         .frame(width: 28, height: 28)
 
-                    Text("FIRST WIN BONUS")
+                    Text("First Win Bonus")
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
 
@@ -130,7 +130,7 @@ struct BattleInviteBanner: View {
                     .font(DarkFantasyTheme.body.bold())
                     .foregroundStyle(DarkFantasyTheme.btnOrangePrimary)
 
-                Text("BATTLE CHALLENGE")
+                Text("Battle Challenge")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.btnOrangePrimary)
 
@@ -198,7 +198,7 @@ struct BattleInviteBanner: View {
                             GameGlyph(GameIcon.battle)
                                 .font(DarkFantasyTheme.body.bold())
                         }
-                        Text("FIGHT")
+                        Text("Fight")
                             .font(DarkFantasyTheme.body)
                     }
                     .frame(maxWidth: .infinity)
@@ -218,7 +218,7 @@ struct BattleInviteBanner: View {
                             Image(systemName: "xmark")
                                 .font(DarkFantasyTheme.body.bold())
                         }
-                        Text("DECLINE")
+                        Text("Decline")
                             .font(DarkFantasyTheme.body)
                     }
                     .frame(maxWidth: .infinity)

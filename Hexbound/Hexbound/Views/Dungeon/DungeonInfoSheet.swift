@@ -74,9 +74,9 @@ struct DungeonInfoSheet: View {
             }
             .accessibilityHidden(true)
 
-            Text(dungeon.name.uppercased())
+            Text(dungeon.name)
                 .font(DarkFantasyTheme.title)
-                .tracking(3)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4)
@@ -227,7 +227,7 @@ struct DungeonInfoSheet: View {
             onEnter?()
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("ENTER DUNGEON")
+                Text("Enter Dungeon")
                 HStack(spacing: LayoutConstants.space2XS) {
                     Image("icon-stamina")
                         .resizable()

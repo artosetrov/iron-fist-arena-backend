@@ -122,7 +122,7 @@ extension BattleResultCardView {
                             .resizable()
                             .scaledToFit()
                             .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                        Text("LEVEL UP!")
+                        Text("Level Up!")
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .shadow(color: DarkFantasyTheme.goldBright.opacity(0.6), radius: 8)
@@ -134,15 +134,15 @@ extension BattleResultCardView {
             // Hero counter: big current XP / needed. At the level cap there is
             // no next level — say so instead of "444 / 6,360" (QA 2026-12-20, B47).
             if xpConfig.displayLevel >= Character.maxLevel {
-                Text("MAX LEVEL")
+                Text("Max Level")
                     .font(DarkFantasyTheme.section)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.xpRing)
                     .frame(maxWidth: .infinity)
             } else if let xpNeeded = config.xpNeeded {
                 HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
                     Text("\(xpHeroDisplay)")
-                        .font(DarkFantasyTheme.title)
+                        .font(DarkFantasyTheme.numeralHuge)
                         .foregroundStyle(DarkFantasyTheme.xpRing)
                         .shadow(color: DarkFantasyTheme.xpRing.opacity(0.4), radius: 10)
                         .monospacedDigit()
@@ -153,7 +153,7 @@ extension BattleResultCardView {
                         .foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.4))
 
                     Text("\(xpNeeded)")
-                        .font(DarkFantasyTheme.section)
+                        .font(DarkFantasyTheme.numeralLarge)
                         .foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.5))
                         .monospacedDigit()
 
@@ -258,7 +258,7 @@ extension BattleResultCardView {
 
     var lootSection: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("LOOT")
+            Text("Loot")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .tracking(2)
@@ -374,7 +374,7 @@ extension BattleResultCardView {
                     .resizable()
                     .scaledToFit()
                     .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                Text("COMBAT LOG")
+                Text("Combat Log")
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                     .tracking(1.2)
@@ -408,9 +408,9 @@ extension BattleResultCardView {
 
     var combatLogSheet: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("COMBAT LOG")
+            Text("Combat Log")
                 .font(DarkFantasyTheme.section)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .padding(.top, LayoutConstants.spaceLG)
                 .accessibilityAddTraits(.isHeader)
@@ -670,7 +670,7 @@ extension BattleResultCardView {
             HStack(spacing: LayoutConstants.spaceSM) {
                 Text("LV \(xpConfig.displayLevel)")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.xpRing)
                     .padding(.horizontal, LayoutConstants.spaceSM)
                     .padding(.vertical, LayoutConstants.space2XS)
@@ -691,7 +691,7 @@ extension BattleResultCardView {
                 .frame(height: Self.duelBarHeight)
 
                 if isMax {
-                    Text("MAX")
+                    Text("Max")
                         .font(DarkFantasyTheme.body.bold())
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .fixedSize()
@@ -715,7 +715,7 @@ extension BattleResultCardView {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                    Text("LEVEL UP!")
+                    Text("Level Up!")
                         .font(DarkFantasyTheme.body.bold())
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }

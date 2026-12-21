@@ -98,7 +98,7 @@ struct GuestGateCTA: View {
             } label: {
                 Text(ctaLabel)
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1.2)
+                    .tracking(0.5)
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
             }
@@ -150,7 +150,7 @@ struct GuestGateCTA: View {
             } label: {
                 Text(ctaLabel)
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(0.8)
+                    .tracking(0.5)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -202,7 +202,7 @@ struct GuestGateCTA: View {
                 Spacer(minLength: LayoutConstants.spaceXS)
                 Text(hasProgress ? "SAVE" : "SIGN UP")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
                 Image(systemName: "chevron.right")
                     .font(DarkFantasyTheme.badge)

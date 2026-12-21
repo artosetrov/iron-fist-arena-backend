@@ -154,7 +154,7 @@ struct DiceThrowCue: View {
                 }
                 .offset(y: -1 + 6 * sin(2 * .pi * t / (Self.period * 2)))
             }
-            DiceForgedRibbon(text: "FLICK", textColor: DarkFantasyTheme.goldBright)
+            DiceForgedRibbon(text: "Flick", textColor: DarkFantasyTheme.goldBright)
         }
         .frame(height: Self.height, alignment: .bottom)
         .accessibilityHidden(true)

@@ -175,7 +175,7 @@ final class DailyQuestsViewModel {
         let credit = appState.creditRewardOptimistically(gold: quest.rewardGold, gems: gems, xp: quest.rewardXp)
         let hold = appState.holdLevelUpForCeremony()
         let config = ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: Self.rewardSubtitle(gold: quest.rewardGold, xp: quest.rewardXp, gems: gems, fallback: quest.title),
             goldReward: quest.rewardGold,
             gemsReward: gems,
@@ -230,7 +230,7 @@ final class DailyQuestsViewModel {
         let credit = appState.creditRewardOptimistically(gold: reward.gold, gems: reward.gems, xp: reward.xp)
         let hold = appState.holdLevelUpForCeremony()
         let config = ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: "All quests completed",
             goldReward: reward.gold,
             gemsReward: reward.gems,

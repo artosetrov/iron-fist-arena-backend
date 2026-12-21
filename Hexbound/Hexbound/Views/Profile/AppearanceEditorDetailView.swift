@@ -77,7 +77,7 @@ struct AppearanceEditorDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("APPEARANCE")
+                Text("Appearance")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -210,7 +210,7 @@ struct AppearanceEditorDetailView: View {
                         ink: rarityColor,
                         dot: rarityColor
                     )
-                    Text(skin.displayName.uppercased())
+                    Text(skin.displayName)
                         .font(DarkFantasyTheme.wardrobeLookName)
                         .foregroundStyle(DarkFantasyTheme.ladderName)
                         .lineLimit(1)
@@ -351,7 +351,7 @@ struct AppearanceEditorDetailView: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
-                Button("SHOW ALL") {
+                Button("Show All") {
                     vm.filter = .all
                 }
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
@@ -528,7 +528,7 @@ struct AppearanceEditorDetailView: View {
         switch vm.selectedStatus ?? .equipped {
         case .gems(let price):
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("BUY FOR")
+                Text("Buy for")
                 CurrencyDisplay(
                     gold: 0, gems: price, size: .mini, currencyType: .gems,
                     animated: false, textColorOverride: DarkFantasyTheme.textOnGold
@@ -536,16 +536,16 @@ struct AppearanceEditorDetailView: View {
             }
         case .gold(let price):
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("BUY FOR")
+                Text("Buy for")
                 CurrencyDisplay(
                     gold: price, size: .mini, currencyType: .gold,
                     animated: false, textColorOverride: DarkFantasyTheme.textOnGold
                 )
             }
         case .owned:
-            Text("EQUIP")
+            Text("Equip")
         case .equipped:
-            Text("EQUIPPED")
+            Text("Equipped")
         }
     }
 
@@ -557,7 +557,7 @@ struct AppearanceEditorDetailView: View {
             let rarityColor = DarkFantasyTheme.rarityColor(for: skin.itemRarity)
 
             VStack(spacing: LayoutConstants.spaceMD) {
-                Text("CONFIRM PURCHASE")
+                Text("Confirm Purchase")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .padding(.top, LayoutConstants.spaceLG)
@@ -596,18 +596,18 @@ struct AppearanceEditorDetailView: View {
                 .padding(.horizontal, LayoutConstants.spaceMD)
 
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("CANCEL") {
+                    Button("Cancel") {
                         vm.showPurchaseSheet = false
                     }
                     .buttonStyle(.ghost)
 
                     if case .gems = status {
-                        Button("BUY & EQUIP") {
+                        Button("Buy & Equip") {
                             vm.confirmPurchase()
                         }
                         .buttonStyle(.premium)
                     } else {
-                        Button("BUY & EQUIP") {
+                        Button("Buy & Equip") {
                             vm.confirmPurchase()
                         }
                         .buttonStyle(.primary)

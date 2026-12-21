@@ -47,7 +47,7 @@ struct RankUpCeremonyView: View {
                     width: width,
                     artRatio: artRatio,
                     header: {
-                        RewardCardTitle(title: "RANK UP", tracking: 4)
+                        RewardCardTitle(title: "Rank Up", tracking: 4)
                             .opacity(showOldRank ? 1 : 0)
                     },
                     content: { cardContent },

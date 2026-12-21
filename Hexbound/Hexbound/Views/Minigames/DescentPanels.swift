@@ -190,7 +190,7 @@ struct DescentChoiceCard<Icon: View>: View {
                 }
                 if let trailing {
                     Text(trailing)
-                        .font(DarkFantasyTheme.cardTitle)
+                        .font(DarkFantasyTheme.numeral)
                         .foregroundStyle(DarkFantasyTheme.textGold)
                         .monospacedDigit()
                 }
@@ -308,16 +308,16 @@ struct DescentPlateContent<Icon: View>: View {
             DescentMedallion(accent: accent, lit: selected, direction: direction, content: icon)
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
-                    Text(title.uppercased())
+                    Text(title)
                         .font(DarkFantasyTheme.cardTitle)
-                        .tracking(2)
+                        .tracking(0.5)
                         .foregroundStyle(titleStyle)
                         .shadow(color: selected ? accent.opacity(0.7) : .clear, radius: 8)
                         .lineLimit(2)
                     if let suffix, !suffix.isEmpty {
-                        Text(suffix.uppercased())
+                        Text(suffix)
                             .font(DarkFantasyTheme.buttonLabelCompact)
-                            .tracking(2)
+                            .tracking(0.5)
                             .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                             .fixedSize()
                     }
@@ -332,7 +332,7 @@ struct DescentPlateContent<Icon: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if let trailing {
                 Text(trailing)
-                    .font(DarkFantasyTheme.cardTitle)
+                    .font(DarkFantasyTheme.numeral)
                     .foregroundStyle(DarkFantasyTheme.textGold)
                     .monospacedDigit()
             }
@@ -565,15 +565,9 @@ struct DescentLootRow: View {
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
             icon
-                .frame(width: 40, height: 40)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .fill(DarkFantasyTheme.bgAbyss)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .stroke(accent.opacity(0.35), lineWidth: 1)
-                )
+                .frame(width: 34, height: 34)
+                .frame(width: 46, height: 46)
+                .background(ForgedIconPlate(kind: .iron))
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text(title)
                     .font(DarkFantasyTheme.cardTitle)
@@ -587,24 +581,13 @@ struct DescentLootRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(value)
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(accent)
                 .monospacedDigit()
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: accent.opacity(0.08),
-                glowIntensity: 0.5,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(isRare ? accent.opacity(0.7) : DarkFantasyTheme.borderSubtle, lineWidth: isRare ? 1.5 : 1)
-        )
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS)
+        .forgedWell(tint: isRare ? accent : nil)
         .compositingGroup()
         .dualShadow(glowColor: isRare ? accent.opacity(0.25) : .clear, glowRadius: 8, depth: .panel)
         .accessibilityElement(children: .combine)
@@ -721,7 +704,7 @@ struct DescentDiceTray: View {
     var body: some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
             lane(
-                title: "YOUR STRIKE",
+                title: "Your Strike",
                 yours: true,
                 attack: round?.pa,
                 guardZone: round?.eg,
@@ -730,7 +713,7 @@ struct DescentDiceTray: View {
                 chip: yourChip
             )
             lane(
-                title: "FOE STRIKE",
+                title: "Foe Strike",
                 yours: false,
                 attack: round?.ea,
                 guardZone: round?.pg,
@@ -763,7 +746,7 @@ struct DescentDiceTray: View {
         VStack(spacing: LayoutConstants.spaceXS) {
             Text(title)
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -807,17 +790,17 @@ struct DescentDiceTray: View {
         guard let r = round else { return Chip(text: "—", style: .wait) }
         switch r.action {
         case "brace":
-            return Chip(text: "BRACED", style: .miss, big: true)
+            return Chip(text: "Braced", style: .miss, big: true)
         case "potion":
-            return Chip(text: "POTION", detail: r.healed > 0 ? "+\(r.healed) HP" : nil, style: .miss, big: true)
+            return Chip(text: "Potion", detail: r.healed > 0 ? "+\(r.healed) HP" : nil, style: .miss, big: true)
         default:
             if r.pHit {
                 return r.crit
                     ? Chip(text: "CRIT \(r.dealt)", style: .crit, big: true)
                     : Chip(text: "HIT \(r.dealt)", style: .hit, big: true)
             }
-            if r.eBlock { return Chip(text: "BLOCKED", style: .blocked, big: true) }
-            if r.dodged { return Chip(text: "DODGED", style: .miss, big: true) }
+            if r.eBlock { return Chip(text: "Blocked", style: .blocked, big: true) }
+            if r.dodged { return Chip(text: "Dodged", style: .miss, big: true) }
             return Chip(text: "—", style: .wait)
         }
     }
@@ -831,7 +814,7 @@ struct DescentDiceTray: View {
                 ? Chip(text: "CRUSH −\(r.taken)", detail: braced, style: .crit, big: true)
                 : Chip(text: "HIT −\(r.taken)", detail: braced, style: .hit, big: true)
         }
-        if r.pBlock { return Chip(text: "BLOCKED", style: .blocked, big: true) }
+        if r.pBlock { return Chip(text: "Blocked", style: .blocked, big: true) }
         return Chip(text: "—", style: .wait)
     }
 
@@ -911,7 +894,7 @@ struct DescentItemsList: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                         Spacer(minLength: 0)
-                        Text(item.isShard ? "×\(item.amount)" : item.rarity.uppercased())
+                        Text(item.isShard ? "×\(item.amount)" : item.rarity)
                             .font(DarkFantasyTheme.buttonLabelCompact)
                             .foregroundStyle(DescentStyle.rarityColor(item.rarity))
                     }
@@ -929,36 +912,25 @@ struct DescentSummaryBox<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            HStack {
-                Text(title.uppercased())
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            HStack(alignment: .center, spacing: LayoutConstants.spaceSM) {
+                Text(title)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(danger ? DarkFantasyTheme.textDanger : DarkFantasyTheme.goldBright)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Spacer(minLength: LayoutConstants.spaceSM)
                 if let note {
-                    Text(note.uppercased())
-                        .font(DarkFantasyTheme.buttonLabelCompact)
-                        .tracking(1.5)
-                        .foregroundStyle(danger ? DarkFantasyTheme.textDanger : DarkFantasyTheme.textTertiaryAA)
-                        .multilineTextAlignment(.trailing)
+                    ForgedTag(text: note, ink: danger ? DarkFantasyTheme.textDanger : DarkFantasyTheme.textSecondary)
                 }
             }
+            ForgedDivider(showsBoss: false, railHeight: 5)
+                .frame(height: 8)
             content()
         }
-        .padding(LayoutConstants.spaceMS)
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMD)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: danger ? DarkFantasyTheme.danger.opacity(0.12) : DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.5,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(danger ? DarkFantasyTheme.danger.opacity(0.45) : DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
+        .forgedWell(tint: danger ? DarkFantasyTheme.danger : nil)
     }
 }
 
@@ -974,7 +946,7 @@ struct DescentValueLine: View {
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
             Spacer(minLength: LayoutConstants.spaceSM)
             Text(value)
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(color)
                 .monospacedDigit()
         }

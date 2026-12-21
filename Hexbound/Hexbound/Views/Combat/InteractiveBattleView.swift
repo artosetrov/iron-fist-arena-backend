@@ -115,7 +115,7 @@ struct InteractiveBattleView: View {
     private var roundStrip: some View {
         if shouldShowRoundStrip {
             HStack {
-                Text("ROUND \(vm.currentRoundNumber)")
+                Text("Round \(vm.currentRoundNumber)")
                     .font(DarkFantasyTheme.badge)
                     .tracking(2)
                     .foregroundStyle(DarkFantasyTheme.gold)
@@ -349,7 +349,7 @@ struct InteractiveBattleView: View {
     private func finishedBanner(winnerId: String) -> some View {
         let won = (winnerId == vm.state.attackerId)
         return VStack(spacing: LayoutConstants.spaceSM) {
-            Text(won ? "VICTORY" : "DEFEAT")
+            Text(won ? "Victory" : "Defeat")
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(won ? DarkFantasyTheme.gold : DarkFantasyTheme.danger)
             Text("\(vm.state.strikes.count) strike\(vm.state.strikes.count == 1 ? "" : "s")")
@@ -555,7 +555,7 @@ struct DuelFighterCard: View {
                 .frame(maxWidth: .infinity)
 
             if !nameInside {
-                Text(profile?.name.uppercased() ?? "…")
+                Text(profile?.name ?? "…")
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
@@ -609,7 +609,7 @@ struct DuelFighterCard: View {
     /// Name and level over a dark fade at the foot of the portrait.
     private var namePlate: some View {
         VStack(spacing: 1) {
-            Text(profile?.name.uppercased() ?? "…")
+            Text(profile?.name ?? "…")
                 .font(DarkFantasyTheme.cardTitle)
                 .tracking(0.6)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -808,7 +808,7 @@ struct InteractivePredictView: View {
     private var anatomyMatrix: some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
             zoneColumn(
-                title: "ATTACK",
+                title: "Attack",
                 titleColor: DarkFantasyTheme.danger,
                 selectedZone: vm.selectedAttackZone,
                 isAttack: true,
@@ -820,7 +820,7 @@ struct InteractivePredictView: View {
             )
             .frame(width: 110)
             zoneColumn(
-                title: "DEFEND",
+                title: "Defend",
                 titleColor: DarkFantasyTheme.info,
                 selectedZone: vm.selectedDefendZone,
                 isAttack: false,
@@ -859,7 +859,7 @@ struct InteractivePredictView: View {
     private var activesSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
-                Text("ACTIVE SKILLS")
+                Text("Active Skills")
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Text("· \(equippedActivesCount) / 3 equipped")
@@ -951,7 +951,7 @@ private struct SkipButtonWithTooltip: View {
 
     var body: some View {
         Button(action: action) {
-            Text("SKIP")
+            Text("Skip")
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)
         }
@@ -965,7 +965,7 @@ private struct SkipButtonWithTooltip: View {
         }
         .popover(isPresented: $showTooltip, arrowEdge: .top) {
             CombatInfoTooltipContent(
-                title: "SKIP",
+                title: "Skip",
                 message: "Picks random attack and defense zones, then submits. No penalty — safe pick if you can't decide in time."
             )
             .presentationCompactAdaptation(.popover)

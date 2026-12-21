@@ -104,11 +104,11 @@ struct PvPStatsWidget: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(data.pvpRating)")
-                        .font(DarkFantasyTheme.section)
+                        .font(DarkFantasyTheme.numeralLarge)
                         .foregroundStyle(data.pvpRankColor)
                         .monospacedDigit()
                         .contentTransition(.numericText())
-                    Text("RATING")
+                    Text("Rating")
                         // Caption, one line: at body size it wrapped to "RATIN / G" (QA 2026-12-16).
                         .font(DarkFantasyTheme.caption.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
@@ -141,7 +141,7 @@ struct PvPStatsWidget: View {
             compactDivider
 
             // Win Rate
-            compactStat(label: "WIN RATE") {
+            compactStat(label: "Win Rate") {
                 // No fights yet → "—", not a red 0% that reads as failure.
                 if data.pvpWins + data.pvpLosses == 0 {
                     Text("—")
@@ -157,7 +157,7 @@ struct PvPStatsWidget: View {
             compactDivider
 
             // Streak
-            compactStat(label: "STREAK") {
+            compactStat(label: "Streak") {
                 streakBadge(compact: true)
             }
 
@@ -165,7 +165,7 @@ struct PvPStatsWidget: View {
             if let rank = leaderboardRank {
                 compactDivider
 
-                compactStat(label: "RANK") {
+                compactStat(label: "Rank") {
                     Text("#\(rank)")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -207,7 +207,7 @@ struct PvPStatsWidget: View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             // Header: PVP STATS + Tier badge + Rank
             HStack {
-                Text("PVP")
+                Text("PvP")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -267,7 +267,7 @@ struct PvPStatsWidget: View {
             // Stats grid: Record | Win Rate | Streak
             HStack(spacing: 1) {
                 fullStatCell(
-                    label: "RECORD",
+                    label: "Record",
                     content: {
                         HStack(spacing: LayoutConstants.space2XS) {
                             Text("\(data.pvpWins)")
@@ -283,7 +283,7 @@ struct PvPStatsWidget: View {
                 )
 
                 fullStatCell(
-                    label: "WIN RATE",
+                    label: "Win Rate",
                     content: {
                         Text("\(data.pvpWinRate)%")
                             .font(DarkFantasyTheme.body)
@@ -293,7 +293,7 @@ struct PvPStatsWidget: View {
                 )
 
                 fullStatCell(
-                    label: "STREAK",
+                    label: "Streak",
                     content: {
                         streakBadge(compact: false)
                     }

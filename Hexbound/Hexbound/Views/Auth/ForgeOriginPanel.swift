@@ -34,7 +34,7 @@ struct ForgeOriginPanel: View {
                 SFXManager.shared.play(.uiTap)
                 vm.nextStep()
             } label: {
-                Text("NEXT: CLASS")
+                Text("Next: Class")
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
             .disabled(!vm.canProceed)
@@ -47,9 +47,9 @@ struct ForgeOriginPanel: View {
     private var bonusCard: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack {
-                Text("ORIGIN BONUS")
+                Text("Origin Bonus")
                     .font(DarkFantasyTheme.heroRibbonName)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                 Spacer()
                 Text("to starting stats")

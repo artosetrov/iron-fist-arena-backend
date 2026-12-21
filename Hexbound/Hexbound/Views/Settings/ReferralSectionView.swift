@@ -133,7 +133,7 @@ struct ReferralSectionView: View {
                 Text(code)
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .tracking(3)
+                    .tracking(0.5)
                     .padding(.horizontal, LayoutConstants.spaceMD)
                     .padding(.vertical, LayoutConstants.spaceSM)
                     .background(
@@ -155,7 +155,7 @@ struct ReferralSectionView: View {
                 } label: {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         Image(systemName: "square.and.arrow.up")
-                        Text("SHARE")
+                        Text("Share")
                     }
                 }
                 .buttonStyle(.compactPrimary)
@@ -223,7 +223,7 @@ struct ReferralSectionView: View {
                 Button {
                     Task { await applyFriendCode() }
                 } label: {
-                    Text("APPLY")
+                    Text("Apply")
                 }
                 .buttonStyle(.compactPrimary)
                 .disabled(friendCode.count < 4 || isApplying)
@@ -324,7 +324,7 @@ struct ReferralSectionView: View {
 
     private func buildReferralRewardConfig(bonusGold: Int) -> ClaimRewardConfig {
         ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: "Referral bonus",
             goldReward: bonusGold,
             gemsReward: 0,

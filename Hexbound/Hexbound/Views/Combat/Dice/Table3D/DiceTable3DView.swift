@@ -131,10 +131,10 @@ struct DiceTable3DView: View {
         let scale = max(1, min(1.1, overlay.dieSize / 72))
         ZStack {
             if let p = overlay.labelPoints[.yourStrike] {
-                DiceLaneLabel(text: "ATTACK").scaleEffect(scale).position(p)
+                DiceLaneLabel(text: "Attack").scaleEffect(scale).position(p)
             }
             if let p = overlay.labelPoints[.yourGuard] {
-                DiceLaneLabel(text: "GUARD").scaleEffect(scale).position(p)
+                DiceLaneLabel(text: "Guard").scaleEffect(scale).position(p)
             }
 
             laneArrow(up: true, verdict: overlay.labelPoints[.chipMine], scale: scale, overlay: overlay)
@@ -248,12 +248,12 @@ struct DiceTable3DView: View {
     private func statusTags(_ m: DiceMatchView?) -> [StatusTag] {
         guard let m else { return [] }
         var tags: [StatusTag] = []
-        if m.p.frozen { tags.append(StatusTag(slot: .pa, text: "FROZEN", color: DarkFantasyTheme.cyan)) }
-        else if m.p.stunned { tags.append(StatusTag(slot: .pa, text: "STUNNED", color: DarkFantasyTheme.gold)) }
-        if m.o.frozen { tags.append(StatusTag(slot: .oa, text: "FROZEN", color: DarkFantasyTheme.cyan)) }
-        else if m.o.stunned { tags.append(StatusTag(slot: .oa, text: "STUNNED", color: DarkFantasyTheme.gold)) }
-        if m.p.opened { tags.append(StatusTag(slot: .pd, text: "OPEN", color: DarkFantasyTheme.danger)) }
-        if m.o.opened { tags.append(StatusTag(slot: .od, text: "OPEN", color: DarkFantasyTheme.danger)) }
+        if m.p.frozen { tags.append(StatusTag(slot: .pa, text: "Frozen", color: DarkFantasyTheme.cyan)) }
+        else if m.p.stunned { tags.append(StatusTag(slot: .pa, text: "Stunned", color: DarkFantasyTheme.gold)) }
+        if m.o.frozen { tags.append(StatusTag(slot: .oa, text: "Frozen", color: DarkFantasyTheme.cyan)) }
+        else if m.o.stunned { tags.append(StatusTag(slot: .oa, text: "Stunned", color: DarkFantasyTheme.gold)) }
+        if m.p.opened { tags.append(StatusTag(slot: .pd, text: "Open", color: DarkFantasyTheme.danger)) }
+        if m.o.opened { tags.append(StatusTag(slot: .od, text: "Open", color: DarkFantasyTheme.danger)) }
         return tags
     }
 

@@ -488,7 +488,7 @@ struct DiceChipView: View {
         let word = p.keyword == "BLOCKED" ? "BLOCK" : p.keyword
         return Text(word)
             .font(DarkFantasyTheme.section)
-            .tracking(2)
+            .tracking(0.5)
             .padding(.leading, 2)
             .foregroundStyle(LinearGradient(colors: [DarkFantasyTheme.textPrimary, DarkFantasyTheme.zoneChest], startPoint: .top, endPoint: .bottom))
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)

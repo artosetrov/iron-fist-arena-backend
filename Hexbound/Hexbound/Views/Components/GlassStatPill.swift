@@ -8,7 +8,7 @@ import SwiftUI
 ///
 /// Usage:
 /// ```swift
-/// GlassStatPill(value: "1,240", label: "ATK", color: DarkFantasyTheme.danger)
+/// GlassStatPill(value: "1,240", label: "Atk", color: DarkFantasyTheme.danger)
 /// GlassStatPill(value: "85", label: "HP", color: DarkFantasyTheme.danger, size: .compact)
 /// GlassStatPill(value: "12", label: "Wins", color: DarkFantasyTheme.gold, size: .large)
 /// ```

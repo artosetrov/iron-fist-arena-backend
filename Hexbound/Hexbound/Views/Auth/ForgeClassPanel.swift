@@ -69,7 +69,7 @@ struct ForgeClassPanel: View {
                 SFXManager.shared.play(.uiTap)
                 vm.nextStep()
             } label: {
-                Text("CHOOSE \(cls.displayName.uppercased())")
+                Text("Choose \(cls.displayName)")
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
             .disabled(!vm.canProceed)

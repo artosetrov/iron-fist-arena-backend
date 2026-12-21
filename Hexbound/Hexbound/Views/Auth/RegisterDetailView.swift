@@ -15,7 +15,7 @@ struct RegisterDetailView: View {
 
                     // Header
                     VStack(spacing: LayoutConstants.spaceSM) {
-                        Text("CREATE ACCOUNT")
+                        Text("Create Account")
                             .font(DarkFantasyTheme.title)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
 
@@ -53,7 +53,7 @@ struct RegisterDetailView: View {
                         SFXManager.shared.play(.uiConfirm)
                         Task { await vm.register(appState: appState) }
                     } label: {
-                        Text("CREATE ACCOUNT")
+                        Text("Create Account")
                     }
                     .buttonStyle(.primary(enabled: !vm.isLoading))
                     .disabled(vm.isLoading)

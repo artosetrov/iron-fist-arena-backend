@@ -69,61 +69,44 @@ struct ShopkeeperHeader: View {
 
     // MARK: - Signboard
 
+    /// The painted board (`shop-signboard`, 660×397 @3x): chains above, the
+    /// plank face below 31 % of its height. Words are set in code.
+    private static let signAspect: CGFloat = 397.0 / 660.0
+    private static let boardTop: CGFloat = 0.31
+
     private func signboard(width: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            chains
-                .frame(width: width * 0.72, height: 26)
-
-            VStack(spacing: LayoutConstants.space2XS) {
-                Text(title)
-                    .font(DarkFantasyTheme.title)
-                    .tracking(4)
-                    .foregroundStyle(titleColor)
-                    .shadow(color: titleGlow, radius: style == .blackMarket ? 10 : 0)
-                    .shadow(color: signEdge, radius: 0, y: 2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(tagline.uppercased())
-                    .font(style == .goldMine ? DarkFantasyTheme.body.weight(.semibold) : DarkFantasyTheme.caption.weight(.semibold))
-                    .tracking(2)
-                    .foregroundStyle(taglineColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+        let height = width * Self.signAspect
+        let boardHeight = height * (1 - Self.boardTop)
+        return Image("shop-signboard")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: width, height: height)
+            .colorMultiply(style == .blackMarket ? DarkFantasyTheme.textSecondary : .white)
+            .overlay(alignment: .top) {
+                VStack(spacing: 0) {
+                    Text(title)
+                        .font(DarkFantasyTheme.title)
+                        .foregroundStyle(titleColor)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 2)
+                        .shadow(color: style == .blackMarket ? titleGlow : .clear, radius: 10)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(tagline)
+                        .font(DarkFantasyTheme.tale)
+                        .foregroundStyle(taglineColor)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .padding(.horizontal, width * 0.11)
+                .frame(width: width, height: boardHeight * 0.80)
+                .padding(.top, height * Self.boardTop + boardHeight * 0.08)
             }
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .frame(width: width)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(LinearGradient(colors: signColors, startPoint: .top, endPoint: .bottom))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(signEdge, lineWidth: 2)
-            )
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 8, y: 5)
-        }
-        .rotationEffect(.degrees(style == .blackMarket ? -4 : 0), anchor: .top)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title). \(tagline)")
-        .accessibilityAddTraits(.isHeader)
-    }
-
-    private var chains: some View {
-        Canvas { context, size in
-            let dash = StrokeStyle(lineWidth: 3, lineCap: .round, dash: [6, 4])
-            // The black-market board hangs from one short chain — it sits crooked.
-            let rightDrop = style == .blackMarket ? size.height * 0.55 : size.height
-            var left = Path()
-            left.move(to: CGPoint(x: 0, y: 0))
-            left.addLine(to: CGPoint(x: 0, y: size.height))
-            var right = Path()
-            right.move(to: CGPoint(x: size.width, y: 0))
-            right.addLine(to: CGPoint(x: size.width, y: rightDrop))
-            context.stroke(left, with: .color(chainColor), style: dash)
-            context.stroke(right, with: .color(chainColor), style: dash)
-        }
-        .accessibilityHidden(true)
+            .rotationEffect(.degrees(style == .blackMarket ? -4 : 0), anchor: .top)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(title). \(tagline)")
+            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: - Keeper

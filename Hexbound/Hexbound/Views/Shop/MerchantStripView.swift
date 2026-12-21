@@ -34,7 +34,7 @@ struct MerchantStripView: View {
     private var speechCard: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("MERCHANT")
+                Text("Merchant")
                     .font(DarkFantasyTheme.buttonLabel)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
 
@@ -116,7 +116,7 @@ struct MerchantStripView: View {
     private var speechBubble: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("MERCHANT")
+                Text("Merchant")
                     .font(DarkFantasyTheme.buttonLabel)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
 
