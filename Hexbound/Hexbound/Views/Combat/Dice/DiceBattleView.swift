@@ -32,6 +32,7 @@ struct DiceBattleView: View {
 
     @Environment(GameDataCache.self) private var cache
     /// "Leave the fight?" is up.
+    @State private var zoneBeforeFight: AmbientZone?
     @State private var confirmLeave = false
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
@@ -217,7 +218,17 @@ struct DiceBattleView: View {
             }
             .allowsHitTesting(false)
         }
-        .onAppear { vm.startMatch() }
+        .onAppear {
+            // The fight has its own music, not the hub's (Art, 2026-12-21):
+            // only the old auto-fight screen ever set it. Back to where we
+            // came from when the duel goes away.
+            zoneBeforeFight = AmbientManager.shared.currentZone
+            AmbientManager.shared.setZone(vm.opponentType == .dungeonBoss ? .dungeonBoss : .arenaFight)
+            vm.startMatch()
+        }
+        .onDisappear {
+            AmbientManager.shared.setZone(zoneBeforeFight ?? .hub)
+        }
         .onChange(of: phaseKey(vm.phase)) { _, _ in
             switch vm.phase {
             case .finished, .unavailable, .error: onFinished?(vm.phase)
