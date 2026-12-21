@@ -1,10 +1,15 @@
-• Real 3D dice: every duel is thrown onto the table
-• New duel screen: rivals and bosses face you, and every hit lands on a portrait
-• Hero Forge: a new way to create your hero, with origin scenes
-• Gate of Trials: a short guided start, with rewards along the way
-• Arena: swipe through opponents, clearer ranks and rewards
-• Hand-painted health bars, item cards, portrait frames and icons across the game
-• Faster fights and a smaller download
-• Optional reminders when your stamina is full or your mine cart is ready
-• Fixed: quests count wins in dice duels, and a lost fight no longer blocks the next one
-• More reliable purchases and wallet updates
+• A guided first chapter: your first fight, first gear and first dungeon, step by step
+• Gate of Trials: break three seals, now voiced by Grothmund the tavern keeper
+• Descent: each depth picks one of ten new guardians, with a cinematic entrance before the fight
+• Descent rooms repainted, with a merchant behind her lantern-lit counter
+• Boss fights: every boss now shatters, gets its SLAIN stamp, and the next one rises from its pit
+• Dungeons rebalanced: bosses match your level, and the deeper floors are a fair fight
+• Hall of Champions leaderboard, hero halls you can show off, and 40 new hero looks
+• Arena: 80 named rival fighters and a clearer side-by-side comparison
+• Revenge and challenges are now fought on the dice board
+• Classes rebalanced: warriors hit harder, and the quicker fighter no longer strikes first every round
+• The raven post: letters, tags and duel cards in your inbox
+• Gold Mine bonus round and Descent fights on the dice board
+• Sign in with Apple or Google right from sign-up
+• Fixed: the dungeon trail after a fight, round ribbons over the dice, the stat screen, reward cards on small screens
+• Many smaller layout, sound and VoiceOver fixes
