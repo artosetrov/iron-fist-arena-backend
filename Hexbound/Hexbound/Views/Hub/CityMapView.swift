@@ -128,7 +128,17 @@ struct CityMapView: View {
                                 badge: locked ? .none : (visibleBadges[building.id] ?? .none),
                                 spriteOnly: true,
                                 isLocked: locked,
-                                requiredLevel: (locked && building.route != nil) ? unlockLvl : nil
+                                requiredLevel: (locked && building.route != nil) ? unlockLvl : nil,
+                                onLockedTap: {
+                                    appState.lockedPlace = LockedPlace(
+                                        id: building.id,
+                                        name: building.label.capitalized,
+                                        art: SealedArt.name(for: building.imageName) ?? building.imageName,
+                                        requiredLevel: unlockLvl,
+                                        condition: unlockLvl == nil ? "Not available yet" : nil,
+                                        description: PlaceLore.building(building.id)
+                                    )
+                                }
                             )
                             .id(building.id)
                         }

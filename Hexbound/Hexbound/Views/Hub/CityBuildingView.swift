@@ -14,6 +14,8 @@ struct CityBuildingView: View {
     /// Required level for unlock (shown as "LV.X" on lock overlay).
     /// Nil means a route-less placeholder surface that renders as "SOON".
     var requiredLevel: Int? = nil
+    /// A tap on a locked building: opens its card.
+    var onLockedTap: (() -> Void)? = nil
 
     @State private var isPressed = false
     @State private var showLabel = false
@@ -129,7 +131,8 @@ struct CityBuildingView: View {
 
     private func handleTap() {
         guard !isLocked else {
-            HapticManager.warning()
+            HapticManager.light()
+            onLockedTap?()
             return
         }
 

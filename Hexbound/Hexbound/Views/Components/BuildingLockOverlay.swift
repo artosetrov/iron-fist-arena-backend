@@ -241,3 +241,203 @@ enum SealedArt {
         return UIImage(named: sealed) != nil ? sealed : nil
     }
 }
+
+// MARK: - Locked place card
+
+/// What the card for a locked place shows.
+struct LockedPlace: Identifiable, Equatable {
+    let id: String
+    let name: String
+    /// The sealed painting if there is one, else the place's own sprite.
+    let art: String
+    let requiredLevel: Int?
+    /// A gate other than the level ("Clear Catacombs first").
+    let condition: String?
+    let description: String
+    /// Small facts under the description ("Levels 12–20", "10 bosses").
+    var facts: [String] = []
+    var isDungeon = false
+}
+
+/// What each hub building is, for its locked card.
+enum PlaceLore {
+    static func building(_ id: String) -> String {
+        switch id {
+        case "achievements": "Every deed is carved into these walls, and the hall pays for each one in gold and gems."
+        case "dungeon": "A descent with no map: room after room of monsters, traps and treasure. Push deeper for richer loot, or lose it all."
+        case "gold-mine": "Miners dig while you fight. Gold piles up even when you are away; come back and collect it."
+        case "tavern": "Dice, cups and rumours. Try your luck at the shell game and the fortune wheel, and hear what the locals know."
+        case "battlepass": "The season's war banner. Every fight fills its track with chests, gold and looks you cannot get anywhere else."
+        case "ranks": "The ladder of champions. See where you stand against every fighter in the realm and climb for season rewards."
+        case "guild-hall": "Swear an oath with other fighters. A guild shares tribute and fights for its name together."
+        case "black-market": "Contraband from beyond the walls, sold by someone who would rather you did not ask. Rare stock that changes often."
+        default: "This place is sealed for now."
+        }
+    }
+}
+
+/// The card a locked place opens (2026-12-21, Art: "a beautiful modal like an
+/// item's, what the building is and when it opens"): the item card's painted
+/// frame and face, the sealed painting floating over a gold glow, the name, the
+/// way in (a level bar, or the dungeon to clear first) and what waits inside.
+struct LockedPlaceModal: View {
+    let place: LockedPlace
+    let playerLevel: Int
+    let onClose: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var floating = false
+
+    private let tint = DarkFantasyTheme.goldBright
+    private let rarity: ItemRarity = .epic
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = min(geo.size.width - 2 * LayoutConstants.spaceMS, 350)
+            let height = min(geo.size.height * 0.74, 560)
+            ZStack {
+                DarkFantasyTheme.bgBackdrop
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture { close() }
+                    .accessibilityHidden(true)
+
+                RadialGradient(colors: [tint.opacity(0.22), tint.opacity(0)],
+                               center: UnitPoint(x: 0.5, y: 0.4), startRadius: 0,
+                               endRadius: max(geo.size.height, 1) * 0.5)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+
+                VStack(spacing: LayoutConstants.spaceMS) {
+                    card(width: width, height: height)
+                        .padding(.top, LayoutConstants.spaceLG)
+                    Button { close() } label: { Text("Got it") }
+                        .buttonStyle(.neutral)
+                        .frame(width: width * 0.7)
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+            }
+        }
+        .transition(.opacity)
+        .onAppear {
+            SFXManager.shared.play(.uiOpen)
+            guard !reduceMotion else { return }
+            withAnimation(MotionConstants.breathing) { floating = true }
+        }
+    }
+
+    private func card(width: CGFloat, height: CGFloat) -> some View {
+        let art: CGFloat = min(190, height * 0.36)
+        let stage = LayoutConstants.itemCardCrestClear + art
+        return ZStack(alignment: .top) {
+            ItemModalCardFace(
+                tint: tint,
+                artCenterY: LayoutConstants.itemCardCrestClear + art / 2 - LayoutConstants.itemCardFaceInset,
+                scrimTop: stage - LayoutConstants.itemCardFaceInset - LayoutConstants.spaceLG,
+                lit: true
+            )
+            .padding(LayoutConstants.itemCardFaceInset)
+
+            Image(place.art)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: art * 1.15, height: art)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 10, y: 12)
+                .offset(y: LayoutConstants.itemCardCrestClear - 6
+                        + (floating ? -MotionConstants.itemCardFloat : MotionConstants.itemCardFloat))
+                .accessibilityHidden(true)
+
+            ItemModalTag(text: "SEALED", foreground: DarkFantasyTheme.goldBright,
+                         fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.gold,
+                         icon: "icon-padlock")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, LayoutConstants.itemCardContentInset - 8)
+                .padding(.top, LayoutConstants.itemCardCrestClear - 18)
+
+            ScrollView {
+                details
+                    .frame(maxWidth: .infinity)
+            }
+            .scrollIndicators(.hidden)
+            .padding(.top, stage + LayoutConstants.spaceXS)
+            .padding(.horizontal, LayoutConstants.itemCardContentInset - 6)
+            .padding(.bottom, ItemModalCardStyle.bottomClearance(rarity))
+
+            ItemModalFrame(rarity: rarity)
+                .allowsHitTesting(false)
+        }
+        .frame(width: width, height: height)
+        .overlay(alignment: .topTrailing) {
+            Button { close() } label: { Image(systemName: "xmark") }
+                .buttonStyle(.closeButton)
+                .accessibilityLabel("Close")
+                .offset(x: LayoutConstants.spaceSM, y: -LayoutConstants.spaceSM)
+        }
+    }
+
+    private var details: some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            Text(place.name)
+                .font(DarkFantasyTheme.gateTitle)
+                .foregroundStyle(DarkFantasyTheme.gateTitleGold)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+
+            ForgedDivider(railHeight: 6)
+
+            if let condition = place.condition {
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Image(decorative: "icon-padlock").resizable().scaledToFit().frame(width: 18, height: 18)
+                    Text(condition)
+                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .multilineTextAlignment(.center)
+                }
+            }
+
+            if let lvl = place.requiredLevel, playerLevel < lvl {
+                VStack(spacing: LayoutConstants.spaceXS) {
+                    HStack {
+                        Text("Opens at level \(lvl)")
+                            .font(DarkFantasyTheme.body.weight(.semibold))
+                            .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        Spacer()
+                        ForgedTag(text: "\(playerLevel) / \(lvl)", ink: DarkFantasyTheme.goldBright, height: 24)
+                    }
+                    ForgedProgressBar(fraction: Double(playerLevel) / Double(max(lvl, 1)), height: 18)
+                    Text(levelsToGo(lvl))
+                        .font(DarkFantasyTheme.caption)
+                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+
+            Text(place.description)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, LayoutConstants.space2XS)
+
+            if !place.facts.isEmpty {
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    ForEach(place.facts, id: \.self) { ForgedTag(text: $0, height: 24) }
+                }
+            }
+        }
+    }
+
+    private func levelsToGo(_ lvl: Int) -> String {
+        let n = lvl - playerLevel
+        return n == 1 ? "One more level to go" : "\(n) more levels to go"
+    }
+
+    private func close() {
+        SFXManager.shared.play(.uiClose)
+        onClose()
+    }
+}

@@ -199,7 +199,7 @@ struct ItemModalCard<Stage: View, Content: View>: View {
 
 /// Leather card face: the arcane circle centred behind the art, the rarity glow,
 /// slow light rays, and a dark scrim under the text.
-private struct ItemModalCardFace: View {
+struct ItemModalCardFace: View {
     let tint: Color
     /// Centre of the art, in the face's own coordinates.
     let artCenterY: CGFloat
