@@ -315,7 +315,7 @@ struct OnboardingDetailView: View {
             return ("Origin bonus", DarkFantasyTheme.gold)
         case 1:
             let difficulty = ForgeClassPanel.difficulty(vm.selectedClass ?? .warrior)
-            return (["Easy to play", "Medium", "Hard to master"][difficulty - 1], DarkFantasyTheme.gold)
+            return (["Easy to play", "Takes practice", "Hard to master"][difficulty - 1], DarkFantasyTheme.gold)
         default:
             return vm.nameAvailability == .available
                 ? ("Name sealed", DarkFantasyTheme.success)
