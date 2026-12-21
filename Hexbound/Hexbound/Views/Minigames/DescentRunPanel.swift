@@ -432,11 +432,15 @@ struct DescentRunPanel: View {
                 DescentLootSummary(loot: pick.loot, bag: s.bag.gold)
             }
             if !pick.choices.isEmpty {
-                Text("Choose One Relic")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(0.5)
-                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    ForgedDivider(showsBoss: false, railHeight: 5).frame(height: 8)
+                    Text("Choose One Relic")
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .fixedSize()
+                    ForgedDivider(showsBoss: false, railHeight: 5).frame(height: 8)
+                }
+                .padding(.top, LayoutConstants.spaceXS)
                 ForEach(pick.choices) { relic in
                     DescentChoiceRow(
                         title: relic.name,
