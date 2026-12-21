@@ -131,7 +131,7 @@ struct DuelCurtainIntro: View {
     /// The beats, in seconds.
     private static let parts = 1.15, flyAt = 1.55, done = 2.35
     /// Room around a pre-rendered card for its baked shadow.
-    private static let shadowPad: CGFloat = 28
+    private static let shadowPad: CGFloat = 52
 
     var body: some View {
         GeometryReader { geo in
@@ -220,7 +220,6 @@ struct DuelCurtainIntro: View {
         // the fight, not as gate cards: what lands is what stays (Art, 2026-12-21).
         for side in [DuelSide.player, .enemy] {
             guard let profile = side == .player ? player : enemy else { continue }
-            let glow = side == .player ? DarkFantasyTheme.gold : DarkFantasyTheme.danger
             let renderer = ImageRenderer(content:
                 DuelFighterCard(
                     side: side,
@@ -235,8 +234,10 @@ struct DuelCurtainIntro: View {
                     showsHPBar: false
                 )
                     .frame(width: cw)
-                    .shadow(color: glow.opacity(0.4), radius: 18)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 14, y: 10)
+                    // Dark shade only, no coloured glow: a wide glow outran the
+                    // render's bounds and showed as a light square round the
+                    // frame (Art, 2026-12-21 screenshot).
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 12, y: 8)
                     .padding(Self.shadowPad)
                     .environment(cache)
             )
