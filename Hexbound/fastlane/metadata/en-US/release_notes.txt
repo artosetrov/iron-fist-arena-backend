@@ -1,7 +1,7 @@
 • A guided first chapter: your first fight, first gear and first dungeon, step by step
 • Gate of Trials: break three seals, now voiced by Grothmund the tavern keeper
-• Descent: each depth picks one of ten new guardians, with a cinematic entrance before the fight
-• Descent rooms repainted, with a merchant behind her lantern-lit counter
+• Descent: each depth now draws its guardian from a pool of ten, with a cinematic entrance before the fight
+• Descent rooms repainted, the merchant at a lantern-lit counter
 • Boss fights: every boss now shatters, gets its SLAIN stamp, and the next one rises from its pit
 • Dungeons rebalanced: bosses match your level, and the deeper floors are a fair fight
 • Hall of Champions leaderboard, hero halls you can show off, and 40 new hero looks
