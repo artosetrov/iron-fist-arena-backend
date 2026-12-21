@@ -10,10 +10,10 @@ enum HeroTab: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .equipment: "HERO"
-        case .stats: "STATUS"
-        case .talents: "TALENTS"
-        case .dice: "DICE"
+        case .equipment: "Hero"
+        case .stats: "Status"
+        case .talents: "Talents"
+        case .dice: "Dice"
         }
     }
 }
