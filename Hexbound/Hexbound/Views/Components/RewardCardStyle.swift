@@ -208,6 +208,10 @@ enum RewardCardLayout {
     /// even that does not fit).
     static let artRatio: CGFloat = 0.9
     static let compactArtRatio: CGFloat = 0.58
+    /// A third, small size tried before the card scrolls: an arena duel's card
+    /// (rating, gold, XP and its level bar) ran under the fade above the buttons on
+    /// a 6.3" phone (QA 2026-12-21, B53).
+    static let minimalArtRatio: CGFloat = 0.36
 
     /// Loot: 72 pt tiles, three to a row, each in an 80 pt column with its name
     /// under it — three columns fit the narrowest card's content (about 259 pt).

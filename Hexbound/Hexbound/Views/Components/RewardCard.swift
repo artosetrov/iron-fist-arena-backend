@@ -476,7 +476,8 @@ struct RewardCardStage<Card: View>: View {
             ViewThatFits(in: .vertical) {
                 card(width, RewardCardLayout.artRatio)
                 card(width, RewardCardLayout.compactArtRatio)
-                card(width, RewardCardLayout.compactArtRatio)
+                card(width, RewardCardLayout.minimalArtRatio)
+                card(width, RewardCardLayout.minimalArtRatio)
                     .environment(\.rewardCardScrollsContent, true)
                     .frame(maxHeight: geo.size.height)
             }
