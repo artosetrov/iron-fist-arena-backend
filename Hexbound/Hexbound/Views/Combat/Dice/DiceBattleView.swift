@@ -257,7 +257,7 @@ struct DiceBattleView: View {
     /// portrait and stop short of the screen's edge (Art, 2026-12-19: "the health
     /// bars a bit shorter, so it doesn't all stick together").
     private static let barShare: CGFloat = 0.86
-    private static let hintHeight: CGFloat = 36   // two lines — the hint changes with the phase, the layout doesn't
+    private static let hintHeight: CGFloat = 44   // two lines — the hint changes with the phase, the layout doesn't
     /// AUTO / FIGHT run the width of the screen under your portrait (Art, 2026-12-19).
     /// The painted frame hangs ~13 pt under the tile: this keeps your portrait's
     /// nameplate clear of the buttons (Art, 2026-12-20: "it sticks to the buttons").

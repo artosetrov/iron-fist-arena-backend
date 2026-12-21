@@ -165,11 +165,11 @@ struct DiceTable3DView: View {
             ForEach([DiceBattleViewModel.Slot.pa, .pd], id: \.self) { slot in
                 if let p = overlay.slotPoints[slot], vm.canAct || vm.changed.contains(slot) {
                     let changed = vm.changed.contains(slot)
-                    DiceTapRing(size: overlay.dieSize, strong: changed, pulses: vm.canAct && !changed)
-                        .position(x: p.x, y: p.y + overlay.dieSize * DiceTapRing.baseDrop)
+                    DiceTapReticle(size: overlay.dieSize, strong: changed, pulses: vm.canAct && !changed)
+                        .position(x: p.x, y: p.y + overlay.dieSize * DiceTapReticle.centerDrop)
                     if vm.canAct {
                         DiceSwapBadge(changed: changed)
-                            .position(x: p.x + overlay.dieSize * 0.5, y: p.y - overlay.dieSize * 0.36)
+                            .position(x: p.x + overlay.dieSize * 0.62, y: p.y - overlay.dieSize * 0.5)
                     }
                 }
             }
@@ -202,8 +202,8 @@ struct DiceTable3DView: View {
 
     private func bossDieGlow(_ color: Color, icon: String, size: CGFloat, ring: CGFloat = 1.22) -> some View {
         ZStack {
-            DiceTapRing(size: size * ring / 1.22, tint: color, strong: true, pulses: false)
-                .offset(y: size * DiceTapRing.baseDrop)
+            DiceTapReticle(size: size * ring / 1.22, tint: color, strong: true, pulses: false)
+                .offset(y: size * DiceTapReticle.centerDrop)
             Image(systemName: icon)
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -274,12 +274,14 @@ private struct DiceARViewContainer: UIViewRepresentable {
 
 // MARK: - Tap affordance
 
-/// The rune seal under a die you can change: painted (`dice-rune-ring`), laid
-/// flat on the table in perspective, turning slowly over a breathing pool of
-/// light; a ring rolls out of it every 1.6 s while it waits for a tap.
-struct DiceTapRing: View {
-    /// From the die's anchor (its top face) down to where it stands on the table.
-    static let baseDrop: CGFloat = 0.5
+/// Four gold corner brackets framing a die you can change — around it, never
+/// over it (a flat ring drawn over the 3D die read as a squashed disc on top
+/// of it, Art 2026-12-21). They breathe outward and glow while the die waits
+/// for a tap; set solid once it's changed.
+struct DiceTapReticle: View {
+    /// From the slot point (the die's top face) to the middle of the whole
+    /// die as it stands on the table, top face and front side together.
+    static let centerDrop: CGFloat = 0.2
 
     let size: CGFloat
     var tint: Color = DarkFantasyTheme.goldBright
@@ -289,39 +291,52 @@ struct DiceTapRing: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !pulses)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
-            let w = size * 1.55
-            let breath = 0.75 + 0.25 * sin(t * 2 * .pi / 1.6)
+            let k = (reduceMotion || !pulses) ? 0.5 : 0.5 + 0.5 * sin(t * 2 * .pi / 1.4)
+            let spread = 3 + 4 * k
+            let w = size * 1.18 + spread * 2
+            let h = size * 1.42 + spread * 2
             ZStack {
-                Ellipse()
-                    .fill(RadialGradient(colors: [tint.opacity(strong ? 0.75 : 0.5), tint.opacity(0)],
-                                         center: .center, startRadius: 0, endRadius: w * 0.5))
-                    .frame(width: w * 1.1, height: w * 0.46)
-                    .opacity(breath)
-                    .blendMode(.plusLighter)
-                Image("dice-rune-ring")
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: w, height: w)
-                    .colorMultiply(tint == DarkFantasyTheme.goldBright ? .white : tint)
-                    .rotationEffect(.degrees(reduceMotion ? 0 : t * 14))
-                    .scaleEffect(x: 1, y: 0.38) // lying flat on the table
-                    .opacity(strong ? 1 : 0.85)
-                    .shadow(color: tint.opacity(0.8 * breath), radius: 8)
-                if pulses, !reduceMotion {
-                    let k = (t.truncatingRemainder(dividingBy: 1.6)) / 1.6
-                    Ellipse()
-                        .stroke(tint, lineWidth: 2.5 * (1 - k) + 0.5)
-                        .frame(width: w * (0.9 + 0.6 * k), height: w * 0.38 * (0.9 + 0.6 * k))
-                        .opacity(1 - k)
-                        .blendMode(.plusLighter)
-                }
+                DiceCornerBrackets(arm: size * 0.26)
+                    .stroke(DarkFantasyTheme.bgAbyss.opacity(0.85), style: StrokeStyle(lineWidth: 6.5, lineCap: .round, lineJoin: .round))
+                DiceCornerBrackets(arm: size * 0.26)
+                    .stroke(LinearGradient(colors: [DarkFantasyTheme.forgedGlowCore, tint], startPoint: .top, endPoint: .bottom),
+                            style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+                    .shadow(color: tint.opacity(strong ? 0.9 : 0.4 + 0.5 * k), radius: 4 + 4 * k)
             }
-            .frame(width: w * 1.5, height: w * 0.7)
+            .frame(width: w, height: h)
+            .frame(width: size * 1.6, height: size * 1.8)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// The four L-shaped corners of a rectangle, `arm` points long.
+struct DiceCornerBrackets: Shape {
+    let arm: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let a = min(arm, rect.width / 2, rect.height / 2)
+        // top-left
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY + a))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.minX + a, y: rect.minY))
+        // top-right
+        p.move(to: CGPoint(x: rect.maxX - a, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + a))
+        // bottom-right
+        p.move(to: CGPoint(x: rect.maxX, y: rect.maxY - a))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.maxX - a, y: rect.maxY))
+        // bottom-left
+        p.move(to: CGPoint(x: rect.minX + a, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - a))
+        return p
     }
 }
 
