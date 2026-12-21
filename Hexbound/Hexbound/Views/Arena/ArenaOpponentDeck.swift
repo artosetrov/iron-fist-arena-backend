@@ -260,8 +260,8 @@ struct ArenaDeckCard: View {
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
             }
             .frame(width: w, height: h, alignment: .topLeading)
-            .shadow(color: isCurrent ? difficulty.color.opacity(0.6) : .clear, radius: 24)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 12, y: 8)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 14, y: 8)
+            .cardShade(isCurrent)
             .animation(MotionConstants.smooth, value: isCurrent)
         }
         .accessibilityElement(children: .ignore)

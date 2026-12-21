@@ -400,33 +400,34 @@ struct ForgeChoiceTile: View {
         Button(action: action) {
             // The kit's small forged panel; the chosen one wears the slot's gold
             // corners and the accent's light (2026-12-19, Art: "более кастомно").
-            VStack(spacing: LayoutConstants.space2XS) {
+            // Icon in the forged tile, the name under it on the open table:
+            // inside, five tiles left ~50 pt and "Human" ran into the rim
+            // (Art, 2026-12-21: "не влезают названия"). The chosen one is lit by
+            // its gold corners only; the rest sink into shade.
+            VStack(spacing: LayoutConstants.spaceXS) {
                 Image(asset)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: height * 0.5, height: height * 0.5)
-                    .opacity(isSelected ? 1 : 0.7)
-                    .saturation(isSelected ? 1 : 0.6)
-                // Inside the rim: five tiles leave ~50 pt of face, and
-                // "Beastfolk" ran over the bolts at 16 pt.
+                    .frame(width: height * 0.62, height: height * 0.62)
+                    .opacity(isSelected ? 1 : 0.6)
+                    .saturation(isSelected ? 1 : 0.5)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: height)
+                    .forgedPanel(small: true)
+                    .overlay {
+                        if isSelected {
+                            GeometryReader { geo in
+                                ItemSlotCorners(side: geo.size.width, height: geo.size.height)
+                            }
+                            .allowsHitTesting(false)
+                        }
+                    }
                 Text(title)
-                    .font(DarkFantasyTheme.uiLabel.weight(.semibold))
+                    .font(DarkFantasyTheme.buttonLabelCompact)
                     .foregroundStyle(isSelected ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .padding(.horizontal, LayoutConstants.spaceSM)
-            }
-            .padding(.horizontal, LayoutConstants.space2XS)
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .forgedPanel(small: true, glow: isSelected ? accent.opacity(0.55) : .clear)
-            .overlay {
-                if isSelected {
-                    GeometryReader { geo in
-                        ItemSlotCorners(side: geo.size.width, height: geo.size.height)
-                    }
-                    .allowsHitTesting(false)
-                }
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
             }
         }
         .buttonStyle(ItemSlotPressStyle())

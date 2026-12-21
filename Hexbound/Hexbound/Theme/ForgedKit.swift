@@ -474,3 +474,24 @@ extension View {
         modifier(ForgedWellModifier(tint: tint))
     }
 }
+
+
+// MARK: - Shade behind a card
+
+extension View {
+    /// A pool of shadow behind a hero card instead of a coloured halo: the busy
+    /// painted backdrop falls dark around the card and the card stands out
+    /// (Art, 2026-12-21: "должно быть затемнение, чтобы карточка выделялась").
+    func cardShade(_ isOn: Bool = true, spread: CGFloat = 40) -> some View {
+        background {
+            if isOn {
+                RoundedRectangle(cornerRadius: spread)
+                    .fill(DarkFantasyTheme.bgAbyss.opacity(0.82))
+                    .padding(-spread)
+                    .blur(radius: spread * 0.8)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}

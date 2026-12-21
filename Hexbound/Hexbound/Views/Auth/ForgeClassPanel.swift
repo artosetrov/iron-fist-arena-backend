@@ -23,7 +23,7 @@ struct ForgeClassPanel: View {
                         title: option.displayName,
                         isSelected: vm.selectedClass == option,
                         accent: DarkFantasyTheme.classColor(for: option),
-                        height: 84
+                        height: 64
                     ) {
                         SFXManager.shared.play(.uiTap)
                         withAnimation(MotionConstants.smooth) { vm.selectedClass = option }

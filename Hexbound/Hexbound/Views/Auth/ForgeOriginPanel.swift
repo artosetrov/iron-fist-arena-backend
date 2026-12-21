@@ -20,7 +20,7 @@ struct ForgeOriginPanel: View {
                         title: origin.displayName,
                         isSelected: vm.selectedOrigin == origin,
                         accent: DarkFantasyTheme.gold,
-                        height: 76
+                        height: 58
                     ) {
                         SFXManager.shared.play(.uiTap)
                         withAnimation(MotionConstants.smooth) { vm.selectOrigin(origin) }
