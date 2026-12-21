@@ -232,9 +232,11 @@ struct ForgedDialogView: View {
         }
     }
 
+    /// The answer runs first, then the dialog closes: a dialog bound to
+    /// data ("the hero to delete") clears that data when it closes.
     private func run(_ action: ForgedDialogAction?) {
-        onDismiss()
         action?.action()
+        onDismiss()
     }
 }
 
