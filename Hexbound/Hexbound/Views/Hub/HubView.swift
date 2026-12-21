@@ -357,7 +357,7 @@ struct HubView: View {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 18, height: 18)
-                        Text(showDungeonMap ? "CASTLE" : "ADVENTURES")
+                        Text(showDungeonMap ? "Castle" : "Adventures")
                             .font(DarkFantasyTheme.section)
                     }
                     // Fixed width so button doesn't resize between CASTLE / ADVENTURES

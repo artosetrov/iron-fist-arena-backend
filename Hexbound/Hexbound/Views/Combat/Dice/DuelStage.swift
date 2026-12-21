@@ -229,6 +229,7 @@ struct DuelCurtainIntro: View {
                     maxHp: 1,
                     tileSizeOverride: cw,
                     nameInside: true,
+                    nameAside: true,
                     arched: true,
                     tileAspect: DiceBattleView.portraitAspect,
                     showsHPBar: false

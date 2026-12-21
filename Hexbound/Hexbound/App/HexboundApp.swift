@@ -281,6 +281,14 @@ struct HexboundApp: App {
                     appState.mainPath.append(AppRoute.tutorial)
                 }
             }
+            // The hero can arrive after the screen flips to .game (a freshly
+            // forged hero lands a beat later): start chapter I then too, or a
+            // new hero never sees the guide (Art, 2026-12-21).
+            .onChange(of: appState.currentCharacter?.id) { _, id in
+                guard id != nil, appState.currentScreen == .game,
+                      let hero = appState.currentCharacter else { return }
+                GuideManager.shared.begin(heroId: hero.id, fights: hero.pvpWins + hero.pvpLosses)
+            }
             .onChange(of: appState.currentScreen) { oldScreen, screen in
                 AnalyticsService.shared.track(.screenView, ["screen": .string(AnalyticsService.screenName(screen))])
                 if screen == .game {

@@ -449,6 +449,10 @@ struct DuelFighterCard: View {
     /// Name and level on the portrait itself (the dice table's big tiles) instead
     /// of two text rows under it.
     var nameInside: Bool = false
+    /// Dice duel (2026-12-21): no name on or under the tile — it reads beside
+    /// the HP bar — and the level on a round stud on the frame, so the face
+    /// shows whole (Art: "даже не видно героя").
+    var nameAside: Bool = false
     /// Dice duel (Hearthstone layout, 2026-12-14): an arched portrait, taller than
     /// wide, in a gold ring — no YOU / ENEMY ribbon.
     var arched: Bool = false
@@ -499,7 +503,7 @@ struct DuelFighterCard: View {
                 // Width AND height locked (a true square unless `tileAspect` says otherwise).
                 .frame(width: tileSize, height: tileSize * tileAspect)
                 .overlay(alignment: .bottom) {
-                    if nameInside { namePlate }
+                    if nameInside && !nameAside { namePlate }
                 }
                 .modifier(DuelPortraitRim(
                     shape: tileShape,
@@ -509,6 +513,19 @@ struct DuelFighterCard: View {
                     frameArt: frameArt,
                     tile: CGSize(width: tileSize, height: tileSize * tileAspect)
                 ))
+                .overlay(alignment: .bottomTrailing) {
+                    if nameAside, let level = profile?.level {
+                        Text("\(level)")
+                            .font(DarkFantasyTheme.numeral)
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.6)
+                            .frame(width: tileSize * 0.26, height: tileSize * 0.26)
+                            .background(ForgedIconPlate(kind: .round))
+                            .offset(x: tileSize * 0.06, y: tileSize * 0.04)
+                            .accessibilityLabel("Level \(level)")
+                    }
+                }
                 .shadow(color: arched ? DarkFantasyTheme.gold.opacity(0.18) : .clear, radius: 6)
                 .shadow(color: arched ? DarkFantasyTheme.bgAbyss.opacity(0.85) : .clear, radius: 12, y: 8)
                 // YOU / ENEMY corner ribbon — replaces the old dedicated
@@ -554,7 +571,7 @@ struct DuelFighterCard: View {
                 // centered inside its (wider) column.
                 .frame(maxWidth: .infinity)
 
-            if !nameInside {
+            if !nameInside && !nameAside {
                 Text(profile?.name ?? "…")
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)

@@ -11,84 +11,38 @@ struct FirstWinBonusCard: View {
             HapticManager.medium()
             appState.mainPath.append(AppRoute.arena)
         } label: {
-            VStack(spacing: LayoutConstants.spaceSM) {
-                // Title row
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Image("reward-first-win")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 28, height: 28)
-
+            // One forged strip instead of a big template card over the map
+            // (Art, 2026-12-21: "слишком шаблонный"): the medal on a round stud,
+            // the name in Pirata, the doubles on forged tags.
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Image("reward-first-win")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 30, height: 30)
+                    .frame(width: 44, height: 44)
+                    .background(ForgedIconPlate(kind: .gold))
+                VStack(alignment: .leading, spacing: 2) {
                     Text("First Win Bonus")
-                        .font(DarkFantasyTheme.section)
+                        .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
-
-                    Spacer()
-
-                    Image(systemName: "chevron.right")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.gold.opacity(0.7))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text("Win an arena duel today")
+                        .font(DarkFantasyTheme.caption)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .lineLimit(1)
                 }
-
-                // Reward pills row
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    // Gold reward pill
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image("icon-gold")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                        Text("×2 Gold")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-                    }
-                    .padding(.horizontal, LayoutConstants.spaceMS)
-                    .padding(.vertical, LayoutConstants.spaceXS)
-                    .background(DarkFantasyTheme.gold.opacity(0.12))
-                    .clipShape(Capsule())
-                    .overlay(Capsule().stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1))
-
-                    // XP reward pill
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image("icon-xp")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                        Text("×2 XP")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-                    }
-                    .padding(.horizontal, LayoutConstants.spaceMS)
-                    .padding(.vertical, LayoutConstants.spaceXS)
-                    .background(DarkFantasyTheme.gold.opacity(0.12))
-                    .clipShape(Capsule())
-                    .overlay(Capsule().stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1))
-
-                    Spacer()
-                }
+                Spacer(minLength: 0)
+                ForgedTag(text: "×2", icon: "icon-gold", ink: DarkFantasyTheme.goldBright, height: 26)
+                ForgedTag(text: "×2", icon: "icon-xp", ink: DarkFantasyTheme.goldBright, height: 26)
             }
-            .padding(LayoutConstants.bannerPadding)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.4,
-                    cornerRadius: LayoutConstants.panelRadius
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.08, bottomShadow: 0.12)
-            .innerBorder(cornerRadius: LayoutConstants.panelRadius - 2, inset: 2, color: DarkFantasyTheme.gold.opacity(0.12))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(DarkFantasyTheme.gold.opacity(0.6), lineWidth: 1.5)
-            )
-            .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.6), length: 14, thickness: 1.5)
-            .cornerDiamonds(color: DarkFantasyTheme.gold.opacity(0.5), size: 5)
-            .compositingGroup()
-            .shadow(color: DarkFantasyTheme.gold.opacity(0.15), radius: 8, y: 2)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 3, y: 1)
-            .glowPulse(color: DarkFantasyTheme.gold, intensity: 0.4)
-            .shimmer(color: DarkFantasyTheme.gold.opacity(0.3), duration: 5)
+            .padding(.leading, LayoutConstants.spaceSM)
+            .padding(.trailing, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceSM)
+            .forgedWell(tint: DarkFantasyTheme.gold)
+            .glowPulse(color: DarkFantasyTheme.gold, intensity: 0.25)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("First win bonus: double gold and double XP for your first arena win today")
         }
         .buttonStyle(.plain)
     }

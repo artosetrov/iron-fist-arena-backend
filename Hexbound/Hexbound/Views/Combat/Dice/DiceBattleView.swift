@@ -436,6 +436,8 @@ struct DiceBattleView: View {
                     sideHPBar(.enemy)
                         .frame(width: barWidth)
                 }
+                fighterName(.enemy)
+                    .frame(width: barWidth, alignment: .leading)
                 focusAndSeals(.enemy)
                     .frame(width: barWidth)
                 duelRoundRibbons
@@ -483,9 +485,12 @@ struct DiceBattleView: View {
             VStack(alignment: .leading, spacing: 0) {
                 sideHPBar(.player)
                     .frame(width: barWidth)
+                fighterName(.player)
+                    .frame(width: barWidth, alignment: .leading)
+                    .padding(.top, LayoutConstants.spaceXS)
                 focusAndSeals(.player)
                     .frame(width: barWidth)
-                    .padding(.top, LayoutConstants.spaceSM)
+                    .padding(.top, LayoutConstants.spaceXS)
                 Text(vm.hint)
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -530,6 +535,7 @@ struct DiceBattleView: View {
             popups: vm.damagePopups.filter { $0.onDefender != player },
             tileSizeOverride: edge,
             nameInside: true,
+            nameAside: true,
             arched: true,
             tileAspect: Self.portraitAspect,
             showsHPBar: false,
@@ -547,6 +553,29 @@ struct DiceBattleView: View {
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { vm.portraitFrames[side] = $0 }
         .zIndex(1)
+    }
+
+    /// The fighter's name and class under their HP bar (the portrait keeps
+    /// only the level, on a stud, so the face shows whole).
+    private func fighterName(_ side: DuelSide) -> some View {
+        let player = side == .player
+        let profile = player ? vm.attackerProfile : vm.defenderProfile
+        let subtitle = (player ? nil : boss).map { _ in "Boss" } ?? profile?.characterClass.displayName
+        return HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
+            Text(profile?.name ?? "…")
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(player ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textDanger)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if let subtitle {
+                Text(subtitle)
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.leading, (player ? ForgedHPBarStyle.hero : .foe).art.window.leading - LayoutConstants.spaceXS)
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
     }
 
     /// HP beside a duel portrait: your forged bar (the heart) or theirs (the
