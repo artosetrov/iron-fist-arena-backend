@@ -200,6 +200,8 @@ struct UnifiedHeroWidget: View {
         } action: { frame in
             if context == .hub { appState.heroMedallionFrame = frame }
         }
+        // The guided tutorial lights the hub's medallion (and starts there).
+        .guideAnchor(context == .hub ? GuideAnchorID.hubHero : nil)
         .overlay(alignment: .bottom) {
             levelShield
                 .offset(y: LayoutConstants.medallionShieldOverhang)

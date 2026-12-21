@@ -329,6 +329,14 @@ The forged tree (2026-12-18, Art's "Talent tree" canvas) in `Views/Hero/Talents/
 - **Respec**: free once a week — `/passives/character` sends `free_respec_available` / `next_free_respec_at`; a free respec answers `gemsRemaining: 0`, so only the paid path updates gems.
 - **Art**: `python3 scripts/talent_tree_assets.py <masters>` cuts frames, banners and the backdrop (prompts and job ids: `docs/08_prompts/TALENT_TREE_PROMPTS.md`); glows, veins and the forge flash are code.
 
+### Guided tutorial (за ручку)
+`GuideManager` + `GuideOverlayView` (`Tutorial/`, 2026-12-21, Art's canvas "Hexbound — Туториал за ручку"). Chapter I walks a new hero (no fights yet) hub → Arena → round 1 of the dice duel → shop. The overlay is a root layer (`HexboundApp`, over the ribbon, under the blocking overlays) and hides itself while a ceremony, a loader or the gate arrival is up.
+- **Anchors**: mark what a step lights with `.guideAnchor(GuideAnchorID.x)` (reports its global frame). Ids live in `GuideAnchorID`; a new step adds its anchor there. Put anchors on laid-out frames (padding, not `offset`), and outside `drawingGroup()` (the hub map's arena mark sits in an overlay over the flattened map).
+- **Steps** (`GuideScript.chapterOne`): screen anchor (must be up), optional hole anchor, optional painted scene, speaker (`NPCSpeaker`), `.hard` (touches pass through the hole only, even-odd hit shape) or `.soft` (dims, blocks nothing, SKIP TIPS), and how it moves on: `.tap`, `.appears(anchor)`, `.event(GuideEvent)` fired by the game (`GuideManager.shared.fire(.rerolled)`). Duel lines read `GuideBattleContext` from `DiceBattleViewModel.guideContext` (the server's preview), so they always match the roll; the reroll lesson skips itself when your guard already holds.
+- **Progress** per hero in UserDefaults (`guide.chapter1.*`); a killed app resumes at "go to the Arena" inside the fight, at the shop after it. A hole that never shows is skipped after 3 s. Analytics: `onboarding_step` with `action` shown / done / skip / anchor_missing.
+- While it runs the old tooltips (`TutorialManager.tryShow`) stay quiet and the Gate of Trials doesn't auto-open before the first seal.
+- Art: `Assets.xcassets/Guide` via `scripts/guide_assets.py`; prompts and jobs `docs/08_prompts/GUIDE_KIT_PROMPTS.md`.
+
 ### NPC Guide Widget
 `NPCGuideWidget` (`Views/Components/NPCGuideWidget.swift`) is the one NPC speech widget for every screen: shop merchant, arena coach, hub onboarding, contextual hints, tutorial tooltips (`TutorialTooltipView` wraps it), Fortune's wheel mode. `MerchantStripView` is legacy and unused.
 - **Frame**: `NPCForgedFrame` / `.npcForgedFrame(...)` (2026-12-17, Art's pick A of the NPC frame canvas): iron plate, chest-corner caps with rivets, gold hairline inside the rim, the speaker's name on a forged nameplate across the top edge with a gem in `NPCSpeaker.accent`, an iron close stud, step rivets on the bottom edge (`NPCFrameSteps`). It pads its own content.

@@ -509,6 +509,8 @@
 		D38BBCAA8FD2BB0E5C7C13EF /* seal_stamp.caf in Resources */ = {isa = PBXBuildFile; fileRef = 904DC67AA32D06A067C8D60D /* seal_stamp.caf */; };
 		D4E5F6A70819BAC1D2E3F4A5 /* TutorialManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F6A70819BAC1D2E3F4A6 /* TutorialManager.swift */; };
 		D4E5F6A70819BAC1D2E3F4A7 /* TutorialTooltipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F6A70819BAC1D2E3F4A8 /* TutorialTooltipView.swift */; };
+		7C0CB8244C4F165DC21823B7 /* GuideOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87ED6D356573F8512CD4230 /* GuideOverlayView.swift */; };
+		D937315160EE56DD09107C1C /* GuideManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C83A9FB23316006293C2319 /* GuideManager.swift */; };
 		D5FCCD5B068D7267F747AA45 /* chest_open_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3A8B754E0EA032863283E957 /* chest_open_2.caf */; };
 		D788C260A8580D588409DD3A /* DailyQuestsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 903A21125F97518656FFCDB6 /* DailyQuestsDetailView.swift */; };
 		D8911F262CCE44C45338CEF1 /* SessionSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200396381DBAD59E7A4E025A /* SessionSummaryView.swift */; };
@@ -1128,6 +1130,8 @@
 		D4B954EEABC37CF12297EF9F /* amb_forge_fire.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_forge_fire.caf; sourceTree = "<group>"; };
 		D4E5F6A70819BAC1D2E3F4A6 /* TutorialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialManager.swift; sourceTree = "<group>"; };
 		D4E5F6A70819BAC1D2E3F4A8 /* TutorialTooltipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialTooltipView.swift; sourceTree = "<group>"; };
+		B87ED6D356573F8512CD4230 /* GuideOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideOverlayView.swift; sourceTree = "<group>"; };
+		2C83A9FB23316006293C2319 /* GuideManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideManager.swift; sourceTree = "<group>"; };
 		D6E64D0FCA19E4DC795606E0 /* dungeon_boss_appear_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_boss_appear_3.caf; sourceTree = "<group>"; };
 		D7B837363250403614BE1A4F /* TavernDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TavernDetailView.swift; sourceTree = "<group>"; };
 		A1CEB729334DA5EAC0A8ED31 /* TavernSceneLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TavernSceneLife.swift; sourceTree = "<group>"; };
@@ -2177,6 +2181,8 @@
 			children = (
 				D4E5F6A70819BAC1D2E3F4A6 /* TutorialManager.swift */,
 				D4E5F6A70819BAC1D2E3F4A8 /* TutorialTooltipView.swift */,
+				B87ED6D356573F8512CD4230 /* GuideOverlayView.swift */,
+				2C83A9FB23316006293C2319 /* GuideManager.swift */,
 			);
 			path = Tutorial;
 			sourceTree = "<group>";
@@ -2908,6 +2914,8 @@
 				B2C3D4E5F60718A9B0C1D2E3 /* OfflineBannerView.swift in Sources */,
 				D4E5F6A70819BAC1D2E3F4A5 /* TutorialManager.swift in Sources */,
 				D4E5F6A70819BAC1D2E3F4A7 /* TutorialTooltipView.swift in Sources */,
+				7C0CB8244C4F165DC21823B7 /* GuideOverlayView.swift in Sources */,
+				D937315160EE56DD09107C1C /* GuideManager.swift in Sources */,
 				5C07895F3A98E7280ED2A2C1 /* OnboardingDetailView.swift in Sources */,
 				DD2DEF0EB0141680A07D72D3 /* OnboardingViewModel.swift in Sources */,
 				517BAE0300AC0F8E88D17AE9 /* Opponent.swift in Sources */,

@@ -564,6 +564,7 @@ struct ArenaDetailView: View {
             .buttonStyle(.fight)
             .disabled(opponent == nil || vm.fightingOpponentId != nil || !vm.canFight)
             .accessibilityLabel(opponent.map { "Fight \($0.characterName)" } ?? "Fight")
+            .guideAnchor(GuideAnchorID.arenaFight)
         }
     }
 

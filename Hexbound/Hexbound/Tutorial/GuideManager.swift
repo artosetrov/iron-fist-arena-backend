@@ -1,0 +1,412 @@
+import SwiftUI
+
+// MARK: - Guided tutorial ("за ручку", 2026-12-21)
+//
+// Chapter I walks a new hero through the real screens: the screen goes dark
+// under a smoke veil, only the thing to tap stays lit inside four forged
+// brackets, a gauntlet presses on it (or an arrow points at it) and the owner
+// of the place says what to do. Canvas: "Hexbound — Туториал за ручку"
+// (https://claude.ai/artifact/NC8cy8pjGU7QXinabk71bD); art and jobs in
+// `docs/08_prompts/GUIDE_KIT_PROMPTS.md`.
+//
+// How it works:
+// - Screens mark what can be lit with `.guideAnchor("id")`; the anchor reports
+//   its global frame here.
+// - A step shows only while its screen anchor is on screen and no ceremony
+//   is up, so the guide never draws over a modal or the wrong screen.
+// - Hard steps (the first fight) let touches through the lit hole only.
+//   Soft steps (the shop) dim the screen but block nothing, with SKIP TIPS.
+// - A step moves on by a tap, by an anchor appearing (the next screen is up),
+//   or by an event the game fires (`GuideManager.shared.fire(.rerolled)`).
+// - Progress is saved per hero; a killed app resumes at the step that opens
+//   the current part (the Arena for the fight, the shop for the shop).
+
+enum GuideEvent: String {
+    case diceLanded
+    case rerolled
+    case fightPressed
+    case battleEnded
+    case itemBought
+}
+
+enum GuideMode: Equatable {
+    /// Only the lit hole takes touches.
+    case hard
+    /// Dimmed but nothing blocked; SKIP TIPS ends the soft part.
+    case soft
+}
+
+/// What the duel says about round 1 — the lines read it so they always
+/// match the faces the server rolled.
+struct GuideBattleContext: Equatable {
+    var yourOut: String?
+    var yourDamage: Int = 0
+    var theirOut: String?
+    var theirDamage: Int = 0
+    var canReroll = false
+    var rerollCost = 2
+
+    /// Their blow lands on you.
+    var theyGetThrough: Bool {
+        guard let out = theirOut else { return false }
+        return out == "hit" || out == "pierce" || out == "crit"
+    }
+}
+
+struct GuideStep {
+    enum Advance: Equatable {
+        /// Tap anywhere (hard) or on the guide (soft).
+        case tap
+        /// This anchor showing up means the player got there.
+        case appears(String)
+        /// The game fires it.
+        case event(GuideEvent)
+    }
+
+    let id: String
+    var speaker: NPCSpeaker = .tavern
+    /// Must be on screen for the step to show.
+    var screen: String
+    /// Lit inside the brackets; nil = no hole.
+    var anchor: String?
+    /// Painted scene behind the speech (an introduction).
+    var scene: String?
+    var mode: GuideMode = .hard
+    var advance: Advance
+    /// Waits for its event without drawing anything.
+    var silent = false
+    var line: @MainActor (GuideBattleContext) -> String = { _ in "" }
+    var skip: @MainActor (GuideBattleContext) -> Bool = { _ in false }
+
+    /// The gauntlet presses on the hole (the player must tap it) — otherwise
+    /// the arrow points at it.
+    var presses: Bool {
+        switch advance {
+        case .tap: return false
+        case .appears, .event: return anchor != nil
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class GuideManager {
+    static let shared = GuideManager()
+
+    private(set) var frames: [String: CGRect] = [:]
+    private(set) var index: Int?
+    /// Bumped on a tap that missed the hole: the speech box shakes.
+    private(set) var missCount = 0
+    /// The duel's view of round 1, set by `DiceBattleViewModel`.
+    @ObservationIgnored var battleProvider: (@MainActor () -> GuideBattleContext?)?
+    @ObservationIgnored private var heroId: String?
+
+    let steps: [GuideStep] = GuideScript.chapterOne
+
+    private init() {}
+
+    var current: GuideStep? {
+        guard let i = index, steps.indices.contains(i) else { return nil }
+        return steps[i]
+    }
+
+    var isRunning: Bool { index != nil }
+
+    var battle: GuideBattleContext { battleProvider?() ?? GuideBattleContext() }
+
+    /// The step to draw now, if its screen (and its hole) are up.
+    var visibleStep: GuideStep? {
+        guard let step = current, !step.silent, frames[step.screen] != nil else { return nil }
+        if let anchor = step.anchor, frames[anchor] == nil { return nil }
+        return step
+    }
+
+    /// The hub map brings this building to the middle of the screen.
+    var hubFocus: String? { current?.anchor == GuideAnchorID.hubArena ? "arena" : nil }
+
+    // MARK: Anchors
+
+    func setFrame(_ id: String, _ rect: CGRect?) {
+        guard frames[id] != rect else { return }
+        frames[id] = rect
+        if rect != nil, case .appears(let wanted)? = current?.advance, wanted == id {
+            advance()
+        }
+    }
+
+    // MARK: Lifecycle
+
+    /// Entering the game with a hero: start chapter I for a new hero, or
+    /// resume one that was left half-way.
+    func begin(heroId: String, fights: Int) {
+        guard self.heroId != heroId || index == nil else { return }
+        self.heroId = heroId
+        index = nil
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: doneKey(heroId)) else { return }
+        let saved = defaults.object(forKey: stepKey(heroId)) as? Int
+        guard saved != nil || fights == 0 else { return }
+        index = resumeIndex(saved ?? 0, fights: fights)
+        enterStep()
+    }
+
+    /// Back to the title or another hero.
+    func suspend() {
+        index = nil
+        heroId = nil
+    }
+
+    func fire(_ event: GuideEvent) {
+        guard let step = current else { return }
+        if case .event(let wanted) = step.advance, wanted == event {
+            advance()
+            return
+        }
+        // The fight ended before the lesson did (AUTO, a fast KO): go on to the shop part.
+        if event == .battleEnded, let i = index, let wait = position(of: GuideScript.waitBattle), i < wait {
+            jump(to: wait + 1)
+        }
+        if event == .itemBought, let i = index, let shop = position(of: GuideScript.shopIntro), i >= shop {
+            finish(skipped: false)
+        }
+    }
+
+    /// A tap on the veil or in the hole of a tap step.
+    func tapped(inHole: Bool) {
+        guard let step = current else { return }
+        if step.advance == .tap {
+            advance()
+        } else if !inHole, step.mode == .hard {
+            missCount += 1
+            HapticManager.warning()
+        }
+    }
+
+    /// SKIP TIPS: the soft part is over.
+    func skipTips() {
+        AnalyticsService.shared.track(.onboardingStep, ["step": .string(current?.id ?? ""), "action": .string("skip")])
+        finish(skipped: true)
+    }
+
+    // MARK: Steps
+
+    private func advance() {
+        guard let i = index else { return }
+        if let step = current {
+            AnalyticsService.shared.track(.onboardingStep, ["step": .string(step.id), "action": .string("done")])
+        }
+        jump(to: i + 1)
+    }
+
+    private func jump(to next: Int) {
+        guard next < steps.count else {
+            finish(skipped: false)
+            return
+        }
+        index = next
+        enterStep()
+    }
+
+    /// Skips the steps that don't apply (no reroll lesson when your guard
+    /// already holds), then saves where the hero is.
+    private func enterStep() {
+        while let step = current, step.skip(battle), let i = index {
+            guard i + 1 < steps.count else {
+                finish(skipped: false)
+                return
+            }
+            index = i + 1
+        }
+        missCount = 0
+        guard let i = index, let heroId else { return }
+        UserDefaults.standard.set(i, forKey: stepKey(heroId))
+        if let step = current, !step.silent {
+            AnalyticsService.shared.track(.onboardingStep, ["step": .string(step.id), "action": .string("shown")])
+        }
+    }
+
+    /// The hole never showed (the screen changed under the step): move on
+    /// rather than leave the player stuck behind the veil.
+    func anchorMissing(stepId: String) {
+        guard current?.id == stepId, let step = current else { return }
+        if let anchor = step.anchor, frames[step.screen] != nil, frames[anchor] == nil {
+            AnalyticsService.shared.track(.onboardingStep, ["step": .string(stepId), "action": .string("anchor_missing")])
+            advance()
+        }
+    }
+
+    private func finish(skipped: Bool) {
+        if let heroId {
+            UserDefaults.standard.set(true, forKey: doneKey(heroId))
+            UserDefaults.standard.removeObject(forKey: stepKey(heroId))
+        }
+        AnalyticsService.shared.track(.onboardingStep, ["step": .string("chapter_1"), "action": .string(skipped ? "skipped" : "complete")])
+        index = nil
+    }
+
+    private func position(of id: String) -> Int? {
+        steps.firstIndex { $0.id == id }
+    }
+
+    /// A step inside the fight can't be resumed outside it: start again at
+    /// "go to the Arena". Past the fight, wait for the shop.
+    private func resumeIndex(_ saved: Int, fights: Int) -> Int {
+        let toArena = position(of: GuideScript.toArena) ?? 0
+        let wait = position(of: GuideScript.waitBattle) ?? toArena
+        if fights > 0 { return max(saved, wait + 1) }
+        if saved > toArena && saved <= wait { return toArena }
+        return min(saved, steps.count - 1)
+    }
+
+    private func stepKey(_ hero: String) -> String { "guide.chapter1.step.\(hero)" }
+    private func doneKey(_ hero: String) -> String { "guide.chapter1.done.\(hero)" }
+}
+
+// MARK: - Anchors
+
+enum GuideAnchorID {
+    static let hubHero = "hub.hero"
+    static let hubArena = "hub.arena"
+    static let arenaFight = "arena.fight"
+    static let battleTable = "battle.table"
+    static let battleTray = "battle.tray"
+    static let battleTheirDice = "battle.theirDice"
+    static let battleVerdicts = "battle.verdicts"
+    static let battleGuardDie = "battle.guardDie"
+    static let battleReroll = "battle.reroll"
+    static let battleFight = "battle.fight"
+    static let shopScreen = "shop.screen"
+    static let shopPick = "shop.pick"
+    static let shopBuy = "shop.buy"
+}
+
+extension View {
+    /// Reports this view's frame to the guide so a step can light it.
+    /// `nil` marks nothing.
+    func guideAnchor(_ id: String?) -> some View {
+        modifier(GuideAnchorModifier(id: id))
+    }
+}
+
+private struct GuideAnchorModifier: ViewModifier {
+    let id: String?
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { proxy in
+                proxy.frame(in: .global)
+            } action: { frame in
+                if let id { GuideManager.shared.setFrame(id, frame) }
+            }
+            .onDisappear {
+                if let id { GuideManager.shared.setFrame(id, nil) }
+            }
+    }
+}
+
+// MARK: - Chapter I «First Blood»
+
+enum GuideScript {
+    static let toArena = "hub.toArena"
+    static let waitBattle = "battle.wait"
+    static let shopIntro = "shop.intro"
+
+    static let chapterOne: [GuideStep] = [
+        GuideStep(
+            id: "hub.welcome", screen: GuideAnchorID.hubHero,
+            scene: "onboarding-tavern-keeper", advance: .tap,
+            line: { _ in "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die." }
+        ),
+        GuideStep(
+            id: "hub.hero", screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubHero, advance: .tap,
+            line: { _ in "That’s you. Win fights, fill the ring with XP, level up. Every level opens something new in the city." }
+        ),
+        GuideStep(
+            id: toArena, screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubArena,
+            advance: .appears(GuideAnchorID.arenaFight),
+            line: { _ in "The Arena. Every fight pays gold and XP. Go on — tap it." }
+        ),
+        GuideStep(
+            id: "arena.intro", speaker: .arena, screen: GuideAnchorID.arenaFight,
+            scene: "onboarding-arena-battle", advance: .tap,
+            line: { _ in "Fresh meat! Here you fight for gold, glory and a place on the board. Swipe to pick a rival." }
+        ),
+        GuideStep(
+            id: "arena.fight", speaker: .arena, screen: GuideAnchorID.arenaFight, anchor: GuideAnchorID.arenaFight,
+            advance: .appears(GuideAnchorID.battleTable),
+            line: { _ in "The first one’s free and weak. Tap FIGHT." }
+        ),
+        GuideStep(
+            id: "battle.throw", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleTray,
+            advance: .event(.diceLanded),
+            line: { _ in "Your dice. RED strikes, BLUE guards. Hold them, shake, and flick them up the table." }
+        ),
+        GuideStep(
+            id: "battle.theirDice", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleTheirDice,
+            advance: .tap,
+            line: { _ in "He threw too. His red die is where he strikes you, his blue one is where he guards." }
+        ),
+        GuideStep(
+            id: "battle.verdicts", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleVerdicts,
+            advance: .tap,
+            line: { ctx in verdictLine(ctx) }
+        ),
+        GuideStep(
+            id: "battle.guardDie", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleGuardDie,
+            advance: .appears(GuideAnchorID.battleReroll),
+            line: { _ in "Don’t take that. Tap your BLUE die — it can be thrown again." },
+            skip: { ctx in !ctx.theyGetThrough || !ctx.canReroll }
+        ),
+        GuideStep(
+            id: "battle.reroll", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleReroll,
+            advance: .event(.rerolled),
+            line: { ctx in "REROLL throws it again for \(ctx.rerollCost) Focus. Luck’s on your side today." },
+            skip: { ctx in !ctx.theyGetThrough || !ctx.canReroll }
+        ),
+        GuideStep(
+            id: "battle.fight", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleFight,
+            advance: .event(.fightPressed),
+            line: { _ in "Happy with it? FIGHT — both blows land, in that order." }
+        ),
+        GuideStep(
+            id: waitBattle, screen: GuideAnchorID.battleTable, advance: .event(.battleEnded), silent: true
+        ),
+        GuideStep(
+            id: shopIntro, speaker: .merchant, screen: GuideAnchorID.shopScreen,
+            scene: "onboarding-merchant-meet", mode: .soft, advance: .tap,
+            line: { _ in "A new face! Everything here makes you harder to kill. Let me show you what fits your purse." }
+        ),
+        GuideStep(
+            id: "shop.pick", speaker: .merchant, screen: GuideAnchorID.shopScreen, anchor: GuideAnchorID.shopPick,
+            mode: .soft, advance: .appears(GuideAnchorID.shopBuy),
+            line: { _ in "This one beats what you wear, and you can pay for it. Tap it." }
+        ),
+        GuideStep(
+            id: "shop.buy", speaker: .merchant, screen: GuideAnchorID.shopBuy, anchor: GuideAnchorID.shopBuy,
+            mode: .soft, advance: .event(.itemBought),
+            line: { _ in "Green numbers mean you get stronger. One tap buys it and puts it on." }
+        ),
+    ]
+
+    /// Round 1's two verdicts in words, from the server's preview.
+    @MainActor
+    static func verdictLine(_ ctx: GuideBattleContext) -> String {
+        let yours: String
+        switch ctx.yourOut {
+        case "crit": yours = "Your blow CRITS for \(ctx.yourDamage)"
+        case "hit", "pierce": yours = "Your blow lands for \(ctx.yourDamage)"
+        case "blocked": yours = "He blocks your blow"
+        case "miss": yours = "Your blow misses"
+        default: yours = "These plates say what happens"
+        }
+        let theirs: String
+        switch ctx.theirOut {
+        case "blocked": theirs = "you block his — same spot as your blue die."
+        case "miss": theirs = "his misses."
+        case "crit": theirs = "his CRITS you for \(ctx.theirDamage)."
+        case "hit", "pierce": theirs = "his gets through for \(ctx.theirDamage)."
+        default: theirs = "before anyone swings."
+        }
+        return "\(yours), \(theirs)"
+    }
+}

@@ -1,0 +1,420 @@
+import SwiftUI
+
+// MARK: - Guide overlay (root, over every screen)
+//
+// The smoke veil with a hole cut where the step's anchor is, the forged
+// brackets round the hole, the gauntlet that presses on it (or the arrow
+// that points at it), and the speech box with the speaker's face in its
+// chained socket and the name on the gold tab. Pieces: `Assets.xcassets/Guide`
+// (`scripts/guide_assets.py`). Every moving piece reads one clock; Reduce
+// Motion holds them still. Touches pass through the hole only — the hole is
+// cut out of the veil's hit shape too (even-odd), so the real button under it
+// takes the tap.
+
+struct GuideOverlayView: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let guide = GuideManager.shared
+        if let step = guide.visibleStep, isQuiet {
+            GeometryReader { geo in
+                let origin = geo.frame(in: .global).origin
+                let hole = step.anchor
+                    .flatMap { guide.frames[$0] }
+                    .map { $0.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: -GuideStage.holePad, dy: -GuideStage.holePad) }
+                GuideStage(
+                    step: step,
+                    line: step.line(guide.battle),
+                    hole: hole,
+                    size: geo.size,
+                    safeTop: geo.safeAreaInsets.top,
+                    safeBottom: geo.safeAreaInsets.bottom,
+                    missCount: guide.missCount,
+                    reduceMotion: reduceMotion
+                )
+            }
+            .ignoresSafeArea()
+            .transition(.opacity)
+            .task(id: step.id) {
+                // The hole never came: don't leave the player stuck behind the veil.
+                try? await Task.sleep(for: .seconds(3))
+                GuideManager.shared.anchorMissing(stepId: step.id)
+            }
+        }
+    }
+
+    /// No guide over a ceremony, a loader or the gate's arrival.
+    private var isQuiet: Bool {
+        !appState.isLoading
+            && appState.gateArrival == nil
+            && appState.activeModal == nil
+            && appState.claimRewardConfig == nil
+            && !appState.isBossRevealing
+            && appState.activeRankUp == nil
+    }
+}
+
+// MARK: - Stage
+
+private struct GuideStage: View {
+    static let holePad: CGFloat = 8
+
+    let step: GuideStep
+    let line: String
+    let hole: CGRect?
+    let size: CGSize
+    let safeTop: CGFloat
+    let safeBottom: CGFloat
+    let missCount: Int
+    let reduceMotion: Bool
+
+    private var hard: Bool { step.mode == .hard }
+    private var radius: CGFloat { LayoutConstants.radiusLG }
+
+    var body: some View {
+        TimelineView(.animation(paused: reduceMotion)) { context in
+            let t = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
+            ZStack(alignment: .topLeading) {
+                veil
+                if let scene = step.scene { sceneArt(scene) }
+                if let hole {
+                    GuideHalo(hole: hole, radius: radius, t: t)
+                    GuideBrackets(hole: hole, t: t)
+                    if step.advance == .tap {
+                        // A tap step: the lit thing is shown, not used.
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .frame(width: hole.width, height: hole.height)
+                            .offset(x: hole.minX, y: hole.minY)
+                            .onTapGesture { GuideManager.shared.tapped(inHole: true) }
+                    }
+                    if step.presses {
+                        GuidePress(hole: hole, t: t)
+                    } else {
+                        GuidePointer(hole: hole, t: t, safeTop: safeTop)
+                    }
+                }
+                speech
+                if !hard { skipButton }
+            }
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    // MARK: Veil
+
+    @ViewBuilder
+    private var veil: some View {
+        let shape = GuideHoleShape(hole: hole ?? .zero, radius: radius)
+        let art = Image("guide-veil")
+            .resizable()
+            .scaledToFill()
+            .frame(width: size.width, height: size.height)
+            .clipped()
+            .opacity(hard ? 0.9 : 0.74)
+            .mask(shape.fill(style: FillStyle(eoFill: true)))
+            .animation(.easeInOut(duration: MotionConstants.normal), value: hole)
+        if hard {
+            art
+                .contentShape(shape, eoFill: true)
+                .onTapGesture { GuideManager.shared.tapped(inHole: false) }
+        } else {
+            // Soft: dims, blocks nothing.
+            art.allowsHitTesting(false)
+        }
+    }
+
+    private func sceneArt(_ name: String) -> some View {
+        let height = size.height * 0.62
+        return Image(name)
+            .resizable()
+            .scaledToFill()
+            .frame(width: size.width, height: height)
+            .clipped()
+            .overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
+                        .init(color: .clear, location: 0.22),
+                        .init(color: .clear, location: 0.62),
+                        .init(color: DarkFantasyTheme.bgAbyss, location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    // MARK: Speech
+
+    /// Opposite the hole: under it when it sits high, over it when low.
+    private var speechTop: CGFloat {
+        if step.scene != nil { return size.height * 0.62 - 24 }
+        guard let hole else { return size.height - safeBottom - GuideSpeechBox.height - 24 }
+        if hole.midY > size.height * 0.5 {
+            return max(safeTop + 24, hole.minY - GuideSpeechBox.height - 96)
+        }
+        return min(hole.maxY + 104, size.height - safeBottom - GuideSpeechBox.height - 16)
+    }
+
+    private var speech: some View {
+        GuideSpeechBox(
+            speaker: step.speaker,
+            line: line,
+            hint: hint,
+            missCount: missCount,
+            onTap: { GuideManager.shared.tapped(inHole: false) }
+        )
+        .frame(width: min(size.width - 2 * LayoutConstants.spaceSM, 420))
+        .position(x: size.width / 2, y: speechTop + GuideSpeechBox.height / 2)
+        .animation(.easeInOut(duration: MotionConstants.normal), value: speechTop)
+    }
+
+    private var hint: String {
+        switch step.advance {
+        case .tap: return "TAP TO GO ON"
+        case .appears, .event: return hole == nil ? "" : "TAP WHERE THE HAND POINTS"
+        }
+    }
+
+    private var skipButton: some View {
+        Button("SKIP TIPS") { GuideManager.shared.skipTips() }
+            .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
+            .position(x: size.width - 80, y: safeTop + 28)
+    }
+}
+
+// MARK: - Hole shape (even-odd: the screen minus the lit rect)
+
+struct GuideHoleShape: Shape {
+    var hole: CGRect
+    var radius: CGFloat
+
+    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
+        get { .init(.init(hole.origin.x, hole.origin.y), .init(hole.size.width, hole.size.height)) }
+        set {
+            hole = CGRect(x: newValue.first.first, y: newValue.first.second,
+                          width: newValue.second.first, height: newValue.second.second)
+        }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        if hole.width > 0, hole.height > 0 {
+            path.addRoundedRect(in: hole, cornerSize: CGSize(width: radius, height: radius))
+        }
+        return path
+    }
+}
+
+// MARK: - Pieces
+
+/// Gold light round the hole, breathing.
+private struct GuideHalo: View {
+    let hole: CGRect
+    let radius: CGFloat
+    let t: Double
+
+    var body: some View {
+        let breath = CGFloat(0.5 + 0.5 * sin(t * 2 * .pi / 1.4))
+        RoundedRectangle(cornerRadius: radius)
+            .stroke(DarkFantasyTheme.goldBright.opacity(Double(0.55 + 0.35 * breath)), lineWidth: 2)
+            .shadow(color: DarkFantasyTheme.gold.opacity(Double(0.35 + 0.35 * breath)), radius: 10 + 8 * breath)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 2)
+            .frame(width: hole.width, height: hole.height)
+            .offset(x: hole.minX, y: hole.minY)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Four forged brackets that pinch in and out round the hole.
+private struct GuideBrackets: View {
+    let hole: CGRect
+    let t: Double
+
+    private static let size: CGFloat = 36
+    private static let overhang: CGFloat = 12
+
+    var body: some View {
+        let pinch = CGFloat(4 * (0.5 + 0.5 * sin(t * 2 * .pi / 1.4)))
+        let s = Self.size, o = Self.overhang
+        ZStack(alignment: .topLeading) {
+            corner("guide-corner-tl", x: hole.minX - o + pinch, y: hole.minY - o + pinch)
+            corner("guide-corner-tr", x: hole.maxX - s + o - pinch, y: hole.minY - o + pinch)
+            corner("guide-corner-bl", x: hole.minX - o + pinch, y: hole.maxY - s + o - pinch)
+            corner("guide-corner-br", x: hole.maxX - s + o - pinch, y: hole.maxY - s + o - pinch)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func corner(_ name: String, x: CGFloat, y: CGFloat) -> some View {
+        Image(name)
+            .resizable()
+            .frame(width: Self.size, height: Self.size)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 3, y: 2)
+            .offset(x: x, y: y)
+    }
+}
+
+/// The gauntlet pressing on the hole, and the ring that spreads where it presses.
+private struct GuidePress: View {
+    let hole: CGRect
+    let t: Double
+
+    private static let width: CGFloat = 50
+    private static let height: CGFloat = 105
+    /// Fingertip, as a fraction of the sprite's width (the finger is off-centre).
+    private static let tipX: CGFloat = 0.59
+
+    var body: some View {
+        let cycle = CGFloat((t / 1.4).truncatingRemainder(dividingBy: 1))
+        // Down, hold, up: the press is the middle of the cycle.
+        let lift: CGFloat = 18 * (1 - max(0, sin(cycle * .pi)))
+        let tip = CGPoint(x: hole.midX, y: hole.minY + hole.height * 0.82)
+        // The ring opens right after the finger touches.
+        let ring: CGFloat = max(0, (cycle - 0.5) / 0.5)
+        let ringSize: CGFloat = 24 + 56 * ring
+        ZStack(alignment: .topLeading) {
+            Image("guide-ring")
+                .resizable()
+                .frame(width: ringSize, height: ringSize)
+                .opacity(ring > 0 ? Double(1 - ring) : 0)
+                .offset(x: tip.x - ringSize / 2, y: tip.y - ringSize / 2)
+            Image("guide-gauntlet")
+                .resizable()
+                .frame(width: Self.width, height: Self.height)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 6, y: 5)
+                .offset(x: tip.x - Self.width * Self.tipX, y: tip.y - Self.height - lift)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The forged arrow over the hole (under it, turned, when the hole sits high).
+private struct GuidePointer: View {
+    let hole: CGRect
+    let t: Double
+    let safeTop: CGFloat
+
+    private static let width: CGFloat = 40
+    private static let height: CGFloat = 71
+
+    var body: some View {
+        let bob = CGFloat(8 * (0.5 + 0.5 * sin(t * 2 * .pi)))
+        let below = hole.minY - Self.height - 16 < safeTop + 8
+        let y = below ? hole.maxY + 12 + bob : hole.minY - Self.height - 10 - bob
+        Image("guide-arrow")
+            .resizable()
+            .frame(width: Self.width, height: Self.height)
+            .rotationEffect(.degrees(below ? 180 : 0))
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 5, y: 4)
+            .offset(x: hole.midX - Self.width / 2, y: y)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Speech box
+
+private struct GuideSpeechBox: View {
+    static let height: CGFloat = 148
+
+    let speaker: NPCSpeaker
+    let line: String
+    let hint: String
+    let missCount: Int
+    let onTap: () -> Void
+
+    @State private var shake: CGFloat = 0
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                Text(line)
+                    .font(DarkFantasyTheme.guideLine)
+                    .foregroundStyle(DarkFantasyTheme.npcSpeechText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .minimumScaleFactor(0.85)
+                Spacer(minLength: 0)
+                if !hint.isEmpty {
+                    Text(hint)
+                        .font(DarkFantasyTheme.guideHint)
+                        .tracking(1.5)
+                        .foregroundStyle(DarkFantasyTheme.gold)
+                }
+            }
+            .padding(.leading, 74)
+            .padding(.trailing, LayoutConstants.spaceMD)
+            .padding(.top, 30)
+            .padding(.bottom, LayoutConstants.spaceMD)
+            .frame(maxWidth: .infinity, minHeight: Self.height - 12, maxHeight: Self.height - 12, alignment: .topLeading)
+            .background(
+                Image("guide-panel")
+                    .resizable(capInsets: EdgeInsets(top: 22, leading: 22, bottom: 22, trailing: 22), resizingMode: .stretch)
+            )
+            .padding(.leading, 34)
+            .padding(.top, 12)
+
+            // The speaker's face in the chained socket.
+            ZStack(alignment: .top) {
+                Image(speaker.face)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 58, height: 58)
+                    .clipShape(Circle())
+                    .background(Circle().fill(DarkFantasyTheme.bgAbyss))
+                    .padding(.top, 13)
+                Image("guide-socket")
+                    .resizable()
+                    .frame(width: 84, height: 124)
+            }
+            .frame(width: 84, height: 124, alignment: .top)
+            .offset(y: -2)
+            .accessibilityHidden(true)
+
+            Text(speakerName)
+                .font(DarkFantasyTheme.guideName)
+                .tracking(2)
+                .foregroundStyle(DarkFantasyTheme.textOnGold)
+                .frame(width: 150, height: 32)
+                .background(
+                    Image("guide-nametab")
+                        .resizable(capInsets: EdgeInsets(top: 0, leading: 30, bottom: 0, trailing: 30), resizingMode: .stretch)
+                )
+                .offset(x: 96, y: -2)
+                .accessibilityHidden(true)
+        }
+        .frame(height: Self.height, alignment: .topLeading)
+        .offset(x: shake)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onTap)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(speakerName): \(line)"))
+        .accessibilityHint(Text(hint))
+        .accessibilityAddTraits(.isButton)
+        .onChange(of: missCount) { _, _ in
+            withAnimation(.easeInOut(duration: 0.08).repeatCount(4, autoreverses: true)) { shake = 8 }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(340))
+                withAnimation(.easeOut(duration: 0.1)) { shake = 0 }
+            }
+        }
+    }
+
+    private var speakerName: String {
+        switch speaker {
+        case .tavern: return "GROTHMUND"
+        case .arena: return "ARENA MASTER"
+        case .merchant: return "MERCHANT"
+        case .mine: return "FOREMAN"
+        case .dungeon: return "DUNGEON KEEPER"
+        default: return speaker.rawValue.uppercased()
+        }
+    }
+}

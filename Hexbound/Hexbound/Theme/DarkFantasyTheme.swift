@@ -742,6 +742,10 @@ enum DarkFantasyTheme {
     static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
     /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
     static let ledgerScript = Font.custom("Georgia-Italic", size: 21)
+    /// Guided tutorial (2026-12-21): what the guide says, the hint under it, the name on the gold tab.
+    static let guideLine = Font.custom("Georgia-Italic", size: 18)
+    static let guideHint = Font.custom("Oswald-Regular", size: 16)
+    static let guideName = Font.custom("Oswald-Regular", size: 16)
     static let bossNameHero = Font.custom("Oswald-Regular", size: 52)       // Boss name on the pre-fight intro
     static let bossBackdropTitle = Font.custom("Oswald-Regular", size: 120) // Faded giant name behind a boss (decorative)
     static let combatCallout = Font.custom("Oswald-Regular", size: 48)      // DODGE / MISS combat callouts
