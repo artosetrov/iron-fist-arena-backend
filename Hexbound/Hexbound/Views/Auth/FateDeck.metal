@@ -2,8 +2,8 @@
 #include <SwiftUI/SwiftUI_Metal.h>
 using namespace metal;
 
-/// The Deck of Fate (`FateDeckScene`): the dragon's breath and the cards that
-/// burn. Everything runs on one noise, so breath and embers read as one fire.
+/// The Deck of Fate (`FateDeckScene`): the dragon's breath, the cards that burn
+/// and the mist over the city. One noise under all three.
 
 static float fateHash(float2 p) {
     p = fract(p * float2(123.34, 456.21));
@@ -113,4 +113,32 @@ static float3 fateFire(float heat) {
     c = c + ember;
     float a = max(alpha * (1.0 - gone), rim * alpha);
     return half4(half3(saturate(c)), half(saturate(a)));
+}
+
+/// A band of mist, drawn on an opaque rectangle. `centre` is the height (in the
+/// band's points) the dragon blows it away from, `gust` 0…1 how hard, `fire`
+/// 0…1 how much of his breath it catches, `foot` 1 when the band has to melt
+/// away at the bottom too.
+[[ stitchable ]] half4 fateMist(float2 position, half4 color, float2 size, float centre, float gust, float fire, float density, float foot, float time) {
+    float2 p = float2(position.x / size.x, position.y / size.x);
+    // The dragon's landing and his wings blow the mist off the middle.
+    float2 from = p - float2(0.5, centre / size.x);
+    float dist = length(from);
+    float2 push = from * (gust * 0.42 / (dist + 0.22));
+    float2 q = p - push;
+    float2 drift = float2(time * 0.045, time * -0.016);
+    float2 curl = float2(fateFbm(q * 3.2 + drift * 2.0), fateFbm(q * 3.2 + float2(5.2, 1.3) - drift * 1.4));
+    float n = fateFbm(q * float2(3.0, 6.0) + (curl - 0.5) * 1.7 + drift * 3.0);
+    // Billows: thick folds with a lit upper edge.
+    float m = fateFbm(q * float2(3.0, 6.0) + (curl - 0.5) * 1.7 + drift * 3.0 + float2(-0.05, 0.10));
+    float billow = smoothstep(0.24, 0.66, n);
+    float edge = clamp((n - m) * 5.0, 0.0, 1.0);
+    // Thin at the top of the band, thick below, gone at its foot if asked.
+    float yy = position.y / size.y;
+    float band = smoothstep(0.0, 0.42, yy) * (1.0 - foot * smoothstep(0.62, 1.0, yy));
+    float a = billow * band * density * (1.0 - 0.75 * gust * smoothstep(0.75, 0.0, dist));
+    float3 cool = mix(float3(0.22, 0.18, 0.33), float3(0.66, 0.58, 0.86), 0.25 + 0.75 * edge);
+    float3 hot = mix(float3(0.36, 0.12, 0.05), float3(1.00, 0.55, 0.20), 0.2 + 0.8 * edge);
+    float3 rgb = mix(cool, hot, fire * clamp(1.15 - dist * 1.3, 0.0, 1.0)) * a;
+    return half4(half3(saturate(rgb)), half(saturate(a)));
 }

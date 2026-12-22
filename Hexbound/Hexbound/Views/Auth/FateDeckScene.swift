@@ -9,6 +9,10 @@ import SwiftUI
 /// them: not you. Then it breathes on the middle card; the back burns away and
 /// the new hero is under it. The dragon leaves, the card comes to the player.
 ///
+/// He rises behind Hexbound itself: far spires, near roofs, mist rolling between
+/// them, crows he scares off when he lands (Art, 2026-12-22: "под драконом
+/// пустота").
+///
 /// Every frame is a pure function of `t`, like `GateArrivalOverlay`. World units
 /// and the camera are the prototype's; `Camera` turns them into points.
 struct FateDeckScene: View {
@@ -32,7 +36,10 @@ struct FateDeckScene: View {
 
         ZStack {
             backLight(cam: cam, dragon: dragon)
+            crows(cam: cam, near: false)
             if t < 12.2 { dragonLayer(cam: cam, dragon: dragon) }
+            city(cam: cam)
+            crows(cam: cam, near: true)
 
             ForEach(FateDeck.order, id: \.self) { i in
                 cardLayer(i, cam: cam, dragon: dragon)
@@ -70,13 +77,136 @@ struct FateDeckScene: View {
             .frame(width: size.width * 1.6, height: size.width * 1.6)
             .position(c)
             EllipticalGradient(
-                colors: [DarkFantasyTheme.gateEmber.opacity(0.2 + 0.45 * fire), .clear],
+                colors: [DarkFantasyTheme.gateEmber.opacity(0.45 * fire), .clear],
                 center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5
             )
             .frame(width: size.width * 1.7, height: size.height * 0.34)
             .position(floor)
         }
         .blendMode(.plusLighter)
+    }
+
+    // MARK: City
+
+    /// Lamp-lit windows of the near roofs (fractions of the painting) and how
+    /// big their light is.
+    private static let windows: [(x: CGFloat, y: CGFloat, r: CGFloat)] = [
+        (0.753, 0.849, 34), (0.428, 0.874, 34), (0.579, 0.887, 24), (0.556, 0.720, 22),
+        (0.458, 0.693, 18), (0.626, 0.565, 15), (0.518, 0.695, 15),
+    ]
+
+    /// Far spires, near roofs and three bands of mist, each at its own depth:
+    /// the camera's push and shake move the near ones more.
+    private func city(cam: Camera) -> some View {
+        let push = CGFloat(FateDeck.easeOut(ramp(0, 8)))
+        let fire = FateDeck.firelight(t) * (0.88 + 0.12 * sin(idle * 21))
+        let landing = ramp(2.25, 2.45) * (1 - ramp(2.6, 5.0))
+        let wings = ramp(9.7, 10.1) * (1 - ramp(10.6, 12.6))
+        let gust = max(landing, wings)
+        // The finale's words lie over the roofs: the city sinks into the night.
+        let dusk = ramp(11.2, 12.6)
+
+        let nearW = size.width * (1.25 + 0.06 * push)
+        let nearH = nearW * 1176 / 1400
+        let midW = size.width * (1.5 + 0.03 * push)
+        let midH = midW * 980 / 1860
+        let midBottom = size.height - 62 + 8 * push
+
+        return ZStack {
+            mist(height: size.height * 0.52, bottom: size.height, centre: 0.25, gust: gust, fire: fire * 0.8,
+                 density: 0.85, clock: idle * 0.8 + 20)
+            Image(decorative: "fate-city-mid")
+                .resizable()
+                .interpolation(.high)
+                .frame(width: midW, height: midH)
+                .brightness(-0.08 + 0.12 * fire)
+                .position(x: size.width / 2 - cam.shake.width * 0.3, y: midBottom - midH / 2)
+            mist(height: size.height * 0.40, bottom: size.height, centre: 0.1, gust: gust, fire: fire,
+                 density: 0.9, clock: idle)
+            Image(decorative: "fate-city-near")
+                .resizable()
+                .interpolation(.high)
+                .frame(width: nearW, height: nearH)
+                .brightness(-0.03 + 0.10 * fire)
+                .overlay {
+                    // His fire on the tiles, brightest under the cards.
+                    RadialGradient(
+                        colors: [DarkFantasyTheme.gateEmber.opacity(0.85 * fire), .clear],
+                        center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: nearW * 0.55
+                    )
+                    .blendMode(.plusLighter)
+                    .mask {
+                        Image(decorative: "fate-city-near").resizable().frame(width: nearW, height: nearH)
+                    }
+                }
+                .overlay { Canvas { ctx, box in drawWindows(&ctx, size: box) }.blendMode(.plusLighter) }
+                .position(x: size.width / 2 + cam.shake.width * 0.5,
+                          y: size.height + 10 * push - nearH / 2 + abs(cam.shake.height) * 0.5)
+            mist(height: size.height * 0.30, bottom: size.height + 6, centre: -0.2, gust: gust * 0.7, fire: fire * 0.7,
+                 density: 0.5, clock: idle * 1.35 + 60)
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0.42),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.82 * dusk), location: 0.72),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.35 + 0.6 * dusk), location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    /// `centre` is where the gust starts, as a fraction of the band's height.
+    private func mist(height: CGFloat, bottom: CGFloat, centre: CGFloat, gust: Double, fire: Double,
+                      density: Double, clock: Double) -> some View {
+        let band = CGSize(width: size.width, height: height)
+        return Rectangle()
+            .fill(DarkFantasyTheme.bgAbyss)
+            .frame(width: band.width, height: band.height)
+            .colorEffect(ShaderLibrary.fateMist(
+                .float2(band), .float(height * centre), .float(gust), .float(fire), .float(density), .float(0), .float(clock)
+            ))
+            .position(x: size.width / 2, y: bottom - height / 2)
+    }
+
+    private func drawWindows(_ ctx: inout GraphicsContext, size box: CGSize) {
+        for (i, w) in Self.windows.enumerated() {
+            let seed = Double(i) * 2.7
+            let light: Double = 0.72 + 0.08 * sin(idle * 6.1 + seed) + 0.05 * sin(idle * 11.3 + seed * 1.9)
+            let c = CGPoint(x: w.x * box.width, y: w.y * box.height)
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - w.r, y: c.y - w.r, width: w.r * 2, height: w.r * 2)),
+                     with: .radialGradient(
+                        Gradient(colors: [DarkFantasyTheme.gateEmber.opacity(light), DarkFantasyTheme.gateEmber.opacity(0)]),
+                        center: c, startRadius: 0, endRadius: w.r))
+        }
+    }
+
+    /// Crows circling the spires; his landing throws them out to the sides.
+    private func crows(cam: Camera, near: Bool) -> some View {
+        ForEach(0..<9, id: \.self) { i in
+            if i.isMultiple(of: 3) == near {
+                let h1 = GateRift.hash(i, 41), h2 = GateRift.hash(i, 42), h3 = GateRift.hash(i, 43)
+                let side: Double = i.isMultiple(of: 2) ? 1 : -1
+                let scare = FateDeck.easeOut(ramp(2.0 + h1 * 0.4, 4.4 + h1))
+                let angle: Double = side * idle * (0.5 + 0.25 * h2) + h3 * 6.28
+                let reach: Double = 1.3 + h1 * 0.9 + scare * 1.2
+                let x = size.width * CGFloat(0.5 + 0.34 * reach * cos(angle))
+                let up: Double = 0.60 - 0.10 * h2 - scare * (0.22 + 0.16 * h3) + 0.05 * sin(angle)
+                let beat = Int(idle * (7 + 3 * h2 + 4 * (scare < 1 ? scare : 0)) + h1 * 4) % 4 + 1
+                let box: CGFloat = near ? 46 : 28 + 10 * CGFloat(h2)
+                // The painting flies right; turned round on the way back.
+                let goingRight = -sin(angle) * side > 0
+                Image(decorative: "arrival-crow-\(beat)")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: box, height: box)
+                    .scaleEffect(x: goingRight ? 1 : -1, y: 1)
+                    // Moonlit: black on the night they were lost.
+                    .brightness(0.16)
+                    .position(x: x, y: size.height * CGFloat(up))
+                    .opacity(1 - ramp(11.2, 12.2))
+            }
+        }
     }
 
     // MARK: Dragon
