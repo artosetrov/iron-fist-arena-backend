@@ -1343,7 +1343,7 @@ struct GateArrival: Equatable {
 ///  1.42–2.02  the card spins out of the light: −540° → 0°, ×0.08 → ×1.1
 ///  2.02  it lands — settles ×1.1 → ×0.97 → ×1 (the slam pattern), ring,
 ///        dust, sparks, a kick
-///  ≥3.5  once the hub is mounted: a 0.6 s flight into the medallion, the
+///  ≥2.9  once the hub is mounted: a 0.6 s flight into the medallion, the
 ///        veil lifts over its first 0.5 s, a ring flashes on arrival
 struct GateArrivalOverlay: View {
     let arrival: GateArrival
@@ -1355,7 +1355,7 @@ struct GateArrivalOverlay: View {
         static let veil = 1.32
         static let emerge = 1.42
         static let land = 2.02
-        static let hold = 3.5
+        static let hold = 2.9
         static let flight = 0.6
         static let lift = 0.5
         static let linger = 0.35
@@ -1483,7 +1483,7 @@ struct GateArrivalOverlay: View {
     @ViewBuilder
     private func landingFX(t: Double, at landing: CGPoint, card: CGSize) -> some View {
         if t >= 0 && t < 0.8 {
-            let foot = CGPoint(x: landing.x, y: landing.y + card.height * 0.47)
+            let foot = CGPoint(x: landing.x, y: landing.y + card.height * 0.42)
             let ring = GateRift.clamp01(t / 0.5)
             let dust = GateRift.clamp01(t / 0.7)
             let spark = GateRift.clamp01(t / 0.35)
@@ -1491,9 +1491,11 @@ struct GateArrivalOverlay: View {
             let spread = card.width * 0.35 + 50 * CGFloat(GateRift.easeOutCubic(dust))
             let rise = 6 + 14 * CGFloat(dust)
 
-            Ellipse()
-                .stroke(DarkFantasyTheme.gateSealLight, lineWidth: 5 * CGFloat(1 - ring) + 1)
-                .frame(width: card.width * 1.6 * ringScale, height: card.width * 1.6 * ringScale * 0.27)
+            Image(decorative: "fx-ring")
+                .resizable()
+                .scaledToFit()
+                .frame(width: card.width * 1.6)
+                .scaleEffect(x: ringScale, y: ringScale * 0.35)
                 .opacity(1 - ring)
                 .position(foot)
 
