@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "fate-dragon-wing.png",
+      "filename": "fate-tower.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "fate-dragon-wing@2x.png",
+      "filename": "fate-tower@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "fate-dragon-wing@3x.png",
+      "filename": "fate-tower@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

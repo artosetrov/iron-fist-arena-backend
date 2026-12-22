@@ -48,6 +48,7 @@ struct ForgeCeremonyView: View {
     @State private var slot: CGRect = .zero
     @State private var finaleShown = false
     @State private var scoreStarted = false
+    @State private var film: FateDragonFilm?
     /// The choir has sounded: it must not start over when the clock moves.
     @State private var heroBorn = false
     @State private var tilt: CGSize = .zero
@@ -78,7 +79,8 @@ struct ForgeCeremonyView: View {
                         hero: card,
                         accent: accent,
                         slot: slot,
-                        tilt: tilt
+                        tilt: tilt,
+                        film: film
                     )
                 }
             }
@@ -91,6 +93,7 @@ struct ForgeCeremonyView: View {
         .onAppear {
             // The card resolves his look through the cache; the app itself fills
             // it only on ENTER.
+            if film == nil, !reduceMotion { film = FateDragonFilm() }
             if !vm.allSkins.isEmpty { cache.cacheSkins(vm.allSkins) }
         }
         .onChange(of: hero != nil) { _, ready in
@@ -98,11 +101,15 @@ struct ForgeCeremonyView: View {
             // The story stood at `hold` while the server worked: go on from there.
             if Date.now.timeIntervalSince(start) > FateDeck.hold {
                 start = Date.now.addingTimeInterval(-FateDeck.hold)
+            } else if storyTime(at: .now) > FateDragonFilm.rests {
+                // He was idling; the story itself never stopped.
+                film?.play(from: storyTime(at: .now))
             }
             if reduceMotion { start = Date.now.addingTimeInterval(-FateDeck.end) }
         }
         .task(id: start) { await tellStory() }
         .onDisappear {
+            film?.stop()
             AudioManager.shared.stopSting()
             AudioManager.shared.restoreBGM(for: .ceremony)
         }
@@ -136,17 +143,24 @@ struct ForgeCeremonyView: View {
     /// Sounds and the finale, on the story's clock. Restarts when the clock moves.
     private func tellStory() async {
         let beats: [(at: Double, play: @MainActor () -> Void)] = [
+            (0.25, { SFXManager.shared.play(.thunderRumble) }),
             (0.35, { SFXManager.shared.play(.dragonWings) }),
             (1.1, { SFXManager.shared.play(.dragonRoar) }),
-            (2.27, { SFXManager.shared.play(.rockCrumble); HapticManager.heavy() }),
+            (2.27, { SFXManager.shared.play(.thunderRumble) }),
+            (2.28, { SFXManager.shared.play(.rockCrumble); HapticManager.heavy() }),
             (2.65, { SFXManager.shared.play(.shellShuffle); HapticManager.medium() }),
             (4.0, { SFXManager.shared.play(.scrollUnfurl) }),
+            // No hero yet: he waits where he stands. Once there is one the clock
+            // jumps to `hold` and the film with it, under a lightning strike.
+            (FateDragonFilm.rests, { if hero == nil { film?.idle() } }),
             (5.0, { SFXManager.shared.play(.scrollUnfurl) }),
             (5.7, { SFXManager.shared.play(.torchIgnite) }),
+            (7.03, { SFXManager.shared.play(.thunderRumble) }),
             (Score.triumphAt, { AudioManager.shared.playSting(Score.triumph) }),
             (7.15, { SFXManager.shared.play(.dragonBreath); HapticManager.heavy() }),
             (Score.bornAt, { heroBorn = true; HapticManager.success() }),
-            (9.75, { SFXManager.shared.play(.dragonWings) }),
+            (10.45, { SFXManager.shared.play(.thunderRumble) }),
+            (10.6, { SFXManager.shared.play(.dragonWings); HapticManager.medium() }),
             (12.3, { finaleShown = true }),
             (Score.endsAt, { AudioManager.shared.restoreBGM(for: .ceremony) }),
         ]
@@ -161,6 +175,18 @@ struct ForgeCeremonyView: View {
             heroBorn = true
             AudioManager.shared.duckBGM(for: .ceremony)
             AudioManager.shared.playSting(Score.triumph, from: Score.bornAt - Score.triumphAt)
+        }
+        if !reduceMotion, from < FateDragonFilm.closes {
+            // Early on the film waits on its first frame for him to come near.
+            let early = FateDragonFilm.opens - from
+            if early > 0 {
+                Task {
+                    try? await Task.sleep(for: .seconds(early))
+                    film?.play(from: FateDragonFilm.opens)
+                }
+            } else {
+                film?.play(from: from)
+            }
         }
         for beat in beats where beat.at > from + 0.001 {
             if reduceMotion, beat.at < 12 { continue }
