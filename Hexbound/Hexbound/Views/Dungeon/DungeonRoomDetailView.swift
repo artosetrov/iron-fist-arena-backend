@@ -217,7 +217,9 @@ struct DungeonRoomDetailView: View {
             // ambience. Anything else (hub, battle push) as before.
             let count = appState.mainPath.count
             let backOnTrail = count < (stackDepth ?? 0) && count == appState.dungeonTrailDepth
-            if !backOnTrail {
+            // Covered by a pushed screen (the fight): that screen sets its own sound.
+            let covered = count > (stackDepth ?? 0)
+            if !backOnTrail && !covered {
                 AmbientManager.shared.setZone(.hub)
             }
         }
