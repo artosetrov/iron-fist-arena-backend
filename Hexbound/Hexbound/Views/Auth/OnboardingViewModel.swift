@@ -187,9 +187,6 @@ final class OnboardingViewModel {
     private var nameCache: [String: (result: NameAvailability, at: Date)] = [:]
     private let nameCacheTTL: TimeInterval = 30
 
-    /// Minimum time the forging ceremony stays on screen, even if the
-    /// server answers instantly — the anvil needs a moment.
-    static let minForgeDuration: Duration = .milliseconds(2600)
     /// The Chronicler reads at least this long before his verdict, even when the
     /// server answers at once (`ForgeChroniclerDesk`). Cached answers stay instant.
     static let minNameCheck: Duration = .milliseconds(700)
@@ -533,7 +530,6 @@ final class OnboardingViewModel {
         isCreating = true
         errorMessage = ""
         withAnimation(MotionConstants.smooth) { phase = .forging }
-        let started = ContinuousClock.now
         defer { isCreating = false }
 
         do {
@@ -549,13 +545,10 @@ final class OnboardingViewModel {
                 body: body
             )
 
-            let elapsed = ContinuousClock.now - started
-            if elapsed < Self.minForgeDuration {
-                try? await Task.sleep(for: Self.minForgeDuration - elapsed)
-            }
+            // The ceremony keeps its own clock (`ForgeCeremonyView`): it waits for
+            // the hero, never the other way round, and plays its own sounds.
             createdCharacter = result.character
-            SFXManager.shared.play(.uiLevelUp)
-            withAnimation(MotionConstants.smooth) { phase = .revealed }
+            phase = .revealed
         } catch {
             if let apiError = error as? APIError {
                 errorMessage = apiError.localizedDescription
