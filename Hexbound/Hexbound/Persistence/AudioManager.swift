@@ -313,7 +313,9 @@ final class AudioManager {
     /// `victory-fanfare.mp3` and `defeat-sting.mp3` were generated for the
     /// result screen (M4 and M5 in SOUND_CATALOG.md), shipped in the bundle,
     /// and then referenced by nothing for months. This is how they play.
-    func playSting(_ filename: String) {
+    ///
+    /// `offset` starts it further in, for a scene the player skipped ahead.
+    func playSting(_ filename: String, from offset: TimeInterval = 0) {
         guard !settings.isMuted, settings.bgmVolume > 0 else { return }
 
         let path = filename as NSString
@@ -326,10 +328,11 @@ final class AudioManager {
             return
         }
 
-        stingPlayer?.stop()
         guard let player = try? AVAudioPlayer(contentsOf: url) else { return }
+        stopSting(fade: 0.15)
         stingPlayer = player
         player.volume = settings.bgmVolume
+        player.currentTime = offset
         player.prepareToPlay()
         player.play()
 
@@ -337,12 +340,25 @@ final class AudioManager {
         // Released on a timer rather than a delegate: AVAudioPlayerDelegate
         // would need a non-isolated shim here, and the sting's length is
         // known the moment it starts.
-        let seconds = player.duration
+        let seconds = player.duration - offset
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
             guard let self, self.stingPlayer === player else { return }
             self.stingPlayer = nil
             self.restoreBGM(for: .sting)
+        }
+    }
+
+    /// Fades the running sting out and lets the track back up.
+    func stopSting(fade: TimeInterval = 0.6) {
+        guard let player = stingPlayer else { return }
+        stingPlayer = nil
+        player.setVolume(0, fadeDuration: fade)
+        restoreBGM(for: .sting)
+        // Holds the player until it is silent: a cut mid-note clicks.
+        Task {
+            try? await Task.sleep(for: .seconds(fade))
+            player.stop()
         }
     }
 

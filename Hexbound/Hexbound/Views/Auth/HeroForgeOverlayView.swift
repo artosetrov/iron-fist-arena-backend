@@ -47,6 +47,9 @@ struct ForgeCeremonyView: View {
     @State private var born = Date.now
     @State private var slot: CGRect = .zero
     @State private var finaleShown = false
+    @State private var scoreStarted = false
+    /// The choir has sounded: it must not start over when the clock moves.
+    @State private var heroBorn = false
     @State private var tilt: CGSize = .zero
 
     private var hero: Character? { vm.createdCharacter }
@@ -99,6 +102,10 @@ struct ForgeCeremonyView: View {
             if reduceMotion { start = Date.now.addingTimeInterval(-FateDeck.end) }
         }
         .task(id: start) { await tellStory() }
+        .onDisappear {
+            AudioManager.shared.stopSting()
+            AudioManager.shared.restoreBGM(for: .ceremony)
+        }
     }
 
     // MARK: Clock
@@ -115,6 +122,17 @@ struct ForgeCeremonyView: View {
         start = Date.now.addingTimeInterval(-FateDeck.skipTo)
     }
 
+    /// The ceremony's own score, one piece cut in two where the server may hold
+    /// the story: `rise` ends in a drone that can wait, `triumph` picks up on
+    /// the next bar and lands its choir on the hero's birth.
+    private enum Score {
+        static let rise = "music-fate-rise.m4a"
+        static let triumph = "music-fate-triumph.m4a"
+        static let triumphAt: Double = 7.13
+        static let bornAt: Double = 9.5
+        static let endsAt: Double = 20
+    }
+
     /// Sounds and the finale, on the story's clock. Restarts when the clock moves.
     private func tellStory() async {
         let beats: [(at: Double, play: @MainActor () -> Void)] = [
@@ -125,12 +143,25 @@ struct ForgeCeremonyView: View {
             (4.0, { SFXManager.shared.play(.scrollUnfurl) }),
             (5.0, { SFXManager.shared.play(.scrollUnfurl) }),
             (5.7, { SFXManager.shared.play(.torchIgnite) }),
+            (Score.triumphAt, { AudioManager.shared.playSting(Score.triumph) }),
             (7.15, { SFXManager.shared.play(.dragonBreath); HapticManager.heavy() }),
-            (9.5, { SFXManager.shared.play(.uiLevelUp); HapticManager.success() }),
+            (Score.bornAt, { heroBorn = true; HapticManager.success() }),
             (9.75, { SFXManager.shared.play(.dragonWings) }),
             (12.3, { finaleShown = true }),
+            (Score.endsAt, { AudioManager.shared.restoreBGM(for: .ceremony) }),
         ]
         let from = reduceMotion ? (hero == nil ? 0 : 12.2) : Date.now.timeIntervalSince(start)
+        if !scoreStarted, !reduceMotion, from < Score.triumphAt {
+            scoreStarted = true
+            AudioManager.shared.duckBGM(for: .ceremony)
+            AudioManager.shared.playSting(Score.rise, from: from)
+        }
+        // Skipped ahead (or reduced motion): straight to the choir.
+        if hero != nil, from > Score.bornAt, !heroBorn {
+            heroBorn = true
+            AudioManager.shared.duckBGM(for: .ceremony)
+            AudioManager.shared.playSting(Score.triumph, from: Score.bornAt - Score.triumphAt)
+        }
         for beat in beats where beat.at > from + 0.001 {
             if reduceMotion, beat.at < 12 { continue }
             // Past `hold` nothing happens until there is a hero.

@@ -191,6 +191,8 @@
 		CE392BC44D3979DCC9462C2C /* music-shop.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 6AFD9772233361038E7F1DFA /* music-shop.mp3 */; };
 		208FDAB886B3F53920664BE1 /* music-tavern.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A3ECE7E2559116834620E155 /* music-tavern.mp3 */; };
 		613B2E07D07035464C56AB54 /* music-forge.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BEDB85F0E6DEDD37D687CB1A /* music-forge.mp3 */; };
+		F63A8EA27BF771A0D755E78D /* music-fate-triumph.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D02C4F059586CB4B3B8FD6F3 /* music-fate-triumph.m4a */; };
+		618B45D43ABDC1274EB7F1B6 /* music-fate-rise.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CA0A679E5BA66738D1E270BD /* music-fate-rise.m4a */; };
 		4415F9D69C1F6A7A718F8479 /* music-gold-mine.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 945D88CEA16B200489158E0D /* music-gold-mine.mp3 */; };
 		B05371740678238AB0C52238 /* music-hall-of-fame.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 68024C2B985751FC34491C7F /* music-hall-of-fame.mp3 */; };
 		43E26780CD3C075BC32EF785 /* stray-city.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A9606814424887E99EA0D068 /* stray-city.mp3 */; };
@@ -1032,6 +1034,8 @@
 		6AFD9772233361038E7F1DFA /* music-shop.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "music-shop.mp3"; path = "Hexbound/Resources/Audio/BGM/music-shop.mp3"; sourceTree = SOURCE_ROOT; };
 		A3ECE7E2559116834620E155 /* music-tavern.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "music-tavern.mp3"; path = "Hexbound/Resources/Audio/BGM/music-tavern.mp3"; sourceTree = SOURCE_ROOT; };
 		BEDB85F0E6DEDD37D687CB1A /* music-forge.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "music-forge.mp3"; path = "Hexbound/Resources/Audio/BGM/music-forge.mp3"; sourceTree = SOURCE_ROOT; };
+		D02C4F059586CB4B3B8FD6F3 /* music-fate-triumph.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; name = "music-fate-triumph.m4a"; path = "Hexbound/Resources/Audio/BGM/music-fate-triumph.m4a"; sourceTree = SOURCE_ROOT; };
+		CA0A679E5BA66738D1E270BD /* music-fate-rise.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; name = "music-fate-rise.m4a"; path = "Hexbound/Resources/Audio/BGM/music-fate-rise.m4a"; sourceTree = SOURCE_ROOT; };
 		945D88CEA16B200489158E0D /* music-gold-mine.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "music-gold-mine.mp3"; path = "Hexbound/Resources/Audio/BGM/music-gold-mine.mp3"; sourceTree = SOURCE_ROOT; };
 		68024C2B985751FC34491C7F /* music-hall-of-fame.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "music-hall-of-fame.mp3"; path = "Hexbound/Resources/Audio/BGM/music-hall-of-fame.mp3"; sourceTree = SOURCE_ROOT; };
 		A9606814424887E99EA0D068 /* stray-city.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "stray-city.mp3"; path = "Hexbound/Resources/Audio/BGM/stray-city.mp3"; sourceTree = SOURCE_ROOT; };
@@ -2060,6 +2064,8 @@
 				6AFD9772233361038E7F1DFA /* music-shop.mp3 */,
 				A3ECE7E2559116834620E155 /* music-tavern.mp3 */,
 				BEDB85F0E6DEDD37D687CB1A /* music-forge.mp3 */,
+				D02C4F059586CB4B3B8FD6F3 /* music-fate-triumph.m4a */,
+				CA0A679E5BA66738D1E270BD /* music-fate-rise.m4a */,
 				945D88CEA16B200489158E0D /* music-gold-mine.mp3 */,
 				68024C2B985751FC34491C7F /* music-hall-of-fame.mp3 */,
 				A9606814424887E99EA0D068 /* stray-city.mp3 */,
@@ -2601,6 +2607,8 @@
 				CE392BC44D3979DCC9462C2C /* music-shop.mp3 in Resources */,
 				208FDAB886B3F53920664BE1 /* music-tavern.mp3 in Resources */,
 				613B2E07D07035464C56AB54 /* music-forge.mp3 in Resources */,
+				F63A8EA27BF771A0D755E78D /* music-fate-triumph.m4a in Resources */,
+				618B45D43ABDC1274EB7F1B6 /* music-fate-rise.m4a in Resources */,
 				4415F9D69C1F6A7A718F8479 /* music-gold-mine.mp3 in Resources */,
 				B05371740678238AB0C52238 /* music-hall-of-fame.mp3 in Resources */,
 				43E26780CD3C075BC32EF785 /* stray-city.mp3 in Resources */,
