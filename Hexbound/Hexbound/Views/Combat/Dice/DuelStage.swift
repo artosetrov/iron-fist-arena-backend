@@ -48,7 +48,8 @@ struct DuelStageCard: View {
                     seed: profile.id,
                     mirrored: mirrored,
                     window: win.size,
-                    bleed: bleed
+                    bleed: bleed,
+                    hall: profile.hall
                 )
                 .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
                 .offset(x: win.minX - bleed, y: win.minY - bleed)
