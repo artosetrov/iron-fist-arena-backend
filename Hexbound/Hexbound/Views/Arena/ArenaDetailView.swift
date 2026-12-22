@@ -34,7 +34,7 @@ struct ArenaDetailView: View {
                 ZStack {
                     VStack(spacing: 0) {
                         // Screen title — sticky above tabs
-                        OrnamentalTitle("ARENA", accentColor: DarkFantasyTheme.danger)
+                        OrnamentalTitle("Arena", accentColor: DarkFantasyTheme.danger)
                             .padding(.top, LayoutConstants.spaceXS)
                             .padding(.bottom, LayoutConstants.spaceXS)
 
@@ -49,7 +49,8 @@ struct ArenaDetailView: View {
                                 }
                             )
                         )
-                        .accessibilityLabel("Arena tabs")
+                        // No label on the switcher: it overwrote each tab's own
+                        // name, so VoiceOver read "Arena tabs" three times.
                         .padding(.horizontal, LayoutConstants.screenPadding)
                         .padding(.bottom, LayoutConstants.spaceSM)
 
@@ -144,7 +145,7 @@ struct ArenaDetailView: View {
             } else {
                 // Skeleton placeholder — shown only while vm is nil
                 VStack(spacing: 0) {
-                    OrnamentalTitle("ARENA", accentColor: DarkFantasyTheme.danger)
+                    OrnamentalTitle("Arena", accentColor: DarkFantasyTheme.danger)
                         .padding(.top, LayoutConstants.spaceXS)
                         .padding(.bottom, LayoutConstants.spaceXS)
 
@@ -518,21 +519,12 @@ struct ArenaDetailView: View {
                         .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
                     Text("Stats")
                         .font(DarkFantasyTheme.buttonLabelCompact)
-                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.gold)
                 }
-                .frame(width: 76, height: LayoutConstants.buttonHeightLG)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadiusLG)
-                        .fill(DarkFantasyTheme.bgSecondary)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadiusLG)
-                        .stroke(vm.showComparison ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle,
-                                lineWidth: 1.5)
-                )
             }
-            .buttonStyle(.plain)
+            // The kit's square plate (audit 2026-12-22: a flat rounded
+            // rectangle with a 1.5 pt stroke beside the painted FIGHT plate).
+            .buttonStyle(.forgedIcon(.iron, size: LayoutConstants.buttonHeightLG))
             .accessibilityLabel(vm.showComparison ? "Hide stat comparison" : "Compare stats")
 
             Button {
@@ -674,21 +666,15 @@ struct ArenaDetailView: View {
                 Task { await vm.revenge(revengeId: entry.id) }
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    if vm.fightingOpponentId == entry.id {
-                        ForgedCogLoader()
-                            .tint(.textPrimary)
-                            .scaleEffect(0.8)
-                    } else {
-                        HStack(spacing: LayoutConstants.spaceXS) {
-                            GameGlyph(GameIcon.battle)
-                                .font(DarkFantasyTheme.body)
-                            Text("Revenge")
-                        }
-                    }
+                    GameGlyph(GameIcon.battle)
+                        .font(DarkFantasyTheme.body)
+                    Text("Revenge")
                 }
             }
             .buttonStyle(.dangerCompact)
-            .disabled(vm.fightingOpponentId == entry.id || !vm.canFight)
+            // The caption stays and the kit's cogs turn (the kit's busy rule).
+            .buttonLoading(vm.fightingOpponentId == entry.id)
+            .disabled(!vm.canFight)
             .accessibilityLabel("Fight \(entry.attackerName) for revenge")
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
@@ -789,24 +775,15 @@ struct ArenaDetailView: View {
             .accessibilityHidden(true)
     }
 
-    /// Gold stud with a tick for a win, iron with a skull for a loss — the same
-    /// marks as on the session summary.
+    /// The painted cup or broken shield, the game's win and loss marks.
     private func resultSeal(isWin: Bool) -> some View {
-        ZStack {
-            if isWin {
-                Image(systemName: "checkmark")
-                    .font(DarkFantasyTheme.caption.bold())
-                    .foregroundStyle(DarkFantasyTheme.textOnGold)
-            } else {
-                Image("rush-ui-combat-skull")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 12, height: 12)
-            }
-        }
-        .frame(width: 24, height: 24)
-        .background(ForgedIconPlate(kind: isWin ? .gold : .iron))
-        .accessibilityHidden(true)
+        Image(isWin ? "icon-wins" : "icon-losses")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 26, height: 26)
+            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+            .accessibilityHidden(true)
     }
 
     /// Class emblem, level, time.

@@ -71,6 +71,9 @@ struct HexboundApp: App {
                     LockedPlaceModal(place: place, playerLevel: appState.currentCharacter?.level ?? 1) {
                         appState.lockedPlace = nil
                     }
+                    // VoiceOver stays in the card: the hub's buttons under it
+                    // were still read and pressable (audit 2026-12-22).
+                    .accessibilityAddTraits(.isModal)
                 }
             }
             .animation(.easeOut(duration: MotionConstants.fast), value: appState.lockedPlace)
@@ -87,6 +90,7 @@ struct HexboundApp: App {
                     DailyLoginDetailView()
                         .environment(appState)
                         .environment(cache)
+                        .accessibilityAddTraits(.isModal)
                         .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 }
             }

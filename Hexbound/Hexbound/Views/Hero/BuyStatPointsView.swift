@@ -39,7 +39,7 @@ struct BuyStatPointsView: View {
         ScrollView {
             VStack(spacing: LayoutConstants.spaceLG) {
                 // Screen header
-                OrnamentalTitle("BUY STAT POINTS")
+                OrnamentalTitle("Buy Stat Points")
                     .padding(.top, LayoutConstants.spaceSM)
 
                 // Crystal balance

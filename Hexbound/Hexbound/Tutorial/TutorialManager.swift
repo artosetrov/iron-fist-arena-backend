@@ -783,7 +783,7 @@ extension TutorialManager {
         guard goldReward > 0 || !lootItems.isEmpty else { return nil }
 
         return ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: title,
             goldReward: goldReward,
             gemsReward: 0,

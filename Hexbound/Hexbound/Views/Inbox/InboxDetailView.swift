@@ -17,7 +17,7 @@ struct InboxDetailView: View {
 
             VStack(spacing: 0) {
                 // Ornamental title — sticky above scroll
-                OrnamentalTitle("MESSAGES", subtitle: unreadSubtitle)
+                OrnamentalTitle("Messages", subtitle: unreadSubtitle)
                     .padding(.top, LayoutConstants.spaceXS)
                     .padding(.bottom, LayoutConstants.spaceXS)
 

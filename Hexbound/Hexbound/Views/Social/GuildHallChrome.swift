@@ -8,7 +8,7 @@ import SwiftUI
 /// screen. Scrolls away; the banner tabs stay.
 struct GuildHallHeader: View {
     var body: some View {
-        OrnamentalTitle("GUILD HALL", subtitle: "Bonds forged in battle", accentColor: DarkFantasyTheme.gold)
+        OrnamentalTitle("Guild Hall", subtitle: "Bonds forged in battle", accentColor: DarkFantasyTheme.gold)
             .padding(.top, LayoutConstants.spaceSM)
             .frame(maxWidth: .infinity)
             .frame(height: 196, alignment: .top)
