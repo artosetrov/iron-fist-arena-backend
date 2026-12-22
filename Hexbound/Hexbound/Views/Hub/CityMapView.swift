@@ -224,7 +224,12 @@ struct CityMapView: View {
                 }
                 .coordinateSpace(name: "hubScroll")
                 .defaultScrollAnchor(.center)
-                .scrollTargetBehavior(HubSignClearance(signs: hubSignSpans(terrainWidth: terrainWidth)))
+                .scrollTargetBehavior(HubSignClearance(
+                    signs: hubSignSpans(terrainWidth: terrainWidth),
+                    // The behaviour also rewrites `scrollTo`, and the guide needs
+                    // the Arena dead centre.
+                    isEnabled: GuideManager.shared.hubFocus == nil
+                ))
                 // The guide's "go to the Arena" step brings the Arena to the middle.
                 .onChange(of: GuideManager.shared.hubFocus) { _, focus in
                     guard focus != nil else { return }
@@ -265,14 +270,22 @@ struct CityMapView: View {
         let side = terrainSize.height * (arena?.relativeSize ?? 0.3) * 0.9
         let cx = terrainSize.width * (arena?.relativeX ?? 0.71)
         let cy = terrainSize.height * (arena?.relativeY ?? 0.27)
-        return Color.clear
-            .frame(width: side, height: side)
-            .guideAnchor(GuideAnchorID.hubArena)
-            .id(Self.guideArenaMarkId)
-            .padding(.leading, max(0, cx - side / 2))
-            .padding(.top, max(0, cy - side / 2))
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        // Placed with spacers, not `.padding`: `scrollTo` centred the padded box
+        // (from the map's left edge to the Arena), so the map stopped ~400 pt
+        // short, the Arena was off screen and the hard veil locked every new
+        // hero out of the game (QA 2026-12-22).
+        return VStack(alignment: .leading, spacing: 0) {
+            Color.clear.frame(width: 1, height: max(0, cy - side / 2))
+            HStack(spacing: 0) {
+                Color.clear.frame(width: max(0, cx - side / 2), height: 1)
+                Color.clear
+                    .frame(width: side, height: side)
+                    .guideAnchor(GuideAnchorID.hubArena)
+                    .id(Self.guideArenaMarkId)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// Buildings that are locked behind level progression.
@@ -545,10 +558,13 @@ struct SkyObjectView: View {
 /// settles, the map moves the short way that leaves no sign cut by the column.
 private struct HubSignClearance: ScrollTargetBehavior {
     let signs: [ClosedRange<CGFloat>]
+    /// Off while the guide steers the map: its target must land dead centre.
+    let isEnabled: Bool
     /// The column, its trailing inset and a little air.
     private let column: CGFloat = 92
 
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        guard isEnabled else { return }
         let width = context.containerSize.width
         let limit = max(0, context.contentSize.width - width)
         let start = min(max(0, target.rect.origin.x), limit)
