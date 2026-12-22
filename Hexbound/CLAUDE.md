@@ -49,6 +49,8 @@ The pure-SwiftUI ornamental system (primitives in `OrnamentalStyles.swift`) draw
 - **`.drawingGroup()`** for heavy Path/Canvas views (CityMapView, FortuneWheelView).
 - **`.repeatForever` animations** MUST stop on `.onDisappear` — NavigationStack keeps views in memory.
 - **Damage popups** capped at 5 concurrent.
+- **Hub paintings go through `HubArt`** (`HubArt.image(name)`), not `Image("name")`: they are unpacked in the background while a ceremony plays (`HubArt.prewarmCity(level:)`). New way into the hub = call it there too. A new hub building painting: at most 900 / 600 / 300 px for @3x / @2x / @1x — run `python3 scripts/hub_building_sizes.py` (2026-12-22).
+- **Waits are measured by `PerfTrace`** (launch, openForge, forge, forgeToHub, gateToHub, fightOpen): `begin` at the tap, `arrive` when the screen is there. Console line `[perf] …` gives the time and the longest frame.
 - **Cache-first pattern:** Show cached data → loading only if empty → fetch background → update UI. TTLs: quests 60s, achievements/battlepass 120s, shop 300s, opponents 30s.
 
 ## Radius Scale (CRITICAL)

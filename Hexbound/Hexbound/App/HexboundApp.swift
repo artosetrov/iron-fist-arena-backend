@@ -390,6 +390,7 @@ struct HexboundApp: App {
             let restored = await authService.restoreGuestSession()
             if restored == .hasCharacter {
                 bootStage = .summoningHero
+                if let hero = appState.currentCharacter { HubArt.prewarmCity(level: hero.level) }
                 let initService = GameInitService(appState: appState, cache: cache)
                 await initService.loadGameData()
             }
@@ -407,6 +408,7 @@ struct HexboundApp: App {
                 // If exactly one character, auto-select and load game data
                 if loginResult == .hasCharacter {
                     bootStage = .summoningHero
+                    if let hero = appState.currentCharacter { HubArt.prewarmCity(level: hero.level) }
                     let initService = GameInitService(appState: appState, cache: cache)
                     await initService.loadGameData()
                 }
