@@ -19,6 +19,9 @@
 • Sign in with Apple or Google right from sign-up
 • Fixed: the dungeon trail after a fight, round ribbons over the dice, the stat screen, reward cards on small screens
 • Your hero now arrives at a freshly painted gate, with real fire in the braziers
+• Every class has its own painted scene behind the hero: a war forge, a night alley, a warlock's sanctum, a gatehouse
+• Duels have their own battle music, heavier blows, and boards that keep the scars: scorch marks, frost, chips and teeth
+• New heroes reach the city faster
 • New portrait for the human Knight, the starting look of every male human hero
 • Sharper backgrounds
 • New sounds for claiming rewards, finishing quests, drinking potions and working the menus
