@@ -225,14 +225,23 @@ final class GuideManager {
         }
     }
 
-    /// The hole never showed (the screen changed under the step): move on
-    /// rather than leave the player stuck behind the veil.
-    func anchorMissing(stepId: String) {
-        guard current?.id == stepId, let step = current else { return }
-        if let anchor = step.anchor, frames[step.screen] != nil, frames[anchor] == nil {
-            AnalyticsService.shared.track(.onboardingStep, ["step": .string(stepId), "action": .string("anchor_missing")])
-            advance()
-        }
+    /// Can the player reach the step's hole? At least half of it has to be on
+    /// screen: an anchor that reports a frame past the edge is not enough.
+    func isHoleReachable(in screen: CGRect) -> Bool {
+        guard let anchor = current?.anchor else { return true }
+        guard let hole = frames[anchor], hole.width > 0, hole.height > 0 else { return false }
+        let seen = hole.intersection(screen)
+        guard !seen.isNull else { return false }
+        return seen.width * seen.height >= hole.width * hole.height * 0.5
+    }
+
+    /// The hole is out of reach: move on rather than leave the player stuck
+    /// behind the veil. The next step waits for its own screen, so the veil
+    /// lifts and the player is free to walk there.
+    func holeUnreachable(stepId: String) {
+        guard current?.id == stepId else { return }
+        AnalyticsService.shared.track(.onboardingStep, ["step": .string(stepId), "action": .string("anchor_missing")])
+        advance()
     }
 
     private func finish(skipped: Bool) {

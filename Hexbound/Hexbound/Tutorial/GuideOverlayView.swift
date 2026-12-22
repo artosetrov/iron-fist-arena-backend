@@ -33,13 +33,27 @@ struct GuideOverlayView: View {
                     missCount: guide.missCount,
                     reduceMotion: reduceMotion
                 )
+                .task(id: step.id) {
+                    await releaseIfUnreachable(step: step, screen: geo.frame(in: .global))
+                }
             }
             .ignoresSafeArea()
             .transition(.opacity)
-            .task(id: step.id) {
-                // The hole never came: don't leave the player stuck behind the veil.
-                try? await Task.sleep(for: .seconds(3))
-                GuideManager.shared.anchorMissing(stepId: step.id)
+        }
+    }
+
+    /// Three seconds with the hole off screen and the guide lets go: a new hero
+    /// must never be stuck behind the veil (QA 2026-12-22).
+    private func releaseIfUnreachable(step: GuideStep, screen: CGRect) async {
+        guard step.anchor != nil else { return }
+        var secondsLost = 0
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            secondsLost = GuideManager.shared.isHoleReachable(in: screen) ? 0 : secondsLost + 1
+            if secondsLost >= 3 {
+                GuideManager.shared.holeUnreachable(stepId: step.id)
+                return
             }
         }
     }
