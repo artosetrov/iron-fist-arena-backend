@@ -664,18 +664,11 @@ struct GateHeroCard: View {
             let g = tier.geometry
             let win = CGRect(x: g.windowL * w, y: g.windowT * h,
                              width: (g.windowR - g.windowL) * w, height: (g.windowB - g.windowT) * h)
-            // Below the art: the name band, the stats and the status line. The
-            // art keeps the top of the window to itself — no text over the face
-            // (Art, 2026-12-21).
-            // Bands scale with the card, so a small card still keeps most of
-            // its window for the hero (2026-12-21 screenshot: a squeezed card
-            // left a sliver of art).
-            let nameBand: CGFloat = min(56, max(36, win.height * 0.15))
-            let statsH: CGFloat = min(44, max(30, win.height * 0.15))
-            let showsStatus = win.height > 250
-            let lower: CGFloat = statsH + (showsStatus ? 22 : 0) + LayoutConstants.spaceXS
-            let bottomBlock: CGFloat = nameBand + lower
-            let artRect = CGRect(x: win.minX, y: win.minY, width: win.width, height: win.height - bottomBlock)
+            // The hero fills the whole window and fades into the name at the
+            // bottom; only level, class and arena rating are shown — attack and
+            // defense numbers meant nothing here (Art, 2026-12-21).
+            let artRect = win
+            let nameTop = win.maxY - win.height * 0.3
 
             ZStack(alignment: .topLeading) {
                 // 1. Card body under the frame (a little larger than the window so no seam shows).
@@ -684,17 +677,27 @@ struct GateHeroCard: View {
                     .frame(width: win.width + w * 0.04, height: win.height + w * 0.04)
                     .offset(x: win.minX - w * 0.02, y: win.minY - w * 0.02)
 
-                // 2. The hero, filling the art window.
-                ZStack(alignment: .bottom) {
+                // 2. The hero, big, fading into the dark at the bottom.
+                ZStack(alignment: .top) {
                     RadialGradient(colors: [classColor.opacity(0.55), DarkFantasyTheme.bgAbyss],
-                                   center: UnitPoint(x: 0.5, y: 0.4), startRadius: 0, endRadius: artRect.width * 0.8)
+                                   center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: artRect.width * 0.85)
                     AvatarImageView(skinKey: character.avatar, characterClass: character.characterClass,
-                                    size: max(artRect.width, artRect.height) * 1.08)
+                                    size: artRect.width * 1.12)
                         .frame(width: artRect.width, height: artRect.height, alignment: .top)
-                        .clipped()
-                    LinearGradient(colors: [.clear, DarkFantasyTheme.bgSecondary],
-                                   startPoint: .top, endPoint: .bottom)
-                        .frame(height: artRect.height * 0.18)
+                        .mask(
+                            LinearGradient(
+                                stops: [.init(color: .black, location: 0),
+                                        .init(color: .black, location: 0.6),
+                                        .init(color: .clear, location: 0.86)],
+                                startPoint: .top, endPoint: .bottom
+                            )
+                        )
+                    LinearGradient(
+                        stops: [.init(color: .clear, location: 0.5),
+                                .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 0.88),
+                                .init(color: DarkFantasyTheme.bgAbyss, location: 1)],
+                        startPoint: .top, endPoint: .bottom
+                    )
                 }
                 .frame(width: artRect.width, height: artRect.height)
                 .overlay {
@@ -710,61 +713,42 @@ struct GateHeroCard: View {
                 .clipped()
                 .offset(x: artRect.minX, y: artRect.minY)
 
-                // Class icon, top-right of the art window.
-                Image(character.characterClass.iconAsset)
-                    .resizable().scaledToFit()
-                    .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3)
-                    .offset(x: win.maxX - LayoutConstants.iconXL - LayoutConstants.spaceXS,
-                            y: win.minY + LayoutConstants.spaceXS)
-
-                // 3. Name band: name in Pirata, race and class under it.
-                VStack(spacing: 0) {
+                // 3. Name, race and class, arena rating — over the faded foot of the art.
+                VStack(spacing: 2) {
                     Text(character.characterName)
                         .font(DarkFantasyTheme.title)
                         .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
-                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4, y: 1)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image(character.origin.iconAsset)
-                            .resizable().scaledToFit()
-                            .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                        Text("\(character.origin.displayName) \(character.characterClass.displayName)")
-                            .font(DarkFantasyTheme.uiLabel)
-                            .foregroundStyle(classColor)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
+                    Text("\(character.origin.displayName) \(character.characterClass.displayName)")
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(classColor)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    ForgedTag(
+                        text: isNewHero ? "New to the Arena" : "\(character.pvpRating) Arena",
+                        icon: "icon-pvp-rating",
+                        ink: DarkFantasyTheme.goldBright,
+                        height: 26
+                    )
+                    .padding(.top, LayoutConstants.space2XS)
                 }
                 .padding(.horizontal, LayoutConstants.spaceXS)
-                .frame(width: win.width, height: nameBand)
-                .offset(x: win.minX, y: artRect.maxY)
+                .frame(width: win.width, height: win.maxY - nameTop, alignment: .bottom)
+                .padding(.bottom, LayoutConstants.spaceSM)
+                .offset(x: win.minX, y: nameTop - LayoutConstants.spaceSM)
 
-                // 4. Stats + status: fixed slots, never move.
-                VStack(spacing: LayoutConstants.spaceXS) {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        statTile(isNewHero ? "New" : "\(character.pvpRating)", "Rating", DarkFantasyTheme.goldBright)
-                        statTile("\(character.strength ?? 0)", "Attack", DarkFantasyTheme.danger)
-                        statTile("\(character.vitality ?? 0)", "Defense", DarkFantasyTheme.info)
-                    }
-                    .frame(height: statsH)
-                    if showsStatus {
-                        HStack(spacing: LayoutConstants.spaceXS) {
-                            Circle().fill(status.color).frame(width: 6, height: 6)
-                            Text(status.text)
-                                .font(DarkFantasyTheme.caption)
-                                .foregroundStyle(status.color)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                        .frame(height: 18)
-                    }
-                }
-                .padding(.horizontal, LayoutConstants.spaceXS)
-                .frame(width: win.width, height: lower, alignment: .top)
-                .offset(x: win.minX, y: artRect.maxY + nameBand)
+                // 4. Class emblem on a round stud, top-right — the level's twin.
+                Image(character.characterClass.iconAsset)
+                    .resizable().scaledToFit()
+                    .padding(g.socketR * w * 0.42)
+                    .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
+                    .background(ForgedIconPlate(kind: .round))
+                    .offset(x: w - (g.socketX + g.socketR) * w, y: g.socketY * h - g.socketR * w)
+                    .zIndex(2)
 
                 // 5. Level socket backing (shows through the open sockets of tiers 3–5).
                 Circle()
