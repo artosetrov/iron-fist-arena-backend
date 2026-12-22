@@ -75,7 +75,12 @@ struct GateArrivalBackdrop: View {
 
             Canvas { ctx, _ in drawEmbers(&ctx) }
 
+            // The arch is painted wider than the screen. Pinned to the screen's
+            // size so it can't widen the stack: while it showed, every layer
+            // drawn in screen points (the class ring, the braziers, the embers)
+            // sat half that overflow to the left of the hero (Art, 2026-12-22).
             gate(age: age)
+                .frame(width: size.width, height: size.height)
         }
         .frame(width: size.width, height: size.height)
         .clipped()
