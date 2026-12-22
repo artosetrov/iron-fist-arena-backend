@@ -635,44 +635,39 @@ struct ArenaDetailView: View {
     @ViewBuilder
     private func revengeCard(_ entry: RevengeEntry, vm: ArenaViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            // Attacker info
             Image(entry.attackerClass.iconAsset)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 28, height: 28)
-                .frame(width: 40, height: 40)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                        .fill(DarkFantasyTheme.danger.opacity(0.1))
-                )
+                .frame(width: 46, height: 46)
+                .background(ForgedIconPlate(kind: .round))
+                .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(entry.attackerName)
-                    .font(DarkFantasyTheme.body)
+                    .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
 
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text("Lv.\(entry.attackerLevel)")
-                        .font(DarkFantasyTheme.body)
+                    Text("Lv. \(entry.attackerLevel)")
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                     // Only a real loss: "-0 rating" used to show on every row
                     // and wrap onto two lines.
                     if entry.ratingLost > 0 {
-                        Text("-\(entry.ratingLost) rating")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.danger)
+                        Text("−\(entry.ratingLost) rating")
+                            .foregroundStyle(DarkFantasyTheme.textDanger)
                     }
-                    Text(entry.timeAgo)
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    Text("· \(entry.timeAgo)")
+                        .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                 }
+                .font(DarkFantasyTheme.uiLabel)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
             }
 
-            Spacer()
+            Spacer(minLength: LayoutConstants.spaceXS)
 
             // Revenge button — triggers fight directly
             Button {
@@ -696,7 +691,9 @@ struct ArenaDetailView: View {
             .disabled(vm.fightingOpponentId == entry.id || !vm.canFight)
             .accessibilityLabel("Fight \(entry.attackerName) for revenge")
         }
-        .panelCard()
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedWell(tint: DarkFantasyTheme.danger)
     }
 
     // MARK: - History Tab
@@ -720,79 +717,114 @@ struct ArenaDetailView: View {
         }
     }
 
-    @ViewBuilder
+    /// One past fight on a forged plate (Art, 2026-12-22: the flat red and
+    /// green rows read as a template): the rival's face with a win or loss
+    /// seal on its corner, the name in Pirata, then rating and gold.
     private func historyRow(_ match: MatchHistory) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            // Win/Loss indicator
-            Image(systemName: match.isWin ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(DarkFantasyTheme.section)
-                .foregroundStyle(match.isWin ? DarkFantasyTheme.success : DarkFantasyTheme.danger)
-
-            // Opponent info
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(match.opponentName)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(match.opponentClass.iconAsset)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                    Text("Lv.\(match.opponentLevel)")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    Text(match.timeAgo)
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
+        let ink = match.isWin ? DarkFantasyTheme.success : DarkFantasyTheme.textDanger
+        return HStack(spacing: LayoutConstants.spaceMS) {
+            rivalTile(
+                skinKey: match.opponent.avatar,
+                characterClass: match.opponentClass,
+                seed: match.opponent.id,
+                rim: ink
+            )
+            .overlay(alignment: .bottomTrailing) {
+                resultSeal(isWin: match.isWin).offset(x: 7, y: 5)
             }
 
-            Spacer()
+            VStack(alignment: .leading, spacing: 1) {
+                Text(match.opponentName)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                rivalLine(match.opponentClass, level: match.opponentLevel, timeAgo: match.timeAgo)
+            }
 
-            // Rating change + rewards
+            Spacer(minLength: LayoutConstants.spaceXS)
+
             VStack(alignment: .trailing, spacing: LayoutConstants.space2XS) {
-                let ratingText = match.ratingChange > 0 ? "+\(match.ratingChange)" : "\(match.ratingChange)"
-                Text(ratingText)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(match.ratingChange > 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger)
-
+                ForgedTag(text: signed(match.ratingChange), ink: ink, height: 26)
                 if let gold = match.goldReward, gold > 0 {
                     HStack(spacing: LayoutConstants.space2XS) {
                         Text("+\(gold)")
-                            .font(DarkFantasyTheme.body.weight(.semibold))
+                            .font(DarkFantasyTheme.numeral)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .monospacedDigit()
                         Image("icon-gold")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 12, height: 12)
+                            .frame(width: 18, height: 18)
                     }
                 }
             }
+            .lineLimit(1)
+            .fixedSize()
         }
-        .padding(LayoutConstants.spaceSM)
-        .background(
-            RadialGlowBackground(
-                baseColor: match.isWin ? DarkFantasyTheme.success.opacity(0.06) : DarkFantasyTheme.danger.opacity(0.06),
-                glowColor: match.isWin ? DarkFantasyTheme.success.opacity(0.03) : DarkFantasyTheme.danger.opacity(0.03),
-                glowIntensity: 0.2,
-                cornerRadius: LayoutConstants.panelRadius
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedWell(tint: ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "\(match.isWin ? "Won" : "Lost") against \(match.opponentName), level \(match.opponentLevel) \(match.opponentClass.displayName), \(match.timeAgo). Rating \(signed(match.ratingChange)). \(match.goldReward ?? 0) gold."
+        )
+    }
+
+    /// +24, −21, 0 — with a real minus sign.
+    private func signed(_ value: Int) -> String {
+        value > 0 ? "+\(value)" : value < 0 ? "−\(abs(value))" : "0"
+    }
+
+    /// A rival's face in a small framed window.
+    private func rivalTile(skinKey: String?, characterClass: CharacterClass, seed: String, rim: Color) -> some View {
+        AvatarImageView(skinKey: skinKey, characterClass: characterClass, size: 46, deterministicSeed: seed)
+            .frame(width: 46, height: 46)
+            .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+            .overlay(
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                    .strokeBorder(rim.opacity(0.7), lineWidth: 1.5)
             )
-        )
-        .innerBorder(
-            cornerRadius: LayoutConstants.panelRadius - 1,
-            inset: 1,
-            color: (match.isWin ? DarkFantasyTheme.success : DarkFantasyTheme.danger).opacity(0.08)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(
-                    match.isWin ? DarkFantasyTheme.success.opacity(0.2) : DarkFantasyTheme.danger.opacity(0.2),
-                    lineWidth: 1
-                )
-        )
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 3, y: 2)
+            .accessibilityHidden(true)
+    }
+
+    /// Gold stud with a tick for a win, iron with a skull for a loss — the same
+    /// marks as on the session summary.
+    private func resultSeal(isWin: Bool) -> some View {
+        ZStack {
+            if isWin {
+                Image(systemName: "checkmark")
+                    .font(DarkFantasyTheme.caption.bold())
+                    .foregroundStyle(DarkFantasyTheme.textOnGold)
+            } else {
+                Image("rush-ui-combat-skull")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 12, height: 12)
+            }
+        }
+        .frame(width: 24, height: 24)
+        .background(ForgedIconPlate(kind: isWin ? .gold : .iron))
+        .accessibilityHidden(true)
+    }
+
+    /// Class emblem, level, time.
+    private func rivalLine(_ characterClass: CharacterClass, level: Int, timeAgo: String) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Image(characterClass.iconAsset)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 18, height: 18)
+                .accessibilityHidden(true)
+            Text("Lv. \(level)")
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+            Text("· \(timeAgo)")
+                .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+        }
+        .font(DarkFantasyTheme.uiLabel)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
 
     // MARK: - Empty State
