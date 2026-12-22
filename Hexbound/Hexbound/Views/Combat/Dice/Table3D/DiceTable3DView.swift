@@ -141,7 +141,8 @@ struct DiceTable3DView: View {
                     Self.mark(tray.intersection(bounds), GuideAnchorID.battleTray)
                 }
                 if overlay.ready && overlay.labelsVisible {
-                    if let r = Self.box([overlay.slotPoints[.oa], overlay.slotPoints[.od], overlay.slotPoints[.oa2]], pad: die * 0.8) {
+                    if let r = Self.box([overlay.slotPoints[.oa], overlay.slotPoints[.od],
+                                         vm.face(.oa2) != nil ? overlay.slotPoints[.oa2] : nil], pad: die * 0.8) {
                         Self.mark(r.intersection(bounds), GuideAnchorID.battleTheirDice)
                     }
                     if let r = Self.box([overlay.labelPoints[.chipMine], overlay.labelPoints[.chipTheirs]], padX: 80, padY: 30) {
