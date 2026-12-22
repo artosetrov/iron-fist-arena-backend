@@ -676,17 +676,10 @@ struct GateHeroCard: View {
 
                 // 2. The hero, big, fading into the dark at the bottom.
                 ZStack(alignment: .top) {
-                    // His painted hall, not a flat glow (Art, 2026-12-22: "скучное
-                    // свечение"): the room other players see behind him, with the
-                    // class colour as a soft light behind the head.
-                    Image(HeroHall.asset(character.heroHallKey))
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: artRect.width, height: artRect.height, alignment: .top)
-                        .clipped()
-                        .overlay(DarkFantasyTheme.bgAbyss.opacity(0.25))
-                    RadialGradient(colors: [classColor.opacity(0.35), .clear],
-                                   center: UnitPoint(x: 0.5, y: 0.32), startRadius: 0, endRadius: artRect.width * 0.55)
+                    // His class's painted room, not a flat glow (Art, 2026-12-22:
+                    // "скучное свечение… сделай круто"); a hall he wears wins.
+                    HeroClassScene(characterClass: character.characterClass, size: artRect.size,
+                                   hall: HeroHall.worn(character.heroHall, level: character.level))
                     AvatarImageView(skinKey: character.avatar, characterClass: character.characterClass,
                                     size: artRect.width * 1.12)
                         .frame(width: artRect.width, height: artRect.height, alignment: .top)

@@ -1179,7 +1179,7 @@ struct FighterProfile: Equatable, Sendable {
     let avatar: String?
     /// Worn portrait frame key (PortraitFrameArt); nil = the plain ring.
     let frame: String?
-    /// The hall his card stands in (`HeroHall` key); nil = the class mat.
+    /// A hall he wears (`HeroHall` key); nil = his class's room.
     var hall: String? = nil
 
     init(id: String,
@@ -1218,7 +1218,7 @@ struct FighterProfile: Equatable, Sendable {
         self.characterClass = character.characterClass
         self.avatar = character.avatar
         self.frame = character.portraitFrame
-        self.hall = character.heroHallKey
+        self.hall = HeroHall.worn(character.heroHall, level: character.level)
     }
 
     /// Optimistic factory — build from a cached `Opponent` row (e.g. the one
@@ -1230,7 +1230,7 @@ struct FighterProfile: Equatable, Sendable {
         self.characterClass = opponent.characterClass
         self.avatar = opponent.avatar
         self.frame = nil
-        self.hall = HeroHall.shown(worn: opponent.heroHall, level: opponent.level)
+        self.hall = HeroHall.worn(opponent.heroHall, level: opponent.level)
     }
 }
 

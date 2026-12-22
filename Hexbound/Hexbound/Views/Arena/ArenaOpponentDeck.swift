@@ -210,7 +210,7 @@ struct ArenaDeckCard: View {
             let ring = max(LayoutConstants.heroFaceOddsMin, w * LayoutConstants.heroFaceOddsShare)
 
             ZStack(alignment: .topLeading) {
-                // 1. The face: his painted hall, portrait, name and class. Runs a
+                // 1. The face: his class's room (or the hall he wears), portrait, name and class. Runs a
                 //    little under the frame so no seam shows at the window's edge.
                 HeroCardFace(
                     name: opponent.characterName,
@@ -220,7 +220,7 @@ struct ArenaDeckCard: View {
                     mirrored: true,
                     window: win.size,
                     bleed: bleed,
-                    hall: HeroHall.shown(worn: opponent.heroHall, level: opponent.level)
+                    hall: HeroHall.worn(opponent.heroHall, level: opponent.level)
                 )
                 .overlay {
                     if isCurrent && !reduceMotion {
