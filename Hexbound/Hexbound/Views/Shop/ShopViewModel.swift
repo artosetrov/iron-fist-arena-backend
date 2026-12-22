@@ -92,9 +92,10 @@ final class ShopViewModel {
 
     /// The piece the guided tutorial points at: wearable, better than what
     /// is worn, affordable and allowed at the hero's level. Cheapest first.
+    /// Not a weapon: Trial II counts armor only (`/inventory/equip`).
     var guideItemId: String? {
-        items
-            .filter { !$0.isConsumable && !$0.isGemPurchase && isUpgrade($0) == true && canAfford($0) && meetsLevel($0) }
+        equippableItems
+            .filter { $0.itemType != "weapon" && !$0.isConsumable && !$0.isGemPurchase && isUpgrade($0) == true && canAfford($0) && meetsLevel($0) }
             .min { $0.goldPrice < $1.goldPrice }?
             .id
     }
