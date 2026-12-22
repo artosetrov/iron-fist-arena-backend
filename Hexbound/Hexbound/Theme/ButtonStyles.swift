@@ -440,6 +440,8 @@ struct DangerCompactButtonStyle: ButtonStyle {
             glow: DarkFantasyTheme.dangerGlow,
             sound: .uiTapHeavy
         )
+        // The plate stays 32 pt; the tap area reaches the 48 pt floor.
+        .contentShape(Rectangle().inset(by: -8))
     }
 }
 
