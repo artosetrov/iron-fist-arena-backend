@@ -94,7 +94,7 @@ struct DungeonMapBuildingView: View {
                 if layer == .sign {
                     dungeonLabel
                         .fixedSize()
-                        .offset(x: labelShift(centerX: posX), y: LayoutConstants.spaceLG)
+                        .offset(x: labelShift(centerX: posX), y: LayoutConstants.spaceLG - signLift(centerY: posY))
                 }
             }
         }
@@ -125,6 +125,15 @@ struct DungeonMapBuildingView: View {
     }
 
     // MARK: - Label
+
+    /// How far the sign climbs onto the sprite so that it and its requirement
+    /// plate end inside the map: the bottom row's (Infernal Throne) was cut by
+    /// the map's edge (audit 2026-12-22). Heights are estimates on purpose.
+    private func signLift(centerY: CGFloat) -> CGFloat {
+        let signHeight: CGFloat = isLocked ? 68 : 42
+        let signBottom = centerY + (buildingHeight + signHeight) / 2 + LayoutConstants.spaceLG
+        return max(0, signBottom + LayoutConstants.spaceSM - terrainSize.height)
+    }
 
     /// The hub's floating buttons cover the right ~88 pt of the map; a plate
     /// centred under them read "SCORCHED MIN…" (QA 2026-12-20, B33). Slide it

@@ -294,9 +294,11 @@ struct ClaimRewardModalView: View {
                                     .font(DarkFantasyTheme.body)
                                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                                     .multilineTextAlignment(.center)
-                                    .lineLimit(2)
-                                    .minimumScaleFactor(0.9)
-                                    .frame(width: Self.lootTile + LayoutConstants.spaceMD)
+                                    .lineLimit(3)
+                                    .minimumScaleFactor(0.85)
+                                    // A lone item or a pair has room for a wide
+                                    // name; three share the card's 80 pt columns.
+                                    .frame(width: row.count < 3 ? 116 : RewardCardLayout.lootCellWidth)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .accessibilityElement(children: .combine)

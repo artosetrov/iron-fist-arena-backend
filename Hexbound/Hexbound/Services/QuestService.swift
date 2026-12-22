@@ -171,7 +171,7 @@ final class QuestService {
         setRewardClaimed(questId, true, cache: cache)
         let credit = appState.creditRewardOptimistically(gold: quest.rewardGold, gems: gems, xp: quest.rewardXp)
         let config = ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: quest.title,
             goldReward: quest.rewardGold,
             gemsReward: gems,
