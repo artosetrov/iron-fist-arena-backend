@@ -349,6 +349,10 @@ final class DiceBattleViewModel {
         guard case .intro = phase, !started else { return }
         started = true
         PerfTrace.shared.begin(.fightOpen)
+        // The blow's sounds are warm before the first strike (no file I/O on the hit).
+        SFXManager.shared.preload([.swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
+                                   .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
+                                   .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss])
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
@@ -1019,7 +1023,8 @@ final class DiceBattleViewModel {
         SFXManager.shared.play(.combatShield)
         try? await Task.sleep(for: .seconds(0.2 * sm))
 
-        // 2. Strike die across the board.
+        // 2. Strike die across the board — the swing cuts the air as it leaves.
+        SFXManager.shared.play(.swingWhoosh)
         await table.throwStrike(from: slot, to: target)
 
         switch out {
@@ -1061,6 +1066,8 @@ final class DiceBattleViewModel {
             withAnimation(.easeInOut(duration: 0.1)) { if mine { enemyFlash = true } else { playerFlash = true } }
             portraitShakes[defender, default: 0] += 1
             table.bloodSpray(at: target, crit: crit)
+            let teeth = table.boardHit(at: target, element: element, crit: crit)
+            playBoardHitSounds(element: element, crit: crit, teeth: teeth, sm: sm)
             leaveMark(on: defender, element: element, crit: crit)
             if let heal = e.heal, heal > 0 {
                 popup(text: "+\(heal)", color: DarkFantasyTheme.success, crit: false, onEnemy: !mine)
@@ -1083,6 +1090,27 @@ final class DiceBattleViewModel {
         if strikeShield?.side == defender { strikeShield = nil }
         lunging = nil
         try? await Task.sleep(for: .seconds((out == "crit" ? 0.4 : 0.26) * sm))
+    }
+
+    /// The layers under the hit sound (Art, 2026-12-21: "few sound effects in the
+    /// fight"): the body takes it, the board splinters, the element bites into the
+    /// wood, and on a bloody crit the jaw cracks and teeth clatter down a beat later.
+    private func playBoardHitSounds(element: DiceStrikeElement, crit: Bool, teeth: Int, sm: Double) {
+        let sfx = SFXManager.shared
+        sfx.play(.bodyThud)
+        sfx.play(.woodSplinter)
+        switch element {
+        case .fire: sfx.play(.scorchSizzle)
+        case .bolt: sfx.play(.boltZap)
+        case .ice: sfx.play(.frostCrackle)
+        case .poison: sfx.play(.acidHiss)
+        case .blood: if crit { sfx.play(.boneCrunch) }
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.42 * sm))
+            if teeth > 0 { sfx.play(.teethClatter) }
+            sfx.play(.debrisSettle)
+        }
     }
 
     private func animateRune(_ e: DiceEvent, sm: Double) async {

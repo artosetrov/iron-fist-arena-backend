@@ -224,7 +224,7 @@ struct DiceBattleView: View {
             // only the old auto-fight screen ever set it. Back to where we
             // came from when the duel goes away.
             zoneBeforeFight = AmbientManager.shared.currentZone
-            AmbientManager.shared.setZone(vm.opponentType == .dungeonBoss ? .dungeonBoss : .arenaFight)
+            AmbientManager.shared.setZone(Self.ambientZone(for: vm.opponentType))
             vm.startMatch()
         }
         .onDisappear {
@@ -1291,3 +1291,16 @@ struct DiceBannerView: View {
 // The die sheet (reroll / set face) lives in DiceActionSheet.swift.
 
 // The killing blow on a dungeon boss lives in BossShatterOverlay.swift.
+
+
+extension DiceBattleView {
+    /// Arena duels get the battle track, dungeon fights the dungeon's, bosses theirs.
+    static func ambientZone(for type: InteractiveOpponentType) -> AmbientZone {
+        switch type {
+        case .pvp, .bot: return .arenaFight
+        case .dungeonBoss: return .dungeonBoss
+        case .descent: return .dungeonDeep
+        case .dungeonRush: return .dungeon
+        }
+    }
+}
