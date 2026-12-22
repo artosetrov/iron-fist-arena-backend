@@ -1,3 +1,23 @@
+• Duels open behind a curtain: both heroes face off, then take their places on the board
+• A shield that shatters on a blocked hit, a clearer combat log, and session results worth reading
+• Pick your hero at a bigger, brighter Gate, and arrive in the city through the portal
+• Daily Tribute chest reveal, a living shopkeeper, a rebuilt Dice tab and Achievements
+• Every pop-up redone in the game's own forged style
+• The Mage is now the Warlock
+• A guided first chapter: your first fight, first gear and first dungeon, step by step
+• Gate of Trials: break three seals, now voiced by Grothmund the tavern keeper
+• Descent: each depth now draws its guardian from a pool of ten, with a cinematic entrance before the fight
+• Descent rooms repainted, the merchant at a lantern-lit counter
+• Boss fights: every boss now shatters, gets its SLAIN stamp, and the next one rises from its pit
+• Dungeons rebalanced: bosses match your level, and the deeper floors are a fair fight
+• Hall of Champions leaderboard, hero halls you can show off, and 40 new hero looks
+• Arena: 80 named rival fighters and a clearer side-by-side comparison
+• Revenge and challenges are now fought on the dice board
+• Classes rebalanced: warriors hit harder, and the quicker fighter no longer strikes first every round
+• The raven post: letters, tags and duel cards in your inbox
+• Gold Mine bonus round and Descent fights on the dice board
+• Sign in with Apple or Google right from sign-up
+• Fixed: the dungeon trail after a fight, round ribbons over the dice, the stat screen, reward cards on small screens
 • Your hero now arrives at a freshly painted gate, with real fire in the braziers
 • New portrait for the human Knight, the starting look of every male human hero
 • Sharper backgrounds
@@ -8,4 +28,4 @@
 • Quest details open on a forged panel, and finished quests remind you to claim your reward
 • Reward cards show the full name of what you won
 • Better VoiceOver in the Arena, on the hero screen and on pop-ups
-• Many smaller layout fixes
+• Many smaller layout, sound and VoiceOver fixes
