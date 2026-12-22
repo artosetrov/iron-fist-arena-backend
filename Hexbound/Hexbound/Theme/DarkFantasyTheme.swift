@@ -1018,6 +1018,8 @@ extension DarkFantasyTheme {
     static let gateStampFill = Color(hex: 0x3C1E06)
     // Ambience
     static let gateEmber = Color(hex: 0xFFB347)
+    /// The Fate Dragon's runes and eyes (`FateDeckScene`).
+    static let fateViolet = Color(hex: 0xA56BFF)
     static let gateFog = Color(hex: 0xAAAABE)
     static let gateDoorLight = Color(hex: 0xFFCF6A)
 

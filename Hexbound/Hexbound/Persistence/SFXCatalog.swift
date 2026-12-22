@@ -121,6 +121,11 @@ enum SFX: String, CaseIterable {
     case diceHit = "dice_hit"              // A die lands / knocks a die or the rim
     case diceShake = "dice_shake"          // Dice rattling in the hand
 
+    // The Deck of Fate (hero creation) — the scene fires its own haptics
+    case dragonRoar = "dragon_roar"
+    case dragonBreath = "dragon_breath"
+    case dragonWings = "dragon_wings"
+
     // Duel table — the blow itself and what it leaves on the board (2026-12-21)
     case swingWhoosh = "swing_whoosh"      // Weapon cutting air as the lunge starts
     case bodyThud = "body_thud"            // Meaty layer under a landed blow
@@ -356,7 +361,7 @@ enum SFX: String, CaseIterable {
             return { HapticManager.medium() }
 
         // Dice table — DiceTableScene fires its own haptics by impact strength
-        case .diceHit, .diceShake:
+        case .diceHit, .diceShake, .dragonRoar, .dragonBreath, .dragonWings:
             return nil
 
         // Duel table layers — the hit sound under them already carries the haptic
