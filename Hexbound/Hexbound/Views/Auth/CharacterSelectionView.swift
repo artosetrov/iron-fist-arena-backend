@@ -667,8 +667,14 @@ struct GateHeroCard: View {
             // Below the art: the name band, the stats and the status line. The
             // art keeps the top of the window to itself — no text over the face
             // (Art, 2026-12-21).
-            let nameBand: CGFloat = max(46, win.width * 0.2)
-            let bottomBlock: CGFloat = nameBand + 72
+            // Bands scale with the card, so a small card still keeps most of
+            // its window for the hero (2026-12-21 screenshot: a squeezed card
+            // left a sliver of art).
+            let nameBand: CGFloat = min(56, max(36, win.height * 0.15))
+            let statsH: CGFloat = min(44, max(30, win.height * 0.15))
+            let showsStatus = win.height > 250
+            let lower: CGFloat = statsH + (showsStatus ? 22 : 0) + LayoutConstants.spaceXS
+            let bottomBlock: CGFloat = nameBand + lower
             let artRect = CGRect(x: win.minX, y: win.minY, width: win.width, height: win.height - bottomBlock)
 
             ZStack(alignment: .topLeading) {
@@ -743,19 +749,21 @@ struct GateHeroCard: View {
                         statTile("\(character.strength ?? 0)", "Attack", DarkFantasyTheme.danger)
                         statTile("\(character.vitality ?? 0)", "Defense", DarkFantasyTheme.info)
                     }
-                    .frame(height: 44)
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Circle().fill(status.color).frame(width: 6, height: 6)
-                        Text(status.text)
-                            .font(DarkFantasyTheme.caption)
-                            .foregroundStyle(status.color)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                    .frame(height: statsH)
+                    if showsStatus {
+                        HStack(spacing: LayoutConstants.spaceXS) {
+                            Circle().fill(status.color).frame(width: 6, height: 6)
+                            Text(status.text)
+                                .font(DarkFantasyTheme.caption)
+                                .foregroundStyle(status.color)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .frame(height: 18)
                     }
-                    .frame(height: 18)
                 }
                 .padding(.horizontal, LayoutConstants.spaceXS)
-                .frame(width: win.width, height: 72 - LayoutConstants.spaceXS, alignment: .top)
+                .frame(width: win.width, height: lower, alignment: .top)
                 .offset(x: win.minX, y: artRect.maxY + nameBand)
 
                 // 5. Level socket backing (shows through the open sockets of tiers 3–5).

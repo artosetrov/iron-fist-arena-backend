@@ -194,7 +194,7 @@ struct GuestGateCTA: View {
             onSignUp()
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Color.clear.frame(width: 44)   // room for the medal
+                Color.clear.frame(width: 44, height: 1)   // room for the medal (a bare Color.clear grew the strip to fill the screen)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(hasProgress ? "Save Your Progress" : "Playing as Guest")
                         .font(DarkFantasyTheme.cardTitle)
@@ -221,6 +221,7 @@ struct GuestGateCTA: View {
             .padding(.trailing, LayoutConstants.spaceSM)
             .padding(.vertical, LayoutConstants.spaceSM)
             .frame(minHeight: LayoutConstants.touchMin)
+            .fixedSize(horizontal: false, vertical: true)
             .forgedWell(tint: DarkFantasyTheme.gold)
             .overlay(alignment: .leading) {
                 GuestKeyMedal()
