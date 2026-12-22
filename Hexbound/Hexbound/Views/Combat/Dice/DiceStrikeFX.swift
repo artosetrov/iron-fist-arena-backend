@@ -196,12 +196,17 @@ private struct DiceShieldClang: View {
                 let grow = min(1, t / 0.08)
                 var cracks = Path()
                 for i in 0..<6 {
-                    let a = Double(i) / 6 * 2 * .pi + 0.4
-                    let len = width * (0.16 + 0.05 * Double(i % 3)) * grow
-                    let mid = CGPoint(x: p.x + cos(a + 0.25) * len * 0.5, y: p.y + sin(a + 0.25) * len * 0.5)
+                    let a: Double = Double(i) / 6.0 * 2.0 * Double.pi + 0.4
+                    let k: CGFloat = CGFloat(0.16 + 0.05 * Double(i % 3))
+                    let len: CGFloat = width * k * CGFloat(grow)
+                    let half: CGFloat = len * 0.5
+                    let mid = CGPoint(x: p.x + CGFloat(Foundation.cos(a + 0.25)) * half,
+                                      y: p.y + CGFloat(Foundation.sin(a + 0.25)) * half)
+                    let tip = CGPoint(x: p.x + CGFloat(Foundation.cos(a)) * len,
+                                      y: p.y + CGFloat(Foundation.sin(a)) * len)
                     cracks.move(to: p)
                     cracks.addLine(to: mid)
-                    cracks.addLine(to: CGPoint(x: p.x + cos(a) * len, y: p.y + sin(a) * len))
+                    cracks.addLine(to: tip)
                 }
                 context.stroke(cracks, with: .color(ink.opacity(0.85)), lineWidth: 2)
                 var hot = context
@@ -220,17 +225,19 @@ private struct DiceShieldClang: View {
                           with: .radialGradient(Gradient(colors: [DarkFantasyTheme.forgedGlowCore, DarkFantasyTheme.info.opacity(0.6), .clear]),
                                                 center: p, startRadius: 0, endRadius: r))
                 // Ring.
-                let rr = width * (0.2 + 0.75 * (1 - pow(1 - k, 3)))
+                let ease: Double = 1 - Foundation.pow(1 - k, 3)
+                let rr: CGFloat = width * CGFloat(0.2 + 0.75 * ease)
                 glow.stroke(Path(ellipseIn: CGRect(x: p.x - rr, y: p.y - rr, width: rr * 2, height: rr * 2)),
                             with: .color(DarkFantasyTheme.info), lineWidth: 4 * (1 - k) + 0.5)
                 // Sparks: short hot streaks flung off the face.
                 for i in 0..<18 {
-                    let a = Double(i) / 18 * 2 * .pi + Double(i % 4) * 0.21
-                    let speed = width * (1.6 + 0.9 * Double((i * 7) % 5) / 4)
-                    let d = speed * t
-                    let fall = 260 * t * t
-                    let head = CGPoint(x: p.x + cos(a) * d, y: p.y + sin(a) * d + fall)
-                    let tail = CGPoint(x: p.x + cos(a) * d * 0.7, y: p.y + sin(a) * d * 0.7 + fall * 0.5)
+                    let a: Double = Double(i) / 18.0 * 2.0 * Double.pi + Double(i % 4) * 0.21
+                    let spread: Double = 1.6 + 0.9 * Double((i * 7) % 5) / 4.0
+                    let d: CGFloat = width * CGFloat(spread * t)
+                    let fall: CGFloat = CGFloat(260 * t * t)
+                    let ca = CGFloat(Foundation.cos(a)), sa = CGFloat(Foundation.sin(a))
+                    let head = CGPoint(x: p.x + ca * d, y: p.y + sa * d + fall)
+                    let tail = CGPoint(x: p.x + ca * d * 0.7, y: p.y + sa * d * 0.7 + fall * 0.5)
                     var streak = Path()
                     streak.move(to: tail)
                     streak.addLine(to: head)
@@ -283,7 +290,9 @@ struct DiceShieldShatter: View {
                 let wobble = { (k: Int) -> Double in 1 + (Double((i * 13 + k * 7) % 9) / 9 - 0.5) * 0.25 }
                 let rIn = rings[r] * wobble(r), rOut = rings[r + 1] * wobble(r + 1)
                 func pt(_ a: Double, _ rad: Double) -> CGPoint {
-                    CGPoint(x: impact.x + cos(a) * rad, y: impact.y + sin(a) * rad * Double(Self.aspect) * 0.86)
+                    let dx: Double = Foundation.cos(a) * rad
+                    let dy: Double = Foundation.sin(a) * rad * Double(Self.aspect) * 0.86
+                    return CGPoint(x: Double(impact.x) + dx, y: Double(impact.y) + dy)
                 }
                 var poly: [CGPoint] = []
                 if rIn == 0 { poly.append(impact) } else {
