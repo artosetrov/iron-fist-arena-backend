@@ -78,7 +78,7 @@ struct CityMapView: View {
                         .frame(width: terrainWidth, height: viewHeight)
 
                         // Layer 1: Terrain background (scrolls at 1x)
-                        Image("bg-hub")
+                        Image(uiImage: HubArt.image(HubArt.terrain) ?? UIImage())
                             .resizable()
                             .interpolation(.medium)
                             .frame(width: terrainWidth, height: viewHeight)

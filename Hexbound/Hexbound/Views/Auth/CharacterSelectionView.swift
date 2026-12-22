@@ -486,6 +486,7 @@ struct CharacterSelectionView: View {
             return
         }
         guard let charId = vm.selectedCharacterId else { return }
+        HubArt.prewarmCity(level: vm.selectedCharacter?.level ?? 1)
         HapticManager.heavy()
         if reduceMotion {
             SFXManager.shared.play(.uiConfirm)
