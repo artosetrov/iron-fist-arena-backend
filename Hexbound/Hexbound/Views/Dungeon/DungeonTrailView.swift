@@ -240,7 +240,7 @@ struct DungeonTrailView: View {
                     HapticManager.selection()
                     openRoom(at: vm.currentBossIndex)
                 } label: {
-                    Text("NEXT: \(boss.name.uppercased())")
+                    Text("Next: \(boss.name)")
                         .lineLimit(1)
                         .minimumScaleFactor(0.9)
                 }
@@ -544,7 +544,7 @@ private struct TrailBossNode: View {
                 if isLair { crown.foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.goldDim) }
                 Text("\(index + 1)")
                     .foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
-                Text(boss.name.uppercased())
+                Text(boss.name)
                     .foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
