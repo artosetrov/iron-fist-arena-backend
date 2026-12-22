@@ -233,6 +233,7 @@
 		558F8F3C3614A51F648F9622 /* CachedAssetImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EF70965657F120803C752C /* CachedAssetImage.swift */; };
 		55AEF5B3DD3C7472F1AE7F49 /* QuestRewardCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 911AA7673103255E141B4E5A /* QuestRewardCell.swift */; };
 		55ED2F4293172AA050CFC300 /* CharacterSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */; };
+		1F5F45134FD1B77D8BC41DD5 /* GateArrivalBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD6D017AA1CA934FB1992B75 /* GateArrivalBackdrop.swift */; };
 		5612752CB7D2FC212D7A34AB /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9587A537C61AE1E63A2CD011 /* APIClient.swift */; };
 		5612940BBC1C68FBEB84BECD /* CombatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AC33F4DE1089A000F90E2A9 /* CombatViewModel.swift */; };
 		567D5A47D2BAA848844B076F /* hit_physical_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = A7792A96578395E3B5858660 /* hit_physical_3.caf */; };
@@ -1223,6 +1224,7 @@
 		F7A5811B35D2599327C7F9CE /* CharacterService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterService.swift; sourceTree = "<group>"; };
 		F88E05D11E0E6EBFE2A7FFBE /* amb_thunder_distant.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_thunder_distant.caf; sourceTree = "<group>"; };
 		F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSelectionView.swift; sourceTree = "<group>"; };
+		AD6D017AA1CA934FB1992B75 /* GateArrivalBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateArrivalBackdrop.swift; sourceTree = "<group>"; };
 		F92586043C4AA4BD1A4F294F /* ui_transition.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_transition.caf; sourceTree = "<group>"; };
 		F92CC544A0511730A1DEF817 /* CoinFlyAnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinFlyAnimationView.swift; sourceTree = "<group>"; };
 		F9C1475B1BBD153D131D99EA /* SettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsManager.swift; sourceTree = "<group>"; };
@@ -1574,6 +1576,7 @@
 				2FB747C6FDAB2BFE84A10570 /* AuthBackground.swift */,
 				4E1229239D447F7D8DC2DB37 /* AuthView.swift */,
 				F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */,
+				AD6D017AA1CA934FB1992B75 /* GateArrivalBackdrop.swift */,
 				A7E1C0DE00000000000000A1 /* GatePortal.metal */,
 				CSVW0001REF000000000001 /* CharacterSelectionViewModel.swift */,
 				E77652C9FE7EBA66EE8BDC30 /* OnboardingCinematicView.swift */,
@@ -2703,6 +2706,7 @@
 				558F8F3C3614A51F648F9622 /* CachedAssetImage.swift in Sources */,
 				d76bd676315957bf3aa6ad1d /* Challenge.swift in Sources */,
 				55ED2F4293172AA050CFC300 /* CharacterSelectionView.swift in Sources */,
+				1F5F45134FD1B77D8BC41DD5 /* GateArrivalBackdrop.swift in Sources */,
 				A7E1C0DE00000000000000A2 /* GatePortal.metal in Sources */,
 				6CD62A87D50EC73FA010F9FA /* OnboardingCinematicView.swift in Sources */,
 				88b74c3356af45f15cf5c792 /* CombatColdOpenView.swift in Sources */,

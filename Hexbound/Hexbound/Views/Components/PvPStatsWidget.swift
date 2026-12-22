@@ -121,6 +121,10 @@ struct PvPStatsWidget: View {
                         .font(DarkFantasyTheme.numeralHuge)
                         .foregroundStyle(data.pvpRankColor)
                         .monospacedDigit()
+                        // One line at its own width: squeezed by the stats it
+                        // broke into a column, "9 / 3 / 6" (Art, 2026-12-22).
+                        .lineLimit(1)
+                        .fixedSize()
                         .contentTransition(.numericText())
                         // One line, always: squeezed by the stat studs it broke
                         // "936" into 9 / 3 / 6 (audit 2026-12-22).
@@ -135,6 +139,7 @@ struct PvPStatsWidget: View {
                         .fixedSize()
                 }
             }
+            .layoutPriority(1)
 
             compactDivider
 

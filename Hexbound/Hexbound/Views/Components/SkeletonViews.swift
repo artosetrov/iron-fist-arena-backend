@@ -328,7 +328,7 @@ struct SkeletonRevengeCard: View {
 struct SkeletonHistoryRow: View {
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
-            SkeletonRect(width: 24, height: 24, cornerRadius: LayoutConstants.radiusXS)
+            SkeletonRect(width: 46, height: 46, cornerRadius: LayoutConstants.radiusXS)
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                 SkeletonRect(width: 100, height: 14)
                 SkeletonRect(width: 80, height: 10)
@@ -340,13 +340,6 @@ struct SkeletonHistoryRow: View {
             }
         }
         .padding(LayoutConstants.spaceMS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
+        .forgedWell()
     }
 }

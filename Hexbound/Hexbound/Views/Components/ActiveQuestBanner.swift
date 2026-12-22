@@ -147,19 +147,24 @@ struct ActiveQuestBanner: View {
     @ViewBuilder
     private func questBanner(_ quest: Quest) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            // Icon
-            AssetPlaceholderView(systemIcon: "scroll.fill")
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+            Image("arena-quest-scroll")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 30, height: 30)
+                .frame(width: 44, height: 44)
+                .background(ForgedIconPlate(kind: quest.canClaim ? .gold : .round))
+                .accessibilityHidden(true)
 
-            // Info
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(quest.title)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
 
                 Text(quest.description)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -190,18 +195,19 @@ struct ActiveQuestBanner: View {
                 .frame(width: 120, height: 40)
                 .disabled(claimingId != nil)
             } else {
-                // Progress pill
-                Text("\(quest.progress)/\(quest.target)")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.cyan)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: true, vertical: false)
-
-                // The kit's bar (was two 5 pt rounded rectangles).
-                ForgedProgressBar(fraction: quest.progressFraction, height: 14, tint: DarkFantasyTheme.cyan)
-                    .frame(width: 56)
+                // The count sits inside the bar, as on the achievement rows.
+                ForgedProgressBar(fraction: max(0.02, Double(quest.progressFraction)), height: 22)
+                    .frame(width: 92)
+                    .overlay {
+                        Text("\(quest.progress)/\(quest.target)")
+                            .font(DarkFantasyTheme.numeral)
+                            .foregroundStyle(DarkFantasyTheme.textPrimary)
+                            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .padding(.horizontal, LayoutConstants.spaceSM)
+                    }
             }
         }
         // Bug #21: force full-width so the banner spans screen edges
@@ -209,11 +215,10 @@ struct ActiveQuestBanner: View {
         // .padding(.horizontal, screenPadding) in ShopDetailView handles
         // the safe-area gap.
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The forged well lit in the quest's cyan (audit 2026-12-22: it was a
-        // flat panel with a 1.5 pt stroke); padded clear of its rim.
         .padding(.horizontal, LayoutConstants.spaceMD)
         .padding(.vertical, LayoutConstants.spaceSM)
-        .forgedWell(tint: DarkFantasyTheme.cyan)
+        // A forged strip like the hub's First Win Bonus (Art, 2026-12-22).
+        .forgedWell(tint: DarkFantasyTheme.gold)
     }
 
     // MARK: - Claim

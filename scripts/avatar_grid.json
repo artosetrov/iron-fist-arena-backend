@@ -538,6 +538,14 @@
   "cx": 1126,
   "key": "FF00FF"
  },
+ "human_m_knight": {
+  "src": "raw/human_m_knight.png",
+  "job": "1f73c649-ca4f-451a-92c9-23396c74e23d",
+  "eye": 662,
+  "chin": 1022,
+  "cx": 1090,
+  "key": "FF00FF"
+ },
  "human_m_nightblade": {
   "src": "raw/human_m_nightblade.png",
   "job": "6aac9512-36cf-467a-a540-2e13f93a34a7",

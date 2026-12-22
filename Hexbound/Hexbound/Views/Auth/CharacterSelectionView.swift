@@ -1335,7 +1335,8 @@ struct GateArrival: Equatable {
 /// under the veil, he flies into the hub's medallion while the veil lifts.
 /// Root-owned (HexboundApp): the hero select → hub switch happens under it.
 ///
-///  1.32  the veil closes under the rift's flash (1.42 peak, same curve)
+///  1.32  the veil closes under the rift's flash (1.42 peak, same curve): the
+///        camera walks through the city gate (`GateArrivalBackdrop`)
 ///  1.42–2.02  the card spins out of the light: −540° → 0°, ×0.08 → ×1.1
 ///  2.02  it lands — settles ×1.1 → ×0.97 → ×1 (the slam pattern), ring,
 ///        dust, sparks, a kick
@@ -1385,7 +1386,9 @@ struct GateArrivalOverlay: View {
         let cardW = min(size.width * 0.46, 190)
         let card = GateArrival.cardSize(forWidth: cardW)
         let rift = GateRift.center(in: size)
-        let landing = CGPoint(x: size.width / 2, y: size.height * 0.46)
+        // His frame stands on the painted dais.
+        let dais = GateArrivalBackdrop.daisCentre(in: size)
+        let landing = CGPoint(x: dais.x, y: dais.y - card.height * 0.47)
 
         // Out of the light.
         let e = GateRift.easeOutCubic(GateRift.clamp01((s - T.emerge) / (T.land - T.emerge)))
@@ -1415,45 +1418,17 @@ struct GateArrivalOverlay: View {
         let kick = landingKick(t: s - T.land)
 
         ZStack {
-            // The veil: inside the light, the hub switching in behind it.
-            // Not an empty void any more (Art, 2026-12-21): the city he is
-            // stepping into, dim and slowly drawing closer, light rays
-            // turning behind him and a rune circle on the ground.
+            // The veil: the hub switches in behind it while the hero stands
+            // on the dais in front of the coliseum.
             ZStack {
-                DarkFantasyTheme.bgAbyss
-                Image("onboarding-city-panorama")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: size.width, height: size.height)
-                    .scaleEffect(1.14 - 0.1 * GateRift.clamp01((s - T.veil) / 3))
-                    .clipped()
-                    .opacity(0.55)
+                GateArrivalBackdrop(s: s, veilStart: T.veil, land: T.land, size: size, accent: arrival.accent)
                 RadialGradient(
-                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.55), DarkFantasyTheme.bgAbyss.opacity(0.95)],
-                    center: UnitPoint(x: landing.x / size.width, y: landing.y / size.height),
-                    startRadius: size.width * 0.2,
-                    endRadius: size.height * 0.75
-                )
-                Canvas { ctx, _ in drawRays(&ctx, s: s, at: landing, size: size) }
-                    .blendMode(.plusLighter)
-                RadialGradient(
-                    colors: [arrival.accent.opacity(0.45), arrival.accent.opacity(0.1), .clear],
+                    colors: [arrival.accent.opacity(0.34), arrival.accent.opacity(0.08), .clear],
                     center: UnitPoint(x: landing.x / size.width, y: landing.y / size.height),
                     startRadius: 0,
-                    endRadius: size.width * 0.8
+                    endRadius: size.width * 0.62
                 )
                 .blendMode(.plusLighter)
-                Image("fx-ring")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: card.width * 1.7)
-                    .scaleEffect(x: 1, y: 0.32)
-                    .rotationEffect(.degrees(s * 18))
-                    .opacity(0.7 * GateRift.clamp01((s - T.land) / 0.3))
-                    .colorMultiply(arrival.accent)
-                    .blendMode(.plusLighter)
-                    .position(x: landing.x, y: landing.y + card.height * 0.5)
-                Canvas { ctx, _ in drawMotes(&ctx, s: s, size: size) }
             }
             .opacity(veil)
 
@@ -1492,27 +1467,6 @@ struct GateArrivalOverlay: View {
             return CGPoint(x: LayoutConstants.screenPadding + LayoutConstants.medallionSize / 2, y: size.height * 0.12)
         }
         return CGPoint(x: frame.midX - origin.x, y: frame.midY - origin.y)
-    }
-
-    /// Slow light rays fanning from behind the hero, the accent's colour.
-    private func drawRays(_ ctx: inout GraphicsContext, s: Double, at c: CGPoint, size: CGSize) {
-        let count = 14
-        let reach = max(size.width, size.height) * 0.9
-        let fade = GateRift.clamp01((s - T.emerge) / 0.5)
-        guard fade > 0 else { return }
-        for i in 0..<count {
-            let base = Double(i) / Double(count) * 2 * .pi + s * 0.12
-            let width = 0.07 + 0.04 * sin(Double(i) * 1.7 + s * 0.8)
-            var ray = Path()
-            ray.move(to: c)
-            ray.addLine(to: CGPoint(x: c.x + reach * cos(base - width), y: c.y + reach * sin(base - width)))
-            ray.addLine(to: CGPoint(x: c.x + reach * cos(base + width), y: c.y + reach * sin(base + width)))
-            ray.closeSubpath()
-            let strength = (0.10 + 0.06 * sin(Double(i) * 2.3 + s * 1.3)) * fade
-            ctx.fill(ray, with: .radialGradient(
-                Gradient(colors: [arrival.accent.opacity(strength), .clear]),
-                center: c, startRadius: 0, endRadius: reach))
-        }
     }
 
     /// The landing's kick, dying in a quarter second.
@@ -1582,22 +1536,6 @@ struct GateArrivalOverlay: View {
                 .shadow(color: DarkFantasyTheme.goldGlow, radius: 12)
                 .position(point)
         }
-    }
-
-    /// Motes rising slowly through the light behind the hero.
-    private func drawMotes(_ ctx: inout GraphicsContext, s: Double, size: CGSize) {
-        for i in 0..<36 {
-            let h1 = GateRift.hash(i, 7), h2 = GateRift.hash(i, 8), h3 = GateRift.hash(i, 9)
-            let period = 3.5 + 2.5 * h2
-            let phase = ((s / period) + h3).truncatingRemainder(dividingBy: 1)
-            let x = size.width * CGFloat(h1) + CGFloat(sin(s * 0.8 + h2 * 6.28)) * 14
-            let y = size.height * CGFloat(1.05 - 1.1 * phase)
-            let r = CGFloat(1.2 + 2.2 * h3)
-            ctx.opacity = 0.75 * sin(phase * .pi)
-            ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                     with: .color(i.isMultiple(of: 3) ? DarkFantasyTheme.goldBright : arrival.accent))
-        }
-        ctx.opacity = 1
     }
 
     // MARK: Timeline side effects
