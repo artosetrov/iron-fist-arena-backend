@@ -17,7 +17,7 @@ struct DailyQuestsDetailView: View {
                 VStack(spacing: 0) {
                     // Reset timer on a forged tag
                     TimelineView(.periodic(from: .now, by: 60)) { _ in
-                        ForgedTag(text: "NEW QUESTS IN \(timeUntilReset().uppercased())",
+                        ForgedTag(text: "New quests in \(timeUntilReset())",
                                   icon: "icon-hourglass", ink: DarkFantasyTheme.gold, height: 28)
                     }
                     .padding(.top, LayoutConstants.spaceSM)
@@ -180,14 +180,14 @@ struct DailyQuestsDetailView: View {
     /// CTA copy for the "go do it" button on an unfinished quest.
     private func destinationLabel(for quest: Quest) -> String {
         switch quest.type {
-        case "pvp_wins":          return "TO THE ARENA"
-        case "dungeons_complete": return "TO DUNGEONS"
-        case "gold_spent":        return "TO THE SHOP"
+        case "pvp_wins":          return "To the Arena"
+        case "dungeons_complete": return "To the Dungeons"
+        case "gold_spent":        return "To the Shop"
         case "consumable_use",
-             "item_upgrade":      return "TO THE HERO"
-        case "shell_game_play":   return "TO THE TAVERN"
-        case "gold_mine_collect": return "TO THE MINE"
-        default:                  return "GO"
+             "item_upgrade":      return "To the Hero"
+        case "shell_game_play":   return "To the Tavern"
+        case "gold_mine_collect": return "To the Mine"
+        default:                  return "Go"
         }
     }
 
@@ -504,7 +504,7 @@ struct DailyQuestsDetailView: View {
 
                 // Ornamental title + subtitle
                 OrnamentalTitle(
-                    "ALL DONE!",
+                    "All Done!",
                     subtitle: "You've claimed every quest and today's bonus."
                 )
 

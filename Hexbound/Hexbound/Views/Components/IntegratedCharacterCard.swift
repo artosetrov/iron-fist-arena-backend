@@ -270,6 +270,9 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 context: .equipment(slotAsset: slotAsset)
             ) { }
             .frame(width: size, height: size)
+            // The "+" button over it carries the slot's name; the bare cell
+            // read a second "Empty slot" to VoiceOver (audit 2026-12-22).
+            .accessibilityHidden(onTapEmptySlot != nil)
             // Empty slots step back into the dark.
             .opacity(0.72)
             .overlay {

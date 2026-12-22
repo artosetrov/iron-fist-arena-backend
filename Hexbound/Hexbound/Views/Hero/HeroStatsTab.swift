@@ -347,12 +347,12 @@ extension HeroDetailView {
     }
 
     func arenaPlaque(icon: String, value: String, word: String, ink: Color) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
+        HStack(spacing: LayoutConstants.spaceXS) {
             Image(decorative: icon)
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
-                .frame(width: 30, height: 30)
+                .frame(width: 24, height: 24)
             VStack(alignment: .leading, spacing: 0) {
                 Text(value)
                     .font(DarkFantasyTheme.statPlaqueValue)
@@ -369,7 +369,9 @@ extension HeroDetailView {
             Spacer(minLength: 0)
         }
         // Clear of the panel's rim and rivets (the words sat on the bottom rim).
-        .padding(.horizontal, 14)
+        // 10 / 24 / 4: at 14 / 30 / 8 a third of a 402 pt screen read
+        // "los…" and "win…" (audit 2026-12-22).
+        .padding(.horizontal, 10)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
         .frame(minHeight: 72)
@@ -586,7 +588,7 @@ extension HeroDetailView {
                         }
                     } label: {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Text("RESPEC · \(gemCost)")
+                            Text("Respec · \(gemCost)")
                             Image(decorative: "icon-gems")
                                 .resizable()
                                 .frame(width: 18, height: 18)

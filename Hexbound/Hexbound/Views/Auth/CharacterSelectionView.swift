@@ -79,7 +79,9 @@ struct CharacterSelectionView: View {
                             .resizable()
                             .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
                     }
-                    .buttonStyle(.plain)
+                    // The round plate, as on the hero screen; a bare 24 pt gear
+                    // was under the 48 pt touch floor (audit 2026-12-22).
+                    .buttonStyle(.forgedIcon(.round, size: 40))
                     .accessibilityLabel("Settings")
                 }
                 .noGlassPlatter()
@@ -445,14 +447,9 @@ struct CharacterSelectionView: View {
                         .font(DarkFantasyTheme.iconMedium)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)
-                        .background(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                .fill(DarkFantasyTheme.bgSecondary.opacity(0.9))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                        )
+                        // The kit's square iron plate, like the ENTER plate
+                        // beside it (audit 2026-12-22: a flat blue square).
+                        .background(ForgedIconPlate(kind: .iron))
                 }
                 .accessibilityLabel("Hero options")
                 .disabled(entering)

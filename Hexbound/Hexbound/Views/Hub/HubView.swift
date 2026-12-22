@@ -63,7 +63,12 @@ struct HubView: View {
     @ViewBuilder
     private var questSheet: some View {
         if let quest = activeTutorialQuest {
-            QuestSheet(npcMessage: questNpcMessage(for: quest.questId) ?? quest.npcMessage ?? "") {
+            // A finished quest waits for its CLAIM: the keeper's "win 3 more"
+            // over a 3/3 bar read wrong (audit 2026-12-22).
+            let line = quest.isCompleted
+                ? "Well done. Your reward is waiting: claim it below."
+                : (questNpcMessage(for: quest.questId) ?? quest.npcMessage ?? "")
+            QuestSheet(npcMessage: line) {
                 tutorialQuestBanner
             }
         }
@@ -258,7 +263,7 @@ struct HubView: View {
                 DarkFantasyTheme.bgPrimary
 
                 // Hub city map — parallax shifts up when going to dungeons
-                CityMapView()
+                CityMapView(labelTopInset: heroHeight / 2)
                     // Pause the map's animated layers while a pushed screen
                     // or the dungeon map covers it (see HubEffectsActiveKey).
                     .environment(\.hubEffectsActive, appState.mainPath.isEmpty && !showDungeonMap)
@@ -283,6 +288,10 @@ struct HubView: View {
                 // Art: the first dungeon's sign was under the header, and the
                 // map should read as the road out of the castle).
                 .padding(.top, heroHeight + LayoutConstants.spaceLG)
+                // Ends above the CASTLE button: the bottom row's signs (Infernal
+                // Throne, "Clear Shadow Realm") sat under it, and the map
+                // doesn't scroll up (audit 2026-12-22).
+                .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM + 52)
                 .offset(y: dungeonMapOffset)
                 .opacity(dungeonMapOpacity)
             }

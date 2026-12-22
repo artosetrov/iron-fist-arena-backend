@@ -122,6 +122,10 @@ struct PvPStatsWidget: View {
                         .foregroundStyle(data.pvpRankColor)
                         .monospacedDigit()
                         .contentTransition(.numericText())
+                        // One line, always: squeezed by the stat studs it broke
+                        // "936" into 9 / 3 / 6 (audit 2026-12-22).
+                        .lineLimit(1)
+                        .fixedSize()
                         .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
                     Text(data.pvpRank.label)
                         .font(DarkFantasyTheme.buttonLabelCompact)
