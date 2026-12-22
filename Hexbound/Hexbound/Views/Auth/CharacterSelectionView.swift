@@ -189,20 +189,8 @@ struct CharacterSelectionView: View {
                     .clipped()
                     .overlay(DarkFantasyTheme.bgAbyss.opacity(0.5))
 
-                // Rune glow inside the arch — takes the selected class colour.
-                RadialGradient(
-                    colors: [accent.opacity(0.3), accent.opacity(0.06), .clear],
-                    center: UnitPoint(x: 0.5, y: 0.31),
-                    startRadius: 0,
-                    endRadius: geo.size.width * 0.55
-                )
-                .blendMode(.screen)
-                .opacity(gatePulse ? 1 : 0.6)
-                .animation(
-                    reduceMotion ? nil : .easeInOut(duration: 2.8).repeatForever(autoreverses: true),
-                    value: gatePulse
-                )
-                .animation(MotionConstants.smooth, value: accent)
+                // No class-coloured light in the arch: the whole wall went green or
+                // orange behind the card (Art, 2026-12-22, "убери свечение").
 
                 LinearGradient(
                     stops: [
