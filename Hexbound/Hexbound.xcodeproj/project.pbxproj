@@ -26,6 +26,7 @@
 		7CC904F646B779E40E2DCA80 /* DiceThrowLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44F422778A9158187EA78453 /* DiceThrowLibrary.swift */; };
 		295BD84DD9EC8DF5931EED3B /* DiceFaceArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2278457005080EA31D01462 /* DiceFaceArt.swift */; };
 		68E59F1911C928D8B1DA17C1 /* DiceBloodSplat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FDC6C177CB5222AC07FF16A /* DiceBloodSplat.swift */; };
+		3F9C3405B65474D1B9401AB4 /* DiceBoardScars.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB519600E5176EC6EADF9E8 /* DiceBoardScars.swift */; };
 		15F57E1D4F377449BC91D69D /* DiceTableMat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C4CE777C1FFE7AF17DCCB68 /* DiceTableMat.swift */; };
 		C668E68EE0B5C1F16CF25811 /* DiceTableScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = E220B73A23FD5AAD73AECB4A /* DiceTableScene.swift */; };
 		50C4881F74B1A68769F83354 /* DiceTable3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ADCD5E8DA259D9690F7D860 /* DiceTable3DView.swift */; };
@@ -460,6 +461,18 @@
 		9AFB5D6127B1516ACA153D4B /* dice_shake.caf in Resources */ = {isa = PBXBuildFile; fileRef = 5E38E4D7BA56DBA59B00329A /* dice_shake.caf */; };
 		8714B6795825303B304881EA /* dice_shake_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = CAA2F0851A5ED74678E5D7D1 /* dice_shake_2.caf */; };
 		0A1C5B80694920DCE0F0D621 /* dice_shake_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 34952AAA7C4ECAD312634859 /* dice_shake_3.caf */; };
+		B46B245E8BEFB1F3A3C3B279 /* swing_whoosh.caf in Resources */ = {isa = PBXBuildFile; fileRef = 815EA07B9ABA1674F887DEF3 /* swing_whoosh.caf */; };
+		9AB92D1A12BDE565CBEA8D81 /* swing_whoosh_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1DA26D4A02307FA1B486290F /* swing_whoosh_2.caf */; };
+		451CBCA260F312289185B4E9 /* body_thud.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2371FFF64D09AD06C50264CC /* body_thud.caf */; };
+		3F94D6DBA1D8B11A3E878EF5 /* wood_splinter.caf in Resources */ = {isa = PBXBuildFile; fileRef = 62866B9385D171CDD42E0177 /* wood_splinter.caf */; };
+		1D36F3C5107782C4D27F7A4F /* wood_splinter_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = FDD35CAF4160481AA3D66DA4 /* wood_splinter_2.caf */; };
+		F45A97E04DC9A70AAD130AC9 /* teeth_clatter.caf in Resources */ = {isa = PBXBuildFile; fileRef = 960C0D0A9A14AAC7860B57AE /* teeth_clatter.caf */; };
+		2113339D70123272C0293F24 /* bone_crunch.caf in Resources */ = {isa = PBXBuildFile; fileRef = 38415FDEEFE0A146E5E3241E /* bone_crunch.caf */; };
+		D011A4086D652CF31F8A09C9 /* debris_settle.caf in Resources */ = {isa = PBXBuildFile; fileRef = 595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */; };
+		D31547B88BE3B6FD186BE01B /* scorch_sizzle.caf in Resources */ = {isa = PBXBuildFile; fileRef = E88ED6CBA59F70EF599BCBEC /* scorch_sizzle.caf */; };
+		357CD4D45B735B167DAC9F95 /* bolt_zap.caf in Resources */ = {isa = PBXBuildFile; fileRef = 40AFDFF06DB089D62C0A7470 /* bolt_zap.caf */; };
+		DEAAAFF8A4FD74EAE1F5CFC1 /* frost_crackle.caf in Resources */ = {isa = PBXBuildFile; fileRef = 530CB5AF1F2480A2F1BDB8C1 /* frost_crackle.caf */; };
+		DB3F399B2A93E61C94CE46F4 /* acid_hiss.caf in Resources */ = {isa = PBXBuildFile; fileRef = AFB35108DE2A4E958C799232 /* acid_hiss.caf */; };
 		AFFACC4C6E727EEE5445B08C /* door_creak_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2030DE65D1FAA604E54302E1 /* door_creak_2.caf */; };
 		B04BEBB9317A3E55FD2BE9B0 /* chest_open_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = C90D3504B00DA790533F8352 /* chest_open_3.caf */; };
 		B087DB96B48D7A164C4DBCD2 /* GuestGateCTA.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D8A1598BE7C2DB7C86ED031 /* GuestGateCTA.swift */; };
@@ -556,6 +569,8 @@
 		E53876454A91F74256038E64 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAE85747CEDD3269A7B0FE0A /* AchievementService.swift */; };
 		AA0417A1E85C4C0099D00001 /* AnalyticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0417A1E85C4C0099D00002 /* AnalyticsService.swift */; };
 		A338221018B2F3C9C790EF22 /* ObservabilityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B2009850BA9E002B9BE948 /* ObservabilityService.swift */; };
+		7E1F0A5C22DE4B0C9A6D1102 /* PerfTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1F0A5C22DE4B0C9A6D1101 /* PerfTrace.swift */; };
+		7E1F0A5C22DE4B0C9A6D1202 /* HubArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1F0A5C22DE4B0C9A6D1201 /* HubArt.swift */; };
 		E55080DD83E15810D7C63678 /* SegmentedProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB613DE56FBC3B40EBE42011 /* SegmentedProgressBar.swift */; };
 		E5AB8CE71D5D326878C5CD99 /* Character.swift in Sources */ = {isa = PBXBuildFile; fileRef = E47BF69C872101A05B35E80C /* Character.swift */; };
 		E769609CAAA4399CC60C2540 /* SFXManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D739E061B444DC46FF0A6D /* SFXManager.swift */; };
@@ -672,6 +687,7 @@
 		44F422778A9158187EA78453 /* DiceThrowLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceThrowLibrary.swift; sourceTree = "<group>"; };
 		F2278457005080EA31D01462 /* DiceFaceArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceFaceArt.swift; sourceTree = "<group>"; };
 		6FDC6C177CB5222AC07FF16A /* DiceBloodSplat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceBloodSplat.swift; sourceTree = "<group>"; };
+		BCB519600E5176EC6EADF9E8 /* DiceBoardScars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceBoardScars.swift; sourceTree = "<group>"; };
 		2C4CE777C1FFE7AF17DCCB68 /* DiceTableMat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceTableMat.swift; sourceTree = "<group>"; };
 		E220B73A23FD5AAD73AECB4A /* DiceTableScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceTableScene.swift; sourceTree = "<group>"; };
 		9ADCD5E8DA259D9690F7D860 /* DiceTable3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceTable3DView.swift; sourceTree = "<group>"; };
@@ -1180,6 +1196,8 @@
 		DAE85747CEDD3269A7B0FE0A /* AchievementService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementService.swift; sourceTree = "<group>"; };
 		AA0417A1E85C4C0099D00002 /* AnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsService.swift; sourceTree = "<group>"; };
 		73B2009850BA9E002B9BE948 /* ObservabilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObservabilityService.swift; sourceTree = "<group>"; };
+		7E1F0A5C22DE4B0C9A6D1101 /* PerfTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerfTrace.swift; sourceTree = "<group>"; };
+		7E1F0A5C22DE4B0C9A6D1201 /* HubArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubArt.swift; sourceTree = "<group>"; };
 		DC2799E960A250F50D77C492 /* AssetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetManager.swift; sourceTree = "<group>"; };
 		DC4628892EFBC5C9180FF9D6 /* amb_wind_heavy.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_wind_heavy.caf; sourceTree = "<group>"; };
 		DCB2332630298DD6B6B56CA4 /* LeaderboardRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardRowView.swift; sourceTree = "<group>"; };
@@ -1236,6 +1254,18 @@
 		5E38E4D7BA56DBA59B00329A /* dice_shake.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dice_shake.caf; sourceTree = "<group>"; };
 		CAA2F0851A5ED74678E5D7D1 /* dice_shake_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dice_shake_2.caf; sourceTree = "<group>"; };
 		34952AAA7C4ECAD312634859 /* dice_shake_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dice_shake_3.caf; sourceTree = "<group>"; };
+		815EA07B9ABA1674F887DEF3 /* swing_whoosh.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = swing_whoosh.caf; sourceTree = "<group>"; };
+		1DA26D4A02307FA1B486290F /* swing_whoosh_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = swing_whoosh_2.caf; sourceTree = "<group>"; };
+		2371FFF64D09AD06C50264CC /* body_thud.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = body_thud.caf; sourceTree = "<group>"; };
+		62866B9385D171CDD42E0177 /* wood_splinter.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wood_splinter.caf; sourceTree = "<group>"; };
+		FDD35CAF4160481AA3D66DA4 /* wood_splinter_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wood_splinter_2.caf; sourceTree = "<group>"; };
+		960C0D0A9A14AAC7860B57AE /* teeth_clatter.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = teeth_clatter.caf; sourceTree = "<group>"; };
+		38415FDEEFE0A146E5E3241E /* bone_crunch.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = bone_crunch.caf; sourceTree = "<group>"; };
+		595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = debris_settle.caf; sourceTree = "<group>"; };
+		E88ED6CBA59F70EF599BCBEC /* scorch_sizzle.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = scorch_sizzle.caf; sourceTree = "<group>"; };
+		40AFDFF06DB089D62C0A7470 /* bolt_zap.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = bolt_zap.caf; sourceTree = "<group>"; };
+		530CB5AF1F2480A2F1BDB8C1 /* frost_crackle.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = frost_crackle.caf; sourceTree = "<group>"; };
+		AFB35108DE2A4E958C799232 /* acid_hiss.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = acid_hiss.caf; sourceTree = "<group>"; };
 		F75CA9D35E636EEAE32C1C4A /* SupabaseAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseAuthClient.swift; sourceTree = "<group>"; };
 		F7A5811B35D2599327C7F9CE /* CharacterService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterService.swift; sourceTree = "<group>"; };
 		F88E05D11E0E6EBFE2A7FFBE /* amb_thunder_distant.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_thunder_distant.caf; sourceTree = "<group>"; };
@@ -1497,6 +1527,18 @@
 				5E38E4D7BA56DBA59B00329A /* dice_shake.caf */,
 				CAA2F0851A5ED74678E5D7D1 /* dice_shake_2.caf */,
 				34952AAA7C4ECAD312634859 /* dice_shake_3.caf */,
+				815EA07B9ABA1674F887DEF3 /* swing_whoosh.caf */,
+				1DA26D4A02307FA1B486290F /* swing_whoosh_2.caf */,
+				2371FFF64D09AD06C50264CC /* body_thud.caf */,
+				62866B9385D171CDD42E0177 /* wood_splinter.caf */,
+				FDD35CAF4160481AA3D66DA4 /* wood_splinter_2.caf */,
+				960C0D0A9A14AAC7860B57AE /* teeth_clatter.caf */,
+				38415FDEEFE0A146E5E3241E /* bone_crunch.caf */,
+				595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */,
+				E88ED6CBA59F70EF599BCBEC /* scorch_sizzle.caf */,
+				40AFDFF06DB089D62C0A7470 /* bolt_zap.caf */,
+				530CB5AF1F2480A2F1BDB8C1 /* frost_crackle.caf */,
+				AFB35108DE2A4E958C799232 /* acid_hiss.caf */,
 				BFEC262932E55B761AE0D804 /* combat_buff.caf */,
 				9AF8ADC51BB174F8BA5545E1 /* combat_dodge_3.caf */,
 				102DDCA43AACFE5B2DA110AF /* combat_miss_3.caf */,
@@ -1794,6 +1836,7 @@
 				44F422778A9158187EA78453 /* DiceThrowLibrary.swift */,
 				F2278457005080EA31D01462 /* DiceFaceArt.swift */,
 				6FDC6C177CB5222AC07FF16A /* DiceBloodSplat.swift */,
+				BCB519600E5176EC6EADF9E8 /* DiceBoardScars.swift */,
 				2C4CE777C1FFE7AF17DCCB68 /* DiceTableMat.swift */,
 				E220B73A23FD5AAD73AECB4A /* DiceTableScene.swift */,
 				9ADCD5E8DA259D9690F7D860 /* DiceTable3DView.swift */,
@@ -1875,6 +1918,8 @@
 				DAE85747CEDD3269A7B0FE0A /* AchievementService.swift */,
 				AA0417A1E85C4C0099D00002 /* AnalyticsService.swift */,
 				73B2009850BA9E002B9BE948 /* ObservabilityService.swift */,
+				7E1F0A5C22DE4B0C9A6D1101 /* PerfTrace.swift */,
+				7E1F0A5C22DE4B0C9A6D1201 /* HubArt.swift */,
 				18860E524F76C28304AB39AF /* AuthService.swift */,
 				39859708651A5AACC1204865 /* BattlePassService.swift */,
 				D9E867F52B861525354D0709 /* BattlePreloader.swift */,
@@ -2556,6 +2601,18 @@
 				9AFB5D6127B1516ACA153D4B /* dice_shake.caf in Resources */,
 				8714B6795825303B304881EA /* dice_shake_2.caf in Resources */,
 				0A1C5B80694920DCE0F0D621 /* dice_shake_3.caf in Resources */,
+				B46B245E8BEFB1F3A3C3B279 /* swing_whoosh.caf in Resources */,
+				9AB92D1A12BDE565CBEA8D81 /* swing_whoosh_2.caf in Resources */,
+				451CBCA260F312289185B4E9 /* body_thud.caf in Resources */,
+				3F94D6DBA1D8B11A3E878EF5 /* wood_splinter.caf in Resources */,
+				1D36F3C5107782C4D27F7A4F /* wood_splinter_2.caf in Resources */,
+				F45A97E04DC9A70AAD130AC9 /* teeth_clatter.caf in Resources */,
+				2113339D70123272C0293F24 /* bone_crunch.caf in Resources */,
+				D011A4086D652CF31F8A09C9 /* debris_settle.caf in Resources */,
+				D31547B88BE3B6FD186BE01B /* scorch_sizzle.caf in Resources */,
+				357CD4D45B735B167DAC9F95 /* bolt_zap.caf in Resources */,
+				DEAAAFF8A4FD74EAE1F5CFC1 /* frost_crackle.caf in Resources */,
+				DB3F399B2A93E61C94CE46F4 /* acid_hiss.caf in Resources */,
 				8281E05D2AF0FB9BAA88513A /* combat_buff.caf in Resources */,
 				F65BC8C3CB2266B39AEB122C /* combat_dodge_3.caf in Resources */,
 				4B0AA65687EFCC41D5095FA2 /* combat_miss_3.caf in Resources */,
@@ -2691,6 +2748,8 @@
 				E53876454A91F74256038E64 /* AchievementService.swift in Sources */,
 				AA0417A1E85C4C0099D00001 /* AnalyticsService.swift in Sources */,
 				A338221018B2F3C9C790EF22 /* ObservabilityService.swift in Sources */,
+				7E1F0A5C22DE4B0C9A6D1102 /* PerfTrace.swift in Sources */,
+				7E1F0A5C22DE4B0C9A6D1202 /* HubArt.swift in Sources */,
 				542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,
@@ -2789,6 +2848,7 @@
 				7CC904F646B779E40E2DCA80 /* DiceThrowLibrary.swift in Sources */,
 				295BD84DD9EC8DF5931EED3B /* DiceFaceArt.swift in Sources */,
 				68E59F1911C928D8B1DA17C1 /* DiceBloodSplat.swift in Sources */,
+				3F9C3405B65474D1B9401AB4 /* DiceBoardScars.swift in Sources */,
 				15F57E1D4F377449BC91D69D /* DiceTableMat.swift in Sources */,
 				C668E68EE0B5C1F16CF25811 /* DiceTableScene.swift in Sources */,
 				50C4881F74B1A68769F83354 /* DiceTable3DView.swift in Sources */,

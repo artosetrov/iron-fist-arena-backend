@@ -1,0 +1,163 @@
+import OSLog
+import QuartzCore
+import UIKit
+
+/// Times the waits a player feels: launch → hub, forging a hero, entering the
+/// city, opening a fight.
+///
+/// Each span is an `os_signpost` interval (Instruments → os_signpost,
+/// category `perf`) and one line in the console when it ends:
+///
+///     [perf] forgeToHub: 412 ms, longest frame 183 ms, frames over 100 ms: 1
+///
+/// The longest frame is what "it froze" means: a blocked main thread delays the
+/// next display-link tick. It is watched for one more second after the screen
+/// arrives, because a new screen's artwork is decoded on its first frames.
+/// The display link lives only while a span is open, so this costs nothing the
+/// rest of the time and stays on in Release, where the numbers count.
+@MainActor
+final class PerfTrace: NSObject {
+    static let shared = PerfTrace()
+
+    enum Span: String {
+        /// The app's first task → the hub's first frame.
+        case launch
+        /// "Forge a Hero" → the creation screen.
+        case openForge
+        /// FORGE HERO → the server's hero is there.
+        case forge
+        /// Leaving creation (or the lore pages after it) → the hub.
+        case forgeToHub
+        /// "Enter as …" at the gate → the hub.
+        case gateToHub
+        /// The fight screen opens → the first round can be played.
+        case fightOpen
+
+        var signpostName: StaticString {
+            switch self {
+            case .launch: "launch"
+            case .openForge: "openForge"
+            case .forge: "forge"
+            case .forgeToHub: "forgeToHub"
+            case .gateToHub: "gateToHub"
+            case .fightOpen: "fightOpen"
+            }
+        }
+    }
+
+    private struct Run {
+        let start: CFTimeInterval
+        let signpost: OSSignpostIntervalState
+        var arriveRequested = false
+        var arrivedAt: CFTimeInterval?
+        var longestFrame: CFTimeInterval = 0
+        var slowFrames = 0
+    }
+
+    private static let settle: CFTimeInterval = 1
+    private static let slowFrame: CFTimeInterval = 0.1
+    /// A span nobody closed (the player walked away) is dropped, not reported.
+    private static let abandonAfter: CFTimeInterval = 60
+
+    private let signposter: OSSignposter
+    private let logger: Logger
+    private var runs: [Span: Run] = [:]
+    private var link: CADisplayLink?
+    private var lastTick: CFTimeInterval = 0
+
+    private override init() {
+        let subsystem = Bundle.main.bundleIdentifier ?? "hexbound"
+        signposter = OSSignposter(subsystem: subsystem, category: "perf")
+        logger = Logger(subsystem: subsystem, category: "perf")
+        super.init()
+        // In the background the display link stops: the gap is not a freeze.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(dropAll),
+            name: UIApplication.willResignActiveNotification, object: nil
+        )
+    }
+
+    func begin(_ span: Span) {
+        if runs[span] != nil { drop(span) }
+        runs[span] = Run(
+            start: CACurrentMediaTime(),
+            signpost: signposter.beginInterval(span.signpostName)
+        )
+        startLink()
+    }
+
+    /// The screen the span waits for is on its way: the next frame closes it.
+    /// Does nothing when the span isn't open.
+    func arrive(_ span: Span) {
+        runs[span]?.arriveRequested = true
+    }
+
+    func arriveAtHub() {
+        arrive(.launch)
+        arrive(.forgeToHub)
+        arrive(.gateToHub)
+    }
+
+    /// The span ended somewhere else (an error, the sign-in screen).
+    func drop(_ span: Span) {
+        guard let run = runs.removeValue(forKey: span) else { return }
+        signposter.endInterval(span.signpostName, run.signpost, "dropped")
+        stopLinkIfIdle()
+    }
+
+    @objc private func dropAll() {
+        for span in Array(runs.keys) { drop(span) }
+    }
+
+    // MARK: - Frames
+
+    private func startLink() {
+        guard link == nil else { return }
+        lastTick = CACurrentMediaTime()
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    private func stopLinkIfIdle() {
+        guard runs.isEmpty else { return }
+        link?.invalidate()
+        link = nil
+    }
+
+    @objc private func tick() {
+        let now = CACurrentMediaTime()
+        let previous = lastTick
+        lastTick = now
+
+        for span in Array(runs.keys) {
+            guard var run = runs[span] else { continue }
+            // A span opened between two ticks owns only its part of the gap.
+            let frame = now - max(previous, run.start)
+            run.longestFrame = max(run.longestFrame, frame)
+            if frame > Self.slowFrame { run.slowFrames += 1 }
+
+            if run.arriveRequested, run.arrivedAt == nil {
+                run.arrivedAt = now
+                signposter.endInterval(span.signpostName, run.signpost)
+            }
+            runs[span] = run
+
+            if let arrivedAt = run.arrivedAt {
+                if now - arrivedAt >= Self.settle {
+                    report(span, run, arrivedAt: arrivedAt)
+                    runs[span] = nil
+                }
+            } else if now - run.start > Self.abandonAfter {
+                drop(span)
+            }
+        }
+        stopLinkIfIdle()
+    }
+
+    private func report(_ span: Span, _ run: Run, arrivedAt: CFTimeInterval) {
+        let total = Int(((arrivedAt - run.start) * 1000).rounded())
+        let longest = Int((run.longestFrame * 1000).rounded())
+        logger.notice("[perf] \(span.rawValue, privacy: .public): \(total) ms, longest frame \(longest) ms, frames over 100 ms: \(run.slowFrames)")
+    }
+}

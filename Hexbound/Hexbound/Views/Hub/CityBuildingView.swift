@@ -103,12 +103,12 @@ struct CityBuildingView: View {
     @ViewBuilder
     private var buildingImage: some View {
         if isLocked, let art = SealedArt.name(for: building.imageName) {
-            Image(art)
+            Image(uiImage: HubArt.image(art) ?? UIImage())
                 .resizable()
                 .interpolation(.high)
                 .aspectRatio(contentMode: .fit)
-        } else if UIImage(named: building.imageName) != nil {
-            Image(building.imageName)
+        } else if let art = HubArt.image(building.imageName) {
+            Image(uiImage: art)
                 .resizable()
                 .interpolation(.high)
                 .aspectRatio(contentMode: .fit)

@@ -1095,7 +1095,6 @@ extension DarkFantasyTheme {
     /// Hero name on the card: bone, not gold — the art and the odds carry the colour.
     static let heroFaceNameInk = Color(hex: 0xF4E8CC)
     /// Warm light behind the head, over the dimmed class mat.
-    static let heroFaceBackLight = Color(hex: 0xFFE2B4).opacity(0.16)
     // The win-chance ring: a dark socket with a bronze rim, like the level socket opposite.
     static let heroFaceRingRim = Color(hex: 0x8A6E45)
     static let heroFaceRingRimDark = Color(hex: 0x2A2118)

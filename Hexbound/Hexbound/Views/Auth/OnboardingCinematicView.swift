@@ -49,6 +49,8 @@ struct OnboardingCinematicView: View {
     @State private var finalDone = false
     @State private var transitioning = false
     @State private var isEntering = false
+    /// The hub's data, loaded while the pages are read.
+    @State private var hubDataTask: Task<Void, Never>?
 
     // Typewriter
     @State private var displayedCaption = ""
@@ -216,6 +218,7 @@ struct OnboardingCinematicView: View {
             AudioManager.shared.playBGM(page.bgmTrack)
             startPageVoice()
             scheduleReveal(delay: 0.6)
+            preloadHub()
         }
         .onDisappear {
             revealTask?.cancel()
@@ -826,6 +829,7 @@ struct OnboardingCinematicView: View {
     private func enterGame() {
         guard !isEntering else { return }
         isEntering = true
+        PerfTrace.shared.begin(.forgeToHub)
         revealTask?.cancel()
         typewriterTask?.cancel()
         finalTask?.cancel()
@@ -833,9 +837,20 @@ struct OnboardingCinematicView: View {
 
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(400))
-            let initService = GameInitService(appState: appState, cache: cache)
-            await initService.loadGameData()
+            // The hub opens at once and fills in as the data arrives, the way
+            // the gate does it (`selectAndEnter`). Waiting for the server here
+            // held a new player on a dead button for seconds on a cold start.
+            preloadHub()
             appState.currentScreen = .game
+        }
+    }
+
+    /// Starts once; the task outlives this screen, so leaving early loses nothing.
+    private func preloadHub() {
+        HubArt.prewarmCity(level: appState.currentCharacter?.level ?? 1)
+        guard hubDataTask == nil else { return }
+        hubDataTask = Task { [appState, cache] in
+            await GameInitService(appState: appState, cache: cache).loadGameData()
         }
     }
 }

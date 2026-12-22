@@ -213,9 +213,12 @@ final class OnboardingViewModel {
         allSkins.filter { skin in
             let matchesOrigin = selectedOrigin.map { skin.origin == $0.rawValue } ?? true
             let matchesGender = skin.gender == selectedGender.rawValue
-            let isFree = skin.isDefault || (skin.priceGold <= 0 && skin.priceGems <= 0)
-            return matchesOrigin && matchesGender && isFree
+            return matchesOrigin && matchesGender && Self.isFree(skin)
         }
+    }
+
+    private static func isFree(_ skin: AppearanceSkin) -> Bool {
+        skin.isDefault || (skin.priceGold <= 0 && skin.priceGems <= 0)
     }
 
     /// Currently selected skin object (portrait on the stage)
@@ -242,8 +245,10 @@ final class OnboardingViewModel {
                 if selectedSkinKey == nil, selectedOrigin != nil {
                     selectedSkinKey = availableSkins.first?.skinKey
                 }
-                // Prefetch all skin images into cache so switching looks is instant
-                for skin in response.skins {
+                // Prefetch the looks that can be picked here, so switching is
+                // instant. The paid ones (most of the catalogue) load in the
+                // wardrobe: all 120 used to be fetched on this screen.
+                for skin in response.skins where Self.isFree(skin) {
                     Task {
                         _ = await AssetManager.shared.fetchIfNeeded(key: skin.resolvedImageKey, url: skin.imageUrl)
                     }
@@ -574,6 +579,7 @@ final class OnboardingViewModel {
         if appState.userCharacters.count <= 1 {
             appState.currentScreen = .loreIntro(heroName: character.characterName)
         } else {
+            PerfTrace.shared.begin(.forgeToHub)
             appState.currentScreen = .game
             Task { [appState, cache] in
                 await GameInitService(appState: appState, cache: cache).loadGameData()

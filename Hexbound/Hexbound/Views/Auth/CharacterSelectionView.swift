@@ -189,20 +189,8 @@ struct CharacterSelectionView: View {
                     .clipped()
                     .overlay(DarkFantasyTheme.bgAbyss.opacity(0.5))
 
-                // Rune glow inside the arch — takes the selected class colour.
-                RadialGradient(
-                    colors: [accent.opacity(0.3), accent.opacity(0.06), .clear],
-                    center: UnitPoint(x: 0.5, y: 0.31),
-                    startRadius: 0,
-                    endRadius: geo.size.width * 0.55
-                )
-                .blendMode(.screen)
-                .opacity(gatePulse ? 1 : 0.6)
-                .animation(
-                    reduceMotion ? nil : .easeInOut(duration: 2.8).repeatForever(autoreverses: true),
-                    value: gatePulse
-                )
-                .animation(MotionConstants.smooth, value: accent)
+                // No class-coloured light in the arch: the whole wall went green or
+                // orange behind the card (Art, 2026-12-22, "убери свечение").
 
                 LinearGradient(
                     stops: [
@@ -257,36 +245,44 @@ struct CharacterSelectionView: View {
 
     private var gateDeck: some View {
         GeometryReader { geo in
-            // Height left for the card once the header, medallions, CTA bar,
-            // stack gaps and the deck's float padding are placed. On a guest
-            // account the "Save your progress" banner takes ~130pt, and with a
-            // width-only card the CTA fell off the bottom: no way to enter or
-            // forge from here (QA 2026-12-16). The card now shrinks to fit.
-            // Header: the skull crest (382:1258) plus the subtitle line.
-            let crestHeight = min(370, geo.size.width - LayoutConstants.spaceXS * 2) * Self.crestAspect
-            let reserved: CGFloat = crestHeight + 22 + LayoutConstants.touchComfortable * 2
-                + LayoutConstants.spaceMD * 6 + LayoutConstants.spaceLG * 2
-            let heightCap = max(200, geo.size.height - reserved)
-            // No iron slot round the card any more (Art, 2026-12-21: the hero
-            // was tiny inside two frames): the card takes the room itself.
-            let cardWidth = min(320, geo.size.width * 0.74,
-                                (heightCap / GateHeroCard.aspect).rounded(.down))
-            let cardHeight = GateHeroCard.height(forWidth: cardWidth)
+            // The card takes whatever height is really left between the header
+            // and the medallions (Art, 2026-12-22: "on big phones the card can be
+            // bigger, too much air"). It used to be sized from a guess of the
+            // other rows, which left big phones with a small card. A guest's
+            // "Save your progress" banner still shrinks it, so the CTA never
+            // falls off the bottom (QA 2026-12-16).
             VStack(spacing: LayoutConstants.spaceMD) {
                 deckHeader
                     .opacity(entering ? 0 : 1)
                     .blur(radius: entering ? 8 : 0)
-                Spacer(minLength: 0)
-                deck(cardWidth: cardWidth, cardHeight: cardHeight, screenWidth: geo.size.width)
+                GeometryReader { slot in
+                    let card = Self.cardSize(in: slot.size, screenWidth: geo.size.width)
+                    deck(cardWidth: card.width, cardHeight: card.height, screenWidth: geo.size.width)
+                        .frame(width: slot.size.width, height: slot.size.height)
+                }
+                .frame(minHeight: 200)
                 medallions
                     .opacity(entering ? 0 : 1)
                     .offset(y: entering ? 24 : 0)
-                Spacer(minLength: 0)
                 bottomBar
                     .opacity(entering ? 0 : 1)
                     .offset(y: entering ? 40 : 0)
             }
         }
+    }
+
+    /// Widest the card is drawn: the frames are 1200 px wide at @3x (upscaled
+    /// 2026-12-22), so 400 pt stays sharp; a neighbour card still peeks in.
+    private static let cardMaxWidth: CGFloat = 400
+    private static let cardScreenShare: CGFloat = 0.8
+
+    /// The biggest card that fits the slot's height (minus the deck's float
+    /// padding) and the screen's width.
+    static func cardSize(in slot: CGSize, screenWidth: CGFloat) -> CGSize {
+        let height = max(160, slot.height - LayoutConstants.spaceLG * 2)
+        let width = min(cardMaxWidth, screenWidth * cardScreenShare,
+                        (height / GateHeroCard.aspect).rounded(.down))
+        return CGSize(width: width, height: GateHeroCard.height(forWidth: width))
     }
 
     /// Height over width of `gate-title-crest`.
@@ -481,10 +477,12 @@ struct CharacterSelectionView: View {
         if isForgeCardSelected {
             HapticManager.medium()
             SFXManager.shared.play(.uiTap)
+            PerfTrace.shared.begin(.openForge)
             appState.authPath.append(AppRoute.onboarding)
             return
         }
         guard let charId = vm.selectedCharacterId else { return }
+        HubArt.prewarmCity(level: vm.selectedCharacter?.level ?? 1)
         HapticManager.heavy()
         if reduceMotion {
             SFXManager.shared.play(.uiConfirm)
@@ -676,8 +674,10 @@ struct GateHeroCard: View {
 
                 // 2. The hero, big, fading into the dark at the bottom.
                 ZStack(alignment: .top) {
-                    RadialGradient(colors: [classColor.opacity(0.55), DarkFantasyTheme.bgAbyss],
-                                   center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: artRect.width * 0.85)
+                    // His class's painted room, not a flat glow (Art, 2026-12-22:
+                    // "скучное свечение… сделай круто"); a hall he wears wins.
+                    HeroClassScene(characterClass: character.characterClass, size: artRect.size,
+                                   hall: HeroHall.worn(character.heroHall, level: character.level))
                     AvatarImageView(skinKey: character.avatar, characterClass: character.characterClass,
                                     size: artRect.width * 1.12)
                         .frame(width: artRect.width, height: artRect.height, alignment: .top)
@@ -769,8 +769,9 @@ struct GateHeroCard: View {
                     .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
             }
             .frame(width: w, height: h, alignment: .topLeading)
-            .shadow(color: isSelected ? classColor.opacity(0.55) : .clear, radius: 22)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 12, y: 8)
+            // A dark shadow on the wall, no coloured glow (Art, 2026-12-22).
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 18, y: 10)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 3)
             // ENTER: the rift sucks the card in — it spins, shrinks into the
             // arch and burns out in the class colour.
             .brightness(isEntering ? 0.5 : 0)
@@ -1592,13 +1593,12 @@ struct GateCardGlow: View {
 
     var body: some View {
         ZStack {
+            // Only the shadow pool now: the class-coloured light round the card
+            // read as a cheap glow (Art, 2026-12-22). A new hero taking the seat
+            // still darkens it for a beat.
             Ellipse()
-                .fill(RadialGradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0.85), .clear],
+                .fill(RadialGradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0.85 + 0.15 * flare), .clear],
                                      center: .center, startRadius: 0, endRadius: 220))
-            Ellipse()
-                .fill(RadialGradient(colors: [accent.opacity(0.32 + 0.3 * flare), accent.opacity(0.08), .clear],
-                                     center: .center, startRadius: 0, endRadius: 240))
-                .blendMode(.plusLighter)
         }
         .onChange(of: seat) { _, _ in
             guard !reduceMotion else { return }
