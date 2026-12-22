@@ -70,7 +70,7 @@ export async function forfeitAbandonedMatches(
 
 type ForfeitMatch = {
   id: string
-  opponentType: string
+  opponentType: string | null
   player2Id: string | null
   player2RatingBefore: number
   matchType?: string | null
