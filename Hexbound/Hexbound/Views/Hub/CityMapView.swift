@@ -224,6 +224,7 @@ struct CityMapView: View {
                 }
                 .coordinateSpace(name: "hubScroll")
                 .defaultScrollAnchor(.center)
+                .scrollTargetBehavior(HubSignClearance(signs: hubSignSpans(terrainWidth: terrainWidth)))
                 // The guide's "go to the Arena" step brings the Arena to the middle.
                 .onChange(of: GuideManager.shared.hubFocus) { _, focus in
                     guard focus != nil else { return }
@@ -241,6 +242,17 @@ struct CityMapView: View {
 
                 // Position indicator pill — removed per UX decision (overlaps ADVENTURES button)
             }
+        }
+    }
+
+    /// Where each building's sign lies across the terrain. Widths are estimates,
+    /// generous on purpose; the centre repeats the label layer's own clamp.
+    private func hubSignSpans(terrainWidth: CGFloat) -> [ClosedRange<CGFloat>] {
+        applyOverrides(cache.hubLayout).map { building in
+            let half = CGFloat(building.label.count) * 5 + 26
+            let lean: CGFloat = building.relativeX > 0.8 ? -90 : 0
+            let centre = min(max(terrainWidth * building.relativeX + lean, 60), terrainWidth - 136)
+            return (centre - half)...(centre + half)
         }
     }
 
@@ -527,6 +539,35 @@ struct SkyObjectView: View {
 }
 
 // MARK: - Scroll Offset Preference Key (for indicator pill only)
+
+/// The hub's icon column stands still over the map's right edge, so a pan could
+/// stop with a sign half under it ("Dungeon R…", audit 2026-12-22). When the pan
+/// settles, the map moves the short way that leaves no sign cut by the column.
+private struct HubSignClearance: ScrollTargetBehavior {
+    let signs: [ClosedRange<CGFloat>]
+    /// The column, its trailing inset and a little air.
+    private let column: CGFloat = 92
+
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        let width = context.containerSize.width
+        let limit = max(0, context.contentSize.width - width)
+        let start = min(max(0, target.rect.origin.x), limit)
+        guard !isClear(start, width: width) else { return }
+        // Nearest clear stop, looked for both ways; none in reach = leave it.
+        for step in stride(from: CGFloat(4), through: 160, by: 4) {
+            for x in [start + step, start - step] where x >= 0 && x <= limit && isClear(x, width: width) {
+                target.rect.origin.x = x
+                return
+            }
+        }
+    }
+
+    private func isClear(_ x: CGFloat, width: CGFloat) -> Bool {
+        let columnStart = x + width - column
+        // A sign is cut when it starts left of the column and ends under it.
+        return !signs.contains { $0.lowerBound < columnStart && $0.upperBound > columnStart }
+    }
+}
 
 private struct ScrollOffsetKey: PreferenceKey {
     static var defaultValue: CGFloat = 0

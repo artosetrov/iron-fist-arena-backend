@@ -343,7 +343,10 @@ struct HeroDetailView: View {
             if selectedTab == .talents {
                 // The talent tree owns the space under the tabs: its own scroll,
                 // a pinned points strip, and a card / APPLY dock that stay on screen.
+                // Swapped at once: the tab plate's animation faded this and the
+                // other tabs through each other (audit 2026-12-22).
                 talentsTab(char)
+                    .transition(.identity)
             } else {
                 ScrollView {
                     VStack(spacing: LayoutConstants.spaceMD) {
@@ -424,6 +427,7 @@ struct HeroDetailView: View {
                     .padding(.bottom, LayoutConstants.spaceLG)
                 }
                 .animation(.none, value: selectedTab)
+                .transition(.identity)
             }
         }
     }
