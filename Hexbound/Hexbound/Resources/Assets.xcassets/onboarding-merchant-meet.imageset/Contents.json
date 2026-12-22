@@ -1,25 +1,23 @@
 {
-  "images" : [
+  "images": [
     {
-      "filename" : "onboarding-merchant-meet.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename": "onboarding-merchant-meet.jpg",
+      "idiom": "universal",
+      "scale": "1x"
     },
     {
-      "idiom" : "universal",
-      "scale" : "2x"
+      "filename": "onboarding-merchant-meet@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
     },
     {
-      "idiom" : "universal",
-      "scale" : "3x"
+      "filename": "onboarding-merchant-meet@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
     }
   ],
-  "info" : {
-    "author" : "xcode",
-    "version" : 1
-  },
-  "properties" : {
-    "preserves-vector-representation" : true,
-    "template-rendering-intent" : "original"
+  "info": {
+    "author": "xcode",
+    "version": 1
   }
 }

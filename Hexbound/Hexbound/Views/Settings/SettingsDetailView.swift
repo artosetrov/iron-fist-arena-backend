@@ -79,7 +79,7 @@ struct SettingsDetailView: View {
         // painting and blew every panel past the edges (2026-12-21).
         DarkFantasyTheme.bgAbyss
             .overlay {
-                Image("bg-guild-hall")
+                Image("bg-settings-hall")
                     .resizable()
                     .scaledToFill()
                     .opacity(0.35)
