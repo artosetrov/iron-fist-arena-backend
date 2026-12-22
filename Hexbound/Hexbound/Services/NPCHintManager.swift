@@ -26,6 +26,10 @@ final class NPCHintManager {
     /// Attempts to show a hint. Returns true if shown, false if already seen.
     @discardableResult
     func tryShow(_ hint: NPCHint, for characterId: String) -> Bool {
+        // One guide at a time: the Arena Master's card opened under the guided
+        // tutorial's veil and covered the FIGHT it pointed at (QA 2026-12-22).
+        // Not marked as seen: it shows on a later visit.
+        guard !GuideManager.shared.isRunning else { return false }
         let key = "\(prefix)\(characterId)_\(hint.id)"
         guard !defaults.bool(forKey: key) else { return false }
         withAnimation(.easeInOut(duration: 0.3)) {

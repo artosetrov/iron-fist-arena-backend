@@ -73,6 +73,8 @@ struct GuideStep {
     var scene: String?
     var mode: GuideMode = .hard
     var advance: Advance
+    /// What to do, when it isn't a tap on the hole.
+    var hint: String?
     /// Waits for its event without drawing anything.
     var silent = false
     var line: @MainActor (GuideBattleContext) -> String = { _ in "" }
@@ -347,7 +349,7 @@ enum GuideScript {
         ),
         GuideStep(
             id: "battle.throw", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleTray,
-            advance: .event(.diceLanded),
+            advance: .event(.diceLanded), hint: "HOLD, SHAKE, FLICK UP",
             line: { _ in "Your dice. RED strikes, BLUE guards. Hold them, shake, and flick them up the table." }
         ),
         GuideStep(

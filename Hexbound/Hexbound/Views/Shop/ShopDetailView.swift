@@ -76,7 +76,8 @@ struct ShopDetailView: View {
         .task {
             // Show merchant NPC on first visit (not yet dismissed), and while
             // the gear quest is open — its first tip tells you what to buy.
-            if !merchantDismissed || gearQuestOpen {
+            // Not over the guided tutorial: its own merchant does the talking.
+            if (!merchantDismissed || gearQuestOpen) && !GuideManager.shared.isRunning {
                 showMerchant = true
             }
             if vm == nil {

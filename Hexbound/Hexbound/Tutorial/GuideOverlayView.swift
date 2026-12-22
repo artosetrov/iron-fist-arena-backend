@@ -188,6 +188,7 @@ private struct GuideStage: View {
     }
 
     private var hint: String {
+        if let own = step.hint { return own }
         switch step.advance {
         case .tap: return "TAP TO GO ON"
         case .appears, .event: return hole == nil ? "" : "TAP WHERE THE HAND POINTS"
