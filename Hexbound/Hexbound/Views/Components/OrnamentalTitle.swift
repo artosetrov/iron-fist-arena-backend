@@ -89,10 +89,11 @@ struct OrnamentalSectionHeader: View {
                 // One line, never broken mid-word ("ADVENTURER'S BUNDL / ES").
                 // No scale factor: text stays at the 16pt floor.
                 Text(title)
-                    .font(DarkFantasyTheme.body)
+                    // Pirata in title case, like every heading (audit 2026-12-22:
+                    // it was tracked Inter capitals).
+                    .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(accentColor)
-                    .tracking(2)
-                    .textCase(.uppercase)
+                    .tracking(0.5)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
