@@ -156,7 +156,9 @@ struct TributeChestStage: View {
         GeometryReader { geo in
             // The chest takes what the header and the week panel leave:
             // ~240 pt on a Pro Max, ~190 on a 6.1", ~100 on an SE.
-            let tagHeight: CGFloat = 66
+            // The well (52) + the "Tap the Chest" line under it: at 66 the
+            // line ran under the week panel (audit 2026-12-22).
+            let tagHeight: CGFloat = 84
             let riseHeight = min(92, max(48, geo.size.height * 0.28))
             let room = geo.size.height - riseHeight - tagHeight - 2 * LayoutConstants.spaceSM
             let side = max(96, min(geo.size.width * 0.6, room, 240))

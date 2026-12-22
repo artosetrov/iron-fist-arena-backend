@@ -82,7 +82,7 @@ struct TutorialFightView: View {
 
     private func preFightPanel(vm: TutorialFightViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceLG) {
-            OrnamentalTitle("FIRST BLOOD", accentColor: DarkFantasyTheme.danger)
+            OrnamentalTitle("First Blood", accentColor: DarkFantasyTheme.danger)
                 .padding(.top, LayoutConstants.spaceMD)
 
             Spacer(minLength: 0)

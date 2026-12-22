@@ -285,8 +285,21 @@ struct ClaimRewardModalView: View {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: LayoutConstants.spaceSM) {
                         ForEach(row) { item in
-                            lootItemCard(item)
-                                .frame(width: Self.lootTile, height: Self.lootTile)
+                            // The name under the slot, not on its tab: a 72 pt
+                            // tab read "1 Stamina…" (audit 2026-12-22).
+                            VStack(spacing: LayoutConstants.spaceXS) {
+                                lootItemCard(item)
+                                    .frame(width: Self.lootTile, height: Self.lootTile)
+                                Text(item.name)
+                                    .font(DarkFantasyTheme.body)
+                                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.9)
+                                    .frame(width: Self.lootTile + LayoutConstants.spaceMD)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .accessibilityElement(children: .combine)
                         }
                     }
                 }
@@ -300,7 +313,7 @@ struct ClaimRewardModalView: View {
 
     @ViewBuilder
     private func lootItemCard(_ item: ClaimLootItem) -> some View {
-        let label = item.quantity > 1 ? "×\(item.quantity)" : item.name
+        let label = item.quantity > 1 ? "×\(item.quantity)" : ""
         ItemCardView(
             rarity: item.rarity,
             imageKey: item.imageKey,

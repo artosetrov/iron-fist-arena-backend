@@ -199,17 +199,9 @@ struct ActiveQuestBanner: View {
                     .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: true, vertical: false)
 
-                // Mini progress bar
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .fill(DarkFantasyTheme.bgTertiary)
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .fill(DarkFantasyTheme.cyan)
-                            .frame(width: geo.size.width * quest.progressFraction)
-                    }
-                }
-                .frame(width: 40, height: 5)
+                // The kit's bar (was two 5 pt rounded rectangles).
+                ForgedProgressBar(fraction: quest.progressFraction, height: 14, tint: DarkFantasyTheme.cyan)
+                    .frame(width: 56)
             }
         }
         // Bug #21: force full-width so the banner spans screen edges
@@ -217,23 +209,11 @@ struct ActiveQuestBanner: View {
         // .padding(.horizontal, screenPadding) in ShopDetailView handles
         // the safe-area gap.
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: DarkFantasyTheme.opacityStrong,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.06, bottomShadow: 0.10)
-        .innerBorder(cornerRadius: LayoutConstants.panelRadius - 2, inset: 2, color: DarkFantasyTheme.cyan.opacity(DarkFantasyTheme.opacitySoft))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(DarkFantasyTheme.cyan.opacity(DarkFantasyTheme.opacityStrong), lineWidth: 1.5)
-        )
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(DarkFantasyTheme.opacityMedium), radius: 4, y: 2)
+        // The forged well lit in the quest's cyan (audit 2026-12-22: it was a
+        // flat panel with a 1.5 pt stroke); padded clear of its rim.
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedWell(tint: DarkFantasyTheme.cyan)
     }
 
     // MARK: - Claim

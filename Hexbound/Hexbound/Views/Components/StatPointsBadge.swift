@@ -41,39 +41,22 @@ struct StatPointsBadge: View {
     // MARK: - Banner Layout (full-width, gold border)
 
     private var bannerLayout: some View {
-        HStack {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "star.fill")
-                    .font(DarkFantasyTheme.body)
-                Text("Stat Points: \(points)")
-            }
-            .font(DarkFantasyTheme.cardTitle)
-            .foregroundStyle(DarkFantasyTheme.goldBright)
+        // The forged well, lit gold (audit 2026-12-22: it was a flat rounded
+        // rectangle with a 1 pt stroke and an SF star).
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Image("reward-level-up")
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+                .accessibilityHidden(true)
+            Text("Stat Points: \(points)")
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        // Ornamental card system (was flat gold opacity — widget audit fix)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.gold.opacity(0.08),
-                glowIntensity: 0.5,
-                cornerRadius: LayoutConstants.buttonRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.buttonRadius, topHighlight: 0.06, bottomShadow: 0.10)
-        .innerBorder(
-            cornerRadius: LayoutConstants.buttonRadius - 2,
-            inset: 2,
-            color: DarkFantasyTheme.gold.opacity(0.10)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
-        )
-        .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.3), length: 12, thickness: 1.5)
-        .compositingGroup()
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
+        .frame(height: 48)
+        .forgedWell(tint: DarkFantasyTheme.gold)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Stat Points available: \(points)")
     }
 

@@ -305,7 +305,8 @@ struct ItemCardView: View {
             if let was = originalPrice, discountPct != nil, was > price { original = was }
             return .price(amount: price, isGem: isGem, original: original, canAfford: canAfford)
         case .offerReward(let label):
-            return .label(label)
+            // An empty label = a bare slot (the caller prints the name under it).
+            return label.isEmpty ? nil : .label(label)
         default:
             return nil
         }

@@ -6,6 +6,10 @@ struct CityMapView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     // scrollOffset removed — position indicator pill was removed
+    /// How much of the map's top the hero header covers (HubView starts the map
+    /// halfway down it). Labels are kept below this line: Achievements, Ranks,
+    /// Gold Mine and Guild Hall had theirs under the HP bar (audit 2026-12-22).
+    var labelTopInset: CGFloat = 0
 
     // MARK: - Quest → Building mapping (matches backend TUTORIAL_QUESTS)
     /// Maps quest IDs to the building they direct the player to
@@ -160,6 +164,9 @@ struct CityMapView: View {
                             // half of the screen's edge at any pan.
                             let lean: CGFloat = building.relativeX > 0.8 ? -90 : 0
                             let posX = min(max(rawPosX + lean, labelMargin), terrainSize.width - rightMargin)
+                            let rawLabelY = posY - bHeight / 2 - LayoutConstants.spaceXS + building.labelYOffset * terrainSize.height + 10
+                            // Half a label (~18) plus a gap under the header.
+                            let minLabelY = labelTopInset + 18 + LayoutConstants.spaceSM
                             CityBuildingLabel(
                                 text: building.label,
                                 visible: true,
@@ -169,7 +176,7 @@ struct CityMapView: View {
                             )
                             .position(
                                 x: posX,
-                                y: posY - bHeight / 2 - LayoutConstants.spaceXS + building.labelYOffset * terrainSize.height + 10
+                                y: max(rawLabelY, minLabelY)
                             )
                             .allowsHitTesting(false)
                             .id("\(building.id)-label")
