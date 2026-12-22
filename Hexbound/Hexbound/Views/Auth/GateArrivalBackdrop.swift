@@ -102,31 +102,33 @@ struct GateArrivalBackdrop: View {
         let h = brazierHeight
         let w = h * 353 / 840
         let coal = coals(side: side)
-        let flameH = h * 0.74
-        // A six-frame painted loop; the two fires run out of step.
-        let step = Int(s * 11) + (side < 0 ? 0 : 3)
-        let frame = ((step % 6) + 6) % 6 + 1
+        let fire = CGSize(width: w * 1.3, height: h * 1.02)
         let glow = flicker(side < 0 ? 0 : 2.6)
+        let iron = Image(decorative: "arrival-brazier").resizable().interpolation(.high)
         return ZStack {
-            Image(decorative: "arrival-brazier")
-                .resizable()
-                .interpolation(.high)
+            iron
                 .frame(width: w, height: h)
                 .position(x: coal.x, y: coal.y + h * 0.35)
-            Image(decorative: "arrival-fire-\(frame)")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(height: flameH)
-                .scaleEffect(x: side, y: 1)
-                .position(x: coal.x, y: coal.y + h * 0.02 - flameH / 2)
+            // The shader paints every pixel of the rectangle (`brazierFire`).
+            Rectangle()
+                .fill(DarkFantasyTheme.bgAbyss)
+                .frame(width: fire.width, height: fire.height)
+                .colorEffect(ShaderLibrary.brazierFire(
+                    .float2(fire), .float(s), .float(side < 0 ? 1.3 : 6.1)
+                ))
+                .position(x: coal.x, y: coal.y + h * 0.045 - fire.height * (1 / 1.06 - 0.5))
+            // The bowl's near side again, in front of the fire.
+            iron
+                .frame(width: w, height: h)
+                .mask(BrazierNearSide())
+                .position(x: coal.x, y: coal.y + h * 0.35)
             RadialGradient(
                 colors: [DarkFantasyTheme.gateEmber.opacity(0.34 * glow), DarkFantasyTheme.gateEmber.opacity(0.1 * glow), .clear],
                 center: .center, startRadius: 0, endRadius: h * 0.95
             )
             .frame(width: h * 1.9, height: h * 1.9)
             .blendMode(.plusLighter)
-            .position(x: coal.x, y: coal.y - flameH * 0.35)
+            .position(x: coal.x, y: coal.y - h * 0.3)
         }
     }
 
@@ -235,7 +237,7 @@ struct GateArrivalBackdrop: View {
 
     // MARK: Embers
 
-    /// Sparks torn off the two fires: short streaks along their own path.
+    /// Sparks torn off the two fires: small rounded coals, slightly drawn out.
     private func drawEmbers(_ ctx: inout GraphicsContext) {
         for i in 0..<34 {
             let h1 = GateRift.hash(i, 7), h2 = GateRift.hash(i, 8), h3 = GateRift.hash(i, 9)
@@ -251,13 +253,13 @@ struct GateArrivalBackdrop: View {
                 return CGPoint(x: x, y: y)
             }
             var streak = Path()
-            streak.move(to: point(max(0, phase - 0.018)))
+            streak.move(to: point(max(0, phase - 0.009)))
             streak.addLine(to: point(phase))
             let hot = phase < 0.35
             let color = hot ? DarkFantasyTheme.gateSealLight : DarkFantasyTheme.gateEmber
             ctx.opacity = 0.95 * sin(phase * .pi)
             ctx.stroke(streak, with: .color(color),
-                       style: StrokeStyle(lineWidth: CGFloat(1.2 + 1.3 * h3), lineCap: .round))
+                       style: StrokeStyle(lineWidth: CGFloat(0.9 + 1.0 * h3), lineCap: .round))
         }
         ctx.opacity = 1
     }
@@ -271,5 +273,26 @@ struct GateArrivalBackdrop: View {
         let gradient = Gradient(colors: [color.opacity(alpha), color.opacity(alpha * 0.35), color.opacity(0)])
         layer.fill(Path(ellipseIn: CGRect(x: -rx, y: -rx, width: rx * 2, height: rx * 2)),
                    with: .radialGradient(gradient, center: .zero, startRadius: 0, endRadius: rx))
+    }
+}
+
+/// The part of `arrival-brazier` nearer than the coals: everything under the
+/// front lip of the bowl.
+private struct BrazierNearSide: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let lip = rect.minY + rect.height * 0.12
+        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: lip))
+        // The lip is a flat half ellipse, 9 % of the height deep.
+        for i in 0...24 {
+            let a: Double = Double(i) / 24 * .pi
+            let x = rect.midX - rect.width / 2 * CGFloat(cos(a))
+            let y = lip + rect.height * 0.092 * CGFloat(sin(a))
+            p.addLine(to: CGPoint(x: x, y: y))
+        }
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.closeSubpath()
+        return p
     }
 }
