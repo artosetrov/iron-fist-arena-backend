@@ -189,20 +189,8 @@ struct CharacterSelectionView: View {
                     .clipped()
                     .overlay(DarkFantasyTheme.bgAbyss.opacity(0.5))
 
-                // Rune glow inside the arch — takes the selected class colour.
-                RadialGradient(
-                    colors: [accent.opacity(0.3), accent.opacity(0.06), .clear],
-                    center: UnitPoint(x: 0.5, y: 0.31),
-                    startRadius: 0,
-                    endRadius: geo.size.width * 0.55
-                )
-                .blendMode(.screen)
-                .opacity(gatePulse ? 1 : 0.6)
-                .animation(
-                    reduceMotion ? nil : .easeInOut(duration: 2.8).repeatForever(autoreverses: true),
-                    value: gatePulse
-                )
-                .animation(MotionConstants.smooth, value: accent)
+                // No class-coloured light in the arch: the whole wall went green or
+                // orange behind the card (Art, 2026-12-22, "убери свечение").
 
                 LinearGradient(
                     stops: [
@@ -773,8 +761,9 @@ struct GateHeroCard: View {
                     .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
             }
             .frame(width: w, height: h, alignment: .topLeading)
-            .shadow(color: isSelected ? classColor.opacity(0.55) : .clear, radius: 22)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 12, y: 8)
+            // A dark shadow on the wall, no coloured glow (Art, 2026-12-22).
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 18, y: 10)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 3)
             // ENTER: the rift sucks the card in — it spins, shrinks into the
             // arch and burns out in the class colour.
             .brightness(isEntering ? 0.5 : 0)
@@ -1596,13 +1585,12 @@ struct GateCardGlow: View {
 
     var body: some View {
         ZStack {
+            // Only the shadow pool now: the class-coloured light round the card
+            // read as a cheap glow (Art, 2026-12-22). A new hero taking the seat
+            // still darkens it for a beat.
             Ellipse()
-                .fill(RadialGradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0.85), .clear],
+                .fill(RadialGradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0.85 + 0.15 * flare), .clear],
                                      center: .center, startRadius: 0, endRadius: 220))
-            Ellipse()
-                .fill(RadialGradient(colors: [accent.opacity(0.32 + 0.3 * flare), accent.opacity(0.08), .clear],
-                                     center: .center, startRadius: 0, endRadius: 240))
-                .blendMode(.plusLighter)
         }
         .onChange(of: seat) { _, _ in
             guard !reduceMotion else { return }

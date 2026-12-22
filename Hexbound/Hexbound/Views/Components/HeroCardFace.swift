@@ -70,16 +70,6 @@ struct HeroClassScene: View {
                 .scaledToFill()
                 .frame(width: size.width, height: size.height, alignment: .top)
                 .clipped()
-                .overlay {
-                    // The class colour as a light in the room's middle (the card
-                    // draws its own vignette over this).
-                    EllipticalGradient(
-                        colors: [DarkFantasyTheme.classColor(for: characterClass).opacity(0.28), .clear],
-                        center: UnitPoint(x: 0.5, y: 0.34),
-                        startRadiusFraction: 0, endRadiusFraction: 0.55
-                    )
-                    .blendMode(.screen)
-                }
                 .accessibilityHidden(true)
         } else {
             HeroCardMat(characterClass: characterClass, size: size)
@@ -141,13 +131,7 @@ struct HeroCardFace: View {
         ZStack(alignment: .bottom) {
             HeroClassScene(characterClass: characterClass, size: size, hall: hall)
 
-            // Light behind the head, darker edges.
-            EllipticalGradient(
-                colors: [DarkFantasyTheme.heroFaceBackLight, .clear],
-                center: UnitPoint(x: 0.5, y: 0.36),
-                startRadiusFraction: 0,
-                endRadiusFraction: 0.6
-            )
+            // Darker edges; no light behind the head (Art, 2026-12-22: no glow).
             EllipticalGradient(
                 colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.6)],
                 center: UnitPoint(x: 0.5, y: 0.4),
