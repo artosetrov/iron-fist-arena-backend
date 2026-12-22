@@ -121,6 +121,11 @@ enum SFX: String, CaseIterable {
     case diceHit = "dice_hit"              // A die lands / knocks a die or the rim
     case diceShake = "dice_shake"          // Dice rattling in the hand
 
+    // The Deck of Fate (hero creation) — the scene fires its own haptics
+    case dragonRoar = "dragon_roar"
+    case dragonBreath = "dragon_breath"
+    case dragonWings = "dragon_wings"
+
     var filename: String { rawValue + ".caf" }
 
     /// Number of available sound files for this SFX (1 = no variations).
@@ -342,7 +347,7 @@ enum SFX: String, CaseIterable {
             return { HapticManager.medium() }
 
         // Dice table — DiceTableScene fires its own haptics by impact strength
-        case .diceHit, .diceShake:
+        case .diceHit, .diceShake, .dragonRoar, .dragonBreath, .dragonWings:
             return nil
         }
     }

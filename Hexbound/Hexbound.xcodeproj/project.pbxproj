@@ -234,6 +234,7 @@
 		55AEF5B3DD3C7472F1AE7F49 /* QuestRewardCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 911AA7673103255E141B4E5A /* QuestRewardCell.swift */; };
 		55ED2F4293172AA050CFC300 /* CharacterSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */; };
 		1F5F45134FD1B77D8BC41DD5 /* GateArrivalBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD6D017AA1CA934FB1992B75 /* GateArrivalBackdrop.swift */; };
+		381C6B0B877F3C7E647D9821 /* FateDeckScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5873D56E7F424D0BE8272FA /* FateDeckScene.swift */; };
 		5612752CB7D2FC212D7A34AB /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9587A537C61AE1E63A2CD011 /* APIClient.swift */; };
 		5612940BBC1C68FBEB84BECD /* CombatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AC33F4DE1089A000F90E2A9 /* CombatViewModel.swift */; };
 		567D5A47D2BAA848844B076F /* hit_physical_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = A7792A96578395E3B5858660 /* hit_physical_3.caf */; };
@@ -429,6 +430,9 @@
 		AB392EFE4F889BCC0C41A3A8 /* dungeon_door_close.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0BB05E1367953E51C8696212 /* dungeon_door_close.caf */; };
 		AC04981FBFE24456A455C363 /* ui_tap.caf in Resources */ = {isa = PBXBuildFile; fileRef = CE48B13717090E0D50A83A9B /* ui_tap.caf */; };
 		B763A04663F889F53B130FBF /* potion_use.caf in Resources */ = {isa = PBXBuildFile; fileRef = C05F63F68DD948926415695B /* potion_use.caf */; };
+		72DC71D1119266231CA72D7B /* dragon_wings.caf in Resources */ = {isa = PBXBuildFile; fileRef = D4A49D8BF2E5C3AC2EC94D6A /* dragon_wings.caf */; };
+		6D360BBD3DC96954DAF84A29 /* dragon_breath.caf in Resources */ = {isa = PBXBuildFile; fileRef = AD808565498F5E49C48B2C39 /* dragon_breath.caf */; };
+		AB91152849CFB24DF41E7F92 /* dragon_roar.caf in Resources */ = {isa = PBXBuildFile; fileRef = EF4D853ECA407067155FA3ED /* dragon_roar.caf */; };
 		EDEF400FB76F08E31F02731A /* ui_reward_claim.caf in Resources */ = {isa = PBXBuildFile; fileRef = 92B40C7063DFB9F685EC2610 /* ui_reward_claim.caf */; };
 		1EFBD24BA94BC538FB4ACCA0 /* ui_quest_complete.caf in Resources */ = {isa = PBXBuildFile; fileRef = EDA6C4ED7F711A877F13D991 /* ui_quest_complete.caf */; };
 		027ACFF65EEF3BF59FE78739 /* ui_slide.caf in Resources */ = {isa = PBXBuildFile; fileRef = 30CC4DCE5D619379CB06B441 /* ui_slide.caf */; };
@@ -640,6 +644,7 @@
 		8FD8B7692116FB09DB7AAA65 /* TalentTreeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09023B71526BCFA9EF5FB40 /* TalentTreeLayout.swift */; };
 		A7B1C2D3E4F5061728395A6B /* TalentsSummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C1D2E3F4061728394A5B6C /* TalentsSummaryCard.swift */; };
 		A7E1C0DE00000000000000A2 /* GatePortal.metal in Sources */ = {isa = PBXBuildFile; fileRef = A7E1C0DE00000000000000A1 /* GatePortal.metal */; };
+		7C19FACF9D941694FE79636E /* FateDeck.metal in Sources */ = {isa = PBXBuildFile; fileRef = D878B46A081381ED1F458EE1 /* FateDeck.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -1114,6 +1119,9 @@
 		CC4C802102CF60B9632B2610 /* hit_critical_4.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_critical_4.caf; sourceTree = "<group>"; };
 		CE48B13717090E0D50A83A9B /* ui_tap.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_tap.caf; sourceTree = "<group>"; };
 		C05F63F68DD948926415695B /* potion_use.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = potion_use.caf; sourceTree = "<group>"; };
+		D4A49D8BF2E5C3AC2EC94D6A /* dragon_wings.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dragon_wings.caf; sourceTree = "<group>"; };
+		AD808565498F5E49C48B2C39 /* dragon_breath.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dragon_breath.caf; sourceTree = "<group>"; };
+		EF4D853ECA407067155FA3ED /* dragon_roar.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dragon_roar.caf; sourceTree = "<group>"; };
 		92B40C7063DFB9F685EC2610 /* ui_reward_claim.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_reward_claim.caf; sourceTree = "<group>"; };
 		EDA6C4ED7F711A877F13D991 /* ui_quest_complete.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_quest_complete.caf; sourceTree = "<group>"; };
 		30CC4DCE5D619379CB06B441 /* ui_slide.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_slide.caf; sourceTree = "<group>"; };
@@ -1225,6 +1233,7 @@
 		F88E05D11E0E6EBFE2A7FFBE /* amb_thunder_distant.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_thunder_distant.caf; sourceTree = "<group>"; };
 		F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSelectionView.swift; sourceTree = "<group>"; };
 		AD6D017AA1CA934FB1992B75 /* GateArrivalBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateArrivalBackdrop.swift; sourceTree = "<group>"; };
+		D5873D56E7F424D0BE8272FA /* FateDeckScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FateDeckScene.swift; sourceTree = "<group>"; };
 		F92586043C4AA4BD1A4F294F /* ui_transition.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_transition.caf; sourceTree = "<group>"; };
 		F92CC544A0511730A1DEF817 /* CoinFlyAnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinFlyAnimationView.swift; sourceTree = "<group>"; };
 		F9C1475B1BBD153D131D99EA /* SettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsManager.swift; sourceTree = "<group>"; };
@@ -1284,6 +1293,7 @@
 		E09023B71526BCFA9EF5FB40 /* TalentTreeLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalentTreeLayout.swift; sourceTree = "<group>"; };
 		B7C1D2E3F4061728394A5B6C /* TalentsSummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalentsSummaryCard.swift; sourceTree = "<group>"; };
 		A7E1C0DE00000000000000A1 /* GatePortal.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = GatePortal.metal; sourceTree = "<group>"; };
+		D878B46A081381ED1F458EE1 /* FateDeck.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = FateDeck.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1453,6 +1463,9 @@
 				0119FF7351B52985539E24A3 /* ui_sell.caf */,
 				CE48B13717090E0D50A83A9B /* ui_tap.caf */,
 				C05F63F68DD948926415695B /* potion_use.caf */,
+				D4A49D8BF2E5C3AC2EC94D6A /* dragon_wings.caf */,
+				AD808565498F5E49C48B2C39 /* dragon_breath.caf */,
+				EF4D853ECA407067155FA3ED /* dragon_roar.caf */,
 				92B40C7063DFB9F685EC2610 /* ui_reward_claim.caf */,
 				EDA6C4ED7F711A877F13D991 /* ui_quest_complete.caf */,
 				30CC4DCE5D619379CB06B441 /* ui_slide.caf */,
@@ -1577,7 +1590,9 @@
 				4E1229239D447F7D8DC2DB37 /* AuthView.swift */,
 				F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */,
 				AD6D017AA1CA934FB1992B75 /* GateArrivalBackdrop.swift */,
+				D5873D56E7F424D0BE8272FA /* FateDeckScene.swift */,
 				A7E1C0DE00000000000000A1 /* GatePortal.metal */,
+				D878B46A081381ED1F458EE1 /* FateDeck.metal */,
 				CSVW0001REF000000000001 /* CharacterSelectionViewModel.swift */,
 				E77652C9FE7EBA66EE8BDC30 /* OnboardingCinematicView.swift */,
 				A1B2C3D4E5F60718A9B0C1D3 /* ForgeClassPanel.swift */,
@@ -2598,6 +2613,9 @@
 				78F2091270FF395CE68903A7 /* ui_sell.caf in Resources */,
 				AC04981FBFE24456A455C363 /* ui_tap.caf in Resources */,
 				B763A04663F889F53B130FBF /* potion_use.caf in Resources */,
+				72DC71D1119266231CA72D7B /* dragon_wings.caf in Resources */,
+				6D360BBD3DC96954DAF84A29 /* dragon_breath.caf in Resources */,
+				AB91152849CFB24DF41E7F92 /* dragon_roar.caf in Resources */,
 				EDEF400FB76F08E31F02731A /* ui_reward_claim.caf in Resources */,
 				1EFBD24BA94BC538FB4ACCA0 /* ui_quest_complete.caf in Resources */,
 				027ACFF65EEF3BF59FE78739 /* ui_slide.caf in Resources */,
@@ -2707,7 +2725,9 @@
 				d76bd676315957bf3aa6ad1d /* Challenge.swift in Sources */,
 				55ED2F4293172AA050CFC300 /* CharacterSelectionView.swift in Sources */,
 				1F5F45134FD1B77D8BC41DD5 /* GateArrivalBackdrop.swift in Sources */,
+				381C6B0B877F3C7E647D9821 /* FateDeckScene.swift in Sources */,
 				A7E1C0DE00000000000000A2 /* GatePortal.metal in Sources */,
+				7C19FACF9D941694FE79636E /* FateDeck.metal in Sources */,
 				6CD62A87D50EC73FA010F9FA /* OnboardingCinematicView.swift in Sources */,
 				88b74c3356af45f15cf5c792 /* CombatColdOpenView.swift in Sources */,
 				999fc13e5536e530b050602e /* TutorialFightView.swift in Sources */,

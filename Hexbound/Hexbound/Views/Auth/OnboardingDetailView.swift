@@ -8,7 +8,7 @@ import SwiftUI
 /// name → the name plate). Behind it the origin's place (`ForgeBackdropView`),
 /// with the class's layer once a class is chosen. Below it a single panel per
 /// step: Origin → Class → Name, where the Chronicler checks the name
-/// (`ForgeChroniclerDesk`). Pressing FORGE runs the in-view ceremony
+/// (`ForgeChroniclerDesk`). Pressing FORGE runs the Deck of Fate
 /// (`ForgeCeremonyView`) and reveals the hero with the stats the server actually
 /// granted.
 struct OnboardingDetailView: View {
@@ -321,41 +321,6 @@ struct OnboardingDetailView: View {
                 ? ("Name sealed", DarkFantasyTheme.success)
                 : ("Awaiting a name", DarkFantasyTheme.gold)
         }
-    }
-}
-
-// MARK: - Portrait
-
-/// Round hero portrait with a class-coloured halo. Shared by stage and ceremony.
-struct ForgePortrait: View {
-    let skin: AppearanceSkin?
-    let accent: Color
-    let size: CGFloat
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(DarkFantasyTheme.bgAbyss)
-
-            if let skin {
-                CachedAssetImage(
-                    key: skin.resolvedImageKey,
-                    url: skin.imageUrl,
-                    systemIcon: "person.fill",
-                    contentMode: .fill
-                )
-                .frame(width: size, height: size)
-                .clipShape(Circle())
-                .id(skin.skinKey)
-                .transition(.opacity)
-            } else {
-                HexPulseLoader(.standard)
-            }
-        }
-        .frame(width: size, height: size)
-        .overlay(Circle().stroke(accent.opacity(0.6), lineWidth: 2))
-        .shadow(color: accent.opacity(0.45), radius: size * 0.2)
-        .animation(MotionConstants.smooth, value: skin?.skinKey)
     }
 }
 
