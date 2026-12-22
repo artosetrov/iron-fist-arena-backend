@@ -121,21 +121,7 @@ enum SFX: String, CaseIterable {
     case diceHit = "dice_hit"              // A die lands / knocks a die or the rim
     case diceShake = "dice_shake"          // Dice rattling in the hand
 
-    var filename: String { (standIn ?? rawValue) + ".caf" }
-
-    /// Keys the code plays that never had a recording (QA 2026-12-21: 30 calls
-    /// to `.uiConfirm` were silent). Each borrows the closest sound we ship
-    /// until its own file lands in `Resources/Audio/SFX/`; drop its line then.
-    private var standIn: String? {
-        switch self {
-        case .uiConfirm:       return "ui_tap_heavy"
-        case .uiToggle, .uiSlide: return "ui_tap"
-        case .uiQuestComplete: return "seal_stamp"
-        case .uiRewardClaim:   return "coins_jingle"
-        case .potionUse:       return "combat_heal"
-        default:               return nil
-        }
-    }
+    var filename: String { rawValue + ".caf" }
 
     /// Number of available sound files for this SFX (1 = no variations).
     /// Variations are named `<rawValue>_2.caf`, `<rawValue>_3.caf`, etc.

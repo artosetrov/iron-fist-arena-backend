@@ -427,6 +427,13 @@
 		5DDA77F73C83D7E17DCF1EE3 /* ForgedSeal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FCF569ED377AD31ECD53AAB /* ForgedSeal.swift */; };
 		AB392EFE4F889BCC0C41A3A8 /* dungeon_door_close.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0BB05E1367953E51C8696212 /* dungeon_door_close.caf */; };
 		AC04981FBFE24456A455C363 /* ui_tap.caf in Resources */ = {isa = PBXBuildFile; fileRef = CE48B13717090E0D50A83A9B /* ui_tap.caf */; };
+		B763A04663F889F53B130FBF /* potion_use.caf in Resources */ = {isa = PBXBuildFile; fileRef = C05F63F68DD948926415695B /* potion_use.caf */; };
+		EDEF400FB76F08E31F02731A /* ui_reward_claim.caf in Resources */ = {isa = PBXBuildFile; fileRef = 92B40C7063DFB9F685EC2610 /* ui_reward_claim.caf */; };
+		1EFBD24BA94BC538FB4ACCA0 /* ui_quest_complete.caf in Resources */ = {isa = PBXBuildFile; fileRef = EDA6C4ED7F711A877F13D991 /* ui_quest_complete.caf */; };
+		027ACFF65EEF3BF59FE78739 /* ui_slide.caf in Resources */ = {isa = PBXBuildFile; fileRef = 30CC4DCE5D619379CB06B441 /* ui_slide.caf */; };
+		0C602A0037F268339AE94F75 /* ui_toggle.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7AAD910957C22B06067F7A46 /* ui_toggle.caf */; };
+		5140966CFBDBE6780EAB8D1C /* ui_cancel.caf in Resources */ = {isa = PBXBuildFile; fileRef = AD07B70FC8E0EB101ADD166E /* ui_cancel.caf */; };
+		53B965CCF7372B89EEF37A2D /* ui_confirm.caf in Resources */ = {isa = PBXBuildFile; fileRef = DCDE0038EDD4896D09F3CB47 /* ui_confirm.caf */; };
 		AC2F4A6B8C9D0E1F2A3B4C50 /* GuildHallAlliesTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2F4A6B8C9D0E1F2A3B4C51 /* GuildHallAlliesTab.swift */; };
 		7085BEA3517C7400A3C95AF0 /* GuildHallCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17D555A061A989C6AA436BB7 /* GuildHallCards.swift */; };
 		A6AFE8326AD57A4B2053162C /* GuildHallChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A1BE9536886405557794BB /* GuildHallChrome.swift */; };
@@ -1105,6 +1112,13 @@
 		CBC00DB11E9CD4F14314FCF6 /* OpponentStatCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpponentStatCell.swift; sourceTree = "<group>"; };
 		CC4C802102CF60B9632B2610 /* hit_critical_4.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_critical_4.caf; sourceTree = "<group>"; };
 		CE48B13717090E0D50A83A9B /* ui_tap.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_tap.caf; sourceTree = "<group>"; };
+		C05F63F68DD948926415695B /* potion_use.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = potion_use.caf; sourceTree = "<group>"; };
+		92B40C7063DFB9F685EC2610 /* ui_reward_claim.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_reward_claim.caf; sourceTree = "<group>"; };
+		EDA6C4ED7F711A877F13D991 /* ui_quest_complete.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_quest_complete.caf; sourceTree = "<group>"; };
+		30CC4DCE5D619379CB06B441 /* ui_slide.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_slide.caf; sourceTree = "<group>"; };
+		7AAD910957C22B06067F7A46 /* ui_toggle.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_toggle.caf; sourceTree = "<group>"; };
+		AD07B70FC8E0EB101ADD166E /* ui_cancel.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_cancel.caf; sourceTree = "<group>"; };
+		DCDE0038EDD4896D09F3CB47 /* ui_confirm.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_confirm.caf; sourceTree = "<group>"; };
 		CE7DEC31D96099535208BCD1 /* RevengeEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevengeEntry.swift; sourceTree = "<group>"; };
 		CF3B5A73C50FEB4E2B8AD414 /* amb_wind_light.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_wind_light.caf; sourceTree = "<group>"; };
 		CSVW0001REF000000000001 /* CharacterSelectionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSelectionViewModel.swift; sourceTree = "<group>"; };
@@ -1436,6 +1450,13 @@
 				8832D5981A718B505131DA10 /* ui_purchase.caf */,
 				0119FF7351B52985539E24A3 /* ui_sell.caf */,
 				CE48B13717090E0D50A83A9B /* ui_tap.caf */,
+				C05F63F68DD948926415695B /* potion_use.caf */,
+				92B40C7063DFB9F685EC2610 /* ui_reward_claim.caf */,
+				EDA6C4ED7F711A877F13D991 /* ui_quest_complete.caf */,
+				30CC4DCE5D619379CB06B441 /* ui_slide.caf */,
+				7AAD910957C22B06067F7A46 /* ui_toggle.caf */,
+				AD07B70FC8E0EB101ADD166E /* ui_cancel.caf */,
+				DCDE0038EDD4896D09F3CB47 /* ui_confirm.caf */,
 				551B27BC39D6BDD2AF95D6A5 /* ui_tap_heavy.caf */,
 				F92586043C4AA4BD1A4F294F /* ui_transition.caf */,
 				259485448597F7CCD07CCED0 /* ui_upgrade_fail.caf */,
@@ -2573,6 +2594,13 @@
 				3FCB08B04556F9D2F092E22A /* ui_purchase.caf in Resources */,
 				78F2091270FF395CE68903A7 /* ui_sell.caf in Resources */,
 				AC04981FBFE24456A455C363 /* ui_tap.caf in Resources */,
+				B763A04663F889F53B130FBF /* potion_use.caf in Resources */,
+				EDEF400FB76F08E31F02731A /* ui_reward_claim.caf in Resources */,
+				1EFBD24BA94BC538FB4ACCA0 /* ui_quest_complete.caf in Resources */,
+				027ACFF65EEF3BF59FE78739 /* ui_slide.caf in Resources */,
+				0C602A0037F268339AE94F75 /* ui_toggle.caf in Resources */,
+				5140966CFBDBE6780EAB8D1C /* ui_cancel.caf in Resources */,
+				53B965CCF7372B89EEF37A2D /* ui_confirm.caf in Resources */,
 				919B026575322AE25940433F /* ui_tap_heavy.caf in Resources */,
 				1704A1D3A63363F209977154 /* ui_transition.caf in Resources */,
 				D97B90E8911CFD96CCA47378 /* ui_upgrade_fail.caf in Resources */,
