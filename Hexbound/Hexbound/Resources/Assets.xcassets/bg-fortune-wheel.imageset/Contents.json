@@ -1,15 +1,17 @@
 {
   "images": [
     {
-      "filename": "bg-fortune-wheel.png",
+      "filename": "bg-fortune-wheel.jpg",
       "idiom": "universal",
       "scale": "1x"
     },
     {
+      "filename": "bg-fortune-wheel@2x.jpg",
       "idiom": "universal",
       "scale": "2x"
     },
     {
+      "filename": "bg-fortune-wheel@3x.jpg",
       "idiom": "universal",
       "scale": "3x"
     }

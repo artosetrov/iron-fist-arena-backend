@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "bg-settings-hall.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "bg-settings-hall@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "bg-settings-hall@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
