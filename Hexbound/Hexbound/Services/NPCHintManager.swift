@@ -31,12 +31,6 @@ final class NPCHintManager {
         guard !GuideManager.shared.isRunning else { return false }
         let key = "\(prefix)\(characterId)_\(hint.id)"
         guard !defaults.bool(forKey: key) else { return false }
-        // The guided tutorial already says this, on top of the same screen —
-        // two coaches stacked (Art, 2026-12-22). Count it as seen.
-        if GuideManager.shared.isRunning {
-            defaults.set(true, forKey: key)
-            return false
-        }
         withAnimation(.easeInOut(duration: 0.3)) {
             activeHint = hint
         }
