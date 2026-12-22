@@ -585,12 +585,11 @@ final class OnboardingViewModel {
                 await GameInitService(appState: appState, cache: cache).loadGameData()
             }
         }
+        // `authPath` keeps the forge until the player is back at the gate
+        // (`AppState.currentScreen`): emptied here, it popped to "The gate waits
+        // for its first hero" under a cover still fading in (QA 2026-12-22).
 
         try? await Task.sleep(for: .milliseconds(350))
-        // Only once the old root is gone. Reset together with `currentScreen`,
-        // the forge popped back to the gate in plain sight while the cover was
-        // still fading in ("The gate waits for its first hero", QA 2026-12-22).
-        appState.authPath = NavigationPath()
         appState.isForgingHero = false
     }
 }
