@@ -95,20 +95,23 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 // Slots stay readable: the room falls into shadow at the top,
                 // around the edges and under the HP bar; the alcove behind the
                 // portrait keeps its firelight.
+                // Darker room so the worn gear carries the eye (Art, 2026-12-21).
+                DarkFantasyTheme.bgAbyss.opacity(0.32)
                 LinearGradient(
                     stops: [
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.4), location: 0),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.05), location: 0.3),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.15), location: 0.7),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.85), location: 1),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.2), location: 0.3),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.3), location: 0.7),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 1),
                     ],
                     startPoint: .top, endPoint: .bottom
                 )
                 RadialGradient(
-                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.3)],
+                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.55)],
                     center: UnitPoint(x: 0.5, y: 0.4),
-                    startRadius: 90, endRadius: 340
+                    startRadius: 80, endRadius: 320
                 )
+                HallFirelight()
             }
             .accessibilityHidden(true)
         } else {
@@ -244,6 +247,17 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 onTapSlot?(item)
             }
             .frame(width: size, height: size)
+            // Worn gear sits in its own light: a warm pool in the rarity's
+            // colour behind the slot, so it reads before the empty ones.
+            .background {
+                RadialGradient(
+                    colors: [DarkFantasyTheme.rarityGlow(for: item.rarity).opacity(0.55), .clear],
+                    center: .center, startRadius: size * 0.1, endRadius: size * 0.78
+                )
+                .frame(width: size * 1.5, height: size * 1.5)
+                .blendMode(.plusLighter)
+                .allowsHitTesting(false)
+            }
             // a worn item answers to the same name as in the bag: a repair's
             // coins fly here
             .flightAnchor(FlightAnchors.inventoryCell(item.id))
@@ -256,6 +270,8 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 context: .equipment(slotAsset: slotAsset)
             ) { }
             .frame(width: size, height: size)
+            // Empty slots step back into the dark.
+            .opacity(0.72)
             .overlay {
                 // QA 2026-12-16: empty slots were dead taps. With a handler they
                 // carry a "+" and open the Shop on the right tab.
@@ -302,5 +318,38 @@ extension IntegratedCharacterCard where PortraitInfo == EmptyPortraitInfo {
         self.onTapSlot = onTapSlot
         self.portraitInfo = { EmptyPortraitInfo() }
         self.footer = footer
+    }
+}
+
+/// Torchlight breathing in the hero's hall: two warm pools, high left and right,
+/// flickering on uneven beats, and a soft glow round the portrait's alcove.
+private struct HallFirelight: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { ctx in
+            let t = reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate
+            Canvas { g, size in
+                func flicker(_ seed: Double) -> Double {
+                    0.72 + 0.14 * sin(t * 7.3 + seed) + 0.09 * sin(t * 13.1 + seed * 2.1) + 0.05 * sin(t * 2.2 + seed * 0.7)
+                }
+                let ember = DarkFantasyTheme.gateEmber
+                let pools: [(CGPoint, CGFloat, Double)] = [
+                    (CGPoint(x: size.width * 0.08, y: size.height * 0.12), size.width * 0.42, 0.0),
+                    (CGPoint(x: size.width * 0.92, y: size.height * 0.12), size.width * 0.42, 2.4),
+                    (CGPoint(x: size.width * 0.5, y: size.height * 0.36), size.width * 0.38, 4.1),
+                ]
+                for (c, r, seed) in pools {
+                    let a = (seed == 4.1 ? 0.16 : 0.22) * flicker(seed)
+                    let rr = r * CGFloat(0.94 + 0.06 * flicker(seed + 1))
+                    g.fill(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: rr * 2, height: rr * 2)),
+                           with: .radialGradient(Gradient(colors: [ember.opacity(a), ember.opacity(a * 0.35), .clear]),
+                                                 center: c, startRadius: 0, endRadius: rr))
+                }
+            }
+            .blendMode(.plusLighter)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
