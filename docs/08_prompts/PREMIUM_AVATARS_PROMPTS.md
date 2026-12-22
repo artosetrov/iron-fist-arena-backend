@@ -108,6 +108,10 @@ Image 1 is an unfinished illustration. The character is already drawn at the rig
 | `dogfolk_f_hare_witch` | Hare Witch | mage | uncommon | 2500 🪙 | a twitchy hare-headed witch woman with long floppy ears hanging down, a patched green shawl, a crooked wand with a carrot charm, big nervous eyes |
 | `dogfolk_f_badger_shieldmaiden` | Badger Shieldmaiden | tank | epic | 400 💎 | a stocky badger-headed shieldmaiden with a black-and-white striped face, a dented iron helm, a big round shield, a short war-pick, a stubborn frown |
 
+### Стартовый Knight (2026-12-22)
+
+`human_m_knight` — бесплатный скин по умолчанию для всех людей-мужчин. На CDN под этим ключом с 2026-03-21 лежал остроносый старик в шляпе с посохом (тот же, что `hero_portrait_14`). Теперь портрет в бандле: клиент берёт бандл раньше CDN, база и CDN не менялись. Job `1f73c649-ca4f-451a-92c9-23396c74e23d`, шаблон v2, референсы sellsword и gate_warden. Описание: a sturdy household knight with a strong square jaw, short stubble, thick dark eyebrows and one small scar through the eyebrow, an open-faced steel bascinet helmet with the visor pushed up, plain battered steel plate armour with visible rivets and a mail collar, a faded blue cloth surcoat, both gauntlets resting on the pommel of a simple longsword; a plain common look, no gold, no ornaments. Остальные 9 скинов по умолчанию всё ещё только на CDN.
+
 ### Боты
 
 NPC-боты арены — именной ростер на скинах слотов 5–12 (`backend/src/lib/game/bot-roster.ts`, #116). Ростер оставляет старые ключи 10 перерисованных собак: в сторовых билдах до 2026-12-19 есть только их арт, а билды с этого PR показывают по старому ключу нового зверя (`GameDataCache.renamedSkins`). 150 засеянных ботов в БД носили `warlord`/`barbarian`/`sorceress`/`huntress` (ни один не совпадал со скином, клиент брал случайный портрет из пула). Миграция `20261219_avatar_grid_beastfolk` даёт каждому скин его расы, пола и класса из ростера (без 10 перерисованных собак), сид — тоже.

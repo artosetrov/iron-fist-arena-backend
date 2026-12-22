@@ -146,7 +146,7 @@ struct DungeonMapBuildingView: View {
 
     @ViewBuilder
     private var dungeonLabel: some View {
-        HangingSign(text: building.label.uppercased(), locked: isLocked, highlighted: isNext,
+        HangingSign(text: building.label, locked: isLocked, highlighted: isNext,
                     requirement: isLocked ? (lockCaption ?? requiredLevel.map { "LV \($0)" }) : nil) {
             if isCompleted {
                 Image(systemName: "checkmark.circle.fill")
