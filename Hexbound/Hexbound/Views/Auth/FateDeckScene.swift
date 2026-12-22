@@ -42,41 +42,59 @@ struct FateDeckScene: View {
         let flash = storm.flash
 
         ZStack {
-            backLight(cam: cam, dragon: dragon)
-            sky(flash: flash)
-            Canvas { ctx, _ in storm.drawBolts(&ctx) }
-                .blendMode(.plusLighter)
-            crows(cam: cam, near: false)
-            farCity(cam: cam, flash: flash)
-            tower(cam: cam, ground: ground, flash: flash)
-            Canvas { ctx, _ in storm.drawImpact(&ctx, ground: ground) }
-                .blendMode(.plusLighter)
-            if let film, t < FateDragonFilm.closes { dragonLayer(film: film, flash: flash) }
-            nearCity(cam: cam, flash: flash)
-            Canvas { ctx, _ in storm.drawChips(&ctx, ground: ground) }
-            crows(cam: cam, near: true)
+            heavens(cam: cam, dragon: dragon, storm: storm, flash: flash)
+            stage(cam: cam, storm: storm, ground: ground, flash: flash)
 
             ForEach(FateDeck.order, id: \.self) { i in
                 cardLayer(i, cam: cam, dragon: dragon)
             }
 
             breath(cam: cam)
-            Canvas { ctx, _ in
-                drawEmbers(&ctx, cam: cam)
-                storm.drawWind(&ctx)
-                storm.drawSparks(&ctx)
-            }
-            .blendMode(.plusLighter)
-
-            // The hero's face comes through in a flash.
-            DarkFantasyTheme.gateSealLight
-                .opacity(0.35 * ramp(9.5, 9.58) * (1 - ramp(9.58, 10.0)))
-                .blendMode(.screen)
+            air(cam: cam, storm: storm)
         }
         .frame(width: size.width, height: size.height)
         .offset(cam.shake)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// Behind everything: his light, the lit clouds, the bolts, far crows.
+    @ViewBuilder
+    private func heavens(cam: Camera, dragon: Dragon, storm: FateStorm, flash: Double) -> some View {
+        backLight(cam: cam, dragon: dragon)
+        sky(flash: flash)
+        Canvas { ctx, _ in storm.drawBolts(&ctx) }
+            .blendMode(.plusLighter)
+        crows(cam: cam, near: false)
+    }
+
+    /// The city, the tower and him between them.
+    @ViewBuilder
+    private func stage(cam: Camera, storm: FateStorm, ground: CGPoint, flash: Double) -> some View {
+        farCity(cam: cam, flash: flash)
+        tower(ground: ground, flash: flash)
+        Canvas { ctx, _ in storm.drawImpact(&ctx, ground: ground) }
+            .blendMode(.plusLighter)
+        if let film, t < FateDragonFilm.closes {
+            dragonLayer(film: film)
+        }
+        nearCity(cam: cam, flash: flash)
+        Canvas { ctx, _ in storm.drawChips(&ctx, ground: ground) }
+        crows(cam: cam, near: true)
+    }
+
+    /// In front of the cards: embers, wind, and the flash the face comes through in.
+    @ViewBuilder
+    private func air(cam: Camera, storm: FateStorm) -> some View {
+        Canvas { ctx, _ in
+            drawEmbers(&ctx, cam: cam)
+            storm.drawWind(&ctx)
+            storm.drawSparks(&ctx)
+        }
+        .blendMode(.plusLighter)
+        DarkFantasyTheme.gateSealLight
+            .opacity(0.35 * ramp(9.5, 9.58) * (1 - ramp(9.58, 10.0)))
+            .blendMode(.screen)
     }
 
     private func ramp(_ a: Double, _ b: Double) -> Double { FateDeck.ramp(t, a, b) }
@@ -121,7 +139,9 @@ struct FateDeckScene: View {
 
     /// How hard he blows the mist apart, landing and leaping off.
     private var gust: Double {
-        max(ramp(2.25, 2.45) * (1 - ramp(2.6, 5.0)), ramp(10.5, 10.8) * (1 - ramp(11.4, 13.0)))
+        let landing: Double = ramp(2.25, 2.45) * (1 - ramp(2.6, 5.0))
+        let leap: Double = ramp(10.5, 10.8) * (1 - ramp(11.4, 13.0))
+        return max(landing, leap)
     }
 
     /// The finale's words lie over the roofs: the city sinks into the night.
@@ -138,9 +158,10 @@ struct FateDeckScene: View {
 
     /// Far spires between two bands of mist.
     private func farCity(cam: Camera, flash: Double) -> some View {
-        let midW = size.width * (1.5 + 0.03 * push)
-        let midH = midW * 980 / 1860
-        let midBottom = size.height - 62 + 8 * push
+        let midW: CGFloat = size.width * (1.5 + 0.03 * push)
+        let midH: CGFloat = midW * 980 / 1860
+        let middle: CGFloat = size.height - 62 + 8 * push - midH / 2
+        let light: Double = -0.08 + 0.12 * firelight + 0.16 * flash
         return ZStack {
             mist(height: size.height * 0.52, bottom: size.height, centre: 0.25, gust: gust, fire: firelight * 0.8,
                  density: 0.85, clock: idle * 0.8 + 20)
@@ -148,8 +169,8 @@ struct FateDeckScene: View {
                 .resizable()
                 .interpolation(.high)
                 .frame(width: midW, height: midH)
-                .brightness(-0.08 + 0.12 * firelight + 0.16 * flash)
-                .position(x: size.width / 2 - cam.shake.width * 0.3, y: midBottom - midH / 2)
+                .brightness(light)
+                .position(x: size.width / 2 - cam.shake.width * 0.3, y: middle)
             mist(height: size.height * 0.40, bottom: size.height, centre: 0.1, gust: gust, fire: firelight,
                  density: 0.8, clock: idle)
         }
@@ -157,39 +178,45 @@ struct FateDeckScene: View {
     }
 
     /// The ruined tower he lands on; it stands before he comes.
-    private func tower(cam: Camera, ground: CGPoint, flash: Double) -> some View {
+    private func tower(ground: CGPoint, flash: Double) -> some View {
         let w = size.width * 1.15
         let h = w * 1000 / 1380
         // It gives under him, once.
-        let sag = CGFloat(ramp(2.27, 2.33) * (1 - ramp(2.33, 2.8))) * 7
+        let give: Double = ramp(2.27, 2.33) * (1 - ramp(2.33, 2.8))
+        let middle: CGFloat = ground.y + h * 0.255 + CGFloat(give) * 7
+        let light: Double = -0.20 + 0.14 * firelight + 0.16 * flash
         return Image(decorative: "fate-tower")
             .resizable()
             .interpolation(.high)
             .frame(width: w, height: h)
-            .brightness(-0.20 + 0.14 * firelight + 0.16 * flash)
+            .brightness(light)
             // Its foot is lost in the mist between the roofs.
             .mask {
                 LinearGradient(stops: [.init(color: .black, location: 0.58), .init(color: .clear, location: 0.97)],
                                startPoint: .top, endPoint: .bottom)
             }
-            .position(x: size.width / 2, y: ground.y - h * 0.245 + h / 2 + sag)
+            .position(x: size.width / 2, y: middle)
             .opacity(1 - 0.75 * dusk)
     }
 
     /// Near roofs in the last band of mist.
     private func nearCity(cam: Camera, flash: Double) -> some View {
-        let nearW = size.width * (1.25 + 0.06 * push)
-        let nearH = nearW * 1176 / 1400
+        let nearW: CGFloat = size.width * (1.25 + 0.06 * push)
+        let nearH: CGFloat = nearW * 1176 / 1400
+        let light: Double = -0.03 + 0.10 * firelight + 0.14 * flash
+        // Lower than the painting's top: the tower and his tail show over the roofs.
+        let middle: CGFloat = size.height + 96 + 10 * push - nearH / 2 + abs(cam.shake.height) * 0.5
+        let fire = firelight
         return ZStack {
             Image(decorative: "fate-city-near")
                 .resizable()
                 .interpolation(.high)
                 .frame(width: nearW, height: nearH)
-                .brightness(-0.03 + 0.10 * firelight + 0.14 * flash)
+                .brightness(light)
                 .overlay {
                     // His fire on the tiles, brightest under the cards.
                     RadialGradient(
-                        colors: [DarkFantasyTheme.gateEmber.opacity(0.85 * firelight), .clear],
+                        colors: [DarkFantasyTheme.gateEmber.opacity(0.85 * fire), .clear],
                         center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: nearW * 0.55
                     )
                     .blendMode(.plusLighter)
@@ -198,10 +225,8 @@ struct FateDeckScene: View {
                     }
                 }
                 .overlay { Canvas { ctx, box in drawWindows(&ctx, size: box) }.blendMode(.plusLighter) }
-                // Lower than the painting's top: the tower and his tail show over the roofs.
-                .position(x: size.width / 2 + cam.shake.width * 0.5,
-                          y: size.height + 96 + 10 * push - nearH / 2 + abs(cam.shake.height) * 0.5)
-            mist(height: size.height * 0.30, bottom: size.height + 6, centre: -0.2, gust: gust * 0.7, fire: firelight * 0.7,
+                .position(x: size.width / 2 + cam.shake.width * 0.5, y: middle)
+            mist(height: size.height * 0.30, bottom: size.height + 6, centre: -0.2, gust: gust * 0.7, fire: fire * 0.7,
                  density: 0.5, clock: idle * 1.35 + 60)
             LinearGradient(
                 stops: [
@@ -271,7 +296,7 @@ struct FateDeckScene: View {
     // MARK: Dragon
 
     /// Before the film opens he is a speck in the clouds, falling at us.
-    private func dragonLayer(film: FateDragonFilm, flash: Double) -> some View {
+    private func dragonLayer(film: FateDragonFilm) -> some View {
         let frame = FateDragon.frame(in: size)
         let near = FateDeck.easeIn(ramp(0.1, FateDragonFilm.opens))
         let fire = firelight

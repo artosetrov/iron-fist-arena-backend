@@ -86,8 +86,9 @@ struct FateStorm {
             let h = GateRift.hash(seed * 17 + k, 62) - 0.5
             drift += h * 46
             drift *= 0.86
-            points.append(CGPoint(x: size.width * CGFloat(x) + CGFloat(drift),
-                                  y: -12 + (size.height * CGFloat(reach) + 12) * CGFloat(k) / 14))
+            let fall: CGFloat = size.height * CGFloat(reach) + 12
+            let px: CGFloat = size.width * CGFloat(x) + CGFloat(drift)
+            points.append(CGPoint(x: px, y: fall * CGFloat(k) / 14 - 12))
         }
         return points
     }
@@ -120,14 +121,16 @@ struct FateStorm {
             let k = (idle / period + h2).truncatingRemainder(dividingBy: 1)
             let turn = Int(idle / period + h2)
             let lane = GateRift.hash(i * 13 + turn, 74)
-            let alpha: Double = sin(k * .pi) * (0.05 + 0.34 * force * force) * (0.5 + 0.5 * h3)
+            let strength: Double = 0.05 + 0.34 * force * force
+            let alpha: Double = sin(k * .pi) * strength * (0.5 + 0.5 * h3)
             guard alpha > 0.015 else { continue }
             let head: Double = -0.35 + k * 1.9
             let length: Double = 0.22 + 0.4 * h3 * force
             var line = Path()
             for s in 0...8 {
-                let u = head - length * Double(s) / 8
-                let y = lane * 0.86 + 0.05 + 0.018 * sin(u * 7 + Double(i))
+                let u: Double = head - length * Double(s) / 8
+                let bend: Double = 0.018 * sin(u * 7 + Double(i))
+                let y: Double = lane * 0.86 + 0.05 + bend
                 let p = CGPoint(x: size.width * CGFloat(u), y: size.height * CGFloat(y))
                 if s == 0 { line.move(to: p) } else { line.addLine(to: p) }
             }
@@ -149,12 +152,15 @@ struct FateStorm {
             let k = (idle / period + h2).truncatingRemainder(dividingBy: 1)
             let turn = Int(idle / period + h2)
             let lane = GateRift.hash(i * 11 + turn, 84)
-            let alpha: Double = sin(k * .pi) * (0.25 + 0.75 * force) * (h3 < 0.35 + 0.65 * force ? 1 : 0)
+            guard h3 < 0.35 + 0.65 * force else { continue }
+            let alpha: Double = sin(k * .pi) * (0.25 + 0.75 * force)
             guard alpha > 0.03 else { continue }
             let x: Double = -0.1 + k * 1.25
-            let y: Double = 0.2 + lane * 0.75 - k * 0.28 + 0.02 * sin(k * 14 + Double(i))
+            let sway: Double = 0.02 * sin(k * 14 + Double(i))
+            let y: Double = 0.2 + lane * 0.75 - k * 0.28 + sway
             let head = CGPoint(x: size.width * CGFloat(x), y: size.height * CGFloat(y))
-            let tail = CGPoint(x: head.x - CGFloat(5 + 20 * force * (0.4 + h1)), y: head.y + CGFloat(2 + 5 * force))
+            let trail: Double = 5 + 20 * force * (0.4 + h1)
+            let tail = CGPoint(x: head.x - CGFloat(trail), y: head.y + CGFloat(2 + 5 * force))
             tailed(&ctx, head: head, tail: tail, width: 0.9 + 1.5 * CGFloat(h1), alpha: alpha, core: DarkFantasyTheme.gateEmber)
         }
     }
@@ -195,8 +201,10 @@ struct FateStorm {
             let angle: Double = -.pi / 2 + (h2 - 0.5) * 2.5
             let speed: Double = 150 + 330 * h3
             func place(_ s: Double) -> CGPoint {
-                CGPoint(x: ground.x + CGFloat(foot * 0.24) * size.width + CGFloat(cos(angle) * speed * s),
-                        y: ground.y + CGFloat(sin(angle) * speed * s + 520 * s * s))
+                let dx: Double = cos(angle) * speed * s
+                let dy: Double = sin(angle) * speed * s + 520 * s * s
+                let from: CGFloat = ground.x + CGFloat(foot * 0.24) * size.width
+                return CGPoint(x: from + CGFloat(dx), y: ground.y + CGFloat(dy))
             }
             let head = place(age)
             let tail = place(max(0, age - 0.045))
@@ -215,13 +223,15 @@ struct FateStorm {
             let side: Double = i.isMultiple(of: 2) ? -1 : 1
             let vx: Double = side * (60 + 210 * h1)
             let vy: Double = -(160 + 300 * h2)
-            let p = CGPoint(x: ground.x + CGFloat(side * (0.10 + 0.25 * h3)) * size.width + CGFloat(vx * age),
-                            y: ground.y + CGFloat(vy * age + 620 * age * age))
+            let from: CGFloat = ground.x + CGFloat(side * (0.10 + 0.25 * h3)) * size.width
+            let drop: Double = vy * age + 620 * age * age
+            let p = CGPoint(x: from + CGFloat(vx * age), y: ground.y + CGFloat(drop))
             let r = CGFloat(2 + 6 * h3)
-            let spin = age * (6 + 10 * h1) * side
+            let spin: Double = age * (6 + 10 * h1) * side
             var chip = Path()
             for c in 0..<4 {
-                let a = spin + Double(c) * .pi / 2 + (GateRift.hash(i * 5 + c, 98) - 0.5) * 0.9
+                let uneven: Double = (GateRift.hash(i * 5 + c, 98) - 0.5) * 0.9
+                let a: Double = spin + Double(c) * Double.pi / 2 + uneven
                 let q = CGPoint(x: p.x + r * CGFloat(cos(a)), y: p.y + r * 0.8 * CGFloat(sin(a)))
                 if c == 0 { chip.move(to: q) } else { chip.addLine(to: q) }
             }
