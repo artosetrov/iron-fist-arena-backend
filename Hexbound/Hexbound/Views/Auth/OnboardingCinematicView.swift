@@ -840,7 +840,7 @@ struct OnboardingCinematicView: View {
             // The hub opens at once and fills in as the data arrives, the way
             // the gate does it (`selectAndEnter`). Waiting for the server here
             // held a new player on a dead button for seconds on a cold start.
-            preloadHub()
+            reloadHubIfFailed()
             appState.currentScreen = .game
         }
     }
@@ -850,6 +850,16 @@ struct OnboardingCinematicView: View {
         HubArt.prewarmCity(level: appState.currentCharacter?.level ?? 1)
         guard hubDataTask == nil else { return }
         hubDataTask = Task { [appState, cache] in
+            await GameInitService(appState: appState, cache: cache).loadGameData()
+        }
+    }
+
+    /// The network can drop while the pages are read. Without a second try the
+    /// session would run on the bundled config until the next full load.
+    private func reloadHubIfFailed() {
+        Task { [appState, cache, hubDataTask] in
+            await hubDataTask?.value
+            guard !cache.isInitLoaded else { return }
             await GameInitService(appState: appState, cache: cache).loadGameData()
         }
     }
