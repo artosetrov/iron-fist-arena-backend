@@ -93,19 +93,25 @@ struct FateDeckScene: View {
         }
         .blendMode(.plusLighter)
         DarkFantasyTheme.gateSealLight
-            .opacity(0.35 * ramp(9.5, 9.58) * (1 - ramp(9.58, 10.0)))
+            .opacity(birthFlash)
             .blendMode(.screen)
     }
 
     private func ramp(_ a: Double, _ b: Double) -> Double { FateDeck.ramp(t, a, b) }
 
+    private var birthFlash: Double {
+        let rise: Double = ramp(9.5, 9.58)
+        return 0.35 * rise * (1 - ramp(9.58, 10.0))
+    }
+
     // MARK: Light
 
     private func backLight(cam: Camera, dragon: Dragon) -> some View {
         let c = cam.point(0, dragon.y + 0.5, dragon.z)
-        let violet = ramp(1.0, 2.6) * dragon.presence * (0.85 + 0.15 * sin(idle * 1.9))
+        let pulse: Double = 0.85 + 0.15 * sin(idle * 1.9)
+        let violet: Double = ramp(1.0, 2.6) * dragon.presence * pulse
         let floor = cam.point(0, -2.6, 0)
-        let fire = FateDeck.firelight(t) * (0.9 + 0.1 * sin(idle * 23))
+        let fire: Double = firelight
         return ZStack {
             RadialGradient(
                 colors: [DarkFantasyTheme.fateViolet.opacity(0.42 * violet), DarkFantasyTheme.fateViolet.opacity(0.12 * violet), .clear],
@@ -132,7 +138,10 @@ struct FateDeckScene: View {
         (0.458, 0.693, 18), (0.626, 0.565, 15), (0.518, 0.695, 15),
     ]
 
-    private var firelight: Double { FateDeck.firelight(t) * (0.88 + 0.12 * sin(idle * 21)) }
+    private var firelight: Double {
+        let flicker: Double = 0.88 + 0.12 * sin(idle * 21)
+        return FateDeck.firelight(t) * flicker
+    }
 
     /// The camera's push: near things grow more than far ones.
     private var push: CGFloat { CGFloat(FateDeck.easeOut(ramp(0, 8))) }
@@ -158,9 +167,11 @@ struct FateDeckScene: View {
 
     /// Far spires between two bands of mist.
     private func farCity(cam: Camera, flash: Double) -> some View {
-        let midW: CGFloat = size.width * (1.5 + 0.03 * push)
+        let grow: CGFloat = 1.5 + 0.03 * push
+        let midW: CGFloat = size.width * grow
         let midH: CGFloat = midW * 980 / 1860
-        let middle: CGFloat = size.height - 62 + 8 * push - midH / 2
+        let base: CGFloat = size.height - 62 - midH / 2
+        let middle: CGFloat = base + 8 * push
         let light: Double = -0.08 + 0.12 * firelight + 0.16 * flash
         return ZStack {
             mist(height: size.height * 0.52, bottom: size.height, centre: 0.25, gust: gust, fire: firelight * 0.8,
@@ -177,6 +188,10 @@ struct FateDeckScene: View {
         .frame(width: size.width, height: size.height)
     }
 
+    private static let towerFade: [Gradient.Stop] = [
+        Gradient.Stop(color: .black, location: 0.58), Gradient.Stop(color: .clear, location: 0.97),
+    ]
+
     /// The ruined tower he lands on; it stands before he comes.
     private func tower(ground: CGPoint, flash: Double) -> some View {
         let w = size.width * 1.15
@@ -192,8 +207,7 @@ struct FateDeckScene: View {
             .brightness(light)
             // Its foot is lost in the mist between the roofs.
             .mask {
-                LinearGradient(stops: [.init(color: .black, location: 0.58), .init(color: .clear, location: 0.97)],
-                               startPoint: .top, endPoint: .bottom)
+                LinearGradient(stops: Self.towerFade, startPoint: .top, endPoint: .bottom)
             }
             .position(x: size.width / 2, y: middle)
             .opacity(1 - 0.75 * dusk)
@@ -201,43 +215,48 @@ struct FateDeckScene: View {
 
     /// Near roofs in the last band of mist.
     private func nearCity(cam: Camera, flash: Double) -> some View {
-        let nearW: CGFloat = size.width * (1.25 + 0.06 * push)
+        let grow: CGFloat = 1.25 + 0.06 * push
+        let nearW: CGFloat = size.width * grow
         let nearH: CGFloat = nearW * 1176 / 1400
         let light: Double = -0.03 + 0.10 * firelight + 0.14 * flash
         // Lower than the painting's top: the tower and his tail show over the roofs.
-        let middle: CGFloat = size.height + 96 + 10 * push - nearH / 2 + abs(cam.shake.height) * 0.5
+        let jolt: CGFloat = abs(cam.shake.height) * 0.5
+        let sunk: CGFloat = size.height + 96 - nearH / 2
+        let middle: CGFloat = sunk + 10 * push + jolt
         let fire = firelight
         return ZStack {
-            Image(decorative: "fate-city-near")
-                .resizable()
-                .interpolation(.high)
-                .frame(width: nearW, height: nearH)
-                .brightness(light)
-                .overlay {
-                    // His fire on the tiles, brightest under the cards.
-                    RadialGradient(
-                        colors: [DarkFantasyTheme.gateEmber.opacity(0.85 * fire), .clear],
-                        center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: nearW * 0.55
-                    )
-                    .blendMode(.plusLighter)
-                    .mask {
-                        Image(decorative: "fate-city-near").resizable().frame(width: nearW, height: nearH)
-                    }
-                }
-                .overlay { Canvas { ctx, box in drawWindows(&ctx, size: box) }.blendMode(.plusLighter) }
+            nearRoofs(box: CGSize(width: nearW, height: nearH), light: light, fire: fire)
                 .position(x: size.width / 2 + cam.shake.width * 0.5, y: middle)
             mist(height: size.height * 0.30, bottom: size.height + 6, centre: -0.2, gust: gust * 0.7, fire: fire * 0.7,
                  density: 0.5, clock: idle * 1.35 + 60)
-            LinearGradient(
-                stops: [
-                    .init(color: .clear, location: 0.42),
-                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.82 * dusk), location: 0.72),
-                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.35 + 0.6 * dusk), location: 1),
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
+            nightfall
         }
         .frame(width: size.width, height: size.height)
+    }
+
+    private func nearRoofs(box: CGSize, light: Double, fire: Double) -> some View {
+        let painting = Image(decorative: "fate-city-near").resizable().interpolation(.high)
+        // His fire on the tiles, brightest under the cards.
+        let glow = RadialGradient(
+            colors: [DarkFantasyTheme.gateEmber.opacity(0.85 * fire), .clear],
+            center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: box.width * 0.55
+        )
+        return painting
+            .brightness(light)
+            .overlay { glow.blendMode(.plusLighter).mask { painting } }
+            .overlay { Canvas { ctx, area in drawWindows(&ctx, size: area) }.blendMode(.plusLighter) }
+            .frame(width: box.width, height: box.height)
+    }
+
+    private var nightfall: some View {
+        let half: Double = 0.82 * dusk
+        let full: Double = 0.35 + 0.6 * dusk
+        let stops: [Gradient.Stop] = [
+            Gradient.Stop(color: .clear, location: 0.42),
+            Gradient.Stop(color: DarkFantasyTheme.bgAbyss.opacity(half), location: 0.72),
+            Gradient.Stop(color: DarkFantasyTheme.bgAbyss.opacity(full), location: 1),
+        ]
+        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
     }
 
     /// `centre` is where the gust starts, as a fraction of the band's height.
@@ -256,7 +275,9 @@ struct FateDeckScene: View {
     private func drawWindows(_ ctx: inout GraphicsContext, size box: CGSize) {
         for (i, w) in Self.windows.enumerated() {
             let seed = Double(i) * 2.7
-            let light: Double = 0.72 + 0.08 * sin(idle * 6.1 + seed) + 0.05 * sin(idle * 11.3 + seed * 1.9)
+            let slow: Double = 0.08 * sin(idle * 6.1 + seed)
+            let quick: Double = 0.05 * sin(idle * 11.3 + seed * 1.9)
+            let light: Double = 0.72 + slow + quick
             let c = CGPoint(x: w.x * box.width, y: w.y * box.height)
             ctx.fill(Path(ellipseIn: CGRect(x: c.x - w.r, y: c.y - w.r, width: w.r * 2, height: w.r * 2)),
                      with: .radialGradient(
@@ -269,28 +290,37 @@ struct FateDeckScene: View {
     private func crows(cam: Camera, near: Bool) -> some View {
         ForEach(0..<9, id: \.self) { i in
             if i.isMultiple(of: 3) == near {
-                let h1 = GateRift.hash(i, 41), h2 = GateRift.hash(i, 42), h3 = GateRift.hash(i, 43)
-                let side: Double = i.isMultiple(of: 2) ? 1 : -1
-                let scare = FateDeck.easeOut(ramp(2.0 + h1 * 0.4, 4.4 + h1))
-                let angle: Double = side * idle * (0.5 + 0.25 * h2) + h3 * 6.28
-                let reach: Double = 1.3 + h1 * 0.9 + scare * 1.2
-                let x = size.width * CGFloat(0.5 + 0.34 * reach * cos(angle))
-                let up: Double = 0.60 - 0.10 * h2 - scare * (0.22 + 0.16 * h3) + 0.05 * sin(angle)
-                let beat = Int(idle * (7 + 3 * h2 + 4 * (scare < 1 ? scare : 0)) + h1 * 4) % 4 + 1
-                let box: CGFloat = near ? 46 : 28 + 10 * CGFloat(h2)
-                // The painting flies right; turned round on the way back.
-                let goingRight = -sin(angle) * side > 0
-                Image(decorative: "arrival-crow-\(beat)")
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: box, height: box)
-                    .scaleEffect(x: goingRight ? 1 : -1, y: 1)
-                    // Moonlit: black on the night they were lost.
-                    .brightness(0.16)
-                    .position(x: x, y: size.height * CGFloat(up))
-                    .opacity(1 - ramp(11.2, 12.2))
+                crow(i, near: near)
             }
         }
+    }
+
+    private func crow(_ i: Int, near: Bool) -> some View {
+        let h1: Double = GateRift.hash(i, 41)
+        let h2: Double = GateRift.hash(i, 42)
+        let h3: Double = GateRift.hash(i, 43)
+        let side: Double = i.isMultiple(of: 2) ? 1 : -1
+        let scare: Double = FateDeck.easeOut(ramp(2.0 + h1 * 0.4, 4.4 + h1))
+        let speed: Double = side * (0.5 + 0.25 * h2)
+        let angle: Double = idle * speed + h3 * 6.28
+        let reach: Double = 1.3 + h1 * 0.9 + scare * 1.2
+        let across: Double = 0.5 + 0.34 * reach * cos(angle)
+        let lifted: Double = scare * (0.22 + 0.16 * h3)
+        let up: Double = 0.60 - 0.10 * h2 - lifted + 0.05 * sin(angle)
+        let rate: Double = 7 + 3 * h2
+        let beat: Int = Int(idle * rate + h1 * 4) % 4 + 1
+        let box: CGFloat = near ? 46 : 28 + 10 * CGFloat(h2)
+        // The painting flies right; turned round on the way back.
+        let goingRight: Bool = -sin(angle) * side > 0
+        return Image(decorative: "arrival-crow-\(beat)")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: box, height: box)
+            .scaleEffect(x: goingRight ? 1 : -1, y: 1)
+            // Moonlit: black on the night they were lost.
+            .brightness(0.16)
+            .position(x: size.width * CGFloat(across), y: size.height * CGFloat(up))
+            .opacity(1 - ramp(11.2, 12.2))
     }
 
     // MARK: Dragon
@@ -298,7 +328,8 @@ struct FateDeckScene: View {
     /// Before the film opens he is a speck in the clouds, falling at us.
     private func dragonLayer(film: FateDragonFilm) -> some View {
         let frame = FateDragon.frame(in: size)
-        let near = FateDeck.easeIn(ramp(0.1, FateDragonFilm.opens))
+        let near: Double = FateDeck.easeIn(ramp(0.1, FateDragonFilm.opens))
+        let zoom = CGFloat(0.12 + 0.88 * near)
         let fire = firelight
         return FateDragonFilm.FilmView(film: film)
             .frame(width: frame.width, height: frame.height)
@@ -308,7 +339,7 @@ struct FateDeckScene: View {
                                center: UnitPoint(x: 0.5, y: 0.56), startRadius: 0, endRadius: frame.width * 0.42)
                     .blendMode(.plusLighter)
             }
-            .scaleEffect(0.12 + 0.88 * near, anchor: UnitPoint(x: 0.5, y: 0.35))
+            .scaleEffect(zoom, anchor: UnitPoint(x: 0.5, y: 0.35))
             .opacity(ramp(0.1, 0.45))
             .position(x: frame.midX, y: frame.midY)
     }
@@ -409,16 +440,18 @@ struct FateDeckScene: View {
 
     private func drawEmbers(_ ctx: inout GraphicsContext, cam: Camera) {
         let gust = FateDeck.easeOut(ramp(10.5, 11.6)) * (1 - ramp(12.2, 13.2))
+        let brightness: Double = 0.45 + 0.4 * ramp(1, 3)
         // Drifting up all the time; the wing beat throws them at the player.
         for i in 0..<70 {
             let h1 = GateRift.hash(i, 1), h2 = GateRift.hash(i, 2), h3 = GateRift.hash(i, 3), h4 = GateRift.hash(i, 4)
             let life: Double = 5 + h1 * 4
             let k = (idle / life + h2).truncatingRemainder(dividingBy: 1)
-            let x: Double = (h3 - 0.5) * 9 + sin(idle * 0.7 + Double(i)) * 0.3
+            let sway: Double = sin(idle * 0.7 + Double(i)) * 0.3
+            let x: Double = (h3 - 0.5) * 9 + sway
             let y: Double = -3.2 + k * 8
             let z: Double = -3 + h4 * 5 + gust * k * 5
             spark(&ctx, cam: cam, x: x, y: y, z: z, radius: 0.018 + 0.02 * h1, heat: 0.35,
-                  alpha: sin(k * .pi) * (0.45 + 0.4 * ramp(1, 3)))
+                  alpha: sin(k * Double.pi) * brightness)
         }
         // Ash and coals off the burnt cards.
         for i in 0..<150 {
@@ -428,8 +461,10 @@ struct FateDeckScene: View {
             let k = (t - start) / 3.2
             guard k > 0, k < 1 else { continue }
             let f = FateDeck.fan(card)
-            let x: Double = f.x + (h2 - 0.5) * FateDeck.cardUnitsD + sin(t * 2 + Double(i)) * 0.2 * k
-            let y: Double = f.y + (h3 - 0.5) * FateDeck.cardUnitsD * 1.34 + k * 1.4
+            let sway: Double = sin(t * 2 + Double(i)) * 0.2 * k
+            let x: Double = f.x + (h2 - 0.5) * FateDeck.cardUnitsD + sway
+            let from: Double = (h3 - 0.5) * FateDeck.cardUnitsD * 1.34
+            let y: Double = f.y + from + k * 1.4
             let z: Double = f.z + gust * k * 5 * (0.5 + h4)
             spark(&ctx, cam: cam, x: x, y: y, z: z, radius: 0.016 + 0.02 * h4, heat: 1 - k * 2.4, alpha: 1 - k)
         }
@@ -519,10 +554,14 @@ private struct Camera {
         y = 0.2 - 0.2 * FateDeck.ramp(t, 0, 4)
         look = 0.4 - FateDeck.ramp(t, 10, 12) * 0.3
         // The prototype was framed 1 : 2; taller phones get more dark above.
-        lens = min(size.height, size.width * 2) / (2 * tan(21 * .pi / 180))
-        let landing: Double = (1 - FateDeck.ramp(t, 2.3, 2.9)) * FateDeck.ramp(t, 2.25, 2.3) * 17
-        let roar: Double = FateDeck.ramp(t, 7.2, 7.4) * (1 - FateDeck.ramp(t, 8.6, 9.2)) * 5
-        let wings: Double = FateDeck.ramp(t, 10.5, 10.6) * (1 - FateDeck.ramp(t, 11.0, 11.5)) * 8
+        let framed = Double(min(size.height, size.width * 2))
+        lens = framed / (2 * tan(21 * Double.pi / 180))
+        func swell(_ a: Double, _ b: Double, _ c: Double, _ d: Double) -> Double {
+            FateDeck.ramp(t, a, b) * (1 - FateDeck.ramp(t, c, d))
+        }
+        let landing: Double = swell(2.25, 2.3, 2.3, 2.9) * 17
+        let roar: Double = swell(7.2, 7.4, 8.6, 9.2) * 5
+        let wings: Double = swell(10.5, 10.6, 11.0, 11.5) * 8
         let a = landing + roar + wings
         shake = CGSize(width: sin(t * 47) * a, height: cos(t * 39) * a)
     }
@@ -566,7 +605,9 @@ private struct CardPose {
         let k = FateDeck.easeOut(ramp(2.6 + off * 0.06, 3.6 + off * 0.06))
         let handY = dragon.y - 0.9, handZ = dragon.z + 0.6
         x = f.x * k
-        y = handY + (f.y - handY) * k + sin(k * .pi) * 1.4 + sin(idle * 1.3 + Double(i)) * 0.03 * k
+        let toss: Double = sin(k * Double.pi) * 1.4
+        let bob: Double = sin(idle * 1.3 + Double(i)) * 0.03 * k
+        y = handY + (f.y - handY) * k + toss + bob
         z = handZ + (f.z - handZ) * k
         // Half turns: even is face down.
         var spin: Double = (1 - k) * 3 * (i.isMultiple(of: 2) ? -1 : 1)
@@ -585,7 +626,8 @@ private struct CardPose {
             spin += flip
             z += sin(flip * .pi) * 0.9 + flip * 0.25
             // Up and out of the fan, in front of yours, so the face can be read.
-            y += sin(flip * .pi) * 0.3 + flip * 0.55
+            let hop: Double = sin(flip * Double.pi)
+            y += hop * 0.3 + flip * 0.55
             x += flip * (late ? 0.16 : -0.16)
             let wait: Double = late ? 0.25 : 0
             burn = ramp(5.7 + wait, 6.9 + wait)
