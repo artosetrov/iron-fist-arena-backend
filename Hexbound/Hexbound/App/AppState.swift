@@ -32,7 +32,17 @@ final class AppState {
         case game                              // logged in, hero chosen → MainRouterView
     }
 
-    var currentScreen: AppScreen = .auth
+    var currentScreen: AppScreen = .auth {
+        didSet {
+            // Back at the title or the gate from inside the game: whatever was
+            // pushed there before (the forge) is over. Reset here and not on the
+            // way in, where the forge popped back to the gate in plain sight.
+            let gates: [AppScreen] = [.auth, .characterSelect]
+            if gates.contains(currentScreen), !gates.contains(oldValue), !authPath.isEmpty {
+                authPath = NavigationPath()
+            }
+        }
+    }
 
     // MARK: - Auth
     var isAuthenticated: Bool {
