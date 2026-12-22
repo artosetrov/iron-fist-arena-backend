@@ -250,6 +250,8 @@ final class GuideManager {
         if let heroId {
             UserDefaults.standard.set(true, forKey: doneKey(heroId))
             UserDefaults.standard.removeObject(forKey: stepKey(heroId))
+            // Its merchant used to pop up right over the finished purchase.
+            NPCHintManager.shared.markSeen([.arena, .shop], for: heroId)
         }
         AnalyticsService.shared.track(.onboardingStep, ["step": .string("chapter_1"), "action": .string(skipped ? "skipped" : "complete")])
         index = nil

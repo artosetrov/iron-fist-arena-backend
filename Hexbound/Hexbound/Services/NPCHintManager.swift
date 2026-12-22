@@ -28,7 +28,6 @@ final class NPCHintManager {
     func tryShow(_ hint: NPCHint, for characterId: String) -> Bool {
         // One guide at a time: the Arena Master's card opened under the guided
         // tutorial's veil and covered the FIGHT it pointed at (QA 2026-12-22).
-        // Not marked as seen: it shows on a later visit.
         guard !GuideManager.shared.isRunning else { return false }
         let key = "\(prefix)\(characterId)_\(hint.id)"
         guard !defaults.bool(forKey: key) else { return false }
@@ -49,6 +48,13 @@ final class NPCHintManager {
         defaults.set(true, forKey: compactKey)
         withAnimation(.easeInOut(duration: 0.25)) {
             activeHint = nil
+        }
+    }
+
+    /// The guided tutorial already said it: the hero never sees these cards.
+    func markSeen(_ hints: [NPCHint], for characterId: String) {
+        for hint in hints {
+            defaults.set(true, forKey: "\(prefix)\(characterId)_\(hint.id)")
         }
     }
 

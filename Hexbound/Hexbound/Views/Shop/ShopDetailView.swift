@@ -291,6 +291,29 @@ struct ShopDetailView: View {
 
     @ViewBuilder
     private func itemGrid(_ vm: ShopViewModel) -> some View {
+        ScrollViewReader { proxy in
+            itemScroll(vm)
+                // The guide points at one tile, and it can be below the fold
+                // (QA 2026-12-22): bring it up before the hand shows.
+                .task(id: guideTarget(vm)) {
+                    guard let id = guideTarget(vm) else { return }
+                    try? await Task.sleep(for: .milliseconds(150))
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        proxy.scrollTo(id, anchor: .center)
+                    }
+                }
+        }
+    }
+
+    /// The tile the guide's shop part is about; nil outside it.
+    private func guideTarget(_ vm: ShopViewModel) -> String? {
+        let step = GuideManager.shared.current
+        guard step?.screen == GuideAnchorID.shopScreen else { return nil }
+        return vm.guideItemId
+    }
+
+    @ViewBuilder
+    private func itemScroll(_ vm: ShopViewModel) -> some View {
         ScrollView {
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: Self.gridColumns),

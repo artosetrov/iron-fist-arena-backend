@@ -18,6 +18,9 @@ struct GuideOverlayView: View {
     var body: some View {
         let guide = GuideManager.shared
         if let step = guide.visibleStep, isQuiet {
+            // The insets come from the outer reader: inside `.ignoresSafeArea()`
+            // they read 0, and SKIP TIPS sat under the Dynamic Island.
+            GeometryReader { safe in
             GeometryReader { geo in
                 let origin = geo.frame(in: .global).origin
                 let hole = step.anchor
@@ -28,8 +31,8 @@ struct GuideOverlayView: View {
                     line: step.line(guide.battle),
                     hole: hole,
                     size: geo.size,
-                    safeTop: geo.safeAreaInsets.top,
-                    safeBottom: geo.safeAreaInsets.bottom,
+                    safeTop: safe.safeAreaInsets.top,
+                    safeBottom: safe.safeAreaInsets.bottom,
                     missCount: guide.missCount,
                     reduceMotion: reduceMotion
                 )
@@ -38,6 +41,7 @@ struct GuideOverlayView: View {
                 }
             }
             .ignoresSafeArea()
+            }
             .transition(.opacity)
         }
     }
@@ -83,6 +87,9 @@ private struct GuideStage: View {
     let missCount: Int
     let reduceMotion: Bool
 
+    /// The speech box grows with its line; the layout follows.
+    @State private var speechHeight: CGFloat = GuideSpeechBox.minHeight
+
     private var hard: Bool { step.mode == .hard }
     private var radius: CGFloat { LayoutConstants.radiusLG }
 
@@ -94,7 +101,7 @@ private struct GuideStage: View {
                 if let scene = step.scene { sceneArt(scene) }
                 if let hole {
                     GuideHalo(hole: hole, radius: radius, t: t)
-                    GuideBrackets(hole: hole, t: t)
+                    GuideBrackets(hole: hole, screen: size, t: t)
                     if step.advance == .tap {
                         // A tap step: the lit thing is shown, not used.
                         Color.clear
@@ -166,12 +173,14 @@ private struct GuideStage: View {
 
     /// Opposite the hole: under it when it sits high, over it when low.
     private var speechTop: CGFloat {
-        if step.scene != nil { return size.height * 0.62 - 24 }
-        guard let hole else { return size.height - safeBottom - GuideSpeechBox.height - 24 }
+        // Never past the home indicator, whatever the line's length.
+        let lowest = size.height - safeBottom - speechHeight - 16
+        if step.scene != nil { return min(size.height * 0.62 - 24, lowest) }
+        guard let hole else { return lowest }
         if hole.midY > size.height * 0.5 {
-            return max(safeTop + 24, hole.minY - GuideSpeechBox.height - 96)
+            return max(safeTop + 24, hole.minY - speechHeight - 96)
         }
-        return min(hole.maxY + 104, size.height - safeBottom - GuideSpeechBox.height - 16)
+        return min(hole.maxY + 104, lowest)
     }
 
     private var speech: some View {
@@ -183,7 +192,8 @@ private struct GuideStage: View {
             onTap: { GuideManager.shared.tapped(inHole: false) }
         )
         .frame(width: min(size.width - 2 * LayoutConstants.spaceSM, 420))
-        .position(x: size.width / 2, y: speechTop + GuideSpeechBox.height / 2)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { speechHeight = $0 }
+        .position(x: size.width / 2, y: speechTop + speechHeight / 2)
         .animation(.easeInOut(duration: MotionConstants.normal), value: speechTop)
     }
 
@@ -249,6 +259,8 @@ private struct GuideHalo: View {
 /// Four forged brackets that pinch in and out round the hole.
 private struct GuideBrackets: View {
     let hole: CGRect
+    /// The corners stay whole when the hole runs to the screen's edge.
+    let screen: CGSize
     let t: Double
 
     private static let size: CGFloat = 36
@@ -272,7 +284,10 @@ private struct GuideBrackets: View {
             .resizable()
             .frame(width: Self.size, height: Self.size)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 3, y: 2)
-            .offset(x: x, y: y)
+            .offset(
+                x: min(max(x, 2), screen.width - Self.size - 2),
+                y: min(max(y, 2), screen.height - Self.size - 2)
+            )
     }
 }
 
@@ -338,7 +353,9 @@ private struct GuidePointer: View {
 // MARK: - Speech box
 
 private struct GuideSpeechBox: View {
-    static let height: CGFloat = 148
+    /// Three lines and the hint. A longer line makes the box taller: at a fixed
+    /// 148 pt "TAP TO GO ON" fell onto the frame (QA 2026-12-22).
+    static let minHeight: CGFloat = 148
 
     let speaker: NPCSpeaker
     let line: String
@@ -355,8 +372,7 @@ private struct GuideSpeechBox: View {
                     .font(DarkFantasyTheme.guideLine)
                     .foregroundStyle(DarkFantasyTheme.npcSpeechText)
                     .fixedSize(horizontal: false, vertical: true)
-                    .minimumScaleFactor(0.85)
-                Spacer(minLength: 0)
+                Spacer(minLength: LayoutConstants.spaceXS)
                 if !hint.isEmpty {
                     Text(hint)
                         .font(DarkFantasyTheme.guideHint)
@@ -368,7 +384,7 @@ private struct GuideSpeechBox: View {
             .padding(.trailing, LayoutConstants.spaceMD)
             .padding(.top, 30)
             .padding(.bottom, LayoutConstants.spaceMD)
-            .frame(maxWidth: .infinity, minHeight: Self.height - 12, maxHeight: Self.height - 12, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: Self.minHeight - 12, alignment: .topLeading)
             .background(
                 Image("guide-panel")
                     .resizable(capInsets: EdgeInsets(top: 22, leading: 22, bottom: 22, trailing: 22), resizingMode: .stretch)
@@ -405,7 +421,7 @@ private struct GuideSpeechBox: View {
                 .offset(x: 96, y: -2)
                 .accessibilityHidden(true)
         }
-        .frame(height: Self.height, alignment: .topLeading)
+        .fixedSize(horizontal: false, vertical: true)
         .offset(x: shake)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
