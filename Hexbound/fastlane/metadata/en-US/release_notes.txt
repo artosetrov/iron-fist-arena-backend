@@ -1,10 +1,8 @@
-• Real 3D dice: every duel is thrown onto the table
-• New duel screen: rivals and bosses face you, and every hit lands on a portrait
-• Hero Forge: a new way to create your hero, with origin scenes
-• Gate of Trials: a short guided start, with rewards along the way
-• Arena: swipe through opponents, clearer ranks and rewards
-• Hand-painted health bars, item cards, portrait frames and icons across the game
-• Faster fights and a smaller download
-• Optional reminders when your stamina is full or your mine cart is ready
-• Fixed: quests count wins in dice duels, and a lost fight no longer blocks the next one
-• More reliable purchases and wallet updates
+• New sounds for claiming rewards, finishing quests, drinking potions and working the menus
+• City map: building names no longer hide behind your health bar
+• Adventure map: every dungeon sign is readable, right down to the bottom row
+• Arena: your rating stays on one line, and battle history has a new forged look
+• Reward cards show the full name of what you won
+• Finished quests now tell you to claim your reward
+• Better VoiceOver in the Arena, on the hero screen and on pop-ups
+• Many smaller layout fixes

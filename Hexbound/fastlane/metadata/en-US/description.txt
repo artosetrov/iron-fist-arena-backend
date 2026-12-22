@@ -1,6 +1,6 @@
 Hexbound is a grimdark fantasy RPG built around one thing: the duel.
 
-Create your hero: a Warrior, Assassin, Mage or Guardian. Pick an origin: Human, Orc, Skeleton, Demon or Dogfolk. Then step into the Arena.
+Create your hero: a Warrior, Assassin, Warlock or Guardian. Pick an origin: Human, Orc, Skeleton, Demon or Dogfolk. Then step into the Arena.
 
 DICE DUELS
 Every round, both fighters roll an attack die and a guard die. Each face is a target: head, chest or legs. Head hits strike hardest and always crit; leg hits break the guard. Spend Focus to reroll a die or set it to the face you need, and watch for the Omen when all four dice match. Socket class runes onto your die faces to bend the odds your way.
