@@ -245,36 +245,44 @@ struct CharacterSelectionView: View {
 
     private var gateDeck: some View {
         GeometryReader { geo in
-            // Height left for the card once the header, medallions, CTA bar,
-            // stack gaps and the deck's float padding are placed. On a guest
-            // account the "Save your progress" banner takes ~130pt, and with a
-            // width-only card the CTA fell off the bottom: no way to enter or
-            // forge from here (QA 2026-12-16). The card now shrinks to fit.
-            // Header: the skull crest (382:1258) plus the subtitle line.
-            let crestHeight = min(370, geo.size.width - LayoutConstants.spaceXS * 2) * Self.crestAspect
-            let reserved: CGFloat = crestHeight + 22 + LayoutConstants.touchComfortable * 2
-                + LayoutConstants.spaceMD * 6 + LayoutConstants.spaceLG * 2
-            let heightCap = max(200, geo.size.height - reserved)
-            // No iron slot round the card any more (Art, 2026-12-21: the hero
-            // was tiny inside two frames): the card takes the room itself.
-            let cardWidth = min(320, geo.size.width * 0.74,
-                                (heightCap / GateHeroCard.aspect).rounded(.down))
-            let cardHeight = GateHeroCard.height(forWidth: cardWidth)
+            // The card takes whatever height is really left between the header
+            // and the medallions (Art, 2026-12-22: "on big phones the card can be
+            // bigger, too much air"). It used to be sized from a guess of the
+            // other rows, which left big phones with a small card. A guest's
+            // "Save your progress" banner still shrinks it, so the CTA never
+            // falls off the bottom (QA 2026-12-16).
             VStack(spacing: LayoutConstants.spaceMD) {
                 deckHeader
                     .opacity(entering ? 0 : 1)
                     .blur(radius: entering ? 8 : 0)
-                Spacer(minLength: 0)
-                deck(cardWidth: cardWidth, cardHeight: cardHeight, screenWidth: geo.size.width)
+                GeometryReader { slot in
+                    let card = Self.cardSize(in: slot.size, screenWidth: geo.size.width)
+                    deck(cardWidth: card.width, cardHeight: card.height, screenWidth: geo.size.width)
+                        .frame(width: slot.size.width, height: slot.size.height)
+                }
+                .frame(minHeight: 200)
                 medallions
                     .opacity(entering ? 0 : 1)
                     .offset(y: entering ? 24 : 0)
-                Spacer(minLength: 0)
                 bottomBar
                     .opacity(entering ? 0 : 1)
                     .offset(y: entering ? 40 : 0)
             }
         }
+    }
+
+    /// Widest the card is drawn: the frames are 1200 px wide at @3x (upscaled
+    /// 2026-12-22), so 400 pt stays sharp; a neighbour card still peeks in.
+    private static let cardMaxWidth: CGFloat = 400
+    private static let cardScreenShare: CGFloat = 0.8
+
+    /// The biggest card that fits the slot's height (minus the deck's float
+    /// padding) and the screen's width.
+    static func cardSize(in slot: CGSize, screenWidth: CGFloat) -> CGSize {
+        let height = max(160, slot.height - LayoutConstants.spaceLG * 2)
+        let width = min(cardMaxWidth, screenWidth * cardScreenShare,
+                        (height / GateHeroCard.aspect).rounded(.down))
+        return CGSize(width: width, height: GateHeroCard.height(forWidth: width))
     }
 
     /// Height over width of `gate-title-crest`.
