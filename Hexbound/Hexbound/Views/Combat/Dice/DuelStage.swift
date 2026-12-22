@@ -509,14 +509,20 @@ struct StageShard {
         let rays = 11
         let big = max(card.width, card.height)
         let rings: [CGFloat] = [0.16, 0.38, 0.7, 1.6].map { $0 * big }
-        var angles: [Double] = (0..<rays).map { (Double($0) + 0.5 * rng.next()) / Double(rays) * 2 * .pi }
+        var angles: [Double] = []
+        for r in 0..<rays {
+            let jitter: Double = 0.5 * rng.next()
+            angles.append((Double(r) + jitter) / Double(rays) * 2 * Double.pi)
+        }
         angles.append(angles[0] + 2 * .pi)
         var radius: [[CGFloat]] = []
         for _ in 0..<rays { radius.append(rings.map { $0 * CGFloat(0.85 + 0.3 * rng.next()) }) }
         radius.append(radius[0])
         func point(_ ray: Int, _ ring: Int) -> CGPoint {
-            CGPoint(x: impact.x + cos(angles[ray]) * radius[ray][ring],
-                    y: impact.y + sin(angles[ray]) * radius[ray][ring])
+            let a: Double = angles[ray]
+            let r: CGFloat = radius[ray][ring]
+            return CGPoint(x: impact.x + CGFloat(Foundation.cos(a)) * r,
+                           y: impact.y + CGFloat(Foundation.sin(a)) * r)
         }
         var out: [StageShard] = []
         for i in 0..<rays {
