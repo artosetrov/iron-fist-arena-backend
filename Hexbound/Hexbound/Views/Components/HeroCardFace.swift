@@ -42,6 +42,51 @@ enum HeroCardBackdrop {
     }
 }
 
+/// The class's painted room behind a hero card (Art, 2026-12-22: "a boring
+/// glow — make it cool"): a war forge for the warrior, a night alley for the
+/// assassin, a sanctum for the warlock, a gatehouse for the guardian
+/// (`ClassScenes/class-scene-<class>`, drawn in the halls' style). A hall the
+/// hero chose to wear stands there instead; the dice mat is the last fallback.
+struct HeroClassScene: View {
+    let characterClass: CharacterClass
+    let size: CGSize
+    /// A worn hall (`HeroHall` key) — wins over the class room.
+    var hall: String? = nil
+
+    static func asset(for characterClass: CharacterClass) -> String {
+        "class-scene-\(characterClass.rawValue)"
+    }
+
+    private var art: String? {
+        if let hall, UIImage(named: HeroHall.asset(hall)) != nil { return HeroHall.asset(hall) }
+        let scene = Self.asset(for: characterClass)
+        return UIImage(named: scene) != nil ? scene : nil
+    }
+
+    var body: some View {
+        if let art {
+            Image(art)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size.width, height: size.height, alignment: .top)
+                .clipped()
+                .overlay {
+                    // The class colour as a light in the room's middle (the card
+                    // draws its own vignette over this).
+                    EllipticalGradient(
+                        colors: [DarkFantasyTheme.classColor(for: characterClass).opacity(0.28), .clear],
+                        center: UnitPoint(x: 0.5, y: 0.34),
+                        startRadiusFraction: 0, endRadiusFraction: 0.55
+                    )
+                    .blendMode(.screen)
+                }
+                .accessibilityHidden(true)
+        } else {
+            HeroCardMat(characterClass: characterClass, size: size)
+        }
+    }
+}
+
 /// The mat's inside, filling the given box (cropped like `scaledToFill`).
 struct HeroCardMat: View {
     let characterClass: CharacterClass
@@ -82,8 +127,8 @@ struct HeroCardFace: View {
     /// every side (so no seam shows at the window's edge).
     let window: CGSize
     let bleed: CGFloat
-    /// The hero's hall (`HeroHall` key) stands behind him instead of the class
-    /// mat — the room other players see on his card (Art, 2026-12-19).
+    /// A hall the hero wears (`HeroHall` key) stands behind him instead of his
+    /// class's room — the room other players see on his card.
     var hall: String? = nil
 
     private var size: CGSize {
@@ -94,16 +139,7 @@ struct HeroCardFace: View {
         let portrait = window.width * LayoutConstants.heroFacePortraitScale
 
         ZStack(alignment: .bottom) {
-            if let hall, UIImage(named: HeroHall.asset(hall)) != nil {
-                Image(HeroHall.asset(hall))
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: size.width, height: size.height, alignment: .top)
-                    .clipped()
-                    .accessibilityHidden(true)
-            } else {
-                HeroCardMat(characterClass: characterClass, size: size)
-            }
+            HeroClassScene(characterClass: characterClass, size: size, hall: hall)
 
             // Light behind the head, darker edges.
             EllipticalGradient(
