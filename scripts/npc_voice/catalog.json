@@ -42,7 +42,7 @@
   "key": "eachdungeonhasbossesofincreasingdifficultydefeatthemforrarelootandxpchooseyourbattlescarefully",
   "source": "hint:dungeon_intro",
   "tts": "Each dungeon has bosses of increasing difficulty. Defeat them for rare loot and X P! Choose your battles carefully.",
-  "voice": "ed69c516-92d2-4b30-a967-617737a342e5"
+  "voice": "e2a2d2e6-9ed2-59cd-82af-feaa27f8a678"
  },
  {
   "id": "npc_mine_6d03133a",
@@ -195,7 +195,7 @@
   "key": "thedungeonsarentgoingtoclearthemselveswelltechnicallythemonsterslivetheresotheyalreadyhavebutyouhavent",
   "source": "hint:hub_first_dungeon",
   "tts": "The dungeons aren't going to clear themselves. Well, technically the monsters live there, so... they already have. But You haven't.",
-  "voice": "ed69c516-92d2-4b30-a967-617737a342e5"
+  "voice": "e2a2d2e6-9ed2-59cd-82af-feaa27f8a678"
  },
  {
   "id": "npc_mine_72feec76",
@@ -321,7 +321,7 @@
   "key": "youneedstaminatoenterandyourerunningonemptycomebackwhenyouverechargedorbuysomeintheshopthemonstersarentgoinganywhere",
   "source": "hint:dungeon_low_stamina",
   "tts": "You need stamina to enter, and you're running on empty. Come back when you've recharged, or buy some in the Shop. The monsters aren't going anywhere.",
-  "voice": "ed69c516-92d2-4b30-a967-617737a342e5"
+  "voice": "e2a2d2e6-9ed2-59cd-82af-feaa27f8a678"
  },
  {
   "id": "npc_dungeon_6e38e9dd",
@@ -330,7 +330,7 @@
   "key": "goingintoadungeonathalfhealthiadmireyourconfidenceiquestionyourjudgmentmaybedrinkapotionfirst",
   "source": "hint:dungeon_low_hp",
   "tts": "Going into a dungeon at half health? I admire your confidence. I question your judgment. Maybe drink a potion first?",
-  "voice": "ed69c516-92d2-4b30-a967-617737a342e5"
+  "voice": "e2a2d2e6-9ed2-59cd-82af-feaa27f8a678"
  },
  {
   "id": "npc_dungeon_7d68819a",
@@ -339,7 +339,7 @@
   "key": "gotadungeonquestpickanyfloorandclearitprotipthedifficultytagisntasuggestionitsawarning",
   "source": "hint:dungeon_quest",
   "tts": "Got a dungeon quest? Pick any floor and clear it. Pro tip: the difficulty tag isn't a suggestion, it's a warning.",
-  "voice": "ed69c516-92d2-4b30-a967-617737a342e5"
+  "voice": "e2a2d2e6-9ed2-59cd-82af-feaa27f8a678"
  },
  {
   "id": "npc_mine_59ab6fe7",
@@ -492,7 +492,7 @@
   "key": "cleardungeonfloorsforxpgoldanduniqueequipmentdrops",
   "source": "tooltip:dungeonEntry",
   "tts": "Clear dungeon floors for X P, gold, and unique equipment drops.",
-  "voice": "ed69c516-92d2-4b30-a967-617737a342e5"
+  "voice": "e2a2d2e6-9ed2-59cd-82af-feaa27f8a678"
  },
  {
   "id": "npc_fortuna_1b3c5d0b",

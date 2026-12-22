@@ -27,7 +27,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | healer | Healer | Imogen |
 | medic | Field Medic | Tamsin |
 | smith | Blacksmith | Reid |
-| dungeon | Dungeon Guide / Keeper | Orion |
+| dungeon | Dungeon Guide / Keeper | Grady (no pitch-down, since 2026-12-21) |
 | mine | Mine Foreman | Barrett |
 | herald | Herald | Harrison |
 | chronicler | Chronicler | Caspian |
