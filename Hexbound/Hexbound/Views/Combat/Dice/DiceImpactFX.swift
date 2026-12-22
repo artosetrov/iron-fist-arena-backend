@@ -305,7 +305,7 @@ struct DiceImpactView: View {
         let side = width
         return VStack(spacing: -6) {
             if crit {
-                DiceStrikeNumberLabel(text: "CRIT", font: DarkFantasyTheme.diceStrikeCrit,
+                DiceStrikeNumberLabel(text: "Crit", font: DarkFantasyTheme.diceStrikeCrit,
                                       fill: DarkFantasyTheme.diceForgeGoldLight,
                                       drop: DarkFantasyTheme.diceCritEmber, edge: 2.5, tracking: 3)
             }

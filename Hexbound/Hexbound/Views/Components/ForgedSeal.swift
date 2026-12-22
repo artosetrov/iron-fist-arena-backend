@@ -233,7 +233,7 @@ extension View {
     /// each end of the plate, and taps are ignored until the work is done.
     /// Works with every painted style in `ButtonStyles.swift`:
     ///
-    ///     Button("SAVE") { save() }
+    ///     Button("Save") { save() }
     ///         .buttonStyle(.primary)
     ///         .buttonLoading(vm.isSaving)
     func buttonLoading(_ isLoading: Bool) -> some View {

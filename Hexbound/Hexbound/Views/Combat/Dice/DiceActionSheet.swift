@@ -109,9 +109,9 @@ struct DiceActionSheet: View {
                 }
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text(m.kind.title.uppercased())
+                Text(m.kind.title)
                     .font(DarkFantasyTheme.diceSheetTitle)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
                 m.purpose
@@ -138,7 +138,7 @@ struct DiceActionSheet: View {
                 .frame(width: 30, height: 34)
                 .shadow(color: DarkFantasyTheme.diceSheetRuneEdge.opacity(0.7), radius: 6)
             VStack(alignment: .leading, spacing: 0) {
-                Text("RUNE · " + rune.name.uppercased())
+                Text("Rune · " + rune.name.uppercased())
                     .font(DarkFantasyTheme.diceRibbon)
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.diceSheetRuneText)
@@ -168,7 +168,7 @@ struct DiceActionSheet: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("THIS ROUND")
+                Text("This Round")
                     .font(DarkFantasyTheme.diceRibbon)
                     .tracking(2.5)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
@@ -215,7 +215,7 @@ struct DiceActionSheet: View {
     private func faceGrid(_ m: DieSheetModel) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack(alignment: .center) {
-                ForgedTag(text: "ITS 6 FACES", ink: DarkFantasyTheme.gold)
+                ForgedTag(text: "Its 6 Faces", ink: DarkFantasyTheme.gold)
                 Spacer(minLength: LayoutConstants.spaceSM)
                 Text(m.gridHint(picking: m.canSet))
                     .font(DarkFantasyTheme.body)
@@ -330,7 +330,7 @@ struct DiceActionSheet: View {
     private func focusRow(_ m: DieSheetModel) -> some View {
         let spend = pick != nil ? m.setCost : 0
         return HStack(spacing: LayoutConstants.spaceSM) {
-            ForgedTag(text: "FOCUS", ink: DarkFantasyTheme.gold)
+            ForgedTag(text: "Focus", ink: DarkFantasyTheme.gold)
             // The crystals lie in the kit's empty bar: a forged trough.
             HStack(spacing: 4) {
                 ForEach(0..<m.focusMax, id: \.self) { i in
@@ -379,7 +379,7 @@ struct DiceActionSheet: View {
             Button {
                 vm.reroll(m.kind)
             } label: {
-                actionLabel(icon: "ui-dice", title: "REROLL")
+                actionLabel(icon: "ui-dice", title: "Reroll")
             }
             .buttonStyle(.secondary)
             .disabled(!ok)
@@ -411,12 +411,12 @@ struct DiceActionSheet: View {
             Group {
                 if ok && pick != nil {
                     Button { setFace(m) } label: {
-                        actionLabel(icon: "icon-crit", title: "SET FACE")
+                        actionLabel(icon: "icon-crit", title: "Set Face")
                     }
                     .buttonStyle(.primary)
                 } else {
                     Button { setFace(m) } label: {
-                        actionLabel(icon: "icon-crit", title: "SET FACE")
+                        actionLabel(icon: "icon-crit", title: "Set Face")
                     }
                     .buttonStyle(.secondary)
                     .disabled(!ok)
@@ -481,8 +481,8 @@ private struct SheetVerdict: Equatable {
     static func make(_ p: DiceStrikePreview?, kind: DiceKind, strikerStunned: Bool) -> SheetVerdict? {
         if strikerStunned {
             return kind == .attack
-                ? SheetVerdict(tone: .idle, label: "STUNNED", value: "0", short: "—", good: false)
-                : SheetVerdict(tone: .safe, label: "NO STRIKE", value: nil, short: "SAFE", good: true)
+                ? SheetVerdict(tone: .idle, label: "Stunned", value: "0", short: "—", good: false)
+                : SheetVerdict(tone: .safe, label: "No Strike", value: nil, short: "SAFE", good: true)
         }
         guard let p else { return nil }
         let n = p.expected
@@ -492,21 +492,21 @@ private struct SheetVerdict: Equatable {
         if p.opens && p.out != "blocked" { notes.append(kind == .attack ? "Knocks their guard down." : "Knocks your guard down.") }
         switch (kind, p.out) {
         case (.attack, "blocked"):
-            return SheetVerdict(tone: .blocked, label: "BLOCKED", value: nil, short: "BLOCK", good: false, notes: notes)
+            return SheetVerdict(tone: .blocked, label: "Blocked", value: nil, short: "BLOCK", good: false, notes: notes)
         case (.attack, "miss"):
-            return SheetVerdict(tone: .blocked, label: "MISS", value: nil, short: "MISS", good: false, notes: notes)
+            return SheetVerdict(tone: .blocked, label: "Miss", value: nil, short: "MISS", good: false, notes: notes)
         case (.attack, "crit"):
-            return SheetVerdict(tone: .crit, label: "CRIT", value: "~\(n)", short: "\(n)!", good: true, notes: notes)
+            return SheetVerdict(tone: .crit, label: "Crit", value: "~\(n)", short: "\(n)!", good: true, notes: notes)
         case (.attack, "pierce"):
-            return SheetVerdict(tone: .hit, label: "PIERCE", value: "~\(n)", short: "\(n)", good: true, notes: notes)
+            return SheetVerdict(tone: .hit, label: "Pierce", value: "~\(n)", short: "\(n)", good: true, notes: notes)
         case (.attack, _):
             return SheetVerdict(tone: .hit, label: p.opens ? "SWEEP" : "HIT", value: "~\(n)", short: "\(n)", good: true, notes: notes)
         case (.guardDie, "blocked"):
-            return SheetVerdict(tone: .safe, label: "YOU BLOCK", value: nil, short: "BLOCK", good: true, notes: notes)
+            return SheetVerdict(tone: .safe, label: "You Block", value: nil, short: "BLOCK", good: true, notes: notes)
         case (.guardDie, "miss"):
-            return SheetVerdict(tone: .safe, label: "THEY MISS", value: nil, short: "MISS", good: true, notes: notes)
+            return SheetVerdict(tone: .safe, label: "They Miss", value: nil, short: "MISS", good: true, notes: notes)
         case (.guardDie, "crit"):
-            return SheetVerdict(tone: .take, label: "YOU TAKE", value: "−\(n)", short: "−\(n)!", good: false, notes: notes)
+            return SheetVerdict(tone: .take, label: "You Take", value: "−\(n)", short: "−\(n)!", good: false, notes: notes)
         default:
             return SheetVerdict(tone: .take, label: p.out == "pierce" ? "PIERCED" : "YOU TAKE", value: "−\(n)", short: "−\(n)", good: false, notes: notes)
         }

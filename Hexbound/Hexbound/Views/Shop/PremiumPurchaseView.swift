@@ -139,7 +139,7 @@ struct PremiumPurchaseView: View {
                     GameGlyph("crown.fill")
                         .foregroundStyle(DarkFantasyTheme.premiumPink)
                         .font(DarkFantasyTheme.body)
-                    Text("PREMIUM")
+                    Text("Premium")
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.premiumPink)
                 }
@@ -169,7 +169,7 @@ struct PremiumPurchaseView: View {
                     )
             }
 
-            Text("BECOME PREMIUM")
+            Text("Become Premium")
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.premiumPink)
 
@@ -182,7 +182,7 @@ struct PremiumPurchaseView: View {
                 Text(price)
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text("PER MONTH")
+                Text("Per Month")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }
@@ -202,7 +202,7 @@ struct PremiumPurchaseView: View {
     @ViewBuilder
     private var premiumComparison: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("FREE VS PREMIUM")
+            Text("Free vs Premium")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
 
@@ -291,7 +291,7 @@ struct PremiumPurchaseView: View {
                     }
                 }
             } label: {
-                Text("RESTORE PURCHASE")
+                Text("Restore Purchase")
             }
             .buttonStyle(.secondary)
 
@@ -367,7 +367,7 @@ struct PremiumPurchaseView: View {
                         )
                 }
 
-                Text("WELCOME TO PREMIUM!")
+                Text("Welcome to Premium!")
                     .font(DarkFantasyTheme.cinematicTitle)
                     .foregroundStyle(DarkFantasyTheme.premiumPink)
 
@@ -376,7 +376,7 @@ struct PremiumPurchaseView: View {
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
 
-                Button("CONTINUE") {
+                Button("Continue") {
                     withAnimation { showSuccessOverlay = false }
                     purchaseState = .idle
                     // Navigate back to hub

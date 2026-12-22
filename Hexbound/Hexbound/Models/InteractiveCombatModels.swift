@@ -291,6 +291,33 @@ struct InteractiveMatchCompleteRequest: Encodable, Sendable {
     let matchId: String
 }
 
+/// `/pvp/match/forfeit`: the player left an arena duel — it is lost now.
+struct ForfeitRequest: Encodable, Sendable {
+    let matchId: String
+}
+
+struct ForfeitResponse: Decodable, Sendable {
+    let forfeited: Bool
+    let ratingBefore: Int
+    let ratingAfter: Int
+    let ratingChange: Int
+}
+
+extension CombatData {
+    /// The provisional result of a duel the player walked out of: a loss with
+    /// the rating the server took for it, no rewards.
+    func withForfeit(ratingChange: Int?, before: Int?, after: Int?) -> CombatData {
+        let r = result
+        let info = CombatResultInfo(
+            isWin: false, winnerId: r.winnerId, goldReward: 0, xpReward: 0, turnsTaken: r.turnsTaken,
+            ratingChange: ratingChange, ratingBefore: before, ratingAfter: after, tierChange: nil,
+            firstWinBonus: nil, leveledUp: nil, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil)
+        return CombatData(player: player, enemy: enemy, combatLog: combatLog, result: info,
+                          rewards: rewards, loot: [], source: source, matchId: matchId,
+                          stamina: stamina, postCombatHp: postCombatHp, dungeon: dungeon)
+    }
+}
+
 // /pvp/match/complete returns a CombatData-compatible payload, decoded directly
 // via `APIClient.shared.post(...): CombatData` — no separate DTO needed.
 

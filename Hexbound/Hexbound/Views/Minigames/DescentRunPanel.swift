@@ -103,14 +103,14 @@ struct DescentRunPanel: View {
                     .scaledToFit()
                     .frame(width: 16, height: 18)
                     .shadow(color: torches > 0 ? DarkFantasyTheme.glowEmber.opacity(0.6) : .clear, radius: 5)
-                Text("LIGHT")
+                Text("Light")
                     .tracking(1.5)
                     .foregroundStyle(torches > 0 ? DarkFantasyTheme.rankChallenger : DarkFantasyTheme.textDisabled)
                 Text("· \(torches)")
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .monospacedDigit()
             }
-            .font(DarkFantasyTheme.buttonLabelCompact)
+            .font(DarkFantasyTheme.numeral)
             .frame(maxWidth: .infinity, minHeight: Self.cardTorchHeight)
             .background {
                 let shape = DescentChamferShape(chamfer: 8)
@@ -164,12 +164,12 @@ struct DescentRunPanel: View {
                     .scaledToFit()
                     .frame(width: 22, height: 24)
                     .shadow(color: torches > 0 ? DarkFantasyTheme.glowEmber.opacity(0.6) : .clear, radius: 6)
-                Text("LIGHT")
+                Text("Light")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(torches > 0 ? DarkFantasyTheme.rankChallenger : DarkFantasyTheme.textDisabled)
                 Text("×\(torches)")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
+                    .font(DarkFantasyTheme.numeral)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .monospacedDigit()
             }
@@ -334,9 +334,9 @@ struct DescentRunPanel: View {
                         DescentRowIcon(asset: "rush2-chest-wood-closed")
                     }
                 }
-                Text("YOU HAVE TIME FOR ONE")
+                Text("You Have Time for One")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             }
         }
@@ -432,11 +432,15 @@ struct DescentRunPanel: View {
                 DescentLootSummary(loot: pick.loot, bag: s.bag.gold)
             }
             if !pick.choices.isEmpty {
-                Text("CHOOSE ONE RELIC")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2)
-                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    ForgedDivider(showsBoss: false, railHeight: 5).frame(height: 8)
+                    Text("Choose One Relic")
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .fixedSize()
+                    ForgedDivider(showsBoss: false, railHeight: 5).frame(height: 8)
+                }
+                .padding(.top, LayoutConstants.spaceXS)
                 ForEach(pick.choices) { relic in
                     DescentChoiceRow(
                         title: relic.name,

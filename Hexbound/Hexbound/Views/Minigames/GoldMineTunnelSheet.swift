@@ -93,7 +93,7 @@ struct MineTunnelSheet: View {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         MineIcon(name: "icon-hourglass", size: 24)
                         Text(GoldMineViewModel.clock(left))
-                            .font(DarkFantasyTheme.title)
+                            .font(DarkFantasyTheme.numeralHuge)
                             .foregroundStyle(DarkFantasyTheme.textPrimary)
                             .monospacedDigit()
                     }
@@ -213,7 +213,7 @@ struct MineTunnelSheet: View {
                 Button {
                     onPlayBonus()
                 } label: {
-                    Text("PLAY")
+                    Text("Play")
                 }
                 .buttonStyle(.compactPrimary)
                 .disabled(vm.isStartingSlotMinigame)
@@ -283,7 +283,7 @@ struct MineTunnelSheet: View {
             Button {
                 Task { await vm.startMining(slotIndex: index) }
             } label: {
-                Text("SEND CART")
+                Text("Send Cart")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primary)
@@ -368,7 +368,7 @@ struct MineTunnelSheet: View {
     private func doneLabel(_ text: String, color: Color) -> some View {
         Text(text)
             .font(DarkFantasyTheme.buttonLabelCompact)
-            .tracking(1)
+            .tracking(0.5)
             .foregroundStyle(color)
             .padding(.horizontal, LayoutConstants.spaceMS)
             .padding(.vertical, LayoutConstants.spaceXS)

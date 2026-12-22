@@ -189,6 +189,8 @@ final class AppState {
     // MARK: - UI State
     var isLoading = false
     var toasts: [ToastMessage] = []
+    /// The locked place whose card is open (hub buildings, dungeons).
+    var lockedPlace: LockedPlace?
     var dailyLoginCanClaim = false       // drives the hub widget badge
     var unreadMailCount = 0               // drives the inbox badge on hub
 

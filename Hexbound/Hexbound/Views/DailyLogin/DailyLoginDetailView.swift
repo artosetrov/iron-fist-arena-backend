@@ -6,7 +6,7 @@ import SwiftUI
 ///   DAILY TRIBUTE · DAY N OF 7 · streak pill (close ✕ top-right)
 ///     → today's chest on the floor (`TributeChestStage`): tap or the CTA opens
 ///       it, the reward rises out, then the tribute reward card follows
-///     → THIS WEEK'S CHESTS: seven chests, wood → iron → gold → day 7's amethyst reliquary
+///     → THIS WEEK's CHESTS: seven chests, wood → iron → gold → day 7's amethyst reliquary
 ///     → OPEN THE CHEST / TO THE CASTLE · "Tomorrow: … · wooden chest"
 ///
 /// Day numbers all come from `vm.displayDay` (BUG-23) — the title, the chest,
@@ -121,14 +121,14 @@ struct DailyLoginDetailView: View {
 
     private func header(data: DailyLoginData, vm: DailyLoginPopupViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
-            Text("DAILY TRIBUTE")
+            Text("Daily Tribute")
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(4)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gold)
 
-            Text("DAY \(vm.displayDay) OF 7")
+            Text("Day \(vm.displayDay) of 7")
                 .font(DarkFantasyTheme.cinematicTitle)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(
                     LinearGradient(
                         colors: [DarkFantasyTheme.goldBright, DarkFantasyTheme.gold],
@@ -176,9 +176,9 @@ struct DailyLoginDetailView: View {
     private func weekPanel(rewards: [DailyReward], vm: DailyLoginPopupViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceMS) {
             HStack(alignment: .firstTextBaseline) {
-                Text("THIS WEEK'S CHESTS")
+                Text("This Week's Chests")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Spacer()
                 Text("\(vm.claimedCount)/7 opened")
@@ -218,7 +218,7 @@ struct DailyLoginDetailView: View {
             Button {
                 close()
             } label: {
-                Text("TO THE CASTLE")
+                Text("To the Castle")
             }
             .buttonStyle(.secondary)
         } else {
@@ -229,7 +229,7 @@ struct DailyLoginDetailView: View {
                     ForgedCogLoader()
                         .tint(DarkFantasyTheme.textOnGold)
                 } else {
-                    Text("OPEN THE CHEST")
+                    Text("Open the Chest")
                 }
             }
             .buttonStyle(.primary)

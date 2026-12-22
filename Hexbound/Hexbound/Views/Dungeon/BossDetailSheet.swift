@@ -193,9 +193,9 @@ struct BossDetailSheet: View {
             }
             .padding(.top, LayoutConstants.spaceXS)
 
-            Text(state == .locked ? "???" : boss.name.uppercased())
+            Text(state == .locked ? "???" : boss.name)
                 .font(DarkFantasyTheme.cinematicTitle)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(state == .current ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4)
@@ -247,11 +247,11 @@ struct BossDetailSheet: View {
     private var statusPill: some View {
         switch state {
         case .defeated:
-            ForgedTag(text: "DEFEATED", icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
+            ForgedTag(text: "Defeated", icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
         case .current:
-            ForgedTag(text: "READY TO FIGHT", ink: DarkFantasyTheme.textStatusGood, height: 30, dot: DarkFantasyTheme.success)
+            ForgedTag(text: "Ready to Fight", ink: DarkFantasyTheme.textStatusGood, height: 30, dot: DarkFantasyTheme.success)
         case .locked:
-            ForgedTag(text: "LOCKED", icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
+            ForgedTag(text: "Locked", icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
         }
     }
 
@@ -260,8 +260,8 @@ struct BossDetailSheet: View {
     private var statTiles: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             statTile(value: "\(boss.hp)", label: "HP", color: DarkFantasyTheme.diceSheetHitText)
-            statTile(value: "\(boss.level)", label: "LEVEL", color: DarkFantasyTheme.goldBright, icon: "hero-level-seal")
-            statTile(value: "\(energyCost)", label: "ENERGY", color: DarkFantasyTheme.xpRing, icon: "icon-stamina")
+            statTile(value: "\(boss.level)", label: "Level", color: DarkFantasyTheme.goldBright, icon: "hero-level-seal")
+            statTile(value: "\(energyCost)", label: "Energy", color: DarkFantasyTheme.xpRing, icon: "icon-stamina")
         }
     }
 
@@ -275,7 +275,7 @@ struct BossDetailSheet: View {
                         .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
                 }
                 Text(value)
-                    .font(DarkFantasyTheme.section)
+                    .font(DarkFantasyTheme.numeralLarge)
                     .foregroundStyle(color)
                     .monospacedDigit()
                     .lineLimit(1)

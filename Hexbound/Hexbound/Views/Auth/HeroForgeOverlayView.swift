@@ -91,9 +91,9 @@ private struct ForgingView: View {
             }
 
             VStack(spacing: LayoutConstants.spaceSM) {
-                Text("FORGING")
+                Text("Forging")
                     .font(DarkFantasyTheme.title)
-                    .tracking(8)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                 Text("The anvil rings for \(vm.displayName)…")
                     .font(DarkFantasyTheme.body)
@@ -160,7 +160,7 @@ private struct ForgeRevealView: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceMD) {
-            Text("A HERO IS FORGED")
+            Text("A Hero Is Forged")
                 .font(DarkFantasyTheme.uiLabel.weight(.semibold))
                 .tracking(6)
                 .foregroundStyle(DarkFantasyTheme.gold)
@@ -187,7 +187,7 @@ private struct ForgeRevealView: View {
             }
 
             VStack(spacing: LayoutConstants.spaceXS) {
-                Text(hero.characterName.uppercased())
+                Text(hero.characterName)
                     .font(DarkFantasyTheme.cinematicTitle)
                     .tracking(slammed ? 5 : 22)
                     .opacity(slammed ? 1 : 0)
@@ -200,9 +200,9 @@ private struct ForgeRevealView: View {
                     Image(hero.origin.iconAsset)
                         .resizable().scaledToFit()
                         .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                    Text("\(hero.origin.displayName) \(hero.characterClass.displayName)".uppercased())
+                    Text("\(hero.origin.displayName) \(hero.characterClass.displayName)")
                         .font(DarkFantasyTheme.buttonLabelCompact)
-                        .tracking(2)
+                        .tracking(0.5)
                         .foregroundStyle(accent)
                     Image(hero.characterClass.iconAsset)
                         .resizable().scaledToFit()
@@ -249,7 +249,7 @@ private struct ForgeRevealView: View {
             .accessibilityElement(children: .combine)
 
             Button(action: onEnterCity) {
-                Text("ENTER HEXBOUND")
+                Text("Enter Hexbound")
             }
             .buttonStyle(.primary)
             .padding(.bottom, LayoutConstants.spaceMD)

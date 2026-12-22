@@ -58,16 +58,21 @@ struct TalentsTabView: View {
             showToast(moment)
             onForged()
         }
-        .alert("Reset all talents?", isPresented: $vm.showRespecConfirm) {
-            Button("Cancel", role: .cancel) {}
-            Button(vm.respecIsFree ? "Reset — free" : "Reset — \(vm.respecGemCost) gems", role: .destructive) {
-                vm.respec()
-            }
-        } message: {
-            Text(vm.respecIsFree
-                 ? "Every point comes back and your runes come off the dice. This reset is free; the next free one comes in a week."
-                 : "Every point comes back and your runes come off the dice. Costs \(vm.respecGemCost) gems.")
-        }
+        .forgedDialog(
+            "Reset All Talents?",
+            isPresented: $vm.showRespecConfirm,
+            medal: .scroll,
+            message: vm.respecIsFree
+                ? "Every point comes back and your runes come off the dice. This reset is free; the next free one comes in a week."
+                : "Every point comes back and your runes come off the dice. Costs \(vm.respecGemCost) gems.",
+            actions: [
+                ForgedDialogAction(
+                    title: vm.respecIsFree ? "Reset — Free" : "Reset — \(vm.respecGemCost) Gems",
+                    role: .destructive
+                ) { vm.respec() },
+                .cancel(),
+            ]
+        )
     }
 
     // MARK: - Tree area
@@ -189,7 +194,7 @@ struct TalentsTabView: View {
             Text(vm.errorMessage ?? "Couldn't load your talents")
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
-            Button("RETRY") { Task { await vm.load() } }
+            Button("Retry") { Task { await vm.load() } }
                 .buttonStyle(.compactPrimary)
                 .frame(minHeight: 44)
         }
@@ -293,7 +298,7 @@ struct TalentsTabView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: LayoutConstants.spaceSM + 2) {
-                Button("UNDO") { vm.resetPending() }
+                Button("Undo") { vm.resetPending() }
                     .buttonStyle(.ghost)
                     .frame(width: 110)
                     .disabled(vm.isMutating)
@@ -331,7 +336,7 @@ struct TalentsTabView: View {
 
     private func forgedToast(_ moment: TalentForgedMoment) -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
-            Text("TALENTS FORGED")
+            Text("Talents Forged")
                 .font(DarkFantasyTheme.talentToastTitle)
                 .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.goldBright)

@@ -46,7 +46,7 @@ struct TalentsSummaryCard: View {
 
             Spacer(minLength: 0)
 
-            Button("BUILD", action: onBuild)
+            Button("Build", action: onBuild)
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
                 .accessibilityLabel("Your build")
 

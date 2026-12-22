@@ -35,8 +35,9 @@ private struct ForgedButtonChrome: View {
     var layout: Layout = .fullWidth(height: LayoutConstants.buttonHeightLG)
     var font: Font = DarkFantasyTheme.buttonLabel
     var fontSize: CGFloat = 18
-    var tracking: CGFloat = 2
-    var uppercase: Bool = true
+    var tracking: CGFloat = 0.5
+    /// Pirata One is a lowercase face: captions are title case (2026-12-21).
+    var uppercase: Bool = false
     /// Caption colour; nil = the plate's own ink.
     var ink: Color? = nil
     /// A wash of colour over the plate's face (toggles that mean a colour).
@@ -80,8 +81,8 @@ private struct ForgedButtonChrome: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .shadow(color: family.inkShadow, radius: 0, y: 1)
-            // Oswald's capitals sit low in their line box.
-            .padding(.bottom, fontSize * 0.09)
+            // Pirata sits a touch low in its line box.
+            .padding(.bottom, fontSize * 0.06)
             .offset(y: pressed ? 1 : 0)
         switch layout {
         case .fullWidth(let height):

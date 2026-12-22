@@ -279,10 +279,10 @@ struct HubView: View {
                     }
                 )
                 .overlay(alignment: .top) { sceneTopFade }
-                // Like the city map: from halfway down the hero header. In the
-                // default layout the dungeons sit at 30–70% of the map's height,
-                // well below the HUD.
-                .padding(.top, heroHeight / 2)
+                // Below the whole hero header, with room to spare (2026-12-21,
+                // Art: the first dungeon's sign was under the header, and the
+                // map should read as the road out of the castle).
+                .padding(.top, heroHeight + LayoutConstants.spaceLG)
                 .offset(y: dungeonMapOffset)
                 .opacity(dungeonMapOpacity)
             }
@@ -357,7 +357,7 @@ struct HubView: View {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 18, height: 18)
-                        Text(showDungeonMap ? "CASTLE" : "ADVENTURES")
+                        Text(showDungeonMap ? "Castle" : "Adventures")
                             .font(DarkFantasyTheme.section)
                     }
                     // Fixed width so button doesn't resize between CASTLE / ADVENTURES

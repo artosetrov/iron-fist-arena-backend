@@ -94,7 +94,7 @@ struct BuyStatPointsView: View {
                     .frame(width: 28, height: 28)
 
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("CRYSTALS")
+                    Text("Crystals")
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -109,7 +109,7 @@ struct BuyStatPointsView: View {
             Button {
                 appState.mainPath.append(AppRoute.currencyPurchase())
             } label: {
-                Text("+ BUY")
+                Text("+ Buy")
                     .font(DarkFantasyTheme.badge)
             }
             .buttonStyle(.ghost)
@@ -139,7 +139,7 @@ struct BuyStatPointsView: View {
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.gold)
 
-            Text("FREE POINTS AVAILABLE:")
+            Text("Free Points Available:")
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -167,7 +167,7 @@ struct BuyStatPointsView: View {
         VStack(spacing: LayoutConstants.spaceMD) {
             // Header with daily dots
             HStack {
-                Text("TODAY'S OFFERS")
+                Text("Today's Offers")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -239,7 +239,7 @@ struct BuyStatPointsView: View {
 
             // Info
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("+1 STAT POINT")
+                Text("+1 Stat Point")
                     .font(DarkFantasyTheme.uiLabel.bold())
                     .foregroundStyle(isPurchased ? DarkFantasyTheme.textDisabled : DarkFantasyTheme.textPrimary)
 
@@ -256,7 +256,7 @@ struct BuyStatPointsView: View {
 
             // Price button
             if isPurchased {
-                Text("DONE")
+                Text("Done")
                     .font(DarkFantasyTheme.badge)
                     .foregroundStyle(DarkFantasyTheme.textDisabled)
                     .padding(.horizontal, LayoutConstants.spaceMS)
@@ -316,7 +316,7 @@ struct BuyStatPointsView: View {
     private func globalCapCard(_ vm: BuyStatPointsViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             HStack {
-                Text("LIFETIME PURCHASES")
+                Text("Lifetime Purchases")
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -386,7 +386,7 @@ struct BuyStatPointsView: View {
         let freePoints = appState.currentCharacter?.statPoints ?? 0
 
         VStack(spacing: LayoutConstants.spaceLG) {
-            Text("CONFIRM PURCHASE")
+            Text("Confirm Purchase")
                 .font(DarkFantasyTheme.section)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .padding(.top, LayoutConstants.spaceMD)
@@ -404,7 +404,7 @@ struct BuyStatPointsView: View {
                     Text("\(freePoints)")
                         .font(DarkFantasyTheme.title)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    Text("NOW")
+                    Text("Now")
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textDisabled)
                 }
@@ -417,7 +417,7 @@ struct BuyStatPointsView: View {
                     Text("\(freePoints + 1)")
                         .font(DarkFantasyTheme.title)
                         .foregroundStyle(DarkFantasyTheme.cyan)
-                    Text("AFTER")
+                    Text("After")
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textDisabled)
                 }
@@ -432,7 +432,7 @@ struct BuyStatPointsView: View {
 
             // Buttons
             HStack(spacing: LayoutConstants.spaceSM) {
-                Button("CANCEL") {
+                Button("Cancel") {
                     vm.showConfirmation = false
                 }
                 .buttonStyle(.ghost)
@@ -441,7 +441,7 @@ struct BuyStatPointsView: View {
                     vm.purchase()
                 } label: {
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        Text("BUY FOR \(price)")
+                        Text("Buy for \(price)")
                         Image("icon-gems")
                             .resizable()
                             .frame(width: 14, height: 14)

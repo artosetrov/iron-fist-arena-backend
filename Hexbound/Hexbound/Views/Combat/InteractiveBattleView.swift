@@ -115,7 +115,7 @@ struct InteractiveBattleView: View {
     private var roundStrip: some View {
         if shouldShowRoundStrip {
             HStack {
-                Text("ROUND \(vm.currentRoundNumber)")
+                Text("Round \(vm.currentRoundNumber)")
                     .font(DarkFantasyTheme.badge)
                     .tracking(2)
                     .foregroundStyle(DarkFantasyTheme.gold)
@@ -349,7 +349,7 @@ struct InteractiveBattleView: View {
     private func finishedBanner(winnerId: String) -> some View {
         let won = (winnerId == vm.state.attackerId)
         return VStack(spacing: LayoutConstants.spaceSM) {
-            Text(won ? "VICTORY" : "DEFEAT")
+            Text(won ? "Victory" : "Defeat")
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(won ? DarkFantasyTheme.gold : DarkFantasyTheme.danger)
             Text("\(vm.state.strikes.count) strike\(vm.state.strikes.count == 1 ? "" : "s")")
@@ -449,6 +449,10 @@ struct DuelFighterCard: View {
     /// Name and level on the portrait itself (the dice table's big tiles) instead
     /// of two text rows under it.
     var nameInside: Bool = false
+    /// Dice duel (2026-12-21): no name on or under the tile — it reads beside
+    /// the HP bar — and the level on a round stud on the frame, so the face
+    /// shows whole (Art: "даже не видно героя").
+    var nameAside: Bool = false
     /// Dice duel (Hearthstone layout, 2026-12-14): an arched portrait, taller than
     /// wide, in a gold ring — no YOU / ENEMY ribbon.
     var arched: Bool = false
@@ -499,7 +503,7 @@ struct DuelFighterCard: View {
                 // Width AND height locked (a true square unless `tileAspect` says otherwise).
                 .frame(width: tileSize, height: tileSize * tileAspect)
                 .overlay(alignment: .bottom) {
-                    if nameInside { namePlate }
+                    if nameInside && !nameAside { namePlate }
                 }
                 .modifier(DuelPortraitRim(
                     shape: tileShape,
@@ -509,6 +513,19 @@ struct DuelFighterCard: View {
                     frameArt: frameArt,
                     tile: CGSize(width: tileSize, height: tileSize * tileAspect)
                 ))
+                .overlay(alignment: .bottomTrailing) {
+                    if nameAside, let level = profile?.level {
+                        Text("\(level)")
+                            .font(DarkFantasyTheme.numeral)
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.6)
+                            .frame(width: tileSize * 0.26, height: tileSize * 0.26)
+                            .background(ForgedIconPlate(kind: .round))
+                            .offset(x: tileSize * 0.06, y: tileSize * 0.04)
+                            .accessibilityLabel("Level \(level)")
+                    }
+                }
                 .shadow(color: arched ? DarkFantasyTheme.gold.opacity(0.18) : .clear, radius: 6)
                 .shadow(color: arched ? DarkFantasyTheme.bgAbyss.opacity(0.85) : .clear, radius: 12, y: 8)
                 // YOU / ENEMY corner ribbon — replaces the old dedicated
@@ -554,8 +571,8 @@ struct DuelFighterCard: View {
                 // centered inside its (wider) column.
                 .frame(maxWidth: .infinity)
 
-            if !nameInside {
-                Text(profile?.name.uppercased() ?? "…")
+            if !nameInside && !nameAside {
+                Text(profile?.name ?? "…")
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
@@ -609,7 +626,7 @@ struct DuelFighterCard: View {
     /// Name and level over a dark fade at the foot of the portrait.
     private var namePlate: some View {
         VStack(spacing: 1) {
-            Text(profile?.name.uppercased() ?? "…")
+            Text(profile?.name ?? "…")
                 .font(DarkFantasyTheme.cardTitle)
                 .tracking(0.6)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -808,7 +825,7 @@ struct InteractivePredictView: View {
     private var anatomyMatrix: some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
             zoneColumn(
-                title: "ATTACK",
+                title: "Attack",
                 titleColor: DarkFantasyTheme.danger,
                 selectedZone: vm.selectedAttackZone,
                 isAttack: true,
@@ -820,7 +837,7 @@ struct InteractivePredictView: View {
             )
             .frame(width: 110)
             zoneColumn(
-                title: "DEFEND",
+                title: "Defend",
                 titleColor: DarkFantasyTheme.info,
                 selectedZone: vm.selectedDefendZone,
                 isAttack: false,
@@ -859,7 +876,7 @@ struct InteractivePredictView: View {
     private var activesSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
-                Text("ACTIVE SKILLS")
+                Text("Active Skills")
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Text("· \(equippedActivesCount) / 3 equipped")
@@ -951,7 +968,7 @@ private struct SkipButtonWithTooltip: View {
 
     var body: some View {
         Button(action: action) {
-            Text("SKIP")
+            Text("Skip")
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)
         }
@@ -965,7 +982,7 @@ private struct SkipButtonWithTooltip: View {
         }
         .popover(isPresented: $showTooltip, arrowEdge: .top) {
             CombatInfoTooltipContent(
-                title: "SKIP",
+                title: "Skip",
                 message: "Picks random attack and defense zones, then submits. No penalty — safe pick if you can't decide in time."
             )
             .presentationCompactAdaptation(.popover)

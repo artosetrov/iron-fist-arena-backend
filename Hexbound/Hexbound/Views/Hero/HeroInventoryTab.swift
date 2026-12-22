@@ -132,85 +132,52 @@ extension HeroDetailView {
             let playerGold = char.gold
             let canAfford = playerGold >= totalCost
 
-            VStack(spacing: LayoutConstants.spaceMS) {
-                // Header row
-                HStack {
-                    Image("icon-strength")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+            // One forged row (Art, 2026-12-21: "компактнее"): the anvil,
+            // what's worn down, and the price on the button itself.
+            HStack(spacing: LayoutConstants.spaceMS) {
+                Image("forge-card-anvil")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 30, height: 30)
+                    .frame(width: 44, height: 44)
+                    .background(ForgedIconPlate(kind: .iron))
+                    .accessibilityHidden(true)
 
-                    Text("REPAIR EQUIPMENT")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(damagedItems.count) Worn Item\(damagedItems.count == 1 ? "" : "s")")
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                    Text(canAfford ? "Fix before the next fight" : "Not enough gold")
                         .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-
-                    Spacer()
+                        .foregroundStyle(canAfford ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textDanger)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-                // Info row: count + cost
-                HStack(spacing: LayoutConstants.spaceMD) {
-                    // Damaged count
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.stamina)
-                        Text("\(damagedItems.count) damaged")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    }
-
-                    Spacer()
-
-                    // Total cost
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Text("Cost:")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        CurrencyDisplay(gold: totalCost, size: .compact)
-                    }
-                }
-
-                // Not enough gold warning
-                if !canAfford {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.danger)
-                        Text("Not enough gold")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.danger)
-                        Spacer()
-                    }
-                }
-
-                // Repair All button
                 Button {
                     let _ = Task { await repairAllDamagedItems() }
                 } label: {
-                    Text("Repair All")
+                    HStack(spacing: 4) {
+                        Text("Repair")
+                        Image("icon-gold")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 18, height: 18)
+                        Text("\(totalCost)")
+                            .font(DarkFantasyTheme.numeral)
+                            .monospacedDigit()
+                    }
                 }
-                .buttonStyle(.secondary)
+                .buttonStyle(CompactPrimaryButtonStyle())
                 .disabled(!canAfford)
                 .opacity(canAfford ? 1.0 : 0.5)
+                .accessibilityLabel("Repair all for \(totalCost) gold")
             }
-            .padding(LayoutConstants.cardPadding)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.4,
-                    cornerRadius: LayoutConstants.panelRadius
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.08, bottomShadow: 0.12)
-            .innerBorder(cornerRadius: LayoutConstants.panelRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-            .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.3), length: 12, thickness: 1.5)
-            .compositingGroup()
-            .cardShadow()
+            .padding(.horizontal, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceMS)
+            .forgedWell(tint: DarkFantasyTheme.stamina)
             .padding(.horizontal, LayoutConstants.screenPadding)
         }
     }
@@ -229,7 +196,7 @@ extension HeroDetailView {
                 .frame(width: 36, height: 36)
 
             Text("\(char.currentStamina)")
-                .font(DarkFantasyTheme.title)
+                .font(DarkFantasyTheme.numeralHuge)
                 .foregroundStyle(isLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina)
                 .monospacedDigit()
         }

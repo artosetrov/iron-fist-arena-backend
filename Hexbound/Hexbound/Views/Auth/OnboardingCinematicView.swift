@@ -66,7 +66,7 @@ struct OnboardingCinematicView: View {
     private var pages: [ComicPage] {
         [
             ComicPage(
-                title: "WELCOME TO HEXBOUND",
+                title: "Welcome to Hexbound",
                 accentColor: DarkFantasyTheme.gold,
                 panels: [
                     ComicPanel(area: "city", imageAsset: "onboarding-city-panorama",
@@ -84,7 +84,7 @@ struct OnboardingCinematicView: View {
                 finalTextDuration: 0
             ),
             ComicPage(
-                title: "BLOOD & GLORY",
+                title: "Blood & Glory",
                 accentColor: DarkFantasyTheme.danger,
                 panels: [
                     ComicPanel(area: "arena", imageAsset: "onboarding-arena-battle",
@@ -104,7 +104,7 @@ struct OnboardingCinematicView: View {
                 finalTextDuration: 0
             ),
             ComicPage(
-                title: "YOUR TURN",
+                title: "Your Turn",
                 accentColor: DarkFantasyTheme.gold,
                 panels: [
                     ComicPanel(area: "hero", imageAsset: "onboarding-dungeon-charge",
@@ -505,7 +505,7 @@ struct OnboardingCinematicView: View {
                 Text(finalTypedText)
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.gold)
-                    .tracking(5)
+                    .tracking(0.5)
                     .shadow(
                         color: DarkFantasyTheme.gold.opacity(finalDone ? 0.4 : 0.15),
                         radius: finalDone ? 30 : 12
@@ -551,7 +551,7 @@ struct OnboardingCinematicView: View {
                         SFXManager.shared.play(.uiTap)
                         enterGame()
                     } label: {
-                        Text("SKIP")
+                        Text("Skip")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.secondary)
@@ -562,7 +562,7 @@ struct OnboardingCinematicView: View {
                         SFXManager.shared.play(.uiTap)
                         handleContinue()
                     } label: {
-                        Text("CONTINUE")
+                        Text("Continue")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.primary)

@@ -383,7 +383,7 @@ struct DescentBanner: View {
             } else {
                 Text(text)
                     .font(DarkFantasyTheme.combatCalloutLarge)
-                    .tracking(4)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 2)
                     .shadow(color: DarkFantasyTheme.goldGlow, radius: 18)
@@ -507,5 +507,45 @@ extension View {
                 LinearKeyframe(0, duration: 0.08)
             }
         }
+    }
+}
+
+
+/// Dust and embers drifting through the torchlight: the room is never a still.
+/// Paused off screen and with Reduce Motion.
+struct DescentAmbientDust: View {
+    var isActive: Bool = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private struct Mote { let x: Double, y: Double, speed: Double, drift: Double, size: Double, phase: Double, ember: Bool }
+    private static let motes: [Mote] = (0..<46).map { i in
+        func r(_ k: Int) -> Double { Double((i * 9301 + k * 49297) % 233280) / 233280 }
+        return Mote(x: r(1), y: r(2), speed: 0.012 + 0.03 * r(3), drift: 6 + 14 * r(4),
+                    size: 0.8 + 2.2 * r(5), phase: r(6) * 6.28, ember: i % 7 == 0)
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isActive || reduceMotion)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            Canvas { context, size in
+                context.blendMode = .plusLighter
+                for m in Self.motes {
+                    var y = (m.y - t * m.speed).truncatingRemainder(dividingBy: 1)
+                    if y < 0 { y += 1 }
+                    let x = m.x * size.width + sin(t * 0.6 + m.phase) * m.drift
+                    let py = y * size.height
+                    // Fade in from the floor, out near the top; twinkle.
+                    let edge = min(1, y * 4, (1 - y) * 4)
+                    let tw = 0.55 + 0.45 * sin(t * 2.3 + m.phase * 3)
+                    var c = context
+                    c.opacity = edge * tw * (m.ember ? 0.9 : 0.35)
+                    let r = m.ember ? m.size * 1.2 : m.size
+                    c.fill(Path(ellipseIn: CGRect(x: x - r, y: py - r, width: r * 2, height: r * 2)),
+                           with: .color(m.ember ? DarkFantasyTheme.stamina : DarkFantasyTheme.forgedGlowCore))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

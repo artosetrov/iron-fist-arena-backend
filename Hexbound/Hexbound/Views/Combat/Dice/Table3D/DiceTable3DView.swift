@@ -191,10 +191,10 @@ struct DiceTable3DView: View {
         let scale = max(1, min(1.1, overlay.dieSize / 72))
         ZStack {
             if let p = overlay.labelPoints[.yourStrike] {
-                DiceLaneLabel(text: "ATTACK").scaleEffect(scale).position(p)
+                DiceLaneLabel(text: "Attack").scaleEffect(scale).position(p)
             }
             if let p = overlay.labelPoints[.yourGuard] {
-                DiceLaneLabel(text: "GUARD").scaleEffect(scale).position(p)
+                DiceLaneLabel(text: "Guard").scaleEffect(scale).position(p)
             }
 
             laneArrow(up: true, verdict: overlay.labelPoints[.chipMine], scale: scale, overlay: overlay)
@@ -213,23 +213,33 @@ struct DiceTable3DView: View {
 
             if let next = m?.bossNext, let p = overlay.labelPoints[.bossNext] {
                 // Violet like the "shows next strike" power it belongs to.
-                DiceForgedRibbon(text: "NEXT: \(DiceZone.of(face: next).label.uppercased())",
+                DiceForgedRibbon(text: "Next: \(DiceZone.of(face: next).label)",
                                  textColor: DarkFantasyTheme.btnPurpleBright)
                     .position(p)
             }
 
+            // What you can change sits on the table under the die: a rune seal
+            // that turns, breathes and sends out a ring, plus a turn badge on
+            // the die's corner (Art, 2026-12-21: no one saw the dice were
+            // tappable; the gold squares sat off the dice).
+            ForEach([DiceBattleViewModel.Slot.pa, .pd], id: \.self) { slot in
+                if let p = overlay.slotPoints[slot], vm.canAct || vm.changed.contains(slot) {
+                    let changed = vm.changed.contains(slot)
+                    DiceTapReticle(size: overlay.dieSize, strong: changed, pulses: vm.canAct && !changed)
+                        .position(x: p.x, y: p.y + overlay.dieSize * DiceTapReticle.centerDrop)
+                    if vm.canAct {
+                        DiceSwapBadge(changed: changed)
+                            .position(x: p.x + overlay.dieSize * 0.55, y: p.y - overlay.dieSize * 0.47)
+                    }
+                }
+            }
+
             ForEach(statusTags(m), id: \.slot) { tag in
                 if let p = overlay.slotPoints[tag.slot] {
-                    Text(tag.text)
-                        .font(DarkFantasyTheme.badge)
-                        .tracking(1.2)
-                        .foregroundStyle(DarkFantasyTheme.bgAbyss)
-                        .padding(.horizontal, LayoutConstants.spaceXS)
-                        .padding(.vertical, LayoutConstants.space2XS)
-                        .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusXS).fill(tag.color))
+                    ForgedTag(text: tag.text, ink: tag.color, height: 24)
                         // On the die's top edge: at 0.7 it rode up into the
                         // chip and the old slot ribbon (Art, 2026-12-16).
-                        .position(x: p.x, y: p.y - overlay.dieSize * 0.38)
+                        .position(x: p.x, y: p.y - overlay.dieSize * 0.46)
                 }
             }
 
@@ -245,36 +255,23 @@ struct DiceTable3DView: View {
                 }
             }
 
-            ForEach([DiceBattleViewModel.Slot.pa, .pd], id: \.self) { slot in
-                if let p = overlay.slotPoints[slot], vm.canAct || vm.changed.contains(slot) {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                        .stroke(DarkFantasyTheme.goldBright.opacity(vm.changed.contains(slot) ? 1 : 0.65), lineWidth: 2)
-                        .frame(width: overlay.dieSize * 1.3, height: overlay.dieSize * 1.3)
-                        .position(p)
-                }
-            }
         }
         .opacity(visible ? 1 : 0)
         .animation(.easeOut(duration: 0.2), value: visible)
     }
 
     private func bossDieGlow(_ color: Color, icon: String, size: CGFloat, ring: CGFloat = 1.22) -> some View {
-        ZStack(alignment: .bottomTrailing) {
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .stroke(color.opacity(0.5), lineWidth: 7)
-                .blur(radius: 5)
-                .frame(width: size * ring, height: size * ring)
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .stroke(color, lineWidth: 2.5)
-                .frame(width: size * ring, height: size * ring)
+        ZStack {
+            DiceTapReticle(size: size * ring / 1.22, tint: color, strong: true, pulses: false)
+                .offset(y: size * DiceTapReticle.centerDrop)
             Image(systemName: icon)
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .padding(LayoutConstants.spaceXS)
-                .background(Circle().fill(color))
-                .offset(x: LayoutConstants.spaceSM, y: LayoutConstants.spaceSM)
+                .frame(width: 28, height: 28)
+                .background(ForgedIconPlate(kind: .round))
+                .overlay(Circle().fill(color.opacity(0.35)).padding(5).blendMode(.plusLighter))
+                .offset(x: size * 0.5, y: -size * 0.36)
         }
-        .frame(width: size * ring, height: size * ring)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -308,12 +305,12 @@ struct DiceTable3DView: View {
     private func statusTags(_ m: DiceMatchView?) -> [StatusTag] {
         guard let m else { return [] }
         var tags: [StatusTag] = []
-        if m.p.frozen { tags.append(StatusTag(slot: .pa, text: "FROZEN", color: DarkFantasyTheme.cyan)) }
-        else if m.p.stunned { tags.append(StatusTag(slot: .pa, text: "STUNNED", color: DarkFantasyTheme.gold)) }
-        if m.o.frozen { tags.append(StatusTag(slot: .oa, text: "FROZEN", color: DarkFantasyTheme.cyan)) }
-        else if m.o.stunned { tags.append(StatusTag(slot: .oa, text: "STUNNED", color: DarkFantasyTheme.gold)) }
-        if m.p.opened { tags.append(StatusTag(slot: .pd, text: "OPEN", color: DarkFantasyTheme.danger)) }
-        if m.o.opened { tags.append(StatusTag(slot: .od, text: "OPEN", color: DarkFantasyTheme.danger)) }
+        if m.p.frozen { tags.append(StatusTag(slot: .pa, text: "Frozen", color: DarkFantasyTheme.cyan)) }
+        else if m.p.stunned { tags.append(StatusTag(slot: .pa, text: "Stunned", color: DarkFantasyTheme.gold)) }
+        if m.o.frozen { tags.append(StatusTag(slot: .oa, text: "Frozen", color: DarkFantasyTheme.cyan)) }
+        else if m.o.stunned { tags.append(StatusTag(slot: .oa, text: "Stunned", color: DarkFantasyTheme.gold)) }
+        if m.p.opened { tags.append(StatusTag(slot: .pd, text: "Open", color: DarkFantasyTheme.danger)) }
+        if m.o.opened { tags.append(StatusTag(slot: .od, text: "Open", color: DarkFantasyTheme.danger)) }
         return tags
     }
 
@@ -332,4 +329,99 @@ private struct DiceARViewContainer: UIViewRepresentable {
 
     func makeUIView(context: Context) -> ARView { scene.makeView() }
     func updateUIView(_ uiView: ARView, context: Context) {}
+}
+
+
+// MARK: - Tap affordance
+
+/// Four gold corner brackets framing a die you can change — around it, never
+/// over it (a flat ring drawn over the 3D die read as a squashed disc on top
+/// of it, Art 2026-12-21). They breathe outward and glow while the die waits
+/// for a tap; set solid once it's changed.
+struct DiceTapReticle: View {
+    /// From the slot point (the die's top face) to the middle of the whole
+    /// die as it stands on the table, top face and front side together.
+    static let centerDrop: CGFloat = 0.1
+
+    let size: CGFloat
+    var tint: Color = DarkFantasyTheme.goldBright
+    var strong: Bool = false
+    var pulses: Bool = true
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !pulses)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            let k = (reduceMotion || !pulses) ? 0.5 : 0.5 + 0.5 * sin(t * 2 * .pi / 1.4)
+            let spread = 3 + 4 * k
+            let w = size * 1.06 + spread * 2
+            let h = size * 1.14 + spread * 2
+            ZStack {
+                DiceCornerBrackets(arm: size * 0.2)
+                    .stroke(DarkFantasyTheme.bgAbyss.opacity(0.85), style: StrokeStyle(lineWidth: 6.5, lineCap: .round, lineJoin: .round))
+                DiceCornerBrackets(arm: size * 0.2)
+                    .stroke(LinearGradient(colors: [DarkFantasyTheme.forgedGlowCore, tint], startPoint: .top, endPoint: .bottom),
+                            style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+                    .shadow(color: tint.opacity(strong ? 0.9 : 0.4 + 0.5 * k), radius: 4 + 4 * k)
+            }
+            .frame(width: w, height: h)
+            .frame(width: size * 1.6, height: size * 1.8)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The four L-shaped corners of a rectangle, `arm` points long.
+struct DiceCornerBrackets: Shape {
+    let arm: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let a = min(arm, rect.width / 2, rect.height / 2)
+        // top-left
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY + a))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.minX + a, y: rect.minY))
+        // top-right
+        p.move(to: CGPoint(x: rect.maxX - a, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + a))
+        // bottom-right
+        p.move(to: CGPoint(x: rect.maxX, y: rect.maxY - a))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.maxX - a, y: rect.maxY))
+        // bottom-left
+        p.move(to: CGPoint(x: rect.minX + a, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - a))
+        return p
+    }
+}
+
+/// A round forged stud with a turning arrow on a die's corner: "this one
+/// can be changed". It bobs while you can act; gold once you changed it.
+struct DiceSwapBadge: View {
+    let changed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || changed)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            ZStack {
+                ForgedIconPlate(kind: changed ? .gold : .round)
+                DiceCycleArrowShape()
+                    .stroke(changed ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.goldBright,
+                            style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .padding(8)
+                    .rotationEffect(.degrees(reduceMotion || changed ? 0 : sin(t * 2 * .pi / 1.6) * 25))
+            }
+            .frame(width: 30, height: 30)
+            .offset(y: reduceMotion || changed ? 0 : -2.5 * abs(sin(t * .pi / 1.6)))
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 3, y: 2)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 }

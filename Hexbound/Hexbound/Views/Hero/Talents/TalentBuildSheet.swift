@@ -20,7 +20,7 @@ struct TalentBuildSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TalentSheetHeader(title: "YOUR BUILD", subtitle: headline, onClose: onClose)
+            TalentSheetHeader(title: "Your Build", subtitle: headline, onClose: onClose)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                     sectionTitle("PATHS")
@@ -198,9 +198,9 @@ struct TalentBuildSheet: View {
     private var resetBlock: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("RESET TALENTS")
+                Text("Reset Talents")
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.talentBad)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -215,7 +215,7 @@ struct TalentBuildSheet: View {
             } label: {
                 Text(vm.respecIsFree ? "FREE RESET" : "RESET · \(vm.respecGemCost) GEMS")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1.4)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.talentBad)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -252,12 +252,12 @@ struct TalentHelpSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TalentSheetHeader(title: "HOW TALENTS WORK", subtitle: "+1 skill point every level", onClose: onClose)
+            TalentSheetHeader(title: "How Talents Work", subtitle: "+1 skill point every level", onClose: onClose)
             ViewThatFits(in: .vertical) {
                 content
                 ScrollView(showsIndicators: false) { content }
             }
-            Button("GOT IT", action: onClose)
+            Button("Got It", action: onClose)
                 .buttonStyle(.primary)
                 .padding(.horizontal, LayoutConstants.spaceMD + 2)
                 .padding(.top, LayoutConstants.spaceSM)

@@ -47,7 +47,7 @@ struct LoginView: View {
                         SFXManager.shared.play(.uiConfirm)
                         Task { await vm.login(appState: appState) }
                     } label: {
-                        Text("LOG IN")
+                        Text("Log in")
                     }
                     .buttonStyle(.primary(enabled: !vm.isLoading))
                     .disabled(vm.isLoading)
@@ -68,7 +68,7 @@ struct LoginView: View {
                             Rectangle()
                                 .fill(DarkFantasyTheme.borderSubtle)
                                 .frame(height: 1)
-                            Text("CONNECT WITH")
+                            Text("Connect with")
                                 .font(DarkFantasyTheme.body)
                                 .tracking(1)
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
@@ -135,17 +135,24 @@ struct LoginView: View {
         .onAppear {
             vm.setup(appState: appState, cache: cache)
         }
-        .alert("Reset Password", isPresented: $vm.showForgotPassword) {
-            TextField("Email", text: $vm.forgotEmail)
-                .textInputAutocapitalization(.never)
-                .keyboardType(.emailAddress)
-            Button("Cancel", role: .cancel) { }
-            Button("Send Reset Link") {
-                Task { await vm.sendPasswordReset(appState: appState) }
-            }
-        } message: {
-            Text("Enter your email and we'll send a password reset link.")
-        }
+        .forgedDialog(
+            "Reset Password",
+            isPresented: $vm.showForgotPassword,
+            medal: .key,
+            message: "Enter your email and we'll send a password reset link.",
+            field: ForgedDialogField(
+                placeholder: "Email",
+                text: $vm.forgotEmail,
+                keyboard: .emailAddress,
+                autocapitalization: .never
+            ),
+            actions: [
+                ForgedDialogAction(title: "Send Reset Link") {
+                    Task { await vm.sendPasswordReset(appState: appState) }
+                },
+                .cancel(),
+            ]
+        )
     }
 }
 

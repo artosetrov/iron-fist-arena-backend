@@ -92,9 +92,9 @@ struct ArenaRankMedallion: View {
 
     private var rankLine: some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Text(rank.label.uppercased())
+            Text(rank.label)
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(rank.color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -121,7 +121,7 @@ struct ArenaRankMedallion: View {
                 .scaledToFit()
                 .frame(width: 32, height: 32)
             Text("\(winStreak)")
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .monospacedDigit()
         }

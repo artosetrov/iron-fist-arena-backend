@@ -199,7 +199,7 @@ struct ItemModalCard<Stage: View, Content: View>: View {
 
 /// Leather card face: the arcane circle centred behind the art, the rarity glow,
 /// slow light rays, and a dark scrim under the text.
-private struct ItemModalCardFace: View {
+struct ItemModalCardFace: View {
     let tint: Color
     /// Centre of the art, in the face's own coordinates.
     let artCenterY: CGFloat
@@ -358,22 +358,22 @@ struct ItemModalTag: View {
     }
 
     static func equipped() -> ItemModalTag {
-        ItemModalTag(text: "EQUIPPED", foreground: DarkFantasyTheme.itemCardSaved,
+        ItemModalTag(text: "Equipped", foreground: DarkFantasyTheme.itemCardSaved,
                      fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.textSuccess)
     }
 
     static func better() -> ItemModalTag {
-        ItemModalTag(text: "▲ BETTER", foreground: DarkFantasyTheme.itemCardSaved,
+        ItemModalTag(text: "▲ Better", foreground: DarkFantasyTheme.itemCardSaved,
                      fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.textSuccess)
     }
 
     static func worn() -> ItemModalTag {
-        ItemModalTag(text: "WORN", foreground: DarkFantasyTheme.itemCardWarning,
+        ItemModalTag(text: "Worn", foreground: DarkFantasyTheme.itemCardWarning,
                      fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.itemCardWarning)
     }
 
     static func maxed() -> ItemModalTag {
-        ItemModalTag(text: "MAXED", foreground: DarkFantasyTheme.textOnGold,
+        ItemModalTag(text: "Maxed", foreground: DarkFantasyTheme.textOnGold,
                      fill: DarkFantasyTheme.goldBright, stroke: DarkFantasyTheme.itemCardStampGoldEdge)
     }
 

@@ -87,7 +87,7 @@ struct DescentCombatStage: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 14, height: 14)
-                Text("FLEE")
+                Text("Flee")
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Text("−8% HP")
@@ -253,17 +253,17 @@ struct DescentGateStage: View {
     private var title: some View {
         let ember = DarkFantasyTheme.glowEmber
         return VStack(spacing: LayoutConstants.space2XS) {
-            Text("DEPTH \(roman)")
+            Text("Depth \(roman)")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(6)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gold)
             DescentInkedTitle(text: name.uppercased())
             HStack(spacing: LayoutConstants.spaceSM) {
                 LinearGradient(colors: [ember.opacity(0), ember.opacity(0.85)], startPoint: .leading, endPoint: .trailing)
                     .frame(width: 22, height: 1)
-                Text("GUARDIAN · \(guardian.uppercased())")
+                Text("GUARDIAN · \(guardian)")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2.5)
+                    .tracking(0.5)
                     .foregroundStyle(ember)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -353,9 +353,9 @@ struct DescentDepthClearStage: View {
                 DescentVignette()
                 DescentStampSlam(asset: "rush2-stamp-depth-cleared", width: width)
                     .offset(y: -lift)
-                Text("THE WAY DOWN OPENS")
+                Text("The Way Down Opens")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(5)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
                     .opacity(shown || reduceMotion ? 1 : 0)
@@ -433,9 +433,9 @@ struct DescentChestStage: View {
                     }
                     .accessibilityLabel(chest.name)
 
-                Text(chest.name.uppercased())
+                Text(chest.name)
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(3)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3)
                     .padding(.top, LayoutConstants.spaceMD)
@@ -769,9 +769,9 @@ struct DescentGuardianIntro: View {
     private func nameplate(_ t: Double) -> some View {
         let slam = Self.ramp(t, 2.0, 2.18)
         return VStack(spacing: LayoutConstants.spaceXS) {
-            Text("GUARDIAN OF \(depthName.uppercased())")
+            Text("GUARDIAN OF \(depthName)")
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(4)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.glowEmber)
                 .opacity(Self.ramp(t, 2.15, 2.5))
             Text(guardianName.uppercased())

@@ -427,7 +427,7 @@ struct RewardCardRow: View {
                 .scaledToFit()
                 .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
             Text(value)
-                .font(DarkFantasyTheme.section)
+                .font(DarkFantasyTheme.numeralLarge)
                 .foregroundStyle(color)
                 .monospacedDigit()
                 .contentTransition(.numericText())

@@ -186,7 +186,7 @@ extension GuildHallDetailView {
                                 .scaleEffect(0.7)
                         } else {
                             GameGlyph(GameIcon.battle)
-                            Text("FIGHT")
+                            Text("Fight")
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -198,7 +198,7 @@ extension GuildHallDetailView {
                 Button {
                     _ = vm.declineChallenge(challenge)
                 } label: {
-                    Text("DECLINE")
+                    Text("Decline")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .tracking(1)
@@ -297,7 +297,7 @@ extension GuildHallDetailView {
                             } else {
                                 Image(systemName: "xmark")
                                     .font(DarkFantasyTheme.body.weight(.semibold))
-                                Text("CANCEL")
+                                Text("Cancel")
                                     .font(DarkFantasyTheme.body.weight(.semibold))
                                     .tracking(0.5)
                             }

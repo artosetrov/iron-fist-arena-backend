@@ -438,3 +438,60 @@ private struct ForgedSwitchRow: View {
 extension ToggleStyle where Self == ForgedToggleStyle {
     static var forged: ForgedToggleStyle { ForgedToggleStyle() }
 }
+
+// MARK: - Forged well
+
+/// A block inside a card — rewards, losses, a loot row, a counter pill.
+/// The small iron panel (cut corners, gold hairline) with the face sunk a
+/// shade and, when the block means something, washed in its colour from
+/// below. It replaces the flat rounded rectangle with a 1 pt stroke that
+/// read as a web form (Art, 2026-12-21: "слишком шаблонно").
+struct ForgedWellModifier: ViewModifier {
+    var tint: Color? = nil
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                ZStack {
+                    ForgedPanel(small: true)
+                    if let tint {
+                        LinearGradient(
+                            colors: [tint.opacity(0.0), tint.opacity(0.16)],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                        .padding(ForgedKitMetrics.panelCornerSmall * 0.32)
+                        .blendMode(.plusLighter)
+                        .allowsHitTesting(false)
+                    }
+                }
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 6, y: 2)
+            }
+    }
+}
+
+extension View {
+    func forgedWell(tint: Color? = nil) -> some View {
+        modifier(ForgedWellModifier(tint: tint))
+    }
+}
+
+
+// MARK: - Shade behind a card
+
+extension View {
+    /// A pool of shadow behind a hero card instead of a coloured halo: the busy
+    /// painted backdrop falls dark around the card and the card stands out
+    /// (Art, 2026-12-21: "должно быть затемнение, чтобы карточка выделялась").
+    func cardShade(_ isOn: Bool = true, spread: CGFloat = 40) -> some View {
+        background {
+            if isOn {
+                RoundedRectangle(cornerRadius: spread)
+                    .fill(DarkFantasyTheme.bgAbyss.opacity(0.82))
+                    .padding(-spread)
+                    .blur(radius: spread * 0.8)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}

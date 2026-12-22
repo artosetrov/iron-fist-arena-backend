@@ -20,6 +20,8 @@ struct CharacterSelectionView: View {
     /// When ENTER was pressed: drives the rift (`GateRift`).
     @State private var enterStart: Date?
     @State private var gatePulse = false
+    /// Bumped when a hero settles into the slot: its rim flares.
+    @State private var seatTick = 0
 
     private static let forgeCardID = "forge-new-hero"
 
@@ -92,31 +94,30 @@ struct CharacterSelectionView: View {
                 default: UnavailableRouteView()
                 }
             }
-            .alert(
+            .forgedDialog(
                 "Delete Hero?",
                 isPresented: Binding(
                     get: { heroToDelete != nil },
                     set: { if !$0 { heroToDelete = nil } }
-                )
-            ) {
-                Button("Delete Forever", role: .destructive) {
-                    guard let hero = heroToDelete else { return }
-                    heroToDelete = nil
-                    Task {
-                        let success = await vm.deleteCharacter(id: hero.id)
-                        if success {
-                            deckPosition = vm.selectedCharacterId
-                        } else {
-                            appState.showToast("Failed to delete hero", type: .error)
+                ),
+                medal: .skull,
+                message: heroToDelete.map { "\"\($0.characterName)\" will be permanently deleted. This cannot be undone." },
+                actions: [
+                    ForgedDialogAction(title: "Delete Forever", role: .destructive) {
+                        guard let hero = heroToDelete else { return }
+                        heroToDelete = nil
+                        Task {
+                            let success = await vm.deleteCharacter(id: hero.id)
+                            if success {
+                                deckPosition = vm.selectedCharacterId
+                            } else {
+                                appState.showToast("Failed to delete hero", type: .error)
+                            }
                         }
-                    }
-                }
-                Button("Cancel", role: .cancel) { heroToDelete = nil }
-            } message: {
-                if let hero = heroToDelete {
-                    Text("\"\(hero.characterName)\" will be permanently deleted. This cannot be undone.")
-                }
-            }
+                    },
+                    .cancel { heroToDelete = nil },
+                ]
+            )
         }
         .onAppear {
             AudioManager.shared.playBGM("main-theme.mp3")
@@ -177,16 +178,19 @@ struct CharacterSelectionView: View {
             let s = enterStart.map { timeline.date.timeIntervalSince($0) } ?? 0
             let center = GateRift.center(in: geo.size)
             ZStack {
-                Image("bg-title")
+                // The crypt sanctum (2026-12-20, Art: "another background, a slot
+                // for the card, not so bright — all the focus on the card").
+                Image("bg-gate-crypt")
                     .resizable()
                     .scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
                     .clipped()
+                    .overlay(DarkFantasyTheme.bgAbyss.opacity(0.5))
 
                 // Rune glow inside the arch — takes the selected class colour.
                 RadialGradient(
-                    colors: [accent.opacity(0.55), accent.opacity(0.12), .clear],
-                    center: UnitPoint(x: 0.5, y: 0.22),
+                    colors: [accent.opacity(0.3), accent.opacity(0.06), .clear],
+                    center: UnitPoint(x: 0.5, y: 0.31),
                     startRadius: 0,
                     endRadius: geo.size.width * 0.55
                 )
@@ -261,7 +265,10 @@ struct CharacterSelectionView: View {
             let reserved: CGFloat = crestHeight + 22 + LayoutConstants.touchComfortable * 2
                 + LayoutConstants.spaceMD * 6 + LayoutConstants.spaceLG * 2
             let heightCap = max(200, geo.size.height - reserved)
-            let cardWidth = min(300, geo.size.width * 0.72, (heightCap / GateHeroCard.aspect).rounded(.down))
+            // No iron slot round the card any more (Art, 2026-12-21: the hero
+            // was tiny inside two frames): the card takes the room itself.
+            let cardWidth = min(320, geo.size.width * 0.74,
+                                (heightCap / GateHeroCard.aspect).rounded(.down))
             let cardHeight = GateHeroCard.height(forWidth: cardWidth)
             VStack(spacing: LayoutConstants.spaceMD) {
                 deckHeader
@@ -331,7 +338,7 @@ struct CharacterSelectionView: View {
                             content
                                 .scaleEffect(phase.isIdentity ? 1 : 0.84)
                                 .rotationEffect(.degrees(phase.value * 6))
-                                .opacity(phase.isIdentity ? 1 : 0.5)
+                                .opacity(phase.isIdentity ? 1 : 0.35)
                         }
                     }
                     if vm.canCreateNewHero {
@@ -344,7 +351,7 @@ struct CharacterSelectionView: View {
                                 content
                                     .scaleEffect(phase.isIdentity ? 1 : 0.84)
                                     .rotationEffect(.degrees(phase.value * 6))
-                                    .opacity(phase.isIdentity ? 1 : 0.5)
+                                    .opacity(phase.isIdentity ? 1 : 0.35)
                             }
                     }
                 }
@@ -359,8 +366,17 @@ struct CharacterSelectionView: View {
             .scrollDisabled(entering)
         }
         .frame(height: cardHeight + LayoutConstants.spaceLG * 2)
+        // A pool of the class light on the wall behind the chosen hero, in
+        // place of the iron slot.
+        .background {
+            GateCardGlow(accent: accent, seat: seatTick)
+                .frame(width: cardWidth * 1.7, height: cardHeight * 1.35)
+                .opacity(entering ? 0 : 1)
+                .allowsHitTesting(false)
+        }
         .onChange(of: deckPosition) { _, newValue in
             guard let newValue else { return }
+            seatTick += 1
             if newValue != Self.forgeCardID {
                 vm.selectedCharacterId = newValue
             }
@@ -377,10 +393,12 @@ struct CharacterSelectionView: View {
                     AvatarImageView(skinKey: hero.avatar, characterClass: hero.characterClass, size: on ? 52 : 44)
                         .frame(width: on ? 52 : 44, height: on ? 52 : 44)
                         .clipShape(Circle())
-                        .opacity(on ? 1 : 0.6)
+                        .opacity(on ? 1 : 0.8)
+                        // A dark socket under each face so it reads over the iron.
+                        .background(Circle().fill(DarkFantasyTheme.bgAbyss).padding(-3))
                         .overlay(
-                            Circle().stroke(on ? DarkFantasyTheme.goldBright : DarkFantasyTheme.borderSubtle,
-                                            lineWidth: on ? 2 : 1)
+                            Circle().stroke(on ? DarkFantasyTheme.goldBright : DarkFantasyTheme.goldDim,
+                                            lineWidth: on ? 2 : 1.5)
                         )
                         .shadow(color: on ? DarkFantasyTheme.classColor(for: hero.characterClass).opacity(0.85) : .clear,
                                 radius: 8)
@@ -396,6 +414,7 @@ struct CharacterSelectionView: View {
                         .font(DarkFantasyTheme.iconMedium)
                         .foregroundStyle(DarkFantasyTheme.gold)
                         .frame(width: 44, height: 44)
+                        .background(Circle().fill(DarkFantasyTheme.bgAbyss))
                         .overlay(
                             Circle().strokeBorder(DarkFantasyTheme.goldDim,
                                                   style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
@@ -406,6 +425,11 @@ struct CharacterSelectionView: View {
                 .accessibilityLabel("Forge a new hero")
             }
         }
+        // The row sits on a smoked plate of its own (2026-12-20, Art: the faces got
+        // lost over the slot's iron).
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceXS)
+        .background(ForgedPlate(family: .smoke))
         .animation(MotionConstants.spring, value: deckPosition)
     }
 
@@ -437,7 +461,7 @@ struct CharacterSelectionView: View {
             Button(action: primaryAction) {
                 Text(ctaTitle)
                     .font(DarkFantasyTheme.buttonLabel)
-                    .tracking(2)
+                    .tracking(0.5)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
@@ -564,7 +588,7 @@ struct CharacterSelectionView: View {
                 SFXManager.shared.play(.uiConfirm)
                 appState.authPath.append(AppRoute.onboarding)
             } label: {
-                Text("FORGE YOUR HERO")
+                Text("Forge Your Hero")
                     .tracking(1)
                     .frame(maxWidth: 260)
                     .frame(height: 52)
@@ -640,8 +664,17 @@ struct GateHeroCard: View {
             let g = tier.geometry
             let win = CGRect(x: g.windowL * w, y: g.windowT * h,
                              width: (g.windowR - g.windowL) * w, height: (g.windowB - g.windowT) * h)
-            // Bottom block (stats + status) has a fixed height, the art takes the rest.
-            let bottomBlock: CGFloat = 76
+            // Below the art: the name band, the stats and the status line. The
+            // art keeps the top of the window to itself — no text over the face
+            // (Art, 2026-12-21).
+            // Bands scale with the card, so a small card still keeps most of
+            // its window for the hero (2026-12-21 screenshot: a squeezed card
+            // left a sliver of art).
+            let nameBand: CGFloat = min(56, max(36, win.height * 0.15))
+            let statsH: CGFloat = min(44, max(30, win.height * 0.15))
+            let showsStatus = win.height > 250
+            let lower: CGFloat = statsH + (showsStatus ? 22 : 0) + LayoutConstants.spaceXS
+            let bottomBlock: CGFloat = nameBand + lower
             let artRect = CGRect(x: win.minX, y: win.minY, width: win.width, height: win.height - bottomBlock)
 
             ZStack(alignment: .topLeading) {
@@ -651,40 +684,17 @@ struct GateHeroCard: View {
                     .frame(width: win.width + w * 0.04, height: win.height + w * 0.04)
                     .offset(x: win.minX - w * 0.02, y: win.minY - w * 0.02)
 
-                // 2. Art + name, clipped to the art area.
+                // 2. The hero, filling the art window.
                 ZStack(alignment: .bottom) {
-                    AvatarImageView(skinKey: character.avatar, characterClass: character.characterClass, size: artRect.width)
-                        .frame(width: artRect.width, height: artRect.height)
+                    RadialGradient(colors: [classColor.opacity(0.55), DarkFantasyTheme.bgAbyss],
+                                   center: UnitPoint(x: 0.5, y: 0.4), startRadius: 0, endRadius: artRect.width * 0.8)
+                    AvatarImageView(skinKey: character.avatar, characterClass: character.characterClass,
+                                    size: max(artRect.width, artRect.height) * 1.08)
+                        .frame(width: artRect.width, height: artRect.height, alignment: .top)
                         .clipped()
-                        .background(
-                            RadialGradient(colors: [classColor.opacity(0.45), DarkFantasyTheme.bgAbyss],
-                                           center: .center, startRadius: 0, endRadius: artRect.width)
-                        )
                     LinearGradient(colors: [.clear, DarkFantasyTheme.bgSecondary],
                                    startPoint: .top, endPoint: .bottom)
-                        .frame(height: artRect.height * 0.42)
-                    VStack(spacing: 0) {
-                        Text(character.characterName.uppercased())
-                            .font(DarkFantasyTheme.title)
-                            .tracking(2)
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-                            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4, y: 1)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                        HStack(spacing: LayoutConstants.spaceXS) {
-                            Image(character.origin.iconAsset)
-                                .resizable().scaledToFit()
-                                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                            Text("\(character.origin.displayName) \(character.characterClass.displayName)".uppercased())
-                                .font(DarkFantasyTheme.caption.weight(.semibold))
-                                .tracking(1.5)
-                                .foregroundStyle(classColor)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                    }
-                    .padding(.horizontal, LayoutConstants.spaceXS)
-                    .padding(.bottom, LayoutConstants.spaceXS)
+                        .frame(height: artRect.height * 0.18)
                 }
                 .frame(width: artRect.width, height: artRect.height)
                 .overlay {
@@ -704,32 +714,59 @@ struct GateHeroCard: View {
                 Image(character.characterClass.iconAsset)
                     .resizable().scaledToFit()
                     .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3)
                     .offset(x: win.maxX - LayoutConstants.iconXL - LayoutConstants.spaceXS,
                             y: win.minY + LayoutConstants.spaceXS)
 
-                // 3. Stats + status: fixed slots, never move.
-                VStack(spacing: LayoutConstants.spaceXS) {
+                // 3. Name band: name in Pirata, race and class under it.
+                VStack(spacing: 0) {
+                    Text(character.characterName)
+                        .font(DarkFantasyTheme.title)
+                        .tracking(0.5)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        statTile(isNewHero ? "NEW" : "\(character.pvpRating)", "Rating", DarkFantasyTheme.goldBright)
-                        statTile("\(character.strength ?? 0)", "Attack", DarkFantasyTheme.danger)
-                        statTile("\(character.vitality ?? 0)", "Defense", DarkFantasyTheme.info)
-                    }
-                    .frame(height: 46)
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Circle().fill(status.color).frame(width: 6, height: 6)
-                        Text(status.text)
-                            .font(DarkFantasyTheme.caption)
-                            .foregroundStyle(status.color)
+                        Image(character.origin.iconAsset)
+                            .resizable().scaledToFit()
+                            .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+                        Text("\(character.origin.displayName) \(character.characterClass.displayName)")
+                            .font(DarkFantasyTheme.uiLabel)
+                            .foregroundStyle(classColor)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
-                    .frame(height: 18)
                 }
                 .padding(.horizontal, LayoutConstants.spaceXS)
-                .frame(width: win.width, height: bottomBlock - LayoutConstants.spaceXS, alignment: .top)
-                .offset(x: win.minX, y: artRect.maxY + LayoutConstants.spaceXS)
+                .frame(width: win.width, height: nameBand)
+                .offset(x: win.minX, y: artRect.maxY)
 
-                // 4. Level socket backing (shows through the open sockets of tiers 3–5).
+                // 4. Stats + status: fixed slots, never move.
+                VStack(spacing: LayoutConstants.spaceXS) {
+                    HStack(spacing: LayoutConstants.spaceXS) {
+                        statTile(isNewHero ? "New" : "\(character.pvpRating)", "Rating", DarkFantasyTheme.goldBright)
+                        statTile("\(character.strength ?? 0)", "Attack", DarkFantasyTheme.danger)
+                        statTile("\(character.vitality ?? 0)", "Defense", DarkFantasyTheme.info)
+                    }
+                    .frame(height: statsH)
+                    if showsStatus {
+                        HStack(spacing: LayoutConstants.spaceXS) {
+                            Circle().fill(status.color).frame(width: 6, height: 6)
+                            Text(status.text)
+                                .font(DarkFantasyTheme.caption)
+                                .foregroundStyle(status.color)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .frame(height: 18)
+                    }
+                }
+                .padding(.horizontal, LayoutConstants.spaceXS)
+                .frame(width: win.width, height: lower, alignment: .top)
+                .offset(x: win.minX, y: artRect.maxY + nameBand)
+
+                // 5. Level socket backing (shows through the open sockets of tiers 3–5).
                 Circle()
                     .fill(DarkFantasyTheme.bgAbyss)
                     .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
@@ -777,16 +814,16 @@ struct GateHeroCard: View {
     private func statTile(_ value: String, _ label: String, _ color: Color) -> some View {
         VStack(spacing: 0) {
             Text(value)
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(color)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.5)
             Text(label)
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.5)
         }
         .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -953,9 +990,8 @@ struct GateForgeCard: View {
         VStack(spacing: LayoutConstants.space2XS) {
             // Two short lines: one line ran to "FORGE A NE…" on the deck's
             // card, and "Same gold…" under it (QA 2026-12-21).
-            Text("FORGE A\nNEW HERO")
+            Text("Forge a\nNew Hero")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(1.5)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.glowEmber.opacity(0.6), radius: 8)
@@ -1399,14 +1435,43 @@ struct GateArrivalOverlay: View {
 
         ZStack {
             // The veil: inside the light, the hub switching in behind it.
+            // Not an empty void any more (Art, 2026-12-21): the city he is
+            // stepping into, dim and slowly drawing closer, light rays
+            // turning behind him and a rune circle on the ground.
             ZStack {
                 DarkFantasyTheme.bgAbyss
+                Image("onboarding-city-panorama")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size.width, height: size.height)
+                    .scaleEffect(1.14 - 0.1 * GateRift.clamp01((s - T.veil) / 3))
+                    .clipped()
+                    .opacity(0.55)
                 RadialGradient(
-                    colors: [arrival.accent.opacity(0.5), arrival.accent.opacity(0.12), .clear],
+                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.55), DarkFantasyTheme.bgAbyss.opacity(0.95)],
+                    center: UnitPoint(x: landing.x / size.width, y: landing.y / size.height),
+                    startRadius: size.width * 0.2,
+                    endRadius: size.height * 0.75
+                )
+                Canvas { ctx, _ in drawRays(&ctx, s: s, at: landing, size: size) }
+                    .blendMode(.plusLighter)
+                RadialGradient(
+                    colors: [arrival.accent.opacity(0.45), arrival.accent.opacity(0.1), .clear],
                     center: UnitPoint(x: landing.x / size.width, y: landing.y / size.height),
                     startRadius: 0,
-                    endRadius: size.width * 0.9
+                    endRadius: size.width * 0.8
                 )
+                .blendMode(.plusLighter)
+                Image("fx-ring")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: card.width * 1.7)
+                    .scaleEffect(x: 1, y: 0.32)
+                    .rotationEffect(.degrees(s * 18))
+                    .opacity(0.7 * GateRift.clamp01((s - T.land) / 0.3))
+                    .colorMultiply(arrival.accent)
+                    .blendMode(.plusLighter)
+                    .position(x: landing.x, y: landing.y + card.height * 0.5)
                 Canvas { ctx, _ in drawMotes(&ctx, s: s, size: size) }
             }
             .opacity(veil)
@@ -1446,6 +1511,27 @@ struct GateArrivalOverlay: View {
             return CGPoint(x: LayoutConstants.screenPadding + LayoutConstants.medallionSize / 2, y: size.height * 0.12)
         }
         return CGPoint(x: frame.midX - origin.x, y: frame.midY - origin.y)
+    }
+
+    /// Slow light rays fanning from behind the hero, the accent's colour.
+    private func drawRays(_ ctx: inout GraphicsContext, s: Double, at c: CGPoint, size: CGSize) {
+        let count = 14
+        let reach = max(size.width, size.height) * 0.9
+        let fade = GateRift.clamp01((s - T.emerge) / 0.5)
+        guard fade > 0 else { return }
+        for i in 0..<count {
+            let base = Double(i) / Double(count) * 2 * .pi + s * 0.12
+            let width = 0.07 + 0.04 * sin(Double(i) * 1.7 + s * 0.8)
+            var ray = Path()
+            ray.move(to: c)
+            ray.addLine(to: CGPoint(x: c.x + reach * cos(base - width), y: c.y + reach * sin(base - width)))
+            ray.addLine(to: CGPoint(x: c.x + reach * cos(base + width), y: c.y + reach * sin(base + width)))
+            ray.closeSubpath()
+            let strength = (0.10 + 0.06 * sin(Double(i) * 2.3 + s * 1.3)) * fade
+            ctx.fill(ray, with: .radialGradient(
+                Gradient(colors: [arrival.accent.opacity(strength), .clear]),
+                center: c, startRadius: 0, endRadius: reach))
+        }
     }
 
     /// The landing's kick, dying in a quarter second.
@@ -1568,4 +1654,97 @@ struct GateArrivalOverlay: View {
         try? await Task.sleep(for: .seconds(T.linger))
         appState.gateArrival = nil
     }
+}
+
+// MARK: - The slot in the wall
+
+/// An empty card socket in the crypt wall: forged iron, claw clamps, the
+/// horned skull above and a rune lock below (`gate-card-slot`, 2026-12-20).
+/// The selected hero card sits in its void; when a new hero settles in, the
+/// rim flares in the class colour.
+/// The class light behind the chosen card: a soft pool on the wall that
+/// flares when a new hero takes the seat.
+struct GateCardGlow: View {
+    let accent: Color
+    let seat: Int
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var flare: Double = 0
+
+    var body: some View {
+        ZStack {
+            Ellipse()
+                .fill(RadialGradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0.85), .clear],
+                                     center: .center, startRadius: 0, endRadius: 220))
+            Ellipse()
+                .fill(RadialGradient(colors: [accent.opacity(0.32 + 0.3 * flare), accent.opacity(0.08), .clear],
+                                     center: .center, startRadius: 0, endRadius: 240))
+                .blendMode(.plusLighter)
+        }
+        .onChange(of: seat) { _, _ in
+            guard !reduceMotion else { return }
+            flare = 1
+            withAnimation(.easeOut(duration: 0.7)) { flare = 0 }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+struct GateCardSlot: View {
+    let accent: Color
+    let seat: Int
+
+    /// Painted art: height ÷ width, the void's rect as shares of the image, and
+    /// the slot's width per card width (the void a little wider than the card).
+    static let aspect: CGFloat = SlotArt.aspect
+    static let voidCenterY: CGFloat = (SlotArt.voidTop + SlotArt.voidBottom) / 2
+    /// The card covers the void's inner bevel a little: a slimmer frame around it.
+    static let widthPerCard: CGFloat = 1.0 / (SlotArt.voidRight - SlotArt.voidLeft)
+    /// Room the slot needs, top to bottom, per card width (its void centred on the card).
+    static let heightPerCard: CGFloat = widthPerCard * aspect * (1 + 2 * abs(0.5 - voidCenterY))
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var flare: Double = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let void = CGRect(x: SlotArt.voidLeft * w, y: SlotArt.voidTop * h,
+                              width: (SlotArt.voidRight - SlotArt.voidLeft) * w,
+                              height: (SlotArt.voidBottom - SlotArt.voidTop) * h)
+            ZStack(alignment: .topLeading) {
+                Image("gate-card-slot")
+                    .resizable()
+                    .frame(width: w, height: h)
+                    // Dimmed: the card carries the light, not the wall.
+                    // A darkening that keeps the frame's own silhouette (an overlay
+                    // would paint the transparent corners into a box).
+                    .colorMultiply(Color(white: 0.72))
+                // The class light leaking round the card's edges.
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                    .stroke(accent, lineWidth: 6)
+                    .blur(radius: 10)
+                    .opacity(0.35 + 0.65 * flare)
+                    .frame(width: void.width, height: void.height)
+                    .offset(x: void.minX, y: void.minY)
+            }
+            .frame(width: w, height: h, alignment: .topLeading)
+        }
+        .onChange(of: seat) { _, _ in
+            guard !reduceMotion else { return }
+            flare = 1
+            withAnimation(.easeOut(duration: 0.7)) { flare = 0 }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Measured from `gate-card-slot` (2026-12-20): the image's height ÷ width and
+/// the dark void's edges as shares of the image.
+private enum SlotArt {
+    static let aspect: CGFloat = 1.4365
+    static let voidLeft: CGFloat = 0.1350
+    static let voidRight: CGFloat = 0.8380
+    static let voidTop: CGFloat = 0.1995
+    static let voidBottom: CGFloat = 0.8493
 }

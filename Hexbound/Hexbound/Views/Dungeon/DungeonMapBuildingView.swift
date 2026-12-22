@@ -16,6 +16,11 @@ struct DungeonMapBuildingView: View {
     let onTap: (DungeonMapBuilding) -> Void
     /// A locked dungeon says why instead of ignoring the tap.
     var onLockedTap: ((DungeonMapBuilding) -> Void)? = nil
+    /// The map draws every dungeon twice: sprites first, then signs, so no
+    /// sprite covers another dungeon's sign. `.sign` draws only the sign.
+    var layer: Layer = .sprite
+
+    enum Layer { case sprite, sign }
 
     @State private var isPressed = false
     @State private var glowPulse = false
@@ -46,12 +51,16 @@ struct DungeonMapBuildingView: View {
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .shadow(color: DarkFantasyTheme.gold.opacity(0.8), radius: 8)
                     .offset(y: glowPulse ? 4 : -2)
-                    .opacity(glowPulse ? 1.0 : 0.6)
+                    .opacity(layer == .sign ? 0 : (glowPulse ? 1.0 : 0.6))
             }
 
-            // Label above building
+            // The sign hangs at the dungeon's foot now (2026-12-21): above
+            // it, it sat over the dungeon on the row above or under the hero
+            // header. Its old place is kept empty so admin-tuned positions
+            // still put the sprite where they did.
             dungeonLabel
-                .offset(x: labelShift(centerX: posX))
+                .hidden()
+                .accessibilityHidden(true)
 
             // Building sprite with lock overlay — mirrors `CityBuildingView`
             // so closed dungeons read the same way as closed hub buildings:
@@ -68,16 +77,24 @@ struct DungeonMapBuildingView: View {
                                 : building.glowColor.opacity(isPressed ? 0.6 : 0),
                         radius: isNext ? (glowPulse ? 20 : 10) : (isPressed ? 16 : 0)
                     )
-                    .brightness(isLocked ? -0.25 : (isPressed ? -0.06 : 0))
-                    .opacity(isLocked ? 0.45 : 1.0)
-                    .saturation(isLocked ? 0.0 : 1.0)
+                    .brightness(isLocked ? (sealed ? -0.12 : -0.25) : (isPressed ? -0.06 : 0))
+                    .opacity(isLocked && !sealed ? 0.45 : 1.0)
+                    .saturation(isLocked ? (sealed ? 0.7 : 0.0) : 1.0)
 
-                if isLocked {
+                if isLocked && !sealed {
                     BuildingLockOverlay(
                         requiredLevel: requiredLevel,
                         spriteHeight: buildingHeight,
                         caption: lockCaption
                     )
+                }
+            }
+            .opacity(layer == .sign ? 0 : 1)
+            .overlay(alignment: .bottom) {
+                if layer == .sign {
+                    dungeonLabel
+                        .fixedSize()
+                        .offset(x: labelShift(centerX: posX), y: LayoutConstants.spaceLG)
                 }
             }
         }
@@ -120,46 +137,29 @@ struct DungeonMapBuildingView: View {
 
     @ViewBuilder
     private var dungeonLabel: some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Text(building.label.uppercased())
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(isLocked ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright)
-
+        HangingSign(text: building.label.uppercased(), locked: isLocked, highlighted: isNext,
+                    requirement: isLocked ? (lockCaption ?? requiredLevel.map { "LV \($0)" }) : nil) {
             if isCompleted {
                 Image(systemName: "checkmark.circle.fill")
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.success)
             }
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                .fill(DarkFantasyTheme.bgAbyss.opacity(0.85))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                .stroke(
-                    isLocked
-                        ? DarkFantasyTheme.textSecondary.opacity(0.4)
-                        : isNext
-                            ? DarkFantasyTheme.gold
-                            : DarkFantasyTheme.gold.opacity(0.7),
-                    lineWidth: isNext ? 1.5 : 1
-                )
-        )
-        .shadow(
-            color: isNext ? DarkFantasyTheme.gold.opacity(glowPulse ? 0.5 : 0.2) : Color.clear,
-            radius: isNext ? 6 : 0
-        )
     }
 
     // MARK: - Building Image (with fallback + lock overlay)
 
+    private var sealed: Bool { SealedArt.name(for: building.imageName) != nil }
+
     @ViewBuilder
     private var buildingImage: some View {
         ZStack {
-            if UIImage(named: building.imageName) != nil {
+            if isLocked, let art = SealedArt.name(for: building.imageName) {
+                Image(art)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+            } else if UIImage(named: building.imageName) != nil {
                 Image(building.imageName)
                     .resizable()
                     .aspectRatio(contentMode: .fit)

@@ -85,7 +85,7 @@ extension HeroDetailView {
                 HapticManager.light()
                 appState.mainPath.append(AppRoute.sessionSummary(characterId: char.id))
             } label: {
-                Text("SESSION STATS  ›")
+                Text("Session Stats  ›")
             }
             .buttonStyle(.secondary)
             .padding(.horizontal, LayoutConstants.spaceMS)
@@ -136,9 +136,9 @@ extension HeroDetailView {
                             tooltipStat = tooltipStat == stat ? nil : stat
                         }
                     } label: {
-                        Text(stat.fullName.uppercased())
+                        Text(stat.fullName)
                             .font(DarkFantasyTheme.statPlateName)
-                            .tracking(1.5)
+                            .tracking(0.5)
                             .foregroundStyle(DarkFantasyTheme.statNameInk)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
@@ -278,9 +278,9 @@ extension HeroDetailView {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Text(tier.uppercased())
+                        Text(tier)
                             .font(DarkFantasyTheme.statArenaTier)
-                            .tracking(2)
+                            .tracking(0.5)
                             .foregroundStyle(DarkFantasyTheme.statTierInk)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -455,14 +455,14 @@ extension HeroDetailView {
                     .frame(height: LayoutConstants.iconMD)
 
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("RESET") { vm.resetChanges() }
+                    Button("Reset") { vm.resetChanges() }
                         .buttonStyle(.ghost)
                         .frame(maxWidth: .infinity)
 
                     Button {
                         vm.saveStats()
                     } label: {
-                        Text("SAVE STATS")
+                        Text("Save Stats")
                     }
                     .buttonStyle(.primary)
                     .disabled(vm.isSaving)
@@ -501,7 +501,7 @@ extension HeroDetailView {
                         .multilineTextAlignment(.center)
 
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Button("CANCEL") {
+                        Button("Cancel") {
                             showPrestigeConfirm = false
                         }
                         .buttonStyle(.ghost)
@@ -510,7 +510,7 @@ extension HeroDetailView {
                             showPrestigeConfirm = false
                             Task { await vm.prestige() }
                         } label: {
-                            Text("ASCEND")
+                            Text("Ascend")
                         }
                         .buttonStyle(.primary)
                         .buttonLoading(vm.isPrestiging)
@@ -551,7 +551,7 @@ extension HeroDetailView {
                     .multilineTextAlignment(.center)
 
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("CANCEL") {
+                    Button("Cancel") {
                         showRespecConfirm = false
                     }
                     .buttonStyle(.ghost)
@@ -600,7 +600,7 @@ extension HeroDetailView {
                         appState.mainPath.append(AppRoute.buyStatPoints)
                     } label: {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Text("BUY POINTS")
+                            Text("Buy Points")
                             Image(decorative: "icon-gems")
                                 .resizable()
                                 .frame(width: 18, height: 18)

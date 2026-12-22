@@ -10,10 +10,10 @@ enum HeroTab: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .equipment: "HERO"
-        case .stats: "STATUS"
-        case .talents: "TALENTS"
-        case .dice: "DICE"
+        case .equipment: "Hero"
+        case .stats: "Status"
+        case .talents: "Talents"
+        case .dice: "Dice"
         }
     }
 }
@@ -100,7 +100,7 @@ struct HeroDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("HERO")
+                Text("Hero")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -115,23 +115,29 @@ struct HeroDetailView: View {
             }
             .noGlassPlatter()
         }
-        .alert("Save your stat points?", isPresented: $showUnsavedPoints) {
-            Button("Save") {
-                characterVM?.saveStats()
-                finishUnsavedExit()
-            }
-            Button("Discard", role: .destructive) {
-                characterVM?.resetChanges()
-                finishUnsavedExit()
-            }
-            Button("Keep editing", role: .cancel) {
-                pendingTab = nil
-                pendingLeave = false
-            }
-        } message: {
-            let n = characterVM?.pointsSpent ?? 0
-            Text("You placed \(n) point\(n == 1 ? "" : "s") but didn't save. If you discard, they go back to your pool.")
-        }
+        .forgedDialog(
+            "Save Your Stat Points?",
+            isPresented: $showUnsavedPoints,
+            medal: .scroll,
+            message: {
+                let n = characterVM?.pointsSpent ?? 0
+                return "You placed \(n) point\(n == 1 ? "" : "s") but didn't save. If you discard, they go back to your pool."
+            }(),
+            actions: [
+                ForgedDialogAction(title: "Save") {
+                    characterVM?.saveStats()
+                    finishUnsavedExit()
+                },
+                ForgedDialogAction(title: "Discard", role: .destructive) {
+                    characterVM?.resetChanges()
+                    finishUnsavedExit()
+                },
+                .cancel("Keep Editing") {
+                    pendingTab = nil
+                    pendingLeave = false
+                },
+            ]
+        )
         .onAppear {
             if characterVM == nil { characterVM = CharacterViewModel(appState: appState) }
             if inventoryVM == nil { inventoryVM = InventoryViewModel(appState: appState) }
@@ -376,15 +382,16 @@ struct HeroDetailView: View {
                             // Low HP / no potions — only shows when it matters.
                             lowResourcesWidget(char)
 
+                            // Repair sits right under the hero, where the worn
+                            // gear is — not below the whole bag (Art: "не видно").
+                            repairEquipmentWidget(equippedItems, char: char)
+
                             // The bag sits right under the hero. It used to start
                             // two screens down, below repair, dice and quest cards,
                             // so a fresh purchase looked lost (QA 2026-12-16).
                             if let vm = inventoryVM {
                                 inventoryInlineContent(vm)
                             }
-
-                            // ── Repair Equipment widget ──
-                            repairEquipmentWidget(equippedItems, char: char)
 
                             // ── Dice widget (dice combat replaced the stance pick) ──
                             DiceSummaryButton { selectedTab = .dice }

@@ -67,9 +67,9 @@ struct LeaderboardDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("LEADERBOARD")
+                Text("Leaderboard")
                     .font(DarkFantasyTheme.section)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -280,7 +280,7 @@ struct LeaderboardDetailView: View {
                 Text("Search failed")
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.ladderName)
-                Button("RETRY") { vm.retrySearch() }
+                Button("Retry") { vm.retrySearch() }
                     .buttonStyle(.secondary)
                     .fixedSize()
                     .accessibilityLabel("Retry search")

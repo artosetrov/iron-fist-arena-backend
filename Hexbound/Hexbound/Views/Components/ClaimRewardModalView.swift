@@ -232,7 +232,7 @@ struct ClaimRewardModalView: View {
             SFXManager.shared.play(.uiConfirm)
             onDismiss()
         } label: {
-            Text("CONTINUE")
+            Text("Continue")
                 .font(DarkFantasyTheme.buttonLabel)
                 .frame(maxWidth: .infinity)
         }
@@ -271,7 +271,7 @@ struct ClaimRewardModalView: View {
     @ViewBuilder
     private var lootSection: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("LOOT")
+            Text("Loot")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .tracking(2)

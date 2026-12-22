@@ -20,7 +20,7 @@ struct UpgradeGuestView: View {
                             .font(DarkFantasyTheme.iconCinematic)
                             .foregroundStyle(DarkFantasyTheme.gold)
 
-                        Text("SAVE YOUR PROGRESS")
+                        Text("Save Your Progress")
                             .font(DarkFantasyTheme.title)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
 
@@ -156,7 +156,7 @@ struct UpgradeGuestView: View {
                         SFXManager.shared.play(.uiConfirm)
                         Task { await vm.upgrade(appState: appState) }
                     } label: {
-                        Text("CREATE ACCOUNT")
+                        Text("Create Account")
                     }
                     .buttonStyle(.primary(enabled: vm.isValid))
                     .buttonLoading(vm.isLoading)
@@ -188,7 +188,7 @@ struct UpgradeGuestView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("REGISTER")
+                Text("Register")
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

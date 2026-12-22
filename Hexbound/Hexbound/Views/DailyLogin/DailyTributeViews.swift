@@ -101,17 +101,14 @@ struct TributeStreakPill: View {
         }
         .padding(.leading, LayoutConstants.spaceSM)
         .padding(.trailing, LayoutConstants.spaceMS)
-        .frame(height: 34)
-        .background(
-            Capsule().fill(DarkFantasyTheme.bgAbyss.opacity(0.72))
-        )
-        .overlay(
-            Capsule().stroke(
-                (isLost ? DarkFantasyTheme.borderMedium : DarkFantasyTheme.stamina).opacity(0.5),
-                lineWidth: 1
-            )
-        )
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 6, y: 2)
+        .padding(.horizontal, LayoutConstants.spaceXS)
+        .frame(height: 36)
+        .background {
+            Image(decorative: "slot-tab-count")
+                .resizable(capInsets: EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10), resizingMode: .stretch)
+                .interpolation(.high)
+        }
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 6, y: 2)
         .accessibilityElement(children: .combine)
     }
 }
@@ -133,6 +130,8 @@ struct TributeChestStage: View {
     @State private var isOnScreen = false
     @State private var burst = false
     @State private var risen: Bool
+    @State private var openStart: Date?
+    @State private var kick = 0
 
     init(day: Int, reward: DailyReward?, isOpen: Bool, isBusy: Bool, onOpen: @escaping () -> Void) {
         self.day = day
@@ -174,13 +173,25 @@ struct TributeChestStage: View {
         .onAppear { isOnScreen = true }
         .onDisappear { isOnScreen = false }
         .onChange(of: isOpen) { _, opened in
-            risen = opened
             // Celebrate the player's own tap only (the claim is in flight) —
             // not a status refresh that finds today already claimed elsewhere.
-            // The burst brings its own haptic.
-            guard opened, isBusy else { return }
-            burst = true
+            guard opened, isBusy else {
+                risen = opened
+                return
+            }
             SFXManager.shared.play(.chestOpen)
+            HapticManager.heavy()
+            kick += 1
+            if !reduceMotion { openStart = Date() }
+            burst = true
+            // The reward climbs out once the flash has burned down.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+                risen = true
+                HapticManager.coinCascade(count: 6)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + TributeOpenFX.duration) {
+                openStart = nil
+            }
         }
     }
 
@@ -223,6 +234,24 @@ struct TributeChestStage: View {
                             .degrees(isOpen || isBusy ? 0 : Self.wiggle(t)),
                             anchor: UnitPoint(x: 0.5, y: 0.86)
                         )
+                        .keyframeAnimator(initialValue: TributeChestKick(), trigger: kick) { view, k in
+                            view
+                                .rotationEffect(.degrees(k.angle), anchor: UnitPoint(x: 0.5, y: 0.9))
+                                .offset(y: -k.lift)
+                        } keyframes: { _ in
+                            KeyframeTrack(\.angle) {
+                                LinearKeyframe(-7, duration: 0.05)
+                                LinearKeyframe(7, duration: 0.07)
+                                LinearKeyframe(-5, duration: 0.07)
+                                LinearKeyframe(3, duration: 0.06)
+                                SpringKeyframe(0, duration: 0.35, spring: .bouncy)
+                            }
+                            KeyframeTrack(\.lift) {
+                                LinearKeyframe(0, duration: 0.12)
+                                CubicKeyframe(side * 0.12, duration: 0.14)
+                                SpringKeyframe(0, duration: 0.45, spring: .bouncy(extraBounce: 0.25))
+                            }
+                        }
                         .shadow(color: glowColor.opacity(isOpen ? 0.35 : 0), radius: 18)
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 12, y: 10)
                 }
@@ -230,6 +259,12 @@ struct TributeChestStage: View {
                 .disabled(isOpen || isBusy)
                 .accessibilityLabel(isOpen ? "Today's chest, opened" : "Open today's chest")
                 .accessibilityHint(Text(chestHint))
+            }
+            .overlay {
+                if let openStart {
+                    TributeOpenFX(side: side, isBonus: TributeChestTier.isBonusDay(day), start: openStart)
+                        .frame(width: side * 2.6, height: side * 3)
+                }
             }
             .overlay {
                 // Particles fly from the frame's origin: a zero-size frame
@@ -262,12 +297,22 @@ struct TributeChestStage: View {
 
     private var risingReward: some View {
         VStack(spacing: LayoutConstants.spaceXS) {
-            TributeRewardIcon(reward: reward, size: 56)
-                .shadow(color: glowColor.opacity(0.75), radius: 14)
+            TributeRewardIcon(reward: reward, size: 64)
+                .background {
+                    TributeRays(count: 12)
+                        .fill(glowColor.opacity(0.35))
+                        .frame(width: 150, height: 150)
+                        .mask(RadialGradient(colors: [.black, .clear], center: .center, startRadius: 10, endRadius: 75))
+                        .rotationEffect(.degrees(risen ? 90 : 0))
+                        .animation(.linear(duration: 8), value: risen)
+                        .opacity(risen ? 1 : 0)
+                        .allowsHitTesting(false)
+                }
+                .shadow(color: glowColor.opacity(0.9), radius: 18)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 2)
-            Text("+\(reward?.label ?? "Reward")".uppercased())
+            Text("+\(reward?.label ?? "Reward")")
                 .font(DarkFantasyTheme.section)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -275,8 +320,9 @@ struct TributeChestStage: View {
                 .shadow(color: DarkFantasyTheme.stamina.opacity(0.55), radius: 10)
         }
         .opacity(risen ? 1 : 0)
-        .offset(y: risen ? 0 : 40)
-        .animation(MotionConstants.springBouncy, value: risen)
+        .offset(y: risen ? 0 : 110)
+        .blur(radius: risen ? 0 : 6)
+        .animation(.spring(response: 0.55, dampingFraction: 0.62), value: risen)
         .accessibilityElement(children: .combine)
         .accessibilityHidden(!risen)
     }
@@ -293,23 +339,15 @@ struct TributeChestStage: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .padding(.leading, LayoutConstants.spaceSM)
-            .padding(.trailing, LayoutConstants.spaceMS)
-            .frame(height: 40)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                    .fill(DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                    .stroke(glowColor.opacity(0.6), lineWidth: 1.5)
-            )
+            .padding(.leading, LayoutConstants.spaceMD)
+            .padding(.trailing, LayoutConstants.spaceLG)
+            .frame(height: 52)
+            .forgedWell(tint: glowColor)
             .shadow(color: glowColor.opacity(0.2), radius: 8)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 6, y: 3)
 
-            Text("TAP THE CHEST")
+            Text("Tap the Chest")
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
         }
         .opacity(isOpen ? 0 : 1)
@@ -519,4 +557,155 @@ struct TributeTrail: Shape {
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
         return path
     }
+}
+
+// MARK: - Chest opening FX
+
+/// The opening beat, drawn in one Canvas over the chest: a white-gold flash
+/// out of the chest's mouth, a shock ring, a fountain of coins (gems on a
+/// bonus day) that arc up and rain back past the chest, and sparks. About two
+/// seconds, then the clock stops. Art, 2026-12-21: "прям вау эффект".
+struct TributeOpenFX: View {
+    let side: CGFloat
+    let isBonus: Bool
+    let start: Date
+
+    static let duration: Double = 2.2
+
+    private struct Piece {
+        let vx: Double, vy: Double, spin: Double, size: Double, delay: Double, tint: Double
+    }
+
+    private let coins: [Piece]
+    private let sparks: [Piece]
+
+    init(side: CGFloat, isBonus: Bool, start: Date) {
+        self.side = side
+        self.isBonus = isBonus
+        self.start = start
+        var rng = SeededRandom(seed: UInt64(start.timeIntervalSince1970 * 1000))
+        coins = (0..<38).map { i in
+            let angle = (-90 + rng.next(in: -38...38)) * .pi / 180
+            let speed = rng.next(in: 420...720)
+            return Piece(vx: cos(angle) * speed, vy: sin(angle) * speed,
+                         spin: rng.next(in: -9...9), size: rng.next(in: 18...30),
+                         delay: Double(i) * 0.018 + rng.next(in: 0...0.05), tint: rng.next(in: 0...1))
+        }
+        sparks = (0..<60).map { _ in
+            let angle = rng.next(in: 0...(2 * .pi))
+            let speed = rng.next(in: 160...520)
+            return Piece(vx: cos(angle) * speed, vy: sin(angle) * speed - 140,
+                         spin: 0, size: rng.next(in: 2...4.5),
+                         delay: rng.next(in: 0...0.12), tint: rng.next(in: 0...1))
+        }
+    }
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let t = timeline.date.timeIntervalSince(start)
+            Canvas { context, size in
+                draw(t: t, in: &context, size: size)
+            } symbols: {
+                Image(isBonus ? "icon-gems" : "icon-gold")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 30, height: 30)
+                    .tag(0)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var core: Color { isBonus ? DarkFantasyTheme.purple : DarkFantasyTheme.goldBright }
+
+    private func draw(t: Double, in context: inout GraphicsContext, size: CGSize) {
+        guard t >= 0, t < Self.duration else { return }
+        let mouth = CGPoint(x: size.width / 2, y: size.height / 2 - side * 0.14)
+
+        // Flash: a hot core that swells and burns out.
+        if t < 0.45 {
+            let k = t / 0.45
+            let r = side * (0.25 + 0.95 * k)
+            var flash = context
+            flash.blendMode = .plusLighter
+            flash.opacity = (1 - k) * (1 - k)
+            flash.fill(
+                Path(ellipseIn: CGRect(x: mouth.x - r * 1.3, y: mouth.y - r, width: r * 2.6, height: r * 2)),
+                with: .radialGradient(
+                    Gradient(colors: [DarkFantasyTheme.forgedGlowCore, core, core.opacity(0)]),
+                    center: mouth, startRadius: 0, endRadius: r * 1.2
+                )
+            )
+        }
+
+        // Shock ring.
+        if t < 0.6 {
+            let k = t / 0.6
+            let r = side * (0.2 + 1.1 * (1 - pow(1 - k, 3)))
+            var ring = context
+            ring.blendMode = .plusLighter
+            ring.opacity = 1 - k
+            ring.stroke(
+                Path(ellipseIn: CGRect(x: mouth.x - r, y: mouth.y - r * 0.42, width: r * 2, height: r * 0.84)),
+                with: .color(core),
+                lineWidth: 6 * (1 - k) + 1
+            )
+        }
+
+        let gravity = 1350.0
+
+        // Sparks — additive, short-lived.
+        var sparkLayer = context
+        sparkLayer.blendMode = .plusLighter
+        for s in sparks {
+            let lt = t - s.delay
+            guard lt > 0, lt < 0.9 else { continue }
+            let x = mouth.x + s.vx * lt
+            let y = mouth.y + s.vy * lt + 0.5 * 600 * lt * lt
+            sparkLayer.opacity = 1 - lt / 0.9
+            let r = s.size
+            sparkLayer.fill(
+                Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                with: .color(s.tint > 0.5 ? DarkFantasyTheme.forgedGlowCore : core)
+            )
+        }
+
+        // Coins — a fountain that arcs up and rains back down.
+        guard let coin = context.resolveSymbol(id: 0) else { return }
+        for c in coins {
+            let lt = t - c.delay
+            guard lt > 0 else { continue }
+            let x = mouth.x + c.vx * lt
+            let y = mouth.y + c.vy * lt + 0.5 * gravity * lt * lt
+            guard y < size.height + 40 else { continue }
+            var layer = context
+            layer.opacity = min(1, lt / 0.08) * max(0, 1 - max(0, lt - 1.5) / 0.5)
+            layer.translateBy(x: x, y: y)
+            layer.rotate(by: .radians(c.spin * lt))
+            // A coin turning on its edge: squash one axis by the spin.
+            let flip = 0.35 + 0.65 * abs(cos(c.spin * lt * 1.7))
+            layer.scaleBy(x: c.size / 30 * flip, y: c.size / 30)
+            layer.draw(coin, at: .zero)
+        }
+    }
+}
+
+/// Small deterministic generator so a replayed burst looks the same.
+private struct SeededRandom {
+    var state: UInt64
+    init(seed: UInt64) { state = seed &+ 0x9E3779B97F4A7C15 }
+    mutating func next() -> Double {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        return Double(state >> 11) / Double(1 << 53)
+    }
+    mutating func next(in range: ClosedRange<Double>) -> Double {
+        range.lowerBound + (range.upperBound - range.lowerBound) * next()
+    }
+}
+
+/// The chest's kick when it bursts open: a hard shake, a hop, a thud.
+struct TributeChestKick {
+    var angle: Double = 0
+    var lift: CGFloat = 0
 }

@@ -154,7 +154,7 @@ struct InteractiveRoundLogCard: View {
 
             Spacer(minLength: 0)
 
-            Text("TAP TO SKIP")
+            Text("Tap to Skip")
                 .font(DarkFantasyTheme.badge)
                 .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.7))
@@ -237,7 +237,7 @@ private struct RoundVerdictHeader: View {
         VStack(spacing: LayoutConstants.space2XS) {
             Text(verdict.bannerText)
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(4)
+                .tracking(0.5)
                 .foregroundStyle(textColor)
 
             Text(verdict.subtitle)
@@ -301,7 +301,7 @@ private struct ClashStripRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: LayoutConstants.spaceSM) {
             side(
-                label: "YOU",
+                label: "You",
                 atkZone: exchange.playerAttackZone,
                 defZone: exchange.playerDefendZone,
                 youHit: exchange.verdict == .outplayed || exchange.verdict == .struck,
@@ -314,7 +314,7 @@ private struct ClashStripRow: View {
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
 
             side(
-                label: "OPP",
+                label: "Opp",
                 atkZone: exchange.opponentAttackZone,
                 defZone: exchange.opponentDefendZone,
                 youHit: !(exchange.verdict == .outplayed || exchange.verdict == .struck),
@@ -362,9 +362,9 @@ private struct ZoneChip: View {
             Text(kind == .attack ? "HIT" : "GUARD")
                 .font(DarkFantasyTheme.badge)
                 .tracking(1)
-            Text(zone.rawValue.uppercased())
+            Text(zone.rawValue)
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1.2)
+                .tracking(0.5)
         }
         .foregroundStyle(foregroundColor)
         .padding(.horizontal, LayoutConstants.spaceXS)

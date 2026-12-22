@@ -98,7 +98,7 @@ struct GuestGateCTA: View {
             } label: {
                 Text(ctaLabel)
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1.2)
+                    .tracking(0.5)
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
             }
@@ -150,7 +150,7 @@ struct GuestGateCTA: View {
             } label: {
                 Text(ctaLabel)
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(0.8)
+                    .tracking(0.5)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -183,6 +183,10 @@ struct GuestGateCTA: View {
 
     // MARK: - Strip Variant
 
+    /// The hero gate's nudge (Art, 2026-12-21: "незаметная и шаблонная"):
+    /// a forged well with the key medal biting into its left edge, the ask in
+    /// Pirata with one honest line under it, and a small gold plate to tap.
+    /// Still smaller than ENTER, so ENTER stays the main action.
     private var stripBody: some View {
         Button {
             HapticManager.medium()
@@ -190,34 +194,40 @@ struct GuestGateCTA: View {
             onSignUp()
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Image("icon-padlock")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                Text(title)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Color.clear.frame(width: 44, height: 1)   // room for the medal (a bare Color.clear grew the strip to fill the screen)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(hasProgress ? "Save Your Progress" : "Playing as Guest")
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    Text(hasProgress ? "Guest heroes can be lost for good" : "Sign up to keep your heroes")
+                        .font(DarkFantasyTheme.caption)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
                 Spacer(minLength: LayoutConstants.spaceXS)
-                Text(hasProgress ? "SAVE" : "SIGN UP")
+                Text(hasProgress ? "Save" : "Sign Up")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                Image(systemName: "chevron.right")
-                    .font(DarkFantasyTheme.badge)
-                    .foregroundStyle(DarkFantasyTheme.gold)
+                    .tracking(0.5)
+                    .foregroundStyle(DarkFantasyTheme.textOnGold)
+                    .lineLimit(1)
+                    .padding(.horizontal, LayoutConstants.spaceMD)
+                    .frame(minWidth: 84, minHeight: 38)
+                    .background(ForgedPlate(family: .gold))
             }
-            .padding(.horizontal, LayoutConstants.spaceMD)
+            .padding(.leading, LayoutConstants.spaceSM)
+            .padding(.trailing, LayoutConstants.spaceSM)
+            .padding(.vertical, LayoutConstants.spaceSM)
             .frame(minHeight: LayoutConstants.touchMin)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .fill(DarkFantasyTheme.bgElevated.opacity(0.9))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
-            )
+            .fixedSize(horizontal: false, vertical: true)
+            .forgedWell(tint: DarkFantasyTheme.gold)
+            .overlay(alignment: .leading) {
+                GuestKeyMedal()
+                    .frame(width: 62, height: 62)
+                    .offset(x: -10)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -270,5 +280,26 @@ struct GuestGateCTA: View {
             onDismiss: {}
         )
         .padding(LayoutConstants.spaceMD)
+    }
+}
+
+/// The key medal on the guest nudge, breathing a slow gold glint so the
+/// strip catches the eye without shouting over ENTER.
+private struct GuestKeyMedal: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var lit = false
+
+    var body: some View {
+        Image("dialog-medal-key")
+            .resizable()
+            .scaledToFit()
+            .shadow(color: DarkFantasyTheme.gold.opacity(lit ? 0.55 : 0.15), radius: lit ? 10 : 4)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4, y: 3)
+            .rotationEffect(.degrees(lit ? 4 : -4))
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { lit = true }
+            }
+            .accessibilityHidden(true)
     }
 }

@@ -38,7 +38,7 @@ struct StarterBundleCard: View {
                     VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                         Text(package.title ?? "Starter Bundle")
                             .font(DarkFantasyTheme.section)
-                            .textCase(.uppercase)
+                            .textCase(nil) // Pirata One: title case, never capitals (2026-12-21)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .accessibilityAddTraits(.isHeader)
                         Text("A head start for new adventurers.")
@@ -109,7 +109,7 @@ struct BundleOfferCard: View {
                     if let title = package.title {
                         Text(title)
                             .font(DarkFantasyTheme.cardTitle)
-                            .textCase(.uppercase)
+                            .textCase(nil) // Pirata One: title case, never capitals (2026-12-21)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .lineLimit(1)
                             .minimumScaleFactor(0.9) // 18pt → never below the 16pt floor
@@ -252,12 +252,12 @@ private struct GemAmountLabel: View {
             : AnyLayout(VStackLayout(spacing: 0))
         return layout {
             Text(amount.formatted())
-                .font(DarkFantasyTheme.title)
+                .font(DarkFantasyTheme.numeralHuge)
                 .foregroundStyle(accent)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Text("GEMS")
+            Text("Gems")
                 .font(DarkFantasyTheme.body)
                 .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -291,7 +291,7 @@ struct MonthlyGemCardOffer: View {
                     .frame(width: LayoutConstants.icon2XL, height: LayoutConstants.icon2XL)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("MONTHLY GEM CARD")
+                    Text("Monthly Gem Card")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.cyan)
                         .accessibilityAddTraits(.isHeader)
@@ -376,7 +376,7 @@ struct PremiumUnlockCard: View {
                     .foregroundStyle(DarkFantasyTheme.premiumPink)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("PREMIUM PASS")
+                    Text("Premium Pass")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.premiumPink)
                         .accessibilityAddTraits(.isHeader)
@@ -454,7 +454,7 @@ struct OfferRibbon: View {
     var body: some View {
         Text(kind.text)
             .font(DarkFantasyTheme.buttonLabelCompact)
-            .tracking(1.5)
+            .tracking(0.5)
             .foregroundStyle(kind.textColor)
             .padding(.horizontal, LayoutConstants.spaceMS)
             .padding(.vertical, LayoutConstants.space2XS)

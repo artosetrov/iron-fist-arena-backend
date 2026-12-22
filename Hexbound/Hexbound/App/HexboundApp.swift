@@ -65,6 +65,15 @@ struct HexboundApp: App {
 
             // Ceremonies — one at a time, governed by AppState's modal queue
             .overlay { if appState.showLevelUpModal { LevelUpModalView().environment(appState) } }
+            // A locked building's or dungeon's card.
+            .overlay {
+                if let place = appState.lockedPlace {
+                    LockedPlaceModal(place: place, playerLevel: appState.currentCharacter?.level ?? 1) {
+                        appState.lockedPlace = nil
+                    }
+                }
+            }
+            .animation(.easeOut(duration: MotionConstants.fast), value: appState.lockedPlace)
             .overlay {
                 // BUG-53: Daily Login lives at root level so its lifetime is
                 // decoupled from HubView's NavigationStack. Pop-backs from
@@ -222,24 +231,25 @@ struct HexboundApp: App {
             // The game's own question before the system permission alert.
             // A plain alert for now: the wording and the two-step flow are
             // what matters, the painted version can replace it.
-            .alert(
-                "Want a heads-up?",
+            .forgedDialog(
+                "Want a Heads-Up?",
                 isPresented: Binding(
                     get: { pushService.isSoftPromptPresented },
                     set: { shown in if !shown { pushService.declineSoftPrompt() } }
-                )
-            ) {
-                Button("Notify me") {
-                    AnalyticsService.shared.track(.pushPrompt, ["stage": "accepted"])
-                    Task { await pushService.acceptSoftPrompt() }
-                }
-                Button("Not now", role: .cancel) {
-                    AnalyticsService.shared.track(.pushPrompt, ["stage": "declined"])
-                    pushService.declineSoftPrompt()
-                }
-            } message: {
-                Text("We'll tell you when your stamina is full and your mine cart is ready.")
-            }
+                ),
+                medal: .scroll,
+                message: "We'll tell you when your stamina is full and your mine cart is ready.",
+                actions: [
+                    ForgedDialogAction(title: "Notify Me") {
+                        AnalyticsService.shared.track(.pushPrompt, ["stage": "accepted"])
+                        Task { await pushService.acceptSoftPrompt() }
+                    },
+                    .cancel("Not Now") {
+                        AnalyticsService.shared.track(.pushPrompt, ["stage": "declined"])
+                        pushService.declineSoftPrompt()
+                    },
+                ]
+            )
             .onChange(of: scenePhase) { _, phase in
                 // Don't lose buffered analytics when the app is suspended.
                 if phase == .background || phase == .inactive {
@@ -270,6 +280,14 @@ struct HexboundApp: App {
                           TutorialManager.shared.ftueSealBreakPending else { return }
                     appState.mainPath.append(AppRoute.tutorial)
                 }
+            }
+            // The hero can arrive after the screen flips to .game (a freshly
+            // forged hero lands a beat later): start chapter I then too, or a
+            // new hero never sees the guide (Art, 2026-12-21).
+            .onChange(of: appState.currentCharacter?.id) { _, id in
+                guard id != nil, appState.currentScreen == .game,
+                      let hero = appState.currentCharacter else { return }
+                GuideManager.shared.begin(heroId: hero.id, fights: hero.pvpWins + hero.pvpLosses)
             }
             .onChange(of: appState.currentScreen) { oldScreen, screen in
                 AnalyticsService.shared.track(.screenView, ["screen": .string(AnalyticsService.screenName(screen))])

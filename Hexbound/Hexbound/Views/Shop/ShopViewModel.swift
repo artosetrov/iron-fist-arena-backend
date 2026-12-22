@@ -253,7 +253,7 @@ final class ShopViewModel {
                 appState.showToast(
                     offer.isGemPurchase ? "Not enough gems!" : "Not enough gold!",
                     type: .error,
-                    actionLabel: "GET MORE",
+                    actionLabel: "Get More",
                     action: { [weak appState] in
                         appState?.mainPath.append(AppRoute.currencyPurchase())
                     }
@@ -275,7 +275,7 @@ final class ShopViewModel {
         // offer's own contents, so it opens on the tap instead of after the
         // round trip. A failure takes it back together with the currency.
         let config = ClaimRewardConfig.fromOfferContents(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: offer.title,
             contents: offer.contents
         )
@@ -507,7 +507,7 @@ final class ShopViewModel {
             appState.showToast(
                 item.isGemPurchase ? "Not enough gems!" : "Not enough gold!",
                 type: .error,
-                actionLabel: "GET MORE",
+                actionLabel: "Get More",
                 action: { [weak appState] in
                     appState?.mainPath.append(AppRoute.currencyPurchase())
                 }

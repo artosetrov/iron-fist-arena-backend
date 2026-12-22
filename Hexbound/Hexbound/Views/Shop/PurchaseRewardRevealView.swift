@@ -141,7 +141,7 @@ struct PurchaseRewardRevealView: View {
     // MARK: - Pieces
 
     private func header(artHeight: CGFloat) -> some View {
-        RewardCardTitle(title: "PURCHASE COMPLETE", subtitle: "Added to your account")
+        RewardCardTitle(title: "Purchase Complete", subtitle: "Added to your account")
             .opacity(showTitle ? 1 : 0)
             .offset(y: showTitle ? 0 : LayoutConstants.spaceSM)
             .overlay(alignment: .top) {
@@ -172,7 +172,7 @@ struct PurchaseRewardRevealView: View {
     }
 
     private var continueButton: some View {
-        Button("CONTINUE", action: onDismiss)
+        Button("Continue", action: onDismiss)
             .buttonStyle(.primary)
             .opacity(showButton ? 1 : 0)
             .allowsHitTesting(showButton)

@@ -734,28 +734,42 @@ enum DarkFantasyTheme {
 
     // MARK: - Fonts (AAA Typography Scale)
 
-    // Oswald — titles, hero names, cinematic text, section headers, button labels
-    static let cinematicTitle = Font.custom("Oswald-Regular", size: 40)
+    /// The game's display face (2026-12-21, Art: "Oswald looks like a template —
+    /// get rid of it everywhere"; picked A, Pirata One, OFL). Titles, names,
+    /// results and button captions, in title case — never set it in capitals.
+    /// Pirata's capitals run smaller than Oswald's, so these sizes are ×1.15.
+    /// Numbers that are read as numbers (damage, ratings, stat totals, ladder
+    /// values) stay on Oswald.
+    static let displayFace = "PirataOne-Regular"
+    // Oswald — numerals and tabular figures (see `displayFace` for words)
+    static let cinematicTitle = Font.custom(displayFace, size: 46)
     /// A depth's name on the Descent's gate screen: hand-drawn gothic (Pirata One, OFL), Art's pick 2026-11-15.
     static let depthTitle = Font.custom("PirataOne-Regular", size: 58)
     /// The gate screen's title on its skull crest (2026-12-19, Art's pick "B" + the crest).
     static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
+    /// VICTORY / DEFEAT on the duel's painted banner (2026-12-20).
+    static let duelVerdict = Font.custom("PirataOne-Regular", size: 40)
     /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
     static let ledgerScript = Font.custom("Georgia-Italic", size: 21)
     /// Guided tutorial (2026-12-21): what the guide says, the hint under it, the name on the gold tab.
     static let guideLine = Font.custom("Georgia-Italic", size: 18)
     static let guideHint = Font.custom("Oswald-Regular", size: 16)
     static let guideName = Font.custom("Oswald-Regular", size: 16)
-    static let bossNameHero = Font.custom("Oswald-Regular", size: 52)       // Boss name on the pre-fight intro
-    static let bossBackdropTitle = Font.custom("Oswald-Regular", size: 120) // Faded giant name behind a boss (decorative)
-    static let combatCallout = Font.custom("Oswald-Regular", size: 48)      // DODGE / MISS combat callouts
-    static let combatCalloutLarge = Font.custom("Oswald-Regular", size: 56) // CRIT combat callout
-    static let title = Font.custom("Oswald-Regular", size: 28)
-    static let section = Font.custom("Oswald-Regular", size: 22)
-    static let cardTitle = Font.custom("Oswald-Regular", size: 18)
+    static let bossNameHero = Font.custom(displayFace, size: 60)       // Boss name on the pre-fight intro
+    static let bossBackdropTitle = Font.custom(displayFace, size: 138) // Faded giant name behind a boss (decorative)
+    static let combatCallout = Font.custom(displayFace, size: 55)      // DODGE / MISS combat callouts
+    static let combatCalloutLarge = Font.custom(displayFace, size: 64) // CRIT combat callout
+    static let title = Font.custom(displayFace, size: 32)
+    static let section = Font.custom(displayFace, size: 25)
+    static let cardTitle = Font.custom(displayFace, size: 21)
+    /// Numbers stay in Oswald: Pirata One's blackletter figures read poorly in
+    /// counters. `cardTitle` / `section` / `title` with monospaced digits map here.
+    static let numeral = Font.custom("Oswald-Regular", size: 20)
+    static let numeralLarge = Font.custom("Oswald-Regular", size: 26)
+    static let numeralHuge = Font.custom("Oswald-Regular", size: 34)
     static let arenaRating = Font.custom("Oswald-Regular", size: 36)   // Rating in the arena rank medallion
-    static let buttonLabel = Font.custom("Oswald-Regular", size: 18)
-    static let buttonLabelCompact = Font.custom("Oswald-Regular", size: 16) // Compact/small buttons
+    static let buttonLabel = Font.custom(displayFace, size: 21)
+    static let buttonLabelCompact = Font.custom(displayFace, size: 18) // Compact/small buttons
     // Dice table lettering (ribbons, plaques, damage burst) — Oswald, sized for the
     // 3D table; nothing under the 16 pt floor.
     static let diceRibbon = Font.custom("Oswald-Regular", size: 16)
@@ -771,41 +785,41 @@ enum DarkFantasyTheme {
     static let diceLaneLabel = Font.custom("Oswald-Regular", size: 17)
     static let diceOrderCoin = Font.custom("Oswald-Regular", size: 18)
     // Die sheet (2026-12-18)
-    static let diceSheetTitle = Font.custom("Oswald-Regular", size: 24)
+    static let diceSheetTitle = Font.custom(displayFace, size: 28)
     static let diceSheetAction = Font.custom("Oswald-Regular", size: 22)
     static let diceSheetVerdict = Font.custom("Oswald-Regular", size: 32)
     // Item slots (2026-12-18): what is written on a slot's tabs and tags
     static let itemSlotTab = Font.custom("Oswald-Regular", size: 16)
     // The hero in his frame: the level on the seal, the name on the iron ribbon
     static let heroSealLevel = Font.custom("Oswald-Regular", size: 20)
-    static let heroRibbonName = Font.custom("Oswald-Regular", size: 16)
+    static let heroRibbonName = Font.custom(displayFace, size: 18)
     // The hall of champions (leaderboard, 2026-12-19): rows and the podium
     static let ladderPlaceFont = Font.custom("Oswald-Regular", size: 19)
-    static let ladderNameFont = Font.custom("Oswald-Regular", size: 18)
+    static let ladderNameFont = Font.custom(displayFace, size: 21)
     static let ladderValueFont = Font.custom("Oswald-Regular", size: 21)
-    static let ladderPodiumName = Font.custom("Oswald-Regular", size: 17)
-    static let ladderPodiumNameTop = Font.custom("Oswald-Regular", size: 19)
+    static let ladderPodiumName = Font.custom(displayFace, size: 20)
+    static let ladderPodiumNameTop = Font.custom(displayFace, size: 22)
     static let ladderPodiumValue = Font.custom("Oswald-Regular", size: 19)
     static let ladderPodiumValueTop = Font.custom("Oswald-Regular", size: 22)
     static let ladderSealPlace = Font.custom("Oswald-Regular", size: 17)
     static let ladderYouTag = Font.custom("Oswald-Regular", size: 16)
     // The raven post (a conversation, 2026-12-19)
-    static let scrollThreadName = Font.custom("Oswald-Regular", size: 26)
+    static let scrollThreadName = Font.custom(displayFace, size: 30)
     static let scrollTime = Font.custom("Oswald-Regular", size: 16)
-    static let scrollDuelTitle = Font.custom("Oswald-Regular", size: 20)
+    static let scrollDuelTitle = Font.custom(displayFace, size: 23)
     // The armory (hero STATUS, 2026-12-19)
-    static let statPlateName = Font.custom("Oswald-Regular", size: 19)
+    static let statPlateName = Font.custom(displayFace, size: 22)
     static let statPlateTotal = Font.custom("Oswald-Regular", size: 38)
     static let statPlateEffect = Font.custom("Oswald-Regular", size: 17)
-    static let statArenaTier = Font.custom("Oswald-Regular", size: 20)
+    static let statArenaTier = Font.custom(displayFace, size: 23)
     static let statArenaRating = Font.custom("Oswald-Regular", size: 52)
     static let statPlaqueValue = Font.custom("Oswald-Regular", size: 21)
     static let statLedgerValue = Font.custom("Oswald-Regular", size: 20)
     static let statBonusTag = Font.custom("Oswald-Regular", size: 17)
     // The wardrobe (appearance, 2026-12-19)
-    static let wardrobeLookName = Font.custom("Oswald-Regular", size: 28)
+    static let wardrobeLookName = Font.custom(displayFace, size: 32)
     // Notifications (2026-12-18): a ribbon's line, "+75" beside the wallet, "NEED 320 MORE" under it
-    static let heraldTitle = Font.custom("Oswald-Regular", size: 16)
+    static let heraldTitle = Font.custom(displayFace, size: 18)
     static let heraldTag = Font.custom("Oswald-Regular", size: 18)
 
     // Storybook narration (Dungeon Rush "The Descent" tale lines) — system serif italic

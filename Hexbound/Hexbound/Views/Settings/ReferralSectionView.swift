@@ -51,6 +51,7 @@ struct ReferralSectionView: View {
     @State private var friendCode: String = ""
     @State private var isApplying: Bool = false
     @State private var applyResult: ApplyResult?
+    @FocusState private var friendCodeFocused: Bool
 
     enum ApplyResult {
         case success(bonusGold: Int)
@@ -62,9 +63,19 @@ struct ReferralSectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             // Section header
-            Text("Invite Friends")
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(DarkFantasyTheme.gold)
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Image(decorative: "icon-guild")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 26, height: 26)
+                Text("Invite Friends")
+                    .font(DarkFantasyTheme.gateTitle)
+                    .foregroundStyle(DarkFantasyTheme.gateTitleGold)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            ForgedDivider(showsBoss: false, railHeight: 6)
 
             // My referral code + share
             if let code = referralCode {
@@ -133,17 +144,10 @@ struct ReferralSectionView: View {
                 Text(code)
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .tracking(3)
+                    .tracking(0.5)
                     .padding(.horizontal, LayoutConstants.spaceMD)
-                    .padding(.vertical, LayoutConstants.spaceSM)
-                    .background(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                            .fill(DarkFantasyTheme.bgTertiary)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                    .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
-                            )
-                    )
+                    .forgedInput(focused: false)
+                    .fixedSize()
 
                 Spacer()
 
@@ -155,7 +159,7 @@ struct ReferralSectionView: View {
                 } label: {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         Image(systemName: "square.and.arrow.up")
-                        Text("SHARE")
+                        Text("Share")
                     }
                 }
                 .buttonStyle(.compactPrimary)
@@ -182,13 +186,12 @@ struct ReferralSectionView: View {
 
     @ViewBuilder
     private func statPill(label: String, value: String, color: Color) -> some View {
-        VStack(spacing: LayoutConstants.space2XS) {
-            Text(value)
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(color)
+        HStack(spacing: LayoutConstants.spaceXS) {
             Text(label)
-                .font(DarkFantasyTheme.body)
+                .font(DarkFantasyTheme.caption.weight(.semibold))
+                .textCase(.uppercase)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
+            ForgedTag(text: value, ink: color, height: 24)
         }
     }
 
@@ -207,23 +210,21 @@ struct ReferralSectionView: View {
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .padding(.horizontal, LayoutConstants.spaceMD)
-                    .padding(.vertical, LayoutConstants.spaceSM)
-                    .background(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                            .fill(DarkFantasyTheme.bgTertiary)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                    .stroke(
-                                        applyResult.isError ? DarkFantasyTheme.danger.opacity(0.6) : DarkFantasyTheme.borderSubtle.opacity(0.3),
-                                        lineWidth: 1
-                                    )
-                            )
-                    )
+                    .forgedInput(focused: friendCodeFocused)
+                    .focused($friendCodeFocused)
+                    .overlay {
+                        if applyResult.isError {
+                            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                                .stroke(DarkFantasyTheme.danger.opacity(0.7), lineWidth: 1.5)
+                                .padding(4)
+                                .allowsHitTesting(false)
+                        }
+                    }
 
                 Button {
                     Task { await applyFriendCode() }
                 } label: {
-                    Text("APPLY")
+                    Text("Apply")
                 }
                 .buttonStyle(.compactPrimary)
                 .disabled(friendCode.count < 4 || isApplying)
@@ -324,7 +325,7 @@ struct ReferralSectionView: View {
 
     private func buildReferralRewardConfig(bonusGold: Int) -> ClaimRewardConfig {
         ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: "Referral bonus",
             goldReward: bonusGold,
             gemsReward: 0,

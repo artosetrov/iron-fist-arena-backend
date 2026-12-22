@@ -127,7 +127,7 @@ struct LevelUpModalView: View {
     /// "LEVEL UP!" slams in (the approved 2.5 → 1 title beat), then the level, then the divider.
     private var cardHeader: some View {
         VStack(spacing: LayoutConstants.spaceXS) {
-            Text("LEVEL UP!")
+            Text("Level Up!")
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
@@ -140,7 +140,7 @@ struct LevelUpModalView: View {
                 .accessibilityAddTraits(.isHeader)
 
             // New level number
-            Text("LEVEL \(newLevel)")
+            Text("Level \(newLevel)")
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .opacity(showLevel ? 1 : 0)
@@ -177,7 +177,7 @@ struct LevelUpModalView: View {
             HapticManager.medium()
             appState.dismissLevelUpModal()
         } label: {
-            Text("CONTINUE")
+            Text("Continue")
                 .font(DarkFantasyTheme.buttonLabel)
                 .frame(maxWidth: .infinity)
         }
@@ -257,7 +257,7 @@ struct LevelUpModalView: View {
 
     private var unlockSection: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("NEW UNLOCKS")
+            Text("New Unlocks")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .tracking(2)

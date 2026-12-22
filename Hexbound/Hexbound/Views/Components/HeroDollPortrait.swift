@@ -70,9 +70,9 @@ struct HeroDollPortrait<Info: View>: View {
             // (Art, 2026-12-19: "проверь чтобы вся инфа читалась").
             VStack(spacing: LayoutConstants.space2XS) {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(characterClass.displayName.uppercased())
+                    Text(characterClass.displayName)
                         .font(DarkFantasyTheme.heroRibbonName)
-                        .tracking(1.5)
+                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.classColor(for: characterClass))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -158,9 +158,9 @@ struct HeroNameRibbon: View {
 
     var body: some View {
         let w = max(Self.capInset * 2, width)
-        Text(text.uppercased())
+        Text(text)
             .font(DarkFantasyTheme.heroRibbonName)
-            .tracking(1.2)
+            .tracking(0.5)
             .foregroundStyle(DarkFantasyTheme.forgedInkIron)
             .lineLimit(1)
             .minimumScaleFactor(0.6)

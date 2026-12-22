@@ -79,44 +79,310 @@ struct DiceStrikeFXOverlay: View {
     }
 }
 
-/// The guard die as a heater shield: drops onto the portrait, rings on a block,
-/// flies apart when the strike goes through.
+/// The guard die as a painted heater shield (`duel-shield`): it slams down
+/// onto the portrait, rings with sparks and a dent of cracks on a block, and
+/// when the strike goes through it cracks white-hot and bursts into iron and
+/// enamel shards that tumble away under gravity (Art, 2026-12-21: "классный
+/// кастомный щит с анимацией разбивания").
 struct DiceShieldFXView: View {
     let shield: DiceBattleViewModel.StrikeShield
     let width: CGFloat
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var landed = false
+    @State private var clangAt: Date?
+    @State private var breakAt: Date?
+
+    private var height: CGFloat { width * DiceShieldShatter.aspect }
 
     var body: some View {
-        let broken = shield.stage == .broken
-        let visible = landed && shield.stage != .broken && shield.stage != .gone
-        DiceForgedPlate(shape: DiceShieldShape(), top: DarkFantasyTheme.diceGuardTop,
-                        bottom: DiceFXColors.shieldDeep, edge: 3,
-                        glow: DarkFantasyTheme.zoneChest.opacity(0.7))
+        ZStack {
+            // Whole shield — until it breaks.
+            if breakAt == nil {
+                DiceShieldFace(emblem: shield.emblem, width: width)
+                    .overlay {
+                        if let clangAt {
+                            DiceShieldClang(start: clangAt, width: width)
+                        }
+                    }
+                    .rotationEffect(.degrees(landed ? 0 : -8))
+                    .offset(y: landed ? 0 : -width * 0.55)
+                    .opacity(landed && shield.stage != .gone ? 1 : 0)
+                    .keyframeAnimator(initialValue: DiceShieldKick(), trigger: clangAt) { content, k in
+                        content
+                            .rotationEffect(.degrees(k.angle))
+                            .offset(x: k.x, y: k.y)
+                    } keyframes: { _ in
+                        KeyframeTrack(\.angle) {
+                            CubicKeyframe(-7, duration: 0.06)
+                            CubicKeyframe(5, duration: 0.09)
+                            CubicKeyframe(-2, duration: 0.09)
+                            SpringKeyframe(0, duration: 0.3, spring: .bouncy)
+                        }
+                        KeyframeTrack(\.y) {
+                            CubicKeyframe(7, duration: 0.05)
+                            SpringKeyframe(0, duration: 0.35, spring: .bouncy)
+                        }
+                        KeyframeTrack(\.x) {
+                            CubicKeyframe(-3, duration: 0.05)
+                            CubicKeyframe(3, duration: 0.07)
+                            SpringKeyframe(0, duration: 0.3, spring: .snappy)
+                        }
+                    }
+                    .animation(.spring(response: 0.2, dampingFraction: 0.6), value: landed)
+                    .animation(.easeOut(duration: 0.3), value: shield.stage)
+            } else if let breakAt {
+                DiceShieldShatter(emblem: shield.emblem, width: width, start: breakAt, calm: reduceMotion)
+                    .frame(width: width * 3.4, height: height * 3.2)
+            }
+        }
+        .frame(width: width, height: height)
+        .onAppear {
+            landed = true
+            HapticManager.light()
+        }
+        .onChange(of: shield.stage) { _, stage in
+            switch stage {
+            case .clang: clangAt = Date()
+            case .broken: breakAt = Date()
+            default: break
+            }
+        }
+    }
+}
+
+/// The painted shield with the guard die's class emblem set on its field.
+private struct DiceShieldFace: View {
+    let emblem: String
+    let width: CGFloat
+
+    var body: some View {
+        Image("duel-shield")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: width, height: width * DiceShieldShatter.aspect)
             .overlay {
-                Image(shield.emblem)
+                Image(emblem)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: width * 0.56)
-                    .offset(y: -width * 0.07)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 1)
+                    .frame(width: width * 0.66)
+                    .offset(y: -width * 0.04)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 1.5, y: 1.5)
             }
-            .frame(width: width, height: width * 1.12)
-            .rotationEffect(.degrees(broken ? 12 : 0))
-            .offset(y: landed ? (broken ? 16 : 0) : -18)
-            .opacity(visible ? 0.96 : 0)
-            .keyframeAnimator(initialValue: 0.0, trigger: shield.stage == .clang) { content, angle in
-                content.rotationEffect(.degrees(angle))
-            } keyframes: { _ in
-                KeyframeTrack {
-                    CubicKeyframe(-6, duration: 0.08)
-                    CubicKeyframe(4, duration: 0.11)
-                    CubicKeyframe(0, duration: 0.16)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 6, y: 4)
+    }
+}
+
+private struct DiceShieldKick {
+    var angle: Double = 0
+    var x: CGFloat = 0
+    var y: CGFloat = 0
+}
+
+/// A block: a white flash on the enamel, a ring, sparks off the rim and a
+/// short star of cracks where the blow hit — the cracks stay while it holds.
+private struct DiceShieldClang: View {
+    let start: Date
+    let width: CGFloat
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let t = timeline.date.timeIntervalSince(start)
+            Canvas { context, size in
+                let h = size.height
+                let p = CGPoint(x: size.width * 0.5, y: h * 0.42)
+                let ink = DarkFantasyTheme.bgAbyss
+                // Dent cracks, drawn in over 0.08 s and kept.
+                let grow = min(1, t / 0.08)
+                var cracks = Path()
+                for i in 0..<6 {
+                    let a = Double(i) / 6 * 2 * .pi + 0.4
+                    let len = width * (0.16 + 0.05 * Double(i % 3)) * grow
+                    let mid = CGPoint(x: p.x + cos(a + 0.25) * len * 0.5, y: p.y + sin(a + 0.25) * len * 0.5)
+                    cracks.move(to: p)
+                    cracks.addLine(to: mid)
+                    cracks.addLine(to: CGPoint(x: p.x + cos(a) * len, y: p.y + sin(a) * len))
+                }
+                context.stroke(cracks, with: .color(ink.opacity(0.85)), lineWidth: 2)
+                var hot = context
+                hot.blendMode = .plusLighter
+                hot.opacity = max(0, 1 - t / 0.4)
+                hot.stroke(cracks, with: .color(DarkFantasyTheme.forgedGlowCore), lineWidth: 1)
+
+                guard t < 0.55 else { return }
+                var glow = context
+                glow.blendMode = .plusLighter
+                // Flash on the face.
+                let k = t / 0.55
+                glow.opacity = pow(1 - k, 2)
+                let r = width * (0.25 + 0.5 * k)
+                glow.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
+                          with: .radialGradient(Gradient(colors: [DarkFantasyTheme.forgedGlowCore, DarkFantasyTheme.info.opacity(0.6), .clear]),
+                                                center: p, startRadius: 0, endRadius: r))
+                // Ring.
+                let rr = width * (0.2 + 0.75 * (1 - pow(1 - k, 3)))
+                glow.stroke(Path(ellipseIn: CGRect(x: p.x - rr, y: p.y - rr, width: rr * 2, height: rr * 2)),
+                            with: .color(DarkFantasyTheme.info), lineWidth: 4 * (1 - k) + 0.5)
+                // Sparks: short hot streaks flung off the face.
+                for i in 0..<18 {
+                    let a = Double(i) / 18 * 2 * .pi + Double(i % 4) * 0.21
+                    let speed = width * (1.6 + 0.9 * Double((i * 7) % 5) / 4)
+                    let d = speed * t
+                    let fall = 260 * t * t
+                    let head = CGPoint(x: p.x + cos(a) * d, y: p.y + sin(a) * d + fall)
+                    let tail = CGPoint(x: p.x + cos(a) * d * 0.7, y: p.y + sin(a) * d * 0.7 + fall * 0.5)
+                    var streak = Path()
+                    streak.move(to: tail)
+                    streak.addLine(to: head)
+                    glow.stroke(streak, with: .color(i % 3 == 0 ? DarkFantasyTheme.forgedGlowCore : DarkFantasyTheme.goldBright),
+                                style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 }
             }
-            .animation(.spring(response: 0.22, dampingFraction: 0.55), value: landed)
-            .animation(.easeOut(duration: broken ? 0.3 : 0.35), value: shield.stage)
-            .onAppear { landed = true }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// The shield breaking: cracks flare white-hot along the cuts, then the shards
+/// — cut radially and in rings around the point of impact — fly outward,
+/// spin and fall, with a flash and a spray of sparks. ~1 s.
+struct DiceShieldShatter: View {
+    static let aspect: CGFloat = 1.14
+    static let duration: Double = 1.1
+
+    let emblem: String
+    let width: CGFloat
+    let start: Date
+    var calm: Bool = false
+
+    private struct Shard {
+        let poly: [CGPoint]      // unit coords in the shield rect (0…1)
+        let centroid: CGPoint
+        let vx: Double, vy: Double, spin: Double
+    }
+
+    private let shards: [Shard]
+
+    init(emblem: String, width: CGFloat, start: Date, calm: Bool = false) {
+        self.emblem = emblem
+        self.width = width
+        self.start = start
+        self.calm = calm
+        let impact = CGPoint(x: 0.5, y: 0.42)
+        let spokes = 9
+        var angles: [Double] = []
+        for i in 0..<spokes {
+            let jitter = (Double((i * 37) % 11) / 11 - 0.5) * 0.45
+            angles.append((Double(i) + jitter) / Double(spokes) * 2 * .pi)
+        }
+        let rings: [Double] = [0, 0.17, 0.36, 1.2]
+        var out: [Shard] = []
+        for i in 0..<spokes {
+            let a0 = angles[i], a1 = i + 1 < spokes ? angles[i + 1] : angles[0] + 2 * .pi
+            for r in 0..<(rings.count - 1) {
+                let wobble = { (k: Int) -> Double in 1 + (Double((i * 13 + k * 7) % 9) / 9 - 0.5) * 0.25 }
+                let rIn = rings[r] * wobble(r), rOut = rings[r + 1] * wobble(r + 1)
+                func pt(_ a: Double, _ rad: Double) -> CGPoint {
+                    CGPoint(x: impact.x + cos(a) * rad, y: impact.y + sin(a) * rad * Double(Self.aspect) * 0.86)
+                }
+                var poly: [CGPoint] = []
+                if rIn == 0 { poly.append(impact) } else {
+                    poly.append(pt(a0, rIn)); poly.append(pt((a0 + a1) / 2, rIn * 1.03)); poly.append(pt(a1, rIn))
+                }
+                poly.append(pt(a1, rOut)); poly.append(pt((a0 + a1) / 2, rOut * 0.97)); poly.append(pt(a0, rOut))
+                let cx = poly.map(\.x).reduce(0, +) / Double(poly.count)
+                let cy = poly.map(\.y).reduce(0, +) / Double(poly.count)
+                let dir = atan2(cy - impact.y, cx - impact.x)
+                let seed = Double((i * 31 + r * 17) % 23) / 23
+                let speed = (r == 0 ? 2.2 : r == 1 ? 1.7 : 1.25) * (0.8 + 0.4 * seed)
+                out.append(Shard(poly: poly, centroid: CGPoint(x: cx, y: cy),
+                                 vx: cos(dir) * speed, vy: sin(dir) * speed - 0.9 - 0.5 * seed,
+                                 spin: (seed - 0.5) * 14))
+            }
+        }
+        shards = out
+    }
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let t = timeline.date.timeIntervalSince(start)
+            Canvas { context, size in
+                draw(t: t, in: &context, size: size)
+            } symbols: {
+                DiceShieldFace(emblem: emblem, width: width)
+                    .tag(0)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func draw(t: Double, in context: inout GraphicsContext, size: CGSize) {
+        guard t < Self.duration, let face = context.resolveSymbol(id: 0) else { return }
+        let w = width, h = width * Self.aspect
+        let origin = CGPoint(x: (size.width - w) / 2, y: (size.height - h) / 2)
+        func world(_ u: CGPoint) -> CGPoint { CGPoint(x: origin.x + u.x * w, y: origin.y + u.y * h) }
+        let impact = world(CGPoint(x: 0.5, y: 0.42))
+
+        let crackPhase = 0.07          // cracks flare before it bursts
+        let ft = max(0, t - crackPhase)
+        let gravity = 3.2              // in shield widths / s²
+        let fade = max(0, min(1, (Self.duration - t) / 0.35))
+
+        for shard in shards {
+            let poly = shard.poly.map(world)
+            var path = Path()
+            path.addLines(poly)
+            path.closeSubpath()
+            let c = world(shard.centroid)
+            let dx = calm ? 0 : shard.vx * w * ft
+            let dy = calm ? ft * w * 0.6 : (shard.vy * ft + 0.5 * gravity * ft * ft) * w
+            let angle = calm ? 0 : shard.spin * ft
+
+            var layer = context
+            layer.opacity = calm ? fade * (1 - ft) : fade
+            layer.translateBy(x: c.x + dx, y: c.y + dy)
+            layer.rotate(by: .radians(angle))
+            layer.translateBy(x: -c.x, y: -c.y)
+            var clipped = layer
+            clipped.clip(to: path)
+            clipped.draw(face, at: CGPoint(x: origin.x + w / 2, y: origin.y + h / 2))
+            // Cut edges: ink, and a hot rim that cools as it flies.
+            layer.stroke(path, with: .color(DarkFantasyTheme.bgAbyss.opacity(0.9)), lineWidth: 1.5)
+            var hot = layer
+            hot.blendMode = .plusLighter
+            hot.opacity = max(0, 1 - t / 0.45) * fade
+            hot.stroke(path, with: .color(DarkFantasyTheme.forgedGlowCore), lineWidth: 1.2)
+        }
+
+        var glow = context
+        glow.blendMode = .plusLighter
+        // Flash out of the break.
+        if t < 0.35 {
+            let k = t / 0.35
+            let r = w * (0.3 + 1.1 * k)
+            glow.opacity = pow(1 - k, 2)
+            glow.fill(Path(ellipseIn: CGRect(x: impact.x - r, y: impact.y - r, width: r * 2, height: r * 2)),
+                      with: .radialGradient(Gradient(colors: [DarkFantasyTheme.forgedGlowCore, DarkFantasyTheme.danger.opacity(0.7), .clear]),
+                                            center: impact, startRadius: 0, endRadius: r))
+        }
+        // Sparks.
+        if !calm, t < 0.8 {
+            glow.opacity = max(0, 1 - t / 0.8)
+            for i in 0..<28 {
+                let a = Double(i) / 28 * 2 * .pi + Double((i * 5) % 7) * 0.13
+                let speed = w * (2.2 + 1.6 * Double((i * 11) % 7) / 6)
+                let d = speed * t
+                let fall = w * 2.2 * t * t
+                let head = CGPoint(x: impact.x + cos(a) * d, y: impact.y + sin(a) * d + fall)
+                let tail = CGPoint(x: impact.x + cos(a) * d * 0.75, y: impact.y + sin(a) * d * 0.75 + fall * 0.6)
+                var streak = Path()
+                streak.move(to: tail)
+                streak.addLine(to: head)
+                glow.stroke(streak, with: .color(i % 3 == 0 ? DarkFantasyTheme.forgedGlowCore : DarkFantasyTheme.goldBright),
+                            style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+            }
+        }
     }
 }
 
@@ -154,7 +420,7 @@ struct DiceThrowCue: View {
                 }
                 .offset(y: -1 + 6 * sin(2 * .pi * t / (Self.period * 2)))
             }
-            DiceForgedRibbon(text: "FLICK", textColor: DarkFantasyTheme.goldBright)
+            DiceForgedRibbon(text: "Flick", textColor: DarkFantasyTheme.goldBright)
         }
         .frame(height: Self.height, alignment: .bottom)
         .accessibilityHidden(true)

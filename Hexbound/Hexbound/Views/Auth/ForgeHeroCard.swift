@@ -46,8 +46,8 @@ struct ForgeHeroCard: View {
     private var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
 
     private var line: String {
-        if let heroClass { return "\(origin.displayName) \(heroClass.displayName)".uppercased() }
-        return "\(gender.displayName) \(origin.displayName)".uppercased()
+        if let heroClass { return "\(origin.displayName) \(heroClass.displayName)" }
+        return "\(gender.displayName) \(origin.displayName)"
     }
 
     var body: some View {
@@ -153,8 +153,8 @@ struct ForgeHeroCard: View {
                     .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
             }
             .frame(width: w, height: h, alignment: .topLeading)
-            .shadow(color: accent.opacity(0.55), radius: 22)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 12, y: 8)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 14, y: 8)
+            .cardShade()
             .animation(MotionConstants.smooth, value: heroClass)
         }
         .accessibilityElement(children: .ignore)
@@ -199,8 +199,7 @@ struct ForgeHeroCard: View {
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
                     Text(line)
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .tracking(1.5)
+                        .font(DarkFantasyTheme.buttonLabelCompact)
                         .foregroundStyle(heroClass == nil ? DarkFantasyTheme.textSecondary : accent)
                         .lineLimit(1)
                         // The name step shrinks the card: "HUMAN WARRIOR" ran to
@@ -218,17 +217,18 @@ struct ForgeHeroCard: View {
     /// One line on the kit's smoke plate (2026-12-19, Art: "the text runs out
     /// of the frames" — two lines in a 46 pt small panel put the label on its rim).
     private func tile(_ tile: ForgeCardTile) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(tile.value)
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(tile.color)
-                .monospacedDigit()
-            Text(tile.label)
-                .font(DarkFantasyTheme.uiLabel.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-        }
+        // One Text, so number and label shrink together: as two they each
+        // truncated to "… I…" on the origin step (Art, 2026-12-21).
+        (Text(tile.value)
+            .font(DarkFantasyTheme.numeral)
+            .foregroundColor(tile.color)
+         + Text(" " + tile.label)
+            .font(DarkFantasyTheme.uiLabel.weight(.semibold))
+            .foregroundColor(DarkFantasyTheme.textSecondary))
+        .monospacedDigit()
         .lineLimit(1)
-        .minimumScaleFactor(0.5)
+        .minimumScaleFactor(0.45)
+        .allowsTightening(true)
         // 14 pt of side padding left "+3 S…" on the small name-step card.
         .padding(.horizontal, LayoutConstants.spaceSM)
         .frame(maxWidth: .infinity)

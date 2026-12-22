@@ -236,7 +236,7 @@ struct MineClaimRewardView: View {
                 }
                 .accessibilityHidden(true)
             Text("+\(value)")
-                .font(DarkFantasyTheme.title)
+                .font(DarkFantasyTheme.numeralHuge)
                 .foregroundStyle(color)
                 .monospacedDigit()
                 .contentTransition(role == nil ? .opacity : .numericText(value: Double(value)))

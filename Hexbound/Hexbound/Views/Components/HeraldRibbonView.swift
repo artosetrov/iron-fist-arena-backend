@@ -182,8 +182,8 @@ struct HeraldRibbonView: View {
     private var titleLine: some View {
         Text(toast.title)
             .font(DarkFantasyTheme.heraldTitle)
-            .textCase(.uppercase)
-            .tracking(0.8)
+            .textCase(nil) // Pirata One: title case, never capitals (2026-12-21)
+            .tracking(0.5)
             .foregroundStyle(DarkFantasyTheme.heraldInk)
             .lineLimit(1)
             .minimumScaleFactor(0.8)

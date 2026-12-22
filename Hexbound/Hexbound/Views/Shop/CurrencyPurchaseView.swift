@@ -99,7 +99,7 @@ struct CurrencyPurchaseView: View {
                         Button {
                             restorePurchases()
                         } label: {
-                            Text("RESTORE PURCHASES")
+                            Text("Restore Purchases")
                         }
                         .buttonStyle(.ghost)
                         .padding(.top, LayoutConstants.spaceSM)
@@ -147,7 +147,7 @@ struct CurrencyPurchaseView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("GET CURRENCY")
+                Text("Get Currency")
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

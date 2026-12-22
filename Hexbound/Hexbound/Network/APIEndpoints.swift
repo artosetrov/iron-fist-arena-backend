@@ -46,6 +46,7 @@ enum APIEndpoints {
     static let pvpMatchStart = "/api/pvp/match/start"
     static let pvpStrike = "/api/pvp/strike"
     static let pvpMatchComplete = "/api/pvp/match/complete"
+    static let pvpMatchForfeit = "/api/pvp/match/forfeit"
     // Dice combat (DICE_RUNES_DESIGN.md)
     static let pvpDiceAct = "/api/pvp/dice/act"
     static let pvpDiceResolve = "/api/pvp/dice/resolve"

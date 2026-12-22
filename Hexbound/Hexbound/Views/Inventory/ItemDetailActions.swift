@@ -20,7 +20,7 @@ extension ItemDetailSheet {
             if showSellConfirm {
                 sellConfirmPanel
             } else if viewMode {
-                Button("CLOSE") { onClose() }
+                Button("Close") { onClose() }
                     .buttonStyle(.secondary)
             } else if let onWithdraw {
                 stashActionRow(onWithdraw)
@@ -50,7 +50,7 @@ extension ItemDetailSheet {
                 HapticManager.medium()
                 onWithdraw()
             } label: {
-                Text("TAKE TO BAG")
+                Text("Take to Bag")
             }
             .buttonStyle(.primary)
 
@@ -111,7 +111,7 @@ extension ItemDetailSheet {
                     SFXManager.shared.play(.uiUnequip)
                     onUnequip()
                 } label: {
-                    Text("UNEQUIP")
+                    Text("Unequip")
                 }
                 .buttonStyle(.primary)
                 if isDamaged && repairCost > 0 {
@@ -150,7 +150,7 @@ extension ItemDetailSheet {
                         HapticManager.light()
                         onDeposit()
                     } label: {
-                        Text("SEND TO SHARED CHEST")
+                        Text("Send to Shared Chest")
                     }
                     .buttonStyle(.primary)
                     if (item.sellPrice ?? 0) > 0 {
@@ -174,7 +174,7 @@ extension ItemDetailSheet {
                     SFXManager.shared.play(equipSFX)
                     onEquip()
                 } label: {
-                    Text("EQUIP")
+                    Text("Equip")
                 }
                 .buttonStyle(.primary)
                 .disabled(!canEquipNow)
@@ -197,7 +197,7 @@ extension ItemDetailSheet {
                         HapticManager.light()
                         onDeposit()
                     } label: {
-                        Text("STASH")
+                        Text("Stash")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.secondary)
@@ -215,7 +215,7 @@ extension ItemDetailSheet {
             SFXManager.shared.play(.uiUnequip)
             onUnequip()
         } label: {
-            Text("UNEQUIP")
+            Text("Unequip")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.secondary)
@@ -226,7 +226,7 @@ extension ItemDetailSheet {
             HapticManager.medium()
             showUpgradeConfirm = true
         } label: {
-            Text("UPGRADE")
+            Text("Upgrade")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.secondary)
@@ -239,7 +239,7 @@ extension ItemDetailSheet {
             onRepair()
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("REPAIR ·")
+                Text("Repair ·")
                 CurrencyDisplay(gold: repairCost, size: .compact, currencyType: .gold, animated: false,
                                 textColorOverride: DarkFantasyTheme.textOnGold)
             }
@@ -255,7 +255,7 @@ extension ItemDetailSheet {
             onRepair()
         } label: {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Text("REPAIR")
+                Text("Repair")
                 CurrencyDisplay(gold: repairCost, size: .mini, currencyType: .gold, animated: false)
             }
             .frame(maxWidth: .infinity)
@@ -276,7 +276,7 @@ extension ItemDetailSheet {
             }
         } label: {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Text("SELL")
+                Text("Sell")
                 CurrencyDisplay(gold: price, size: .mini, currencyType: .gold, animated: false)
             }
             .frame(maxWidth: .infinity)
@@ -291,7 +291,7 @@ extension ItemDetailSheet {
         let price = item.sellPrice ?? 0
         return VStack(spacing: LayoutConstants.spaceSM) {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("SELL \(item.displayName.uppercased())?")
+                Text("Sell \(item.displayName)?")
                     .font(DarkFantasyTheme.itemCardLabel)
                     .tracking(1.2)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -307,7 +307,7 @@ extension ItemDetailSheet {
                 Button {
                     showSellConfirm = false
                 } label: {
-                    Text("KEEP IT")
+                    Text("Keep It")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.secondary)
@@ -317,7 +317,7 @@ extension ItemDetailSheet {
                     showSellConfirm = false
                     onSell()
                 } label: {
-                    Text("SELL")
+                    Text("Sell")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.danger)
@@ -335,7 +335,7 @@ extension ItemDetailSheet {
                 onUpgrade(useProtection)
             } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("UPGRADE ·")
+                    Text("Upgrade ·")
                     CurrencyDisplay(gold: upgradeCost, size: .compact, currencyType: .gold, animated: false,
                                     textColorOverride: DarkFantasyTheme.textOnGold)
                 }
@@ -347,7 +347,7 @@ extension ItemDetailSheet {
                 showUpgradeConfirm = false
                 useProtection = false
             } label: {
-                Text("BACK")
+                Text("Back")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)
@@ -359,7 +359,7 @@ extension ItemDetailSheet {
             HStack(spacing: LayoutConstants.spaceSM) {
                 ForgedCogLoader()
                     .tint(DarkFantasyTheme.textOnGold)
-                Text("STRIKING…")
+                Text("Striking…")
             }
         }
         .buttonStyle(.primary)
@@ -375,7 +375,7 @@ extension ItemDetailSheet {
                 Button {
                     finishUpgradeOutcome(again: false)
                 } label: {
-                    Text("DONE")
+                    Text("Done")
                 }
                 .buttonStyle(.primary)
                 if again {
@@ -399,7 +399,7 @@ extension ItemDetailSheet {
                 Button {
                     finishUpgradeOutcome(again: false)
                 } label: {
-                    Text("DONE")
+                    Text("Done")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.secondary)
@@ -469,7 +469,7 @@ extension ItemDetailSheet {
                         ForgedCogLoader()
                             .tint(DarkFantasyTheme.textOnGold)
                     } else {
-                        Text("BUY & EQUIP")
+                        Text("Buy & Equip")
                     }
                 }
                 .buttonStyle(.primary)
@@ -477,7 +477,7 @@ extension ItemDetailSheet {
                 .opacity(shop.canAfford && shop.meetsLevel ? 1.0 : 0.5)
                 .guideAnchor(GuideAnchorID.shopBuy)
 
-                Button("BUY ONLY") {
+                Button("Buy Only") {
                     shop.onBuy(effectiveQty)
                 }
                 .buttonStyle(.secondary)
@@ -491,7 +491,7 @@ extension ItemDetailSheet {
                         ForgedCogLoader()
                             .tint(DarkFantasyTheme.textOnGold)
                     } else {
-                        Text("BUY")
+                        Text("Buy")
                     }
                 }
                 .buttonStyle(.primary)
@@ -513,7 +513,7 @@ extension ItemDetailSheet {
     @ViewBuilder
     func totalRow(totalPrice: Int, isGemPurchase: Bool) -> some View {
         HStack {
-            Text("TOTAL")
+            Text("Total")
                 .font(DarkFantasyTheme.itemCardLabel)
                 .tracking(1.2)
                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
@@ -550,7 +550,7 @@ extension ItemDetailSheet {
     func quantityBlock(shop: ShopContext, maxQty: Int) -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
             HStack {
-                Text("QUANTITY")
+                Text("Quantity")
                     .font(DarkFantasyTheme.itemCardLabel)
                     .tracking(1.2)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)

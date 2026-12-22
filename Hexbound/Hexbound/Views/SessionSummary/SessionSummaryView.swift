@@ -25,7 +25,7 @@ struct SessionSummaryView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DarkFantasyTheme.bgPrimary.ignoresSafeArea())
+        .background(backdrop)
         .task {
             let newVM = SessionSummaryViewModel(characterId: characterId)
             vm = newVM
@@ -73,34 +73,71 @@ struct SessionSummaryView: View {
         }
     }
 
+    // MARK: - Backdrop
+
+    /// The arena painting, dimmed hard, with a vignette so the panels read.
+    private var backdrop: some View {
+        ZStack {
+            DarkFantasyTheme.bgAbyss
+            Image("bg-arena")
+                .resizable()
+                .scaledToFill()
+                .opacity(0.32)
+                .blur(radius: 2)
+            LinearGradient(
+                colors: [DarkFantasyTheme.bgAbyss.opacity(0.2), DarkFantasyTheme.bgAbyss.opacity(0.85), DarkFantasyTheme.bgAbyss],
+                startPoint: .top, endPoint: .bottom
+            )
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+
     // MARK: - Verdict
 
+    /// Score on a forged medal row, the verdict in Pirata between dividers,
+    /// and the run as round studs with a skull for each loss (Art, 2026-12-21:
+    /// "очень шаблонно").
     private func verdictHeader(_ summary: SessionSummaryData) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("SESSION COMPLETE")
-                .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(4)
+            Text("Session Complete")
+                .font(DarkFantasyTheme.cardTitle)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
 
-            Text("\(summary.wins) – \(summary.losses)")
-                .font(DarkFantasyTheme.combatCalloutLarge)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .shadow(color: DarkFantasyTheme.goldGlow, radius: 14)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 2)
-                .accessibilityLabel("\(summary.wins) wins, \(summary.losses) losses")
+            HStack(spacing: LayoutConstants.spaceMD) {
+                scoreSide(value: summary.wins, label: "Wins", ink: DarkFantasyTheme.goldBright)
+                Image("rush-ui-combat-skull")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 34, height: 34)
+                    .frame(width: 54, height: 54)
+                    .background(ForgedIconPlate(kind: .iron))
+                    .accessibilityHidden(true)
+                scoreSide(value: summary.losses, label: "Losses", ink: DarkFantasyTheme.textDanger)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(summary.wins) wins, \(summary.losses) losses")
 
-            Text(summary.verdict)
-                .font(DarkFantasyTheme.section)
-                .tracking(6)
-                .foregroundStyle(DarkFantasyTheme.gold)
+            HStack(spacing: LayoutConstants.spaceSM) {
+                ForgedDivider(showsBoss: false)
+                Text(Self.titleCase(summary.verdict))
+                    .font(DarkFantasyTheme.title)
+                    .tracking(0.5)
+                    .foregroundStyle(summary.wins >= summary.losses ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 6)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .fixedSize()
+                ForgedDivider(showsBoss: false)
+            }
 
             if let results = summary.results, !results.isEmpty {
-                HStack(spacing: LayoutConstants.spaceSM) {
+                HStack(spacing: LayoutConstants.spaceXS) {
                     ForEach(Array(results.suffix(8).enumerated()), id: \.offset) { _, r in
                         resultPip(isWin: r == "W")
                     }
                 }
-                .padding(.top, LayoutConstants.spaceXS)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Results: " + results.map { $0 == "W" ? "win" : "loss" }.joined(separator: ", "))
             }
@@ -108,67 +145,101 @@ struct SessionSummaryView: View {
         .frame(maxWidth: .infinity)
     }
 
+    private func scoreSide(value: Int, label: String, ink: Color) -> some View {
+        VStack(spacing: 0) {
+            Text("\(value)")
+                .font(DarkFantasyTheme.numeralHuge)
+                .foregroundStyle(ink)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4, y: 2)
+                .monospacedDigit()
+            Text(label)
+                .font(DarkFantasyTheme.uiLabel)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+        }
+        .frame(minWidth: 72)
+    }
+
+    /// One fight of the run: a gold stud with a tick, or an iron one with a skull.
     private func resultPip(isWin: Bool) -> some View {
-        let color = isWin ? DarkFantasyTheme.success : DarkFantasyTheme.danger
-        return Text(isWin ? "W" : "L")
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .foregroundStyle(isWin ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.textDanger)
-            .frame(width: 30, height: 30)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(color.opacity(DarkFantasyTheme.opacityMild))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(color, lineWidth: 1.5)
-            )
+        ZStack {
+            if isWin {
+                Image(systemName: "checkmark")
+                    .font(DarkFantasyTheme.iconMini.bold())
+                    .foregroundStyle(DarkFantasyTheme.textOnGold)
+            } else {
+                Image("rush-ui-combat-skull")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+            }
+        }
+        .frame(width: 32, height: 32)
+        .background(ForgedIconPlate(kind: isWin ? .gold : .iron))
+    }
+
+    /// "BLOODIED" → "Bloodied", "EVEN BLADES" → "Even Blades".
+    static func titleCase(_ text: String) -> String {
+        text.lowercased().split(separator: " ").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+            .replacingOccurrences(of: "-f", with: "-F")
     }
 
     // MARK: - Rank
 
+    @ViewBuilder
+    private func rankEmblem(_ key: String) -> some View {
+        let asset = "achievement-rank-\(key)"
+        if UIImage(named: asset) != nil {
+            Image(asset).resizable().scaledToFit()
+        } else {
+            Image(systemName: "shield.lefthalf.filled")
+                .font(DarkFantasyTheme.title)
+                .foregroundStyle(DarkFantasyTheme.gold)
+        }
+    }
+
     private func rankPanel(rating: SessionRating, change: Int) -> some View {
         HStack(spacing: LayoutConstants.spaceMS) {
-            TierBadge(tierKey: rating.tierKey, division: rating.division, size: .large, label: rating.label)
+            rankEmblem(rating.tierKey)
+                .frame(width: 64, height: 64)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 6, y: 3)
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(rating.label.uppercased())
+                HStack(alignment: .center) {
+                    Text(rating.label)
                         .font(DarkFantasyTheme.section)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Spacer()
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer(minLength: LayoutConstants.spaceXS)
                     if change != 0 {
-                        Text("\(change > 0 ? "▲ +" : "▼ ")\(change)")
-                            .font(DarkFantasyTheme.cardTitle)
-                            .foregroundStyle(change > 0 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.textDanger)
+                        ForgedTag(
+                            text: "\(change > 0 ? "+" : "−")\(abs(change))",
+                            ink: change > 0 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.textDanger,
+                            height: 26
+                        )
                     }
                 }
 
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .fill(DarkFantasyTheme.bgTertiary)
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .fill(DarkFantasyTheme.gold)
-                            .frame(width: geo.size.width * max(0.02, min(1, rating.progress)))
-                            .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
+                ForgedProgressBar(fraction: max(0.02, min(1, rating.progress)), height: 20)
+                    .overlay {
+                        Text("\(rating.current)")
+                            .font(DarkFantasyTheme.numeral)
+                            .foregroundStyle(DarkFantasyTheme.textPrimary)
+                            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
+                            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2)
+                            .monospacedDigit()
                     }
-                }
-                .frame(height: 10)
 
-                HStack {
-                    Text("\(rating.current) rating")
-                    Spacer()
-                    if let next = rating.nextLabel, let pts = rating.pointsToNext {
-                        Text("\(pts) to \(next)")
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-                    }
+                if let next = rating.nextLabel, let pts = rating.pointsToNext {
+                    (Text("\(pts)").font(DarkFantasyTheme.numeral).foregroundStyle(DarkFantasyTheme.goldBright)
+                     + Text(" to \(next)").font(DarkFantasyTheme.uiLabel).foregroundStyle(DarkFantasyTheme.textSecondary))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
         }
         .padding(LayoutConstants.spaceMD)
-        .ledgerPanel(highlighted: true)
+        .forgedPanel(glow: DarkFantasyTheme.gold.opacity(0.25))
         .accessibilityElement(children: .combine)
     }
 
@@ -185,19 +256,22 @@ struct SessionSummaryView: View {
                 showLoot = true
             } label: {
                 VStack(spacing: LayoutConstants.spaceXS) {
-                    Image("icon-shop")
+                    Image(loot.isEmpty ? "rush2-chest-wood-closed" : "rush2-chest-gold-open")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                    Text("\(summary.itemsGained) loot")
-                        .font(DarkFantasyTheme.cardTitle)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Text(loot.isEmpty ? "None" : "View ›")
-                        .font(DarkFantasyTheme.body)
+                        .frame(width: 44, height: 44)
+                        .opacity(loot.isEmpty ? 0.55 : 1)
+                    Text("\(summary.itemsGained)")
+                        .font(DarkFantasyTheme.numeralLarge)
+                        .foregroundStyle(loot.isEmpty ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textPrimary)
+                    Text(loot.isEmpty ? "No Loot" : "View Loot")
+                        .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(loot.isEmpty ? DarkFantasyTheme.textTertiaryAA : DarkFantasyTheme.gold)
                 }
-                .frame(maxWidth: .infinity, minHeight: 96)
-                .ledgerPanel(highlighted: !loot.isEmpty)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 112)
+                .forgedWell(tint: loot.isEmpty ? DarkFantasyTheme.bgTertiary : DarkFantasyTheme.gold)
             }
             .buttonStyle(.plain)
             .disabled(loot.isEmpty)
@@ -211,20 +285,22 @@ struct SessionSummaryView: View {
             Image(icon)
                 .resizable()
                 .scaledToFit()
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+                .frame(width: 26, height: 26)
+                .frame(width: 44, height: 44)
+                .background(ForgedIconPlate(kind: .round))
             HStack(spacing: 0) {
-                Text("+").font(DarkFantasyTheme.cardTitle).foregroundStyle(color)
-                NumberTickUpText(value: value, color: color, font: DarkFantasyTheme.cardTitle)
+                Text("+").font(DarkFantasyTheme.numeralLarge).foregroundStyle(color)
+                NumberTickUpText(value: value, color: color, font: DarkFantasyTheme.numeralLarge)
             }
             Text(label)
-                .font(DarkFantasyTheme.body)
+                .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .padding(.horizontal, LayoutConstants.spaceXS)  // text stays off the tile edge
-        .frame(maxWidth: .infinity, minHeight: 96)
-        .ledgerPanel(highlighted: false)
+        .padding(.horizontal, LayoutConstants.spaceXS)
+        .frame(maxWidth: .infinity, minHeight: 112)
+        .forgedWell(tint: color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Plus \(value) \(label)")
     }
@@ -233,66 +309,70 @@ struct SessionSummaryView: View {
 
     private func questsPanel(_ quests: [SessionQuest]) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("DAILY QUESTS")
-                    .font(DarkFantasyTheme.cardTitle)
-                    .tracking(2)
-                    .foregroundStyle(DarkFantasyTheme.gold)
+            HStack(alignment: .center) {
+                Text("Daily Quests")
+                    .font(DarkFantasyTheme.section)
+                    .tracking(0.5)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
                 Spacer()
-                Text("\(quests.filter(\.done).count) / \(quests.count)")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                ForgedTag(text: "\(quests.filter(\.done).count) / \(quests.count)", ink: DarkFantasyTheme.textPrimary, height: 26)
             }
+            ForgedDivider()
 
             ForEach(quests) { quest in
                 questRow(quest)
             }
         }
         .padding(LayoutConstants.spaceMD)
-        .ledgerPanel(highlighted: false)
+        .forgedPanel()
     }
 
     private func questRow(_ quest: SessionQuest) -> some View {
         HStack(spacing: LayoutConstants.spaceMS) {
             ZStack {
                 if quest.done {
-                    Circle().fill(DarkFantasyTheme.success)
                     Image(systemName: "checkmark")
                         .font(DarkFantasyTheme.iconMini.bold())
-                        .foregroundStyle(DarkFantasyTheme.bgPrimary)
-                } else {
-                    Circle().stroke(DarkFantasyTheme.borderMedium, lineWidth: 1.5)
+                        .foregroundStyle(DarkFantasyTheme.textOnGold)
                 }
             }
-            .frame(width: 22, height: 22)
+            .frame(width: 30, height: 30)
+            .background(ForgedIconPlate(kind: quest.done ? .gold : .iron))
             .accessibilityHidden(true)
 
-            Text(quest.title)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(quest.done && !quest.claimed ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                Text(quest.title)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(quest.claimed ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if !quest.done {
+                    ForgedProgressBar(
+                        fraction: quest.target > 0 ? max(0.02, min(1, Double(quest.progress) / Double(quest.target))) : 0,
+                        height: 14
+                    )
+                }
+            }
 
             Spacer(minLength: LayoutConstants.spaceSM)
 
             if quest.done && !quest.claimed {
-                Button("CLAIM") {
+                Button("Claim") {
                     appState.mainPath.append(AppRoute.dailyQuests)
                 }
                 .buttonStyle(.primary)
                 .frame(width: 96)
                 .accessibilityLabel("Claim reward for \(quest.title)")
             } else if quest.claimed {
-                Text("Claimed")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+                ForgedTag(text: "Claimed", ink: DarkFantasyTheme.success, height: 24)
             } else {
-                Text("\(quest.progress) / \(quest.target)")
-                    .font(DarkFantasyTheme.body)
+                Text("\(quest.progress)/\(quest.target)")
+                    .font(DarkFantasyTheme.numeral)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .monospacedDigit()
             }
         }
-        .frame(minHeight: 36)
+        .frame(minHeight: 40)
     }
 
     // MARK: - Actions
@@ -306,7 +386,7 @@ struct SessionSummaryView: View {
                     appState.mainPath.append(AppRoute.arena)
                 }
             } label: {
-                Text("FIGHT AGAIN")
+                Text("Fight Again")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primary)
@@ -314,7 +394,7 @@ struct SessionSummaryView: View {
             Button {
                 onDismiss()
             } label: {
-                Text("RETURN TO CITY")
+                Text("Return to City")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)
@@ -328,9 +408,9 @@ struct SessionSummaryView: View {
 
     private func lootSheet(_ loot: [SessionLoot]) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            Text("LOOT THIS SESSION")
+            Text("Loot This Session")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(2)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .padding(.top, LayoutConstants.spaceLG)
 
@@ -352,7 +432,7 @@ struct SessionSummaryView: View {
                                 Text(item.name)
                                     .font(DarkFantasyTheme.body)
                                     .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                Text(item.rarity.uppercased())
+                                Text(item.rarity.capitalized)
                                     .font(DarkFantasyTheme.body)
                                     .foregroundStyle(item.rarityColor)
                             }
@@ -365,33 +445,5 @@ struct SessionSummaryView: View {
         .padding(.horizontal, LayoutConstants.screenPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(DarkFantasyTheme.bgSecondary.ignoresSafeArea())
-    }
-}
-
-// MARK: - Panel style
-
-private extension View {
-    /// Standard ornamental panel; `highlighted` adds the gold rim + glow used
-    /// for the rank panel and actionable tiles.
-    func ledgerPanel(highlighted: Bool) -> some View {
-        self
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: highlighted ? DarkFantasyTheme.bgElevated : DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.4,
-                    cornerRadius: LayoutConstants.cardRadius
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.08, bottomShadow: 0.12)
-            .innerBorder(
-                cornerRadius: LayoutConstants.cardRadius - 2,
-                inset: 2,
-                color: highlighted ? DarkFantasyTheme.gold.opacity(0.35) : DarkFantasyTheme.borderMedium.opacity(0.15)
-            )
-            .cornerBrackets(color: DarkFantasyTheme.gold.opacity(highlighted ? 0.45 : 0.25), length: 14, thickness: 1.5)
-            .compositingGroup()
-            .shadow(color: highlighted ? DarkFantasyTheme.gold.opacity(0.18) : .clear, radius: 10)
-            .cardShadow()
     }
 }

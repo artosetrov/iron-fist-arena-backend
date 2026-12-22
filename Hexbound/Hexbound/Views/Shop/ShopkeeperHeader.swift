@@ -30,6 +30,9 @@ struct ShopkeeperHeader: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lineIndex = 0
     @State private var lanternLit = false
+    @State private var isOnScreen = false
+    /// Bumped on each tap: the keeper leans in to say his line.
+    @State private var nod = 0
 
     static let height: CGFloat = 196
 
@@ -58,72 +61,57 @@ struct ShopkeeperHeader: View {
         .frame(height: Self.height)
         .onAppear {
             lineIndex = lines.isEmpty ? 0 : (startIndex.map { min(max($0, 0), lines.count - 1) } ?? Int.random(in: 0..<lines.count))
+            isOnScreen = true
             if !reduceMotion { lanternLit = true }
             // Greets once per launch; tapping the keeper always speaks.
             if lines.indices.contains(lineIndex) { NPCVoice.shared.speakOnce(lines[lineIndex]) }
         }
         .onDisappear {
+            isOnScreen = false
             if lines.indices.contains(lineIndex) { NPCVoice.shared.stop(lines[lineIndex]) }
         }
     }
 
     // MARK: - Signboard
 
+    /// The painted board (`shop-signboard`, 660×397 @3x): chains above, the
+    /// plank face below 31 % of its height. Words are set in code.
+    private static let signAspect: CGFloat = 397.0 / 660.0
+    private static let boardTop: CGFloat = 0.31
+
     private func signboard(width: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            chains
-                .frame(width: width * 0.72, height: 26)
-
-            VStack(spacing: LayoutConstants.space2XS) {
-                Text(title)
-                    .font(DarkFantasyTheme.title)
-                    .tracking(4)
-                    .foregroundStyle(titleColor)
-                    .shadow(color: titleGlow, radius: style == .blackMarket ? 10 : 0)
-                    .shadow(color: signEdge, radius: 0, y: 2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(tagline.uppercased())
-                    .font(style == .goldMine ? DarkFantasyTheme.body.weight(.semibold) : DarkFantasyTheme.caption.weight(.semibold))
-                    .tracking(2)
-                    .foregroundStyle(taglineColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+        let height = width * Self.signAspect
+        let boardHeight = height * (1 - Self.boardTop)
+        return Image("shop-signboard")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: width, height: height)
+            .colorMultiply(style == .blackMarket ? DarkFantasyTheme.textSecondary : .white)
+            .overlay(alignment: .top) {
+                VStack(spacing: 0) {
+                    Text(title)
+                        .font(DarkFantasyTheme.title)
+                        .foregroundStyle(titleColor)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 2)
+                        .shadow(color: style == .blackMarket ? titleGlow : .clear, radius: 10)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(tagline)
+                        .font(DarkFantasyTheme.tale)
+                        .foregroundStyle(taglineColor)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .padding(.horizontal, width * 0.11)
+                .frame(width: width, height: boardHeight * 0.80)
+                .padding(.top, height * Self.boardTop + boardHeight * 0.08)
             }
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .frame(width: width)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(LinearGradient(colors: signColors, startPoint: .top, endPoint: .bottom))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(signEdge, lineWidth: 2)
-            )
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 8, y: 5)
-        }
-        .rotationEffect(.degrees(style == .blackMarket ? -4 : 0), anchor: .top)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title). \(tagline)")
-        .accessibilityAddTraits(.isHeader)
-    }
-
-    private var chains: some View {
-        Canvas { context, size in
-            let dash = StrokeStyle(lineWidth: 3, lineCap: .round, dash: [6, 4])
-            // The black-market board hangs from one short chain — it sits crooked.
-            let rightDrop = style == .blackMarket ? size.height * 0.55 : size.height
-            var left = Path()
-            left.move(to: CGPoint(x: 0, y: 0))
-            left.addLine(to: CGPoint(x: 0, y: size.height))
-            var right = Path()
-            right.move(to: CGPoint(x: size.width, y: 0))
-            right.addLine(to: CGPoint(x: size.width, y: rightDrop))
-            context.stroke(left, with: .color(chainColor), style: dash)
-            context.stroke(right, with: .color(chainColor), style: dash)
-        }
-        .accessibilityHidden(true)
+            .modifier(SignSway(base: style == .blackMarket ? -4 : 0, isActive: isOnScreen && !reduceMotion))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(title). \(tagline)")
+            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: - Keeper
@@ -136,13 +124,29 @@ struct ShopkeeperHeader: View {
                 lineIndex = (lineIndex + 1) % lines.count
             }
             NPCVoice.shared.speak(lines[lineIndex])
+            nod += 1
         } label: {
-            Image(keeperImage)
-                .resizable()
-                .scaledToFit()
-                .frame(height: Self.height + 8)
-                .scaleEffect(x: -1, y: 1) // face the content on the left
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 10, y: 6)
+            // Idle life: he breathes (a slow rise) and sways from the hips;
+            // a tap makes him lean in to talk. One clock, paused off screen
+            // and with Reduce Motion.
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isOnScreen || reduceMotion)) { timeline in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                Image(keeperImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: Self.height + 8)
+                    .scaleEffect(x: -1, y: 1) // face the content on the left
+                    .offset(y: reduceMotion ? 0 : -2.2 * (0.5 + 0.5 * sin(t * 2 * .pi / 3.6)))
+                    .rotationEffect(.degrees(reduceMotion ? 0 : 0.9 * sin(t * 2 * .pi / 5.2)), anchor: UnitPoint(x: 0.55, y: 1))
+            }
+            .keyframeAnimator(initialValue: 0.0, trigger: nod) { view, lean in
+                view.rotationEffect(.degrees(lean), anchor: UnitPoint(x: 0.6, y: 1))
+            } keyframes: { _ in
+                CubicKeyframe(-3.5, duration: 0.16)
+                CubicKeyframe(1.2, duration: 0.22)
+                SpringKeyframe(0, duration: 0.5, spring: .bouncy)
+            }
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 10, y: 6)
         }
         .buttonStyle(.plain)
         .offset(x: 18)
@@ -335,5 +339,19 @@ struct ShopRoomScrim: View {
             endPoint: .bottom
         )
         .allowsHitTesting(false)
+    }
+}
+
+
+/// A signboard swinging a little on its chains.
+private struct SignSway: ViewModifier {
+    let base: Double
+    let isActive: Bool
+
+    func body(content: Content) -> some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isActive)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            content.rotationEffect(.degrees(base + (isActive ? 1.1 * sin(t * 2 * .pi / 4.4) : 0)), anchor: .top)
+        }
     }
 }

@@ -290,9 +290,9 @@ struct BossAwakeningOverlay: View {
         let puffOpacity = Cine.pulse(t, Self.slamAt - 0.02, Self.slamAt + 0.08, Self.slamAt + 0.6) * 0.9
         let tags = Cine.ramp(t, Self.slamAt + 0.3, Self.slamAt + 0.6)
         return ZStack {
-            Text("NEW BOSS AWAKENS")
+            Text("New Boss Awakens")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(3)
+                .tracking(0.5)
                 .foregroundStyle(ForgedPlateFamily.crimson.ink)
                 .shadow(color: ForgedPlateFamily.crimson.inkShadow, radius: 0, y: 1)
                 .padding(.horizontal, LayoutConstants.spaceLG)
@@ -354,7 +354,7 @@ struct BossAwakeningOverlay: View {
                 .accessibilityLabel(Text(energyCost.map { "Fight \(boss.name) now, costs \($0) energy" } ?? "Fight \(boss.name) now"))
 
                 Button { onLater() } label: {
-                    Text("LATER")
+                    Text("Later")
                 }
                 .buttonStyle(.ghost)
                 .frame(width: 118)

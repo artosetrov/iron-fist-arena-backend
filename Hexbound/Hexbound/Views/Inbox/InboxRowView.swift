@@ -600,7 +600,7 @@ struct InboxRowView: View {
                     Button {
                         acceptInvite(invite)
                     } label: {
-                        Text("FIGHT")
+                        Text("Fight")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.primary)
@@ -608,7 +608,7 @@ struct InboxRowView: View {
                     Button {
                         declineInvite(invite)
                     } label: {
-                        Text("DECLINE")
+                        Text("Decline")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.secondary)

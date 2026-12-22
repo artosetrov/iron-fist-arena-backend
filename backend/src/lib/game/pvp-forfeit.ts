@@ -57,67 +57,127 @@ export async function forfeitAbandonedMatches(
 
   // Config goes through the global client: read it before any transaction.
   const elo = await getEloConfig()
-  const kFor = (calibrationGames: number) =>
-    calibrationGames < elo.CALIBRATION_GAMES ? elo.K_CALIBRATION : elo.K_DEFAULT
-
   let forfeited = 0
   for (const match of abandoned) {
-    const settled = await db.$transaction(async (tx) => {
-      const rows = await tx.$queryRaw<Array<{
-        pvp_rating: number; pvp_calibration_games: number
-      }>>`SELECT pvp_rating, pvp_calibration_games FROM characters WHERE id = ${characterId} FOR UPDATE`
-      const attacker = rows[0]
-      if (!attacker) return false
-
-      const k = kFor(attacker.pvp_calibration_games)
-      let ratingAfter: number
-      if (match.opponentType === 'bot') {
-        // Same asymmetric bot loss as /pvp/match/complete.
-        ratingAfter = Math.max(0, attacker.pvp_rating - Math.round(k * 0.1))
-      } else {
-        const expected = 1 / (1 + Math.pow(10, (match.player2RatingBefore - attacker.pvp_rating) / 400))
-        ratingAfter = Math.max(0, Math.round(attacker.pvp_rating + k * (0 - expected)))
-      }
-
-      const closed = await tx.pvpMatch.updateMany({
-        where: { id: match.id, status: 'in_progress' },
-        data: {
-          status: 'completed',
-          winnerId: match.opponentType === 'pvp' ? match.player2Id : null,
-          loserId: characterId,
-          player1RatingAfter: ratingAfter,
-          goldReward: 0,
-          xpReward: 0,
-        },
-      })
-      if (closed.count !== 1) return false
-
-      // A challenge accepted as a dice duel closes with it: the challenger
-      // sees it lost by the one who walked out (lib/game/pvp-match-kind.ts).
-      if (match.matchType === 'challenge') {
-        await tx.challenge.updateMany({
-          where: { matchId: match.id, status: 'accepted' },
-          data: { status: 'completed', completedAt: now },
-        })
-      }
-
-      await tx.character.update({
-        where: { id: characterId },
-        data: {
-          pvpRating: ratingAfter,
-          pvpLosses: { increment: 1 },
-          pvpLossStreak: { increment: 1 },
-          pvpWinStreak: 0,
-          pvpCalibrationGames: { increment: 1 },
-        },
-      })
-      return true
-    })
-    if (settled) forfeited++
+    if ((await settleAsLoss(db, match, characterId, elo, now)) !== null) forfeited++
   }
 
   if (forfeited > 0) {
     console.warn(`[pvp] forfeited ${forfeited} abandoned match(es) for character ${characterId}`)
   }
   return forfeited
+}
+
+type ForfeitMatch = {
+  id: string
+  opponentType: string | null
+  player2Id: string | null
+  player2RatingBefore: number
+  matchType?: string | null
+}
+type EloConfig = Awaited<ReturnType<typeof getEloConfig>>
+
+/**
+ * Closes one open duel as the attacker's loss: rating (same Elo as
+ * /pvp/match/complete; the bot loss is the asymmetric 10 %), losses and loss
+ * streak up, win streak reset, no gold or XP. Returns the attacker's rating
+ * before and after, or null when the match was no longer open.
+ */
+export async function settleAsLoss(
+  db: PrismaClient,
+  match: ForfeitMatch,
+  characterId: string,
+  elo: EloConfig,
+  now: Date = new Date(),
+): Promise<{ before: number; after: number } | null> {
+  const kFor = (calibrationGames: number) =>
+    calibrationGames < elo.CALIBRATION_GAMES ? elo.K_CALIBRATION : elo.K_DEFAULT
+
+  return db.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<Array<{
+      pvp_rating: number; pvp_calibration_games: number
+    }>>`SELECT pvp_rating, pvp_calibration_games FROM characters WHERE id = ${characterId} FOR UPDATE`
+    const attacker = rows[0]
+    if (!attacker) return null
+
+    const k = kFor(attacker.pvp_calibration_games)
+    let ratingAfter: number
+    if (match.opponentType === 'bot') {
+      // Same asymmetric bot loss as /pvp/match/complete.
+      ratingAfter = Math.max(0, attacker.pvp_rating - Math.round(k * 0.1))
+    } else {
+      const expected = 1 / (1 + Math.pow(10, (match.player2RatingBefore - attacker.pvp_rating) / 400))
+      ratingAfter = Math.max(0, Math.round(attacker.pvp_rating + k * (0 - expected)))
+    }
+
+    const closed = await tx.pvpMatch.updateMany({
+      where: { id: match.id, status: 'in_progress' },
+      data: {
+        status: 'completed',
+        winnerId: match.opponentType === 'pvp' ? match.player2Id : null,
+        loserId: characterId,
+        player1RatingAfter: ratingAfter,
+        goldReward: 0,
+        xpReward: 0,
+      },
+    })
+    if (closed.count !== 1) return null
+
+    // A challenge accepted as a dice duel closes with it: the challenger
+    // sees it lost by the one who walked out (lib/game/pvp-match-kind.ts).
+    if (match.matchType === 'challenge') {
+      await tx.challenge.updateMany({
+        where: { matchId: match.id, status: 'accepted' },
+        data: { status: 'completed', completedAt: now },
+      })
+    }
+
+    await tx.character.update({
+      where: { id: characterId },
+      data: {
+        pvpRating: ratingAfter,
+        pvpLosses: { increment: 1 },
+        pvpLossStreak: { increment: 1 },
+        pvpWinStreak: 0,
+        pvpCalibrationGames: { increment: 1 },
+      },
+    })
+    return { before: attacker.pvp_rating, after: ratingAfter }
+  })
+}
+
+export type ForfeitNowResult =
+  | { ok: true; ratingBefore: number; ratingAfter: number }
+  | { ok: false; status: 404 | 409; error: string }
+
+/**
+ * The player left an arena duel (2026-12-19, Art: "leaving the fight loses it"):
+ * settle it as a loss right now instead of at the next start. A duel the
+ * player already won is refused — /pvp/match/complete pays it.
+ */
+export async function forfeitMatchNow(
+  db: PrismaClient,
+  matchId: string,
+  characterId: string,
+): Promise<ForfeitNowResult> {
+  const match = await db.pvpMatch.findFirst({
+    where: { id: matchId, player1Id: characterId },
+    select: {
+      id: true, status: true, opponentType: true, player2Id: true, matchType: true,
+      player2RatingBefore: true, interactiveActives: true,
+    },
+  })
+  if (!match) return { ok: false, status: 404, error: 'Match not found' }
+  if (match.status !== 'in_progress') return { ok: false, status: 409, error: 'Match is not in progress' }
+  if (match.opponentType !== 'pvp' && match.opponentType !== 'bot') {
+    return { ok: false, status: 409, error: 'Only arena duels can be forfeited' }
+  }
+  const dice = (match.interactiveActives as unknown as DiceSnapshot)?.dice
+  if (dice?.finished === true && dice.winner === 'p') {
+    return { ok: false, status: 409, error: 'Match already won' }
+  }
+  const elo = await getEloConfig()
+  const settled = await settleAsLoss(db, match, characterId, elo)
+  if (!settled) return { ok: false, status: 409, error: 'Match is not in progress' }
+  return { ok: true, ratingBefore: settled.before, ratingAfter: settled.after }
 }

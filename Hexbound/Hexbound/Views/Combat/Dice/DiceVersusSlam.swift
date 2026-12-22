@@ -30,7 +30,7 @@ struct DiceVersusSlam: View {
             )
             Text("VS")
                 .font(DarkFantasyTheme.combatCalloutLarge)
-                .tracking(6)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.goldBright.opacity(0.5), radius: 14)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 2)

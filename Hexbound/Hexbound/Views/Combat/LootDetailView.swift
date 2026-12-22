@@ -63,7 +63,7 @@ struct LootDetailView: View {
                 }
             },
             buttons: [
-                ResultButton(title: "TAKE ALL", icon: nil, style: .primary) {
+                ResultButton(title: "Take All", icon: nil, style: .primary) {
                     goBack()
                 }
             ],
@@ -189,7 +189,7 @@ struct LootDetailView: View {
                             GameGlyph("shield.fill")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
-                            Text("STATS")
+                            Text("Stats")
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                                 .tracking(1.2)

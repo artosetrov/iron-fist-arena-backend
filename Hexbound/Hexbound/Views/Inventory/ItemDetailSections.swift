@@ -76,7 +76,7 @@ extension ItemDetailSheet {
         } else if showUpgradeConfirm {
             levelPillLayer(from: currentUpgradeLevel, to: currentUpgradeLevel + 1)
         } else if isBroken {
-            stampLayer(ItemModalStamp(title: "BROKEN", kind: .broken), crack: true)
+            stampLayer(ItemModalStamp(title: "Broken", kind: .broken), crack: true)
         }
     }
 
@@ -731,7 +731,7 @@ extension ItemDetailSheet {
                             .scaledToFit()
                             .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text("PROTECTION SCROLL")
+                            Text("Protection Scroll")
                                 .font(DarkFantasyTheme.itemCardLabel)
                                 .tracking(1.2)
                                 .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -756,7 +756,7 @@ extension ItemDetailSheet {
             HStack(spacing: LayoutConstants.spaceSM) {
                 HexPulseLoader(.compact)
                     .tint(DarkFantasyTheme.goldBright)
-                Text("STRIKING…")
+                Text("Striking…")
                     .font(DarkFantasyTheme.itemCardValue)
                     .tracking(4)
                     .foregroundStyle(DarkFantasyTheme.goldBright)

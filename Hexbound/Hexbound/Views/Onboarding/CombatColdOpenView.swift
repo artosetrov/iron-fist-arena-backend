@@ -155,7 +155,7 @@ struct CombatColdOpenView: View {
         Button {
             advanceToTutorialFight()
         } label: {
-            Text("DRAW STEEL")
+            Text("Draw Steel")
         }
         .buttonStyle(.primary)
         .accessibilityHint("Starts the tutorial fight")

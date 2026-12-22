@@ -85,7 +85,7 @@ struct DungeonMapEditorView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("DUNGEON MAP EDITOR")
+                Text("Dungeon Map Editor")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

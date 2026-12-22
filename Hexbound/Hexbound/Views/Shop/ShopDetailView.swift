@@ -38,23 +38,21 @@ struct ShopDetailView: View {
 
             merchantOverlay()
         }
-        .confirmationDialog(
-            "CONFIRM PURCHASE",
+        .forgedDialog(
+            "Confirm Purchase",
             isPresented: Binding(
-                get: { vm?.showPurchaseConfirm ?? false },
+                get: { (vm?.showPurchaseConfirm ?? false) && vm?.pendingPurchaseItem != nil },
                 set: { if !$0 { vm?.cancelPendingPurchase() } }
             ),
-            presenting: vm?.pendingPurchaseItem
-        ) { item in
-            Button("Buy for \(item.displayPrice)") {
-                vm?.confirmPendingPurchase()
-            }
-            Button("Cancel", role: .cancel) {
-                vm?.cancelPendingPurchase()
-            }
-        } message: { item in
-            Text("Spend \(item.displayPrice) on \(item.itemName)?")
-        }
+            medal: .key,
+            message: vm?.pendingPurchaseItem.map { "Spend \($0.displayPrice) on \($0.itemName)?" },
+            actions: [
+                ForgedDialogAction(title: vm?.pendingPurchaseItem.map { "Buy for \($0.displayPrice)" } ?? "Buy") {
+                    vm?.confirmPendingPurchase()
+                },
+                .cancel { vm?.cancelPendingPurchase() },
+            ]
+        )
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         // One coach at a time: while "Warrior's Gear" is open the merchant
@@ -122,7 +120,7 @@ struct ShopDetailView: View {
             // Screen title
             ShopkeeperHeader(
                 style: .shop,
-                title: "SHOP",
+                title: "Shop",
                 tagline: "Goblin trading post",
                 keeperName: "Sterling the merchant",
                 keeperImage: NPCSpeaker.merchant.portrait,
@@ -205,7 +203,7 @@ struct ShopDetailView: View {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Image(systemName: "plus")
                         .font(DarkFantasyTheme.body.bold())
-                    Text("GET MORE")
+                    Text("Get More")
                 }
             }
             .buttonStyle(.getMore)
