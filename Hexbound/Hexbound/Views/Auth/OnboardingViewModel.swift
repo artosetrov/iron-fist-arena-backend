@@ -581,6 +581,7 @@ final class OnboardingViewModel {
         if appState.userCharacters.count <= 1 {
             appState.currentScreen = .loreIntro(heroName: character.characterName)
         } else {
+            PerfTrace.shared.begin(.forgeToHub)
             appState.currentScreen = .game
             Task { [appState, cache] in
                 await GameInitService(appState: appState, cache: cache).loadGameData()

@@ -451,6 +451,7 @@ struct HubView: View {
         // the tile badge and routes manual taps through the modal queue.
         .task { await fetchUnreadMailCount() }
         .onAppear {
+            PerfTrace.shared.arriveAtHub()
             // Honor cross-screen requests to land on the dungeon map with the
             // full hub HUD (e.g. tapping the dungeon daily quest card). The
             // standalone .dungeonMap route renders without the hero widget /

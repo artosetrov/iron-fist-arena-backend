@@ -187,6 +187,7 @@ struct HexboundApp: App {
                 // Crash reporting first, so anything that fails below is
                 // actually reported. No-op when no DSN is configured.
                 ObservabilityService.start()
+                PerfTrace.shared.begin(.launch)
 
                 // Latency pass (2026-10-15): warm the tap sounds and the
                 // Taptic Engine while the splash is up, so the first button
@@ -425,6 +426,8 @@ struct HexboundApp: App {
 
     /// Leave the title screen for wherever the restored session belongs.
     private func finishBoot(with result: AutoLoginResult) {
+        // Only a launch that ends in the hub is a launch → hub time.
+        if result != .hasCharacter { PerfTrace.shared.drop(.launch) }
         switch result {
         case .hasCharacter:
             // Single hero — auto-selected, go straight to game

@@ -348,6 +348,7 @@ final class DiceBattleViewModel {
     func startMatch() {
         guard case .intro = phase, !started else { return }
         started = true
+        PerfTrace.shared.begin(.fightOpen)
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
@@ -538,6 +539,7 @@ final class DiceBattleViewModel {
         guard let m = match, !m.finished, !forfeiting else { return }
         refreshChips()
         phase = .decide
+        PerfTrace.shared.arrive(.fightOpen)
         refreshHint()
         startTimer()
         if autoMode { runAuto() }
