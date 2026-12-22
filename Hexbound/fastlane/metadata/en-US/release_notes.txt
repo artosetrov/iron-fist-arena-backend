@@ -1,8 +1,11 @@
+• Your hero now arrives at a freshly painted gate, with real fire in the braziers
+• New portrait for the human Knight, the starting look of every male human hero
+• Sharper backgrounds
 • New sounds for claiming rewards, finishing quests, drinking potions and working the menus
-• City map: building names no longer hide behind your health bar
+• City map: building names no longer hide behind your health bar or the side icons
 • Adventure map: every dungeon sign is readable, right down to the bottom row
 • Arena: your rating stays on one line, and battle history has a new forged look
+• Quest details open on a forged panel, and finished quests remind you to claim your reward
 • Reward cards show the full name of what you won
-• Finished quests now tell you to claim your reward
 • Better VoiceOver in the Arena, on the hero screen and on pop-ups
 • Many smaller layout fixes
