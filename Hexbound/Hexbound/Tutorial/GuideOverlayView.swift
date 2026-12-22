@@ -141,6 +141,13 @@ private struct GuideStage: View {
             art
                 .contentShape(shape, eoFill: true)
                 .onTapGesture { GuideManager.shared.tapped(inHole: false) }
+        } else if step.scene != nil {
+            // A soft introduction still hides the screen behind its painting:
+            // a tap past the box pressed a shop tab nobody could see, and the
+            // guide lost its item (2026-12-22). Tap anywhere to go on.
+            art
+                .contentShape(Rectangle())
+                .onTapGesture { GuideManager.shared.tapped(inHole: false) }
         } else {
             // Soft: dims, blocks nothing.
             art.allowsHitTesting(false)
