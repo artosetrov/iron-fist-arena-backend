@@ -4,6 +4,8 @@ struct ArenaDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var vm: ArenaViewModel?
+    /// Path depth while on screen: tells a pop (back to the hub) from a push (a fight).
+    @State private var stackDepth: Int?
     @State private var refreshRotation: Double = 0
     @State private var isRefreshingDeck = false
     // confirmation dialog removed — revenge triggers directly
@@ -192,6 +194,7 @@ struct ArenaDetailView: View {
         // confirmation dialog removed — revenge triggers directly from button
         .onAppear {
             // The zone carries its own track now — see AmbientZone.bgmTrack.
+            stackDepth = appState.mainPath.count
             AmbientManager.shared.setZone(.arena)
             SFXManager.shared.play(.crowdRoar)
             // Back from a duel: a revenge may have been spent (or not, if the
@@ -199,7 +202,12 @@ struct ArenaDetailView: View {
             if let vm { Task { await vm.loadRevenge() } }
         }
         .onDisappear {
-            AmbientManager.shared.setZone(.hub)
+            // Only when popped back to the city. A fight pushed on top sets
+            // its own music; handing the sound to the hub here is what made
+            // the hub's track play through every duel (QA 2026-12-21).
+            if appState.mainPath.count < (stackDepth ?? 0) {
+                AmbientManager.shared.setZone(.hub)
+            }
         }
         .onChange(of: isLowHP) { _, _ in
             updateArenaHint()

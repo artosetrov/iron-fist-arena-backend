@@ -18,6 +18,13 @@ enum HeroHall {
         levelHalls.last(where: { level >= $0.level })?.key ?? "cell"
     }
 
+    /// The hall he chose to wear, when it is still valid at his level; nil when he
+    /// wears none (then his card shows his class's room, `HeroClassScene`).
+    static func worn(_ worn: String?, level: Int) -> String? {
+        guard let worn else { return nil }
+        return shown(worn: worn, level: level) == worn ? worn : nil
+    }
+
     /// What the card shows: the worn hall when it is still valid, else by level.
     /// Shop halls are checked when worn; an unknown key falls back to the level.
     static func shown(worn: String?, level: Int) -> String {

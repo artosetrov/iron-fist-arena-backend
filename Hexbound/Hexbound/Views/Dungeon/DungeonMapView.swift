@@ -54,7 +54,7 @@ struct DungeonMapView: View {
                                 .frame(width: terrainWidth, height: viewHeight)
 
                             // Layer 1: Terrain background
-                            Image("bg-dungeon-map")
+                            Image(uiImage: HubArt.image(HubArt.dungeonTerrain) ?? UIImage())
                                 .resizable()
                                 .frame(width: terrainWidth, height: viewHeight)
 
