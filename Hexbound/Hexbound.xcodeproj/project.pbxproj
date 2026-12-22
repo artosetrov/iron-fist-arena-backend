@@ -560,6 +560,7 @@
 		E53876454A91F74256038E64 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAE85747CEDD3269A7B0FE0A /* AchievementService.swift */; };
 		AA0417A1E85C4C0099D00001 /* AnalyticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0417A1E85C4C0099D00002 /* AnalyticsService.swift */; };
 		A338221018B2F3C9C790EF22 /* ObservabilityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B2009850BA9E002B9BE948 /* ObservabilityService.swift */; };
+		7E1F0A5C22DE4B0C9A6D1102 /* PerfTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1F0A5C22DE4B0C9A6D1101 /* PerfTrace.swift */; };
 		E55080DD83E15810D7C63678 /* SegmentedProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB613DE56FBC3B40EBE42011 /* SegmentedProgressBar.swift */; };
 		E5AB8CE71D5D326878C5CD99 /* Character.swift in Sources */ = {isa = PBXBuildFile; fileRef = E47BF69C872101A05B35E80C /* Character.swift */; };
 		E769609CAAA4399CC60C2540 /* SFXManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D739E061B444DC46FF0A6D /* SFXManager.swift */; };
@@ -1178,6 +1179,7 @@
 		DAE85747CEDD3269A7B0FE0A /* AchievementService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementService.swift; sourceTree = "<group>"; };
 		AA0417A1E85C4C0099D00002 /* AnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsService.swift; sourceTree = "<group>"; };
 		73B2009850BA9E002B9BE948 /* ObservabilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObservabilityService.swift; sourceTree = "<group>"; };
+		7E1F0A5C22DE4B0C9A6D1101 /* PerfTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerfTrace.swift; sourceTree = "<group>"; };
 		DC2799E960A250F50D77C492 /* AssetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetManager.swift; sourceTree = "<group>"; };
 		DC4628892EFBC5C9180FF9D6 /* amb_wind_heavy.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_wind_heavy.caf; sourceTree = "<group>"; };
 		DCB2332630298DD6B6B56CA4 /* LeaderboardRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardRowView.swift; sourceTree = "<group>"; };
@@ -1887,6 +1889,7 @@
 				DAE85747CEDD3269A7B0FE0A /* AchievementService.swift */,
 				AA0417A1E85C4C0099D00002 /* AnalyticsService.swift */,
 				73B2009850BA9E002B9BE948 /* ObservabilityService.swift */,
+				7E1F0A5C22DE4B0C9A6D1101 /* PerfTrace.swift */,
 				18860E524F76C28304AB39AF /* AuthService.swift */,
 				39859708651A5AACC1204865 /* BattlePassService.swift */,
 				D9E867F52B861525354D0709 /* BattlePreloader.swift */,
@@ -2706,6 +2709,7 @@
 				E53876454A91F74256038E64 /* AchievementService.swift in Sources */,
 				AA0417A1E85C4C0099D00001 /* AnalyticsService.swift in Sources */,
 				A338221018B2F3C9C790EF22 /* ObservabilityService.swift in Sources */,
+				7E1F0A5C22DE4B0C9A6D1102 /* PerfTrace.swift in Sources */,
 				542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,

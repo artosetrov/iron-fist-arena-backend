@@ -481,6 +481,7 @@ struct CharacterSelectionView: View {
         if isForgeCardSelected {
             HapticManager.medium()
             SFXManager.shared.play(.uiTap)
+            PerfTrace.shared.begin(.openForge)
             appState.authPath.append(AppRoute.onboarding)
             return
         }

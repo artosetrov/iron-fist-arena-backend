@@ -348,6 +348,7 @@ final class DiceBattleViewModel {
     func startMatch() {
         guard case .intro = phase, !started else { return }
         started = true
+        PerfTrace.shared.begin(.fightOpen)
         // The blow's sounds are warm before the first strike (no file I/O on the hit).
         SFXManager.shared.preload([.swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
                                    .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
@@ -542,6 +543,7 @@ final class DiceBattleViewModel {
         guard let m = match, !m.finished, !forfeiting else { return }
         refreshChips()
         phase = .decide
+        PerfTrace.shared.arrive(.fightOpen)
         refreshHint()
         startTimer()
         if autoMode { runAuto() }

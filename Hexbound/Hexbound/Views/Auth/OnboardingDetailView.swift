@@ -46,6 +46,14 @@ struct OnboardingDetailView: View {
         .navigationBarHidden(true)
         .onAppear {
             AudioManager.shared.playBGM("main-theme.mp3")
+            PerfTrace.shared.arrive(.openForge)
+        }
+        .onChange(of: vm.phase) { _, phase in
+            switch phase {
+            case .revealed: PerfTrace.shared.arrive(.forge)
+            case .editing: PerfTrace.shared.drop(.forge)
+            case .forging: break
+            }
         }
         .onDisappear {
             AudioManager.shared.stopBGM()
@@ -117,6 +125,7 @@ struct OnboardingDetailView: View {
         guard vm.canProceed else { return }
         nameFocused = false
         SFXManager.shared.play(.uiConfirm)
+        PerfTrace.shared.begin(.forge)
         Task { await vm.forge() }
     }
 

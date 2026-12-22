@@ -826,6 +826,7 @@ struct OnboardingCinematicView: View {
     private func enterGame() {
         guard !isEntering else { return }
         isEntering = true
+        PerfTrace.shared.begin(.forgeToHub)
         revealTask?.cancel()
         typewriterTask?.cancel()
         finalTask?.cancel()
