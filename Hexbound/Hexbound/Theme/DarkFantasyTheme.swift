@@ -184,6 +184,8 @@ enum DarkFantasyTheme {
     static let npcGemHighlight = Color(hex: 0xFFF4D6)        // Glint on the nameplate gem
     static let npcGemDeep = Color(hex: 0x2A1A08)             // Gem's dark edge
     static let npcSpeechText = Color(hex: 0xE4D5B0)          // What NPCs say, on the iron
+    static let hubTicketInk = Color(hex: 0x3A2412)           // Ink on the hub sign's arena ticket and quest medal
+    static let hubSealInk = Color(hex: 0xF3E2C0)             // Number pressed into the hub sign's wax seal
     static let npcFrameFill = LinearGradient(
         colors: [npcFrameTop, npcFrameBottom],
         startPoint: .top,

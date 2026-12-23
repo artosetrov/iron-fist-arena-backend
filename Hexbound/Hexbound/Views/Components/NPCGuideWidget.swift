@@ -148,6 +148,12 @@ struct NPCGuideWidget: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
+            // Out to the screen's edges: the widget sits inside the overlay's
+            // side padding, and the fade stopped 16 pt short of each side, a
+            // darker box over the city (Art, 2026-12-23).
+            .padding(.horizontal, -LayoutConstants.npcOuterPadding)
+            .padding(.bottom, -LayoutConstants.npcOuterPadding)
+            .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
 
             if let overlap = overlapCardPx {

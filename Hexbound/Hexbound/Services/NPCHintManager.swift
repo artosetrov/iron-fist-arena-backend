@@ -51,6 +51,12 @@ final class NPCHintManager {
         }
     }
 
+    /// Takes a card down without marking it seen: the screen stopped wanting it.
+    func withdraw(_ hintId: String) {
+        guard activeHint?.id == hintId else { return }
+        activeHint = nil
+    }
+
     /// The guided tutorial already said it: the hero never sees these cards.
     func markSeen(_ hints: [NPCHint], for characterId: String) {
         for hint in hints {
