@@ -40,8 +40,12 @@ extension ItemDetailSheet {
             tags.append(.blocked("LEVEL \(item.itemLevel)"))
         } else if shouldCheckEquipEligibility && !classMet {
             tags.append(.blocked("\(classRestrictionName.uppercased()) ONLY"))
-        } else if showsCompare && compareGain > 0 {
-            tags.append(.better())
+        } else if showsCompare, let verdict = compareVerdict {
+            switch verdict {
+            case .better: tags.append(.better())
+            case .worse: tags.append(.worse())
+            case .sidegrade: tags.append(.sidegrade())
+            }
         }
         if isWorn { tags.append(.worn()) }
         if currentUpgradeLevel >= 10 && upgradeOutcome == nil { tags.append(.maxed()) }
@@ -63,15 +67,21 @@ extension ItemDetailSheet {
         if isUpgrading {
             levelPillLayer(from: currentUpgradeLevel, to: currentUpgradeLevel + 1)
         } else if let outcome = upgradeOutcome {
-            switch outcome {
-            case .success(let level):
-                stampLayer(ItemModalStamp(title: "+\(level)", subtitle: "UPGRADED", kind: .upgraded), crack: false)
-            case .protected(let level):
-                stampLayer(ItemModalStamp(title: "+\(level)", subtitle: "PROTECTED", kind: .protected), crack: false)
-            case .dropped(let level):
-                stampLayer(ItemModalStamp(title: "+\(level)", subtitle: "FAILED", kind: .failed), crack: true)
-            case .failed(let level):
-                stampLayer(ItemModalStamp(title: "+\(level)", subtitle: "FAILED", kind: .failed), crack: false)
+            // The item's own +N tab drops under the art (Art, 2026-12-23:
+            // the UPGRADED stamp covered the item and read as a template).
+            // A level lost still cracks the art.
+            ZStack {
+                if case .dropped = outcome {
+                    VStack(spacing: 0) {
+                        Color.clear.frame(height: LayoutConstants.itemCardCrestClear)
+                        ItemModalCrack()
+                            .aspectRatio(1, contentMode: .fit)
+                    }
+                }
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    ItemForgeMark(outcome: outcome)
+                }
             }
         } else if showUpgradeConfirm {
             levelPillLayer(from: currentUpgradeLevel, to: currentUpgradeLevel + 1)
@@ -83,7 +93,7 @@ extension ItemDetailSheet {
     private func levelPillLayer(from: Int, to: Int) -> some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            ItemModalLevelPill(from: from, to: to)
+            ItemForgeLevelTabs(from: from, to: to)
         }
     }
 
@@ -437,9 +447,19 @@ extension ItemDetailSheet {
         }
     }
 
-    /// Sum of the stat changes: above zero, the card says BETTER.
+    /// Sum of the stat changes.
     var compareGain: Int {
         compareDeltas.reduce(0) { $0 + $1.delta }
+    }
+
+    enum CompareVerdict { case better, worse, sidegrade }
+
+    /// The word on the art: the stat total went up, went down, or stayed the
+    /// same while the stats moved around. `nil` when nothing changes at all.
+    var compareVerdict: CompareVerdict? {
+        if compareGain > 0 { return .better }
+        if compareGain < 0 { return .worse }
+        return compareDeltas.contains { $0.delta != 0 } ? .sidegrade : nil
     }
 
     /// Mirrors backend calculateMaxHp: 80 + 5 × VIT + 3 × END.

@@ -27,7 +27,7 @@ struct TalentsSummaryCard: View {
                 .shadow(color: DarkFantasyTheme.goldGlow, radius: 6)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: -6) {
                 HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
                     Text(isLoading ? "–" : "\(pointsLeft)")
                         .font(DarkFantasyTheme.talentHudPoints)
@@ -62,7 +62,7 @@ struct TalentsSummaryCard: View {
         // to run edge to edge on a flat gradient (2026-12-19 polish pass).
         .padding(.leading, LayoutConstants.spaceLG)
         .padding(.trailing, LayoutConstants.spaceMD)
-        .frame(height: 76)
+        .frame(height: 80)
         .forgedPanel(small: true)
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.vertical, LayoutConstants.spaceXS)

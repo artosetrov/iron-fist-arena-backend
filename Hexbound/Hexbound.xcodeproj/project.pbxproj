@@ -183,8 +183,8 @@
 		421D36EB28AA6E911F63030B /* DungeonRoomDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D5F6595D6C57E4ACFD70E88 /* DungeonRoomDetailView.swift */; };
 		4236971B4E0C682A88FE6540 /* chest_open.caf in Resources */ = {isa = PBXBuildFile; fileRef = 533606A46A6E5464E2DEB2A1 /* chest_open.caf */; };
 		42A1B2C3D4E5F60DM1CF002 /* DungeonMapBuildingConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DM1CF001 /* DungeonMapBuildingConfig.swift */; };
-		42A1B2C3D4E5F60DM2BV002 /* DungeonMapBuildingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DM2BV001 /* DungeonMapBuildingView.swift */; };
-		42A1B2C3D4E5F60DM3MP002 /* DungeonMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DM3MP001 /* DungeonMapView.swift */; };
+		42A1B2C3D4E5F60DS2SC002 /* DungeonShaftScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DS2SC001 /* DungeonShaftScene.swift */; };
+		42A1B2C3D4E5F60DS1SV002 /* DungeonShaftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DS1SV001 /* DungeonShaftView.swift */; };
 		42A1B2C3D4E5F60DM4ED002 /* DungeonMapEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DM4ED001 /* DungeonMapEditorView.swift */; };
 		43BF9C17F3A15E1B1CA230F4 /* DungeonSelectViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A094F944FD85BA00BAF09F40 /* DungeonSelectViewModel.swift */; };
 		CA04E5F6B4584A2F6FC992D0 /* music-dungeon.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 5EA3B7CC187AA9D9F65AE2FE /* music-dungeon.mp3 */; };
@@ -325,6 +325,7 @@
 		8380A79FD977F53D662B3661 /* ItemDetailActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B312FE20E15FB7A18E120B9 /* ItemDetailActions.swift */; };
 		8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */; };
 		4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190DF4F2A93128DE1525C495 /* ItemModalCard.swift */; };
+		27276E99D91E49A5BE1662B0 /* ItemForgeFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36508CD97BAA4D0E94A6BABB /* ItemForgeFX.swift */; };
 		2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */; };
 		8394D02039030683CC15DC76 /* PvPService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F22D92AB4A3E0BFA40954F /* PvPService.swift */; };
 		84E41B106E5AC37AC2BE6EC8 /* hit_true_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 6307593A6A8467F6791F1103 /* hit_true_3.caf */; };
@@ -385,7 +386,7 @@
 		9B1E3F5A7B8C9D0E1F2A3B4C /* GuildHallViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B1E3F5A7B8C9D0E1F2A3B4D /* GuildHallViewModel.swift */; };
 		9B915A3F27C2BAD0EE009839 /* BattlePassDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD40BDBCA20D23E4447ED1C6 /* BattlePassDetailView.swift */; };
 		9C1661144B791A9D961831B7 /* RegisterDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF910FAC6901DEB5410930AB /* RegisterDetailView.swift */; };
-		9C34F625C37E95BB45CA66C9 /* DungeonSelectDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F71A0C501580577FDDB710B /* DungeonSelectDetailView.swift */; };
+		42A1B2C3D4E5F60DS3PC002 /* DungeonShaftPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DS3PC001 /* DungeonShaftPieces.swift */; };
 		9C5D1E6F7A8B9C0D1E2F3A4B /* MerchantTipProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D6E2F7A8B9C0D1E2F3A4B5C /* MerchantTipProvider.swift */; };
 		9DCB45F2EBAF8C55EDF393C3 /* CharacterAvatar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C75A07A9A439E7FDBB6F57E0 /* CharacterAvatar.swift */; };
 		9E53737295B5E84D82D6C1C2 /* onboarding-voice-welcome.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CA8EAC4A4FAB49DDD6BCC0EC /* onboarding-voice-welcome.mp3 */; };
@@ -794,6 +795,7 @@
 		2B312FE20E15FB7A18E120B9 /* ItemDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailActions.swift; sourceTree = "<group>"; };
 		2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailSections.swift; sourceTree = "<group>"; };
 		190DF4F2A93128DE1525C495 /* ItemModalCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemModalCard.swift; sourceTree = "<group>"; };
+		36508CD97BAA4D0E94A6BABB /* ItemForgeFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemForgeFX.swift; sourceTree = "<group>"; };
 		4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemSlotFrame.swift; sourceTree = "<group>"; };
 		2CA09FFED80BD238E20EE3E4 /* dungeon_door_close_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_door_close_2.caf; sourceTree = "<group>"; };
 		2E4A238B86CA38072EB508BC /* gold_mine_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gold_mine_2.caf; sourceTree = "<group>"; };
@@ -834,7 +836,7 @@
 		3EB0DEC5060BB337B5F4E96E /* hit_poison_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_poison_2.caf; sourceTree = "<group>"; };
 		3F0687CEF0F7469DB974B7DB /* coin_drop.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = coin_drop.caf; sourceTree = "<group>"; };
 		3F151B07D471FA1F0C9F129F /* wheel_spin.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wheel_spin.caf; sourceTree = "<group>"; };
-		3F71A0C501580577FDDB710B /* DungeonSelectDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonSelectDetailView.swift; sourceTree = "<group>"; };
+		42A1B2C3D4E5F60DS3PC001 /* DungeonShaftPieces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonShaftPieces.swift; sourceTree = "<group>"; };
 		408F0CE2F3C37201A7839058 /* NPCHintOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCHintOverlay.swift; sourceTree = "<group>"; };
 		41D739E061B444DC46FF0A6D /* SFXManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFXManager.swift; sourceTree = "<group>"; };
 		F18F3753DE5E978AC04E16D7 /* NPCVoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCVoice.swift; sourceTree = "<group>"; };
@@ -842,8 +844,8 @@
 		41D739E061B444DC46FF0A6E /* SFXCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFXCatalog.swift; sourceTree = "<group>"; };
 		4207BE33FB8C08DAEF7E2385 /* CharacterClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterClass.swift; sourceTree = "<group>"; };
 		42A1B2C3D4E5F60DM1CF001 /* DungeonMapBuildingConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonMapBuildingConfig.swift; sourceTree = "<group>"; };
-		42A1B2C3D4E5F60DM2BV001 /* DungeonMapBuildingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonMapBuildingView.swift; sourceTree = "<group>"; };
-		42A1B2C3D4E5F60DM3MP001 /* DungeonMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonMapView.swift; sourceTree = "<group>"; };
+		42A1B2C3D4E5F60DS2SC001 /* DungeonShaftScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonShaftScene.swift; sourceTree = "<group>"; };
+		42A1B2C3D4E5F60DS1SV001 /* DungeonShaftView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonShaftView.swift; sourceTree = "<group>"; };
 		42A1B2C3D4E5F60DM4ED001 /* DungeonMapEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonMapEditorView.swift; sourceTree = "<group>"; };
 		44e83640753af3d064cd2dda /* ChallengeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeService.swift; sourceTree = "<group>"; };
 		4548EC844F00904DF207ED30 /* ItemRarity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRarity.swift; sourceTree = "<group>"; };
@@ -1454,6 +1456,7 @@
 				2B312FE20E15FB7A18E120B8 /* ItemDetailSheet.swift */,
 				2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */,
 				190DF4F2A93128DE1525C495 /* ItemModalCard.swift */,
+				36508CD97BAA4D0E94A6BABB /* ItemForgeFX.swift */,
 				4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */,
 			);
 			path = Inventory;
@@ -2274,14 +2277,14 @@
 				B055F1000000000000000031 /* BossAwakeningOverlay.swift */,
 				A1B2C3D4E5F60001AABB0002 /* DungeonInfoSheet.swift */,
 				42A1B2C3D4E5F60DM1CF001 /* DungeonMapBuildingConfig.swift */,
-				42A1B2C3D4E5F60DM2BV001 /* DungeonMapBuildingView.swift */,
+				42A1B2C3D4E5F60DS2SC001 /* DungeonShaftScene.swift */,
 				42A1B2C3D4E5F60DM4ED001 /* DungeonMapEditorView.swift */,
-				42A1B2C3D4E5F60DM3MP001 /* DungeonMapView.swift */,
+				42A1B2C3D4E5F60DS1SV001 /* DungeonShaftView.swift */,
 				5D5F6595D6C57E4ACFD70E88 /* DungeonRoomDetailView.swift */,
 				1C7F19FB634915B3ACA1B108 /* DungeonRoomViewModel.swift */,
 				8D24752064BCC860F6A68472 /* DungeonTrailView.swift */,
 				EDE73AAC5D37A35F42EA180C /* DungeonTrailConfig.swift */,
-				3F71A0C501580577FDDB710B /* DungeonSelectDetailView.swift */,
+				42A1B2C3D4E5F60DS3PC001 /* DungeonShaftPieces.swift */,
 				A094F944FD85BA00BAF09F40 /* DungeonSelectViewModel.swift */,
 				7C8D9E0F1A2B3C4D5E6F7A8B /* DungeonDefeatView.swift */,
 				DDA2027B3B20C90225EFF37A /* DungeonVictoryView.swift */,
@@ -2941,10 +2944,10 @@
 				344D18B10A763711E50984A6 /* FortuneTableViewModel.swift in Sources */,
 				4C0C369D3EDD8070E9D3F31A /* FortuneTableModels.swift in Sources */,
 				42A1B2C3D4E5F60DM1CF002 /* DungeonMapBuildingConfig.swift in Sources */,
-				42A1B2C3D4E5F60DM2BV002 /* DungeonMapBuildingView.swift in Sources */,
+				42A1B2C3D4E5F60DS2SC002 /* DungeonShaftScene.swift in Sources */,
 				42A1B2C3D4E5F60DM4ED002 /* DungeonMapEditorView.swift in Sources */,
-				42A1B2C3D4E5F60DM3MP002 /* DungeonMapView.swift in Sources */,
-				9C34F625C37E95BB45CA66C9 /* DungeonSelectDetailView.swift in Sources */,
+				42A1B2C3D4E5F60DS1SV002 /* DungeonShaftView.swift in Sources */,
+				42A1B2C3D4E5F60DS3PC002 /* DungeonShaftPieces.swift in Sources */,
 				43BF9C17F3A15E1B1CA230F4 /* DungeonSelectViewModel.swift in Sources */,
 				75096D41FD966689964F0D95 /* DungeonService.swift in Sources */,
 				5A1F2E3C4D5A6B7C8E9F0A1B /* DungeonDefeatView.swift in Sources */,
@@ -3003,6 +3006,7 @@
 				8380A79FD977F53D662B3660 /* ItemDetailSheet.swift in Sources */,
 				8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */,
 				4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */,
+				27276E99D91E49A5BE1662B0 /* ItemForgeFX.swift in Sources */,
 				2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */,
 				60AA3C7D4E914FAF3DBA1D9B /* ItemImageView.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D2 /* BattleResultAnimations.swift in Sources */,

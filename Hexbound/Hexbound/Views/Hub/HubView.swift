@@ -1,36 +1,18 @@
 import SwiftUI
 
-// MARK: - Map Transition Phase
-
-/// Phases for the parallax + fade transition between Hub and Dungeon maps
-enum MapTransitionPhase {
-    case idle       // No transition in progress
-    case fadingOut  // Current map fading out + parallax shifting away
-    case switching  // Content swap (instant, hidden behind black)
-    case fadingIn   // New map fading in + parallax settling into place
-}
-
 // MARK: - Hub View
 
 struct HubView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
-    @State private var showDungeonMap = false
-    /// The dungeon map joins the hub on its first visit. It used to be built,
-    /// invisible, with the city's first frame (tech audit 2026-12-22, T1).
-    @State private var dungeonMapVisited = false
     /// Height of the HUD (hero medallion + banners). The maps run under it,
     /// so the floating icons start below this line.
     @State private var hudHeight: CGFloat = 0
-    /// Height of the hero header alone. Both maps start halfway down it and
-    /// fade in from there (Art, 2026-12-17: the city map began right at the
-    /// header's top edge, a hard line under the status bar; the dungeon map
-    /// below the HUD).
+    /// Height of the hero header alone. The city starts halfway down it and
+    /// fades in from there (Art, 2026-12-17: the map began right at the
+    /// header's top edge, a hard line under the status bar).
     @State private var heroHeight: CGFloat = 0
     @State private var hubHint: NPCHint?
-
-    // Parallax + Fade transition state
-    @State private var mapTransitionPhase: MapTransitionPhase = .idle
 
     // Onboarding flow state
     @State private var currentOnboardingStep = 0
@@ -145,7 +127,7 @@ struct HubView: View {
         let routeMap: [String: AppRoute] = [
             "equip_gear": .shop,
             "win_3_pvp": .arena,
-            "first_dungeon": .dungeonSelect,
+            "first_dungeon": .dungeonMap,
             "start_mining": .goldMine,
             "try_tavern": .tavern,
             "explore_endgame": .battlePass,
@@ -221,12 +203,12 @@ struct HubView: View {
     }
 
     var body: some View {
-        // The HUD floats over the maps (medallion header, 2026-12-16). The screen
-        // is bgPrimary from the status bar down; both maps start halfway down
-        // the hero header and fade in from there (2026-12-17), so no map edge
+        // The HUD floats over the city (medallion header, 2026-12-16). The screen
+        // is bgPrimary from the status bar down; the city starts halfway down
+        // the hero header and fades in from there (2026-12-17), so no map edge
         // draws a line.
         ZStack(alignment: .top) {
-            // HUD widgets at top — stays in place during map transition
+            // HUD widgets at top
             VStack(spacing: LayoutConstants.spaceMS) {
                 // Unified Hero Widget (replaces StaminaBarView + HubCharacterCardWrapper)
                 if let char = appState.currentCharacter {
@@ -260,49 +242,23 @@ struct HubView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hudHeight = $0 }
             .zIndex(ZLayer.hud)
 
-            // Map area — CityMap and DungeonMap with parallax + fade transition
+            // Map area
             ZStack {
                 // Black base to avoid any white flashes
                 DarkFantasyTheme.bgPrimary
 
-                // Hub city map — parallax shifts up when going to dungeons
                 CityMapView(labelTopInset: heroHeight / 2)
                     // Pause the map's animated layers while a pushed screen
-                    // or the dungeon map covers it (see HubEffectsActiveKey).
-                    .environment(\.hubEffectsActive, appState.mainPath.isEmpty && !showDungeonMap)
+                    // covers it (see HubEffectsActiveKey).
+                    .environment(\.hubEffectsActive, appState.mainPath.isEmpty)
                     .tutorialAnchor(.hubCityMap)
                     .overlay(alignment: .top) { sceneTopFade }
                     // Starts halfway down the hero header, not at its top edge.
                     .padding(.top, heroHeight / 2)
-                    .offset(y: cityMapOffset)
-                    .opacity(cityMapOpacity)
-
-                // Dungeon map — parallax shifts up from below when appearing
-                if dungeonMapVisited {
-                    DungeonMapView(
-                        onBack: {
-                            triggerMapTransition(toDungeon: false)
-                        },
-                        onNavigate: { route in
-                            appState.mainPath.append(route)
-                        }
-                    )
-                    .overlay(alignment: .top) { sceneTopFade }
-                    // Below the whole hero header, with room to spare (2026-12-21,
-                    // Art: the first dungeon's sign was under the header, and the
-                    // map should read as the road out of the castle).
-                    .padding(.top, heroHeight + LayoutConstants.spaceLG)
-                    // Ends above the CASTLE button: the bottom row's signs (Infernal
-                    // Throne, "Clear Shadow Realm") sat under it, and the map
-                    // doesn't scroll up (audit 2026-12-22).
-                    .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM + 52)
-                    .offset(y: dungeonMapOffset)
-                    .opacity(dungeonMapOpacity)
-                }
             }
             .clipped()
             .overlay(alignment: .topTrailing) {
-                // Floating action icons — stay in place during transition
+                // Floating action icons
                 VStack(spacing: LayoutConstants.spaceSM) {
                     if let quest = activeTutorialQuest {
                         QuestMedallionIcon(
@@ -361,29 +317,25 @@ struct HubView: View {
                 .padding(.trailing, LayoutConstants.screenPadding)
             }
             .overlay(alignment: .bottom) {
-                // Bottom button — switches between ADVENTURES and CASTLE
+                // The way down: the shaft through every dungeon.
                 Button {
                     HapticManager.medium()
-                    triggerMapTransition(toDungeon: !showDungeonMap)
+                    appState.mainPath.append(AppRoute.dungeonMap)
                 } label: {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Image(showDungeonMap ? "ui-arrow-up" : "ui-arrow-down")
+                        Image("ui-arrow-down")
                             .resizable()
                             .scaledToFit()
                             .frame(width: 18, height: 18)
-                        Text(showDungeonMap ? "Castle" : "Adventures")
+                        Text("Adventures")
                             .font(DarkFantasyTheme.section)
                     }
-                    // Fixed width so button doesn't resize between CASTLE / ADVENTURES
                     .frame(width: 200)
                     .padding(.horizontal, LayoutConstants.spaceMS)
                     .padding(.vertical, LayoutConstants.spaceSM)
                 }
                 .buttonStyle(.compactPrimary)
-                .animation(nil, value: showDungeonMap)
-                .disabled(mapTransitionPhase != .idle)
-                // Says where it goes, like the label on it (was swapped — QA 2026-12-16).
-                .accessibilityLabel(showDungeonMap ? "Go to Castle" : "Go to Adventures")
+                .accessibilityLabel("Go to Adventures")
                 .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
             }
         }
@@ -457,17 +409,6 @@ struct HubView: View {
         .task { await fetchUnreadMailCount() }
         .onAppear {
             PerfTrace.shared.arriveAtHub()
-            // Honor cross-screen requests to land on the dungeon map with the
-            // full hub HUD (e.g. tapping the dungeon daily quest card). The
-            // standalone .dungeonMap route renders without the hero widget /
-            // floating icons, so we route those entries back to the hub and
-            // flip showDungeonMap here instead.
-            if appState.pendingShowDungeonMap {
-                appState.pendingShowDungeonMap = false
-                if !showDungeonMap {
-                    triggerMapTransition(toDungeon: true)
-                }
-            }
             // The 3-step "Welcome" NPC tour is retired: it ran right after the
             // `tutorialOverlay` guide below covered the same ground, so a new
             // player sat through 6 tips in a row and the second tour's body text
@@ -491,8 +432,6 @@ struct HubView: View {
             try? await Task.sleep(for: .milliseconds(450))
             // The player may have switched hero during the delay.
             guard scheduledFor != nil, appState.currentCharacter?.id == scheduledFor else { return }
-            // The first ADVENTURES tap finds its map unpacked.
-            HubArt.prewarm([HubArt.dungeonTerrain], priority: .utility)
             // Reload quests if cache was invalidated (e.g., after PvP/dungeon)
             if appState.cachedTypedQuests == nil {
                 Task { await loadQuests() }
@@ -566,46 +505,6 @@ struct HubView: View {
             .allowsHitTesting(false)
     }
 
-    // MARK: - Parallax + Fade Transition
-
-    /// Parallax offset for the city map (hub)
-    private var cityMapOffset: CGFloat {
-        switch mapTransitionPhase {
-        case .idle: return showDungeonMap ? -30 : 0
-        case .fadingOut: return showDungeonMap ? 0 : -30  // moving up (going to dungeons)
-        case .switching: return showDungeonMap ? 30 : -30
-        case .fadingIn: return showDungeonMap ? -30 : 0
-        }
-    }
-
-    private var cityMapOpacity: Double {
-        switch mapTransitionPhase {
-        case .idle: return showDungeonMap ? 0 : 1
-        case .fadingOut: return 0
-        case .switching: return 0
-        case .fadingIn: return showDungeonMap ? 0 : 1
-        }
-    }
-
-    /// Parallax offset for the dungeon map
-    private var dungeonMapOffset: CGFloat {
-        switch mapTransitionPhase {
-        case .idle: return showDungeonMap ? 0 : 30
-        case .fadingOut: return showDungeonMap ? 30 : 0  // moving down (going back to castle)
-        case .switching: return showDungeonMap ? 30 : -30
-        case .fadingIn: return showDungeonMap ? 0 : 30
-        }
-    }
-
-    private var dungeonMapOpacity: Double {
-        switch mapTransitionPhase {
-        case .idle: return showDungeonMap ? 1 : 0
-        case .fadingOut: return 0
-        case .switching: return 0
-        case .fadingIn: return showDungeonMap ? 1 : 0
-        }
-    }
-
     // MARK: - Contextual Hint
 
     private func updateHubHint() {
@@ -662,34 +561,6 @@ struct HubView: View {
         let missing = max(0, cache.maxSlots - cache.slots.count)
         idle += missing
         return (ready, idle)
-    }
-
-    private func triggerMapTransition(toDungeon: Bool) {
-        guard mapTransitionPhase == .idle else { return }
-        if toDungeon { dungeonMapVisited = true }
-
-        // Phase 1: fade out current + parallax shift
-        withAnimation(.easeIn(duration: 0.3)) {
-            mapTransitionPhase = .fadingOut
-        }
-
-        // Phase 2: switch content (instantaneous, hidden by black)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            mapTransitionPhase = .switching
-            showDungeonMap = toDungeon
-
-            // Phase 3: fade in new + parallax settle
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                withAnimation(.easeOut(duration: 0.35)) {
-                    mapTransitionPhase = .fadingIn
-                }
-
-                // Phase 4: back to idle
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                    mapTransitionPhase = .idle
-                }
-            }
-        }
     }
 
     private func fetchUnreadMailCount() async {

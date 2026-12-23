@@ -92,10 +92,9 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
-| Dungeon Select | `DungeonSelectDetailView.swift` | default, loading | Pick dungeon + difficulty |
+| Dungeon Shaft | `DungeonShaftView.swift` | default, sealed level, cleared level, seal breaking, error | Pick a dungeon: one painted way down through all of them |
 | Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (lore, rewards, difficulty info) |
 | Dungeon Room | `DungeonRoomDetailView.swift` | room, boss, loot | Room-by-room progression |
-| Dungeon Map | `DungeonMapView.swift` | default | Visual dungeon map with room nodes |
 | Boss Detail | `BossDetailSheet.swift` | default | Boss stats, abilities, lore |
 | Dungeon Victory | `DungeonVictoryView.swift` | default | Victory with loot display |
 | Dungeon Defeat | `DungeonDefeatView.swift` | default | Defeat screen with retry option |
@@ -230,7 +229,7 @@ The lists below are useful as a design-gap working snapshot, but they should be 
 | P0 | Inbox Detail | `InboxDetailView.swift` | Mail system UI |
 | P1 | Session Summary | `SessionSummaryView.swift` | End-of-session recap |
 | P1 | Loot (Combat) | `LootDetailView.swift` | Post-combat reward display |
-| P1 | Dungeon Map | `DungeonMapView.swift` | Visual room navigation |
+| P1 | Dungeon Shaft | `DungeonShaftView.swift` | Dungeon selection |
 | P1 | Dungeon Defeat | `DungeonDefeatView.swift` | Defeat + retry screen |
 | P1 | Premium Purchase | `PremiumPurchaseView.swift` | IAP cosmetics store |
 | P1 | Boss Detail | `BossDetailSheet.swift` | Boss info sheet |

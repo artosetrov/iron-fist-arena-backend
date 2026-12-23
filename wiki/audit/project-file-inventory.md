@@ -3696,12 +3696,12 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Dungeon/DungeonDefeatView.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonInfoSheet.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonMapBuildingConfig.swift
-- Hexbound/Hexbound/Views/Dungeon/DungeonMapBuildingView.swift
+- Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonMapEditorView.swift
-- Hexbound/Hexbound/Views/Dungeon/DungeonMapView.swift
+- Hexbound/Hexbound/Views/Dungeon/DungeonShaftScene.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonRoomDetailView.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonRoomViewModel.swift
-- Hexbound/Hexbound/Views/Dungeon/DungeonSelectDetailView.swift
+- Hexbound/Hexbound/Views/Dungeon/DungeonShaftView.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonSelectViewModel.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonVictoryView.swift
 - Hexbound/Hexbound/Views/Dungeon/LootPreviewSheet.swift
