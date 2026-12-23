@@ -1480,11 +1480,12 @@ https://claude.ai/artifact/DiQfTKSUgYUMN5DLGzB5xZ, ряд «Нотификаци
 
 **Ветки:** колонка талантов = ветка, баннер и цвет по верхнему узлу (`TalentLaneCatalog`): воин — Resilience / Faith / Executioner / Berserker (Crusader = Resilience + Faith), разбойник — Assassin / Duelist / Saboteur, маг — Pyromancer / Arcanist / Cryomancer, танк — Protector / Warden / Juggernaut.
 
-**Токены:** `DarkFantasyTheme.talentLane*` (цвет имени ветки = цвет полотна баннера), `talentGroove`, `talentVein`, `talentStaged`, `talentPath`, `talentPanel*`, шрифты `talent*`.
+**Токены:** `DarkFantasyTheme.talentLane*` (цвет имени ветки = цвет полотна баннера), `talentGroove`, `talentVein`, `talentStaged`, `talentPath`, шрифты `talent*`.
 
 **Do/Don't:**
 - ✓ Цифры в карточке — из бонуса узла (за ранг, как `build-stats.ts`), строки рун — из `node.rune` (движок рун); описания каталога не показываем
 - ✓ Кнопка карточки и док APPLY всегда на экране — вкладка не внутри ScrollView героя
+- ✓ Карточка, док и листы собраны из кита (`.talentPanel`, `.forgedWell`, `ForgedTag`), ранги — одна дорожка гнёзд `TalentRankTrack` (2026-12-23)
 - ✗ Не рисуй рамки, баннеры и фон кодом — это спрайты (`scripts/talent_tree_assets.py`)
 - ✗ Не запекай свечение в спрайты — жилы, ореолы и вспышку «TALENTS FORGED» рисует код
 

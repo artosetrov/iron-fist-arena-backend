@@ -1161,11 +1161,6 @@ extension DarkFantasyTheme {
     static let talentLabelLocked = Color(hex: 0x8A8170)
 
     // Card, dock and sheets
-    static let talentPanelTop = Color(hex: 0x261C14)
-    static let talentPanelBottom = Color(hex: 0x15100C)
-    static let talentPanelEdge = Color(hex: 0xA08A64)
-    static let talentBlockFill = Color(hex: 0x0B0806)
-    static let talentBlockEdge = Color(hex: 0x4A3C2C)
     static let talentMuted = Color(hex: 0xC9B48A)
     static let talentHint = Color(hex: 0xA6977A)
     static let talentGood = Color(hex: 0x9BD08F)
@@ -1176,12 +1171,11 @@ extension DarkFantasyTheme {
     static let talentLabelFont = Font.custom("Oswald-Regular", size: 16)
     static let talentLaneName = Font.custom("Oswald-Regular", size: 16)
     static let talentCardTag = Font.custom("Oswald-Regular", size: 16)
-    static let talentCardName = Font.custom("Oswald-Regular", size: 28)
-    static let talentCardValue = Font.custom("Oswald-Regular", size: 34)
+    static let talentCardName = Font.custom(displayFace, size: 30)
     static let talentCardValueSmall = Font.custom("Oswald-Regular", size: 22)
     static let talentStepNumber = Font.custom("Oswald-Regular", size: 16)
-    static let talentSheetTitle = Font.custom("Oswald-Regular", size: 28)
-    static let talentToastTitle = Font.custom("Oswald-Regular", size: 22)
+    static let talentSheetTitle = Font.custom(displayFace, size: 30)
+    static let talentToastTitle = Font.custom(displayFace, size: 24)
     static let talentFlavorFont = Font.custom("Georgia-Italic", size: 16)
 }
 

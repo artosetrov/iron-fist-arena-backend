@@ -21,23 +21,27 @@ struct TalentBuildSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             TalentSheetHeader(title: "Your Build", subtitle: headline, onClose: onClose)
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                    sectionTitle("PATHS")
-                    ForEach(layout.lanes) { lane in laneRow(lane) }
-                    statSections
-                    runeSection
-                    resetBlock
-                        .padding(.top, LayoutConstants.spaceMS)
-                }
-                .padding(.horizontal, LayoutConstants.spaceMD + 2)
-                .padding(.bottom, max(bottomInset, LayoutConstants.spaceMS) + LayoutConstants.spaceMD)
+            ViewThatFits(in: .vertical) {
+                content
+                TalentPanelScroll { content }
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(maxHeight: maxHeight, alignment: .top)
-        .background(TalentPanelBackground())
+        .talentPanel(maxHeight: maxHeight, bottomInset: bottomInset)
         .accessibilityAddTraits(.isModal)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            sectionTitle("PATHS")
+            ForEach(layout.lanes) { lane in laneRow(lane) }
+            statSections
+            runeSection
+            resetBlock
+                .padding(.top, LayoutConstants.spaceMS)
+        }
+        .padding(.horizontal, TalentPanelMetrics.inset)
+        .padding(.bottom, LayoutConstants.spaceSM)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var headline: String {
@@ -47,10 +51,7 @@ struct TalentBuildSheet: View {
     }
 
     private func sectionTitle(_ text: String) -> some View {
-        Text(text)
-            .font(DarkFantasyTheme.talentCardTag)
-            .tracking(1.6)
-            .foregroundStyle(DarkFantasyTheme.talentHint)
+        StatGroupHeader(text)
             .padding(.top, LayoutConstants.spaceMS)
     }
 
@@ -69,10 +70,10 @@ struct TalentBuildSheet: View {
                 Image(banner)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 22, height: 28)
+                    .frame(width: 26, height: 33)
                     .accessibilityHidden(true)
             } else {
-                Color.clear.frame(width: 22, height: 28)
+                Color.clear.frame(width: 26, height: 33)
             }
             Text(lane.style.name)
                 .font(DarkFantasyTheme.talentLaneName)
@@ -81,21 +82,13 @@ struct TalentBuildSheet: View {
                 .frame(width: 112, alignment: .leading)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(DarkFantasyTheme.talentBlockFill.opacity(0.8))
-                    Capsule()
-                        .fill(lane.style.color)
-                        .frame(width: geo.size.width * max(0, min(1, fraction)))
-                }
-            }
-            .frame(height: 6)
+            ForgedProgressBar(fraction: fraction, height: 20, tint: lane.style.color)
             Text("\(spent) / \(total) SP")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.talentMuted)
                 .monospacedDigit()
         }
-        .frame(minHeight: 32)
+        .frame(minHeight: 36)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(lane.style.name.capitalized): \(spent) of \(total) skill points")
     }
@@ -116,22 +109,24 @@ struct TalentBuildSheet: View {
                 let rows = totals.filter { $0.stat.group == group }
                 if !rows.isEmpty {
                     sectionTitle(group)
-                    ForEach(rows) { row in
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(row.stat.name + (row.stat == .armorPct || row.stat == .resistPct ? " %" : ""))
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(row.stat.isDeadInDice ? DarkFantasyTheme.talentHint : DarkFantasyTheme.talentLabelLit)
-                            Spacer()
-                            Text(row.stat.format(row.value))
-                                .font(DarkFantasyTheme.itemCardValue)
-                                .foregroundStyle(row.stat.isDeadInDice ? DarkFantasyTheme.talentHint : DarkFantasyTheme.goldBright)
+                    VStack(spacing: 0) {
+                        ForEach(rows) { row in
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(row.stat.name + (row.stat == .armorPct || row.stat == .resistPct ? " %" : ""))
+                                    .font(DarkFantasyTheme.body)
+                                    .foregroundStyle(row.stat.isDeadInDice ? DarkFantasyTheme.talentHint : DarkFantasyTheme.talentLabelLit)
+                                Spacer()
+                                Text(row.stat.format(row.value))
+                                    .font(DarkFantasyTheme.itemCardValue)
+                                    .foregroundStyle(row.stat.isDeadInDice ? DarkFantasyTheme.talentHint : DarkFantasyTheme.goldBright)
+                            }
+                            .padding(.vertical, LayoutConstants.spaceXS)
+                            .accessibilityElement(children: .combine)
                         }
-                        .padding(.vertical, LayoutConstants.spaceXS)
-                        .overlay(alignment: .bottom) {
-                            Rectangle().fill(DarkFantasyTheme.talentBlockEdge.opacity(0.5)).frame(height: 1)
-                        }
-                        .accessibilityElement(children: .combine)
                     }
+                    .padding(.horizontal, LayoutConstants.spaceMD)
+                    .padding(.vertical, LayoutConstants.spaceMS)
+                    .forgedWell()
                 }
             }
         }
@@ -156,26 +151,24 @@ struct TalentBuildSheet: View {
                             Image(rune.asset)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: 30, height: 38)
+                                .frame(width: 28, height: 35)
+                                .frame(width: 50, height: 50)
+                                .background(ForgedIconPlate(kind: .iron))
                                 .accessibilityHidden(true)
                         }
                         VStack(alignment: .leading, spacing: 0) {
                             Text(rune.name)
                                 .font(DarkFantasyTheme.itemCardValue)
                                 .foregroundStyle(DarkFantasyTheme.talentLabelLit)
-                            Text(rune.die == "grd" ? "GUARD DIE" : "ATTACK DIE")
+                            Text(rune.die == "grd" ? "Guard Die" : "Attack Die")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.talentHint)
                         }
                         Spacer()
-                        Text(placed.map { "On \(DiceZone.of(face: $0.face).label.uppercased()) face" } ?? "Not socketed")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(placed == nil ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentGood)
-                            .padding(.horizontal, LayoutConstants.spaceSM + 2)
-                            .padding(.vertical, LayoutConstants.spaceXS)
-                            .overlay(
-                                Capsule().strokeBorder((placed == nil ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentGood).opacity(0.6), lineWidth: 1)
-                            )
+                        ForgedTag(
+                            text: placed.map { "\(DiceZone.of(face: $0.face).label.capitalized) Face" } ?? "Not Socketed",
+                            ink: placed == nil ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentGood
+                        )
                     }
                     .padding(.vertical, LayoutConstants.spaceXS)
                     .accessibilityElement(children: .combine)
@@ -210,36 +203,16 @@ struct TalentBuildSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
+            Button(vm.respecIsFree ? "Free Reset" : "Reset · \(vm.respecGemCost) Gems") {
                 vm.requestRespec()
-            } label: {
-                Text(vm.respecIsFree ? "FREE RESET" : "RESET · \(vm.respecGemCost) GEMS")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(0.5)
-                    .foregroundStyle(DarkFantasyTheme.talentBad)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .fixedSize()
-                    .padding(.horizontal, LayoutConstants.spaceMD)
-                    .frame(height: 44)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                            .strokeBorder(DarkFantasyTheme.talentBad, lineWidth: 1)
-                    )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.dangerCompact)
+            .fixedSize(horizontal: true, vertical: false)
+            .frame(minHeight: 44)
             .disabled(vm.unlockedNodes.isEmpty || vm.isMutating)
-            .opacity(vm.unlockedNodes.isEmpty ? 0.45 : 1)
         }
-        .padding(LayoutConstants.spaceMS + 2)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .fill(DarkFantasyTheme.talentBad.opacity(0.06))
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                        .strokeBorder(DarkFantasyTheme.talentBad.opacity(0.4), lineWidth: 1)
-                )
-        )
+        .padding(LayoutConstants.spaceMD)
+        .forgedWell(tint: DarkFantasyTheme.talentBad)
     }
 }
 
@@ -255,25 +228,22 @@ struct TalentHelpSheet: View {
             TalentSheetHeader(title: "How Talents Work", subtitle: "+1 skill point every level", onClose: onClose)
             ViewThatFits(in: .vertical) {
                 content
-                ScrollView(showsIndicators: false) { content }
+                TalentPanelScroll { content }
             }
             Button("Got It", action: onClose)
                 .buttonStyle(.primary)
-                .padding(.horizontal, LayoutConstants.spaceMD + 2)
+                .padding(.horizontal, TalentPanelMetrics.inset)
                 .padding(.top, LayoutConstants.spaceSM)
-                .padding(.bottom, max(bottomInset, LayoutConstants.spaceMS) + LayoutConstants.spaceSM)
         }
-        .frame(maxWidth: .infinity)
-        .frame(maxHeight: maxHeight, alignment: .top)
-        .background(TalentPanelBackground())
+        .talentPanel(maxHeight: maxHeight, bottomInset: bottomInset)
         .accessibilityAddTraits(.isModal)
     }
 
     private var content: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             step(1, "Tap a glowing node to read what it gives.")
-            step(2, "LEARN stages it. Nothing is spent yet, so try ideas freely.")
-            step(3, "APPLY at the bottom forges everything at once.")
+            step(2, "Learn stages it. Nothing is spent yet, so try ideas freely.")
+            step(3, "Apply at the bottom forges everything at once.")
 
             title("NODES")
             HStack(alignment: .top, spacing: LayoutConstants.spaceXS) {
@@ -298,7 +268,7 @@ struct TalentHelpSheet: View {
                 .foregroundStyle(DarkFantasyTheme.talentMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, LayoutConstants.spaceMD + 2)
+        .padding(.horizontal, TalentPanelMetrics.inset)
         .padding(.bottom, LayoutConstants.spaceSM)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -308,8 +278,8 @@ struct TalentHelpSheet: View {
             Text("\(n)")
                 .font(DarkFantasyTheme.talentStepNumber)
                 .foregroundStyle(DarkFantasyTheme.textOnGold)
-                .frame(width: 26, height: 26)
-                .background(Circle().fill(DarkFantasyTheme.gold))
+                .frame(width: 30, height: 30)
+                .background(ForgedIconPlate(kind: .gold))
             Text(text)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.talentLabelLit)
@@ -319,10 +289,7 @@ struct TalentHelpSheet: View {
     }
 
     private func title(_ text: String) -> some View {
-        Text(text)
-            .font(DarkFantasyTheme.talentCardTag)
-            .tracking(1.6)
-            .foregroundStyle(DarkFantasyTheme.talentHint)
+        StatGroupHeader(text)
             .padding(.top, LayoutConstants.spaceMS)
     }
 
@@ -381,11 +348,6 @@ struct TalentSheetHeader: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Capsule()
-                .fill(DarkFantasyTheme.talentPanelEdge.opacity(0.6))
-                .frame(width: 40, height: 5)
-                .padding(.top, LayoutConstants.spaceSM)
-                .accessibilityHidden(true)
             HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
@@ -403,8 +365,7 @@ struct TalentSheetHeader: View {
                 .buttonStyle(.closeButton)
                 .accessibilityLabel("Close")
             }
-            .padding(.horizontal, LayoutConstants.spaceMD + 2)
-            .padding(.top, LayoutConstants.spaceMS)
+            .padding(.horizontal, TalentPanelMetrics.inset)
             .padding(.bottom, LayoutConstants.spaceXS)
         }
     }
