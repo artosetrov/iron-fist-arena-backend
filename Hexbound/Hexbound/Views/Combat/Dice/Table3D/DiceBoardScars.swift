@@ -39,18 +39,29 @@ enum DiceBoardScars {
 
     // MARK: Scars
 
-    private static let pixels = 256
+    private nonisolated static let pixels = 256
     private static var cache: [Kind: [UnlitMaterial]] = [:]
 
     /// Paints every scar now (the scene calls it while the table loads).
-    static func prewarm() {
-        for kind in Kind.allCases { _ = materials(kind) }
+    static func prewarm() async {
+        for kind in Kind.allCases where cache[kind] == nil {
+            var done: [UnlitMaterial] = []
+            for seed in seeds {
+                let painted = await Task.detached(priority: .userInitiated) { pictures(kind, seed: seed) }.value
+                if let painted, let material = unlit(painted) { done.append(material) }
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+            if cache[kind] == nil { cache[kind] = done }
+        }
         _ = emberSteps
     }
 
+    private static let seeds: [UInt32] = [11, 23, 37].map { UInt32($0) &* 2_654_435_761 }
+
+    /// Painted on the spot if `prewarm` hasn't come to this kind yet.
     static func materials(_ kind: Kind) -> [UnlitMaterial] {
         if let done = cache[kind] { return done }
-        let made = [11, 23, 37].compactMap { make(kind, seed: UInt32($0) &* 2_654_435_761) }
+        let made = seeds.compactMap { pictures(kind, seed: $0).flatMap { unlit($0) } }
         cache[kind] = made
         return made
     }
@@ -82,7 +93,7 @@ enum DiceBoardScars {
                 (1.0, UIColor(red: 0.6, green: 0.1, blue: 0, alpha: 0)),
             ])
         }
-        return unlit(color: image.cgImage, maskFrom: image.cgImage)
+        return pictures(image.cgImage).flatMap { unlit($0) }
     }()
 
     private struct Seeded {
@@ -97,7 +108,7 @@ enum DiceBoardScars {
         mutating func range(_ lo: Double, _ hi: Double) -> Double { lo + next() * (hi - lo) }
     }
 
-    private static func renderer(_ size: CGSize, opaque: Bool) -> UIGraphicsImageRenderer {
+    private nonisolated static func renderer(_ size: CGSize, opaque: Bool) -> UIGraphicsImageRenderer {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = opaque
@@ -105,7 +116,7 @@ enum DiceBoardScars {
     }
 
     /// A soft blot: `colors` run from the middle (0) to the edge (1).
-    private static func radial(_ g: CGContext, at c: CGPoint, radius: Double, squash: Double = 1, rot: Double = 0,
+    private nonisolated static func radial(_ g: CGContext, at c: CGPoint, radius: Double, squash: Double = 1, rot: Double = 0,
                                colors: [(Double, UIColor)]) {
         let space = CGColorSpaceCreateDeviceRGB()
         guard let gradient = CGGradient(colorsSpace: space, colors: colors.map { $0.1.cgColor } as CFArray,
@@ -120,7 +131,7 @@ enum DiceBoardScars {
     }
 
     /// A jagged line out from the middle that forks (lightning, frost needles).
-    private static func branch(_ g: CGContext, from p: CGPoint, angle: Double, length: Double, width: Double,
+    private nonisolated static func branch(_ g: CGContext, from p: CGPoint, angle: Double, length: Double, width: Double,
                                depth: Int, jag: Double, rr: inout Seeded) {
         guard length > 3, width > 0.4 else { return }
         var a = angle
@@ -145,8 +156,19 @@ enum DiceBoardScars {
         }
     }
 
+    /// The two drawings a scar is made of, safe on any thread.
+    private struct Pictures: @unchecked Sendable {
+        let color: CGImage
+        let mask: CGImage
+    }
+
+    private nonisolated static func pictures(_ image: CGImage?) -> Pictures? {
+        guard let image, let mask = alphaMask(image) else { return nil }
+        return Pictures(color: image, mask: mask)
+    }
+
     /// One scar: the picture is drawn with alpha, the mask is the same alpha in grey.
-    private static func make(_ kind: Kind, seed: UInt32) -> UnlitMaterial? {
+    private nonisolated static func pictures(_ kind: Kind, seed: UInt32) -> Pictures? {
         var rr = Seeded(state: seed)
         let size = CGSize(width: pixels, height: pixels)
         let mid = CGPoint(x: Double(pixels) / 2, y: Double(pixels) / 2)
@@ -236,14 +258,13 @@ enum DiceBoardScars {
                 }
             }
         }
-        return unlit(color: image.cgImage, maskFrom: image.cgImage)
+        return pictures(image.cgImage)
     }
 
     /// Unlit, see-through by the picture's own alpha (no threshold: the edge stays soft).
-    private static func unlit(color: CGImage?, maskFrom alphaImage: CGImage?) -> UnlitMaterial? {
-        guard let color, let alphaImage, let mask = alphaMask(alphaImage),
-              let colorTex = try? TextureResource.generate(from: color, options: .init(semantic: .color)),
-              let maskTex = try? TextureResource.generate(from: mask, options: .init(semantic: .raw))
+    private static func unlit(_ pictures: Pictures) -> UnlitMaterial? {
+        guard let colorTex = try? TextureResource.generate(from: pictures.color, options: .init(semantic: .color)),
+              let maskTex = try? TextureResource.generate(from: pictures.mask, options: .init(semantic: .raw))
         else { return nil }
         var material = UnlitMaterial()
         material.color = .init(tint: .white, texture: .init(colorTex))
@@ -252,7 +273,7 @@ enum DiceBoardScars {
     }
 
     /// The alpha channel as a grey picture (the opacity texture reads its red).
-    private static func alphaMask(_ image: CGImage) -> CGImage? {
+    private nonisolated static func alphaMask(_ image: CGImage) -> CGImage? {
         let w = image.width, h = image.height
         guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
                                   space: CGColorSpaceCreateDeviceGray(),
