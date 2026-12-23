@@ -40,8 +40,12 @@ extension ItemDetailSheet {
             tags.append(.blocked("LEVEL \(item.itemLevel)"))
         } else if shouldCheckEquipEligibility && !classMet {
             tags.append(.blocked("\(classRestrictionName.uppercased()) ONLY"))
-        } else if showsCompare && compareGain > 0 {
-            tags.append(.better())
+        } else if showsCompare, let verdict = compareVerdict {
+            switch verdict {
+            case .better: tags.append(.better())
+            case .worse: tags.append(.worse())
+            case .sidegrade: tags.append(.sidegrade())
+            }
         }
         if isWorn { tags.append(.worn()) }
         if currentUpgradeLevel >= 10 && upgradeOutcome == nil { tags.append(.maxed()) }
@@ -437,9 +441,19 @@ extension ItemDetailSheet {
         }
     }
 
-    /// Sum of the stat changes: above zero, the card says BETTER.
+    /// Sum of the stat changes.
     var compareGain: Int {
         compareDeltas.reduce(0) { $0 + $1.delta }
+    }
+
+    enum CompareVerdict { case better, worse, sidegrade }
+
+    /// The word on the art: the stat total went up, went down, or stayed the
+    /// same while the stats moved around. `nil` when nothing changes at all.
+    var compareVerdict: CompareVerdict? {
+        if compareGain > 0 { return .better }
+        if compareGain < 0 { return .worse }
+        return compareDeltas.contains { $0.delta != 0 } ? .sidegrade : nil
     }
 
     /// Mirrors backend calculateMaxHp: 80 + 5 × VIT + 3 × END.
