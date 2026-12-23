@@ -79,7 +79,7 @@ Players launch as guest; upgrade to a persisted account via Email / Google / App
 - `Hexbound/Hexbound/Views/Auth/AuthView.swift` — auth host / state switcher
 - `Hexbound/Hexbound/Views/Auth/LoginView.swift`, `RegisterDetailView.swift`, `UpgradeGuestView.swift`, `EmailConfirmationView.swift`, `WelcomeView.swift`
 - `Hexbound/Hexbound/Views/Auth/CharacterSelectionView.swift` + VM — select existing character on returning login
-- `Hexbound/Hexbound/Views/Auth/OnboardingDetailView.swift`, `OnboardingCinematicView.swift`, `HeroForgeOverlayView.swift`, `NameStepView.swift`, `ClassSelectionStepView.swift`, `AppearanceStepView.swift` — first-time character creation flow
+- `Hexbound/Hexbound/Views/Auth/OnboardingDetailView.swift`, `IntroFilmView.swift`, `HeroForgeOverlayView.swift`, `NameStepView.swift`, `ClassSelectionStepView.swift`, `AppearanceStepView.swift` — first-time character creation flow
 - `Hexbound/Hexbound/Views/Onboarding/TutorialFightView.swift`, `CombatColdOpenView.swift`, `VictoryOverlayView.swift` — tutorial fight immediately after onboarding
 
 ### ViewModels

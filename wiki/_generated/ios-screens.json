@@ -8,8 +8,8 @@
   "counts": {
     "routes": 49,
     "tabs": 0,
-    "screens": 592,
-    "viewFiles": 319,
+    "screens": 597,
+    "viewFiles": 320,
     "routesWithDestination": 46
   },
   "tabs": [],
@@ -679,6 +679,12 @@
       "category": "Auth",
       "routes": []
     },
+    "IntroFilmView": {
+      "name": "IntroFilmView",
+      "path": "Hexbound/Hexbound/Views/Auth/IntroFilmView.swift",
+      "category": "Auth",
+      "routes": []
+    },
     "LoginView": {
       "name": "LoginView",
       "path": "Hexbound/Hexbound/Views/Auth/LoginView.swift",
@@ -694,12 +700,6 @@
     "StyledSecureField": {
       "name": "StyledSecureField",
       "path": "Hexbound/Hexbound/Views/Auth/LoginView.swift",
-      "category": "Auth",
-      "routes": []
-    },
-    "OnboardingCinematicView": {
-      "name": "OnboardingCinematicView",
-      "path": "Hexbound/Hexbound/Views/Auth/OnboardingCinematicView.swift",
       "category": "Auth",
       "routes": []
     },
@@ -2847,6 +2847,30 @@
       "category": "Inventory",
       "routes": []
     },
+    "ItemForgeOverlay": {
+      "name": "ItemForgeOverlay",
+      "path": "Hexbound/Hexbound/Views/Inventory/ItemForgeFX.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "ItemForgeBloom": {
+      "name": "ItemForgeBloom",
+      "path": "Hexbound/Hexbound/Views/Inventory/ItemForgeFX.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "ItemForgeMark": {
+      "name": "ItemForgeMark",
+      "path": "Hexbound/Hexbound/Views/Inventory/ItemForgeFX.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "ItemForgeLevelTabs": {
+      "name": "ItemForgeLevelTabs",
+      "path": "Hexbound/Hexbound/Views/Inventory/ItemForgeFX.swift",
+      "category": "Inventory",
+      "routes": []
+    },
     "ItemModalCard": {
       "name": "ItemModalCard",
       "path": "Hexbound/Hexbound/Views/Inventory/ItemModalCard.swift",
@@ -2879,12 +2903,6 @@
     },
     "ItemModalBadge": {
       "name": "ItemModalBadge",
-      "path": "Hexbound/Hexbound/Views/Inventory/ItemModalCard.swift",
-      "category": "Inventory",
-      "routes": []
-    },
-    "ItemModalLevelPill": {
-      "name": "ItemModalLevelPill",
       "path": "Hexbound/Hexbound/Views/Inventory/ItemModalCard.swift",
       "category": "Inventory",
       "routes": []
@@ -3717,6 +3735,30 @@
         "appearanceEditor"
       ]
     },
+    "AppearanceRoom": {
+      "name": "AppearanceRoom",
+      "path": "Hexbound/Hexbound/Views/Profile/AppearanceStage.swift",
+      "category": "Profile",
+      "routes": []
+    },
+    "AppearanceHero": {
+      "name": "AppearanceHero",
+      "path": "Hexbound/Hexbound/Views/Profile/AppearanceStage.swift",
+      "category": "Profile",
+      "routes": []
+    },
+    "AppearanceStrip": {
+      "name": "AppearanceStrip",
+      "path": "Hexbound/Hexbound/Views/Profile/AppearanceStage.swift",
+      "category": "Profile",
+      "routes": []
+    },
+    "AppearanceSlot": {
+      "name": "AppearanceSlot",
+      "path": "Hexbound/Hexbound/Views/Profile/AppearanceStage.swift",
+      "category": "Profile",
+      "routes": []
+    },
     "CharacterProfileView": {
       "name": "CharacterProfileView",
       "path": "Hexbound/Hexbound/Views/Profile/CharacterProfileView.swift",
@@ -3724,18 +3766,6 @@
       "routes": [
         "characterProfile"
       ]
-    },
-    "HeroHallGalleryView": {
-      "name": "HeroHallGalleryView",
-      "path": "Hexbound/Hexbound/Views/Profile/HeroHallGalleryView.swift",
-      "category": "Profile",
-      "routes": []
-    },
-    "PortraitFrameGalleryView": {
-      "name": "PortraitFrameGalleryView",
-      "path": "Hexbound/Hexbound/Views/Profile/PortraitFrameGalleryView.swift",
-      "category": "Profile",
-      "routes": []
     },
     "DailyQuestsDetailView": {
       "name": "DailyQuestsDetailView",

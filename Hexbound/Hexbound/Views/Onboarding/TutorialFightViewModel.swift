@@ -119,8 +119,7 @@ final class TutorialFightViewModel {
 
     func skipToHub() async {
         // Skipping forfeits rewards per design — player confirmed they understand.
-        // Route straight to loreIntro (same as victory path) so they still see
-        // the cinematic lore sequence once, just without the rewards.
+        // Route straight to the game, same as the victory path.
         guard let character = appState.currentCharacter else {
             appState.currentScreen = .game
             return
@@ -129,7 +128,7 @@ final class TutorialFightViewModel {
         // Mark tutorial as skipped on the server so we don't prompt again
         _ = await TutorialManager.shared.skipTutorial(characterId: character.id)
         withAnimation(.easeInOut(duration: 0.3)) {
-            appState.currentScreen = .loreIntro(heroName: character.characterName)
+            appState.currentScreen = .game
         }
     }
 }

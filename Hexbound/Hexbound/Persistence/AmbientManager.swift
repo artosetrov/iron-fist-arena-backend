@@ -47,8 +47,7 @@ enum AmbientZone: String, CaseIterable {
     /// here, and what plays here.
     ///
     /// `nil` means "keep whatever is playing" rather than "silence" — the
-    /// cinematic keeps the track it was entered with, because
-    /// OnboardingCinematicView drives its own music per page.
+    /// cinematic keeps the track it was entered with: it brings its own music.
     ///
     /// Track plan and intent: docs/08_prompts/SOUND_CATALOG.md (M1-M12) and
     /// docs/08_prompts/MUSIC_PROMPTS.md.
@@ -57,7 +56,7 @@ enum AmbientZone: String, CaseIterable {
         case .hub, .hubRain:    "stray-city.mp3"      // M2
         case .arena:            "arena-pvp.mp3"       // M6
         case .arenaFight:       "battle-combat.mp3"   // M3
-        case .cinematic:        nil  // OnboardingCinematicView drives its own, per page
+        case .cinematic:        nil  // brings its own
         case .dungeon, .dungeonDeep: "music-dungeon.mp3"       // M7
         case .dungeonBoss:      "music-boss.mp3"               // M8
         case .shop:             "music-shop.mp3"               // M9

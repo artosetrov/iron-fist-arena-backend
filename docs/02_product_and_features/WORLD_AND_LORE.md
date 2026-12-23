@@ -90,7 +90,7 @@ Hexbound is **not a story-driven game**. It's a systems-driven PvP RPG with lore
 
 ### How Lore Does NOT Appear
 
-- No cutscenes
+- No cutscenes, with one exception: the 55-second opening film "The Throw" before the first hero (2026-12-23), always skippable
 - No dialogue trees
 - No quest storylines (quests are system-driven: "Win 3 PvP matches," not "Save the princess")
 - No NPC conversations
