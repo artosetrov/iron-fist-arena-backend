@@ -13,10 +13,12 @@
 //  3D table (DICE_3D_THROW.md): unless Reduce Motion is on, the lanes are a
 //  RealityKit table (DiceTable3DView) the player throws the dice onto. In a
 //  duel it fills the screen, Hearthstone style (Art, 2026-12-11/14): their
-//  portrait top-left, yours bottom-left, each with HP and Focus beside it;
-//  the round ribbons sit beside theirs, the hint and AUTO / FIGHT beside
-//  yours; the mat runs edge to edge between the two and the portraits take
-//  the height it leaves. Strikes fly from the dice into the portraits.
+//  portrait top-left, yours bottom-left, each reaching over the mat's border
+//  (yours too since 2026-12-19) with HP and Focus beside it; the round ribbons
+//  sit beside theirs, the hint beside yours, and AUTO / FIGHT run the width of
+//  the screen under it all. The mat runs edge to edge between the two and the
+//  portraits take the height it leaves. Strikes fly from the dice into the
+//  portraits.
 //  Boss fights use the same layout (Art, 2026-12-17: "the boss on top, the
 //  hero at the bottom, like the arena"): the boss's portrait over its lair,
 //  its powers and the enrage mark beside it.
@@ -29,6 +31,9 @@ struct DiceBattleView: View {
     var onFinished: ((DiceBattleViewModel.Phase) -> Void)? = nil
 
     @Environment(GameDataCache.self) private var cache
+    /// "Leave the fight?" is up.
+    @State private var zoneBeforeFight: AmbientZone?
+    @State private var confirmLeave = false
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(vm: DiceBattleViewModel, onFinished: ((DiceBattleViewModel.Phase) -> Void)? = nil) {
@@ -119,10 +124,30 @@ struct DiceBattleView: View {
                         .allowsHitTesting(false)
                 }
 
+                // The opening on stage (Art, 2026-12-20): the curtain with both
+                // hero cards parts on the table, the cards fly into the portraits.
+                // The 2D lanes have no portraits to fly to: the VS slam stays.
                 if vm.versusBeat {
-                    DiceVersusSlam { vm.versusBeat = false }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .allowsHitTesting(false)
+                    if vm.prefers3DTable {
+                        DuelCurtainIntro(
+                            player: vm.attackerProfile,
+                            enemy: vm.defenderProfile,
+                            portraitFrame: { vm.portraitFrames[$0] },
+                            onLand: { vm.portraitsLanded = true },
+                            onDone: { vm.versusBeat = false; vm.portraitsLanded = true }
+                        )
+                        .zIndex(15)
+                    } else {
+                        DiceVersusSlam { vm.versusBeat = false }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .allowsHitTesting(false)
+                    }
+                }
+
+                if let impact = vm.impact {
+                    DuelImpactLayer(impact: impact)
+                        .id(impact.id)
+                        .zIndex(12)
                 }
 
                 CombatVFXOverlay(vfxManager: vm.vfxManager, speedMultiplier: 1.0)
@@ -143,11 +168,34 @@ struct DiceBattleView: View {
                         .zIndex(10)
                 }
 
-                // Killing blow on a dungeon boss — replaces the in-table
-                // VICTORY card while the match settles.
+                // The end on stage: the loser's card shatters, the banner drops,
+                // then the result screen (Art, 2026-12-20).
+                if let finale = vm.finale {
+                    DuelFinaleOverlay(
+                        finale: finale,
+                        loser: finale.loser == .player ? vm.attackerProfile : vm.defenderProfile,
+                        startFrame: vm.portraitFrames[finale.loser]
+                    )
+                    .transition(.opacity)
+                    .zIndex(25)
+                }
+
+                if confirmLeave {
+                    DuelLeaveConfirm(
+                        onLeave: { confirmLeave = false; vm.forfeit() },
+                        onStay: { confirmLeave = false }
+                    )
+                    .transition(.opacity)
+                    .zIndex(30)
+                }
+
+                // Killing blow on a dungeon boss: it cracks with fire and
+                // breaks apart, SLAIN stamps down (canvas board Б4) while the
+                // match settles; the victory card follows in the dungeon.
                 if let boss, showsKillOverlay {
-                    BossKillOverlay(
+                    BossShatterOverlay(
                         boss: boss,
+                        dungeonId: bossDungeonId,
                         rounds: min(vm.round, vm.maxRounds),
                         dealt: vm.stats.dealt,
                         taken: vm.stats.taken,
@@ -158,6 +206,9 @@ struct DiceBattleView: View {
                 }
             }
             .animation(.easeOut(duration: 0.2), value: vm.sheetDie)
+            // The whole screen kicks with a blow that goes through.
+            .modifier(DuelScreenShake(impact: vm.impact))
+            .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
             .animation(.easeOut(duration: 0.25), value: showsKillOverlay)
         }
         .overlayPreferenceValue(FighterAnchorKey.self) { entries in
@@ -168,7 +219,17 @@ struct DiceBattleView: View {
             }
             .allowsHitTesting(false)
         }
-        .onAppear { vm.startMatch() }
+        .onAppear {
+            // The fight has its own music, not the hub's (Art, 2026-12-21):
+            // only the old auto-fight screen ever set it. Back to where we
+            // came from when the duel goes away.
+            zoneBeforeFight = AmbientManager.shared.currentZone
+            AmbientManager.shared.setZone(Self.ambientZone(for: vm.opponentType))
+            vm.startMatch()
+        }
+        .onDisappear {
+            AmbientManager.shared.setZone(zoneBeforeFight ?? .hub)
+        }
         .onChange(of: phaseKey(vm.phase)) { _, _ in
             switch vm.phase {
             case .finished, .unavailable, .error: onFinished?(vm.phase)
@@ -192,43 +253,66 @@ struct DiceBattleView: View {
     /// The mat on screen at the duel camera, height ÷ width (DiceTableScene.tilt 0.26).
     private static let duelMatAspect: CGFloat = 1.28
     /// Duel portraits: height ÷ width of the arched tile.
-    private static let portraitAspect: CGFloat = 1.14
-    /// Their portrait reaches this far down over the mat's far border.
+    static let portraitAspect: CGFloat = 1.14
+    /// Each portrait reaches this far over the mat's border: theirs down over the
+    /// far one, yours up over the near one (Art, 2026-12-19: "mine should climb onto
+    /// the table like the opponent's").
     private static let portraitOverlap: CGFloat = 22
-    private static let matGap: CGFloat = 6
-    private static let duelEdge: CGFloat = 14
-    private static let sideGap: CGFloat = 18
+    /// The portraits' distance from the screen edge. The painted frame hangs
+    /// ~13 pt past the tile, so 14 put it on the edge (Art, 2026-12-20: "not
+    /// pressed against the left edge").
+    private static let duelEdge: CGFloat = 28
+    /// Portrait to the column beside it. The painted frame hangs ~13 pt past the
+    /// tile, so this leaves the bar's end cap some air.
+    private static let sideGap: CGFloat = 26
+    /// The HP bar and its Focus row take this share of the column beside a
+    /// portrait and stop short of the screen's edge (Art, 2026-12-19: "the health
+    /// bars a bit shorter, so it doesn't all stick together").
+    private static let barShare: CGFloat = 0.86
     private static let hintHeight: CGFloat = 44   // two lines — the hint changes with the phase, the layout doesn't
-    /// Beside your portrait, like theirs at the top: HP bar (its rails — the
-    /// forged caps hang over), Focus pips, the hint.
+    /// AUTO / FIGHT run the width of the screen under your portrait (Art, 2026-12-19).
+    /// The painted frame hangs ~13 pt under the tile: this keeps your portrait's
+    /// nameplate clear of the buttons (Art, 2026-12-20: "it sticks to the buttons").
+    private static let controlsGap: CGFloat = LayoutConstants.spaceLG + LayoutConstants.spaceSM
+    private static var controlsBlock: CGFloat { LayoutConstants.buttonHeightLG + controlsGap }
+    /// Beside your portrait: HP bar (its rails — the forged caps hang over), Focus
+    /// pips, the hint.
     private static var sideColumnHeight: CGFloat {
-        LayoutConstants.spaceSM + ForgedHPBarStyle.hero.railBox + 14 + hintHeight + 2 * LayoutConstants.spaceSM
+        ForgedHPBarStyle.hero.railBox + LayoutConstants.spaceSM + 14 + 6 + hintHeight
     }
-    /// AUTO / FIGHT across the whole screen under your portrait (Art, 2026-12-18:
-    /// beside the portrait the buttons were squeezed).
-    private static var controlsHeight: CGFloat { LayoutConstants.spaceSM + LayoutConstants.buttonHeightLG }
     /// Beside a boss's portrait: HP with the enrage mark, its two powers
-    /// (stacked), Focus pips and the round ribbon.
+    /// (stacked), Focus pips and the round ribbon. Claims `portraitOverlap` too,
+    /// as the rival's column does: without it ROUND lay on the boss's resting
+    /// dice (QA 2026-12-21, B58).
     private static var bossColumnHeight: CGFloat {
         ForgedHPBarStyle.boss.railBox + 2 * 20 + LayoutConstants.spaceXS + 14 + 30
-            + 5 * LayoutConstants.spaceSM + LayoutConstants.spaceXS
+            + 5 * LayoutConstants.spaceSM + LayoutConstants.spaceXS + portraitOverlap
     }
 
-    /// The zone at the top of the duel: their portrait, or the column beside a
-    /// boss when that runs taller.
+    /// Beside a rival's portrait: HP bar, Focus pips and the round ribbons, which
+    /// stack (ROUND over YOUR THROW) when they don't fit in a row. That column ran
+    /// past the portrait onto the mat and hid the rival's dice under the ribbons
+    /// (QA 2026-12-21, B10). The mat starts `portraitOverlap` above the zone's foot
+    /// (only the portrait is meant to reach over it), so the column claims that too.
+    private static var rivalColumnHeight: CGFloat {
+        ForgedHPBarStyle.foe.railBox + 14 + 2 * 30
+            + 5 * LayoutConstants.spaceSM + LayoutConstants.spaceXS + portraitOverlap
+    }
+
+    /// The zone at the top of the duel: their portrait, or the column beside it
+    /// when that runs taller.
     private func topZone(tall: CGFloat) -> CGFloat {
-        boss != nil ? max(tall, Self.bossColumnHeight) : tall
+        max(tall, boss != nil ? Self.bossColumnHeight : Self.rivalColumnHeight)
     }
 
-    /// Portrait edge for the duel: what the screen-wide mat and your controls row
-    /// leave above and below it, between 84 and min(150, 36 % of the width). Each
-    /// zone is the taller of its portrait and the column beside it (yours always;
-    /// a boss's too).
+    /// Portrait edge for the duel: what the screen-wide mat and the controls under
+    /// it leave above and below, between 84 and min(150, 36 % of the width). Each
+    /// zone is the taller of its portrait and the column beside it (yours always; a
+    /// boss's too); both portraits reach over the mat.
     private func duelPortraitSize(_ size: CGSize) -> CGFloat {
         let mat = (size.width + 4) * Self.duelMatAspect
-        let free = size.height - mat - 2 * LayoutConstants.spaceSM + Self.portraitOverlap - Self.matGap
-            - Self.controlsHeight
-        let top: CGFloat = boss != nil ? Self.bossColumnHeight : 0
+        let free = size.height - mat - 2 * LayoutConstants.spaceSM - Self.controlsBlock + 2 * Self.portraitOverlap
+        let top: CGFloat = boss != nil ? Self.bossColumnHeight : Self.rivalColumnHeight
         let bottom = Self.sideColumnHeight
         let height: CGFloat
         if free / 2 >= max(top, bottom) {
@@ -244,45 +328,55 @@ struct DiceBattleView: View {
     }
 
     /// The duel: the 3D table fills the screen; their portrait and the round sit
-    /// over the top on a dark fade, yours and the controls over the bottom; the
-    /// mat is framed edge to edge between them.
+    /// over the top on a dark fade, yours over the bottom with AUTO / FIGHT under
+    /// it; the mat is framed edge to edge between them and both portraits reach
+    /// over its border.
     @ViewBuilder
     private func duelTableScreen(_ geo: GeometryProxy) -> some View {
         let safe = geo.safeAreaInsets
         let edge = duelPortraitSize(geo.size)
         let tall = (edge * Self.portraitAspect).rounded()
         let upperZone = topZone(tall: tall)
-        let bottomZone = max(tall, Self.sideColumnHeight) + Self.controlsHeight
+        let lowerZone = max(tall, Self.sideColumnHeight)
+        let lowerBlock = Self.controlsBlock + lowerZone
+        let column = geo.size.width - Self.duelEdge - edge - Self.sideGap - LayoutConstants.spaceMS
+        let barWidth = (column * Self.barShare).rounded()
         let insets = EdgeInsets(top: safe.top + LayoutConstants.spaceSM + upperZone - Self.portraitOverlap, leading: -2,
-                                bottom: safe.bottom + LayoutConstants.spaceSM + bottomZone + Self.matGap, trailing: -2)
+                                bottom: safe.bottom + LayoutConstants.spaceSM + lowerBlock - Self.portraitOverlap, trailing: -2)
         DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true)
             .ignoresSafeArea()
 
         VStack(spacing: 0) {
             topShade(height: safe.top + LayoutConstants.spaceSM + upperZone + 26)
             Spacer(minLength: 0)
+            // The near end of the mat, mirrored: darkest under the controls.
             LinearGradient(
                 stops: [
                     .init(color: .clear, location: 0),
-                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 0.4),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 0.42),
                     .init(color: DarkFantasyTheme.bgAbyss.opacity(0.98), location: 1),
                 ],
                 startPoint: .top, endPoint: .bottom
             )
-            .frame(height: safe.bottom + LayoutConstants.spaceSM + bottomZone + 40)
+            .frame(height: safe.bottom + LayoutConstants.spaceSM + lowerBlock + 26)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
 
         VStack(spacing: 0) {
-            enemyRow(edge: edge)
+            enemyRow(edge: edge, barWidth: barWidth)
                 .padding(.top, LayoutConstants.spaceSM)
+                .padding(.leading, Self.duelEdge)
+                .padding(.trailing, LayoutConstants.spaceMS)
             Spacer(minLength: 0)
-            playerRow(edge: edge, tall: tall)
+            playerRow(edge: edge, zone: lowerZone, barWidth: barWidth)
+                .padding(.leading, Self.duelEdge)
+                .padding(.trailing, LayoutConstants.spaceMS)
+            duelControls
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.top, Self.controlsGap)
                 .padding(.bottom, LayoutConstants.spaceSM)
         }
-        .padding(.leading, Self.duelEdge)
-        .padding(.trailing, LayoutConstants.spaceMS)
     }
 
     /// The dark fade over the far end of the mat, behind their portrait. A boss
@@ -329,18 +423,24 @@ struct DiceBattleView: View {
     }
 
     /// Their portrait; beside it HP, Focus and the round. A boss's HP carries
-    /// the mark where it enrages, with its two powers under it.
-    private func enemyRow(edge: CGFloat) -> some View {
+    /// the mark where it enrages, with its two powers under it. The bar and the
+    /// Focus row are `barWidth` wide; the powers and the ribbons take the column.
+    private func enemyRow(edge: CGFloat, barWidth: CGFloat) -> some View {
         HStack(alignment: .top, spacing: Self.sideGap) {
             duelPortrait(.enemy, edge: edge)
             VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                 if boss != nil {
                     bossHPBar
+                        .frame(width: barWidth)
                     bossPowers
                 } else {
                     sideHPBar(.enemy)
+                        .frame(width: barWidth)
                 }
+                fighterName(.enemy)
+                    .frame(width: barWidth, alignment: .leading)
                 focusAndSeals(.enemy)
+                    .frame(width: barWidth)
                 duelRoundRibbons
                     .padding(.top, LayoutConstants.spaceXS)
             }
@@ -374,41 +474,53 @@ struct DiceBattleView: View {
 
     @ViewBuilder
     private var bossPowerChips: some View {
-        bossPower(icon: "eye.fill", text: "SHOWS NEXT STRIKE", tint: DarkFantasyTheme.rarityEpic, active: false)
+        bossPower(icon: "eye.fill", text: "Shows Next Strike", tint: DarkFantasyTheme.rarityEpic, active: false)
         bossPower(icon: "flame.fill", text: enrageText, tint: DarkFantasyTheme.danger, active: bossEnraged)
     }
 
-    /// Your portrait with HP, Focus and the hint beside it, like theirs at the
-    /// top; AUTO / FIGHT across the whole screen under them.
-    private func playerRow(edge: CGFloat, tall: CGFloat) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            HStack(alignment: .top, spacing: Self.sideGap) {
-                duelPortrait(.player, edge: edge)
-                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                    sideHPBar(.player)
-                    focusAndSeals(.player)
-                    Text(vm.hint)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
-                        .lineLimit(2)
-                        .frame(maxWidth: .infinity, minHeight: Self.hintHeight, maxHeight: Self.hintHeight, alignment: .topLeading)
-                        .animation(.easeInOut(duration: 0.2), value: vm.hint)
-                }
-                .padding(.top, LayoutConstants.spaceSM)
-                .frame(maxWidth: .infinity, alignment: .leading)
+    /// Your portrait, its top over the mat's near border like theirs over the far
+    /// one; beside it, down to its foot, HP, Focus and the hint.
+    private func playerRow(edge: CGFloat, zone: CGFloat, barWidth: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: Self.sideGap) {
+            duelPortrait(.player, edge: edge)
+            VStack(alignment: .leading, spacing: 0) {
+                sideHPBar(.player)
+                    .frame(width: barWidth)
+                fighterName(.player)
+                    .frame(width: barWidth, alignment: .leading)
+                    .padding(.top, LayoutConstants.spaceXS)
+                focusAndSeals(.player)
+                    .frame(width: barWidth)
+                    .padding(.top, LayoutConstants.spaceXS)
+                // 16 pt, our floor; only a rune's long line shrinks, to 14 at most,
+                // so it is never cut sooner than it was at 14.
+                Text(vm.hint)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.875)
+                    .frame(maxWidth: .infinity, minHeight: Self.hintHeight, maxHeight: Self.hintHeight, alignment: .topLeading)
+                    .padding(.top, 6)
+                    .animation(.easeInOut(duration: 0.2), value: vm.hint)
             }
-            .frame(height: max(tall, Self.sideColumnHeight), alignment: .top)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        }
+        .frame(height: zone)
+    }
 
-            HStack(spacing: LayoutConstants.spaceSM + 2) {
-                autoIconButton
-                DiceFightButton(
-                    remainingFraction: vm.windowSeconds > 0 ? vm.timeRemaining / vm.windowSeconds : 0,
-                    isCritical: vm.phase.isDeciding && vm.timeRemaining <= 2,
-                    enabled: vm.phase.isDeciding,
-                    action: { vm.fight() }
-                )
-            }
+    /// AUTO and FIGHT across the screen under your portrait (Art, 2026-12-19: "the
+    /// fight controls the full width of the screen").
+    private var duelControls: some View {
+        HStack(spacing: LayoutConstants.spaceSM + 2) {
+            if vm.settlesInBackground { leaveButton }
+            autoIconButton
+            DiceFightButton(
+                remainingFraction: vm.windowSeconds > 0 ? vm.timeRemaining / vm.windowSeconds : 0,
+                isCritical: vm.phase.isDeciding && vm.timeRemaining <= 2,
+                enabled: vm.phase.isDeciding,
+                action: { vm.fight() }
+            )
         }
     }
 
@@ -427,6 +539,7 @@ struct DiceBattleView: View {
             popups: vm.damagePopups.filter { $0.onDefender != player },
             tileSizeOverride: edge,
             nameInside: true,
+            nameAside: true,
             arched: true,
             tileAspect: Self.portraitAspect,
             showsHPBar: false,
@@ -436,12 +549,40 @@ struct DiceBattleView: View {
         // An enraged boss burns red around its arch.
         .shadow(color: DarkFantasyTheme.danger.opacity(bossHere != nil && bossEnraged ? 0.75 : 0), radius: 14)
         .frame(width: edge)
-        .overlay { DiceStrikeFXOverlay(vm: vm, side: side, width: edge) }
+        // Hidden until the curtain's card lands on it (it stays laid out, so
+        // the card knows where to fly).
+        .opacity(vm.portraitsLanded ? 1 : 0)
+        // A blow's number may spill past the tile's leading edge only as far as the
+        // screen allows (the portraits sit at its edge); wider, it grows inward.
+        .overlay { DiceStrikeFXOverlay(vm: vm, side: side, width: edge, leadingRoom: Self.duelEdge - 4) }
         .anchorPreference(key: FighterAnchorKey.self, value: .bounds) {
             [FighterAnchorKey.Entry(side: side, bounds: $0)]
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { vm.portraitFrames[side] = $0 }
         .zIndex(1)
+    }
+
+    /// The fighter's name and class under their HP bar (the portrait keeps
+    /// only the level, on a stud, so the face shows whole).
+    private func fighterName(_ side: DuelSide) -> some View {
+        let player = side == .player
+        let profile = player ? vm.attackerProfile : vm.defenderProfile
+        let subtitle = (player ? nil : boss).map { _ in "Boss" } ?? profile?.characterClass.displayName
+        return HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
+            Text(profile?.name ?? "…")
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(player ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textDanger)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if let subtitle {
+                Text(subtitle)
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.leading, (player ? ForgedHPBarStyle.hero : .foe).art.window.leading - LayoutConstants.spaceXS)
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
     }
 
     /// HP beside a duel portrait: your forged bar (the heart) or theirs (the
@@ -474,23 +615,45 @@ struct DiceBattleView: View {
     }
 
     /// ROUND · FATIGUE · the phase, in a row when they fit beside their portrait, else stacked.
+    /// When the row does not fit, YOUR THROW drops before the ribbons stack:
+    /// the FLICK ribbon at your dice already says it, and a stack ran down onto
+    /// the mat over the rival's resting dice (QA 2026-12-21, B10 in the Descent).
     private var duelRoundRibbons: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: LayoutConstants.spaceSM) { roundRibbonList }
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) { roundRibbonList }
+            HStack(spacing: LayoutConstants.spaceSM) { roundRibbonList(phase: true) }
+            if vm.awaitingThrow {
+                HStack(spacing: LayoutConstants.spaceSM) { roundRibbonList(phase: false) }
+            }
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) { roundRibbonList(phase: true) }
         }
         .allowsHitTesting(false)
     }
 
     @ViewBuilder
-    private var roundRibbonList: some View {
+    private func roundRibbonList(phase: Bool) -> some View {
         DiceForgedRibbon(text: "ROUND \(min(vm.round, vm.maxRounds))", textColor: DarkFantasyTheme.gold)
         if let fatigue = vm.fatigueLabel {
             DiceForgedRibbon(text: "FATIGUE \(fatigue)", textColor: DarkFantasyTheme.danger)
         }
-        if !phaseLabel.isEmpty {
+        if phase, !phaseLabel.isEmpty {
             DiceForgedRibbon(text: phaseLabel)
         }
+    }
+
+    /// Leave the duel (arena only): it is lost — asks first.
+    private var leaveButton: some View {
+        Button { confirmLeave = true } label: {
+            Image("icon-losses")
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconLG + 4, height: LayoutConstants.iconLG + 4)
+        }
+        .buttonStyle(.combatToggle(isActive: false, height: LayoutConstants.buttonHeightLG))
+        .frame(width: LayoutConstants.buttonHeightLG)
+        .disabled(!vm.canForfeit)
+        .opacity(vm.canForfeit ? 1 : 0.45)
+        .accessibilityLabel("Leave the fight")
+        .accessibilityHint("Counts as a defeat")
     }
 
     /// AUTO as an icon: a die in a turning arrow, square beside FIGHT.
@@ -603,9 +766,9 @@ struct DiceBattleView: View {
     private func bossNameplate(_ boss: BossInfo) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
-                Text(boss.name.uppercased())
+                Text(boss.name)
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -629,7 +792,7 @@ struct DiceBattleView: View {
             )
 
             HStack(spacing: LayoutConstants.spaceXS) {
-                bossPower(icon: "eye.fill", text: "SHOWS NEXT STRIKE", tint: DarkFantasyTheme.rarityEpic, active: false)
+                bossPower(icon: "eye.fill", text: "Shows Next Strike", tint: DarkFantasyTheme.rarityEpic, active: false)
                 bossPower(icon: "flame.fill", text: enrageText, tint: DarkFantasyTheme.danger, active: bossEnraged)
                 Spacer(minLength: 0)
                 FocusPipsView(focus: vm.enemyFocus, max: vm.focusMax)
@@ -715,6 +878,7 @@ struct DiceBattleView: View {
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     if let level = profile?.level {
                         Text("· Lv \(level)")
                             .font(DarkFantasyTheme.body)
@@ -765,7 +929,7 @@ struct DiceBattleView: View {
         case .intro: return "ROLLING…"
         case .decide: return vm.hasActed ? "LOCKED IN" : "YOUR MOVE"
         case .busy: return "CLASH"
-        case .ending, .completing, .finished: return vm.endWon == true ? "VICTORY" : "DEFEAT"
+        case .ending, .completing, .finished: return vm.endWon == true ? "Victory" : "Defeat"
         default: return ""
         }
     }
@@ -784,7 +948,7 @@ struct DiceBattleView: View {
     private var bottomBar: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             Button { vm.toggleAuto() } label: {
-                Text("AUTO")
+                Text("Auto")
                     .frame(minWidth: 72)
             }
             .buttonStyle(.combatToggle(isActive: vm.autoMode))
@@ -987,7 +1151,7 @@ struct DiceTableView: View {
                 .scaledToFit()
                 .frame(width: 12, height: 12)
                 .opacity(0.6)
-            DiceChipView(chip: chip, compact: true)
+            DiceChipView(chip: chip)
         }
         .frame(minHeight: 44)
     }
@@ -1014,15 +1178,15 @@ struct DiceEndCard: View {
                         .rotationEffect(.degrees(7))
                         .offset(y: 6)
                 }
-                Text(won ? "VICTORY" : "DEFEAT")
+                Text(won ? "Victory" : "Defeat")
                     .font(DarkFantasyTheme.cinematicTitle)
-                    .tracking(4)
+                    .tracking(0.5)
                     .foregroundStyle(won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger)
                 Text("\(min(vm.round, vm.maxRounds)) rounds · dealt \(vm.stats.dealt) · took \(vm.stats.taken)")
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 if case .completing = vm.phase {
-                    Text("COUNTING THE SPOILS…")
+                    Text("Counting the Spoils…")
                         .font(DarkFantasyTheme.badge)
                         .tracking(2)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
@@ -1064,13 +1228,14 @@ struct DiceFightButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text("FIGHT")
+            Text("Fight")
                 .font(DarkFantasyTheme.buttonLabel)
                 .foregroundStyle(DarkFantasyTheme.textOnGold)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)
         }
         .buttonStyle(.primary(enabled: enabled))
         .disabled(!enabled)
+        .guideAnchor(GuideAnchorID.battleFight)
         .overlay(alignment: .bottom) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -1103,7 +1268,7 @@ struct DiceBannerView: View {
         VStack(spacing: LayoutConstants.space2XS) {
             Text(banner.title)
                 .font(DarkFantasyTheme.combatCallout)
-                .tracking(4)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             if let sub = banner.subtitle {
                 Text(sub.uppercased())
@@ -1128,130 +1293,17 @@ struct DiceBannerView: View {
 
 // The die sheet (reroll / set face) lives in DiceActionSheet.swift.
 
-// MARK: - Boss killing blow
+// The killing blow on a dungeon boss lives in BossShatterOverlay.swift.
 
-/// Full-screen beat after the KO on a dungeon boss, while the match settles:
-/// the boss goes grey, a red slash cuts across, DEFEATED stamps down, then
-/// the fight in three numbers. Opacity-only motion.
-struct BossKillOverlay: View {
-    let boss: BossInfo
-    let rounds: Int
-    let dealt: Int
-    let taken: Int
-    let counting: Bool
 
-    @State private var slashShown = false
-    @State private var stampShown = false
-
-    var body: some View {
-        ZStack {
-            DarkFantasyTheme.bgAbyss.opacity(0.96)
-                .ignoresSafeArea()
-
-            VStack(spacing: LayoutConstants.spaceLG) {
-                VStack(spacing: LayoutConstants.space2XS) {
-                    Text("LV \(boss.level)")
-                        .font(DarkFantasyTheme.body)
-                        .tracking(3)
-                        .foregroundStyle(DarkFantasyTheme.goldDim)
-                    Text(boss.name.uppercased())
-                        .font(DarkFantasyTheme.cinematicTitle)
-                        .tracking(1)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
-                .padding(.top, LayoutConstants.spaceXL)
-
-                ZStack {
-                    BossStageArt(boss: boss, style: .defeated, mirrored: true, light: DarkFantasyTheme.danger)
-
-                    KillSlashShape()
-                        .fill(DarkFantasyTheme.danger)
-                        .opacity(slashShown ? 1 : 0)
-                        .allowsHitTesting(false)
-
-                    Text("DEFEATED")
-                        .font(DarkFantasyTheme.combatCallout)
-                        .tracking(6)
-                        .foregroundStyle(DarkFantasyTheme.danger)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .padding(.horizontal, LayoutConstants.spaceLG)
-                        .padding(.vertical, LayoutConstants.spaceSM)
-                        .background(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                                .fill(DarkFantasyTheme.bgAbyss.opacity(DarkFantasyTheme.opacityHeavy))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                                .stroke(DarkFantasyTheme.danger, lineWidth: 4)
-                        )
-                        .rotationEffect(.degrees(-12))
-                        .opacity(stampShown ? 1 : 0)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    statTile("\(rounds)", rounds == 1 ? "round" : "rounds", DarkFantasyTheme.textPrimary)
-                    statTile("\(dealt)", "dealt", DarkFantasyTheme.goldBright)
-                    statTile("\(taken)", "taken", taken == 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger)
-                }
-                .padding(.horizontal, LayoutConstants.screenPadding)
-
-                Text("Counting the spoils…")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    .opacity(counting ? 1 : 0)
-                    .padding(.bottom, LayoutConstants.spaceLG)
-            }
+extension DiceBattleView {
+    /// Arena duels get the battle track, dungeon fights the dungeon's, bosses theirs.
+    static func ambientZone(for type: InteractiveOpponentType) -> AmbientZone {
+        switch type {
+        case .pvp, .bot: return .arenaFight
+        case .dungeonBoss: return .dungeonBoss
+        case .descent: return .dungeonDeep
+        case .dungeonRush: return .dungeon
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(boss.name) defeated in \(rounds) rounds. Dealt \(dealt), took \(taken)."))
-        .onAppear {
-            withAnimation(.easeOut(duration: 0.15).delay(0.05)) { slashShown = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                HapticManager.stamp()
-                withAnimation(.easeOut(duration: 0.15)) { stampShown = true }
-            }
-        }
-    }
-
-    private func statTile(_ value: String, _ label: String, _ color: Color) -> some View {
-        VStack(spacing: 0) {
-            Text(value)
-                .font(DarkFantasyTheme.section)
-                .foregroundStyle(color)
-                .monospacedDigit()
-            Text(label)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 64)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.bgSecondary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(color.opacity(DarkFantasyTheme.opacityMedium), lineWidth: 1)
-        )
-    }
-}
-
-/// A thin blade-stroke from lower left to upper right, tapered at both ends.
-private struct KillSlashShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let start = CGPoint(x: rect.minX + rect.width * 0.06, y: rect.maxY - rect.height * 0.08)
-        let end = CGPoint(x: rect.maxX - rect.width * 0.04, y: rect.minY + rect.height * 0.10)
-        let half: CGFloat = 5
-        path.move(to: start)
-        path.addLine(to: CGPoint(x: (start.x + end.x) / 2 - half, y: (start.y + end.y) / 2 - half))
-        path.addLine(to: end)
-        path.addLine(to: CGPoint(x: (start.x + end.x) / 2 + half, y: (start.y + end.y) / 2 + half))
-        path.closeSubpath()
-        return path
     }
 }

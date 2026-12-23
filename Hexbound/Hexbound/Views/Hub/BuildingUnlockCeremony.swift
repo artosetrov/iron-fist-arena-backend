@@ -334,40 +334,6 @@ struct BuildingUnlockCeremonyHost: View {
     }
 }
 
-// MARK: - Boss Unlock Ceremony (typed wrapper)
-
-/// Ceremony that plays after the player defeats boss N and boss N+1 becomes
-/// available. Reuses `UnlockCeremony` with a payload built from `BossInfo`.
-struct BossUnlockCeremony: View {
-    let boss: BossInfo
-    let onDismiss: () -> Void
-
-    var body: some View {
-        UnlockCeremony(
-            payload: UnlockCeremonyPayload(
-                assetName: bestAssetName(for: boss),
-                fallbackIcon: "flame.fill",
-                headline: "\(boss.name.uppercased()) AWAKENS",
-                barkline: boss.description.isEmpty
-                    ? "A new challenger stirs in the depths."
-                    : boss.description,
-                accent: DarkFantasyTheme.bossBorderPurple,
-                accessibilityKind: "Boss"
-            ),
-            onDismiss: onDismiss
-        )
-    }
-
-    /// Prefer the full body pose for the ceremony; fall back to the portrait
-    /// if the full image asset is missing. Same lookup order as
-    /// `DungeonBossCard.bossImageLayer`.
-    private func bestAssetName(for boss: BossInfo) -> String? {
-        if UIImage(named: boss.fullImage) != nil { return boss.fullImage }
-        if UIImage(named: boss.portraitImage) != nil { return boss.portraitImage }
-        return nil
-    }
-}
-
 // MARK: - Dungeon Unlock Ceremony (typed wrapper)
 
 /// Ceremony that plays when a new dungeon on the overland dungeon map just

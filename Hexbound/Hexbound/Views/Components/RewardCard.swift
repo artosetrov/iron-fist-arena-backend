@@ -57,7 +57,10 @@ struct RewardCard<Header: View, Content: View, Actions: View>: View {
                             headerView(width: w)
                             content()
                                 .padding(.horizontal, w * RewardCardLayout.contentInset)
-                                .padding(.bottom, LayoutConstants.spaceLG)
+                                // Clears the fade at the bottom of the mask, so the
+                                // last row (the sealed "NEXT · STAGE N") scrolls fully
+                                // into view above the buttons (QA 2026-12-20, B49).
+                                .padding(.bottom, LayoutConstants.space2XL)
                         }
                     }
                     .scrollBounceBehavior(.basedOnSize)
@@ -396,6 +399,7 @@ struct RewardCardStars: View {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(star.earned ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textTertiaryAA)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .fixedSize()
                 }
                 .opacity(index < revealed ? 1 : 0)
@@ -423,7 +427,7 @@ struct RewardCardRow: View {
                 .scaledToFit()
                 .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
             Text(value)
-                .font(DarkFantasyTheme.section)
+                .font(DarkFantasyTheme.numeralLarge)
                 .foregroundStyle(color)
                 .monospacedDigit()
                 .contentTransition(.numericText())
@@ -472,7 +476,8 @@ struct RewardCardStage<Card: View>: View {
             ViewThatFits(in: .vertical) {
                 card(width, RewardCardLayout.artRatio)
                 card(width, RewardCardLayout.compactArtRatio)
-                card(width, RewardCardLayout.compactArtRatio)
+                card(width, RewardCardLayout.minimalArtRatio)
+                card(width, RewardCardLayout.minimalArtRatio)
                     .environment(\.rewardCardScrollsContent, true)
                     .frame(maxHeight: geo.size.height)
             }

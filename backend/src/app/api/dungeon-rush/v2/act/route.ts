@@ -8,12 +8,13 @@ import { incrementGuildChallenge } from '@/lib/game/guild-challenge'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { DESCENT_DUNGEON_ID, RELIC_KEYS, type RelicKey } from '@/lib/game/descent/content'
 import {
-  ACTION_TYPES, DescentError, applyAction, isDescentState, resolvePendingLoot,
+  ACTION_TYPES, DescentError, applyAction, isDescentState, resolvePendingLoot, settleDiceFight,
   type Action, type CampChoice, type DescentState,
 } from '@/lib/game/descent/engine'
 import { applyDescentEffects, previewBagEntry, serializeState, type AppliedEffects } from '@/lib/game/descent/server'
 import { loadLootRollContext } from '@/lib/game/loot'
 import { buildDescentView } from '@/lib/game/descent/view'
+import type { DiceState } from '@/lib/game/dice'
 
 class StaleRunError extends Error {
   constructor(public readonly state: DescentState) {
@@ -66,11 +67,14 @@ export async function POST(req: NextRequest) {
     const runId = typeof body.run_id === 'string' ? body.run_id : null
     parsedRunId = runId
     const seq = typeof body.seq === 'number' ? body.seq : null
-    const action = parseAction(body)
+    // 'settle_fight' takes a finished dice duel (arena board) back into the
+    // run. It is not an engine action: the result is read from the match row.
+    const settleMatchId = body.action === 'settle_fight' && typeof body.match_id === 'string' ? body.match_id : null
+    const action = settleMatchId ? null : parseAction(body)
     if (!characterId || !runId || seq === null) {
       return NextResponse.json({ error: 'character_id, run_id and seq are required' }, { status: 400 })
     }
-    if (!action) return NextResponse.json({ error: 'Unknown or malformed action' }, { status: 400 })
+    if (!action && !settleMatchId) return NextResponse.json({ error: 'Unknown or malformed action' }, { status: 400 })
 
     const character = await prisma.character.findFirst({
       where: { id: characterId, userId: user.id },
@@ -92,7 +96,28 @@ export async function POST(req: NextRequest) {
       const current = locked.state as unknown as DescentState
       if (current.seq !== seq) throw new StaleRunError(current)
 
-      const { state, fx, effects } = applyAction(current, action, Math.random)
+      let outcome
+      if (settleMatchId) {
+        const match = await tx.pvpMatch.findUnique({ where: { id: settleMatchId } })
+        const snap = match?.opponentSnapshot as unknown as { descent_seq?: number } | null
+        const dice = (match?.interactiveActives as unknown as { dice?: DiceState } | null)?.dice
+        if (!match || match.player1Id !== characterId || match.opponentType !== 'descent' || match.dungeonRunId !== runId || !dice) {
+          throw new DescentError('BAD_STATE', 'That fight was not found.')
+        }
+        if (snap?.descent_seq !== current.seq) throw new DescentError('BAD_STATE', 'That fight belongs to another room.')
+        if (!dice.finished) throw new DescentError('BAD_STATE', 'The fight is still going.')
+        // Single settle: close the match before the run moves.
+        const won = dice.winner === 'p'
+        const closed = await tx.pvpMatch.updateMany({
+          where: { id: match.id, status: 'in_progress' },
+          data: { status: 'completed', winnerId: won ? characterId : null, loserId: won ? null : characterId },
+        })
+        if (closed.count !== 1) throw new DescentError('BAD_STATE', 'That fight was already taken back.')
+        outcome = settleDiceFight(current, { won, heroHp: dice.p.hp, foeHp: dice.o.hp }, Math.random)
+      } else {
+        outcome = applyAction(current, action as Action, Math.random)
+      }
+      const { state, fx, effects } = outcome
       await resolvePendingLoot(state, () => previewBagEntry(tx, characterId, character.level, lootCtx))
       const applied = await applyDescentEffects(tx, { userId: user.id, characterId, effects })
 

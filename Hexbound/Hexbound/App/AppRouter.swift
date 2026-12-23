@@ -9,6 +9,8 @@ enum InteractiveOpponentType: String, Hashable, Codable, Sendable {
     case dungeonBoss = "dungeon_boss"
     /// Dice combat in a Dungeon Rush combat room — settled by /dungeon-rush/fight.
     case dungeonRush = "dungeon_rush"
+    /// Dice combat in a Descent fight — taken back by /dungeon-rush/v2/act settle_fight.
+    case descent
 }
 
 enum AppRoute: Hashable, Codable {
@@ -41,7 +43,13 @@ enum AppRoute: Hashable, Codable {
         attackerMaxHp: Int,
         defenderMaxHp: Int,
         opponentType: InteractiveOpponentType = .pvp,
-        dungeonRunId: String? = nil
+        dungeonRunId: String? = nil,
+        /// Arena revenge: the revenge entry the duel spends.
+        revengeId: String? = nil,
+        /// Guild-hall challenge: the challenge the duel accepts.
+        challengeId: String? = nil,
+        /// Header for a rival who isn't in the arena's opponent list.
+        rival: DuelRivalHint? = nil
     )
 
     // Arena
@@ -185,7 +193,12 @@ struct MainRouterView: View {
         @Bindable var state = appState
         NavigationStack(path: $state.mainPath) {
             HubView()
-                .navigationDestination(for: AppRoute.self) { MainRouterView.destination(for: $0) }
+                // Every landing is one analytics event (see AnalyticsService.trackRoute).
+                .onAppear { AnalyticsService.shared.trackRoute("hub") }
+                .navigationDestination(for: AppRoute.self) { route in
+                    MainRouterView.destination(for: route)
+                        .onAppear { AnalyticsService.shared.trackRoute(AnalyticsService.screenName(route)) }
+                }
         }
     }
 
@@ -202,14 +215,17 @@ struct MainRouterView: View {
         case .combat: CombatDetailView()
         case .combatResult: CombatResultDetailView()
         case .loot: LootDetailView()
-        case .interactiveBattle(let characterId, let opponentId, let attackerMaxHp, let defenderMaxHp, let opponentType, let dungeonRunId):
+        case .interactiveBattle(let characterId, let opponentId, let attackerMaxHp, let defenderMaxHp, let opponentType, let dungeonRunId, let revengeId, let challengeId, let rival):
             InteractiveBattleRouteView(
                 characterId: characterId,
                 opponentId: opponentId,
                 attackerMaxHp: attackerMaxHp,
                 defenderMaxHp: defenderMaxHp,
                 opponentType: opponentType,
-                dungeonRunId: dungeonRunId
+                dungeonRunId: dungeonRunId,
+                revengeId: revengeId,
+                challengeId: challengeId,
+                rival: rival
             )
         
         // Arena
@@ -358,6 +374,7 @@ struct UnavailableRouteView: View {
                     }
                 }
             }
+            .noGlassPlatter()
         }
     }
 }

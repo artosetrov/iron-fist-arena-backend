@@ -160,14 +160,18 @@ struct CombatResultDetailView: View {
                 }
             }
             if res.leveledUp == true, let newLvl = res.newLevel {
-                appState.currentCharacter?.level = newLvl
-                // Remaining XP after level-up: server sets currentXp to overflow amount
-                // Recalculate from the new level's XP curve
-                let xpNeeded = xpNeededForLevel(newLvl - 1)
-                let totalXp = (appState.currentCharacter?.experience ?? 0)
-                if totalXp >= xpNeeded {
-                    appState.currentCharacter?.experience = totalXp - xpNeeded
+                // Remaining XP after level-up: the server keeps only the
+                // overflow. Peel off EVERY level crossed, not just the last
+                // one — a 1→40 jump showed "107,640 / 5,160" (QA 2026-12-20, B24).
+                let oldLvl = appState.currentCharacter?.level ?? (newLvl - 1)
+                var remaining = appState.currentCharacter?.experience ?? 0
+                for lvl in max(1, oldLvl)..<max(max(1, oldLvl), newLvl) {
+                    let needed = xpNeededForLevel(lvl)
+                    guard remaining >= needed else { break }
+                    remaining -= needed
                 }
+                appState.currentCharacter?.level = newLvl
+                appState.currentCharacter?.experience = remaining
             }
             if let statPts = res.statPointsAwarded, statPts > 0 {
                 let old = appState.currentCharacter?.statPoints ?? 0
@@ -215,7 +219,7 @@ struct CombatResultDetailView: View {
         if source == "arena" || source == "pvp" || source == "challenge" {
             // "Back to Arena" for arena/pvp, "Guild Hall" for challenges
             if source == "challenge" {
-                buttons.append(ResultButton(title: "GUILD HALL", icon: "building.columns.fill", style: .primary, action: {
+                buttons.append(ResultButton(title: "Guild Hall", icon: "building.columns.fill", style: .primary, action: {
                     appState.combatData = nil
                     appState.combatResult = nil
                     appState.invalidateCache("quests")
@@ -225,7 +229,7 @@ struct CombatResultDetailView: View {
                     }
                 }))
             } else {
-                buttons.append(ResultButton(title: "BACK TO ARENA", icon: GameIcon.battle, style: .primary, action: {
+                buttons.append(ResultButton(title: "Back to Arena", icon: GameIcon.battle, style: .primary, action: {
                     goBack()
                 }))
             }
@@ -233,13 +237,13 @@ struct CombatResultDetailView: View {
             // not as two more full-width buttons.
             // Back to Castle — leaves the arena; after a series this shows the
             // session summary on the way (AppState.leaveCombatToHub).
-            buttons.append(ResultButton(title: "BACK TO CASTLE", style: .ghost, action: {
+            buttons.append(ResultButton(title: "Back to Castle", style: .ghost, action: {
                 appState.leaveCombatToHub()
             }))
         } else {
             // Used to push the session summary after EVERY fight — an extra
             // tap in the core loop. Now only after a series (leaveCombatToHub).
-            buttons.append(ResultButton(title: "CONTINUE", icon: nil, style: .primary, action: {
+            buttons.append(ResultButton(title: "Continue", icon: nil, style: .primary, action: {
                 if appState.currentCharacter != nil {
                     appState.leaveCombatToHub()
                 } else {
@@ -250,9 +254,12 @@ struct CombatResultDetailView: View {
 
         // Calculate XP numbers for hero counter
         let xpReward = res.xpReward ?? 0
-        let currentExp = appState.currentCharacter?.experience ?? 0
-        let xpBeforeValue = max(0, currentExp - xpReward)
         let charLevel = displayLevel
+        // The hero may still carry the pre-level-up total when the level
+        // came from another path (dice fights): show only what is left in
+        // this level, never "107,640 / 5,160" (QA 2026-12-20, B24).
+        let currentExp = overflowXp(appState.currentCharacter?.experience ?? 0, from: charLevel)
+        let xpBeforeValue = max(0, currentExp - xpReward)
         let xpNeededValue = xpNeededForLevel(charLevel)
 
         // Star conditions — client-side derive on victory only.
@@ -330,7 +337,7 @@ struct CombatResultDetailView: View {
 
         return BattleResultConfig(
             isVictory: isWin,
-            title: isWin ? "VICTORY!" : "DEFEAT",
+            title: isWin ? "Victory!" : "Defeat",
             subtitle: nearMissSubtitle,
             illustrationImage: nil,
             starConditions: starConditions,
@@ -581,7 +588,7 @@ struct CombatResultDetailView: View {
                             GameGlyph("shield.fill")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
-                            Text("STATS")
+                            Text("Stats")
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                                 .tracking(1.2)
@@ -776,6 +783,22 @@ struct CombatResultDetailView: View {
 
     private func xpNeededForLevel(_ level: Int) -> Int {
         Character.xpToNextLevel(level)
+    }
+
+    /// XP left inside `level` once every completed level below is peeled off.
+    /// Leaves a value that already fits the level untouched.
+    private func overflowXp(_ xp: Int, from level: Int) -> Int {
+        let needed = xpNeededForLevel(level)
+        guard needed > 0, xp >= needed else { return xp }
+        var remaining = xp
+        var lvl = 1
+        while lvl < level {
+            let step = xpNeededForLevel(lvl)
+            guard remaining >= step else { break }
+            remaining -= step
+            lvl += 1
+        }
+        return remaining < needed ? remaining : xp % max(1, needed)
     }
 
     /// The gold balance and the level bar for the reward cells, from the hero

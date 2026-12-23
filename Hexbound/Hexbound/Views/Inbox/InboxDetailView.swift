@@ -17,7 +17,7 @@ struct InboxDetailView: View {
 
             VStack(spacing: 0) {
                 // Ornamental title — sticky above scroll
-                OrnamentalTitle("MESSAGES", subtitle: unreadSubtitle)
+                OrnamentalTitle("Messages", subtitle: unreadSubtitle)
                     .padding(.top, LayoutConstants.spaceXS)
                     .padding(.bottom, LayoutConstants.spaceXS)
 
@@ -52,6 +52,7 @@ struct InboxDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
         }
         .task {
             await viewModel.fetchAll(characterId: characterId)
@@ -246,6 +247,7 @@ private struct InboxConversationRow: View {
                             hasUnread ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textSecondary
                         )
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     Spacer(minLength: LayoutConstants.spaceXS)
 
@@ -263,6 +265,7 @@ private struct InboxConversationRow: View {
                             hasUnread ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textTertiary
                         )
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     Spacer(minLength: LayoutConstants.spaceXS)
 

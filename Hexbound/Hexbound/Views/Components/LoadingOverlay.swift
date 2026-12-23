@@ -12,39 +12,9 @@ struct LoadingOverlay: View {
             VStack(spacing: LayoutConstants.spaceLG) {
                 Spacer()
 
-                // Pulsing logo with ornamental frame
-                ZStack {
-                    // Radial glow behind logo
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    DarkFantasyTheme.goldGlow,
-                                    DarkFantasyTheme.goldBright.opacity(0.08),
-                                    .clear
-                                ],
-                                center: .center,
-                                startRadius: 30,
-                                endRadius: 120
-                            )
-                        )
-                        .frame(width: 240, height: 240)
-                        .opacity(animatePulse ? 0.6 : 0.2)
-                        .animation(
-                            MotionConstants.pulse,
-                            value: animatePulse
-                        )
-
-                    Image("preloader-hex")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 180)
-                        .shadow(color: DarkFantasyTheme.goldBright.opacity(0.5), radius: animatePulse ? 20 : 8)
-                        .animation(
-                            MotionConstants.pulse,
-                            value: animatePulse
-                        )
-                }
+                // The forged seal: a mechanism that turns, not a logo that pulses.
+                ForgedSeal(size: 180)
+                    .frame(width: 240, height: 240)
 
                 Text(message)
                     .font(DarkFantasyTheme.section)

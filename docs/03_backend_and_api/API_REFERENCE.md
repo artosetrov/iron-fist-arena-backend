@@ -48,6 +48,7 @@
 | POST | /pvp/match/start | Yes | Interactive Combat v1 — create live match + return initial snapshot |
 | POST | /pvp/strike | Yes | Interactive Combat v1 — resolve ONE round (player + opponent turn) |
 | POST | /pvp/match/complete | Yes | Interactive Combat v1 — finalize match, award rewards, return summary |
+| POST | /pvp/match/forfeit | Yes | Leave an arena duel: settled as a loss now (rating down, no rewards) |
 
 ### Interactive Combat v1 (feature-flagged: `INTERACTIVE_COMBAT_V1=true`)
 
@@ -59,6 +60,7 @@ Creates a new live match row (`pvp_matches` with `status = in_progress`) and ret
 
 - **Body**: `{ opponent_id: string, ticket_id: string }`
 - **Response**: `{ match_id, attacker_hp, defender_hp, max_rounds, actives: InteractiveActiveSlotSnapshot[], opponent_actives: InteractiveActiveSlotSnapshot[] }`
+- **Revenge and challenges (2026-12-20)**: optional `revenge_id` or `challenge_id` (player opponents only; not both) open an arena revenge or accept a guild-hall challenge as a dice duel. Revenge: the entry must be the caller's, open and against `opponent_id`; it is spent in the start transaction, costs stamina and never a free fight. Challenge: the caller must be the challenged player and `opponent_id` the challenger; it is accepted here (free for the accepter), closed by `/pvp/match/complete` (or by a forfeit). Errors: the entry checks (`404 / 403 / 400`, an expired challenge `410`), `409 Revenge is no longer available` / `409 Challenge is no longer pending` when the entry went in a race. The response carries `match_kind: ranked | revenge | challenge` (null for non-player opponents). Rules: `backend/src/lib/game/pvp-match-kind.ts`.
 - **Dice combat fields**: `dice` (public match view, round 1 rolled; includes `preview` — each side's strike on the current faces — and `face_preview: { a: chip[6], d: chip[6] }` for the die sheet: the player's strike per attack face, the opponent's strike per player guard face; `null` once finished), `rune_info`, and `dice_table` — the defender's table key for the 3D dice (`tavern | warrior | rogue | mage | tank | arena | dungeon | dragon | frost | royal`, see `docs/06_game_systems/DICE_3D_THROW.md` §7).
 
 #### `POST /pvp/strike`
@@ -88,9 +90,18 @@ Resolves ONE round: the player's attack against the opponent, then (if opponent 
 - **Rate limit**: IP-based via `rateLimit('pvp:strike:' + ip, ...)`.
 - **Round cap**: `MAX_ROUNDS = 15` — match auto-finishes at round cap if neither player has fallen.
 
+#### `POST /pvp/match/forfeit`
+The player left an arena duel (pvp / bot): it is closed as a loss at once — same Elo as `/complete` (bot loss 10 %), losses and loss streak up, win streak reset, no gold or XP (`lib/game/pvp-forfeit.ts`, `forfeitMatchNow`).
+- **Body**: `{ match_id }`
+- **200**: `{ forfeited: true, rating_before, rating_after, rating_change }`
+- **404** unknown match or not the caller's · **409** already settled, already won (call `/complete`), or not an arena duel · **429** rate limit (10/min)
+- A duel abandoned without this call is still closed as a loss at the next `/pvp/match/start` once its window expires.
+
 #### `POST /pvp/match/complete`
 
 Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards, updates ratings (ELO), durability, quests, and returns the full summary + snapshot for the iOS `BattleSummaryView`.
+
+- **Revenge** (`match_kind: revenge`): a win's base gold ×`REVENGE_MULTIPLIER`, revenge achievements, no new revenge entry. **Challenge** (`match_kind: challenge`, `source: challenge`): both sides paid as the old accept did (winner's gold ×1.2, no streak / first-win / event bonus, no loot, no battle-pass XP), the row stores the winner's gold and XP, the challenge closes, both get the battle mail, the challenger's quest counts their win. Ranked fights unchanged.
 
 - **Body**: `{ match_id: string }`
 - **Response** (selected fields):
@@ -195,7 +206,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | /passives/tree | Yes | Full passive tree |
-| GET | /passives/character | Yes | Unlocked nodes |
+| GET | /passives/character | Yes | Unlocked nodes + free weekly respec state (`free_respec_available`, `next_free_respec_at`, `respec_gem_cost`) |
 | POST | /passives/unlock | Yes | Spend point |
 | POST | /passives/respec | Yes | Reset tree |
 | POST | /passives/connections | Admin | Manage connections |
@@ -252,7 +263,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 |--------|------|------|---------|
 | GET | /daily-login | Yes | Login state |
 | POST | /daily-login/claim | Yes | Claim reward |
-| GET | /quests/daily | Yes | Quest list |
+| GET | /quests/daily | Yes | Quest list; the first call of a UTC day draws three quests the hero's level has opened |
 | POST | /quests/daily/bonus | Yes | Claim bonus |
 
 ## Mail

@@ -37,6 +37,7 @@ struct ArenaRankMedallion: View {
                             .foregroundStyle(DarkFantasyTheme.textPrimary)
                             .monospacedDigit()
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         rankLine
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -91,11 +92,12 @@ struct ArenaRankMedallion: View {
 
     private var rankLine: some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Text(rank.label.uppercased())
+            Text(rank.label)
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(rank.color)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             if let progress {
                 Text("· \(progress.ratingToNext) to \(nextShortLabel(progress))")
                     .font(DarkFantasyTheme.body)
@@ -106,13 +108,10 @@ struct ArenaRankMedallion: View {
         }
     }
 
-    /// "II" when the next step is a division of the same tier, else the full
-    /// next label ("Gold III").
+    /// Always the full next label ("Silver I", "Gold III"). A bare "I"/"II"
+    /// read as truncated text in the header (QA 2026-12-20, B6).
     private func nextShortLabel(_ p: PvPRankProgress) -> String {
-        if p.next.key == p.current.key, let division = p.next.division, !division.isEmpty {
-            return division
-        }
-        return p.next.label
+        p.next.label
     }
 
     private var streakBadge: some View {
@@ -122,7 +121,7 @@ struct ArenaRankMedallion: View {
                 .scaledToFit()
                 .frame(width: 32, height: 32)
             Text("\(winStreak)")
-                .font(DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .monospacedDigit()
         }

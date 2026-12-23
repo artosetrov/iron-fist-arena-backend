@@ -298,7 +298,7 @@ final class InboxViewModel {
         attachments: [MailAttachment]
     ) -> ClaimRewardConfig {
         ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: message.subject,
             goldReward: Self.sum(attachments, type: "gold"),
             gemsReward: Self.sum(attachments, type: "gems"),

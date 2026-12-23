@@ -32,6 +32,7 @@ struct ComponentsCatalogView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("COMPONENTS")
                     .font(DarkFantasyTheme.section)

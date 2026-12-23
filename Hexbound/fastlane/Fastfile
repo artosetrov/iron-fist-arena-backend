@@ -58,7 +58,7 @@ def require_release_identity!
 end
 
 def run_ios_release_preflight!
-  sh("python3 scripts/check_release_config.py")
+  sh("python3", File.expand_path("../scripts/check_release_config.py", __dir__))
 end
 
 default_platform(:ios)

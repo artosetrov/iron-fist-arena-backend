@@ -45,7 +45,7 @@ struct MineCounterBar: View {
             CurrencyDisplay(gold: gold, gems: gems, animated: false)
             Spacer()
             Button(action: onGetMore) {
-                Text("GET MORE")
+                Text("Get More")
             }
             .buttonStyle(.getMore)
             .accessibilityLabel("Get more gold and gems")

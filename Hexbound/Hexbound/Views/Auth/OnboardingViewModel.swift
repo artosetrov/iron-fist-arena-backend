@@ -187,9 +187,6 @@ final class OnboardingViewModel {
     private var nameCache: [String: (result: NameAvailability, at: Date)] = [:]
     private let nameCacheTTL: TimeInterval = 30
 
-    /// Minimum time the forging ceremony stays on screen, even if the
-    /// server answers instantly — the anvil needs a moment.
-    static let minForgeDuration: Duration = .milliseconds(2600)
     /// The Chronicler reads at least this long before his verdict, even when the
     /// server answers at once (`ForgeChroniclerDesk`). Cached answers stay instant.
     static let minNameCheck: Duration = .milliseconds(700)
@@ -216,9 +213,12 @@ final class OnboardingViewModel {
         allSkins.filter { skin in
             let matchesOrigin = selectedOrigin.map { skin.origin == $0.rawValue } ?? true
             let matchesGender = skin.gender == selectedGender.rawValue
-            let isFree = skin.isDefault || (skin.priceGold <= 0 && skin.priceGems <= 0)
-            return matchesOrigin && matchesGender && isFree
+            return matchesOrigin && matchesGender && Self.isFree(skin)
         }
+    }
+
+    private static func isFree(_ skin: AppearanceSkin) -> Bool {
+        skin.isDefault || (skin.priceGold <= 0 && skin.priceGems <= 0)
     }
 
     /// Currently selected skin object (portrait on the stage)
@@ -245,8 +245,10 @@ final class OnboardingViewModel {
                 if selectedSkinKey == nil, selectedOrigin != nil {
                     selectedSkinKey = availableSkins.first?.skinKey
                 }
-                // Prefetch all skin images into cache so switching looks is instant
-                for skin in response.skins {
+                // Prefetch the looks that can be picked here, so switching is
+                // instant. The paid ones (most of the catalogue) load in the
+                // wardrobe: all 120 used to be fetched on this screen.
+                for skin in response.skins where Self.isFree(skin) {
                     Task {
                         _ = await AssetManager.shared.fetchIfNeeded(key: skin.resolvedImageKey, url: skin.imageUrl)
                     }
@@ -528,7 +530,6 @@ final class OnboardingViewModel {
         isCreating = true
         errorMessage = ""
         withAnimation(MotionConstants.smooth) { phase = .forging }
-        let started = ContinuousClock.now
         defer { isCreating = false }
 
         do {
@@ -544,13 +545,10 @@ final class OnboardingViewModel {
                 body: body
             )
 
-            let elapsed = ContinuousClock.now - started
-            if elapsed < Self.minForgeDuration {
-                try? await Task.sleep(for: Self.minForgeDuration - elapsed)
-            }
+            // The ceremony keeps its own clock (`ForgeCeremonyView`): it waits for
+            // the hero, never the other way round, and plays its own sounds.
             createdCharacter = result.character
-            SFXManager.shared.play(.uiLevelUp)
-            withAnimation(MotionConstants.smooth) { phase = .revealed }
+            phase = .revealed
         } catch {
             if let apiError = error as? APIError {
                 errorMessage = apiError.localizedDescription
@@ -581,12 +579,15 @@ final class OnboardingViewModel {
         if appState.userCharacters.count <= 1 {
             appState.currentScreen = .loreIntro(heroName: character.characterName)
         } else {
+            PerfTrace.shared.begin(.forgeToHub)
             appState.currentScreen = .game
             Task { [appState, cache] in
                 await GameInitService(appState: appState, cache: cache).loadGameData()
             }
         }
-        appState.authPath = NavigationPath()
+        // `authPath` keeps the forge until the player is back at the gate
+        // (`AppState.currentScreen`): emptied here, it popped to "The gate waits
+        // for its first hero" under a cover still fading in (QA 2026-12-22).
 
         try? await Task.sleep(for: .milliseconds(350))
         appState.isForgingHero = false

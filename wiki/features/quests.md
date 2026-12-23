@@ -49,7 +49,7 @@ Daily-rotated quest set (e.g. "win 3 PvP, clear 2 dungeons") with progress track
 
 ### Views
 
-- `Hexbound/Hexbound/Views/Quests/DailyQuestsDetailView.swift` — quest list screen
+- `Hexbound/Hexbound/Views/Quests/DailyQuestsDetailView.swift` — quest list screen (2026-12-20: forged cards over `bg-quest-board`, the chest pinned on a forged panel — `Hexbound/CLAUDE.md` → *Daily quests*)
 
 ### ViewModel
 

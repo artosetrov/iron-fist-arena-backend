@@ -42,6 +42,21 @@ export async function POST(req: NextRequest) {
     const dungeonId = dungeon_id || 'training_camp'
     const cost = STAMINA_COST[difficulty]
 
+    // The floor's content is read before the hero's row is locked: these helpers
+    // use the global client, and waiting for a second connection while holding
+    // the lock kept every other action of the hero waiting (tech audit T4).
+    const [bossCount, progressBefore] = await Promise.all([
+      getDungeonBossCountFromDB(dungeonId),
+      prisma.dungeonProgress.findUnique({
+        where: { characterId_dungeonId: { characterId: character_id, dungeonId } },
+        select: { bossIndex: true },
+      }),
+    ])
+    const floorAfter = (progress: { bossIndex: number } | null) =>
+      progress ? Math.min(progress.bossIndex + 1, bossCount) : 1
+    const expectedFloor = floorAfter(progressBefore)
+    const preparedFloor = await generateDungeonFloorFromDB(expectedFloor, difficulty, dungeonId)
+
     // Use transaction with row-level lock to prevent TOCTOU stamina exploit
     const result = await prisma.$transaction(async (tx) => {
       // Lock character row + check active run in parallel
@@ -75,8 +90,8 @@ export async function POST(req: NextRequest) {
       )
       if (staminaResult.stamina < cost) throw new Error('NOT_ENOUGH_STAMINA')
 
-      const bossCount = await getDungeonBossCountFromDB(dungeonId)
-      const startFloor = progress ? Math.min(progress.bossIndex + 1, bossCount) : 1
+      // The locked read decides; the prepared floor is only a head start.
+      const startFloor = floorAfter(progress)
 
       // Deduct stamina
       await tx.character.update({
@@ -89,7 +104,9 @@ export async function POST(req: NextRequest) {
 
       // Generate first floor (try DB bosses first, fallback to hardcoded)
       const seed = Math.floor(Math.random() * 2147483647)
-      const floor = await generateDungeonFloorFromDB(startFloor, difficulty, dungeonId)
+      const floor = startFloor === expectedFloor
+        ? preparedFloor
+        : await generateDungeonFloorFromDB(startFloor, difficulty, dungeonId)
 
       // Create the dungeon run
       const run = await tx.dungeonRun.create({

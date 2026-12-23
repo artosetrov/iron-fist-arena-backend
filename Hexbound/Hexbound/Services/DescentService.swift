@@ -71,6 +71,28 @@ final class DescentService {
         }
     }
 
+    /// Takes a finished dice duel (the arena board) back into the run. Reads
+    /// the run's step first: the act route only accepts the current `seq`.
+    func settleFight(runId: String, matchId: String) async -> Result<DescentActResponse, Failure> {
+        var lastFailure: Failure = .network("Check your connection and try again.")
+        for _ in 0..<2 {
+            switch await state() {
+            case .failure(let failure):
+                lastFailure = failure
+            case .success(let res):
+                guard res.active, let view = res.view, view.runId == runId else {
+                    return .failure(.runOver("This descent is over."))
+                }
+                switch await act(runId: runId, seq: view.seq, action: .settleFight(matchId: matchId)) {
+                case .success(let out): return .success(out)
+                case .failure(.stale): continue
+                case .failure(let failure): lastFailure = failure
+                }
+            }
+        }
+        return .failure(lastFailure)
+    }
+
     // MARK: - Error mapping
 
     private static func failure(from error: Error) -> Failure {

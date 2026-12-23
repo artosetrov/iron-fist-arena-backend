@@ -48,7 +48,7 @@ private struct TavernHost: Identifiable {
     static let all: [TavernHost] = [
         TavernHost(
             id: .chest,
-            title: "SHARED CHEST",
+            title: "Shared Chest",
             hint: "Opens the chest shared by all your heroes.",
             accent: DarkFantasyTheme.gold,
             route: .stash,
@@ -56,7 +56,7 @@ private struct TavernHost: Identifiable {
         ),
         TavernHost(
             id: .shell,
-            title: "SHELL GAME",
+            title: "Shell Game",
             hint: "Bet gold, find the ball. Double or nothing.",
             accent: DarkFantasyTheme.gold,
             route: .shellGame,
@@ -64,7 +64,7 @@ private struct TavernHost: Identifiable {
         ),
         TavernHost(
             id: .rush,
-            title: "DUNGEON RUSH",
+            title: "Dungeon Rush",
             hint: "Endless waves. How far can you go?",
             accent: DarkFantasyTheme.danger,
             route: .dungeonRush,
@@ -72,7 +72,7 @@ private struct TavernHost: Identifiable {
         ),
         TavernHost(
             id: .mine,
-            title: "GOLD MINE",
+            title: "Gold Mine",
             hint: "Collect your gold. Catch bonus drops.",
             accent: DarkFantasyTheme.gold,
             route: .goldMine,
@@ -80,7 +80,7 @@ private struct TavernHost: Identifiable {
         ),
         TavernHost(
             id: .wheel,
-            title: "FORTUNE WHEEL",
+            title: "Fortune Wheel",
             hint: "Spin for the Treasury, or take a seat at her table.",
             accent: DarkFantasyTheme.purple,
             route: .fortuneWheel,
@@ -257,8 +257,9 @@ struct TavernDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("TAVERN")
+                Text("Tavern")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .subtleShadow()
@@ -486,10 +487,11 @@ struct TavernDetailView: View {
 
     /// Same plate shape, muted, not a button; never names the game.
     private var comingSoonPlate: some View {
-        Text("COMING SOON")
+        Text("Coming Soon")
             .font(DarkFantasyTheme.buttonLabelCompact)
             .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .fixedSize()
             .padding(.horizontal, LayoutConstants.spaceMS)
             .padding(.vertical, LayoutConstants.spaceXS)
@@ -519,12 +521,13 @@ struct TavernDetailView: View {
 
                 if host.id == .chest, let count = stashItemCount {
                     Text("\(count)/100")
-                        .font(DarkFantasyTheme.buttonLabelCompact)
+                        .font(DarkFantasyTheme.numeral)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .monospacedDigit()
                 }
             }
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .fixedSize()
             .padding(.horizontal, LayoutConstants.spaceMS)
             .padding(.vertical, LayoutConstants.spaceXS)

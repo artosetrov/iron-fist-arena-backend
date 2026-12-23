@@ -63,6 +63,9 @@ class GuildHallViewModel {
     private let messageService = MessageService.shared
     private var characterId: String
     private let appState: AppState
+    /// Set by the guild hall screen: decides whether a challenge is fought on
+    /// the dice board (`interactiveCombatEnabled`).
+    var cache: GameDataCache?
 
     init(characterId: String, appState: AppState) {
         self.characterId = characterId
@@ -534,6 +537,29 @@ class GuildHallViewModel {
             CharacterService.showOutOfStamina(appState: appState, refillGemCost: nil)
             return nil
         }
+        // Dice duel (2026-12-20): an accepted challenge is fought on the dice
+        // board. /pvp/match/start accepts it when the duel opens and
+        // /pvp/match/complete closes it; the one-request auto-fight below is
+        // the fallback when dice combat is off.
+        if let cache, cache.interactiveCombatEnabled, !appState.interactiveCombatLocallyDisabled,
+           let char = appState.currentCharacter {
+            incomingChallenges.removeAll { $0.id == challenge.id }
+            cache.invalidateIncomingChallenges()
+            HapticManager.heavy()
+            appState.mainPath.append(AppRoute.interactiveBattle(
+                characterId: char.id,
+                opponentId: challenge.challenger.id,
+                attackerMaxHp: char.maxHp,
+                // Placeholder until /match/start sends the challenger's real HP.
+                defenderMaxHp: char.maxHp,
+                opponentType: .pvp,
+                challengeId: challenge.id,
+                rival: DuelRivalHint(name: challenge.challenger.characterName, level: challenge.challenger.level,
+                                     characterClass: challenge.challenger.classEnum, avatar: challenge.challenger.avatar)
+            ))
+            return nil
+        }
+
         processingChallengeId = challenge.id
         defer { processingChallengeId = nil }
 
@@ -817,6 +843,27 @@ class GuildHallViewModel {
                 self.allyRequestSentIds.remove(warrior.id)
             }
         }
+    }
+
+    /// DUEL from a conversation's header (2026-12-19): the same flow as
+    /// `challenge(_:)` — stamina pre-check, send, toast, reload.
+    func challengeThreadPartner() {
+        guard let id = activeThreadCharacterId, let name = activeThreadCharacterName else { return }
+        challenge(MetWarrior(
+            id: id,
+            name: name,
+            characterClass: CharacterClass(rawValue: activeThreadCharacterClass ?? "") ?? .warrior,
+            level: 0,
+            avatar: activeThreadCharacterAvatar,
+            lastFight: ""
+        ))
+    }
+
+    /// A duel to the conversation partner is waiting for their answer.
+    var threadPartnerChallengeSent: Bool {
+        guard let id = activeThreadCharacterId else { return false }
+        return challengeSentIds.contains(id)
+            || outgoingChallenges.contains { $0.defender.id == id && $0.status == "pending" }
     }
 
     func challenge(_ warrior: MetWarrior) {

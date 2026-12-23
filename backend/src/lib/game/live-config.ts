@@ -63,6 +63,7 @@ export async function getGoldRewardsConfig() {
     'gold_rewards.training_loss': GOLD_REWARDS.TRAINING_LOSS,
     'gold_rewards.revenge_multiplier': GOLD_REWARDS.REVENGE_MULTIPLIER,
     'gold_rewards.defender_reward_share': GOLD_REWARDS.DEFENDER_REWARD_SHARE,
+    'gold_rewards.defender_paid_per_day': GOLD_REWARDS.DEFENDER_PAID_PER_DAY,
   })
   return {
     PVP_WIN_BASE: configs['gold_rewards.pvp_win_base'] as number,
@@ -71,6 +72,7 @@ export async function getGoldRewardsConfig() {
     TRAINING_LOSS: configs['gold_rewards.training_loss'] as number,
     REVENGE_MULTIPLIER: configs['gold_rewards.revenge_multiplier'] as number,
     DEFENDER_REWARD_SHARE: configs['gold_rewards.defender_reward_share'] as number,
+    DEFENDER_PAID_PER_DAY: configs['gold_rewards.defender_paid_per_day'] as number,
   }
 }
 

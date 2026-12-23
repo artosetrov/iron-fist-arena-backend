@@ -8,6 +8,7 @@ import { getBattlePassConfig } from '@/lib/game/live-config'
 import { grantRewardEntries } from '@/lib/game/reward-grants'
 import { QUEST_META, type QuestMetaMap } from '@/lib/game/daily-quest-meta'
 import { DAILY_BONUS_REWARD } from '@/lib/game/daily-quests'
+import { pickDailyQuests } from '@/lib/game/daily-quest-unlocks'
 import { isQuestTypeOffered } from '@/lib/game/gambling'
 
 type QuestPoolEntry = {
@@ -45,6 +46,18 @@ const QUEST_POOL: QuestPoolEntry[] = [
   { questType: 'shell_game_play', minTarget: 2, maxTarget: 5, rewardGold: 200, rewardXp: 50, rewardGems: 3 },
   { questType: 'gold_mine_collect', minTarget: 1, maxTarget: 3, rewardGold: 100, rewardXp: 100, rewardGems: 2 },
 ]
+
+/**
+ * A spending quest asks for what the wallet can pay today: at most ~60 % of
+ * the gold on hand, in steps of 50, never under 100. A fresh hero with 562
+ * gold drew "Spend 1,310 gold" (QA 2026-12-20, B16).
+ */
+function questTarget(quest: Pick<QuestPoolEntry, 'questType' | 'minTarget' | 'maxTarget'>, gold: number): number {
+  const rolled = randomInt(quest.minTarget, quest.maxTarget)
+  if (quest.questType !== 'gold_spent') return rolled
+  const affordable = Math.max(100, Math.floor((gold * 0.6) / 50) * 50)
+  return Math.min(rolled, affordable)
+}
 
 function isQuestType(value: string): value is QuestType {
   return value in QUEST_META
@@ -110,11 +123,6 @@ function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
 
-function pickRandom<T>(arr: T[], count: number): T[] {
-  const shuffled = [...arr].sort(() => Math.random() - 0.5)
-  return shuffled.slice(0, count)
-}
-
 function formatQuest(
   quest: QuestViewRow,
   meta: QuestMetaMap
@@ -153,7 +161,7 @@ export async function GET(req: NextRequest) {
     const [character, quests_raw, questPool, questMeta] = await Promise.all([
       prisma.character.findUnique({
         where: { id: characterId },
-        select: { id: true, userId: true, dailyBonusDate: true },
+        select: { id: true, userId: true, level: true, dailyBonusDate: true, user: { select: { gold: true } } },
       }),
       prisma.dailyQuest.findMany({
         where: { characterId, day: today },
@@ -173,11 +181,12 @@ export async function GET(req: NextRequest) {
     let quests = quests_raw
 
     if (quests.length === 0) {
-      const selected = pickRandom(questPool, 3)
+      // Only quests for buildings this hero has opened (dungeon, mine).
+      const selected = pickDailyQuests(questPool, character.level)
       const createData = selected.map((quest) => ({
         characterId,
         questType: quest.questType,
-        target: randomInt(quest.minTarget, quest.maxTarget),
+        target: questTarget(quest, character.user?.gold ?? 0),
         rewardGold: quest.rewardGold,
         rewardXp: quest.rewardXp,
         rewardGems: quest.rewardGems,

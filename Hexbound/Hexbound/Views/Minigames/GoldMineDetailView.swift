@@ -75,6 +75,7 @@ struct GoldMineDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
         }
         .onAppear {
             AmbientManager.shared.setZone(.goldMine)
@@ -100,7 +101,7 @@ struct GoldMineDetailView: View {
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 ShopkeeperHeader(
                     style: .goldMine,
-                    title: "GOLD MINE",
+                    title: "Gold Mine",
                     tagline: "Dig deep · Haul gold",
                     keeperName: "Mine Foreman",
                     keeperImage: NPCSpeaker.mine.portrait,
@@ -175,7 +176,7 @@ struct GoldMineDetailView: View {
             Task { await vm.collectAll() }
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("COLLECT ALL \(vm.readyCount) CARTS")
+                Text("Collect All \(vm.readyCount) Carts")
                 if vm.readyGold > 0 {
                     MineIcon(name: "icon-gold", size: 22)
                     Text("+\(vm.readyGold)")

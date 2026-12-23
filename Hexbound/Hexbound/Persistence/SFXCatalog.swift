@@ -121,6 +121,23 @@ enum SFX: String, CaseIterable {
     case diceHit = "dice_hit"              // A die lands / knocks a die or the rim
     case diceShake = "dice_shake"          // Dice rattling in the hand
 
+    // The Deck of Fate (hero creation) — the scene fires its own haptics
+    case dragonRoar = "dragon_roar"
+    case dragonBreath = "dragon_breath"
+    case dragonWings = "dragon_wings"
+
+    // Duel table — the blow itself and what it leaves on the board (2026-12-21)
+    case swingWhoosh = "swing_whoosh"      // Weapon cutting air as the lunge starts
+    case bodyThud = "body_thud"            // Meaty layer under a landed blow
+    case woodSplinter = "wood_splinter"    // Board chips flying off on impact
+    case teethClatter = "teeth_clatter"    // Knocked-out teeth bouncing on the table
+    case boneCrunch = "bone_crunch"        // Crit to the jaw
+    case debrisSettle = "debris_settle"    // Chips and teeth coming to rest
+    case scorchSizzle = "scorch_sizzle"    // Fire blow burning the board
+    case boltZap = "bolt_zap"              // Lightning blow searing the board
+    case frostCrackle = "frost_crackle"    // Ice blow frosting the board
+    case acidHiss = "acid_hiss"            // Poison blow eating into the board
+
     var filename: String { rawValue + ".caf" }
 
     /// Number of available sound files for this SFX (1 = no variations).
@@ -163,6 +180,8 @@ enum SFX: String, CaseIterable {
         case .doorCreak:        return 2  // door_creak + _2
         case .diceHit:          return 4  // dice_hit + _2.._4
         case .diceShake:        return 3  // dice_shake + _2, _3
+        case .swingWhoosh:      return 2  // swing_whoosh + _2
+        case .woodSplinter:     return 2  // wood_splinter + _2
         default:                return 1
         }
     }
@@ -342,7 +361,12 @@ enum SFX: String, CaseIterable {
             return { HapticManager.medium() }
 
         // Dice table — DiceTableScene fires its own haptics by impact strength
-        case .diceHit, .diceShake:
+        case .diceHit, .diceShake, .dragonRoar, .dragonBreath, .dragonWings:
+            return nil
+
+        // Duel table layers — the hit sound under them already carries the haptic
+        case .swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
+             .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss:
             return nil
         }
     }

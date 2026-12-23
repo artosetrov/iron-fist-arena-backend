@@ -1,197 +1,220 @@
 import SwiftUI
 
-// MARK: - Environment Helper for ButtonStyles
+// Every button here is a painted plate of the «Плита» kit (Art, 2026-12-18) —
+// `ForgedPlate` in `ForgedKit.swift`. A style picks the plate's metal, its
+// size and its lettering; `ForgedButtonChrome` does the rest the same way for
+// all of them:
+//   • pressed and disabled are their own painted plates — no brightness or
+//     opacity tricks, and the caption sinks one point with the face;
+//   • a press lights the plate (the dual shadow: accent glow + depth); at rest
+//     it carries the depth shadow only;
+//   • `.buttonLoading(true)` keeps the caption and turns a cog at each end;
+//   • the tap sound, as before.
+// Apple and Google sign-in keep their own look: their brand rules ask for it.
 
-/// Reads `@Environment(\.isEnabled)` inside a proper View context,
-/// then passes the value to the `ButtonStyle.makeBody` content.
-/// Fixes: "Accessing Environment<Bool>'s value outside of being installed on a View"
-private struct EnabledReader<Content: View>: View {
-    @Environment(\.isEnabled) private var envEnabled
-    let manualEnabled: Bool
-    @ViewBuilder let content: (_ effectiveEnabled: Bool) -> Content
+// MARK: - Shared chrome
+
+/// The plate under a caption, with everything a painted button shares.
+private struct ForgedButtonChrome: View {
+    enum Layout {
+        /// As wide as it is offered, at a fixed height.
+        case fullWidth(height: CGFloat)
+        /// Hugs its caption; never lower than `minHeight`.
+        case hug(minHeight: CGFloat, horizontal: CGFloat)
+        /// The caption sets its own frame (the plate just sits behind it).
+        case natural
+    }
+
+    @Environment(\.isEnabled) private var environmentEnabled
+    @Environment(\.forgedLoading) private var loading
+
+    let configuration: ButtonStyleConfiguration
+    var family: ForgedPlateFamily = .gold
+    /// The style's own switch (`.primary(enabled:)`); `.disabled()` counts too.
+    var styleEnabled: Bool = true
+    var layout: Layout = .fullWidth(height: LayoutConstants.buttonHeightLG)
+    var font: Font = DarkFantasyTheme.buttonLabel
+    var fontSize: CGFloat = 18
+    var tracking: CGFloat = 0.5
+    /// Pirata One is a lowercase face: captions are title case (2026-12-21).
+    var uppercase: Bool = false
+    /// Caption colour; nil = the plate's own ink.
+    var ink: Color? = nil
+    /// A wash of colour over the plate's face (toggles that mean a colour).
+    var faceTint: Color? = nil
+    /// The light of a press. Clear = the depth shadow only.
+    var glow: Color = .clear
+    var sound: SFX = .uiTap
+    /// Dims the whole button (an unselected toggle).
+    var dimmed: Bool = false
+
+    private var isHug: Bool {
+        if case .hug = layout { return true }
+        return false
+    }
 
     var body: some View {
-        content(manualEnabled && envEnabled)
+        // A busy button is usually also `.disabled`: it keeps its own plate, not the grey one.
+        let enabled = loading || (styleEnabled && environmentEnabled)
+        let pressed = configuration.isPressed && enabled
+        let state: ForgedPlateState = enabled ? (pressed ? .pressed : .normal) : .disabled
+        let colour = enabled ? (ink ?? family.ink) : family.disabledInk
+
+        caption(colour: colour, pressed: pressed)
+            .background { plate(state: state, pressed: pressed) }
+            .contentShape(Rectangle())
+            .opacity(dimmed ? 0.6 : 1)
+            .onChange(of: configuration.isPressed) { _, isPressed in
+                if isPressed && enabled { SFXManager.shared.play(sound) }
+            }
+    }
+
+    @ViewBuilder
+    private func caption(colour: Color, pressed: Bool) -> some View {
+        let text = configuration.label
+            .font(font)
+            .textCase(uppercase ? .uppercase : nil)
+            .tracking(tracking)
+            .foregroundStyle(colour)
+            // A caption never runs past the plate: one line, shrinking before it
+            // reaches the end caps (Art, 2026-12-19 polish pass).
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .shadow(color: family.inkShadow, radius: 0, y: 1)
+            // Pirata sits a touch low in its line box.
+            .padding(.bottom, fontSize * 0.06)
+            .offset(y: pressed ? 1 : 0)
+        switch layout {
+        case .fullWidth(let height):
+            text
+                // Clear of the end rivets.
+                .padding(.horizontal, height * 0.3)
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
+        case .hug(let minHeight, let horizontal):
+            text
+                // A busy compact button has no room for cogs beside its caption:
+                // the caption gives way to them and comes back, same width.
+                .opacity(loading ? 0 : 1)
+                .padding(.horizontal, max(horizontal, minHeight * 0.4))
+                .frame(minHeight: minHeight)
+        case .natural:
+            text
+        }
+    }
+
+    private func plate(state: ForgedPlateState, pressed: Bool) -> some View {
+        ZStack {
+            ForgedPlate(family: family, state: state)
+            if let faceTint {
+                GeometryReader { geo in
+                    let h = geo.size.height
+                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                        .fill(faceTint)
+                        .padding(.top, h * ForgedKitMetrics.plateFaceTop)
+                        .padding(.bottom, h * ForgedKitMetrics.plateFaceBottom)
+                        .padding(.horizontal, h * ForgedKitMetrics.plateFaceSide)
+                }
+            }
+            if loading {
+                ForgedBusyCogs(centred: isHug)
+            }
+        }
+        .compositingGroup()
+        .shadow(color: pressed ? glow : .clear, radius: 12)
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 3, y: 2)
     }
 }
 
-// MARK: - Primary Button (Gold CTA — AAA Design Doc)
-// Height: 56px, Gold gradient bg, dark text, ornamental border
+/// The cogs of a busy button: one at each end of the plate, turning against
+/// each other, or — on a compact button — the pair meshed in the middle.
+private struct ForgedBusyCogs: View {
+    var centred: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let h = geo.size.height
+            let diameter = h * 0.58
+            Group {
+                if centred {
+                    // Meshed: centres one pitch circle apart, the second cog half a tooth round.
+                    HStack(spacing: -diameter * 0.055) {
+                        ForgedCog(diameter: diameter, clockwise: true)
+                        ForgedCog(diameter: diameter, clockwise: false, phase: 7.5)
+                    }
+                } else {
+                    HStack(spacing: 0) {
+                        ForgedCog(diameter: diameter, clockwise: true)
+                        Spacer(minLength: 0)
+                        ForgedCog(diameter: diameter, clockwise: false)
+                    }
+                    .padding(.horizontal, h * 0.42 - diameter / 2)
+                }
+            }
+            .frame(width: geo.size.width, height: h)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+// MARK: - Primary Button (the one gold call to action)
+// Full width, 56 pt, gold plate, dark lettering.
 
 struct PrimaryButtonStyle: ButtonStyle {
     var isEnabled: Bool = true
 
     func makeBody(configuration: Configuration) -> some View {
-        EnabledReader(manualEnabled: isEnabled) { effectiveEnabled in
-        let pressed = configuration.isPressed
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabel)
-            .textCase(.uppercase)
-            .tracking(2)
-            .foregroundStyle(effectiveEnabled ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textDisabled)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightLG)
-            .background(
-                ZStack {
-                    // Base gold fill
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .fill(effectiveEnabled ? AnyShapeStyle(DarkFantasyTheme.goldGradient) : AnyShapeStyle(DarkFantasyTheme.bgDisabled))
-                    // Radial highlight for convex surface
-                    if effectiveEnabled {
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .fill(
-                                RadialGradient(
-                                    colors: [Color.white.opacity(0.18), Color.clear],
-                                    center: .init(x: 0.5, y: 0.35),
-                                    startRadius: 0,
-                                    endRadius: 100
-                                )
-                            )
-                        // Surface lighting (top bright → bottom dark)
-                        SurfaceLightingOverlay(cornerRadius: LayoutConstants.buttonRadius)
-                    }
-                }
-            )
-            // Inner bevel border (bright top, dark bottom)
-            .innerBorder(
-                cornerRadius: LayoutConstants.buttonRadius - 3,
-                inset: 3,
-                color: effectiveEnabled ? DarkFantasyTheme.goldBright.opacity(0.35) : Color.clear
-            )
-            // Outer ornamental frame
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(effectiveEnabled ? DarkFantasyTheme.borderOrnament : DarkFantasyTheme.borderSubtle, lineWidth: 2)
-            )
-            // Corner brackets + diamonds
-            .cornerBrackets(color: effectiveEnabled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.borderSubtle)
-            .cornerDiamonds(color: effectiveEnabled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.bgDisabled)
-            .sideDiamonds(color: effectiveEnabled ? DarkFantasyTheme.goldBright : Color.clear)
-            .shadow(color: effectiveEnabled ? DarkFantasyTheme.goldGlow : .clear, radius: pressed ? 16 : 10, y: pressed ? 2 : 4)
-            .brightness(pressed ? -0.06 : 0)
-            .onChange(of: configuration.isPressed) { _, newPressed in
-                if newPressed { SFXManager.shared.play(.uiTapHeavy) }
-            }
-        }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .gold,
+            styleEnabled: isEnabled,
+            glow: DarkFantasyTheme.goldGlow,
+            sound: .uiTapHeavy
+        )
     }
 }
 
-// MARK: - Secondary Button (Outlined Gold)
-// Height: 48px, Transparent bg, gold outline, gold text
+// MARK: - Secondary Button (blued iron)
 
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .textCase(.uppercase)
-            .tracking(2)
-            .foregroundStyle(DarkFantasyTheme.gold)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightMD)
-            .background(
-                ZStack {
-                    // Subtle radial glow on hover/press
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .fill(
-                            RadialGradient(
-                                colors: [DarkFantasyTheme.gold.opacity(pressed ? 0.08 : 0.03), Color.clear],
-                                center: .center,
-                                startRadius: 0,
-                                endRadius: 120
-                            )
-                        )
-                }
-            )
-            // Outer ornamental border
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(DarkFantasyTheme.goldDim, lineWidth: 1.5)
-            )
-            // Inner bevel
-            .innerBorder(
-                cornerRadius: LayoutConstants.buttonRadius - 3,
-                inset: 3,
-                color: DarkFantasyTheme.gold.opacity(0.12)
-            )
-            // Corner brackets + diamonds
-            .cornerBrackets(color: DarkFantasyTheme.gold)
-            .cornerDiamonds(color: DarkFantasyTheme.gold)
-            .brightness(pressed ? -0.05 : 0)
-            .onChange(of: configuration.isPressed) { _, newPressed in
-                if newPressed { SFXManager.shared.play(.uiTap) }
-            }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .iron,
+            layout: .fullWidth(height: LayoutConstants.buttonHeightMD),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16
+        )
     }
 }
 
-// MARK: - Danger Button (Crimson)
-// Height: 48px, Red bg, white text
+// MARK: - Danger Button (crimson enamel)
 
 struct DangerButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .textCase(.uppercase)
-            .tracking(2)
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightMD)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .fill(DarkFantasyTheme.btnDangerFill)
-                    // Radial glow center
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .fill(
-                            RadialGradient(
-                                colors: [DarkFantasyTheme.danger.opacity(0.2), Color.clear],
-                                center: .init(x: 0.5, y: 0.4),
-                                startRadius: 0,
-                                endRadius: 100
-                            )
-                        )
-                    SurfaceLightingOverlay(cornerRadius: LayoutConstants.buttonRadius, topHighlight: 0.06, bottomShadow: 0.2)
-                }
-            )
-            .innerBorder(cornerRadius: LayoutConstants.buttonRadius - 3, inset: 3, color: DarkFantasyTheme.danger.opacity(0.2))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(DarkFantasyTheme.btnDangerStroke, lineWidth: 2)
-            )
-            .cornerBrackets(color: DarkFantasyTheme.danger)
-            .cornerDiamonds(color: DarkFantasyTheme.btnDangerAccent)
-            .shadow(color: DarkFantasyTheme.dangerGlow, radius: pressed ? 16 : 8, y: pressed ? 2 : 4)
-            .brightness(pressed ? -0.08 : 0)
-            .onChange(of: configuration.isPressed) { _, newPressed in
-                if newPressed { SFXManager.shared.play(.uiTapHeavy) }
-            }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .crimson,
+            layout: .fullWidth(height: LayoutConstants.buttonHeightMD),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16,
+            glow: DarkFantasyTheme.dangerGlow,
+            sound: .uiTapHeavy
+        )
     }
 }
 
-// MARK: - Ghost Button (Text only — tertiary)
+// MARK: - Ghost Button (the quiet outline — tertiary)
 
 struct GhostButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .textCase(.uppercase)
-            .tracking(2)
-            .foregroundStyle(DarkFantasyTheme.textSecondary)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightMD)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .fill(DarkFantasyTheme.textPrimary.opacity(0.04))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-            .opacity(configuration.isPressed ? 0.6 : 1)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiTap) }
-            }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .smoke,
+            layout: .fullWidth(height: LayoutConstants.buttonHeightMD),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16
+        )
     }
 }
 
@@ -199,62 +222,32 @@ struct GhostButtonStyle: ButtonStyle {
 
 struct NavGridButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .textCase(.uppercase)
-            .tracking(1)
-            .foregroundStyle(DarkFantasyTheme.textPrimary)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.navButtonHeight)
-            .background(
-                ZStack {
-                    RadialGlowBackground(
-                        baseColor: DarkFantasyTheme.bgSecondary,
-                        glowColor: DarkFantasyTheme.bgTertiary,
-                        glowIntensity: 0.3,
-                        cornerRadius: LayoutConstants.cardRadius
-                    )
-                    SurfaceLightingOverlay(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.06, bottomShadow: 0.1)
-                }
-            )
-            .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-            .cornerBrackets(color: DarkFantasyTheme.borderMedium.opacity(0.3), length: 10, thickness: 1.2)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.4), radius: 4, y: 2)
-            .brightness(configuration.isPressed ? -0.06 : 0)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiTap) }
-            }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .iron,
+            layout: .fullWidth(height: LayoutConstants.navButtonHeight),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16,
+            tracking: 1
+        )
     }
 }
 
-// MARK: - Combat Toggle Button (1X / 2X speed — active state)
+// MARK: - Combat Toggle Button (1X / 2X speed, AUTO — gold when on)
 
 struct CombatToggleButtonStyle: ButtonStyle {
     var isActive: Bool
     var height: CGFloat = LayoutConstants.buttonHeightMD
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabel)
-            .foregroundStyle(isActive ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textSecondary)
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .fill(isActive ? DarkFantasyTheme.gold : DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(isActive ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiTap) }
-            }
+        let family: ForgedPlateFamily = isActive ? .gold : .iron
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: family,
+            layout: .fullWidth(height: height),
+            tracking: 0,
+            uppercase: false
+        )
     }
 }
 
@@ -262,71 +255,134 @@ struct CombatToggleButtonStyle: ButtonStyle {
 
 struct CombatControlButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabel)
-            .foregroundStyle(DarkFantasyTheme.textSecondary)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightMD)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.3,
-                    cornerRadius: LayoutConstants.buttonRadius
-                )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-            .brightness(configuration.isPressed ? -0.06 : 0)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiTap) }
-            }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .iron,
+            layout: .fullWidth(height: LayoutConstants.buttonHeightMD),
+            tracking: 0,
+            uppercase: false
+        )
     }
 }
 
-// MARK: - Combat Forfeit Button (icon, danger accent)
+// MARK: - Combat Forfeit Button (icon on the square iron plate, danger accent)
 
 struct CombatForfeitButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
         configuration.label
             .foregroundStyle(DarkFantasyTheme.danger)
+            .offset(y: pressed ? 1 : 0)
             .frame(width: LayoutConstants.buttonHeightMD, height: LayoutConstants.buttonHeightMD)
             .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .fill(DarkFantasyTheme.danger.opacity(0.1))
+                ForgedIconPlate(kind: .iron, state: pressed ? .pressed : .normal)
+                    .shadow(color: pressed ? DarkFantasyTheme.dangerGlow : .clear, radius: 10)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 3, y: 2)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(DarkFantasyTheme.danger.opacity(0.3), lineWidth: 1)
-            )
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiTapHeavy) }
+            .onChange(of: configuration.isPressed) { _, isPressed in
+                if isPressed { SFXManager.shared.play(.uiTapHeavy) }
             }
     }
 }
 
 // MARK: - Close Button (X — modal dismiss)
+// The round iron stud with a forged cross. Call sites still pass
+// `Image(systemName: "xmark")` as the label; it keeps the layout and the
+// accessibility, the painted cross is what shows.
 
 struct CloseButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
         configuration.label
             .font(.system(size: 14, weight: .bold))
-            .foregroundStyle(DarkFantasyTheme.textSecondary)
+            .opacity(0)
             .frame(width: 32, height: 32)
             .background(
-                Circle().fill(DarkFantasyTheme.bgTertiary)
+                ForgedIconPlate(kind: .round, state: pressed ? .pressed : .normal)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 2, y: 1)
             )
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiClose) }
+            .overlay(
+                Image("fk-mark-cross")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 13, height: 13)
+                    .offset(y: pressed ? 1 : 0)
+                    .accessibilityHidden(true)
+            )
+            .onChange(of: configuration.isPressed) { _, isPressed in
+                if isPressed { SFXManager.shared.play(.uiClose) }
             }
     }
 }
 
+// MARK: - Icon button (a glyph on a forged plate)
+
+/// A glyph on the kit's square iron, square gold or round plate: back, settings
+/// and other header buttons. The pressed plate is painted; the glyph sinks 1 pt.
+/// The touch area stays at least `LayoutConstants.touchMin`.
+struct ForgedIconButtonStyle: ButtonStyle {
+    var kind: ForgedIconPlateKind = .iron
+    var size: CGFloat = 40
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .offset(y: pressed ? 1 : 0)
+            .frame(width: size, height: size)
+            .background(
+                ForgedIconPlate(kind: kind, state: pressed ? .pressed : .normal)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 2, y: 1)
+            )
+            .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
+            .contentShape(Rectangle())
+    }
+}
+
+extension ButtonStyle where Self == ForgedIconButtonStyle {
+    /// A header glyph on a forged plate (`.iron`, `.gold`, `.round`).
+    static func forgedIcon(_ kind: ForgedIconPlateKind = .iron, size: CGFloat = 40) -> ForgedIconButtonStyle {
+        ForgedIconButtonStyle(kind: kind, size: size)
+    }
+}
+
+// MARK: - Back (the painted gold arrow)
+
+/// Back: the painted gold arrow (`ui-back-gold`) on its own, no plate under it
+/// (2026-12-19, Art: the thin arrow on the iron plate was hard to see and the
+/// plate read as a second background). An ink drop and a dark halo lift it off
+/// busy backdrops; pressed it dims and sinks 1 pt. Touch area `touchMin`.
+struct ForgedBackButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 2)
+            .dualShadow(glowColor: DarkFantasyTheme.bgAbyss.opacity(0.55), glowRadius: 6, depth: .text)
+            .opacity(pressed ? 0.8 : 1)
+            .offset(y: pressed ? 1 : 0)
+            .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
+            .contentShape(Rectangle())
+    }
+}
+
+extension ButtonStyle where Self == ForgedBackButtonStyle {
+    /// The painted gold back arrow, no plate.
+    static var forgedBack: ForgedBackButtonStyle { ForgedBackButtonStyle() }
+}
+
+/// The painted gold back arrow at its header size. Use with `.forgedBack`.
+struct ForgedBackArrow: View {
+    var body: some View {
+        Image("ui-back-gold")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 34, height: 30)
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Social Auth Button (Apple / Google sign-in)
+// Not painted: both brands set the look of their own sign-in button.
 
 struct SocialAuthButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -350,176 +406,98 @@ struct SocialAuthButtonStyle: ButtonStyle {
     }
 }
 
-// MARK: - Compact Primary Button (Inline CTA — purchases, small gold actions)
-// Like Primary but adapts to content size instead of full-width
+// MARK: - Compact Primary Button (inline gold action — purchases, claims)
+// Hugs its caption instead of filling the width.
 
 struct CompactPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        EnabledReader(manualEnabled: true) { isEnabled in
-        let pressed = configuration.isPressed
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .foregroundStyle(isEnabled ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textDisabled)
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .fill(isEnabled ? AnyShapeStyle(DarkFantasyTheme.goldGradient) : AnyShapeStyle(DarkFantasyTheme.bgDisabled))
-                    if isEnabled {
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .fill(
-                                RadialGradient(
-                                    colors: [Color.white.opacity(0.15), Color.clear],
-                                    center: .init(x: 0.5, y: 0.35),
-                                    startRadius: 0,
-                                    endRadius: 60
-                                )
-                            )
-                        SurfaceLightingOverlay(cornerRadius: LayoutConstants.buttonRadius)
-                    }
-                }
-            )
-            .innerBorder(cornerRadius: LayoutConstants.buttonRadius - 2, inset: 2, color: isEnabled ? DarkFantasyTheme.goldBright.opacity(0.25) : Color.clear)
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(isEnabled ? DarkFantasyTheme.borderOrnament : DarkFantasyTheme.borderSubtle, lineWidth: 1.5)
-            )
-            // Ornamental accents
-            .cornerBrackets(color: isEnabled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.borderSubtle, length: 10, thickness: 1.2)
-            .cornerDiamonds(color: isEnabled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.bgDisabled, size: 4)
-            .shadow(color: isEnabled ? DarkFantasyTheme.goldGlow.opacity(pressed ? 0.7 : 0.5) : .clear, radius: pressed ? 10 : 6)
-            .brightness(pressed ? -0.06 : 0)
-            .onChange(of: configuration.isPressed) { _, newPressed in
-                if newPressed && isEnabled { SFXManager.shared.play(.uiTapHeavy) }
-            }
-        }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .gold,
+            layout: .hug(minHeight: LayoutConstants.buttonHeightSM, horizontal: LayoutConstants.spaceMD),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16,
+            tracking: 0,
+            uppercase: false,
+            glow: DarkFantasyTheme.goldGlow,
+            sound: .uiTapHeavy
+        )
     }
 }
 
-// MARK: - Danger Compact Button (Inline danger action — REVENGE, delete)
+// MARK: - Danger Compact Button (inline danger action — REVENGE, delete)
 
 struct DangerCompactButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        EnabledReader(manualEnabled: true) { isEnabled in
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .foregroundStyle(isEnabled ? .white : DarkFantasyTheme.textDisabled)
-            .padding(.horizontal, LayoutConstants.spaceSM)
-            .padding(.vertical, LayoutConstants.spaceXS)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .fill(DarkFantasyTheme.danger.opacity(isEnabled ? 0.2 : 0.1))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(DarkFantasyTheme.danger.opacity(isEnabled ? 0.5 : 0.2), lineWidth: 1)
-            )
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed && isEnabled { SFXManager.shared.play(.uiTapHeavy) }
-            }
-        }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .crimson,
+            layout: .hug(minHeight: 32, horizontal: LayoutConstants.spaceMS),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16,
+            tracking: 0,
+            uppercase: false,
+            glow: DarkFantasyTheme.dangerGlow,
+            sound: .uiTapHeavy
+        )
+        // The plate stays 32 pt; the tap area reaches the 48 pt floor.
+        .contentShape(Rectangle().inset(by: -8))
     }
 }
 
-// MARK: - Compact Outline Button (Colored outline — BOOST, UNLOCK, compact secondary)
-// Content-sized, colored outline + tinted fill
+// MARK: - Compact Outline Button (BOOST, UNLOCK — the outline plate, lettered in a colour)
 
 struct CompactOutlineButtonStyle: ButtonStyle {
     var color: Color = DarkFantasyTheme.textSecondary
+    /// Kept for its call sites; the plate brings its own fill.
     var fillOpacity: Double = 0.08
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .foregroundStyle(color)
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .fill(color.opacity(fillOpacity))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(color.opacity(0.5), lineWidth: 1)
-            )
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiTap) }
-            }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .smoke,
+            layout: .hug(minHeight: LayoutConstants.buttonHeightSM, horizontal: LayoutConstants.spaceMD),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16,
+            tracking: 0,
+            uppercase: false,
+            ink: color
+        )
     }
 }
 
-// MARK: - Danger Outline Button (Full-width danger outline — Logout)
-// Height: 48px, Transparent bg, danger outline, danger text
+// MARK: - Danger Outline Button (full-width outline, danger lettering — Logout)
 
 struct DangerOutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabel)
-            .textCase(.uppercase)
-            .tracking(2)
-            .foregroundStyle(DarkFantasyTheme.danger)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightMD)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .fill(configuration.isPressed ? DarkFantasyTheme.danger.opacity(0.1) : .clear)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(DarkFantasyTheme.danger.opacity(0.5), lineWidth: 1)
-            )
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiTapHeavy) }
-            }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .smoke,
+            layout: .fullWidth(height: LayoutConstants.buttonHeightMD),
+            ink: DarkFantasyTheme.danger,
+            glow: DarkFantasyTheme.dangerGlow,
+            sound: .uiTapHeavy
+        )
     }
 }
 
-// MARK: - Neutral Button (Full-width neutral — Link Account, settings actions)
-// Height: 48px, bgTertiary fill, primary text
+// MARK: - Neutral Button (full-width iron — Link Account, settings actions)
 
 struct NeutralButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        EnabledReader(manualEnabled: true) { isEnabled in
-        let pressed = configuration.isPressed
-        let borderColor = isEnabled ? DarkFantasyTheme.borderMedium : DarkFantasyTheme.borderSubtle
-
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabel)
-            .foregroundStyle(isEnabled ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textDisabled)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightMD)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .fill(isEnabled ? DarkFantasyTheme.bgTertiary : DarkFantasyTheme.bgDisabled)
-            )
-            // Outer ornamental border
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(borderColor, lineWidth: 1)
-            )
-            // Surface lighting
-            .surfaceLighting(cornerRadius: LayoutConstants.buttonRadius, topHighlight: 0.04, bottomShadow: 0.06)
-            // Inner bevel
-            .innerBorder(
-                cornerRadius: LayoutConstants.buttonRadius - 2,
-                inset: 2,
-                color: borderColor.opacity(0.1)
-            )
-            // Corner brackets (subtle)
-            .cornerBrackets(color: borderColor.opacity(0.3), length: 10, thickness: 1)
-            .brightness(pressed ? -0.06 : 0)
-            .onChange(of: configuration.isPressed) { _, newPressed in
-                if newPressed && isEnabled { SFXManager.shared.play(.uiTap) }
-            }
-        }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .iron,
+            layout: .fullWidth(height: LayoutConstants.buttonHeightMD),
+            tracking: 0,
+            uppercase: false
+        )
     }
 }
 
-// MARK: - Color Toggle Button (Generic active/inactive toggle — bets, zone selectors)
+// MARK: - Color Toggle Button (bets, zone selectors — on = lit)
+// Gold when its colour is gold; any other colour washes the outline plate's
+// face and letters it, so a zone keeps the colour that names it.
 
 struct ColorToggleButtonStyle: ButtonStyle {
     var isActive: Bool
@@ -527,165 +505,64 @@ struct ColorToggleButtonStyle: ButtonStyle {
     var height: CGFloat = LayoutConstants.buttonHeightSM
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .foregroundStyle(isActive ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textSecondary)
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .fill(isActive ? activeColor : DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(isActive ? activeColor : DarkFantasyTheme.borderSubtle, lineWidth: isActive ? 2 : 1)
-            )
-            .opacity(isActive ? 1.0 : 0.6)
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiTap) }
-            }
+        let gold = activeColor == DarkFantasyTheme.gold
+        let family: ForgedPlateFamily = (isActive && gold) ? .gold : .smoke
+        let ink: Color? = isActive ? (gold ? nil : DarkFantasyTheme.textPrimary) : DarkFantasyTheme.textSecondary
+        let wash: Color? = (isActive && !gold) ? activeColor.opacity(0.45) : nil
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: family,
+            layout: .fullWidth(height: height),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16,
+            tracking: 0,
+            uppercase: false,
+            ink: ink,
+            faceTint: wash,
+            dimmed: !isActive
+        )
     }
 }
 
-// MARK: - Fight Button (Combat CTA — fightButtonGradient + shine + shadow)
-// Used in: Arena opponent sheet, Dungeon boss card
+// MARK: - Fight Button (the combat call to action — ember enamel)
+// Used in: Arena opponent sheet, Dungeon boss card. No animation: the press is
+// the painted pressed plate and the light under it.
 
 struct FightButtonStyle: ButtonStyle {
     var accentColor: Color = DarkFantasyTheme.arenaRankGold
 
     func makeBody(configuration: Configuration) -> some View {
-        EnabledReader(manualEnabled: true) { isEnabled in
-        let pressed = configuration.isPressed
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .tracking(2)
-            .foregroundStyle(isEnabled ? .white : DarkFantasyTheme.textDisabled)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightLG)
-            .background(
-                ZStack {
-                    // Base ember gradient (deeper red → orange)
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadiusLG)
-                        .fill(isEnabled ? AnyShapeStyle(
-                            LinearGradient(
-                                colors: [DarkFantasyTheme.btnOrangeDark, DarkFantasyTheme.btnOrangeBase, DarkFantasyTheme.btnOrangeMid],
-                                startPoint: .leading, endPoint: .trailing
-                            )
-                        ) : AnyShapeStyle(DarkFantasyTheme.bgDisabled))
-                    if isEnabled {
-                        // Radial ember glow in center
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadiusLG)
-                            .fill(
-                                RadialGradient(
-                                    colors: [DarkFantasyTheme.btnOrangePrimary.opacity(0.25), Color.clear],
-                                    center: .init(x: 0.5, y: 0.4),
-                                    startRadius: 0,
-                                    endRadius: 100
-                                )
-                            )
-                        SurfaceLightingOverlay(cornerRadius: LayoutConstants.buttonRadiusLG, topHighlight: 0.08, bottomShadow: 0.25)
-                    }
-                }
-            )
-            // Inner bevel
-            .innerBorder(
-                cornerRadius: LayoutConstants.buttonRadiusLG - 3,
-                inset: 3,
-                color: isEnabled ? DarkFantasyTheme.btnOrangePrimary.opacity(0.25) : Color.clear
-            )
-            // Outer dark iron frame
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadiusLG)
-                    .stroke(isEnabled ? DarkFantasyTheme.btnOrangeStroke : DarkFantasyTheme.borderSubtle, lineWidth: 2)
-            )
-            // Ember highlight line along top
-            .overlay(alignment: .top) {
-                if isEnabled {
-                    Rectangle()
-                        .fill(
-                            LinearGradient(
-                                colors: [.clear, DarkFantasyTheme.btnOrangeShine.opacity(0.5), .clear],
-                                startPoint: .leading, endPoint: .trailing
-                            )
-                        )
-                        .frame(height: 1)
-                        .padding(.horizontal, 40)
-                        .padding(.top, 4)
-                }
-            }
-            // Corner brackets + diamonds
-            .cornerBrackets(color: isEnabled ? DarkFantasyTheme.btnOrangePrimary : DarkFantasyTheme.borderSubtle)
-            .cornerDiamonds(color: isEnabled ? DarkFantasyTheme.btnOrangeBright : DarkFantasyTheme.bgDisabled)
-            .sideDiamonds(color: isEnabled ? DarkFantasyTheme.btnOrangeBright : Color.clear)
-            .shadow(color: isEnabled ? accentColor.opacity(pressed ? 0.55 : 0.35) : .clear, radius: pressed ? 20 : 15, y: pressed ? 3 : 6)
-            .shadow(color: isEnabled ? DarkFantasyTheme.btnOrangeGlow.opacity(pressed ? 0.3 : 0.15) : .clear, radius: 8)
-            .brightness(pressed ? -0.08 : 0)
-            .onChange(of: configuration.isPressed) { _, newPressed in
-                if newPressed && isEnabled { SFXManager.shared.play(.uiTapHeavy) }
-            }
-        }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .ember,
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16,
+            uppercase: false,
+            glow: accentColor.opacity(0.55),
+            sound: .uiTapHeavy
+        )
     }
 }
 
-// MARK: - Compact Fight Button (Content-sized orange CTA — Refresh, secondary combat actions)
-// Like FightButtonStyle but adapts to content size instead of full-width
+// MARK: - Compact Fight Button (hugging ember action — Refresh, secondary combat actions)
 
 struct CompactFightButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        EnabledReader(manualEnabled: true) { isEnabled in
-        let pressed = configuration.isPressed
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .textCase(.uppercase)
-            .tracking(1)
-            .foregroundStyle(isEnabled ? .white : DarkFantasyTheme.textDisabled)
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .fill(isEnabled ? AnyShapeStyle(
-                            LinearGradient(
-                                colors: [DarkFantasyTheme.btnOrangeDark, DarkFantasyTheme.btnOrangeBase, DarkFantasyTheme.btnOrangeMid],
-                                startPoint: .leading, endPoint: .trailing
-                            )
-                        ) : AnyShapeStyle(DarkFantasyTheme.bgDisabled))
-                    if isEnabled {
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .fill(
-                                RadialGradient(
-                                    colors: [DarkFantasyTheme.btnOrangePrimary.opacity(0.2), Color.clear],
-                                    center: .init(x: 0.5, y: 0.35),
-                                    startRadius: 0,
-                                    endRadius: 60
-                                )
-                            )
-                        SurfaceLightingOverlay(cornerRadius: LayoutConstants.buttonRadius, topHighlight: 0.06, bottomShadow: 0.2)
-                    }
-                }
-            )
-            .innerBorder(
-                cornerRadius: LayoutConstants.buttonRadius - 2,
-                inset: 2,
-                color: isEnabled ? DarkFantasyTheme.btnOrangePrimary.opacity(0.2) : Color.clear
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(isEnabled ? DarkFantasyTheme.btnOrangeStroke : DarkFantasyTheme.borderSubtle, lineWidth: 1.5)
-            )
-            .shadow(color: isEnabled ? DarkFantasyTheme.btnOrangeGlow.opacity(pressed ? 0.4 : 0.2) : .clear, radius: 6)
-            .brightness(pressed ? -0.06 : 0)
-            .onChange(of: configuration.isPressed) { _, newPressed in
-                if newPressed && isEnabled { SFXManager.shared.play(.uiTapHeavy) }
-            }
-        }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .ember,
+            layout: .hug(minHeight: LayoutConstants.buttonHeightSM, horizontal: LayoutConstants.spaceMD),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16,
+            tracking: 1,
+            sound: .uiTapHeavy
+        )
     }
 }
 
-// MARK: - Scale Press Style (Pure press feedback — no chrome)
+// MARK: - Scale Press Style (pure press feedback — no chrome)
 // Replaces: AppearanceButtonStyle, EditorAppearanceButtonStyle, CardTapStyle
-// Now uses opacity instead of scale for consistency
+// Uses opacity instead of scale for consistency
 
 struct ScalePressStyle: ButtonStyle {
     var pressedScale: CGFloat = 0.9  // kept for API compat, ignored
@@ -786,31 +663,22 @@ extension ButtonStyle where Self == ColorToggleButtonStyle {
     }
 }
 
-// MARK: - Get More Button (Currency purchase CTA — gold outline, compact)
-// Height: 36px, Gold 2px outline, gold tinted fill, gold text
-// Used in: Shop currency bar — replaces hidden plus icon
+// MARK: - Get More Button (currency purchase — the outline plate, gold lettering)
+// Used in: Shop currency bar
 
 struct GetMoreButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .textCase(.uppercase)
-            .tracking(1)
-            .foregroundStyle(DarkFantasyTheme.goldBright)
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .frame(height: LayoutConstants.buttonHeightSM)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .fill(DarkFantasyTheme.gold.opacity(0.1))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(DarkFantasyTheme.gold, lineWidth: 2)
-            )
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SFXManager.shared.play(.uiTapHeavy) }
-            }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .smoke,
+            layout: .hug(minHeight: LayoutConstants.buttonHeightSM, horizontal: LayoutConstants.spaceMD),
+            font: DarkFantasyTheme.buttonLabelCompact,
+            fontSize: 16,
+            tracking: 1,
+            ink: DarkFantasyTheme.goldBright,
+            glow: DarkFantasyTheme.goldGlow,
+            sound: .uiTapHeavy
+        )
     }
 }
 
@@ -818,63 +686,21 @@ extension ButtonStyle where Self == GetMoreButtonStyle {
     static var getMore: GetMoreButtonStyle { GetMoreButtonStyle() }
 }
 
-// MARK: - Premium Button (Purple → Pink gradient — Special offers)
-// Height: 56px, purple→pink gradient bg, white text, pink border + shadow
-// Used in: CurrencyPurchaseView Special tab — Premium Forever CTA
+// MARK: - Premium Button (amethyst enamel — special offers)
+// The caption sets its own frame, as its call sites always have.
+// Used in: CurrencyPurchaseView Special tab, PremiumPurchaseView
 
 struct PremiumButtonStyle: ButtonStyle {
-    private let gradient = LinearGradient(
-        colors: [DarkFantasyTheme.btnPurpleDark, DarkFantasyTheme.purple, DarkFantasyTheme.btnPurpleBright],
-        startPoint: .leading,
-        endPoint: .trailing
-    )
-
     func makeBody(configuration: Configuration) -> some View {
-        EnabledReader(manualEnabled: true) { isEnabled in
-        let pressed = configuration.isPressed
-        configuration.label
-            .font(DarkFantasyTheme.buttonLabel)
-            .textCase(.uppercase)
-            .tracking(2)
-            .foregroundStyle(.white)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                        .fill(isEnabled ? AnyShapeStyle(gradient) : AnyShapeStyle(DarkFantasyTheme.bgDisabled))
-                    if isEnabled {
-                        // Radial arcane glow
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .fill(
-                                RadialGradient(
-                                    colors: [DarkFantasyTheme.premiumPink.opacity(0.15), Color.clear],
-                                    center: .init(x: 0.5, y: 0.35),
-                                    startRadius: 0,
-                                    endRadius: 100
-                                )
-                            )
-                        SurfaceLightingOverlay(cornerRadius: LayoutConstants.buttonRadius, topHighlight: 0.08, bottomShadow: 0.15)
-                    }
-                }
-            )
-            .innerBorder(
-                cornerRadius: LayoutConstants.buttonRadius - 3,
-                inset: 3,
-                color: isEnabled ? DarkFantasyTheme.premiumPink.opacity(0.2) : Color.clear
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                    .stroke(isEnabled ? DarkFantasyTheme.btnPurpleStroke : DarkFantasyTheme.borderSubtle, lineWidth: 2)
-            )
-            .cornerBrackets(color: isEnabled ? DarkFantasyTheme.premiumPink : DarkFantasyTheme.borderSubtle)
-            .cornerDiamonds(color: isEnabled ? DarkFantasyTheme.premiumPink : DarkFantasyTheme.bgDisabled)
-            .sideDiamonds(color: isEnabled ? DarkFantasyTheme.premiumPink : Color.clear)
-            .shadow(color: isEnabled ? DarkFantasyTheme.purple.opacity(pressed ? 0.45 : 0.3) : .clear, radius: pressed ? 16 : 12, y: pressed ? 2 : 4)
-            .shadow(color: isEnabled ? DarkFantasyTheme.premiumPink.opacity(pressed ? 0.2 : 0.1) : .clear, radius: 8)
-            .brightness(pressed ? -0.05 : 0)
-            .onChange(of: configuration.isPressed) { _, newPressed in
-                if newPressed && isEnabled { SFXManager.shared.play(.uiTapHeavy) }
-            }
-        }
+        ForgedButtonChrome(
+            configuration: configuration,
+            family: .amethyst,
+            // Was `.natural`: callers that set no frame let the caption run
+            // into the end caps ("BUY POINTS", 2026-12-19).
+            layout: .fullWidth(height: LayoutConstants.buttonHeightLG),
+            glow: DarkFantasyTheme.premiumPink.opacity(0.35),
+            sound: .uiTapHeavy
+        )
     }
 }
 

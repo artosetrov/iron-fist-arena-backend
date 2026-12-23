@@ -169,6 +169,8 @@ export interface DescentState {
   screen: Screen
   depth: number
   map: DescentMap
+  /** Each depth's guardian, drawn from its pool when the run starts. Older runs have none. */
+  guardians?: MobKey[]
   at: string
   prev: string | null
   hp: number
@@ -343,15 +345,23 @@ export function genDepth(d: number, rng: Rng): DescentMap {
   return { rows, startNext: rows[0].map((n) => n.id) }
 }
 
+/** The guardian of depth `d` in this run: the one drawn at its start, or the depth's old one. */
+export function guardianOf(s: Pick<DescentState, 'guardians'>, d: number): MobKey {
+  return s.guardians?.[d] ?? DEPTHS[d].boss
+}
+
 // --- Run creation ----------------------------------------------------------------
 
 export function createRun(scale: RunScale, rng: Rng): DescentState {
+  const map = genDepth(0, rng)
+  const guardians = DEPTHS.map((D) => pick(rng, D.guardians))
   return {
     v: 2,
     seq: 0,
     screen: 'depthCard',
     depth: 0,
-    map: genDepth(0, rng),
+    map,
+    guardians,
     at: 'S',
     prev: null,
     hp: DESCENT.HERO_HP,
@@ -539,7 +549,7 @@ function enterNode(c: Ctx, n: MapNode): void {
   switch (n.type) {
     case 'combat': return startFight(c, { key: pick(c.rng, D.mobs), kind: 'combat' })
     case 'elite': return startFight(c, { key: D.elite, kind: 'elite' })
-    case 'boss': return startFight(c, { key: D.boss, kind: 'boss' })
+    case 'boss': return startFight(c, { key: guardianOf(c.s, d), kind: 'boss' })
     case 'treasure': {
       const tier = weighted<ChestTier>(c.rng, D.chests)
       const T = CHESTS[tier]
@@ -1056,7 +1066,7 @@ export function applyAction(input: DescentState, action: Action, rng: Rng): Appl
       break
     }
     case 'drink': {
-      expect(s.screen !== 'combat', 'Use the potion button in a fight.')
+      // A fight is a dice duel now (no potion inside it): drink before you step in.
       expect(s.potions > 0 && s.hp < s.maxHp, 'You cannot drink right now.')
       s.potions--
       c.heal(potionHeal(s))
@@ -1285,3 +1295,95 @@ export async function resolvePendingLoot(
   return resolved
 }
 
+
+// --- Dice duel (2026-12-19) ---------------------------------------------------------
+// Art: "the fight in the dungeon must be like the arena — one interface for every
+// fight in the game". A Descent fight is now played as a dice duel on the arena's
+// board (/pvp/match/start with opponent_type 'descent', then /pvp/dice/*), and the
+// run takes the result back here. The sides come from the run, not the character
+// sheet, so the depths keep their pacing: one plain hit is the Descent hit divided
+// by the dice DAMAGE_SCALE, and the mob traits and the relics become runes and
+// multipliers on the dice.
+
+/** Descent hit for one ×1 strike before zones and crits (the old roll was 100–140). */
+const DESCENT_HERO_HIT = 120
+
+export interface DescentDiceSide {
+  name: string
+  maxHp: number
+  hp: number
+  /** One plain ×1 hit, already divided by the dice DAMAGE_SCALE. */
+  hit: number
+  lifesteal: number
+  agi: number
+  atk: (string | null)[]
+  grd: (string | null)[]
+  boss: boolean
+}
+
+/** Six rune slots with `rune` on the given faces. */
+function faces(rune: string, at: number[]): (string | null)[] {
+  return [0, 1, 2, 3, 4, 5].map((i) => (at.includes(i) ? rune : null))
+}
+
+/** Both sides of the current fight as dice fighters (the hero's runes are added by the caller). */
+export function diceFightSides(s: DescentState, damageScale: number): { hero: DescentDiceSide; foe: DescentDiceSide } {
+  const e = s.combat
+  if (!e || s.screen !== 'combat') throw new DescentError('BAD_STATE', 'There is nothing to fight.')
+  const scale = damageScale > 0 ? damageScale : 1
+  const relicHit = (has(s, 'eagleeye') ? 1.08 : 1) * (has(s, 'razorfang') ? 1.08 : 1)
+  const heroHit = DESCENT_HERO_HIT * s.dmgMult * relicHit / scale
+  const foeHit = e.dmg * (e.enraged ? 1.4 : 1) * (s.curse > 0 ? 1.2 : 1) * (has(s, 'ironheart') ? 0.88 : 1) / scale
+
+  const t = e.traits
+  // Traits ride on the foe's dice: armour on two guard faces, a dodge on two
+  // more, a heavy blow (sweep) and a frenzy on its attack die.
+  const grd: (string | null)[] = Array(6).fill(null)
+  const atk: (string | null)[] = Array(6).fill(null)
+  if (t.includes('armor')) faces('mail', [2, 3]).forEach((r, i) => { if (r) grd[i] = r })
+  if (t.includes('dodge')) faces('smoke', [0, 4]).forEach((r, i) => { if (r) grd[i] = r })
+  if (t.includes('heavy')) faces('ram', [4, 5]).forEach((r, i) => { if (r) atk[i] = r })
+  if (t.includes('enrage')) faces('frenzy', [0, 1]).forEach((r, i) => { if (r) atk[i] = r })
+
+  return {
+    hero: {
+      name: 'You', maxHp: s.maxHp, hp: Math.max(1, s.hp),
+      hit: heroHit, lifesteal: has(s, 'bloodstone') ? 10 : 0, agi: 10,
+      atk: Array(6).fill(null), grd: Array(6).fill(null), boss: false,
+    },
+    foe: {
+      name: e.name, maxHp: e.maxHp, hp: Math.max(1, e.hp),
+      hit: foeHit, lifesteal: t.includes('regen') ? 15 : 0, agi: t.includes('dodge') ? 12 : 8,
+      atk, grd, boss: e.kind === 'boss',
+    },
+  }
+}
+
+/**
+ * Take a finished dice duel back into the run. Called only by the route with
+ * the result it read from the match row — never from a client action.
+ */
+export function settleDiceFight(
+  input: DescentState,
+  result: { won: boolean; heroHp: number; foeHp: number },
+  rng: Rng,
+): ApplyResult {
+  const s: DescentState = JSON.parse(JSON.stringify(input))
+  const c = new Ctx(s, rng)
+  const e = s.combat
+  expect(s.screen === 'combat' && e, 'There is nothing to fight.')
+  s.hp = clamp(Math.round(result.heroHp), 0, s.maxHp)
+  e.lastRound = null
+  if (result.won) {
+    e.hp = 0
+    e.verdict = [{ text: `${e.name} falls.`, tone: 'good' }]
+    winFight(c)
+  } else {
+    e.hp = clamp(Math.round(result.foeHp), 0, e.maxHp)
+    s.hp = 0
+    c.fx.push({ target: 'hero', kind: 'hurt' })
+    die(c)
+  }
+  s.seq += 1
+  return { state: s, fx: c.fx, effects: c.effects }
+}

@@ -149,13 +149,13 @@ struct WelcomeView: View {
     // MARK: - Actions
 
     private var actions: some View {
-        VStack(spacing: LayoutConstants.spaceLG) {
+        VStack(spacing: LayoutConstants.sectionGap) {
             // PLAY — hero CTA. One tap = in the game.
             Button {
                 SFXManager.shared.play(.uiConfirm)
                 Task { await vm.guestLogin(appState: appState) }
             } label: {
-                Text("PLAY")
+                Text("Play")
             }
             .buttonStyle(.primary(enabled: !vm.isLoading))
             .disabled(vm.isLoading)
@@ -178,62 +178,18 @@ struct WelcomeView: View {
             }
             .launchReveal(step: 1, hidden: isBooting)
 
-            // Social auth row — consistent background on both buttons
-            HStack(spacing: LayoutConstants.spaceMD) {
-                // Apple — programmatic sign in via regular Button
-                Button {
+            // Sign in with Apple / Google — brand-standard, not kit plates
+            // (SocialSignInButtons.swift says why).
+            SocialSignInButtons(
+                onApple: {
                     SFXManager.shared.play(.uiTap)
                     vm.triggerAppleSignIn(appState: appState)
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: "apple.logo")
-                            .font(DarkFantasyTheme.section.weight(.medium))
-                        Text("Sign in with Apple")
-                            .font(DarkFantasyTheme.cardTitle.weight(.semibold))
-                    }
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: LayoutConstants.buttonHeightLG)
-                    .background(
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .fill(DarkFantasyTheme.bgSecondary)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Sign in with Apple")
-
-                // Google
-                Button {
+                },
+                onGoogle: {
                     SFXManager.shared.play(.uiTap)
                     Task { await vm.handleGoogleSignIn(appState: appState) }
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Text("G")
-                            .font(DarkFantasyTheme.googleLogo)
-                        Text("Sign in with Google")
-                            .font(DarkFantasyTheme.cardTitle.weight(.semibold))
-                    }
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: LayoutConstants.buttonHeightLG)
-                    .background(
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .fill(DarkFantasyTheme.bgSecondary)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                            .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Sign in with Google")
-            }
+            )
             .launchReveal(step: 2, hidden: isBooting)
 
             // Email auth — text links (sign up / log in). No more duplicate social row.
@@ -291,8 +247,8 @@ struct WelcomeView: View {
 
 // MARK: - Launch loader
 
-/// Stands where the sign-in actions will be: what the launch is doing, and a
-/// forged rail for how far along it is.
+/// Stands where the sign-in actions will be: the forged seal at work, what the
+/// launch is doing, and the painted bar for how far along it is.
 private struct TitleBootLoader: View {
     let stage: BootStage
 
@@ -309,11 +265,13 @@ private struct TitleBootLoader: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceMS) {
+            ForgedSeal(size: 72)
+
             ZStack {
                 Text(lineStage.label)
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .textCase(.uppercase)
-                    .tracking(3)
+                    .textCase(nil) // Pirata One: title case, never capitals (2026-12-21)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .id(lineStage)
                     // Old line out first, new line in after — never both at once.
@@ -323,8 +281,8 @@ private struct TitleBootLoader: View {
                     ))
             }
 
-            BootProgressRail(progress: progress)
-                .frame(width: 220, height: 8)
+            ForgedProgressBar(fraction: Double(progress), height: 18)
+                .frame(width: 240)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .opacity(isShown ? 1 : 0)
@@ -360,44 +318,6 @@ private struct TitleBootLoader: View {
         case .ready:
             withAnimation(.easeOut(duration: MotionConstants.fast)) { progress = 1 }
         }
-    }
-}
-
-/// Thin forged rail: a dark groove, a gold fill, a diamond at each end.
-private struct BootProgressRail: View {
-    let progress: CGFloat
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(DarkFantasyTheme.bgAbyss.opacity(0.7))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .stroke(DarkFantasyTheme.goldDim.opacity(0.6), lineWidth: 1)
-                    )
-
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(
-                        LinearGradient(
-                            colors: [DarkFantasyTheme.goldDim, DarkFantasyTheme.gold, DarkFantasyTheme.goldBright],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(width: geo.size.width * max(0, min(1, progress)))
-                    .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
-            }
-        }
-        .overlay(alignment: .leading) { endDiamond.offset(x: -LayoutConstants.spaceSM) }
-        .overlay(alignment: .trailing) { endDiamond.offset(x: LayoutConstants.spaceSM) }
-    }
-
-    private var endDiamond: some View {
-        Rectangle()
-            .fill(DarkFantasyTheme.gold)
-            .frame(width: 7, height: 7)
-            .rotationEffect(.degrees(45))
     }
 }
 

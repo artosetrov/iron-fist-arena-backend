@@ -29,7 +29,8 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
 | Hub | `HubView.swift` | default, loading | Main home: stamina bar, character card, city map, floating buttons |
-| Hero Detail | `HeroDetailView.swift` | INVENTORY tab, STATUS tab, stat points banner | Character equipment (INVENTORY tab via `IntegratedCharacterCard`), Repair Equipment widget (mass repair all damaged equipped items), stats & stat allocation (STATUS tab), stance display |
+| Hero Detail | `HeroDetailView.swift` | INVENTORY tab, STATUS tab, TALENTS tab, DICE tab, stat points banner | Character equipment (INVENTORY tab via `IntegratedCharacterCard`), Repair Equipment widget (mass repair all damaged equipped items), stats & stat allocation (STATUS tab), stance display |
+| Talents tab | `TalentsTabView.swift` | tree, node card (talent / locked + path / rune / keystone / ultimate), staged dock, TALENTS FORGED toast, BUILD sheet, ? sheet, loading, load failed | Forged talent tree (2026-12-18): LEARN stages, APPLY forges; the tab owns the space under the tabs so the card and APPLY stay on screen |
 | City Map | `CityMapView.swift` | default | Interactive hub map with buildings |
 | City Building | `CityBuildingView.swift` | default | Individual building on city map (with `CityBuildingConfig`, `CityBuildingLabel`) |
 | City Map Effects | `CityMapEffects.swift` | — | Ambient particle/glow effects on city map |
@@ -174,7 +175,9 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `SkeletonViews` | `SkeletonViews.swift` | Loading placeholder cards |
 | `StaminaBarView` | `StaminaBarView.swift` | Stamina bar with recovery timer |
 | `TabSwitcher` | `TabSwitcher.swift` | Multi-tab segment selector |
-| `ToastOverlayView` | `ToastOverlayView.swift` | Notification toasts (7 types: success, error, info, warning, gold, gems, xp) |
+| `ToastOverlayView` | `ToastOverlayView.swift` | Holds the notification ribbon at the root (`HeraldRibbonView`, drops from under the header; 8 `ToastType`s) |
+| `CurrencyFlightOverlay` | `CurrencyFlightOverlay.swift` | Coins flying to and from the wallet, "+75", "NEED 320 MORE" (root overlay) |
+| `WalletCounter` | `WalletCounter.swift` | A counter of the screen's wallet (`CurrencyDisplay(...).wallet()`) |
 | `VictoryParticlesView` | `VictoryParticlesView.swift` | Particle confetti for victory screens |
 
 ### Theme-Level Components (`Theme/CardStyles.swift`)
@@ -204,7 +207,6 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `StatPointsBadge` | `StatPointsBadge.swift` | Available stat points indicator |
 | `OrnamentalTitle` | `OrnamentalTitle.swift` | Screen/section title with ornaments |
 | `EventBannerView` | `EventBannerView.swift` | Limited-time event banner |
-| `CelebrationBannerView` | `CelebrationBannerView.swift` | Victory/achievement celebration |
 | `LowHPPotionBanner` | `LowHPPotionBanner.swift` | Low HP warning with potion CTA |
 | `SessionExpiredModalView` | `SessionExpiredModalView.swift` | Session timeout modal |
 

@@ -20,7 +20,7 @@ struct UpgradeGuestView: View {
                             .font(DarkFantasyTheme.iconCinematic)
                             .foregroundStyle(DarkFantasyTheme.gold)
 
-                        Text("SAVE YOUR PROGRESS")
+                        Text("Save Your Progress")
                             .font(DarkFantasyTheme.title)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
 
@@ -31,62 +31,19 @@ struct UpgradeGuestView: View {
                     }
                     .padding(.top, LayoutConstants.spaceLG)
 
-                    // OAuth buttons — Apple & Google
-                    VStack(spacing: LayoutConstants.spaceMD) {
-                        // Apple Sign In — programmatic
-                        Button {
+                    // Apple & Google — brand-standard (SocialSignInButtons.swift)
+                    SocialSignInButtons(
+                        purpose: .continue,
+                        onApple: {
                             SFXManager.shared.play(.uiTap)
                             vm.triggerAppleSignIn(appState: appState)
-                        } label: {
-                            HStack(spacing: LayoutConstants.spaceSM) {
-                                Image(systemName: "apple.logo")
-                                    .font(DarkFantasyTheme.section.weight(.medium))
-                                Text("CONTINUE WITH APPLE")
-                                    .font(DarkFantasyTheme.body)
-                            }
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: LayoutConstants.buttonHeightLG)
-                            .background(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .fill(DarkFantasyTheme.bgSecondary)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius))
-                        }
-                        .disabled(vm.isLoading)
-                        .accessibilityLabel("Continue with Apple")
-
-                        // Google Sign In
-                        Button {
+                        },
+                        onGoogle: {
                             SFXManager.shared.play(.uiTap)
                             Task { await vm.handleGoogleSignIn(appState: appState) }
-                        } label: {
-                            HStack(spacing: LayoutConstants.spaceSM) {
-                                Text("G")
-                                    .font(DarkFantasyTheme.googleLogo)
-                                Text("CONTINUE WITH GOOGLE")
-                                    .font(DarkFantasyTheme.body)
-                            }
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: LayoutConstants.buttonHeightLG)
-                            .background(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .fill(DarkFantasyTheme.bgSecondary)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutConstants.buttonRadius)
-                                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                            )
                         }
-                        .buttonStyle(.plain)
-                        .disabled(vm.isLoading)
-                        .accessibilityLabel("Continue with Google")
-                    }
+                    )
+                    .disabled(vm.isLoading)
                     .padding(.horizontal, LayoutConstants.screenPadding)
 
                     // Divider — "OR"
@@ -199,13 +156,10 @@ struct UpgradeGuestView: View {
                         SFXManager.shared.play(.uiConfirm)
                         Task { await vm.upgrade(appState: appState) }
                     } label: {
-                        if vm.isLoading {
-                            HexPulseLoader.onGold()
-                        } else {
-                            Text("CREATE ACCOUNT")
-                        }
+                        Text("Create Account")
                     }
                     .buttonStyle(.primary(enabled: vm.isValid))
+                    .buttonLoading(vm.isLoading)
                     .disabled(!vm.isValid || vm.isLoading)
                     .padding(.horizontal, LayoutConstants.screenPadding)
 
@@ -232,8 +186,9 @@ struct UpgradeGuestView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("REGISTER")
+                Text("Register")
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -262,7 +217,15 @@ final class UpgradeGuestViewModel {
     var password = ""
     var isLoading = false
     var errorMessage: String?
+    /// What happens once the account exists. Default: back out of Settings
+    /// (`mainPath`). The auth screen's sign-up passes its own (pop `authPath`).
+    var onSuccess: ((AppState) -> Void)?
     private var appleSignInHelper: AppleSignInHelper?
+
+    private func finish(_ appState: AppState) {
+        if let onSuccess { onSuccess(appState); return }
+        if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+    }
 
     var isValid: Bool {
         !email.isEmpty && email.contains("@") && password.count >= 6 && !username.isEmpty
@@ -296,11 +259,7 @@ final class UpgradeGuestViewModel {
             // Persist it: after a relaunch the account must not come back as a guest.
             KeychainManager.shared.saveIsGuest(false)
             appState.showToast("Account created!", subtitle: "Your progress is now saved forever", type: .reward)
-
-            // Pop back to settings
-            if !appState.mainPath.isEmpty {
-                appState.mainPath.removeLast()
-            }
+            finish(appState)
         } catch let error as APIError {
             errorMessage = error.userMessage
         } catch {
@@ -407,11 +366,7 @@ final class UpgradeGuestViewModel {
                 subtitle: "Your progress is now saved forever",
                 type: .reward
             )
-
-            // Pop back to settings
-            if !appState.mainPath.isEmpty {
-                appState.mainPath.removeLast()
-            }
+            finish(appState)
         } catch let error as APIError {
             errorMessage = error.userMessage
         } catch {

@@ -318,7 +318,7 @@ final class BattlePassViewModel {
         }
 
         return ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: subtitle,
             goldReward: goldReward,
             gemsReward: gemsReward,

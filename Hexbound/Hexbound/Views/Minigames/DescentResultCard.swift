@@ -92,10 +92,10 @@ struct DescentResultCard: View {
 
     private var title: String {
         switch result.outcome {
-        case "victory": "VICTORY!"
+        case "victory": "Victory!"
         case "escaped": "ESCAPED"
         case "abandoned": "ABANDONED"
-        default: "DEFEAT"
+        default: "Defeat"
         }
     }
 

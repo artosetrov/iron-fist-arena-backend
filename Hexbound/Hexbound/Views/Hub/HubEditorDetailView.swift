@@ -118,8 +118,9 @@ struct HubEditorDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("HUB EDITOR")
+                Text("Hub Editor")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -143,6 +144,7 @@ struct HubEditorDetailView: View {
                     .buttonStyle(.scalePress)
                 }
             }
+            .noGlassPlatter()
         }
     }
 

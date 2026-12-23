@@ -23,7 +23,7 @@ struct ForgeClassPanel: View {
                         title: option.displayName,
                         isSelected: vm.selectedClass == option,
                         accent: DarkFantasyTheme.classColor(for: option),
-                        height: 84
+                        height: 64
                     ) {
                         SFXManager.shared.play(.uiTap)
                         withAnimation(MotionConstants.smooth) { vm.selectedClass = option }
@@ -37,25 +37,28 @@ struct ForgeClassPanel: View {
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                 }
                 infoRow("Scales with") {
-                    Text(ForgeStat.name(vm.mainStatKey).uppercased())
-                        .tracking(1)
+                    Text(ForgeStat.name(vm.mainStatKey))
                         .foregroundStyle(accent)
                 }
-                infoRow("Difficulty") {
+                // How hard the class is to play well — said in words, with
+                // skulls for weight ("Easy / Medium / Hard" alone read as a
+                // game difficulty setting, Art 2026-12-21).
+                infoRow("To play") {
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        // Label first — three bars alone never said "3 of 3".
-                        Text(["EASY", "MEDIUM", "HARD"][Self.difficulty(cls) - 1])
-                            .font(DarkFantasyTheme.caption.weight(.semibold))
-                            .tracking(1)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        ForEach(0..<3, id: \.self) { i in
-                            Capsule()
-                                .fill(i < Self.difficulty(cls) ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle)
-                                .frame(width: 18, height: 6)
+                        Text(Self.difficultyWords(cls))
+                            .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        HStack(spacing: 2) {
+                            ForEach(1...3, id: \.self) { i in
+                                Image("rush-ui-combat-skull")
+                                    .resizable().scaledToFit()
+                                    .frame(width: 16, height: 16)
+                                    .opacity(i <= Self.difficulty(cls) ? 1 : 0.25)
+                                    .saturation(i <= Self.difficulty(cls) ? 1 : 0)
+                            }
                         }
                     }
                     .accessibilityElement()
-                    .accessibilityLabel(["Easy", "Medium", "Hard"][Self.difficulty(cls) - 1])
+                    .accessibilityLabel(Self.difficultyWords(cls))
                 }
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(vm.classBonuses) { bonus in
@@ -64,21 +67,15 @@ struct ForgeClassPanel: View {
                 }
                 .animation(MotionConstants.snappy, value: vm.classBonuses)
             }
-            .padding(LayoutConstants.spaceMS)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .fill(DarkFantasyTheme.bgSecondary.opacity(0.85))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
+            .padding(.horizontal, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceMS)
+            .forgedPanel(small: true, glow: accent.opacity(0.25))
 
             Button {
                 SFXManager.shared.play(.uiTap)
                 vm.nextStep()
             } label: {
-                Text("CHOOSE \(cls.displayName.uppercased())")
+                Text("Choose \(cls.displayName)")
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
             .disabled(!vm.canProceed)
@@ -103,6 +100,10 @@ struct ForgeClassPanel: View {
         case .mage: "Spells · burst damage"
         case .tank: "Outlasts everyone"
         }
+    }
+
+    static func difficultyWords(_ cls: CharacterClass) -> String {
+        ["Easy to play", "Takes practice", "Hard to master"][difficulty(cls) - 1]
     }
 
     static func difficulty(_ cls: CharacterClass) -> Int {

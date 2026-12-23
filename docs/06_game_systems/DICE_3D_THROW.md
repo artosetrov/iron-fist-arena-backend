@@ -5,7 +5,7 @@
 
 ## 0. What changed for the player
 
-- The dice lanes are a 3D table (RealityKit). At round start you **hold your dice, shake them and flick them up the table**; the enemy throws from the far end a beat later. Dice bounce off the edges of the mat and each other, settle, then slide into the same four slots as before (your strike vs their guard, their strike vs your guard) with the same chips (`HIT ~72 · SWEEP`, `BLOCKED`, `1ST`).
+- The dice lanes are a 3D table (RealityKit). At round start you **hold your dice, shake them and flick them up the table**; the enemy throws from the far end a beat later. Dice bounce off the edges of the mat and each other, settle, then slide into the same four slots as before (your strike vs their guard, their strike vs your guard). Each lane's verdict sits between its dice on a kit plate (`HIT 72` gold, `BLOCKED` iron, `YOU BLOCK` cobalt, `CRIT 70` crimson; see *Board lettering*).
 - AUTO throws for you; after 7 idle seconds the table throws by itself (PvP pacing).
 - Focus actions are physical: **reroll** = the die jumps and tumbles again (it starts on tap, before the server answers); **set face** = the die lifts and turns over.
 - Strikes: the attack die lunges at the guard die; block = a clang and a small wobble, hit = a hard knock.
@@ -60,7 +60,8 @@ cd scripts/dice-throws && npm install && npm run generate
 | `.../DiceTable3DView.swift` | SwiftUI host, touch layer, labels / chips / status tags / throw cue, VoiceOver actions |
 | `DiceBattleViewModel.swift` | drives the table: `throwOnTable`, hop on reroll, enemy act, lunge, pulse, `tableMat` |
 | `DiceBattleView.swift` | 3D vs 2D, layout (table ≈ width × 1.3, portraits take the rest), `DiceEndCard` |
-| `Views/Combat/Dice/DiceStrikeFX.swift` | duel: arched portrait shape, shield over a portrait, damage burst, throw cue, AUTO icon (§9) |
+| `Views/Combat/Dice/DiceStrikeFX.swift` | duel: arched portrait shape, shield over a portrait, the overlay over a portrait, throw cue, AUTO icon (§9) |
+| `Views/Combat/Dice/DiceImpactFX.swift` | what a blow looks like when it lands: `DiceStrikeElement`, `DiceImpactView`, the marks that stay, the light of a status (§9, *Painted impact*) |
 | `Persistence/SFXCatalog.swift` + `Audio/SFX/dice_hit*.wav`, `dice_shake*.wav` | synthesised dice sounds (pass `check_audio_levels.py`) |
 | backend `lib/game/dice-tables.ts` | `dice_table` in `/pvp/match/start` |
 
@@ -114,13 +115,18 @@ Art's review of the first build: the black around the table and the 75 pt portra
 Pen and ink illustration of <SURFACE>, seen from straight above in a top-down bird's-eye view, the <surface> fills the whole frame edge to edge, bold black ink outlines on every element, colored with <BASE> tones with <ACCENT> accents, props only along the outer edges and corners: <PROPS>, the large centre (about the middle 80 percent of the width and 60 percent of the height) is plain empty <surface> with no objects, lit by one key light from the upper left, warm bone-coloured key, cool slate-grey shadows, no cast shadow on the ground, comic book lineart style, crisp sharp black outlines, fantasy RPG rulebook illustration, same ink style and palette as the reference image, not a painting, not concept art, not a 3D render, no blur, no glow, no fog, no text, letters or logos, no particles, no people, no hands
 ```
 
-**Forged lettering (`DiceForgedLabels.swift`).** Slot names on gold-edged swallowtail ribbons — red for strikes, blue for guards, one width per row; `1ST` is a gold seal pinned to the outer end of the strike ribbon (the lettering stays centred over the die). The result chip is a notched plaque: keyword on top, big centred numerals (no tilde), the detail on a small gold ribbon under it; a crit is a bigger, hotter plaque with 56 pt gold numerals and a glow; a block is a steel heater shield. Round, phase, fatigue and the throw cue use the iron ribbon. Colours and fonts: `DarkFantasyTheme.dice*`. `DiceChipView(compact: true)` in the 2D lanes and the Descent panels.
+**Board lettering (`DiceForgedLabels.swift`, 2026-12-19, Art's duel board canvas, pick A).** Every piece on the 3D table comes from the «Плита» kit:
+- **Verdict per lane** (`DiceVerdictPlate`, 136 × 40 pt, at `.chipMine` / `.chipTheirs`), between the dice. The plate's metal says what the blow means for the player: your lane — gold hit or pierce, ember crit, iron BLOCKED, smoke miss; their lane — cobalt YOU BLOCK, crimson hit, pierce or crit, smoke miss. A crit keeps a glow (warm on yours, red on theirs); a change of verdict throws a short flare (off with Reduce Motion). The words follow the action sheet. Numbers drop the tilde; a resolved blow shows `−28`. The detail (`SWEEP`, `40% MISS`, `CUT`) hangs under the plate on an iron tab.
+- **Order** — the kit's round stud with 1 or 2 on the verdict's outer end, from `vm.playerStrikesFirst`. It replaced the `1ST` seal.
+- **ATTACK / GUARD** (`DiceLaneLabel`, smoke plate 128 × 32), the die sheet's names, under your two dice only, at `.yourStrike` / `.yourGuard`. The opponent's dice carry no label.
+- **Arrows** (`DiceLaneArrow`, `ui-arrow-up` / `ui-arrow-down`) between each verdict and the opponent's die above it, sized to that gap (`.theirFront`), left out under 22 pt.
+- The four slot ribbons (THEIR GUARD, ENEMY STRIKE, YOUR STRIKE, YOUR GUARD) and the big code-drawn table chips are gone. Round, phase, fatigue, the throw cue and the boss's NEXT use the painted iron ribbon. The 2D lanes and the Descent panels keep the compact code-drawn chip (`DiceChipView`). Fonts: `DarkFantasyTheme.diceVerdict*`, `diceLaneLabel`, `diceOrderCoin`.
 
 ## 9. Hearthstone layout and strikes into the portraits (2026-12-14)
 
 Art's review of PR #35 on his phone: the result plaques covered the dice, and he wanted the heroes the way Hearthstone has them — his at the bottom, the enemy's at the top — with the strikes flying across the board. Prototype first (same artifact, variant **H1 · Портрет слева**), then this.
 
-**Duel screen (`DiceBattleView.duelTableScreen`).** Their portrait top-left, yours bottom-left (`duelEdge` 14 pt). Beside theirs: HP (widget bar in a gold rim), Focus pips, then ROUND · FATIGUE · phase ribbons (one row when they fit, else stacked). Beside yours: HP, Focus, the hint (two lines, fixed height), AUTO / FIGHT at the bottom. Their portrait runs 22 pt over the mat's far border; the mat stops 6 pt above your portrait or your column, whichever is taller. The edge comes from the height the screen-wide mat leaves (`duelPortraitSize`, 84 … min(150, 36 % of the width)); the camera is framed from the same numbers (no measured heights). Portraits are arched (`DuelFighterCard(arched: true, tileAspect: 1.14, showsHPBar: false)`, shape `DicePortraitArchShape`): side-coloured edge, gold ring, dark ring, no YOU / ENEMY ribbon.
+**Duel screen (`DiceBattleView.duelTableScreen`).** Their portrait top-left, yours bottom-left (`duelEdge` 14 pt). Beside theirs: HP (widget bar in a gold rim), Focus pips, then ROUND · FATIGUE · phase ribbons (one row when they fit, else stacked). Beside yours: HP, Focus, the hint (16 pt, two lines, fixed height; a long rune text shrinks to 14 at most), down to the portrait's foot. Since 2026-12-19 (Art: "mine should climb onto the table like the opponent's … the controls the full width … the health bars a bit shorter") both portraits run 22 pt over the mat — theirs over the far border, yours over the near one — AUTO / FIGHT run the width of the screen under your row (`duelControls`, 12 pt below it), the column starts 26 pt from the tile (the painted frame hangs ~13 pt past it) and the HP bar with its Focus row takes 86 % of the column (`barShare`). The edge comes from the height the screen-wide mat and the controls leave (`duelPortraitSize`, 84 … min(150, 36 % of the width)); the camera is framed from the same numbers (no measured heights). Portraits are arched (`DuelFighterCard(arched: true, tileAspect: 1.14, showsHPBar: false)`, shape `DicePortraitArchShape`): side-coloured edge, gold ring, dark ring, no YOU / ENEMY ribbon.
 
 **AUTO** is icon only: a die (`ui-dice`) in a turning arrow (`DiceAutoIcon`, `DiceCycleArrowShape`), 56 × 56 beside FIGHT, VoiceOver "Auto battle, On/Off". `CombatToggleButtonStyle` takes a `height`.
 
@@ -129,16 +135,33 @@ Art's review of PR #35 on his phone: the result plaques covered the dice, and he
 **Strikes (`DiceBattleViewModel.flyStrike`, `DiceTableScene.raiseGuard / throwStrike / returnHome / shake`).** Per strike event, same server outcome as before:
 1. the defender's guard die arcs (0.34 s, one turn) onto their portrait and disappears behind it; a heater shield with the class emblem for the guarded zone drops onto the portrait (`DiceShieldFXView`, `.combatShield`);
 2. the strike die winds up (0.15 s) and flies end over end (0.43 s, 2¼ turns) into the portrait — its lower part for the enemy, the upper part for you;
-3. block: the shield rings (keyframe wobble) and "Blocked" pops; miss: the shield fades, "Missed!"; hit: the shield flies apart, the portrait flashes and shakes, a starburst with the damage (`DiceSplatView`; gold, bigger, "CRIT" on a crit, plus a camera jolt) — the same VFX, sounds and haptics as before;
+3. block: the shield rings (keyframe wobble) and "Blocked" pops; miss: the shield fades, "Missed!"; hit: the shield flies apart, the portrait flashes and shakes, the blow bursts on the portrait with its damage (see *Painted impact* below) and the camera jolts — the same sounds and haptics as before;
 4. the guard die drops out of the portrait and both dice hop home.
 
-Portrait frames are published in window coordinates (`portraitFrames`); the scene ray-casts them onto the table. With no frames (boss fights, the 2D lanes) the attack die lunges at the guard die as before. No scale animations: the shield and the burst come in with offset + opacity.
+Portrait frames are published in window coordinates (`portraitFrames`); the scene ray-casts them onto the table. With no frames (boss fights, the 2D lanes) the attack die lunges at the guard die as before. The shield comes in with offset + opacity.
+
+**Painted impact (2026-12-18, `DiceImpactFX.swift`).** Art: "rethink every effect of the fight … not only blood but ice or fire … the hits of the dice should carry the physics and the force of the blow". The code-drawn starburst (`DiceSplatView`) is gone. A blow is built the same way every time, from painted sprites (`Assets.xcassets/FX`), and the element only swaps the set:
+
+1. the streak of the swing (`fx-slash`) is on the portrait when the die arrives;
+2. hit-stop: everything holds for 60 ms (90 ms on a crit) — `flyStrike` sleeps, the burst waits;
+3. the element's burst springs open (`fx-<element>-burst`, `-great` on a crit) with white sparks over it (screen blend); a crit and a block add the shock ring and two puffs of dust;
+4. the portrait shakes (as before) and the table jerks on every blow that goes through (`table.shake`: 0.22, crit 0.45, block 0.16);
+5. six shards of the element fly out fast and fall with weight (ten with stone chips on a crit; stone only on a block);
+6. a mark stays at the portrait's side until the fight is over (the last three; a crit also leaves one crack), cut to the portrait's arch, clear of the face and the name;
+7. the number comes last and outlives the burst: Oswald 64 (`diceStrikeNumber`) in bone, a crit 84 in gold with CRIT over it (`diceStrikeNumberCrit`, `diceStrikeCrit`), on a thick ink edge (`DiceStrikeNumberLabel`, eight offset copies) — Art, 2026-12-19: "much bigger and more visible". Wider than the portrait, it spills past the screen-side edge only by `leadingRoom` and grows inward.
+
+- **Element** (`DiceStrikeElement`): a blow takes the element of the rune it sets off — the rune's own event follows the strike, so `strikeElement(at:in:)` looks ahead: `bleed` blood, `burn` fire, `poison` poison, `stun` lightning; a blow that sets off nothing draws blood. `freeze` shows frost on the fighter who froze, `stun` lightning on the one stunned (`.status`, smaller, no number); a tick of lasting damage at the top of a round is a small burst of its element (`.tick`).
+- **A status lights the portrait while it lasts** (`DiceStatusTintView`, from `vm.match?.p / .o`): frost on a frozen fighter holds still, fire and poison breathe, lightning flickers on a stunned one. Reduce Motion: the light holds still.
+- Everything is driven by the clock (`TimelineView`): a `Splat` knows when it landed and its shards' courses come from its seed, so a redraw never reshuffles them. `vm.splats` holds what is landing now (each drops itself after 1.5 s), `vm.strikeMarks` what stays.
+- On the 3D duel the classic screens' image effect (`CombatFXImageOverlay`) no longer plays over the painted burst; the particle VFX and the sound that goes with it do. The lunge path (boss fights, the 2D lanes, Reduce Motion) is unchanged.
+- Timings: `MotionConstants`, *Duel strike*. Sprites: `python3 scripts/fx_assets.py <cut pieces>` (the six effect sheets, `docs/08_prompts/UI_KIT_PROMPTS.md`). Canvas, six live scenes: https://claude.ai/artifact/DiQfTKSUgYUMN5DLGzB5xZ, row 4.
+- Not seen on a device (2026-12-18): compiled in CI, composed from the exported sprites with the same numbers; the timings are the canvas's and will want tuning.
 
 **Blood on the board (2026-12-17, prototype 2026-12-16).** Every hit (`hit`, `pierce`, `crit`) sprays blood from the struck portrait back across the board (`DiceTableScene.bloodSpray(at:crit:)`, called from `flyStrike` and from the lunge path when the portrait frame is known): 24 drops (44 on a crit) fly under gravity, and each one that lands leaves a stain; a big splat lands under the portrait. Stains stay for the whole fight (oldest go past 110) and are cleared in `teardown`. Splats are drawn once in code (`DiceBloodSplat`: the prototype's seeded ellipses in three passes, a colour texture plus a grey mask used as the material's opacity), 3 big and 4 small; past the mat they land on the tabletop.
 
 **Throw cue (`DiceThrowCue`).** Three gold chevrons (52 × 26, 8 pt stroke, dark edge + gold glow) that stay in place while a light wave runs up them, bottom first (1.3 s), and the stack bobs ±6 pt — both continuous, so nothing snaps at the loop seam (the prototype's first version jumped 26 pt each cycle). Under them a FLICK ribbon; the cue's bottom edge sits on the cue point above your tray.
 
-**Type.** Dice fonts lifted to the 16 pt floor: `diceRibbon`, `diceChipKeyword`, `diceChipTag`, `diceSeal` 16; crit numerals 46 (`diceChipCrit`). New colours `diceSplatHot`, `diceCritEmber`.
+**Type.** Dice fonts lifted to the 16 pt floor: `diceRibbon`, `diceChipTag` 16 (the strike numbers are `diceStrikeNumber` 64 / `diceStrikeNumberCrit` 84 since 2026-12-19). New colours `diceSplatHot`, `diceCritEmber`.
 
 ## 10. No waiting at either end of a duel (2026-12-17)
 

@@ -43,7 +43,7 @@ const CLASS_TABLE: Record<string, DiceTableKey> = {
 }
 
 export interface DiceTableInput {
-  opponentType: 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush'
+  opponentType: 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush' | 'descent'
   /** Defender class (`CharacterClass`), if it has one. */
   defenderClass?: string | null
   /** Rush room type for `dungeon_rush` (`combat` | `miniboss` | …). */
@@ -55,6 +55,7 @@ export interface DiceTableInput {
 export function diceTableFor(input: DiceTableInput): DiceTableKey {
   if (isDiceTableKey(input.cosmetic)) return input.cosmetic
   if (input.opponentType === 'dungeon_boss') return 'dragon'
+  if (input.opponentType === 'descent') return input.rushRoomType === 'boss' ? 'dragon' : 'dungeon'
   if (input.opponentType === 'dungeon_rush') return input.rushRoomType === 'miniboss' ? 'dragon' : 'dungeon'
   const byClass = input.defenderClass ? CLASS_TABLE[input.defenderClass] : undefined
   return byClass ?? 'tavern'

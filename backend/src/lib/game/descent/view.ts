@@ -12,7 +12,7 @@ import {
   type NodeType, type RelicKey, type TraitKey,
 } from './content'
 import {
-  EVENTS, currentRow, eventScene, findNode, has, nextIds, potionHeal,
+  EVENTS, currentRow, eventScene, findNode, guardianOf, has, nextIds, potionHeal,
   type BagEntry, type DescentState, type EventRoom, type Fx, type Line, type LootEntry, type MapNode, type RoundResult,
 } from './engine'
 
@@ -97,6 +97,8 @@ export interface DescentView {
   depthName: string
   depthBlurb: string
   guardianName: string
+  /** The guardian's key: iOS draws `rush2-boss-<key>` in the gate and on the intro. */
+  guardianKey: string
   hero: {
     hp: number
     maxHp: number
@@ -342,7 +344,8 @@ export function buildDescentView(runId: string, s: DescentState, fx: Fx[] = []):
     depthKey: D.key,
     depthName: D.name,
     depthBlurb: D.blurb,
-    guardianName: MOBS[D.boss].name,
+    guardianName: MOBS[guardianOf(s, s.depth)].name,
+    guardianKey: guardianOf(s, s.depth),
     hero: {
       hp: s.hp,
       maxHp: s.maxHp,
@@ -402,8 +405,8 @@ export function buildDescentView(runId: string, s: DescentState, fx: Fx[] = []):
     depthClear: s.screen === 'depthClear' && next ? {
       nextDepthName: next.name,
       nextDepthKey: next.key,
-      nextGuardianName: MOBS[next.boss].name,
-      nextGuardianFace: `rush2-face-${next.boss}`,
+      nextGuardianName: MOBS[guardianOf(s, s.depth + 1)].name,
+      nextGuardianFace: `rush2-face-${guardianOf(s, s.depth + 1)}`,
       goldMult: Math.round((next.gold / D.gold) * 10) / 10,
       bonusText: `+${pct(DESCENT.GUARDIAN_DMG_BONUS)}% damage, ${pct(DESCENT.GUARDIAN_HEAL)}% HP restored`,
     } : null,

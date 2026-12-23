@@ -49,6 +49,8 @@ struct OnboardingCinematicView: View {
     @State private var finalDone = false
     @State private var transitioning = false
     @State private var isEntering = false
+    /// The hub's data, loaded while the pages are read.
+    @State private var hubDataTask: Task<Void, Never>?
 
     // Typewriter
     @State private var displayedCaption = ""
@@ -66,7 +68,7 @@ struct OnboardingCinematicView: View {
     private var pages: [ComicPage] {
         [
             ComicPage(
-                title: "WELCOME TO HEXBOUND",
+                title: "Welcome to Hexbound",
                 accentColor: DarkFantasyTheme.gold,
                 panels: [
                     ComicPanel(area: "city", imageAsset: "onboarding-city-panorama",
@@ -84,7 +86,7 @@ struct OnboardingCinematicView: View {
                 finalTextDuration: 0
             ),
             ComicPage(
-                title: "BLOOD & GLORY",
+                title: "Blood & Glory",
                 accentColor: DarkFantasyTheme.danger,
                 panels: [
                     ComicPanel(area: "arena", imageAsset: "onboarding-arena-battle",
@@ -104,7 +106,7 @@ struct OnboardingCinematicView: View {
                 finalTextDuration: 0
             ),
             ComicPage(
-                title: "YOUR TURN",
+                title: "Your Turn",
                 accentColor: DarkFantasyTheme.gold,
                 panels: [
                     ComicPanel(area: "hero", imageAsset: "onboarding-dungeon-charge",
@@ -216,6 +218,7 @@ struct OnboardingCinematicView: View {
             AudioManager.shared.playBGM(page.bgmTrack)
             startPageVoice()
             scheduleReveal(delay: 0.6)
+            preloadHub()
         }
         .onDisappear {
             revealTask?.cancel()
@@ -505,7 +508,7 @@ struct OnboardingCinematicView: View {
                 Text(finalTypedText)
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.gold)
-                    .tracking(5)
+                    .tracking(0.5)
                     .shadow(
                         color: DarkFantasyTheme.gold.opacity(finalDone ? 0.4 : 0.15),
                         radius: finalDone ? 30 : 12
@@ -535,15 +538,11 @@ struct OnboardingCinematicView: View {
                     SFXManager.shared.play(.uiConfirm)
                     enterGame()
                 } label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        if isEntering {
-                            HexPulseLoader.onGold()
-                        }
-                        Text(isEntering ? "ENTERING..." : "ENTER HEXBOUND")
-                    }
-                    .frame(maxWidth: .infinity)
+                    Text(isEntering ? "ENTERING..." : "ENTER HEXBOUND")
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
+                .buttonLoading(isEntering)
                 .disabled(isEntering)
                 .transition(.opacity.combined(with: .offset(y: 20)))
             } else {
@@ -555,7 +554,7 @@ struct OnboardingCinematicView: View {
                         SFXManager.shared.play(.uiTap)
                         enterGame()
                     } label: {
-                        Text("SKIP")
+                        Text("Skip")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.secondary)
@@ -566,7 +565,7 @@ struct OnboardingCinematicView: View {
                         SFXManager.shared.play(.uiTap)
                         handleContinue()
                     } label: {
-                        Text("CONTINUE")
+                        Text("Continue")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.primary)
@@ -606,6 +605,13 @@ struct OnboardingCinematicView: View {
     }
 
     private func handleContinue() {
+        // A line still typing: the first tap finishes it, the next one moves
+        // on. Jumping to the next panel cut the line mid-word
+        // ("Even the rats have a r") — QA 2026-12-20, B5.
+        if !captionDone, activeCaption >= 0 {
+            skipTypewriter()
+            return
+        }
         if allRevealed && captionDone && !isLastPage {
             goToPage(direction: 1)
         } else if allRevealed && captionDone && isLastPage && !showFinal {
@@ -823,6 +829,7 @@ struct OnboardingCinematicView: View {
     private func enterGame() {
         guard !isEntering else { return }
         isEntering = true
+        PerfTrace.shared.begin(.forgeToHub)
         revealTask?.cancel()
         typewriterTask?.cancel()
         finalTask?.cancel()
@@ -830,9 +837,30 @@ struct OnboardingCinematicView: View {
 
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(400))
-            let initService = GameInitService(appState: appState, cache: cache)
-            await initService.loadGameData()
+            // The hub opens at once and fills in as the data arrives, the way
+            // the gate does it (`selectAndEnter`). Waiting for the server here
+            // held a new player on a dead button for seconds on a cold start.
+            reloadHubIfFailed()
             appState.currentScreen = .game
+        }
+    }
+
+    /// Starts once; the task outlives this screen, so leaving early loses nothing.
+    private func preloadHub() {
+        HubArt.prewarmCity(level: appState.currentCharacter?.level ?? 1)
+        guard hubDataTask == nil else { return }
+        hubDataTask = Task { [appState, cache] in
+            await GameInitService(appState: appState, cache: cache).loadGameData()
+        }
+    }
+
+    /// The network can drop while the pages are read. Without a second try the
+    /// session would run on the bundled config until the next full load.
+    private func reloadHubIfFailed() {
+        Task { [appState, cache, hubDataTask] in
+            await hubDataTask?.value
+            guard !cache.isInitLoaded else { return }
+            await GameInitService(appState: appState, cache: cache).loadGameData()
         }
     }
 }

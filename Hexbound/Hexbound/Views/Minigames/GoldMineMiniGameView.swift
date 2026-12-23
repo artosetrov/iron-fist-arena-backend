@@ -182,43 +182,33 @@ struct CapMeterView: View {
     private var isFull: Bool { filled >= total && total > 0 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-            HStack {
-                Text("BONUS GOLD CAP")
-                    .font(DarkFantasyTheme.badge)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .tracking(1.2)
-                Spacer()
-                Text("\(filled)/\(total)")
-                    .font(DarkFantasyTheme.badge)
-                    .foregroundStyle(isFull ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
-                    .contentTransition(.numericText())
-                    .animation(MotionConstants.smooth, value: filled)
-            }
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(DarkFantasyTheme.bgTertiary)
-                    .frame(height: LayoutConstants.mineCapBarHeight)
-                GeometryReader { proxy in
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .fill(DarkFantasyTheme.goldGradient)
-                        .frame(width: proxy.size.width * CGFloat(fraction), height: 8)
-                        .animation(MotionConstants.smooth, value: fraction)
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Image("icon-mine-bonus")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 30, height: 30)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                HStack {
+                    Text("Bonus Gold")
+                        .font(DarkFantasyTheme.badge)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .tracking(1.2)
+                    Spacer()
+                    Text(isFull ? "FULL" : "\(filled)/\(total)")
+                        .font(DarkFantasyTheme.badge)
+                        .foregroundStyle(isFull ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
+                        .contentTransition(.numericText())
+                        .animation(MotionConstants.smooth, value: filled)
                 }
-                .frame(height: LayoutConstants.mineCapBarHeight)
+                // The kit's forged bar: the gold pours in as coins are caught.
+                ForgedProgressBar(fraction: fraction, height: 18)
+                    .animation(MotionConstants.smooth, value: fraction)
             }
-            .frame(height: LayoutConstants.mineCapBarHeight)
         }
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.bgSecondary.opacity(0.75))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.gold.opacity(isFull ? 0.5 : 0.2), lineWidth: 1)
-        )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Bonus gold \(filled) of \(total)")
     }
 }
 
@@ -292,6 +282,9 @@ struct GoldMineMiniGameView: View {
 
     // MARK: Fading drops at game end
     @State private var endFadeOpacity: Double = 1.0
+    /// The coin by the catch counter hops as a caught coin lands on it.
+    @State private var counterHop = false
+    @State private var shownTotal = 0
 
     private let totalSec: Double = 60
     private let maxSpawns: Int = 160
@@ -365,18 +358,18 @@ struct GoldMineMiniGameView: View {
             guard !gameEnded else { return }
             tick(now: now)
         }
-        .confirmationDialog(
-            "Skip the bonus round?",
+        .forgedDialog(
+            "Skip the Bonus Round?",
             isPresented: $showSkipConfirm,
-            titleVisibility: .visible
-        ) {
-            Button("Skip", role: .destructive) {
-                Task { await submit(skipped: true) }
-            }
-            Button("Keep playing", role: .cancel) {}
-        } message: {
-            Text("The bonus run is optional — your cart's gold stays safe. You only give up the bonus.")
-        }
+            medal: .flag,
+            message: "The bonus run is optional — your cart's gold stays safe. You only give up the bonus.",
+            actions: [
+                ForgedDialogAction(title: "Skip", role: .destructive) {
+                    Task { await submit(skipped: true) }
+                },
+                .cancel("Keep Playing"),
+            ]
+        )
     }
 
     // MARK: - Subviews
@@ -394,8 +387,8 @@ struct GoldMineMiniGameView: View {
                 // playfield reads as a mood-lit cavern rather than a lit scene.
                 LinearGradient(
                     colors: [
+                        DarkFantasyTheme.bgPrimary.opacity(0.6),
                         DarkFantasyTheme.bgPrimary.opacity(0.85),
-                        DarkFantasyTheme.bgPrimary.opacity(0.95),
                     ],
                     startPoint: .top,
                     endPoint: .bottom
@@ -404,64 +397,66 @@ struct GoldMineMiniGameView: View {
         }
     }
 
+    /// One forged panel (the kit's «Плита»): the hourglass and the time on the
+    /// left, the coin and the catch on the right (coins fly to it), the bonus
+    /// bar under them.
     private var topHud: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            HStack {
-                // Time remaining
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("TIME")
-                        .font(DarkFantasyTheme.badge)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .tracking(1.2)
-                    Text("\(Int(max(0, remainingSec).rounded(.up)))s")
-                        .font(DarkFantasyTheme.section)
-                        .foregroundStyle(timerColor)
-                        .contentTransition(.numericText())
-                        .animation(MotionConstants.smooth, value: Int(remainingSec))
-                        // Timer urgency: pulse opacity in last 10s
-                        .opacity(remainingSec < 10 ? (Int(remainingSec) % 2 == 0 ? 0.7 : 1.0) : 1.0)
-                        .animation(MotionConstants.snappy, value: Int(remainingSec))
-                }
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Image("icon-hourglass")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 34, height: 34)
+                    .rotationEffect(.degrees(remainingSec < 10 ? (Int(remainingSec) % 2 == 0 ? -8 : 8) : 0))
+                    .animation(MotionConstants.snappy, value: Int(remainingSec))
+                    .accessibilityHidden(true)
+                Text("\(Int(max(0, remainingSec).rounded(.up)))s")
+                    .font(DarkFantasyTheme.numeralLarge)
+                    .foregroundStyle(timerColor)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(MotionConstants.smooth, value: Int(remainingSec))
+                    .accessibilityLabel("\(Int(max(0, remainingSec).rounded(.up))) seconds left")
                 Spacer()
                 // Caught counter — anchor for coin-fly target
-                VStack(alignment: .trailing, spacing: LayoutConstants.space2XS) {
-                    Text("CAUGHT")
-                        .font(DarkFantasyTheme.badge)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .tracking(1.2)
-                    Text("\(caughtCount)/\(spawnedCount)")
-                        .font(DarkFantasyTheme.section)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Image("icon-gold")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 34, height: 34)
+                        .scaleEffect(counterHop ? 1.18 : 1)
+                        .animation(MotionConstants.snappy, value: counterHop)
+                        .background(
+                            GeometryReader { proxy in
+                                Color.clear.preference(
+                                    key: GoldCounterAnchorKey.self,
+                                    value: proxy.frame(in: .global).center
+                                )
+                            }
+                        )
+                        .accessibilityHidden(true)
+                    Text("\(caughtCount)")
+                        .font(DarkFantasyTheme.numeralLarge)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .monospacedDigit()
                         .contentTransition(.numericText())
                         .animation(MotionConstants.smooth, value: caughtCount)
+                    Text("/\(spawnedCount)")
+                        .font(DarkFantasyTheme.uiLabel)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .monospacedDigit()
                 }
-                .background(
-                    GeometryReader { proxy in
-                        Color.clear.preference(
-                            key: GoldCounterAnchorKey.self,
-                            value: proxy.frame(in: .global).center
-                        )
-                    }
-                )
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Caught \(caughtCount) of \(spawnedCount)")
             }
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .fill(DarkFantasyTheme.bgSecondary.opacity(0.75))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .stroke(
-                        remainingSec < 10
-                            ? DarkFantasyTheme.danger.opacity(0.5)
-                            : DarkFantasyTheme.gold.opacity(0.25),
-                        lineWidth: 1
-                    )
-            )
-
+            ForgedDivider(showsBoss: false, railHeight: 6)
             CapMeterView(filled: min(caughtGold, session.capGold), total: session.capGold)
         }
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .padding(.vertical, LayoutConstants.spaceMD)
+        .forgedPanel(glow: remainingSec < 10 ? DarkFantasyTheme.danger.opacity(0.45) : .clear)
         .onPreferenceChange(GoldCounterAnchorKey.self) { point in
             if let point { goldCounterPosition = point }
         }
@@ -491,12 +486,33 @@ struct GoldMineMiniGameView: View {
         let progress = drop.progress(at: now)
         let y = -40 + progress * (size.height + 80)
         let x = drop.xFraction * size.width
-        Group {
-            switch drop.kind {
-            case .gold(let value):
-                goldDropView(value: value)
-            case .gem:
-                gemDropView
+        // Each drop tumbles as it falls (its own speed and way, from its id)
+        // and leaves a fading trail of itself behind.
+        let seed = Double(abs(drop.id.hashValue % 1000)) / 1000
+        let spin = (seed < 0.5 ? -1.0 : 1.0) * (220 + 260 * seed) * Double(progress)
+        let wobble = sin(Double(progress) * 9 + seed * 6) * 10
+        ZStack {
+            ForEach(1..<4, id: \.self) { k in
+                dropArt(drop)
+                    .opacity(0.22 / Double(k))
+                    .scaleEffect(1 - 0.08 * CGFloat(k))
+                    .offset(y: -CGFloat(k) * 13)
+                    .rotationEffect(.degrees(spin - Double(k) * 18))
+                    .blur(radius: CGFloat(k))
+            }
+            dropArt(drop)
+                .rotation3DEffect(.degrees(wobble * 3), axis: (x: 0, y: 1, z: 0))
+                .rotationEffect(.degrees(spin * 0.35))
+            // A glint runs over the rare ones.
+            if drop.isRare {
+                Image("fx-sparks")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 70, height: 70)
+                    .rotationEffect(.degrees(spin * 1.4))
+                    .opacity(0.55 + 0.35 * sin(Double(progress) * 30))
+                    .blendMode(.plusLighter)
+                    .allowsHitTesting(false)
             }
         }
         .frame(width: 72, height: 72)
@@ -507,6 +523,14 @@ struct GoldMineMiniGameView: View {
         // Grace zone: allow tapping slightly past the bottom (progress 1.05)
         .allowsHitTesting(progress < 1.05)
         .position(x: x, y: y)
+    }
+
+    @ViewBuilder
+    private func dropArt(_ drop: FallingDrop) -> some View {
+        switch drop.kind {
+        case .gold(let value): goldDropView(value: value)
+        case .gem: gemDropView
+        }
     }
 
     private func goldDropView(value: Int) -> some View {
@@ -551,10 +575,10 @@ struct GoldMineMiniGameView: View {
         VStack(spacing: LayoutConstants.spaceMD) {
             ProgressView()
                 .tint(DarkFantasyTheme.gold)
-            Text("COUNTING LOOT...")
+            Text("Counting Loot...")
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.gold)
-                .tracking(2)
+                .tracking(0.5)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DarkFantasyTheme.bgPrimary.opacity(0.8).ignoresSafeArea())
@@ -567,83 +591,119 @@ struct GoldMineMiniGameView: View {
         return Int((Double(caughtCount) / Double(spawnedCount) * 100).rounded())
     }
 
+    private var totalGold: Int { session.passiveGoldAmount + awardedGold }
+
+    /// The chest bursts open, coins fountain out of it, the haul is counted
+    /// row by row on forged tiles and the total rolls up on the gold plate.
     private var resultsOverlay: some View {
-        VStack(spacing: LayoutConstants.spaceLG) {
-            Spacer()
+        VStack(spacing: LayoutConstants.spaceMD) {
+            Spacer(minLength: 0)
 
-            // Phase 1: Kicker
-            if resultsPhase >= 1 {
-                Text("SESSION COMPLETE")
-                    .font(DarkFantasyTheme.badge)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .tracking(3)
-                    .transition(.opacity)
+            // Phase 1–2: the chest and its fountain, the ribbon over it
+            ZStack {
+                if resultsPhase >= 1 {
+                    Image("fx-ring")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 260, height: 260)
+                        .blendMode(.plusLighter)
+                        .opacity(0.55)
+                        .rotationEffect(.degrees(resultsPhase >= 2 ? 40 : 0))
+                        .animation(.easeOut(duration: 1.6), value: resultsPhase)
+                        .accessibilityHidden(true)
+                    LootFountainView(burst: resultsPhase >= 2)
+                        .frame(width: 320, height: 240)
+                        .accessibilityHidden(true)
+                    Image("mine-chest-open")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 150, height: 150)
+                        .scaleEffect(resultsPhase >= 2 ? 1 : 0.6)
+                        .offset(y: resultsPhase >= 2 ? 0 : 30)
+                        .animation(MotionConstants.springBouncy, value: resultsPhase)
+                        .accessibilityHidden(true)
+                        .transition(.opacity)
+                }
             }
+            .frame(height: 200)
 
-            // Phase 2: Title
             if resultsPhase >= 2 {
-                Text("LOOT!")
-                    .font(DarkFantasyTheme.cinematicTitle)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .shadow(color: DarkFantasyTheme.gold.opacity(0.5), radius: 20)
-                    .transition(.opacity)
+                HeroNameRibbon(text: "Loot!", width: 240)
+                    .transition(.opacity.combined(with: .offset(y: -12)))
+                    .accessibilityAddTraits(.isHeader)
             }
 
-            // Phase 3: Accuracy
+            // Phase 3: accuracy on a small plate
             if resultsPhase >= 3 {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Text("Accuracy:")
-                        .font(DarkFantasyTheme.uiLabel)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Text("Accuracy")
+                        .font(DarkFantasyTheme.badge)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .tracking(1.2)
                     Text("\(accuracy)%")
-                        .font(DarkFantasyTheme.uiLabel.bold())
+                        .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
-                    Text("•")
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
                     Text("\(caughtCount)/\(spawnedCount)")
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    if combo >= 3 {
+                        Text("· COMBO x\(combo)")
+                            .font(DarkFantasyTheme.badge)
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                    }
                 }
+                .padding(.horizontal, LayoutConstants.spaceLG)
+                .padding(.vertical, LayoutConstants.spaceSM)
+                .forgedPanel(small: true)
                 .transition(.opacity)
             }
 
-            // Phase 4: Result rows
+            // Phase 4: the haul, row by row
             if resultsPhase >= 4 {
-                VStack(spacing: 0) {
-                    resultRow(
-                        icon: "shop-gold-tier1",
-                        label: "Passive income",
-                        value: "+\(session.passiveGoldAmount)",
-                        color: DarkFantasyTheme.textSecondary
-                    )
-                    Divider().background(DarkFantasyTheme.borderSubtle)
-
-                    resultRow(
-                        icon: "shop-gold-tier2",
-                        label: "Bonus gold",
-                        value: "+\(awardedGold)\(awardedGold >= session.capGold ? " (cap)" : "")",
-                        color: DarkFantasyTheme.goldBright
-                    )
-                    Divider().background(DarkFantasyTheme.borderSubtle)
-
-                    resultRow(
-                        icon: "icon-gems",
-                        label: "Bonus gems",
-                        value: "+\(awardedGems)",
-                        color: DarkFantasyTheme.cyan
-                    )
-                    Divider().background(DarkFantasyTheme.gold.opacity(0.4))
-
-                    resultRow(
-                        icon: nil,
-                        label: "TOTAL GOLD",
-                        value: "+\(session.passiveGoldAmount + awardedGold)",
-                        color: DarkFantasyTheme.goldBright,
-                        isTotal: true
-                    )
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    resultRow(icon: "shop-gold-tier1", label: "Passive income",
+                              value: "+\(session.passiveGoldAmount)", color: DarkFantasyTheme.textPrimary)
+                    resultRow(icon: "shop-gold-tier2",
+                              label: awardedGold >= session.capGold ? "Bonus gold · cap" : "Bonus gold",
+                              value: "+\(awardedGold)", color: DarkFantasyTheme.goldBright)
+                    if awardedGems > 0 {
+                        resultRow(icon: "icon-gems", label: "Bonus gems",
+                                  value: "+\(awardedGems)", color: DarkFantasyTheme.cyan)
+                    }
                 }
-                .padding(.horizontal, LayoutConstants.spaceMD)
-                .transition(.opacity)
+                .padding(.horizontal, LayoutConstants.spaceSM)
+                .transition(.opacity.combined(with: .offset(y: 16)))
+            }
+
+            // Phase 5: the total rolls up on the gold plate
+            if resultsPhase >= 5 {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Image("icon-gold")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 40, height: 40)
+                        .accessibilityHidden(true)
+                    Text("Total")
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(DarkFantasyTheme.textOnGold)
+                        .tracking(0.5)
+                    Spacer()
+                    Text("+\(shownTotal)")
+                        .font(DarkFantasyTheme.numeralHuge)
+                        .foregroundStyle(DarkFantasyTheme.textOnGold)
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                }
+                .padding(.horizontal, LayoutConstants.spaceXL)
+                .frame(height: 64)
+                .background(ForgedPlate(family: .gold, state: .normal))
+                .padding(.horizontal, LayoutConstants.spaceSM)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Total gold \(totalGold)")
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                .onAppear { rollTotal() }
             }
 
             // Submit failed — say so instead of showing rewards that were
@@ -662,19 +722,6 @@ struct GoldMineMiniGameView: View {
                 .transition(.opacity)
             }
 
-            // Phase 5: Combo bonus display
-            if resultsPhase >= 5 && combo >= 3 {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Best combo:")
-                        .font(DarkFantasyTheme.uiLabel)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    Text("x\(combo)")
-                        .font(DarkFantasyTheme.cardTitle)
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                }
-                .transition(.opacity)
-            }
-
             // Phase 6: Collect button
             if resultsPhase >= 6 {
                 Button {
@@ -683,7 +730,7 @@ struct GoldMineMiniGameView: View {
                     }
                     dismiss()
                 } label: {
-                    Text("COLLECT")
+                    Text("Collect")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
@@ -691,15 +738,30 @@ struct GoldMineMiniGameView: View {
                 .transition(.opacity)
             }
 
-            Spacer()
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
         .background(
-            DarkFantasyTheme.bgPrimary.opacity(0.92)
+            DarkFantasyTheme.bgAbyss.opacity(0.82)
                 .ignoresSafeArea()
         )
         .onAppear {
             startResultsEntrance()
+        }
+    }
+
+    /// The total counts up from 0 in ~0.9 s, a coin chink per step.
+    private func rollTotal() {
+        let target = totalGold
+        let steps = 14
+        for k in 1...steps {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06 * Double(k)) {
+                withAnimation(.easeOut(duration: 0.08)) {
+                    shownTotal = Int((Double(target) * Double(k) / Double(steps)).rounded())
+                }
+                if k % 4 == 0 { HapticManager.light() }
+                if k == steps { SFXManager.shared.play(.coinsJingle) }
+            }
         }
     }
 
@@ -708,30 +770,30 @@ struct GoldMineMiniGameView: View {
         icon: String?,
         label: String,
         value: String,
-        color: Color,
-        isTotal: Bool = false
+        color: Color
     ) -> some View {
-        HStack {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                if let icon {
-                    Image(icon)
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(width: LayoutConstants.mineResultIconSize, height: LayoutConstants.mineResultIconSize)
-                }
-                Text(label)
-                    .font(isTotal ? DarkFantasyTheme.uiLabel.bold() : DarkFantasyTheme.uiLabel)
-                    .foregroundStyle(isTotal ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textSecondary)
-                    .textCase(isTotal ? .uppercase : .none)
-                    .tracking(isTotal ? 1 : 0)
+        HStack(spacing: LayoutConstants.spaceSM) {
+            if let icon {
+                Image(icon)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 36, height: 36)
+                    .accessibilityHidden(true)
             }
+            Text(label)
+                .font(DarkFantasyTheme.uiLabel)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
             Spacer()
             Text(value)
-                .font(isTotal ? DarkFantasyTheme.title : DarkFantasyTheme.cardTitle)
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(color)
+                .monospacedDigit()
         }
+        .padding(.horizontal, LayoutConstants.spaceLG)
         .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedPanel(small: true)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Results entrance animation
@@ -740,7 +802,7 @@ struct GoldMineMiniGameView: View {
         SFXManager.shared.play(.uiRewardClaim)
         HapticManager.success()
 
-        let delays: [Double] = [0.2, 0.5, 0.8, 1.1, 1.4, 1.8]
+        let delays: [Double] = [0.1, 0.35, 0.8, 1.1, 1.5, 2.2]
         for (phase, delay) in delays.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 withAnimation(MotionConstants.smooth) {
@@ -828,6 +890,12 @@ struct GoldMineMiniGameView: View {
             spawnedAt: Date()
         ))
 
+        // The flying coin lands on the counter ~0.45 s later: the coin hops.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            counterHop = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { counterHop = false }
+        }
+
         // SFX + haptics (tiered by rarity)
         if drop.isRare {
             SFXManager.shared.play(.magicShimmer)
@@ -900,4 +968,52 @@ private struct GoldCounterAnchorKey: PreferenceKey {
 
 private extension CGRect {
     var center: CGPoint { CGPoint(x: midX, y: midY) }
+}
+
+// MARK: - Loot fountain
+
+/// Coins and a few gems leap out of the opened chest and fall back past it —
+/// a one-shot burst drawn on a timeline (no state per coin).
+private struct LootFountainView: View {
+    let burst: Bool
+    @State private var startedAt: Date?
+
+    private struct Coin { let vx: Double; let vy: Double; let spin: Double; let size: Double; let delay: Double; let gem: Bool }
+    private static let coins: [Coin] = (0..<26).map { i in
+        let r = Double((i * 7919) % 1000) / 1000
+        let q = Double((i * 104729) % 1000) / 1000
+        return Coin(vx: (r - 0.5) * 300, vy: -(260 + 200 * q), spin: (q - 0.5) * 900,
+                    size: 20 + 16 * r, delay: Double(i % 9) * 0.045, gem: i % 9 == 4)
+    }
+
+    var body: some View {
+        TimelineView(.animation(paused: startedAt == nil)) { context in
+            Canvas { gc, size in
+                guard let startedAt else { return }
+                let t = context.date.timeIntervalSince(startedAt)
+                let coin = gc.resolve(Image("relic_old_coin"))
+                let gem = gc.resolve(Image("icon-gems"))
+                for c in Self.coins {
+                    let lt = t - c.delay
+                    guard lt > 0, lt < 1.8 else { continue }
+                    let x = size.width / 2 + c.vx * lt
+                    let y = size.height * 0.62 + c.vy * lt + 0.5 * 620 * lt * lt
+                    var g = gc
+                    g.opacity = max(0, min(1, (1.8 - lt) / 0.5))
+                    g.translateBy(x: x, y: y)
+                    g.rotate(by: .degrees(c.spin * lt))
+                    let rect = CGRect(x: -c.size / 2, y: -c.size / 2, width: c.size, height: c.size)
+                    g.draw(c.gem ? gem : coin, in: rect)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .onChange(of: burst) { _, on in
+            if on, startedAt == nil, !UIAccessibility.isReduceMotionEnabled {
+                startedAt = Date()
+                SFXManager.shared.play(.coinsJingle)
+                HapticManager.coinCascade(count: 6)
+            }
+        }
+    }
 }

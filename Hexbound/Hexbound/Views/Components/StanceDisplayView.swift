@@ -118,7 +118,7 @@ struct StanceDisplayView: View {
                 Image(StanceSelectorViewModel.zoneAsset(for: zone))
                     .resizable().scaledToFit().frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
 
-                Text(zone.uppercased())
+                Text(zone)
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(zoneCol)
             }

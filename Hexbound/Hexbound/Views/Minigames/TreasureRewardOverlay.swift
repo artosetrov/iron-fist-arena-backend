@@ -73,7 +73,7 @@ struct TreasureRewardOverlay: View {
                     artRatio: artRatio,
                     header: {
                         // The burst rises from the foot of the chest.
-                        RewardCardTitle(title: "TREASURE!")
+                        RewardCardTitle(title: "Treasure!")
                             .rewardBurst(isActive: $showBurst, style: .gold)
                     },
                     content: { rewards },
@@ -127,7 +127,7 @@ struct TreasureRewardOverlay: View {
     // Continue button — appears after animation or tap-to-skip
     private var continueButton: some View {
         Button { onDismiss() } label: {
-            Text("CONTINUE")
+            Text("Continue")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.primary)

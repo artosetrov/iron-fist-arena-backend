@@ -30,236 +30,332 @@ struct HeroForgeOverlayView: View {
     }
 }
 
-// MARK: - Forge Ceremony (forging → reveal)
+// MARK: - Forge Ceremony (the Deck of Fate → the hero)
 
-/// Full-screen ceremony after FORGE HERO: the portrait heats up on the anvil
-/// while the server creates the hero, then the reveal shows the hero's real
-/// starting stats and Grothmund's greeting.
+/// Full-screen ceremony after FORGE HERO: the Fate Dragon deals the cards while
+/// the server creates the hero (`FateDeckScene`), then the hero's card rests in
+/// the player's hand with his real starting stats and Grothmund's greeting.
+/// A tap skips to the card. Reduce Motion goes straight to it.
 struct ForgeCeremonyView: View {
     @Bindable var vm: OnboardingViewModel
     let onEnterCity: () -> Void
 
+    @Environment(GameDataCache.self) private var cache
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    /// The story's zero. Moves when the story waits for the server or is skipped.
+    @State private var start = Date.now
+    @State private var born = Date.now
+    @State private var slot: CGRect = .zero
+    @State private var finaleShown = false
+    @State private var scoreStarted = false
+    @State private var film: FateDragonFilm?
+    /// The choir has sounded: it must not start over when the clock moves.
+    @State private var heroBorn = false
+    /// The server has answered and the clock knows it.
+    @State private var arrived = false
+    @State private var tilt: CGSize = .zero
+
+    private var hero: Character? { vm.createdCharacter }
+
+    private var accent: Color {
+        DarkFantasyTheme.classColor(for: hero?.characterClass ?? vm.selectedClass ?? .warrior)
+    }
+
+    private var card: FateCard? {
+        hero.map {
+            FateCard(tier: HeroCardTier(level: $0.level), characterClass: $0.characterClass, name: $0.characterName,
+                     level: $0.level, skinKey: $0.avatar ?? vm.selectedSkinKey, seed: $0.id)
+        }
+    }
+
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgAbyss.opacity(0.6).ignoresSafeArea()
+            DarkFantasyTheme.bgAbyss.opacity(0.78).ignoresSafeArea()
 
-            if vm.phase == .revealed, let hero = vm.createdCharacter {
-                ForgeRevealView(vm: vm, hero: hero, onEnterCity: onEnterCity)
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
-            } else {
-                ForgingView(vm: vm)
-                    .transition(.opacity)
-            }
-        }
-    }
-}
-
-private struct ForgingView: View {
-    @Bindable var vm: OnboardingViewModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var spin = false
-    @State private var heated = false
-    @State private var hammer: Task<Void, Never>?
-
-    private let ring: CGFloat = 260
-    private let portrait: CGFloat = 220
-
-    var body: some View {
-        VStack(spacing: LayoutConstants.spaceLG) {
-            Spacer()
-
-            ZStack {
-                Circle()
-                    .stroke(
-                        DarkFantasyTheme.goldBright.opacity(0.8),
-                        style: StrokeStyle(lineWidth: 3, dash: [40, 30])
+            GeometryReader { geo in
+                TimelineView(.animation(paused: reduceMotion && finaleShown)) { timeline in
+                    FateDeckScene(
+                        t: storyTime(at: timeline.date),
+                        idle: reduceMotion ? 0 : timeline.date.timeIntervalSince(born),
+                        size: geo.size,
+                        hero: card,
+                        accent: accent,
+                        slot: slot,
+                        tilt: tilt,
+                        film: film
                     )
-                    .frame(width: ring, height: ring)
-                    .rotationEffect(.degrees(spin ? 360 : 0))
-                    .animation(reduceMotion ? nil : .linear(duration: 1.6).repeatForever(autoreverses: false), value: spin)
-
-                ForgePortrait(skin: vm.selectedSkin, accent: DarkFantasyTheme.goldBright, size: portrait)
-                    .brightness(heated ? 0 : -0.9)
-                    .saturation(heated ? 1 : 3)
-                    .colorMultiply(heated ? .white : DarkFantasyTheme.goldBright)
-                    .animation(.easeOut(duration: 2.4), value: heated)
-
-                if !reduceMotion {
-                    ForgeSparks()
-                        .frame(width: ring, height: ring + 80)
                 }
             }
+            .ignoresSafeArea()
 
-            VStack(spacing: LayoutConstants.spaceSM) {
-                Text("FORGING")
-                    .font(DarkFantasyTheme.title)
-                    .tracking(8)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                Text("The anvil rings for \(vm.displayName)…")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-            }
-
-            Spacer()
-            Spacer()
+            finale
         }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Forging \(vm.displayName)")
+        .contentShape(Rectangle())
+        .onTapGesture { skip() }
         .onAppear {
-            spin = true
-            heated = true
-            hammer = Task {
-                // Three anvil strikes while the hero takes shape.
-                for _ in 0..<3 {
-                    SFXManager.shared.play(.uiTapHeavy)
-                    try? await Task.sleep(for: .milliseconds(700))
+            // The card resolves his look through the cache; the app itself fills
+            // it only on ENTER.
+            if film == nil, !reduceMotion { film = FateDragonFilm() }
+            if !vm.allSkins.isEmpty { cache.cacheSkins(vm.allSkins) }
+        }
+        .onChange(of: hero != nil) { _, ready in
+            if ready { heroArrived() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // The system stops the film when the app leaves the screen; the
+            // story's clock runs on.
+            if phase == .active { syncFilm() }
+        }
+        .task(id: start) { await tellStory() }
+        .onDisappear {
+            film?.stop()
+            AudioManager.shared.stopSting()
+            AudioManager.shared.restoreBGM(for: .ceremony)
+        }
+    }
+
+    // MARK: Clock
+
+    private func storyTime(at now: Date) -> Double {
+        let t = max(0, now.timeIntervalSince(start))
+        if hero == nil { return reduceMotion ? 0 : min(t, FateDeck.hold) }
+        return reduceMotion ? FateDeck.end : min(t, FateDeck.end)
+    }
+
+    /// The story stood at `hold` while the server worked: it goes on from there.
+    /// Whoever notices him first calls this, the view's update or the story's
+    /// own wait; the second call does nothing.
+    private func heroArrived() {
+        guard hero != nil, !arrived else { return }
+        arrived = true
+        if reduceMotion {
+            start = Date.now.addingTimeInterval(-FateDeck.end)
+        } else if Date.now.timeIntervalSince(start) > FateDeck.hold {
+            start = Date.now.addingTimeInterval(-FateDeck.hold)
+        } else if storyTime(at: .now) > FateDragonFilm.rests {
+            // The dragon was idling; the story itself never stopped.
+            syncFilm()
+        }
+    }
+
+    /// Puts the film where the story is.
+    private func syncFilm() {
+        guard !reduceMotion, let film else { return }
+        let now = storyTime(at: .now)
+        if hero == nil, now >= FateDragonFilm.rests {
+            film.idle()
+        } else if now >= FateDragonFilm.opens, now < FateDragonFilm.closes {
+            film.play(from: now)
+        }
+    }
+
+    private func skip() {
+        guard hero != nil, !reduceMotion, storyTime(at: .now) < FateDeck.skipTo else { return }
+        SFXManager.shared.play(.torchIgnite)
+        start = Date.now.addingTimeInterval(-FateDeck.skipTo)
+    }
+
+    /// The ceremony's own score, one piece cut in two where the server may hold
+    /// the story: `rise` ends in a drone that can wait, `triumph` picks up on
+    /// the next bar and lands its choir on the hero's birth.
+    private enum Score {
+        static let rise = "music-fate-rise.m4a"
+        static let triumph = "music-fate-triumph.m4a"
+        static let triumphAt: Double = 7.13
+        static let bornAt: Double = 9.5
+        static let endsAt: Double = 20
+    }
+
+    /// Sounds and the finale, on the story's clock. Restarts when the clock moves.
+    private func tellStory() async {
+        let clock = start
+        let beats: [(at: Double, play: @MainActor () -> Void)] = [
+            (0.25, { SFXManager.shared.play(.thunderRumble) }),
+            (0.35, { SFXManager.shared.play(.dragonWings) }),
+            // Until now the film waits on its first frame for him to come near.
+            (FateDragonFilm.opens, { film?.play(from: FateDragonFilm.opens) }),
+            (1.1, { SFXManager.shared.play(.dragonRoar) }),
+            (2.27, { SFXManager.shared.play(.thunderRumble) }),
+            (2.28, { SFXManager.shared.play(.rockCrumble); HapticManager.heavy() }),
+            (2.65, { SFXManager.shared.play(.shellShuffle); HapticManager.medium() }),
+            (4.0, { SFXManager.shared.play(.scrollUnfurl) }),
+            // No hero yet: he waits where he stands. Once there is one the clock
+            // jumps to `hold` and the film with it, under a lightning strike.
+            (FateDragonFilm.rests, { if hero == nil { film?.idle() } }),
+            (5.0, { SFXManager.shared.play(.scrollUnfurl) }),
+            (5.7, { SFXManager.shared.play(.torchIgnite) }),
+            (7.03, { SFXManager.shared.play(.thunderRumble) }),
+            (Score.triumphAt, { AudioManager.shared.playSting(Score.triumph) }),
+            (7.15, { SFXManager.shared.play(.dragonBreath); HapticManager.heavy() }),
+            (Score.bornAt, { heroBorn = true; HapticManager.success() }),
+            (10.45, { SFXManager.shared.play(.thunderRumble) }),
+            (10.6, { SFXManager.shared.play(.dragonWings); HapticManager.medium() }),
+            (12.3, { finaleShown = true }),
+            (FateDragonFilm.closes, { film?.stop() }),
+            (Score.endsAt, { AudioManager.shared.restoreBGM(for: .ceremony) }),
+        ]
+        let from = reduceMotion ? (hero == nil ? 0 : 12.2) : Date.now.timeIntervalSince(start)
+        if !scoreStarted, !reduceMotion, from < Score.triumphAt {
+            scoreStarted = true
+            AudioManager.shared.duckBGM(for: .ceremony)
+            AudioManager.shared.playSting(Score.rise, from: from)
+        }
+        // Skipped ahead (or reduced motion): straight to the choir.
+        if hero != nil, from > Score.bornAt, !heroBorn {
+            heroBorn = true
+            AudioManager.shared.duckBGM(for: .ceremony)
+            AudioManager.shared.playSting(Score.triumph, from: Score.bornAt - Score.triumphAt)
+        }
+        if from >= FateDragonFilm.opens { syncFilm() }
+        for beat in beats where beat.at > from + 0.001 {
+            if reduceMotion, beat.at < 12 { continue }
+            // Past `hold` nothing happens until there is a hero.
+            if beat.at > FateDeck.hold, hero == nil {
+                while hero == nil {
+                    try? await Task.sleep(for: .milliseconds(50))
                     if Task.isCancelled { return }
                 }
+                heroArrived()
+            }
+            // A moved clock starts a new telling; this one must not play over it.
+            guard start == clock else { return }
+            let wait = beat.at - Date.now.timeIntervalSince(clock)
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            guard !Task.isCancelled, start == clock else { return }
+            beat.play()
+        }
+    }
+
+    // MARK: Finale
+
+    private var finale: some View {
+        VStack(spacing: LayoutConstants.spaceMS) {
+            DescentInkedTitle(text: "A Hero Is Born", font: DarkFantasyTheme.gateTitle)
+                .padding(.top, LayoutConstants.spaceSM)
+                .modifier(FinaleReveal(shown: finaleShown, delay: 0, rise: -14))
+                .accessibilityAddTraits(.isHeader)
+
+            // The card flies here (`FateDeckScene.slot`); a finger tilts it.
+            GeometryReader { geo in
+                let width = min(FateDeck.cardWidth, geo.size.width * 0.7, geo.size.height / FateCardView.aspect)
+                Color.clear
+                    .frame(width: max(1, width), height: max(1, width * FateCardView.aspect))
+                    .contentShape(Rectangle())
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { slot = $0 }
+                    .gesture(tiltGesture(width: max(1, width)))
+                    .allowsHitTesting(finaleShown)
+                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    .accessibilityElement()
+                    .accessibilityLabel(cardLabel)
+                    .accessibilityHidden(!finaleShown)
+            }
+
+            if let hero {
+                ForgeFinalePanel(vm: vm, hero: hero, shown: finaleShown, onEnterCity: onEnterCity)
+            } else {
+                // Holds the panel's place, so the slot doesn't jump when he arrives.
+                Color.clear.frame(height: 250)
             }
         }
-        .onDisappear { hammer?.cancel() }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.bottom, LayoutConstants.spaceMD)
+        .accessibilityElement(children: .contain)
     }
-}
 
-/// Rising embers around the anvil.
-private struct ForgeSparks: View {
-    var body: some View {
-        TimelineView(.animation) { timeline in
-            Canvas { context, size in
-                let t = timeline.date.timeIntervalSinceReferenceDate
-                for i in 0..<14 {
-                    let seed = Double(i) * 0.731
-                    let period = 1.6 + (seed.truncatingRemainder(dividingBy: 0.9))
-                    let phase = ((t / period) + seed).truncatingRemainder(dividingBy: 1)
-                    let x = size.width * (0.15 + 0.7 * ((seed * 7.3).truncatingRemainder(dividingBy: 1)))
-                        + sin(t * 2 + seed * 10) * 6
-                    let y = size.height * (0.85 - 0.8 * phase)
-                    let alpha = phase < 0.15 ? phase / 0.15 : 1 - phase
-                    let r = 1.5 + 1.5 * (1 - phase)
-                    let rect = CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)
-                    context.opacity = alpha
-                    context.fill(Path(ellipseIn: rect), with: .color(DarkFantasyTheme.goldBright))
+    private var cardLabel: String {
+        guard let hero else { return "Forging \(vm.displayName)" }
+        return "\(hero.characterName), \(hero.origin.displayName) \(hero.characterClass.displayName), level \(hero.level)"
+    }
+
+    private func tiltGesture(width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                let x = (value.location.x / width - 0.5) * 2
+                let y = (value.location.y / (width * FateCardView.aspect) - 0.5) * 2
+                withAnimation(MotionConstants.snappy) {
+                    tilt = CGSize(width: min(max(x, -1), 1), height: min(max(y, -1), 1))
                 }
             }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+            .onEnded { _ in withAnimation(MotionConstants.spring) { tilt = .zero } }
     }
 }
 
-private struct ForgeRevealView: View {
+/// Under the card: who he is, his three best stats on one forged plate,
+/// Grothmund's word, the way in.
+private struct ForgeFinalePanel: View {
     @Bindable var vm: OnboardingViewModel
     let hero: Character
+    let shown: Bool
     let onEnterCity: () -> Void
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var slammed = false
 
     private var accent: Color { DarkFantasyTheme.classColor(for: hero.characterClass) }
 
     var body: some View {
-        VStack(spacing: LayoutConstants.spaceMD) {
-            Text("A HERO IS FORGED")
-                .font(DarkFantasyTheme.uiLabel.weight(.semibold))
-                .tracking(6)
-                .foregroundStyle(DarkFantasyTheme.gold)
-                .padding(.top, LayoutConstants.spaceXL)
-
-            ZStack(alignment: .bottom) {
-                HexFrame()
-                    .fill(DarkFantasyTheme.bgSecondary)
-                    .overlay(HexFrame().stroke(DarkFantasyTheme.goldBright, lineWidth: 3))
-                    .overlay(HexFrame().inset(by: 14).stroke(DarkFantasyTheme.goldDim.opacity(0.7), lineWidth: 1.5))
-                    .frame(width: 250, height: 286)
-                    .shadow(color: accent.opacity(0.5), radius: 30)
-
-                ForgePortrait(skin: vm.selectedSkin, accent: accent, size: 196)
-                    .padding(.bottom, 45)
-
-                Text("LV \(hero.level)")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .foregroundStyle(DarkFantasyTheme.textOnGold)
-                    .padding(.horizontal, LayoutConstants.spaceMS)
-                    .padding(.vertical, LayoutConstants.spaceXS)
-                    .background(Capsule().fill(DarkFantasyTheme.gold))
-                    .offset(y: 6)
-            }
-
-            VStack(spacing: LayoutConstants.spaceXS) {
-                Text(hero.characterName.uppercased())
-                    .font(DarkFantasyTheme.cinematicTitle)
-                    .tracking(slammed ? 5 : 22)
-                    .opacity(slammed ? 1 : 0)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .shadow(color: accent.opacity(0.75), radius: 14)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(hero.origin.iconAsset)
-                        .resizable().scaledToFit()
-                        .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                    Text("\(hero.origin.displayName) \(hero.characterClass.displayName)".uppercased())
-                        .font(DarkFantasyTheme.buttonLabelCompact)
-                        .tracking(2)
-                        .foregroundStyle(accent)
-                    Image(hero.characterClass.iconAsset)
-                        .resizable().scaledToFit()
-                        .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                }
-            }
-
+        VStack(spacing: LayoutConstants.spaceMS) {
             HStack(spacing: LayoutConstants.spaceSM) {
+                Image(hero.origin.iconAsset)
+                    .resizable().scaledToFit()
+                    .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+                    .accessibilityHidden(true)
+                Text("\(hero.origin.displayName) \(hero.characterClass.displayName)")
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(accent)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                Image(hero.characterClass.iconAsset)
+                    .resizable().scaledToFit()
+                    .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+                    .accessibilityHidden(true)
+            }
+            .modifier(FinaleReveal(shown: shown, delay: 0.1, rise: 10))
+
+            HStack(spacing: 0) {
                 ForEach(Array(topStats.enumerated()), id: \.element.key) { index, stat in
-                    VStack(spacing: LayoutConstants.space2XS) {
+                    VStack(spacing: 0) {
                         Text("\(stat.value)")
-                            .font(DarkFantasyTheme.section)
+                            .font(DarkFantasyTheme.numeralLarge)
                             .foregroundStyle(index == 0 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
+                            .monospacedDigit()
                         Text(ForgeStat.name(stat.key))
-                            .font(DarkFantasyTheme.caption)
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
+                            .font(DarkFantasyTheme.buttonLabelCompact)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, LayoutConstants.spaceSM)
-                    .background(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                            .fill(DarkFantasyTheme.bgSecondary.opacity(0.9))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                            .stroke(index == 0 ? DarkFantasyTheme.gold.opacity(0.6) : DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                    )
                     .accessibilityElement(children: .combine)
                 }
             }
+            .padding(.horizontal, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceSM)
+            .forgedWell(tint: accent)
+            .modifier(FinaleReveal(shown: shown, delay: 0.2, rise: 12))
 
-            Spacer(minLength: LayoutConstants.spaceSM)
-
-            VStack(spacing: LayoutConstants.spaceXS) {
+            VStack(spacing: LayoutConstants.space2XS) {
                 Text("“\(greeting)”")
                     .font(DarkFantasyTheme.body)
                     .italic()
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .multilineTextAlignment(.center)
-                Text("— Grothmund")
-                    .font(DarkFantasyTheme.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Grothmund")
+                    .font(DarkFantasyTheme.buttonLabelCompact)
                     .foregroundStyle(DarkFantasyTheme.gold)
             }
+            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
             .accessibilityElement(children: .combine)
+            .modifier(FinaleReveal(shown: shown, delay: 0.35, rise: 12))
 
             Button(action: onEnterCity) {
-                Text("ENTER HEXBOUND")
+                Text("Enter Hexbound")
             }
             .buttonStyle(.primary)
-            .padding(.bottom, LayoutConstants.spaceMD)
+            .modifier(FinaleReveal(shown: shown, delay: 0.5, rise: 16))
         }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .onAppear {
-            withAnimation(reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.8)) {
-                slammed = true
-            }
-            NPCVoice.shared.speak(greeting)
+        .allowsHitTesting(shown)
+        .accessibilityHidden(!shown)
+        .onChange(of: shown, initial: true) { _, now in
+            if now { NPCVoice.shared.speak(greeting) }
         }
         .onDisappear { NPCVoice.shared.stop(greeting) }
     }
@@ -286,27 +382,17 @@ private struct ForgeRevealView: View {
     }
 }
 
-/// Pointy-top hexagon frame for the reveal portrait.
-private struct HexFrame: InsettableShape {
-    var insetAmount: CGFloat = 0
+/// Fades a piece of the finale in and settles it into place.
+private struct FinaleReveal: ViewModifier {
+    let shown: Bool
+    let delay: Double
+    let rise: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    func path(in rect: CGRect) -> Path {
-        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
-        let h = r.height
-        var p = Path()
-        p.move(to: CGPoint(x: r.midX, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.minY + h * 0.24))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.minY + h * 0.76))
-        p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
-        p.addLine(to: CGPoint(x: r.minX, y: r.minY + h * 0.76))
-        p.addLine(to: CGPoint(x: r.minX, y: r.minY + h * 0.24))
-        p.closeSubpath()
-        return p
-    }
-
-    func inset(by amount: CGFloat) -> HexFrame {
-        var copy = self
-        copy.insetAmount += amount
-        return copy
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown || reduceMotion ? 0 : rise)
+            .animation(.easeOut(duration: 0.45).delay(delay), value: shown)
     }
 }

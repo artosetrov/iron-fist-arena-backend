@@ -8,31 +8,50 @@ struct AchievementsDetailView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            ScreenBackdrop(image: "bg-hall-of-champions", scrim: .text)
 
             if let vm {
                 VStack(spacing: 0) {
-                    // Count + unclaimed indicator
-                    HStack {
-                        Text("\(vm.completedCount) / \(vm.totalCount)")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                            .accessibilityLabel("Achievements: \(vm.completedCount) of \(vm.totalCount) completed")
-                        if vm.unclaimedCount > 0 {
-                            Text("(\(vm.unclaimedCount) unclaimed!)")
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.goldBright)
-                                .accessibilityLabel("\(vm.unclaimedCount) unclaimed achievements available")
+                    // How far you are, as a forged bar with the count set in it.
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        ForgedProgressBar(
+                            fraction: vm.totalCount > 0 ? Double(vm.completedCount) / Double(vm.totalCount) : 0,
+                            height: 26
+                        )
+                        .overlay {
+                            Text("\(vm.completedCount) / \(vm.totalCount) Earned")
+                                .font(DarkFantasyTheme.numeral)
+                                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2)
                         }
-                        Spacer()
+                        if vm.unclaimedCount > 0 {
+                            ForgedTag(text: "\(vm.unclaimedCount) to Claim", ink: DarkFantasyTheme.goldBright, height: 28)
+                        }
                     }
                     .padding(.horizontal, LayoutConstants.screenPadding)
                     .padding(.vertical, LayoutConstants.spaceXS)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Achievements: \(vm.completedCount) of \(vm.totalCount) completed, \(vm.unclaimedCount) to claim")
 
                     // Tab switcher with badge overlays (H4 fix)
                     tabSwitcherWithBadges(vm: vm)
                         .padding(.horizontal, LayoutConstants.screenPadding)
                         .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
+
+                    // What this page is and how to earn from it, in one line.
+                    HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
+                        Image("slot-seal-claimed")
+                            .resizable().scaledToFit()
+                            .frame(width: 22, height: 22)
+                            .accessibilityHidden(true)
+                        Text("\(AchievementsViewModel.tabBlurbs[vm.selectedTab]) When a bar is full, tap Claim for the reward.")
+                            .font(DarkFantasyTheme.tale)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, LayoutConstants.screenPadding + LayoutConstants.spaceXS)
+                    .padding(.bottom, LayoutConstants.spaceXS)
+                    .animation(.easeInOut(duration: 0.2), value: vm.selectedTab)
 
                     // Content
                     if vm.isLoading && vm.achievements.isEmpty {
@@ -82,8 +101,9 @@ struct AchievementsDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("ACHIEVEMENTS")
+                Text("Achievements")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -117,13 +137,11 @@ struct AchievementsDetailView: View {
                     let count = vm.unclaimedCountForTab(index)
                     if count > 0 && index != vm.selectedTab {
                         Text("\(count)")
-                            .font(DarkFantasyTheme.body.weight(.semibold))
-                            .foregroundStyle(DarkFantasyTheme.textOnGold)
-                            .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                            .background(
-                                Circle()
-                                    .fill(DarkFantasyTheme.gold)
-                            )
+                            .font(DarkFantasyTheme.badge)
+                            .foregroundStyle(DarkFantasyTheme.badgeStudInk)
+                            .frame(width: 22, height: 22)
+                            .background(Circle().fill(DarkFantasyTheme.danger))
+                            .overlay(Circle().stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5))
                             .position(
                                 x: tabWidth * CGFloat(index) + tabWidth - 14,
                                 y: 6

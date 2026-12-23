@@ -20,6 +20,9 @@ struct TabSwitcher: View {
         case count
     }
 
+    /// How far the chosen tab's gold plate sits inside the trough.
+    private static let plateInset: CGFloat = 3
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(tabs.indices, id: \.self) { index in
@@ -30,57 +33,32 @@ struct TabSwitcher: View {
                         selectedIndex = index
                     }
                 } label: {
-                    Text(tabs[index])
-                        .font(DarkFantasyTheme.body)
+                    // Pirata One reads in title case; older call sites still pass caps.
+                    Text(tabs[index] == tabs[index] ? tabs[index].capitalized.replacingOccurrences(of: "Pvp", with: "PvP") : tabs[index])
+                        .font(DarkFantasyTheme.buttonLabelCompact)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .foregroundStyle(
-                            selectedIndex == index ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary
+                            selectedIndex == index ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textSecondary
                         )
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, LayoutConstants.spaceSM)
-                        .background(
-                            selectedIndex == index ? DarkFantasyTheme.bgElevated : Color.clear
-                        )
-                        .overlay(alignment: .bottom) {
+                        // The chosen tab is a gold plate lying in the iron trough; it slides to the next one.
+                        .background {
                             if selectedIndex == index {
-                                Rectangle()
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [DarkFantasyTheme.goldDim, DarkFantasyTheme.gold, DarkFantasyTheme.goldDim],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                    )
-                                    .frame(height: LayoutConstants.space2XS)
-                                    .shadow(color: DarkFantasyTheme.goldGlow, radius: 4, y: 0)
+                                ForgedPlate(family: .gold)
+                                    .padding(Self.plateInset)
                                     .matchedGeometryEffect(id: "tabIndicator", in: tabNamespace)
                             }
                         }
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.scalePress)
                 .accessibilityLabel(tabAccessibilityLabel(index))
             }
         }
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.panelRadius))
-        .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.06, bottomShadow: 0.10)
-        .innerBorder(
-            cornerRadius: LayoutConstants.panelRadius - 3,
-            inset: 3,
-            color: DarkFantasyTheme.borderMedium.opacity(0.2)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
-        .cornerBrackets(color: DarkFantasyTheme.borderMedium, length: 10, thickness: 1)
-        .cornerDiamonds(color: DarkFantasyTheme.borderStrong, size: 4)
+        // The trough: the outline plate of the «Плита» kit.
+        .background(ForgedPlate(family: .smoke))
         .compositingGroup()
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
         .overlay(alignment: .top) { badgeOverlay }
@@ -147,7 +125,9 @@ struct TabSwitcher: View {
                             // so the capsule sits over the cell — not between cells.
                             .position(
                                 x: tabWidth * CGFloat(index) + tabWidth - LayoutConstants.spaceMD,
-                                y: -LayoutConstants.space2XS
+                                // Lifted so the stud clears the label: "+122"
+                                // sat on STATUS / TALENTS (QA 2026-12-20, B28).
+                                y: -LayoutConstants.spaceSM
                             )
                             .accessibilityLabel("\(count) \(tabs[index].lowercased()) points available")
                             .accessibilityHidden(badgeStyle == .count)
@@ -158,19 +138,21 @@ struct TabSwitcher: View {
         }
     }
 
+    /// The kit's red stud (`fk-stud`) with the count on it (2026-12-19, the Hero board).
+    /// Two digits and more stretch it sideways a little.
     private func pointsBadge(_ count: Int) -> some View {
         Text(badgeStyle == .points ? "+\(count)" : (count > 99 ? "99+" : "\(count)"))
-            .font(DarkFantasyTheme.body.weight(.semibold))
-            .foregroundStyle(DarkFantasyTheme.textOnGold)
-            .padding(.horizontal, LayoutConstants.spaceXS)
-            .padding(.vertical, LayoutConstants.space2XS)
-            .background(Capsule().fill(DarkFantasyTheme.goldBright))
-            .overlay(
-                Capsule().stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5)
-            )
+            .font(DarkFantasyTheme.badge)
+            .foregroundStyle(DarkFantasyTheme.badgeStudInk)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 0, y: 1)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 5)
+            .frame(minWidth: 24, minHeight: 24)
+            .background(Image(decorative: "fk-stud").resizable())
             .shadow(
-                color: DarkFantasyTheme.goldBright.opacity(badgePulse ? 0.8 : 0.2),
-                radius: badgePulse ? 10 : 4
+                color: DarkFantasyTheme.danger.opacity(badgePulse ? 0.7 : 0.15),
+                radius: badgePulse ? 8 : 3
             )
     }
 }

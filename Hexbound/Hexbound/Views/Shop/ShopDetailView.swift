@@ -33,27 +33,26 @@ struct ShopDetailView: View {
             if let vm {
                 mainContent(vm)
                     .transaction { $0.animation = nil }
+                    .guideAnchor(GuideAnchorID.shopScreen)
             }
 
             merchantOverlay()
         }
-        .confirmationDialog(
-            "CONFIRM PURCHASE",
+        .forgedDialog(
+            "Confirm Purchase",
             isPresented: Binding(
-                get: { vm?.showPurchaseConfirm ?? false },
+                get: { (vm?.showPurchaseConfirm ?? false) && vm?.pendingPurchaseItem != nil },
                 set: { if !$0 { vm?.cancelPendingPurchase() } }
             ),
-            presenting: vm?.pendingPurchaseItem
-        ) { item in
-            Button("Buy for \(item.displayPrice)") {
-                vm?.confirmPendingPurchase()
-            }
-            Button("Cancel", role: .cancel) {
-                vm?.cancelPendingPurchase()
-            }
-        } message: { item in
-            Text("Spend \(item.displayPrice) on \(item.itemName)?")
-        }
+            medal: .key,
+            message: vm?.pendingPurchaseItem.map { "Spend \($0.displayPrice) on \($0.itemName)?" },
+            actions: [
+                ForgedDialogAction(title: vm?.pendingPurchaseItem.map { "Buy for \($0.displayPrice)" } ?? "Buy") {
+                    vm?.confirmPendingPurchase()
+                },
+                .cancel { vm?.cancelPendingPurchase() },
+            ]
+        )
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         // One coach at a time: while "Warrior's Gear" is open the merchant
@@ -65,6 +64,7 @@ struct ShopDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
         }
         .onAppear {
             AmbientManager.shared.setZone(.shop)
@@ -76,7 +76,8 @@ struct ShopDetailView: View {
         .task {
             // Show merchant NPC on first visit (not yet dismissed), and while
             // the gear quest is open — its first tip tells you what to buy.
-            if !merchantDismissed || gearQuestOpen {
+            // Not over the guided tutorial: its own merchant does the talking.
+            if (!merchantDismissed || gearQuestOpen) && !GuideManager.shared.isRunning {
                 showMerchant = true
             }
             if vm == nil {
@@ -120,7 +121,7 @@ struct ShopDetailView: View {
             // Screen title
             ShopkeeperHeader(
                 style: .shop,
-                title: "SHOP",
+                title: "Shop",
                 tagline: "Goblin trading post",
                 keeperName: "Sterling the merchant",
                 keeperImage: NPCSpeaker.merchant.portrait,
@@ -190,7 +191,10 @@ struct ShopDetailView: View {
     @ViewBuilder
     private func currencyBar(_ vm: ShopViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
+            // The screen's wallet: a purchase's coins leave it, and it answers
+            // when the hero can't pay.
             CurrencyDisplay(gold: vm.gold, gems: vm.gems)
+                .wallet()
 
             Spacer()
 
@@ -200,7 +204,7 @@ struct ShopDetailView: View {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Image(systemName: "plus")
                         .font(DarkFantasyTheme.body.bold())
-                    Text("GET MORE")
+                    Text("Get More")
                 }
             }
             .buttonStyle(.getMore)
@@ -287,6 +291,29 @@ struct ShopDetailView: View {
 
     @ViewBuilder
     private func itemGrid(_ vm: ShopViewModel) -> some View {
+        ScrollViewReader { proxy in
+            itemScroll(vm)
+                // The guide points at one tile, and it can be below the fold
+                // (QA 2026-12-22): bring it up before the hand shows.
+                .task(id: guideTarget(vm)) {
+                    guard let id = guideTarget(vm) else { return }
+                    try? await Task.sleep(for: .milliseconds(150))
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        proxy.scrollTo(id, anchor: .center)
+                    }
+                }
+        }
+    }
+
+    /// The tile the guide's shop part is about; nil outside it.
+    private func guideTarget(_ vm: ShopViewModel) -> String? {
+        let step = GuideManager.shared.current
+        guard step?.screen == GuideAnchorID.shopScreen else { return nil }
+        return vm.guideItemId
+    }
+
+    @ViewBuilder
+    private func itemScroll(_ vm: ShopViewModel) -> some View {
         ScrollView {
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: Self.gridColumns),
@@ -371,16 +398,12 @@ struct ShopDetailView: View {
                     isBuying: vm.buyingItemId == item.id
                 )
             ) { vm.selectItem(item) }
+            .betterMark(upgrade == true)
+            .needsLevel(vm.meetsLevel(item) ? nil : item.requiredLevel)
+            .guideAnchor(item.id == vm.guideItemId ? GuideAnchorID.shopPick : nil)
             .accessibilityLabel(Self.tileA11y(item, upgrade: upgrade))
-            .overlay(alignment: .topLeading) {
-                if upgrade == true {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(DarkFantasyTheme.body.weight(.bold))
-                        .foregroundStyle(DarkFantasyTheme.textSuccess, DarkFantasyTheme.bgAbyss)
-                        .padding(LayoutConstants.spaceXS)
-                        .accessibilityHidden(true)
-                }
-            }
+            // where a purchase's coins fly to
+            .flightAnchor(FlightAnchors.shopTile(item.id))
 
             Text(item.itemName)
                 .font(DarkFantasyTheme.caption.weight(.semibold))

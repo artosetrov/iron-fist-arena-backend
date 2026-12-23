@@ -25,9 +25,9 @@ struct DiceSummaryButton: View {
                         .rotationEffect(.degrees(8))
                 }
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("DICE & RUNES")
+                    Text("Dice & Runes")
                         .font(DarkFantasyTheme.cardTitle)
-                        .tracking(1.5)
+                        .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                     Text("Socket runes into your attack and guard dice")
                         .font(DarkFantasyTheme.uiLabel)

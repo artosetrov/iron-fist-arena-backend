@@ -125,6 +125,7 @@ struct ActiveQuestBanner: View {
                     .font(DarkFantasyTheme.body.weight(.bold))
                     .monospacedDigit()
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .fixedSize()
                     .foregroundStyle(DarkFantasyTheme.bgAbyss)
                     .padding(.horizontal, LayoutConstants.spaceXS)
@@ -146,20 +147,26 @@ struct ActiveQuestBanner: View {
     @ViewBuilder
     private func questBanner(_ quest: Quest) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            // Icon
-            AssetPlaceholderView(systemIcon: "scroll.fill")
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+            Image("arena-quest-scroll")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 30, height: 30)
+                .frame(width: 44, height: 44)
+                .background(ForgedIconPlate(kind: quest.canClaim ? .gold : .round))
+                .accessibilityHidden(true)
 
-            // Info
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(quest.title)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
 
                 Text(quest.description)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
             Spacer(minLength: LayoutConstants.spaceXS)
@@ -188,25 +195,19 @@ struct ActiveQuestBanner: View {
                 .frame(width: 120, height: 40)
                 .disabled(claimingId != nil)
             } else {
-                // Progress pill
-                Text("\(quest.progress)/\(quest.target)")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.cyan)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-
-                // Mini progress bar
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .fill(DarkFantasyTheme.bgTertiary)
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .fill(DarkFantasyTheme.cyan)
-                            .frame(width: geo.size.width * quest.progressFraction)
+                // The count sits inside the bar, as on the achievement rows.
+                ForgedProgressBar(fraction: max(0.02, Double(quest.progressFraction)), height: 22)
+                    .frame(width: 92)
+                    .overlay {
+                        Text("\(quest.progress)/\(quest.target)")
+                            .font(DarkFantasyTheme.numeral)
+                            .foregroundStyle(DarkFantasyTheme.textPrimary)
+                            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .padding(.horizontal, LayoutConstants.spaceSM)
                     }
-                }
-                .frame(width: 40, height: 5)
             }
         }
         // Bug #21: force full-width so the banner spans screen edges
@@ -214,23 +215,10 @@ struct ActiveQuestBanner: View {
         // .padding(.horizontal, screenPadding) in ShopDetailView handles
         // the safe-area gap.
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: DarkFantasyTheme.opacityStrong,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.06, bottomShadow: 0.10)
-        .innerBorder(cornerRadius: LayoutConstants.panelRadius - 2, inset: 2, color: DarkFantasyTheme.cyan.opacity(DarkFantasyTheme.opacitySoft))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(DarkFantasyTheme.cyan.opacity(DarkFantasyTheme.opacityStrong), lineWidth: 1.5)
-        )
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(DarkFantasyTheme.opacityMedium), radius: 4, y: 2)
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        // A forged strip like the hub's First Win Bonus (Art, 2026-12-22).
+        .forgedWell(tint: DarkFantasyTheme.gold)
     }
 
     // MARK: - Claim

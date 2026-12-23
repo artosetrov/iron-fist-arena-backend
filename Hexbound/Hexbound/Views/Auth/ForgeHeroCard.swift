@@ -46,8 +46,8 @@ struct ForgeHeroCard: View {
     private var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
 
     private var line: String {
-        if let heroClass { return "\(origin.displayName) \(heroClass.displayName)".uppercased() }
-        return "\(gender.displayName) \(origin.displayName)".uppercased()
+        if let heroClass { return "\(origin.displayName) \(heroClass.displayName)" }
+        return "\(gender.displayName) \(origin.displayName)"
     }
 
     var body: some View {
@@ -57,8 +57,11 @@ struct ForgeHeroCard: View {
             let win = CGRect(x: g.windowL * w, y: g.windowT * h,
                              width: (g.windowR - g.windowL) * w, height: (g.windowB - g.windowT) * h)
             let compact = w < 200
-            // Stats + status have a fixed height, the art takes the rest.
-            let bottomBlock: CGFloat = compact ? 0 : 76
+            // Stats + status have a fixed height, the art takes the rest. The name
+            // rides the iron ribbon across the seam (2026-12-19: it used to sit on
+            // the hero's chin).
+            let ribbonDrop: CGFloat = 16
+            let bottomBlock: CGFloat = compact ? 0 : 76 + ribbonDrop
             let artRect = CGRect(x: win.minX, y: win.minY, width: win.width, height: win.height - bottomBlock)
 
             ZStack(alignment: .topLeading) {
@@ -72,8 +75,9 @@ struct ForgeHeroCard: View {
                 ZStack(alignment: .bottom) {
                     portrait(size: artRect.size)
                     LinearGradient(colors: [.clear, DarkFantasyTheme.bgSecondary], startPoint: .top, endPoint: .bottom)
-                        .frame(height: artRect.height * 0.42)
+                        .frame(height: artRect.height * 0.3)
                     namePlate(compact: compact)
+                        .padding(.bottom, compact ? 0 : 18)
                 }
                 .frame(width: artRect.width, height: artRect.height)
                 .overlay {
@@ -88,6 +92,13 @@ struct ForgeHeroCard: View {
                 }
                 .clipped()
                 .offset(x: artRect.minX, y: artRect.minY)
+
+                // 2b. The name on the iron ribbon, across the seam under the art.
+                HeroNameRibbon(text: trimmedName.isEmpty ? "Nameless" : trimmedName,
+                               width: win.width + w * 0.06)
+                    .opacity(trimmedName.isEmpty ? 0.8 : 1)
+                    .contentTransition(.opacity)
+                    .offset(x: win.minX - w * 0.03, y: artRect.maxY - 18)
 
                 // 3. Class crest, top-right of the window, once a class is chosen.
                 if let heroClass {
@@ -122,7 +133,7 @@ struct ForgeHeroCard: View {
                     }
                     .padding(.horizontal, LayoutConstants.spaceXS)
                     .frame(width: win.width, height: bottomBlock - LayoutConstants.spaceXS, alignment: .top)
-                    .offset(x: win.minX, y: artRect.maxY + LayoutConstants.spaceXS)
+                    .offset(x: win.minX, y: artRect.maxY + ribbonDrop + LayoutConstants.spaceXS)
                     .animation(MotionConstants.snappy, value: tiles)
                 }
 
@@ -142,8 +153,8 @@ struct ForgeHeroCard: View {
                     .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
             }
             .frame(width: w, height: h, alignment: .topLeading)
-            .shadow(color: accent.opacity(0.55), radius: 22)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 12, y: 8)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 14, y: 8)
+            .cardShade()
             .animation(MotionConstants.smooth, value: heroClass)
         }
         .accessibilityElement(children: .ignore)
@@ -181,14 +192,6 @@ struct ForgeHeroCard: View {
 
     private func namePlate(compact: Bool) -> some View {
         VStack(spacing: 0) {
-            Text(trimmedName.isEmpty ? "NAMELESS" : trimmedName.uppercased())
-                .font(compact ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.title)
-                .tracking(2)
-                .foregroundStyle(DarkFantasyTheme.goldBright.opacity(trimmedName.isEmpty ? 0.4 : 1))
-                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4, y: 1)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .contentTransition(.opacity)
             if !compact {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Image(origin.iconAsset)
@@ -196,11 +199,14 @@ struct ForgeHeroCard: View {
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
                     Text(line)
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .tracking(1.5)
+                        .font(DarkFantasyTheme.buttonLabelCompact)
                         .foregroundStyle(heroClass == nil ? DarkFantasyTheme.textSecondary : accent)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        // The name step shrinks the card: "HUMAN WARRIOR" ran to
+                        // "HUMAN WAR…" (QA 2026-12-21).
+                        .minimumScaleFactor(0.5)
+                        .allowsTightening(true)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
                 }
             }
         }
@@ -208,25 +214,26 @@ struct ForgeHeroCard: View {
         .padding(.bottom, LayoutConstants.spaceXS)
     }
 
+    /// One line on the kit's smoke plate (2026-12-19, Art: "the text runs out
+    /// of the frames" — two lines in a 46 pt small panel put the label on its rim).
     private func tile(_ tile: ForgeCardTile) -> some View {
-        VStack(spacing: 0) {
-            Text(tile.value)
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(tile.color)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(tile.label)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .fill(DarkFantasyTheme.bgAbyss.opacity(0.6))
-        )
+        // One Text, so number and label shrink together: as two they each
+        // truncated to "… I…" on the origin step (Art, 2026-12-21).
+        (Text(tile.value)
+            .font(DarkFantasyTheme.numeral)
+            .foregroundColor(tile.color)
+         + Text(" " + tile.label)
+            .font(DarkFantasyTheme.uiLabel.weight(.semibold))
+            .foregroundColor(DarkFantasyTheme.textSecondary))
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.45)
+        .allowsTightening(true)
+        // 14 pt of side padding left "+3 S…" on the small name-step card.
+        .padding(.horizontal, LayoutConstants.spaceSM)
+        .frame(maxWidth: .infinity)
+        .frame(height: 38)
+        .background(ForgedPlate(family: .smoke))
     }
 
     private var accessibilityText: String {

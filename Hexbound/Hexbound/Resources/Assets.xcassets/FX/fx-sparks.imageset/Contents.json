@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "fx-sparks.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "fx-sparks@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "fx-sparks@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

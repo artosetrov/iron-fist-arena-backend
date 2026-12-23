@@ -56,6 +56,7 @@ struct OpponentCardView: View {
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     HStack(spacing: LayoutConstants.spaceXS) {
                         Text("Lv.\(opponent.level)")
@@ -105,19 +106,19 @@ struct OpponentCardView: View {
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     if isFighting {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                             .tint(DarkFantasyTheme.textOnGold)
                     } else {
                         HStack(spacing: LayoutConstants.spaceXS) {
                             GameGlyph(GameIcon.battle)
                                 .font(DarkFantasyTheme.body)
-                            Text("FIGHT")
+                            Text("Fight")
                         }
                         if staminaCost > 0 {
                             Text("(\(staminaCost) STA)")
                                 .font(DarkFantasyTheme.body)
                         } else {
-                            Text("FREE")
+                            Text("Free")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.goldBright)
                                 .padding(.horizontal, LayoutConstants.spaceSM)

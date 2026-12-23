@@ -211,7 +211,7 @@ struct FortuneTableWheel: View {
                 .strokeBorder(DarkFantasyTheme.goldBright.opacity(DarkFantasyTheme.opacityStrong), lineWidth: 1)
                 .padding(5)
             VStack(spacing: 0) {
-                Text("POT")
+                Text("Pot")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .tracking(2)

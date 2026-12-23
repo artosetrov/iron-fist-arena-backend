@@ -9,6 +9,8 @@ struct Character: Codable, Identifiable {
     var avatar: String?
     /// Worn portrait frame key (PortraitFrameArt); nil = the plain ring.
     var portraitFrame: String?
+    /// Worn hero hall key (`HeroHall`); nil = the hall his level reached.
+    var heroHall: String?
     var level: Int
     var experience: Int?
     var gold: Int
@@ -60,6 +62,7 @@ struct Character: Codable, Identifiable {
         case gender
         case avatar
         case portraitFrame
+        case heroHall
         case level
         case experience = "currentXp"               // JSON: "currentXp" (Prisma field name)
         case gold, gems

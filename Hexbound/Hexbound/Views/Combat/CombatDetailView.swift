@@ -86,18 +86,16 @@ struct CombatDetailView: View {
             }
         }
         .navigationBarHidden(true)
-        .confirmationDialog(
-            "FORFEIT BATTLE",
+        .forgedDialog(
+            "Forfeit the Battle?",
             isPresented: $showForfeitConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Forfeit", role: .destructive) {
-                viewModel?.forfeit()
-            }
-            Button("Keep Fighting", role: .cancel) {}
-        } message: {
-            Text("You will lose the battle and any rewards. Are you sure?")
-        }
+            medal: .flag,
+            message: "You lose the battle and any rewards it would bring.",
+            actions: [
+                ForgedDialogAction(title: "Forfeit", role: .destructive) { viewModel?.forfeit() },
+                .cancel("Keep Fighting"),
+            ]
+        )
         .onAppear {
             SFXManager.shared.play(.gongHit)
             AmbientManager.shared.setZone(.arenaFight)
@@ -244,7 +242,7 @@ struct CombatDetailView: View {
                     value: animatePulse
                 )
 
-            Text("PREPARING BATTLE")
+            Text("Preparing Battle")
                 .font(DarkFantasyTheme.section)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.goldBright.opacity(0.3), radius: 12)
@@ -392,10 +390,11 @@ struct CombatDetailView: View {
             .offset(x: slideX)
 
             // Character Name
-            Text(fighter.characterName.uppercased())
+            Text(fighter.characterName)
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             // Level + Class — BUG-28: use displayName (fantasy name) for
             // consistency with onboarding / Arena / Comparison (Assassin /
@@ -502,7 +501,7 @@ struct CombatDetailView: View {
     @ViewBuilder
     private func combatLogPanel(_ vm: CombatViewModel) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("COMBAT LOG")
+            Text("Combat Log")
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.danger)
                 .padding(.bottom, LayoutConstants.spaceSM)
@@ -593,12 +592,12 @@ struct CombatDetailView: View {
             } label: {
                 if vm.isNavigatingToResult {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                             .tint(DarkFantasyTheme.textOnGold)
-                        Text("LOADING...")
+                        Text("Loading...")
                     }
                 } else {
-                    Text("CONTINUE")
+                    Text("Continue")
                 }
             }
             .buttonStyle(.primary)
@@ -629,7 +628,7 @@ struct CombatDetailView: View {
                 Button {
                     vm.skip()
                 } label: {
-                    Text("SKIP")
+                    Text("Skip")
                 }
                 .buttonStyle(.combatControl)
                 .accessibilityLabel("Skip battle")

@@ -76,7 +76,7 @@ extension ItemDetailSheet {
         } else if showUpgradeConfirm {
             levelPillLayer(from: currentUpgradeLevel, to: currentUpgradeLevel + 1)
         } else if isBroken {
-            stampLayer(ItemModalStamp(title: "BROKEN", kind: .broken), crack: true)
+            stampLayer(ItemModalStamp(title: "Broken", kind: .broken), crack: true)
         }
     }
 
@@ -138,6 +138,7 @@ extension ItemDetailSheet {
                 .tracking(2.5)
                 .foregroundStyle(tint)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(item.itemName.uppercased())
                 .font(item.itemName.count > 18 ? DarkFantasyTheme.itemCardNameLong : DarkFantasyTheme.itemCardName)
                 .tracking(0.6)
@@ -335,6 +336,7 @@ extension ItemDetailSheet {
                 .tracking(1)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Spacer(minLength: LayoutConstants.spaceXS)
             Text(entry.value.map { "\($0)" } ?? "—")
                 .strikethrough(struck)
@@ -465,6 +467,7 @@ extension ItemDetailSheet {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 } else {
                     Text("Empty slot")
                         .font(DarkFantasyTheme.body)
@@ -478,7 +481,11 @@ extension ItemDetailSheet {
                     panelLabel("MAX HP")
                     Spacer(minLength: LayoutConstants.spaceXS)
                     if let hp = currentMaxHp {
-                        Text("\(hp) → \(hp + maxHpDelta)")
+                        // "≈": the server adds prestige and passive % HP on
+                        // top and floors once more, so the real value can
+                        // land a point off (185 → 214 shown, 215 real —
+                        // QA 2026-12-20, B43).
+                        Text("\(hp) → ≈\(hp + maxHpDelta)")
                             .font(DarkFantasyTheme.itemCardValue)
                             .foregroundStyle(DarkFantasyTheme.textPrimary)
                             .monospacedDigit()
@@ -503,6 +510,7 @@ extension ItemDetailSheet {
             .tracking(1.5)
             .foregroundStyle(color)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
     }
 
     var panelDivider: some View {
@@ -723,7 +731,7 @@ extension ItemDetailSheet {
                             .scaledToFit()
                             .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text("PROTECTION SCROLL")
+                            Text("Protection Scroll")
                                 .font(DarkFantasyTheme.itemCardLabel)
                                 .tracking(1.2)
                                 .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -736,6 +744,7 @@ extension ItemDetailSheet {
                         }
                     }
                 }
+                .toggleStyle(.forged)
                 .tint(DarkFantasyTheme.success)
                 .disabled(playerGems < Item.upgradeProtectionGems)
             }
@@ -747,7 +756,7 @@ extension ItemDetailSheet {
             HStack(spacing: LayoutConstants.spaceSM) {
                 HexPulseLoader(.compact)
                     .tint(DarkFantasyTheme.goldBright)
-                Text("STRIKING…")
+                Text("Striking…")
                     .font(DarkFantasyTheme.itemCardValue)
                     .tracking(4)
                     .foregroundStyle(DarkFantasyTheme.goldBright)

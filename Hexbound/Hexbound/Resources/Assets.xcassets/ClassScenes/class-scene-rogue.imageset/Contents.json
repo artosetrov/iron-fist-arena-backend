@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "class-scene-rogue.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "class-scene-rogue@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "class-scene-rogue@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

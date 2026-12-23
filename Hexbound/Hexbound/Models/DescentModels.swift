@@ -24,6 +24,8 @@ struct DescentSnapshot: Decodable, Equatable {
     let depthName: String
     let depthBlurb: String
     let guardianName: String
+    /// `rush2-boss-<key>`; nil from a server before the guardian pool (2026-12-21).
+    let guardianKey: String?
     let hero: DescentHero
     let relics: [DescentRelic]
     let bag: DescentBag
@@ -48,6 +50,7 @@ struct DescentSnapshot: Decodable, Equatable {
     var screenKind: DescentScreenKind { DescentScreenKind(rawValue: screen) ?? .unknown }
     var depthRoman: String { DescentText.roman(depth + 1) }
     var isOver: Bool { screenKind == .result }
+    var guardian: String { guardianKey ?? DescentGeometry.defaultGuardian(depthKey) }
 }
 
 enum DescentScreenKind: String {
@@ -435,6 +438,8 @@ struct DescentActRequest: Encodable {
     let nodeId: String?
     let i: Int?
     let k: String?
+    /// `settle_fight` only: the finished dice duel to take back into the run.
+    var matchId: String? = nil
 }
 
 /// Everything the player can do. Wire names match `ACTION_TYPES` on the server.
@@ -460,6 +465,8 @@ enum DescentAction: Equatable {
     case descend
     case escape
     case abandon
+    /// Not a player action: takes a finished dice duel back into the run.
+    case settleFight(matchId: String)
 
     var wireName: String {
         switch self {
@@ -484,6 +491,7 @@ enum DescentAction: Equatable {
         case .descend: "descend"
         case .escape: "escape"
         case .abandon: "abandon"
+        case .settleFight: "settle_fight"
         }
     }
 
@@ -498,9 +506,11 @@ enum DescentAction: Equatable {
         case .takeRelic(let k): key = k
         default: break
         }
+        var matchId: String?
+        if case .settleFight(let id) = self { matchId = id }
         return DescentActRequest(
             characterId: characterId, runId: runId, seq: seq,
-            action: wireName, nodeId: nodeId, i: index, k: key
+            action: wireName, nodeId: nodeId, i: index, k: key, matchId: matchId
         )
     }
 }

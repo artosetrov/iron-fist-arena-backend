@@ -140,6 +140,7 @@ struct MineTunnelLevel: View {
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(economy.rewardMin) to \(economy.rewardMax) gold per cart")
@@ -149,7 +150,7 @@ struct MineTunnelLevel: View {
             Button {
                 Task { await vm.startMining(slotIndex: index) }
             } label: {
-                Text("SEND CART")
+                Text("Send Cart")
             }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
             .disabled(vm.isBusy(index))
@@ -186,12 +187,12 @@ struct MineTunnelLevel: View {
                 if let reward = slot.reward {
                     MineIcon(name: "icon-gold", size: 24)
                     Text("\(reward)")
-                        .font(DarkFantasyTheme.title)
+                        .font(DarkFantasyTheme.numeralHuge)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .monospacedDigit()
                 } else {
                     Text("Full!")
-                        .font(DarkFantasyTheme.title)
+                        .font(DarkFantasyTheme.numeralHuge)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }
                 if let gems = slot.gemReward, gems > 0 {
@@ -210,7 +211,7 @@ struct MineTunnelLevel: View {
             Button {
                 Task { await vm.collect(slotIndex: index) }
             } label: {
-                Text("COLLECT")
+                Text("Collect")
             }
             .buttonStyle(.compactPrimary)
             .disabled(vm.isBusy(index) || vm.isCollectingAll)
@@ -352,7 +353,7 @@ struct MineLevelBadge: View {
                     MineIcon(name: "icon-mine-lock", size: 20)
                 } else {
                     Text("\(number)")
-                        .font(DarkFantasyTheme.section)
+                        .font(DarkFantasyTheme.numeralLarge)
                         .foregroundStyle(digitColor)
                         .monospacedDigit()
                         // Engraved: a hard dark edge under the figure.
@@ -383,13 +384,13 @@ struct MineStatePill: View {
         HStack(spacing: LayoutConstants.spaceXS) {
             switch phase {
             case .idle:
-                Text("EMPTY")
+                Text("Empty")
             case .mining:
                 MineIcon(name: "icon-hourglass", size: 18)
                 Text(timeLeft.map { GoldMineViewModel.clock($0) } ?? "")
                     .monospacedDigit()
             case .ready:
-                Text("READY")
+                Text("Ready")
             }
         }
         .font(DarkFantasyTheme.buttonLabelCompact)
@@ -439,6 +440,7 @@ struct MineChip: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(color)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 if price != nil {
                     MineIcon(name: "icon-gems", size: 16)
                 }
@@ -582,9 +584,9 @@ struct MineExpeditionTrack: View {
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             HStack(alignment: .firstTextBaseline) {
-                Text("EXPEDITION")
+                Text("Expedition")
                     .font(DarkFantasyTheme.cardTitle)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                 Spacer()
                 Text("\(progress) of \(expedition.total) carts")

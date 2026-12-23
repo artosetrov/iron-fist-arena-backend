@@ -43,7 +43,7 @@ extension GuildHallDetailView {
         } else {
             VStack(spacing: LayoutConstants.spaceMS) {
                 GuildSectionLabel(
-                    title: "LETTERS",
+                    title: "Letters",
                     trailing: vm.scrollsBadgeCount > 0 ? "\(vm.scrollsBadgeCount) unopened" : nil
                 )
                 ForEach(Array(vm.conversations.enumerated()), id: \.element.id) { index, convo in
@@ -133,60 +133,64 @@ extension GuildHallDetailView {
         }
     }
 
-    // MARK: - Thread View (ChatGPT-style)
+    // MARK: - Thread (the raven post, 2026-12-19)
+    //
+    // Canvas "кит v2 и экраны", boards С1 / С2 (Art: the messenger looked
+    // templated). Over the raven post (`ScreenBackdrop` in GuildHallDetailView):
+    // the rival's name and arch in the header, the relationship on forged tags
+    // beside a DUEL plate, their letters on iron, yours on parchment sealed
+    // with red wax once delivered, a duel they sent you as a card in the
+    // thread, quick replies and the field on smoke plates, send on gold.
 
     @ViewBuilder
     func threadView(_ vm: GuildHallViewModel) -> some View {
         VStack(spacing: 0) {
-            // Thread header — sticky top bar
             threadHeader(vm)
+            threadStatusRow(vm)
 
-            // Relationship stats banner
-            if let stats = vm.relationshipStats {
-                relationshipBanner(stats)
-            }
-
-            // Messages area — opens instantly, messages load in background
             if case .error = vm.threadLoadState {
                 Spacer()
-                VStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "exclamationmark.triangle")
-                        .font(DarkFantasyTheme.title)
-                        .foregroundStyle(DarkFantasyTheme.danger)
+                VStack(spacing: LayoutConstants.spaceMS) {
+                    Text("The raven came back empty")
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(DarkFantasyTheme.ladderName)
                     Text("Failed to load messages")
                         .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .foregroundStyle(DarkFantasyTheme.ladderSub)
                     Button("Retry") {
                         if let targetId = vm.activeThreadCharacterId,
                            let name = vm.activeThreadCharacterName {
                             Task { await vm.openThread(characterId: targetId, characterName: name, avatar: vm.activeThreadCharacterAvatar, characterClass: vm.activeThreadCharacterClass) }
                         }
                     }
-                    .buttonStyle(.primary)
+                    .buttonStyle(.secondary)
+                    .fixedSize()
                 }
                 Spacer()
             } else if vm.activeThread.isEmpty && !vm.isLoadingThreadMessages {
                 Spacer()
                 threadEmptyState
+                if let duel = incomingDuel(vm) {
+                    duelCard(duel, vm: vm)
+                        .padding(.horizontal, LayoutConstants.screenPadding)
+                        .padding(.top, LayoutConstants.sectionGap)
+                }
                 Spacer()
             } else if vm.activeThread.isEmpty && vm.isLoadingThreadMessages {
-                // Loading state — show centered spinner only when no messages yet
                 Spacer()
                 VStack(spacing: LayoutConstants.spaceSM) {
                     HexPulseLoader(.compact)
                         .tint(DarkFantasyTheme.gold)
                     Text("Loading messages...")
                         .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                        .foregroundStyle(DarkFantasyTheme.ladderSub)
                 }
                 Spacer()
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
-                        LazyVStack(spacing: LayoutConstants.spaceSM) {
-                            if !vm.activeThread.isEmpty {
-                                dateDivider("Today")
-                            }
+                        LazyVStack(spacing: LayoutConstants.spaceMS) {
+                            dateDivider("Today")
 
                             // Backend returns ASC order (oldest→newest) — no reverse needed
                             ForEach(vm.activeThread) { msg in
@@ -196,6 +200,12 @@ extension GuildHallDetailView {
                                         insertion: .move(edge: .bottom).combined(with: .opacity),
                                         removal: .opacity
                                     ))
+                            }
+
+                            if let duel = incomingDuel(vm) {
+                                duelCard(duel, vm: vm)
+                                    .id("duel-\(duel.id)")
+                                    .padding(.top, LayoutConstants.spaceSM)
                             }
                         }
                         .padding(.horizontal, LayoutConstants.screenPadding)
@@ -224,11 +234,7 @@ extension GuildHallDetailView {
                 }
             }
 
-            // Quick replies — sticky above compose bar
-            quickReplyChips(vm)
-
-            // Compose bar — sticky bottom
-            threadBottomBar(vm)
+            threadComposer(vm)
         }
         .onAppear {
             // Auto-focus compose field with short delay for keyboard animation
@@ -237,15 +243,25 @@ extension GuildHallDetailView {
             }
             // Start polling for new incoming messages every 5 seconds
             vm.startThreadPolling()
+            // A duel this warrior sent shows in the thread; opened from a
+            // deep link the duels have not been read yet.
+            if vm.duelsLoadState != .loaded {
+                Task { await vm.loadChallenges() }
+            }
         }
         .onDisappear {
             vm.stopThreadPolling()
         }
     }
 
+    // MARK: - Header
+
     func threadHeader(_ vm: GuildHallViewModel) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            // Back button — unified HubLogoButton with custom action
+        let cls = CharacterClass(rawValue: vm.activeThreadCharacterClass ?? "")
+        let name = vm.activeThreadCharacterName ?? "Unknown"
+
+        return HStack(spacing: LayoutConstants.spaceMS) {
+            // Back — unified HubLogoButton with custom action
             HubLogoButton {
                 if openMessageTo != nil {
                     if !appState.mainPath.isEmpty {
@@ -256,453 +272,348 @@ extension GuildHallDetailView {
                 }
             }
 
-            Spacer()
+            VStack(spacing: 2) {
+                Text(name)
+                    .font(DarkFantasyTheme.scrollThreadName)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if let cls {
+                    Text(cls.displayName)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.ladderSub)
+                }
+            }
+            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 6)
+            .frame(maxWidth: .infinity)
 
-            // Character name — centered, large Oswald title
-            Text(vm.activeThreadCharacterName ?? "Unknown")
-                .font(DarkFantasyTheme.section)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .lineLimit(1)
-
-            Spacer()
-
-            // Character avatar — tappable, opens profile sheet
+            // The rival in his arch — opens the profile.
             Button {
-                guard let charId = vm.activeThreadCharacterId,
-                      let charName = vm.activeThreadCharacterName else { return }
+                guard let charId = vm.activeThreadCharacterId else { return }
                 HapticManager.light()
                 appState.mainPath.append(AppRoute.characterProfile(
                     characterId: charId,
-                    characterName: charName
+                    characterName: name
                 ))
             } label: {
-                ZStack(alignment: .bottomTrailing) {
-                    if let avatar = vm.activeThreadCharacterAvatar {
-                        AvatarImageView(
-                            skinKey: avatar,
-                            characterClass: CharacterClass(rawValue: vm.activeThreadCharacterClass ?? "warrior") ?? .warrior,
-                            size: 48
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                .stroke(DarkFantasyTheme.goldDim, lineWidth: 2)
-                        )
-                    } else {
-                        characterAvatar(
-                            name: vm.activeThreadCharacterName ?? "?",
-                            className: nil
-                        )
-                    }
-
-                    // Online indicator
-                    Circle()
-                        .fill(DarkFantasyTheme.success)
-                        .frame(width: 10, height: 10)
-                        .overlay(
-                            Circle().stroke(DarkFantasyTheme.bgSecondary, lineWidth: 2)
-                        )
-                        .offset(x: 2, y: 2)
-                }
+                ArchPortrait(
+                    avatar: vm.activeThreadCharacterAvatar,
+                    characterClass: cls ?? .warrior,
+                    size: CGSize(width: 46, height: 54)
+                )
+                .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Open \(name)'s profile")
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .background(
-            LinearGradient(
-                colors: [DarkFantasyTheme.bgTertiary.opacity(0.95), DarkFantasyTheme.bgSecondary.opacity(0.98)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        )
-        .overlay(alignment: .top) {
-            // Surface lighting — top highlight
-            Rectangle()
-                .fill(LinearGradient(colors: [Color.white.opacity(0.04), .clear], startPoint: .top, endPoint: .bottom))
-                .frame(height: LayoutConstants.spaceLG)
-                .allowsHitTesting(false)
-        }
-        .overlay(alignment: .bottom) {
-            // Gold divider line
-            Rectangle()
-                .fill(LinearGradient(colors: [.clear, DarkFantasyTheme.goldDim, .clear], startPoint: .leading, endPoint: .trailing))
-                .frame(height: 1)
-        }
+        .padding(.top, LayoutConstants.spaceXS)
+        .padding(.bottom, LayoutConstants.spaceSM)
     }
 
-    func relationshipBanner(_ stats: RelationshipStats) -> some View {
-        HStack(spacing: LayoutConstants.spaceMD) {
-            // Friendship status pill
-            let friendLabel = friendshipLabel(stats.friendshipStatus)
-            HStack(spacing: LayoutConstants.spaceXS) {
-                GameGlyph(friendLabel.icon)
-                    .font(DarkFantasyTheme.caption)
-                Text(friendLabel.text)
-                    .font(DarkFantasyTheme.caption)
-            }
-            .foregroundStyle(friendLabel.color)
-            .padding(.horizontal, LayoutConstants.spaceSM)
-            .padding(.vertical, LayoutConstants.spaceXS)
-            .background(
-                Capsule()
-                    .fill(friendLabel.color.opacity(0.12))
-            )
-
-            // PvP stats (only if they've fought)
-            if stats.pvp.totalBattles > 0 {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    GameGlyph(GameIcon.battle)
-                        .font(DarkFantasyTheme.caption)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                    Text("\(stats.pvp.totalBattles) battles")
-                        .font(DarkFantasyTheme.caption)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                    Text("·")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-
-                    Text("\(stats.pvp.wins)W")
-                        .font(DarkFantasyTheme.caption.bold())
-                        .foregroundStyle(DarkFantasyTheme.success)
-
-                    Text("-")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-
-                    Text("\(stats.pvp.losses)L")
-                        .font(DarkFantasyTheme.caption.bold())
-                        .foregroundStyle(DarkFantasyTheme.danger)
+    /// Where the two of you stand, on forged tags, and a DUEL plate.
+    func threadStatusRow(_ vm: GuildHallViewModel) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                if let stats = vm.relationshipStats {
+                    let tag = friendshipTag(stats.friendshipStatus)
+                    ForgedTag(text: tag.text, icon: tag.icon, ink: tag.ink)
+                    ForgedTag(text: "\(stats.pvp.wins) – \(stats.pvp.losses)", icon: "icon-fights", ink: DarkFantasyTheme.ladderPlace)
+                        .accessibilityLabel("\(stats.pvp.wins) wins, \(stats.pvp.losses) losses against them")
                 }
-            } else {
-                Text("No battles yet")
-                    .font(DarkFantasyTheme.caption)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-            }
 
-            Spacer()
+                Spacer(minLength: 0)
+
+                if vm.relationshipStats?.friendshipStatus != "blocked" {
+                    let sent = vm.threadPartnerChallengeSent
+                    Button {
+                        vm.challengeThreadPartner()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(decorative: "icon-fights")
+                                .resizable()
+                                .interpolation(.high)
+                                .scaledToFit()
+                                .frame(width: 20, height: 20)
+                            Text(sent ? "SENT" : "DUEL")
+                        }
+                    }
+                    .buttonStyle(.compactFight)
+                    .disabled(sent)
+                    .accessibilityLabel(sent ? "Duel sent" : "Challenge \(vm.activeThreadCharacterName ?? "them") to a duel")
+                }
+            }
+            ForgedDivider()
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .background(DarkFantasyTheme.bgTertiary.opacity(0.5))
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(DarkFantasyTheme.borderSubtle.opacity(0.2))
-                .frame(height: 0.5)
-        }
+        .padding(.bottom, LayoutConstants.spaceXS)
     }
 
-    func friendshipLabel(_ status: String) -> (text: String, icon: String, color: Color) {
+    func friendshipTag(_ status: String) -> (text: String, icon: String?, ink: Color) {
         switch status {
         case "accepted":
-            return ("Allies", "person.2.fill", DarkFantasyTheme.success)
+            return ("ALLIES", "icon-guild", DarkFantasyTheme.success)
         case "pending_sent":
-            return ("Request Sent", "hourglass", DarkFantasyTheme.gold)
+            return ("REQUEST SENT", "icon-hourglass", DarkFantasyTheme.ladderYouFill)
         case "pending_received":
-            return ("Wants to be Allies", "person.badge.plus", DarkFantasyTheme.gold)
+            return ("WANTS TO BE ALLIES", "icon-guild", DarkFantasyTheme.ladderYouFill)
         case "blocked":
-            return ("Blocked", "nosign", DarkFantasyTheme.danger)
+            return ("BLOCKED", "icon-padlock", DarkFantasyTheme.danger)
         default:
-            return ("Stranger", "person.slash", DarkFantasyTheme.textTertiary)
+            return ("STRANGER", nil, DarkFantasyTheme.ladderSub)
         }
     }
 
+    // MARK: - Empty
+
     var threadEmptyState: some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "bubble.left.and.bubble.right")
-                .font(DarkFantasyTheme.title)
-                .foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.5))
+        VStack(spacing: LayoutConstants.spaceMS) {
+            EmptyStateArt(asset: "empty-scrolls", size: 180)
 
             Text("Start the conversation")
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .font(DarkFantasyTheme.scrollThreadName)
+                .foregroundStyle(DarkFantasyTheme.ladderName)
 
             Text("Send a quick message or write your own scroll.")
                 .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
+                .foregroundStyle(DarkFantasyTheme.ladderSub)
                 .multilineTextAlignment(.center)
         }
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 6)
         .padding(.horizontal, LayoutConstants.space2XL)
     }
 
+    // MARK: - Letters
+
     func messageBubble(_ msg: DirectMessageItem, vm: GuildHallViewModel) -> some View {
         let isMine = msg.senderId == appState.currentCharacter?.id
-        let quickMsg = msg.isQuick ? QuickMessage(rawValue: msg.quickId ?? "") : nil
+        let quick = msg.isQuick ? QuickMessage(rawValue: msg.quickId ?? "") : nil
+        let sending = msg.id.hasPrefix("temp-")
 
-        return HStack(alignment: .bottom, spacing: LayoutConstants.spaceXS) {
-            if isMine { Spacer(minLength: 32) }
+        return HStack(alignment: .bottom, spacing: 0) {
+            if isMine { Spacer(minLength: 56) }
 
-            VStack(alignment: isMine ? .trailing : .leading, spacing: LayoutConstants.spaceXS) {
-                // Quick message: icon + text
-                if let quick = quickMsg {
-                    HStack(spacing: LayoutConstants.spaceSM) {
+            VStack(alignment: isMine ? .trailing : .leading, spacing: 4) {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    if let quick {
                         GameGlyph(quick.icon)
-                            .font(DarkFantasyTheme.section)
-                            .foregroundStyle(isMine ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.gold)
-                        Text(msg.content)
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(isMine ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textPrimary)
+                            .font(DarkFantasyTheme.cardTitle)
+                            .foregroundStyle(isMine ? DarkFantasyTheme.scrollParchmentInk : DarkFantasyTheme.gold)
                     }
-                } else {
                     Text(msg.content)
                         .font(DarkFantasyTheme.body)
-                        .foregroundStyle(isMine ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textPrimary)
+                        .foregroundStyle(isMine ? DarkFantasyTheme.scrollParchmentInk : DarkFantasyTheme.ladderName)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-
-                // Timestamp + delivery status
-                HStack(spacing: LayoutConstants.spaceXS) {
+                .padding(.horizontal, isMine ? 16 : 14)
+                .padding(.vertical, 12)
+                .background {
                     if isMine {
-                        messageStatusView(msg)
+                        // Your words on parchment.
+                        Image(decorative: "scroll-parchment")
+                            .resizable(capInsets: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14), resizingMode: .stretch)
+                            .interpolation(.high)
+                            .dualShadow(glowColor: .clear, depth: .panel)
                     } else {
-                        Text(formatMessageTime(msg.createdAt))
-                            .font(DarkFantasyTheme.body.weight(.semibold))
-                            .foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.8))
+                        // Theirs on iron.
+                        ForgedPanel(small: true)
+                            .dualShadow(glowColor: .clear, depth: .panel)
                     }
                 }
-            }
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceMS)
-            .background {
-                if isMine {
-                    ChatBubbleShape(isMine: true)
-                        .fill(
-                            LinearGradient(
-                                colors: [DarkFantasyTheme.gold, DarkFantasyTheme.goldDim],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .overlay {
-                            // Surface lighting on gold bubble
-                            ChatBubbleShape(isMine: true)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [Color.white.opacity(0.08), .clear],
-                                        startPoint: .top,
-                                        endPoint: .center
-                                    )
-                                )
-                        }
-                } else {
-                    ChatBubbleShape(isMine: false)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                        .overlay {
-                            // Inner bevel on received bubble
-                            ChatBubbleShape(isMine: false)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [Color.white.opacity(0.03), .clear, Color.black.opacity(0.05)],
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                        }
-                        .overlay {
-                            ChatBubbleShape(isMine: false)
-                                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                        }
-                }
-            }
-            .shadow(color: isMine ? DarkFantasyTheme.gold.opacity(0.12) : Color.clear, radius: 6)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
-            .contextMenu {
-                if !isMine {
-                    Button(role: .destructive) {
-                        reportedMessage = msg
-                    } label: {
-                        Label("Report message", systemImage: "flag")
+                .overlay(alignment: .bottomTrailing) {
+                    // Sealed in red wax once the raven has it.
+                    if isMine && !sending {
+                        Image(decorative: "fk-stud")
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: 22, height: 22)
+                            .offset(x: 10, y: 10)
                     }
                 }
+                .contextMenu {
+                    if !isMine {
+                        Button(role: .destructive) {
+                            reportedMessage = msg
+                        } label: {
+                            Label("Report message", systemImage: "flag")
+                        }
+                    }
+                }
+
+                Text(timeLine(msg, isMine: isMine, sending: sending))
+                    .font(DarkFantasyTheme.scrollTime)
+                    .foregroundStyle(DarkFantasyTheme.scrollTimeInk)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 6)
+                    .padding(isMine ? .trailing : .leading, isMine ? 14 : 6)
+                    .padding(.top, isMine ? 6 : 0)
             }
 
-            if !isMine { Spacer(minLength: 32) }
+            if !isMine { Spacer(minLength: 56) }
         }
+        .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Date Divider
+    /// "12:40", "12:40 · Read", or "Sending…" while the raven waits.
+    func timeLine(_ msg: DirectMessageItem, isMine: Bool, sending: Bool) -> String {
+        if sending { return "Sending…" }
+        let when = formatMessageTime(msg.createdAt)
+        return isMine && msg.isRead ? "\(when) · Read" : when
+    }
+
+    // MARK: - Date
 
     func dateDivider(_ text: String) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [.clear, DarkFantasyTheme.borderSubtle],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .frame(height: 1)
-
-            Text(text.uppercased())
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
-                .tracking(2)
-
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [DarkFantasyTheme.borderSubtle, .clear],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .frame(height: 1)
+        HStack(spacing: 0) {
+            ForgedDivider(showsBoss: false)
+            ForgedTag(text: text.uppercased(), ink: DarkFantasyTheme.ladderSub)
+                .padding(.horizontal, -2)
+            ForgedDivider(showsBoss: false)
         }
+        .opacity(0.8)
+        .padding(.horizontal, 28)
         .padding(.vertical, LayoutConstants.spaceXS)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 
-    // MARK: - Quick Reply Chips
+    // MARK: - A duel they sent you
 
-    func quickReplyChips(_ vm: GuildHallViewModel) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                ForEach(QuickMessage.allCases, id: \.rawValue) { quick in
-                    Button {
-                        Task { await vm.sendQuickMessage(quick.rawValue) }
-                    } label: {
-                        Text(quick.displayText)
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.gold)
-                            .padding(.horizontal, LayoutConstants.spaceMD)
-                            .padding(.vertical, LayoutConstants.spaceSM + 2)
-                            .background(
-                                Capsule()
-                                    .fill(DarkFantasyTheme.bgTertiary)
-                            )
-                            .overlay(
-                                Capsule()
-                                    .stroke(DarkFantasyTheme.goldDim, lineWidth: 1)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(vm.isSendingMessage)
+    func incomingDuel(_ vm: GuildHallViewModel) -> IncomingChallenge? {
+        guard let id = vm.activeThreadCharacterId else { return nil }
+        return vm.incomingChallenges.first { $0.challenger.id == id && !$0.isExpired }
+    }
+
+    func duelCard(_ duel: IncomingChallenge, vm: GuildHallViewModel) -> some View {
+        let busy = vm.processingChallengeId == duel.id
+
+        return VStack(spacing: LayoutConstants.spaceMS) {
+            HStack(spacing: 10) {
+                Image(decorative: "icon-fights")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 30, height: 30)
+                Text("\(duel.challenger.characterName) calls you to a duel")
+                    .font(DarkFantasyTheme.scrollDuelTitle)
+                    .foregroundStyle(DarkFantasyTheme.scrollDuelInk)
+                    .multilineTextAlignment(.leading)
+            }
+
+            if duel.goldWager > 0 {
+                HStack(spacing: 6) {
+                    Text("Wager")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.ladderSub)
+                    CurrencyDisplay(gold: duel.goldWager, size: .compact, currencyType: .gold, animated: false)
                 }
             }
-            .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.vertical, LayoutConstants.spaceSM)
+
+            HStack(spacing: 10) {
+                Button {
+                    Task {
+                        if let error = await vm.acceptChallenge(duel) {
+                            appState.showToast(
+                                "Duel failed",
+                                subtitle: error,
+                                type: .error,
+                                actionLabel: "Retry"
+                            ) {
+                                Task { [weak vm] in
+                                    if let error = await vm?.acceptChallenge(duel) {
+                                        appState.showToast("Duel failed", subtitle: error, type: .error)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    Text("Accept")
+                }
+                .buttonStyle(.compactPrimary)
+                .buttonLoading(busy)
+                .disabled(busy)
+
+                Button {
+                    _ = vm.declineChallenge(duel)
+                } label: {
+                    Text("Decline")
+                }
+                .buttonStyle(.compactOutline(color: DarkFantasyTheme.ladderPlace))
+                .disabled(busy)
+            }
         }
-        .background(DarkFantasyTheme.bgSecondary)
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(DarkFantasyTheme.borderSubtle.opacity(0.3))
-                .frame(height: 0.5)
-        }
+        .padding(.vertical, 18)
+        .padding(.horizontal, LayoutConstants.screenPadding + 4)
+        .frame(maxWidth: .infinity)
+        .forgedPanel(glow: DarkFantasyTheme.scrollDuelGlow.opacity(0.35))
+        .padding(.horizontal, LayoutConstants.spaceMS)
     }
 
-    func threadBottomBar(_ vm: GuildHallViewModel) -> some View {
+    // MARK: - Composer
+
+    func threadComposer(_ vm: GuildHallViewModel) -> some View {
         let isEmpty = vm.composedMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 
-        return HStack(spacing: LayoutConstants.spaceSM) {
-            TextField("Write a scroll...", text: Binding(
-                get: { vm.composedMessage },
-                set: { vm.composedMessage = $0 }
-            ))
-            .focused($isComposeFieldFocused)
-            .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.textPrimary)
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceMS)
-            .background(
-                Capsule()
-                    .fill(DarkFantasyTheme.bgTertiary)
-            )
-            .overlay(
-                Capsule()
-                    .stroke(
-                        isComposeFieldFocused ? DarkFantasyTheme.goldDim.opacity(0.6) : DarkFantasyTheme.borderSubtle.opacity(0.5),
-                        lineWidth: 1
-                    )
-            )
-
-            Button {
-                Task { await vm.sendMessage() }
-            } label: {
-                ZStack {
-                    Image(systemName: "arrow.up")
-                        .font(DarkFantasyTheme.section.bold())
-                        .foregroundStyle(
-                            isEmpty ? DarkFantasyTheme.textDisabled : DarkFantasyTheme.textOnGold
-                        )
-                }
-                .frame(width: 52, height: 52)
-                .background {
-                    if isEmpty {
-                        Circle()
-                            .fill(DarkFantasyTheme.bgTertiary)
-                    } else {
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [DarkFantasyTheme.gold, DarkFantasyTheme.goldDim],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .overlay {
-                                Circle()
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [Color.white.opacity(0.08), .clear],
-                                            startPoint: .top,
-                                            endPoint: .center
-                                        )
-                                    )
-                            }
+        return VStack(spacing: LayoutConstants.spaceSM) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    ForEach(QuickMessage.allCases, id: \.rawValue) { quick in
+                        Button(quick.displayText) {
+                            Task { await vm.sendQuickMessage(quick.rawValue) }
+                        }
+                        .buttonStyle(.compactOutline(color: DarkFantasyTheme.scrollQuickInk))
+                        .disabled(vm.isSendingMessage)
                     }
                 }
-                .shadow(color: isEmpty ? .clear : DarkFantasyTheme.gold.opacity(0.3), radius: 8)
-                .shadow(color: isEmpty ? .clear : DarkFantasyTheme.bgAbyss.opacity(0.4), radius: 4, y: 2)
+                .padding(.horizontal, LayoutConstants.screenPadding)
             }
-            .buttonStyle(SendButtonPressStyle())
-            .disabled(isEmpty)
-            .accessibilityLabel("Send message")
-        }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, LayoutConstants.spaceSM)
-        .padding(.bottom, LayoutConstants.spaceLG)
-        .background(DarkFantasyTheme.bgSecondary.opacity(0.95))
-    }
 
-    /// Status indicator for sent messages: Sending… → Sent → Read
-    @ViewBuilder
-    func messageStatusView(_ msg: DirectMessageItem) -> some View {
-        let isSending = msg.id.hasPrefix("temp-")
-        let statusColor = DarkFantasyTheme.textOnGold.opacity(isSending ? 0.4 : (msg.isRead ? 0.7 : 0.5))
+            HStack(spacing: 10) {
+                TextField("", text: Binding(
+                    get: { vm.composedMessage },
+                    set: { vm.composedMessage = $0 }
+                ), prompt: Text("Write a scroll…")
+                    .foregroundStyle(DarkFantasyTheme.ladderSub))
+                .focused($isComposeFieldFocused)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.ladderName)
+                .padding(.horizontal, 20)
+                .frame(height: 54)
+                .background(ForgedPlate(family: .smoke))
 
-        HStack(spacing: LayoutConstants.space2XS) {
-            if isSending {
-                // Sending… — animated clock icon
-                Image(systemName: "clock")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.textOnGold.opacity(0.5))
-                    .symbolEffect(.pulse.byLayer)
-                Text("Sending…")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.textOnGold.opacity(0.4))
-            } else {
-                Text(formatMessageTime(msg.createdAt))
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(statusColor)
-
-                if msg.isRead {
-                    // Read — double checkmark
-                    Image(systemName: "checkmark")
-                        .font(DarkFantasyTheme.body.bold())
-                        .foregroundStyle(DarkFantasyTheme.textOnGold.opacity(0.7))
-                    Image(systemName: "checkmark")
-                        .font(DarkFantasyTheme.body.bold())
-                        .foregroundStyle(DarkFantasyTheme.textOnGold.opacity(0.7))
-                        .offset(x: -4)
-                } else {
-                    // Sent — single checkmark
-                    Image(systemName: "checkmark")
-                        .font(DarkFantasyTheme.body.bold())
-                        .foregroundStyle(DarkFantasyTheme.textOnGold.opacity(0.4))
+                Button {
+                    Task { await vm.sendMessage() }
+                } label: {
+                    Image(decorative: "ui-arrow-up")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 28, height: 28)
                 }
+                .buttonStyle(.forgedIcon(.gold, size: 54))
+                .disabled(isEmpty)
+                .opacity(isEmpty ? 0.55 : 1)
+                .accessibilityLabel("Send message")
             }
+            .padding(.horizontal, LayoutConstants.screenPadding)
         }
-        .animation(MotionConstants.smooth, value: isSending)
-        .animation(MotionConstants.smooth, value: msg.isRead)
+        .padding(.top, LayoutConstants.spaceLG)
+        .padding(.bottom, LayoutConstants.spaceMD)
+        .background {
+            LinearGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgPrimary.opacity(0), location: 0),
+                    .init(color: DarkFantasyTheme.bgPrimary.opacity(0.92), location: 0.3),
+                    .init(color: DarkFantasyTheme.bgPrimary, location: 1),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
     }
 
     func formatMessageTime(_ isoString: String) -> String {
@@ -714,70 +625,4 @@ extension GuildHallDetailView {
         return "\(Int(elapsed / 86400))d ago"
     }
 
-}
-
-// MARK: - Chat Bubble Shape
-
-/// A rounded rectangle with a small tail on the bottom-left or bottom-right,
-/// similar to iMessage / ChatGPT message bubbles.
-struct ChatBubbleShape: Shape {
-    let isMine: Bool
-
-    func path(in rect: CGRect) -> Path {
-        let radius: CGFloat = 16
-        let tailSize: CGFloat = 6
-
-        var path = Path()
-
-        if isMine {
-            // Tail on bottom-right
-            path.addRoundedRect(
-                in: CGRect(x: rect.minX, y: rect.minY, width: rect.width - tailSize / 2, height: rect.height),
-                cornerSize: CGSize(width: radius, height: radius)
-            )
-            // Tail
-            path.move(to: CGPoint(x: rect.maxX - tailSize - radius / 2, y: rect.maxY))
-            path.addCurve(
-                to: CGPoint(x: rect.maxX, y: rect.maxY),
-                control1: CGPoint(x: rect.maxX - tailSize + 2, y: rect.maxY),
-                control2: CGPoint(x: rect.maxX - 2, y: rect.maxY + tailSize / 2)
-            )
-            path.addCurve(
-                to: CGPoint(x: rect.maxX - tailSize, y: rect.maxY - 4),
-                control1: CGPoint(x: rect.maxX, y: rect.maxY - 2),
-                control2: CGPoint(x: rect.maxX - tailSize + 2, y: rect.maxY - 2)
-            )
-        } else {
-            // Tail on bottom-left
-            path.addRoundedRect(
-                in: CGRect(x: rect.minX + tailSize / 2, y: rect.minY, width: rect.width - tailSize / 2, height: rect.height),
-                cornerSize: CGSize(width: radius, height: radius)
-            )
-            // Tail
-            path.move(to: CGPoint(x: rect.minX + tailSize + radius / 2, y: rect.maxY))
-            path.addCurve(
-                to: CGPoint(x: rect.minX, y: rect.maxY),
-                control1: CGPoint(x: rect.minX + tailSize - 2, y: rect.maxY),
-                control2: CGPoint(x: rect.minX + 2, y: rect.maxY + tailSize / 2)
-            )
-            path.addCurve(
-                to: CGPoint(x: rect.minX + tailSize, y: rect.maxY - 4),
-                control1: CGPoint(x: rect.minX, y: rect.maxY - 2),
-                control2: CGPoint(x: rect.minX + tailSize - 2, y: rect.maxY - 2)
-            )
-        }
-
-        return path
-    }
-}
-
-// MARK: - Send Button Press Style
-
-/// Brightness-based press feedback for the send button (per design rules — brightness(-0.06), not scale)
-struct SendButtonPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .brightness(configuration.isPressed ? -0.06 : 0)
-            .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
-    }
 }

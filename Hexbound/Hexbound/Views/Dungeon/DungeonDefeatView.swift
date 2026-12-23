@@ -26,7 +26,7 @@ struct DungeonDefeatView: View {
         }()
 
         let buttons: [ResultButton] = [
-            ResultButton(title: "TRY AGAIN", icon: "arrow.clockwise", style: .primary) {
+            ResultButton(title: "Try Again", icon: "arrow.clockwise", style: .primary) {
                 withAnimation { vm.dismissDefeat() }
             }
         ]
@@ -35,7 +35,7 @@ struct DungeonDefeatView: View {
         // the boss that won standing on its lair.
         return BattleResultConfig(
             isVictory: false,
-            title: "DEFEATED",
+            title: "Defeated",
             subtitle: subtitle,
             illustrationImage: nil,
             goldReward: vm.defeatTotalGold > 0 ? vm.defeatTotalGold : nil,

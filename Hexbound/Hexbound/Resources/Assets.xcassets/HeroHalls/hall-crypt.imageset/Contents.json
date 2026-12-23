@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "hall-crypt.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "hall-crypt@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "hall-crypt@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

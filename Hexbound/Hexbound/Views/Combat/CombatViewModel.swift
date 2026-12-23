@@ -417,7 +417,7 @@ final class CombatViewModel {
     /// VICTORY/DEFEAT label from `combatData.result.isWin` — the CLIENT-side
     /// simulation verdict. `goToResult()` then merged the SERVER verdict into
     /// `combatData.result.isWin` via `resolveResult.serverWinnerId`, and if the
-    /// two disagreed, the combat screen animated "VICTORY!" but the rewards
+    /// two disagreed, the combat screen animated "Victory!" but the rewards
     /// screen showed "DEFEAT, -15 rating". Classic server-authoritative
     /// violation: the client never should have rendered a verdict the server
     /// hadn't confirmed.
@@ -514,7 +514,7 @@ final class CombatViewModel {
     private func applyServerVerdict(_ resolve: ResolveResult) {
         let serverIsWin = resolve.serverWinnerId == combatData.player.id
         withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
-            turnLabel = serverIsWin ? "VICTORY!" : "DEFEAT"
+            turnLabel = serverIsWin ? "Victory!" : "Defeat"
             turnLabelColor = serverIsWin ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger
         }
     }
@@ -522,7 +522,7 @@ final class CombatViewModel {
     private func applyClientFallbackVerdict() {
         let isWin = combatData.result.isWin
         withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
-            turnLabel = isWin ? "VICTORY!" : "DEFEAT"
+            turnLabel = isWin ? "Victory!" : "Defeat"
             turnLabelColor = isWin ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger
         }
     }

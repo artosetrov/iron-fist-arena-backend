@@ -255,6 +255,8 @@
 | M3 | Battle Theme | CombatDetailView → active | Напряжённое, быстрое, боевое | 60-90 сек loop | `music_battle.mp3` |
 | M4 | Victory Fanfare | CombatResultView → win | Героическое, триумф | 5-8 сек sting | `music_victory.mp3` |
 | M5 | Defeat Theme | CombatResultView → loss | Мрачное, потеря | 5-8 сек sting | `music_defeat.mp3` |
+| M5a | Deck of Fate: rise | ForgeCeremonyView, 0 с | Гул, удар на посадке дракона, барабаны; хвост ждёт сервер | 20 сек sting | `music-fate-rise.m4a` |
+| M5b | Deck of Fate: triumph | ForgeCeremonyView, 7.13 с | Нарастание, хор на рождении героя (9.5 с) | 17 сек sting | `music-fate-triumph.m4a` |
 
 ### P1 — Важные
 

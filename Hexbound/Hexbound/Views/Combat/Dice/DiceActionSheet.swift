@@ -9,6 +9,12 @@
 //  (`preview`, `face_preview`): the client never re-derives the rules.
 //  Art: Assets.xcassets/DiceSheet. Glow, tints and lettering are code.
 //
+//  2026-12-20 (Art: "a custom interface in our style", canvas boards К1 / К2):
+//  built from the forged kit — the panel, the die in an iron socket, the
+//  verdict on a plate in the duel board's metals, the faces' outcomes on the
+//  item slot's tabs, Focus in an empty forged bar, Reroll / Set face as kit
+//  plates with their price in crystals under them.
+//
 
 import SwiftUI
 
@@ -42,13 +48,10 @@ struct DiceActionSheet: View {
 
     // MARK: - Panel
 
+    /// The sheet is the kit's forged panel (2026-12-20, canvas boards К1 / К2):
+    /// the divider's gold boss clasps its top edge, the content sits inside the rails.
     private func panel(_ m: DieSheetModel) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            Capsule()
-                .fill(DarkFantasyTheme.borderMedium)
-                .frame(width: 38, height: 4)
-                .frame(maxWidth: .infinity)
-                .accessibilityHidden(true)
             header(m)
             if let rune = m.rune(at: m.current) {
                 runePlaque(rune)
@@ -57,61 +60,60 @@ struct DiceActionSheet: View {
             faceGrid(m)
             focusRow(m)
             HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
-                rerollCard(m)
-                setFaceCard(m)
+                rerollAction(m)
+                setFaceAction(m)
             }
         }
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.top, LayoutConstants.spaceSM)
-        .padding(.bottom, LayoutConstants.spaceMD)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.modalRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.modalRadius, topHighlight: 0.10, bottomShadow: 0.16)
-        .innerBorder(cornerRadius: LayoutConstants.modalRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-        .cornerBrackets(color: m.accent.opacity(0.35), length: 18, thickness: 1.5)
-        .cornerDiamonds(color: m.accent.opacity(0.45), size: 6)
-        .compositingGroup()
-        .shadow(color: m.accent.opacity(0.16), radius: 18)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 24, y: -4)
-        .padding(.horizontal, LayoutConstants.spaceSM)
+        .padding(.horizontal, Self.panelInset)
+        .padding(.top, Self.panelInset + LayoutConstants.spaceXS)
+        .padding(.bottom, Self.panelInset)
+        .forgedPanel(glow: m.accent.opacity(0.22))
+        .overlay(alignment: .top) {
+            Image("fk-divider-boss")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 30)
+                .offset(y: -10)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, LayoutConstants.spaceXS)
         .padding(.bottom, LayoutConstants.spaceSM)
         .transition(.move(edge: .bottom))
     }
+
+    /// Content inset from the panel's edge: clear of its iron rails.
+    private static let panelInset: CGFloat = 22
 
     // MARK: - Header: the die, what it is for
 
     private func header(_ m: DieSheetModel) -> some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
+            // The die in an iron socket, its job on a round stud.
             DiceDieView(kind: m.kind, face: m.current, runeAsset: m.runeAsset(m.current),
-                        size: 60, look: m.look)
-                .padding(3)
-                .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).fill(DarkFantasyTheme.bgAbyss))
-                .overlay(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).stroke(m.accent, lineWidth: 2))
+                        size: 52, look: m.look)
+                .frame(width: 72, height: 72)
+                .background(ForgedIconPlate(kind: .iron))
                 .shadow(color: m.accent.opacity(0.45), radius: 10)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 2)
                 .overlay(alignment: .bottomTrailing) {
                     Image(m.kind == .attack ? "icon-sword" : "icon-shield")
-                        .resizable().scaledToFit()
-                        .frame(width: 18, height: 18)
-                        .frame(width: 28, height: 28)
-                        .background(Circle().fill(m.accent))
-                        .overlay(Circle().stroke(DarkFantasyTheme.bgSecondary, lineWidth: 2))
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 17, height: 17)
+                        .frame(width: 30, height: 30)
+                        .background(ForgedIconPlate(kind: .round))
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
-                        .offset(x: 9, y: 9)
+                        .offset(x: 8, y: 8)
                         .accessibilityHidden(true)
                 }
 
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(m.kind.title.uppercased())
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                Text(m.kind.title)
                     .font(DarkFantasyTheme.diceSheetTitle)
-                    .tracking(1.5)
-                    .foregroundStyle(m.accentText)
+                    .tracking(0.5)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
                 m.purpose
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -136,7 +138,7 @@ struct DiceActionSheet: View {
                 .frame(width: 30, height: 34)
                 .shadow(color: DarkFantasyTheme.diceSheetRuneEdge.opacity(0.7), radius: 6)
             VStack(alignment: .leading, spacing: 0) {
-                Text("RUNE · " + rune.name.uppercased())
+                Text("Rune · " + rune.name.uppercased())
                     .font(DarkFantasyTheme.diceRibbon)
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.diceSheetRuneText)
@@ -147,15 +149,10 @@ struct DiceActionSheet: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .fill(LinearGradient(colors: [DarkFantasyTheme.diceSheetRuneTop, DarkFantasyTheme.diceSheetRuneBottom],
-                                     startPoint: .leading, endPoint: .trailing))
-        )
-        .overlay(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-            .stroke(DarkFantasyTheme.diceSheetRuneEdge.opacity(0.55), lineWidth: 1))
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS)
+        .background(ForgedPanel(small: true))
+        .shadow(color: DarkFantasyTheme.diceSheetRuneEdge.opacity(0.25), radius: 8)
         .accessibilityElement(children: .combine)
     }
 
@@ -170,8 +167,8 @@ struct DiceActionSheet: View {
                        struck: m.strikeComes)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("THIS ROUND")
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                Text("This Round")
                     .font(DarkFantasyTheme.diceRibbon)
                     .tracking(2.5)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
@@ -179,14 +176,16 @@ struct DiceActionSheet: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if let v = m.now {
+                    SheetVerdictPlate(verdict: v)
+                        .padding(.top, LayoutConstants.spaceXS)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            if let v = m.now { VerdictBox(verdict: v) }
         }
-        .padding(LayoutConstants.spaceSM)
-        .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).fill(DarkFantasyTheme.bgAbyss.opacity(0.7)))
-        .overlay(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1))
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS + 2)
+        .background(ForgedPanel(small: true))
         .accessibilityElement(children: .combine)
     }
 
@@ -215,68 +214,97 @@ struct DiceActionSheet: View {
 
     private func faceGrid(_ m: DieSheetModel) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("ITS 6 FACES")
-                    .font(DarkFantasyTheme.diceRibbon)
-                    .tracking(2.5)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            HStack(alignment: .center) {
+                ForgedTag(text: "Its 6 Faces", ink: DarkFantasyTheme.gold)
                 Spacer(minLength: LayoutConstants.spaceSM)
                 Text(m.gridHint(picking: m.canSet))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .multilineTextAlignment(.trailing)
             }
-            HStack(spacing: 6) {
+            HStack(alignment: .top, spacing: 6) {
                 ForEach(0..<6, id: \.self) { face in
                     faceCell(m, face)
                 }
             }
-            .padding(.top, LayoutConstants.spaceXS) // room for the NOW tag
+            .padding(.top, LayoutConstants.spaceMS) // room for the NOW / SET plates
         }
     }
 
+    /// A painted die face; what it would do on the slot's tab under it (the
+    /// ember tab for a crit), NOW / SET on a small plate over it.
     private func faceCell(_ m: DieSheetModel, _ face: Int) -> some View {
         let isNow = face == m.current
         let sameAsNow = m.isSameAsNow(face)
         let picked = pick == face
         let outcome = m.faces[face]
-        let border: Color = picked ? DarkFantasyTheme.textPrimary
+        let ring: Color = picked ? DarkFantasyTheme.goldBright
             : isNow ? DarkFantasyTheme.gold
-            : nudge && !sameAsNow ? DarkFantasyTheme.goldBright
-            : DarkFantasyTheme.borderSubtle
+            : nudge && !sameAsNow ? DarkFantasyTheme.goldBright.opacity(0.85)
+            : .clear
+        let light: Color = picked ? DarkFantasyTheme.goldBright.opacity(0.75)
+            : isNow ? DarkFantasyTheme.gold.opacity(0.45) : .clear
         return Button { tapFace(face, m) } label: {
-            VStack(spacing: LayoutConstants.space2XS) {
-                DiceDieView(kind: m.kind, face: face, runeAsset: m.runeAsset(face), size: 44, look: m.look)
-                    .frame(maxWidth: .infinity)
+            VStack(spacing: 0) {
+                DiceDieView(kind: m.kind, face: face, runeAsset: m.runeAsset(face), size: 46, look: m.look)
                     .saturation(!m.canSet && !isNow ? 0.6 : 1)
-                Text(outcome?.short ?? DiceZone.of(face: face).label.uppercased())
-                    .font(DarkFantasyTheme.diceRibbon)
-                    .foregroundStyle(outcome.map { faceColor($0) } ?? DarkFantasyTheme.textSecondary)
-                    .lineLimit(1)
-                    .allowsTightening(true)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
+                            .stroke(ring, lineWidth: 2)
+                            .padding(-2)
+                    }
+                    .shadow(color: light, radius: picked ? 10 : 6)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 2)
+                outcomeTab(outcome, face: face)
+                    .padding(.top, -2)
             }
-            .padding(.top, 3)
-            .padding(.bottom, LayoutConstants.space2XS)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD).fill(DarkFantasyTheme.bgAbyss.opacity(0.75)))
-            .overlay(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD).stroke(border, lineWidth: 2))
-            .shadow(color: picked ? DarkFantasyTheme.goldBright.opacity(0.55) : .clear, radius: 8)
             .overlay(alignment: .top) {
-                if isNow {
-                    Text("NOW")
-                        .font(DarkFantasyTheme.diceRibbon)
-                        .tracking(1.2)
-                        .foregroundStyle(DarkFantasyTheme.textOnGold)
-                        .padding(.horizontal, LayoutConstants.spaceXS)
-                        .background(Capsule().fill(DarkFantasyTheme.gold))
-                        .offset(y: -11)
+                if picked {
+                    Self.capPlate("SET", family: .iron).offset(y: -24)
+                } else if isNow {
+                    Self.capPlate("NOW", family: .gold).offset(y: -24)
                 }
             }
-            .offset(y: picked ? -3 : 0)
+            .offset(y: picked ? -4 : 0)
         }
         .buttonStyle(SheetPressStyle())
         .accessibilityLabel(Text(m.faceAccessibility(face)))
         .accessibilityAddTraits(picked ? .isSelected : [])
+    }
+
+    private func outcomeTab(_ v: SheetVerdict?, face: Int) -> some View {
+        Text(v?.short ?? DiceZone.of(face: face).label.uppercased())
+            .font(DarkFantasyTheme.itemSlotTab)
+            .foregroundStyle(v.map { faceColor($0) } ?? DarkFantasyTheme.textSecondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .allowsTightening(true)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
+            .padding(.horizontal, LayoutConstants.spaceXS + 2)
+            .frame(maxWidth: .infinity)
+            .frame(height: 26)
+            .background {
+                Image(decorative: v?.tone == .crit ? "slot-tab-level-hot" : "slot-tab-count")
+                    .resizable(capInsets: EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10), resizingMode: .stretch)
+                    .interpolation(.high)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
+            }
+    }
+
+    /// NOW / SET: a word on a small plate of the kit.
+    private static func capPlate(_ word: String, family: ForgedPlateFamily) -> some View {
+        Text(word)
+            .font(DarkFantasyTheme.diceRibbon)
+            .tracking(1.5)
+            .foregroundStyle(family.ink)
+            .shadow(color: family.inkShadow, radius: 0, y: 1)
+            .padding(.horizontal, LayoutConstants.spaceMS)
+            .frame(height: 24)
+            .background(ForgedPlate(family: family))
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 2, y: 1)
+            .fixedSize()
+            .accessibilityHidden(true)
     }
 
     private func faceColor(_ v: SheetVerdict) -> Color {
@@ -302,22 +330,25 @@ struct DiceActionSheet: View {
     private func focusRow(_ m: DieSheetModel) -> some View {
         let spend = pick != nil ? m.setCost : 0
         return HStack(spacing: LayoutConstants.spaceSM) {
-            Text("FOCUS")
-                .font(DarkFantasyTheme.diceRibbon)
-                .tracking(2.5)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-            HStack(spacing: 3) {
+            ForgedTag(text: "Focus", ink: DarkFantasyTheme.gold)
+            // The crystals lie in the kit's empty bar: a forged trough.
+            HStack(spacing: 4) {
                 ForEach(0..<m.focusMax, id: \.self) { i in
                     let lit = i < m.focus
                     let spending = spend > 0 && i >= m.focus - spend && i < m.focus
-                    FocusCrystal(lit: lit, width: 12)
+                    FocusCrystal(lit: lit, width: 11)
                         .opacity(spending ? (reduceMotion ? 0.55 : (blink ? 0.25 : 1)) : 1)
                 }
             }
+            .padding(.horizontal, 17)
+            .frame(height: 34)
+            .background(ForgedProgressBar(fraction: 0, height: 34))
             Spacer(minLength: LayoutConstants.spaceSM)
             Text("+1 each round")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Focus \(m.focus) of \(m.focusMax). Plus one each round."))
@@ -333,62 +364,94 @@ struct DiceActionSheet: View {
         }
     }
 
-    // MARK: - Actions
+    // MARK: - Actions: kit plates, the price in crystals under each
 
-    private func rerollCard(_ m: DieSheetModel) -> some View {
+    private func rerollAction(_ m: DieSheetModel) -> some View {
         let ok = m.canReroll
         let desc: Text
         if let n = m.goodCount {
-            let odds = Text("\(n) of 6").foregroundStyle(DarkFantasyTheme.textPrimary).bold()
-            desc = Text("Random face · \(odds) \(m.goodVerb)")
+            let odds = Text("\(n)/6").foregroundStyle(DarkFantasyTheme.textPrimary).bold()
+            desc = Text("Random · \(odds) \(m.goodVerb)")
         } else {
-            desc = Text("A random face of this die")
+            desc = Text("A random face")
         }
-        return Button {
-            guard ok else { HapticManager.warning(); return }
-            vm.reroll(m.kind)
-        } label: {
-            ActionCard(icon: "ui-dice", title: "REROLL", cost: m.rerollCost, focus: m.focus,
-                       state: ok ? .ready : .locked, lockReason: m.lockReason, desc: desc)
+        return VStack(spacing: LayoutConstants.spaceXS) {
+            Button {
+                vm.reroll(m.kind)
+            } label: {
+                actionLabel(icon: "ui-dice", title: "Reroll")
+            }
+            .buttonStyle(.secondary)
+            .disabled(!ok)
+            .accessibilityLabel(Text("Reroll, \(m.rerollCost) Focus"))
+            .guideAnchor(GuideAnchorID.battleReroll)
+            .accessibilityHint(Text(ok ? "Rolls the die again" : (m.lockReason ?? "Not enough Focus")))
+
+            ActionCaption(cost: m.rerollCost, focus: m.focus, locked: !ok, lockReason: m.lockReason, desc: desc)
         }
-        .buttonStyle(SheetPressStyle())
-        .accessibilityLabel(Text("Reroll, \(m.rerollCost) Focus"))
-        .accessibilityHint(Text(ok ? "Rolls the die again" : (m.lockReason ?? "Not enough Focus")))
+        .frame(maxWidth: .infinity)
     }
 
-    private func setFaceCard(_ m: DieSheetModel) -> some View {
+    private func setFaceAction(_ m: DieSheetModel) -> some View {
         let ok = m.canSet
         let desc: Text
         if let p = pick {
             let zone = Text(DiceZone.of(face: p).label.uppercased()).foregroundStyle(DarkFantasyTheme.textPrimary).bold()
             if let v = m.faces[p] {
-                let what = Text(v.confirmText).foregroundStyle(DarkFantasyTheme.textPrimary).bold()
-                desc = Text("Set \(zone) → \(what)")
+                let what = Text(v.confirmText).foregroundStyle(DarkFantasyTheme.goldBright).bold()
+                desc = Text("\(zone) → \(what)")
             } else {
                 desc = Text("Set \(zone)")
             }
         } else {
             desc = Text("Pick a face above")
         }
-        return Button {
-            guard ok else { HapticManager.warning(); return }
-            guard let p = pick else {
-                HapticManager.warning()
-                withAnimation(.easeOut(duration: 0.15)) { nudge = true }
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(650))
-                    withAnimation(.easeIn(duration: 0.25)) { nudge = false }
+        return VStack(spacing: LayoutConstants.spaceXS) {
+            // A picked face turns the plate gold: one tap confirms it.
+            Group {
+                if ok && pick != nil {
+                    Button { setFace(m) } label: {
+                        actionLabel(icon: "icon-crit", title: "Set Face")
+                    }
+                    .buttonStyle(.primary)
+                } else {
+                    Button { setFace(m) } label: {
+                        actionLabel(icon: "icon-crit", title: "Set Face")
+                    }
+                    .buttonStyle(.secondary)
+                    .disabled(!ok)
                 }
-                return
             }
-            vm.setFace(m.kind, face: p)
-        } label: {
-            ActionCard(icon: "icon-crit", title: "SET FACE", cost: m.setCost, focus: m.focus,
-                       state: !ok ? .locked : (pick == nil ? .idle : .ready), lockReason: m.lockReason, desc: desc)
+            .accessibilityLabel(Text("Set face, \(m.setCost) Focus"))
+            .accessibilityHint(Text(!ok ? (m.lockReason ?? "Not enough Focus") : (pick == nil ? "Pick a face first" : "Sets the picked face")))
+
+            ActionCaption(cost: m.setCost, focus: m.focus, locked: !ok, lockReason: m.lockReason, desc: desc)
         }
-        .buttonStyle(SheetPressStyle())
-        .accessibilityLabel(Text("Set face, \(m.setCost) Focus"))
-        .accessibilityHint(Text(!ok ? (m.lockReason ?? "Not enough Focus") : (pick == nil ? "Pick a face first" : "Sets the picked face")))
+        .frame(maxWidth: .infinity)
+    }
+
+    private func setFace(_ m: DieSheetModel) {
+        guard m.canSet else { HapticManager.warning(); return }
+        guard let p = pick else {
+            HapticManager.warning()
+            withAnimation(.easeOut(duration: 0.15)) { nudge = true }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(650))
+                withAnimation(.easeIn(duration: 0.25)) { nudge = false }
+            }
+            return
+        }
+        vm.setFace(m.kind, face: p)
+    }
+
+    private func actionLabel(icon: String, title: String) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+            Text(title)
+        }
     }
 }
 
@@ -418,8 +481,8 @@ private struct SheetVerdict: Equatable {
     static func make(_ p: DiceStrikePreview?, kind: DiceKind, strikerStunned: Bool) -> SheetVerdict? {
         if strikerStunned {
             return kind == .attack
-                ? SheetVerdict(tone: .idle, label: "STUNNED", value: "0", short: "—", good: false)
-                : SheetVerdict(tone: .safe, label: "NO STRIKE", value: nil, short: "SAFE", good: true)
+                ? SheetVerdict(tone: .idle, label: "Stunned", value: "0", short: "—", good: false)
+                : SheetVerdict(tone: .safe, label: "No Strike", value: nil, short: "SAFE", good: true)
         }
         guard let p else { return nil }
         let n = p.expected
@@ -429,21 +492,21 @@ private struct SheetVerdict: Equatable {
         if p.opens && p.out != "blocked" { notes.append(kind == .attack ? "Knocks their guard down." : "Knocks your guard down.") }
         switch (kind, p.out) {
         case (.attack, "blocked"):
-            return SheetVerdict(tone: .blocked, label: "BLOCKED", value: nil, short: "BLOCK", good: false, notes: notes)
+            return SheetVerdict(tone: .blocked, label: "Blocked", value: nil, short: "BLOCK", good: false, notes: notes)
         case (.attack, "miss"):
-            return SheetVerdict(tone: .blocked, label: "MISS", value: nil, short: "MISS", good: false, notes: notes)
+            return SheetVerdict(tone: .blocked, label: "Miss", value: nil, short: "MISS", good: false, notes: notes)
         case (.attack, "crit"):
-            return SheetVerdict(tone: .crit, label: "CRIT", value: "~\(n)", short: "\(n)!", good: true, notes: notes)
+            return SheetVerdict(tone: .crit, label: "Crit", value: "~\(n)", short: "\(n)!", good: true, notes: notes)
         case (.attack, "pierce"):
-            return SheetVerdict(tone: .hit, label: "PIERCE", value: "~\(n)", short: "\(n)", good: true, notes: notes)
+            return SheetVerdict(tone: .hit, label: "Pierce", value: "~\(n)", short: "\(n)", good: true, notes: notes)
         case (.attack, _):
             return SheetVerdict(tone: .hit, label: p.opens ? "SWEEP" : "HIT", value: "~\(n)", short: "\(n)", good: true, notes: notes)
         case (.guardDie, "blocked"):
-            return SheetVerdict(tone: .safe, label: "YOU BLOCK", value: nil, short: "BLOCK", good: true, notes: notes)
+            return SheetVerdict(tone: .safe, label: "You Block", value: nil, short: "BLOCK", good: true, notes: notes)
         case (.guardDie, "miss"):
-            return SheetVerdict(tone: .safe, label: "THEY MISS", value: nil, short: "MISS", good: true, notes: notes)
+            return SheetVerdict(tone: .safe, label: "They Miss", value: nil, short: "MISS", good: true, notes: notes)
         case (.guardDie, "crit"):
-            return SheetVerdict(tone: .take, label: "YOU TAKE", value: "−\(n)", short: "−\(n)!", good: false, notes: notes)
+            return SheetVerdict(tone: .take, label: "You Take", value: "−\(n)", short: "−\(n)!", good: false, notes: notes)
         default:
             return SheetVerdict(tone: .take, label: p.out == "pierce" ? "PIERCED" : "YOU TAKE", value: "−\(n)", short: "−\(n)", good: false, notes: notes)
         }
@@ -535,7 +598,7 @@ private struct DieSheetModel {
     var purpose: Text {
         func em(_ word: String) -> Text { Text(word).foregroundStyle(DarkFantasyTheme.textPrimary).bold() }
         return kind == .attack
-            ? Text("Strikes the zone it lands on. \(em("Head")) crits, \(em("legs")) knock their guard down.")
+            ? Text("Hits the zone it lands on.\n\(em("Head")) crits, \(em("legs")) break their guard.")
             : Text("Covers the zone it lands on. Their strike there is \(em("blocked")).")
     }
 
@@ -671,56 +734,60 @@ private struct ZoneFigure: View {
     }
 }
 
-/// CRIT ~128 / BLOCKED (shield) / YOU TAKE −90 — the round's outcome in one box.
-private struct VerdictBox: View {
+/// CRIT ~128 / BLOCKED / YOU TAKE −90 — the round's outcome on a kit plate,
+/// in the duel board's metals: gold a hit, ember a crit, iron your blow
+/// blocked, cobalt you block, crimson you take it, smoke nothing happens.
+private struct SheetVerdictPlate: View {
     let verdict: SheetVerdict
 
-    var body: some View {
-        let style = Self.style(verdict.tone)
-        VStack(spacing: LayoutConstants.space2XS) {
-            Text(verdict.label)
-                .font(DarkFantasyTheme.diceRibbon)
-                .tracking(1.2)
-                .lineLimit(1)
-                .allowsTightening(true)
-            if let value = verdict.value {
-                Text(value)
-                    .font(DarkFantasyTheme.diceSheetVerdict)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            } else {
-                Image("dice-zone-shield")
-                    .resizable().scaledToFit()
-                    .frame(height: 32)
-            }
+    private var family: ForgedPlateFamily {
+        switch verdict.tone {
+        case .crit: return .ember
+        case .hit: return .gold
+        case .blocked: return .iron
+        case .safe: return .cobalt
+        case .take: return .crimson
+        case .idle: return .smoke
         }
-        .foregroundStyle(style.text)
-        .frame(width: 96)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).fill(style.fill))
-        .overlay(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).stroke(style.edge, lineWidth: 1))
-        .shadow(color: style.glow, radius: 10)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 4, y: 2)
     }
 
-    private static func style(_ tone: SheetVerdict.Tone) -> (text: Color, fill: Color, edge: Color, glow: Color) {
-        switch tone {
-        case .crit:
-            return (DarkFantasyTheme.diceSheetCritText, DarkFantasyTheme.diceSheetCritFill,
-                    DarkFantasyTheme.diceSheetCritEdge, DarkFantasyTheme.diceSheetCritEdge.opacity(0.3))
-        case .hit, .take:
-            return (DarkFantasyTheme.diceSheetHitText, DarkFantasyTheme.diceSheetHitFill,
-                    DarkFantasyTheme.danger, .clear)
-        case .blocked:
-            return (DarkFantasyTheme.diceSheetBlockText, DarkFantasyTheme.diceSheetBlockFill,
-                    DarkFantasyTheme.diceSheetGuard, .clear)
-        case .safe:
-            return (DarkFantasyTheme.diceSheetSafeText, DarkFantasyTheme.diceSheetSafeFill,
-                    DarkFantasyTheme.success, DarkFantasyTheme.success.opacity(0.25))
-        case .idle:
-            return (DarkFantasyTheme.textSecondary, DarkFantasyTheme.bgAbyss,
-                    DarkFantasyTheme.borderMedium, .clear)
+    private var glow: Color {
+        switch verdict.tone {
+        case .crit: return DarkFantasyTheme.diceSheetCritEdge.opacity(0.45)
+        case .hit: return DarkFantasyTheme.goldGlow
+        case .safe: return DarkFantasyTheme.success.opacity(0.3)
+        case .take: return DarkFantasyTheme.danger.opacity(0.3)
+        case .blocked, .idle: return .clear
         }
+    }
+
+    var body: some View {
+        Group {
+            if let value = verdict.value {
+                HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
+                    Text(verdict.label)
+                        .font(DarkFantasyTheme.diceVerdictKeyword)
+                        .tracking(2.5)
+                    Text(value)
+                        .font(DarkFantasyTheme.diceVerdictValue)
+                        .monospacedDigit()
+                }
+            } else {
+                Text(verdict.label)
+                    .font(DarkFantasyTheme.diceVerdictWord)
+                    .tracking(2)
+            }
+        }
+        .foregroundStyle(family.ink)
+        .shadow(color: family.inkShadow, radius: 0, y: 1)
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .padding(.horizontal, 22)
+        .frame(maxWidth: .infinity)
+        .frame(height: 46)
+        .background(ForgedPlate(family: family))
+        .shadow(color: glow, radius: 10)
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 2)
     }
 }
 
@@ -740,83 +807,43 @@ private struct FocusCrystal: View {
     }
 }
 
-/// Reroll / Set face: icon and title, the cost in crystals, one line on what it does.
-private struct ActionCard: View {
-    enum Look { case ready, idle, locked }
-    let icon: String
-    let title: String
+/// Under an action plate: its price in crystals, then what it does — or what
+/// it is still missing.
+private struct ActionCaption: View {
     let cost: Int
     let focus: Int
-    let state: Look
+    let locked: Bool
     let lockReason: String?
     let desc: Text
 
     var body: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                if state == .locked {
-                    Image("icon-padlock").resizable().scaledToFit().frame(width: 24, height: 24)
-                        .saturation(0.2)
-                } else {
-                    Image(icon).resizable().scaledToFit().frame(width: 26, height: 26)
+        HStack(alignment: .top, spacing: LayoutConstants.spaceXS + 2) {
+            HStack(spacing: 2) {
+                ForEach(0..<max(0, cost), id: \.self) { i in
+                    FocusCrystal(lit: i < focus, missing: i >= focus, width: 9)
                 }
-                Text(title)
-                    .font(DarkFantasyTheme.diceSheetAction)
-                    .tracking(1.2)
-                    .foregroundStyle(state == .locked ? DarkFantasyTheme.textTertiaryAA : DarkFantasyTheme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
-            HStack(spacing: LayoutConstants.spaceXS) {
-                HStack(spacing: 2) {
-                    ForEach(0..<max(0, cost), id: \.self) { i in
-                        FocusCrystal(lit: i < focus, missing: i >= focus, width: 10)
+            .padding(.top, 1)
+            .accessibilityHidden(true)
+            Group {
+                if locked {
+                    if let lockReason {
+                        Text(lockReason)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    } else {
+                        Text("Need \(max(0, cost - focus)) more")
+                            .foregroundStyle(DarkFantasyTheme.diceSheetNeed)
                     }
-                }
-                Text("\(cost) FOCUS")
-                    .font(DarkFantasyTheme.diceRibbon)
-                    .tracking(1.5)
-                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-            }
-            if state == .locked {
-                if let lockReason {
-                    Text(lockReason)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
                 } else {
-                    Text("NEED \(max(0, cost - focus)) MORE")
-                        .font(DarkFantasyTheme.diceRibbon)
-                        .tracking(1.2)
-                        .foregroundStyle(DarkFantasyTheme.diceSheetNeed)
-                    Text("Focus fills +1 each round")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-                        .fixedSize(horizontal: false, vertical: true)
+                    desc.foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
-            } else {
-                desc
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
+            .font(DarkFantasyTheme.body)
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(LayoutConstants.spaceMS)
-        .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .fill(state == .locked
-                      ? AnyShapeStyle(DarkFantasyTheme.bgAbyss.opacity(0.6))
-                      : AnyShapeStyle(LinearGradient(colors: [DarkFantasyTheme.bgElevated, DarkFantasyTheme.bgSecondary],
-                                                     startPoint: .top, endPoint: .bottom)))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .strokeBorder(state == .ready ? DarkFantasyTheme.gold : DarkFantasyTheme.borderMedium,
-                              style: StrokeStyle(lineWidth: state == .ready ? 1.5 : 1, dash: state == .locked ? [5, 4] : []))
-        )
-        .shadow(color: state == .ready ? DarkFantasyTheme.gold.opacity(0.25) : .clear, radius: 8)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 6, y: 3)
-        .contentShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG))
+        .frame(maxWidth: .infinity)
     }
 }
 

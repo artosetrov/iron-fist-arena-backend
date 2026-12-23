@@ -132,9 +132,9 @@ struct BattleSummaryView: View {
         Button {
             vm.continueFromSummary()
         } label: {
-            Text("CONTINUE")
+            Text("Continue")
                 .font(DarkFantasyTheme.buttonLabel)
-                .tracking(2)
+                .tracking(0.5)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)
         }
         .buttonStyle(PrimaryButtonStyle())
@@ -191,7 +191,7 @@ private struct CollapsibleRoundBlock: View {
 
             Text(roundTitle)
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(1.5)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
 
             Spacer(minLength: LayoutConstants.spaceXS)
@@ -200,6 +200,7 @@ private struct CollapsibleRoundBlock: View {
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(netDamageColor)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                 .font(DarkFantasyTheme.badge)
@@ -287,9 +288,9 @@ private struct VerdictHeadline: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text(won ? "VICTORY" : "DEFEAT")
+            Text(won ? "Victory" : "Defeat")
                 .font(DarkFantasyTheme.cinematicTitle)
-                .tracking(4)
+                .tracking(0.5)
                 .foregroundStyle(won ? DarkFantasyTheme.gold : DarkFantasyTheme.danger)
                 .shadow(
                     color: (won ? DarkFantasyTheme.gold : DarkFantasyTheme.danger).opacity(0.35),
@@ -322,19 +323,19 @@ struct BattleStatsHeader: View {
         VStack(spacing: LayoutConstants.spaceXS) {
             HStack(spacing: LayoutConstants.spaceSM) {
                 statTile(
-                    label: "DAMAGE DEALT",
+                    label: "Damage Dealt",
                     value: "\(stats.damageDealt)",
                     tint: DarkFantasyTheme.success
                 )
                 statTile(
-                    label: "DAMAGE TAKEN",
+                    label: "Damage Taken",
                     value: "\(stats.damageTaken)",
                     tint: DarkFantasyTheme.danger
                 )
             }
             HStack(spacing: LayoutConstants.spaceSM) {
                 statTile(
-                    label: "ACCURACY",
+                    label: "Accuracy",
                     value: stats.hitAttempts > 0 ? "\(stats.accuracyPercent)%" : "—",
                     tint: DarkFantasyTheme.gold
                 )

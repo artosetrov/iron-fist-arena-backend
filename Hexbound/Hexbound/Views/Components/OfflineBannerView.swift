@@ -12,7 +12,7 @@ struct OfflineBannerView: View {
                     .font(DarkFantasyTheme.body.bold())
                     .foregroundStyle(DarkFantasyTheme.textOnGold)
 
-                Text("NO CONNECTION")
+                Text("No Connection")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textOnGold)
 

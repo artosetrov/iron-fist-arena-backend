@@ -324,6 +324,80 @@ enum DarkFantasyTheme {
     static let diceSheetRuneDesc = Color(hex: 0xBCB4D2)
     static let diceSheetNeed = Color(hex: 0xFF9A7A)       // "NEED 1 MORE"
 
+    // MARK: - Forged kit «Плита» (painted plates, panels, bars, the loading seal; 2026-12-18)
+
+    // Caption colour on each painted plate (the gold plate uses `textOnGold`).
+    static let forgedInkIron = Color(hex: 0xF0EAD8)
+    static let forgedInkSmoke = Color(hex: 0xE4DFD0)
+    static let forgedInkCrimson = Color(hex: 0xFBEFE6)
+    static let forgedInkCobalt = Color(hex: 0xEAF1FA)
+    static let forgedInkAmethyst = Color(hex: 0xF6EEFF)
+    static let forgedInkEmber = Color(hex: 0xFFF3E4)
+    static let forgedInkDisabled = Color(hex: 0x26262E)       // on the grey disabled plate
+    static let forgedInkSmokeDisabled = Color(hex: 0x8A8A96)  // on the disabled outline plate
+    static let forgedInkEngrave = Color(hex: 0xFFECAA)        // light hairline under letters on gold
+    // The seal's light: its core stone, the lit rivets, the glow on a busy button.
+    static let forgedGlowCore = Color(hex: 0xFFFAE1)
+    static let forgedGlowAmber = Color(hex: 0xFFBE50)
+    static let forgedGlowEmber = Color(hex: 0xFF9628)
+
+    // MARK: - Item slots (a painted frame per rarity and its state pieces; 2026-12-18)
+
+    static let itemSlotLevelInk = Color(hex: 0xFFD66B)        // +1…+5 on the iron tab
+    static let itemSlotLevelInkHot = Color(hex: 0xFFF0C2)     // +6…+10 on the ember tab
+    static let itemSlotCountInk = Color(hex: 0xF0EAD8)        // x10 on the count tab
+    static let itemSlotTwoHandInk = Color(hex: 0xF0A040)      // 2H
+    static let itemSlotWornInk = Color(hex: 0x2A1B06)         // the E on the gold shield
+    static let itemSlotSaleInk = Color(hex: 0xFFF1E6)         // −30% on the crimson tag
+    static let itemSlotPriceGold = Color(hex: 0xFFD66B)
+    static let itemSlotPriceShort = Color(hex: 0xFF7A6E)      // a price the hero can't pay
+    static let itemSlotNeedInk = Color(hex: 0xFF9A8E)         // LV 24 on a shop item above the hero's level
+    static let badgeStudInk = Color(hex: 0xFFF1E6)            // the count on the red stud of a tab
+    static let itemSlotVeil = Color(hex: 0x781016)            // over an item the hero can't wear
+    static let itemSlotBarBed = Color(hex: 0x0A0A0E)          // the durability bar's trough
+    static let itemSlotCornerGlow = Color(hex: 0xFFCD5A)      // light on the gold corner brackets
+    // The hero in his frame on the Hero screen
+    static let heroSealInk = Color(hex: 0x3A2606)             // the level on the gold seal
+    // The hall of champions (leaderboard, 2026-12-19)
+    static let ladderSealInkSilver = Color(hex: 0x23282F)     // "2" on the silver seal
+    static let ladderSealInkBronze = Color(hex: 0x2E1606)     // "3" on the bronze seal
+    static let ladderName = Color(hex: 0xF4EDE0)              // a name on a row or the podium
+    static let ladderSub = Color(hex: 0x9A927F)               // class · level under it
+    static let ladderPlace = Color(hex: 0xB9B2A3)             // the place number on a row
+    static let ladderYouFill = Color(hex: 0xF2C94C)           // the YOU tag
+    static let ladderYouInk = Color(hex: 0x2A1A08)
+    // The raven post (a conversation, 2026-12-19)
+    static let scrollParchmentInk = Color(hex: 0x2B1D0E)      // your words on the parchment
+    static let scrollTimeInk = Color(hex: 0x8A8374)            // the time under a letter
+    static let scrollQuickInk = Color(hex: 0xE9CF8A)           // quick replies on smoke plates
+    static let scrollDuelInk = Color(hex: 0xFFB070)            // "… calls you to a duel"
+    static let scrollDuelGlow = Color(hex: 0xFF7828)           // the light around that card
+    // The armory (hero STATUS, 2026-12-19)
+    static let statSectionInk = Color(hex: 0xE9CF8A)          // OFFENSIVE / ARENA on the section tag
+    static let statNameInk = Color(hex: 0xE9CF8A)             // STRENGTH on a stat plate
+    static let statEffectInk = Color(hex: 0xB9B2A3)           // "Damage 100"
+    static let statWinInk = Color(hex: 0x7FD17F)
+    static let statLossInk = Color(hex: 0xFF8A73)
+    static let statTierInk = Color(hex: 0xD3DAE2)              // SILVER I beside the crest
+
+    // MARK: - Notifications (the ribbon, the wallet's answers; 2026-12-18)
+
+    static let heraldInk = Color(hex: 0xF3E6C4)               // a ribbon's line
+    static let heraldSubInk = Color(hex: 0xC9C2AE)            // its second line
+    static let walletGainInk = Color(hex: 0x8CF09A)           // "+75" beside the wallet
+
+    // MARK: - Duel strike effects (the light a status throws on a portrait; 2026-12-18)
+
+    static let fxTintFire = Color(hex: 0xFF8C1E)              // burning
+    static let fxTintFireDeep = Color(hex: 0xFF500A)
+    static let fxTintIce = Color(hex: 0x96D2FF)               // frozen, top
+    static let fxTintIceDeep = Color(hex: 0x3C7DEB)           // frozen, bottom
+    static let fxTintPoison = Color(hex: 0x78DC3C)            // poisoned
+    static let fxTintPoisonDeep = Color(hex: 0x3CA014)
+    static let fxTintBolt = Color(hex: 0xFFFFDC)              // stunned
+    static let fxTintBoltDeep = Color(hex: 0xFFF08C)
+    static let fxTintBlood = Color(hex: 0xC81E1E)             // bleeding
+
     // MARK: - Dungeon Colors
 
     static let bgDungeonDeep = Color(hex: 0x0C0C18)
@@ -660,34 +734,93 @@ enum DarkFantasyTheme {
 
     // MARK: - Fonts (AAA Typography Scale)
 
-    // Oswald — titles, hero names, cinematic text, section headers, button labels
-    static let cinematicTitle = Font.custom("Oswald-Regular", size: 40)
+    /// The game's display face (2026-12-21, Art: "Oswald looks like a template —
+    /// get rid of it everywhere"; picked A, Pirata One, OFL). Titles, names,
+    /// results and button captions, in title case — never set it in capitals.
+    /// Pirata's capitals run smaller than Oswald's, so these sizes are ×1.15.
+    /// Numbers that are read as numbers (damage, ratings, stat totals, ladder
+    /// values) stay on Oswald.
+    static let displayFace = "PirataOne-Regular"
+    // Oswald — numerals and tabular figures (see `displayFace` for words)
+    static let cinematicTitle = Font.custom(displayFace, size: 46)
     /// A depth's name on the Descent's gate screen: hand-drawn gothic (Pirata One, OFL), Art's pick 2026-11-15.
     static let depthTitle = Font.custom("PirataOne-Regular", size: 58)
+    /// The gate screen's title on its skull crest (2026-12-19, Art's pick "B" + the crest).
+    static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
+    /// VICTORY / DEFEAT on the duel's painted banner (2026-12-20).
+    static let duelVerdict = Font.custom("PirataOne-Regular", size: 40)
     /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
     static let ledgerScript = Font.custom("Georgia-Italic", size: 21)
-    static let bossNameHero = Font.custom("Oswald-Regular", size: 52)       // Boss name on the pre-fight intro
-    static let bossBackdropTitle = Font.custom("Oswald-Regular", size: 120) // Faded giant name behind a boss (decorative)
-    static let combatCallout = Font.custom("Oswald-Regular", size: 48)      // DODGE / MISS combat callouts
-    static let combatCalloutLarge = Font.custom("Oswald-Regular", size: 56) // CRIT combat callout
-    static let title = Font.custom("Oswald-Regular", size: 28)
-    static let section = Font.custom("Oswald-Regular", size: 22)
-    static let cardTitle = Font.custom("Oswald-Regular", size: 18)
+    /// Guided tutorial (2026-12-21): what the guide says, the hint under it, the name on the gold tab.
+    static let guideLine = Font.custom("Georgia-Italic", size: 18)
+    static let guideHint = Font.custom("Oswald-Regular", size: 16)
+    static let guideName = Font.custom("Oswald-Regular", size: 16)
+    static let bossNameHero = Font.custom(displayFace, size: 60)       // Boss name on the pre-fight intro
+    static let bossBackdropTitle = Font.custom(displayFace, size: 138) // Faded giant name behind a boss (decorative)
+    static let combatCallout = Font.custom(displayFace, size: 55)      // DODGE / MISS combat callouts
+    static let combatCalloutLarge = Font.custom(displayFace, size: 64) // CRIT combat callout
+    static let title = Font.custom(displayFace, size: 32)
+    static let section = Font.custom(displayFace, size: 25)
+    static let cardTitle = Font.custom(displayFace, size: 21)
+    /// Numbers stay in Oswald: Pirata One's blackletter figures read poorly in
+    /// counters. `cardTitle` / `section` / `title` with monospaced digits map here.
+    static let numeral = Font.custom("Oswald-Regular", size: 20)
+    static let numeralLarge = Font.custom("Oswald-Regular", size: 26)
+    static let numeralHuge = Font.custom("Oswald-Regular", size: 34)
     static let arenaRating = Font.custom("Oswald-Regular", size: 36)   // Rating in the arena rank medallion
-    static let buttonLabel = Font.custom("Oswald-Regular", size: 18)
-    static let buttonLabelCompact = Font.custom("Oswald-Regular", size: 16) // Compact/small buttons
-    // Dice table lettering (ribbons, plaques, seal, damage burst) — Oswald, sized for the
+    static let buttonLabel = Font.custom(displayFace, size: 21)
+    static let buttonLabelCompact = Font.custom(displayFace, size: 18) // Compact/small buttons
+    // Dice table lettering (ribbons, plaques, damage burst) — Oswald, sized for the
     // 3D table; nothing under the 16 pt floor.
     static let diceRibbon = Font.custom("Oswald-Regular", size: 16)
-    static let diceChipKeyword = Font.custom("Oswald-Regular", size: 16)
-    static let diceChipValue = Font.custom("Oswald-Regular", size: 36)
-    static let diceChipCrit = Font.custom("Oswald-Regular", size: 46)
     static let diceChipTag = Font.custom("Oswald-Regular", size: 16)
-    static let diceSeal = Font.custom("Oswald-Regular", size: 16)
+    // A blow's number over a duel portrait (2026-12-19, Art: "much bigger and more visible")
+    static let diceStrikeNumber = Font.custom("Oswald-Regular", size: 64)
+    static let diceStrikeNumberCrit = Font.custom("Oswald-Regular", size: 84)
+    static let diceStrikeCrit = Font.custom("Oswald-Regular", size: 26)
+    // Duel board (2026-12-19): the verdict plates, the lane labels, the order coin
+    static let diceVerdictKeyword = Font.custom("Oswald-Regular", size: 17)
+    static let diceVerdictValue = Font.custom("Oswald-Regular", size: 26)
+    static let diceVerdictWord = Font.custom("Oswald-Regular", size: 20)
+    static let diceLaneLabel = Font.custom("Oswald-Regular", size: 17)
+    static let diceOrderCoin = Font.custom("Oswald-Regular", size: 18)
     // Die sheet (2026-12-18)
-    static let diceSheetTitle = Font.custom("Oswald-Regular", size: 24)
+    static let diceSheetTitle = Font.custom(displayFace, size: 28)
     static let diceSheetAction = Font.custom("Oswald-Regular", size: 22)
     static let diceSheetVerdict = Font.custom("Oswald-Regular", size: 32)
+    // Item slots (2026-12-18): what is written on a slot's tabs and tags
+    static let itemSlotTab = Font.custom("Oswald-Regular", size: 16)
+    // The hero in his frame: the level on the seal, the name on the iron ribbon
+    static let heroSealLevel = Font.custom("Oswald-Regular", size: 20)
+    static let heroRibbonName = Font.custom(displayFace, size: 18)
+    // The hall of champions (leaderboard, 2026-12-19): rows and the podium
+    static let ladderPlaceFont = Font.custom("Oswald-Regular", size: 19)
+    static let ladderNameFont = Font.custom(displayFace, size: 21)
+    static let ladderValueFont = Font.custom("Oswald-Regular", size: 21)
+    static let ladderPodiumName = Font.custom(displayFace, size: 20)
+    static let ladderPodiumNameTop = Font.custom(displayFace, size: 22)
+    static let ladderPodiumValue = Font.custom("Oswald-Regular", size: 19)
+    static let ladderPodiumValueTop = Font.custom("Oswald-Regular", size: 22)
+    static let ladderSealPlace = Font.custom("Oswald-Regular", size: 17)
+    static let ladderYouTag = Font.custom("Oswald-Regular", size: 16)
+    // The raven post (a conversation, 2026-12-19)
+    static let scrollThreadName = Font.custom(displayFace, size: 30)
+    static let scrollTime = Font.custom("Oswald-Regular", size: 16)
+    static let scrollDuelTitle = Font.custom(displayFace, size: 23)
+    // The armory (hero STATUS, 2026-12-19)
+    static let statPlateName = Font.custom(displayFace, size: 22)
+    static let statPlateTotal = Font.custom("Oswald-Regular", size: 38)
+    static let statPlateEffect = Font.custom("Oswald-Regular", size: 17)
+    static let statArenaTier = Font.custom(displayFace, size: 23)
+    static let statArenaRating = Font.custom("Oswald-Regular", size: 52)
+    static let statPlaqueValue = Font.custom("Oswald-Regular", size: 21)
+    static let statLedgerValue = Font.custom("Oswald-Regular", size: 20)
+    static let statBonusTag = Font.custom("Oswald-Regular", size: 17)
+    // The wardrobe (appearance, 2026-12-19)
+    static let wardrobeLookName = Font.custom(displayFace, size: 32)
+    // Notifications (2026-12-18): a ribbon's line, "+75" beside the wallet, "NEED 320 MORE" under it
+    static let heraldTitle = Font.custom(displayFace, size: 18)
+    static let heraldTag = Font.custom("Oswald-Regular", size: 18)
 
     // Storybook narration (Dungeon Rush "The Descent" tale lines) — system serif italic
     static let tale = Font.system(size: 17, design: .serif).italic()
@@ -706,9 +839,16 @@ enum DarkFantasyTheme {
     static let iconSmall = Font.system(size: 14)                      // Small emoji/SF Symbols
     static let iconMini = Font.system(size: 12)                       // Mini emoji indicators
     static let iconFlame = Font.system(size: 11, design: .rounded)    // Smallest allowed icon (min 11pt)
-    static let googleLogo = Font.system(size: 22, weight: .bold, design: .rounded)  // Google "G" branding
+    static let brandButtonTitle = Font.system(size: 19, weight: .medium)  // Sign in with Google title (SF beside Apple's own button)
     static let debugMono = Font.system(size: 12, weight: .medium, design: .monospaced) // Dev tools only
     static let debugMonoSmall = Font.system(size: 10, design: .monospaced)            // Catalog IDs
+
+    // MARK: - Brand sign-in (Google's light theme, 2026-12-19)
+    // Google's branding guidelines: white face, #747775 hairline, #1F1F1F title.
+    // Not house colours — do not reuse them for anything but `SocialSignInButtons`.
+    static let googleButtonFill = Color(hex: 0xFFFFFF)
+    static let googleButtonStroke = Color(hex: 0x747775)
+    static let googleButtonText = Color(hex: 0x1F1F1F)
 
     // MARK: - Opacity Scale
 
@@ -878,6 +1018,8 @@ extension DarkFantasyTheme {
     static let gateStampFill = Color(hex: 0x3C1E06)
     // Ambience
     static let gateEmber = Color(hex: 0xFFB347)
+    /// The Fate Dragon's runes and eyes (`FateDeckScene`).
+    static let fateViolet = Color(hex: 0xA56BFF)
     static let gateFog = Color(hex: 0xAAAABE)
     static let gateDoorLight = Color(hex: 0xFFCF6A)
 
@@ -943,4 +1085,149 @@ extension DarkFantasyTheme {
     static let itemCardLevel = Font.custom("Oswald-Regular", size: 26)
     static let itemCardStamp = Font.custom("Oswald-Regular", size: 40)
     static let itemCardFlavor = Font.custom("Georgia-Italic", size: 16)
+}
+
+// MARK: - Hero card face (2026-12-18)
+// The inside of the painted hero cards (arena deck): class mat, portrait, name,
+// and the win-chance ring on the frame's corner (Art's pick A, "Hexbound — Arena hero card").
+
+extension DarkFantasyTheme {
+    /// Hero name on the card: bone, not gold — the art and the odds carry the colour.
+    static let heroFaceNameInk = Color(hex: 0xF4E8CC)
+    /// Warm light behind the head, over the dimmed class mat.
+    // The win-chance ring: a dark socket with a bronze rim, like the level socket opposite.
+    static let heroFaceRingRim = Color(hex: 0x8A6E45)
+    static let heroFaceRingRimDark = Color(hex: 0x2A2118)
+    static let heroFaceRingCenter = Color(hex: 0x1B1922)
+
+    static let heroFaceName = Font.custom("Oswald-Regular", size: 24).weight(.medium)
+    static let heroFaceOdds = Font.custom("Oswald-Regular", size: 19).weight(.semibold)
+}
+
+// MARK: - Talent tree (2026-12-18)
+//
+// The forged talent tree (Art's "Talent tree" canvas): painted frames and lane
+// banners over the vault backdrop, glowing veins for learned links. Lane colours
+// match each banner's cloth, lifted so the names pass 4.5:1 on the dark vault.
+extension DarkFantasyTheme {
+    // Lanes — warrior
+    static let talentLaneResilience = Color(hex: 0x9DBFE3)
+    static let talentLaneFaith = Color(hex: 0xEBCB7E)
+    static let talentLaneExecutioner = Color(hex: 0xD3CABC)
+    static let talentLaneBerserker = Color(hex: 0xEC6A55)
+    static let talentLaneCrusader = Color(hex: 0xD9C79A)
+    // Lanes — rogue
+    static let talentLaneAssassin = Color(hex: 0xE07A6F)
+    static let talentLaneDuelist = Color(hex: 0xB9C4CF)
+    static let talentLaneSaboteur = Color(hex: 0xD8B65A)
+    // Lanes — mage
+    static let talentLanePyromancer = Color(hex: 0xF29A52)
+    static let talentLaneArcanist = Color(hex: 0x9FB4F0)
+    static let talentLaneCryomancer = Color(hex: 0xA8DDF5)
+    // Lanes — tank
+    static let talentLaneProtector = Color(hex: 0xE58B6E)
+    static let talentLaneWarden = Color(hex: 0xC9C2AE)
+    static let talentLaneJuggernaut = Color(hex: 0xD9A26B)
+    /// Foundation / no lane.
+    static let talentLaneNeutral = Color(hex: 0xE9DDBE)
+
+    // Links
+    static let talentGroove = Color(hex: 0x2B2219)        // empty channel every link runs in
+    static let talentGrooveEdge = Color(hex: 0x050403)    // its dark rim
+    static let talentChain = Color(hex: 0x6B5840)         // dotted chain to a lesser rune
+    static let talentVein = Color(hex: 0xF2B54A)          // learned: molten vein
+    static let talentVeinCore = Color(hex: 0xFFE9B0)      // the vein's hot core
+    static let talentVeinGlow = Color(hex: 0xFF9A2E)      // glow around a vein
+    static let talentStaged = Color(hex: 0xFFF1C9)        // staged, not applied: running light
+    static let talentPath = Color(hex: 0xE8D7A8)          // path to a locked node
+    static let talentReach = Color(hex: 0xE9B44C)         // next step from what is learned
+
+    // Nodes
+    static let talentSocketTop = Color(hex: 0x221B14)
+    static let talentSocketBottom = Color(hex: 0x050403)
+    static let talentMoltenLight = Color(hex: 0xE9B25C)
+    static let talentMoltenMid = Color(hex: 0xB8621F)
+    static let talentMoltenDeep = Color(hex: 0x5E230A)
+    static let talentMoltenEdge = Color(hex: 0x1F0B04)
+    static let talentStagedDeep = Color(hex: 0xD8B36A)
+    static let talentStagedEdge = Color(hex: 0x3A2A12)
+    static let talentPipOff = Color(hex: 0x231C15)
+    static let talentPipOffEdge = Color(hex: 0x5A4A35)
+    static let talentPipOn = Color(hex: 0xE3A33C)
+    static let talentLabel = Color(hex: 0xD9C9A3)
+    static let talentLabelLit = Color(hex: 0xF6E7C4)
+    static let talentLabelLocked = Color(hex: 0x8A8170)
+
+    // Card, dock and sheets
+    static let talentPanelTop = Color(hex: 0x261C14)
+    static let talentPanelBottom = Color(hex: 0x15100C)
+    static let talentPanelEdge = Color(hex: 0xA08A64)
+    static let talentBlockFill = Color(hex: 0x0B0806)
+    static let talentBlockEdge = Color(hex: 0x4A3C2C)
+    static let talentMuted = Color(hex: 0xC9B48A)
+    static let talentHint = Color(hex: 0xA6977A)
+    static let talentGood = Color(hex: 0x9BD08F)
+    static let talentBad = Color(hex: 0xF08C7A)
+    static let talentFlavor = Color(hex: 0xB8A47E)
+
+    static let talentHudPoints = Font.custom("Oswald-Regular", size: 30)
+    static let talentLabelFont = Font.custom("Oswald-Regular", size: 16)
+    static let talentLaneName = Font.custom("Oswald-Regular", size: 16)
+    static let talentCardTag = Font.custom("Oswald-Regular", size: 16)
+    static let talentCardName = Font.custom("Oswald-Regular", size: 28)
+    static let talentCardValue = Font.custom("Oswald-Regular", size: 34)
+    static let talentCardValueSmall = Font.custom("Oswald-Regular", size: 22)
+    static let talentStepNumber = Font.custom("Oswald-Regular", size: 16)
+    static let talentSheetTitle = Font.custom("Oswald-Regular", size: 28)
+    static let talentToastTitle = Font.custom("Oswald-Regular", size: 22)
+    static let talentFlavorFont = Font.custom("Georgia-Italic", size: 16)
+}
+
+// MARK: - Title crest (the living logo, 2026-12-19)
+//
+// The motto ribbon, the slate a hero presses out of, and the embers
+// (`HexboundCrest`, `CrestRibbon`, `CrestSoul`). Art's pick B of the tagline
+// concepts: bone paint with an ink rim on blood-red leather.
+
+extension DarkFantasyTheme {
+    /// "Forge your Fate" on the ribbon: hand-drawn gothic (Pirata One, OFL).
+    static let crestMotto = Font.custom("PirataOne-Regular", size: 27)
+    static let crestMottoBone = Color(hex: 0xF3E6C4)
+    static let crestMottoBoneShade = Color(hex: 0xD8C49A)
+    static let crestMottoInk = Color(hex: 0x140A0B)
+
+    // A hero carved in the slate: the portrait's tones mapped onto the plate's stone.
+    static let crestSlateDark = Color(hex: 0x0E1017)
+    static let crestSlateMid = Color(hex: 0x5C6878)
+    static let crestSlateLight = Color(hex: 0xCDD9E4)
+    /// The hero's brightest spots (eyes, runes, gems) burning through the stone.
+    static let crestSoulEmber = Color(hex: 0xE4C8FF)
+    /// Violet light behind the hero and in the cracks.
+    static let crestSoulGlow = Color(hex: 0xB060FF)
+    static let crestCrackGlow = Color(hex: 0xBE78FF)
+    static let crestCrackInk = Color(hex: 0x0F080A)
+    static let crestSoulShadow = Color(hex: 0x08060A)
+}
+
+// MARK: - Boss cinematics (2026-12-20)
+//
+// The intro before a boss fight, the boss breaking apart after the killing
+// blow and the next boss awakening (`BossIntroOverlay`, `BossShatterOverlay`,
+// `BossAwakeningOverlay`): the light of the cracks, the rim on a silhouette,
+// the wax of the seal a new boss sleeps under.
+
+extension DarkFantasyTheme {
+    /// Fire in the cracks running over a boss before it breaks: core, body, edge.
+    static let bossCrackCore = Color(hex: 0xFFF3C4)
+    static let bossCrackFire = Color(hex: 0xFFB347)
+    static let bossCrackEdge = Color(hex: 0xFF6A1A)
+    /// The rim of a boss rising out of the dark, and the glow it leaves on the floor.
+    static let bossEmberRim = Color(hex: 0xFF7A2E)
+    /// Ash the broken boss leaves in the air.
+    static let bossAsh = Color(hex: 0x4A3A5C)
+    /// The stage number pressed into the seal's wax, and the light on its edge.
+    static let bossSealInk = Color(hex: 0x5E1010)
+    static let bossSealEdge = Color(hex: 0xFF9682)
+    /// Red light behind a sealed boss.
+    static let bossSealGlow = Color(hex: 0x781010)
 }

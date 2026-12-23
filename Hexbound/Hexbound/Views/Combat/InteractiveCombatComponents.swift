@@ -115,7 +115,7 @@ struct TimerRingStrikeButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Text("STRIKE")
+                Text("Strike")
                     .font(DarkFantasyTheme.buttonLabel)
                     .foregroundStyle(DarkFantasyTheme.textOnGold)
                     .frame(maxWidth: .infinity)
@@ -535,7 +535,7 @@ struct StanceBonusChipStack: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text("STANCE")
+            Text("Stance")
                 .font(DarkFantasyTheme.badge)
                 .tracking(2)
                 .foregroundStyle(labelColor)

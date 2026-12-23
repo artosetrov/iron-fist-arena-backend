@@ -5,6 +5,7 @@ import SwiftUI
 struct DungeonMapView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
+    @State private var lastNavigation = Date.distantPast
 
     /// Optional closures for when presented as a fullScreenCover (from Adventures button).
     /// When nil, falls back to standard NavigationStack behavior.
@@ -36,7 +37,16 @@ struct DungeonMapView: View {
                 ZStack {
                     // Main scrollable map — fills entire screen
                     // Initial scroll position centers on the next available dungeon
-                    let anchorX = nextDungeon?.relativeX ?? 0
+                    // Land the next dungeon ~40 % from the left, clear of the hub's
+                    // right-hand button column that hid its name plate
+                    // (QA 2026-12-20, B33). The anchor puts content point x at
+                    // viewport point x, so solve for the offset instead.
+                    let viewWidth = outerGeo.size.width
+                    let anchorX: CGFloat = {
+                        guard let rel = nextDungeon?.relativeX, terrainWidth > viewWidth else { return 0 }
+                        let a = (rel * terrainWidth - 0.4 * viewWidth) / (terrainWidth - viewWidth)
+                        return min(1, max(0, a))
+                    }()
                     ScrollView(.horizontal, showsIndicators: false) {
                         ZStack(alignment: .topLeading) {
                             // Layer 0: Dark background
@@ -44,7 +54,7 @@ struct DungeonMapView: View {
                                 .frame(width: terrainWidth, height: viewHeight)
 
                             // Layer 1: Terrain background
-                            Image("bg-dungeon-map")
+                            Image(uiImage: HubArt.image(HubArt.dungeonTerrain) ?? UIImage())
                                 .resizable()
                                 .frame(width: terrainWidth, height: viewHeight)
 
@@ -59,11 +69,33 @@ struct DungeonMapView: View {
                                     isCompleted: isDungeonCompleted(building.id),
                                     isNext: building.id == nextId,
                                     requiredLevel: building.minLevel,
+                                    lockCaption: lockCaption(building, in: buildings),
                                     onTap: { tapped in
                                         navigateToDungeon(tapped)
+                                    },
+                                    onLockedTap: { tapped in
+                                        HapticManager.light()
+                                        appState.lockedPlace = lockedPlace(tapped, in: buildings)
                                     }
                                 )
                                 .id(building.id)
+                            }
+
+                            // Layer 2.5: the signs, over every sprite.
+                            ForEach(buildings) { building in
+                                DungeonMapBuildingView(
+                                    building: building,
+                                    terrainSize: terrainSize,
+                                    isLocked: isDungeonLocked(building, in: buildings),
+                                    isCompleted: isDungeonCompleted(building.id),
+                                    isNext: building.id == nextId,
+                                    requiredLevel: building.minLevel,
+                                    lockCaption: lockCaption(building, in: buildings),
+                                    onTap: { _ in },
+                                    layer: .sign
+                                )
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
                             }
 
                             // Layer 3: Fog at bottom
@@ -96,7 +128,7 @@ struct DungeonMapView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 18, height: 18)
-                            Text("CASTLE")
+                            Text("Castle")
                                 .font(DarkFantasyTheme.section)
                         }
                         .frame(width: 200)
@@ -144,6 +176,53 @@ struct DungeonMapView: View {
         return !isDungeonCompleted(prev.id)
     }
 
+    /// What actually keeps a dungeon shut. The first one is gated by level;
+    /// every other one by clearing the one before it — the pill said "LV 35"
+    /// to a level-50 hero who still couldn't enter (QA 2026-12-20, B32).
+    private func previousDungeon(_ building: DungeonMapBuilding, in buildings: [DungeonMapBuilding]) -> DungeonMapBuilding? {
+        let sorted = buildings.sorted { $0.sortOrder < $1.sortOrder }
+        guard let idx = sorted.firstIndex(where: { $0.id == building.id }), idx > 0 else { return nil }
+        return sorted[idx - 1]
+    }
+
+    private func lockCaption(_ building: DungeonMapBuilding, in buildings: [DungeonMapBuilding]) -> String? {
+        if let prev = previousDungeon(building, in: buildings), !isDungeonCompleted(prev.id) {
+            return "CLEAR \(prev.label)"
+        }
+        return nil
+    }
+
+    /// The card a sealed dungeon opens: its description, levels and bosses.
+    private func lockedPlace(_ building: DungeonMapBuilding, in buildings: [DungeonMapBuilding]) -> LockedPlace {
+        let info = cache.cachedDungeonList()?.first { $0.id == building.id }
+        var condition: String?
+        if let prev = previousDungeon(building, in: buildings), !isDungeonCompleted(prev.id) {
+            condition = "Clear \(prev.label) first"
+        }
+        var facts: [String] = []
+        if let info {
+            facts.append("LV \(info.minLevel)–\(info.maxLevel)")
+            if info.totalBosses > 0 { facts.append("\(info.totalBosses) BOSSES") }
+        }
+        return LockedPlace(
+            id: building.id,
+            name: building.label,
+            art: SealedArt.name(for: building.imageName) ?? building.imageName,
+            requiredLevel: building.minLevel,
+            condition: condition,
+            description: info?.description ?? "A dungeon sealed by old magic. Few who entered came back the same.",
+            facts: facts,
+            isDungeon: true
+        )
+    }
+
+    private func lockMessage(_ building: DungeonMapBuilding, in buildings: [DungeonMapBuilding]) -> String {
+        if let prev = previousDungeon(building, in: buildings), !isDungeonCompleted(prev.id) {
+            return "Clear \(prev.label) to unseal \(building.label)"
+        }
+        return "\(building.label) opens at level \(building.minLevel)"
+    }
+
     private func isDungeonCompleted(_ dungeonId: String) -> Bool {
         guard let defeated = progress[dungeonId] else { return false }
         // Use actual boss count from cached dungeon list, fallback to 10
@@ -152,6 +231,11 @@ struct DungeonMapView: View {
     }
 
     private func navigateToDungeon(_ building: DungeonMapBuilding) {
+        // One push per tap: a second tap while the trail slides in pushed a
+        // second trail, and Back then landed on a stale one (B57).
+        let now = Date()
+        guard now.timeIntervalSince(lastNavigation) > 0.8 else { return }
+        lastNavigation = now
         // Set the selected dungeon context, then open its trail map (the
         // bosses on the road); dungeons without trail art go straight to
         // the room.

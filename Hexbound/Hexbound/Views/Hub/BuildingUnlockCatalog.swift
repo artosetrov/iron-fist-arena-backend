@@ -22,43 +22,43 @@ enum BuildingUnlockCatalog {
     /// "endgame is yours". One entry per unlock building.
     static let entries: [String: Entry] = [
         "shop": Entry(
-            headline: "THE SHOP OPENS",
+            headline: "The Shop Opens",
             barkline: "The merchant sharpens his prices. Spend or perish.",
             icon: "bag.fill",
             accent: DarkFantasyTheme.gold
         ),
         "achievements": Entry(
-            headline: "HALL OF DEEDS",
+            headline: "Hall of Deeds",
             barkline: "The scribes have noticed you. Try not to disappoint them.",
             icon: "medal.fill",
             accent: DarkFantasyTheme.toastAchievement
         ),
         "dungeon": Entry(
-            headline: "THE DEPTHS CALL",
+            headline: "The Depths Call",
             barkline: "Something below just heard your name. It laughed.",
             icon: "door.left.hand.open",
             accent: DarkFantasyTheme.danger
         ),
         "gold-mine": Entry(
-            headline: "THE MINE IS YOURS",
+            headline: "The Mine Is Yours",
             barkline: "Gold for the patient. Rocks for everyone else.",
             icon: "hammer.fill",
             accent: DarkFantasyTheme.gold
         ),
         "tavern": Entry(
-            headline: "THE TAVERN OPENS",
+            headline: "The Tavern Opens",
             barkline: "Drinks, rumors, questionable decisions. Come in.",
             icon: "mug.fill",
             accent: DarkFantasyTheme.toastReward
         ),
         "battlepass": Entry(
-            headline: "THE LONG ROAD",
+            headline: "The Long Road",
             barkline: "A pass for the devoted. Tiers stack higher than corpses.",
             icon: "star.circle.fill",
             accent: DarkFantasyTheme.toastLevelUp
         ),
         "ranks": Entry(
-            headline: "THE LADDER AWAKENS",
+            headline: "The Ladder Awakens",
             barkline: "Climb, fall, climb again. The crown is patient.",
             icon: "trophy.fill",
             accent: DarkFantasyTheme.toastRankUp
@@ -66,13 +66,13 @@ enum BuildingUnlockCatalog {
         // Both of these unlock at Lv 12 and both used to fall through to the
         // generic "A new door creaks open" line.
         "guild-hall": Entry(
-            headline: "THE GUILD HALL",
+            headline: "The Guild Hall",
             barkline: "Allies, duels, gossip. Pick your company carefully.",
             icon: "person.3.fill",
             accent: DarkFantasyTheme.toastReward
         ),
         "black-market": Entry(
-            headline: "THE BACK ALLEY",
+            headline: "The Back Alley",
             barkline: "The Scavenger deals one crate a day. Don't ask where from.",
             icon: "eye.slash",
             accent: DarkFantasyTheme.contrabandAccent

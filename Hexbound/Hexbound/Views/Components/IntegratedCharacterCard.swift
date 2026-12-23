@@ -22,15 +22,14 @@ import SwiftUI
 /// Anything else (XP, rank, rating, prestige, stat points, gold, gems) that differs
 /// between call sites is injected through those slots — never baked into the component.
 ///
-/// ## Full parity with the previous HeroIntegratedCard
+/// ## What it draws
 /// - Adaptive grid sized via `GeometryReader` (no hardcoded width from `UIScreen`)
-/// - Full-bleed avatar with `portraitVignette`
-/// - CardLevelBadge (top-right), class icon circle (top-left)
-/// - ClassTagView below the character name
-/// - `portraitGlowBorder` — AngularGradient stroke + `CornerBracketOverlay` + `CornerDiamondOverlay`
-/// - Shimmer sweep (2.5s easeInOut, repeatForever)
-/// - Low-HP danger pulse ring via `glowPulse`
-/// - Uses `ItemCardView` for every slot (no manual Capsule/stroke re-inventions)
+/// - The portrait cell is `HeroDollPortrait` (2026-12-18): the hero stands in the
+///   painted frame he wears (`display.portraitFrameKey`, the standard arch when he
+///   wears none), level on a gold seal, class on an iron stud, name on the iron
+///   ribbon, the class line, then the `portraitInfo` slot
+/// - Low HP: the window reddens and the frame's glow pulses (`glowPulse`)
+/// - Uses `ItemCardView` for every slot — painted slots, no manual re-inventions
 @MainActor
 struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Footer: View>: View {
     // MARK: - Inputs
@@ -43,14 +42,12 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
     /// Tap on an empty slot (slot key, e.g. "helmet"). When set, empty slots
     /// show a "+" and lead to the Shop instead of doing nothing.
     var onTapEmptySlot: ((String) -> Void)? = nil
+    /// Overrides the room the hero stands in (a try-on). Nil = his own hall
+    /// (`display.heroHallKey`: by level, or the one he wears).
+    var backdrop: String? = nil
 
     @ViewBuilder var portraitInfo: () -> PortraitInfo
     @ViewBuilder var footer: () -> Footer
-
-    // MARK: - Animation state
-
-    @State private var glowPhase: CGFloat = 0
-    @State private var shimmerOffset: CGFloat = -1.2
 
     // MARK: - Body
 
@@ -77,15 +74,50 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
             footer()
                 .padding(LayoutConstants.heroCardPadding)
         }
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius)
-                .fill(DarkFantasyTheme.bgCardGradient)
-        )
+        .background { cardBackground }
         .overlay(
             RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius)
                 .stroke(DarkFantasyTheme.bgCardBorder, lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius))
+    }
+
+    @ViewBuilder
+    private var cardBackground: some View {
+        let hall = backdrop ?? HeroHall.asset(display.heroHallKey)
+        if UIImage(named: hall) != nil {
+            ZStack {
+                Image(hall)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .clipped()
+                // Slots stay readable: the room falls into shadow at the top,
+                // around the edges and under the HP bar; the alcove behind the
+                // portrait keeps its firelight.
+                // Darker room so the worn gear carries the eye (Art, 2026-12-21).
+                DarkFantasyTheme.bgAbyss.opacity(0.32)
+                LinearGradient(
+                    stops: [
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.2), location: 0.3),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.3), location: 0.7),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                RadialGradient(
+                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.55)],
+                    center: UnitPoint(x: 0.5, y: 0.4),
+                    startRadius: 80, endRadius: 320
+                )
+                HallFirelight()
+            }
+            .accessibilityHidden(true)
+        } else {
+            RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius)
+                .fill(DarkFantasyTheme.bgCardGradient)
+        }
     }
 
     // MARK: - Equipment Grid (GeometryReader for precise adaptive layout)
@@ -123,8 +155,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                     }
                     .frame(width: cw)
 
-                    characterPortrait()
-                        .frame(width: portraitW, height: portraitH)
+                    characterPortrait(width: portraitW, height: portraitH)
 
                     VStack(spacing: slotGap) {
                         equipSlot("amulet", size: cw)
@@ -146,197 +177,21 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
         .aspectRatio(aspectRatioForGrid, contentMode: .fit)
     }
 
-    // MARK: - Character Portrait (arena-style full-bleed)
+    // MARK: - Character Portrait (the hero in the frame he wears)
 
-    @ViewBuilder
-    private func characterPortrait() -> some View {
-        ZStack {
-            // 1. Full-bleed avatar background
-            AvatarImageView(
-                skinKey: display.avatar,
-                characterClass: display.characterClass,
-                size: 200
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
-
-            // 2. Vignette: top tint + radial + bottom fade
-            portraitVignette
-
-            // 3. Overlaid info content
-            VStack(spacing: 0) {
-                // Top row: class icon badge (left) + level badge (right)
-                HStack(alignment: .top) {
-                    Image(display.characterClass.iconAsset)
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                        .padding(LayoutConstants.spaceXS)
-                        .background(Circle().fill(DarkFantasyTheme.bgAbyss.opacity(0.65)))
-                        .overlay(
-                            Circle().stroke(DarkFantasyTheme.gold.opacity(0.35), lineWidth: 1)
-                        )
-                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 2, y: 1)
-
-                    Spacer()
-
-                    CardLevelBadge(level: display.level, accentColor: DarkFantasyTheme.gold)
-                }
-
-                Spacer()
-
-                // Bottom: name + class tag + portraitInfo slot (XP / rank+rating / empty)
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text(display.characterName)
-                        .font(DarkFantasyTheme.body.bold())
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        .lineLimit(1)
-                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 6, y: 2)
-
-                    ClassTagView(characterClass: display.characterClass)
-
-                    // Variable info slot — XP bar (Hero) / rank+rating (Opponent) / empty
-                    portraitInfo()
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(LayoutConstants.spaceSM)
-
-            // 4. Animated angular glow border + corner ornaments
-            portraitGlowBorder
-
-            // 5. Shimmer sweep
-            RoundedRectangle(cornerRadius: LayoutConstants.heroSlotRadius)
-                .fill(
-                    LinearGradient(
-                        colors: [.clear, DarkFantasyTheme.arenaShimmerColor, .clear],
-                        startPoint: UnitPoint(x: shimmerOffset, y: 0.3),
-                        endPoint: UnitPoint(x: shimmerOffset + 0.4, y: 0.7)
-                    )
-                )
-                .allowsHitTesting(false)
-
-            // 6. Low-HP danger pulse ring
-            RoundedRectangle(cornerRadius: LayoutConstants.heroSlotRadius)
-                .stroke(DarkFantasyTheme.danger, lineWidth: 2)
-                .opacity(display.hpPercentage < 0.25 ? 0.8 : 0)
-                .glowPulse(color: DarkFantasyTheme.danger, intensity: 0.5, isActive: display.hpPercentage < 0.25)
-
-            // 7. Prestige badge (bottom-right) — if applicable
-            if let prestige = display.prestigeLevel, prestige > 0 {
-                VStack {
-                    Spacer()
-                    HStack {
-                        Spacer()
-                        Text("P\(prestige)")
-                            .font(DarkFantasyTheme.caption.weight(.semibold))
-                            .foregroundStyle(DarkFantasyTheme.cyan)
-                            .padding(.horizontal, LayoutConstants.spaceXS)
-                            .padding(.vertical, LayoutConstants.space2XS)
-                            .background(
-                                Capsule()
-                                    .fill(DarkFantasyTheme.cyan.opacity(0.15))
-                                    .overlay(Capsule().stroke(DarkFantasyTheme.cyan.opacity(0.3), lineWidth: 1))
-                            )
-                    }
-                }
-                .padding(LayoutConstants.spaceSM)
-                .allowsHitTesting(false)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.heroSlotRadius))
-        .contentShape(Rectangle())
-        .onAppear { startPortraitAnimations() }
-        .onDisappear { stopPortraitAnimations() }
+    private func characterPortrait(width: CGFloat, height: CGFloat) -> some View {
+        HeroDollPortrait(
+            name: display.characterName,
+            characterClass: display.characterClass,
+            avatar: display.avatar,
+            level: display.level,
+            frameKey: display.portraitFrameKey,
+            isLowHp: display.hpPercentage < 0.25,
+            prestige: display.prestigeLevel,
+            size: CGSize(width: width, height: height),
+            info: portraitInfo
+        )
         .onTapGesture { onTapPortrait?() }
-    }
-
-    // MARK: - Portrait Vignette
-
-    private var portraitVignette: some View {
-        ZStack {
-            // Top dark tint (softens avatar top)
-            LinearGradient(
-                colors: [DarkFantasyTheme.bgAbyss.opacity(0.35), .clear],
-                startPoint: .top,
-                endPoint: .init(x: 0.5, y: 0.35)
-            )
-
-            // Radial edge darkening
-            RadialGradient(
-                gradient: Gradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.45)]),
-                center: .init(x: 0.5, y: 0.3),
-                startRadius: 40,
-                endRadius: 130
-            )
-
-            // Bottom strong fade for text readability
-            VStack {
-                Spacer()
-                LinearGradient(
-                    colors: [
-                        .clear,
-                        DarkFantasyTheme.bgAbyss.opacity(0.5),
-                        DarkFantasyTheme.bgAbyss.opacity(0.85),
-                        DarkFantasyTheme.bgAbyss
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: 100)
-            }
-        }
-    }
-
-    // MARK: - Animated Glow Border
-
-    private var portraitGlowBorder: some View {
-        RoundedRectangle(cornerRadius: LayoutConstants.heroSlotRadius)
-            .stroke(
-                AngularGradient(
-                    colors: [
-                        DarkFantasyTheme.gold.opacity(0.55),
-                        DarkFantasyTheme.xpRing.opacity(0.2),
-                        DarkFantasyTheme.gold.opacity(0.35),
-                        DarkFantasyTheme.xpRing.opacity(0.15),
-                        DarkFantasyTheme.gold.opacity(0.55)
-                    ],
-                    center: .center,
-                    startAngle: .degrees(glowPhase),
-                    endAngle: .degrees(glowPhase + 360)
-                ),
-                lineWidth: 1.5
-            )
-            .overlay(
-                CornerBracketOverlay(
-                    color: DarkFantasyTheme.gold.opacity(0.5),
-                    length: 14,
-                    thickness: 1.5
-                )
-            )
-            .overlay(
-                CornerDiamondOverlay(
-                    color: DarkFantasyTheme.gold.opacity(0.4),
-                    size: 5
-                )
-            )
-    }
-
-    // MARK: - Portrait Animations
-
-    private func startPortraitAnimations() {
-        withAnimation(.linear(duration: 5).repeatForever(autoreverses: false)) {
-            glowPhase = 360
-        }
-        withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) {
-            shimmerOffset = 1.5
-        }
-    }
-
-    private func stopPortraitAnimations() {
-        glowPhase = 0
-        shimmerOffset = -1.2
     }
 
     // MARK: - Equipment Slot
@@ -392,6 +247,20 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 onTapSlot?(item)
             }
             .frame(width: size, height: size)
+            // Worn gear sits in its own light: a warm pool in the rarity's
+            // colour behind the slot, so it reads before the empty ones.
+            .background {
+                RadialGradient(
+                    colors: [DarkFantasyTheme.rarityGlow(for: item.rarity).opacity(0.55), .clear],
+                    center: .center, startRadius: size * 0.1, endRadius: size * 0.78
+                )
+                .frame(width: size * 1.5, height: size * 1.5)
+                .blendMode(.plusLighter)
+                .allowsHitTesting(false)
+            }
+            // a worn item answers to the same name as in the bag: a repair's
+            // coins fly here
+            .flightAnchor(FlightAnchors.inventoryCell(item.id))
         } else {
             ItemCardView(
                 rarity: .common,
@@ -401,6 +270,11 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                 context: .equipment(slotAsset: slotAsset)
             ) { }
             .frame(width: size, height: size)
+            // The "+" button over it carries the slot's name; the bare cell
+            // read a second "Empty slot" to VoiceOver (audit 2026-12-22).
+            .accessibilityHidden(onTapEmptySlot != nil)
+            // Empty slots step back into the dark.
+            .opacity(0.72)
             .overlay {
                 // QA 2026-12-16: empty slots were dead taps. With a handler they
                 // carry a "+" and open the Shop on the right tab.
@@ -409,10 +283,11 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                         Color.clear
                             .contentShape(Rectangle())
                             .overlay(alignment: .bottomTrailing) {
-                                Image(systemName: "plus")
-                                    .font(DarkFantasyTheme.badge)
-                                    .foregroundStyle(DarkFantasyTheme.gold.opacity(0.7))
-                                    .padding(LayoutConstants.spaceXS + LayoutConstants.space2XS)
+                                Image(decorative: "slot-plus")
+                                    .resizable()
+                                    .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+                                    .opacity(0.85)
+                                    .padding(size * 0.14)
                             }
                     }
                     .buttonStyle(.plain)
@@ -446,5 +321,38 @@ extension IntegratedCharacterCard where PortraitInfo == EmptyPortraitInfo {
         self.onTapSlot = onTapSlot
         self.portraitInfo = { EmptyPortraitInfo() }
         self.footer = footer
+    }
+}
+
+/// Torchlight breathing in the hero's hall: two warm pools, high left and right,
+/// flickering on uneven beats, and a soft glow round the portrait's alcove.
+private struct HallFirelight: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { ctx in
+            let t = reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate
+            Canvas { g, size in
+                func flicker(_ seed: Double) -> Double {
+                    0.72 + 0.14 * sin(t * 7.3 + seed) + 0.09 * sin(t * 13.1 + seed * 2.1) + 0.05 * sin(t * 2.2 + seed * 0.7)
+                }
+                let ember = DarkFantasyTheme.gateEmber
+                let pools: [(CGPoint, CGFloat, Double)] = [
+                    (CGPoint(x: size.width * 0.08, y: size.height * 0.12), size.width * 0.42, 0.0),
+                    (CGPoint(x: size.width * 0.92, y: size.height * 0.12), size.width * 0.42, 2.4),
+                    (CGPoint(x: size.width * 0.5, y: size.height * 0.36), size.width * 0.38, 4.1),
+                ]
+                for (c, r, seed) in pools {
+                    let a = (seed == 4.1 ? 0.16 : 0.22) * flicker(seed)
+                    let rr = r * CGFloat(0.94 + 0.06 * flicker(seed + 1))
+                    g.fill(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: rr * 2, height: rr * 2)),
+                           with: .radialGradient(Gradient(colors: [ember.opacity(a), ember.opacity(a * 0.35), .clear]),
+                                                 center: c, startRadius: 0, endRadius: rr))
+                }
+            }
+            .blendMode(.plusLighter)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

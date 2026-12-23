@@ -51,7 +51,7 @@ struct ContrabandWidget: View {
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.contrabandMuted)
                             .multilineTextAlignment(.center)
-                        Button("TRY AGAIN", action: onRefresh)
+                        Button("Try Again", action: onRefresh)
                             .buttonStyle(.secondary)
                             .frame(maxWidth: 200)
                     }
@@ -107,7 +107,7 @@ private struct CrateTitle: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(3)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.contrabandBright)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -168,7 +168,7 @@ private struct CooldownCrate: View {
 
             CrateCard {
                 CrateTitle(
-                    title: "SCOURING THE DOCKS…",
+                    title: "Scouring the Docks…",
                     trailing: Self.format(remaining),
                     trailingColor: DarkFantasyTheme.contrabandBright
                 )
@@ -241,7 +241,7 @@ private struct AvailableCrate: View {
 
     var body: some View {
         CrateCard {
-            CrateTitle(title: "TONIGHT'S CRATE", trailing: "Crate #\(offer.claimNumber)")
+            CrateTitle(title: "Tonight's Crate", trailing: "Crate #\(offer.claimNumber)")
 
             if !offer.flavorText.isEmpty {
                 Text("“\(offer.flavorText)”")
@@ -269,11 +269,11 @@ private struct AvailableCrate: View {
             } label: {
                 Group {
                     if isClaiming {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                     } else {
                         Text(ctaTitle)
                             .font(DarkFantasyTheme.buttonLabel)
-                            .tracking(2)
+                            .tracking(0.5)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }

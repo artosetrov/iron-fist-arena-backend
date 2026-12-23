@@ -32,7 +32,8 @@ Async PvP where players queue against like-rated opponents, resolve a multi-roun
 - `GET  /opponents`             — `backend/src/app/api/pvp/opponents/route.ts` — carousel opponent list
 - `POST /prepare`               — `backend/src/app/api/pvp/prepare/route.ts` — pre-fight state lock
 - `POST /resolve`               — `backend/src/app/api/pvp/resolve/route.ts` — final match resolution; emits `rating_change` plus absolute `rating_before` / `rating_after` for both PvP and bot fights (Combat V2 D-1, 2026-04-29)
-- `POST /revenge`               — `backend/src/app/api/pvp/revenge/route.ts` — rematch against recent opponent
+- `POST /revenge`               — `backend/src/app/api/pvp/revenge/route.ts` — rematch against recent opponent (`GET` lists open revenges with the rating the victim really lost; it was a hard 0)
+- Revenge and guild-hall challenges are dice duels since 2026-12-20: `/pvp/match/start` with `revenge_id` / `challenge_id`, settled by `/pvp/match/complete`; rules in `backend/src/lib/game/pvp-match-kind.ts`. The old auto-combat paths (`/pvp/prepare` + `/pvp/resolve` with `revenge_id`, the challenge accept) stay for older app builds and as the fallback when dice combat is off.
 - `POST /strike`                — `backend/src/app/api/pvp/strike/route.ts` — single round in interactive combat
 
 ### Business logic

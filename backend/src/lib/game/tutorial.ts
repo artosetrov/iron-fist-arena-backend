@@ -211,7 +211,9 @@ const ALL_TUTORIAL_QUESTS: TutorialQuestDef[] = [
     title: 'Gold Vein',
     npcMessage: 'The mine earns gold while you sleep. Start mining.',
     target: 1, // start 1 mining session
-    rewards: { instant_mine: true },
+    // Gold until the claim can grant an instant mine (it never could, so the
+    // quest was never shown).
+    rewards: { gold: 250 },
   },
   {
     id: 'try_tavern',
@@ -226,8 +228,9 @@ const ALL_TUTORIAL_QUESTS: TutorialQuestDef[] = [
     unlockLevel: 10,
     title: 'Path of Glory',
     npcMessage: "The battle pass holds treasures. The leaderboard shows what you're made of.",
-    target: 1, // open BP or leaderboard
-    rewards: { bp_levels: 1 },
+    target: 1, // open the battle pass
+    // Gold until the claim can grant a battle-pass level (same story).
+    rewards: { gold: 400 },
   },
   {
     id: 'join_guild',
@@ -256,15 +259,15 @@ export const TUTORIAL_QUESTS: TutorialQuestDef[] = ALL_TUTORIAL_QUESTS.filter(
  *
  * Not live yet, so never shown (a quest stuck at 0/1, or one whose reward
  * never arrives, is worse than no quest):
- *  - start_mining, explore_endgame: counted, but the claim cannot grant an
- *    instant mine or a battle-pass level;
  *  - join_guild: there is no guild to join.
  */
 export const LIVE_TUTORIAL_QUEST_IDS: ReadonlySet<string> = new Set([
   'equip_gear',
   'win_3_pvp',
   'first_dungeon',
+  'start_mining',
   'try_tavern',
+  'explore_endgame',
 ])
 
 /**

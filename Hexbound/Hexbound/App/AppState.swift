@@ -32,7 +32,17 @@ final class AppState {
         case game                              // logged in, hero chosen → MainRouterView
     }
 
-    var currentScreen: AppScreen = .auth
+    var currentScreen: AppScreen = .auth {
+        didSet {
+            // Back at the title or the gate from inside the game: whatever was
+            // pushed there before (the forge) is over. Reset here and not on the
+            // way in, where the forge popped back to the gate in plain sight.
+            let gates: [AppScreen] = [.auth, .characterSelect]
+            if gates.contains(currentScreen), !gates.contains(oldValue), !authPath.isEmpty {
+                authPath = NavigationPath()
+            }
+        }
+    }
 
     // MARK: - Auth
     var isAuthenticated: Bool {
@@ -97,10 +107,17 @@ final class AppState {
     /// Leave a combat result for the hub — via the session summary when the
     /// player has just played a series. Clears combat state either way.
     func leaveCombatToHub() {
-        combatData = nil
-        combatResult = nil
         invalidateCache("quests")
         mainPath = NavigationPath()
+        // Clear the fight only after the result screen has slid away:
+        // clearing first re-rendered it as "Could not start the battle"
+        // during the pop (QA 2026-12-20, B14). Skip if a new fight was
+        // pushed in the meantime.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            guard self.mainPath.isEmpty else { return }
+            self.combatData = nil
+            self.combatResult = nil
+        }
         guard fightsSinceSessionSummary >= Self.sessionSummaryAutoThreshold,
               let charId = currentCharacter?.id else { return }
         fightsSinceSessionSummary = 0
@@ -122,6 +139,9 @@ final class AppState {
     /// Dice combat in Dungeon Rush: the settled room result, handed from the
     /// battle screen back to `DungeonRushViewModel` when the rush view reappears.
     var pendingRushFightResult: DungeonRushFightResponse?
+    /// Dice combat in the Descent: the run after the duel was taken back,
+    /// handed from the battle screen to `DescentViewModel` when it reappears.
+    var pendingDescentResult: DescentActResponse?
     /// Dice combat against a dungeon boss: the settled match, handed from the
     /// battle screen back to `DungeonRoomViewModel` (victory / defeat overlay
     /// over the dungeon) instead of the arena-style result screen.
@@ -179,6 +199,8 @@ final class AppState {
     // MARK: - UI State
     var isLoading = false
     var toasts: [ToastMessage] = []
+    /// The locked place whose card is open (hub buildings, dungeons).
+    var lockedPlace: LockedPlace?
     var dailyLoginCanClaim = false       // drives the hub widget badge
     var unreadMailCount = 0               // drives the inbox badge on hub
 
@@ -243,6 +265,20 @@ final class AppState {
     // used to disappear mid-transition.
     var isForgingHero = false
 
+    // MARK: - Gate arrival (portal P2, 2026-12-19)
+    //
+    // The second half of ENTER: after the rift's flash the hero comes back out
+    // of the light in his frame, lands, then flies into the hub's medallion as
+    // the hub shows. Root-owned (`GateArrivalOverlay` in HexboundApp) so it
+    // survives the characterSelect → game switch it hides. Set by
+    // `CharacterSelectionView.primaryAction`, cleared by the overlay (or by
+    // the hero select screen when entering fails).
+    var gateArrival: GateArrival?
+    /// The hub medallion's frame in window space, reported by
+    /// `UnifiedHeroWidget` (hub): where the arriving hero flies to. Not
+    /// observed — the arrival reads it on every frame anyway.
+    @ObservationIgnored var heroMedallionFrame: CGRect?
+
     // MARK: - Daily Login "shown today" (BUG-53)
     //
     // Persisted in UserDefaults by calendar day so auto-open survives every
@@ -287,34 +323,20 @@ final class AppState {
         enqueueModal(.dailyLogin)
     }
 
-    // MARK: - Celebration Banner (Layer 3 — milestone events)
-    var celebrationBanner: CelebrationBanner?
-    private var celebrationDismissTask: Task<Void, Never>?
+    // MARK: - Milestone news (a rare drop, a cleared dungeon)
 
+    /// A milestone goes out on the notification ribbon, like every other piece of
+    /// news (it had a banner of its own until 2026-12-18).
     func showCelebration(_ type: CelebrationType, title: String, subtitle: String = "") {
-        // Cancel pending dismiss
-        celebrationDismissTask?.cancel()
-
         HapticManager.medium()
-        withAnimation(MotionConstants.spring) {
-            celebrationBanner = CelebrationBanner(type: type, title: title, subtitle: subtitle)
-        }
-
-        // Auto-dismiss after duration
-        let duration = type.displayDuration
-        celebrationDismissTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(duration))
-            guard !Task.isCancelled else { return }
-            self?.dismissCelebration()
-        }
+        showToast(title, subtitle: subtitle, type: type.toastType)
     }
 
-    func dismissCelebration() {
-        celebrationDismissTask?.cancel()
-        withAnimation(.easeOut(duration: MotionConstants.overlayFade)) {
-            celebrationBanner = nil
-        }
-    }
+    // MARK: - Notifications: what flies (coins to and from the wallet)
+
+    /// The «Поток» and «Отказ» channels: coins in flight and the wallet's answers.
+    /// The ribbon («Лента») is `showToast`.
+    let currencyFlights = CurrencyFlightCenter()
 
     // MARK: - Push Deep Links
 
@@ -861,6 +883,7 @@ final class AppState {
         pendingLoot = []
         pendingDungeonBossResult = nil
         pendingRushFightResult = nil
+        pendingDescentResult = nil
         resolveResult = nil
         cachedInventory = nil
         cachedTypedQuests = nil
@@ -883,6 +906,8 @@ final class AppState {
         StoreKitService.shared.appAccountToken = nil
         StoreKitService.shared.onCredited = nil
         KeychainManager.shared.clearAll()
+        // An explicit sign-out: no silent guest restore on the next launch.
+        KeychainManager.shared.setGuestOnDevice(false)
     }
 
     func invalidateCache(_ key: String) {
@@ -911,15 +936,9 @@ struct ToastMessage: Identifiable {
     var action: (() -> Void)? = nil
 }
 
-// MARK: - Celebration Banner
+// MARK: - Milestones
 
-struct CelebrationBanner: Identifiable {
-    let id = UUID()
-    let type: CelebrationType
-    let title: String
-    let subtitle: String
-}
-
+/// What kind of milestone `showCelebration` announces.
 enum CelebrationType {
     case achievement
     case levelUp
@@ -928,34 +947,15 @@ enum CelebrationType {
     case rareDrop
     case dungeonClear
 
-    var color: Color {
+    /// The ribbon it goes out on.
+    var toastType: ToastType {
         switch self {
-        case .achievement: DarkFantasyTheme.toastAchievement
-        case .levelUp: DarkFantasyTheme.toastLevelUp
-        case .rankUp: DarkFantasyTheme.toastRankUp
-        case .questComplete: DarkFantasyTheme.toastQuest
-        case .rareDrop: DarkFantasyTheme.toastReward
-        case .dungeonClear: DarkFantasyTheme.toastQuest
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .achievement: "trophy.fill"
-        case .levelUp: "arrow.up.circle.fill"
-        case .rankUp: "crown.fill"
-        case .questComplete: "scroll.fill"
-        case .rareDrop: "sparkles"
-        case .dungeonClear: "flag.checkered"
-        }
-    }
-
-    /// How long the banner stays visible (seconds)
-    var displayDuration: Double {
-        switch self {
-        case .levelUp, .rankUp: 4.0
-        case .achievement, .dungeonClear: 3.5
-        case .questComplete, .rareDrop: 3.0
+        case .achievement: .achievement
+        case .levelUp: .levelUp
+        case .rankUp: .rankUp
+        case .questComplete: .quest
+        case .rareDrop: .reward
+        case .dungeonClear: .quest
         }
     }
 }

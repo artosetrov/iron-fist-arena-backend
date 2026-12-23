@@ -29,13 +29,8 @@ struct DescentHUD: View {
                     .padding(.bottom, LayoutConstants.spaceSM)
             }
         }
-        .background(
-            LinearGradient(colors: [DarkFantasyTheme.bgDungeonDeep, DarkFantasyTheme.bgAbyss], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .top)
-        )
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(DarkFantasyTheme.borderSubtle).frame(height: 1)
-        }
+        // No bar of its own: the room runs up under the HUD, darkened from
+        // the top by the run screen (2026-12-21).
     }
 
     // MARK: Way-finding
@@ -58,7 +53,7 @@ struct DescentHUD: View {
                             .minimumScaleFactor(0.7)
                     }
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(1.5)
+                    .tracking(0.5)
                     DescentDepthTrack(progress: snapshot.progress)
                 }
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin)
@@ -82,7 +77,7 @@ struct DescentHUD: View {
                     .scaledToFit()
                     .frame(width: 22, height: 24)
                 Text("\(snapshot.bag.gold)")
-                    .font(DarkFantasyTheme.cardTitle)
+                    .font(DarkFantasyTheme.numeral)
                     .foregroundStyle(DarkFantasyTheme.textGold)
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -92,16 +87,9 @@ struct DescentHUD: View {
                     .frame(width: 8, height: 8)
                     .shadow(color: snapshot.bag.isEmpty ? .clear : DarkFantasyTheme.dangerGlow, radius: 4)
             }
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .frame(minHeight: LayoutConstants.touchMin - 4)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .fill(DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .stroke(DarkFantasyTheme.borderMedium, lineWidth: 1)
-            )
+            .padding(.horizontal, LayoutConstants.spaceMD)
+            .frame(minHeight: LayoutConstants.touchMin)
+            .background(ForgedPlate(family: .iron))
         }
         .buttonStyle(DescentHUDPressStyle())
         .accessibilityLabel("Your bag: \(snapshot.bag.gold) gold at risk, \(snapshot.bag.items.count) items")
@@ -135,19 +123,12 @@ struct DescentHUD: View {
                     .scaledToFit()
                     .frame(width: 16, height: 25)
                 Text("\(snapshot.hero.potions)")
-                    .font(DarkFantasyTheme.cardTitle)
+                    .font(DarkFantasyTheme.numeral)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .monospacedDigit()
             }
-            .frame(width: 56, height: 40)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .fill(canDrink ? DarkFantasyTheme.btnDangerFill.opacity(0.55) : DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .stroke(canDrink ? DarkFantasyTheme.danger.opacity(0.6) : DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
+            .frame(width: 64, height: 42)
+            .background(ForgedPlate(family: canDrink ? .crimson : .smoke))
             .opacity(canDrink ? 1 : 0.6)
             .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
             .contentShape(Rectangle())
@@ -178,9 +159,9 @@ struct DescentDuelStrip: View {
     var body: some View {
         VStack(spacing: 5) {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("YOU")
+                Text("You")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 DescentHeroStatus(hero: hero)
                 Spacer(minLength: LayoutConstants.spaceSM)
@@ -272,12 +253,12 @@ struct DescentDuelStrip: View {
         let muted = DarkFantasyTheme.textTertiaryAA
         var parts: [Text] = combat.traits.map { trait in
             if trait.key == "enrage", combat.enraged {
-                return Text("FRENZIED").foregroundStyle(DarkFantasyTheme.btnOrangeBright)
+                return Text("Frenzied").foregroundStyle(DarkFantasyTheme.btnOrangeBright)
             }
             return Text(trait.shortLabel).foregroundStyle(muted)
         }
         if combat.enraged, !combat.traits.contains(where: { $0.key == "enrage" }) {
-            parts.append(Text("FRENZIED").foregroundStyle(DarkFantasyTheme.btnOrangeBright))
+            parts.append(Text("Frenzied").foregroundStyle(DarkFantasyTheme.btnOrangeBright))
         }
         if !combat.canFlee {
             parts.append(Text("No escape").foregroundStyle(muted))
@@ -319,7 +300,7 @@ struct DescentHeroStatus: View {
             }
             if hero.cursedFights > 0 {
                 pill(DarkFantasyTheme.textDanger) {
-                    Text("CURSED \(hero.cursedFights)")
+                    Text("Cursed \(hero.cursedFights)")
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Cursed for \(hero.cursedFights) more fights")
@@ -334,6 +315,7 @@ struct DescentHeroStatus: View {
         .font(DarkFantasyTheme.buttonLabelCompact)
         .foregroundStyle(tint)
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .fixedSize()
         .padding(.leading, 6)
         .padding(.trailing, 8)

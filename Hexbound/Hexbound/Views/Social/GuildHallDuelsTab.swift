@@ -140,6 +140,7 @@ extension GuildHallDetailView {
                             .foregroundStyle(DarkFantasyTheme.goldDim)
                             .italic()
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                 }
 
@@ -180,12 +181,12 @@ extension GuildHallDetailView {
                 } label: {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         if isProcessing {
-                            HexPulseLoader(.compact)
+                            ForgedCogLoader()
                                 .tint(DarkFantasyTheme.textOnGold)
                                 .scaleEffect(0.7)
                         } else {
                             GameGlyph(GameIcon.battle)
-                            Text("FIGHT")
+                            Text("Fight")
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -197,7 +198,7 @@ extension GuildHallDetailView {
                 Button {
                     _ = vm.declineChallenge(challenge)
                 } label: {
-                    Text("DECLINE")
+                    Text("Decline")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .tracking(1)
@@ -290,13 +291,13 @@ extension GuildHallDetailView {
                     } label: {
                         HStack(spacing: LayoutConstants.spaceXS) {
                             if isProcessing {
-                                HexPulseLoader(.compact)
+                                ForgedCogLoader()
                                     .tint(DarkFantasyTheme.danger)
                                     .scaleEffect(0.6)
                             } else {
                                 Image(systemName: "xmark")
                                     .font(DarkFantasyTheme.body.weight(.semibold))
-                                Text("CANCEL")
+                                Text("Cancel")
                                     .font(DarkFantasyTheme.body.weight(.semibold))
                                     .tracking(0.5)
                             }
@@ -391,6 +392,7 @@ extension GuildHallDetailView {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 HStack(spacing: LayoutConstants.spaceSM) {
                     HStack(spacing: LayoutConstants.space2XS) {

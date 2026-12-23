@@ -115,7 +115,7 @@ struct InteractiveBattleView: View {
     private var roundStrip: some View {
         if shouldShowRoundStrip {
             HStack {
-                Text("ROUND \(vm.currentRoundNumber)")
+                Text("Round \(vm.currentRoundNumber)")
                     .font(DarkFantasyTheme.badge)
                     .tracking(2)
                     .foregroundStyle(DarkFantasyTheme.gold)
@@ -349,7 +349,7 @@ struct InteractiveBattleView: View {
     private func finishedBanner(winnerId: String) -> some View {
         let won = (winnerId == vm.state.attackerId)
         return VStack(spacing: LayoutConstants.spaceSM) {
-            Text(won ? "VICTORY" : "DEFEAT")
+            Text(won ? "Victory" : "Defeat")
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(won ? DarkFantasyTheme.gold : DarkFantasyTheme.danger)
             Text("\(vm.state.strikes.count) strike\(vm.state.strikes.count == 1 ? "" : "s")")
@@ -449,6 +449,10 @@ struct DuelFighterCard: View {
     /// Name and level on the portrait itself (the dice table's big tiles) instead
     /// of two text rows under it.
     var nameInside: Bool = false
+    /// Dice duel (2026-12-21): no name on or under the tile — it reads beside
+    /// the HP bar — and the level on a round stud on the frame, so the face
+    /// shows whole (Art: "даже не видно героя").
+    var nameAside: Bool = false
     /// Dice duel (Hearthstone layout, 2026-12-14): an arched portrait, taller than
     /// wide, in a gold ring — no YOU / ENEMY ribbon.
     var arched: Bool = false
@@ -499,7 +503,7 @@ struct DuelFighterCard: View {
                 // Width AND height locked (a true square unless `tileAspect` says otherwise).
                 .frame(width: tileSize, height: tileSize * tileAspect)
                 .overlay(alignment: .bottom) {
-                    if nameInside { namePlate }
+                    if nameInside && !nameAside { namePlate }
                 }
                 .modifier(DuelPortraitRim(
                     shape: tileShape,
@@ -509,6 +513,19 @@ struct DuelFighterCard: View {
                     frameArt: frameArt,
                     tile: CGSize(width: tileSize, height: tileSize * tileAspect)
                 ))
+                .overlay(alignment: .bottomTrailing) {
+                    if nameAside, let level = profile?.level {
+                        Text("\(level)")
+                            .font(DarkFantasyTheme.numeral)
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.6)
+                            .frame(width: tileSize * 0.26, height: tileSize * 0.26)
+                            .background(ForgedIconPlate(kind: .round))
+                            .offset(x: tileSize * 0.06, y: tileSize * 0.04)
+                            .accessibilityLabel("Level \(level)")
+                    }
+                }
                 .shadow(color: arched ? DarkFantasyTheme.gold.opacity(0.18) : .clear, radius: 6)
                 .shadow(color: arched ? DarkFantasyTheme.bgAbyss.opacity(0.85) : .clear, radius: 12, y: 8)
                 // YOU / ENEMY corner ribbon — replaces the old dedicated
@@ -554,8 +571,8 @@ struct DuelFighterCard: View {
                 // centered inside its (wider) column.
                 .frame(maxWidth: .infinity)
 
-            if !nameInside {
-                Text(profile?.name.uppercased() ?? "…")
+            if !nameInside && !nameAside {
+                Text(profile?.name ?? "…")
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
@@ -565,6 +582,7 @@ struct DuelFighterCard: View {
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
             // HP bar with fraction overlaid inside (showTextInside: true).
@@ -608,7 +626,7 @@ struct DuelFighterCard: View {
     /// Name and level over a dark fade at the foot of the portrait.
     private var namePlate: some View {
         VStack(spacing: 1) {
-            Text(profile?.name.uppercased() ?? "…")
+            Text(profile?.name ?? "…")
                 .font(DarkFantasyTheme.cardTitle)
                 .tracking(0.6)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -683,6 +701,12 @@ struct DuelFighterCard: View {
                 }
             }
             .scaleEffect(x: mirrorScale, y: 1)
+        } else if isEnemy,
+                  let descentArt = profile.avatar, descentArt.hasPrefix("rush2-"),
+                  let descentImage = UIImage(named: descentArt) {
+            // Descent foes: the server sends the mob's own art key as its avatar.
+            framedOrFilled(descentImage, assetName: descentArt)
+                .scaleEffect(x: mirrorScale, y: 1)
         } else {
             AvatarImageView(
                 skinKey: profile.avatar,
@@ -801,7 +825,7 @@ struct InteractivePredictView: View {
     private var anatomyMatrix: some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
             zoneColumn(
-                title: "ATTACK",
+                title: "Attack",
                 titleColor: DarkFantasyTheme.danger,
                 selectedZone: vm.selectedAttackZone,
                 isAttack: true,
@@ -813,7 +837,7 @@ struct InteractivePredictView: View {
             )
             .frame(width: 110)
             zoneColumn(
-                title: "DEFEND",
+                title: "Defend",
                 titleColor: DarkFantasyTheme.info,
                 selectedZone: vm.selectedDefendZone,
                 isAttack: false,
@@ -852,7 +876,7 @@ struct InteractivePredictView: View {
     private var activesSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
-                Text("ACTIVE SKILLS")
+                Text("Active Skills")
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Text("· \(equippedActivesCount) / 3 equipped")
@@ -944,7 +968,7 @@ private struct SkipButtonWithTooltip: View {
 
     var body: some View {
         Button(action: action) {
-            Text("SKIP")
+            Text("Skip")
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)
         }
@@ -958,7 +982,7 @@ private struct SkipButtonWithTooltip: View {
         }
         .popover(isPresented: $showTooltip, arrowEdge: .top) {
             CombatInfoTooltipContent(
-                title: "SKIP",
+                title: "Skip",
                 message: "Picks random attack and defense zones, then submits. No penalty — safe pick if you can't decide in time."
             )
             .presentationCompactAdaptation(.popover)
@@ -1088,6 +1112,9 @@ struct InteractiveBattleRouteView: View {
     let defenderMaxHp: Int
     let opponentType: InteractiveOpponentType
     let dungeonRunId: String?
+    var revengeId: String? = nil
+    var challengeId: String? = nil
+    var rival: DuelRivalHint? = nil
 
     @State private var vm: DiceBattleViewModel?
 
@@ -1116,6 +1143,8 @@ struct InteractiveBattleRouteView: View {
                     defenderMaxHp: defenderMaxHp,
                     opponentType: opponentType,
                     dungeonRunId: dungeonRunId,
+                    revengeId: revengeId,
+                    challengeId: challengeId,
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
@@ -1145,6 +1174,11 @@ struct InteractiveBattleRouteView: View {
         if let opp = cache.opponents.first(where: { $0.id == opponentId }) {
             return FighterProfile(opponent: opp)
         }
+        // Revenge / challenge: the rival came with the route.
+        if let rival {
+            return FighterProfile(id: opponentId, name: rival.name, level: rival.level,
+                                  characterClass: rival.characterClass, avatar: rival.avatar)
+        }
         // Dungeon boss: the boss list is bundled, so the boss can stand on
         // the stage from the first frame. Class is a placeholder — the boss
         // stage never shows it.
@@ -1159,6 +1193,10 @@ struct InteractiveBattleRouteView: View {
     private func handleTerminal(_ phase: DiceBattleViewModel.Phase,
                                 vm: DiceBattleViewModel) {
         switch phase {
+        case .finished where vm.opponentType == .descent:
+            // Descent: back to the run; it applies
+            // `appState.pendingDescentResult` on reappear.
+            if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
         case .finished where vm.opponentType == .dungeonRush:
             // Rush: back to the rush screen; it applies
             // `appState.pendingRushFightResult` on reappear.
@@ -1209,6 +1247,12 @@ struct InteractiveBattleRouteView: View {
             appState.interactiveCombatLocallyDisabled = true
             let oppId = opponentId
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+            // A revenge or a challenge must not fall back to a plain ranked
+            // fight against the same player: say so, the next tap goes classic.
+            if revengeId != nil || challengeId != nil {
+                appState.showToast("Couldn't start the duel", subtitle: "Tap it again", type: .info)
+                return
+            }
             // Set pending id AFTER pop so ArenaDetailView's onChange fires
             // once the arena screen is back in scope.
             if vm.opponentType == .pvp || vm.opponentType == .bot {
@@ -1515,6 +1559,7 @@ private struct MicroLogRow: View {
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             Spacer(minLength: LayoutConstants.space2XS)
 
@@ -1522,6 +1567,7 @@ private struct MicroLogRow: View {
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(resultColor)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, LayoutConstants.spaceSM)
         .padding(.vertical, LayoutConstants.space2XS)

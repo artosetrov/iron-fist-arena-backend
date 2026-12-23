@@ -18,7 +18,7 @@ enum CharacterClass: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .warrior: "Warrior"
         case .rogue: "Assassin"
-        case .mage: "Mage"
+        case .mage: "Warlock" // "Mage" read as nothing (Art, 2026-12-21); the enum stays `mage`
         case .tank: "Guardian"
         }
     }
@@ -72,7 +72,7 @@ enum CharacterClass: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .warrior: "Warrior"
         case .rogue: "Assassin"
-        case .mage: "Mage"
+        case .mage: "Warlock"
         case .tank: "Guardian"
         }
     }

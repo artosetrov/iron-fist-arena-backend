@@ -1,14 +1,124 @@
-# Premium Avatars — prompts (2026-10-14)
+# Premium Avatars — prompts (2026-10-14, сетка и v2 — 2026-12-19)
 
-80 премиум-аватаров: по 8 на (раса × пол), по 2 на класс (warrior / rogue / mage / tank).
-Класс выражен только в арте — схема `appearance_skins` не менялась. Первый в паре — **epic, 400 гемов**, второй — **legendary, 800 гемов**.
+120 премиум-аватаров. 80 от 2026-10-14: по 8 на (раса × пол), по 2 на класс (warrior / rogue / mage / tank), первый в паре — **epic, 400 гемов**, второй — **legendary, 800 гемов**. 40 от 2026-12-19: по одному на класс, sort 13–16, цены от 2500 золота до 800 гемов. Класс выражен только в арте — схема `appearance_skins` не менялась.
 
-- Модель: `nano_banana_2_1`, 1:1, 2k, thinking medium.
-- Референсы (style+race): дефолтный бюст той же расы+пола + дефолт другого пола той же расы.
-- Пайплайн: magenta key → `scripts/ingest_generated_sprite.py <raw> <key> --pt 256` → `Assets.xcassets/PremiumAvatars/<key>.imageset` (@1x/@2x/@3x).
-- В БД: `image_key = skin_key`, `image_url = NULL` (бандл-first через `CachedAssetImage`). Миграция: `backend/prisma/migrations/20261014_premium_avatars/migration.sql`.
+- v2 (2026-12-19): `nano_banana_3`, 1:1, 2k; все 120 стоят на общей сетке, пайплайн — `scripts/avatar_grid.py` (раздел ниже).
+- v1 (2026-10-14, история): `nano_banana_2_1`, 1:1, 2k, thinking medium; референсы — дефолтный бюст той же расы+пола + дефолт другого пола; bbox-ингест `scripts/ingest_generated_sprite.py <raw> <key> --pt 256`. Для аватаров больше не используется.
+- В БД: `image_key = skin_key`, `image_url = NULL` (бандл-first через `CachedAssetImage`). Миграции: `20261014_premium_avatars`, `20261219_avatar_grid_beastfolk`.
 
-## Шаблон промпта
+## Сетка аватаров и v2 (2026-12-19)
+
+**Что было не так.** Старый ингест (`ingest_generated_sprite.py`) обрезал каждый портрет по своему bbox + 3%. Шляпа, крылья или длинное оружие делали голову маленькой, голая голова — огромной: высота лица гуляла в 2.3 раза (0.105–0.24 кадра). Фиолетовые персонажи частично вырезались вместе с magenta-фоном: дыры до 60% (poodle), 28% (trickster), 17% (soul lich).
+
+**Сетка** (`scripts/avatar_grid.py`), доли квадратного холста 256 pt (768 px @3x):
+
+| Линия | Значение | Как мерить |
+|---|---|---|
+| `EYE` | 0.375 | зрачки; у черепа — центры глазниц; у зверя — глаза |
+| `CHIN` | 0.525 | низ челюсти. Под бородой или маской — челюсть, не борода. У зверя с мордой — нижняя челюсть под глазом, не кончик морды. У черепа с открытым ртом — где была бы закрытая челюсть |
+| `CX` | 0.500 | середина черепа (не волос, не шапки) |
+
+Высота лица = 0.150 холста, над черепом ~0.2 на шапки и рога (могут касаться верхнего края). Бюст уходит за нижний край. `MAX_GROW = 0.09`: лицо может вырасти до 9%, чтобы закрыть щель снизу. Сдвиги `dx`/`dy` (±0.06) — только чтобы унести за край прямой срез исходника.
+
+**Пайплайн.** Генерация `nano_banana_3`, 1:1, 2k → вырезка ключа (`key_out` → `unmix_key_haze` → `bleed`) → замер eye/chin/cx на разлинованном листе → `python3 scripts/avatar_grid.py --batch scripts/avatar_grid.json [--only key] --src-root <raw>` → imageset @1x/@2x/@3x. Замеры, job id Higgsfield и сдвиги всех 120 премиум-скинов лежат в `scripts/avatar_grid.json`. **Аватары героев никогда не гоняем через bbox-ингест.**
+
+**Ключ.** Magenta `#FF00FF` по умолчанию; зелёный `#00FF00` для фиолетовых персонажей (star_oracle, iron_maiden, bone_king, hexer, velvet_mask, candle_witch). Остаток ключа после вырезки — 0% у всех 120.
+
+**Шаблон промпта v2.** Image 1 и 2 — референсы стиля и расы (старые премиум-аватары той же расы, уже поставленные на сетку); Image 3 — старый арт того же персонажа (только при перерисовке, если в нём нет дыр от ключа).
+
+```
+Images 1 and 2 are STYLE AND RACE REFERENCES[; Image 3 shows this exact character]. Match their art style exactly - the same pen-and-ink linework with watercolour wash, the same thick hand-drawn outlines with varying weight, the same grotesque ugly-funny caricature faces, the same saturated palette and level of detail. Do NOT copy the outfit, face or pose of Images 1 and 2. [Image 3 shows this exact character: keep its face, outfit, colours and props, but redraw it with normal proportions and the framing below.]
+
+ASSET: A half-body character portrait, 3/4 view, of a {gender} {race | anthropomorphic beast-folk}: {DESCRIPTION}. Expressive face full of personality, a {class}-class hero. FRAMING: the whole upper body down to the belt is visible and cut off flat by the bottom edge; the head, from the top of the skull to the chin, takes about one quarter [wide subjects: one fifth] of the image height and sits in the upper half of the image. Normal heroic proportions: the head is not oversized and the body is not undersized. [LEGENDARY line as in v1] Hand-drawn ink and watercolor illustration, pen-and-ink linework with watercolor wash coloring, grotesque caricature, dark fantasy cartoon. Thick hand-drawn outlines. Lit by one key light from the upper left, warm bone-coloured key, cool slate-grey shadows, no cast shadow on the ground. Flames, glow and magic are painted as solid opaque ink-and-watercolour shapes, no soft bloom, no transparent wisps, no smoke haze, no light rays. Hats, horns, crowns, wings and weapons stay inside the frame. No cast shadow, no ground plane, no background scene, no pattern, no stripes, no frame, no border. One character only, centred. The ENTIRE background is one flat, uniform, solid {bright magenta colour (#FF00FF) | bright green colour (#00FF00)} edge to edge, with absolutely nothing else in the frame. Not a 3D render, not a photo, no text, letters or logos.
+```
+
+**Если персонаж обрезан или слишком крупный** (щель снизу на сетке или прямой срез сбоку): не `outpaint_image` — он пересобирает всю сцену (дорисовал пол, лишние руки и мечи). Работает так: уменьшить сырую генерацию, чтобы лицо было 0.135 кадра, глаза на 0.34, череп по центру, положить на поле цвета ключа (`up/pad_<key>.png`) и попросить nano_banana_3 «дорисовать»:
+
+```
+Image 1 is an unfinished illustration. The character is already drawn at the right size and in the right place, but its body, arms, clothes, armour, shield, weapons and props stop at straight edges where the drawing was cut off. Finish the illustration: continue everything past those straight edges so the figure is whole and natural - shoulders, arms, hands, torso, armour and props fully drawn, the whole upper body down to the belt, cut off flat only by the bottom edge of the image. Keep the head, face, expression and everything already drawn exactly as it is, at the same size and in the same position: do not move, enlarge, shrink or redraw the character. [style, lighting, background and no-text lines as in v2]
+```
+
+Так починены 15: death_duchess, alchemist, bone_valkyrie, inferno_lord, brimstone_matron, abyss_warden, brimstone_brute, hellknight, boar_bulwark, rhino_guard, iron_matron, shieldbearer, stone_mother, crypt_warden, tombguard.
+
+**Без рун и букв.** Руны, которые читаются как латиница, — это текст в PNG. Перерисованы: lich_queen (парящие руны), hellfire_empress (огненное кольцо с рунами), stone_mother (зелёные руны на камне), crypt_warden (руны на щите).
+
+**Что перерисовано.** Все 80 премиум-скинов 2026-10-14 перерисованы в v2 и стоят на сетке (Image 3 = старый арт; у персонажей с дырами от ключа — без старого арта). 40 исходных скинов с CDN (sort 1–4: дефолт, uncommon, rare, epic) пока не на сетке: домен `gqnyozmqbhgzprsftdzp.supabase.co` закрыт для облачной среды, скачать их не удалось.
+
+### Beastfolk: собаки → звери
+
+Раса `dogfolk` в базе и коде не переименована (enum, сохранённые герои, ассеты), но в UI называется **Beastfolk** (`CharacterOrigin.displayName`). Волки и лисы остались, остальные 10 собак перерисованы в других зверей под новыми ключами: слот, rarity, цена и sort те же, владельцы и надетые переезжают в миграции `20261219_avatar_grid_beastfolk`.
+
+| Было | Стало | Имя | Класс | Rarity | Описание |
+|---|---|---|---|---|---|
+| `dogfolk_f_boxer` | `dogfolk_f_lioness` | Lioness | warrior | epic | a proud lioness-headed gladiator woman with a scarred muzzle and a thick tawny ruff, a bronze shoulder guard, leather straps across the chest, a short curved sword, a fierce confident snarl |
+| `dogfolk_f_bastion_matriarch` | `dogfolk_f_ursa_matriarch` | Ursa Matriarch | tank | legendary | a towering she-bear matriarch knight with a broad furry brown bear face and small fierce eyes, heavy bronze plate engraved with gold paw motifs, a huge tower shield with a gilded bear crest, a fur cloak |
+| `dogfolk_f_poodle_enchantress` | `dogfolk_f_owl_seer` | Owl Seer | mage | epic | a wise snowy-owl-headed seer woman with huge round amber eyes and a small hooked beak, a white and grey feathered face, a deep blue star-patterned shawl, a crystal pendulum swinging from her clawed hand |
+| `dogfolk_f_shepherd_guard` | `dogfolk_f_tortoise_warden` | Tortoise Warden | tank | epic | a stubborn tortoise-headed warden woman with a wrinkled beaked face, a domed shell on her back, a riveted iron gorget, a round iron-rimmed shield, a heavy mace, a slow unshakable stare |
+| `dogfolk_m_bulldog` | `dogfolk_m_bull_brute` | Bull Brute | warrior | epic | a massive bull-headed warrior with a brass ring through his nose and one chipped horn, a spiked leather harness, a heavy iron cleaver over the shoulder, an angry snort |
+| `dogfolk_m_jackal` | `dogfolk_m_rat_cutpurse` | Rat Cutpurse | rogue | epic | a twitchy rat-headed cutpurse with long whiskers and a crooked yellow-toothed grin, a tattered grey hood, a dagger and a purse of stolen coins, a long pink tail curled over his shoulder |
+| `dogfolk_m_shadow_hound` | `dogfolk_m_panther_shade` | Panther Shade | rogue | legendary | a sleek black panther-headed assassin with glowing green eyes, a midnight-blue leather coat with silver buckles, twin curved daggers, a silver earring, a silent predatory smirk |
+| `dogfolk_m_beagle_scholar` | `dogfolk_m_toad_shaman` | Toad Shaman | mage | epic | a warty toad-headed shaman with bulging golden eyes and a wide grinning mouth, a necklace of bones and shells, a gnarled staff with a glowing green gem, a moss-green swamp cloak (wide framing: shoulders and both arms fully inside the frame, empty space on both sides) |
+| `dogfolk_m_mastiff` | `dogfolk_m_boar_bulwark` | Boar Bulwark | tank | epic | a stocky boar-headed guardian with big curved tusks and a bristly snout, heavy chainmail, a big round wooden shield studded with iron, a stubborn grumpy scowl |
+| `dogfolk_m_iron_saint` | `dogfolk_m_croc_warlord` | Croc Warlord | tank | legendary | a colossal crocodile-headed warlord with a long toothy snout and scaly green hide, ornate black-and-gold plate armour, a tower shield shaped like a crocodile skull, a crown of bronze spikes, cold yellow slit eyes |
+
+### 40 новых платных (sort 13–16)
+
+По одному на класс для каждой расы и пола: warrior 13, rogue 14, mage 15, tank 16. Цены: uncommon 2500 🪙, rare 8000 🪙, epic 400 💎, legendary 800 💎. Миграция `20261219_avatar_grid_beastfolk`, картинки в бандле (`image_url = NULL`, `image_key = skin_key`). Выкатывать вместе с билдом, в котором эти imageset'ы.
+
+| skin_key | Имя | Класс | Rarity | Цена | Описание |
+|---|---|---|---|---|---|
+| `human_m_pit_champion` | Pit Champion | warrior | rare | 8000 🪙 | a battered arena champion with a cauliflower ear and a missing tooth, a lion-mane helmet pushed back on his head, a net and a trident over his shoulder, a leather arm guard, a cocky grin |
+| `human_m_highwayman` | Highwayman | rogue | uncommon | 2500 🪙 | a dashing highwayman with a tricorne hat and a black eye-mask, a long red coat with brass buttons, a flintlock pistol raised beside his face, a smug crooked smile |
+| `human_m_storm_magus` | Storm Magus | mage | legendary | 800 💎 | a fierce storm magus with wild white hair standing on end, a deep blue robe with silver lightning embroidery, a lightning-forked staff, painted lightning arcs crackling between his fingers, glowing white eyes |
+| `human_m_gate_warden` | Gate Warden | tank | epic | 400 💎 | a broad grizzled city gate warden with a bushy grey moustache, a dented barbute helmet, a halberd and a big heater shield with a tower emblem, a stern unimpressed frown |
+| `human_f_blade_dancer` | Blade Dancer | warrior | epic | 400 💎 | a lithe blade dancer with a tight black braid and kohl-lined eyes, a crimson silk sash over a light mail shirt, two curved scimitars crossed in front of her chest, a fierce focused smile |
+| `human_f_velvet_mask` | Velvet Mask | rogue | legendary | 800 💎 | a cunning noble spy with a silver half-mask and powdered curls, a high-collared plum velvet coat with gold embroidery, a stiletto hidden in a lace cuff, a knowing smirk |
+| `human_f_herbalist` | Herbalist | mage | uncommon | 2500 🪙 | a cheerful herbalist with rosy freckled cheeks and wild curly red hair, a straw hat stuffed with dried herbs, a mortar and pestle, a satchel of bottles and roots |
+| `human_f_bell_warden` | Bell Warden | tank | rare | 8000 🪙 | a stout temple bell warden with a shaved head and a stern face, bronze plate armour engraved with bells, a big bronze bell carried as a shield, a heavy hammer |
+| `orc_m_gutripper` | Gutripper | warrior | uncommon | 2500 🪙 | a scarred one-eyed orc raider with a rusty eye patch, a jagged saw-toothed sword, a patchwork leather vest, a gap-toothed snarl |
+| `orc_m_trapper` | Trapper | rogue | rare | 8000 🪙 | a crafty orc trapper with a wolf-skull cap, iron traps and snares hanging from his belt, a short hand axe, a fur-lined vest, a sly squint |
+| `orc_m_spore_shaman` | Spore Shaman | mage | epic | 400 💎 | a hunched orc spore shaman with glowing mushrooms growing on his shoulders, a mossy hood, a staff of twisted roots, spore puffs painted as solid round shapes, half-closed dreamy eyes |
+| `orc_m_iron_khan` | Iron Khan | tank | legendary | 800 💎 | a massive orc khan in layered black iron lamellar armour with gold rivets, a fur-trimmed horned helmet open at the face, a huge spiked round shield, a long braided topknot, a commanding scowl |
+| `orc_f_tusk_reaver` | Tusk Reaver | warrior | rare | 8000 🪙 | a ferocious orc reaver woman with gold-capped tusks and thick war braids, bone-plated armour, a heavy two-handed flail over her shoulder, a battle roar |
+| `orc_f_shadow_tusk` | Shadow Tusk | rogue | epic | 400 💎 | a lean orc assassin woman with a black hood and dark eye paint, a curved poisoned knife, dark leather armour with many pouches, a predatory grin |
+| `orc_f_storm_mother` | Storm Mother | mage | legendary | 800 💎 | an elder orc storm mother with long white braids and lightning-blue eyes, a cloak of thunderbird feathers, a drum of hide and bone, painted lightning crackling around her raised hand |
+| `orc_f_cauldron_guard` | Cauldron Guard | tank | uncommon | 2500 🪙 | a burly orc cook-guard woman with a cooking-pot helmet, a giant iron ladle as a mace, a battered frying pan as a shield, a greasy apron over chainmail, a grumpy scowl |
+| `skeleton_m_dread_champion` | Dread Champion | warrior | legendary | 800 💎 | a skeleton champion in black and crimson lacquered plate armour with a fan-shaped crest, a long curved greatsword, red flame in his eye sockets, a tattered crimson banner on his back |
+| `skeleton_m_gravedigger` | Gravedigger | rogue | uncommon | 2500 🪙 | a skeleton gravedigger with a battered top hat, a shovel over his shoulder, a small lantern, stolen grave rings on his finger bones, a toothy grin |
+| `skeleton_m_bone_alchemist` | Bone Alchemist | mage | rare | 8000 🪙 | a skeleton alchemist with a cracked monocle in one eye socket, a stained leather coat, bubbling vials tucked in his ribcage, a glowing green flask in his bony hand |
+| `skeleton_m_barrow_knight` | Barrow Knight | tank | epic | 400 💎 | a heavy armoured skeleton barrow-knight in moss-covered bronze plate, a round burial shield, a rusted great helm open at the face, pale green eye lights |
+| `skeleton_f_bone_reaver` | Bone Reaver | warrior | uncommon | 2500 🪙 | a skeleton warrior woman with a tattered red scarf and a dented round helm, a notched bearded axe, rusty mail, blue eye lights |
+| `skeleton_f_masquerade` | Masquerade | rogue | epic | 400 💎 | a skeleton rogue woman in a faded emerald ball gown, a jewelled masquerade mask over her skull, a dagger hidden in a lace fan, golden eye lights, a sly tilted head |
+| `skeleton_f_candle_witch` | Candle Witch | mage | rare | 8000 🪙 | a skeleton witch with melted candles stuck on her wide-brimmed hat, a moth-eaten violet cloak, a grimoire chained to her wrist, small candle flames painted as solid shapes |
+| `skeleton_f_ossuary_saint` | Ossuary Saint | tank | legendary | 800 💎 | a skeleton paladin woman in gilded bone-white plate decorated with carved skulls, a tower shield shaped like a cathedral window, a halo-shaped crest of bones, calm blue eye flames |
+| `demon_m_chain_reaver` | Chain Reaver | warrior | rare | 8000 🪙 | a muscular dark-red demon with curling ram horns, hooked chains wrapped around his arms, a spiked iron gauntlet, a scarred chest harness, a savage grin |
+| `demon_m_soul_broker` | Soul Broker | rogue | legendary | 800 💎 | a slick grey-skinned demon broker with slicked-back black hair between small horns, a fine black-and-gold coat, a contract scroll and a quill, a glowing soul-gem ring, a charming toothy smile |
+| `demon_m_ember_acolyte` | Ember Acolyte | mage | uncommon | 2500 🪙 | a young orange-skinned demon acolyte with stubby horns, a singed red hood, a small iron censer with painted flame shapes, a nervous excited grin |
+| `demon_m_furnace_guard` | Furnace Guard | tank | epic | 400 💎 | a huge soot-black demon guard with a furnace grate in his chestplate glowing orange, thick curved horns, a heavy iron door carried as a shield, a stony scowl |
+| `demon_f_ashen_valkyrie` | Ashen Valkyrie | warrior | legendary | 800 💎 | a pale ash-skinned demon warrior woman with black feathered wings folded behind her, curved horns with silver rings, obsidian armour with red cracks, a long spear with a burning tip |
+| `demon_f_cutthroat` | Cutthroat | rogue | uncommon | 2500 🪙 | a scrappy grey-skinned demon cutthroat woman with a chipped horn, a red bandana, two serrated knives, a mischievous smirk |
+| `demon_f_blood_oracle` | Blood Oracle | mage | epic | 400 💎 | a crimson demon oracle woman with a third eye on her forehead, long black hair with gold beads, a dark red robe with golden runes, a floating bowl of blood painted as solid shapes |
+| `demon_f_brass_bulwark` | Brass Bulwark | tank | rare | 8000 🪙 | a broad demon guardian woman with copper skin and short thick horns, brass plate armour with rivets, a big brass shield shaped like a demon face, a stern jaw |
+| `dogfolk_m_bear_berserker` | Bear Berserker | warrior | legendary | 800 💎 | a huge brown bear-headed berserker with a scarred snout, a horned iron helm, a fur cloak, a massive double-bladed axe, a roaring open mouth |
+| `dogfolk_m_raccoon_bandit` | Raccoon Bandit | rogue | uncommon | 2500 🪙 | a sly raccoon-headed bandit with a natural black eye-mask, a tattered grey cloak, a sack of loot over his shoulder, a lock-pick between his teeth |
+| `dogfolk_m_ram_druid` | Ram Druid | mage | rare | 8000 🪙 | a ram-headed druid with big curled horns hung with charms, a mossy green robe, a staff of living wood sprouting leaves, calm wise eyes |
+| `dogfolk_m_rhino_guard` | Rhino Guard | tank | epic | 400 💎 | a hulking rhinoceros-headed guard with a great horn on his snout and grey armoured hide, heavy iron pauldrons, a tower shield, a calm unbreakable stare (: shoulders and both arms fully inside the frame, empty space on both sides) |
+| `dogfolk_f_croc_huntress` | Croc Huntress | warrior | rare | 8000 🪙 | a fierce crocodile-headed huntress woman with a long toothy snout and green scaly hide, bone-and-leather armour, a barbed spear, swamp reeds tied in her harness, yellow slit eyes |
+| `dogfolk_f_tigress_blade` | Tigress Blade | rogue | legendary | 800 💎 | an elegant tigress-headed duelist woman with bold black stripes, a crimson silk coat with gold trim, a slim curved sword, golden eyes, a sharp fanged smile |
+| `dogfolk_f_hare_witch` | Hare Witch | mage | uncommon | 2500 🪙 | a twitchy hare-headed witch woman with long floppy ears hanging down, a patched green shawl, a crooked wand with a carrot charm, big nervous eyes |
+| `dogfolk_f_badger_shieldmaiden` | Badger Shieldmaiden | tank | epic | 400 💎 | a stocky badger-headed shieldmaiden with a black-and-white striped face, a dented iron helm, a big round shield, a short war-pick, a stubborn frown |
+
+### Стартовый Knight (2026-12-22)
+
+`human_m_knight` — бесплатный скин по умолчанию для всех людей-мужчин. На CDN под этим ключом с 2026-03-21 лежал остроносый старик в шляпе с посохом (тот же, что `hero_portrait_14`). Теперь портрет в бандле: клиент берёт бандл раньше CDN, база и CDN не менялись. Job `1f73c649-ca4f-451a-92c9-23396c74e23d`, шаблон v2, референсы sellsword и gate_warden. Описание: a sturdy household knight with a strong square jaw, short stubble, thick dark eyebrows and one small scar through the eyebrow, an open-faced steel bascinet helmet with the visor pushed up, plain battered steel plate armour with visible rivets and a mail collar, a faded blue cloth surcoat, both gauntlets resting on the pommel of a simple longsword; a plain common look, no gold, no ornaments. Остальные 9 скинов по умолчанию всё ещё только на CDN.
+
+### Боты
+
+NPC-боты арены — именной ростер на скинах слотов 5–12 (`backend/src/lib/game/bot-roster.ts`, #116). Ростер оставляет старые ключи 10 перерисованных собак: в сторовых билдах до 2026-12-19 есть только их арт, а билды с этого PR показывают по старому ключу нового зверя (`GameDataCache.renamedSkins`). 150 засеянных ботов в БД носили `warlord`/`barbarian`/`sorceress`/`huntress` (ни один не совпадал со скином, клиент брал случайный портрет из пула). Миграция `20261219_avatar_grid_beastfolk` даёт каждому скин его расы, пола и класса из ростера (без 10 перерисованных собак), сид — тоже.
+
+---
+
+## Шаблон промпта (v1, 2026-10-14)
 
 ```
 Images 1 and 2 are STYLE AND RACE REFERENCES: match their art style exactly — the same pen-and-ink linework with watercolour wash, the same thick hand-drawn outlines with varying weight, the same grotesque ugly-funny caricature proportions, the same saturated palette and level of detail, and the same race anatomy. Do NOT copy their outfit, pose or composition.
@@ -16,7 +126,9 @@ Images 1 and 2 are STYLE AND RACE REFERENCES: match their art style exactly — 
 ASSET: A half-body character portrait (head, shoulders and chest, cut off at mid-torso), 3/4 view, of a {male|female} {race word}: {DESCRIPTION}. Expressive face full of personality, a {class}-class hero. [legendary: This is a LEGENDARY premium look: the most ornate, prestigious and detailed outfit, with rich gold or precious accents and a striking silhouette.] Hand-drawn ink and watercolor illustration, pen-and-ink linework with watercolor wash coloring, grotesque caricature, dark fantasy cartoon. Thick hand-drawn outlines. Flames, glow and magic are painted as solid opaque ink-and-watercolour shapes, no soft bloom, no transparent wisps, no smoke haze, no light rays. No cast shadow, no ground plane, no background scene, no pattern, no stripes, no frame, no border. One character only, centred, the bust filling about 85% of the frame, cut off flat at the bottom edge at mid-torso. The ENTIRE background is one flat, uniform, solid bright magenta colour (#FF00FF) edge to edge, with absolutely nothing else in the frame. Not a 3D render, not a photo, no text, letters or logos.
 ```
 
-## Список
+## Список v1 (2026-10-14)
+
+10 собачьих строк ниже заменены зверями 2026-12-19 (таблица «Beastfolk» выше); остальные 70 перерисованы в v2 под теми же ключами.
 
 | skin_key | Имя | Класс | Rarity | Цена | Описание |
 |---|---|---|---|---|---|

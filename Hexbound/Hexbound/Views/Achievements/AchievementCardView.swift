@@ -5,7 +5,6 @@ struct AchievementCardView: View {
     let onClaim: () -> Void
 
     @State private var showClaimBurst = false
-    @State private var isPressed = false
 
     // MARK: - Accent color based on state
 
@@ -15,101 +14,79 @@ struct AchievementCardView: View {
         return DarkFantasyTheme.borderMedium
     }
 
+    // A forged row (Art, 2026-12-21: "сделай кастомный интерфейс"): the badge
+    // on a round forged stud, the name in Pirata, the count set in the forged
+    // bar itself (it used to wrap: "999/1,\n500"), the reward on a tag, and
+    // the claim on a gold plate. Done rows go quiet with a seal.
     var body: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            // Category icon — game asset, not emoji (C2 fix)
+        HStack(alignment: .center, spacing: LayoutConstants.spaceMS) {
             categoryIconView
-                .frame(width: 44, height: 44)
+                .frame(width: 46, height: 46)
+                .frame(width: 60, height: 60)
+                .background(ForgedIconPlate(kind: achievement.canClaim ? .gold : .round))
+                .shadow(color: achievement.canClaim ? DarkFantasyTheme.goldGlow : .clear, radius: 10)
+                .overlay(alignment: .bottomTrailing) {
+                    if achievement.rewardClaimed {
+                        Image("slot-seal-claimed")
+                            .resizable().scaledToFit()
+                            .frame(width: 24, height: 24)
+                            .offset(x: 4, y: 4)
+                    }
+                }
 
-            // Info
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                 Text(achievement.title)
-                    .font(DarkFantasyTheme.body)
+                    .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(
                         achievement.rewardClaimed ? DarkFantasyTheme.textSecondary
                         : achievement.canClaim ? DarkFantasyTheme.goldBright
                         : DarkFantasyTheme.textPrimary
                     )
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 Text(achievement.description)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary) // H3 fix: was textTertiary (2.8:1 contrast)
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                // Progress bar with BarFillHighlight (M1 fix)
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                                .fill(DarkFantasyTheme.bgTertiary)
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                                .fill(achievement.completed ? DarkFantasyTheme.success : DarkFantasyTheme.gold)
-                                .frame(width: geo.size.width * max(0, min(1, achievement.progressFraction)))
-                                .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
-                        }
-                    }
-                    .frame(height: 6)
-
-                    Text("\(achievement.formattedProgress)/\(achievement.formattedTarget)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                ForgedProgressBar(
+                    fraction: max(0, min(1, achievement.progressFraction)),
+                    height: 22,
+                    tint: achievement.rewardClaimed ? DarkFantasyTheme.success : nil
+                )
+                .overlay {
+                    Text("\(achievement.formattedProgress) / \(achievement.formattedTarget)")
+                        .font(DarkFantasyTheme.numeral)
+                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2)
                         .monospacedDigit()
-                        .frame(width: 60, alignment: .trailing)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
 
-                // Reward display — CurrencyDisplay component (H2 fix)
-                rewardRow
-            }
-
-            Spacer()
-
-            // Claim button
-            if achievement.canClaim {
-                Button(action: {
-                    showClaimBurst = true
-                    onClaim()
-                }) {
-                    Text("Claim")
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    rewardRow
+                    Spacer(minLength: 0)
+                    if achievement.canClaim {
+                        Button(action: {
+                            showClaimBurst = true
+                            onClaim()
+                        }) {
+                            Text("Claim")
+                        }
+                        .buttonStyle(.compactPrimary)
+                    }
                 }
-                .buttonStyle(.compactPrimary)
             }
         }
-        .padding(LayoutConstants.spaceSM)
-        // H1 fix: Ornamental system — RadialGlowBackground + surfaceLighting + innerBorder + cornerBrackets + shadow
-        .background(
-            RadialGlowBackground(
-                baseColor: achievement.rewardClaimed ? DarkFantasyTheme.bgPrimary : DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: achievement.rewardClaimed ? 0.2 : 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(
-            cornerRadius: LayoutConstants.cardRadius - 2,
-            inset: 2,
-            color: accentColor.opacity(achievement.canClaim ? 0.15 : 0.08)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(
-                    achievement.rewardClaimed ? DarkFantasyTheme.success.opacity(0.2)
-                    : achievement.canClaim ? DarkFantasyTheme.gold.opacity(0.4)
-                    : DarkFantasyTheme.borderSubtle,
-                    lineWidth: achievement.canClaim ? 2 : 1
-                )
-        )
-        .cornerBrackets(
-            color: accentColor.opacity(achievement.canClaim ? 0.4 : 0.2),
-            length: 14,
-            thickness: 1.5
-        )
-        .compositingGroup()
-        // H5 fix: no .opacity(0.6) — use muted colors instead for claimed cards
-        .brightness(isPressed ? -0.06 : 0) // M5 fix: press state
-        // Dual shadow (design system rule)
-        .shadow(color: achievement.canClaim ? DarkFantasyTheme.goldGlow : Color.clear, radius: 8)
-        .cardShadow()
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS)
+        .forgedWell(tint: achievement.canClaim ? DarkFantasyTheme.gold : achievement.rewardClaimed ? DarkFantasyTheme.success : nil)
+        .opacity(achievement.rewardClaimed ? 0.85 : 1)
+        .shadow(color: achievement.canClaim ? DarkFantasyTheme.goldGlow : Color.clear, radius: 10)
         .overlay {
             if showClaimBurst {
                 GeometryReader { geo in
@@ -155,35 +132,20 @@ struct AchievementCardView: View {
     @ViewBuilder
     private var rewardRow: some View {
         if achievement.rewardClaimed {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.success)
-                Text("Claimed")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.success)
-            }
+            ForgedTag(text: "Claimed", ink: DarkFantasyTheme.success, height: 26)
         } else if let reward = achievement.reward {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Reward:")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-
+            HStack(spacing: LayoutConstants.spaceXS) {
                 if let gold = reward.gold, gold > 0 {
-                    CurrencyDisplay(gold: gold, size: .mini, currencyType: .gold, animated: false)
+                    ForgedTag(text: gold.formatted(), icon: "icon-gold", ink: DarkFantasyTheme.goldBright, height: 26)
                 }
                 if let gems = reward.gems, gems > 0 {
-                    CurrencyDisplay(gold: 0, gems: gems, size: .mini, currencyType: .gems, animated: false)
+                    ForgedTag(text: "\(gems)", icon: "icon-gems", ink: DarkFantasyTheme.cyan, height: 26)
                 }
                 if let title = reward.title {
-                    Text("Title: \(title)")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                    ForgedTag(text: "Title: \(title)", ink: DarkFantasyTheme.goldBright, height: 26)
                 }
                 if let frame = reward.frame {
-                    Text("Frame: \(frame)")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                    ForgedTag(text: "Frame: \(frame)", ink: DarkFantasyTheme.goldBright, height: 26)
                 }
             }
         }

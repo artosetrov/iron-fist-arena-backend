@@ -61,7 +61,7 @@ struct DungeonTrailView: View {
             } else if let vm, vm.dungeon != nil {
                 // A dungeon without trail art (the entry points route those
                 // straight to the room): offer the way in.
-                Button("ENTER") { openRoom(at: vm.currentBossIndex) }
+                Button("Enter") { openRoom(at: vm.currentBossIndex) }
                     .buttonStyle(.primary)
                     .padding(.horizontal, LayoutConstants.screenPadding)
             } else {
@@ -74,11 +74,16 @@ struct DungeonTrailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text(vm?.dungeon?.name.uppercased() ?? "DUNGEON")
+                Text(vm?.dungeon?.name ?? "DUNGEON")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.arenaRankGold)
-                    .tracking(2)
+                    .tracking(0.5)
+                    // Sized once to its final width: the toolbar measured the
+                    // placeholder and cut "TRAINING CAMP" to "TRAININ" (QA 2026-12-20, B41).
+                    .lineLimit(1)
+                    .fixedSize()
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .subtleShadow()
@@ -92,6 +97,7 @@ struct DungeonTrailView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Dungeon info")
             }
+            .noGlassPlatter()
         }
         .sheet(isPresented: $showDungeonInfo) {
             if let dungeon = vm?.dungeon {
@@ -99,8 +105,14 @@ struct DungeonTrailView: View {
             }
         }
         .onAppear {
-            if stackDepth == nil { stackDepth = appState.mainPath.count }
+            // On screen = on top: take the depth every time. A trail left under
+            // a second one (a double tap on the map) kept its old depth, so
+            // NEXT never passed `openRoom`'s guard (QA 2026-12-21, B57).
+            stackDepth = appState.mainPath.count
             appState.dungeonTrailDepth = stackDepth
+            // Back from a room: show the stage the fights left, not the one
+            // this screen loaded with.
+            if let vm { Task { await vm.loadState() } }
             AmbientManager.shared.setZone(.dungeon)
         }
         .onDisappear {
@@ -219,7 +231,7 @@ struct DungeonTrailView: View {
                     SFXManager.shared.play(.uiTap)
                     openRoom(at: max(total - 1, 0))
                 } label: {
-                    Text("VIEW BOSSES")
+                    Text("View Bosses")
                 }
                 .buttonStyle(.secondary)
             } else if let boss = vm.currentBoss {
@@ -228,7 +240,7 @@ struct DungeonTrailView: View {
                     HapticManager.selection()
                     openRoom(at: vm.currentBossIndex)
                 } label: {
-                    Text("NEXT: \(boss.name.uppercased())")
+                    Text("Next: \(boss.name)")
                         .lineLimit(1)
                         .minimumScaleFactor(0.9)
                 }
@@ -532,9 +544,10 @@ private struct TrailBossNode: View {
                 if isLair { crown.foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.goldDim) }
                 Text("\(index + 1)")
                     .foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
-                Text(boss.name.uppercased())
+                Text(boss.name)
                     .foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .font(isCurrent ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.buttonLabelCompact)
             .padding(.horizontal, LayoutConstants.spaceMS)

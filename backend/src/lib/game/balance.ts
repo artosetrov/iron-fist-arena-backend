@@ -189,6 +189,10 @@ export const GOLD_REWARDS = {
   // active player earned ~2 100/day for being attacked. One third keeps the
   // "your castle held" moment without a second income stream.
   DEFENDER_REWARD_SHARE: 0.34,
+  // Defenses that pay per UTC day. Past it an attack still moves the
+  // defender's rating and record but mints nothing: an alt that loses to its
+  // main on purpose is limited only by its own stamina (lib/game/defender-reward.ts).
+  DEFENDER_PAID_PER_DAY: 5,
 } as const;
 
 // --- XP rewards ---
@@ -425,7 +429,7 @@ export const COMBAT = {
   CRIT_MULTIPLIER: 1.5,
   MAX_CRIT_CHANCE: 50,
   MAX_DODGE_CHANCE: 30,
-  ROGUE_DODGE_BONUS: 4,         // W3.D2 partial restore (was 3, original 5)
+  ROGUE_DODGE_BONUS: 2,         // 2026-12-20: 4 → 2 with alternating initiative (dice class balance)
   TANK_DAMAGE_REDUCTION: 0.85,  // tanks take 15% less damage
   DAMAGE_VARIANCE: 0.10,        // ±10% damage variance
   POISON_ARMOR_PENETRATION: 0.3, // poison ignores 30% of armor (was 50%)

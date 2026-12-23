@@ -87,7 +87,7 @@ describe('GET /api/tutorial — the quest chain', () => {
 
   it('creates nothing once the hero has the quest', async () => {
     prismaMock.character.findUnique.mockResolvedValue(
-      hero({ level: 20, tutorialQuests: [row('equip_gear'), row('win_3_pvp'), row('first_dungeon')] }),
+      hero({ level: 4, tutorialQuests: [row('equip_gear'), row('win_3_pvp'), row('first_dungeon')] }),
     )
 
     await get()
@@ -106,6 +106,28 @@ describe('GET /api/tutorial — the quest chain', () => {
 
     expect(response.status).toBe(200)
     expect(prismaMock.tutorialQuest.createMany).not.toHaveBeenCalled()
+  })
+
+  it('hands a level-10 hero the mine and the battle pass, with gold on both', async () => {
+    const have = [row('equip_gear'), row('win_3_pvp'), row('first_dungeon')]
+    prismaMock.character.findUnique.mockResolvedValue(hero({ level: 10, tutorialQuests: have }))
+    prismaMock.tutorialQuest.findMany.mockResolvedValue([row('explore_endgame'), ...have, row('start_mining')])
+
+    const body = await (await get()).json()
+
+    expect(prismaMock.tutorialQuest.createMany).toHaveBeenCalledWith({
+      data: [
+        { characterId: 'char-1', questId: 'start_mining', target: 1 },
+        { characterId: 'char-1', questId: 'explore_endgame', target: 1 },
+      ],
+      skipDuplicates: true,
+    })
+    const quests = body.quests as Array<{ questId: string; rewards: { gold: number } }>
+    expect(quests.map((q) => q.questId)).toEqual([
+      'equip_gear', 'win_3_pvp', 'first_dungeon', 'start_mining', 'explore_endgame',
+    ])
+    expect(quests[3].rewards.gold).toBe(250)
+    expect(quests[4].rewards.gold).toBe(400)
   })
 
   it('returns quests in chain order whatever the stored order is', async () => {

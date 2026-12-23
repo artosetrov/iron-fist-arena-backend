@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { runCombat, type CharacterStats } from '@/lib/game/combat'
 import { loadCombatCharacter, invalidateSkillCache, invalidatePassiveCache } from '@/lib/game/combat-loader'
 import { generateDungeonFloorFromDB, getDungeonBossCountFromDB, type Enemy } from '@/lib/game/dungeon'
@@ -197,7 +198,7 @@ export async function POST(req: NextRequest) {
         // Save final HP after defeat
         await tx.character.update({
           where: { id: character_id },
-          data: { currentHp: playerFinalHp, lastHpUpdate: now },
+          data: { currentHp: restHpAfterFight(playerFinalHp, character.maxHp), lastHpUpdate: now },
         })
       })
 
@@ -268,7 +269,7 @@ export async function POST(req: NextRequest) {
         where: { id: character_id },
         data: {
           currentXp: { increment: xpReward },
-          currentHp: playerFinalHp,
+          currentHp: restHpAfterFight(playerFinalHp, character.maxHp),
           lastHpUpdate: now,
         },
       })

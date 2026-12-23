@@ -8,7 +8,7 @@ import SwiftUI
 /// name → the name plate). Behind it the origin's place (`ForgeBackdropView`),
 /// with the class's layer once a class is chosen. Below it a single panel per
 /// step: Origin → Class → Name, where the Chronicler checks the name
-/// (`ForgeChroniclerDesk`). Pressing FORGE runs the in-view ceremony
+/// (`ForgeChroniclerDesk`). Pressing FORGE runs the Deck of Fate
 /// (`ForgeCeremonyView`) and reveals the hero with the stats the server actually
 /// granted.
 struct OnboardingDetailView: View {
@@ -46,6 +46,14 @@ struct OnboardingDetailView: View {
         .navigationBarHidden(true)
         .onAppear {
             AudioManager.shared.playBGM("main-theme.mp3")
+            PerfTrace.shared.arrive(.openForge)
+        }
+        .onChange(of: vm.phase) { _, phase in
+            switch phase {
+            case .revealed: PerfTrace.shared.arrive(.forge)
+            case .editing: PerfTrace.shared.drop(.forge)
+            case .forging: break
+            }
         }
         .onDisappear {
             AudioManager.shared.stopBGM()
@@ -117,6 +125,9 @@ struct OnboardingDetailView: View {
         guard vm.canProceed else { return }
         nameFocused = false
         SFXManager.shared.play(.uiConfirm)
+        PerfTrace.shared.begin(.forge)
+        // The city is unpacked while the ceremony plays.
+        HubArt.prewarmCity(level: 1)
         Task { await vm.forge() }
     }
 
@@ -124,7 +135,7 @@ struct OnboardingDetailView: View {
 
     private var topBar: some View {
         HStack {
-            circleButton(asset: "ui-arrow-left", label: "Back") {
+            backButton {
                 SFXManager.shared.play(.uiBack)
                 nameFocused = false
                 if vm.step == 0 {
@@ -137,21 +148,25 @@ struct OnboardingDetailView: View {
             Spacer()
 
             // Named steps: the player always knows where they are and what's left.
-            HStack(spacing: LayoutConstants.spaceSM) {
-                ForEach(0..<OnboardingViewModel.totalSteps, id: \.self) { i in
-                    VStack(spacing: LayoutConstants.spaceXS) {
-                        Text(Self.stepNames[i])
-                            .font(DarkFantasyTheme.caption.weight(.semibold))
-                            .tracking(1.5)
-                            .foregroundStyle(i == vm.step ? DarkFantasyTheme.goldBright
-                                             : (i < vm.step ? DarkFantasyTheme.gold : DarkFantasyTheme.textTertiary))
-                        Capsule()
-                            .fill(i == vm.step ? DarkFantasyTheme.goldBright
-                                  : (i < vm.step ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle))
-                            .frame(width: i == vm.step ? 34 : 22, height: 3)
-                            .shadow(color: i == vm.step ? DarkFantasyTheme.goldGlow : .clear, radius: 4)
+            // Three forged studs on an iron rail (2026-12-19, Art: "более кастомно"):
+            // done and current are gold, ahead is iron; the current step's name under it.
+            VStack(spacing: LayoutConstants.space2XS) {
+                HStack(spacing: 0) {
+                    ForEach(0..<OnboardingViewModel.totalSteps, id: \.self) { i in
+                        if i > 0 {
+                            ForgedDivider(showsBoss: false)
+                                .frame(width: 14)
+                                .opacity(i <= vm.step ? 1 : 0.5)
+                        }
+                        stepStud(i)
                     }
                 }
+                Text(Self.stepNames[vm.step])
+                    .font(DarkFantasyTheme.heroRibbonName)
+                    .tracking(0.5)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+                    .contentTransition(.opacity)
             }
             .animation(MotionConstants.spring, value: vm.step)
             .accessibilityElement()
@@ -161,25 +176,17 @@ struct OnboardingDetailView: View {
 
             // Labeled: a lone die read as "roll name" on step 3 and meant nothing on step 1.
             Button {
-                SFXManager.shared.play(.uiTap)
                 withAnimation(MotionConstants.smooth) { vm.randomizeHero() }
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     Image("ui-dice")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                    Text("RANDOM")
-                        .font(DarkFantasyTheme.caption.weight(.semibold))
-                        .tracking(1)
-                        .foregroundStyle(DarkFantasyTheme.gold)
+                        .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                    Text("Random")
                 }
-                .padding(.horizontal, LayoutConstants.spaceMS)
-                .frame(height: LayoutConstants.touchMin)
-                .background(Capsule().fill(DarkFantasyTheme.bgSecondary.opacity(0.85)))
-                .overlay(Capsule().stroke(DarkFantasyTheme.gold.opacity(0.45), lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
             .accessibilityLabel("Random hero")
         }
     }
@@ -196,27 +203,41 @@ struct OnboardingDetailView: View {
             Image(left ? "ui-arrow-left" : "ui-arrow-right")
                 .resizable()
                 .scaledToFit()
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
-                .background(Circle().fill(DarkFantasyTheme.bgSecondary.opacity(0.85)))
-                .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.4), lineWidth: 1))
+                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.forgedIcon(.round, size: 44))
         .accessibilityLabel(left ? "Previous look" : "Next look")
     }
 
-    private func circleButton(asset: String, label: String, action: @escaping () -> Void) -> some View {
+    /// Back: the same painted gold arrow as `HubLogoButton`.
+    private func backButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(asset)
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
-                .background(Circle().fill(DarkFantasyTheme.bgSecondary.opacity(0.85)))
-                .overlay(Circle().stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1))
+            ForgedBackArrow()
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .buttonStyle(.forgedBack)
+        .accessibilityLabel("Back")
+    }
+
+    /// A step on the rail: gold plate when done or current (a check when done),
+    /// iron when ahead.
+    private func stepStud(_ i: Int) -> some View {
+        let done = i < vm.step
+        let current = i == vm.step
+        return ZStack {
+            ForgedIconPlate(kind: done || current ? .gold : .iron)
+            if done {
+                Image(decorative: "herald-mark-check")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+            } else {
+                Text("\(i + 1)")
+                    .font(DarkFantasyTheme.heroRibbonName)
+                    .foregroundStyle(current ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.forgedInkIron)
+            }
+        }
+        .frame(width: 30, height: 30)
+        .opacity(done || current ? 1 : 0.75)
     }
 
     // MARK: - Hero stage
@@ -258,7 +279,7 @@ struct OnboardingDetailView: View {
             }
 
             if showsLookPicker {
-                Text("LOOK \(vm.lookCounter)")
+                Text("Look \(vm.lookCounter)")
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textOnGold)
@@ -305,47 +326,12 @@ struct OnboardingDetailView: View {
             return ("Origin bonus", DarkFantasyTheme.gold)
         case 1:
             let difficulty = ForgeClassPanel.difficulty(vm.selectedClass ?? .warrior)
-            return (["Easy to play", "Medium", "Hard to master"][difficulty - 1], DarkFantasyTheme.gold)
+            return (["Easy to play", "Takes practice", "Hard to master"][difficulty - 1], DarkFantasyTheme.gold)
         default:
             return vm.nameAvailability == .available
                 ? ("Name sealed", DarkFantasyTheme.success)
                 : ("Awaiting a name", DarkFantasyTheme.gold)
         }
-    }
-}
-
-// MARK: - Portrait
-
-/// Round hero portrait with a class-coloured halo. Shared by stage and ceremony.
-struct ForgePortrait: View {
-    let skin: AppearanceSkin?
-    let accent: Color
-    let size: CGFloat
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(DarkFantasyTheme.bgAbyss)
-
-            if let skin {
-                CachedAssetImage(
-                    key: skin.resolvedImageKey,
-                    url: skin.imageUrl,
-                    systemIcon: "person.fill",
-                    contentMode: .fill
-                )
-                .frame(width: size, height: size)
-                .clipShape(Circle())
-                .id(skin.skinKey)
-                .transition(.opacity)
-            } else {
-                HexPulseLoader(.standard)
-            }
-        }
-        .frame(width: size, height: size)
-        .overlay(Circle().stroke(accent.opacity(0.6), lineWidth: 2))
-        .shadow(color: accent.opacity(0.45), radius: size * 0.2)
-        .animation(MotionConstants.smooth, value: skin?.skinKey)
     }
 }
 
@@ -388,38 +374,39 @@ struct ForgeChoiceTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: LayoutConstants.space2XS) {
+            // The kit's small forged panel; the chosen one wears the slot's gold
+            // corners and the accent's light (2026-12-19, Art: "более кастомно").
+            // Icon in the forged tile, the name under it on the open table:
+            // inside, five tiles left ~50 pt and "Human" ran into the rim
+            // (Art, 2026-12-21: "не влезают названия"). The chosen one is lit by
+            // its gold corners only; the rest sink into shade.
+            VStack(spacing: LayoutConstants.spaceXS) {
                 Image(asset)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: height * 0.5, height: height * 0.5)
-                    .opacity(isSelected ? 1 : 0.7)
+                    .frame(width: height * 0.62, height: height * 0.62)
+                    .opacity(isSelected ? 1 : 0.6)
+                    .saturation(isSelected ? 1 : 0.5)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: height)
+                    .forgedPanel(small: true)
+                    .overlay {
+                        if isSelected {
+                            GeometryReader { geo in
+                                ItemSlotCorners(side: geo.size.width, height: geo.size.height)
+                            }
+                            .allowsHitTesting(false)
+                        }
+                    }
                 Text(title)
-                    .font(DarkFantasyTheme.caption.weight(.semibold))
-                    .foregroundStyle(isSelected ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textSecondary)
+                    .font(DarkFantasyTheme.buttonLabelCompact)
+                    .foregroundStyle(isSelected ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .fill(
-                        isSelected
-                        ? AnyShapeStyle(LinearGradient(
-                            colors: [accent.opacity(0.28), DarkFantasyTheme.bgSecondary],
-                            startPoint: .top, endPoint: .bottom))
-                        : AnyShapeStyle(DarkFantasyTheme.bgSecondary)
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .stroke(isSelected ? DarkFantasyTheme.goldBright : DarkFantasyTheme.borderSubtle,
-                            lineWidth: isSelected ? 2 : 1)
-            )
-            .shadow(color: isSelected ? accent.opacity(0.45) : .clear, radius: 9)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ItemSlotPressStyle())
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

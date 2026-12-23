@@ -129,6 +129,11 @@ Anything with < 5% drop rate must also have an alternate **deterministic acquisi
 
 If a player cannot point to a deterministic ladder for any "rare" reward, the rare reward does not exist for them emotionally and they will churn.
 
+### R6.5 — A daily quest only where the hero can do it
+The three quests of a day are drawn from the quests whose building the hero has opened (`pickDailyQuests` in `lib/game/daily-quest-unlocks.ts`, levels from `BUILDING_UNLOCK_LEVELS`): the dungeon quest from level 4, the mine quest from level 6. Arena, Shop and Hero quests (PvP wins, gold spent, item upgrades, consumables) are open from level 1.
+
+**Shipped (2026-12-19).** The draw used to ignore level. With six quest types on offer, four new heroes in five got a dungeon or a mine quest while the hub still showed that building locked, and the daily bonus (500 gold, 300 XP, 3 gems) needs all three quests of the day. In the 60 days before, players completed 12 of 102 daily quests: 6 of 21 PvP quests, 0 of 14 dungeon quests, 1 of 16 mine quests. Targets and rewards did not change; a level 1–3 hero's average quest pays about 163 gold instead of 167.
+
 ---
 
 ## R7 — Cost shape rules
@@ -194,6 +199,19 @@ target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
 - Refill curve: **50 / 80 / 140 / 240 gems** (W4 — was 30/45/75/120). Hard cap 4 refills/day. First refill is no longer the habitual button — it's the deliberate one.
 - First refill in the player's lifetime: **15 gems** (one-time, served via offer). This is Wave 1's hook.
 - Offline stamina regen bonus (M7 backlog): when the player has been offline 4+ hours, regen rate doubles to 1 per 4 minutes. Compensates for sleep without rewarding active grinders.
+
+### R8.1 — Health between fights
+
+Stamina is the only session limiter. A dice fight starts at full HP, and a hero needs 30% of max HP to start one (`MIN_FIGHT_HP_FRACTION` in `lib/game/fight-hp.ts`).
+
+**Shipped (2026-12-18):** a fight never leaves the hero under that 30% (`restHpAfterFight`), and an attack does not change the defender's HP. Before, the HP saved after a fight was the real leftover: 0 after a loss, and under the gate after 4 of the 23 wins in the first store cohort (6 of 25 fights in all). The next fight then needed a potion (300–350 gold after a loss, about two PvP wins at that level) or 150 minutes of regen, and that is where sessions ended, with 121–180 of 180 stamina unspent.
+
+Consequences to know:
+- HP potions no longer gate play. Outside a fight they refill the bar, and each one drunk counts toward the Alchemist quests (daily: 1–3 consumables for 150 gold and 80 XP; weekly: 10–20). Dice combat has no in-fight use for them yet (the classic `/pvp/strike` mode did).
+- **They stay in the shop (decided 2026-12-19).** Taking them off the shelf is not a server-only change. The Hero screen sends a player under 50% HP to the shop for one, and the Alchemist quests would be left with stamina potions alone, which are capped at 2 a day. Sales are small: the client logged 14 consumable purchases between 2026-10-15 and 2026-12-17, all HP potions, 16 of them, about 4,150 gold at list price, all before the HP floor. The fix belongs to a client release: either a potion gets a job in a dice fight, or potions, the low-HP prompts and the Alchemist quests leave together.
+- The forced potion spend was about 70 gold per fight for a new player (24% of fights × ~300 gold). The simulator carries its own HP-potion sink for the three archetypes (0.2 / 0.8 / 1.8 small potions a day, 38 / 152 / 342 gold), which the HP floor makes too high. Without it the 30-day sink ratio goes from 0.68 / 0.69 / 0.62 to 0.64 / 0.65 / 0.59 (casual / active / whale), above the floors of 0.48 / 0.45 / 0.50; the simulator is left as it is until sales after the floor can be measured.
+- Losing on purpose to feed a defender used to cost the attacker a potion or a 150-minute wait per fight; now only the attacker's stamina limits it (21 fights a day, 51 gold and 51 XP each to the defender). So the defender share got its daily cap the same day: the first **5** completed defenses of a UTC day pay (`GOLD_REWARDS.DEFENDER_PAID_PER_DAY`, live key `gold_rewards.defender_paid_per_day`, `lib/game/defender-reward.ts`), later ones move rating and record only. At most 255 gold a day from being attacked, whatever the number of attackers. This closes the 2026-10-16 audit item.
+- Dungeon Rush v1 is unchanged: there HP is the run's own resource between rooms.
 
 ---
 
@@ -359,6 +377,18 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 - Tutorial NPC quests pay out at ~3× normal daily quest rate to amplify abundance feel.
 
 **Rule:** the first 30 minutes must contain at least one **"I got something rare"** moment (uncommon+ item, gem grant, or class-defining unlock).
+
+**Shipped (2026-12-18):** the Hub quest chain as the server runs it (`TUTORIAL_QUESTS`, `LIVE_TUTORIAL_QUEST_IDS` in `lib/game/tutorial.ts`). Quest gold is paid once per account.
+
+| Level | Quest | Counted when | Reward |
+|---|---|---|---|
+| 1 | Warrior's Gear | a non-weapon item is equipped | 200 gold |
+| 1 | Battle Hardened | an arena win, bot or player, ×3 | 300 gold + 1 medium HP potion |
+| 3 | Into the Depths | a boss win | 200 gold |
+| 5 | Gold Vein | a dig is started | 250 gold |
+| 10 | Path of Glory | the battle pass is opened | 400 gold |
+
+Until this date only the first two existed for players: nothing created the later rows, and the second one was not counted in dice combat. "Gold Vein" and "Path of Glory" were designed with an instant mine and a battle-pass level as rewards; the claim never could grant either, so they pay gold until it can. "Brotherhood" (join a guild, level 15) stays off: there is no guild to join. A quest is shown only if the server counts it and the claim can pay it.
 
 ---
 

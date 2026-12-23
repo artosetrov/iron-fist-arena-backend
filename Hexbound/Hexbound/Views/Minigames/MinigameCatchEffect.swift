@@ -233,7 +233,7 @@ struct ComboBannerView: View {
             Text(label)
                 .font(DarkFantasyTheme.section)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
-                .tracking(2)
+                .tracking(0.5)
                 .shadow(color: glowColor, radius: combo >= 5 ? 16 : 8)
                 .padding(.horizontal, LayoutConstants.spaceMD)
                 .padding(.vertical, LayoutConstants.spaceXS)
@@ -259,7 +259,7 @@ struct WaveBannerView: View {
             Text(text)
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
-                .tracking(3)
+                .tracking(0.5)
                 .shadow(color: DarkFantasyTheme.gold, radius: 20)
                 .transition(.opacity)
                 .onAppear {

@@ -6,6 +6,10 @@ struct CityMapView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     // scrollOffset removed — position indicator pill was removed
+    /// How much of the map's top the hero header covers (HubView starts the map
+    /// halfway down it). Labels are kept below this line: Achievements, Ranks,
+    /// Gold Mine and Guild Hall had theirs under the HP bar (audit 2026-12-22).
+    var labelTopInset: CGFloat = 0
 
     // MARK: - Quest → Building mapping (matches backend TUTORIAL_QUESTS)
     /// Maps quest IDs to the building they direct the player to
@@ -50,6 +54,7 @@ struct CityMapView: View {
                 DarkFantasyTheme.bgPrimary.ignoresSafeArea()
 
                 // Main scrollable map
+                ScrollViewReader { mapProxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     ZStack(alignment: .topLeading) {
                         // Layer 0: Sky background
@@ -73,7 +78,7 @@ struct CityMapView: View {
                         .frame(width: terrainWidth, height: viewHeight)
 
                         // Layer 1: Terrain background (scrolls at 1x)
-                        Image("bg-hub")
+                        Image(uiImage: HubArt.image(HubArt.terrain) ?? UIImage())
                             .resizable()
                             .interpolation(.medium)
                             .frame(width: terrainWidth, height: viewHeight)
@@ -128,7 +133,17 @@ struct CityMapView: View {
                                 badge: locked ? .none : (visibleBadges[building.id] ?? .none),
                                 spriteOnly: true,
                                 isLocked: locked,
-                                requiredLevel: (locked && building.route != nil) ? unlockLvl : nil
+                                requiredLevel: (locked && building.route != nil) ? unlockLvl : nil,
+                                onLockedTap: {
+                                    appState.lockedPlace = LockedPlace(
+                                        id: building.id,
+                                        name: building.label.capitalized,
+                                        art: SealedArt.name(for: building.imageName) ?? building.imageName,
+                                        requiredLevel: unlockLvl,
+                                        condition: unlockLvl == nil ? "Not available yet" : nil,
+                                        description: PlaceLore.building(building.id)
+                                    )
+                                }
                             )
                             .id(building.id)
                         }
@@ -141,7 +156,17 @@ struct CityMapView: View {
                             let locked = isBuildinglocked(building)
                             // Clamp label X so it doesn't clip off left/right edges
                             let labelMargin: CGFloat = 60
-                            let posX = min(max(rawPosX, labelMargin), terrainSize.width - labelMargin)
+                            // The right edge is under the hub's icon column at
+                            // full pan: "DUNGEON RUSH" read "DUNGEON" (QA 2026-12-21).
+                            let rightMargin = labelMargin + 76
+                            // Buildings by the right edge hang their label to the
+                            // left of centre: the icon column covers the right
+                            // half of the screen's edge at any pan.
+                            let lean: CGFloat = building.relativeX > 0.8 ? -90 : 0
+                            let posX = min(max(rawPosX + lean, labelMargin), terrainSize.width - rightMargin)
+                            let rawLabelY = posY - bHeight / 2 - LayoutConstants.spaceXS + building.labelYOffset * terrainSize.height + 10
+                            // Half a label (~18) plus a gap under the header.
+                            let minLabelY = labelTopInset + 18 + LayoutConstants.spaceSM
                             CityBuildingLabel(
                                 text: building.label,
                                 visible: true,
@@ -151,7 +176,7 @@ struct CityMapView: View {
                             )
                             .position(
                                 x: posX,
-                                y: posY - bHeight / 2 - LayoutConstants.spaceXS + building.labelYOffset * terrainSize.height + 10
+                                y: max(rawLabelY, minLabelY)
                             )
                             .allowsHitTesting(false)
                             .id("\(building.id)-label")
@@ -179,6 +204,13 @@ struct CityMapView: View {
                     }
                     .frame(width: terrainWidth, height: viewHeight)
                     .drawingGroup() // Flatten entire map to Metal texture — major GPU win
+                    // The guided tutorial lights the Arena: a mark over its sprite,
+                    // outside the flattened layer so it reports a real frame.
+                    .overlay(alignment: .topLeading) {
+                        if GuideManager.shared.isRunning {
+                            guideArenaMark(terrainSize: terrainSize)
+                        }
+                    }
                     .background(ScrollBounceDisabler())
                     .background(
                         GeometryReader { innerGeo in
@@ -192,11 +224,68 @@ struct CityMapView: View {
                 }
                 .coordinateSpace(name: "hubScroll")
                 .defaultScrollAnchor(.center)
+                .scrollTargetBehavior(HubSignClearance(
+                    signs: hubSignSpans(terrainWidth: terrainWidth),
+                    // The behaviour also rewrites `scrollTo`, and the guide needs
+                    // the Arena dead centre.
+                    isEnabled: GuideManager.shared.hubFocus == nil
+                ))
+                // The guide's "go to the Arena" step brings the Arena to the middle.
+                .onChange(of: GuideManager.shared.hubFocus) { _, focus in
+                    guard focus != nil else { return }
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        mapProxy.scrollTo(Self.guideArenaMarkId, anchor: .center)
+                    }
+                }
+                .task(id: GuideManager.shared.hubFocus) {
+                    guard GuideManager.shared.hubFocus != nil else { return }
+                    try? await Task.sleep(for: .milliseconds(150))
+                    mapProxy.scrollTo(Self.guideArenaMarkId, anchor: .center)
+                }
+                }
                 // scroll offset tracking removed (indicator pill removed)
 
                 // Position indicator pill — removed per UX decision (overlaps ADVENTURES button)
             }
         }
+    }
+
+    /// Where each building's sign lies across the terrain. Widths are estimates,
+    /// generous on purpose; the centre repeats the label layer's own clamp.
+    private func hubSignSpans(terrainWidth: CGFloat) -> [ClosedRange<CGFloat>] {
+        applyOverrides(cache.hubLayout).map { building in
+            let half = CGFloat(building.label.count) * 5 + 26
+            let lean: CGFloat = building.relativeX > 0.8 ? -90 : 0
+            let centre = min(max(terrainWidth * building.relativeX + lean, 60), terrainWidth - 136)
+            return (centre - half)...(centre + half)
+        }
+    }
+
+    static let guideArenaMarkId = "guide-arena-mark"
+
+    /// An invisible rect over the Arena sprite for the guided tutorial: it
+    /// reports its frame (the lit hole) and is the map's scroll target.
+    private func guideArenaMark(terrainSize: CGSize) -> some View {
+        let arena = applyOverrides(cache.hubLayout).first { $0.id == "arena" }
+        let side = terrainSize.height * (arena?.relativeSize ?? 0.3) * 0.9
+        let cx = terrainSize.width * (arena?.relativeX ?? 0.71)
+        let cy = terrainSize.height * (arena?.relativeY ?? 0.27)
+        // Placed with spacers, not `.padding`: `scrollTo` centred the padded box
+        // (from the map's left edge to the Arena), so the map stopped ~400 pt
+        // short, the Arena was off screen and the hard veil locked every new
+        // hero out of the game (QA 2026-12-22).
+        return VStack(alignment: .leading, spacing: 0) {
+            Color.clear.frame(width: 1, height: max(0, cy - side / 2))
+            HStack(spacing: 0) {
+                Color.clear.frame(width: max(0, cx - side / 2), height: 1)
+                Color.clear
+                    .frame(width: side, height: side)
+                    .guideAnchor(GuideAnchorID.hubArena)
+                    .id(Self.guideArenaMarkId)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// Buildings that are locked behind level progression.
@@ -463,6 +552,38 @@ struct SkyObjectView: View {
 }
 
 // MARK: - Scroll Offset Preference Key (for indicator pill only)
+
+/// The hub's icon column stands still over the map's right edge, so a pan could
+/// stop with a sign half under it ("Dungeon R…", audit 2026-12-22). When the pan
+/// settles, the map moves the short way that leaves no sign cut by the column.
+private struct HubSignClearance: ScrollTargetBehavior {
+    let signs: [ClosedRange<CGFloat>]
+    /// Off while the guide steers the map: its target must land dead centre.
+    let isEnabled: Bool
+    /// The column, its trailing inset and a little air.
+    private let column: CGFloat = 92
+
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        guard isEnabled else { return }
+        let width = context.containerSize.width
+        let limit = max(0, context.contentSize.width - width)
+        let start = min(max(0, target.rect.origin.x), limit)
+        guard !isClear(start, width: width) else { return }
+        // Nearest clear stop, looked for both ways; none in reach = leave it.
+        for step in stride(from: CGFloat(4), through: 160, by: 4) {
+            for x in [start + step, start - step] where x >= 0 && x <= limit && isClear(x, width: width) {
+                target.rect.origin.x = x
+                return
+            }
+        }
+    }
+
+    private func isClear(_ x: CGFloat, width: CGFloat) -> Bool {
+        let columnStart = x + width - column
+        // A sign is cut when it starts left of the column and ends under it.
+        return !signs.contains { $0.lowerBound < columnStart && $0.upperBound > columnStart }
+    }
+}
 
 private struct ScrollOffsetKey: PreferenceKey {
     static var defaultValue: CGFloat = 0

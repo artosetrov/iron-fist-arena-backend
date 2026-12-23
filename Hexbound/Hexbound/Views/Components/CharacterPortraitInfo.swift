@@ -14,32 +14,30 @@ struct CharacterPortraitXPInfo: View {
     let experience: Int
     let xpNeeded: Int
     let xpPercentage: Double
+    /// At the level cap there is no next level: the bar is full and reads
+    /// MAX LEVEL instead of "XP 408 / 6,360" (QA 2026-12-20, B45).
+    var isMaxLevel: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-            Text("XP \(experience)/\(xpNeeded)")
-                .font(DarkFantasyTheme.caption)
-                .foregroundStyle(DarkFantasyTheme.xpRing)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 3)
+        // The kit's forged bar, the XP count under it (the hero stands in his
+        // frame now, so this sits under the name ribbon, not over the avatar).
+        VStack(spacing: LayoutConstants.space2XS) {
+            ForgedProgressBar(
+                fraction: isMaxLevel ? 1 : xpPercentage,
+                height: LayoutConstants.heroFrameXpBar,
+                tint: DarkFantasyTheme.xpRing
+            )
+            .animation(.easeInOut(duration: MotionConstants.reward), value: xpPercentage)
 
-            // Thin XP progress bar (3pt tall, capsule shape)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(DarkFantasyTheme.xpRingTrack)
-                        .frame(height: 3)
-                    Capsule()
-                        .fill(DarkFantasyTheme.xpRing)
-                        .frame(width: geo.size.width * xpPercentage, height: 3)
-                        .shadow(color: DarkFantasyTheme.xpRing.opacity(0.5), radius: 3)
-                        .animation(.easeInOut(duration: 1.0), value: xpPercentage)
-                }
-            }
-            .frame(height: 3)
+            Text(isMaxLevel ? "MAX LEVEL" : "XP \(experience) / \(xpNeeded)")
+                .font(DarkFantasyTheme.caption)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Experience \(experience) of \(xpNeeded)")
+        .accessibilityLabel(isMaxLevel ? "Maximum level" : "Experience \(experience) of \(xpNeeded)")
     }
 }
 

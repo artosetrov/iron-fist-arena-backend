@@ -6,7 +6,7 @@ import SwiftUI
 /// Usage:
 /// ```swift
 /// ClassTagView(characterClass: .warrior)
-/// ClassTagView(characterClass: .mage, text: "CUSTOM LABEL")
+/// ClassTagView(characterClass: .mage, text: "Custom Label")
 /// ```
 struct ClassTagView: View {
     let characterClass: CharacterClass

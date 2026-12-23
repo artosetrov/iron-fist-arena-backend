@@ -4,6 +4,8 @@ struct ArenaDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var vm: ArenaViewModel?
+    /// Path depth while on screen: tells a pop (back to the hub) from a push (a fight).
+    @State private var stackDepth: Int?
     @State private var refreshRotation: Double = 0
     @State private var isRefreshingDeck = false
     // confirmation dialog removed — revenge triggers directly
@@ -34,7 +36,7 @@ struct ArenaDetailView: View {
                 ZStack {
                     VStack(spacing: 0) {
                         // Screen title — sticky above tabs
-                        OrnamentalTitle("ARENA", accentColor: DarkFantasyTheme.danger)
+                        OrnamentalTitle("Arena", accentColor: DarkFantasyTheme.danger)
                             .padding(.top, LayoutConstants.spaceXS)
                             .padding(.bottom, LayoutConstants.spaceXS)
 
@@ -49,7 +51,8 @@ struct ArenaDetailView: View {
                                 }
                             )
                         )
-                        .accessibilityLabel("Arena tabs")
+                        // No label on the switcher: it overwrote each tab's own
+                        // name, so VoiceOver read "Arena tabs" three times.
                         .padding(.horizontal, LayoutConstants.screenPadding)
                         .padding(.bottom, LayoutConstants.spaceSM)
 
@@ -77,7 +80,8 @@ struct ArenaDetailView: View {
                                     // Arena summary strip — rating widget.
                                     arenaSummarySection(vm)
 
-                                    lowHPBanner
+                                    // lowHPBanner removed: duels start at full HP (fight-hp.ts),
+                                    // so "Critical HP! Drink a potion" sold a fix for nothing (QA 2026-12-20, B22).
 
                                     switch vm.selectedTab {
                                     case 1: revengeTab(vm)
@@ -143,7 +147,7 @@ struct ArenaDetailView: View {
             } else {
                 // Skeleton placeholder — shown only while vm is nil
                 VStack(spacing: 0) {
-                    OrnamentalTitle("ARENA", accentColor: DarkFantasyTheme.danger)
+                    OrnamentalTitle("Arena", accentColor: DarkFantasyTheme.danger)
                         .padding(.top, LayoutConstants.spaceXS)
                         .padding(.bottom, LayoutConstants.spaceXS)
 
@@ -179,20 +183,31 @@ struct ArenaDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .navigationBarTrailing) {
                 if let vm, vm.selectedTab == 0, !vm.opponents.isEmpty {
                     refreshButton(vm)
                 }
             }
+            .noGlassPlatter()
         }
         // confirmation dialog removed — revenge triggers directly from button
         .onAppear {
             // The zone carries its own track now — see AmbientZone.bgmTrack.
+            stackDepth = appState.mainPath.count
             AmbientManager.shared.setZone(.arena)
             SFXManager.shared.play(.crowdRoar)
+            // Back from a duel: a revenge may have been spent (or not, if the
+            // duel never opened). The first visit loads everything in .task.
+            if let vm { Task { await vm.loadRevenge() } }
         }
         .onDisappear {
-            AmbientManager.shared.setZone(.hub)
+            // Only when popped back to the city. A fight pushed on top sets
+            // its own music; handing the sound to the hub here is what made
+            // the hub's track play through every duel (QA 2026-12-21).
+            if appState.mainPath.count < (stackDepth ?? 0) {
+                AmbientManager.shared.setZone(.hub)
+            }
         }
         .onChange(of: isLowHP) { _, _ in
             updateArenaHint()
@@ -388,7 +403,6 @@ struct ArenaDetailView: View {
                 .padding(.horizontal, LayoutConstants.screenPadding + LayoutConstants.spaceXS)
                 .padding(.top, LayoutConstants.spaceXS)
             }
-            lowHPBanner
 
             if vm.isLoadingOpponents && vm.opponents.isEmpty {
                 HStack(spacing: LayoutConstants.arenaCardGap) {
@@ -403,7 +417,7 @@ struct ArenaDetailView: View {
                     Button {
                         Task { await vm.refreshOpponents() }
                     } label: {
-                        Text("FIND OPPONENTS")
+                        Text("Find Opponents")
                     }
                     .buttonStyle(.secondary)
                     .padding(.horizontal, LayoutConstants.screenPadding)
@@ -478,28 +492,10 @@ struct ArenaDetailView: View {
     /// visible here before (QA 2026-12-16).
     @ViewBuilder
     private func arenaReadiness(_ vm: ArenaViewModel) -> some View {
-        if let char = vm.character {
+        if vm.character != nil {
             HStack(spacing: LayoutConstants.spaceMS) {
-                // HP: the slim forged bar (2026-12-18)
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Text("HP")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .tracking(1)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    ForgedHPBar(current: char.currentHp, maximum: char.maxHp, style: .compact, showsNumber: false)
-                    Text("\(char.currentHp)/\(char.maxHp)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .fixedSize()
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("HP \(char.currentHp) of \(char.maxHp)")
-
-                Rectangle()
-                    .fill(DarkFantasyTheme.borderMedium.opacity(0.25))
-                    .frame(width: 1, height: 18)
-
+                // No HP bar here: a duel always starts at full HP, so the
+                // stored HP told the player something false (QA 2026-12-20, B22).
                 // Cost of the next fight
                 Group {
                     if vm.hasFreePvp {
@@ -512,6 +508,7 @@ struct ArenaDetailView: View {
                 }
                 .font(DarkFantasyTheme.body.weight(.semibold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .fixedSize()
             }
             .padding(.horizontal, LayoutConstants.spaceXS)
@@ -528,23 +525,14 @@ struct ArenaDetailView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                    Text("STATS")
+                    Text("Stats")
                         .font(DarkFantasyTheme.buttonLabelCompact)
-                        .tracking(1)
                         .foregroundStyle(DarkFantasyTheme.gold)
                 }
-                .frame(width: 76, height: LayoutConstants.buttonHeightLG)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadiusLG)
-                        .fill(DarkFantasyTheme.bgSecondary)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.buttonRadiusLG)
-                        .stroke(vm.showComparison ? DarkFantasyTheme.gold : DarkFantasyTheme.borderSubtle,
-                                lineWidth: 1.5)
-                )
             }
-            .buttonStyle(.plain)
+            // The kit's square plate (audit 2026-12-22: a flat rounded
+            // rectangle with a 1.5 pt stroke beside the painted FIGHT plate).
+            .buttonStyle(.forgedIcon(.iron, size: LayoutConstants.buttonHeightLG))
             .accessibilityLabel(vm.showComparison ? "Hide stat comparison" : "Compare stats")
 
             Button {
@@ -554,15 +542,15 @@ struct ArenaDetailView: View {
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     if isFighting {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                             .tint(.textPrimary)
                     } else {
-                        Text("FIGHT")
+                        Text("Fight")
                         if vm.staminaCost > 0 {
                             Text("(\(vm.staminaCost) STA)")
                                 .font(DarkFantasyTheme.body)
                         } else {
-                            Text("FREE")
+                            Text("Free")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.goldBright)
                                 .padding(.horizontal, LayoutConstants.spaceSM)
@@ -576,6 +564,7 @@ struct ArenaDetailView: View {
             .buttonStyle(.fight)
             .disabled(opponent == nil || vm.fightingOpponentId != nil || !vm.canFight)
             .accessibilityLabel(opponent.map { "Fight \($0.characterName)" } ?? "Fight")
+            .guideAnchor(GuideAnchorID.arenaFight)
         }
     }
 
@@ -593,8 +582,8 @@ struct ArenaDetailView: View {
                 .font(DarkFantasyTheme.iconMedium)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .rotationEffect(.degrees(refreshRotation))
-                .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)
         }
+        .buttonStyle(.forgedIcon(.round))
         .disabled(vm.isRefreshing)
         .accessibilityLabel("Find new opponents")
     }
@@ -646,61 +635,59 @@ struct ArenaDetailView: View {
     @ViewBuilder
     private func revengeCard(_ entry: RevengeEntry, vm: ArenaViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            // Attacker info
             Image(entry.attackerClass.iconAsset)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 28, height: 28)
-                .frame(width: 40, height: 40)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                        .fill(DarkFantasyTheme.danger.opacity(0.1))
-                )
+                .frame(width: 46, height: 46)
+                .background(ForgedIconPlate(kind: .round))
+                .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(entry.attackerName)
-                    .font(DarkFantasyTheme.body)
+                    .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
 
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text("Lv.\(entry.attackerLevel)")
-                        .font(DarkFantasyTheme.body)
+                    Text("Lv. \(entry.attackerLevel)")
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    Text("-\(entry.ratingLost) rating")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.danger)
-                    Text(entry.timeAgo)
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    // Only a real loss: "-0 rating" used to show on every row
+                    // and wrap onto two lines.
+                    if entry.ratingLost > 0 {
+                        Text("−\(entry.ratingLost) rating")
+                            .foregroundStyle(DarkFantasyTheme.textDanger)
+                    }
+                    Text("· \(entry.timeAgo)")
+                        .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                 }
+                .font(DarkFantasyTheme.uiLabel)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             }
 
-            Spacer()
+            Spacer(minLength: LayoutConstants.spaceXS)
 
             // Revenge button — triggers fight directly
             Button {
                 Task { await vm.revenge(revengeId: entry.id) }
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    if vm.fightingOpponentId == entry.id {
-                        HexPulseLoader(.compact)
-                            .tint(.textPrimary)
-                            .scaleEffect(0.8)
-                    } else {
-                        HStack(spacing: LayoutConstants.spaceXS) {
-                            GameGlyph(GameIcon.battle)
-                                .font(DarkFantasyTheme.body)
-                            Text("REVENGE")
-                        }
-                    }
+                    GameGlyph(GameIcon.battle)
+                        .font(DarkFantasyTheme.body)
+                    Text("Revenge")
                 }
             }
             .buttonStyle(.dangerCompact)
-            .disabled(vm.fightingOpponentId == entry.id || !vm.canFight)
+            // The caption stays and the kit's cogs turn (the kit's busy rule).
+            .buttonLoading(vm.fightingOpponentId == entry.id)
+            .disabled(!vm.canFight)
             .accessibilityLabel("Fight \(entry.attackerName) for revenge")
         }
-        .panelCard()
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedWell(tint: DarkFantasyTheme.danger)
     }
 
     // MARK: - History Tab
@@ -724,78 +711,105 @@ struct ArenaDetailView: View {
         }
     }
 
-    @ViewBuilder
+    /// One past fight on a forged plate (Art, 2026-12-22: the flat red and
+    /// green rows read as a template): the rival's face with a win or loss
+    /// seal on its corner, the name in Pirata, then rating and gold.
     private func historyRow(_ match: MatchHistory) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            // Win/Loss indicator
-            Image(systemName: match.isWin ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(DarkFantasyTheme.section)
-                .foregroundStyle(match.isWin ? DarkFantasyTheme.success : DarkFantasyTheme.danger)
-
-            // Opponent info
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(match.opponentName)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .lineLimit(1)
-
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(match.opponentClass.iconAsset)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                    Text("Lv.\(match.opponentLevel)")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    Text(match.timeAgo)
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
+        let ink = match.isWin ? DarkFantasyTheme.success : DarkFantasyTheme.textDanger
+        return HStack(spacing: LayoutConstants.spaceMS) {
+            rivalTile(
+                skinKey: match.opponent.avatar,
+                characterClass: match.opponentClass,
+                seed: match.opponent.id,
+                rim: ink
+            )
+            .overlay(alignment: .bottomTrailing) {
+                resultSeal(isWin: match.isWin).offset(x: 7, y: 5)
             }
 
-            Spacer()
+            VStack(alignment: .leading, spacing: 1) {
+                Text(match.opponentName)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                rivalLine(match.opponentClass, level: match.opponentLevel, timeAgo: match.timeAgo)
+            }
 
-            // Rating change + rewards
+            Spacer(minLength: LayoutConstants.spaceXS)
+
             VStack(alignment: .trailing, spacing: LayoutConstants.space2XS) {
-                let ratingText = match.ratingChange > 0 ? "+\(match.ratingChange)" : "\(match.ratingChange)"
-                Text(ratingText)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(match.ratingChange > 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger)
-
+                ForgedTag(text: signed(match.ratingChange), ink: ink, height: 26)
                 if let gold = match.goldReward, gold > 0 {
                     HStack(spacing: LayoutConstants.space2XS) {
                         Text("+\(gold)")
-                            .font(DarkFantasyTheme.body.weight(.semibold))
+                            .font(DarkFantasyTheme.numeral)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .monospacedDigit()
                         Image("icon-gold")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 12, height: 12)
+                            .frame(width: 18, height: 18)
                     }
                 }
             }
+            .lineLimit(1)
+            .fixedSize()
         }
-        .padding(LayoutConstants.spaceSM)
-        .background(
-            RadialGlowBackground(
-                baseColor: match.isWin ? DarkFantasyTheme.success.opacity(0.06) : DarkFantasyTheme.danger.opacity(0.06),
-                glowColor: match.isWin ? DarkFantasyTheme.success.opacity(0.03) : DarkFantasyTheme.danger.opacity(0.03),
-                glowIntensity: 0.2,
-                cornerRadius: LayoutConstants.panelRadius
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedWell(tint: ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "\(match.isWin ? "Won" : "Lost") against \(match.opponentName), level \(match.opponentLevel) \(match.opponentClass.displayName), \(match.timeAgo). Rating \(signed(match.ratingChange)). \(match.goldReward ?? 0) gold."
+        )
+    }
+
+    /// +24, −21, 0 — with a real minus sign.
+    private func signed(_ value: Int) -> String {
+        value > 0 ? "+\(value)" : value < 0 ? "−\(abs(value))" : "0"
+    }
+
+    /// A rival's face in a small framed window.
+    private func rivalTile(skinKey: String?, characterClass: CharacterClass, seed: String, rim: Color) -> some View {
+        AvatarImageView(skinKey: skinKey, characterClass: characterClass, size: 46, deterministicSeed: seed)
+            .frame(width: 46, height: 46)
+            .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+            .overlay(
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                    .strokeBorder(rim.opacity(0.7), lineWidth: 1.5)
             )
-        )
-        .innerBorder(
-            cornerRadius: LayoutConstants.panelRadius - 1,
-            inset: 1,
-            color: (match.isWin ? DarkFantasyTheme.success : DarkFantasyTheme.danger).opacity(0.08)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(
-                    match.isWin ? DarkFantasyTheme.success.opacity(0.2) : DarkFantasyTheme.danger.opacity(0.2),
-                    lineWidth: 1
-                )
-        )
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 3, y: 2)
+            .accessibilityHidden(true)
+    }
+
+    /// The painted cup or broken shield, the game's win and loss marks.
+    private func resultSeal(isWin: Bool) -> some View {
+        Image(isWin ? "icon-wins" : "icon-losses")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 26, height: 26)
+            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+            .accessibilityHidden(true)
+    }
+
+    /// Class emblem, level, time.
+    private func rivalLine(_ characterClass: CharacterClass, level: Int, timeAgo: String) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Image(characterClass.iconAsset)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 18, height: 18)
+                .accessibilityHidden(true)
+            Text("Lv. \(level)")
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+            Text("· \(timeAgo)")
+                .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+        }
+        .font(DarkFantasyTheme.uiLabel)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
 
     // MARK: - Empty State

@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "slot-tag-worn.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "slot-tag-worn@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "slot-tag-worn@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

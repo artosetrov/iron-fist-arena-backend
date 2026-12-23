@@ -97,3 +97,181 @@ struct GameModal<Content: View>: View {
             }
     }
 }
+
+// MARK: - Forged dialog (replaces system .alert / .confirmationDialog)
+
+/// The painted medallion that crowns a forged dialog — it says what kind of
+/// question this is before a word is read.
+enum ForgedMedal {
+    case skull, key, flag, scroll, padlock
+
+    var asset: String {
+        switch self {
+        case .skull: "dialog-medal-skull"
+        case .key: "dialog-medal-key"
+        case .flag: "dialog-medal-flag"
+        case .scroll: "dialog-medal-scroll"
+        case .padlock: "icon-padlock"
+        }
+    }
+
+    var accent: Color {
+        switch self {
+        case .skull, .flag: DarkFantasyTheme.danger
+        default: DarkFantasyTheme.goldBright
+        }
+    }
+}
+
+struct ForgedDialogAction: Identifiable {
+    enum Role { case primary, destructive, cancel, secondary }
+    let id = UUID()
+    let title: String
+    var role: Role = .primary
+    let action: () -> Void
+
+    static func cancel(_ title: String = "Cancel", _ action: @escaping () -> Void = {}) -> ForgedDialogAction {
+        ForgedDialogAction(title: title, role: .cancel, action: action)
+    }
+}
+
+struct ForgedDialogField {
+    let placeholder: String
+    let text: Binding<String>
+    var keyboard: UIKeyboardType = .default
+    var autocapitalization: TextInputAutocapitalization = .sentences
+}
+
+/// The game's own dialog: medallion, Pirata title, forged rail, body, stacked
+/// forged buttons. Destructive answers sit on crimson; the way out is always
+/// the last, quietest plate.
+struct ForgedDialogView: View {
+    let title: String
+    var medal: ForgedMedal = .scroll
+    var message: String? = nil
+    var field: ForgedDialogField? = nil
+    let actions: [ForgedDialogAction]
+    let onDismiss: () -> Void
+
+    @FocusState private var fieldFocused: Bool
+
+    private var cancelAction: ForgedDialogAction? { actions.first { $0.role == .cancel } }
+
+    var body: some View {
+        GameModal(
+            accent: medal.accent,
+            dismissOnBackdropTap: cancelAction != nil,
+            dismissOnSwipeDown: cancelAction != nil,
+            onDismiss: { run(cancelAction) }
+        ) {
+            VStack(spacing: LayoutConstants.spaceMD) {
+                Image(medal.asset)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 92, height: 92)
+                    .shadow(color: medal.accent.opacity(0.35), radius: 14)
+                    .padding(.top, -LayoutConstants.spaceXL - 46)
+                    .accessibilityHidden(true)
+
+                Text(title)
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                ForgedDivider(railHeight: 7)
+                    .frame(height: 14)
+                    .padding(.horizontal, LayoutConstants.spaceLG)
+
+                if let message {
+                    Text(message)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, LayoutConstants.spaceXS)
+                }
+
+                if let field {
+                    TextField(field.placeholder, text: field.text)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        .keyboardType(field.keyboard)
+                        .textInputAutocapitalization(field.autocapitalization)
+                        .autocorrectionDisabled()
+                        .focused($fieldFocused)
+                        .forgedInput(focused: fieldFocused)
+                }
+
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    ForEach(ordered) { action in
+                        button(for: action)
+                    }
+                }
+                .padding(.top, LayoutConstants.spaceXS)
+            }
+            .padding(.top, LayoutConstants.spaceXL)
+        }
+        .zIndex(ZLayer.modal)
+    }
+
+    /// Answers first, the way out last.
+    private var ordered: [ForgedDialogAction] {
+        actions.filter { $0.role != .cancel } + actions.filter { $0.role == .cancel }
+    }
+
+    @ViewBuilder
+    private func button(for action: ForgedDialogAction) -> some View {
+        let tap = { run(action) }
+        switch action.role {
+        case .primary: Button(action.title, action: tap).buttonStyle(PrimaryButtonStyle())
+        case .destructive: Button(action.title, action: tap).buttonStyle(DangerButtonStyle())
+        case .secondary: Button(action.title, action: tap).buttonStyle(SecondaryButtonStyle())
+        case .cancel: Button(action.title, action: tap).buttonStyle(GhostButtonStyle())
+        }
+    }
+
+    /// The answer runs first, then the dialog closes: a dialog bound to
+    /// data ("the hero to delete") clears that data when it closes.
+    private func run(_ action: ForgedDialogAction?) {
+        action?.action()
+        onDismiss()
+    }
+}
+
+/// Hosts the dialog over the screen that asks it. Game screens are full-bleed
+/// with the navigation bar hidden, so an overlay covers the whole phone.
+private struct ForgedDialogHost: ViewModifier {
+    @Binding var isPresented: Bool
+    let make: () -> ForgedDialogView
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if isPresented {
+                    make().transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: MotionConstants.overlayFade), value: isPresented)
+    }
+}
+
+extension View {
+    /// A forged replacement for `.alert` / `.confirmationDialog`.
+    func forgedDialog(
+        _ title: String,
+        isPresented: Binding<Bool>,
+        medal: ForgedMedal = .scroll,
+        message: String? = nil,
+        field: ForgedDialogField? = nil,
+        actions: [ForgedDialogAction]
+    ) -> some View {
+        modifier(ForgedDialogHost(isPresented: isPresented) {
+            ForgedDialogView(
+                title: title, medal: medal, message: message, field: field,
+                actions: actions, onDismiss: { isPresented.wrappedValue = false }
+            )
+        })
+    }
+}

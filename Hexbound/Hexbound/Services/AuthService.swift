@@ -142,6 +142,7 @@ final class AuthService {
             KeychainManager.shared.saveAccessToken(result.accessToken)
             KeychainManager.shared.saveRefreshToken(result.refreshToken)
             KeychainManager.shared.saveIsGuest(true)
+            KeychainManager.shared.setGuestOnDevice(true)
             await APIClient.shared.setAuthToken(result.accessToken)
 
             // Setup 401 handler
@@ -183,6 +184,29 @@ final class AuthService {
         return false
     }
 
+    /// Boot-time guest restore (QA 2026-12-20, B44): the same call as PLAY,
+    /// keyed by the stable deviceId, but it only reports where the session
+    /// belongs and leaves the routing to the boot flow.
+    func restoreGuestSession() async -> AutoLoginResult {
+        guard KeychainManager.shared.hasGuestOnDevice else { return .noTokens }
+        do {
+            let body = GuestLoginRequest(deviceId: KeychainManager.shared.deviceId)
+            let result: AuthSessionEnvelope = try await APIClient.shared.post(
+                APIEndpoints.authGuestLogin,
+                body: body
+            )
+            KeychainManager.shared.saveAccessToken(result.accessToken)
+            KeychainManager.shared.saveRefreshToken(result.refreshToken)
+            KeychainManager.shared.saveIsGuest(true)
+            await APIClient.shared.setAuthToken(result.accessToken)
+            setupUnauthorizedHandler()
+            appState.isGuest = true
+            return await loadCharacters()
+        } catch {
+            return .noTokens
+        }
+    }
+
     func tryAutoLogin() async -> AutoLoginResult {
         // Try refresh token first
         guard let refreshToken = KeychainManager.shared.refreshToken else {
@@ -191,6 +215,7 @@ final class AuthService {
 
         // Restore guest flag from Keychain
         appState.isGuest = KeychainManager.shared.isGuest
+        if appState.isGuest { KeychainManager.shared.setGuestOnDevice(true) }
 
         do {
             let result = try await SupabaseAuthClient.shared.refreshToken(refreshToken)

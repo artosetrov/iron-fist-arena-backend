@@ -38,7 +38,7 @@ struct StarterBundleCard: View {
                     VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                         Text(package.title ?? "Starter Bundle")
                             .font(DarkFantasyTheme.section)
-                            .textCase(.uppercase)
+                            .textCase(nil) // Pirata One: title case, never capitals (2026-12-21)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .accessibilityAddTraits(.isHeader)
                         Text("A head start for new adventurers.")
@@ -61,7 +61,7 @@ struct StarterBundleCard: View {
                 PriceButtonLabel(price: price, isLoading: priceLoading, isPurchasing: isPurchasing)
             }
             .buttonStyle(.primary)
-            .allowsHitTesting(!isPurchasing)
+            .buttonLoading(isPurchasing)
             .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
@@ -109,7 +109,7 @@ struct BundleOfferCard: View {
                     if let title = package.title {
                         Text(title)
                             .font(DarkFantasyTheme.cardTitle)
-                            .textCase(.uppercase)
+                            .textCase(nil) // Pirata One: title case, never capitals (2026-12-21)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .lineLimit(1)
                             .minimumScaleFactor(0.9) // 18pt → never below the 16pt floor
@@ -128,7 +128,7 @@ struct BundleOfferCard: View {
                     .frame(minHeight: ShopArt.compactLabelHeight)
             }
             .buttonStyle(.compactPrimary)
-            .allowsHitTesting(!isPurchasing)
+            .buttonLoading(isPurchasing)
             .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
@@ -175,7 +175,7 @@ struct GemPackTile: View {
                     .frame(minHeight: ShopArt.compactLabelHeight)
             }
             .buttonStyle(.compactPrimary)
-            .allowsHitTesting(!isPurchasing)
+            .buttonLoading(isPurchasing)
             .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
         }
         // Same top inset with or without a ribbon, so tiles in a row line up.
@@ -222,7 +222,7 @@ struct GemPackWideCard: View {
                         .frame(minHeight: ShopArt.compactLabelHeight)
                 }
                 .buttonStyle(.compactPrimary)
-                .allowsHitTesting(!isPurchasing)
+                .buttonLoading(isPurchasing)
                 .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
             }
         }
@@ -252,11 +252,12 @@ private struct GemAmountLabel: View {
             : AnyLayout(VStackLayout(spacing: 0))
         return layout {
             Text(amount.formatted())
-                .font(DarkFantasyTheme.title)
+                .font(DarkFantasyTheme.numeralHuge)
                 .foregroundStyle(accent)
                 .monospacedDigit()
                 .lineLimit(1)
-            Text("GEMS")
+                .minimumScaleFactor(0.8)
+            Text("Gems")
                 .font(DarkFantasyTheme.body)
                 .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -290,7 +291,7 @@ struct MonthlyGemCardOffer: View {
                     .frame(width: LayoutConstants.icon2XL, height: LayoutConstants.icon2XL)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("MONTHLY GEM CARD")
+                    Text("Monthly Gem Card")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.cyan)
                         .accessibilityAddTraits(.isHeader)
@@ -338,7 +339,7 @@ struct MonthlyGemCardOffer: View {
                 PriceButtonLabel(price: price, isLoading: priceLoading, isPurchasing: isPurchasing, verb: verb)
             }
             .buttonStyle(.primary)
-            .allowsHitTesting(!isPurchasing)
+            .buttonLoading(isPurchasing)
             .accessibilityLabel(buyLabel(terms.active ? "\(terms.days) more days of the Monthly Gem Card" : "Monthly Gem Card",
                                          price: price, isPurchasing: isPurchasing))
         }
@@ -375,7 +376,7 @@ struct PremiumUnlockCard: View {
                     .foregroundStyle(DarkFantasyTheme.premiumPink)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("PREMIUM PASS")
+                    Text("Premium Pass")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.premiumPink)
                         .accessibilityAddTraits(.isHeader)
@@ -396,6 +397,7 @@ struct PremiumUnlockCard: View {
             Button(action: onOpen) {
                 Text(ctaTitle)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
                     .frame(height: LayoutConstants.buttonHeightLG)
             }
@@ -452,7 +454,7 @@ struct OfferRibbon: View {
     var body: some View {
         Text(kind.text)
             .font(DarkFantasyTheme.buttonLabelCompact)
-            .tracking(1.5)
+            .tracking(0.5)
             .foregroundStyle(kind.textColor)
             .padding(.horizontal, LayoutConstants.spaceMS)
             .padding(.vertical, LayoutConstants.space2XS)
@@ -481,8 +483,9 @@ struct BonusPill: View {
     }
 }
 
-/// Content of a buy button: the localized price, a placeholder while StoreKit
-/// is still loading, or a loader while the purchase runs.
+/// Content of a buy button: the localized price, or a placeholder while
+/// StoreKit is still loading. While the purchase runs the price stays and the
+/// button turns its cogs (`.buttonLoading(isPurchasing)` at the call site).
 struct PriceButtonLabel: View {
     let price: String?
     let isLoading: Bool
@@ -492,9 +495,7 @@ struct PriceButtonLabel: View {
 
     var body: some View {
         Group {
-            if isPurchasing {
-                HexPulseLoader(.compact, tintColor: DarkFantasyTheme.textOnGold)
-            } else if let price {
+            if let price {
                 Text(verb.map { "\($0) · \(price)" } ?? price)
             } else if isLoading {
                 HStack(spacing: LayoutConstants.spaceXS) {
@@ -511,6 +512,7 @@ struct PriceButtonLabel: View {
             }
         }
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity)
     }
 }
@@ -533,6 +535,7 @@ struct PackageRewardRow: View {
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(reward.label)

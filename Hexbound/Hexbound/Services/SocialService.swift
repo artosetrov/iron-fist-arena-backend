@@ -235,18 +235,15 @@ struct ReportPlayerDialogModifier: ViewModifier {
     let contextId: String?
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(
+        content.forgedDialog(
             "Report \(targetName)",
             isPresented: $isPresented,
-            titleVisibility: .visible
-        ) {
-            ForEach(ReportCategory.allCases) { category in
-                Button(category.label) { submit(category) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Reports are reviewed by the Hexbound team. Abuse of reporting may be actioned.")
-        }
+            medal: .flag,
+            message: "Reports are reviewed by the Hexbound team. Abuse of reporting may be actioned.",
+            actions: ReportCategory.allCases.map { category in
+                ForgedDialogAction(title: category.label, role: .secondary) { submit(category) }
+            } + [.cancel()]
+        )
     }
 
     private func submit(_ category: ReportCategory) {

@@ -194,6 +194,14 @@ struct UnifiedHeroWidget: View {
             }
         }
         .frame(width: size, height: size)
+        // The gate arrival flies the hero into this medallion (hub only).
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .global)
+        } action: { frame in
+            if context == .hub { appState.heroMedallionFrame = frame }
+        }
+        // The guided tutorial lights the hub's medallion (and starts there).
+        .guideAnchor(context == .hub ? GuideAnchorID.hubHero : nil)
         .overlay(alignment: .bottom) {
             levelShield
                 .offset(y: LayoutConstants.medallionShieldOverhang)
@@ -223,7 +231,7 @@ struct UnifiedHeroWidget: View {
             MedallionShieldShape()
                 .stroke(DarkFantasyTheme.gold, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
             Text("\(character.level)")
-                .font(DarkFantasyTheme.buttonLabelCompact)
+                .font(DarkFantasyTheme.numeral)
                 .monospacedDigit()
                 .foregroundStyle(DarkFantasyTheme.medallionParchment)
                 .offset(y: -LayoutConstants.spaceXS)
@@ -251,7 +259,7 @@ struct UnifiedHeroWidget: View {
                 .scaledToFit()
                 .frame(width: LayoutConstants.medallionChipIcon, height: LayoutConstants.medallionChipIcon)
             Text(text)
-                .font(DarkFantasyTheme.buttonLabelCompact)
+                .font(DarkFantasyTheme.numeral)
                 .monospacedDigit()
                 .foregroundStyle(color)
             if let word, showsCurrencyWords {
@@ -259,6 +267,7 @@ struct UnifiedHeroWidget: View {
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
         .padding(.leading, LayoutConstants.spaceXS + LayoutConstants.space2XS)

@@ -54,18 +54,20 @@ struct ShellGameDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("SHELL GAME")
+                Text("Shell Game")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 MinigameGoldPill(gold: vm?.gold ?? appState.currentCharacter?.gold ?? 0)
             }
+            .noGlassPlatter()
         }
         .sheet(isPresented: $showRules) {
             MinigameInfoSheet(
-                title: "HOW TO PLAY",
+                title: "How to Play",
                 rows: [(label: "Find the ball", value: "×2 your bet"), (label: "Wrong cup", value: "bet lost")],
                 notes: [
                     "Finch shows you the ball, then shuffles the three cups. Tap the cup you think hides it.",
@@ -248,7 +250,7 @@ struct ShellGameDetailView: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                 Text((vm.selectedBet * 2).formatted())
-                    .font(DarkFantasyTheme.cardTitle)
+                    .font(DarkFantasyTheme.numeral)
                     .monospacedDigit()
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

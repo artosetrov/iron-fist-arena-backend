@@ -2,310 +2,259 @@
 //  TalentTreeCanvas.swift
 //  Hexbound
 //
-//  Renders the passive-tree nodes + connections. X is scaled so adjacent nodes
-//  in the same row keep a minimum on-screen gap (`xMinGap`) — this prevents
-//  overlap on dense rows but lets the canvas grow wider than the container,
-//  in which case the parent ScrollView pans horizontally. Y uses a constant
-//  row-index pitch (not derived from backend Y deltas) so rows stack uniformly
-//  regardless of how far apart their Y coords are in the backend's 1400×600
-//  world canvas.
-//
-//  Uses SwiftUI Canvas for connections (solid, dashed), ZStack for tappable
-//  nodes. Node positions come from backend (PassiveNode.positionX/Y).
+//  The forged talent tree (2026-12-18): lane banners and names, the links
+//  (an empty groove for every link, molten veins where both ends are learned,
+//  running light where they're staged, a dotted chain to each lesser rune, a
+//  dashed path to the node whose card is open) and the nodes on top.
+//  Positions come from `TalentTreeLayout`; state from `PassiveTreeViewModel`.
 //
 
 import SwiftUI
 
 struct TalentTreeCanvas: View {
-    let nodes: [PassiveNode]
-    let connections: [PassiveConnection]
-    let isUnlocked: (PassiveNode) -> Bool
-    let isPending: (PassiveNode) -> Bool
-    let isUnlockable: (PassiveNode) -> Bool
-    /// Talents v2: committed rank from server (0 = not unlocked). Optional with
-    /// a default so legacy call sites still compile.
-    var currentRank: (PassiveNode) -> Int = { _ in 0 }
-    /// Talents v2: locally-staged target rank (0 = nothing staged).
-    var stagedRank: (PassiveNode) -> Int = { _ in 0 }
+    let vm: PassiveTreeViewModel
+    let layout: TalentTreeLayout
+    /// Path to the selected locked node (numbered steps + dashed links).
+    let path: TalentPath?
+    /// Extra scroll room under the tree while the card or dock covers the bottom.
+    let bottomInset: CGFloat
     let onTap: (PassiveNode) -> Void
 
-    /// Inset around the entire tree from the canvas edges. Must be at least
-    /// half the node size (28pt) so leftmost/rightmost foundation nodes and
-    /// the bottom-row ultimates aren't clipped by the canvas border. 32pt
-    /// gives a 4pt visual gap between node edge and canvas frame.
-    private let nodePadding: CGFloat = 32
-    /// Minimum on-screen X gap between centers of two nodes in the same row.
-    /// Sized for the uniform 56pt node + 16pt breathing room.
-    private let xMinGap: CGFloat = 72
-    /// Vertical distance between adjacent tier rows. 56pt node + 8pt = 64pt;
-    /// 6 unique tier rows post-migration → 5 transitions × 64 + 2 × 32 padding
-    /// = 384pt content, fits inside the 400pt canvas frame in TalentsTabView.
-    private let rowPitch: CGFloat = 64
-
-    /// Intrinsic canvas height for a node set — the container sizes itself to
-    /// this instead of a hard-coded frame. 2026-10-14: the dice-rune row
-    /// (y = -80) made the tree 7 rows tall (448pt) while the container was
-    /// fixed at 400pt, so the rune row spilled over the Active Skills card and
-    /// the ultimates spilled under the canvas border.
-    static func contentHeight(for nodes: [PassiveNode]) -> CGFloat {
-        let rows = max(Set(nodes.map(\.positionY)).count, 1)
-        return CGFloat(rows - 1) * 64 + 32 * 2
-    }
-
-    // MARK: - Layout cache
-    //
-    // bounds, sortedYs, minSameRowXDelta were previously computed properties
-    // that re-ran on every body invalidation (selection, pulse, etc). For
-    // n≈23 nodes the O(n²) inner loop is ~250 comparisons per render — small
-    // but multiplied by SwiftUI's eager re-evaluation it adds up. CachedLayout
-    // does the work once per body call and is reused by every helper below.
-
-    private struct CachedLayout {
-        let minX: Double
-        let xScale: CGFloat
-        let rowYs: [Double]      // sorted unique Y values (top → bottom on screen)
-        let canvasSize: CGSize
-
-        func position(
-            for node: PassiveNode,
-            padding: CGFloat,
-            rowPitch: CGFloat
-        ) -> CGPoint {
-            let rowIndex = rowYs.firstIndex(of: node.positionY) ?? 0
-            return CGPoint(
-                x: padding + CGFloat(node.positionX - minX) * xScale,
-                y: padding + CGFloat(rowIndex) * rowPitch
-            )
-        }
-    }
-
-    private func makeLayout() -> CachedLayout {
-        guard !nodes.isEmpty else {
-            return CachedLayout(
-                minX: 0,
-                xScale: 1,
-                rowYs: [0],
-                canvasSize: CGSize(width: nodePadding * 2, height: nodePadding * 2)
-            )
-        }
-
-        // Bounds + unique-Y rows in one pass.
-        var minX = Double.greatestFiniteMagnitude
-        var maxX = -Double.greatestFiniteMagnitude
-        var ySet = Set<Double>()
-        for node in nodes {
-            if node.positionX < minX { minX = node.positionX }
-            if node.positionX > maxX { maxX = node.positionX }
-            ySet.insert(node.positionY)
-        }
-        let rowYs = ySet.sorted()
-
-        // Min same-row X delta — keep O(n²) but hoisted out of body.
-        var minSameRowDx = Double.greatestFiniteMagnitude
-        for i in 0..<nodes.count {
-            for j in (i + 1)..<nodes.count {
-                guard abs(nodes[i].positionY - nodes[j].positionY) < 0.001 else { continue }
-                let dx = abs(nodes[i].positionX - nodes[j].positionX)
-                if dx > 0.001 { minSameRowDx = min(minSameRowDx, dx) }
-            }
-        }
-        if minSameRowDx == Double.greatestFiniteMagnitude { minSameRowDx = 1 }
-
-        let xScale = xMinGap / CGFloat(minSameRowDx)
-        let xRange = CGFloat(max(maxX - minX, 1))
-        let rowCount = max(rowYs.count, 1)
-        let canvasSize = CGSize(
-            width: xRange * xScale + nodePadding * 2,
-            height: CGFloat(rowCount - 1) * rowPitch + nodePadding * 2
-        )
-
-        return CachedLayout(
-            minX: minX,
-            xScale: xScale,
-            rowYs: rowYs,
-            canvasSize: canvasSize
-        )
-    }
-
-    private func state(for node: PassiveNode) -> TalentNodeView.NodeState {
-        if isUnlocked(node) { return .unlocked }
-        if isPending(node) { return .pending }
-        if isUnlockable(node) { return .unlockable }
-        return .locked
-    }
-
-    // MARK: - Connection categorization
-
-    private enum ConnectionStyle {
-        case unlockedSolid    // both ends unlocked → bright gold + glow
-        case pendingSolid     // at least one end pending → dim gold
-        case unlockableDash   // one end unlocked/pending, other is unlockable → animated dashed
-        case locked           // neither end active → faint border
-    }
-
-    private func style(for conn: PassiveConnection, nodeMap: [String: PassiveNode]) -> ConnectionStyle {
-        guard let from = nodeMap[conn.fromId], let to = nodeMap[conn.toId] else { return .locked }
-        let fromU = isUnlocked(from)
-        let toU = isUnlocked(to)
-        let fromP = isPending(from)
-        let toP = isPending(to)
-        let fromUnlockable = isUnlockable(from)
-        let toUnlockable = isUnlockable(to)
-
-        if fromU && toU { return .unlockedSolid }
-        if (fromU || fromP) && (toU || toP) { return .pendingSolid }
-        // Any "active" side (unlocked or pending) touching an unlockable peer → animated dash.
-        let anyActive = fromU || toU || fromP || toP
-        let anyUnlockable = fromUnlockable || toUnlockable
-        if anyActive && anyUnlockable { return .unlockableDash }
-        return .locked
-    }
-
-    // MARK: - Connection routing (orthogonal "subway map" style)
-
-    /// Returns a stepped path between two points instead of a straight diagonal.
-    /// Same-row → straight horizontal; same-column → straight vertical;
-    /// diagonal → vertical → horizontal at the midpoint between source and
-    /// destination Y → vertical. The midpoint sits BETWEEN tier rows
-    /// (rowPitch is constant), so horizontal segments don't intersect node
-    /// rows. This gives the canvas a "circuit board" look that scales much
-    /// better visually than crisscrossing diagonals.
-    private func orthogonalPath(from p1: CGPoint, to p2: CGPoint) -> Path {
-        var path = Path()
-        path.move(to: p1)
-        let dx = abs(p2.x - p1.x)
-        let dy = abs(p2.y - p1.y)
-        // ~1pt tolerance — anything below counts as axis-aligned.
-        if dx < 1 || dy < 1 {
-            path.addLine(to: p2)
-            return path
-        }
-        let midY = (p1.y + p2.y) / 2
-        path.addLine(to: CGPoint(x: p1.x, y: midY))
-        path.addLine(to: CGPoint(x: p2.x, y: midY))
-        path.addLine(to: p2)
-        return path
-    }
-
-    // MARK: - Animation for dashed unlockable lines
-
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dashPhase: CGFloat = 0
-
-    // MARK: - Body
+    @State private var flash: Double = 0
 
     var body: some View {
-        let layout = makeLayout()
-        let size = layout.canvasSize
-        let nodeMap = Dictionary(uniqueKeysWithValues: nodes.map { ($0.id, $0) })
-        let pos: (PassiveNode) -> CGPoint = { node in
-            layout.position(for: node, padding: self.nodePadding, rowPitch: self.rowPitch)
-        }
+        let pathIndex = Dictionary(
+            (path?.steps ?? []).enumerated().map { ($1.id, $0 + 1) },
+            uniquingKeysWith: { a, _ in a }
+        )
+        let sets = edgeSets(pathIds: Set(pathIndex.keys))
 
-        ZStack {
-            // Block-level chrome (bgSecondary fill, radial glow, grid overlay,
-            // L-brackets, stroke) was previously painted here at intrinsic
-            // tree width (~392pt). It now lives on `TalentsTabView.canvasContainer`
-            // so it tracks the outer block width and matches the summary/reset
-            // rows. This view renders only the tree itself (connections + nodes).
-
-            // Solid connections — drawn in Canvas for perf
-            Canvas { context, _ in
-                for conn in connections {
-                    guard let from = nodeMap[conn.fromId],
-                          let to = nodeMap[conn.toId] else { continue }
-                    let s = style(for: conn, nodeMap: nodeMap)
-                    guard s == .unlockedSolid || s == .pendingSolid || s == .locked else { continue }
-                    let p1 = pos(from)
-                    let p2 = pos(to)
-                    let path = orthogonalPath(from: p1, to: p2)
-                    let (color, width): (Color, CGFloat) = {
-                        switch s {
-                        case .unlockedSolid: return (DarkFantasyTheme.gold, 2.5)
-                        case .pendingSolid:  return (DarkFantasyTheme.goldDim, 2)
-                        case .locked:        return (DarkFantasyTheme.borderSubtle, 1.5)
-                        default:             return (DarkFantasyTheme.borderSubtle, 1.5)
-                        }
-                    }()
-                    context.stroke(path, with: .color(color), lineWidth: width)
+        ZStack(alignment: .topLeading) {
+            banners
+            staticEdges(sets)
+            flowingEdges(sets)
+            // Lane names over the links: the vertical veins ran through the
+            // letters ("RESI|ENCE", "EXECUT|ONER") — QA 2026-12-20, B26.
+            laneNames
+            ForEach(vm.nodes) { node in
+                if let p = layout.positions[node.id] {
+                    let nodeLook = makeLook(for: node, pathIndex: pathIndex)
+                    Button {
+                        onTap(node)
+                    } label: {
+                        TalentNodeView(look: nodeLook, flash: flash)
+                            .contentShape(Circle().inset(by: nodeLook.kind == .rune ? -4 : -2))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(nodeLook.accessibility)
+                    .position(p)
                 }
             }
-            .frame(width: size.width, height: size.height)
-
-            // Dashed animated unlockable connections — separate Canvas so the
-            // animated dashPhase invalidation doesn't redraw the solid lines.
-            Canvas { context, _ in
-                for conn in connections {
-                    guard let from = nodeMap[conn.fromId],
-                          let to = nodeMap[conn.toId] else { continue }
-                    guard style(for: conn, nodeMap: nodeMap) == .unlockableDash else { continue }
-                    let p1 = pos(from)
-                    let p2 = pos(to)
-                    let path = orthogonalPath(from: p1, to: p2)
-                    context.stroke(
-                        path,
-                        with: .color(DarkFantasyTheme.gold.opacity(0.45)),
-                        style: StrokeStyle(lineWidth: 1.5, dash: [4, 4], dashPhase: dashPhase)
-                    )
-                }
-            }
-            .frame(width: size.width, height: size.height)
-
-            // Nodes — tappable
-            ForEach(nodes) { node in
-                Button {
-                    onTap(node)
-                } label: {
-                    TalentNodeView(
-                        node: node,
-                        state: state(for: node),
-                        currentRank: currentRank(node),
-                        stagedRank: stagedRank(node)
-                    )
-                }
-                .buttonStyle(.plain)
-                .position(pos(node))
-            }
         }
-        .frame(width: size.width, height: size.height)
-        .onAppear {
-            withAnimation(.linear(duration: 1.5).repeatForever(autoreverses: false)) {
-                dashPhase = -16
-            }
+        .frame(width: layout.width, height: layout.height + bottomInset, alignment: .topLeading)
+        .onAppear(perform: startFlow)
+        .onDisappear(perform: stopFlow)
+        .onChange(of: vm.forged?.id) { _, id in
+            guard id != nil else { return }
+            flashNow()
         }
-        .onDisappear { dashPhase = 0 }
     }
 
+    // MARK: - Banners
+
+    private var banners: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(layout.lanes) { lane in
+                if let banner = lane.style.banner, UIImage(named: banner) != nil {
+                    Image(banner)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: TalentTreeLayout.bannerSize.width, height: TalentTreeLayout.bannerSize.height)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 5, y: 4)
+                        .position(x: lane.x, y: layout.bannerTop + TalentTreeLayout.bannerSize.height / 2)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .frame(width: layout.width, height: layout.height, alignment: .topLeading)
+        .allowsHitTesting(false)
+    }
+
+    private var laneNames: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(layout.lanes) { lane in
+                Text(lane.style.name)
+                    .font(DarkFantasyTheme.talentLaneName)
+                    .tracking(0.8)
+                    .foregroundStyle(lane.style.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize()
+                    .shadow(color: .black, radius: 2, y: 1)
+                    .shadow(color: .black.opacity(0.9), radius: 6)
+                    .position(x: lane.x, y: layout.laneNameY)
+            }
+        }
+        .frame(width: layout.width, height: layout.height, alignment: .topLeading)
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - Links
+
+    private struct EdgeSets {
+        var groove = Path()
+        var chain = Path()
+        var chainLit = Path()
+        var reach = Path()
+        var bridge = Path()
+        var lit = Path()
+        var staged = Path()
+        var path = Path()
+    }
+
+    private func edgeSets(pathIds: Set<String>) -> EdgeSets {
+        var s = EdgeSets()
+        for edge in layout.edges {
+            let p = layout.path(for: edge)
+            let ea = vm.effectiveRank(for: edge.from) > 0
+            let eb = vm.effectiveRank(for: edge.to) > 0
+            if edge.shape == .chain {
+                if ea && eb { s.chainLit.addPath(p) } else { s.chain.addPath(p) }
+                continue
+            }
+            s.groove.addPath(p)
+            if edge.shape == .bridge { s.bridge.addPath(p) }
+            let ca = vm.committedRank(for: edge.from) > 0
+            let cb = vm.committedRank(for: edge.to) > 0
+            let onPath = (pathIds.contains(edge.from) || pathIds.contains(edge.to))
+                && (pathIds.contains(edge.from) || ea)
+                && (pathIds.contains(edge.to) || eb)
+            if ea && eb {
+                if ca && cb { s.lit.addPath(p) } else { s.staged.addPath(p) }
+            } else if onPath {
+                s.path.addPath(p)
+            } else if ea || eb {
+                s.reach.addPath(p)
+            }
+        }
+        return s
+    }
+
+    /// Groove, chains, frontier and learned veins — one Canvas pass.
+    private func staticEdges(_ s: EdgeSets) -> some View {
+        Canvas { ctx, _ in
+            let round = StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round)
+            ctx.stroke(s.groove, with: .color(DarkFantasyTheme.talentGrooveEdge.opacity(0.92)), style: round)
+            ctx.stroke(s.groove, with: .color(DarkFantasyTheme.talentGroove), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            ctx.stroke(s.bridge, with: .color(DarkFantasyTheme.talentMuted.opacity(0.28)), style: StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
+            ctx.stroke(s.chain, with: .color(DarkFantasyTheme.talentChain), style: StrokeStyle(lineWidth: 4.5, lineCap: .round, dash: [0.1, 7]))
+            ctx.stroke(s.chainLit, with: .color(DarkFantasyTheme.talentVeinGlow.opacity(0.35)), style: StrokeStyle(lineWidth: 9, lineCap: .round, dash: [0.1, 7]))
+            ctx.stroke(s.chainLit, with: .color(DarkFantasyTheme.talentVein), style: StrokeStyle(lineWidth: 4.5, lineCap: .round, dash: [0.1, 7]))
+            ctx.stroke(s.reach, with: .color(DarkFantasyTheme.talentReach.opacity(0.42)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 6]))
+            // Learned: a molten vein — wide soft glow, the vein, a hot core.
+            ctx.stroke(s.lit, with: .color(DarkFantasyTheme.talentVeinGlow.opacity(0.16)), style: StrokeStyle(lineWidth: 14, lineCap: .round, lineJoin: .round))
+            ctx.stroke(s.lit, with: .color(DarkFantasyTheme.talentVeinGlow.opacity(0.3)), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+            ctx.stroke(s.lit, with: .color(DarkFantasyTheme.talentVein), style: StrokeStyle(lineWidth: 3.4, lineCap: .round, lineJoin: .round))
+            ctx.stroke(s.lit, with: .color(DarkFantasyTheme.talentVeinCore), style: StrokeStyle(lineWidth: 1.1, lineCap: .round, lineJoin: .round))
+        }
+        .frame(width: layout.width, height: layout.height)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Staged links run with light; the path to a locked node marches toward it.
+    private func flowingEdges(_ s: EdgeSets) -> some View {
+        ZStack {
+            TalentLinkShape(line: s.staged)
+                .stroke(DarkFantasyTheme.talentStaged.opacity(0.35), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+            TalentLinkShape(line: s.staged)
+                .stroke(DarkFantasyTheme.talentStaged, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [7, 9], dashPhase: dashPhase))
+            TalentLinkShape(line: s.path)
+                .stroke(DarkFantasyTheme.talentPath.opacity(0.3), style: StrokeStyle(lineWidth: 7, lineCap: .round))
+            TalentLinkShape(line: s.path)
+                .stroke(DarkFantasyTheme.talentPath, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [1, 8], dashPhase: dashPhase * 0.75))
+        }
+        .frame(width: layout.width, height: layout.height)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func startFlow() {
+        guard !reduceMotion else { return }
+        dashPhase = 0
+        withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) {
+            dashPhase = -32
+        }
+    }
+
+    private func stopFlow() {
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { dashPhase = 0 }
+    }
+
+    private func flashNow() {
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { flash = 1 }
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: reduceMotion ? 0.3 : 1.4)) { flash = 0 }
+        }
+    }
+
+    // MARK: - Node looks
+
+    private func makeLook(for node: PassiveNode, pathIndex: [String: Int]) -> TalentNodeLook {
+        let kind = layout.kinds[node.id] ?? TalentNodeKind(node: node)
+        let committed = vm.committedRank(for: node.id)
+        let eff = vm.effectiveRank(for: node.id)
+        let maxRank = node.maxRankResolved
+        let reachable = vm.isReachable(node)
+        let canLearn = vm.canStageRankUp(node)
+
+        var look = TalentNodeLook(kind: kind, label: label(for: node, kind: kind, rank: eff), iconAsset: layout.icons[node.id])
+        look.lit = eff > 0
+        look.staged = eff > committed
+        look.canLearn = canLearn
+        look.short = reachable && eff == 0 && !canLearn
+        look.locked = !reachable && eff == 0
+        look.selected = vm.selectedNode?.id == node.id
+        look.pathStep = pathIndex[node.id]
+        look.flashing = vm.forged?.nodeIds.contains(node.id) ?? false
+        if maxRank > 1 {
+            look.pips = (1...maxRank).map { i -> TalentNodeLook.Pip in i <= committed ? .on : (i <= eff ? .staged : .off) }
+        }
+
+        var a11y = node.cardName
+        if maxRank > 1 {
+            a11y += eff > 0 ? ", rank \(eff) of \(maxRank)" : ", not learned"
+        } else {
+            a11y += eff > 0 ? ", learned" : ", not learned"
+        }
+        if look.staged { a11y += ", staged" }
+        if canLearn { a11y += ", can learn" } else if look.locked { a11y += ", locked" }
+        look.accessibility = a11y
+        return look
+    }
+
+    private func label(for node: PassiveNode, kind: TalentNodeKind, rank: Int) -> String {
+        switch kind {
+        case .rune:
+            return node.cardName
+        case .keystone, .ultimate:
+            return node.crownLabel
+        case .stat, .talent:
+            guard node.raisesStat else { return node.name }
+            let stat = node.talentStat
+            return "\(stat.format(node.statValue(atRank: max(rank, 1)))) \(stat.short)"
+        }
+    }
 }
 
-// MARK: - Grid lines overlay
-
-/// Faint 24pt-spaced grid lines. Used as the talent canvas backdrop ("arcane
-/// chart" feel). Lifted from `TalentTreeCanvas` to file scope so the parent
-/// (`TalentsTabView.canvasContainer`) can paint it across the full block
-/// width instead of intrinsic tree width.
-struct GridLinesOverlay: View {
-    let spacing: CGFloat
-
-    var body: some View {
-        GeometryReader { geo in
-            Canvas { ctx, size in
-                let stroke = GraphicsContext.Shading.color(Color.white.opacity(0.015))
-                var path = Path()
-                var x: CGFloat = 0
-                while x < size.width {
-                    path.move(to: CGPoint(x: x, y: 0))
-                    path.addLine(to: CGPoint(x: x, y: size.height))
-                    x += spacing
-                }
-                var y: CGFloat = 0
-                while y < size.height {
-                    path.move(to: CGPoint(x: 0, y: y))
-                    path.addLine(to: CGPoint(x: size.width, y: y))
-                    y += spacing
-                }
-                ctx.stroke(path, with: stroke, lineWidth: 1)
-            }
-            .frame(width: geo.size.width, height: geo.size.height)
-        }
-    }
+/// A fixed path as a Shape, so its stroke's dash phase can animate.
+struct TalentLinkShape: Shape {
+    let line: Path
+    func path(in rect: CGRect) -> Path { line }
 }

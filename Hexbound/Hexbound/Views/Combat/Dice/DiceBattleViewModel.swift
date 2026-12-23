@@ -60,12 +60,47 @@ final class DiceBattleViewModel {
         var stage: Stage
     }
 
-    /// The damage burst on a portrait when a strike lands.
+    /// What lands on a portrait (`DiceImpactView` plays it): a blow with its number,
+    /// a blocked blow, a status taking hold, a tick of lasting damage.
     struct Splat: Equatable, Identifiable {
+        enum Kind: Equatable {
+            /// A strike that went through: burst, shards, the number.
+            case hit
+            /// A strike the shield took: sparks, a ring, dust and stone — no blood, no number.
+            case blocked
+            /// A status taking hold (frozen, stunned): the element's burst, no number.
+            case status
+            /// Poison, fire or a bleed taking its due at the top of a round.
+            case tick
+        }
         let id = UUID()
         let side: DuelSide
         let damage: Int
         let crit: Bool
+        var element: DiceStrikeElement = .blood
+        var kind: Kind = .hit
+        /// When it landed: the effect is drawn from the clock.
+        let started = Date()
+        /// The shards' courses come from this, so a redraw never reshuffles them.
+        let seed = UInt64.random(in: 1...UInt64.max)
+    }
+
+    /// What a blow leaves on a portrait until the fight is over.
+    struct StrikeMark: Equatable, Identifiable {
+        let id = UUID()
+        let element: DiceStrikeElement
+        /// A crit also cracks the portrait.
+        let cracked: Bool
+        /// Where, from the portrait's centre, in portrait widths.
+        let offset: CGSize
+        /// The crack's turn, in degrees.
+        let turn: Double
+        /// Which of the element's painted marks, and how it lies: mirrored or not,
+        /// a little bigger or smaller, a little turned — so no two marks repeat.
+        var variant: Int = 0
+        var mirrored = false
+        var size: Double = 1
+        var tilt: Double = 0
     }
 
     struct Banner: Equatable, Identifiable {
@@ -108,8 +143,23 @@ final class DiceBattleViewModel {
 
     /// The dice wait in the tray for the player's throw (3D table only).
     var awaitingThrow = false
-    /// The VS slam over the table at the opening (arena fights).
+    /// The curtain opening over the table (arena fights): both hero cards, then
+    /// the curtain parts and they fly into the portraits.
     var versusBeat = false
+    /// Off while the curtain's cards are still flying: the field portraits
+    /// show only once the cards land on them.
+    var portraitsLanded = true
+    /// The end of the fight on stage: the loser's card flies to the centre and
+    /// shatters, the banner drops; the result screen opens after it.
+    struct Finale: Equatable {
+        let won: Bool
+        let loser: DuelSide
+        /// The player walked out: the defeat came from leaving.
+        var forfeited = false
+    }
+    var finale: Finale?
+    /// The leave request is in flight (the flag button waits).
+    private(set) var forfeiting = false
     /// /match/start has been silent for a beat: the Connecting pill shows.
     private(set) var slowStart = false
     /// The player landed at least one crit (the result screen's crit star).
@@ -140,9 +190,18 @@ final class DiceBattleViewModel {
     var damagePopups: [DamagePopup] = []
     /// Duel on the full 3D table: strikes fly into the portraits.
     var strikeShield: StrikeShield?
-    var splat: Splat?
+    /// What is landing on the portraits right now (each drops itself when it is over).
+    var splats: [Splat] = []
+    /// What the blows have left on each portrait: the last three marks.
+    var strikeMarks: [DuelSide: [StrikeMark]] = [:]
+    /// How many marks each portrait has taken (they alternate sides).
+    @ObservationIgnored private var markCounts: [DuelSide: Int] = [:]
     /// Bumped on a hit — that portrait shakes.
     var portraitShakes: [DuelSide: Int] = [:]
+    /// The blow that just landed, for the screen-wide impact layer (flash,
+    /// shock ring, crit freeze) and the screen shake (Art, 2026-12-20: "a kick
+    /// from every little animation").
+    var impact: DuelImpact?
     /// Portrait frames in window coordinates, published by the duel layout. Empty
     /// (boss fights, the 2D lanes) = the attack die lunges at the guard die instead.
     @ObservationIgnored var portraitFrames: [DuelSide: CGRect] = [:]
@@ -156,6 +215,10 @@ final class DiceBattleViewModel {
     private let defenderCharacterId: String
     let opponentType: InteractiveOpponentType
     let dungeonRunId: String?
+    /// Arena revenge: the revenge entry this duel spends (server-checked).
+    let revengeId: String?
+    /// Guild-hall challenge: the challenge this duel accepts (server-checked).
+    let challengeId: String?
     private var timerTask: Task<Void, Never>?
     private var flowTask: Task<Void, Never>?
     private var completeTask: Task<Void, Never>?
@@ -169,6 +232,8 @@ final class DiceBattleViewModel {
          defenderMaxHp: Int,
          opponentType: InteractiveOpponentType,
          dungeonRunId: String?,
+         revengeId: String? = nil,
+         challengeId: String? = nil,
          attackerProfile: FighterProfile?,
          defenderProfile: FighterProfile?) {
         self.appState = appState
@@ -176,6 +241,8 @@ final class DiceBattleViewModel {
         self.defenderCharacterId = defenderCharacterId
         self.opponentType = opponentType
         self.dungeonRunId = dungeonRunId
+        self.revengeId = revengeId
+        self.challengeId = challengeId
         self.attackerProfile = attackerProfile
         self.defenderProfile = defenderProfile
         self.playerHp = attackerMaxHp
@@ -207,6 +274,18 @@ final class DiceBattleViewModel {
 
     var canAct: Bool {
         phase.isDeciding && !hasActed && playerFocus >= rerollCost
+    }
+
+    /// Round 1 in the guided tutorial's terms (its lines follow the server's preview).
+    var guideContext: GuideBattleContext {
+        GuideBattleContext(
+            yourOut: match?.preview.p?.out,
+            yourDamage: match?.preview.p?.expected ?? 0,
+            theirOut: match?.preview.o?.out,
+            theirDamage: match?.preview.o?.expected ?? 0,
+            canReroll: canAct && !playerFrozen,
+            rerollCost: rerollCost
+        )
     }
 
     func face(_ slot: Slot) -> Int? {
@@ -269,10 +348,18 @@ final class DiceBattleViewModel {
     func startMatch() {
         guard case .intro = phase, !started else { return }
         started = true
+        PerfTrace.shared.begin(.fightOpen)
+        // The blow's sounds are warm before the first strike (no file I/O on the hit).
+        SFXManager.shared.preload([.swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
+                                   .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
+                                   .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss])
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
-        if opponentType == .pvp || opponentType == .bot { versusBeat = true }
+        if opponentType == .pvp || opponentType == .bot {
+            versusBeat = true
+            if prefers3DTable { portraitsLanded = false }
+        }
         SFXManager.shared.play(.battleStart)
         armTableEarly()
         flowTask = Task { [weak self] in await self?.performStart() }
@@ -309,7 +396,9 @@ final class DiceBattleViewModel {
             characterId: attackerCharacterId,
             opponentId: defenderCharacterId,
             opponentType: opponentType.rawValue,
-            dungeonRunId: dungeonRunId
+            dungeonRunId: dungeonRunId,
+            revengeId: revengeId,
+            challengeId: challengeId
         )
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(APIEndpoints.pvpMatchStart, body: body)
@@ -318,6 +407,12 @@ final class DiceBattleViewModel {
                 return
             }
             matchId = res.matchId
+            if forfeiting {
+                // Left before the server answered: close the match it just opened.
+                let id = res.matchId
+                _ = try? await APIClient.shared.post(APIEndpoints.pvpMatchForfeit, body: ForfeitRequest(matchId: id)) as ForfeitResponse
+                return
+            }
             attackerProfile = FighterProfile(snapshot: res.attacker)
             defenderProfile = FighterProfile(snapshot: res.defender)
             tableMat = DiceTableMat.resolve(serverKey: res.diceTable, opponentType: opponentType,
@@ -329,6 +424,23 @@ final class DiceBattleViewModel {
             table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
             await rollIn(dice.roll)
             beginDecide()
+        } catch let APIError.clientError(409, _, body)
+                    where opponentType == .descent && (body?["code"] as? String) == "DESCENT_SETTLE" {
+            // This fight's duel already ended but never went back into the run
+            // (the app closed, the network dropped): take it back now.
+            guard let runId = dungeonRunId, let finished = body?["match_id"] as? String else {
+                phase = .error(message: "Failed to start match")
+                return
+            }
+            phase = .completing
+            let outcome = await DescentService(appState: appState).settleFight(runId: runId, matchId: finished)
+            switch outcome {
+            case .success(let result):
+                appState.pendingDescentResult = result
+                phase = .finished(winnerId: "")
+            case .failure(let failure):
+                phase = .error(message: failure.message)
+            }
         } catch let APIError.clientError(status, _, _) where status == 404 {
             phase = .unavailable
         } catch {
@@ -375,7 +487,7 @@ final class DiceBattleViewModel {
         }
         if let m = match, m.omen {
             HapticManager.heavy()
-            banner = Banner(title: "OMEN", subtitle: "Every block breaks")
+            banner = Banner(title: "Omen", subtitle: "Every block breaks")
         }
     }
 
@@ -390,10 +502,11 @@ final class DiceBattleViewModel {
         await table.throwRound(roll: roll, auto: autoMode)
         awaitingThrow = false
         if hint == Self.throwHint { hint = "" }
+        GuideManager.shared.fire(.diceLanded)
         if Task.isCancelled { return }
         if let m = match, m.omen {
             HapticManager.heavy()
-            banner = Banner(title: "OMEN", subtitle: "Every block breaks")
+            banner = Banner(title: "Omen", subtitle: "Every block breaks")
         }
     }
 
@@ -401,6 +514,8 @@ final class DiceBattleViewModel {
 
     func attachTable(_ scene: DiceTableScene) {
         table = scene
+        // The guided tutorial reads round 1 from here, so its lines match the roll.
+        GuideManager.shared.battleProvider = { [weak self] in self?.guideContext }
         armTableEarly()
     }
 
@@ -425,9 +540,10 @@ final class DiceBattleViewModel {
     }
 
     private func beginDecide() {
-        guard let m = match, !m.finished else { return }
+        guard let m = match, !m.finished, !forfeiting else { return }
         refreshChips()
         phase = .decide
+        PerfTrace.shared.arrive(.fightOpen)
         refreshHint()
         startTimer()
         if autoMode { runAuto() }
@@ -479,6 +595,7 @@ final class DiceBattleViewModel {
     func reroll(_ kind: DiceKind) {
         sheetDie = nil
         submit(DiceActionDTO(type: "reroll", die: kind.combatKey, face: nil))
+        GuideManager.shared.fire(.rerolled)
     }
 
     func setFace(_ kind: DiceKind, face: Int) {
@@ -578,6 +695,7 @@ final class DiceBattleViewModel {
 
     func fight() {
         guard phase.isDeciding, !matchId.isEmpty else { return }
+        GuideManager.shared.fire(.fightPressed)
         sheetDie = nil
         timerTask?.cancel()
         timeRemaining = 0
@@ -668,7 +786,7 @@ final class DiceBattleViewModel {
 
     private func play(_ events: [DiceEvent]) async {
         let sm = reduceMotion ? 0.35 : 1.0
-        for e in events {
+        for (index, e) in events.enumerated() {
             if Task.isCancelled { return }
             switch e.t {
             case "act":
@@ -697,12 +815,14 @@ final class DiceBattleViewModel {
             case "dot":
                 let onPlayer = e.side == "p"
                 popup(text: "−\(e.dmg ?? 0) \(Self.dotName(e.kind))", color: DarkFantasyTheme.danger, crit: false, onEnemy: !onPlayer)
+                land(Splat(side: onPlayer ? .player : .enemy, damage: 0, crit: false,
+                           element: DiceStrikeElement(effect: e.kind), kind: .tick))
                 SFXManager.shared.play(.combatPoison)
                 syncHp(e.hp)
                 try? await Task.sleep(for: .seconds(0.55 * sm))
 
             case "omen":
-                banner = Banner(title: "OMEN", subtitle: "Every block breaks")
+                banner = Banner(title: "Omen", subtitle: "Every block breaks")
                 try? await Task.sleep(for: .seconds(0.5 * sm))
 
             case "stance":
@@ -713,7 +833,7 @@ final class DiceBattleViewModel {
 
             case "strike":
                 if e.from == "p", e.out == "crit" { playerLandedCrit = true }
-                await animateStrike(e, sm: sm)
+                await animateStrike(e, element: Self.strikeElement(at: index, in: events), sm: sm)
 
             case "rune":
                 await animateRune(e, sm: sm)
@@ -725,7 +845,70 @@ final class DiceBattleViewModel {
         activeLane = nil
     }
 
-    private func animateStrike(_ e: DiceEvent, sm: Double) async {
+    /// A blow takes the element of the rune it sets off. The rune's own event follows
+    /// the strike (the attacker's die, `bleed` / `poison` / `burn` / `stun`), so the
+    /// strike looks ahead for it; a blow that sets off nothing draws blood.
+    static func strikeElement(at index: Int, in events: [DiceEvent]) -> DiceStrikeElement {
+        guard events.indices.contains(index) else { return .blood }
+        let strike = events[index]
+        for next in events.dropFirst(index + 1) {
+            if next.t == "strike" || next.t == "act" { break }
+            guard next.t == "rune", next.side == strike.from, next.die == "a" else { continue }
+            switch next.fx {
+            case "bleed", "poison", "burn", "stun":
+                return DiceStrikeElement(effect: next.fx)
+            default:
+                continue
+            }
+        }
+        return .blood
+    }
+
+    /// Something lands on a portrait; it drops itself when its effect is over.
+    private func land(_ splat: Splat) {
+        guard portraitFrames[splat.side] != nil else { return }   // no duel portraits (boss fights, 2D lanes)
+        splats.append(splat)
+        let id = splat.id
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(MotionConstants.strikeImpactLife))
+            self?.splats.removeAll { $0.id == id }
+        }
+    }
+
+    /// The blow leaves its mark on the portrait: the last three stay, and one crack.
+    /// Marks sit at the portrait's sides, left and right in turn, above the name —
+    /// the face stays clear.
+    private func leaveMark(on side: DuelSide, element: DiceStrikeElement, crit: Bool) {
+        var marks = strikeMarks[side] ?? []
+        let alreadyCracked = marks.contains { $0.cracked }
+        markCounts[side, default: 0] += 1
+        let leftSide = (markCounts[side] ?? 0).isMultiple(of: 2)
+        // A different painting from the marks already on this portrait, when there is one.
+        let taken = Set(marks.filter { $0.element == element }.map { $0.variant % element.markVariants })
+        let free = (0..<element.markVariants).filter { !taken.contains($0) }
+        marks.append(StrikeMark(
+            element: element,
+            cracked: crit && !alreadyCracked,
+            offset: CGSize(width: (leftSide ? -1 : 1) * Double.random(in: 0.3...0.42),
+                           height: Double.random(in: -0.3...0.08)),
+            turn: Double.random(in: -25...25),
+            variant: free.randomElement() ?? Int.random(in: 0..<element.markVariants),
+            mirrored: Bool.random(),
+            size: crit ? Double.random(in: 1.05...1.2) : Double.random(in: 0.82...1.05),
+            tilt: Double.random(in: -12...12)
+        ))
+        if marks.count > 3 {
+            // keep the crack when its mark goes
+            let dropped = marks.removeFirst()
+            if dropped.cracked, let first = marks.first {
+                marks[0] = StrikeMark(element: first.element, cracked: true, offset: first.offset, turn: dropped.turn,
+                                      variant: first.variant, mirrored: first.mirrored, size: first.size, tilt: first.tilt)
+            }
+        }
+        strikeMarks[side] = marks
+    }
+
+    private func animateStrike(_ e: DiceEvent, element: DiceStrikeElement, sm: Double) async {
         let mine = e.from == "p"
         let slot: Slot = mine ? .pa : (e.die == "a2" ? .oa2 : .oa)
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
@@ -739,7 +922,7 @@ final class DiceBattleViewModel {
 
         if out == "stunned" {
             popup(text: "Stunned", color: DarkFantasyTheme.gold, crit: false, onEnemy: !mine)
-            setChip(mine, Chip(text: "STUNNED", style: .miss, big: true))
+            setChip(mine, Chip(text: "Stunned", style: .miss, big: true))
             try? await Task.sleep(for: .seconds(0.7 * sm))
             return
         }
@@ -748,7 +931,7 @@ final class DiceBattleViewModel {
             .compactMap { $0 }.joined(separator: " · ")
 
         if let table, slot != .oa2, let portrait = portraitFrames[mine ? .enemy : .player] {
-            await flyStrike(e, table: table, slot: slot, mine: mine, portrait: portrait, detail: detail, sm: sm)
+            await flyStrike(e, element: element, table: table, slot: slot, mine: mine, portrait: portrait, detail: detail, sm: sm)
             return
         }
 
@@ -764,12 +947,12 @@ final class DiceBattleViewModel {
             vfxManager.trigger(.miss, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatMiss)
             popup(text: "Missed!", color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "MISSED", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
+            setChip(mine, Chip(text: "Missed", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
         case "blocked":
             vfxManager.trigger(.block, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatBlock)
             popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "BLOCKED", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
+            setChip(mine, Chip(text: "Blocked", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
             pulse(mine ? .od : .pd)
             HapticManager.light()
         default:
@@ -821,7 +1004,7 @@ final class DiceBattleViewModel {
     /// the board into it — it rings off the shield on a block and smashes through
     /// otherwise — then both dice hop home. Same server outcome, same VFX and sounds
     /// as the lunge; the damage shows as a burst on the portrait.
-    private func flyStrike(_ e: DiceEvent, table: DiceTableScene, slot: Slot, mine: Bool,
+    private func flyStrike(_ e: DiceEvent, element: DiceStrikeElement, table: DiceTableScene, slot: Slot, mine: Bool,
                            portrait: CGRect, detail: String, sm: Double) async {
         let defender: DuelSide = mine ? .enemy : .player
         let out = e.out ?? "hit"
@@ -832,7 +1015,6 @@ final class DiceBattleViewModel {
         let target = CGPoint(x: portrait.midX,
                              y: portrait.midY + (defender == .enemy ? 0.3 : -0.3) * portrait.height)
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
-        let attackerPos = mine ? playerAvatarPos : enemyAvatarPos
         lunging = slot
 
         // 1. Guard die → shield.
@@ -841,7 +1023,8 @@ final class DiceBattleViewModel {
         SFXManager.shared.play(.combatShield)
         try? await Task.sleep(for: .seconds(0.2 * sm))
 
-        // 2. Strike die across the board.
+        // 2. Strike die across the board — the swing cuts the air as it leaves.
+        SFXManager.shared.play(.swingWhoosh)
         await table.throwStrike(from: slot, to: target)
 
         switch out {
@@ -850,17 +1033,25 @@ final class DiceBattleViewModel {
             vfxManager.trigger(.miss, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatMiss)
             popup(text: "Missed!", color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "MISSED", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
+            setChip(mine, Chip(text: "Missed", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
         case "blocked":
             strikeShield?.stage = .clang
             vfxManager.trigger(.block, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatBlock)
+            // sparks, a ring, dust and stone off the shield — the bar does not move
+            land(Splat(side: defender, damage: 0, crit: false, kind: .blocked))
+            table.shake(MotionConstants.strikeKickBlocked)
             popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "BLOCKED", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
+            setChip(mine, Chip(text: "Blocked", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
             HapticManager.light()
         default:
             let crit = out == "crit"
             strikeShield?.stage = .broken
+            // The blow lands: the streak of the swing is on the portrait and
+            // everything holds for a moment (the hit-stop) before it bursts.
+            land(Splat(side: defender, damage: dmg, crit: crit, element: element))
+            impact = DuelImpact(point: target, crit: crit, heavy: dmg >= max(8, (mine ? enemyMaxHp : playerMaxHp) / 6), side: defender)
+            try? await Task.sleep(for: .seconds((crit ? MotionConstants.strikeHitStopCrit : MotionConstants.strikeHitStop) * sm))
             let log = CombatLog(
                 attackerId: mine ? attackerCharacterId : defenderCharacterId,
                 action: nil, targetZone: e.zone?.rawValue, defendZone: e.guardZone?.rawValue,
@@ -870,25 +1061,23 @@ final class DiceBattleViewModel {
             let vfx = VFXEffectType.from(log)
             vfxManager.trigger(vfx, at: defenderPos, speed: sm)
             SFXManager.shared.play(SFX.from(vfxType: vfx))
-            if let fx = CombatFXAssetMap.fxForTurn(log, isPlayerAttacking: mine) {
-                fxImageManager.trigger(fx, defenderPos: defenderPos, attackerPos: attackerPos, speed: sm)
-            }
+            // The painted burst on the portrait (`DiceImpactView`) is the picture of
+            // the hit here; the classic screens' image effect would only sit on top of it.
             withAnimation(.easeInOut(duration: 0.1)) { if mine { enemyFlash = true } else { playerFlash = true } }
             portraitShakes[defender, default: 0] += 1
             table.bloodSpray(at: target, crit: crit)
-            splat = Splat(side: defender, damage: dmg, crit: crit)
-            let shown = splat?.id
-            Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .seconds(1.4))
-                if self?.splat?.id == shown { self?.splat = nil }
-            }
+            let teeth = table.boardHit(at: target, element: element, crit: crit)
+            playBoardHitSounds(element: element, crit: crit, teeth: teeth, sm: sm)
+            leaveMark(on: defender, element: element, crit: crit)
             if let heal = e.heal, heal > 0 {
                 popup(text: "+\(heal)", color: DarkFantasyTheme.success, crit: false, onEnemy: !mine)
             }
             let name = crit ? "CRIT" : out == "pierce" ? "PIERCE" : "HIT"
             setChip(mine, Chip(text: "\(name) −\(dmg)", detail: detail.isEmpty ? nil : detail,
                                style: crit ? .crit : out == "pierce" ? .pierce : .hit, big: true))
-            if crit { table.shake(); HapticManager.heavy() } else { HapticManager.medium() }
+            // the table jerks with every blow that goes through, twice as hard on a crit
+            table.shake(crit ? MotionConstants.strikeKickCrit : MotionConstants.strikeKick)
+            if crit { HapticManager.heavy() } else { HapticManager.medium() }
             if mine { stats.dealt += dmg } else { stats.taken += dmg }
         }
         syncHp(e.hp)
@@ -901,6 +1090,27 @@ final class DiceBattleViewModel {
         if strikeShield?.side == defender { strikeShield = nil }
         lunging = nil
         try? await Task.sleep(for: .seconds((out == "crit" ? 0.4 : 0.26) * sm))
+    }
+
+    /// The layers under the hit sound (Art, 2026-12-21: "few sound effects in the
+    /// fight"): the body takes it, the board splinters, the element bites into the
+    /// wood, and on a bloody crit the jaw cracks and teeth clatter down a beat later.
+    private func playBoardHitSounds(element: DiceStrikeElement, crit: Bool, teeth: Int, sm: Double) {
+        let sfx = SFXManager.shared
+        sfx.play(.bodyThud)
+        sfx.play(.woodSplinter)
+        switch element {
+        case .fire: sfx.play(.scorchSizzle)
+        case .bolt: sfx.play(.boltZap)
+        case .ice: sfx.play(.frostCrackle)
+        case .poison: sfx.play(.acidHiss)
+        case .blood: if crit { sfx.play(.boneCrunch) }
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.42 * sm))
+            if teeth > 0 { sfx.play(.teethClatter) }
+            sfx.play(.debrisSettle)
+        }
     }
 
     private func animateRune(_ e: DiceEvent, sm: Double) async {
@@ -928,9 +1138,11 @@ final class DiceBattleViewModel {
             SFXManager.shared.play(.combatPoison)
         case "stun":
             popup(text: "Stun!", color: DarkFantasyTheme.gold, crit: false, onEnemy: mine)
+            land(Splat(side: mine ? .enemy : .player, damage: 0, crit: false, element: .bolt, kind: .status))
             SFXManager.shared.play(.combatSpecial)
         case "freeze":
             popup(text: "Frozen", color: DarkFantasyTheme.cyan, crit: false, onEnemy: mine)
+            land(Splat(side: mine ? .enemy : .player, damage: 0, crit: false, element: .ice, kind: .status))
             SFXManager.shared.play(.combatShield)
         case "taunt":
             popup(text: "Taunted", color: DarkFantasyTheme.gold, crit: false, onEnemy: mine)
@@ -943,10 +1155,13 @@ final class DiceBattleViewModel {
     }
 
     private func finish(winnerId: String?) async {
+        // Walking out already ended it as a loss.
+        guard !forfeiting else { return }
         timerTask?.cancel()
         let won = (winnerId ?? "") == attackerCharacterId || (match?.winner == "p")
         endWon = won
         phase = .ending
+        GuideManager.shared.fire(.battleEnded)
         if won { HapticManager.victory(); SFXManager.shared.play(.battleVictory) }
         else { HapticManager.defeat(); SFXManager.shared.play(.battleDefeat) }
 
@@ -955,8 +1170,13 @@ final class DiceBattleViewModel {
         // (card, then the round trip), so the result screen came 1.6 s +
         // RTT after the KO; now it comes after max(1.6 s, RTT).
         // With no in-fight end card (it duplicated the result screen) the
-        // pause is just the KO beat; a boss win keeps 1.6 s for its kill overlay.
-        let endingCard: Duration = won && opponentType == .dungeonBoss ? .seconds(1.6) : .seconds(0.8)
+        // pause is just the KO beat; a boss win holds 2.7 s for the boss to
+        // break apart and SLAIN to land (`BossShatterOverlay`, 2026-12-20).
+        // Every other end plays the finale (card shatters, banner drops) before
+        // the result screen (Art, 2026-12-20: "so the win or the loss is really felt").
+        let bossWin = won && opponentType == .dungeonBoss
+        if !bossWin { finale = Finale(won: won, loser: won ? .enemy : .player) }
+        let endingCard: Duration = bossWin ? .seconds(2.7) : Self.finaleDuration
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
         // room) and its response goes back to the rush screen.
@@ -975,10 +1195,32 @@ final class DiceBattleViewModel {
             return
         }
 
+        // Descent: the run takes the duel back (HP, the spoils or the end of
+        // the run) and its response goes back to the Descent screen.
+        if opponentType == .descent, let runId = dungeonRunId {
+            let service = DescentService(appState: appState)
+            async let settled = service.settleFight(runId: runId, matchId: matchId)
+            try? await Task.sleep(for: endingCard)
+            phase = .completing
+            let outcome = await settled
+            switch outcome {
+            case .success(let result):
+                appState.pendingDescentResult = result
+                phase = .finished(winnerId: won ? attackerCharacterId : defenderCharacterId)
+            case .failure(let failure):
+                phase = .error(message: failure.message)
+            }
+            return
+        }
+
         // Arena fights open the result screen right after the KO beat and the
         // rewards land on it (latency pass 2026-12-17). The settlement runs on
         // its own task: leaving this screen must not cancel it.
         if settlesInBackground {
+            // Gate of Trials, seal I ("First Blood", a loss counts too). Only the
+            // old resolve path marked it, so a dice duel never broke the seal and
+            // the armor seal broke first under its name (QA 2026-12-21, B60).
+            TutorialManager.shared.completeFTUEObjective(.firstBattle)
             let provisional = provisionalCombatData(won: won, winnerId: winnerId)
             appState.pendingLoot = []
             appState.combatRewardsNeedCredit = false
@@ -1013,6 +1255,70 @@ final class DiceBattleViewModel {
     /// Arena fights (pvp / bot) settle behind the result screen.
     var settlesInBackground: Bool { opponentType == .pvp || opponentType == .bot }
 
+    /// How long the finale holds the screen before the result opens.
+    static let finaleDuration: Duration = .seconds(3.4)
+
+    /// Leaving is offered only in arena duels while the fight runs.
+    var canForfeit: Bool {
+        guard settlesInBackground, !forfeiting, finale == nil else { return false }
+        switch phase {
+        case .intro, .decide, .busy: return true
+        default: return false
+        }
+    }
+
+    /// The player left the duel: it is lost now (2026-12-20, Art: "leaving the
+    /// fight loses it automatically"). The server settles it as a loss; the
+    /// defeat plays out on stage and the result screen opens on it.
+    func forfeit() {
+        guard canForfeit else { return }
+        forfeiting = true
+        timerTask?.cancel()
+        sheetDie = nil
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            var ratingChange: Int?
+            var ratingBefore: Int?
+            var ratingAfter: Int?
+            if !self.matchId.isEmpty {
+                do {
+                    let res: ForfeitResponse = try await APIClient.shared.post(
+                        APIEndpoints.pvpMatchForfeit, body: ForfeitRequest(matchId: self.matchId))
+                    ratingChange = res.ratingChange
+                    ratingBefore = res.ratingBefore
+                    ratingAfter = res.ratingAfter
+                } catch {
+                    if case APIError.clientError(let status, _, _) = error, status == 409 {
+                        // Already over (won or settled): let the fight finish as it is.
+                        self.forfeiting = false
+                        if self.phase.isDeciding { self.resumeTimer() }
+                        return
+                    }
+                    // Unreachable server: the duel is closed as a loss at the
+                    // next start anyway (pvp-forfeit.ts), so leaving still loses it.
+                }
+            }
+            // Before /match/start answered, its task closes the match it opens.
+            if !self.matchId.isEmpty { self.flowTask?.cancel() }
+            self.endWon = false
+            self.phase = .ending
+            self.finale = Finale(won: false, loser: .player, forfeited: true)
+            HapticManager.defeat()
+            SFXManager.shared.play(.battleDefeat)
+
+            var provisional = self.provisionalCombatData(won: false, winnerId: self.defenderCharacterId)
+            provisional = provisional.withForfeit(ratingChange: ratingChange, before: ratingBefore, after: ratingAfter)
+            self.appState.pendingLoot = []
+            self.appState.combatRewardsNeedCredit = false
+            self.appState.combatSettlingMatchId = nil
+            self.appState.combatResult = provisional
+            self.appState.combatData = provisional
+            try? await Task.sleep(for: Self.finaleDuration)
+            await CharacterService(appState: self.appState).loadCharacter()
+            self.phase = .finished(winnerId: self.defenderCharacterId)
+        }
+    }
+
     /// The result as the duel showed it, for the result screen to open on
     /// while `/pvp/match/complete` is in flight: who won and the final HP.
     /// Gold, XP, rating and loot stay nil until the server answers. The log
@@ -1044,7 +1350,9 @@ final class DiceBattleViewModel {
             player: player, enemy: enemy,
             combatLog: [line(attackerCharacterId, enemyMaxHp - enemyHp, crit: playerLandedCrit),
                         line(defenderCharacterId, playerMaxHp - playerHp, crit: false)],
-            result: result, source: opponentType == .bot ? "bot" : "pvp", matchId: matchId)
+            // "challenge" puts GUILD HALL on the result screen, as the server's answer will.
+            result: result, source: challengeId != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
+            matchId: matchId)
     }
 
     /// Settles a finished arena duel and hands the real result to the result
@@ -1164,7 +1472,7 @@ final class DiceBattleViewModel {
     }
 
     static func chip(_ p: DiceStrikePreview?, stunned: Bool) -> Chip {
-        if stunned { return Chip(text: "STUNNED", style: .miss) }
+        if stunned { return Chip(text: "Stunned", style: .miss) }
         guard let p else { return Chip(text: "—", style: .wait) }
         var parts: [String] = []
         if p.missChance > 0 { parts.append("\(Int((p.missChance * 100).rounded()))% MISS") }
@@ -1172,8 +1480,8 @@ final class DiceBattleViewModel {
         if p.halved { parts.append("CUT") }
         let detail = parts.isEmpty ? nil : parts.joined(separator: " · ")
         switch p.out {
-        case "blocked": return Chip(text: "BLOCKED", detail: detail, style: .blocked)
-        case "miss": return Chip(text: "MISS", detail: detail, style: .miss)
+        case "blocked": return Chip(text: "Blocked", detail: detail, style: .blocked)
+        case "miss": return Chip(text: "Miss", detail: detail, style: .miss)
         case "crit": return Chip(text: "CRIT ~\(p.expected)", detail: detail, style: .crit)
         case "pierce": return Chip(text: "PIERCE ~\(p.expected)", detail: detail, style: .pierce)
         default: return Chip(text: "HIT ~\(p.expected)", detail: detail, style: .hit)
@@ -1182,7 +1490,7 @@ final class DiceBattleViewModel {
 
     private func refreshHint() {
         guard let m = match else { return }
-        if hasActed { hint = "Locked in. Tap FIGHT."; return }
+        if hasActed { hint = "Locked in. Tap Fight."; return }
         if m.omen { hint = "Omen: no blocks this round — every strike crits."; return }
         if playerFocus < rerollCost { hint = "Focus \(playerFocus)/\(focusMax) · a reroll costs \(rerollCost). +1 every round."; return }
         if m.preview.p?.out == "blocked" { hint = "Blocked. Tap your attack die to change it."; return }
@@ -1193,7 +1501,7 @@ final class DiceBattleViewModel {
         }
         if let r = rune(runeKey(.pa)) ?? rune(runeKey(.pd)) { hint = "Rune \(r.name): \(r.desc)."; return }
         if let r = rune(runeKey(.oa)) ?? rune(runeKey(.od)) { hint = "Their rune \(r.name): \(r.desc)."; return }
-        hint = "Tap a die to change it, or FIGHT."
+        hint = "Tap a die to change it, or Fight."
     }
 
     private static func dotName(_ kind: String?) -> String {

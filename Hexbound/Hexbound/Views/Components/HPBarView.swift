@@ -394,7 +394,7 @@ struct ForgedHPBar: View {
         let height = (art.size.height - win.top - win.bottom) * scale
         let ink = DarkFantasyTheme.hpBarInk
         return Text(text ?? "\(current) / \(maximum)")
-            .font(DarkFantasyTheme.buttonLabelCompact)
+            .font(DarkFantasyTheme.numeral)
             .monospacedDigit()
             .foregroundStyle(isDead ? DarkFantasyTheme.hpBarDeadText : DarkFantasyTheme.hpBarText)
             .lineLimit(1)
@@ -620,7 +620,7 @@ struct HPStatusBadges: View {
                         .frame(width: LayoutConstants.hpBarBadge, height: LayoutConstants.hpBarBadge)
                     if let count = seal.count, count > 0 {
                         Text("\(count)")
-                            .font(DarkFantasyTheme.buttonLabelCompact)
+                            .font(DarkFantasyTheme.numeral)
                             .monospacedDigit()
                             .foregroundStyle(DarkFantasyTheme.hpBarText)
                             .shadow(color: DarkFantasyTheme.hpBarInk, radius: 0, x: 1, y: 1)
@@ -675,10 +675,11 @@ struct HPBarView: View {
                 ForgedHPBar(current: currentHp, maximum: maxHp, style: .compact, effects: effects, showsNumber: false)
                 if showTextInside && currentHp < maxHp {
                     Text("\(currentHp) / \(maxHp)")
-                        .font(DarkFantasyTheme.buttonLabelCompact)
+                        .font(DarkFantasyTheme.numeral)
                         .monospacedDigit()
                         .foregroundStyle(DarkFantasyTheme.hpBarText)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .fixedSize()
                         .contentTransition(.numericText())
                         .animation(MotionConstants.smooth, value: currentHp)

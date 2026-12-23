@@ -133,12 +133,13 @@ struct PremiumPurchaseView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     GameGlyph("crown.fill")
                         .foregroundStyle(DarkFantasyTheme.premiumPink)
                         .font(DarkFantasyTheme.body)
-                    Text("PREMIUM")
+                    Text("Premium")
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.premiumPink)
                 }
@@ -168,7 +169,7 @@ struct PremiumPurchaseView: View {
                     )
             }
 
-            Text("BECOME PREMIUM")
+            Text("Become Premium")
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.premiumPink)
 
@@ -181,7 +182,7 @@ struct PremiumPurchaseView: View {
                 Text(price)
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text("PER MONTH")
+                Text("Per Month")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }
@@ -201,7 +202,7 @@ struct PremiumPurchaseView: View {
     @ViewBuilder
     private var premiumComparison: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("FREE VS PREMIUM")
+            Text("Free vs Premium")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
 
@@ -248,22 +249,16 @@ struct PremiumPurchaseView: View {
             Button {
                 buyPremium()
             } label: {
-                if isPurchasing {
-                    HexPulseLoader(.compact)
-                        .tint(.textPrimary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: LayoutConstants.buttonHeightLG)
-                } else {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        GameGlyph("crown.fill")
-                            .font(DarkFantasyTheme.cardTitle)
-                        Text("UNLOCK PREMIUM — \(price)")
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: LayoutConstants.buttonHeightLG)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    GameGlyph("crown.fill")
+                        .font(DarkFantasyTheme.cardTitle)
+                    Text("UNLOCK PREMIUM — \(price)")
                 }
+                .frame(maxWidth: .infinity)
+                .frame(height: LayoutConstants.buttonHeightLG)
             }
             .buttonStyle(PremiumButtonStyle())
+            .buttonLoading(isPurchasing)
             .disabled(isPurchasing)
 
             // Error message
@@ -296,7 +291,7 @@ struct PremiumPurchaseView: View {
                     }
                 }
             } label: {
-                Text("RESTORE PURCHASE")
+                Text("Restore Purchase")
             }
             .buttonStyle(.secondary)
 
@@ -372,7 +367,7 @@ struct PremiumPurchaseView: View {
                         )
                 }
 
-                Text("WELCOME TO PREMIUM!")
+                Text("Welcome to Premium!")
                     .font(DarkFantasyTheme.cinematicTitle)
                     .foregroundStyle(DarkFantasyTheme.premiumPink)
 
@@ -381,7 +376,7 @@ struct PremiumPurchaseView: View {
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
 
-                Button("CONTINUE") {
+                Button("Continue") {
                     withAnimation { showSuccessOverlay = false }
                     purchaseState = .idle
                     // Navigate back to hub

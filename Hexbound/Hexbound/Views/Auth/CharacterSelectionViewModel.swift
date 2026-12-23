@@ -99,6 +99,8 @@ final class CharacterSelectionViewModel {
         appState.currentCharacter = character
         appState.userCharacters = characters
 
+        PerfTrace.shared.begin(.gateToHub)
+
         // Transition to game IMMEDIATELY — Hub renders with cached/empty
         // data, then fills in as loadGameData completes.
         appState.currentScreen = .game

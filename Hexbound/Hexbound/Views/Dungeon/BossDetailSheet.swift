@@ -3,9 +3,11 @@ import SwiftUI
 /// Boss dossier — opened from the dungeon stage (tap the boss or the dossier
 /// button). Always a NavigationStack push; the name is historical.
 ///
-/// Layout (2026-10-15): the boss full-height on a lit floor, name and stage
-/// line, HP / level / energy tiles, the hook line and the lore (three lines,
-/// "Read more" expands), possible loot as tiles, FIGHT pinned at the bottom.
+/// Layout (2026-12-20, canvas board Б2): the boss in a painted card frame over
+/// its pit, its level in the frame's socket; SPARRING / BOSS and the stage on
+/// plates, the name, HP / level / energy on small forged panels, the hook line
+/// and the lore on parchment ("Read more" expands), possible loot under a
+/// forged header, FIGHT pinned at the bottom.
 /// The old blurred full-screen backdrop was `scaledToFill` without a clip
 /// and widened the whole screen, pushing the lore off the right edge.
 struct BossDetailSheet: View {
@@ -30,12 +32,32 @@ struct BossDetailSheet: View {
     @State private var hasTriggeredReveal = false
     @State private var loreExpanded = false
 
-    private static let heroHeight: CGFloat = 300
     private static let tileHeight: CGFloat = 64
+    /// The boss's card: the painted frame (`card-frame-1`, 403 × 540) and its window.
+    private static let cardWidth: CGFloat = 272
+    private static var cardHeight: CGFloat { cardWidth * 540 / 403 }
+
+    /// The dungeon this boss lives in — its pit is the backdrop.
+    private var dungeonId: String? {
+        EnemyPortraitResolver.dungeonId(forBossName: boss.name, cache: cache)
+    }
 
     var body: some View {
         ZStack {
             DarkFantasyTheme.bgDungeonGradient.ignoresSafeArea()
+            BossPitBackdrop(dungeonId: dungeonId, bossIndex: boss.id)
+                .ignoresSafeArea()
+            LinearGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.82), location: 0),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.4), location: 0.22),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.78), location: 0.5),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.95), location: 0.72)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
 
             ScrollView {
                 VStack(spacing: 0) {
@@ -114,9 +136,11 @@ struct BossDetailSheet: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton { dismiss() }
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .navigationBarTrailing) {
                 statusPill
             }
+            .noGlassPlatter()
         }
         .onAppear { maybeTriggerReveal() }
     }
@@ -151,21 +175,30 @@ struct BossDetailSheet: View {
     // MARK: - Hero
 
     private var heroSection: some View {
-        VStack(spacing: LayoutConstants.space2XS) {
-            BossStageArt(boss: boss, style: BossArtStyle(state))
-                .frame(height: Self.heroHeight)
-                .frame(maxWidth: .infinity)
-                .clipped()
+        VStack(spacing: LayoutConstants.spaceSM) {
+            bossCard
+                .padding(.top, LayoutConstants.spaceSM)
 
-            Text(roleLine)
-                .font(DarkFantasyTheme.body)
-                .tracking(2)
-                .foregroundStyle(DarkFantasyTheme.gold)
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Text(boss.isRealBoss ? "BOSS" : "SPARRING")
+                    .font(DarkFantasyTheme.diceRibbon)
+                    .tracking(2)
+                    .foregroundStyle(ForgedPlateFamily.crimson.ink)
+                    .shadow(color: ForgedPlateFamily.crimson.inkShadow, radius: 0, y: 1)
+                    .padding(.horizontal, LayoutConstants.spaceMD)
+                    .frame(height: 30)
+                    .background(ForgedPlate(family: .crimson))
+                    .fixedSize()
+                ForgedTag(text: "STAGE \(bossIndex + 1) OF \(totalStages)", ink: DarkFantasyTheme.gold, height: 30)
+            }
+            .padding(.top, LayoutConstants.spaceXS)
 
-            Text(state == .locked ? "???" : boss.name.uppercased())
+            Text(state == .locked ? "???" : boss.name)
                 .font(DarkFantasyTheme.cinematicTitle)
-                .tracking(1)
+                .tracking(0.5)
                 .foregroundStyle(state == .current ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, LayoutConstants.screenPadding)
@@ -173,35 +206,52 @@ struct BossDetailSheet: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var roleLine: String {
-        let role = boss.isRealBoss ? "BOSS" : "SPARRING"
-        return "\(role) · STAGE \(bossIndex + 1) OF \(totalStages)"
+    /// The boss in a painted card frame, over its pit; the level in the frame's socket.
+    private var bossCard: some View {
+        let w = Self.cardWidth
+        let h = Self.cardHeight
+        let window = CGRect(x: w * 0.196, y: h * 0.161, width: w * 0.605, height: h * 0.68)
+        return ZStack(alignment: .topLeading) {
+            BossPitBackdrop(dungeonId: dungeonId, bossIndex: boss.id)
+                .frame(width: window.width + 8, height: window.height + 8)
+                .clipped()
+                .overlay(DarkFantasyTheme.bgAbyss.opacity(0.35))
+                .offset(x: window.minX - 4, y: window.minY - 4)
+            RadialGradient(colors: [DarkFantasyTheme.bossBorderPurple.opacity(state == .current ? 0.45 : 0.15), .clear],
+                           center: .center, startRadius: 0, endRadius: window.width * 0.7)
+                .frame(width: window.width, height: window.height)
+                .offset(x: window.minX, y: window.minY)
+            BossStageArt(boss: boss, style: BossArtStyle(state), light: DarkFantasyTheme.gold)
+                .bossIdle(amplitude: state == .current ? 3 : 0)
+                .frame(width: window.width + 36, height: window.height + 10)
+                .offset(x: window.minX - 18, y: window.minY)
+            Image("card-frame-1")
+                .resizable()
+                .interpolation(.high)
+                .frame(width: w, height: h)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 8, y: 5)
+                .allowsHitTesting(false)
+            Text("\(boss.level)")
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(DarkFantasyTheme.textOnGold)
+                .frame(width: 38, height: 38)
+                .background(Image("hero-level-seal").resizable().scaledToFit())
+                .position(x: w * 0.147, y: h * 0.115)
+                .accessibilityLabel(Text("Level \(boss.level)"))
+        }
+        .frame(width: w, height: h)
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
     private var statusPill: some View {
         switch state {
         case .defeated:
-            Text("Defeated")
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.textStatusGood)
-                .badgeCapsule(color: DarkFantasyTheme.success)
+            ForgedTag(text: "Defeated", icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
         case .current:
-            Text("Ready to fight")
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.textStatusGood)
-                .badgeCapsule(color: DarkFantasyTheme.success)
+            ForgedTag(text: "Ready to Fight", ink: DarkFantasyTheme.textStatusGood, height: 30, dot: DarkFantasyTheme.success)
         case .locked:
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image("icon-padlock")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                Text("Locked")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-            }
-            .foregroundStyle(DarkFantasyTheme.textSecondary)
-            .badgeCapsule(color: DarkFantasyTheme.textSecondary)
+            ForgedTag(text: "Locked", icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
         }
     }
 
@@ -209,15 +259,15 @@ struct BossDetailSheet: View {
 
     private var statTiles: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            statTile(value: "\(boss.hp)", label: "HP", color: DarkFantasyTheme.danger)
-            statTile(value: "\(boss.level)", label: "Level", color: DarkFantasyTheme.xpRing)
-            statTile(value: "\(energyCost)", label: "Energy", color: DarkFantasyTheme.goldBright, icon: "icon-stamina")
+            statTile(value: "\(boss.hp)", label: "HP", color: DarkFantasyTheme.diceSheetHitText)
+            statTile(value: "\(boss.level)", label: "Level", color: DarkFantasyTheme.goldBright, icon: "hero-level-seal")
+            statTile(value: "\(energyCost)", label: "Energy", color: DarkFantasyTheme.xpRing, icon: "icon-stamina")
         }
     }
 
     private func statTile(value: String, label: String, color: Color, icon: String? = nil) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: LayoutConstants.space2XS) {
+            HStack(spacing: LayoutConstants.spaceXS) {
                 if let icon {
                     Image(icon)
                         .resizable()
@@ -225,26 +275,23 @@ struct BossDetailSheet: View {
                         .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
                 }
                 Text(value)
-                    .font(DarkFantasyTheme.section)
+                    .font(DarkFantasyTheme.numeralLarge)
                     .foregroundStyle(color)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             Text(label)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .font(DarkFantasyTheme.diceRibbon)
+                .tracking(2)
+                .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, LayoutConstants.spaceSM)  // text stays off the panel's rails
         .frame(maxWidth: .infinity)
-        .frame(height: Self.tileHeight)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.bgSecondary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(color.opacity(DarkFantasyTheme.opacityMedium), lineWidth: 1)
-        )
+        .frame(height: Self.tileHeight + 8)
+        .background(ForgedPanel(small: true))
         .accessibilityElement(children: .combine)
     }
 
@@ -265,29 +312,45 @@ struct BossDetailSheet: View {
                     .font(DarkFantasyTheme.body.italic())
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .multilineTextAlignment(.center)
             }
 
             if !loreBody.isEmpty {
-                Text(loreBody)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textBossDesc)
-                    .lineSpacing(4)
-                    .lineLimit(loreExpanded ? nil : 3)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(loreBody)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.scrollParchmentInk)
+                        .lineSpacing(4)
+                        .lineLimit(loreExpanded ? nil : 3)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                if loreBody.count > 140 {
-                    Button {
-                        withAnimation(.easeInOut(duration: MotionConstants.fast)) {
-                            loreExpanded.toggle()
+                    if loreBody.count > 140 {
+                        Button {
+                            withAnimation(.easeInOut(duration: MotionConstants.fast)) {
+                                loreExpanded.toggle()
+                            }
+                        } label: {
+                            Text(loreExpanded ? "Show less" : "Read more")
+                                .underline()
+                                .font(DarkFantasyTheme.body.weight(.semibold))
+                                .foregroundStyle(DarkFantasyTheme.bossSealInk)
+                                .frame(minHeight: LayoutConstants.touchMin, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
-                    } label: {
-                        Text(loreExpanded ? "Show less" : "Read more")
-                            .font(DarkFantasyTheme.body.weight(.semibold))
-                            .foregroundStyle(DarkFantasyTheme.gold)
-                            .frame(minHeight: LayoutConstants.touchMin, alignment: .leading)
-                            .contentShape(Rectangle())
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, LayoutConstants.spaceMD + 2)
+                .padding(.top, LayoutConstants.spaceMD)
+                .padding(.bottom, loreBody.count > 140 ? 0 : LayoutConstants.spaceMD)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    // The lore on parchment, like a letter in the raven post.
+                    Image(decorative: "scroll-parchment")
+                        .resizable(capInsets: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14), resizingMode: .stretch)
+                        .interpolation(.high)
+                        .dualShadow(glowColor: .clear, depth: .panel)
                 }
             }
         }
@@ -298,10 +361,7 @@ struct BossDetailSheet: View {
 
     private var lootSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            Text("POSSIBLE LOOT")
-                .font(DarkFantasyTheme.body)
-                .tracking(2)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
+            StatGroupHeader("Possible loot")
 
             LazyVGrid(
                 columns: [
@@ -341,16 +401,10 @@ struct BossDetailSheet: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, LayoutConstants.spaceSM)
-            .frame(height: Self.tileHeight)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .fill(DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .stroke(rarityColor.opacity(DarkFantasyTheme.opacityStrong), lineWidth: 1)
-            )
+            .padding(.horizontal, LayoutConstants.spaceMS)
+            .frame(height: Self.tileHeight + 6)
+            .background(ForgedPanel(small: true))
+            .shadow(color: loot.rarity == .common ? .clear : rarityColor.opacity(0.25), radius: 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -378,10 +432,10 @@ struct BossDetailSheet: View {
         return VStack(spacing: 0) {
             // Top fade gradient
             LinearGradient(
-                colors: [Color.clear, DarkFantasyTheme.bgPrimary.opacity(0.95)],
+                colors: [Color.clear, DarkFantasyTheme.bgAbyss.opacity(0.95)],
                 startPoint: .top, endPoint: .bottom
             )
-            .frame(height: LayoutConstants.iconMD)
+            .frame(height: LayoutConstants.spaceXL)
 
             VStack(spacing: LayoutConstants.spaceXS) {
                 Button {
@@ -398,7 +452,7 @@ struct BossDetailSheet: View {
                     onFight()
                 } label: {
                     if isFighting {
-                        HexPulseLoader(.compact)
+                        ForgedCogLoader()
                     } else {
                         // BUG-42: Training Camp practice enemies are not
                         // "bosses" — only real bosses get "FIGHT BOSS".
@@ -432,15 +486,7 @@ struct BossDetailSheet: View {
             .padding(.horizontal, LayoutConstants.screenPadding)
             .padding(.top, LayoutConstants.spaceSM)
             .padding(.bottom, LayoutConstants.spaceMD)
-            .background(DarkFantasyTheme.bgPrimary.opacity(0.95))
-            .overlay(alignment: .top) {
-                FiligreeLine(
-                    color: DarkFantasyTheme.gold.opacity(0.3),
-                    notchColor: DarkFantasyTheme.gold.opacity(0.5),
-                    notchCount: 5,
-                    notchSize: 3
-                )
-            }
+            .background(DarkFantasyTheme.bgAbyss.opacity(0.95))
         }
     }
 }

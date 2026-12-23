@@ -16,6 +16,9 @@ struct HubView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var showDungeonMap = false
+    /// The dungeon map joins the hub on its first visit. It used to be built,
+    /// invisible, with the city's first frame (tech audit 2026-12-22, T1).
+    @State private var dungeonMapVisited = false
     /// Height of the HUD (hero medallion + banners). The maps run under it,
     /// so the floating icons start below this line.
     @State private var hudHeight: CGFloat = 0
@@ -63,7 +66,12 @@ struct HubView: View {
     @ViewBuilder
     private var questSheet: some View {
         if let quest = activeTutorialQuest {
-            QuestSheet(npcMessage: questNpcMessage(for: quest.questId) ?? quest.npcMessage ?? "") {
+            // A finished quest waits for its CLAIM: the keeper's "win 3 more"
+            // over a 3/3 bar read wrong (audit 2026-12-22).
+            let line = quest.isCompleted
+                ? "Well done. Your reward is waiting: claim it below."
+                : (questNpcMessage(for: quest.questId) ?? quest.npcMessage ?? "")
+            QuestSheet(npcMessage: line) {
                 tutorialQuestBanner
             }
         }
@@ -258,7 +266,7 @@ struct HubView: View {
                 DarkFantasyTheme.bgPrimary
 
                 // Hub city map — parallax shifts up when going to dungeons
-                CityMapView()
+                CityMapView(labelTopInset: heroHeight / 2)
                     // Pause the map's animated layers while a pushed screen
                     // or the dungeon map covers it (see HubEffectsActiveKey).
                     .environment(\.hubEffectsActive, appState.mainPath.isEmpty && !showDungeonMap)
@@ -270,21 +278,27 @@ struct HubView: View {
                     .opacity(cityMapOpacity)
 
                 // Dungeon map — parallax shifts up from below when appearing
-                DungeonMapView(
-                    onBack: {
-                        triggerMapTransition(toDungeon: false)
-                    },
-                    onNavigate: { route in
-                        appState.mainPath.append(route)
-                    }
-                )
-                .overlay(alignment: .top) { sceneTopFade }
-                // Like the city map: from halfway down the hero header. In the
-                // default layout the dungeons sit at 30–70% of the map's height,
-                // well below the HUD.
-                .padding(.top, heroHeight / 2)
-                .offset(y: dungeonMapOffset)
-                .opacity(dungeonMapOpacity)
+                if dungeonMapVisited {
+                    DungeonMapView(
+                        onBack: {
+                            triggerMapTransition(toDungeon: false)
+                        },
+                        onNavigate: { route in
+                            appState.mainPath.append(route)
+                        }
+                    )
+                    .overlay(alignment: .top) { sceneTopFade }
+                    // Below the whole hero header, with room to spare (2026-12-21,
+                    // Art: the first dungeon's sign was under the header, and the
+                    // map should read as the road out of the castle).
+                    .padding(.top, heroHeight + LayoutConstants.spaceLG)
+                    // Ends above the CASTLE button: the bottom row's signs (Infernal
+                    // Throne, "Clear Shadow Realm") sat under it, and the map
+                    // doesn't scroll up (audit 2026-12-22).
+                    .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM + 52)
+                    .offset(y: dungeonMapOffset)
+                    .opacity(dungeonMapOpacity)
+                }
             }
             .clipped()
             .overlay(alignment: .topTrailing) {
@@ -357,7 +371,7 @@ struct HubView: View {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 18, height: 18)
-                        Text(showDungeonMap ? "CASTLE" : "ADVENTURES")
+                        Text(showDungeonMap ? "Castle" : "Adventures")
                             .font(DarkFantasyTheme.section)
                     }
                     // Fixed width so button doesn't resize between CASTLE / ADVENTURES
@@ -442,6 +456,7 @@ struct HubView: View {
         // the tile badge and routes manual taps through the modal queue.
         .task { await fetchUnreadMailCount() }
         .onAppear {
+            PerfTrace.shared.arriveAtHub()
             // Honor cross-screen requests to land on the dungeon map with the
             // full hub HUD (e.g. tapping the dungeon daily quest card). The
             // standalone .dungeonMap route renders without the hero widget /
@@ -476,6 +491,8 @@ struct HubView: View {
             try? await Task.sleep(for: .milliseconds(450))
             // The player may have switched hero during the delay.
             guard scheduledFor != nil, appState.currentCharacter?.id == scheduledFor else { return }
+            // The first ADVENTURES tap finds its map unpacked.
+            HubArt.prewarm([HubArt.dungeonTerrain], priority: .utility)
             // Reload quests if cache was invalidated (e.g., after PvP/dungeon)
             if appState.cachedTypedQuests == nil {
                 Task { await loadQuests() }
@@ -604,6 +621,13 @@ struct HubView: View {
         let (readySlots, idleSlots) = Self.mineSlotCounts(from: mineCache)
         let hasUnclaimedRewards = appState.cachedTypedQuests?.contains(where: \.canClaim) ?? false
 
+        // One guide at a time: while the Gate of Trials is open it leads (the
+        // Hub's skull quest marker too). The Dungeon Guide popped up over the
+        // armor trial (QA 2026-12-21, B64).
+        if TutorialManager.shared.shouldShowFTUE {
+            hubHint = nil
+            return
+        }
         hubHint = ContextualHintProvider.hubHint(
             character: char,
             totalPvpFights: totalPvpFights,
@@ -642,6 +666,7 @@ struct HubView: View {
 
     private func triggerMapTransition(toDungeon: Bool) {
         guard mapTransitionPhase == .idle else { return }
+        if toDungeon { dungeonMapVisited = true }
 
         // Phase 1: fade out current + parallax shift
         withAnimation(.easeIn(duration: 0.3)) {

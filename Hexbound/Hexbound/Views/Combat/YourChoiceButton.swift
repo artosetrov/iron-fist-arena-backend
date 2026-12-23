@@ -27,7 +27,7 @@ struct YourChoiceButton: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text("YOUR CHOICE")
+            Text("Your Choice")
                 .font(DarkFantasyTheme.badge)
                 .tracking(3)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -39,11 +39,11 @@ struct YourChoiceButton: View {
                 Text("·")
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
 
-                Text("DEF \(defendZone.rawValue.uppercased())")
+                Text("DEF \(defendZone.rawValue)")
                     .foregroundStyle(DarkFantasyTheme.info)
             }
             .font(DarkFantasyTheme.buttonLabelCompact)
-            .tracking(1.5)
+            .tracking(0.5)
         }
         .frame(maxWidth: .infinity)
         .frame(height: LayoutConstants.buttonHeightLG)

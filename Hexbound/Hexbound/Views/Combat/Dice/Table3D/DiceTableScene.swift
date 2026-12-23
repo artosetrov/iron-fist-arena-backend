@@ -41,7 +41,13 @@ final class DiceTableOverlay {
 }
 
 enum DiceTableLabel: Hashable {
-    case theirGuard, yourStrike, enemyStrike, yourGuard, chipMine, chipTheirs, bossNext
+    /// Under your two dice: the ATTACK and GUARD labels.
+    case yourStrike, yourGuard
+    /// The middle of each lane: its verdict.
+    case chipMine, chipTheirs
+    /// Where the opponent's dice meet the table, nearest you: the lane arrows end there.
+    case theirFront
+    case bossNext
 }
 
 @MainActor
@@ -141,6 +147,26 @@ final class DiceTableScene {
         let size: Float
     }
 
+    /// Wood chips and teeth knocked off by a blow (DiceBoardScars): in the air
+    /// they tumble and bounce; at rest they stay with the stains.
+    private var debris: [Debris] = []
+    private var restingDebris: [ModelEntity] = []
+    private static let maxDebris = 70
+    /// Burns, frost and acid where element blows landed.
+    private var scars: [ModelEntity] = []
+    private static let maxScars = 14
+
+    private struct Debris {
+        let entity: ModelEntity
+        var velocity: SIMD3<Float>
+        let spinAxis: SIMD3<Float>
+        var spin: Float
+        /// Half its thickness when lying flat, so it rests on the board, not in it.
+        let rest: Float
+        var bounces: Int
+        let tooth: Bool
+    }
+
     private struct PendingRound {
         let roll: DiceRollView
     }
@@ -198,6 +224,8 @@ final class DiceTableScene {
     private func build() {
         camera.camera.fieldOfViewInDegrees = 34
         root.addChild(camera)
+        DiceBloodSplat.prewarm()   // paint the stains now, not on the first blow
+        DiceBoardScars.prewarm()
 
         let key = DirectionalLight()
         key.light.color = UIColor(red: 1, green: 0.88, blue: 0.72, alpha: 1)
@@ -724,8 +752,10 @@ final class DiceTableScene {
         let onMat = abs(x) < half.x && abs(z) < half.y
         let entity = ModelEntity(mesh: DiceBloodSplat.stainMesh, materials: [art.material])
         entity.position = [x, (onMat ? 0.002 : -0.046) + Float(stains.count) * 0.00002, z]
-        entity.orientation = simd_quatf(angle: angle, axis: [0, 1, 0])
-        let stretch: Float = big ? 1 : 0.75
+        // Along the throw, give or take a little, so no two stains of one shape match.
+        entity.orientation = simd_quatf(angle: angle + Float.random(in: -0.35...0.35), axis: [0, 1, 0])
+        let stretch: Float = big ? Float.random(in: 0.85...1.1) : Float.random(in: 0.6...0.9)
+        let size = size * (big ? Float.random(in: 0.85...1.2) : 1)
         entity.scale = [size * 0.3, 1, size * 0.3 * stretch]
         root.addChild(entity)
         stains.append(entity)
@@ -760,6 +790,137 @@ final class DiceTableScene {
         drops.removeAll()
         stains.forEach { $0.removeFromParent() }
         stains.removeAll()
+        debris.forEach { $0.entity.removeFromParent() }
+        debris.removeAll()
+        restingDebris.forEach { $0.removeFromParent() }
+        restingDebris.removeAll()
+        scars.forEach { $0.removeFromParent() }
+        scars.removeAll()
+    }
+
+    // MARK: - What else a blow leaves (Art, 2026-12-21)
+
+    /// The board's surface at a point: the felt, or the table past the mat.
+    private func surfaceY(x: Float, z: Float) -> Float {
+        let half = Self.tableHalf
+        return abs(x) < half.x && abs(z) < half.y ? 0 : -0.048
+    }
+
+    /// A blow that went through lands at `target`: wood chips fly off the board
+    /// (charred ones after fire or lightning), a crit that draws blood knocks
+    /// out teeth, and an element blow scars the board under the portrait.
+    /// Returns how many teeth flew, so the caller can time their clatter.
+    @discardableResult
+    func boardHit(at target: CGPoint, element: DiceStrikeElement, crit: Bool) -> Int {
+        guard let from = worldAt(window: target, height: 0.9) else { return 0 }
+        var dir = SIMD3<Float>(-from.x, 0, -from.z)
+        dir = simd_length(dir) > 0.001 ? simd_normalize(dir) : [0, 0, from.z > 0 ? -1 : 1]
+        let base = atan2(dir.z, dir.x)
+        let charred = element == .fire || element == .bolt
+        let chips = crit ? Int.random(in: 9...13) : Int.random(in: 5...8)
+        for _ in 0..<chips {
+            let length = Float.random(in: 0.1...0.26)
+            let material = charred && Bool.random() ? DiceBoardScars.charMaterial
+                : DiceBoardScars.woodMaterials.randomElement() ?? DiceBoardScars.charMaterial
+            let chip = ModelEntity(mesh: DiceBoardScars.chipMesh, materials: [material])
+            chip.scale = [length, length, length * Float.random(in: 0.7...1.3)]
+            launch(chip, from: from, base: base, crit: crit, rest: length * 0.08, tooth: false)
+        }
+        let teeth = crit && element == .blood ? Int.random(in: 2...4) : 0
+        for _ in 0..<teeth {
+            let size = Float.random(in: 0.075...0.1)
+            let tooth = ModelEntity(mesh: DiceBoardScars.toothMesh,
+                                    materials: [DiceBoardScars.toothMaterials.randomElement() ?? DiceBoardScars.charMaterial])
+            tooth.scale = SIMD3(repeating: size)
+            launch(tooth, from: from, base: base, crit: true, rest: size * 0.425, tooth: true)
+        }
+        if let kind = DiceBoardScars.Kind(element: element) {
+            let land = from + dir * (crit ? 0.8 : 0.55)
+            scar(kind, x: land.x, z: land.z, size: crit ? 1.9 : 1.35)
+        }
+        return teeth
+    }
+
+    private func launch(_ piece: ModelEntity, from: SIMD3<Float>, base: Float, crit: Bool, rest: Float, tooth: Bool) {
+        let a = base + Float.random(in: -0.7...0.7) * (crit ? 1.5 : 1.1)
+        let speed = Float.random(in: 1.6...(crit ? 5.2 : 3.8))
+        piece.position = from + SIMD3<Float>.random(in: -0.1...0.1)
+        piece.orientation = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: simd_normalize(SIMD3<Float>.random(in: -1...1) + [0, 0.01, 0]))
+        root.addChild(piece)
+        debris.append(Debris(entity: piece, velocity: [cos(a) * speed, Float.random(in: 1.2...4.2), sin(a) * speed],
+                             spinAxis: simd_normalize(SIMD3<Float>.random(in: -1...1) + [0.01, 0, 0]),
+                             spin: Float.random(in: 9...22) * (Bool.random() ? 1 : -1), rest: rest, bounces: 0, tooth: tooth))
+    }
+
+    private func updateDebris(_ dt: Float) {
+        guard !debris.isEmpty else { return }
+        for i in debris.indices.reversed() {
+            debris[i].velocity.y -= 16 * dt
+            let e = debris[i].entity
+            e.position += debris[i].velocity * dt
+            e.orientation = simd_quatf(angle: debris[i].spin * dt, axis: debris[i].spinAxis) * e.orientation
+            let floor = surfaceY(x: e.position.x, z: e.position.z) + debris[i].rest
+            guard e.position.y <= floor, debris[i].velocity.y < 0 else { continue }
+            e.position.y = floor
+            if debris[i].bounces < 2, -debris[i].velocity.y > 1.4 {
+                // A hop off the board, slower each time; teeth bounce higher than wood.
+                debris[i].velocity.y *= debris[i].tooth ? -0.45 : -0.3
+                debris[i].velocity.x *= 0.55
+                debris[i].velocity.z *= 0.55
+                debris[i].spin *= 0.5
+                debris[i].bounces += 1
+                continue
+            }
+            // It settles: lie flat, keep the way it was turned on the board.
+            let yaw = Float.random(in: 0...(2 * .pi))
+            let flat = simd_quatf(angle: yaw, axis: [0, 1, 0])
+            let from = e.orientation
+            tweens.append(Tween(start: clock, duration: 0.09, ease: Ease.out, step: { k in
+                e.orientation = simd_slerp(from, flat, k)
+            }, done: nil))
+            restingDebris.append(e)
+            debris.remove(at: i)
+            if restingDebris.count > Self.maxDebris {
+                restingDebris.removeFirst().removeFromParent()
+            }
+        }
+    }
+
+    /// One scar on the board, growing in; a burn also glows at its rim and cools.
+    private func scar(_ kind: DiceBoardScars.Kind, x: Float, z: Float, size: Float) {
+        guard let art = DiceBoardScars.materials(kind).randomElement() else { return }
+        let y = surfaceY(x: x, z: z) + 0.0012 + Float(scars.count) * 0.00002   // under the blood (0.002)
+        let entity = ModelEntity(mesh: DiceBoardScars.plane, materials: [art])
+        entity.position = [x, y, z]
+        entity.orientation = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [0, 1, 0])
+        let size = size * Float.random(in: 0.88...1.12)
+        entity.scale = [size * 0.4, 1, size * 0.4]
+        root.addChild(entity)
+        scars.append(entity)
+        tweens.append(Tween(start: clock, duration: kind == .frost ? 0.32 : 0.2, ease: Ease.out, step: { k in
+            let s = size * (0.4 + 0.6 * k)
+            entity.scale = [s, 1, s]
+        }, done: nil))
+        if scars.count > Self.maxScars {
+            scars.removeFirst().removeFromParent()
+        }
+        let steps = DiceBoardScars.emberSteps
+        guard kind == .scorch || kind == .bolt, let hot = steps.first else { return }
+        let rim = ModelEntity(mesh: DiceBoardScars.plane, materials: [hot])
+        rim.position = [x, y + 0.0004, z]
+        rim.scale = [size * 0.75, 1, size * 0.75]
+        root.addChild(rim)
+        var shown = 0
+        tweens.append(Tween(start: clock, duration: 1.4, ease: Ease.linear, step: { k in
+            // Cools in steps: swap to the next dimmer ring only when it changes.
+            let step = min(steps.count - 1, Int(k * k * Float(steps.count)))
+            if step != shown {
+                shown = step
+                rim.model?.materials = [steps[step]]
+            }
+            let s = size * (0.75 + 0.2 * k)
+            rim.scale = [s, 1, s]
+        }, done: { rim.removeFromParent() }))
     }
 
     /// Slot names and plaques go while the dice are in the air.
@@ -887,6 +1048,7 @@ final class DiceTableScene {
         playbacks.removeAll { $0.isFinished }
         runTweens()
         updateBlood(Float(dt))
+        updateDebris(Float(dt))
         if camShake > 0 {
             camShake = max(0, camShake - Float(dt))
             placeCamera()
@@ -1021,12 +1183,11 @@ final class DiceTableScene {
         let h = Self.half
         var labels: [DiceTableLabel: CGPoint] = [:]
         func put(_ key: DiceTableLabel, _ w: SIMD3<Float>) { if let s = view.project(w) { labels[key] = s } }
-        put(.theirGuard, [od.x, DiceCube.edge + 0.05, od.z - h - 0.16])
-        put(.enemyStrike, [oa.x, DiceCube.edge + 0.05, oa.z - h - 0.16])
         put(.yourStrike, [pa.x, 0, pa.z + h + 0.2])
         put(.yourGuard, [pd.x, 0, pd.z + h + 0.2])
         put(.chipMine, [pa.x, 0.02, 0])
         put(.chipTheirs, [oa.x, 0.02, 0])
+        put(.theirFront, [od.x, 0, od.z + h])
         put(.bossNext, [oa.x + 0.55, DiceCube.edge + 0.05, oa.z - h - 0.62])
         if let a = view.project([pa.x - h, DiceCube.edge, pa.z]), let b = view.project([pa.x + h, DiceCube.edge, pa.z]) {
             overlay.dieSize = abs(b.x - a.x)
@@ -1193,9 +1354,12 @@ private final class DieEntity {
 
     init(kind: DiceKind) {
         self.kind = kind
-        body = ModelEntity(mesh: .generateBox(size: DiceCube.edge, cornerRadius: 0.06), materials: [])
+        // The face art runs to the edge of the flat face (Art, 2026-12-21: the
+        // picture sat in a wide margin and read small). A tighter bevel (0.03)
+        // leaves a flat face of 92.5% of the edge; the plate takes 92%.
+        body = ModelEntity(mesh: .generateBox(size: DiceCube.edge, cornerRadius: 0.03), materials: [])
         entity.addChild(body)
-        let plateMesh = MeshResource.generatePlane(width: DiceCube.edge * 0.8, height: DiceCube.edge * 0.8)
+        let plateMesh = MeshResource.generatePlane(width: DiceCube.edge * 0.92, height: DiceCube.edge * 0.92)
         for geo in 0..<6 {
             let plate = ModelEntity(mesh: plateMesh, materials: [])
             plate.orientation = DiceCube.decalRotation(geo: geo)

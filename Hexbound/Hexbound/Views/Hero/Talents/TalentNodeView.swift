@@ -2,398 +2,297 @@
 //  TalentNodeView.swift
 //  Hexbound
 //
-//  Single passive-tree node. Square tile — same visual DNA as item cards.
-//  State drives left gold bar, border, and pulse/dash. Uses DarkFantasyTheme tokens only.
+//  One node of the forged talent tree (2026-12-18): a painted frame by kind
+//  (stat ring, talent ring, keystone octagon, horned ultimate relic; lesser
+//  runes are bare stones), the node's emblem in a socket that turns molten when
+//  learned and pale gold while staged, rank pips on the rim, the value or name
+//  under it, and a numbered badge when it is a step on the path to the open card.
 //
 
 import SwiftUI
 
+/// Everything a node needs to draw itself — computed by `TalentTreeCanvas`.
+struct TalentNodeLook: Equatable {
+    enum Pip: Equatable { case on, staged, off }
+
+    var kind: TalentNodeKind
+    var label: String
+    var iconAsset: String?
+    /// Learned or staged.
+    var lit = false
+    /// Staged above its committed rank, not applied yet.
+    var staged = false
+    /// The next rank can be staged right now.
+    var canLearn = false
+    /// Reachable and not maxed, but short of points.
+    var short = false
+    /// Not reachable and not learned.
+    var locked = true
+    var selected = false
+    /// 1-based step on the path to the selected node.
+    var pathStep: Int?
+    var flashing = false
+    var pips: [Pip] = []
+    var accessibility = ""
+}
+
 struct TalentNodeView: View {
-    enum NodeState {
-        case unlocked
-        case pending     // staged for confirmation (gold dashed, pulse)
-        case unlockable
-        case locked
-    }
+    let look: TalentNodeLook
+    /// Shared forge flash (1 → 0) after APPLY.
+    let flash: Double
 
-    let node: PassiveNode
-    let state: NodeState
-    /// Talents v2: server-confirmed rank (1…maxRank). 0 when the node has never
-    /// been unlocked. Defaults to 0 so pre-v2 callers keep compiling.
-    let currentRank: Int
-    /// Talents v2: locally-staged target rank (1/2/3) pending commit. 0 when
-    /// nothing is staged for this node.
-    let stagedRank: Int
-    // Keystone gets a bigger footprint and a gold fill (like the prototype).
-    var isKeystone: Bool { node.tier >= 3 || node.bonusType == "keystone" || node.bonusType == "ultimate" }
-
-    // Explicit init — `@State private var pulse` would otherwise make the
-    // auto-synthesized memberwise init `private`, breaking callers like
-    // `TalentTreeCanvas`.
-    init(
-        node: PassiveNode,
-        state: NodeState,
-        currentRank: Int = 0,
-        stagedRank: Int = 0
-    ) {
-        self.node = node
-        self.state = state
-        self.currentRank = currentRank
-        self.stagedRank = stagedRank
-    }
-
-    /// Effective rank including staging — drives the pip strip's "bright" count.
-    private var effectiveRank: Int { max(currentRank, stagedRank) }
-
-    /// `TRUE` for nodes that can be equipped into an active-skill slot
-    /// (today: only ultimates). Drives the epic-purple border treatment so the
-    /// player can tell at a glance which nodes feed slots 01/02/03 and which
-    /// are pure stat passives.
-    private var isActivatable: Bool { node.isActivatable == true }
-
-    /// Accent color applied to stroke + glow. Epic purple for activatable
-    /// ultimates, gold otherwise. Used in place of `DarkFantasyTheme.gold` for
-    /// every accent that distinguishes the node from `borderSubtle`.
-    private var accent: Color {
-        isActivatable ? DarkFantasyTheme.rarityEpic : DarkFantasyTheme.gold
-    }
-    private var accentBright: Color {
-        isActivatable ? DarkFantasyTheme.rarityEpic : DarkFantasyTheme.goldBright
-    }
-    private var accentDim: Color {
-        isActivatable ? DarkFantasyTheme.rarityEpic.opacity(0.55) : DarkFantasyTheme.goldDim
-    }
-    private var accentGlow: Color {
-        isActivatable ? DarkFantasyTheme.rarityEpicGlow : DarkFantasyTheme.goldGlow
-    }
-
-    // Square tile footprint — uniform 56×56. Sized down from 64 so 7 tier rows
-    // (foundation + 3 archetype tiers + keystone + ultimate) fit the 460pt
-    // canvas frame without vertical scrolling. Emphasis on keystones/ultimates
-    // is carried by stroke + glow, not size.
-    var size: CGFloat { 56 }
-
-    // MARK: - Pulse for pending / unlockable
-
-    @State private var pulse: Bool = false
-
-    private var cornerRadius: CGFloat { LayoutConstants.radiusMD } // 8
-
-    private var strokeColor: Color {
-        // Activatable (ultimate) nodes lean purple so they read as
-        // "equippable" rather than "stat passive" — even when locked.
-        switch state {
-        case .unlocked:   accent
-        case .pending:    accentBright
-        case .unlockable: accentDim
-        case .locked:     isActivatable ? accentDim.opacity(0.6) : DarkFantasyTheme.borderSubtle
-        }
-    }
-
-    private var strokeWidth: CGFloat {
-        // Activatable nodes get a slightly thicker stroke at all states so the
-        // purple frame reads strongly against gold neighbors.
-        let extra: CGFloat = isActivatable ? 0.5 : 0
-        switch state {
-        case .unlocked:   return 1.5 + extra
-        case .pending:    return 2 + extra
-        case .unlockable: return 1.5 + extra
-        case .locked:     return 1.5 + extra
-        }
-    }
-
-    private var fillStyle: AnyShapeStyle {
-        if isKeystone && state == .unlocked {
-            return AnyShapeStyle(
-                LinearGradient(
-                    colors: [accentBright, accent],
-                    startPoint: .top, endPoint: .bottom
-                )
-            )
-        }
-        switch state {
-        case .unlocked:
-            return AnyShapeStyle(
-                LinearGradient(
-                    colors: [
-                        accent.opacity(0.18),
-                        accent.opacity(0.05)
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-            )
-        case .pending:
-            return AnyShapeStyle(accent.opacity(0.14))
-        case .unlockable, .locked:
-            // Tinted bg only when locked + activatable — telegraphs "this is
-            // an active skill, even though you can't equip it yet".
-            if state == .locked && isActivatable {
-                return AnyShapeStyle(accent.opacity(0.06))
-            }
-            return AnyShapeStyle(DarkFantasyTheme.bgPrimary)
-        }
-    }
-
-    private var iconColor: Color {
-        if isKeystone && state == .unlocked { return DarkFantasyTheme.textOnGold }
-        switch state {
-        case .unlocked:   return accentBright
-        case .pending:    return accentBright
-        case .unlockable: return DarkFantasyTheme.textSecondary
-        case .locked:     return isActivatable ? accent.opacity(0.55) : DarkFantasyTheme.textDisabled
-        }
-    }
-
-    private var dashPattern: [CGFloat]? {
-        state == .pending ? [4, 3] : nil
-    }
-
-    private var glowColor: Color {
-        switch state {
-        case .unlocked:   return accentGlow
-        case .pending:    return accent.opacity(0.40)
-        case .unlockable: return accent.opacity(pulse ? 0.40 : 0.20)
-        // Locked activatable nodes still get a faint constant halo so the
-        // player can see "this is an active skill" before it's unlocked.
-        case .locked:     return isActivatable ? accent.opacity(0.18) : .clear
-        }
-    }
-
-    private var glowRadius: CGFloat {
-        switch state {
-        case .unlocked:   return 12
-        case .pending:    return 8
-        case .unlockable: return pulse ? 20 : 12
-        case .locked:     return isActivatable ? 6 : 0
-        }
-    }
-
-    // Left 3px accent bar — only for unlocked state (matches item-card DNA).
-    // Tints epic-purple on activatable ultimates, gold on regular passives.
-    @ViewBuilder
-    private var leftBar: some View {
-        if state == .unlocked && !isKeystone {
-            UnevenRoundedRectangle(
-                topLeadingRadius: cornerRadius,
-                bottomLeadingRadius: cornerRadius,
-                bottomTrailingRadius: 0,
-                topTrailingRadius: 0
-            )
-            .fill(accent)
-            .frame(width: 3)
-            .frame(maxHeight: .infinity)
-        }
-    }
+    private var box: CGSize { look.kind.box }
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .fill(fillStyle)
-                .overlay(
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .strokeBorder(
-                            strokeColor,
-                            style: StrokeStyle(lineWidth: strokeWidth, dash: dashPattern ?? [])
-                        )
-                )
-                .overlay(alignment: .leading) { leftBar }
-
-            // Icon — rune nodes (dice combat) show their rune stone instead
-            // of a symbol; locked ones desaturated.
-            if let rune = node.rune, UIImage(named: rune.asset) != nil {
-                Image(rune.asset)
+            halo
+            if look.kind != .rune { socket }
+            icon
+            if let frame = look.kind.frameAsset, UIImage(named: frame) != nil {
+                Image(frame)
                     .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: size * 0.62, height: size * 0.66)
-                    .saturation(state == .locked ? 0 : 1)
-                    .opacity(state == .locked ? 0.55 : 1)
-            } else if UIImage(named: talentAsset) != nil {
-                // Per-node emblem art (2026-10-14) — same treatment as runes.
-                Image(talentAsset)
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: size * 0.78, height: size * 0.78)
-                    .saturation(state == .locked ? 0 : 1)
-                    .opacity(state == .locked ? 0.55 : 1)
-            } else {
-                GameGlyph(symbolName)
-                    .resizable()
-                    .scaledToFit()
-                    .fontWeight(.semibold)
-                    .foregroundStyle(iconColor)
-                    .frame(width: size * 0.42, height: size * 0.42)
+                    .frame(width: box.width, height: box.height)
+                    .saturation(look.locked ? 0.35 : (look.short ? 0.6 : 1))
+                    .brightness(look.locked ? -0.32 : (look.short ? -0.14 : 0))
             }
-
-            // Rank pill (top-right) — cost chip on locked/unlockable, current
-            // rank indicator on unlocked single-rank nodes. Ranked nodes (v2)
-            // use the pip strip below instead of a numeric rank pill.
-            if shouldShowRankPill {
-                rankPill
-                    .offset(x: size * 0.42, y: -size * 0.42)
-            }
-
-            // Talents v2: rank pip strip for ranked nodes (maxRank > 1).
-            // Sits just above the tile and shows 1 pip per rank step, filled
-            // for committed ranks, dashed for pending-staged ranks.
-            if showRankPipStrip {
-                rankPipStrip
-                    .offset(y: -(size * 0.5) - 7)
-            }
+            if !look.pips.isEmpty { pips }
         }
-        .frame(width: size, height: size)
+        .frame(width: box.width, height: box.height)
+        .overlay(alignment: .topTrailing) { stepBadge }
+        .overlay(alignment: .top) { label }
         .compositingGroup()
-        .shadow(color: glowColor, radius: glowRadius, x: 0, y: 0)
-        .onAppear {
-            // Pulse animation only for `.pending` and `.unlockable` — gives an
-            // affordance cue without being noisy on unlocked/locked tiles.
-            guard state == .pending || state == .unlockable else { return }
-            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-        }
-        .onDisappear { pulse = false }
-        .accessibilityLabel(node.rune.map { "\(node.name), \($0.name) rune" } ?? node.name)
-        .accessibilityHint(node.description)
     }
 
-    // MARK: - Rank pill
+    // MARK: - Halo
+    //
+    // Glows are radial-gradient discs, not shadows: 26 nodes with blurred
+    // shadows would each need an offscreen pass.
 
-    /// Ranked nodes (maxRank > 1) use the pip strip below the tile for rank
-    /// progress. The numeric pill would be redundant — and in the "pending
-    /// first unlock to rank 1" case it would collide visually with the pip.
-    private var isRanked: Bool { node.maxRankResolved > 1 }
-
-    private var shouldShowRankPill: Bool {
-        // Never show the pill when the pip strip is already communicating rank.
-        if isRanked { return false }
-        switch state {
-        case .unlocked: return !isKeystone // keystone doesn't show rank badge in prototype
-        case .unlockable, .pending: return !node.isStartNode
-        case .locked: return false
-        }
+    private struct HaloStyle {
+        var glow: Color?
+        var glowAlpha: Double = 0
+        var ring: Color?
+        var ringWidth: CGFloat = 2
+        var breathes = false
     }
 
-    private var rankPill: some View {
-        let text: String = {
-            switch state {
-            case .unlocked:
-                // Single-rank unlocked nodes still show a "1" checkmark-style chip.
-                return currentRank > 0 ? "\(currentRank)" : "1"
-            case .unlockable, .pending:
-                // Cost to get from 0 → rank 1 for ranked nodes, full cost for flat.
-                return "\(node.rankCostSchedule.first ?? node.cost)"
-            case .locked:
-                return ""
+    private var haloStyle: HaloStyle {
+        if look.selected {
+            return HaloStyle(glow: DarkFantasyTheme.talentStaged, glowAlpha: 0.55, ring: DarkFantasyTheme.talentStaged, ringWidth: 3)
+        }
+        if look.pathStep != nil {
+            return HaloStyle(glow: DarkFantasyTheme.talentPath, glowAlpha: 0.4, ring: DarkFantasyTheme.talentPath.opacity(0.9), breathes: true)
+        }
+        if look.staged {
+            return HaloStyle(glow: DarkFantasyTheme.talentStaged, glowAlpha: 0.55, ring: DarkFantasyTheme.talentStaged.opacity(0.85), breathes: true)
+        }
+        if look.canLearn {
+            return HaloStyle(glow: DarkFantasyTheme.talentVeinGlow, glowAlpha: look.lit ? 0.55 : 0.45, ring: DarkFantasyTheme.talentVein.opacity(0.55), breathes: true)
+        }
+        if look.lit {
+            return HaloStyle(glow: DarkFantasyTheme.talentVeinGlow, glowAlpha: 0.42)
+        }
+        return HaloStyle()
+    }
+
+    private var halo: some View {
+        let style = haloStyle
+        let inner = box.width * 0.44
+        let outer = box.width * 0.5 + 18
+        return ZStack {
+            if let glow = style.glow {
+                Circle()
+                    .fill(RadialGradient(
+                        colors: [glow.opacity(style.glowAlpha), glow.opacity(0)],
+                        center: .center, startRadius: inner, endRadius: outer
+                    ))
             }
-        }()
-        return Text(text)
-            .font(DarkFantasyTheme.badge)
-            .fontWeight(.bold)
-            .foregroundStyle(DarkFantasyTheme.textOnGold)
-            .frame(minWidth: 16, minHeight: 16)
-            .padding(.horizontal, 4)
-            .background(
-                Capsule().fill(DarkFantasyTheme.gold)
+            if let ring = style.ring {
+                Circle()
+                    .strokeBorder(ring, lineWidth: style.ringWidth)
+                    .frame(width: box.width + 10, height: box.width + 10)
+            }
+            if look.selected {
+                Circle()
+                    .strokeBorder(DarkFantasyTheme.bgPrimary.opacity(0.8), lineWidth: 3)
+                    .frame(width: box.width + 16, height: box.width + 16)
+            }
+            if look.flashing && flash > 0 {
+                Circle()
+                    .fill(RadialGradient(
+                        colors: [DarkFantasyTheme.talentVeinCore.opacity(0.9 * flash), DarkFantasyTheme.talentVeinGlow.opacity(0.7 * flash), DarkFantasyTheme.talentVeinGlow.opacity(0)],
+                        center: .center, startRadius: 0, endRadius: outer + 22 * flash
+                    ))
+            }
+        }
+        .frame(width: outer * 2 + 44, height: outer * 2 + 44)
+        .modifier(TalentBreathe(active: style.breathes))
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - Socket
+
+    private var socketRect: CGRect {
+        let s = look.kind.socket
+        let d = box.width * s.diameter
+        return CGRect(x: box.width * s.center.x - d / 2, y: box.height * s.center.y - d / 2, width: d, height: d)
+    }
+
+    private var socketFill: RadialGradient {
+        if look.staged {
+            return RadialGradient(
+                colors: [DarkFantasyTheme.talentStaged, DarkFantasyTheme.talentStagedDeep, DarkFantasyTheme.talentStagedEdge],
+                center: UnitPoint(x: 0.5, y: 0.45), startRadius: 0, endRadius: socketRect.width * 0.62
             )
-            .overlay(
-                Capsule().stroke(DarkFantasyTheme.bgSecondary, lineWidth: 1.5)
+        }
+        if look.lit {
+            return RadialGradient(
+                colors: [DarkFantasyTheme.talentMoltenLight, DarkFantasyTheme.talentMoltenMid, DarkFantasyTheme.talentMoltenDeep, DarkFantasyTheme.talentMoltenEdge],
+                center: UnitPoint(x: 0.5, y: 0.46), startRadius: 0, endRadius: socketRect.width * 0.6
             )
-    }
-
-    // MARK: - Rank pip strip (Talents v2)
-
-    /// Show the pip strip for any ranked node that has at least surfaced as
-    /// unlockable — keeps the tile readable even when still locked (player can
-    /// see it's a multi-rank node at a glance).
-    private var showRankPipStrip: Bool {
-        guard isRanked else { return false }
-        // Hide pips on fully-locked-and-unreachable nodes to reduce visual
-        // noise in the deep-locked background.
-        return state != .locked
-    }
-
-    private var rankPipStrip: some View {
-        HStack(spacing: 3) {
-            ForEach(0..<node.maxRankResolved, id: \.self) { i in
-                pipView(index: i)
-            }
         }
-    }
-
-    /// One rank pip. Three states:
-    ///   - filled gold: `i < currentRank`               (server-confirmed)
-    ///   - dashed gold: `currentRank ≤ i < stagedRank` (locally staged)
-    ///   - empty slate: otherwise
-    @ViewBuilder
-    private func pipView(index i: Int) -> some View {
-        let isCommitted = i < currentRank
-        let isStaged = i >= currentRank && i < stagedRank
-        let pipSize: CGFloat = 6
-
-        ZStack {
-            Circle()
-                .fill(isCommitted ? DarkFantasyTheme.gold : Color.clear)
-            Circle()
-                .strokeBorder(
-                    isCommitted
-                        ? DarkFantasyTheme.goldBright
-                        : (isStaged
-                            ? DarkFantasyTheme.goldBright
-                            : DarkFantasyTheme.borderSubtle),
-                    style: StrokeStyle(
-                        lineWidth: 1,
-                        dash: isStaged ? [1.5, 1.5] : []
-                    )
-                )
-        }
-        .frame(width: pipSize, height: pipSize)
-        .shadow(
-            color: isCommitted ? DarkFantasyTheme.goldGlow.opacity(0.6) : .clear,
-            radius: 2
+        return RadialGradient(
+            colors: [DarkFantasyTheme.talentSocketTop, DarkFantasyTheme.talentSocketBottom],
+            center: UnitPoint(x: 0.5, y: 0.42), startRadius: 0, endRadius: socketRect.width * 0.6
         )
     }
 
-    // MARK: - Symbols
-
-    /// Bundled emblem for this node: "rogue.found.agility" →
-    /// "talent-rogue-found-agility" (Assets.xcassets/Talents).
-    private var talentAsset: String {
-        "talent-" + node.nodeKey
-            .replacingOccurrences(of: ".", with: "-")
-            .replacingOccurrences(of: "_", with: "-")
+    @ViewBuilder
+    private var socket: some View {
+        let r = socketRect
+        Group {
+            if look.kind == .keystone {
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG).fill(socketFill)
+            } else {
+                Circle().fill(socketFill)
+            }
+        }
+        .frame(width: r.width, height: r.height)
+        .shadow(color: look.lit && !look.staged ? DarkFantasyTheme.talentVeinGlow.opacity(0.45) : .clear, radius: 7)
+        .position(x: r.midX, y: r.midY)
+        .frame(width: box.width, height: box.height)
     }
 
-    private var symbolName: String {
-        // Ultimate/keystone hero symbols come from tier
-        if isKeystone { return node.tier >= 5 ? "crown.fill" : "shield.fill" }
+    // MARK: - Icon
 
-        // Map by mechanical bonusType first
-        switch node.bonusType {
-        case "flat_hp", "percent_hp":                       return "heart.fill"
-        case "flat_armor", "percent_armor":                 return "shield.fill"
-        case "flat_magic_resist", "percent_magic_resist":   return "sparkles"
-        case "flat_damage", "percent_damage":               return "bolt.fill"
-        case "flat_crit_chance":                            return "scope"
-        case "flat_dodge_chance":                           return "hare.fill"
-        case "lifesteal":                                   return "drop.fill"
-        case "cooldown_reduction":                          return "timer"
-        case "damage_reduction":                            return "shield.lefthalf.filled"
-        case "flat_stat", "percent_stat":
-            switch node.bonusStat {
-            case "str": return "figure.strengthtraining.traditional"
-            case "agi": return "hare.fill"
-            case "vit": return "heart.circle.fill"
-            case "end": return "figure.stand"
-            case "int": return "brain.head.profile"
-            case "wis": return "book.fill"
-            case "luk": return "die.face.5.fill"
-            case "cha": return "person.fill"
-            default:    return "star.fill"
+    @ViewBuilder
+    private var icon: some View {
+        if let asset = look.iconAsset {
+            let r = socketRect
+            let size: CGSize = look.kind == .rune
+                ? CGSize(width: 36, height: 44)
+                : CGSize(width: r.width * 0.9, height: r.height * (look.kind == .talent || look.kind == .stat ? 0.9 : 0.94))
+            Image(asset)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size.width, height: size.height)
+                .grayscale(look.locked ? 1 : (look.short ? 0.7 : 0))
+                .brightness(look.locked ? -0.42 : (look.short ? -0.28 : 0))
+                .contrast(look.locked ? 1.15 : 1)
+                .shadow(color: look.lit ? Color.black.opacity(0.85) : .clear, radius: 1, y: 1)
+                .shadow(color: look.kind == .rune && look.lit ? DarkFantasyTheme.talentVeinGlow.opacity(0.9) : .clear, radius: 6)
+                .position(x: look.kind == .rune ? box.width / 2 : r.midX, y: look.kind == .rune ? box.height / 2 : r.midY)
+                .frame(width: box.width, height: box.height)
+        }
+    }
+
+    // MARK: - Pips
+
+    private var pips: some View {
+        HStack(spacing: 6) {
+            ForEach(Array(look.pips.enumerated()), id: \.offset) { _, pip in
+                pipView(pip)
             }
-        default:
-            return "circle.grid.2x2.fill"
+        }
+        .frame(width: box.width, height: box.height, alignment: .bottom)
+        .offset(y: 6)
+        .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private func pipView(_ pip: TalentNodeLook.Pip) -> some View {
+        let fill: AnyShapeStyle = {
+            switch pip {
+            case .on: return AnyShapeStyle(LinearGradient(colors: [DarkFantasyTheme.talentVeinCore, DarkFantasyTheme.talentPipOn], startPoint: .topLeading, endPoint: .bottomTrailing))
+            case .staged: return AnyShapeStyle(DarkFantasyTheme.talentStaged)
+            case .off: return AnyShapeStyle(DarkFantasyTheme.talentPipOff)
+            }
+        }()
+        Rectangle()
+            .fill(fill)
+            .overlay(Rectangle().strokeBorder(pip == .off ? DarkFantasyTheme.talentPipOffEdge : Color.black, lineWidth: 1))
+            .frame(width: 9, height: 9)
+            .rotationEffect(.degrees(45))
+            .shadow(color: pip == .off ? .clear : DarkFantasyTheme.talentVeinGlow.opacity(pip == .staged ? 0.95 : 0.9), radius: pip == .staged ? 4 : 3)
+            .modifier(TalentBreathe(active: pip == .staged))
+    }
+
+    // MARK: - Label + step badge
+
+    private var labelColor: Color {
+        if look.staged { return DarkFantasyTheme.talentStaged }
+        if look.lit { return DarkFantasyTheme.talentLabelLit }
+        if look.locked { return DarkFantasyTheme.talentLabelLocked }
+        return DarkFantasyTheme.talentLabel
+    }
+
+    private var label: some View {
+        let crown = look.kind == .keystone || look.kind == .ultimate
+        return Text(look.label)
+            .font(DarkFantasyTheme.talentLabelFont)
+            .tracking(crown ? 1 : 0.3)
+            .foregroundStyle(labelColor)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .fixedSize()
+            .shadow(color: .black, radius: 2, y: 1)
+            .shadow(color: .black.opacity(0.9), radius: 6)
+            .offset(y: box.height + (look.kind == .rune ? 1 : (crown ? 4 : 9)))
+            .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private var stepBadge: some View {
+        if let step = look.pathStep {
+            Text("\(step)")
+                .font(DarkFantasyTheme.talentStepNumber)
+                .foregroundStyle(DarkFantasyTheme.textOnGold)
+                .frame(minWidth: 24, minHeight: 24)
+                .background(Circle().fill(DarkFantasyTheme.talentPath))
+                .overlay(Circle().strokeBorder(DarkFantasyTheme.bgPrimary, lineWidth: 2))
+                .shadow(color: DarkFantasyTheme.talentPath.opacity(0.6), radius: 5)
+                .offset(x: 8, y: -8)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
+/// Slow opacity breathing for "you can act here" halos (0.55 ↔ 1). Restarts when
+/// it turns active, stops on disappear, holds still with Reduce Motion.
+struct TalentBreathe: ViewModifier {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var up = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(active && !reduceMotion ? (up ? 1 : 0.55) : 1)
+            .onAppear { restart() }
+            .onChange(of: active) { _, _ in restart() }
+            .onDisappear { stop() }
+    }
+
+    private func stop() {
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { up = false }
+    }
+
+    private func restart() {
+        stop()
+        guard active, !reduceMotion else { return }
+        DispatchQueue.main.async {
+            withAnimation(MotionConstants.pulse) { up = true }
         }
     }
 }

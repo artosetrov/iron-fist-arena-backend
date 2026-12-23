@@ -281,10 +281,15 @@ final class InventoryViewModel {
         let previousItems = items
         let previousGold = appState.currentCharacter?.gold ?? 0
         let sellPrice = item.sellPrice ?? 0
+        // The coins fly out of the item's cell into the wallet — its place is
+        // read here, before the cell goes. No wallet on this screen: the ribbon.
+        let coinsFlew = appState.currencyFlights.gain(.gold, amount: sellPrice, from: FlightAnchors.inventoryCell(item.id))
         items.removeAll { $0.id == item.id }
         appState.currentCharacter?.gold = previousGold + sellPrice
         showItemDetail = false
-        appState.showToast("Sold for \(sellPrice) gold", type: .reward)
+        if !coinsFlew {
+            appState.showToast("Sold for \(sellPrice) gold", type: .reward)
+        }
 
         if let result = await service.sell(inventoryId: item.id) {
             // Server confirmed — sync authoritative gold
@@ -292,6 +297,7 @@ final class InventoryViewModel {
             appState.cachedInventory = items
         } else {
             // Rollback on failure
+            appState.currencyFlights.settle(.gold)
             items = previousItems
             appState.currentCharacter?.gold = previousGold
             appState.cachedInventory = previousItems
@@ -455,11 +461,16 @@ final class InventoryViewModel {
             return updated
         }
         appState.cachedInventory = items
+        var coinsFlew = false
         if repairCost > 0 {
             appState.currentCharacter?.gold = max(0, previousGold - repairCost)
+            // the price leaves the wallet for the item (in the bag or on the hero)
+            coinsFlew = appState.currencyFlights.spend(.gold, amount: min(previousGold, repairCost), to: FlightAnchors.inventoryCell(item.id))
         }
         HapticManager.success()
-        appState.showToast("Repaired!", type: .reward)
+        if !coinsFlew {
+            appState.showToast("Repaired!", type: .reward)
+        }
 
         // Fire API in background
         let itemId = item.id
@@ -468,6 +479,7 @@ final class InventoryViewModel {
             defer { repairingItemId = nil }
             guard let result = await shopService.repair(inventoryId: itemId) else {
                 // Revert on failure
+                appState.currencyFlights.settle(.gold)
                 items = previousItems
                 appState.cachedInventory = previousItems
                 appState.currentCharacter?.gold = previousGold
@@ -504,6 +516,8 @@ final class InventoryViewModel {
         isExpanding = true
         totalSlots += 10
         appState.currentCharacter?.gold = max(0, previousGold - expandCost)
+        // the price leaves the wallet for the button
+        appState.currencyFlights.spend(.gold, amount: min(previousGold, expandCost), to: FlightAnchors.inventoryExpand)
         HapticManager.success()
         appState.showToast("+10 inventory slots! Now: \(totalSlots)", type: .reward)
 
@@ -515,6 +529,7 @@ final class InventoryViewModel {
                 totalSlots = newSlots
             } else {
                 // Revert on failure
+                appState.currencyFlights.settle(.gold)
                 totalSlots = previousSlots
                 appState.currentCharacter?.gold = previousGold
                 appState.showToast("Failed to expand", type: .error)

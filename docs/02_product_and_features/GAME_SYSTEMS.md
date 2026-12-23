@@ -48,6 +48,14 @@ PvP remains the core repeatable gameplay loop.
 - **Rating:** PvP rank, matchmaking spread, revenge bonuses, and leaderboard
   placement are all backend-owned and feed adjacent systems like achievements,
   battle pass, and daily quests.
+- **Bots:** a player's first three fights, and any list with fewer than three
+  real opponents, are filled with bots. Bots are 80 named fighters on the 80
+  hero skins bundled in the app (`lib/game/bot-roster.ts`): the skin sets the
+  class (20 per class) and one of two styles per class (Brawler / Champion,
+  Cutthroat / Assassin, Hexer / Archmage, Bruiser / Bulwark). A style moves the
+  bot's stat budget between stats and scales its armor; it never adds stats.
+  Each list draws fresh fighters, no face twice and different origins where
+  possible. Stats still mirror the player ×0.65 / 0.80 / 0.90 by fight number.
 
 For formulas and combat-specific rules, see:
 
@@ -218,7 +226,8 @@ The retention layer is a set of connected systems, not isolated checklists:
 
 - **Daily Login:** live 7-day cycle with popup + calendar view
 - **Daily Quests:** rotating tracked objectives with bonus overlap and tutorial
-  interaction
+  interaction; a hero is only given quests for buildings already opened
+  (dungeon quest from level 4, mine quest from level 6; ECONOMY_RULES R6.5)
 - **Battle Pass:** seasonal free/premium reward track with weekly challenge
   feeds
 - **Achievements:** claimable long-tail progression goals

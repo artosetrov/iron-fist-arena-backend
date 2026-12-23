@@ -341,8 +341,16 @@ export function strikeCalc(c: StrikeCtx, cfg: DiceConfig = DEFAULT_DICE_CONFIG):
 
 const other = (side: SideId): SideId => (side === 'p' ? 'o' : 'p')
 
+/**
+ * Who strikes first this round. The quicker side (higher AGI; the player on a
+ * tie) opens on odd rounds and the other side on even ones. Before 2026-12-20
+ * the quicker side struck first every round, which paid AGI a fourth time
+ * (damage, dodge, crit, initiative): rogue beat warrior 74% at L40 on the dice
+ * engine. See docs: CLASS_BALANCE_DICE_2026-12-20.
+ */
 export function playerStrikesFirst(s: DiceState): boolean {
-  return s.p.agi > s.o.agi || (s.p.agi === s.o.agi && s.round % 2 === 1)
+  const pQuicker = s.p.agi >= s.o.agi
+  return s.round % 2 === 1 ? pQuicker : !pQuicker
 }
 
 export function isOmen(s: DiceState): boolean {

@@ -1,9 +1,12 @@
 import { DESCENT_DUNGEON_ID } from '@/lib/game/descent/content'
+import { diceFightSides, isDescentState, type DescentState } from '@/lib/game/descent/engine'
+import type { DiceState } from '@/lib/game/dice'
 import { NextRequest, NextResponse } from 'next/server'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
+import { minFightHp } from '@/lib/game/fight-hp'
 import { isKillSwitchOn } from '@/lib/game/feature-flags'
 import { rateLimit } from '@/lib/rate-limit'
 import { createSeededRng, diceHitProfile, initCombatConfig, type CharacterStats } from '@/lib/game/combat'
@@ -16,6 +19,9 @@ import { Prisma } from '@prisma/client'
 import { randomUUID } from 'crypto'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
+import { checkChallengeEntry, checkRevengeEntry, type PvpMatchKind } from '@/lib/game/pvp-match-kind'
+import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
+import { afterResponse } from '@/lib/after-response'
 import { createDiceState, publicView, rollRound } from '@/lib/game/dice'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
@@ -25,8 +31,8 @@ import {
   RUSH_ARTIFACTS, type RushArtifact, type RushState,
 } from '@/lib/game/dungeon-rush'
 
-type OpponentType = 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush'
-const VALID_OPPONENT_TYPES: readonly OpponentType[] = ['pvp', 'bot', 'dungeon_boss', 'dungeon_rush']
+type OpponentType = 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush' | 'descent'
+const VALID_OPPONENT_TYPES: readonly OpponentType[] = ['pvp', 'bot', 'dungeon_boss', 'dungeon_rush', 'descent']
 function isOpponentType(v: unknown): v is OpponentType {
   return typeof v === 'string' && (VALID_OPPONENT_TYPES as readonly string[]).includes(v)
 }
@@ -74,7 +80,11 @@ function dungeonEnemyToCharacterStats(enemy: Enemy): CharacterStats {
  *
  * Gate: `INTERACTIVE_COMBAT_V1` env flag. 404 when off.
  *
- * Body: { character_id, opponent_id }
+ * Body: { character_id, opponent_id, opponent_type?, dungeon_run_id?,
+ *         revenge_id?, challenge_id? }
+ * `revenge_id` / `challenge_id` (player opponents only) open an arena revenge
+ * or accept a guild-hall challenge as a dice duel (lib/game/pvp-match-kind.ts):
+ * the revenge entry is spent and the challenge accepted with this match.
  * Returns: { match_id, attacker{...}, defender{...}, stamina, max_rounds }
  */
 
@@ -124,6 +134,8 @@ export async function POST(req: NextRequest) {
       opponent_id,
       opponent_type: rawOpponentType,
       dungeon_run_id,
+      revenge_id,
+      challenge_id,
     } = body ?? {}
 
     if (typeof character_id !== 'string' || typeof opponent_id !== 'string') {
@@ -142,7 +154,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Cannot fight yourself' }, { status: 400 })
     }
 
-    if ((opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush') && typeof dungeon_run_id !== 'string') {
+    // Arena revenge and guild-hall challenges are duels against a player
+    // (lib/game/pvp-match-kind.ts). The old auto-combat paths (/pvp/resolve
+    // with revenge_id, the challenge accept) stay for older app builds.
+    const revengeId = typeof revenge_id === 'string' && revenge_id.length > 0 ? revenge_id : null
+    const challengeId = typeof challenge_id === 'string' && challenge_id.length > 0 ? challenge_id : null
+    if (revengeId && challengeId) {
+      return NextResponse.json({ error: 'A duel is a revenge or a challenge, not both' }, { status: 400 })
+    }
+    if ((revengeId || challengeId) && opponentType !== 'pvp') {
+      return NextResponse.json({ error: 'Revenge and challenges are fought against a player' }, { status: 400 })
+    }
+    const matchKind: PvpMatchKind = revengeId ? 'revenge' : challengeId ? 'challenge' : 'ranked'
+    const isRevenge = matchKind === 'revenge'
+    const isChallenge = matchKind === 'challenge'
+
+    if ((opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent') && typeof dungeon_run_id !== 'string') {
       return NextResponse.json(
         { error: `dungeon_run_id required for ${opponentType} opponent_type` },
         { status: 400 },
@@ -195,6 +222,31 @@ export async function POST(req: NextRequest) {
     }
     if (opponentType === 'bot' && !isNpcBot(opponent_id)) {
       return NextResponse.json({ error: 'Invalid bot opponent id (expected npc_* prefix)' }, { status: 400 })
+    }
+
+    // The revenge entry / challenge must be the caller's and still open. The
+    // transaction below spends / accepts it again under a conditional update,
+    // so two taps can't open two duels on one entry.
+    if (revengeId) {
+      const entry = await prisma.revengeQueue.findUnique({
+        where: { id: revengeId },
+        select: { victimId: true, attackerId: true, isUsed: true, expiresAt: true },
+      })
+      const check = checkRevengeEntry(entry, attacker.id, opponent_id, new Date())
+      if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
+    }
+    if (challengeId) {
+      const entry = await prisma.challenge.findUnique({
+        where: { id: challengeId },
+        select: { challengerId: true, defenderId: true, status: true, expiresAt: true },
+      })
+      const check = checkChallengeEntry(entry, attacker.id, opponent_id, new Date())
+      if (!check.ok) {
+        if (check.expired) {
+          await prisma.challenge.updateMany({ where: { id: challengeId, status: 'pending' }, data: { status: 'expired' } })
+        }
+        return NextResponse.json({ error: check.error }, { status: check.status })
+      }
     }
 
     // For dungeon_boss, pre-load the run so we can bail early with a clean
@@ -252,29 +304,77 @@ export async function POST(req: NextRequest) {
       ? generateRushEnemy(rushRoom.index, rushRoom.type, rushRoom.seed)
       : null
 
+    // Descent (2026-12-19) — the current fight of the caller's Descent run,
+    // played on the arena's dice board and taken back by
+    // /dungeon-rush/v2/act { action: 'settle_fight', match_id }. Both sides
+    // come from the run (its HP, relics, the mob's traits as runes).
+    const isDescent = opponentType === 'descent'
+    let descentState: DescentState | null = null
+    let descentResume: DiceState | null = null
+    if (isDescent) {
+      const run = await prisma.dungeonRun.findFirst({
+        where: { id: dungeon_run_id as string, characterId: attacker.id, difficulty: 'rush', dungeonId: DESCENT_DUNGEON_ID },
+      })
+      if (!run || !isDescentState(run.state)) {
+        return NextResponse.json({ error: 'No active descent found' }, { status: 404 })
+      }
+      descentState = run.state as unknown as DescentState
+      if (descentState.screen !== 'combat' || !descentState.combat) {
+        return NextResponse.json({ error: 'There is nothing to fight.' }, { status: 409 })
+      }
+      // One fight = one duel. A finished duel must be taken back first; a
+      // duel left mid-way is replaced, and the new one starts from the HP it
+      // had — walking out does not heal anyone.
+      const earlier = await prisma.pvpMatch.findMany({
+        where: { player1Id: attacker.id, dungeonRunId: run.id, opponentType: 'descent', status: 'in_progress' },
+        orderBy: { playedAt: 'desc' },
+      })
+      for (const m of earlier) {
+        const snap = m.opponentSnapshot as unknown as { descent_seq?: number } | null
+        const d = (m.interactiveActives as unknown as { dice?: DiceState } | null)?.dice
+        if (snap?.descent_seq !== descentState.seq || !d) continue
+        if (d.finished) {
+          return NextResponse.json(
+            { error: 'This fight is over. Taking its result back.', code: 'DESCENT_SETTLE', match_id: m.id },
+            { status: 409 },
+          )
+        }
+        if (!descentResume) descentResume = d
+      }
+      if (earlier.length) {
+        await prisma.pvpMatch.updateMany({
+          where: { id: { in: earlier.map((m) => m.id) }, status: 'in_progress' },
+          data: { status: 'abandoned' },
+        })
+      }
+    }
+
     // Pre-check HP + stamina (authoritative re-check happens inside transaction).
     // Dungeon boss fights skip the PvP stamina gate — dungeon entry already
     // consumed its own resource (staminaless per-floor fights preserve parity
     // with the classic /dungeons/run/:id/fight endpoint).
     const preHp = attacker.currentHp
-    const minHp = Math.ceil(attacker.maxHp * 0.3)
+    const minHp = minFightHp(attacker.maxHp)
     // Rush carries its own HP% between rooms — the character HP gate doesn't apply.
     const isRush = opponentType === 'dungeon_rush'
-    if (!isRush && preHp < minHp) {
+    if (!isRush && !isDescent && preHp < minHp) {
       return NextResponse.json(
         { error: 'Not enough health to fight. Use a health potion first!',
           currentHp: preHp, minHealthRequired: minHp, maxHp: attacker.maxHp },
         { status: 400 }
       )
     }
-    const skipStaminaGate = opponentType === 'dungeon_boss' || isRush
+    // A challenge is free for the one who accepts it: the challenger paid on send.
+    const skipStaminaGate = opponentType === 'dungeon_boss' || isRush || isDescent || isChallenge
     const preStamina = await calculateCurrentStamina(
       attacker.currentStamina, attacker.maxStamina,
       attacker.lastStaminaUpdate ?? new Date()
     )
     const freePvpAllowance = freePvpPerDay(attacker.user, STAMINA.FREE_PVP_PER_DAY)
     const preFreeUsed = isNewUtcDay(attacker.freePvpDate) ? 0 : attacker.freePvpToday
-    const preHasFree = preFreeUsed < freePvpAllowance
+    // Revenge costs stamina like any fight and never uses a free one
+    // (the same rule as /pvp/resolve).
+    const preHasFree = !isRevenge && preFreeUsed < freePvpAllowance
     if (!skipStaminaGate && !preHasFree && preStamina.stamina < STAMINA.PVP_COST) {
       return NextResponse.json(
         { error: 'Not enough stamina', currentStamina: preStamina.stamina, required: STAMINA.PVP_COST },
@@ -306,8 +406,25 @@ export async function POST(req: NextRequest) {
       attackerMaxHp = attackerStats.maxHp
       attackerStartHp = effectiveHp(attackerMaxHp, rushState.currentHpPercent)
     }
+    let descentSides: ReturnType<typeof diceFightSides> | null = null
+    if (isDescent && descentState) {
+      descentSides = diceFightSides(descentState, DICE_CFG.DAMAGE_SCALE)
+      attackerMaxHp = descentSides.hero.maxHp
+      attackerStartHp = descentResume ? Math.max(1, descentResume.p.hp) : descentSides.hero.hp
+    }
+    const descentFoe = descentSides?.foe ?? null
+    const descentCombat = descentState?.combat ?? null
     const defenderStats: CharacterStats =
-      opponentType === 'pvp' && defender && loadedDefenderStats
+      descentFoe && descentCombat
+        ? {
+            ...generateBotCombatStats(opponent_id, attackerStats, 0),
+            id: `descent_${descentCombat.key}`,
+            name: descentFoe.name,
+            level: descentCombat.level,
+            maxHp: descentFoe.maxHp,
+            avatar: descentCombat.art,
+          }
+        : opponentType === 'pvp' && defender && loadedDefenderStats
         ? loadedDefenderStats
         : opponentType === 'dungeon_boss' && dungeonBoss
           ? dungeonEnemyToCharacterStats(dungeonBoss)
@@ -322,25 +439,33 @@ export async function POST(req: NextRequest) {
     // and per-strike hit at match start; the whole duel then runs on this
     // state. Active slots / consumables don't exist in dice combat.
     const matchId = randomUUID()
-    const [hitP, hitO] = await Promise.all([
-      diceHitProfile(attackerStats, defenderStats),
-      diceHitProfile(defenderStats, attackerStats),
-    ])
-    const loadoutO = playerLoadoutO
+    const [hitP, hitO] = descentSides
+      ? [
+          { hit: descentSides.hero.hit, lifesteal: descentSides.hero.lifesteal },
+          { hit: descentSides.foe.hit, lifesteal: descentSides.foe.lifesteal },
+        ]
+      : await Promise.all([
+          diceHitProfile(attackerStats, defenderStats),
+          diceHitProfile(defenderStats, attackerStats),
+        ])
+    const loadoutO = descentSides
+      ? { atk: descentSides.foe.atk, grd: descentSides.foe.grd }
+      : playerLoadoutO
       ?? (opponentType === 'bot'
         ? botDiceLoadout(opponent_id, defenderStats.class, defenderStats.level)
         : emptyLoadout())
     const diceState = createDiceState(
       {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,
-        hit: hitP.hit, lifesteal: hitP.lifesteal, agi: attackerStats.agi,
+        hit: hitP.hit, lifesteal: hitP.lifesteal, agi: descentSides ? descentSides.hero.agi : attackerStats.agi,
         atk: loadoutP.atk, grd: loadoutP.grd,
       },
       {
         id: defenderStats.id, name: defenderStats.name, maxHp: defenderStats.maxHp,
-        hit: hitO.hit, lifesteal: hitO.lifesteal, agi: defenderStats.agi,
+        hp: descentFoe ? (descentResume ? Math.max(1, descentResume.o.hp) : descentFoe.hp) : undefined,
+        hit: hitO.hit, lifesteal: hitO.lifesteal, agi: descentFoe ? descentFoe.agi : defenderStats.agi,
         atk: loadoutO.atk, grd: loadoutO.grd,
-        boss: opponentType === 'dungeon_boss' || (isRush && rushRoom?.type === 'miniboss'),
+        boss: opponentType === 'dungeon_boss' || (isRush && rushRoom?.type === 'miniboss') || (descentFoe?.boss ?? false),
       },
       DICE_CFG,
     )
@@ -360,15 +485,15 @@ export async function POST(req: NextRequest) {
       )
       if (!locked) throw new Error('ATTACKER_NOT_FOUND')
 
-      const lockedMinHp = Math.ceil(locked.max_hp * 0.3)
-      if (!isRush && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
+      const lockedMinHp = minFightHp(locked.max_hp)
+      if (!isRush && !isDescent && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
 
       const lockedSt = await calculateCurrentStamina(
         locked.current_stamina, locked.max_stamina,
         locked.last_stamina_update ?? new Date()
       )
       const lockedFreeUsed = isNewUtcDay(locked.free_pvp_date) ? 0 : locked.free_pvp_today
-      const lockedHasFree = lockedFreeUsed < freePvpAllowance
+      const lockedHasFree = !isRevenge && lockedFreeUsed < freePvpAllowance
       // Dungeon boss fights don't consume PvP stamina / free-fight slot.
       const cost = skipStaminaGate ? 0 : lockedHasFree ? 0 : STAMINA.PVP_COST
       if (!skipStaminaGate && !lockedHasFree && lockedSt.stamina < STAMINA.PVP_COST) {
@@ -385,6 +510,24 @@ export async function POST(req: NextRequest) {
         attackerUpdate.freePvpDate = now
       }
       await tx.character.update({ where: { id: attacker.id }, data: attackerUpdate })
+
+      // Revenge: the entry is spent with the stamina, so it can't open a
+      // second duel or be tried again after a walk-out (a forfeit is a loss).
+      if (revengeId) {
+        const spent = await tx.revengeQueue.updateMany({
+          where: { id: revengeId, victimId: attacker.id, attackerId: opponent_id, isUsed: false, expiresAt: { gt: now } },
+          data: { isUsed: true },
+        })
+        if (spent.count !== 1) throw new Error('REVENGE_UNAVAILABLE')
+      }
+      // Challenge: accepted here, closed by /match/complete.
+      if (challengeId) {
+        const taken = await tx.challenge.updateMany({
+          where: { id: challengeId, defenderId: attacker.id, challengerId: opponent_id, status: 'pending', expiresAt: { gt: now } },
+          data: { status: 'accepted', respondedAt: now },
+        })
+        if (taken.count !== 1) throw new Error('CHALLENGE_UNAVAILABLE')
+      }
 
       // Non-PvP opponents don't exist as DB rows — stash their combat stats on
       // the match so /strike + /complete can reload them without touching
@@ -405,15 +548,19 @@ export async function POST(req: NextRequest) {
               ...(isRush && rushRoom
                 ? { rush_room: { index: rushRoom.index, seed: rushRoom.seed, type: rushRoom.type } }
                 : {}),
+              // Descent: pins the fight (run step) this duel was started for.
+              ...(isDescent && descentState && descentCombat
+                ? { descent_seq: descentState.seq, descent_mob: descentCombat.key, descent_kind: descentCombat.kind }
+                : {}),
             }
           : null
 
       const matchTypeForDb =
         opponentType === 'bot'
           ? 'bot'
-          : opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush'
+          : opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent'
             ? opponentType
-            : 'ranked'
+            : matchKind
 
       const match = await tx.pvpMatch.create({
         data: {
@@ -431,7 +578,7 @@ export async function POST(req: NextRequest) {
           goldReward: 0,
           xpReward: 0,
           matchType: matchTypeForDb,
-          isRevenge: false,
+          isRevenge,
           status: 'in_progress',
           interactiveStrikeIndex: 0,
           interactiveTimeoutAt: timeoutAt,
@@ -440,13 +587,20 @@ export async function POST(req: NextRequest) {
           opponentType,
           opponentSnapshot: opponentSnapshot as unknown as Prisma.InputJsonValue,
           botKey: opponentType === 'bot' ? opponent_id : null,
-          dungeonRunId: opponentType === 'dungeon_boss' || isRush ? (dungeon_run_id as string) : null,
+          dungeonRunId: opponentType === 'dungeon_boss' || isRush || isDescent ? (dungeon_run_id as string) : null,
           bossKey: opponentType === 'dungeon_boss' ? defenderStats.id : null,
         },
       })
 
+      if (challengeId) {
+        await tx.challenge.update({ where: { id: challengeId }, data: { matchId: match.id } })
+      }
+
       return { match, newStamina: staminaAfter }
     })
+    if (challengeId) {
+      afterResponse(`pvp match/start invite ${challengeId}`, () => updateBattleInviteStatus(prisma, challengeId, 'accepted'))
+    }
 
     // Interactive Combat is a discrete duel — both fighters enter at full HP.
     // Classic `/fight` used persisted currentHp but the UI never rendered it;
@@ -454,7 +608,7 @@ export async function POST(req: NextRequest) {
     // looks like "enemy HP dropped before first strike". Use maxHp for both.
     // The 30% HP gate on the attacker above still prevents near-death PvP.
     const startAttackerHp = attackerStartHp
-    const startDefenderHp = defenderStats.maxHp
+    const startDefenderHp = descentFoe ? diceState.o.hp : defenderStats.maxHp
 
     const defenderPayload = opponentType === 'pvp' && defender
       ? {
@@ -485,6 +639,7 @@ export async function POST(req: NextRequest) {
       max_rounds: MAX_ROUNDS,
       timeout_at: timeoutAt.toISOString(),
       opponent_type: opponentType,
+      match_kind: opponentType === 'pvp' ? matchKind : null,
       attacker: {
         id: attacker.id,
         character_name: attacker.characterName,
@@ -506,7 +661,7 @@ export async function POST(req: NextRequest) {
       dice_table: diceTableFor({
         opponentType,
         defenderClass: defenderStats.class,
-        rushRoomType: isRush ? rushRoom?.type ?? null : null,
+        rushRoomType: isRush ? rushRoom?.type ?? null : isDescent ? descentCombat?.kind ?? null : null,
       }),
     })
   } catch (error) {
@@ -516,6 +671,12 @@ export async function POST(req: NextRequest) {
       }
       if (error.message === 'NOT_ENOUGH_HP') {
         return NextResponse.json({ error: 'Not enough health to fight. Use a health potion first!' }, { status: 400 })
+      }
+      if (error.message === 'REVENGE_UNAVAILABLE') {
+        return NextResponse.json({ error: 'Revenge is no longer available' }, { status: 409 })
+      }
+      if (error.message === 'CHALLENGE_UNAVAILABLE') {
+        return NextResponse.json({ error: 'Challenge is no longer pending' }, { status: 409 })
       }
     }
     const detail = error instanceof Error ? error.message : String(error)

@@ -25,6 +25,7 @@ struct ModalsCatalogView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
             }
+            .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("MODALS & GATES")
                     .font(DarkFantasyTheme.section)

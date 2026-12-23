@@ -84,7 +84,7 @@ struct TutorialQuestBanner: View {
                         onTap()
                     } label: {
                         HStack(spacing: LayoutConstants.space2XS) {
-                            Text(destination.uppercased())
+                            Text(destination)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                             Image(systemName: "chevron.right")
@@ -257,10 +257,11 @@ struct QuestSheet<Row: View>: View {
                     .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.6), lineWidth: 1.5))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("GROTHMUND · TAVERN KEEPER")
-                        .font(DarkFantasyTheme.badge)
-                        .tracking(1.5)
+                    Text("Grothmund · Tavern Keeper")
+                        .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.gold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Text(npcMessage)
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -269,13 +270,21 @@ struct QuestSheet<Row: View>: View {
             }
             row()
         }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, LayoutConstants.spaceLG)
-        .padding(.bottom, LayoutConstants.spaceMD)
+        .padding(LayoutConstants.spaceLG)
         .frame(maxWidth: .infinity, alignment: .top)
-        .presentationDetents([.height(250)])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(DarkFantasyTheme.bgPrimary)
-        .presentationCornerRadius(LayoutConstants.radiusXL)
+        .presentationDetents([.height(210)])
+        .presentationDragIndicator(.hidden)
+        // The sheet is the kit's forged panel (audit 2026-12-22: it was a flat
+        // system sheet with the system grabber). It fills the sheet to its
+        // edges: over a clear background iOS 26 shows its own pale glass.
+        // Swipe down, a tap outside or VoiceOver's escape close it.
+        .presentationBackground {
+            ZStack {
+                DarkFantasyTheme.bgPrimary
+                ForgedPanel()
+            }
+            .ignoresSafeArea()
+        }
+        .presentationCornerRadius(LayoutConstants.radiusMD)
     }
 }

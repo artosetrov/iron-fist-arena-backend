@@ -19,13 +19,13 @@ struct ForgeNamePanel: View {
             .padding(.bottom, LayoutConstants.spaceXS)
 
             HStack {
-                Text("WHAT DO THEY CALL YOU?")
+                Text("What Do They Call You?")
                     .font(DarkFantasyTheme.uiLabel.weight(.semibold))
                     .tracking(2)
                     .foregroundStyle(DarkFantasyTheme.goldDim)
                 Spacer()
                 Text("\(vm.characterName.count)/16")
-                    .font(DarkFantasyTheme.caption)
+                    .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }
 
@@ -56,15 +56,9 @@ struct ForgeNamePanel: View {
                 }
                 .padding(.horizontal, LayoutConstants.spaceMD)
                 .frame(height: LayoutConstants.touchComfortable)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .stroke(borderColor, lineWidth: 1.5)
-                        .animation(MotionConstants.snappy, value: vm.nameAvailability)
-                )
+                // The kit's forged panel; the name's verdict is the light round it.
+                .forgedPanel(small: true, glow: borderColor.opacity(0.7))
+                .animation(MotionConstants.snappy, value: vm.nameAvailability)
 
                 Button {
                     SFXManager.shared.play(.uiTap)
@@ -75,17 +69,8 @@ struct ForgeNamePanel: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                        .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)
-                        .background(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                .fill(DarkFantasyTheme.gold.opacity(0.1))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                .stroke(DarkFantasyTheme.gold.opacity(0.4), lineWidth: 1)
-                        )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.forgedIcon(.gold, size: LayoutConstants.touchComfortable))
                 .accessibilityLabel("Random name")
             }
 
@@ -96,13 +81,10 @@ struct ForgeNamePanel: View {
                 .animation(MotionConstants.snappy, value: vm.nameAvailability)
 
             Button(action: onForge) {
-                if vm.isCreating {
-                    HexPulseLoader.onGold()
-                } else {
-                    Text("FORGE HERO")
-                }
+                Text("Forge Hero")
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
+            .buttonLoading(vm.isCreating)
             .disabled(!vm.canProceed || vm.isCreating)
             .padding(.top, LayoutConstants.spaceXS)
         }
@@ -136,20 +118,12 @@ struct ForgeNamePanel: View {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     ForEach(vm.nameSuggestions, id: \.self) { suggestion in
                         Button {
-                            SFXManager.shared.play(.uiTap)
                             vm.characterName = suggestion
                             vm.checkNameAvailability(immediate: true)
                         } label: {
                             Text(suggestion)
-                                .font(DarkFantasyTheme.buttonLabelCompact)
-                                .tracking(0.5)
-                                .foregroundStyle(DarkFantasyTheme.goldBright)
-                                .padding(.horizontal, LayoutConstants.spaceMS)
-                                .frame(height: 36)
-                                .background(Capsule().fill(DarkFantasyTheme.bgSecondary))
-                                .overlay(Capsule().stroke(DarkFantasyTheme.gold.opacity(0.5), lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.compactOutline(color: DarkFantasyTheme.goldBright))
                         .accessibilityLabel("Use the name \(suggestion)")
                     }
                 }

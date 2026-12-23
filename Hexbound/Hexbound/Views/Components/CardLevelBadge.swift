@@ -67,7 +67,7 @@ struct CardLevelBadge: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
 
-                    Text("LVL")
+                    Text("Lvl")
                         .font(.system(size: 7, weight: .semibold, design: .default))
                         .foregroundStyle(DarkFantasyTheme.textOnGold.opacity(0.65))
                         .tracking(0.3)

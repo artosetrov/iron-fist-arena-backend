@@ -305,7 +305,7 @@ final class DailyLoginPopupViewModel {
         }
 
         return ClaimRewardConfig(
-            title: "CLAIMED!",
+            title: "Claimed!",
             subtitle: "Day \(claimedDay)",
             goldReward: goldReward,
             gemsReward: gemsReward,

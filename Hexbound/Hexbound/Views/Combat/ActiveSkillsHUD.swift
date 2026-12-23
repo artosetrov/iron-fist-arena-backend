@@ -116,7 +116,7 @@ private struct ActiveSkillSlotButton: View {
         } else if isConsumable && isConsumed {
             RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
                 .fill(DarkFantasyTheme.bgAbyss.opacity(0.55))
-            Text("USED")
+            Text("Used")
                 .font(DarkFantasyTheme.badge)
                 .tracking(1)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -190,16 +190,16 @@ struct ActiveFireStyle {
 
     static func forAction(_ action: TalentSlotAction) -> ActiveFireStyle {
         switch action {
-        case .burstDamage:   return .init(label: "STRIKE",    icon: "bolt.fill",                color: DarkFantasyTheme.danger)
-        case .healSelf:      return .init(label: "RECOVERY",  icon: "cross.case.fill",          color: DarkFantasyTheme.success)
-        case .shieldSelf:    return .init(label: "GUARD",     icon: "shield.lefthalf.filled",   color: DarkFantasyTheme.info)
-        case .stunEnemy:     return .init(label: "CONTROL",   icon: "bolt.slash.fill",          color: DarkFantasyTheme.gold)
-        case .execute:       return .init(label: "FINISHER",  icon: "scope",                    color: DarkFantasyTheme.danger)
+        case .burstDamage:   return .init(label: "Strike",    icon: "bolt.fill",                color: DarkFantasyTheme.danger)
+        case .healSelf:      return .init(label: "Recovery",  icon: "cross.case.fill",          color: DarkFantasyTheme.success)
+        case .shieldSelf:    return .init(label: "Guard",     icon: "shield.lefthalf.filled",   color: DarkFantasyTheme.info)
+        case .stunEnemy:     return .init(label: "Control",   icon: "bolt.slash.fill",          color: DarkFantasyTheme.gold)
+        case .execute:       return .init(label: "Finisher",  icon: "scope",                    color: DarkFantasyTheme.danger)
         // Talents v2 ultimates (2026-04-29)
-        case .stealth:       return .init(label: "VANISH",    icon: "eye.slash.fill",           color: DarkFantasyTheme.gold)
-        case .aoeDamage:     return .init(label: "CATACLYSM", icon: "flame.fill",               color: DarkFantasyTheme.danger)
-        case .cooldownReset: return .init(label: "REWIND",    icon: "clock.arrow.circlepath",   color: DarkFantasyTheme.info)
-        case .aoeStun:       return .init(label: "QUAKE",     icon: "bolt.horizontal.fill",     color: DarkFantasyTheme.gold)
+        case .stealth:       return .init(label: "Vanish",    icon: "eye.slash.fill",           color: DarkFantasyTheme.gold)
+        case .aoeDamage:     return .init(label: "Cataclysm", icon: "flame.fill",               color: DarkFantasyTheme.danger)
+        case .cooldownReset: return .init(label: "Rewind",    icon: "clock.arrow.circlepath",   color: DarkFantasyTheme.info)
+        case .aoeStun:       return .init(label: "Quake",     icon: "bolt.horizontal.fill",     color: DarkFantasyTheme.gold)
         }
     }
 }
@@ -234,7 +234,7 @@ struct ActiveFireBanner: View {
                     .font(.system(size: 12, weight: .bold))
                 Text(s.label + "!")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2)
+                    .tracking(0.5)
             }
             .foregroundStyle(s.color)
             .padding(.horizontal, LayoutConstants.spaceMS)
@@ -307,7 +307,7 @@ struct ConsumableFireBanner: View {
                     .font(.system(size: 12, weight: .bold))
                 Text(label + "!")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2)
+                    .tracking(0.5)
             }
             .foregroundStyle(tint)
             .padding(.horizontal, LayoutConstants.spaceMS)

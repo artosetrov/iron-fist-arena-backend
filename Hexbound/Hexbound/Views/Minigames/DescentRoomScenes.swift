@@ -87,7 +87,7 @@ struct DescentCombatStage: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 14, height: 14)
-                Text("FLEE")
+                Text("Flee")
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Text("−8% HP")
@@ -199,37 +199,35 @@ struct DescentGateStage: View {
     let roman: String
     let name: String
     let guardian: String
+    /// `rush2-boss-<key>`, drawn waiting in the archway.
+    let guardianKey: String
     let isActive: Bool
 
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The guardian's head (the top third of the gate) stays on screen however
-    /// short the scene is.
+    /// The guardian (the top third of the gate) stays on screen however short
+    /// the scene is.
     private static let focusY: CGFloat = 0.3
 
     var body: some View {
-        let eyes = DescentGeometry.gateEyes[depthKey]
+        let arch = DescentGeometry.gateArches[depthKey]
         // A depth without a gate painting (a newer server) opens on its first fork.
-        let asset = eyes != nil ? "rush2-bg-\(depthKey)-gate" : "rush2-fork-\(depthKey)-1"
+        let asset = arch != nil ? "rush2-bg-\(depthKey)-gate" : "rush2-fork-\(depthKey)-1"
         GeometryReader { geo in
             let map = DescentSceneMapper(size: geo.size, focusY: Self.focusY)
             ZStack {
                 DescentBackdrop(asset: asset, focusY: Self.focusY)
-                if let eyes {
+                if let arch {
                     TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || !isActive)) { ctx in
                         let t = ctx.date.timeIntervalSinceReferenceDate
-                        ZStack {
-                            ForEach(Array(eyes.enumerated()), id: \.offset) { i, eye in
-                                DescentEyeGlow(
-                                    diameter: eye.size * map.imageRect.width,
-                                    intensity: 0.72 + 0.28 * DescentMotion.wave(t, period: 1.7, phase: Double(i) * 0.15)
-                                )
-                                .position(map.point(CGPoint(x: eye.x, y: eye.y)))
-                            }
-                        }
+                        // Waiting in the dark: barely lit, breathing.
+                        DescentGuardianFigure(
+                            guardianKey: guardianKey, arch: arch, map: map,
+                            light: 0.32 + 0.06 * DescentMotion.wave(t, period: 3.4),
+                            breath: DescentMotion.wave(t, period: 2.6)
+                        )
                     }
-                    .allowsHitTesting(false)
                 }
                 DescentVignette(strength: 0.5)
                 LinearGradient(
@@ -255,17 +253,17 @@ struct DescentGateStage: View {
     private var title: some View {
         let ember = DarkFantasyTheme.glowEmber
         return VStack(spacing: LayoutConstants.space2XS) {
-            Text("DEPTH \(roman)")
+            Text("Depth \(roman)")
                 .font(DarkFantasyTheme.cardTitle)
-                .tracking(6)
+                .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gold)
             DescentInkedTitle(text: name.uppercased())
             HStack(spacing: LayoutConstants.spaceSM) {
                 LinearGradient(colors: [ember.opacity(0), ember.opacity(0.85)], startPoint: .leading, endPoint: .trailing)
                     .frame(width: 22, height: 1)
-                Text("GUARDIAN · \(guardian.uppercased())")
+                Text("GUARDIAN · \(guardian)")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(2.5)
+                    .tracking(0.5)
                     .foregroundStyle(ember)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -287,11 +285,13 @@ struct DescentGateStage: View {
 /// глубин", variant F. The longest name (THE SHADOW WARRENS) shrinks to fit a line.
 struct DescentInkedTitle: View {
     let text: String
+    /// The gate screen reuses the treatment at its own size.
+    var font: Font = DarkFantasyTheme.depthTitle
 
     var body: some View {
         let ink = DarkFantasyTheme.titleInk
         Text(text)
-            .font(DarkFantasyTheme.depthTitle)
+            .font(font)
             .tracking(1)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -353,9 +353,9 @@ struct DescentDepthClearStage: View {
                 DescentVignette()
                 DescentStampSlam(asset: "rush2-stamp-depth-cleared", width: width)
                     .offset(y: -lift)
-                Text("THE WAY DOWN OPENS")
+                Text("The Way Down Opens")
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(5)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
                     .opacity(shown || reduceMotion ? 1 : 0)
@@ -433,9 +433,9 @@ struct DescentChestStage: View {
                     }
                     .accessibilityLabel(chest.name)
 
-                Text(chest.name.uppercased())
+                Text(chest.name)
                     .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(3)
+                    .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3)
                     .padding(.top, LayoutConstants.spaceMD)
@@ -592,23 +592,246 @@ struct DescentMerchantStage: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// The merchant is painted behind her counter (2026-12-21); the code lights
+    /// her lantern, which breathes with a flame's flicker.
     var body: some View {
         GeometryReader { geo in
+            let map = DescentSceneMapper(size: geo.size, focusY: 0.5)
             ZStack {
-                DescentBackdrop(asset: "rush2-bg-merchant")
-                DescentVignette(strength: 0.5)
                 TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || !isActive)) { ctx in
                     let t = ctx.date.timeIntervalSinceReferenceDate
-                    Image("rush2-npc-merchant")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: geo.size.height * 0.62)
-                        .offset(y: -CGFloat(DescentMotion.wave(t, period: 4)) * 4)
-                        .position(x: geo.size.width * 0.5, y: geo.size.height * 0.95 - geo.size.height * 0.31)
-                        .depthShadow(.elevated)
+                    let f = DescentMotion.flicker(t, period: 1.1)
+                    let lantern = map.point(DescentGeometry.merchantLantern)
+                    ZStack {
+                        DescentBackdrop(
+                            asset: "rush2-bg-merchant",
+                            focusY: 0.5,
+                            lights: [
+                                DescentLight(center: DescentGeometry.merchantLantern, radius: 0.42 * (0.97 + 0.03 * f), strength: 0.7 + 0.08 * f),
+                                DescentLight(center: CGPoint(x: 0.55, y: 0.45), radius: 0.5, strength: 0.28 + 0.05 * f),
+                            ]
+                        )
+                        DescentTorchGlow(center: lantern, radius: 120 * map.k, t: t, phase: 0.3, color: DarkFantasyTheme.goldBright)
+                            .allowsHitTesting(false)
+                    }
                 }
-                .accessibilityLabel("The wandering merchant")
+                DescentVignette(strength: 0.5)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("The wandering merchant behind her counter")
+        }
+    }
+}
+
+
+// MARK: - The guardian in its gate
+//
+// Each run draws its depth's guardian from a pool (server `guardians`, 2026-12-21),
+// so the gate paintings are empty archways and the guardian is drawn into them.
+// The depth's opening card shows it waiting in the dark; the guardian fight
+// opens on `DescentGuardianIntro`, the cinematic entrance.
+
+/// Where a guardian stands in its depth's gate painting (0…1 of the painting).
+struct DescentGateArch: Equatable {
+    let centerX: CGFloat
+    /// The top of the archway's dark void.
+    let top: CGFloat
+    /// The threshold the guardian stands on.
+    let floor: CGFloat
+}
+
+extension DescentGeometry {
+    /// Measured on the empty gate paintings (`rush2-bg-<depth>-gate`, 2026-12-21).
+    /// A depth listed here has a gate painting.
+    static let gateArches: [String: DescentGateArch] = [
+        "ossuary": DescentGateArch(centerX: 0.5, top: 0.15, floor: 0.68),
+        "warrens": DescentGateArch(centerX: 0.5, top: 0.18, floor: 0.64),
+        "molten": DescentGateArch(centerX: 0.5, top: 0.15, floor: 0.65),
+    ]
+
+    /// The guardian of a run from a server without the pool.
+    static func defaultGuardian(_ depthKey: String) -> String {
+        switch depthKey {
+        case "warrens": "lordshadows"
+        case "molten": "warden"
+        default: "boneking"
+        }
+    }
+}
+
+/// The guardian standing in its archway: `light` 0 is a black shape in the dark,
+/// 1 the painting's own colours; `step` brings it forward over the threshold.
+struct DescentGuardianFigure: View {
+    let guardianKey: String
+    let arch: DescentGateArch
+    let map: DescentSceneMapper
+    var light: Double = 0.55
+    var step: CGFloat = 0
+    var breath: Double = 0
+    var rim: Color = DarkFantasyTheme.danger
+
+    var body: some View {
+        let w = map.imageRect.width
+        let h = map.imageRect.height
+        let height = (arch.floor - arch.top) * h * 0.92 * (1 + 0.16 * step)
+        let foot = map.point(CGPoint(x: arch.centerX, y: arch.floor))
+        Image("rush2-boss-\(guardianKey)")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(maxWidth: w * 0.62 * (1 + 0.16 * step), maxHeight: height)
+            .scaleEffect(1 + 0.012 * breath, anchor: .bottom)
+            .brightness(-0.75 * (1 - light))
+            .saturation(0.35 + 0.65 * light)
+            // A red rim from the dark behind it: what you see before you see it.
+            .shadow(color: rim.opacity(0.55 * (1 - light * 0.6)), radius: 18 * map.k)
+            .frame(width: w, height: height, alignment: .bottom)
+            .position(x: foot.x, y: foot.y + 24 * map.k * step - height / 2)
+            .allowsHitTesting(false)
+    }
+}
+
+// MARK: - The cinematic entrance
+
+/// Before a guardian fight: the dark, two coals of light, the gate shakes, the
+/// guardian steps into the light and its name is slammed across the screen in
+/// blood ink. About 3.6 s; a tap skips it. Then the duel opens.
+struct DescentGuardianIntro: View {
+    let guardianKey: String
+    let guardianName: String
+    let depthKey: String
+    let depthName: String
+    /// False while the walk to the gate is still on screen: the clock waits.
+    var isActive: Bool = true
+    let onDone: () -> Void
+
+    @State private var start: Date?
+    @State private var cues = Set<Int>()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    static let duration: Double = 3.6
+
+    var body: some View {
+        let arch = DescentGeometry.gateArches[depthKey] ?? DescentGateArch(centerX: 0.5, top: 0.15, floor: 0.66)
+        GeometryReader { geo in
+            TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { ctx in
+                let t = reduceMotion ? 2.6 : start.map { ctx.date.timeIntervalSince($0) } ?? 0
+                let map = DescentSceneMapper(size: geo.size, focusY: 0.34)
+                let shake = Self.shake(t)
+                ZStack {
+                    Color.black
+                    DescentBackdrop(asset: "rush2-bg-\(depthKey)-gate", focusY: 0.34)
+                        .opacity(Self.ramp(t, 1.05, 1.35))
+                    DescentGuardianFigure(
+                        guardianKey: guardianKey,
+                        arch: arch,
+                        map: map,
+                        light: Self.ramp(t, 1.2, 2.0),
+                        step: CGFloat(Self.ease(Self.ramp(t, 1.2, 2.3))),
+                        breath: DescentMotion.wave(t, period: 2.2)
+                    )
+                    .opacity(Self.ramp(t, 0.35, 1.0))
+                    // Embers and the red backlight in the void.
+                    RadialGradient(colors: [DarkFantasyTheme.danger.opacity(0.45), .clear],
+                                   center: UnitPoint(x: arch.centerX, y: (arch.top + arch.floor) / 2 * 0.9),
+                                   startRadius: 0, endRadius: geo.size.width * 0.7)
+                        .blendMode(.screen)
+                        .opacity(0.4 + 0.6 * Self.ramp(t, 0.3, 1.2) * (1 - 0.5 * Self.ramp(t, 2.0, 3.0)))
+                    DescentVignette(strength: 0.75)
+                    // The lightning flash when the gate gives.
+                    Color.white.opacity(0.55 * Self.pulse(t, at: 1.2, width: 0.18)).blendMode(.screen)
+                    nameplate(t)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, geo.size.height * 0.1)
+                    Text("Tap to fight")
+                        .font(DarkFantasyTheme.caption)
+                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                        .opacity(Self.ramp(t, 2.6, 3.0))
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, LayoutConstants.spaceLG)
+                }
+                .offset(x: shake.width, y: shake.height)
+                .opacity(1 - Self.ramp(t, Self.duration - 0.3, Self.duration))
+                .onChange(of: Int(t * 20)) { _, _ in if start != nil { cue(t) } }
             }
         }
+        .ignoresSafeArea()
+        .contentShape(Rectangle())
+        .onTapGesture { finish() }
+        .onAppear { if isActive { begin() } }
+        .onChange(of: isActive) { _, active in if active { begin() } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("The guardian of \(depthName): \(guardianName).")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Starts the fight")
+    }
+
+    private func nameplate(_ t: Double) -> some View {
+        let slam = Self.ramp(t, 2.0, 2.18)
+        return VStack(spacing: LayoutConstants.spaceXS) {
+            Text("GUARDIAN OF \(depthName)")
+                .font(DarkFantasyTheme.buttonLabelCompact)
+                .tracking(0.5)
+                .foregroundStyle(DarkFantasyTheme.glowEmber)
+                .opacity(Self.ramp(t, 2.15, 2.5))
+            Text(guardianName.uppercased())
+                .font(DarkFantasyTheme.depthTitle)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(LinearGradient(
+                    colors: [Color(hex: 0xFF6B5E), DarkFantasyTheme.danger, Color(hex: 0x5A0A12)],
+                    startPoint: .top, endPoint: .bottom
+                ))
+                .shadow(color: .black, radius: 0, x: 2, y: 2)
+                .shadow(color: DarkFantasyTheme.danger.opacity(0.7), radius: 14)
+                .scaleEffect(2.4 - 1.4 * slam)
+                .opacity(slam)
+        }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+    }
+
+    private func cue(_ t: Double) {
+        func once(_ i: Int, _ at: Double, _ f: () -> Void) {
+            guard t >= at, !cues.contains(i) else { return }
+            cues.insert(i)
+            f()
+        }
+        once(0, 0.0) { SFXManager.shared.play(.creatureGrowl); HapticManager.light() }
+        once(1, 1.2) { SFXManager.shared.play(.thunderRumble); SFXManager.shared.play(.rockCrumble); HapticManager.heavy() }
+        once(2, 2.0) { SFXManager.shared.play(.dungeonBossAppear); HapticManager.error() }
+    }
+
+    private func begin() {
+        guard start == nil else { return }
+        start = Date()
+        if reduceMotion { cue(0); cue(1.25); cue(2.05) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.duration) { finish() }
+    }
+
+    private func finish() {
+        guard start != nil, !cues.contains(99) else { return }
+        cues.insert(99)
+        onDone()
+    }
+
+    // MARK: Timing
+
+    /// 0 before `a`, 1 after `b`, linear between.
+    static func ramp(_ t: Double, _ a: Double, _ b: Double) -> Double {
+        min(1, max(0, (t - a) / (b - a)))
+    }
+
+    static func ease(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
+
+    /// A spike at `at` that dies off over `width`.
+    static func pulse(_ t: Double, at: Double, width: Double) -> Double {
+        guard t >= at else { return 0 }
+        return max(0, 1 - (t - at) / width)
+    }
+
+    /// The gate giving way (1.2 s) and the name landing (2.0 s).
+    static func shake(_ t: Double) -> CGSize {
+        let a = 9 * pulse(t, at: 1.2, width: 0.6) + 6 * pulse(t, at: 2.0, width: 0.4)
+        return CGSize(width: a * sin(t * 71), height: a * cos(t * 53))
     }
 }

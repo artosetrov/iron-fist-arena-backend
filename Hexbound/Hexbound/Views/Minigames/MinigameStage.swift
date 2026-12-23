@@ -85,7 +85,7 @@ struct MinigameResultPlaque: View {
                 .background(Circle().fill(isWin ? DarkFantasyTheme.gold : DarkFantasyTheme.danger.opacity(DarkFantasyTheme.opacityHeavy)))
             VStack(alignment: .leading, spacing: 0) {
                 Text(isWin ? "+\(amount.formatted())" : "−\(amount.formatted())")
-                    .font(DarkFantasyTheme.title)
+                    .font(DarkFantasyTheme.numeralHuge)
                     .monospacedDigit()
                     .foregroundStyle(isWin ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger)
                 Text(caption)
@@ -179,7 +179,7 @@ struct MinigameBetDock: View {
                         .interpolation(.high)
                         .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
                     Text(selectedBet.formatted())
-                        .font(DarkFantasyTheme.section)
+                        .font(DarkFantasyTheme.numeralLarge)
                         .monospacedDigit()
                         .foregroundStyle(gold >= selectedBet ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.danger)
                         .lineLimit(1)
