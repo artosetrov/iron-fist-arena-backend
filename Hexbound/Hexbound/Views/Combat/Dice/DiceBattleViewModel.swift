@@ -345,6 +345,22 @@ final class DiceBattleViewModel {
 
     // MARK: - Lifecycle
 
+    /// Arena fights open on the VS beat; bosses have their own entrance.
+    private var opensOnStage: Bool { opponentType == .pvp || opponentType == .bot }
+    /// …and with the 3D table that beat is the curtain (`DuelCurtainIntro`).
+    var opensWithCurtain: Bool { opensOnStage && prefers3DTable }
+
+    /// The table is built behind the curtain; a fast server can answer first.
+    /// Without the wait round 1 would be rolled on the 2D lanes nobody sees.
+    private func waitForTable() async {
+        guard prefers3DTable else { return }
+        var waited = 0
+        while table == nil, waited < 100, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(30))
+            waited += 1
+        }
+    }
+
     func startMatch() {
         guard case .intro = phase, !started else { return }
         started = true
@@ -356,7 +372,7 @@ final class DiceBattleViewModel {
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
-        if opponentType == .pvp || opponentType == .bot {
+        if opensOnStage {
             versusBeat = true
             if prefers3DTable { portraitsLanded = false }
         }
@@ -419,6 +435,7 @@ final class DiceBattleViewModel {
                                             defenderClass: defenderProfile?.characterClass)
             runeInfo = Dictionary((res.runeInfo ?? []).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
             apply(dice, syncHp: true)
+            await waitForTable()
             // The match id seeds the dice skins: redraw before the first throw,
             // so the dice waiting in the trays already wear this match's look.
             table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })

@@ -106,6 +106,8 @@ private struct StageSpace {
 struct DuelCurtainIntro: View {
     let player: FighterProfile?
     let enemy: FighterProfile?
+    /// The 3D table is on the stage behind the curtain.
+    var stageReady: () -> Bool = { true }
     /// Where each portrait sits, in window coordinates (read once the curtain parts).
     let portraitFrame: (DuelSide) -> CGRect?
     /// The cards have landed on the portraits: show the real ones under them.
@@ -276,6 +278,13 @@ struct DuelCurtainIntro: View {
         // (3D table, first answer): a busy main thread froze the drapes mid-way
         // and the opening looked hung (Art, 2026-12-20). Wait until frames come
         // on time again, at most 1.5s, then play every beat on a free thread.
+        // The table is mounted after the curtain's first frame: until it is
+        // there, a calm main thread means nothing.
+        var held = 0
+        while !stageReady(), held < 50 {
+            try? await Task.sleep(for: .milliseconds(30))
+            held += 1
+        }
         await Self.waitForIdleMainThread(maxWait: 1.5)
         SFXManager.shared.play(.battleStart)
         try? await Task.sleep(for: .seconds(0.1))
