@@ -88,7 +88,9 @@ struct TalentDetailSheet: View {
     private func content(flavor showsFlavor: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             header
-            if node.isRanked && node.raisesStat { rankBlock }
+            if node.isRanked && node.raisesStat {
+                if path == nil { rankBlock } else { lockedRankLine }
+            }
             if node.rune != nil { runeBlock }
             if let path { pathBlock(path) }
             if path == nil { links }
@@ -187,7 +189,7 @@ struct TalentDetailSheet: View {
                     TalentRankTrack.Rank(
                         value: stat.format(node.statValue(atRank: r)),
                         cost: node.rankCostSchedule.indices.contains(r - 1) ? node.rankCostSchedule[r - 1] : node.cost,
-                        state: r <= committed ? .learned : (r <= eff ? .staged : (r == eff + 1 && path == nil ? .next : .ahead))
+                        state: r <= committed ? .learned : (r <= eff ? .staged : (r == eff + 1 ? .next : .ahead))
                     )
                 }
             )
@@ -201,6 +203,28 @@ struct TalentDetailSheet: View {
         .padding(.horizontal, LayoutConstants.spaceMD)
         .padding(.vertical, LayoutConstants.spaceMS)
         .forgedWell(tint: eff > 0 ? DarkFantasyTheme.talentVeinGlow : nil)
+    }
+
+    /// A locked node is about the way there: its ranks shrink to one line, so
+    /// the path stands on the card without scrolling.
+    private var lockedRankLine: some View {
+        let stat = node.talentStat
+        return HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
+            Text(stat.name)
+                .font(DarkFantasyTheme.statPlateName)
+                .foregroundStyle(stat.isDeadInDice ? DarkFantasyTheme.talentBad : DarkFantasyTheme.gold)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
+            Spacer(minLength: LayoutConstants.spaceSM)
+            Text((1...maxRank).map { stat.format(node.statValue(atRank: $0)) }.joined(separator: " · "))
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(DarkFantasyTheme.talentLabelLit)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS)
+        .forgedWell()
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Rune
