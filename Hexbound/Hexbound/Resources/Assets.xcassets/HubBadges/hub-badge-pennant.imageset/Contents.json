@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "hub-badge-ticket.png",
+      "filename": "hub-badge-pennant.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "hub-badge-ticket@2x.png",
+      "filename": "hub-badge-pennant@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "hub-badge-ticket@3x.png",
+      "filename": "hub-badge-pennant@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

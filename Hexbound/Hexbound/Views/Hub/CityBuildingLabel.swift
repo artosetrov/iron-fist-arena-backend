@@ -7,11 +7,11 @@ struct CityBuildingLabel: View {
     let visible: Bool
     /// W2.D5 — structured badge instead of a bare string. Defaults to
     /// `BuildingBadge.none` so existing callsites with no badge keep working.
-    /// Priority drives styling: `.critical` → danger-red pulsing pill,
-    /// `.info` → gold static pill, `.none` → nothing.
+    /// Priority picks the painted piece: `.critical` → wax seal, `.info` → red
+    /// pennant, `.none` → nothing.
     var badge: BuildingBadge = .none
     var isLocked: Bool = false
-    /// Shows a pulsing quest indicator (!) when an NPC quest points to this building
+    /// A brass medal with "!" when an NPC quest points to this building
     var hasQuest: Bool = false
 
     /// Under a locked sign: what opens the place ("LV 8").
@@ -21,7 +21,7 @@ struct CityBuildingLabel: View {
         // A hanging sign on chains (2026-12-21) instead of the dark plate. What
         // is waiting there hangs off it as painted things (Art, 2026-12-23: the
         // gold "FREE 1" capsule "needs to be funnier and custom"): free fights
-        // are a torn arena ticket on a string, rewards to collect a wax seal
+        // hang as a red pennant, rewards to collect are a wax seal
         // stuck on the plank, a quest a brass medal.
         HangingSign(text: text, locked: isLocked, requirement: requirement)
             .overlay(alignment: .topTrailing) {
@@ -99,8 +99,9 @@ private struct SignSway: ViewModifier {
     }
 }
 
-/// A torn arena ticket hanging off the sign on its twine: "2 free".
-/// Also takes a bare number (a passive count) the same way.
+/// A red pennant hanging off the sign on its rod (Art's pick, 2026-12-23, of
+/// eight painted options): the count big, "free" under it for free fights.
+/// A bare number (a passive count) shows the number alone.
 struct HubSignTag: View {
     let text: String
     let swaying: Bool
@@ -111,28 +112,35 @@ struct HubSignTag: View {
         return Int(text.dropFirst(5))
     }
 
-    private var label: String {
-        if let n = Self.freeCount(text) { return "\(n) free" }
-        return text
-    }
+    private var count: String { Self.freeCount(text).map(String.init) ?? text }
+    private var isFree: Bool { Self.freeCount(text) != nil }
 
     var body: some View {
-        Image(decorative: "hub-badge-ticket")
+        Image(decorative: "hub-badge-pennant")
             .resizable()
             .interpolation(.high)
-            .frame(width: 72, height: 51)
+            .frame(width: 50, height: 57)
             .overlay(alignment: .top) {
-                Text(label)
-                    .font(DarkFantasyTheme.numeral)
-                    .foregroundStyle(DarkFantasyTheme.hubTicketInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .rotationEffect(.degrees(-4))
-                    // The parchment starts 26 % down, under the twine.
-                    .padding(.top, 51 * 0.26 + 5)
+                // The cloth hangs from 14 % down; letters sit in its upper two
+                // thirds, clear of the swallowtail.
+                VStack(spacing: -4) {
+                    Text(count)
+                        .font(DarkFantasyTheme.numeralLarge)
+                    if isFree {
+                        Text("free")
+                            .font(DarkFantasyTheme.diceRibbon)
+                    }
+                }
+                .foregroundStyle(DarkFantasyTheme.hubSealInk)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, x: 0, y: 1)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: 32)
+                .padding(.top, 57 * 0.16)
             }
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
-            .modifier(SignSway(active: swaying, anchor: UnitPoint(x: 0.58, y: 0.02), degrees: 5))
+            .modifier(SignSway(active: swaying, anchor: UnitPoint(x: 0.5, y: 0.04), degrees: 4))
     }
 }
 
