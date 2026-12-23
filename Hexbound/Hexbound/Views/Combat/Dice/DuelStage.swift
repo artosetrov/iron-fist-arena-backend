@@ -349,16 +349,28 @@ struct DuelFinaleOverlay: View {
                 let card = CGSize(width: cw, height: cw * DuelStageCard.aspect)
                 shards = StageShard.make(card: card, seed: loser?.id ?? "duel")
                 if finale.won { HapticManager.victory() } else { HapticManager.defeat() }
-                if !reduceMotion { shatter = makeShatter(card: card, size: geo.size) }
+                if !reduceMotion {
+                    SFXManager.shared.preload([.finaleCrack, .finaleBurst])
+                    AudioManager.shared.duckBGM(for: .finale)
+                    shatter = makeShatter(card: card, size: geo.size)
+                }
             }
             .task {
-                // The seams open at the crack beat, the card bursts at the burst beat.
+                // The seams open at the crack beat, the card bursts at the burst beat,
+                // each with its sound: until 2026-12-23 it broke in silence (Art).
                 try? await Task.sleep(for: .seconds(Self.crack))
+                guard !Task.isCancelled else { return }
                 shatter?.begin(burstIn: Self.burst - Self.crack)
+                if !reduceMotion { SFXManager.shared.play(.finaleCrack) }
                 try? await Task.sleep(for: .seconds(Self.burst - Self.crack))
+                guard !Task.isCancelled else { return }
                 HapticManager.heavy()
+                if !reduceMotion { SFXManager.shared.play(.finaleBurst) }
             }
-            .onDisappear { shatter?.stop() }
+            .onDisappear {
+                shatter?.stop()
+                if !reduceMotion { AudioManager.shared.restoreBGM(for: .finale) }
+            }
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
