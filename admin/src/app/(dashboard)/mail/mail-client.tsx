@@ -105,7 +105,7 @@ export function MailClient({ hero, counts, messages }: { hero: { id: string; nam
         </div>
       </div>
 
-      <Block title="Отправленные">
+      <Block title="Отправленные" note="Письма, которые игра сама шлёт после боёв, сюда не попадают.">
         {messages.length === 0 ? <p className="text-muted-foreground">Ты ещё не отправил ни одного письма.</p> : (
           <div className="overflow-x-auto">
             <table className="hx-table min-w-[640px]">

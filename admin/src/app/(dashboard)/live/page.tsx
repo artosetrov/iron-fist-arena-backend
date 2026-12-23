@@ -4,6 +4,7 @@ import { getAdminUser, canModifyConfig } from '@/lib/auth'
 import { getKillSwitches } from '@/actions/kill-switch'
 import { getDailyRewards } from '@/actions/daily-login'
 import { dailyRewardRu } from '@/lib/daily-login'
+import { getRealPlayerIds } from '@/lib/stats'
 import { count, dayLabel, fmt } from '@/lib/ru'
 import { Block } from '@/components/hx/page'
 import { Banner } from '@/components/hx/banner'
@@ -16,14 +17,15 @@ const ART: Record<string, [string, string]> = { gold: ['icon-gold', ''], gems: [
 
 export default async function LivePage() {
   const now = new Date()
+  const real = { character: { userId: { in: await getRealPlayerIds() } } }
   const [admin, switches, week, season, quests] = await Promise.all([
     getAdminUser(), getKillSwitches(), getDailyRewards(),
-    prisma.season.findFirst({ where: { startAt: { lte: now }, endAt: { gte: now } }, orderBy: { startAt: 'desc' }, include: { battlePassRewards: { orderBy: [{ bpLevel: 'asc' }] }, _count: { select: { battlePasses: true } } } }),
+    prisma.season.findFirst({ where: { startAt: { lte: now }, endAt: { gte: now } }, orderBy: { startAt: 'desc' }, include: { battlePassRewards: { orderBy: [{ bpLevel: 'asc' }] }, _count: { select: { battlePasses: { where: real } } } } }),
     prisma.questDefinition.findMany({ orderBy: { questType: 'asc' } }),
   ])
   const [next, premium] = await Promise.all([
     prisma.season.findFirst({ where: { startAt: { gt: now } }, orderBy: { startAt: 'asc' } }),
-    season ? prisma.battlePass.count({ where: { seasonId: season.id, premium: true } }) : 0,
+    season ? prisma.battlePass.count({ where: { seasonId: season.id, premium: true, ...real } }) : 0,
   ])
   const days = season ? Math.ceil((season.endAt.getTime() - now.getTime()) / 86_400_000) : 0
   const levels = [...new Set(season?.battlePassRewards.map((r) => r.bpLevel) ?? [])]

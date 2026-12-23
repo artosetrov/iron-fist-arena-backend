@@ -85,6 +85,7 @@ export const ACTION_RU: Record<string, string> = {
   grant_gems: 'Выданы гемы',
   grant_item: 'Выдана вещь',
   reset_inventory: 'Сумка очищена',
+  mark_own: 'Свой аккаунт',
   ban_player: 'Игрок заблокирован',
   unban_player: 'Игрок разблокирован',
   send_mail: 'Письмо отправлено',

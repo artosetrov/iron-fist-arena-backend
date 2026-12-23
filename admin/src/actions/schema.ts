@@ -1,6 +1,6 @@
 'use server'
 
-import { getTables, getTableInfo, getTableRows } from '@/lib/schema-introspection'
+import { getTables, getTablesOverview, getTableInfo, getTableRows } from '@/lib/schema-introspection'
 import { getAdminUser } from '@/lib/auth'
 import type { TableInfo } from '@/types/schema'
 
@@ -8,6 +8,12 @@ export async function getTablesList(): Promise<string[]> {
   const admin = await getAdminUser()
   if (!admin) throw new Error('Unauthorized')
   return getTables()
+}
+
+export async function getTablesSummary() {
+  const admin = await getAdminUser()
+  if (!admin) throw new Error('Unauthorized')
+  return getTablesOverview()
 }
 
 export async function getTableDetails(tableName: string): Promise<TableInfo> {

@@ -33,8 +33,11 @@ The panel at `admin.hexboundapp.com`. UI language is Russian. The section map li
 3. **Kill switches are active flags with value `false`.** The server treats a missing or inactive
    flag as open. Only `pvp_enabled` and `iap_enabled` are read (`admin/src/lib/kill-switches.ts`).
    Changes reach every server instance within five minutes.
-4. **Every figure comes from a query** (`admin/src/lib/stats.ts`). People only: bots are users with
-   `auth_provider = 'bot'`. Days are Florida days.
+4. **Every figure comes from a query** (`admin/src/lib/stats.ts`). Real players only: arena bots
+   (`auth_provider = 'bot'`) and our own accounts are left out. Own = a staff role, or an account marked
+   with «Не считать в статистике» on its card. The mark is the newest `admin_logs` entry with action
+   `mark_own` for that user, so there is no schema change and no config restore can lose it. Pages that
+   count through Prisma models use `getRealPlayerIds()`. Days are Florida days.
 5. **Money leaves a trace.** A reward is a letter, its recipient and an `admin_logs` row in one
    transaction. `auditLog()` writes to `admin_logs`; await it.
 6. **Reverting balance** restores only the keys of that publication. A snapshot restores everything,

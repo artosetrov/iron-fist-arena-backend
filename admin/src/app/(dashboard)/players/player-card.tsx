@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { banPlayer, resetInventory, sendReward, unbanPlayer } from '@/actions/players'
+import { banPlayer, markOwnAccount, resetInventory, sendReward, unbanPlayer } from '@/actions/players'
 import { useToast } from '@/components/ui/toast'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { hasSprite, Sprite } from '@/components/hx/sprite'
@@ -24,7 +24,7 @@ const STATS: [keyof Hero, string][] = [['str', 'Сила'], ['agi', 'Ловко�
 const levelHall = (level: number) => (level >= 40 ? 'hoard' : level >= 30 ? 'throne' : level >= 20 ? 'war-chamber' : level >= 10 ? 'barracks' : 'cell')
 const OPPONENT: Record<string, string> = { pvp: 'арена', bot: 'бой с ботом', dungeon_boss: 'босс', dungeon_rush: 'Спуск', descent: 'Спуск' }
 
-export function PlayerCard({ player, fights, purchases, canGrant }: { player: Player; fights: Fight[]; purchases: Purchase[]; canGrant: boolean }) {
+export function PlayerCard({ player, fights, purchases, own, canGrant }: { player: Player; fights: Fight[]; purchases: Purchase[]; own: boolean; canGrant: boolean }) {
   const { toast } = useToast()
   const [heroId, setHeroId] = useState(player.characters[0]?.id ?? '')
   const [sheet, setSheet] = useState<'' | 'grant' | 'ban' | 'reset'>('')
@@ -55,6 +55,13 @@ export function PlayerCard({ player, fights, purchases, canGrant }: { player: Pl
     })
   }
 
+  function mark() {
+    start(async () => {
+      const res = await markOwnAccount(player.id, !own)
+      toast(res.ok ? (own ? 'Аккаунт снова в статистике.' : 'Аккаунт больше не считается в статистике.') : res.error, res.ok ? 'success' : 'error')
+    })
+  }
+
   return (
     <article className="overflow-hidden rounded-[10px] border border-edge bg-card">
       <div className="flex items-center gap-4 border-b border-edge bg-well">
@@ -69,9 +76,11 @@ export function PlayerCard({ player, fights, purchases, canGrant }: { player: Pl
 
       <div className="flex flex-col gap-6 p-4 sm:p-5">
         {player.isBanned && <p className="rounded-md bg-[#3b1813] px-3 py-2.5 text-danger">Заблокирован: {player.banReason ?? 'причина не записана'}</p>}
+        {own && <p className="rounded-md bg-secondary px-3 py-2.5 text-parchment">Свой или тестовый аккаунт. В цифрах панели его нет, в игре он обычный игрок.</p>}
         <div className="flex flex-wrap gap-2">
           <button type="button" className="hx-btn hx-btn-gold" disabled={!hero || !canGrant} onClick={() => open('grant')}>Выдать награду</button>
           {hero && <Link href={`/mail?to=${hero.id}&name=${encodeURIComponent(hero.characterName)}`} className="hx-btn">Написать</Link>}
+          {canGrant && player.authProvider !== 'bot' && <button type="button" className="hx-btn" disabled={pending} onClick={mark}>{own ? 'Считать в статистике' : 'Не считать в статистике'}</button>}
           {player.isBanned
             ? <button type="button" className="hx-btn" disabled={pending} onClick={() => run(() => unbanPlayer(player.id), 'Игрок разблокирован')}>Разблокировать</button>
             : player.role === 'player' && <button type="button" className="hx-btn text-danger" onClick={() => open('ban')}>Заблокировать</button>}

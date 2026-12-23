@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getPlayers, getPeopleCounts, type PlayerSegment } from '@/lib/stats'
+import { getPlayers, getPeopleCounts, isOwnAccount, type PlayerSegment } from '@/lib/stats'
 import { getPlayerDetails } from '@/actions/players'
 import { getAdminUser, canModifyConfig } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -11,7 +11,7 @@ import { PlayerCard } from './player-card'
 export const metadata = { title: 'Игроки' }
 
 const SEGMENTS: [PlayerSegment, string][] = [
-  ['all', 'Все'], ['today', 'Были сегодня'], ['five', 'Дошли до 5-го'], ['nohero', 'Без героя'], ['rich', 'Больше 10 000 золота'], ['banned', 'Заблокированы'], ['bots', 'Боты'],
+  ['all', 'Все'], ['today', 'Были сегодня'], ['five', 'Дошли до 5-го'], ['nohero', 'Без героя'], ['rich', 'Больше 10 000 золота'], ['banned', 'Заблокированы'], ['own', 'Свои и тестовые'], ['bots', 'Боты'],
 ]
 
 export default async function PlayersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -22,7 +22,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
 
   const [admin, counts, list] = await Promise.all([getAdminUser(), getPeopleCounts(), getPlayers({ q, segment, page })])
   const selectedId = params.id ?? list.rows[0]?.id
-  const [player, fights, purchases] = selectedId
+  const [player, fights, purchases, own] = selectedId
     ? await Promise.all([
         getPlayerDetails(selectedId),
         prisma.pvpMatch.findMany({
@@ -30,8 +30,9 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
           select: { id: true, winnerId: true, player1Id: true, opponentType: true, status: true, goldReward: true, xpReward: true, turnsTaken: true, playedAt: true, bossKey: true, player2: { select: { characterName: true } } },
         }),
         prisma.iapTransaction.findMany({ where: { userId: selectedId }, orderBy: { createdAt: 'desc' }, take: 10, select: { id: true, productId: true, status: true, createdAt: true } }),
+        isOwnAccount(selectedId),
       ])
-    : [null, [], []]
+    : [null, [], [], false]
 
   const url = (next: Record<string, string | undefined>) => {
     const p = new URLSearchParams()
@@ -42,7 +43,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHead title={`Игроки: ${count(counts.people, 'человек', 'человека', 'человек')}, ${count(counts.heroes, 'герой', 'героя', 'героев')}`} note={`Ещё ${count(counts.bots, 'бот', 'бота', 'ботов')} для арены. В цифрах панели их нет.`} />
+      <PageHead title={`Игроки: ${count(counts.people, 'человек', 'человека', 'человек')}, ${count(counts.heroes, 'герой', 'героя', 'героев')}`} note={`Ещё ${count(counts.own, 'свой или тестовый аккаунт', 'своих и тестовых аккаунта', 'своих и тестовых аккаунтов')} и ${count(counts.bots, 'бот', 'бота', 'ботов')} для арены. В цифрах панели их нет.`} />
       <div className="flex flex-wrap items-center gap-2">
         <form action="/players" className="flex min-w-[240px] flex-1 gap-2 md:max-w-sm" role="search">
           {segment !== 'all' && <input type="hidden" name="seg" value={segment} />}
@@ -84,7 +85,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
         </div>
         <div id="player" className="min-w-0 flex-1 scroll-mt-20">
           {player
-            ? <PlayerCard key={player.id} player={JSON.parse(JSON.stringify(player))} fights={JSON.parse(JSON.stringify(fights))} purchases={JSON.parse(JSON.stringify(purchases))} canGrant={!!admin && canModifyConfig(admin.role)} />
+            ? <PlayerCard key={player.id} player={JSON.parse(JSON.stringify(player))} fights={JSON.parse(JSON.stringify(fights))} purchases={JSON.parse(JSON.stringify(purchases))} own={own} canGrant={!!admin && canModifyConfig(admin.role)} />
             : selectedId && <p className="text-muted-foreground">Такого игрока нет. Возможно, аккаунт удалён.</p>}
         </div>
       </div>
