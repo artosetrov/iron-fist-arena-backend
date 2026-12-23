@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "shaft-dragon-lair.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "shaft-dragon-lair@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "shaft-dragon-lair@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
