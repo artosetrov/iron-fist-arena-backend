@@ -365,10 +365,11 @@ final class DiceBattleViewModel {
         guard case .intro = phase, !started else { return }
         started = true
         PerfTrace.shared.begin(.fightOpen)
-        // The blow's sounds are warm before the first strike (no file I/O on the hit).
-        SFXManager.shared.preload([.swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
-                                   .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
-                                   .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss])
+        // The blow's sounds are in memory before the first strike (no file I/O on the
+        // hit). Data only: this is 44 takes, too many to hold as prepared players.
+        SFXManager.shared.preloadData([.swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
+                                       .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
+                                       .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss])
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
@@ -943,6 +944,9 @@ final class DiceBattleViewModel {
             try? await Task.sleep(for: .seconds(0.7 * sm))
             return
         }
+
+        AudioManager.shared.duckBGM(for: .blow)
+        defer { AudioManager.shared.restoreBGM(for: .blow) }
 
         let detail = ([e.opens == true ? "SWEEP" : nil] + runeNames.map { Optional($0.uppercased()) })
             .compactMap { $0 }.joined(separator: " · ")

@@ -37,12 +37,15 @@ final class AudioManager {
         case ceremony
         /// A one-shot musical sting playing over the track.
         case sting
+        /// A strike in the duel: the track steps back so the blow is heard.
+        case blow
 
         var fraction: Float {
             switch self {
             case .voice: 0.30
             case .ceremony: 0.06
             case .sting: 0.15
+            case .blow: 0.35
             }
         }
     }
@@ -380,7 +383,7 @@ final class AudioManager {
     /// reason is released. Calling twice for one reason is a no-op.
     func duckBGM(for reason: BGMDuckReason) {
         guard duckReasons.insert(reason).inserted else { return }
-        applyDuck(fadeDuration: reason == .ceremony ? 0.5 : 0.25)
+        applyDuck(fadeDuration: reason == .ceremony ? 0.5 : reason == .blow ? 0.1 : 0.25)
     }
 
     /// Release one reason. The music comes back only once none are left.
