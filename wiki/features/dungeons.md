@@ -14,8 +14,7 @@ Players select a dungeon, enter a room, fight enemies round-by-round, progress t
 ## Entry points
 
 - **iOS screens:**
-  - `Hexbound/Hexbound/Views/Dungeon/DungeonSelectDetailView.swift` — dungeon list / selection
-  - `Hexbound/Hexbound/Views/Dungeon/DungeonMapView.swift` — in-run progression map
+  - `Hexbound/Hexbound/Views/Dungeon/DungeonShaftView.swift` (+ `DungeonShaftScene.swift`, `DungeonShaftPieces.swift`) — the way down through every dungeon (2026-12-23; replaced the card list and the overland map)
   - `Hexbound/Hexbound/Views/Dungeon/DungeonRoomDetailView.swift` — active room combat
   - `Hexbound/Hexbound/Views/Dungeon/DungeonVictoryView.swift` / `DungeonDefeatView.swift` — run resolution
   - `Hexbound/Hexbound/Views/Dungeon/BossDetailSheet.swift`, `DungeonInfoSheet.swift`, `LootPreviewSheet.swift` — info modals
@@ -59,7 +58,7 @@ Players select a dungeon, enter a room, fight enemies round-by-round, progress t
 
 - `Hexbound/Hexbound/Views/Dungeon/*` — 14 files (select, map, room, victory/defeat, sheets, editor)
 - `Hexbound/Hexbound/Views/Dungeon/DungeonBossCard.swift` — boss preview card (3 variants in Figma DS)
-- `Hexbound/Hexbound/Views/Dungeon/DungeonMapBuildingView.swift` + `DungeonMapBuildingConfig.swift` — map building layout
+- `Hexbound/Hexbound/Views/Dungeon/DungeonMapBuildingConfig.swift` — old overland map layout; still read by the DEBUG map editor and `nextAvailableDungeonId`
 
 ### ViewModels
 

@@ -12,7 +12,6 @@ import UIKit
 @MainActor
 enum HubArt {
     static let terrain = "bg-hub"
-    static let dungeonTerrain = "bg-dungeon-map"
 
     /// `NSCache`, so memory pressure can take the unpacked copies back.
     private static let unpacked = NSCache<NSString, UIImage>()
