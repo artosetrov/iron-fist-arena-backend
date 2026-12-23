@@ -3020,18 +3020,6 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Resources/Assets.xcassets/npc-shell-master.imageset/npc-shell-master@3x.png
 - Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-arena-battle.imageset/Contents.json
 - Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-arena-battle.imageset/onboarding-arena-battle.png
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-blacksmith.imageset/Contents.json
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-blacksmith.imageset/onboarding-blacksmith.png
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-city-panorama.imageset/Contents.json
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-city-panorama.imageset/onboarding-city-panorama.png
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-defeat.imageset/Contents.json
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-defeat.imageset/onboarding-defeat.png
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-dungeon-charge.imageset/Contents.json
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-dungeon-charge.imageset/onboarding-dungeon-charge.png
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-dungeon-gate.imageset/Contents.json
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-dungeon-gate.imageset/onboarding-dungeon-gate.png
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-dungeon-victory.imageset/Contents.json
-- Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-dungeon-victory.imageset/onboarding-dungeon-victory.png
 - Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-merchant-meet.imageset/Contents.json
 - Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-merchant-meet.imageset/onboarding-merchant-meet.png
 - Hexbound/Hexbound/Resources/Assets.xcassets/onboarding-tavern-keeper.imageset/Contents.json
@@ -3499,9 +3487,6 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Resources/Audio/SFX/war_drums_2.wav
 - Hexbound/Hexbound/Resources/Audio/SFX/war_drums.wav
 - Hexbound/Hexbound/Resources/Audio/SFX/wheel_spin.wav
-- Hexbound/Hexbound/Resources/Audio/Voice/onboarding-voice-blood-glory.mp3
-- Hexbound/Hexbound/Resources/Audio/Voice/onboarding-voice-welcome.mp3
-- Hexbound/Hexbound/Resources/Audio/Voice/onboarding-voice-your-turn.mp3
 - Hexbound/Hexbound/Resources/en.lproj/Localizable.strings
 - Hexbound/Hexbound/Resources/Fonts/Cinzel-Bold.ttf
 - Hexbound/Hexbound/Resources/Fonts/Inter-Regular.ttf
@@ -3570,7 +3555,7 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Auth/LoginView.swift
 - Hexbound/Hexbound/Views/Auth/LoginViewModel.swift
 - Hexbound/Hexbound/Views/Auth/NameStepView.swift
-- Hexbound/Hexbound/Views/Auth/OnboardingCinematicView.swift
+- Hexbound/Hexbound/Views/Auth/IntroFilmView.swift
 - Hexbound/Hexbound/Views/Auth/OnboardingDetailView.swift
 - Hexbound/Hexbound/Views/Auth/OnboardingViewModel.swift
 - Hexbound/Hexbound/Views/Auth/RegisterDetailView.swift

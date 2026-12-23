@@ -2,7 +2,7 @@ import SwiftUI
 
 /// W2.D2 R2 — Cold-open that bridges character creation and the scripted first fight.
 ///
-/// Flow: characterSelect → **cinematicOpen (this view)** → scriptedTutorial → tutorialVictory → loreIntro → game
+/// Flow: characterSelect → **cinematicOpen (this view)** → scriptedTutorial → tutorialVictory → game
 ///
 /// Shown for ~10-15 seconds on the first hero only (see OnboardingViewModel).
 /// Purpose: emotional transition from wizard into combat. Zero lore dump.

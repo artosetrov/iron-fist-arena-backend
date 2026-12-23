@@ -573,17 +573,12 @@ final class OnboardingViewModel {
         if !allSkins.isEmpty {
             cache.cacheSkins(allSkins)
         }
-        // First hero → lore cinematic. An additional hero goes straight in:
-        // "ENTER HEXBOUND" used to drop it back at the gate for a second
-        // "ENTER AS …" tap (QA 2026-12-16). Same entry as the gate's own.
-        if appState.userCharacters.count <= 1 {
-            appState.currentScreen = .loreIntro(heroName: character.characterName)
-        } else {
-            PerfTrace.shared.begin(.forgeToHub)
-            appState.currentScreen = .game
-            Task { [appState, cache] in
-                await GameInitService(appState: appState, cache: cache).loadGameData()
-            }
+        // Straight into the city, the first hero too: the story is told by the
+        // film before the forge (`IntroFilmView`). Same entry as the gate's own.
+        PerfTrace.shared.begin(.forgeToHub)
+        appState.currentScreen = .game
+        Task { [appState, cache] in
+            await GameInitService(appState: appState, cache: cache).loadGameData()
         }
         // `authPath` keeps the forge until the player is back at the gate
         // (`AppState.currentScreen`): emptied here, it popped to "The gate waits
