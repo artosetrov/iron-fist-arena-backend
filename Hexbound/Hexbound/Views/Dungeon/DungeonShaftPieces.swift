@@ -199,6 +199,8 @@ struct ShaftSeal: View {
     private static let angles: [Double] = [62, 118, 242, 298]
 
     var body: some View {
+        // Read here: the keyframe closures run off the main actor.
+        let isStill = reduceMotion
         ZStack {
             flash
             Button(action: onTap) {
@@ -227,7 +229,7 @@ struct ShaftSeal: View {
         }
         .animation(.easeIn(duration: MotionConstants.epic * 0.8), value: isBroken)
         .keyframeAnimator(initialValue: CGFloat(0), trigger: rattle) { content, x in
-            content.offset(x: reduceMotion ? 0 : x)
+            content.offset(x: isStill ? 0 : x)
         } keyframes: { _ in
             KeyframeTrack {
                 LinearKeyframe(-6, duration: 0.06)
@@ -252,12 +254,13 @@ struct ShaftSeal: View {
 
     /// One burst of the level's own light as the seal lets go.
     private var flash: some View {
-        Circle()
+        let burns = isBroken && !reduceMotion
+        return Circle()
             .fill(RadialGradient(colors: [DarkFantasyTheme.shaftInk, light, light.opacity(0)],
                                  center: .center, startRadius: 0, endRadius: 210))
             .frame(width: 420, height: 420)
             .keyframeAnimator(initialValue: 0.0, trigger: isBroken) { content, value in
-                content.opacity(isBroken && !reduceMotion ? value : 0)
+                content.opacity(burns ? value : 0)
             } keyframes: { _ in
                 KeyframeTrack {
                     LinearKeyframe(1, duration: 0.14)
