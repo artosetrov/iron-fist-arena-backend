@@ -138,7 +138,7 @@ struct DiceBattleView: View {
                         DuelCurtainIntro(
                             player: vm.attackerProfile,
                             enemy: vm.defenderProfile,
-                            stageReady: { vm.table != nil },
+                            stageReady: { vm.table?.isStaged == true },
                             portraitFrame: { vm.portraitFrames[$0] },
                             onLand: { vm.portraitsLanded = true },
                             onDone: { vm.versusBeat = false; vm.portraitsLanded = true }

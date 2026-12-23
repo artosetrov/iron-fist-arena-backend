@@ -13,25 +13,74 @@ import UIKit
 
 @MainActor
 enum DiceFaceArt {
-    private static var cache: [String: TextureResource] = [:]
-    private static let pixels: CGFloat = 384
+    private static var cache: [Face: TextureResource] = [:]
+    private nonisolated static let pixels: CGFloat = 384
 
     /// Body colour of a die — the metal, bone or stone around the face art.
     static func bodyColor(_ kind: DiceKind, look: DiceLook = .default) -> UIColor {
         look.skin.bodyColor(kind)
     }
 
-    /// Texture for one server face (0…5) of a die, with its rune if any.
-    static func texture(kind: DiceKind, serverFace: Int, runeAsset: String?, look: DiceLook) -> TextureResource? {
-        let key = "\(kind.rawValue)|\(serverFace)|\(runeAsset ?? "-")|\(look.skin.rawValue)|\(look.characterClass.rawValue)"
-        if let hit = cache[key] { return hit }
-        guard let cg = image(kind: kind, serverFace: serverFace, runeAsset: runeAsset, look: look).cgImage else { return nil }
-        guard let tex = try? TextureResource.generate(from: cg, options: .init(semantic: .color)) else { return nil }
-        cache[key] = tex
-        return tex
+    /// One picture: a zone of one die of one look, with its rune if any. Two
+    /// server faces share a zone, so bare faces share the picture too.
+    struct Face: Hashable, Sendable {
+        let kind: DiceKind
+        let zone: DiceZone
+        let runeAsset: String?
+        let look: DiceLook
+
+        init(kind: DiceKind, serverFace: Int, runeAsset: String?, look: DiceLook) {
+            self.kind = kind
+            zone = DiceZone.of(face: serverFace)
+            self.runeAsset = runeAsset
+            self.look = look
+        }
     }
 
-    static func image(kind: DiceKind, serverFace: Int, runeAsset: String?, look: DiceLook) -> UIImage {
+    /// Texture of a face; painted on the spot unless `prepare` has done it.
+    static func texture(_ face: Face) -> TextureResource? {
+        if let hit = cache[face] { return hit }
+        return store(face, image(face, panel: panel(face)).cgImage)
+    }
+
+    /// Paints the missing faces side by side off the main thread, then hands
+    /// them to the GPU. The fight's own looks are known only once the server
+    /// names the match, so this runs behind the closed curtain.
+    static func prepare(_ faces: Set<Face>) async {
+        let missing = faces.filter { cache[$0] == nil }
+        guard !missing.isEmpty else { return }
+        let jobs = missing.map { ($0, panel($0)) }
+        let painted = await withTaskGroup(of: (Face, UIImage).self) { group in
+            for (face, panel) in jobs {
+                group.addTask(priority: .userInitiated) { (face, image(face, panel: panel)) }
+            }
+            var out: [(Face, UIImage)] = []
+            for await one in group { out.append(one) }
+            return out
+        }
+        for (face, picture) in painted where cache[face] == nil { store(face, picture.cgImage) }
+    }
+
+    @discardableResult
+    private static func store(_ face: Face, _ picture: CGImage?) -> TextureResource? {
+        guard let picture,
+              let texture = try? TextureResource.generate(from: picture, options: .init(semantic: .color)) else { return nil }
+        cache[face] = texture
+        return texture
+    }
+
+    private static func panel(_ face: Face) -> UIImage {
+        DicePanelArt.image(kind: face.kind, side: panelRect(face.look.skin).width)
+    }
+
+    private nonisolated static func panelRect(_ skin: DiceSkin) -> CGRect {
+        let box = skin.panelBox
+        return CGRect(x: pixels * box.lo, y: pixels * box.lo,
+                      width: pixels * (box.hi - box.lo), height: pixels * (box.hi - box.lo))
+    }
+
+    private nonisolated static func image(_ face: Face, panel: UIImage) -> UIImage {
+        let kind = face.kind, look = face.look, runeAsset = face.runeAsset
         let size = CGSize(width: pixels, height: pixels)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -43,10 +92,7 @@ enum DiceFaceArt {
             UIImage(named: look.skin.tileAsset(kind))?.draw(in: rect)
 
             // Attack / guard panel over the tile's own inner panel.
-            let box = look.skin.panelBox
-            let panelRect = CGRect(x: pixels * box.lo, y: pixels * box.lo,
-                                   width: pixels * (box.hi - box.lo), height: pixels * (box.hi - box.lo))
-            DicePanelArt.image(kind: kind, side: panelRect.width).draw(in: panelRect)
+            panel.draw(in: panelRect(look.skin))
 
             // Class emblem — every emblem carries equal area on its canvas.
             let emblemSide = pixels * DiceLook.emblemScale
@@ -55,7 +101,7 @@ enum DiceFaceArt {
             ctx.cgContext.saveGState()
             ctx.cgContext.setShadow(offset: CGSize(width: pixels * 0.006, height: pixels * 0.016), blur: pixels * 0.024,
                                     color: UIColor.black.withAlphaComponent(0.75).cgColor)
-            UIImage(named: look.emblemAsset(DiceZone.of(face: serverFace)))?.draw(in: emblemRect)
+            UIImage(named: look.emblemAsset(face.zone))?.draw(in: emblemRect)
             ctx.cgContext.restoreGState()
 
             if let runeAsset, let rune = UIImage(named: runeAsset) {
