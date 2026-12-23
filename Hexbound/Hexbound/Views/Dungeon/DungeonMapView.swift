@@ -15,6 +15,11 @@ struct DungeonMapView: View {
     // Image native aspect ratio (3535×1500)
     private let imageAspect: CGFloat = 3535.0 / 1500.0
 
+    /// The map's foot under the CASTLE button (the hub's or our own). The ground
+    /// runs to the screen's edge there (Art, 2026-12-23: "the picture has to go
+    /// all the way down"), the signs stay above it.
+    private static let buttonCover = LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM + 52
+
     /// Character level for lock/unlock logic
     private var characterLevel: Int {
         appState.currentCharacter?.level ?? 1
@@ -32,7 +37,11 @@ struct DungeonMapView: View {
             GeometryReader { outerGeo in
                 let viewHeight = outerGeo.size.height
                 let terrainWidth = viewHeight * imageAspect
-                let terrainSize = CGSize(width: terrainWidth, height: viewHeight)
+                // The dungeons are laid out half the button's strip shorter than the
+                // ground: at full height the bottom row sank behind the button, and
+                // on an SE its signs ran into the row above.
+                let terrainSize = CGSize(width: terrainWidth, height: viewHeight - Self.buttonCover / 2)
+                let signFloor = viewHeight - Self.buttonCover
 
                 ZStack {
                     // Main scrollable map — fills entire screen
@@ -65,6 +74,7 @@ struct DungeonMapView: View {
                                 DungeonMapBuildingView(
                                     building: building,
                                     terrainSize: terrainSize,
+                                    signFloor: signFloor,
                                     isLocked: isDungeonLocked(building, in: buildings),
                                     isCompleted: isDungeonCompleted(building.id),
                                     isNext: building.id == nextId,
@@ -86,6 +96,7 @@ struct DungeonMapView: View {
                                 DungeonMapBuildingView(
                                     building: building,
                                     terrainSize: terrainSize,
+                                    signFloor: signFloor,
                                     isLocked: isDungeonLocked(building, in: buildings),
                                     isCompleted: isDungeonCompleted(building.id),
                                     isNext: building.id == nextId,

@@ -5,6 +5,8 @@ import SwiftUI
 struct DungeonMapBuildingView: View {
     let building: DungeonMapBuilding
     let terrainSize: CGSize
+    /// The line no sign goes below: the top of the CASTLE button.
+    let signFloor: CGFloat
     let isLocked: Bool
     let isCompleted: Bool
     /// Whether this is the next dungeon the player should tackle (pulsing highlight)
@@ -41,7 +43,11 @@ struct DungeonMapBuildingView: View {
 
     var body: some View {
         let posX = terrainSize.width * building.relativeX
-        let posY = terrainSize.height * building.relativeY
+        let restY = terrainSize.height * building.relativeY
+        // A sign climbs so far onto its sprite; past that the whole dungeon rises.
+        let overflow = signOverflow(centerY: restY)
+        let signLift = min(overflow, Self.maxSignLift)
+        let posY = restY - (overflow - signLift)
 
         VStack(spacing: LayoutConstants.spaceXS) {
             // Pulsing "next dungeon" indicator arrow
@@ -94,7 +100,7 @@ struct DungeonMapBuildingView: View {
                 if layer == .sign {
                     dungeonLabel
                         .fixedSize()
-                        .offset(x: labelShift(centerX: posX), y: LayoutConstants.spaceLG - signLift(centerY: posY))
+                        .offset(x: labelShift(centerX: posX), y: LayoutConstants.spaceLG - signLift)
                 }
             }
         }
@@ -126,13 +132,15 @@ struct DungeonMapBuildingView: View {
 
     // MARK: - Label
 
-    /// How far the sign climbs onto the sprite so that it and its requirement
-    /// plate end inside the map: the bottom row's (Infernal Throne) was cut by
-    /// the map's edge (audit 2026-12-22). Heights are estimates on purpose.
-    private func signLift(centerY: CGFloat) -> CGFloat {
+    private static let maxSignLift: CGFloat = 60
+
+    /// How far the sign and its requirement plate would hang below `signFloor`:
+    /// the bottom row's (Infernal Throne) sat under the CASTLE button (audit
+    /// 2026-12-22). Heights are estimates on purpose.
+    private func signOverflow(centerY: CGFloat) -> CGFloat {
         let signHeight: CGFloat = isLocked ? 68 : 42
         let signBottom = centerY + (buildingHeight + signHeight) / 2 + LayoutConstants.spaceLG
-        return max(0, signBottom + LayoutConstants.spaceSM - terrainSize.height)
+        return max(0, signBottom + LayoutConstants.spaceSM - signFloor)
     }
 
     /// The hub's floating buttons cover the right ~88 pt of the map; a plate
