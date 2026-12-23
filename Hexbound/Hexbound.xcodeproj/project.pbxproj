@@ -325,6 +325,7 @@
 		8380A79FD977F53D662B3661 /* ItemDetailActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B312FE20E15FB7A18E120B9 /* ItemDetailActions.swift */; };
 		8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */; };
 		4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190DF4F2A93128DE1525C495 /* ItemModalCard.swift */; };
+		27276E99D91E49A5BE1662B0 /* ItemForgeFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36508CD97BAA4D0E94A6BABB /* ItemForgeFX.swift */; };
 		2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */; };
 		8394D02039030683CC15DC76 /* PvPService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F22D92AB4A3E0BFA40954F /* PvPService.swift */; };
 		84E41B106E5AC37AC2BE6EC8 /* hit_true_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 6307593A6A8467F6791F1103 /* hit_true_3.caf */; };
@@ -792,6 +793,7 @@
 		2B312FE20E15FB7A18E120B9 /* ItemDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailActions.swift; sourceTree = "<group>"; };
 		2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailSections.swift; sourceTree = "<group>"; };
 		190DF4F2A93128DE1525C495 /* ItemModalCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemModalCard.swift; sourceTree = "<group>"; };
+		36508CD97BAA4D0E94A6BABB /* ItemForgeFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemForgeFX.swift; sourceTree = "<group>"; };
 		4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemSlotFrame.swift; sourceTree = "<group>"; };
 		2CA09FFED80BD238E20EE3E4 /* dungeon_door_close_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_door_close_2.caf; sourceTree = "<group>"; };
 		2E4A238B86CA38072EB508BC /* gold_mine_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gold_mine_2.caf; sourceTree = "<group>"; };
@@ -1450,6 +1452,7 @@
 				2B312FE20E15FB7A18E120B8 /* ItemDetailSheet.swift */,
 				2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */,
 				190DF4F2A93128DE1525C495 /* ItemModalCard.swift */,
+				36508CD97BAA4D0E94A6BABB /* ItemForgeFX.swift */,
 				4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */,
 			);
 			path = Inventory;
@@ -2995,6 +2998,7 @@
 				8380A79FD977F53D662B3660 /* ItemDetailSheet.swift in Sources */,
 				8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */,
 				4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */,
+				27276E99D91E49A5BE1662B0 /* ItemForgeFX.swift in Sources */,
 				2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */,
 				60AA3C7D4E914FAF3DBA1D9B /* ItemImageView.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D2 /* BattleResultAnimations.swift in Sources */,

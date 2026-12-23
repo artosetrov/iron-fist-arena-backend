@@ -117,11 +117,17 @@ struct ItemModalCard<Stage: View, Content: View>: View {
     let item: Item
     let artSize: CGFloat
     var treatment: ItemModalArtTreatment = .normal
+    /// The blacksmith's hammer on this item (`ItemForgeFX.swift`).
+    var forge: ItemForgePhase = .idle
     @ViewBuilder var stage: () -> Stage
     @ViewBuilder var content: () -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var floating = false
+    @State private var strikeStart: Date?
+    @State private var landStart: Date?
+    @State private var landed: ItemUpgradeOutcome?
+    @State private var blows: Task<Void, Never>?
 
     private var rarity: ItemRarity { item.rarity }
     private var tint: Color { DarkFantasyTheme.rarityColor(for: rarity) }
@@ -157,10 +163,76 @@ struct ItemModalCard<Stage: View, Content: View>: View {
             guard !reduceMotion else { return }
             withAnimation(MotionConstants.breathing) { floating = true }
         }
-        .onDisappear { floating = false }
+        .onDisappear {
+            floating = false
+            blows?.cancel()
+        }
+        .onChange(of: forge) { _, phase in forgeChanged(phase) }
+    }
+
+    // MARK: Forge
+
+    private func forgeChanged(_ phase: ItemForgePhase) {
+        blows?.cancel()
+        guard !reduceMotion else { return }
+        switch phase {
+        case .idle:
+            strikeStart = nil
+            landStart = nil
+            landed = nil
+        case .striking:
+            landStart = nil
+            landed = nil
+            strikeStart = .now
+            // A blow of the hammer on every beat while the server rolls.
+            blows = Task { @MainActor in
+                while !Task.isCancelled {
+                    SFXManager.shared.play(.anvilStrike)
+                    HapticManager.light()
+                    try? await Task.sleep(for: .seconds(ItemForgeLook.blowPeriod))
+                }
+            }
+        case .landed(let outcome):
+            strikeStart = nil
+            landed = outcome
+            landStart = .now
+            switch outcome {
+            case .success, .protected: HapticManager.heavy()
+            case .failed, .dropped:
+                SFXManager.shared.play(.uiUpgradeFail)
+                HapticManager.heavy()
+            }
+            // Stop the clock once the verdict has played.
+            blows = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(ItemForgeLook.landDuration))
+                guard !Task.isCancelled else { return }
+                landStart = nil
+            }
+        }
+    }
+
+    private var forgeRunning: Bool {
+        if strikeStart != nil { return true }
+        if let landStart { return Date.now.timeIntervalSince(landStart) < ItemForgeLook.landDuration }
+        return false
+    }
+
+    private func look(at date: Date) -> ItemForgeLook {
+        if let strikeStart { return .striking(date.timeIntervalSince(strikeStart)) }
+        if let landStart, let landed {
+            let l = date.timeIntervalSince(landStart)
+            if l < ItemForgeLook.landDuration { return .landed(landed, l) }
+        }
+        return ItemForgeLook()
     }
 
     private var art: some View {
+        TimelineView(.animation(paused: !forgeRunning)) { ctx in
+            forgedArt(look(at: ctx.date))
+        }
+    }
+
+    private func artImage() -> some View {
         ItemImageView(
             imageKey: item.resolvedImageKey,
             imageUrl: item.imageUrl,
@@ -170,13 +242,63 @@ struct ItemModalCard<Stage: View, Content: View>: View {
         )
         .autoLoad()
         .frame(width: artSize, height: artSize)
-        .saturation(treatment.saturation)
-        .brightness(treatment.brightness)
-        .shadow(color: tint.opacity(treatment.glows ? DarkFantasyTheme.opacityStrong : 0), radius: 16)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 10, y: 12)
-        .offset(y: LayoutConstants.itemCardCrestClear
-            + (floating ? -MotionConstants.itemCardFloat : MotionConstants.itemCardFloat))
-        .accessibilityHidden(true)
+    }
+
+    private func forgedArt(_ look: ItemForgeLook) -> some View {
+        artImage()
+            .saturation(look.ashen ? min(treatment.saturation, 0.5) : treatment.saturation)
+            .brightness(treatment.brightness)
+            // Heat in the metal: ember from below, the front climbing up.
+            .overlay {
+                if look.heat > 0 {
+                    heatFill(look)
+                        .mask { artImage() }
+                        .blendMode(.screen)
+                        .opacity(look.heat)
+                }
+            }
+            // The gold glint once it has cooled.
+            .overlay {
+                if look.glint >= 0 {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .clear, location: max(0, look.glint - 0.18)),
+                            .init(color: DarkFantasyTheme.goldBright.opacity(0.85), location: look.glint),
+                            .init(color: .clear, location: min(1, look.glint + 0.18)),
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    .mask { artImage() }
+                    .blendMode(.plusLighter)
+                }
+            }
+            // The white of the blow.
+            .overlay {
+                if look.flash > 0 {
+                    Color.white.mask { artImage() }.opacity(look.flash)
+                }
+            }
+            .shadow(color: tint.opacity(treatment.glows ? DarkFantasyTheme.opacityStrong : 0), radius: 16)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 10, y: 12)
+            .offset(x: look.shake, y: look.jolt)
+            .overlay { ItemForgeBurst(look: look, size: artSize) }
+            .offset(y: LayoutConstants.itemCardCrestClear
+                + (floating ? -MotionConstants.itemCardFloat : MotionConstants.itemCardFloat))
+            .accessibilityHidden(true)
+    }
+
+    private func heatFill(_ look: ItemForgeLook) -> some View {
+        let front = look.heatBand < 0 ? 1.0 : look.heatBand
+        return LinearGradient(
+            stops: [
+                .init(color: DarkFantasyTheme.itemForgeHeatCore, location: 0),
+                .init(color: DarkFantasyTheme.itemForgeHeat, location: max(0, front - 0.25)),
+                .init(color: .clear, location: min(1, front + 0.05)),
+            ],
+            startPoint: .bottom,
+            endPoint: .top
+        )
     }
 
     private var floorShadow: some View {
@@ -410,36 +532,8 @@ struct ItemModalBadge: View {
     }
 }
 
-/// "+8 → +9" across the bottom of the art while the blacksmith is open.
-struct ItemModalLevelPill: View {
-    let from: Int
-    let to: Int
-
-    var body: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Text("+\(from)")
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-            Image("ui-arrow-right")
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-            Text("+\(to)")
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-        }
-        .font(DarkFantasyTheme.itemCardLevel)
-        .monospacedDigit()
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .frame(height: 42)
-        .background(Capsule().fill(DarkFantasyTheme.itemCardPanel.opacity(0.9)))
-        .overlay(Capsule().stroke(DarkFantasyTheme.gold.opacity(0.55), lineWidth: 1))
-        .shadow(color: DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacityMedium), radius: 8)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 6, y: 4)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("From plus \(from) to plus \(to)")
-    }
-}
-
-/// A rubber stamp that lands on the art: +9 UPGRADED, +7 FAILED, BROKEN…
+/// A rubber stamp that lands on the art. Only BROKEN uses it now; an upgrade
+/// verdict is the item's own +N tab (`ItemForgeMark`).
 struct ItemModalStamp: View {
     enum Kind {
         case upgraded, failed, protected, broken
