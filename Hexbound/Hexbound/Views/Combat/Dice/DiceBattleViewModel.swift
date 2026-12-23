@@ -439,6 +439,7 @@ final class DiceBattleViewModel {
             await waitForTable()
             // The match id seeds the dice skins: redraw before the first throw,
             // so the dice waiting in the trays already wear this match's look.
+            await table?.prepareFaces({ faceRunes($0) }, look: { diceLook($0) })
             table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
             await rollIn(dice.roll)
             beginDecide()
@@ -516,6 +517,8 @@ final class DiceBattleViewModel {
         tumbling = []
         table.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
         awaitingThrow = true
+        // The wait ends here: the rest is the player's own throw (up to 7 s).
+        PerfTrace.shared.arrive(.fightOpen)
         hint = autoMode ? "" : Self.throwHint
         await table.throwRound(roll: roll, auto: autoMode)
         awaitingThrow = false

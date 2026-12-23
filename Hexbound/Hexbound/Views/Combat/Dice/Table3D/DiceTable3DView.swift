@@ -92,7 +92,17 @@ struct DiceTable3DView: View {
             scene.setMat(vm.tableMat)
             scene.setScenery(vm.tableScenery)
             scene.setFrameInsets(Self.uiInsets(frameInsets))
-            scene.refreshFaces({ vm.faceRunes($0) }, look: { vm.diceLook($0) })
+            if vm.opensWithCurtain && vm.match == nil {
+                // Behind the closed curtain: the match picks the dice skins, so
+                // faces painted now would be thrown away a moment later. Only a
+                // server slower than the curtain gets the stand-in look.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(0.8))
+                    if vm.match == nil { scene.refreshFaces({ vm.faceRunes($0) }, look: { vm.diceLook($0) }) }
+                }
+            } else {
+                scene.refreshFaces({ vm.faceRunes($0) }, look: { vm.diceLook($0) })
+            }
             vm.attachTable(scene)
         }
         .onDisappear {

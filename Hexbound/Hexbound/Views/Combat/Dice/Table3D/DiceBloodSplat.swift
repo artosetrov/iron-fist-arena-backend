@@ -31,15 +31,31 @@ enum DiceBloodSplat {
         let material: PhysicallyBasedMaterial
     }
 
-    /// Big splats for the landing under the portrait, small ones for drops.
-    static let big: [Art] = [977, 1954, 2931, 3908, 4885, 5862].compactMap { make(seed: UInt32($0), big: true) }
-    static let drops: [Art] = [2452, 3065, 3678, 4291, 4904, 5517, 6130, 6743]
-        .compactMap { make(seed: UInt32($0), big: false) }
+    private static let bigSeeds: [UInt32] = [977, 1954, 2931, 3908, 4885, 5862]
+    private static let dropSeeds: [UInt32] = [2452, 3065, 3678, 4291, 4904, 5517, 6130, 6743]
+    private static var made: [UInt32: Art] = [:]
 
-    /// Draws every stain now (the scene calls it while the table loads), so the
-    /// first blow of a fight doesn't stop to paint fourteen textures.
-    static func prewarm() {
-        _ = big.count + drops.count
+    /// Big splats for the landing under the portrait, small ones for drops.
+    static var big: [Art] { bigSeeds.compactMap { art(seed: $0, big: true) } }
+    static var drops: [Art] { dropSeeds.compactMap { art(seed: $0, big: false) } }
+
+    /// One stain; painted on the spot if `prewarm` hasn't come to it yet.
+    private static func art(seed: UInt32, big: Bool) -> Art? {
+        if let done = made[seed] { return done }
+        guard let painted = pictures(seed: seed, big: big), let art = upload(painted) else { return nil }
+        made[seed] = art
+        return art
+    }
+
+    /// Paints every stain off the main thread and hands them to the GPU one a
+    /// frame, while the fight opens: the first blow finds them ready. All
+    /// fourteen on the main thread held the table back ~130 ms (2026-12-23).
+    static func prewarm() async {
+        for (seed, big) in bigSeeds.map({ ($0, true) }) + dropSeeds.map({ ($0, false) }) where made[seed] == nil {
+            let painted = await Task.detached(priority: .userInitiated) { pictures(seed: seed, big: big) }.value
+            if made[seed] == nil, let painted, let art = upload(painted) { made[seed] = art }
+            try? await Task.sleep(for: .milliseconds(16))
+        }
     }
 
     static let dropMesh = MeshResource.generateSphere(radius: 1)
@@ -47,7 +63,7 @@ enum DiceBloodSplat {
     static let dropMaterial = SimpleMaterial(color: UIColor(red: 0.31, green: 0.02, blue: 0.02, alpha: 1),
                                              roughness: 0.3, isMetallic: false)
 
-    private static let pixels = 256
+    private nonisolated static let pixels = 256
 
     private struct Blot {
         let x: Double, y: Double, rx: Double, ry: Double, rot: Double
@@ -65,7 +81,7 @@ enum DiceBloodSplat {
         }
     }
 
-    private static func blots(seed: UInt32, big: Bool) -> [Blot] {
+    private nonisolated static func blots(seed: UInt32, big: Bool) -> [Blot] {
         var rr = Seeded(state: seed)
         var out: [Blot] = []
         // Each seed has its own build: a fat pool or a thin one, many satellites or few.
@@ -98,7 +114,7 @@ enum DiceBloodSplat {
         return out
     }
 
-    private static func render(_ blots: [Blot], background: UIColor, passes: [(pad: Double, color: UIColor)],
+    private nonisolated static func render(_ blots: [Blot], background: UIColor, passes: [(pad: Double, color: UIColor)],
                                highlight: Bool) -> CGImage? {
         let size = CGSize(width: pixels, height: pixels)
         let format = UIGraphicsImageRendererFormat()
@@ -132,17 +148,28 @@ enum DiceBloodSplat {
         return image.cgImage
     }
 
-    private static func make(seed: UInt32, big: Bool) -> Art? {
+    /// The two drawings a stain is made of (colour, opacity), safe on any thread.
+    private struct Pictures: @unchecked Sendable {
+        let color: CGImage
+        let mask: CGImage
+    }
+
+    private nonisolated static func pictures(seed: UInt32, big: Bool) -> Pictures? {
         let shapes = blots(seed: seed, big: big)
         let ink = UIColor(red: 0.07, green: 0.004, blue: 0.004, alpha: 1)
-        guard let colorImage = render(shapes, background: ink, passes: [
+        guard let color = render(shapes, background: ink, passes: [
             (2.6, ink),
             (0, UIColor(red: 0.29, green: 0.016, blue: 0.016, alpha: 1)),
             (-5, UIColor(red: 0.39, green: 0.031, blue: 0.031, alpha: 1)),
         ], highlight: true),
-              let maskImage = render(shapes, background: .black, passes: [(2.6, .white)], highlight: false),
-              let color = try? TextureResource.generate(from: colorImage, options: .init(semantic: .color)),
-              let mask = try? TextureResource.generate(from: maskImage, options: .init(semantic: .raw))
+              let mask = render(shapes, background: .black, passes: [(2.6, .white)], highlight: false)
+        else { return nil }
+        return Pictures(color: color, mask: mask)
+    }
+
+    private static func upload(_ pictures: Pictures) -> Art? {
+        guard let color = try? TextureResource.generate(from: pictures.color, options: .init(semantic: .color)),
+              let mask = try? TextureResource.generate(from: pictures.mask, options: .init(semantic: .raw))
         else { return nil }
         var material = PhysicallyBasedMaterial()
         material.baseColor = .init(tint: .white, texture: .init(color))

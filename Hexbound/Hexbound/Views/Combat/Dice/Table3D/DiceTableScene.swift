@@ -101,8 +101,10 @@ final class DiceTableScene {
     var onTapDie: ((Slot) -> Void)?
 
     private var arView: ARView?
-    private let root = AnchorEntity(world: SIMD3<Float>(0, 0, 0))
-    private let camera = PerspectiveCamera()
+    // Lazy: SwiftUI builds (and drops) a spare scene each time the duel screen's
+    // body runs; only the one that gets a view should touch RealityKit.
+    private lazy var root = AnchorEntity(world: SIMD3<Float>(0, 0, 0))
+    private lazy var camera = PerspectiveCamera()
     private var felt: ModelEntity?
     private var ground: ModelEntity?
     private var scenery: DiceTableScenery?
@@ -224,8 +226,11 @@ final class DiceTableScene {
     private func build() {
         camera.camera.fieldOfViewInDegrees = 34
         root.addChild(camera)
-        DiceBloodSplat.prewarm()   // paint the stains now, not on the first blow
-        DiceBoardScars.prewarm()
+        // Stains and scars, painted while the fight opens, not on the first blow.
+        Task {
+            await DiceBloodSplat.prewarm()
+            await DiceBoardScars.prewarm()
+        }
 
         let key = DirectionalLight()
         key.light.color = UIColor(red: 1, green: 0.88, blue: 0.72, alpha: 1)
@@ -340,6 +345,19 @@ final class DiceTableScene {
             let runes = runeAssets(slot)
             die.setFaces(look: look(slot)) { serverFace in runes.indices.contains(serverFace) ? runes[serverFace] : nil }
         }
+    }
+
+    /// Paints the faces `refreshFaces` is about to ask for off the main thread.
+    func prepareFaces(_ runeAssets: (Slot) -> [String?], look: (Slot) -> DiceLook) async {
+        var faces: Set<DiceFaceArt.Face> = []
+        for (slot, die) in dice {
+            let runes = runeAssets(slot), look = look(slot)
+            for face in 0..<6 {
+                faces.insert(.init(kind: die.kind, serverFace: face,
+                                   runeAsset: runes.indices.contains(face) ? runes[face] : nil, look: look))
+            }
+        }
+        await DiceFaceArt.prepare(faces)
     }
 
     /// The last couple of felt textures, so the next fight on the same mat
@@ -1350,6 +1368,9 @@ private final class DieEntity {
     private var plates: [ModelEntity] = []
     private var textures: [TextureResource?] = Array(repeating: nil, count: 6)
     private var glowing: Int?
+    /// What each plate wears now, so an unchanged face isn't painted again.
+    private var painted = Array(repeating: false, count: 6)
+    private var glows: [Float] = Array(repeating: 0, count: 6)
     private var look: DiceLook = .default
 
     init(kind: DiceKind) {
@@ -1368,7 +1389,6 @@ private final class DieEntity {
             plates.append(plate)
         }
         applyBody()
-        setFaces(look: .default) { _ in nil }
     }
 
     /// The die body follows the skin: bronze, bone, obsidian, gold, ice, void stone.
@@ -1388,7 +1408,10 @@ private final class DieEntity {
         }
         for geo in 0..<6 {
             let serverFace = DiceCube.serverFace[geo]
-            textures[geo] = DiceFaceArt.texture(kind: kind, serverFace: serverFace, runeAsset: rune(serverFace), look: look)
+            let texture = DiceFaceArt.texture(.init(kind: kind, serverFace: serverFace, runeAsset: rune(serverFace), look: look))
+            // Asked for before every throw, mostly with nothing changed.
+            guard !painted[geo] || glows[geo] != 0 || texture !== textures[geo] else { continue }
+            textures[geo] = texture
             applyMaterial(geo, glow: 0)
         }
     }
@@ -1413,5 +1436,7 @@ private final class DieEntity {
         m.roughness = .init(floatLiteral: 0.5)
         m.metallic = .init(floatLiteral: 0.2)
         plates[geo].model?.materials = [m]
+        painted[geo] = true
+        glows[geo] = glow
     }
 }
