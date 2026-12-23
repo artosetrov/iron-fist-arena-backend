@@ -42,6 +42,7 @@ struct ForgeCeremonyView: View {
 
     @Environment(GameDataCache.self) private var cache
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     /// The story's zero. Moves when the story waits for the server or is skipped.
     @State private var start = Date.now
     @State private var born = Date.now
@@ -51,6 +52,8 @@ struct ForgeCeremonyView: View {
     @State private var film: FateDragonFilm?
     /// The choir has sounded: it must not start over when the clock moves.
     @State private var heroBorn = false
+    /// The server has answered and the clock knows it.
+    @State private var arrived = false
     @State private var tilt: CGSize = .zero
 
     private var hero: Character? { vm.createdCharacter }
@@ -97,15 +100,12 @@ struct ForgeCeremonyView: View {
             if !vm.allSkins.isEmpty { cache.cacheSkins(vm.allSkins) }
         }
         .onChange(of: hero != nil) { _, ready in
-            guard ready else { return }
-            // The story stood at `hold` while the server worked: go on from there.
-            if Date.now.timeIntervalSince(start) > FateDeck.hold {
-                start = Date.now.addingTimeInterval(-FateDeck.hold)
-            } else if storyTime(at: .now) > FateDragonFilm.rests {
-                // He was idling; the story itself never stopped.
-                film?.play(from: storyTime(at: .now))
-            }
-            if reduceMotion { start = Date.now.addingTimeInterval(-FateDeck.end) }
+            if ready { heroArrived() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // The system stops the film when the app leaves the screen; the
+            // story's clock runs on.
+            if phase == .active { syncFilm() }
         }
         .task(id: start) { await tellStory() }
         .onDisappear {
@@ -121,6 +121,33 @@ struct ForgeCeremonyView: View {
         let t = max(0, now.timeIntervalSince(start))
         if hero == nil { return reduceMotion ? 0 : min(t, FateDeck.hold) }
         return reduceMotion ? FateDeck.end : min(t, FateDeck.end)
+    }
+
+    /// The story stood at `hold` while the server worked: it goes on from there.
+    /// Whoever notices him first calls this, the view's update or the story's
+    /// own wait; the second call does nothing.
+    private func heroArrived() {
+        guard hero != nil, !arrived else { return }
+        arrived = true
+        if reduceMotion {
+            start = Date.now.addingTimeInterval(-FateDeck.end)
+        } else if Date.now.timeIntervalSince(start) > FateDeck.hold {
+            start = Date.now.addingTimeInterval(-FateDeck.hold)
+        } else if storyTime(at: .now) > FateDragonFilm.rests {
+            // The dragon was idling; the story itself never stopped.
+            syncFilm()
+        }
+    }
+
+    /// Puts the film where the story is.
+    private func syncFilm() {
+        guard !reduceMotion, let film else { return }
+        let now = storyTime(at: .now)
+        if hero == nil, now >= FateDragonFilm.rests {
+            film.idle()
+        } else if now >= FateDragonFilm.opens, now < FateDragonFilm.closes {
+            film.play(from: now)
+        }
     }
 
     private func skip() {
@@ -142,9 +169,12 @@ struct ForgeCeremonyView: View {
 
     /// Sounds and the finale, on the story's clock. Restarts when the clock moves.
     private func tellStory() async {
+        let clock = start
         let beats: [(at: Double, play: @MainActor () -> Void)] = [
             (0.25, { SFXManager.shared.play(.thunderRumble) }),
             (0.35, { SFXManager.shared.play(.dragonWings) }),
+            // Until now the film waits on its first frame for him to come near.
+            (FateDragonFilm.opens, { film?.play(from: FateDragonFilm.opens) }),
             (1.1, { SFXManager.shared.play(.dragonRoar) }),
             (2.27, { SFXManager.shared.play(.thunderRumble) }),
             (2.28, { SFXManager.shared.play(.rockCrumble); HapticManager.heavy() }),
@@ -162,6 +192,7 @@ struct ForgeCeremonyView: View {
             (10.45, { SFXManager.shared.play(.thunderRumble) }),
             (10.6, { SFXManager.shared.play(.dragonWings); HapticManager.medium() }),
             (12.3, { finaleShown = true }),
+            (FateDragonFilm.closes, { film?.stop() }),
             (Score.endsAt, { AudioManager.shared.restoreBGM(for: .ceremony) }),
         ]
         let from = reduceMotion ? (hero == nil ? 0 : 12.2) : Date.now.timeIntervalSince(start)
@@ -176,28 +207,22 @@ struct ForgeCeremonyView: View {
             AudioManager.shared.duckBGM(for: .ceremony)
             AudioManager.shared.playSting(Score.triumph, from: Score.bornAt - Score.triumphAt)
         }
-        if !reduceMotion, from < FateDragonFilm.closes {
-            // Early on the film waits on its first frame for him to come near.
-            let early = FateDragonFilm.opens - from
-            if early > 0 {
-                Task {
-                    try? await Task.sleep(for: .seconds(early))
-                    film?.play(from: FateDragonFilm.opens)
-                }
-            } else {
-                film?.play(from: from)
-            }
-        }
+        if from >= FateDragonFilm.opens { syncFilm() }
         for beat in beats where beat.at > from + 0.001 {
             if reduceMotion, beat.at < 12 { continue }
             // Past `hold` nothing happens until there is a hero.
-            while hero == nil, beat.at > FateDeck.hold {
-                try? await Task.sleep(for: .milliseconds(50))
-                if Task.isCancelled { return }
+            if beat.at > FateDeck.hold, hero == nil {
+                while hero == nil {
+                    try? await Task.sleep(for: .milliseconds(50))
+                    if Task.isCancelled { return }
+                }
+                heroArrived()
             }
-            let wait = beat.at - Date.now.timeIntervalSince(start)
+            // A moved clock starts a new telling; this one must not play over it.
+            guard start == clock else { return }
+            let wait = beat.at - Date.now.timeIntervalSince(clock)
             if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
-            if Task.isCancelled { return }
+            guard !Task.isCancelled, start == clock else { return }
             beat.play()
         }
     }
