@@ -180,7 +180,7 @@ private enum CatalogSection: String, CaseIterable, Identifiable {
             ]
         case .dungeon:
             return [
-                CatalogItem(id: "dungeon-select", name: "Dungeon Select", icon: "map.fill", route: .dungeonSelect),
+                CatalogItem(id: "dungeon-shaft", name: "Dungeons (the shaft)", icon: "map.fill", route: .dungeonMap),
                 CatalogItem(id: "dungeon-room", name: "Dungeon Room", icon: "door.left.hand.closed", route: .dungeonRoom),
             ]
         case .minigames:

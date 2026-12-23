@@ -168,13 +168,6 @@ final class AppState {
     /// switching to the hub's.
     var dungeonTrailDepth: Int?
 
-    /// Set by entry points outside the Hub (daily quests, contextual hints,
-    /// etc.) that want the player to land on the dungeon map *with* the full
-    /// hub HUD (hero card, floating icons, ADVENTURES/CASTLE button) rather
-    /// than the bare standalone `DungeonMapView`. HubView consumes the flag
-    /// in `.onAppear`, flips `showDungeonMap = true`, and clears it.
-    var pendingShowDungeonMap = false
-
     // MARK: - Shop
     var shopInitialTab: Int = 0
 
@@ -192,8 +185,7 @@ final class AppState {
 
     /// Pending dungeon unlocks (slugs) — enqueued by `DungeonRoomViewModel`
     /// when the player clears a dungeon and the next one in the sequence
-    /// just became available. Consumed by `DungeonUnlockCeremonyHost`
-    /// attached on top of `DungeonMapView`.
+    /// just became available. `DungeonShaftView` breaks their seals.
     var pendingDungeonUnlocks: [String] = []
 
     // MARK: - UI State

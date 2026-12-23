@@ -175,7 +175,7 @@ func resolvedDungeonMapBuildings(from cache: GameDataCache) -> [DungeonMapBuildi
 
 /// Returns the id of the next dungeon the player should tackle:
 /// the first unlocked-and-not-completed building, using the same
-/// sequential-unlock rules as `DungeonMapView`. Returns `nil` if
+/// sequential-unlock rules as `DungeonShaftView`. Returns `nil` if
 /// nothing is currently available (all completed or all locked).
 @MainActor
 func nextAvailableDungeonId(from cache: GameDataCache, characterLevel: Int) -> String? {

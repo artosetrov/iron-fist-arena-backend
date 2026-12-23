@@ -1205,6 +1205,44 @@ extension DarkFantasyTheme {
     static let crestSoulShadow = Color(hex: 0x08060A)
 }
 
+// MARK: - Dungeon shaft (2026-12-23)
+//
+// The way down through every dungeon (`DungeonShaftView`): the rock the
+// scenes are cut into, the night over the Training Camp, the dock under the
+// shaft and the light each level burns with.
+
+extension DarkFantasyTheme {
+    /// The rock at the edges of every painting; the shaft between two scenes.
+    static let shaftRock = Color(hex: 0x1C1914)
+    static let shaftNight = Color(hex: 0x0E141B)
+    /// The top row of the Training Camp painting.
+    static let shaftNightLow = Color(hex: 0x18212B)
+    static let shaftDock = Color(hex: 0x0D0B09)
+    static let shaftDim = Color(hex: 0x0F0D0B)
+    static let shaftInk = Color(hex: 0xFFF4DC)
+    static let shaftInkSealed = Color(hex: 0xB9B1A1)
+    static let shaftLine = Color(hex: 0xF0B45C)
+    static let shaftSocket = Color(hex: 0x1B1815)
+    static let shaftSocketRim = Color(hex: 0x4A4238)
+    static let shaftSlain = Color(hex: 0xC2281F)
+    static let shaftLantern = Color(hex: 0xFFAA46)
+
+    static let shaftName = Font.custom(displayFace, size: 36)
+    static let shaftLevel = Font.custom("Oswald-Regular", size: 17)
+
+    static let shaftFire = Color(hex: 0xFF9632)
+    static let shaftCrypt = Color(hex: 0xAA5FFF)
+    static let shaftLava = Color(hex: 0xFF6919)
+    static let shaftSpore = Color(hex: 0x96D75A)
+    static let shaftMagma = Color(hex: 0xFF5A23)
+    static let shaftFrost = Color(hex: 0x82CDFF)
+    static let shaftSun = Color(hex: 0xFFDC82)
+    static let shaftVoid = Color(hex: 0x8C46F0)
+    static let shaftSpark = Color(hex: 0x5ADCCD)
+    static let shaftDeep = Color(hex: 0x5AC8D2)
+    static let shaftHell = Color(hex: 0xFF3723)
+}
+
 // MARK: - Boss cinematics (2026-12-20)
 //
 // The intro before a boss fight, the boss breaking apart after the killing

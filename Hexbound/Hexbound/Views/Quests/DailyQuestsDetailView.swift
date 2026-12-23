@@ -196,12 +196,11 @@ struct DailyQuestsDetailView: View {
             appState.shopInitialTab = 0
         }
         if destination == .dungeonMap {
-            // Mirror the hub ADVENTURES button: pop back to the hub
-            // and let HubView toggle its embedded dungeon map. The
-            // standalone .dungeonMap route renders without the hero
-            // card / floating HUD, which is what we want to avoid.
-            appState.pendingShowDungeonMap = true
-            appState.mainPath = NavigationPath()
+            // Mirror the hub ADVENTURES button: Back from the dungeons leads
+            // to the city, not to the quests.
+            var path = NavigationPath()
+            path.append(AppRoute.dungeonMap)
+            appState.mainPath = path
         } else {
             appState.mainPath.append(destination)
         }

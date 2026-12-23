@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "shaft-scorched-mines.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "shaft-scorched-mines@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "shaft-scorched-mines@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

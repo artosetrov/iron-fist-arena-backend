@@ -219,31 +219,6 @@ struct SkeletonBPNode: View {
     }
 }
 
-// MARK: - Skeleton Dungeon Card
-
-struct SkeletonDungeonCard: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SkeletonRect(height: 140, cornerRadius: 0)
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                SkeletonRect(width: 180, height: 16)
-                SkeletonRect(height: 10)
-                SkeletonRect(height: 10)
-            }
-            .padding(LayoutConstants.bannerPadding)
-        }
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius))
-    }
-}
-
 // MARK: - Skeleton Gold Mine Slot
 
 struct SkeletonMineSlot: View {
