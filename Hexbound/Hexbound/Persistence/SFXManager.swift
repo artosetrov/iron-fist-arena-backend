@@ -34,13 +34,13 @@ final class SFXManager {
         if count > 1 {
             let pick = Int.random(in: 1...count)
             if pick == 1 {
-                play(filename: sfx.filename)
+                play(filename: sfx.filename, gain: sfx.gain)
             } else {
                 // e.g. "hit_physical_2.caf"
-                play(filename: sfx.rawValue + "_\(pick).caf")
+                play(filename: sfx.rawValue + "_\(pick).caf", gain: sfx.gain)
             }
         } else {
-            play(filename: sfx.filename)
+            play(filename: sfx.filename, gain: sfx.gain)
         }
         // Fire paired haptic if haptics enabled
         if settings.hapticsEnabled {
@@ -49,23 +49,35 @@ final class SFXManager {
     }
 
     /// Play a sound effect by filename (looks in bundle). Never blocks main.
-    func play(filename: String) {
+    /// `gain` lifts a sound over the slider level; the result is capped at full volume.
+    func play(filename: String, gain: Float = 1) {
         guard !settings.isMuted else { return }
         let vol = settings.sfxVolume
         guard vol > 0 else { return }
-        engine.play(filename: filename, volume: vol)
+        engine.play(filename: filename, volume: min(1, vol * gain))
     }
 
     /// Preload SFX (and their variations) into prepared players off the
-    /// main thread, so the first playback has no file I/O.
+    /// main thread, so the first playback has no file I/O. For short lists:
+    /// every prepared player holds an audio queue.
     func preload(_ sfxList: [SFX]) {
+        engine.preload(filenames: filenames(of: sfxList))
+    }
+
+    /// Read the files into memory without preparing players. For long lists
+    /// (a fight has 40+ takes): no file I/O on the hit, no audio queues held.
+    func preloadData(_ sfxList: [SFX]) {
+        engine.preloadData(filenames: filenames(of: sfxList))
+    }
+
+    private func filenames(of sfxList: [SFX]) -> [String] {
         var filenames: [String] = []
         for sfx in sfxList {
             for i in 1...max(1, sfx.variationCount) {
                 filenames.append(i == 1 ? sfx.filename : sfx.rawValue + "_\(i).caf")
             }
         }
-        engine.preload(filenames: filenames)
+        return filenames
     }
 
     /// Warm the UI tap / confirm sounds. Called once at launch.
@@ -93,12 +105,39 @@ final class SFXPlaybackEngine: @unchecked Sendable {
     /// restarts the oldest copy instead of allocating more players.
     private let maxPlayersPerFile = 4
 
+    /// Players kept across all files. Past this, idle ones are let go before
+    /// a new one is made, so a long fight does not pile up audio queues.
+    private let maxPooledPlayers = 24
+
     func play(filename: String, volume: Float) {
         queue.async { [self] in
             guard let player = dequeuePlayer(for: filename) else { return }
             player.volume = volume
             player.currentTime = 0
-            player.play()
+            if player.play() { return }
+
+            // The system refused this player. Free the idle ones and try once
+            // more with a fresh copy: a blow must not go silent.
+            #if DEBUG
+            print("[SFXManager] play() refused, retrying: \(filename)")
+            #endif
+            pools[filename]?.removeAll { $0 === player }
+            releaseIdlePlayers()
+            guard let fresh = makePlayer(for: filename) else { return }
+            fresh.volume = volume
+            if fresh.play() {
+                pools[filename, default: []].append(fresh)
+            } else {
+                #if DEBUG
+                print("[SFXManager] play() refused twice: \(filename)")
+                #endif
+            }
+        }
+    }
+
+    func preloadData(filenames: [String]) {
+        queue.async { [self] in
+            for filename in filenames { _ = loadData(filename) }
         }
     }
 
@@ -123,6 +162,13 @@ final class SFXPlaybackEngine: @unchecked Sendable {
 
     // MARK: Queue-confined helpers
 
+    private func releaseIdlePlayers() {
+        for (name, pool) in pools {
+            let busy = pool.filter(\.isPlaying)
+            pools[name] = busy.isEmpty ? nil : busy
+        }
+    }
+
     private func dequeuePlayer(for filename: String) -> AVAudioPlayer? {
         var pool = pools[filename] ?? []
         if let idle = pool.first(where: { !$0.isPlaying }) {
@@ -135,6 +181,9 @@ final class SFXPlaybackEngine: @unchecked Sendable {
             pools[filename] = pool
             oldest.stop()
             return oldest
+        }
+        if pools.values.reduce(0, { $0 + $1.count }) >= maxPooledPlayers {
+            releaseIdlePlayers()
         }
         guard let player = makePlayer(for: filename) else { return nil }
         pool.append(player)
