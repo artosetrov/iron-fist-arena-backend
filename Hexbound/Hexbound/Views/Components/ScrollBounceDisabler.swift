@@ -4,7 +4,7 @@ import SwiftUI
 /// and disables elastic bounce (overscroll). Place as `.background(ScrollBounceDisabler())`
 /// inside the ScrollView's content to prevent the user from scrolling past the content edges.
 ///
-/// Used in panoramic map views (DungeonMapView, CityMapView) to lock scrolling
+/// Used in panoramic map views (DungeonTrailView, CityMapView) to lock scrolling
 /// exactly to the image boundaries with no visible empty space beyond edges.
 struct ScrollBounceDisabler: UIViewRepresentable {
     func makeUIView(context: Context) -> UIView {

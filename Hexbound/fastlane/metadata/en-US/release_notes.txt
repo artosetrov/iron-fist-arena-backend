@@ -1,9 +1,11 @@
 • Duels open behind a curtain: both heroes face off, then take their places on the board
 • A shield that shatters on a blocked hit, a clearer combat log, and session results worth reading
+• Dungeons are now one way down: ride a mine lift past every gate, from the Training Camp to the deepest seal
 • Create your hero a new way: the Fate Dragon storms in over the city, deals a deck of fates and reveals yours in his fire
 • Pick your hero at a bigger, brighter Gate, and arrive in the city through the portal
 • Daily Tribute chest reveal, a living shopkeeper, a rebuilt Dice tab and Achievements
 • Every pop-up redone in the game's own forged style
+• Talents rebuilt in forged pieces, and item cards tell you when a find is better, worse or a sidegrade
 • The Mage is now the Warlock
 • A guided first chapter: your first fight, first gear and first dungeon, step by step
 • Gate of Trials: break three seals, now voiced by Grothmund the tavern keeper
@@ -27,7 +29,6 @@
 • Sharper backgrounds
 • New sounds for claiming rewards, finishing quests, drinking potions and working the menus
 • City map: building names no longer hide behind your health bar or the side icons
-• Adventure map: every dungeon sign is readable, right down to the bottom row
 • Arena: your rating stays on one line, and battle history has a new forged look
 • Quest details open on a forged panel, and finished quests remind you to claim your reward
 • Reward cards show the full name of what you won

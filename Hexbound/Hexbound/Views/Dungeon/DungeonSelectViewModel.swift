@@ -6,7 +6,6 @@ final class DungeonSelectViewModel {
     private let service: DungeonService
 
     var dungeons: [DungeonInfo] = []
-    var isLoading = false
     var errorMessage: String? = nil
 
     /// True only when the last refresh failed AND there is nothing to show.
@@ -76,28 +75,31 @@ final class DungeonSelectViewModel {
         }
     }
 
+    /// The level to land on: the first open one with bosses left, or the
+    /// deepest open one once everything is cleared.
+    var nextDungeonId: String? {
+        let open = dungeons.filter(isUnlocked)
+        let next = open.first { dungeon in
+            if case .completed = stateFor(dungeon) { return false }
+            return true
+        }
+        return (next ?? open.last ?? dungeons.first)?.id
+    }
+
     // MARK: - Load Progress
+
+    /// Whatever is in memory, without waiting: the screen opens on it. Age
+    /// doesn't matter here, `loadProgress` refreshes right after, and a boss
+    /// beaten a second ago is already patched into this map.
+    func primeFromCache() {
+        dungeons = DungeonShaftScene.sorted(cache.dungeonList.isEmpty ? DungeonInfo.fallback : cache.dungeonList)
+        if !cache.dungeonProgress.isEmpty { dungeonProgress = cache.dungeonProgress }
+    }
 
     func loadProgress() async {
         errorMessage = nil
 
-        // Serve cached dungeon list + progress instantly
-        if let cachedList = cache.cachedDungeonList() {
-            dungeons = cachedList
-        }
-        if let cached = cache.cachedDungeonProgress() {
-            dungeonProgress = cached
-        }
-
-        // Show loading only if we have zero data
-        if dungeons.isEmpty && dungeonProgress.isEmpty {
-            isLoading = true
-        }
-
-        // If dungeons are empty (no cache), use fallback while loading
-        if dungeons.isEmpty {
-            dungeons = DungeonInfo.fallback
-        }
+        primeFromCache()
 
         // Fetch dungeon list from server in parallel with progress
         async let serverDungeons = service.listDungeons()
@@ -106,7 +108,7 @@ final class DungeonSelectViewModel {
         // Process dungeon list
         if let serverDungeonList = await serverDungeons, !serverDungeonList.isEmpty {
                 // Server list + the code-only starters (see `DungeonInfo.merged`).
-                dungeons = DungeonInfo.merged(withServer: serverDungeonList)
+                dungeons = DungeonShaftScene.sorted(DungeonInfo.merged(withServer: serverDungeonList))
                 cache.cacheDungeonList(dungeons)
         }
 
@@ -125,7 +127,6 @@ final class DungeonSelectViewModel {
             errorMessage = "Couldn't load your dungeon progress. Check your connection."
         }
 
-        isLoading = false
     }
 
     // MARK: - Enter Dungeon

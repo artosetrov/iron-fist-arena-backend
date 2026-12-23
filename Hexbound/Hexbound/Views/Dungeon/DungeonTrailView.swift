@@ -116,11 +116,12 @@ struct DungeonTrailView: View {
             AmbientManager.shared.setZone(.dungeon)
         }
         .onDisappear {
-            // Popped off (back to the overland map / hub), not covered by
+            // Popped off (back to the shaft / hub), not covered by
             // the room: hand the ambience back to the hub.
             if appState.mainPath.count < (stackDepth ?? 0) {
                 appState.dungeonTrailDepth = nil
-                AmbientManager.shared.setZone(.hub)
+                // The shaft under it is still the dungeons; the city is not.
+                AmbientManager.shared.setZone(appState.mainPath.isEmpty ? .hub : .dungeon)
             }
         }
         .task {

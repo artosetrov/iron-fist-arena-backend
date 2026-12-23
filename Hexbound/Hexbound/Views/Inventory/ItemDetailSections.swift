@@ -67,15 +67,21 @@ extension ItemDetailSheet {
         if isUpgrading {
             levelPillLayer(from: currentUpgradeLevel, to: currentUpgradeLevel + 1)
         } else if let outcome = upgradeOutcome {
-            switch outcome {
-            case .success(let level):
-                stampLayer(ItemModalStamp(title: "+\(level)", subtitle: "UPGRADED", kind: .upgraded), crack: false)
-            case .protected(let level):
-                stampLayer(ItemModalStamp(title: "+\(level)", subtitle: "PROTECTED", kind: .protected), crack: false)
-            case .dropped(let level):
-                stampLayer(ItemModalStamp(title: "+\(level)", subtitle: "FAILED", kind: .failed), crack: true)
-            case .failed(let level):
-                stampLayer(ItemModalStamp(title: "+\(level)", subtitle: "FAILED", kind: .failed), crack: false)
+            // The item's own +N tab drops under the art (Art, 2026-12-23:
+            // the UPGRADED stamp covered the item and read as a template).
+            // A level lost still cracks the art.
+            ZStack {
+                if case .dropped = outcome {
+                    VStack(spacing: 0) {
+                        Color.clear.frame(height: LayoutConstants.itemCardCrestClear)
+                        ItemModalCrack()
+                            .aspectRatio(1, contentMode: .fit)
+                    }
+                }
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    ItemForgeMark(outcome: outcome)
+                }
             }
         } else if showUpgradeConfirm {
             levelPillLayer(from: currentUpgradeLevel, to: currentUpgradeLevel + 1)
@@ -87,7 +93,7 @@ extension ItemDetailSheet {
     private func levelPillLayer(from: Int, to: Int) -> some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            ItemModalLevelPill(from: from, to: to)
+            ItemForgeLevelTabs(from: from, to: to)
         }
     }
 

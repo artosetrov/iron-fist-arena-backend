@@ -186,6 +186,9 @@ enum DarkFantasyTheme {
     static let npcSpeechText = Color(hex: 0xE4D5B0)          // What NPCs say, on the iron
     static let hubTicketInk = Color(hex: 0x3A2412)           // Ink on the hub sign's quest medal
     static let hubSealInk = Color(hex: 0xF3E2C0)             // Number on the hub sign's wax seal and pennant
+    static let itemForgeHeat = Color(hex: 0xFF7A1F)           // Metal heated on the anvil (item card upgrade)
+    static let itemForgeHeatCore = Color(hex: 0xFFD27A)       // The hottest part of that metal
+    static let itemForgeSparkWhite = Color(hex: 0xFFF6DC)     // A spark just off the hammer
     static let npcFrameFill = LinearGradient(
         colors: [npcFrameTop, npcFrameBottom],
         startPoint: .top,
@@ -1161,11 +1164,6 @@ extension DarkFantasyTheme {
     static let talentLabelLocked = Color(hex: 0x8A8170)
 
     // Card, dock and sheets
-    static let talentPanelTop = Color(hex: 0x261C14)
-    static let talentPanelBottom = Color(hex: 0x15100C)
-    static let talentPanelEdge = Color(hex: 0xA08A64)
-    static let talentBlockFill = Color(hex: 0x0B0806)
-    static let talentBlockEdge = Color(hex: 0x4A3C2C)
     static let talentMuted = Color(hex: 0xC9B48A)
     static let talentHint = Color(hex: 0xA6977A)
     static let talentGood = Color(hex: 0x9BD08F)
@@ -1176,12 +1174,11 @@ extension DarkFantasyTheme {
     static let talentLabelFont = Font.custom("Oswald-Regular", size: 16)
     static let talentLaneName = Font.custom("Oswald-Regular", size: 16)
     static let talentCardTag = Font.custom("Oswald-Regular", size: 16)
-    static let talentCardName = Font.custom("Oswald-Regular", size: 28)
-    static let talentCardValue = Font.custom("Oswald-Regular", size: 34)
+    static let talentCardName = Font.custom(displayFace, size: 30)
     static let talentCardValueSmall = Font.custom("Oswald-Regular", size: 22)
     static let talentStepNumber = Font.custom("Oswald-Regular", size: 16)
-    static let talentSheetTitle = Font.custom("Oswald-Regular", size: 28)
-    static let talentToastTitle = Font.custom("Oswald-Regular", size: 22)
+    static let talentSheetTitle = Font.custom(displayFace, size: 30)
+    static let talentToastTitle = Font.custom(displayFace, size: 24)
     static let talentFlavorFont = Font.custom("Georgia-Italic", size: 16)
 }
 
@@ -1209,6 +1206,44 @@ extension DarkFantasyTheme {
     static let crestCrackGlow = Color(hex: 0xBE78FF)
     static let crestCrackInk = Color(hex: 0x0F080A)
     static let crestSoulShadow = Color(hex: 0x08060A)
+}
+
+// MARK: - Dungeon shaft (2026-12-23)
+//
+// The way down through every dungeon (`DungeonShaftView`): the rock the
+// scenes are cut into, the night over the Training Camp, the dock under the
+// shaft and the light each level burns with.
+
+extension DarkFantasyTheme {
+    /// The rock at the edges of every painting; the shaft between two scenes.
+    static let shaftRock = Color(hex: 0x1C1914)
+    static let shaftNight = Color(hex: 0x0E141B)
+    /// The top row of the Training Camp painting.
+    static let shaftNightLow = Color(hex: 0x18212B)
+    static let shaftDock = Color(hex: 0x0D0B09)
+    static let shaftDim = Color(hex: 0x0F0D0B)
+    static let shaftInk = Color(hex: 0xFFF4DC)
+    static let shaftInkSealed = Color(hex: 0xB9B1A1)
+    static let shaftLine = Color(hex: 0xF0B45C)
+    static let shaftSocket = Color(hex: 0x1B1815)
+    static let shaftSocketRim = Color(hex: 0x4A4238)
+    static let shaftSlain = Color(hex: 0xC2281F)
+    static let shaftLantern = Color(hex: 0xFFAA46)
+
+    static let shaftName = Font.custom(displayFace, size: 36)
+    static let shaftLevel = Font.custom("Oswald-Regular", size: 17)
+
+    static let shaftFire = Color(hex: 0xFF9632)
+    static let shaftCrypt = Color(hex: 0xAA5FFF)
+    static let shaftLava = Color(hex: 0xFF6919)
+    static let shaftSpore = Color(hex: 0x96D75A)
+    static let shaftMagma = Color(hex: 0xFF5A23)
+    static let shaftFrost = Color(hex: 0x82CDFF)
+    static let shaftSun = Color(hex: 0xFFDC82)
+    static let shaftVoid = Color(hex: 0x8C46F0)
+    static let shaftSpark = Color(hex: 0x5ADCCD)
+    static let shaftDeep = Color(hex: 0x5AC8D2)
+    static let shaftHell = Color(hex: 0xFF3723)
 }
 
 // MARK: - Boss cinematics (2026-12-20)
