@@ -506,6 +506,17 @@ struct ItemModalTag: View {
                      fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.textSuccess)
     }
 
+    static func worse() -> ItemModalTag {
+        ItemModalTag(text: "▼ Worse", foreground: DarkFantasyTheme.itemCardLoss,
+                     fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.itemCardLoss)
+    }
+
+    /// Same stat total as the worn piece, spread differently.
+    static func sidegrade() -> ItemModalTag {
+        ItemModalTag(text: "Sidegrade", foreground: DarkFantasyTheme.textSecondary,
+                     fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.textSecondary)
+    }
+
     static func worn() -> ItemModalTag {
         ItemModalTag(text: "Worn", foreground: DarkFantasyTheme.itemCardWarning,
                      fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.itemCardWarning)
