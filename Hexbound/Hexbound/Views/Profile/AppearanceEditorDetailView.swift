@@ -1,72 +1,72 @@
 import SwiftUI
 
-/// Appearance editor — "wardrobe" layout: the selected look on top, every
-/// skin of the hero's race + gender in one gallery (free, gold and gem skins
-/// alike) with filter chips, and one contextual CTA: Equip / Buy / Equipped.
-/// Paid skins go through a confirmation sheet that shows the price and the
-/// balance after.
+/// Appearance (2026-12-23, canvas "Appearance, герой в центре"): the hero is the
+/// screen. LOOKS, FRAMES and HALLS dress the same stage — he stands across the
+/// whole width in his room; under him his name, one strip with everything to try on
+/// and one button: buy, equip, or how to earn it. Paid looks go through a
+/// confirmation sheet that shows the price and the balance after.
 struct AppearanceEditorDetailView: View {
+    private enum Tab: Int {
+        case looks, frames, halls
+    }
+
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var vm: AppearanceEditorViewModel?
     @State private var framesVM: PortraitFramesViewModel?
     @State private var hallsVM: HeroHallsViewModel?
-    /// 0 = LOOKS (skins), 1 = FRAMES (portrait frames), 2 = HALLS (hero halls).
-    @State private var tab = 0
+    @State private var tabIndex = 0
+    /// Which side the next look slides in from.
+    @State private var direction: CGFloat = 1
 
     /// The look's window in the purchase sheet.
     private static let sheetWindow: CGFloat = 120
 
-    private let galleryColumns = Array(
-        repeating: GridItem(.flexible(), spacing: LayoutConstants.inventoryGap),
-        count: 3
-    )
+    private var tab: Tab { Tab(rawValue: tabIndex) ?? .looks }
 
     var body: some View {
         ZStack {
-            // The wardrobe with its tall mirror (2026-12-19).
-            ScreenBackdrop(image: "bg-wardrobe")
+            AppearanceRoom(
+                characterClass: heroClass,
+                hall: hallsVM?.stageHall,
+                light: tab == .halls ? nil : vm?.selectedSkin.map { DarkFantasyTheme.rarityColor(for: $0.itemRarity) }
+            )
 
-            if let vm {
-                Group {
-                    if vm.isLoadingSkins && vm.allSkins.isEmpty {
-                        HexPulseLoader(.compact)
-                            .tint(DarkFantasyTheme.gold)
-                    } else {
-                        VStack(spacing: 0) {
-                            TabSwitcher(tabs: ["LOOKS", "FRAMES", "HALLS"], selectedIndex: $tab)
-                                .padding(.horizontal, LayoutConstants.screenPadding)
-                                .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
+            if let vm, let framesVM, let hallsVM {
+                if vm.isLoadingSkins && vm.allSkins.isEmpty {
+                    HexPulseLoader(.compact)
+                        .tint(DarkFantasyTheme.gold)
+                } else {
+                    VStack(spacing: 0) {
+                        TabSwitcher(tabs: ["LOOKS", "FRAMES", "HALLS"], selectedIndex: $tabIndex)
+                            .padding(.horizontal, LayoutConstants.screenPadding)
+                            .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
 
-                            if tab == 2, let hallsVM {
-                                HeroHallGalleryView(vm: hallsVM)
-                            } else if tab == 1, let framesVM {
-                                PortraitFrameGalleryView(vm: framesVM)
-                            } else {
-                                VStack(spacing: LayoutConstants.sectionGap) {
-                                    heroRow(vm: vm)
-                                    filterRow(vm: vm)
-                                }
-                                .padding(.horizontal, LayoutConstants.screenPadding)
-                                .padding(.top, LayoutConstants.spaceSM)
-                                .padding(.bottom, LayoutConstants.spaceMS)
+                        stage(vm: vm, framesVM: framesVM)
 
-                                // The slots scroll on under the CTA's fade.
-                                ScrollView {
-                                    galleryGrid(vm: vm)
-                                        .padding(.horizontal, LayoutConstants.screenPadding)
-                                        // room for the first row's crests and the chosen slot's glow
-                                        .padding(.top, LayoutConstants.spaceMS)
-                                        .padding(.bottom, LayoutConstants.spaceMD)
-                                }
-                                .safeAreaInset(edge: .bottom, spacing: 0) {
-                                    bottomBar(vm: vm)
-                                }
-                            }
+                        VStack(spacing: LayoutConstants.spaceMD) {
+                            AppearanceStrip(
+                                items: items,
+                                selectedID: selectedID,
+                                characterClass: heroClass,
+                                onPick: pick
+                            )
+                            // A tab is a new strip: it opens on its own chosen slot.
+                            .id(tab)
+                            bottomBar(vm: vm)
+                        }
+                        // room for the crests and the chosen slot's light
+                        .padding(.top, LayoutConstants.spaceMD)
+                        .background(DarkFantasyTheme.bgPrimary.ignoresSafeArea(edges: .bottom))
+                    }
+                    .task(id: tabIndex) {
+                        switch tab {
+                        case .looks: break
+                        case .frames: await framesVM.load()
+                        case .halls: await hallsVM.load()
                         }
                     }
                 }
-                .transaction { $0.animation = nil }
             }
         }
         .navigationBarBackButtonHidden(true)
@@ -127,177 +127,153 @@ struct AppearanceEditorDetailView: View {
                 framesVM = PortraitFramesViewModel(appState: appState)
             }
         }
-        .onChange(of: vm?.didSave ?? false) { _, saved in
-            if saved { if !appState.mainPath.isEmpty { appState.mainPath.removeLast() } }
+    }
+
+    // MARK: - What is on the stage
+
+    private var heroClass: CharacterClass {
+        appState.currentCharacter?.characterClass ?? .warrior
+    }
+
+    private var items: [AppearanceItem] {
+        switch tab {
+        case .looks: vm?.items ?? []
+        case .frames: framesVM?.items ?? []
+        case .halls: hallsVM?.items ?? []
         }
     }
 
-    // MARK: - The look (one block, 2026-12-19)
-    //
-    // Canvas board Вн1 (Art, 13:35: "make the composition one block"): a forged
-    // panel lit in the look's rarity; the look in the arch frame breaks out of
-    // its top edge with the hero's level on the seal, body type and dice under
-    // it; beside it the rarity tag with its gem, the name, the rail, the race
-    // bonuses as tags and what owning it takes.
+    private var selectedID: String? {
+        switch tab {
+        case .looks: vm?.selectedSkinKey
+        case .frames: framesVM?.selectedID
+        case .halls: hallsVM?.selectedID
+        }
+    }
 
-    @ViewBuilder
-    private func heroRow(vm: AppearanceEditorViewModel) -> some View {
-        let skin = vm.selectedSkin
-        let rarityColor = skin.map { DarkFantasyTheme.rarityColor(for: $0.itemRarity) } ?? DarkFantasyTheme.gold
-        let window: CGFloat = 96
-        let tile = CGSize(width: window, height: (window * LayoutConstants.heroFrameWindowAspect).rounded())
-        let seal = (window * LayoutConstants.heroFrameSeal).rounded()
+    private var selectedItem: AppearanceItem? {
+        let id = selectedID
+        return items.first { $0.id == id }
+    }
 
-        HStack(alignment: .top, spacing: 14) {
-            // The look in its arch, out over the panel's top edge.
-            VStack(spacing: LayoutConstants.spaceSM) {
-                ZStack {
-                    DarkFantasyTheme.bgTertiary
-                    if let skin {
-                        editorSkinImage(skin)
-                            .id(skin.skinKey)
-                            .transition(.opacity)
-                    }
-                }
-                .frame(width: tile.width, height: tile.height)
-                .clipped()
-                .portraitFrame(.standard, tile: tile)
-                .overlay(alignment: .topTrailing) {
-                    if let level = appState.currentCharacter?.level {
-                        Text("\(level)")
-                            .font(DarkFantasyTheme.heroSealLevel)
-                            .foregroundStyle(DarkFantasyTheme.heroSealInk)
-                            .frame(width: seal, height: seal)
-                            .background {
-                                Image(decorative: "hero-level-seal")
-                                    .resizable()
-                                    .interpolation(.high)
-                                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
-                            }
-                            .offset(x: seal * 0.45, y: -window * 0.2)
-                            .accessibilityLabel("Level \(level)")
-                    }
-                }
-                .padding(.top, window * 0.2)
-                .padding(.bottom, window * 0.16)
-                .dualShadow(glowColor: rarityColor.opacity(0.35), glowRadius: 14, depth: .elevated)
-                .animation(.easeInOut(duration: MotionConstants.fast), value: vm.selectedSkinKey)
-                .accessibilityHidden(true)
+    private func pick(_ item: AppearanceItem) {
+        let ids = items.map(\.id)
+        if let from = selectedID.flatMap({ ids.firstIndex(of: $0) }), let to = ids.firstIndex(of: item.id) {
+            direction = to < from ? -1 : 1
+        }
+        switch item.art {
+        case .look(let skin): vm?.select(skin)
+        case .frame: framesVM?.pick(id: item.id)
+        case .hall: hallsVM?.pick(id: item.id)
+        }
+    }
 
-                HStack(spacing: LayoutConstants.spaceMS) {
-                    controlButton(
-                        asset: vm.selectedGender == .male ? "ui-gender-male" : "ui-gender-female",
-                        label: vm.selectedGender == .male ? "Switch to female looks" : "Switch to male looks"
-                    ) {
-                        vm.toggleGender()
+    /// A swipe over the hero: the next thing in the strip, round the end.
+    private func step(_ by: Int) {
+        let list = items
+        guard list.count > 1, let at = list.firstIndex(where: { $0.id == selectedID }) else { return }
+        pick(list[(at + by + list.count) % list.count])
+        direction = by < 0 ? -1 : 1
+        if tab == .looks {
+            SFXManager.shared.play(.uiTap)
+            HapticManager.selection()
+        }
+    }
+
+    // MARK: - Stage
+
+    private func stage(vm: AppearanceEditorViewModel, framesVM: PortraitFramesViewModel) -> some View {
+        ZStack(alignment: .bottom) {
+            AppearanceHero(
+                skin: vm.selectedSkin,
+                characterClass: heroClass,
+                frame: tab == .frames ? framesVM.stageArt : nil,
+                plateHeight: LayoutConstants.appearancePlate,
+                direction: direction
+            )
+            // where a purchase's coins fly to
+            .flightAnchor(PortraitFramesViewModel.stageAnchor)
+            .flightAnchor(HeroHallsViewModel.stageAnchor)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: LayoutConstants.spaceMD)
+                    .onEnded { drag in
+                        let dx = drag.translation.width
+                        guard abs(dx) > LayoutConstants.appearanceSwipe,
+                              abs(dx) > abs(drag.translation.height) else { return }
+                        step(dx < 0 ? 1 : -1)
                     }
-                    controlButton(
-                        asset: "ui-dice",
-                        label: "Random owned look",
-                        rotation: vm.diceRotation
-                    ) {
-                        vm.diceRotation += 360
-                        vm.randomize()
-                    }
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Your hero, \(selectedItem?.name ?? "")")
+            .accessibilityAdjustableAction { move in
+                switch move {
+                case .increment: step(1)
+                case .decrement: step(-1)
+                @unknown default: break
                 }
             }
 
-            // What it is, and what it takes.
-            VStack(alignment: .leading, spacing: 10) {
-                if let skin {
-                    ForgedTag(
-                        text: skin.rarity.uppercased(),
-                        ink: rarityColor,
-                        dot: rarityColor
-                    )
-                    Text(skin.displayName)
+            LinearGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgPrimary.opacity(0), location: 0),
+                    .init(color: DarkFantasyTheme.bgPrimary.opacity(0.8), location: 0.6),
+                    .init(color: DarkFantasyTheme.bgPrimary, location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: LayoutConstants.appearancePlate * 1.8)
+            .allowsHitTesting(false)
+
+            namePlate(vm: vm)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// The tag and the name over the hero's chest; body type and dice beside them
+    /// on LOOKS.
+    private func namePlate(vm: AppearanceEditorViewModel) -> some View {
+        HStack(alignment: .bottom, spacing: LayoutConstants.spaceSM) {
+            controlButton(
+                asset: vm.selectedGender == .male ? "ui-gender-male" : "ui-gender-female",
+                label: vm.selectedGender == .male ? "Switch to female looks" : "Switch to male looks"
+            ) {
+                vm.toggleGender()
+            }
+            .opacity(tab == .looks ? 1 : 0)
+            .disabled(tab != .looks)
+            .accessibilityHidden(tab != .looks)
+
+            VStack(spacing: LayoutConstants.spaceXS) {
+                if let item = selectedItem {
+                    let ink = DarkFantasyTheme.itemCardTint(for: item.rarity)
+                    ForgedTag(text: item.tag, ink: ink, dot: ink)
+                    Text(item.name)
                         .font(DarkFantasyTheme.wardrobeLookName)
                         .foregroundStyle(DarkFantasyTheme.ladderName)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-
-                ForgedDivider(railHeight: 7)
-                    .padding(.trailing, LayoutConstants.spaceSM)
-
-                if let origin = vm.selectedOrigin {
-                    TalentFlowLayout(spacing: 4) {
-                        ForEach(Self.bonusTags(origin.bonuses)) { tag in
-                            ForgedTag(text: tag.text, icon: tag.icon, ink: tag.ink, height: 24)
-                        }
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(origin.displayName): \(origin.bonuses)")
-                }
-
-                if let status = vm.selectedStatus {
-                    Text(Self.statusLine(status))
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.ladderSub)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                        .minimumScaleFactor(0.6)
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 8)
                 }
             }
-            .padding(.top, 40)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, 14)
-        .padding(.bottom, 16)
-        .background {
-            // The panel starts below the arch's crest: the look breaks out of it.
-            ZStack(alignment: .topLeading) {
-                ForgedPanel()
-                    .shadow(color: rarityColor.opacity(0.25), radius: 24)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 24, y: 8)
-                RadialGradient(
-                    colors: [rarityColor.opacity(0.38), rarityColor.opacity(0)],
-                    center: UnitPoint(x: 0.24, y: 0.42),
-                    startRadius: 0,
-                    endRadius: 150
-                )
-                .padding(10)
-                .allowsHitTesting(false)
+            .frame(maxWidth: .infinity)
+            .allowsHitTesting(false)
+
+            controlButton(
+                asset: "ui-dice",
+                label: "Random owned look",
+                rotation: vm.diceRotation
+            ) {
+                vm.diceRotation += 360
+                vm.randomize()
             }
-            .padding(.top, 24)
+            .opacity(tab == .looks ? 1 : 0)
+            .disabled(tab != .looks)
+            .accessibilityHidden(tab != .looks)
         }
-    }
-
-    /// A race bonus as a tag: "+2 CHA" with the stat's sign.
-    private struct LookBonusTag: Identifiable {
-        let text: String
-        let icon: String?
-        let ink: Color
-        var id: String { text }
-    }
-
-    /// "+2 Charisma  +1 Wisdom" → tags "+2 CHA", "+1 WIS" with the stats' signs.
-    private static func bonusTags(_ bonuses: String) -> [LookBonusTag] {
-        bonuses
-            .components(separatedBy: "  ")
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
-            .map { (part: String) -> LookBonusTag in
-                let pieces = part.split(separator: " ", maxSplits: 1).map(String.init)
-                let amount = pieces.first ?? part
-                let name = pieces.count > 1 ? pieces[1] : ""
-                let stat = StatType.allCases.first { $0.fullName == name }
-                let negative = amount.hasPrefix("-")
-                let shown: String = negative ? "−" + String(amount.dropFirst()) : amount
-                return LookBonusTag(
-                    text: "\(shown) \(stat?.rawValue ?? name.uppercased())",
-                    icon: stat?.iconAsset,
-                    ink: negative ? DarkFantasyTheme.statLossInk : DarkFantasyTheme.statWinInk
-                )
-            }
-    }
-
-    private static func statusLine(_ status: SkinStatus) -> String {
-        switch status {
-        case .gems(let price): "Not owned · \(price) gems"
-        case .gold(let price): "Not owned · \(price.formatted()) gold"
-        case .owned: "Owned"
-        case .equipped: "Wearing it"
-        }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .frame(height: LayoutConstants.appearancePlate, alignment: .bottom)
     }
 
     private func controlButton(
@@ -319,219 +295,71 @@ struct AppearanceEditorDetailView: View {
         .accessibilityLabel(label)
     }
 
-    // MARK: - Filter Chips
+    // MARK: - Bottom Bar (wallet + the one button)
 
-    @ViewBuilder
-    private func filterRow(vm: AppearanceEditorViewModel) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            ForEach(SkinFilter.allCases) { item in
-                let isActive = vm.filter == item
-                Button {
-                    vm.filter = item
-                } label: {
-                    Text("\(item.title.uppercased()) \(vm.count(for: item))")
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                .buttonStyle(.colorToggle(isActive: isActive))
-                .accessibilityAddTraits(isActive ? .isSelected : [])
-            }
-        }
-    }
-
-    // MARK: - Gallery
-
-    @ViewBuilder
-    private func galleryGrid(vm: AppearanceEditorViewModel) -> some View {
-        let skins = vm.gallerySkins
-
-        if skins.isEmpty {
-            VStack(spacing: LayoutConstants.spaceMS) {
-                Text(vm.filter == .owned ? "No owned looks for this hero yet" : "No looks in this filter")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                Button("Show All") {
-                    vm.filter = .all
-                }
-                .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
-                .frame(maxWidth: 200)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, LayoutConstants.spaceLG)
-        } else {
-            LazyVGrid(columns: galleryColumns, spacing: LayoutConstants.inventoryRowGap) {
-                ForEach(skins) { skin in
-                    skinTile(
-                        skin,
-                        status: vm.status(of: skin),
-                        isSelected: vm.selectedSkinKey == skin.skinKey
-                    ) {
-                        vm.select(skin)
-                    }
-                }
-            }
-        }
-    }
-
-    /// A look on a painted item slot (2026-12-19): the frame of its rarity over
-    /// the lit bed, the gold shield while you wear it, the price on the shelf.
-    private func skinTile(
-        _ skin: AppearanceSkin,
-        status: SkinStatus,
-        isSelected: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Color.clear
-                .aspectRatio(1, contentMode: .fit)
-                .overlay {
-                    GeometryReader { geo in
-                        lookSlot(skin, status: status, side: geo.size.width)
-                    }
-                }
-                .dualShadow(
-                    glowColor: isSelected ? DarkFantasyTheme.goldBright.opacity(0.85) : .clear,
-                    glowRadius: 10,
-                    depth: .panel
-                )
-        }
-        .buttonStyle(ItemSlotPressStyle())
-        .accessibilityLabel("\(skin.name), \(skin.rarity), \(statusText(status))")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private func lookSlot(_ skin: AppearanceSkin, status: SkinStatus, side: CGFloat) -> some View {
-        let rarity = skin.itemRarity
-        let opening = side * ItemSlotMetrics.opening
-        let shelf = side * ItemSlotLayout.shelfLine
-        let shelfY = opening / 2 + side * 0.01 - shelf / 2
-        let worn = side * ItemSlotLayout.wornWidth
-
-        return ZStack {
-            ItemSlotBed(
-                side: side,
-                glow: DarkFantasyTheme.rarityColor(for: rarity),
-                glowOpacity: ItemSlotLayout.glow(rarity)
-            )
-            editorSkinImage(skin)
-                .frame(width: opening, height: opening)
-                .clipped()
-
-            if let price = Self.price(of: status) {
-                Image(decorative: "slot-shelf")
-                    .resizable(capInsets: EdgeInsets(top: 6, leading: 8, bottom: 4, trailing: 8), resizingMode: .stretch)
-                    .frame(width: opening + side * 0.04, height: shelf)
-                    .offset(y: shelfY)
-                price
-                    .frame(width: opening, height: shelf)
-                    .offset(y: shelfY)
-            }
-
-            ItemSlotFrameImage(rarity: rarity, side: side)
-
-            if status == .equipped {
-                ItemSlotWornTag(width: worn)
-                    .frame(width: side, height: side, alignment: .topLeading)
-                    .offset(x: -side * ItemSlotLayout.wornOutX, y: -side * ItemSlotLayout.wornOutY)
-            }
-        }
-        .frame(width: side, height: side)
-    }
-
-    /// The price on the shelf, or nothing for a look you have.
-    private static func price(of status: SkinStatus) -> AnyView? {
-        switch status {
-        case .gems(let price):
-            return AnyView(CurrencyDisplay(gold: 0, gems: price, size: .mini, currencyType: .gems, animated: false))
-        case .gold(let price):
-            return AnyView(CurrencyDisplay(gold: price, size: .mini, currencyType: .gold, animated: false))
-        case .owned, .equipped:
-            return nil
-        }
-    }
-
-    private func statusText(_ status: SkinStatus) -> String {
-        switch status {
-        case .gems(let price): "\(price) gems"
-        case .gold(let price): "\(price) gold"
-        case .owned: "owned"
-        case .equipped: "equipped"
-        }
-    }
-
-    // MARK: - Bottom Bar (balance + contextual CTA)
-
-    @ViewBuilder
     private func bottomBar(vm: AppearanceEditorViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             if let character = appState.currentCharacter {
-                HStack {
-                    Text("Balance")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.ladderSub)
-                    Spacer()
-                    CurrencyDisplay(gold: character.gold, gems: character.gems ?? 0, size: .compact)
-                        .wallet()
-                }
-                .padding(.horizontal, LayoutConstants.spaceXS)
+                CurrencyDisplay(gold: character.gold, gems: character.gems ?? 0, size: .widget)
+                    .wallet()
             }
 
-            if !vm.errorMessage.isEmpty {
+            if tab == .looks, !vm.errorMessage.isEmpty {
                 Text(vm.errorMessage)
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textDanger)
                     .multilineTextAlignment(.center)
             }
 
-            // Gems buy on the amethyst plate, everything else on gold.
-            if case .gems = vm.selectedStatus {
-                Button {
-                    vm.primaryTapped()
-                } label: {
-                    primaryLabel(vm: vm)
-                }
-                .buttonStyle(.premium)
-                .buttonLoading(vm.isSaving)
-                .disabled(!vm.primaryEnabled)
-            } else {
-                Button {
-                    vm.primaryTapped()
-                } label: {
-                    primaryLabel(vm: vm)
-                }
-                .buttonStyle(.primary(enabled: vm.primaryEnabled))
-                .buttonLoading(vm.isSaving)
-                .disabled(!vm.primaryEnabled)
-            }
+            actionButton(vm: vm)
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, LayoutConstants.spaceLG)
         .padding(.bottom, LayoutConstants.spaceMD)
-        .background {
-            LinearGradient(
-                stops: [
-                    .init(color: DarkFantasyTheme.bgPrimary.opacity(0), location: 0),
-                    .init(color: DarkFantasyTheme.bgPrimary.opacity(0.92), location: 0.3),
-                    .init(color: DarkFantasyTheme.bgPrimary, location: 1),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
+    }
+
+    /// Gems buy on the amethyst plate, everything else on gold.
+    @ViewBuilder
+    private func actionButton(vm: AppearanceEditorViewModel) -> some View {
+        let offer = selectedItem?.offer ?? .worn
+        let saving = tab == .looks && vm.isSaving
+        let live = isLive(offer) && !saving
+        if case .gems = offer {
+            Button(action: act) { actionLabel(offer) }
+                .buttonStyle(.premium)
+                .buttonLoading(saving)
+                .disabled(!live)
+        } else {
+            Button(action: act) { actionLabel(offer) }
+                .buttonStyle(.primary(enabled: live))
+                .buttonLoading(saving)
+                .disabled(!live)
+        }
+    }
+
+    private func isLive(_ offer: AppearanceOffer) -> Bool {
+        switch offer {
+        case .worn, .locked: false
+        case .owned, .gold, .gems: true
+        }
+    }
+
+    private func act() {
+        switch tab {
+        case .looks: vm?.primaryTapped()
+        case .frames: framesVM?.actOnPreview()
+        case .halls: hallsVM?.actOnPreview()
         }
     }
 
     @ViewBuilder
-    private func primaryLabel(vm: AppearanceEditorViewModel) -> some View {
-        switch vm.selectedStatus ?? .equipped {
+    private func actionLabel(_ offer: AppearanceOffer) -> some View {
+        switch offer {
         case .gems(let price):
             HStack(spacing: LayoutConstants.spaceSM) {
                 Text("Buy for")
                 CurrencyDisplay(
                     gold: 0, gems: price, size: .mini, currencyType: .gems,
-                    animated: false, textColorOverride: DarkFantasyTheme.textOnGold
+                    animated: false, textColorOverride: DarkFantasyTheme.ladderName
                 )
             }
         case .gold(let price):
@@ -544,8 +372,10 @@ struct AppearanceEditorDetailView: View {
             }
         case .owned:
             Text("Equip")
-        case .equipped:
+        case .worn:
             Text("Equipped")
+        case .locked(let how):
+            Text(how)
         }
     }
 

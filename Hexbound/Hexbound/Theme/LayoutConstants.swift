@@ -318,4 +318,19 @@ extension LayoutConstants {
     static let heroFaceOddsShare: CGFloat = 0.21
     static let heroFaceOddsMin: CGFloat = 46
     static let heroFaceOddsLine: CGFloat = 3.5
+
+    // MARK: Appearance stage (2026-12-23)
+    /// The bare hero's square ÷ the screen's width: the shoulders run off the sides.
+    static let appearanceHeroScale: CGFloat = 1.144
+    /// The widest a frame gets on the stage, as a share of the screen's width.
+    static let appearanceFrameShare: CGFloat = 0.8
+    /// Height ÷ width of the painted rooms (1170 × 2080).
+    static let appearanceRoomAspect: CGFloat = 16.0 / 9.0
+    /// The name plate over the hero's chest: a tag, the name, the two buttons.
+    static let appearancePlate: CGFloat = 84
+    /// A slot of the strip.
+    static let appearanceSlot: CGFloat = 104
+    /// How far the next look slides in, and the swipe that calls it.
+    static let appearanceSlide: CGFloat = 60
+    static let appearanceSwipe: CGFloat = 40
 }

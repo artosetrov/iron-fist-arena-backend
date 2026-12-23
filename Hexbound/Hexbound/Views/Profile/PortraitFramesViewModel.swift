@@ -135,17 +135,49 @@ final class PortraitFramesViewModel {
 
     var previewName: String { previewEntry?.name ?? "Standard" }
 
-    /// One line: where the frame comes from.
-    var previewHow: String {
-        guard let entry = previewEntry else { return "Every hero has it." }
-        if entry.owned { return "Yours. Worn on the hero screen, in every duel and on your profile." }
-        switch status(of: entry) {
-        case .gold(let p): return "Shop · \(p.formatted()) gold."
-        case .gems(let p): return "Shop · \(p.formatted()) gems."
-        case .dungeon(let name): return "Trophy: clear \(name) to earn it."
-        case .rank(let tier): return "Arena trophy: reach \(tier) to earn it."
-        default: return ""
+    /// The frame on the stage: the one tried on, else the one worn.
+    var stageArt: PortraitFrameArt { PortraitFrameArt.worn(previewKey) }
+
+    /// The strip: the standard arch first, then every frame this build can draw.
+    var items: [AppearanceItem] {
+        let standard = AppearanceItem(
+            id: PortraitFrameArt.standardKey, name: "Standard", art: .frame(.standard), rarity: .common,
+            tag: "EVERY HERO HAS IT", offer: equippedKey == nil ? .worn : .owned
+        )
+        let rest: [AppearanceItem] = visibleFrames.map { entry in
+            let offer: AppearanceOffer = switch status(of: entry) {
+            case .equipped: .worn
+            case .owned: .owned
+            case .gold(let p): .gold(p)
+            case .gems(let p): .gems(p)
+            case .dungeon(let name): .locked("Clear \(name)")
+            case .rank(let tier): .locked("Reach \(tier) in the Arena")
+            }
+            let rarity: ItemRarity
+            let tag: String
+            switch entry.source.kind {
+            case "shop":
+                rarity = .forPrice(entry.source.price ?? 0, gems: entry.source.currency == "gems")
+                tag = "SHOP"
+            case "dungeon":
+                rarity = .epic
+                tag = "BOSS TROPHY"
+            default:
+                rarity = .legendary
+                tag = "ARENA TROPHY"
+            }
+            return AppearanceItem(
+                id: entry.key, name: entry.name, art: .frame(PortraitFrameArt.worn(entry.key)),
+                rarity: rarity, tag: tag, offer: offer
+            )
         }
+        return [standard] + rest
+    }
+
+    var selectedID: String { previewKey ?? PortraitFrameArt.standardKey }
+
+    func pick(id: String) {
+        pick(id == PortraitFrameArt.standardKey ? nil : id)
     }
 
     func pick(_ key: String?) {

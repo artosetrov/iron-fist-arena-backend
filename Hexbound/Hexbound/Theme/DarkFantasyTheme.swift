@@ -822,7 +822,7 @@ enum DarkFantasyTheme {
     static let statLedgerValue = Font.custom("Oswald-Regular", size: 20)
     static let statBonusTag = Font.custom("Oswald-Regular", size: 17)
     // The wardrobe (appearance, 2026-12-19)
-    static let wardrobeLookName = Font.custom(displayFace, size: 32)
+    static let wardrobeLookName = Font.custom(displayFace, size: 40)
     // Notifications (2026-12-18): a ribbon's line, "+75" beside the wallet, "NEED 320 MORE" under it
     static let heraldTitle = Font.custom(displayFace, size: 18)
     static let heraldTag = Font.custom("Oswald-Regular", size: 18)
