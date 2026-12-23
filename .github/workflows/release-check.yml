@@ -9,11 +9,12 @@ defaults:
     working-directory: Hexbound
 jobs:
   archive:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - run: |
+          ls -d /Applications/Xcode*; sudo xcode-select -switch "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           xcodebuild -version
           xcodebuild -downloadComponent MetalToolchain || true
           cp Config/Local.secrets.example.xcconfig Config/Local.secrets.xcconfig
@@ -35,16 +36,17 @@ jobs:
           for n in shaft-dragon-lair onboarding-city-panorama; do echo "RESULT asset $n: $(grep -c "\"$n\"" /tmp/a.json)"; done
           lipo -archs "$A/Hexbound" | sed 's/^/RESULT archs /'
   film:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        device: ['iPhone 17 Pro', 'iPhone 16e']
+        kind: ['Pro', 'e']
     steps:
       - uses: actions/checkout@v5
       - name: Open on hero creation
         run: |
+          sudo xcode-select -switch "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           xcodebuild -downloadComponent MetalToolchain || true
           cp Config/Local.secrets.example.xcconfig Config/Local.secrets.xcconfig
           sed -i '' 's/                    AuthRouterView()/                    OnboardingDetailView()/' Hexbound/App/HexboundApp.swift
@@ -54,11 +56,11 @@ jobs:
           set -o pipefail
           xcrun simctl list devices available | head -40
           xcodebuild build -project Hexbound.xcodeproj -scheme Hexbound -configuration Debug \
-            -destination 'platform=iOS Simulator,name=${{ matrix.device }}' -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
+            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
       - name: Play
         run: |
           mkdir -p $RUNNER_TEMP/shots; cd $RUNNER_TEMP/shots
-          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name']=='${{ matrix.device }}'][-1])")
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone') and ('${{ matrix.kind }}' in d['name'])][-1])")
           xcrun simctl boot $D || true; xcrun simctl bootstatus $D -b
           A=$(ls -d $RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/*.app)
           B=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$A/Info.plist")
@@ -78,5 +80,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shots-${{ matrix.device }}
+          name: shots-${{ matrix.kind }}
           path: ${{ runner.temp }}/shots
