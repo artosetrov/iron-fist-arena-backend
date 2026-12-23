@@ -7,8 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		3128BEFDF1C8153BD901654A /* PortraitFrameGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1A652EDE5BEF316B35A9D4 /* PortraitFrameGalleryView.swift */; };
-		36AFEEB0B982A038614BB993 /* HeroHallGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37908CEADCF9D62D07055FEB /* HeroHallGalleryView.swift */; };
+		3128BEFDF1C8153BD901654A /* AppearanceStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */; };
+		36AFEEB0B982A038614BB993 /* HeroHalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37908CEADCF9D62D07055FEB /* HeroHalls.swift */; };
 		874BFED47DB0897668DF2763 /* PortraitFramesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */; };
 		91C56FAA9A154EDC06C60989 /* PortraitFrameArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05F0DEDC90C5006D408D25C /* PortraitFrameArt.swift */; };
 		1877FA6305FD5ACC8B79793C /* DiceCombatModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 791E23AD4C70D6725D134F33 /* DiceCombatModels.swift */; };
@@ -671,8 +671,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		4B1A652EDE5BEF316B35A9D4 /* PortraitFrameGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitFrameGalleryView.swift; sourceTree = "<group>"; };
-		37908CEADCF9D62D07055FEB /* HeroHallGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroHallGalleryView.swift; sourceTree = "<group>"; };
+		4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceStage.swift; sourceTree = "<group>"; };
+		37908CEADCF9D62D07055FEB /* HeroHalls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroHalls.swift; sourceTree = "<group>"; };
 		29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitFramesViewModel.swift; sourceTree = "<group>"; };
 		F05F0DEDC90C5006D408D25C /* PortraitFrameArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitFrameArt.swift; sourceTree = "<group>"; };
 		791E23AD4C70D6725D134F33 /* DiceCombatModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceCombatModels.swift; sourceTree = "<group>"; };
@@ -2316,8 +2316,8 @@
 			children = (
 				005802A02B8BAC38F0E792AC /* AppearanceEditorDetailView.swift */,
 				0580D08F8C6242E1F3AA8C12 /* AppearanceEditorViewModel.swift */,
-				4B1A652EDE5BEF316B35A9D4 /* PortraitFrameGalleryView.swift */,
-				37908CEADCF9D62D07055FEB /* HeroHallGalleryView.swift */,
+				4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */,
+				37908CEADCF9D62D07055FEB /* HeroHalls.swift */,
 				29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */,
 				FD2DC92408DE4EFDCC992B0A /* CharacterProfileView.swift */,
 			);
@@ -2776,8 +2776,8 @@
 				133BCF6F5AF0C4039402EE8C /* CharacterProfileView.swift in Sources */,
 				5AC235A0F3A53A8C85479DED /* AppearanceEditorDetailView.swift in Sources */,
 				9121AA92CB9AFC72BF9F1C8C /* AppearanceEditorViewModel.swift in Sources */,
-				3128BEFDF1C8153BD901654A /* PortraitFrameGalleryView.swift in Sources */,
-				36AFEEB0B982A038614BB993 /* HeroHallGalleryView.swift in Sources */,
+				3128BEFDF1C8153BD901654A /* AppearanceStage.swift in Sources */,
+				36AFEEB0B982A038614BB993 /* HeroHalls.swift in Sources */,
 				874BFED47DB0897668DF2763 /* PortraitFramesViewModel.swift in Sources */,
 				4079A47AFB185960DF048074 /* AppearanceSkin.swift in Sources */,
 				007DA01B4884A35D761A3143 /* ArenaDetailView.swift in Sources */,

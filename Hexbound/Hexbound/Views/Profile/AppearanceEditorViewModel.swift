@@ -44,32 +44,6 @@ enum SkinStatus: Equatable {
     }
 }
 
-/// Filter chips above the skin gallery.
-enum SkinFilter: String, CaseIterable, Identifiable {
-    case all, owned, gold, gems
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .all: "All"
-        case .owned: "Owned"
-        case .gold: "Gold"
-        case .gems: "Gems"
-        }
-    }
-
-    func matches(_ status: SkinStatus) -> Bool {
-        switch (self, status) {
-        case (.all, _): true
-        case (.owned, .owned), (.owned, .equipped): true
-        case (.gold, .gold): true
-        case (.gems, .gems): true
-        default: false
-        }
-    }
-}
-
 @MainActor @Observable
 final class AppearanceEditorViewModel {
     private let appState: AppState
@@ -80,7 +54,6 @@ final class AppearanceEditorViewModel {
     var selectedOrigin: CharacterOrigin?
     var selectedGender: CharacterGender = .male
     var selectedSkinKey: String?
-    var filter: SkinFilter = .all
     var diceRotation: Double = 0
 
     var allSkins: [AppearanceSkin] = []
@@ -88,12 +61,11 @@ final class AppearanceEditorViewModel {
 
     var isSaving = false
     var errorMessage = ""
-    var didSave = false
 
     /// Purchase confirmation sheet.
     var showPurchaseSheet = false
     /// Set by the sheet's Buy button. The purchase fires from the sheet's
-    /// `onDismiss`, so the sheet is gone before the screen pops back.
+    /// `onDismiss`, so the hero changes in full view.
     private var purchaseConfirmed = false
 
     /// Skins bought during this visit — the cached catalog's `owned` flag
@@ -111,6 +83,7 @@ final class AppearanceEditorViewModel {
         // Serve cached skins instantly
         if !cache.skins.isEmpty {
             allSkins = cache.skins
+            rebuildOrder()
             syncSelection()
         }
     }
@@ -127,13 +100,40 @@ final class AppearanceEditorViewModel {
         }.sorted { $0.sortOrder < $1.sortOrder }
     }
 
-    /// Skins shown in the gallery under the active filter.
-    var gallerySkins: [AppearanceSkin] {
-        availableSkins.filter { filter.matches(status(of: $0)) }
+    /// The strip: what the hero wears, what he owns, then the shop, dearest first.
+    var items: [AppearanceItem] {
+        let skins = availableSkins
+        let place = Dictionary(order.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        return skins
+            .sorted { (place[$0.skinKey] ?? .max, $0.sortOrder) < (place[$1.skinKey] ?? .max, $1.sortOrder) }
+            .map { skin in
+                let offer: AppearanceOffer = switch status(of: skin) {
+                case .equipped: .worn
+                case .owned: .owned
+                case .gold(let price): .gold(price)
+                case .gems(let price): .gems(price)
+                }
+                return AppearanceItem(
+                    id: skin.skinKey, name: skin.name, art: .look(skin), rarity: skin.itemRarity,
+                    tag: skin.rarity.uppercased(), offer: offer
+                )
+            }
     }
 
-    func count(for filter: SkinFilter) -> Int {
-        availableSkins.filter { filter.matches(status(of: $0)) }.count
+    /// Skin keys in strip order. Set when the catalog or the body type changes and
+    /// kept while the player tries, buys and equips, so slots don't jump under the finger.
+    private var order: [String] = []
+
+    private func rebuildOrder() {
+        func rank(_ skin: AppearanceSkin) -> (Int, Int, Int) {
+            let group = switch status(of: skin) {
+            case .equipped: 0
+            case .owned: 1
+            case .gold, .gems: 2
+            }
+            return (group, group == 2 ? -skin.itemRarity.tier : skin.itemRarity.tier, skin.sortOrder)
+        }
+        order = availableSkins.sorted { rank($0) < rank($1) }.map(\.skinKey)
     }
 
     func status(of skin: AppearanceSkin) -> SkinStatus {
@@ -189,12 +189,6 @@ final class AppearanceEditorViewModel {
         return selectedOrigin != char.origin
             || selectedGender != (char.gender ?? .male)
             || selectedSkinKey != char.avatar
-    }
-
-    /// Primary button is live for anything but the look the hero already wears.
-    var primaryEnabled: Bool {
-        guard let status = selectedStatus, !isSaving else { return false }
-        return status != .equipped && hasChanges
     }
 
     private var canAffordSelected: Bool {
@@ -253,6 +247,7 @@ final class AppearanceEditorViewModel {
 
     func toggleGender() {
         selectedGender = selectedGender == .male ? .female : .male
+        rebuildOrder()
         selectedSkinKey = preferredSkinKey(in: availableSkins)
         errorMessage = ""
     }
@@ -269,7 +264,10 @@ final class AppearanceEditorViewModel {
         }
         guard let pick = pool.randomElement() else { return }
         if let gender = CharacterGender(rawValue: pick.gender) {
-            selectedGender = gender
+            if gender != selectedGender {
+                selectedGender = gender
+                rebuildOrder()
+            }
         }
         selectedSkinKey = pick.skinKey
         errorMessage = ""
@@ -284,6 +282,7 @@ final class AppearanceEditorViewModel {
             allSkins = response.skins
             cache.cacheSkins(response.skins)
             isLoadingSkins = false
+            rebuildOrder()
             syncSelection()
         } catch {
             isLoadingSkins = false
@@ -321,7 +320,6 @@ final class AppearanceEditorViewModel {
             appState.showToast("\(skin.name) unlocked", subtitle: "New look equipped", type: .reward)
         }
         isSaving = true
-        didSave = true
         errorMessage = ""
 
         let request = AppearanceChangeRequest(
@@ -350,7 +348,6 @@ final class AppearanceEditorViewModel {
                 appState.currentCharacter?.gold = prevGold
                 appState.currentCharacter?.gems = prevGems
                 if newlyPurchased { purchasedKeys.remove(skin.skinKey) }
-                didSave = false
                 let message = (error as? APIError)?.localizedDescription ?? "Failed to update appearance"
                 errorMessage = message
                 appState.showToast(

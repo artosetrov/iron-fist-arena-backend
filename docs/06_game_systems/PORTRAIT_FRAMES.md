@@ -44,7 +44,7 @@ Prices sit on the skin ladder (`prisma/seed-appearances.ts`): uncommon 2,500 gol
 
 ## Client
 
-- Picker: Hero → tap the portrait → Appearance editor → FRAMES tab (`PortraitFrameGalleryView`). First tile is Standard (free, wearing it = null). Owned frames equip on tap (optimistic); shop frames go through a confirmation sheet (GET MORE → shop when short); locked frames say how to earn them.
+- Picker: Hero → tap the portrait → Appearance → FRAMES tab (`AppearanceStage.swift`, `PortraitFramesViewModel`). The hero stands large in the frame tried on; the strip under him starts with Standard (free, wearing it = null). A tap or a swipe tries a frame on; one button equips it, buys it (coins fly from the wallet) or says how it is earned.
 - Battle: `DuelFighterCard` (arched duel tiles) → `DuelPortraitRim`. Arched tiles always wear a frame (`PortraitFrameArt.worn`: their own, else standard): the portrait is cut to the frame's window mask and the art is drawn over it, spilling past the tile; a thin green / red line inside the window keeps YOU / ENEMY readable. Non-arched tiles keep the old ring.
 - Portrait fit (`HeadroomPortrait`, `AvatarImageView(standsInFrame:)`, 2026-12-18): in a framed tile the portrait is fitted to the window's width and stands on its bottom edge, so heads, horns and hair are never cut by the arch; the headroom above is one flat colour from the portrait's own top edge (`UIImage.topEdgeColor`, cached), the portrait fading into it over its top 12 %. No blur (Art). Same in the picker thumbs and for boss / rush portraits.
 - Assets: `Assets.xcassets/PortraitFrames/portrait-frame-<key>` + `-mask` (same canvas). Window rects are in `PortraitFrameArt.all`; every window is 1.14 tall per unit of width, the duel arch.
