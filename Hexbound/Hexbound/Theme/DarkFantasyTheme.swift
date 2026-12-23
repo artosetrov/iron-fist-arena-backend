@@ -186,6 +186,9 @@ enum DarkFantasyTheme {
     static let npcSpeechText = Color(hex: 0xE4D5B0)          // What NPCs say, on the iron
     static let hubTicketInk = Color(hex: 0x3A2412)           // Ink on the hub sign's quest medal
     static let hubSealInk = Color(hex: 0xF3E2C0)             // Number on the hub sign's wax seal and pennant
+    static let itemForgeHeat = Color(hex: 0xFF7A1F)           // Metal heated on the anvil (item card upgrade)
+    static let itemForgeHeatCore = Color(hex: 0xFFD27A)       // The hottest part of that metal
+    static let itemForgeSparkWhite = Color(hex: 0xFFF6DC)     // A spark just off the hammer
     static let npcFrameFill = LinearGradient(
         colors: [npcFrameTop, npcFrameBottom],
         startPoint: .top,

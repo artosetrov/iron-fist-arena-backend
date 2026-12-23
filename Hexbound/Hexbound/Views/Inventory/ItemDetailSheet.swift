@@ -205,7 +205,8 @@ struct ItemDetailSheet: View {
             ItemModalCard(
                 item: item,
                 artSize: ItemModalCardStyle.artSize(forCardHeight: geo.size.height),
-                treatment: artTreatment
+                treatment: artTreatment,
+                forge: forgePhase
             ) {
                 cardStage
             } content: {
@@ -239,6 +240,12 @@ struct ItemDetailSheet: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
         }
+    }
+
+    private var forgePhase: ItemForgePhase {
+        if isUpgrading { return .striking }
+        if let upgradeOutcome { return .landed(upgradeOutcome) }
+        return .idle
     }
 
     private var artTreatment: ItemModalArtTreatment {
