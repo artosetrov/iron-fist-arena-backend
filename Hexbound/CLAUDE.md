@@ -395,6 +395,7 @@ Config: `CityBuildingConfig.swift` → `defaultCityBuildings`. Set `route: nil` 
 - **Layout**: `ShaftLayout` scales everything from the phone's width (drawn at 402 pt). A row is one `pitch`; the painting is taller by `overlap` and the next one climbs over its foot, both edges melting into `shaftRock`.
 - **The lift**: `ShaftCage` hangs from the back button (on the round plate here, as the pulley) and swings with the scroll through `ShaftPendulum`, a plain class so that scrolling does not redraw the screen.
 - **Unlocking**: a cleared dungeon queues `AppState.pendingDungeonUnlocks`; the shaft rides down, rattles the chains and splits the seal (~4.5 s, a tap skips it, Reduce Motion goes straight there).
+- **The dragon's lair**: the last level is not a dungeon. `DungeonInfo.dragonLair` (2026-12-23) is appended by the view only (`shaftLevels`), sealed for everyone, and shows how many dungeons are cleared. It must not reach the dungeon list, the cache or the unlock chain. A server dungeon with the id `dragon_lair` replaces it. Never write "coming soon" on it: the copy stays in the world.
 - **Dock**: one button. DESCEND (ember, with the stamina cost), Revisit, or on a sealed level "Go to …", which rides to the level that opens it.
 - Exceptions to the motion rules, on purpose: `ShaftMotes` and the fires on stage run all the time (nothing is read through them), and entering leans the camera into the gate.
 

@@ -433,7 +433,9 @@ struct ShaftDepthRail: View {
             ForEach(dungeons) { dungeon in
                 Button { onPick(dungeon) } label: {
                     stud(dungeon)
-                        .frame(width: LayoutConstants.touchMin, height: 44)
+                        .frame(width: LayoutConstants.touchMin)
+                        // Twelve levels: the studs close up on a short phone.
+                        .frame(minHeight: 28, maxHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -474,8 +476,7 @@ struct ShaftBossRow: View {
     let bosses: [BossInfo]
     let defeated: Int
     let isSealed: Bool
-
-    private static let side: CGFloat = 32
+    var side: CGFloat = 32
 
     var body: some View {
         HStack(spacing: 0) {
@@ -493,7 +494,7 @@ struct ShaftBossRow: View {
             Circle().fill(DarkFantasyTheme.shaftSocket)
             if isSlain || isNext {
                 BossArtImage(boss: boss, kind: .portrait, style: isSlain ? .defeated : .lit, contentMode: .fill)
-                    .frame(width: Self.side, height: Self.side)
+                    .frame(width: side, height: side)
                     .clipShape(Circle())
             }
             if isSlain {
@@ -502,7 +503,7 @@ struct ShaftBossRow: View {
                     .padding(6)
             }
         }
-        .frame(width: Self.side, height: Self.side)
+        .frame(width: side, height: side)
         .overlay(Circle().strokeBorder(isNext ? DarkFantasyTheme.gold : DarkFantasyTheme.shaftSocketRim,
                                        lineWidth: isNext ? 2 : 1))
         .shadow(color: isNext ? DarkFantasyTheme.gold.opacity(0.7) : .clear, radius: 6)
