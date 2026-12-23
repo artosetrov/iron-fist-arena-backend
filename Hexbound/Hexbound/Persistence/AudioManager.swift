@@ -151,8 +151,22 @@ final class AudioManager {
         bgmPlayer = player
         currentBGM = filename
 
-        if baseVol > 0 {
+        if baseVol > 0 { start(player) }
+    }
+
+    /// `play()` talks to the audio server and held the main thread for ~20 ms
+    /// in the middle of the city's first frames (tech audit 2026-12-22, T1).
+    private func start(_ player: AVAudioPlayer) {
+        AudioLoadQueue.shared.async {
             player.play()
+            DispatchQueue.main.async {
+                // Stopped, replaced or muted while it was starting.
+                if self.bgmPlayer !== player {
+                    player.stop()
+                } else if self.effectiveVolume <= 0 {
+                    player.pause()
+                }
+            }
         }
     }
 
