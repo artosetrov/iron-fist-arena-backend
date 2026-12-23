@@ -22,6 +22,13 @@ struct ContextualHintOverlay: ViewModifier {
     /// left (hub → Arena), and the guide popped up behind the next screen
     /// (QA 2026-12-20, B21).
     @State private var isOnScreen = false
+    /// The hint the screen wants right now. The hub works its hint out from
+    /// the cache, then again when fresh data lands: the guide used to open for
+    /// the first answer and vanish a moment later when the second differed
+    /// (Art, 2026-12-23: "an NPC appears for a split second and disappears").
+    /// The card waits until the hint has held still, then shows the latest.
+    @State private var wantedId: String?
+    @State private var showToken = 0
 
     func body(content: Content) -> some View {
         let hintManager = NPCHintManager.shared
@@ -88,9 +95,16 @@ struct ContextualHintOverlay: ViewModifier {
                     .padding(.bottom, LayoutConstants.spaceSM + bottomInset)
                 }
             }
-            .onChange(of: hint?.id) { _, _ in
+            .onChange(of: hint?.id) { old, new in
                 dismissed = false
                 showCompact = false
+                wantedId = new
+                // A card already up for a hint the screen no longer wants goes
+                // away without counting as seen, so it can come back later.
+                if let old, hintManager.activeHint?.id == old {
+                    hintManager.withdraw(old)
+                }
+                if isOnScreen { scheduleFirstShow() }
             }
             .onDisappear { isOnScreen = false }
             .onAppear {
@@ -102,11 +116,9 @@ struct ContextualHintOverlay: ViewModifier {
                 let compactDismissed = hintManager.hasCompactBeenDismissed(hint.id, for: charId)
 
                 if !hasSeen {
-                    // First visit — show full widget after delay
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                        guard isOnScreen else { return }
-                        hintManager.tryShow(hint, for: charId)
-                    }
+                    // First visit — show full widget once the hint holds still.
+                    wantedId = hint.id
+                    scheduleFirstShow()
                 } else if hint.compactText != nil, !compactDismissed {
                     // Repeat visit — show compact only if not permanently dismissed
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -119,6 +131,20 @@ struct ContextualHintOverlay: ViewModifier {
     }
 
     private var hintManager: NPCHintManager { .shared }
+
+    /// Shows the wanted hint 1.2 s from now, unless it changes meanwhile
+    /// (a newer call wins) or the screen has gone.
+    private func scheduleFirstShow() {
+        showToken += 1
+        let token = showToken
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            guard isOnScreen, token == showToken,
+                  let hint, hint.id == wantedId,
+                  let charId = appState.currentCharacter?.id,
+                  !hintManager.hasSeen(hint.id, for: charId) else { return }
+            hintManager.tryShow(hint, for: charId)
+        }
+    }
 }
 
 extension View {
