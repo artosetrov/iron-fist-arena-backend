@@ -58,6 +58,7 @@ struct IntroFilmView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var player = AVPlayer()
     @State private var finished = false
+    private let settings = SettingsManager.shared
 
     /// On a tall phone a 9 : 16 film leaves bars. It may grow this much past
     /// the screen's width to shrink them; more would cut the crest at the end.
@@ -82,13 +83,7 @@ struct IntroFilmView: View {
         .contentShape(Rectangle())
         // Unplugged headphones pause the player with nothing else to tell us.
         .onTapGesture { if !finished { player.play() } }
-        .overlay(alignment: .topTrailing) {
-            Button("Skip") { finish("skipped") }
-                .buttonStyle(.compactOutline(color: DarkFantasyTheme.textPrimary))
-                .padding(.trailing, LayoutConstants.screenPadding)
-                .padding(.top, LayoutConstants.spaceSM)
-                .accessibilityLabel("Skip the intro")
-        }
+        .overlay(alignment: .topTrailing) { controls }
         .overlay(alignment: .bottom) { captions }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
@@ -129,6 +124,36 @@ struct IntroFilmView: View {
         )
     }
 
+    // MARK: - Controls
+
+    private var controls: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Button(action: toggleSound) {
+                Image(settings.isMuted ? "hud-sound-off" : "hud-sound-on")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+            }
+            .buttonStyle(.forgedIcon(.round, size: 40))
+            .accessibilityLabel(settings.isMuted ? "Turn sound on" : "Turn sound off")
+
+            Button("Skip") { finish("skipped") }
+                .buttonStyle(.compactOutline(color: DarkFantasyTheme.textPrimary))
+                .accessibilityLabel("Skip the intro")
+        }
+        .padding(.trailing, LayoutConstants.screenPadding)
+        .padding(.top, LayoutConstants.spaceSM)
+    }
+
+    /// The game's own sound switch, the one in Settings: a player who silenced
+    /// the film would not want the menu's music to start after it.
+    private func toggleSound() {
+        settings.isMuted.toggle()
+        player.volume = volume
+        AudioManager.shared.syncVolume()
+        AmbientManager.shared.syncVolume()
+    }
+
     // MARK: - Captions
 
     /// Shown when the sound is off, or when the phone asks for captions.
@@ -159,8 +184,7 @@ struct IntroFilmView: View {
     /// The game's sliders start at 0.2 and the film is one finished mix: at
     /// that level the narrator is a whisper. It follows the sliders, louder.
     private var volume: Float {
-        let settings = SettingsManager.shared
-        return settings.isMuted ? 0 : min(1, max(settings.bgmVolume, settings.sfxVolume) * 3)
+        settings.isMuted ? 0 : min(1, max(settings.bgmVolume, settings.sfxVolume) * 3)
     }
 
     private func start() {

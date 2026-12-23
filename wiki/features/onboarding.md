@@ -18,7 +18,7 @@ A new player watches the opening film, forges a hero in three steps (origin, cla
   - `Hexbound/Hexbound/Views/Auth/ClassSelectionStepView.swift` — class pick
   - `Hexbound/Hexbound/Views/Auth/AppearanceStepView.swift` — origin/gender/skin pick
   - `Hexbound/Hexbound/Views/Auth/NameStepView.swift` — name entry + availability gate
-  - `Hexbound/Hexbound/Views/Auth/IntroFilmView.swift` — the opening film "The Throw" (55 s, Skip), over the forge before the first hero
+  - `Hexbound/Hexbound/Views/Auth/IntroFilmView.swift` — the opening film "The Throw" (55 s, sound switch, Skip), over the forge before the first hero
   - `Hexbound/Hexbound/Views/Auth/HeroForgeOverlayView.swift` — root-mounted forging overlay that survives transition
 - **Trigger:** first successful auth / guest start with no character yet
 - **Player action:** watch or skip the film → pick origin and look → pick class → pick name → create hero
