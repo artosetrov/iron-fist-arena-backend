@@ -263,7 +263,7 @@ final class AmbientManager {
     /// `prepareToPlay()` for 2–3 loops used to run synchronously on main in
     /// the `onAppear` of Arena/Shop/Dungeon/Hub — i.e. in the middle of the
     /// push animation. The files are opened and prepared on a background
-    /// queue now; only `play()` + the fade happen back on main.
+    /// queue now, and started there in silence; only the fade happens back on main.
     private func startLayers(for zone: AmbientZone) {
         layerLoadGeneration += 1
         let generation = layerLoadGeneration
@@ -273,6 +273,11 @@ final class AmbientManager {
             var loaded: [(AVAudioPlayer, Float)] = []
             for layer in layers {
                 guard let player = AmbientManager.makeLoopPlayer(filename: layer.file) else { continue }
+                // Silent start, here and not on main: `play()` talks to the
+                // audio server and held the city's first frames for ~28 ms
+                // (tech audit 2026-12-22, T1). `activateLayers` fades it in.
+                player.volume = 0
+                player.play()
                 loaded.append((player, layer.volume))
             }
             DispatchQueue.main.async {
@@ -282,13 +287,15 @@ final class AmbientManager {
     }
 
     private func activateLayers(_ loaded: [(AVAudioPlayer, Float)], generation: Int, zone: AmbientZone) {
-        guard generation == layerLoadGeneration, currentZone == zone else { return }
-        guard !settings.isMuted, settings.sfxVolume > 0 else { return }
+        guard generation == layerLoadGeneration, currentZone == zone,
+              !settings.isMuted, settings.sfxVolume > 0 else {
+            // The player moved on or muted: they are already running, silently.
+            loaded.forEach { $0.0.stop() }
+            return
+        }
 
         var newPlayers: [AVAudioPlayer] = []
         for (player, baseVolume) in loaded {
-            player.volume = 0         // Start silent for fade-in
-            player.play()
             player.setVolume(baseVolume * settings.sfxVolume, fadeDuration: crossfadeDuration)
             newPlayers.append(player)
         }

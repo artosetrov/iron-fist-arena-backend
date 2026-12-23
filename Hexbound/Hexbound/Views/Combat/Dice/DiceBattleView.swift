@@ -34,11 +34,17 @@ struct DiceBattleView: View {
     /// "Leave the fight?" is up.
     @State private var zoneBeforeFight: AmbientZone?
     @State private var confirmLeave = false
+    /// The 3D table joins a duel a beat after the closed curtain is on screen.
+    /// Built in the same frame, it held that frame for over a second: FIGHT was
+    /// tapped and nothing moved (tech audit 2026-12-22). Now the curtain answers
+    /// the tap, and the table is built behind it.
+    @State private var tableMounted: Bool
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(vm: DiceBattleViewModel, onFinished: ((DiceBattleViewModel.Phase) -> Void)? = nil) {
         _vm = Bindable(wrappedValue: vm)
         self.onFinished = onFinished
+        _tableMounted = State(initialValue: !vm.opensWithCurtain)
     }
 
     /// Dungeon boss fights put the boss on a stage instead of the duel
@@ -132,6 +138,7 @@ struct DiceBattleView: View {
                         DuelCurtainIntro(
                             player: vm.attackerProfile,
                             enemy: vm.defenderProfile,
+                            stageReady: { vm.table != nil },
                             portraitFrame: { vm.portraitFrames[$0] },
                             onLand: { vm.portraitsLanded = true },
                             onDone: { vm.versusBeat = false; vm.portraitsLanded = true }
@@ -226,6 +233,12 @@ struct DiceBattleView: View {
             zoneBeforeFight = AmbientManager.shared.currentZone
             AmbientManager.shared.setZone(Self.ambientZone(for: vm.opponentType))
             vm.startMatch()
+        }
+        .task {
+            guard !tableMounted else { return }
+            // Long enough for the curtain's first frame to reach the screen.
+            try? await Task.sleep(for: .milliseconds(60))
+            tableMounted = true
         }
         .onDisappear {
             AmbientManager.shared.setZone(zoneBeforeFight ?? .hub)
@@ -343,8 +356,14 @@ struct DiceBattleView: View {
         let barWidth = (column * Self.barShare).rounded()
         let insets = EdgeInsets(top: safe.top + LayoutConstants.spaceSM + upperZone - Self.portraitOverlap, leading: -2,
                                 bottom: safe.bottom + LayoutConstants.spaceSM + lowerBlock - Self.portraitOverlap, trailing: -2)
-        DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true)
-            .ignoresSafeArea()
+        Group {
+            if tableMounted {
+                DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true)
+            } else {
+                DarkFantasyTheme.bgAbyss
+            }
+        }
+        .ignoresSafeArea()
 
         VStack(spacing: 0) {
             topShade(height: safe.top + LayoutConstants.spaceSM + upperZone + 26)
