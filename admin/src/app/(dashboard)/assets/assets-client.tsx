@@ -48,7 +48,7 @@ export function AssetsClient() {
       setFiles(data.filter((f) => f.name !== '.emptyFolderPlaceholder') as AssetFile[])
       setLoaded(true)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load assets')
+      setError(err instanceof Error ? err.message : 'Не получилось прочитать хранилище')
     } finally {
       setIsLoading(false)
     }
@@ -71,11 +71,11 @@ export function AssetsClient() {
         formData.append('file', file)
         await uploadAsset(bucket, uploadPath, formData)
       }
-      setMessage(`Uploaded ${fileList.length} file(s) successfully.`)
+      setMessage(`Загружено файлов: ${fileList.length}`)
       setRefreshKey(Date.now())
       await loadFiles()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed')
+      setError(err instanceof Error ? err.message : 'Не загрузилось')
     } finally {
       setIsUploading(false)
     }
@@ -90,7 +90,7 @@ export function AssetsClient() {
       setUrlDialogOpen(true)
       setCopied(false)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to get URL')
+      setError(err instanceof Error ? err.message : 'Не получилось прочитать хранилище')
     } finally {
       setIsResolvingUrl(false)
     }
@@ -113,12 +113,12 @@ export function AssetsClient() {
     setIsDeleting(true)
     try {
       await deleteAsset(bucket, filePath)
-      setMessage(`Deleted ${deletingFile}`)
+      setMessage(`Удалён ${deletingFile}`)
       setDeleteDialogOpen(false)
       setDeletingFile(null)
       await loadFiles()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete')
+      setError(err instanceof Error ? err.message : 'Не получилось удалить')
     } finally {
       setIsDeleting(false)
     }
@@ -157,25 +157,25 @@ export function AssetsClient() {
       {/* Bucket & Path Selector */}
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-2">
-          <Label>Bucket</Label>
+          <Label>Папка хранилища</Label>
           <Input
             value={bucket}
             onChange={(e) => setBucket(e.target.value)}
-            placeholder="assets"
+            placeholder="файлы"
             className="w-48"
           />
         </div>
         <div className="space-y-2 flex-1 max-w-md">
-          <Label>Path (optional)</Label>
+          <Label>Путь, если нужен</Label>
           <Input
             value={path}
             onChange={(e) => setPath(e.target.value)}
-            placeholder="e.g. items/weapons"
+            placeholder="например items/weapons"
           />
         </div>
         <Button onClick={handleLoad} disabled={isBusy}>
           <FolderOpen className="mr-2 h-4 w-4" />
-          {isLoading ? 'Loading...' : 'Browse'}
+          {isLoading ? 'Загружаю…' : 'Открыть'}
         </Button>
       </div>
 
@@ -190,10 +190,10 @@ export function AssetsClient() {
       >
         <Upload className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
         <p className="text-sm text-muted-foreground">
-          Drag & drop files here, or click to browse
+          Перетащи файлы сюда или нажми, чтобы выбрать
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          Uploads to: {bucket}/{path || '(root)'}
+          Попадут в: {bucket}/{path || '(root)'}
         </p>
         <input
           ref={fileInputRef}
@@ -214,14 +214,14 @@ export function AssetsClient() {
             </p>
             <Button variant="outline" size="sm" onClick={() => void loadFiles()} disabled={isBusy}>
               <RefreshCw className="mr-2 h-3 w-3" />
-              {isLoading ? 'Refreshing...' : 'Refresh'}
+              {isLoading ? 'Обновляю…' : 'Обновить'}
             </Button>
           </div>
 
           {files.length === 0 ? (
             <div className="rounded-lg border border-border p-8 text-center text-muted-foreground">
               <ImageIcon className="mx-auto h-12 w-12 mb-4 opacity-50" />
-              <p>No files in this location.</p>
+              <p>Здесь пусто.</p>
             </div>
           ) : (
             <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -254,8 +254,7 @@ export function AssetsClient() {
                         onClick={(e) => {
                           e.stopPropagation()
                           confirmDelete(file.name)
-                        }}
-                      >
+                        }} aria-label="Удалить">
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
@@ -271,8 +270,8 @@ export function AssetsClient() {
       <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Asset URL</DialogTitle>
-            <DialogDescription>Public URL for this asset.</DialogDescription>
+            <DialogTitle>Адрес файла</DialogTitle>
+            <DialogDescription>Публичная ссылка на файл.</DialogDescription>
           </DialogHeader>
           <div className="flex items-center gap-2">
             <Input value={selectedUrl} readOnly className="font-mono text-xs" />
@@ -283,7 +282,7 @@ export function AssetsClient() {
           {isImageFile(selectedUrl) && selectedUrl && (
             <div className="mt-2 rounded-lg overflow-hidden border border-border">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={selectedUrl} alt="Preview" className="w-full max-h-64 object-contain" />
+              <img src={selectedUrl} alt="Как выглядит" className="w-full max-h-64 object-contain" />
             </div>
           )}
         </DialogContent>
@@ -293,17 +292,17 @@ export function AssetsClient() {
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Asset</DialogTitle>
+            <DialogTitle>Удалить файл</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete &quot;{deletingFile}&quot;? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>
-              Cancel
+              Отмена
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? 'Удаляю…' : 'Удалить'}
             </Button>
           </div>
         </DialogContent>

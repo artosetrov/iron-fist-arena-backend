@@ -25,11 +25,9 @@ export default async function IapProductsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">IAP Products</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Товары за деньги</h1>
         <p className="text-muted-foreground">
-          Live catalog from <code>balance.ts</code> <code>IAP_PRODUCTS</code>.
-          Disabled products are hidden from <code>/api/iap/products</code> (shop)
-          and rejected by <code>/api/iap/verify-receipt</code>.
+          Полный список вместе с выключенными. Цена и состав лежат в коде и в App Store, отсюда они не меняются.
         </p>
       </div>
       <IapProductsClient products={products} />

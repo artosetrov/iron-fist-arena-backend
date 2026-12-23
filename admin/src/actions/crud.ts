@@ -190,7 +190,7 @@ export async function createRecord(
     const sql = `INSERT INTO "${safeTable}" (${columns}) VALUES (${values})`
     await prisma.$executeRawUnsafe(sql)
 
-    auditLog(admin, 'create', `${tableName}`, {
+    await auditLog(admin, 'create', `${tableName}`, {
       columns: entries.map(([col]) => col),
     })
 
@@ -225,7 +225,7 @@ export async function updateRecord(
     const sql = `UPDATE "${safeTable}" SET ${setClauses} WHERE "${safePk}" = ${formatValue(pkValue)}`
     await prisma.$executeRawUnsafe(sql)
 
-    auditLog(admin, 'update', `${tableName}/${pkValue}`, {
+    await auditLog(admin, 'update', `${tableName}/${pkValue}`, {
       columns: entries.map(([col]) => col),
     })
 
@@ -255,7 +255,7 @@ export async function deleteRecord(
     const sql = `DELETE FROM "${safeTable}" WHERE "${safePk}" = ${formatValue(pkValue)}`
     await prisma.$executeRawUnsafe(sql)
 
-    auditLog(admin, 'delete', `${tableName}/${pkValue}`)
+    await auditLog(admin, 'delete', `${tableName}/${pkValue}`)
 
     return { success: true }
   } catch (err) {

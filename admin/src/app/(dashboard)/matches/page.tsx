@@ -57,37 +57,37 @@ export default async function MatchesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Arena Matches</h1>
-        <p className="text-muted-foreground">PvP match history across all players.</p>
+        <h1 className="text-2xl font-bold tracking-tight">Журнал боёв</h1>
+        <p className="text-muted-foreground">Последние бои всех игроков.</p>
       </div>
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Matches</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Всего боёв</CardTitle>
             <Swords className="h-4 w-4 text-purple-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.total.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{stats.total.toLocaleString('ru-RU')}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Matches Today</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Сегодня</CardTitle>
             <Trophy className="h-4 w-4 text-amber-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.today.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{stats.today.toLocaleString('ru-RU')}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Revenge Matches</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Боёв-мести</CardTitle>
             <Zap className="h-4 w-4 text-orange-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.revenge.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{stats.revenge.toLocaleString('ru-RU')}</div>
           </CardContent>
         </Card>
       </div>
@@ -95,27 +95,27 @@ export default async function MatchesPage() {
       {/* Match Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Recent Matches (last 100)</CardTitle>
+          <CardTitle>Последние 100 боёв</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="rounded-b-lg overflow-hidden">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Players</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Type</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Result</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">P1 Rating</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">P2 Rating</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Rewards</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Turns</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Date</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Кто с кем</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Тип</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Итог</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Рейтинг первого</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Рейтинг второго</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Награда</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Ходов</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Когда</th>
                 </tr>
               </thead>
               <tbody>
                 {matches.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">No matches yet.</td>
+                    <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">Боёв пока нет.</td>
                   </tr>
                 ) : (
                   matches.map((match) => {
@@ -136,7 +136,7 @@ export default async function MatchesPage() {
                             ) : (
                               <span className="font-medium">{match.player1.characterName}</span>
                             )}
-                            <span className="text-muted-foreground">vs</span>
+                            <span className="text-muted-foreground">и</span>
                             {match.player2 ? (
                               match.player2.user?.id ? (
                                 <Link
@@ -156,22 +156,22 @@ export default async function MatchesPage() {
                         <td className="px-4 py-3">
                           <div className="flex gap-1">
                             <Badge variant="secondary">{match.matchType}</Badge>
-                            {match.isRevenge && <Badge variant="warning">Revenge</Badge>}
+                            {match.isRevenge && <Badge variant="warning">Месть</Badge>}
                           </div>
                         </td>
                         <td className="px-4 py-3">
                           {/* Bot/dungeon matches have null player2Id + conditional winner/loser.
                               Fall back to loserId to distinguish a P1 loss from a draw. */}
                           {match.winnerId && match.winnerId === match.player1Id ? (
-                            <span className="text-xs"><Badge variant="success">P1 Win</Badge></span>
+                            <span className="text-xs"><Badge variant="success">Победил первый</Badge></span>
                           ) : match.winnerId && match.winnerId === match.player2Id ? (
-                            <span className="text-xs"><Badge variant="destructive">P2 Win</Badge></span>
+                            <span className="text-xs"><Badge variant="destructive">Победил второй</Badge></span>
                           ) : match.loserId && match.loserId === match.player1Id ? (
-                            <span className="text-xs"><Badge variant="destructive">P2 Win</Badge></span>
+                            <span className="text-xs"><Badge variant="destructive">Победил второй</Badge></span>
                           ) : match.loserId && match.loserId === match.player2Id ? (
-                            <span className="text-xs"><Badge variant="success">P1 Win</Badge></span>
+                            <span className="text-xs"><Badge variant="success">Победил первый</Badge></span>
                           ) : (
-                            <Badge variant="secondary">Draw</Badge>
+                            <Badge variant="secondary">Не закончен</Badge>
                           )}
                         </td>
                         <td className="px-4 py-3 font-mono text-xs">

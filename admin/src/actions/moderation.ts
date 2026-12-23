@@ -3,7 +3,6 @@
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getAdminUser } from '@/lib/auth'
-import { auditLog } from '@/lib/audit-log'
 
 export type ReportStatus = 'open' | 'reviewed' | 'actioned' | 'dismissed'
 export type ReportAction = 'dismiss' | 'warn' | 'ban'
@@ -49,7 +48,6 @@ export async function resolveReport(id: string, action: ReportAction, resolution
     })
   })
 
-  auditLog(admin, `report_${action}`, `report/${id}`, { target: report.targetUserId })
   revalidatePath('/moderation')
   return { success: true }
 }

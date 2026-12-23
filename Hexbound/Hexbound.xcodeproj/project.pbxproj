@@ -42,7 +42,6 @@
 		0045A1B2C3D4E5F6A7B8C9D4 /* BattleResultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D6 /* BattleResultSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D7 /* BattleResultSections.swift */; };
 		007DA01B4884A35D761A3143 /* ArenaDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910F65D9F5A816029B1BB05C /* ArenaDetailView.swift */; };
-		007DC53980035ED82C4D6F98 /* onboarding-voice-your-turn.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 71623A5993B071B645C6E562 /* onboarding-voice-your-turn.mp3 */; };
 		02202F303EB938D9AAD66758 /* TierBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 788DFA214D96BAD5671008AE /* TierBadge.swift */; };
 		050F43172483AA6F76D928A3 /* dungeon_boss_appear.caf in Resources */ = {isa = PBXBuildFile; fileRef = EF46CED9AC0AB712DD3031D8 /* dungeon_boss_appear.caf */; };
 		052D94B35BFF19AD5FD065A1 /* hit_true.caf in Resources */ = {isa = PBXBuildFile; fileRef = C48735E06813CD9D4A903A63 /* hit_true.caf */; };
@@ -195,6 +194,7 @@
 		F63A8EA27BF771A0D755E78D /* music-fate-triumph.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D02C4F059586CB4B3B8FD6F3 /* music-fate-triumph.m4a */; };
 		618B45D43ABDC1274EB7F1B6 /* music-fate-rise.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CA0A679E5BA66738D1E270BD /* music-fate-rise.m4a */; };
 		C9A8B3584586A895CD8AF12C /* fate-dragon.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 0EF6C5F5725C66046ADB7AC9 /* fate-dragon.mp4 */; };
+		1F11A0B0C0D0E0F0A1B2C3D4 /* intro-film.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 1F11A0B0C0D0E0F0A1B2C3D5 /* intro-film.mp4 */; };
 		4415F9D69C1F6A7A718F8479 /* music-gold-mine.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 945D88CEA16B200489158E0D /* music-gold-mine.mp3 */; };
 		B05371740678238AB0C52238 /* music-hall-of-fame.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 68024C2B985751FC34491C7F /* music-hall-of-fame.mp3 */; };
 		43E26780CD3C075BC32EF785 /* stray-city.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A9606814424887E99EA0D068 /* stray-city.mp3 */; };
@@ -283,7 +283,7 @@
 		69ed6fbf2f47f2843d8c3f50 /* ChallengeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44e83640753af3d064cd2dda /* ChallengeService.swift */; };
 		6B3AA0AE4FC179DBECC75D9C /* battle_start.caf in Resources */ = {isa = PBXBuildFile; fileRef = FC77CC6E25A2848F71E8C5C2 /* battle_start.caf */; };
 		6BABCB454266D18FDAA57772 /* footstep_wood.caf in Resources */ = {isa = PBXBuildFile; fileRef = D4557A9628595902AF088B03 /* footstep_wood.caf */; };
-		6CD62A87D50EC73FA010F9FA /* OnboardingCinematicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77652C9FE7EBA66EE8BDC30 /* OnboardingCinematicView.swift */; };
+		6CD62A87D50EC73FA010F9FA /* IntroFilmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77652C9FE7EBA66EE8BDC30 /* IntroFilmView.swift */; };
 		6D729815FE40BA9642FEB356 /* hit_poison.caf in Resources */ = {isa = PBXBuildFile; fileRef = 643E3100DB3326B4735D59CD /* hit_poison.caf */; };
 		6DA7C7B48F68709DBD2020C8 /* gold_mine_5.caf in Resources */ = {isa = PBXBuildFile; fileRef = 03FC9B3E7614444A857B307E /* gold_mine_5.caf */; };
 		6F7F11A2E2D3489715C43550 /* BuildingLockOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A939232902186D39EE630E6 /* BuildingLockOverlay.swift */; };
@@ -389,7 +389,6 @@
 		42A1B2C3D4E5F60DS3PC002 /* DungeonShaftPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DS3PC001 /* DungeonShaftPieces.swift */; };
 		9C5D1E6F7A8B9C0D1E2F3A4B /* MerchantTipProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D6E2F7A8B9C0D1E2F3A4B5C /* MerchantTipProvider.swift */; };
 		9DCB45F2EBAF8C55EDF393C3 /* CharacterAvatar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C75A07A9A439E7FDBB6F57E0 /* CharacterAvatar.swift */; };
-		9E53737295B5E84D82D6C1C2 /* onboarding-voice-welcome.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CA8EAC4A4FAB49DDD6BCC0EC /* onboarding-voice-welcome.mp3 */; };
 		9F6F7144900A120991842BF7 /* door_creak.caf in Resources */ = {isa = PBXBuildFile; fileRef = B698D5CED6FEC43EB2AD372F /* door_creak.caf */; };
 		9F93C0B1148B901C08229618 /* pickaxe_hit_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 94B3FF4EBD9246F66D4B6B6B /* pickaxe_hit_3.caf */; };
 		A021218F7D0F65AF1DD006B5 /* ShellGameViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8812C4317B938859A4087AC /* ShellGameViewModel.swift */; };
@@ -604,7 +603,6 @@
 		F45C4BA75C8D9A2707CAA811 /* ClaimRewardModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E87AA6F0256AA378D3CBCB6 /* ClaimRewardModalView.swift */; };
 		F645E3687408379B353A6571 /* creature_growl_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9285B369E46D58F89E9DE826 /* creature_growl_3.caf */; };
 		F65BC8C3CB2266B39AEB122C /* combat_dodge_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9AF8ADC51BB174F8BA5545E1 /* combat_dodge_3.caf */; };
-		F6C73BF38E24A42D5BCBA3A5 /* onboarding-voice-blood-glory.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = FE1211D68B3A99F2D2DDA67C /* onboarding-voice-blood-glory.mp3 */; };
 		F6FF94503694A1FB3E96DF6A /* rock_crumble.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0F88ADDD4FD7C2C9A1359098 /* rock_crumble.caf */; };
 		C3D9B747E7D62560D1160EC8 /* thunder_rumble.caf in Resources */ = {isa = PBXBuildFile; fileRef = 928EEF3CBA36C4202A4FF518 /* thunder_rumble.caf */; };
 		B651761AB59A0BC776947712 /* thunder_rumble_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9C70AB2AF7126FF54D783B9A /* thunder_rumble_2.caf */; };
@@ -919,7 +917,6 @@
 		3099925D0915FED7B58928F6 /* FlightAnchors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightAnchors.swift; sourceTree = "<group>"; };
 		6FAD6A83C84EAD299CC19411 /* CharacterDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterDisplay.swift; sourceTree = "<group>"; };
 		701F9E91B2E24D72C3B0CA68 /* footstep_stone_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = footstep_stone_3.caf; sourceTree = "<group>"; };
-		71623A5993B071B645C6E562 /* onboarding-voice-your-turn.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "onboarding-voice-your-turn.mp3"; sourceTree = "<group>"; };
 		72001EBEE34102013203899D /* hit_physical_6.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_physical_6.caf; sourceTree = "<group>"; };
 		720116DA77938BB71D6534EE /* hit_rogue.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_rogue.caf; sourceTree = "<group>"; };
 		72DCB01C78E840C4C69F0E46 /* ContrabandWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContrabandWidget.swift; sourceTree = "<group>"; };
@@ -1062,6 +1059,7 @@
 		D02C4F059586CB4B3B8FD6F3 /* music-fate-triumph.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; name = "music-fate-triumph.m4a"; path = "Hexbound/Resources/Audio/BGM/music-fate-triumph.m4a"; sourceTree = SOURCE_ROOT; };
 		CA0A679E5BA66738D1E270BD /* music-fate-rise.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; name = "music-fate-rise.m4a"; path = "Hexbound/Resources/Audio/BGM/music-fate-rise.m4a"; sourceTree = SOURCE_ROOT; };
 		0EF6C5F5725C66046ADB7AC9 /* fate-dragon.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; name = "fate-dragon.mp4"; path = "Hexbound/Resources/fate-dragon.mp4"; sourceTree = SOURCE_ROOT; };
+		1F11A0B0C0D0E0F0A1B2C3D5 /* intro-film.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; name = "intro-film.mp4"; path = "Hexbound/Resources/intro-film.mp4"; sourceTree = SOURCE_ROOT; };
 		945D88CEA16B200489158E0D /* music-gold-mine.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "music-gold-mine.mp3"; path = "Hexbound/Resources/Audio/BGM/music-gold-mine.mp3"; sourceTree = SOURCE_ROOT; };
 		68024C2B985751FC34491C7F /* music-hall-of-fame.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "music-hall-of-fame.mp3"; path = "Hexbound/Resources/Audio/BGM/music-hall-of-fame.mp3"; sourceTree = SOURCE_ROOT; };
 		A9606814424887E99EA0D068 /* stray-city.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "stray-city.mp3"; path = "Hexbound/Resources/Audio/BGM/stray-city.mp3"; sourceTree = SOURCE_ROOT; };
@@ -1142,7 +1140,6 @@
 		C85F785CF8E8E558B7C62520 /* battle_defeat.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = battle_defeat.caf; sourceTree = "<group>"; };
 		C8812C4317B938859A4087AC /* ShellGameViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellGameViewModel.swift; sourceTree = "<group>"; };
 		C90D3504B00DA790533F8352 /* chest_open_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = chest_open_3.caf; sourceTree = "<group>"; };
-		CA8EAC4A4FAB49DDD6BCC0EC /* onboarding-voice-welcome.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "onboarding-voice-welcome.mp3"; sourceTree = "<group>"; };
 		CB187DC10C50D48C270C3446 /* dungeon_unlock.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_unlock.caf; sourceTree = "<group>"; };
 		CB8384DA28AE13378A264D6A /* dungeon_door_open_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_door_open_2.caf; sourceTree = "<group>"; };
 		CBC00DB11E9CD4F14314FCF6 /* OpponentStatCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpponentStatCell.swift; sourceTree = "<group>"; };
@@ -1226,7 +1223,7 @@
 		E46AD811BEAA64586B3C2E86 /* HexboundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexboundApp.swift; sourceTree = "<group>"; };
 		E47BF69C872101A05B35E80C /* Character.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Character.swift; sourceTree = "<group>"; };
 		E4FF07BEAA46D906846F3946 /* StaminaBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaminaBarView.swift; sourceTree = "<group>"; };
-		E77652C9FE7EBA66EE8BDC30 /* OnboardingCinematicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCinematicView.swift; sourceTree = "<group>"; };
+		E77652C9FE7EBA66EE8BDC30 /* IntroFilmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntroFilmView.swift; sourceTree = "<group>"; };
 		E7B9B469AFD9966B84710379 /* DailyLoginService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyLoginService.swift; sourceTree = "<group>"; };
 		E939633E61C30A96B8DEA639 /* BPRewardNodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BPRewardNodeView.swift; sourceTree = "<group>"; };
 		E94AAD3333B30614AADD92BE /* ui_error.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_error.caf; sourceTree = "<group>"; };
@@ -1293,7 +1290,6 @@
 		FD851560B8E3B1D8E32EC92E /* coins_jingle_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = coins_jingle_3.caf; sourceTree = "<group>"; };
 		FDAE41BCB1FB2232906E8C39 /* Oswald-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Oswald-Regular.ttf"; sourceTree = "<group>"; };
 		FDD453A18C4C94AB5159BEAA /* amb_bone_rattle.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = amb_bone_rattle.mp3; sourceTree = "<group>"; };
-		FE1211D68B3A99F2D2DDA67C /* onboarding-voice-blood-glory.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "onboarding-voice-blood-glory.mp3"; sourceTree = "<group>"; };
 		GSIG00001REF00001 /* GoogleSignInHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignInHelper.swift; sourceTree = "<group>"; };
 		L10N001REF000000000000A2 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		L10N003REF000000000000A5 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = ../Resources/en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -1659,7 +1655,7 @@
 				A7E1C0DE00000000000000A1 /* GatePortal.metal */,
 				D878B46A081381ED1F458EE1 /* FateDeck.metal */,
 				CSVW0001REF000000000001 /* CharacterSelectionViewModel.swift */,
-				E77652C9FE7EBA66EE8BDC30 /* OnboardingCinematicView.swift */,
+				E77652C9FE7EBA66EE8BDC30 /* IntroFilmView.swift */,
 				A1B2C3D4E5F60718A9B0C1D3 /* ForgeClassPanel.swift */,
 				8295F58FEE8531E138102511 /* LoginView.swift */,
 				8295F58FEE8531E138102512 /* WelcomeView.swift */,
@@ -1719,9 +1715,6 @@
 		4A263CB963FA763A7BC76EBD /* Voice */ = {
 			isa = PBXGroup;
 			children = (
-				FE1211D68B3A99F2D2DDA67C /* onboarding-voice-blood-glory.mp3 */,
-				CA8EAC4A4FAB49DDD6BCC0EC /* onboarding-voice-welcome.mp3 */,
-				71623A5993B071B645C6E562 /* onboarding-voice-your-turn.mp3 */,
 			);
 			path = Voice;
 			sourceTree = "<group>";
@@ -2132,6 +2125,7 @@
 				D02C4F059586CB4B3B8FD6F3 /* music-fate-triumph.m4a */,
 				CA0A679E5BA66738D1E270BD /* music-fate-rise.m4a */,
 				0EF6C5F5725C66046ADB7AC9 /* fate-dragon.mp4 */,
+				1F11A0B0C0D0E0F0A1B2C3D5 /* intro-film.mp4 */,
 				945D88CEA16B200489158E0D /* music-gold-mine.mp3 */,
 				68024C2B985751FC34491C7F /* music-hall-of-fame.mp3 */,
 				A9606814424887E99EA0D068 /* stray-city.mp3 */,
@@ -2676,10 +2670,7 @@
 				5348E13B73781A541AFF9D78 /* item_drop.caf in Resources */,
 				4EF2ECBFEC10704C85A5EA08 /* Inter-Regular.ttf in Resources */,
 				11DF803A7BBA3E64FE6A9260 /* main-theme.mp3 in Resources */,
-				F6C73BF38E24A42D5BCBA3A5 /* onboarding-voice-blood-glory.mp3 in Resources */,
-				9E53737295B5E84D82D6C1C2 /* onboarding-voice-welcome.mp3 in Resources */,
 				323EA23823BB05539DECD532 /* NPC in Resources */,
-				007DC53980035ED82C4D6F98 /* onboarding-voice-your-turn.mp3 in Resources */,
 				E5119F4CEF457CC49A78BC1C /* Oswald-Regular.ttf in Resources */,
 				L10N002BLD000000000000A3 /* Localizable.strings in Resources */,
 				CA04E5F6B4584A2F6FC992D0 /* music-dungeon.mp3 in Resources */,
@@ -2690,6 +2681,7 @@
 				F63A8EA27BF771A0D755E78D /* music-fate-triumph.m4a in Resources */,
 				618B45D43ABDC1274EB7F1B6 /* music-fate-rise.m4a in Resources */,
 				C9A8B3584586A895CD8AF12C /* fate-dragon.mp4 in Resources */,
+				1F11A0B0C0D0E0F0A1B2C3D4 /* intro-film.mp4 in Resources */,
 				4415F9D69C1F6A7A718F8479 /* music-gold-mine.mp3 in Resources */,
 				B05371740678238AB0C52238 /* music-hall-of-fame.mp3 in Resources */,
 				43E26780CD3C075BC32EF785 /* stray-city.mp3 in Resources */,
@@ -2821,7 +2813,7 @@
 				58AF097A92E935733D474AEE /* FateDragonFilm.swift in Sources */,
 				A7E1C0DE00000000000000A2 /* GatePortal.metal in Sources */,
 				7C19FACF9D941694FE79636E /* FateDeck.metal in Sources */,
-				6CD62A87D50EC73FA010F9FA /* OnboardingCinematicView.swift in Sources */,
+				6CD62A87D50EC73FA010F9FA /* IntroFilmView.swift in Sources */,
 				88b74c3356af45f15cf5c792 /* CombatColdOpenView.swift in Sources */,
 				999fc13e5536e530b050602e /* TutorialFightView.swift in Sources */,
 				12b2d3701fb92408896cf8f6 /* TutorialFightViewModel.swift in Sources */,

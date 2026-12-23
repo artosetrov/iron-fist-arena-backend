@@ -18,6 +18,16 @@
 
 The world is cursed. The curse is called **The Hex** — an ancient magical corruption that seeps into everything: land, creatures, people, artifacts. Nobody knows its origin. Some say it's the dying breath of a dead god. Others say it was always there, just dormant.
 
+### The story players are told (intro film "The Throw", approved by Art 2026-12-23)
+
+- A god died. Five peoples carved his bones into dice and hammered runes into them.
+- His last breath is the Hex. The **Fate Dragon** drank it and has never lost a throw.
+- Since then every quarrel is settled by throwing the bones.
+- **Grothmund**, the tavern keeper, tells it. He threw against the dragon and lost everything he had, his flesh included.
+- The dragon is the last fight of the game, planned for a team. Until then his lair is the sealed bottom of the dungeon shaft.
+
+This is Grothmund's version. "Nobody knows its origin" stays true for everyone else in the world.
+
 ### Effects of The Hex
 
 - **On the land:** Stone crumbles, forests rot, water turns black. Safe zones exist but are shrinking.
@@ -90,7 +100,7 @@ Hexbound is **not a story-driven game**. It's a systems-driven PvP RPG with lore
 
 ### How Lore Does NOT Appear
 
-- No cutscenes
+- No cutscenes, with one exception: the 55-second opening film "The Throw" before the first hero (2026-12-23), always skippable
 - No dialogue trees
 - No quest storylines (quests are system-driven: "Win 3 PvP matches," not "Save the princess")
 - No NPC conversations

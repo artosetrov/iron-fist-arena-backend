@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { updateConfig, seedDefaultConfigs } from '@/actions/config'
+import { updateConfig } from '@/actions/config'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
@@ -46,8 +46,6 @@ export function ConfigClient({ configs }: { configs: ConfigItem[] }) {
   const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set())
   const [savingKey, setSavingKey] = useState<string | null>(null)
   const [error, setError] = useState('')
-  const [seedMessage, setSeedMessage] = useState('')
-  const [isSeeding, setIsSeeding] = useState(false)
 
   const categories = useMemo(() => {
     const cats = new Map<string, ConfigItem[]>()
@@ -108,23 +106,9 @@ export function ConfigClient({ configs }: { configs: ConfigItem[] }) {
       })
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save')
+      setError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setSavingKey(null)
-    }
-  }
-
-  async function handleSeed() {
-    setSeedMessage('')
-    setIsSeeding(true)
-    try {
-      const result = await seedDefaultConfigs()
-      setSeedMessage(`Seeded ${result.created} configs (${result.skipped} already existed)`)
-      router.refresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to seed')
-    } finally {
-      setIsSeeding(false)
     }
   }
 
@@ -133,14 +117,7 @@ export function ConfigClient({ configs }: { configs: ConfigItem[] }) {
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-12">
           <Database className="h-12 w-12 mb-4 text-muted-foreground opacity-50" />
-          <p className="text-muted-foreground mb-4">No configuration keys found.</p>
-          <Button onClick={handleSeed} disabled={isSeeding}>
-            <RefreshCw className="mr-2 h-4 w-4" />
-            {isSeeding ? 'Seeding...' : 'Seed Default Configs'}
-          </Button>
-          {seedMessage && (
-            <p className="mt-3 text-sm text-green-400">{seedMessage}</p>
-          )}
+          <p className="text-muted-foreground">В базе нет ни одной настройки. Игра идёт на числах из кода.</p>
         </CardContent>
       </Card>
     )
@@ -151,19 +128,6 @@ export function ConfigClient({ configs }: { configs: ConfigItem[] }) {
       {error && (
         <div className="rounded-md bg-destructive/10 border border-destructive/30 px-4 py-3 text-sm text-destructive">
           {error}
-        </div>
-      )}
-
-      <div className="flex justify-end">
-        <Button variant="outline" onClick={handleSeed} disabled={isSeeding}>
-          <RefreshCw className="mr-2 h-4 w-4" />
-          Seed Defaults
-        </Button>
-      </div>
-
-      {seedMessage && (
-        <div className="rounded-md bg-green-600/10 border border-green-600/30 px-4 py-3 text-sm text-green-400">
-          {seedMessage}
         </div>
       )}
 
@@ -197,7 +161,7 @@ export function ConfigClient({ configs }: { configs: ConfigItem[] }) {
                   return (
                     <div
                       key={config.key}
-                      className="flex items-start gap-4 rounded-lg border border-border p-3"
+                      className="flex flex-col gap-3 rounded-lg sm:flex-row sm:items-start sm:gap-4 border border-border p-3"
                     >
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium font-mono">{config.key}</p>
@@ -209,12 +173,14 @@ export function ConfigClient({ configs }: { configs: ConfigItem[] }) {
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <Input
+                          aria-label={config.key}
                           value={getDisplayValue(config)}
                           onChange={(e) => handleValueChange(config.key, e.target.value)}
                           className="w-48 font-mono text-xs"
                         />
                         <Button
                           size="icon"
+                          aria-label={`Сохранить ${config.key}`}
                           variant={hasChanges ? 'default' : 'outline'}
                           onClick={() => handleSave(config)}
                           disabled={!hasChanges || isSaving}

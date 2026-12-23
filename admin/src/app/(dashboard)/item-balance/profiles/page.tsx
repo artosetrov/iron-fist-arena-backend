@@ -12,9 +12,9 @@ export default async function ProfilesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Item Balance Profiles</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Профили вещей</h1>
         <p className="text-muted-foreground">
-          Configure stat weights and power weight per item type. These determine how items generate stats on drop.
+          Какие характеристики выпадают на каждом типе вещи и сколько они весят в силе.
         </p>
       </div>
       <ProfilesClient

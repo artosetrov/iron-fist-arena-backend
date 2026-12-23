@@ -1,5 +1,6 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getAdminUser, canModifyConfig } from '@/lib/auth'
 import { auditLog } from '@/lib/audit-log'
@@ -8,21 +9,8 @@ import { auditLog } from '@/lib/audit-log'
 // Validation constants
 // ---------------------------------------------------------------------------
 
-/** Maximum gold/gems that can be granted in a single operation. */
-const MAX_GRANT_AMOUNT = 1_000_000
-
 /** UUID v4 format check (loose). */
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-function validatePositiveInt(value: number, label: string): void {
-  if (!Number.isFinite(value) || !Number.isInteger(value)) {
-    throw new Error(`${label} must be an integer`)
-  }
-  if (value <= 0) throw new Error(`${label} must be positive`)
-  if (value > MAX_GRANT_AMOUNT) {
-    throw new Error(`${label} exceeds maximum allowed (${MAX_GRANT_AMOUNT})`)
-  }
-}
 
 function validateUUID(value: string, label: string): void {
   if (!value || typeof value !== 'string' || !UUID_RE.test(value)) {
@@ -30,76 +18,82 @@ function validateUUID(value: string, label: string): void {
   }
 }
 
-export async function searchPlayers(query: string, page: number = 1) {
-  const admin = await getAdminUser()
-  if (!admin) throw new Error('Unauthorized')
-  const pageSize = 20
-  const skip = (page - 1) * pageSize
-
-  const where = query
-    ? {
-        OR: [
-          { username: { contains: query, mode: 'insensitive' as const } },
-          { email: { contains: query, mode: 'insensitive' as const } },
-        ],
-      }
-    : {}
-
-  const [users, total] = await Promise.all([
-    prisma.user.findMany({
-      where,
-      skip,
-      take: pageSize,
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        gems: true,
-        role: true,
-        createdAt: true,
-        lastLogin: true,
-        isBanned: true,
-        banReason: true,
-        _count: { select: { characters: true } },
-      },
-    }),
-    prisma.user.count({ where }),
-  ])
-
-  return {
-    users: users.map(u => ({
-      ...u,
-      characterCount: u._count.characters,
-      _count: undefined,
-    })),
-    total,
-    page,
-    pageSize,
-  }
-}
-
 export async function getPlayerDetails(userId: string) {
   const admin = await getAdminUser()
   if (!admin) throw new Error('Unauthorized')
-  const user = await prisma.user.findUnique({
+  return prisma.user.findUnique({
     where: { id: userId },
-    include: {
+    select: {
+      id: true, email: true, username: true, authProvider: true, gold: true, gems: true, role: true,
+      isBanned: true, banReason: true, createdAt: true, premiumUntil: true,
       characters: {
-        include: {
+        orderBy: [{ level: 'desc' }, { lastPlayed: 'desc' }],
+        select: {
+          id: true, characterName: true, class: true, origin: true, level: true, prestigeLevel: true, currentXp: true,
+          pvpRating: true, pvpWins: true, pvpLosses: true, gearScore: true, heroHall: true,
+          str: true, agi: true, vit: true, end: true, int: true, wis: true, luk: true, cha: true,
+          currentStamina: true, maxStamina: true, maxHp: true, armor: true, magicResist: true,
+          _count: { select: { equipment: true } },
           equipment: {
-            include: { item: true },
+            where: { isEquipped: true },
+            select: { id: true, upgradeLevel: true, durability: true, maxDurability: true, item: { select: { itemName: true, rarity: true, itemLevel: true, imageKey: true, catalogId: true } } },
           },
-          consumables: true,
-          achievements: true,
         },
       },
     },
   })
+}
 
-  if (!user) throw new Error('User not found')
+const GRANT_LIMIT = { gold: 10_000, gems: 500 }
 
-  return user
+/**
+ * A reward goes out as a letter, so the player sees where it came from and
+ * claims it in the game. The letter, its recipient and the journal entry are
+ * one transaction: no reward without a trace.
+ */
+export async function sendReward(input: { characterId: string; gold: number; gems: number; reason: string; note: string }): Promise<{ ok: true } | { ok: false; error: string }> {
+  const admin = await getAdminUser()
+  if (!admin) return { ok: false, error: 'Сессия закончилась, войди заново.' }
+  if (!canModifyConfig(admin.role)) return { ok: false, error: 'Награды выдают роли admin и developer.' }
+  const { characterId, gold, gems } = input
+  if (![gold, gems].every((n) => Number.isInteger(n) && n >= 0)) return { ok: false, error: 'Нужны целые числа без минуса.' }
+  if (gold === 0 && gems === 0) return { ok: false, error: 'Укажи золото или гемы.' }
+  if (gold > GRANT_LIMIT.gold || gems > GRANT_LIMIT.gems) return { ok: false, error: 'За раз можно до 10 000 золота и 500 гемов.' }
+  const reason = String(input.reason ?? '').trim().slice(0, 500)
+  if (!reason) return { ok: false, error: 'Напиши, за что награда. Это останется в журнале.' }
+  if (!UUID_RE.test(String(characterId))) return { ok: false, error: 'Герой не найден.' }
+  const hero = await prisma.character.findUnique({ where: { id: characterId }, select: { id: true, userId: true, characterName: true } })
+  if (!hero) return { ok: false, error: 'Герой не найден.' }
+
+  const attachments = [...(gold ? [{ type: 'gold', amount: gold }] : []), ...(gems ? [{ type: 'gems', amount: gems }] : [])]
+  const note = String(input.note ?? '').trim().slice(0, 500) || 'A gift from the Hexbound team. Thank you for playing!'
+  await prisma.$transaction(async (tx) => {
+    const letter = await tx.mailMessage.create({
+      data: { subject: 'A gift for you', body: note, senderType: 'admin', senderName: 'Game Master', attachments, targetType: 'character', createdBy: admin.id },
+    })
+    await tx.mailRecipient.create({ data: { messageId: letter.id, characterId: hero.id } })
+    await tx.adminLog.create({
+      data: { adminId: admin.id, action: 'grant_reward', target: hero.characterName, details: { userId: hero.userId, characterId: hero.id, gold, gems, reason, mailId: letter.id } },
+    })
+  })
+  revalidatePath('/players')
+  return { ok: true }
+}
+
+/** Our own and test accounts stay out of every figure. Nothing changes for them in the game. */
+export async function markOwnAccount(userId: string, own: boolean): Promise<{ ok: true } | { ok: false; error: string }> {
+  const admin = await getAdminUser()
+  if (!admin) return { ok: false, error: 'Сессия закончилась, войди заново.' }
+  if (!canModifyConfig(admin.role)) return { ok: false, error: 'Отмечать аккаунты могут роли admin и developer.' }
+  if (typeof own !== 'boolean' || !UUID_RE.test(String(userId))) return { ok: false, error: 'Аккаунт не найден.' }
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { username: true, email: true, authProvider: true, characters: { orderBy: { level: 'desc' }, take: 1, select: { characterName: true } } } })
+  if (!user || user.authProvider === 'bot') return { ok: false, error: 'Аккаунт не найден.' }
+  // The journal entry IS the mark (lib/stats.ts reads the newest one), so it must not fail silently.
+  await prisma.adminLog.create({
+    data: { adminId: admin.id, action: 'mark_own', target: userId, details: { own, userId, name: user.characters[0]?.characterName ?? user.username ?? user.email ?? 'Без имени' } },
+  })
+  revalidatePath('/', 'layout')
+  return { ok: true }
 }
 
 export async function banPlayer(userId: string, reason: string) {
@@ -113,7 +107,8 @@ export async function banPlayer(userId: string, reason: string) {
     where: { id: userId },
     data: { isBanned: true, banReason: reason.trim() },
   })
-  auditLog(admin, 'ban_player', `user/${userId}`, { reason: reason.trim() })
+  await auditLog(admin, 'ban_player', `user/${userId}`, { reason: reason.trim() })
+  revalidatePath('/players')
   return { success: true }
 }
 
@@ -125,42 +120,8 @@ export async function unbanPlayer(userId: string) {
     where: { id: userId },
     data: { isBanned: false, banReason: null },
   })
-  auditLog(admin, 'unban_player', `user/${userId}`)
-  return { success: true }
-}
-
-export async function grantGold(characterId: string, amount: number) {
-  const admin = await getAdminUser()
-  if (!admin) throw new Error('Unauthorized')
-  if (!canModifyConfig(admin.role)) throw new Error('Insufficient permissions — admin or developer role required')
-  validateUUID(characterId, 'characterId')
-  validatePositiveInt(amount, 'Amount')
-  // Gold is account-level (User.gold), not per-character. Look up the owning
-  // user via the character and increment there.
-  const character = await prisma.character.findUnique({
-    where: { id: characterId },
-    select: { userId: true },
-  })
-  if (!character) throw new Error('Character not found')
-  await prisma.user.update({
-    where: { id: character.userId },
-    data: { gold: { increment: amount } },
-  })
-  auditLog(admin, 'grant_gold', `character/${characterId}`, { amount })
-  return { success: true }
-}
-
-export async function grantGems(userId: string, amount: number) {
-  const admin = await getAdminUser()
-  if (!admin) throw new Error('Unauthorized')
-  if (!canModifyConfig(admin.role)) throw new Error('Insufficient permissions — admin or developer role required')
-  validateUUID(userId, 'userId')
-  validatePositiveInt(amount, 'Amount')
-  await prisma.user.update({
-    where: { id: userId },
-    data: { gems: { increment: amount } },
-  })
-  auditLog(admin, 'grant_gems', `user/${userId}`, { amount })
+  await auditLog(admin, 'unban_player', `user/${userId}`)
+  revalidatePath('/players')
   return { success: true }
 }
 
@@ -181,7 +142,8 @@ export async function grantItem(characterId: string, itemId: string) {
       itemId,
     },
   })
-  auditLog(admin, 'grant_item', `character/${characterId}`, { itemId, itemName: item.itemName })
+  await auditLog(admin, 'grant_item', `character/${characterId}`, { itemId, itemName: item.itemName })
+  revalidatePath('/players')
   return { success: true }
 }
 
@@ -193,6 +155,7 @@ export async function resetInventory(characterId: string) {
   const { count } = await prisma.equipmentInventory.deleteMany({
     where: { characterId },
   })
-  auditLog(admin, 'reset_inventory', `character/${characterId}`, { deletedCount: count })
+  await auditLog(admin, 'reset_inventory', `character/${characterId}`, { deletedCount: count })
+  revalidatePath('/players')
   return { success: true }
 }

@@ -1,25 +1,18 @@
 import Link from 'next/link'
-import { getTablesList, getTableDetails } from '@/actions/schema'
+import { getTablesSummary } from '@/actions/schema'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Database, ArrowRight } from 'lucide-react'
 
 export default async function TablesPage() {
-  const tableNames = await getTablesList()
-
-  const tables = await Promise.all(
-    tableNames.map(async (name) => {
-      const info = await getTableDetails(name)
-      return info
-    })
-  )
+  const tables = await getTablesSummary()
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Database Tables</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Таблицы базы</h1>
         <p className="text-muted-foreground">
-          Browse and manage all {tables.length} tables in the database.
+          Прямой доступ к данным. Правка здесь сразу попадает в игру без проверок. Таблиц: {tables.length}.
         </p>
       </div>
 
@@ -44,10 +37,10 @@ export default async function TablesPage() {
               <CardContent>
                 <div className="flex items-center gap-3">
                   <Badge variant="secondary">
-                    {table.row_count.toLocaleString()} rows
+                    {table.row_count.toLocaleString('ru-RU')} строк
                   </Badge>
                   <Badge variant="outline">
-                    {table.columns.length} columns
+                    {table.column_count} столбцов
                   </Badge>
                 </div>
               </CardContent>

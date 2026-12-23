@@ -4,9 +4,9 @@ export default function AssetsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Assets</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Картинки</h1>
         <p className="text-muted-foreground">
-          Manage uploaded images and game assets in Supabase Storage.
+          Файлы игры в хранилище Supabase.
         </p>
       </div>
       <AssetsClient />

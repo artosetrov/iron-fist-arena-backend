@@ -4,7 +4,7 @@
 
 ## One-liner
 
-A new player picks class, appearance, and name in a three-step hero-forging flow, creates their first character, and then hands off into the cinematic/tutorial opening.
+A new player watches the opening film, forges a hero in three steps (origin, class, name) and goes straight into the city.
 
 ## Status
 
@@ -18,10 +18,10 @@ A new player picks class, appearance, and name in a three-step hero-forging flow
   - `Hexbound/Hexbound/Views/Auth/ClassSelectionStepView.swift` — class pick
   - `Hexbound/Hexbound/Views/Auth/AppearanceStepView.swift` — origin/gender/skin pick
   - `Hexbound/Hexbound/Views/Auth/NameStepView.swift` — name entry + availability gate
-  - `Hexbound/Hexbound/Views/Auth/OnboardingCinematicView.swift` — handoff cinematic after forge
+  - `Hexbound/Hexbound/Views/Auth/IntroFilmView.swift` — the opening film "The Throw" (55 s, sound switch, Skip), over the forge before the first hero
   - `Hexbound/Hexbound/Views/Auth/HeroForgeOverlayView.swift` — root-mounted forging overlay that survives transition
 - **Trigger:** first successful auth / guest start with no character yet
-- **Player action:** pick class → pick appearance → pick name → create hero
+- **Player action:** watch or skip the film → pick origin and look → pick class → pick name → create hero
 
 ## Backend
 
@@ -35,7 +35,7 @@ A new player picks class, appearance, and name in a three-step hero-forging flow
 
 - character creation validates class/origin/gender/name server-side and applies the canonical fallback default skin for the chosen origin+gender
 - onboarding is intentionally thin on business logic: it is mostly a UX/state shell over character creation
-- after creation, control passes into the post-onboarding cinematic/tutorial flow rather than dropping straight into free play
+- after creation the player enters the city; the guided tutorial starts there
 
 ### Prisma models touched
 
@@ -53,7 +53,7 @@ A new player picks class, appearance, and name in a three-step hero-forging flow
 - `Hexbound/Hexbound/Views/Auth/ForgeBackdrop.swift` — `ForgeBackdropView`: the origin's painted scene (`ForgeScenes/forge-scene-<origin>`) with code light, fog, particles, and the class layer around the card
 - `Hexbound/Hexbound/Views/Auth/ForgeChronicler.swift` — `ForgeChroniclerDesk`: the Chronicler checks the name in his ledger (poses `npc-chronicler-check / -yes / -no`)
 - `Hexbound/Hexbound/Views/Auth/CharacterSelectionView.swift` — the gate deck; its last card is the painted `GateForgeCard` (`forge-card-anvil`, forge light and hammer strikes in code)
-- `Hexbound/Hexbound/Views/Auth/OnboardingCinematicView.swift`
+- `Hexbound/Hexbound/Views/Auth/IntroFilmView.swift` — `intro-film.mp4`, played once per account on a phone (`IntroFilm.isSeen`, cleared on logout); captions when the sound is off; how it was made: `docs/08_prompts/INTRO_FILM.md`
 - `Hexbound/Hexbound/Views/Auth/HeroForgeOverlayView.swift` — also holds `ForgeCeremonyView` (forging → reveal)
 
 ### ViewModel
@@ -87,7 +87,7 @@ A new player picks class, appearance, and name in a three-step hero-forging flow
 - **Forge art is rebuilt by a script.** `python3 scripts/forge-scenes/build.py <dir>` turns the approved generations into the `ForgeScenes` and `npc-chronicler-*` imagesets (job ids in the project doc `HERO_FORGE_PROTOTYPE_2026-12-17.md`).
 - **Server owns the final fallback skin.** Client tries to pick a valid skin, but backend still chooses a canonical default if the submitted avatar is missing/invalid.
 - **Name checks are advisory until create.** Availability is preflighted in UI, but the create route still re-checks uniqueness and can return conflict.
-- **Hero forge overlay must live at app root.** Re-embedding it inside the onboarding screen breaks the cross-fade into cinematic/tutorial.
+- **Hero forge overlay must live at app root.** Re-embedding it inside the onboarding screen breaks the cross-fade into the city.
 - **Onboarding is not tutorial.** Character creation stops at first-hero forge; the scripted quest/fight flow is a separate feature that starts immediately after.
 
 ## Tests / fixtures

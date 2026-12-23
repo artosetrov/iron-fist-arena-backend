@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/select'
 import {
   createShopOffer, updateShopOffer, toggleShopOffer,
-  deleteShopOffer, seedDefaultOffers, listShopOffers, getOfferStats,
+  deleteShopOffer, listShopOffers, getOfferStats,
 } from '@/actions/shop-offers'
 import {
   normalizeOfferTags,
@@ -54,11 +54,11 @@ type OfferForm = {
 }
 
 const OFFER_TYPES: Array<{ value: ShopOfferType; label: string }> = [
-  { value: 'bundle', label: 'Bundle' },
-  { value: 'daily_deal', label: 'Daily Deal' },
-  { value: 'flash_sale', label: 'Flash Sale' },
+  { value: 'bundle', label: 'Набор' },
+  { value: 'daily_deal', label: 'Предложение дня' },
+  { value: 'flash_sale', label: 'Быстрая распродажа' },
   { value: 'starter_pack', label: 'Starter Pack' },
-  { value: 'level_up', label: 'Level-Up' },
+  { value: 'level_up', label: 'За новый уровень' },
 ]
 
 const CONTENT_TYPES = ['gold', 'gems', 'xp', 'consumable', 'item'] as const
@@ -204,16 +204,6 @@ export function OffersClient({
     await refresh()
   }
 
-  const handleSeed = async () => {
-    setLoading(true)
-    try {
-      await seedDefaultOffers()
-      await refresh()
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const addContent = () => setContents([...contents, { type: 'gold', quantity: 100 }])
   const removeContent = (index: number) => setContents(contents.filter((_, currentIndex) => currentIndex !== index))
   const updateContent = <K extends keyof OfferContentItem>(index: number, field: K, value: OfferContentItem[K]) => {
@@ -233,45 +223,42 @@ export function OffersClient({
 
   const formatDate = (value: string | null) => {
     if (!value) return '—'
-    return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    return new Date(value).toLocaleDateString('ru-RU', { month: 'short', day: 'numeric', year: 'numeric' })
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Shop Offers & Bundles</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Акции</h1>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleSeed} disabled={loading}>
-            <Sprout className="mr-1 h-4 w-4" /> Seed Defaults
-          </Button>
           <Button onClick={openCreate}>
-            <Plus className="mr-1 h-4 w-4" /> New Offer
+            <Plus className="mr-1 h-4 w-4" /> Новая акция
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-4 gap-4">
         <Card><CardContent className="pt-4">
-          <p className="text-sm text-muted-foreground">Total Offers</p>
+          <p className="text-sm text-muted-foreground">Всего акций</p>
           <p className="text-2xl font-bold">{stats.total}</p>
         </CardContent></Card>
         <Card><CardContent className="pt-4">
-          <p className="text-sm text-muted-foreground">Active</p>
+          <p className="text-sm text-muted-foreground">Включено</p>
           <p className="text-2xl font-bold text-green-400">{stats.active}</p>
         </CardContent></Card>
         <Card><CardContent className="pt-4">
-          <p className="text-sm text-muted-foreground">Total Purchases</p>
+          <p className="text-sm text-muted-foreground">Покупок</p>
           <p className="text-2xl font-bold">{stats.totalPurchases}</p>
         </CardContent></Card>
         <Card><CardContent className="pt-4">
-          <p className="text-sm text-muted-foreground">Total Revenue</p>
-          <p className="text-2xl font-bold">{stats.totalRevenue.toLocaleString()}</p>
+          <p className="text-sm text-muted-foreground">Потрачено</p>
+          <p className="text-2xl font-bold">{stats.totalRevenue.toLocaleString('ru-RU')}</p>
         </CardContent></Card>
       </div>
 
       <div className="flex gap-3">
         <Input
-          placeholder="Search by key or title..."
+          placeholder="Найти акцию…"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           className="max-w-xs"
@@ -279,7 +266,7 @@ export function OffersClient({
         <Select value={typeFilter} onValueChange={setTypeFilter}>
           <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
+            <SelectItem value="all">Все типы</SelectItem>
             {OFFER_TYPES.map((option) => (
               <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
             ))}
@@ -291,15 +278,15 @@ export function OffersClient({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Offer</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Discount</TableHead>
-              <TableHead>Purchases</TableHead>
-              <TableHead>Levels</TableHead>
-              <TableHead>Schedule</TableHead>
-              <TableHead>Active</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead>Акция</TableHead>
+              <TableHead>Тип</TableHead>
+              <TableHead>Цена</TableHead>
+              <TableHead>Скидка</TableHead>
+              <TableHead>Покупки</TableHead>
+              <TableHead>Уровни</TableHead>
+              <TableHead>Сроки</TableHead>
+              <TableHead>Включено</TableHead>
+              <TableHead>Действия</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -348,10 +335,10 @@ export function OffersClient({
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => openEdit(offer)}>
+                      <Button size="sm" variant="ghost" onClick={() => openEdit(offer)} aria-label="Изменить">
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setDeleteId(offer.id)}>
+                      <Button size="sm" variant="ghost" onClick={() => setDeleteId(offer.id)} aria-label="Удалить">
                         <Trash2 className="h-4 w-4 text-red-400" />
                       </Button>
                     </div>
@@ -362,7 +349,7 @@ export function OffersClient({
             {filtered.length === 0 && (
               <TableRow>
                 <TableCell colSpan={9} className="py-8 text-center text-muted-foreground">
-                  No offers found. Create one or seed defaults.
+                  Акций пока нет.
                 </TableCell>
               </TableRow>
             )}
@@ -373,24 +360,24 @@ export function OffersClient({
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editId ? 'Edit Offer' : 'Create Offer'}</DialogTitle>
+            <DialogTitle>{editId ? 'Изменить акцию' : 'Создать акцию'}</DialogTitle>
           </DialogHeader>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Key</Label>
+              <Label>Ключ</Label>
               <Input value={form.key} onChange={(event) => setForm({ ...form, key: event.target.value })} placeholder="starter_pack" />
             </div>
             <div>
-              <Label>Title</Label>
+              <Label>Название</Label>
               <Input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Starter Pack" />
             </div>
             <div className="col-span-2">
-              <Label>Description</Label>
+              <Label>Описание</Label>
               <Textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} rows={2} />
             </div>
             <div>
-              <Label>Offer Type</Label>
+              <Label>Тип акции</Label>
               <Select value={form.offerType} onValueChange={(value: ShopOfferType) => setForm({ ...form, offerType: value })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -401,25 +388,25 @@ export function OffersClient({
               </Select>
             </div>
             <div>
-              <Label>Currency</Label>
+              <Label>Валюта</Label>
               <Select value={form.currency} onValueChange={(value: OfferForm['currency']) => setForm({ ...form, currency: value })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="gold">Gold 💰</SelectItem>
-                  <SelectItem value="gems">Gems 💎</SelectItem>
+                  <SelectItem value="gold">Золото</SelectItem>
+                  <SelectItem value="gems">Гемы</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label>Original Price</Label>
+              <Label>Цена до скидки</Label>
               <Input type="number" value={form.originalPrice} onChange={(event) => setForm({ ...form, originalPrice: Number(event.target.value) })} />
             </div>
             <div>
-              <Label>Sale Price</Label>
+              <Label>Цена</Label>
               <Input type="number" value={form.salePrice} onChange={(event) => setForm({ ...form, salePrice: Number(event.target.value) })} />
             </div>
             <div>
-              <Label>Discount %</Label>
+              <Label>Скидка, %</Label>
               <Input type="number" value={form.discountPct} onChange={(event) => setForm({ ...form, discountPct: Number(event.target.value) })} min={0} max={100} />
             </div>
             <div>
@@ -427,36 +414,36 @@ export function OffersClient({
               <Input type="number" value={form.maxPurchases} onChange={(event) => setForm({ ...form, maxPurchases: Number(event.target.value) })} min={0} />
             </div>
             <div>
-              <Label>Min Level</Label>
+              <Label>С уровня</Label>
               <Input type="number" value={form.minLevel} onChange={(event) => setForm({ ...form, minLevel: Number(event.target.value) })} min={1} />
             </div>
             <div>
-              <Label>Max Level</Label>
+              <Label>До уровня</Label>
               <Input type="number" value={form.maxLevel} onChange={(event) => setForm({ ...form, maxLevel: Number(event.target.value) })} min={1} />
             </div>
             <div>
-              <Label>Sort Order</Label>
+              <Label>Порядок</Label>
               <Input type="number" value={form.sortOrder} onChange={(event) => setForm({ ...form, sortOrder: Number(event.target.value) })} />
             </div>
             <div>
-              <Label>Tags (comma-separated)</Label>
+              <Label>Метки через запятую</Label>
               <Input value={form.tags} onChange={(event) => setForm({ ...form, tags: event.target.value })} placeholder="featured, new_player" />
             </div>
             <div>
-              <Label>Starts At</Label>
+              <Label>Начало</Label>
               <Input type="datetime-local" value={form.startsAt} onChange={(event) => setForm({ ...form, startsAt: event.target.value })} />
             </div>
             <div>
-              <Label>Ends At</Label>
+              <Label>Конец</Label>
               <Input type="datetime-local" value={form.endsAt} onChange={(event) => setForm({ ...form, endsAt: event.target.value })} />
             </div>
           </div>
 
           <div className="mt-4">
             <div className="mb-2 flex items-center justify-between">
-              <Label className="text-base font-semibold">Bundle Contents</Label>
+              <Label className="text-base font-semibold">Что внутри</Label>
               <Button size="sm" variant="outline" onClick={addContent}>
-                <Plus className="mr-1 h-3 w-3" /> Add Item
+                <Plus className="mr-1 h-3 w-3" /> Добавить
               </Button>
             </div>
             <div className="space-y-2">
@@ -474,7 +461,7 @@ export function OffersClient({
                     <Input
                       value={item.id ?? ''}
                       onChange={(event) => updateContent(index, 'id', event.target.value)}
-                      placeholder="consumable_type or item_id"
+                      placeholder="consumable_type или item_id"
                       className="flex-1"
                     />
                   )}
@@ -485,7 +472,7 @@ export function OffersClient({
                     className="w-24"
                     min={1}
                   />
-                  <Button size="sm" variant="ghost" onClick={() => removeContent(index)}>
+                  <Button size="sm" variant="ghost" onClick={() => removeContent(index)} aria-label="Удалить">
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>
@@ -494,9 +481,9 @@ export function OffersClient({
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDialog(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowDialog(false)}>Отмена</Button>
             <Button onClick={handleSave} disabled={loading || !form.key || !form.title || contents.length === 0}>
-              {editId ? 'Update' : 'Create'}
+              {editId ? 'Сохранить' : 'Создать'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -505,14 +492,14 @@ export function OffersClient({
       <Dialog open={Boolean(deleteId)} onOpenChange={() => setDeleteId(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Offer?</DialogTitle>
+            <DialogTitle>Удалить акцию?</DialogTitle>
           </DialogHeader>
           <p className="text-muted-foreground">
-            This will permanently delete this offer and all purchase records. This cannot be undone.
+            Акция исчезнет вместе с историей покупок. Вернуть нельзя.
           </p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
-            <Button variant="destructive" onClick={handleDelete}>Delete</Button>
+            <Button variant="outline" onClick={() => setDeleteId(null)}>Отмена</Button>
+            <Button variant="destructive" onClick={handleDelete}>Удалить</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

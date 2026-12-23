@@ -75,6 +75,13 @@ final class DungeonSelectViewModel {
         }
     }
 
+    /// Dungeons with every boss beaten.
+    var clearedCount: Int {
+        dungeons.filter { defeatedCount(for: $0) >= $0.totalBosses }.count
+    }
+
+    var isEverythingCleared: Bool { !dungeons.isEmpty && clearedCount == dungeons.count }
+
     /// The level to land on: the first open one with bosses left, or the
     /// deepest open one once everything is cleared.
     var nextDungeonId: String? {

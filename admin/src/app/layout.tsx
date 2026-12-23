@@ -1,27 +1,15 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Oswald } from 'next/font/google'
 import { ToastProvider } from '@/components/ui/toast'
 import './globals.css'
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-})
-
-const oswald = Oswald({
-  subsets: ['latin'],
-  variable: '--font-oswald',
-})
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
 }
 
 export const metadata: Metadata = {
-  title: 'Hexbound - Admin',
-  description: 'LiveOps Admin Dashboard for Hexbound',
+  title: 'Hexbound: зал управления',
+  description: 'Админка игры Hexbound',
 }
 
 export default function RootLayout({
@@ -30,8 +18,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.variable} ${oswald.variable} font-sans antialiased`}>
+    <html lang="ru" className="dark">
+      <body className="font-sans antialiased">
         <ToastProvider>
           {children}
         </ToastProvider>

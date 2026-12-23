@@ -4,13 +4,13 @@ import SwiftUI
 ///
 /// Shown after the scripted first fight resolves. Reveals rewards with a
 /// staggered opacity fade (no scale, per design preference) and then routes
-/// the player to the cinematic lore intro — which is NOW earned, not gated.
+/// the player to the game.
 ///
-/// Flow: tutorialVictory → loreIntro (OnboardingCinematicView) → game
+/// Flow: tutorialVictory → game
 ///
 /// Rewards read from `appState.tutorialRewards` which was populated by
 /// `TutorialFightViewModel.resolve`. If the payload is missing (shouldn't
-/// happen, but defensive), we skip straight to the lore intro.
+/// happen, but defensive), we skip straight to the game.
 ///
 /// Since 2026-10-22 the rewards sit on an arena reward card (RewardCard.swift):
 /// iron — the first fight — with the new hero as the illustration.
@@ -72,7 +72,7 @@ struct VictoryOverlayView: View {
         }
         .onAppear(perform: startRevealSequence)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Victory. Continue to see the lore intro.")
+        .accessibilityLabel("Victory. Continue to the city.")
     }
 
     // MARK: - Card
@@ -191,7 +191,7 @@ struct VictoryOverlayView: View {
         }
 
         withAnimation(.easeInOut(duration: 0.35)) {
-            appState.currentScreen = .loreIntro(heroName: heroName)
+            appState.currentScreen = .game
         }
     }
 }

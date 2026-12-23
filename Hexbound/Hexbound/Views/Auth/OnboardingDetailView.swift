@@ -20,6 +20,11 @@ struct OnboardingDetailView: View {
     @State private var panelHeight: CGFloat = 320
     /// The card on screen (global), for the class layer of the backdrop.
     @State private var cardFrame: CGRect = .zero
+    @State private var filmOver = IntroFilm.isSeen
+
+    /// The opening film runs over the forge before the first hero, so the
+    /// forge is loaded and ready when it ends.
+    private var showsFilm: Bool { !filmOver && appState.userCharacters.isEmpty }
 
     var body: some View {
         GeometryReader { geo in
@@ -41,6 +46,15 @@ struct OnboardingDetailView: View {
                     }
                     .transition(.opacity)
                 }
+            }
+            .accessibilityHidden(showsFilm)
+        }
+        .overlay {
+            if showsFilm {
+                IntroFilmView {
+                    withAnimation(.easeInOut(duration: 0.6)) { filmOver = true }
+                }
+                .transition(.opacity)
             }
         }
         .navigationBarHidden(true)

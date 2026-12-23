@@ -168,7 +168,8 @@ struct DungeonShaftView: View {
 
     @ViewBuilder
     private func shaft(vm: DungeonSelectViewModel, layout: ShaftLayout) -> some View {
-        let focus = vm.dungeons.first { $0.id == focusId } ?? vm.dungeons.first
+        let allLevels = shaftLevels(vm)
+        let focus = allLevels.first { $0.id == focusId } ?? allLevels.first
         let scene = focus.map(DungeonShaftScene.scene(for:))
 
         ZStack(alignment: .top) {
@@ -193,11 +194,12 @@ struct DungeonShaftView: View {
         VStack {
             Spacer(minLength: 0)
             ShaftDepthRail(
-                dungeons: vm.dungeons,
+                dungeons: allLevels,
                 focusId: focus?.id,
-                isOpen: { vm.isUnlocked($0) && unseal?.id != $0.id },
+                isOpen: { sceneState($0, vm: vm) == .open },
                 onPick: { ride(to: $0.id) }
             )
+            .layoutPriority(1)
             Spacer(minLength: 0)
         }
         .padding(.top, layout.headerBottom)
@@ -224,11 +226,19 @@ struct DungeonShaftView: View {
         }
     }
 
+    /// The dungeons and, under the last of them, the dragon's sealed lair.
+    private func shaftLevels(_ vm: DungeonSelectViewModel) -> [DungeonInfo] {
+        guard !vm.dungeons.isEmpty,
+              !vm.dungeons.contains(where: { $0.id == DungeonInfo.dragonLairId })
+        else { return vm.dungeons }
+        return vm.dungeons + [.dragonLair]
+    }
+
     private func levels(vm: DungeonSelectViewModel, layout: ShaftLayout, focusId: String?) -> some View {
         ScrollView(.vertical, showsIndicators: false) {
-            // Lazy: eleven full-width paintings, two or three on screen.
+            // Lazy: a dozen full-width paintings, two or three on screen.
             LazyVStack(spacing: 0) {
-                ForEach(Array(vm.dungeons.enumerated()), id: \.element.id) { index, dungeon in
+                ForEach(Array(shaftLevels(vm).enumerated()), id: \.element.id) { index, dungeon in
                     let state = sceneState(dungeon, vm: vm)
                     let scene = DungeonShaftScene.scene(for: dungeon)
                     ShaftSceneView(
@@ -273,6 +283,7 @@ struct DungeonShaftView: View {
     }
 
     private func sceneState(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> ShaftSceneState {
+        if dungeon.isDragonLairTeaser { return .sealed }
         if let unseal, unseal.id == dungeon.id { return unseal.isBroken ? .breaking : .sealed }
         return vm.isUnlocked(dungeon) ? .open : .sealed
     }
@@ -382,7 +393,7 @@ struct DungeonShaftView: View {
                     .minimumScaleFactor(0.7)
                     .subtleShadow()
                 Spacer(minLength: 0)
-                Text(levelLine(dungeon))
+                Text(dungeon.isDragonLairTeaser ? "\(vm.clearedCount)/\(vm.dungeons.count)" : levelLine(dungeon))
                     .font(DarkFantasyTheme.shaftLevel)
                     .foregroundStyle(DarkFantasyTheme.shaftInkSealed)
                     .fixedSize()
@@ -396,10 +407,23 @@ struct DungeonShaftView: View {
                 .minimumScaleFactor(0.8)
                 .padding(.bottom, LayoutConstants.spaceMS)
 
-            ShaftBossRow(bosses: dungeon.bosses, defeated: defeated, isSealed: isSealed)
-                .padding(.bottom, LayoutConstants.spaceMS)
+            Group {
+                if dungeon.isDragonLairTeaser {
+                    // His keepers: the lord of every dungeon above.
+                    ShaftBossRow(bosses: vm.dungeons.compactMap(\.bosses.last), defeated: vm.clearedCount,
+                                 isSealed: false, side: 28)
+                } else {
+                    ShaftBossRow(bosses: dungeon.bosses, defeated: defeated, isSealed: isSealed)
+                }
+            }
+            .padding(.bottom, LayoutConstants.spaceMS)
 
-            if isSealed {
+            if dungeon.isDragonLairTeaser, vm.isEverythingCleared {
+                // The one closed door with nowhere to send the player.
+                Button("Sealed") {}
+                    .buttonStyle(.ghost)
+                    .disabled(true)
+            } else if isSealed {
                 // Never a dead button: it rides to the level that opens this one.
                 let open = vm.nextDungeonId.flatMap { id in vm.dungeons.first { $0.id == id } }
                 Button("Go to \(open?.name ?? "the surface")") {
@@ -442,6 +466,11 @@ struct DungeonShaftView: View {
 
     private func statusLine(_ dungeon: DungeonInfo, isSealed: Bool, isCleared: Bool,
                             defeated: Int, vm: DungeonSelectViewModel) -> String {
+        if dungeon.isDragonLairTeaser {
+            return vm.isEverythingCleared
+                ? "He knows your name now. His seal still holds"
+                : "He has never lost a throw. First, beat every lord above"
+        }
         if isSealed {
             if unseal?.id == dungeon.id { return "The seal is giving way" }
             guard let index = vm.dungeons.firstIndex(where: { $0.id == dungeon.id }), index > 0 else {
@@ -453,7 +482,7 @@ struct DungeonShaftView: View {
             return "\(lord) holds this seal"
         }
         if isCleared {
-            return dungeon.id == vm.dungeons.last?.id ? "Cleared. There is nothing deeper" : "Cleared. The way down is open"
+            return dungeon.id == vm.dungeons.last?.id ? "Cleared. Something breathes below" : "Cleared. The way down is open"
         }
         guard dungeon.bosses.indices.contains(defeated) else { return "The way is open" }
         return "\(dungeon.bosses[defeated].name) guards the way"

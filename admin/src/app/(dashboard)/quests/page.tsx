@@ -7,9 +7,9 @@ export default async function QuestsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Quest Definitions</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Задания дня</h1>
         <p className="text-muted-foreground">
-          Manage daily quest configurations and rewards.
+          Что игрок делает за день и что за это получает.
         </p>
       </div>
       <QuestsClient initialQuests={quests} />

@@ -65,6 +65,22 @@ export interface MailMessageWithRecipients {
   }
 }
 
+/** The arena's bots are characters too; a broadcast is for people. */
+const PEOPLE_ONLY = { user: { OR: [{ authProvider: null }, { authProvider: { not: 'bot' } }] } } satisfies Prisma.CharacterWhereInput
+
+/** How many heroes a letter would reach, before it is sent. */
+export async function countRecipients(filter: { minLevel?: number; maxLevel?: number; class?: string } = {}) {
+  const admin = await getAdminUser()
+  if (!admin) throw new Error('Unauthorized')
+  return prisma.character.count({
+    where: {
+      ...PEOPLE_ONLY,
+      ...(filter.minLevel !== undefined || filter.maxLevel !== undefined ? { level: { gte: filter.minLevel, lte: filter.maxLevel } } : {}),
+      ...(filter.class ? { class: filter.class as never } : {}),
+    },
+  })
+}
+
 // ============================================================================
 // Main Actions
 // ============================================================================
@@ -118,8 +134,8 @@ export async function sendMail(data: SendMailInput) {
   let characterIds: string[] = []
 
   if (targetType === 'broadcast') {
-    // Get all active characters
     const characters = await prisma.character.findMany({
+      where: PEOPLE_ONLY,
       select: { id: true },
     })
     characterIds = characters.map(c => c.id)
@@ -128,7 +144,7 @@ export async function sendMail(data: SendMailInput) {
     characterIds = [targetCharacterId!]
   } else if (targetType === 'segment') {
     // Query based on filter
-    const where: Record<string, unknown> = {}
+    const where: Record<string, unknown> = { ...PEOPLE_ONLY }
 
     if (targetFilter?.minLevel !== undefined) {
       where.level = { gte: targetFilter.minLevel }
@@ -161,7 +177,7 @@ export async function sendMail(data: SendMailInput) {
     })
   }
 
-  auditLog(admin, 'send_mail', `mail/${message.id}`, {
+  await auditLog(admin, 'send_mail', `mail/${message.id}`, {
     subject,
     targetType,
     recipientCount: characterIds.length,
@@ -173,8 +189,11 @@ export async function sendMail(data: SendMailInput) {
   }
 }
 
+/** Letters the game writes by itself after a fight or an invite (backend battle-mail.ts). */
+const AUTO_SENDERS = ['arena_result', 'battle_invite']
+
 /**
- * List all sent mail messages with pagination
+ * List letters sent from the panel, with pagination
  */
 export async function listMailMessages(page = 1, limit = 20) {
   const admin = await getAdminUser()
@@ -187,6 +206,7 @@ export async function listMailMessages(page = 1, limit = 20) {
 
   const [messages, total] = await Promise.all([
     prisma.mailMessage.findMany({
+      where: { senderType: { notIn: AUTO_SENDERS } },
       skip,
       take: limit,
       orderBy: { createdAt: 'desc' },
@@ -196,7 +216,7 @@ export async function listMailMessages(page = 1, limit = 20) {
         },
       },
     }),
-    prisma.mailMessage.count(),
+    prisma.mailMessage.count({ where: { senderType: { notIn: AUTO_SENDERS } } }),
   ])
 
   // Get read and claimed counts for each message
@@ -315,10 +335,31 @@ export async function deleteMailMessage(id: string) {
     where: { id },
   })
 
-  auditLog(admin, 'delete_mail', `mail/${id}`, {
+  await auditLog(admin, 'delete_mail', `mail/${id}`, {
     subject: message.subject,
     targetType: message.targetType,
   })
 
   return { success: true }
+}
+
+/** The panel's composer. Problems come back as text: thrown messages are hidden in production. */
+export async function sendLetter(input: SendMailInput): Promise<{ ok: true; recipients: number } | { ok: false; error: string }> {
+  const admin = await getAdminUser()
+  if (!admin) return { ok: false, error: 'Сессия закончилась, войди заново.' }
+  if (!canModifyConfig(admin.role)) return { ok: false, error: 'Письма отправляют роли admin и developer.' }
+  if (!input.subject?.trim()) return { ok: false, error: 'Письму нужна тема.' }
+  if (!input.body?.trim()) return { ok: false, error: 'Письму нужен текст.' }
+  const gifts = input.attachments ?? []
+  const limit: Record<string, number> = { gold: 10_000, gems: 500, xp: 10_000 }
+  if (gifts.some((g) => !limit[g.type] || !Number.isInteger(g.amount) || g.amount <= 0 || g.amount > limit[g.type])) {
+    return { ok: false, error: 'В одном письме можно до 10 000 золота, 500 гемов и 10 000 опыта.' }
+  }
+  try {
+    const res = await sendMail({ ...input, attachments: gifts.length ? gifts : undefined, createdBy: admin.id })
+    return { ok: true, recipients: res.recipientCount }
+  } catch (error) {
+    console.error('[mail] send failed', error)
+    return { ok: false, error: 'Письмо не ушло. Проверь журнал и попробуй ещё раз.' }
+  }
 }

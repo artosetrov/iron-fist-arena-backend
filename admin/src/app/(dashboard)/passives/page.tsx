@@ -21,9 +21,9 @@ export default async function PassivesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Passive Skill Tree</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Таланты</h1>
         <p className="text-muted-foreground">
-          Manage passive nodes and tree connections. {nodes.length} nodes, {connections.length} connections.
+          Узлы дерева и связи между ними. Узлов: {nodes.length}, связей: {connections.length}.
         </p>
       </div>
       <PassivesClient

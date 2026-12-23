@@ -1,19 +1,15 @@
-import { listMailMessages, getMailStats } from '@/actions/mail'
+import { countRecipients, listMailMessages } from '@/actions/mail'
 import { MailClient } from './mail-client'
 
-export default async function MailPage() {
-  const [messagesData, stats] = await Promise.all([
-    listMailMessages(),
-    getMailStats(),
-  ])
+export const metadata = { title: 'Почта' }
 
+export default async function MailPage({ searchParams }: { searchParams: Promise<{ to?: string; name?: string }> }) {
+  const [{ to, name }, data, all, newcomers] = await Promise.all([searchParams, listMailMessages(1, 50), countRecipients(), countRecipients({ maxLevel: 4 })])
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Mail &amp; Inbox</h1>
-        <p className="text-muted-foreground">Send messages and rewards to players.</p>
-      </div>
-      <MailClient initialMessages={messagesData.messages} stats={stats} />
-    </div>
+    <MailClient
+      hero={to ? { id: to, name: name ?? 'герой' } : null}
+      counts={{ all, newcomers }}
+      messages={JSON.parse(JSON.stringify(data.messages))}
+    />
   )
 }

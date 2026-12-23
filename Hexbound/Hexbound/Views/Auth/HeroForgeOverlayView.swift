@@ -2,11 +2,11 @@ import SwiftUI
 
 // MARK: - Hero Forge Overlay (BUG-08)
 //
-// Root-level cover shown while the destination screen (`.loreIntro` /
+// Root-level cover shown while the destination screen (`.game` /
 // `.characterSelect`) mounts its first frame after "Enter the city". Owned by
 // `HexboundApp` via `appState.isForgingHero`; it persists across the
 // `currentScreen` cross-fade, covering the moment when the new root view is
-// synchronously decoding `onboarding-city-panorama` and `bg-shop`.
+// synchronously decoding its backdrops.
 //
 // Since the Forge Stage redesign (2026-10-16) the forging itself happens in
 // `ForgeCeremonyView`, so this cover only says the gates are opening.

@@ -17,18 +17,17 @@ final class AppState {
     // MARK: - App Screen (onboarding-reordered navigation)
     //
     // W2.D2 R1 — onboarding flow reorder (tutorial BEFORE cinematic):
-    //   characterSelect → cinematicOpen → scriptedTutorial → tutorialVictory → loreIntro → game
+    //   characterSelect → cinematicOpen → scriptedTutorial → tutorialVictory → game
     //
-    // Rationale: Epic Seven pattern. Cinematic lore is a reward for earning your
-    // first victory, not an unskippable gate between creation and gameplay.
-    // See: docs/07_ui_ux/W2_D2_REALITY_CHECK.md
+    // Nothing opens that chain today: a new player goes from the forge to the
+    // game. The story is the film shown over the forge before the first hero
+    // (`IntroFilmView`, 2026-12-23); the comic after it (`loreIntro`) is gone.
     enum AppScreen: Equatable {
         case auth                              // not logged in → AuthRouterView
         case characterSelect                   // logged in, hero not chosen → CharacterSelectionView
         case cinematicOpen(heroName: String)   // W2.D2 R2 — 10-15s cold-open (typewriter + ambient SFX)
         case scriptedTutorial(heroName: String) // W2.D3 — scripted first fight (guaranteed win)
         case tutorialVictory(heroName: String) // W2.D3 — victory overlay with reward reveal
-        case loreIntro(heroName: String)       // existing — OnboardingCinematicView (now AFTER victory)
         case game                              // logged in, hero chosen → MainRouterView
     }
 
@@ -250,7 +249,7 @@ final class AppState {
     //
     // Root-level "Forging Your Hero..." loading overlay owned by HexboundApp.
     // Driven by OnboardingViewModel.createCharacter() — raised before the API
-    // call, lowered after the destination screen (`.loreIntro` / `.characterSelect`)
+    // call, lowered after the destination screen (`.game` / `.characterSelect`)
     // has had a chance to mount its first frame. Lives at root so the loading
     // UI persists across the cross-fade between OnboardingDetailView and the
     // destination view, eliminating the black gap where the old inline overlay
@@ -889,6 +888,7 @@ final class AppState {
         levelUpHolds.removeAll()
         heldLevelUp = nil
         UserDefaults.standard.removeObject(forKey: Self.dailyLoginShownKey)
+        IntroFilm.forget()
         dailyLoginCanClaim = false
         authPath = NavigationPath()
         mainPath = NavigationPath()

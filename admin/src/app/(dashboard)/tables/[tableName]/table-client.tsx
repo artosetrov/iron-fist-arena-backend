@@ -126,7 +126,7 @@ export function TableClient({
           router.refresh()
         })
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to create record')
+        setError(err instanceof Error ? err.message : 'Не получилось сохранить')
       } finally {
         setIsMutating(false)
       }
@@ -154,7 +154,7 @@ export function TableClient({
           router.refresh()
         })
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to update record')
+        setError(err instanceof Error ? err.message : 'Не получилось сохранить')
       } finally {
         setIsMutating(false)
       }
@@ -180,7 +180,7 @@ export function TableClient({
         router.refresh()
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete record')
+      setError(err instanceof Error ? err.message : 'Не получилось удалить')
     } finally {
       setIsMutating(false)
     }
@@ -193,7 +193,7 @@ export function TableClient({
         <div />
         <Button onClick={() => { setCreatingNew(true); setError(null) }} disabled={isMutating}>
           <Plus className="mr-2 h-4 w-4" />
-          New Record
+          Новая запись
         </Button>
       </div>
 
@@ -223,9 +223,9 @@ export function TableClient({
       <Dialog open={creatingNew} onOpenChange={setCreatingNew}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Create New Record</DialogTitle>
+            <DialogTitle>Новая запись</DialogTitle>
             <DialogDescription>
-              Add a new row to the {tableName} table.
+              Добавить строку в {tableName}.
             </DialogDescription>
           </DialogHeader>
           {error && (
@@ -249,9 +249,9 @@ export function TableClient({
       >
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit Record</DialogTitle>
+            <DialogTitle>Изменить запись</DialogTitle>
             <DialogDescription>
-              Update the row in {tableName}.
+              Изменить строку в {tableName}.
             </DialogDescription>
           </DialogHeader>
           {error && (
@@ -281,10 +281,10 @@ export function TableClient({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-destructive" />
-              Confirm Deletion
+              Удалить запись?
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete the record with {primaryKeyColumn} = &quot;{deletingPk}&quot;? This action cannot be undone.
+              Точно удалить запись {primaryKeyColumn} = &quot;{deletingPk}&quot;? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           {error && (
@@ -298,14 +298,14 @@ export function TableClient({
               onClick={() => setDeletingPk(null)}
               disabled={isMutating}
             >
-              Cancel
+              Отмена
             </Button>
             <Button
               variant="destructive"
               onClick={handleDelete}
               disabled={isMutating}
             >
-              {isMutating ? 'Deleting...' : 'Delete'}
+              {isMutating ? 'Удаляю…' : 'Удалить'}
             </Button>
           </div>
         </DialogContent>

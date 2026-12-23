@@ -40,7 +40,7 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
 
   async function handleCreateSnapshot() {
     if (!snapshotName.trim()) {
-      setError('Snapshot name is required')
+      setError('Снимку нужно название')
       return
     }
 
@@ -52,10 +52,10 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
       setSnapshotName('')
       setSnapshotDesc('')
       setIsCreateDialogOpen(false)
-      setSuccess('Snapshot created successfully')
+      setSuccess('Снимок сделан')
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create snapshot')
+      setError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setIsCreating(false)
     }
@@ -68,10 +68,10 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
     setRollingBackId(snapshotId)
     try {
       const result = await rollbackToSnapshot(snapshotId)
-      setSuccess(`Rolled back to "${snapshotName}". Restored ${result.restoredCount} configs.`)
+      setSuccess(`Вернули снимок «${snapshotName}», настроек: ${result.restoredCount}.`)
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to rollback snapshot')
+      setError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setRollingBackId(null)
     }
@@ -84,10 +84,10 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
     setDeletingId(snapshotId)
     try {
       await deleteConfigSnapshot(snapshotId)
-      setSuccess('Snapshot deleted successfully')
+      setSuccess('Снимок удалён')
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete snapshot')
+      setError(err instanceof Error ? err.message : 'Не получилось удалить')
     } finally {
       setDeletingId(null)
     }
@@ -95,7 +95,7 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
 
   const getShortDate = (isoString: string) => {
     const date = new Date(isoString)
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    return date.toLocaleDateString('ru-RU') + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   }
 
   if (snapshots.length === 0) {
@@ -113,34 +113,34 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <div className="text-center space-y-4">
-              <p className="text-muted-foreground">No snapshots created yet.</p>
+              <p className="text-muted-foreground">Снимков пока нет.</p>
               <p className="text-sm text-muted-foreground">
-                Create snapshots before making config changes to protect against mistakes.
+                Сделай снимок перед большой правкой.
               </p>
               <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogTrigger asChild>
                   <Button>
                     <Plus className="mr-2 h-4 w-4" />
-                    Create First Snapshot
+                    Сделать первый снимок
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Create Config Snapshot</DialogTitle>
+                    <DialogTitle>Новый снимок</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
                     <div>
-                      <label className="text-sm font-medium mb-2 block">Snapshot Name</label>
+                      <label className="text-sm font-medium mb-2 block">Название</label>
                       <Input
-                        placeholder="e.g., Pre-release balance update"
+                        placeholder="например: перед релизом 1.0.7"
                         value={snapshotName}
                         onChange={(e) => setSnapshotName(e.target.value)}
                       />
                     </div>
                     <div>
-                      <label className="text-sm font-medium mb-2 block">Description (optional)</label>
+                      <label className="text-sm font-medium mb-2 block">Описание, если нужно</label>
                       <Textarea
-                        placeholder="Add notes about this snapshot..."
+                        placeholder="Что в этом снимке…"
                         value={snapshotDesc}
                         onChange={(e) => setSnapshotDesc(e.target.value)}
                         className="min-h-20"
@@ -148,11 +148,11 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
                     </div>
                     <div className="flex justify-end gap-2">
                       <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
-                        Cancel
+                        Отмена
                       </Button>
                       <Button onClick={handleCreateSnapshot} disabled={isCreating}>
                         <Save className="mr-2 h-4 w-4" />
-                        {isCreating ? 'Creating...' : 'Create Snapshot'}
+                        {isCreating ? 'Создаю…' : 'Сделать снимок'}
                       </Button>
                     </div>
                   </div>
@@ -190,26 +190,26 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
           <DialogTrigger asChild>
             <Button>
               <Plus className="mr-2 h-4 w-4" />
-              Create Snapshot
+              Сделать снимок
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Create Config Snapshot</DialogTitle>
+              <DialogTitle>Новый снимок</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div>
-                <label className="text-sm font-medium mb-2 block">Snapshot Name</label>
+                <label className="text-sm font-medium mb-2 block">Название</label>
                 <Input
-                  placeholder="e.g., Pre-release balance update"
+                  placeholder="например: перед релизом 1.0.7"
                   value={snapshotName}
                   onChange={(e) => setSnapshotName(e.target.value)}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-2 block">Description (optional)</label>
+                <label className="text-sm font-medium mb-2 block">Описание, если нужно</label>
                 <Textarea
-                  placeholder="Add notes about this snapshot..."
+                  placeholder="Что в этом снимке…"
                   value={snapshotDesc}
                   onChange={(e) => setSnapshotDesc(e.target.value)}
                   className="min-h-20"
@@ -217,11 +217,11 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
               </div>
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
-                  Cancel
+                  Отмена
                 </Button>
                 <Button onClick={handleCreateSnapshot} disabled={isCreating}>
                   <Save className="mr-2 h-4 w-4" />
-                  {isCreating ? 'Creating...' : 'Create Snapshot'}
+                  {isCreating ? 'Создаю…' : 'Сделать снимок'}
                 </Button>
               </div>
             </div>
@@ -234,11 +234,11 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Configs</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>Название</TableHead>
+                <TableHead>Настроек</TableHead>
+                <TableHead>Создано</TableHead>
+                <TableHead>Описание</TableHead>
+                <TableHead className="text-right">Действия</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -246,11 +246,11 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
                 <TableRow key={snapshot.id}>
                   <TableCell className="font-medium">{snapshot.name}</TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{snapshot.configCount} configs</Badge>
+                    <Badge variant="secondary">настроек: {snapshot.configCount}</Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{getShortDate(snapshot.createdAt)}</TableCell>
                   <TableCell className="text-sm text-muted-foreground max-w-xs truncate">
-                    {snapshot.description || 'No description'}
+                    {snapshot.description || 'Без описания'}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
@@ -259,34 +259,34 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
                         onOpenChange={(open) => setRollbackConfirm(open ? snapshot.id : null)}
                       >
                         <DialogTrigger asChild>
-                          <Button variant="outline" size="sm" title="Rollback to this snapshot">
+                          <Button variant="outline" size="sm" title="Вернуть этот снимок">
                             <RotateCcw className="h-4 w-4" />
                           </Button>
                         </DialogTrigger>
                         <DialogContent>
                           <DialogHeader>
-                            <DialogTitle>Confirm Rollback</DialogTitle>
+                            <DialogTitle>Вернуть все настройки?</DialogTitle>
                           </DialogHeader>
                           <div className="py-4 space-y-4">
                             <p className="text-sm">
-                              Rollback to <strong>{snapshot.name}</strong>?
+                              Вернём снимок <strong>{snapshot.name}</strong>?
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              Your current config will be automatically backed up before rollback.
+                              Перед этим сохраним то, что стоит сейчас. Вернётся всё сразу, вместе с раскладкой города.
                             </p>
                             <div className="flex justify-end gap-2">
                               <Button
                                 variant="outline"
                                 onClick={() => setRollbackConfirm(null)}
                               >
-                                Cancel
+                                Отмена
                               </Button>
                               <Button
                                 variant="destructive"
                                 onClick={() => handleRollback(snapshot.id, snapshot.name)}
                                 disabled={rollingBackId === snapshot.id || deletingId !== null}
                               >
-                                {rollingBackId === snapshot.id ? 'Rolling back...' : 'Confirm Rollback'}
+                                {rollingBackId === snapshot.id ? 'Возвращаю…' : 'Вернуть все настройки?'}
                               </Button>
                             </div>
                           </div>
@@ -298,34 +298,34 @@ export function SnapshotsClient({ snapshots }: { snapshots: Snapshot[] }) {
                         onOpenChange={(open) => setDeleteConfirm(open ? snapshot.id : null)}
                       >
                         <DialogTrigger asChild>
-                          <Button variant="destructive" size="sm" title="Delete this snapshot">
+                          <Button variant="destructive" size="sm" title="Удалить этот снимок">
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </DialogTrigger>
                         <DialogContent>
                           <DialogHeader>
-                            <DialogTitle>Delete Snapshot</DialogTitle>
+                            <DialogTitle>Удалить снимок</DialogTitle>
                           </DialogHeader>
                           <div className="py-4 space-y-4">
                             <p className="text-sm">
-                              Delete snapshot <strong>{snapshot.name}</strong>?
+                              Удалить снимок <strong>{snapshot.name}</strong>?
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              This action cannot be undone.
+                              Вернуть нельзя.
                             </p>
                             <div className="flex justify-end gap-2">
                               <Button
                                 variant="outline"
                                 onClick={() => setDeleteConfirm(null)}
                               >
-                                Cancel
+                                Отмена
                               </Button>
                               <Button
                                 variant="destructive"
                                 onClick={() => handleDelete(snapshot.id)}
                                 disabled={deletingId === snapshot.id || rollingBackId !== null}
                               >
-                                {deletingId === snapshot.id ? 'Deleting...' : 'Delete Snapshot'}
+                                {deletingId === snapshot.id ? 'Удаляю…' : 'Удалить снимок'}
                               </Button>
                             </div>
                           </div>

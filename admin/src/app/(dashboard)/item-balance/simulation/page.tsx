@@ -12,9 +12,9 @@ export default async function SimulationPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Combat Simulation</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Симуляция боёв</h1>
         <p className="text-muted-foreground">
-          Run combat simulations to test balance between classes, items, and configurations.
+          Прогони тысячи боёв и посмотри, кто сильнее. Это старый движок ударов, а не бой на костях: смотри на разницу, а не на точный процент.
         </p>
       </div>
       <SimulationClient

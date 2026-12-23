@@ -37,7 +37,7 @@ export default async function TablePage({ params, searchParams }: PageProps) {
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">{tableName}</h1>
         <p className="text-destructive">
-          This table has no primary key and cannot be managed through CRUD operations.
+          У этой таблицы нет первичного ключа, править её здесь нельзя.
         </p>
       </div>
     )
@@ -79,13 +79,13 @@ export default async function TablePage({ params, searchParams }: PageProps) {
           <h1 className="text-2xl font-bold tracking-tight">{tableName}</h1>
           <div className="flex items-center gap-2 mt-1">
             <Badge variant="secondary">
-              {tableInfo.row_count.toLocaleString()} rows
+              {tableInfo.row_count.toLocaleString('ru-RU')} строк
             </Badge>
             <Badge variant="outline">
-              {columns.length} columns
+              {columns.length} столбцов
             </Badge>
             <Badge variant="outline">
-              PK: {primaryKeyCol.column_name}
+              Ключ: {primaryKeyCol.column_name}
             </Badge>
           </div>
         </div>

@@ -39,8 +39,6 @@ struct HexboundApp: App {
                     TutorialFightView(heroName: heroName)
                 case .tutorialVictory(let heroName):
                     VictoryOverlayView(heroName: heroName)
-                case .loreIntro(let heroName):
-                    OnboardingCinematicView(heroName: heroName)
                 case .game:
                     MainRouterView()
                 }
@@ -150,10 +148,10 @@ struct HexboundApp: App {
             .overlay { if appState.showSessionExpiredModal { SessionExpiredModalView().environment(appState) } }
             .overlay {
                 // BUG-08: Hero forge loading overlay owned at root so it
-                // survives the `.loreIntro` / `.characterSelect` transition.
+                // survives the `.game` / `.characterSelect` transition.
                 // Previously lived inside OnboardingDetailView and was torn
                 // down with it mid-cross-fade, leaving a 2–3s black gap
-                // while OnboardingCinematicView decoded its backdrop assets.
+                // while the next screen decoded its backdrop assets.
                 if appState.isForgingHero {
                     HeroForgeOverlayView()
                         .transition(.opacity)

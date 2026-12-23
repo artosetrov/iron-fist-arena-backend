@@ -15,14 +15,14 @@ interface ConfigEntry {
 }
 
 const TABS = [
-  { id: 'power', label: 'Power Scores', keys: ['power_stat_weights', 'power_upgrade_multiplier', 'power_rarity_multipliers'] },
-  { id: 'stats', label: 'Stat Ranges', keys: ['stat_ranges', 'rarity_multipliers'] },
-  { id: 'scaling', label: 'Level Scaling', keys: ['level_scaling_formula', 'level_scaling_base', 'level_scaling_exponent', 'level_variance'] },
-  { id: 'economy', label: 'Economy', keys: ['sell_price_by_rarity', 'buy_price_multiplier', 'power_to_price_ratio'] },
-  { id: 'upgrades', label: 'Upgrades', keys: ['upgrade_stat_bonus_per_level', 'upgrade_cost_formula', 'upgrade_cost_base', 'upgrade_cost_exponent', 'upgrade_failure_downgrade_threshold', 'upgrade_protection_gem_cost'] },
-  { id: 'combat', label: 'Combat Formulas', keys: ['hp_base', 'hp_per_vit', 'hp_per_end', 'armor_per_end', 'armor_per_str', 'mr_per_wis', 'mr_per_int', 'class_damage_scaling'] },
-  { id: 'drops', label: 'Drop Tuning', keys: ['luk_drop_bonus_per_point', 'drop_chance_cap', 'level_rarity_bonus_per_level', 'level_rarity_bonus_distribution'] },
-  { id: 'validation', label: 'Validation', keys: ['validation_power_deviation_threshold', 'validation_stat_cap_multiplier'] },
+  { id: 'power', label: 'Сила вещей', keys: ['power_stat_weights', 'power_upgrade_multiplier', 'power_rarity_multipliers'] },
+  { id: 'stats', label: 'Границы характеристик', keys: ['stat_ranges', 'rarity_multipliers'] },
+  { id: 'scaling', label: 'Рост с уровнем', keys: ['level_scaling_formula', 'level_scaling_base', 'level_scaling_exponent', 'level_variance'] },
+  { id: 'economy', label: 'Экономика', keys: ['sell_price_by_rarity', 'buy_price_multiplier', 'power_to_price_ratio'] },
+  { id: 'upgrades', label: 'Заточка', keys: ['upgrade_stat_bonus_per_level', 'upgrade_cost_formula', 'upgrade_cost_base', 'upgrade_cost_exponent', 'upgrade_failure_downgrade_threshold', 'upgrade_protection_gem_cost'] },
+  { id: 'combat', label: 'Формулы боя', keys: ['hp_base', 'hp_per_vit', 'hp_per_end', 'armor_per_end', 'armor_per_str', 'mr_per_wis', 'mr_per_int', 'class_damage_scaling'] },
+  { id: 'drops', label: 'Добыча', keys: ['luk_drop_bonus_per_point', 'drop_chance_cap', 'level_rarity_bonus_per_level', 'level_rarity_bonus_distribution'] },
+  { id: 'validation', label: 'Проверка', keys: ['validation_power_deviation_threshold', 'validation_stat_cap_multiplier'] },
 ]
 
 function getTabForKey(key: string): string {
@@ -64,7 +64,7 @@ export function ConfigEditorClient({
       try {
         parsedValue = JSON.parse(rawValue)
       } catch {
-        setMessage(`Invalid JSON for ${key}`)
+        setMessage(`${key}: это не JSON`)
         return
       }
     } else {
@@ -81,8 +81,8 @@ export function ConfigEditorClient({
         body: JSON.stringify({ key, value: parsedValue }),
       })
       if (!res.ok) {
-        const error = await res.json().catch(() => ({ error: 'Failed to save config' }))
-        setMessage(error.error ?? `Failed to save ${key}`)
+        const error = await res.json().catch(() => ({ error: 'Не получилось сохранить' }))
+        setMessage(error.error ?? 'Не получилось сохранить')
         return
       }
       setSavedKeys((prev) => new Set([...prev, key]))
@@ -94,7 +94,7 @@ export function ConfigEditorClient({
       setMessage('')
       router.refresh()
     } catch {
-      setMessage(`Failed to save ${key}`)
+      setMessage('Не получилось сохранить')
     } finally {
       setSavingKey(null)
     }
@@ -147,11 +147,11 @@ export function ConfigEditorClient({
                       disabled={savingKey !== null}
                     >
                       {savingKey === config.key ? (
-                        <><Save className="h-3 w-3 mr-1 animate-pulse" /> Saving</>
+                        <><Save className="h-3 w-3 mr-1 animate-pulse" /> Сохраняю</>
                       ) : savedKeys.has(config.key) ? (
-                        <><Check className="h-3 w-3 mr-1" /> Saved</>
+                        <><Check className="h-3 w-3 mr-1" /> Сохранено</>
                       ) : (
-                        <><Save className="h-3 w-3 mr-1" /> Save</>
+                        <><Save className="h-3 w-3 mr-1" /> Сохранить</>
                       )}
                     </Button>
                   </div>
@@ -179,7 +179,7 @@ export function ConfigEditorClient({
             ))}
             {(!grouped[tab.id] || grouped[tab.id].length === 0) && (
               <div className="text-center py-8 text-muted-foreground">
-                No config values in this category. Run the balance seed script first.
+                Здесь пока нет настроек.
               </div>
             )}
           </TabsContent>

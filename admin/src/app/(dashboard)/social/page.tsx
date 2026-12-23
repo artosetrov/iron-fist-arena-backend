@@ -100,12 +100,12 @@ function formatDate(date: Date | string) {
 
 function statusBadge(status: string) {
   switch (status) {
-    case 'pending': return <Badge variant="warning">Pending</Badge>
-    case 'accepted': return <Badge variant="success">Accepted</Badge>
-    case 'declined': return <Badge variant="destructive">Declined</Badge>
-    case 'completed': return <Badge variant="success">Completed</Badge>
-    case 'expired': return <Badge variant="secondary">Expired</Badge>
-    case 'blocked': return <Badge variant="destructive">Blocked</Badge>
+    case 'pending': return <Badge variant="warning">Ждёт</Badge>
+    case 'accepted': return <Badge variant="success">Принято</Badge>
+    case 'declined': return <Badge variant="destructive">Отказ</Badge>
+    case 'completed': return <Badge variant="success">Получили</Badge>
+    case 'expired': return <Badge variant="secondary">Закончилось</Badge>
+    case 'blocked': return <Badge variant="destructive">Заблокирован</Badge>
     default: return <Badge variant="secondary">{status}</Badge>
   }
 }
@@ -132,59 +132,59 @@ export default async function SocialPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Social Hub</h1>
-        <p className="text-muted-foreground">Friendships, messages, and challenge duels.</p>
+        <h1 className="text-2xl font-bold tracking-tight">Друзья и вызовы</h1>
+        <p className="text-muted-foreground">Кто с кем дружит, переписывается и дерётся.</p>
       </div>
 
       {/* Stats Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Friendships</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Дружб</CardTitle>
             <Users className="h-4 w-4 text-blue-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.activeFriendships}</div>
             <p className="text-xs text-muted-foreground">
-              {stats.totalFriendships} total · {stats.blockedCount} blocked
+              всего {stats.totalFriendships}, заблокировано {stats.blockedCount}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Messages</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Сообщений</CardTitle>
             <MessageSquare className="h-4 w-4 text-green-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalMessages.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{stats.totalMessages.toLocaleString('ru-RU')}</div>
             <p className="text-xs text-muted-foreground">
-              {stats.messagesToday} today
+              сегодня {stats.messagesToday}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Challenges</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Вызовов</CardTitle>
             <Swords className="h-4 w-4 text-amber-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalChallenges}</div>
             <p className="text-xs text-muted-foreground">
-              {stats.pendingChallenges} pending · {stats.completedChallenges} completed
+              ждут {stats.pendingChallenges}, прошли {stats.completedChallenges}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Blocked</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Заблокирован</CardTitle>
             <ShieldAlert className="h-4 w-4 text-red-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.blockedCount}</div>
-            <p className="text-xs text-muted-foreground">blocked relationships</p>
+            <p className="text-xs text-muted-foreground">заблокировали друг друга</p>
           </CardContent>
         </Card>
       </div>
@@ -194,7 +194,7 @@ export default async function SocialPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MessageSquare className="h-5 w-5" />
-            Recent Messages (last 50)
+            Последние 50 сообщений
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -202,18 +202,18 @@ export default async function SocialPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">From</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">To</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Content</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Type</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Read</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Date</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">От</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Кому</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Текст</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Тип</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Прочитано</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Когда</th>
                 </tr>
               </thead>
               <tbody>
                 {messages.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No messages yet.</td>
+                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Сообщений пока нет.</td>
                   </tr>
                 ) : (
                   messages.map((msg) => (
@@ -231,14 +231,14 @@ export default async function SocialPage() {
                         {msg.isQuick ? (
                           <Badge variant="secondary">{msg.quickId ?? 'quick'}</Badge>
                         ) : (
-                          <Badge variant="outline">text</Badge>
+                          <Badge variant="outline">текст</Badge>
                         )}
                       </td>
                       <td className="px-4 py-3">
                         {msg.isRead ? (
                           <span className="text-green-400 text-xs">✓</span>
                         ) : (
-                          <span className="text-amber-400 text-xs">unread</span>
+                          <span className="text-amber-400 text-xs">не прочитано</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
@@ -258,7 +258,7 @@ export default async function SocialPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Swords className="h-5 w-5" />
-            Recent Challenges (last 50)
+            Последние 50 вызовов
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -266,19 +266,19 @@ export default async function SocialPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Challenger</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Defender</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Status</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Message</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Wager</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Created</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Expires</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Кто вызвал</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Кого</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Статус</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Сообщение</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Ставка</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Создано</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">До</th>
                 </tr>
               </thead>
               <tbody>
                 {challenges.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">No challenges yet.</td>
+                    <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">Вызовов пока не было.</td>
                   </tr>
                 ) : (
                   challenges.map((ch) => (
@@ -318,7 +318,7 @@ export default async function SocialPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
-            Recent Friendships (last 50)
+            Последние 50 дружб
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -326,16 +326,16 @@ export default async function SocialPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Player 1</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Player 2</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Status</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Date</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Первый</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Второй</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Статус</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Когда</th>
                 </tr>
               </thead>
               <tbody>
                 {friendships.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">No friendships yet.</td>
+                    <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">Друзей пока ни у кого нет.</td>
                   </tr>
                 ) : (
                   friendships.map((f) => (

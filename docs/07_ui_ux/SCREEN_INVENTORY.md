@@ -20,6 +20,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | Welcome | `WelcomeView.swift` | launch (intro + loader), default, loading | Entry point: login/register/guest. Also the cold-launch screen — there is no separate splash (`BootStage`, 2026-10-16) |
 | Login | `LoginView.swift` | default, loading, error | Email/password authentication |
 | Register | `RegisterDetailView.swift` | default, loading, error | Account creation |
+| Opening film | `IntroFilmView.swift` | playing, sound off (captions), skipped, failed to load (goes on) | "The Throw", 55 s, once before the first hero, sound switch and Skip (2026-12-23); replaced the comic `OnboardingCinematicView` |
 | Character Creation | `OnboardingDetailView.swift` | name, class, origin, gender, appearance | New character setup (multi-step: NameStepView → ClassSelectionStepView → AppearanceStepView) |
 | Email Confirmation | `EmailConfirmationView.swift` | waiting, confirmed, error | Email verification |
 | Upgrade Guest | `UpgradeGuestView.swift` | default, loading, error | Guest → full account conversion |
@@ -92,7 +93,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
-| Dungeon Shaft | `DungeonShaftView.swift` | default, sealed level, cleared level, seal breaking, error | Pick a dungeon: one painted way down through all of them |
+| Dungeon Shaft | `DungeonShaftView.swift` | default, sealed level, cleared level, seal breaking, dragon's lair (always sealed), error | Pick a dungeon: one painted way down through all of them |
 | Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (lore, rewards, difficulty info) |
 | Dungeon Room | `DungeonRoomDetailView.swift` | room, boss, loot | Room-by-room progression |
 | Boss Detail | `BossDetailSheet.swift` | default | Boss stats, abilities, lore |

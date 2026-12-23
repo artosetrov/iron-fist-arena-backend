@@ -13,7 +13,7 @@ function sanitizeName(name: string): string {
 
 export async function getTables(): Promise<string[]> {
   const result = await prisma.$queryRaw<{ table_name: string }[]>`
-    SELECT table_name
+    SELECT table_name::text AS table_name
     FROM information_schema.tables
     WHERE table_schema = 'public'
       AND table_type = 'BASE TABLE'
@@ -22,6 +22,20 @@ export async function getTables(): Promise<string[]> {
   return result
     .map(r => r.table_name)
     .filter(t => !SYSTEM_TABLES.includes(t))
+}
+
+/** Name, rows and columns of every table in two queries, instead of five queries per table. */
+export async function getTablesOverview(): Promise<{ table_name: string; row_count: number; column_count: number }[]> {
+  const columns = await prisma.$queryRaw<{ table_name: string; n: number }[]>`
+    SELECT table_name::text AS table_name, count(*)::int AS n FROM information_schema.columns WHERE table_schema = 'public' GROUP BY 1`
+  const columnCount = new Map(columns.map((c) => [c.table_name, c.n]))
+  const names = (await getTables()).filter((t) => SAFE_NAME_RE.test(t))
+  if (names.length === 0) return []
+  const rows = await prisma.$queryRawUnsafe<{ table_name: string; n: number }[]>(
+    names.map((t) => `SELECT '${t}' AS table_name, count(*)::int AS n FROM "${t}"`).join(' UNION ALL ')
+  )
+  const rowCount = new Map(rows.map((r) => [r.table_name, r.n]))
+  return names.map((t) => ({ table_name: t, row_count: rowCount.get(t) ?? 0, column_count: columnCount.get(t) ?? 0 }))
 }
 
 export async function getTableInfo(tableName: string): Promise<TableInfo> {
@@ -43,14 +57,14 @@ async function getColumns(tableName: string): Promise<ColumnInfo[]> {
     column_default: string | null
     character_maximum_length: number | null
   }[]>`
-    SELECT column_name, data_type, udt_name, is_nullable, column_default, character_maximum_length
+    SELECT column_name::text AS column_name, data_type::text AS data_type, udt_name::text AS udt_name, is_nullable::text AS is_nullable, column_default::text AS column_default, character_maximum_length::int AS character_maximum_length
     FROM information_schema.columns
     WHERE table_schema = 'public' AND table_name = ${tableName}
     ORDER BY ordinal_position
   `
 
   const pks = await prisma.$queryRaw<{ column_name: string }[]>`
-    SELECT kcu.column_name
+    SELECT kcu.column_name::text AS column_name
     FROM information_schema.table_constraints tc
     JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name
     WHERE tc.table_schema = 'public' AND tc.table_name = ${tableName} AND tc.constraint_type = 'PRIMARY KEY'
@@ -63,9 +77,9 @@ async function getColumns(tableName: string): Promise<ColumnInfo[]> {
     foreign_column_name: string
   }[]>`
     SELECT
-      kcu.column_name,
-      ccu.table_name AS foreign_table_name,
-      ccu.column_name AS foreign_column_name
+      kcu.column_name::text AS column_name,
+      ccu.table_name::text AS foreign_table_name,
+      ccu.column_name::text AS foreign_column_name
     FROM information_schema.table_constraints tc
     JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name
     JOIN information_schema.constraint_column_usage ccu ON tc.constraint_name = ccu.constraint_name
@@ -77,7 +91,7 @@ async function getColumns(tableName: string): Promise<ColumnInfo[]> {
   const enumMap = new Map<string, string[]>()
   for (const ec of enumCols) {
     const vals = await prisma.$queryRaw<{ enumlabel: string }[]>`
-      SELECT e.enumlabel
+      SELECT e.enumlabel::text AS enumlabel
       FROM pg_type t JOIN pg_enum e ON t.oid = e.enumtypid
       WHERE t.typname = ${ec.udt_name}
       ORDER BY e.enumsortorder

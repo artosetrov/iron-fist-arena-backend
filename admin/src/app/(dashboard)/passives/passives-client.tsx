@@ -211,13 +211,13 @@ export function PassivesClient({
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setNodeError(data.error || `Failed to save node (${res.status})`)
+        setNodeError(data.error || 'Не получилось сохранить')
         return
       }
       setNodeDialogOpen(false)
       router.refresh()
     } catch (err) {
-      setNodeError(err instanceof Error ? err.message : 'Failed to save node')
+      setNodeError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setIsSavingNode(false)
     }
@@ -233,14 +233,14 @@ export function PassivesClient({
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setNodeError(data.error || `Failed to delete node (${res.status})`)
+        setNodeError(data.error || 'Не получилось сохранить')
         return
       }
       setDeleteNodeDialogOpen(false)
       setDeletingNode(null)
       router.refresh()
     } catch (err) {
-      setNodeError(err instanceof Error ? err.message : 'Failed to delete node')
+      setNodeError(err instanceof Error ? err.message : 'Не получилось удалить')
     } finally {
       setIsDeletingNode(false)
     }
@@ -260,11 +260,11 @@ export function PassivesClient({
     setConnError('')
 
     if (!connFromId || !connToId) {
-      setConnError('Please select both From and To nodes.')
+      setConnError('Выбери оба узла.')
       return
     }
     if (connFromId === connToId) {
-      setConnError('From and To nodes must be different.')
+      setConnError('Нужны два разных узла.')
       return
     }
 
@@ -282,13 +282,13 @@ export function PassivesClient({
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setConnError(data.error || `Failed to create connection (${res.status})`)
+        setConnError(data.error || 'Не получилось сохранить')
         return
       }
       setConnDialogOpen(false)
       router.refresh()
     } catch (err) {
-      setConnError(err instanceof Error ? err.message : 'Failed to create connection')
+      setConnError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setIsCreatingConnection(false)
     }
@@ -304,14 +304,14 @@ export function PassivesClient({
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setConnError(data.error || `Failed to delete connection (${res.status})`)
+        setConnError(data.error || 'Не получилось сохранить')
         return
       }
       setDeleteConnDialogOpen(false)
       setDeletingConn(null)
       router.refresh()
     } catch (err) {
-      setConnError(err instanceof Error ? err.message : 'Failed to delete connection')
+      setConnError(err instanceof Error ? err.message : 'Не получилось удалить')
     } finally {
       setIsDeletingConnection(false)
     }
@@ -324,11 +324,11 @@ export function PassivesClient({
       <TabsList>
         <TabsTrigger value="nodes" className="gap-2">
           <GitBranch className="h-4 w-4" />
-          Nodes ({nodes.length})
+          Узлы ({nodes.length})
         </TabsTrigger>
         <TabsTrigger value="connections" className="gap-2">
           <Link className="h-4 w-4" />
-          Connections ({connections.length})
+          Связи ({connections.length})
         </TabsTrigger>
       </TabsList>
 
@@ -337,7 +337,7 @@ export function PassivesClient({
         {nodeError && (
           <div className="rounded-md bg-destructive/10 border border-destructive/30 px-4 py-3 text-sm text-destructive">
             {nodeError}
-            <button className="ml-2 underline" onClick={() => setNodeError('')}>Dismiss</button>
+            <button className="ml-2 underline" onClick={() => setNodeError('')}>Закрыть</button>
           </div>
         )}
 
@@ -346,7 +346,7 @@ export function PassivesClient({
           <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search nodes..."
+              placeholder="Найти узел…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
@@ -354,7 +354,7 @@ export function PassivesClient({
           </div>
           <Button onClick={openCreateNode} disabled={isSavingNode || isDeletingNode}>
             <Plus className="mr-2 h-4 w-4" />
-            Create Node
+            Создать узел
           </Button>
         </div>
 
@@ -363,16 +363,16 @@ export function PassivesClient({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Name</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Bonus Type</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Bonus Value</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Stat</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Tier</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Cost</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Class</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Start Node</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Active</th>
-                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Actions</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Название</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Что даёт</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Сколько</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Характеристика</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Ярус</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Цена</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Класс</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Начальный узел</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Включено</th>
+                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Действия</th>
               </tr>
             </thead>
             <tbody>
@@ -380,8 +380,8 @@ export function PassivesClient({
                 <tr>
                   <td colSpan={10} className="px-4 py-12 text-center text-muted-foreground">
                     <GitBranch className="mx-auto mb-3 h-8 w-8 opacity-40" />
-                    <p>No passive nodes found.</p>
-                    <p className="text-xs mt-1">Create your first node to get started.</p>
+                    <p>Узлов не нашлось.</p>
+                    <p className="text-xs mt-1">Создай первый.</p>
                   </td>
                 </tr>
               ) : (
@@ -416,16 +416,16 @@ export function PassivesClient({
                     </td>
                     <td className="px-4 py-3">
                       {node.isStartNode ? (
-                        <Badge className="bg-amber-600/20 text-amber-400 border-amber-600">Start</Badge>
+                        <Badge className="bg-amber-600/20 text-amber-400 border-amber-600">Начало</Badge>
                       ) : (
                         <span className="text-muted-foreground">---</span>
                       )}
                     </td>
                     <td className="px-4 py-3">
                       {node.isActive ? (
-                        <Badge className="bg-green-600/20 text-green-400 border-green-600">Active</Badge>
+                        <Badge className="bg-green-600/20 text-green-400 border-green-600">Включено</Badge>
                       ) : (
-                        <Badge className="bg-zinc-600/20 text-zinc-400 border-zinc-600">Inactive</Badge>
+                        <Badge className="bg-zinc-600/20 text-zinc-400 border-zinc-600">Выключено</Badge>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -434,8 +434,7 @@ export function PassivesClient({
                           variant="ghost"
                           size="icon"
                           disabled={isSavingNode || isDeletingNode}
-                          onClick={() => openEditNode(node)}
-                        >
+                          onClick={() => openEditNode(node)} aria-label="Изменить">
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
@@ -445,8 +444,7 @@ export function PassivesClient({
                           onClick={() => {
                             setDeletingNode(node)
                             setDeleteNodeDialogOpen(true)
-                          }}
-                        >
+                          }} aria-label="Удалить">
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>
@@ -459,7 +457,7 @@ export function PassivesClient({
         </div>
 
         <p className="text-sm text-muted-foreground">
-          Showing {filteredNodes.length} of {nodes.length} nodes
+          Показано {filteredNodes.length} из {nodes.length}
         </p>
       </TabsContent>
 
@@ -468,7 +466,7 @@ export function PassivesClient({
         {connError && (
           <div className="rounded-md bg-destructive/10 border border-destructive/30 px-4 py-3 text-sm text-destructive">
             {connError}
-            <button className="ml-2 underline" onClick={() => setConnError('')}>Dismiss</button>
+            <button className="ml-2 underline" onClick={() => setConnError('')}>Закрыть</button>
           </div>
         )}
 
@@ -476,7 +474,7 @@ export function PassivesClient({
         <div className="flex justify-end">
           <Button onClick={openCreateConn} disabled={isCreatingConnection || isDeletingConnection}>
             <Plus className="mr-2 h-4 w-4" />
-            Add Connection
+            Добавить связь
           </Button>
         </div>
 
@@ -485,10 +483,10 @@ export function PassivesClient({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">From Node</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">От узла</th>
                 <th className="px-4 py-3 text-center font-medium text-muted-foreground"></th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">To Node</th>
-                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Actions</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">К узлу</th>
+                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Действия</th>
               </tr>
             </thead>
             <tbody>
@@ -496,8 +494,8 @@ export function PassivesClient({
                 <tr>
                   <td colSpan={4} className="px-4 py-12 text-center text-muted-foreground">
                     <Link className="mx-auto mb-3 h-8 w-8 opacity-40" />
-                    <p>No connections yet.</p>
-                    <p className="text-xs mt-1">Add connections to link passive nodes together.</p>
+                    <p>Связей пока нет.</p>
+                    <p className="text-xs mt-1">Соедини узлы, чтобы получилось дерево.</p>
                   </td>
                 </tr>
               ) : (
@@ -529,8 +527,7 @@ export function PassivesClient({
                         onClick={() => {
                           setDeletingConn(conn)
                           setDeleteConnDialogOpen(true)
-                        }}
-                      >
+                        }} aria-label="Удалить">
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </td>
@@ -542,7 +539,7 @@ export function PassivesClient({
         </div>
 
         <p className="text-sm text-muted-foreground">
-          {connections.length} connection{connections.length !== 1 ? 's' : ''} total
+          Связей: {connections.length}
         </p>
       </TabsContent>
 
@@ -552,11 +549,11 @@ export function PassivesClient({
       <Dialog open={nodeDialogOpen} onOpenChange={setNodeDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingNode ? 'Edit Node' : 'Create Node'}</DialogTitle>
+            <DialogTitle>{editingNode ? 'Изменить узел' : 'Создать узел'}</DialogTitle>
             <DialogDescription>
               {editingNode
-                ? 'Update passive node details.'
-                : 'Add a new node to the passive skill tree.'}
+                ? 'Что узел даёт герою.'
+                : 'Новый узел дерева.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleNodeSubmit} className="space-y-4">
@@ -569,22 +566,22 @@ export function PassivesClient({
             {/* Row 1: Node Key + Name */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="nodeKey">Node Key</Label>
+                <Label htmlFor="nodeKey">Ключ узла</Label>
                 <Input
                   id="nodeKey"
                   value={nodeForm.nodeKey}
                   onChange={(e) => setNodeForm({ ...nodeForm, nodeKey: e.target.value })}
-                  placeholder="e.g. str_tier1_01"
+                  placeholder="например str_tier1_01"
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="nodeName">Name</Label>
+                <Label htmlFor="nodeName">Название</Label>
                 <Input
                   id="nodeName"
                   value={nodeForm.name}
                   onChange={(e) => setNodeForm({ ...nodeForm, name: e.target.value })}
-                  placeholder="e.g. Iron Will"
+                  placeholder="например Iron Will"
                   required
                 />
               </div>
@@ -592,19 +589,19 @@ export function PassivesClient({
 
             {/* Description */}
             <div className="space-y-2">
-              <Label htmlFor="nodeDesc">Description</Label>
+              <Label htmlFor="nodeDesc">Описание</Label>
               <Input
                 id="nodeDesc"
                 value={nodeForm.description}
                 onChange={(e) => setNodeForm({ ...nodeForm, description: e.target.value })}
-                placeholder="Optional description"
+                placeholder="Если нужно"
               />
             </div>
 
             {/* Row 2: Bonus Type + Bonus Stat + Bonus Value */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Bonus Type</Label>
+                <Label>Что даёт</Label>
                 <Select
                   value={nodeForm.bonusType}
                   onValueChange={(v) => setNodeForm({ ...nodeForm, bonusType: v })}
@@ -622,7 +619,7 @@ export function PassivesClient({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Bonus Stat</Label>
+                <Label>Какая характеристика</Label>
                 <Select
                   value={nodeForm.bonusStat || '__none__'}
                   onValueChange={(v) =>
@@ -630,10 +627,10 @@ export function PassivesClient({
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="None" />
+                    <SelectValue placeholder="Нет" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__none__">None</SelectItem>
+                    <SelectItem value="__none__">Нет</SelectItem>
                     {BONUS_STATS.map((s) => (
                       <SelectItem key={s} value={s}>
                         {s.toUpperCase()}
@@ -643,7 +640,7 @@ export function PassivesClient({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="bonusValue">Bonus Value</Label>
+                <Label htmlFor="bonusValue">Сколько</Label>
                 <Input
                   id="bonusValue"
                   type="number"
@@ -660,7 +657,7 @@ export function PassivesClient({
             {/* Row 3: Tier + Cost + Class Restriction */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="tier">Tier</Label>
+                <Label htmlFor="tier">Ярус</Label>
                 <Select
                   value={String(nodeForm.tier)}
                   onValueChange={(v) => setNodeForm({ ...nodeForm, tier: Number(v) })}
@@ -669,14 +666,14 @@ export function PassivesClient({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">Tier 1</SelectItem>
-                    <SelectItem value="2">Tier 2</SelectItem>
-                    <SelectItem value="3">Tier 3</SelectItem>
+                    <SelectItem value="1">Ярус 1</SelectItem>
+                    <SelectItem value="2">Ярус 2</SelectItem>
+                    <SelectItem value="3">Ярус 3</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="cost">Cost</Label>
+                <Label htmlFor="cost">Цена</Label>
                 <Input
                   id="cost"
                   type="number"
@@ -689,7 +686,7 @@ export function PassivesClient({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Class Restriction</Label>
+                <Label>Только для класса</Label>
                 <Select
                   value={nodeForm.classRestriction || '__none__'}
                   onValueChange={(v) =>
@@ -697,10 +694,10 @@ export function PassivesClient({
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="None" />
+                    <SelectValue placeholder="Нет" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__none__">None (all classes)</SelectItem>
+                    <SelectItem value="__none__">Все классы</SelectItem>
                     {CLASSES.map((c) => (
                       <SelectItem key={c} value={c}>
                         {c.charAt(0).toUpperCase() + c.slice(1)}
@@ -714,7 +711,7 @@ export function PassivesClient({
             {/* Row 4: Position X + Position Y + Icon */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="positionX">Position X</Label>
+                <Label htmlFor="positionX">Место по X</Label>
                 <Input
                   id="positionX"
                   type="number"
@@ -726,7 +723,7 @@ export function PassivesClient({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="positionY">Position Y</Label>
+                <Label htmlFor="positionY">Место по Y</Label>
                 <Input
                   id="positionY"
                   type="number"
@@ -738,12 +735,12 @@ export function PassivesClient({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="icon">Icon</Label>
+                <Label htmlFor="icon">Иконка</Label>
                 <Input
                   id="icon"
                   value={nodeForm.icon}
                   onChange={(e) => setNodeForm({ ...nodeForm, icon: e.target.value })}
-                  placeholder="e.g. sword_icon"
+                  placeholder="например sword_icon"
                 />
               </div>
             </div>
@@ -759,7 +756,7 @@ export function PassivesClient({
                   }
                 />
                 <Label htmlFor="isStartNode" className="cursor-pointer">
-                  Start Node
+                  Начальный узел
                 </Label>
               </div>
               <div className="flex items-center gap-2">
@@ -771,7 +768,7 @@ export function PassivesClient({
                   }
                 />
                 <Label htmlFor="isActive" className="cursor-pointer">
-                  Active
+                  Включено
                 </Label>
               </div>
             </div>
@@ -784,14 +781,14 @@ export function PassivesClient({
                 onClick={() => setNodeDialogOpen(false)}
                 disabled={isSavingNode}
               >
-                Cancel
+                Отмена
               </Button>
               <Button type="submit" disabled={isSavingNode || isDeletingNode}>
                 {isSavingNode
                   ? 'Saving...'
                   : editingNode
-                  ? 'Update Node'
-                  : 'Create Node'}
+                  ? 'Сохранить узел'
+                  : 'Создать узел'}
               </Button>
             </div>
           </form>
@@ -802,7 +799,7 @@ export function PassivesClient({
       <Dialog open={deleteNodeDialogOpen} onOpenChange={setDeleteNodeDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Node</DialogTitle>
+            <DialogTitle>Удалить узел</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete &quot;{deletingNode?.name}&quot;? This will also
               remove all connections to and from this node. This action cannot be undone.
@@ -810,10 +807,10 @@ export function PassivesClient({
           </DialogHeader>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDeleteNodeDialogOpen(false)} disabled={isDeletingNode}>
-              Cancel
+              Отмена
             </Button>
             <Button variant="destructive" onClick={handleDeleteNode} disabled={isDeletingNode || isSavingNode}>
-              {isDeletingNode ? 'Deleting...' : 'Delete'}
+              {isDeletingNode ? 'Удаляю…' : 'Удалить'}
             </Button>
           </div>
         </DialogContent>
@@ -823,9 +820,9 @@ export function PassivesClient({
       <Dialog open={connDialogOpen} onOpenChange={setConnDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Connection</DialogTitle>
+            <DialogTitle>Добавить связь</DialogTitle>
             <DialogDescription>
-              Create a directional edge between two passive nodes.
+              Стрелка от одного узла к другому.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleConnSubmit} className="space-y-4">
@@ -835,10 +832,10 @@ export function PassivesClient({
               </div>
             )}
             <div className="space-y-2">
-              <Label>From Node</Label>
+              <Label>От узла</Label>
               <Select value={connFromId} onValueChange={setConnFromId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select source node..." />
+                  <SelectValue placeholder="Откуда…" />
                 </SelectTrigger>
                 <SelectContent>
                   {nodes.map((n) => (
@@ -850,10 +847,10 @@ export function PassivesClient({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>To Node</Label>
+              <Label>К узлу</Label>
               <Select value={connToId} onValueChange={setConnToId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select target node..." />
+                  <SelectValue placeholder="Куда…" />
                 </SelectTrigger>
                 <SelectContent>
                   {nodes.map((n) => (
@@ -871,10 +868,10 @@ export function PassivesClient({
                 onClick={() => setConnDialogOpen(false)}
                 disabled={isCreatingConnection}
               >
-                Cancel
+                Отмена
               </Button>
               <Button type="submit" disabled={isCreatingConnection || isDeletingConnection}>
-                {isCreatingConnection ? 'Creating...' : 'Create Connection'}
+                {isCreatingConnection ? 'Создаю…' : 'Создать связь'}
               </Button>
             </div>
           </form>
@@ -885,17 +882,17 @@ export function PassivesClient({
       <Dialog open={deleteConnDialogOpen} onOpenChange={setDeleteConnDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Connection</DialogTitle>
+            <DialogTitle>Удалить связь</DialogTitle>
             <DialogDescription>
               Are you sure you want to remove the connection from &quot;{deletingConn?.fromNode.name}&quot; to &quot;{deletingConn?.toNode.name}&quot;? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDeleteConnDialogOpen(false)} disabled={isDeletingConnection}>
-              Cancel
+              Отмена
             </Button>
             <Button variant="destructive" onClick={handleDeleteConn} disabled={isDeletingConnection || isCreatingConnection}>
-              {isDeletingConnection ? 'Deleting...' : 'Delete'}
+              {isDeletingConnection ? 'Удаляю…' : 'Удалить'}
             </Button>
           </div>
         </DialogContent>
