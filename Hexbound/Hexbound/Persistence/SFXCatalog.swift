@@ -138,6 +138,10 @@ enum SFX: String, CaseIterable {
     case frostCrackle = "frost_crackle"    // Ice blow frosting the board
     case acidHiss = "acid_hiss"            // Poison blow eating into the board
 
+    // Duel finale — the loser's card (`DuelFinaleOverlay`, scripts/sfx/finale_shatter.py)
+    case finaleCrack = "finale_crack"      // Its seams open, up to the burst
+    case finaleBurst = "finale_burst"      // It bursts and the pieces come down
+
     var filename: String { rawValue + ".caf" }
 
     /// Number of available sound files for this SFX (1 = no variations).

@@ -299,6 +299,7 @@ What a blow looks like when it lands on a duel portrait is painted (2026-12-18, 
 - **Sounds of a blow** (`DiceBattleViewModel.flyStrike` / `playBoardHitSounds`): `swingWhoosh` as the strike die leaves, then over the hit sound `bodyThud` + `woodSplinter` + the element's bite (`scorchSizzle`, `boltZap`, `frostCrackle`, `acidHiss`; `boneCrunch` on a bloody crit), and a beat later `teethClatter` / `debrisSettle`. Generated with Higgsfield Mirelo, encoded with `scripts/encode_audio_alac.py`.
 - **Music in the duel**: `DiceBattleView` sets its own zone (`ambientZone(for:)`: arena fights `.arenaFight`, rush `.dungeon`, Descent `.dungeonDeep`, bosses `.dungeonBoss`). A screen that pushes a fight must not hand the sound to the hub in `onDisappear` — only when it is popped (`mainPath.count < stackDepth`).
 - **A lasting status lights the portrait** (`DiceStatusTintView`, from `vm.match?.p / .o`). The HP bar already shows the same status on its rails; this is the portrait's share.
+- **Sounds of the finale** (2026-12-23, `DuelFinaleOverlay`): `finaleCrack` as the loser's card splits, `finaleBurst` as it bursts, the track ducked for the whole beat. Both are mixed from our own takes by `scripts/sfx/finale_shatter.py`.
 - Timings: `MotionConstants`, *Duel strike*. New or regenerated sprites: `python3 scripts/fx_assets.py <cut pieces>`. Full description: `docs/06_game_systems/DICE_3D_THROW.md`, *Painted impact*.
 
 ### Duel board (lettering on the 3D table)
