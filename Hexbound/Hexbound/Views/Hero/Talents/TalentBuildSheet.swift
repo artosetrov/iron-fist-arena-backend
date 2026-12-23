@@ -21,21 +21,27 @@ struct TalentBuildSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             TalentSheetHeader(title: "Your Build", subtitle: headline, onClose: onClose)
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                    sectionTitle("PATHS")
-                    ForEach(layout.lanes) { lane in laneRow(lane) }
-                    statSections
-                    runeSection
-                    resetBlock
-                        .padding(.top, LayoutConstants.spaceMS)
-                }
-                .padding(.horizontal, TalentPanelMetrics.inset)
-                .padding(.bottom, LayoutConstants.spaceSM)
+            ViewThatFits(in: .vertical) {
+                content
+                TalentPanelScroll { content }
             }
         }
         .talentPanel(maxHeight: maxHeight, bottomInset: bottomInset)
         .accessibilityAddTraits(.isModal)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            sectionTitle("PATHS")
+            ForEach(layout.lanes) { lane in laneRow(lane) }
+            statSections
+            runeSection
+            resetBlock
+                .padding(.top, LayoutConstants.spaceMS)
+        }
+        .padding(.horizontal, TalentPanelMetrics.inset)
+        .padding(.bottom, LayoutConstants.spaceSM)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var headline: String {
@@ -222,7 +228,7 @@ struct TalentHelpSheet: View {
             TalentSheetHeader(title: "How Talents Work", subtitle: "+1 skill point every level", onClose: onClose)
             ViewThatFits(in: .vertical) {
                 content
-                ScrollView(showsIndicators: false) { content }
+                TalentPanelScroll { content }
             }
             Button("Got It", action: onClose)
                 .buttonStyle(.primary)

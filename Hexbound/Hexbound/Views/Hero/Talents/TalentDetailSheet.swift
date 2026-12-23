@@ -45,16 +45,11 @@ struct TalentDetailSheet: View {
         VStack(spacing: 0) {
             if vm.hasPendingChanges { stagedStrip }
 
+            // A short screen gives up the flavor line first, then scrolls.
             ViewThatFits(in: .vertical) {
-                content
-                ScrollView(showsIndicators: false) { content }
-                    .mask {
-                        VStack(spacing: 0) {
-                            Color.black
-                            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
-                                .frame(height: 26)
-                        }
-                    }
+                content()
+                content(flavor: false)
+                TalentPanelScroll { content() }
             }
 
             footer
@@ -89,14 +84,14 @@ struct TalentDetailSheet: View {
 
     // MARK: - Content
 
-    private var content: some View {
+    private func content(flavor showsFlavor: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             header
             if node.isRanked && node.raisesStat { rankBlock }
             if node.rune != nil { runeBlock }
             if let path { pathBlock(path) }
             if path == nil { links }
-            if let flavor = node.flavor, !flavor.isEmpty { flavorLine(flavor) }
+            if showsFlavor, let flavor = node.flavor, !flavor.isEmpty { flavorLine(flavor) }
         }
         .padding(.horizontal, TalentPanelMetrics.inset)
         .padding(.bottom, LayoutConstants.spaceMS)
@@ -108,7 +103,7 @@ struct TalentDetailSheet: View {
     private var tag: String {
         switch kind {
         case .rune:
-            return "Rune · \(dieWord)"
+            return "\(runeTierWord) · \(dieWord)"
         case .stat:
             return "Stat · Foundation"
         default:
@@ -124,19 +119,21 @@ struct TalentDetailSheet: View {
         }
     }
 
-    private var rankLine: String {
-        if maxRank > 1 {
-            if eff == 0 { return "Not learned · \(maxRank) ranks" }
-            return "Rank \(eff) of \(maxRank)" + (eff > committed ? " · staged" : "")
-        }
-        if eff == 0 { return "Not learned · \(node.rankCostSchedule.first ?? node.cost) SP" }
+    /// Only what the card doesn't show elsewhere: ranks stand on the track, a
+    /// locked node's price on its path, a new one's on the button.
+    private var stateLine: String? {
+        guard maxRank == 1, eff > 0 else { return nil }
         return eff > committed ? "Staged · press Apply" : "Learned"
     }
 
     private var header: some View {
         HStack(alignment: .center, spacing: LayoutConstants.spaceMS) {
             TalentCardArt(kind: kind, icon: layout.icons[node.id], lit: eff > 0, staged: eff > committed,
-                          locked: !vm.isReachable(node) && eff == 0, size: 84)
+                          locked: kind != .rune && !vm.isReachable(node) && eff == 0, size: 76)
+                .background {
+                    // A rune has no ring of its own: its stone lies on an iron plate.
+                    if kind == .rune { ForgedIconPlate(kind: .iron) }
+                }
                 .shadow(color: eff > 0 ? DarkFantasyTheme.talentVeinGlow.opacity(0.5) : .clear, radius: 12)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 5, y: 3)
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
@@ -148,9 +145,11 @@ struct TalentDetailSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 ForgedTag(text: tag, ink: tagColor)
-                Text(rankLine)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(eff > committed ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentMuted)
+                if let stateLine {
+                    Text(stateLine)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(eff > committed ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentGood)
+                }
             }
             Spacer(minLength: 0)
             Button(action: onClose) {
@@ -199,7 +198,7 @@ struct TalentDetailSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceMS + 2)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedWell(tint: eff > 0 ? DarkFantasyTheme.talentVeinGlow : nil)
     }
 
@@ -248,7 +247,7 @@ struct TalentDetailSheet: View {
                     ForgedDivider(showsBoss: false, railHeight: 6)
                 }
                 HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
-                    if UIImage(named: rune.asset) != nil {
+                    if kind != .rune, UIImage(named: rune.asset) != nil {
                         Image(rune.asset)
                             .resizable()
                             .scaledToFit()
@@ -260,10 +259,12 @@ struct TalentDetailSheet: View {
                             .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                        Text("\(runeTierWord) · \(dieWord)")
-                            .font(DarkFantasyTheme.talentCardTag)
-                            .tracking(1.5)
-                            .foregroundStyle(DarkFantasyTheme.talentLaneFaith)
+                        if kind != .rune {
+                            Text("\(runeTierWord) · \(dieWord)")
+                                .font(DarkFantasyTheme.talentCardTag)
+                                .tracking(1.5)
+                                .foregroundStyle(DarkFantasyTheme.talentLaneFaith)
+                        }
                         Text(rune.desc)
                             .font(DarkFantasyTheme.talentCardValueSmall)
                             .foregroundStyle(DarkFantasyTheme.talentLabelLit)
@@ -409,7 +410,7 @@ struct TalentDetailSheet: View {
                 let word = can.steps == 1 ? "Step" : "Steps"
                 return ("Stage First \(can.steps) \(word) · \(can.sp) SP", true, .stagePath(maxSteps: can.steps), nil)
             }
-            return ("Need \(path.total) SP", false, .none, "Next point at level \(vm.level + 1).")
+            return ("Need \(path.total) SP", false, .none, nil)
         }
         let next = vm.nextRankCost(for: node) ?? 0
         let label = (eff > 0 ? "Learn Rank \(eff + 1)" : "Learn") + " · \(next) SP"
@@ -514,6 +515,23 @@ extension View {
     }
 }
 
+/// Panel content too tall for the screen: scrolls, and fades into the footer so
+/// it reads as going on.
+struct TalentPanelScroll<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView(showsIndicators: false) { content }
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 26)
+                }
+            }
+    }
+}
+
 /// One forged socket per rank on a rail, in the tree's own language: learned
 /// ranks are molten and joined by a vein, a staged one is pale gold, the next
 /// one breathes. The value sits in the socket, its price on a tag under it.
@@ -528,7 +546,7 @@ struct TalentRankTrack: View {
 
     let ranks: [Rank]
 
-    private static let stud: CGFloat = 80
+    private static let stud: CGFloat = 76
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -651,7 +669,7 @@ struct TalentNodeChip: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            TalentCardArt(kind: kind, icon: icon, lit: lit, size: 44)
+            TalentCardArt(kind: kind, icon: icon, lit: lit, size: 40)
                 .overlay(alignment: .topLeading) {
                     if let step {
                         Text("\(step)")

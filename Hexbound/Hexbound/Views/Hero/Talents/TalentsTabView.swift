@@ -78,7 +78,7 @@ struct TalentsTabView: View {
     // MARK: - Tree area
 
     private func cardMaxHeight(_ size: CGSize) -> CGFloat {
-        max(320, size.height - 170)
+        max(320, size.height - 156)
     }
 
     @ViewBuilder
