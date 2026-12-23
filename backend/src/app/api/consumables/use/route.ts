@@ -7,6 +7,7 @@ import { calculateCurrentHp } from '@/lib/game/hp-regen'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { rateLimit } from '@/lib/rate-limit'
+import { getHpRegenConfig, getStaminaConfig } from '@/lib/game/live-config'
 import {
   getStaminaRestore,
   getHpRestorePercent,
@@ -49,6 +50,16 @@ export async function POST(req: NextRequest) {
     }
 
     const ctEnum = consumable_type as ConsumableType
+
+    // Config is read before the hero's row is locked (CLAUDE.md: tx queries only
+    // inside). The regen configs land in the in-process memo, where
+    // `calculateCurrentStamina` / `calculateCurrentHp` find them.
+    const [staminaRestore, hpRestorePercent] = await Promise.all([
+      isStaminaPotion(ctEnum) ? getStaminaRestore(ctEnum) : 0,
+      isHealthPotion(ctEnum) ? getHpRestorePercent(ctEnum) : 0,
+      isStaminaPotion(ctEnum) ? getStaminaConfig() : getHpRegenConfig(),
+    ])
+
     const result = await prisma.$transaction(async (tx) => {
       const [character] = await tx.$queryRawUnsafe<Array<{
         id: string
@@ -111,8 +122,7 @@ export async function POST(req: NextRequest) {
           throw new Error('STAMINA_POTION_CAP')
         }
 
-        const restore = await getStaminaRestore(ctEnum)
-        const newStamina = Math.min(staminaResult.stamina + restore, character.max_stamina)
+        const newStamina = Math.min(staminaResult.stamina + staminaRestore, character.max_stamina)
 
         const [, updatedConsumable] = await Promise.all([
           tx.character.update({
@@ -159,8 +169,7 @@ export async function POST(req: NextRequest) {
         throw new Error('HEALTH_FULL')
       }
 
-      const percent = await getHpRestorePercent(ctEnum)
-      const restoreAmount = Math.floor(character.max_hp * percent / 100)
+      const restoreAmount = Math.floor(character.max_hp * hpRestorePercent / 100)
       const newHp = Math.min(hpResult.hp + restoreAmount, character.max_hp)
 
       const [, updatedConsumable] = await Promise.all([
