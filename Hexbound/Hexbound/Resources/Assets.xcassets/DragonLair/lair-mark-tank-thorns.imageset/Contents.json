@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "lair-mark-tank-thorns.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "lair-mark-tank-thorns@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "lair-mark-tank-thorns@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

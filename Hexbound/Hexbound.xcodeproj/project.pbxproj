@@ -182,6 +182,10 @@
 		421D36EB28AA6E911F63030B /* DungeonRoomDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D5F6595D6C57E4ACFD70E88 /* DungeonRoomDetailView.swift */; };
 		4236971B4E0C682A88FE6540 /* chest_open.caf in Resources */ = {isa = PBXBuildFile; fileRef = 533606A46A6E5464E2DEB2A1 /* chest_open.caf */; };
 		42A1B2C3D4E5F60DM1CF002 /* DungeonMapBuildingConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DM1CF001 /* DungeonMapBuildingConfig.swift */; };
+		10CC88876949BA5EB01C6966 /* DragonLairView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B97BC1995AE4DD05BA4AF6A8 /* DragonLairView.swift */; };
+		D12BEEF8CC652D9D6871C95A /* DragonLairParty.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693F3154F2CD3D94E9950232 /* DragonLairParty.swift */; };
+		E9429F01D5233A5ED2741D6E /* DragonLairScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12AB49431626F4C3415433F8 /* DragonLairScript.swift */; };
+		642599138ADBAC45BE816BD4 /* DragonLair.metal in Sources */ = {isa = PBXBuildFile; fileRef = EFA36D1BE3CB4FC8E81328C4 /* DragonLair.metal */; };
 		42A1B2C3D4E5F60DS2SC002 /* DungeonShaftScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DS2SC001 /* DungeonShaftScene.swift */; };
 		42A1B2C3D4E5F60DS1SV002 /* DungeonShaftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DS1SV001 /* DungeonShaftView.swift */; };
 		42A1B2C3D4E5F60DM4ED002 /* DungeonMapEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A1B2C3D4E5F60DM4ED001 /* DungeonMapEditorView.swift */; };
@@ -842,6 +846,10 @@
 		41D739E061B444DC46FF0A6E /* SFXCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFXCatalog.swift; sourceTree = "<group>"; };
 		4207BE33FB8C08DAEF7E2385 /* CharacterClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterClass.swift; sourceTree = "<group>"; };
 		42A1B2C3D4E5F60DM1CF001 /* DungeonMapBuildingConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonMapBuildingConfig.swift; sourceTree = "<group>"; };
+		B97BC1995AE4DD05BA4AF6A8 /* DragonLairView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragonLair/DragonLairView.swift; sourceTree = "<group>"; };
+		693F3154F2CD3D94E9950232 /* DragonLairParty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragonLair/DragonLairParty.swift; sourceTree = "<group>"; };
+		12AB49431626F4C3415433F8 /* DragonLairScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragonLair/DragonLairScript.swift; sourceTree = "<group>"; };
+		EFA36D1BE3CB4FC8E81328C4 /* DragonLair.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DragonLair/DragonLair.metal; sourceTree = "<group>"; };
 		42A1B2C3D4E5F60DS2SC001 /* DungeonShaftScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonShaftScene.swift; sourceTree = "<group>"; };
 		42A1B2C3D4E5F60DS1SV001 /* DungeonShaftView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonShaftView.swift; sourceTree = "<group>"; };
 		42A1B2C3D4E5F60DM4ED001 /* DungeonMapEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonMapEditorView.swift; sourceTree = "<group>"; };
@@ -2271,6 +2279,10 @@
 				B055F1000000000000000031 /* BossAwakeningOverlay.swift */,
 				A1B2C3D4E5F60001AABB0002 /* DungeonInfoSheet.swift */,
 				42A1B2C3D4E5F60DM1CF001 /* DungeonMapBuildingConfig.swift */,
+				B97BC1995AE4DD05BA4AF6A8 /* DragonLairView.swift */,
+				693F3154F2CD3D94E9950232 /* DragonLairParty.swift */,
+				12AB49431626F4C3415433F8 /* DragonLairScript.swift */,
+				EFA36D1BE3CB4FC8E81328C4 /* DragonLair.metal */,
 				42A1B2C3D4E5F60DS2SC001 /* DungeonShaftScene.swift */,
 				42A1B2C3D4E5F60DM4ED001 /* DungeonMapEditorView.swift */,
 				42A1B2C3D4E5F60DS1SV001 /* DungeonShaftView.swift */,
@@ -2936,6 +2948,10 @@
 				344D18B10A763711E50984A6 /* FortuneTableViewModel.swift in Sources */,
 				4C0C369D3EDD8070E9D3F31A /* FortuneTableModels.swift in Sources */,
 				42A1B2C3D4E5F60DM1CF002 /* DungeonMapBuildingConfig.swift in Sources */,
+				10CC88876949BA5EB01C6966 /* DragonLairView.swift in Sources */,
+				D12BEEF8CC652D9D6871C95A /* DragonLairParty.swift in Sources */,
+				E9429F01D5233A5ED2741D6E /* DragonLairScript.swift in Sources */,
+				642599138ADBAC45BE816BD4 /* DragonLair.metal in Sources */,
 				42A1B2C3D4E5F60DS2SC002 /* DungeonShaftScene.swift in Sources */,
 				42A1B2C3D4E5F60DM4ED002 /* DungeonMapEditorView.swift in Sources */,
 				42A1B2C3D4E5F60DS1SV002 /* DungeonShaftView.swift in Sources */,

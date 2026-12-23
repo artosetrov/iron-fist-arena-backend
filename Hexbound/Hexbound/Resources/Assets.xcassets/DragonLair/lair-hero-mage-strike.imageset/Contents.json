@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "shaft-dragon-lair.jpg",
+      "filename": "lair-hero-mage-strike.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "shaft-dragon-lair@2x.jpg",
+      "filename": "lair-hero-mage-strike@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "shaft-dragon-lair@3x.jpg",
+      "filename": "lair-hero-mage-strike@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

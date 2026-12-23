@@ -25,6 +25,8 @@ struct DungeonShaftView: View {
     @State private var unseal: Unseal?
     @State private var unsealTask: Task<Void, Never>?
     @State private var isEntering = false
+    /// Into the dragon's medallion: it fills the screen, then the lair opens.
+    @State private var isEnteringLair = false
     @State private var dungeonHint: NPCHint?
 
     private struct Unseal: Equatable {
@@ -168,8 +170,7 @@ struct DungeonShaftView: View {
 
     @ViewBuilder
     private func shaft(vm: DungeonSelectViewModel, layout: ShaftLayout) -> some View {
-        let allLevels = shaftLevels(vm)
-        let focus = allLevels.first { $0.id == focusId } ?? allLevels.first
+        let focus = vm.dungeons.first { $0.id == focusId } ?? vm.dungeons.first
         let scene = focus.map(DungeonShaftScene.scene(for:))
 
         ZStack(alignment: .top) {
@@ -194,7 +195,7 @@ struct DungeonShaftView: View {
         VStack {
             Spacer(minLength: 0)
             ShaftDepthRail(
-                dungeons: allLevels,
+                dungeons: vm.dungeons,
                 focusId: focus?.id,
                 isOpen: { sceneState($0, vm: vm) == .open },
                 onPick: { ride(to: $0.id) }
@@ -216,6 +217,8 @@ struct DungeonShaftView: View {
             .frame(height: layout.size.height)
         }
 
+        lairMedallion(layout: layout)
+
         if unseal != nil {
             // The ceremony owns the screen; a tap skips to its end.
             DarkFantasyTheme.bgAbyss.opacity(0.001)
@@ -226,19 +229,32 @@ struct DungeonShaftView: View {
         }
     }
 
-    /// The dungeons and, under the last of them, the dragon's sealed lair.
-    private func shaftLevels(_ vm: DungeonSelectViewModel) -> [DungeonInfo] {
-        guard !vm.dungeons.isEmpty,
-              !vm.dungeons.contains(where: { $0.id == DungeonInfo.dragonLairId })
-        else { return vm.dungeons }
-        return vm.dungeons + [.dragonLair]
+    /// The way to the dragon's lair, over the dock on the left. Not a level:
+    /// it is there from the first visit, whatever is open.
+    private func lairMedallion(layout: ShaftLayout) -> some View {
+        let side = layout.medallionSide
+        let isDiving = isEnteringLair && !reduceMotion
+        // From its corner to where the dragon's face waits in the lair.
+        let rise = layout.size.height * 0.54 - layout.dockTotal - LayoutConstants.spaceMS - side * 0.7
+        let slide = layout.size.width / 2 - LayoutConstants.spaceSM - side / 2
+        return ZStack(alignment: .bottomLeading) {
+            DragonLairMedallion(side: side, isOpening: isEnteringLair) { enterLair() }
+                // The camera goes into it; not a press effect.
+                .scaleEffect(isDiving ? 7 : 1, anchor: UnitPoint(x: 0.5, y: 0.4))
+                .offset(x: isDiving ? slide : 0, y: isDiving ? -rise : 0)
+                .padding(.leading, LayoutConstants.spaceSM)
+                .padding(.bottom, layout.dockTotal + LayoutConstants.spaceMS)
+                .allowsHitTesting(!isEntering && !isEnteringLair)
+            DarkFantasyTheme.lairShade.opacity(isEnteringLair ? 1 : 0).allowsHitTesting(false)
+        }
+        .frame(width: layout.size.width, height: layout.size.height, alignment: .bottomLeading)
     }
 
     private func levels(vm: DungeonSelectViewModel, layout: ShaftLayout, focusId: String?) -> some View {
         ScrollView(.vertical, showsIndicators: false) {
             // Lazy: a dozen full-width paintings, two or three on screen.
             LazyVStack(spacing: 0) {
-                ForEach(Array(shaftLevels(vm).enumerated()), id: \.element.id) { index, dungeon in
+                ForEach(Array(vm.dungeons.enumerated()), id: \.element.id) { index, dungeon in
                     let state = sceneState(dungeon, vm: vm)
                     let scene = DungeonShaftScene.scene(for: dungeon)
                     ShaftSceneView(
@@ -283,7 +299,6 @@ struct DungeonShaftView: View {
     }
 
     private func sceneState(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> ShaftSceneState {
-        if dungeon.isDragonLairTeaser { return .sealed }
         if let unseal, unseal.id == dungeon.id { return unseal.isBroken ? .breaking : .sealed }
         return vm.isUnlocked(dungeon) ? .open : .sealed
     }
@@ -393,7 +408,7 @@ struct DungeonShaftView: View {
                     .minimumScaleFactor(0.7)
                     .subtleShadow()
                 Spacer(minLength: 0)
-                Text(dungeon.isDragonLairTeaser ? "\(vm.clearedCount)/\(vm.dungeons.count)" : levelLine(dungeon))
+                Text(levelLine(dungeon))
                     .font(DarkFantasyTheme.shaftLevel)
                     .foregroundStyle(DarkFantasyTheme.shaftInkSealed)
                     .fixedSize()
@@ -407,23 +422,10 @@ struct DungeonShaftView: View {
                 .minimumScaleFactor(0.8)
                 .padding(.bottom, LayoutConstants.spaceMS)
 
-            Group {
-                if dungeon.isDragonLairTeaser {
-                    // His keepers: the lord of every dungeon above.
-                    ShaftBossRow(bosses: vm.dungeons.compactMap(\.bosses.last), defeated: vm.clearedCount,
-                                 isSealed: false, side: 28)
-                } else {
-                    ShaftBossRow(bosses: dungeon.bosses, defeated: defeated, isSealed: isSealed)
-                }
-            }
-            .padding(.bottom, LayoutConstants.spaceMS)
+            ShaftBossRow(bosses: dungeon.bosses, defeated: defeated, isSealed: isSealed)
+                .padding(.bottom, LayoutConstants.spaceMS)
 
-            if dungeon.isDragonLairTeaser, vm.isEverythingCleared {
-                // The one closed door with nowhere to send the player.
-                Button("Sealed") {}
-                    .buttonStyle(.ghost)
-                    .disabled(true)
-            } else if isSealed {
+            if isSealed {
                 // Never a dead button: it rides to the level that opens this one.
                 let open = vm.nextDungeonId.flatMap { id in vm.dungeons.first { $0.id == id } }
                 Button("Go to \(open?.name ?? "the surface")") {
@@ -455,7 +457,7 @@ struct DungeonShaftView: View {
         }
         .animation(.easeOut(duration: MotionConstants.fast), value: dungeon.id)
         // Not `.disabled`: the plate would flash grey on the way in.
-        .allowsHitTesting(!isEntering)
+        .allowsHitTesting(!isEntering && !isEnteringLair)
     }
 
     private func levelLine(_ dungeon: DungeonInfo) -> String {
@@ -466,11 +468,6 @@ struct DungeonShaftView: View {
 
     private func statusLine(_ dungeon: DungeonInfo, isSealed: Bool, isCleared: Bool,
                             defeated: Int, vm: DungeonSelectViewModel) -> String {
-        if dungeon.isDragonLairTeaser {
-            return vm.isEverythingCleared
-                ? "He knows your name now. His seal still holds"
-                : "He has never lost a throw. First, beat every lord above"
-        }
         if isSealed {
             if unseal?.id == dungeon.id { return "The seal is giving way" }
             guard let index = vm.dungeons.firstIndex(where: { $0.id == dungeon.id }), index > 0 else {
@@ -482,7 +479,7 @@ struct DungeonShaftView: View {
             return "\(lord) holds this seal"
         }
         if isCleared {
-            return dungeon.id == vm.dungeons.last?.id ? "Cleared. Something breathes below" : "Cleared. The way down is open"
+            return dungeon.id == vm.dungeons.last?.id ? "Cleared. Only the dragon is left" : "Cleared. The way down is open"
         }
         guard dungeon.bosses.indices.contains(defeated) else { return "The way is open" }
         return "\(dungeon.bosses[defeated].name) guards the way"
@@ -505,6 +502,22 @@ struct DungeonShaftView: View {
         rattles[dungeon.id, default: 0] += 1
         SFXManager.shared.play(.chainRattle)
         HapticManager.light()
+    }
+
+    private func enterLair() {
+        guard !isEntering, !isEnteringLair, unseal == nil else { return }
+        HapticManager.medium()
+        SFXManager.shared.play(.dragonBreath)
+        withAnimation(.easeIn(duration: MotionConstants.reward)) { isEnteringLair = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(reduceMotion ? MotionConstants.fast : MotionConstants.reward))
+            // Dark to dark: the lair opens black, so no slide.
+            var cut = Transaction()
+            cut.disablesAnimations = true
+            withTransaction(cut) { appState.mainPath.append(AppRoute.dragonLair) }
+            try? await Task.sleep(for: .milliseconds(600))
+            isEnteringLair = false
+        }
     }
 
     private func enter(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) {
@@ -566,4 +579,11 @@ private struct ShaftLayout {
     }
     /// The cage hangs beside the gate, about a third of the way down.
     var chainLength: CGFloat { max(90, size.height * 0.36 - pulley.y) }
+
+    /// The dragon's medallion hangs between the cage and the dock.
+    var medallionSide: CGFloat {
+        let cageFoot = pulley.y + chainLength + ShaftCage.height
+        let room = size.height - dockTotal - cageFoot
+        return max(64, min(96, room - 44))
+    }
 }

@@ -73,11 +73,6 @@ struct DungeonShaftScene {
             .init(x: 0.20, y: 0.70, size: 0.50), .init(x: 0.80, y: 0.70, size: 0.50),
             .init(x: 0.50, y: 0.35, size: 0.35),
         ]),
-        // Not a dungeon yet: `DungeonInfo.dragonLair`, added by the view.
-        .init(dungeonId: DungeonInfo.dragonLairId, light: DarkFantasyTheme.shaftVoid, air: .drifting, lights: [
-            .init(x: 0.46, y: 0.52, size: 0.34),
-            .init(x: 0.10, y: 0.45, size: 0.18), .init(x: 0.90, y: 0.45, size: 0.18),
-        ], sealY: 0.76, showsLord: false),
     ]
 
     /// The scene of a dungeon. One the app has no scene for yet (added on the
@@ -102,30 +97,4 @@ struct DungeonShaftScene {
             return da == db ? a.minLevel < b.minLevel : da < db
         }
     }
-}
-
-// MARK: - The dragon's lair
-
-extension DungeonInfo {
-    static let dragonLairId = "dragon_lair"
-
-    /// The level under the last dungeon: the Fate Dragon, who deals the cards
-    /// at hero creation. Sealed for everyone (2026-12-23, Art: the last map
-    /// after all the bosses, closed for now; the fight comes later, for a team).
-    /// Lives only in the shaft: it has no bosses, no cost and no way in, and it
-    /// must not reach the dungeon list, the cache or the unlock chain. Once the
-    /// server sends a dungeon with this id, that one takes its place.
-    static let dragonLair = DungeonInfo(
-        id: dragonLairId,
-        name: "The Dragon's Lair",
-        icon: "lock.fill",
-        description: "He drank the last breath of a god. He has never lost a throw.",
-        minLevel: 0, maxLevel: 0, energyCost: 0,
-        bosses: [],
-        themeColor: DarkFantasyTheme.shaftVoid,
-        rewardIcons: []
-    )
-
-    /// The teaser above, not a dungeon the server knows.
-    var isDragonLairTeaser: Bool { id == Self.dragonLairId && bosses.isEmpty }
 }

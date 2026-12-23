@@ -395,9 +395,18 @@ Config: `CityBuildingConfig.swift` → `defaultCityBuildings`. Set `route: nil` 
 - **Layout**: `ShaftLayout` scales everything from the phone's width (drawn at 402 pt). A row is one `pitch`; the painting is taller by `overlap` and the next one climbs over its foot, both edges melting into `shaftRock`.
 - **The lift**: `ShaftCage` hangs from the back button (on the round plate here, as the pulley) and swings with the scroll through `ShaftPendulum`, a plain class so that scrolling does not redraw the screen.
 - **Unlocking**: a cleared dungeon queues `AppState.pendingDungeonUnlocks`; the shaft rides down, rattles the chains and splits the seal (~4.5 s, a tap skips it, Reduce Motion goes straight there).
-- **The dragon's lair**: the last level is not a dungeon. `DungeonInfo.dragonLair` (2026-12-23) is appended by the view only (`shaftLevels`), sealed for everyone, and shows how many dungeons are cleared. It must not reach the dungeon list, the cache or the unlock chain. A server dungeon with the id `dragon_lair` replaces it. Never write "coming soon" on it: the copy stays in the world.
+- **The dragon's lair** is not a level: `DragonLairMedallion`, his face over the dock on the left, opens `DragonLairView` (below). The sealed last level of 2026-12-23 is gone, do not bring it back.
 - **Dock**: one button. DESCEND (ember, with the stamina cost), Revisit, or on a sealed level "Go to …", which rides to the level that opens it.
 - Exceptions to the motion rules, on purpose: `ShaftMotes` and the fires on stage run all the time (nothing is read through them), and entering leans the camera into the gate.
+
+### The Dragon's Lair
+`DragonLairView` (`Views/Dungeon/DragonLair/`, 2026-12-23, Art: "super baroque, super scary; for now only graphics and a Coming Soon sign"; canvas "Hexbound — логово дракона"). Route `AppRoute.dragonLair`, from the medallion in the shaft. A picture, not a feature: no server call, no reward, no way to fight.
+- **One clock**: `LairScript` holds every time (he wakes, the party runs in, the ten-second fight, the sign). The painting, the party and the sign are pure functions of it.
+- **The painting**: `lair-dragon` is one picture with the scene twice, asleep on the left half and awake on the right, because a SwiftUI shader takes one image. `DragonLair.metal` goes from one to the other zone by zone; the light of the runes is the difference of the two. A new painting must keep both halves pixel-aligned, and the eye and mouth points in the shader must follow it.
+- **The party**: `DragonLairParty` draws in the canvas's 402 × 874 points. One hero of each class; the dice are real cubes with the game's skins (`dice-skin-*`) and the class runes (`lair-mark-*`). No loose dice on the ground: Art had them removed.
+- **The «i»**: lore, "The final trial" (four players, one of each class), when it opens. "Coming Soon" is Art's own wording for the sign and this panel.
+- Exceptions to the motion rules, on purpose: the whole screen runs all the time (nothing is read through it), and entering leans the camera into the medallion. Reduce Motion: he is awake and still, no sounds.
+- Prompts and job ids: `docs/08_prompts/DRAGON_LAIR_PROMPTS.md`.
 
 ### Public Profile Sheet
 `.sheet(item:)` with `.large` detent. Model: `OpponentProfile`. Equipment grid uses `ItemCardView(.equipment())`.
