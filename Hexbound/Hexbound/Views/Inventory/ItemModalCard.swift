@@ -184,8 +184,10 @@ struct ItemModalCard<Stage: View, Content: View>: View {
             landStart = nil
             landed = nil
             strikeStart = .now
-            // A blow of the hammer on every beat while the server rolls.
+            // A blow of the hammer on every beat while the server rolls,
+            // in step with the hammer on the clock.
             blows = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(ItemForgeLook.firstBlow))
                 while !Task.isCancelled {
                     SFXManager.shared.play(.anvilStrike)
                     HapticManager.light()
@@ -196,15 +198,18 @@ struct ItemModalCard<Stage: View, Content: View>: View {
             strikeStart = nil
             landed = outcome
             landStart = .now
-            switch outcome {
-            case .success, .protected: HapticManager.heavy()
-            case .failed, .dropped:
-                SFXManager.shared.play(.uiUpgradeFail)
-                HapticManager.heavy()
-            }
-            // Stop the clock once the verdict has played.
             blows = Task { @MainActor in
-                try? await Task.sleep(for: .seconds(ItemForgeLook.landDuration))
+                // The last blow lands.
+                try? await Task.sleep(for: .seconds(ItemForgeLook.finalBlow))
+                guard !Task.isCancelled else { return }
+                switch outcome {
+                case .success, .protected: HapticManager.heavy()
+                case .failed, .dropped:
+                    SFXManager.shared.play(.uiUpgradeFail)
+                    HapticManager.heavy()
+                }
+                // Stop the clock once the verdict has played.
+                try? await Task.sleep(for: .seconds(ItemForgeLook.landDuration - ItemForgeLook.finalBlow))
                 guard !Task.isCancelled else { return }
                 landStart = nil
             }
@@ -228,7 +233,16 @@ struct ItemModalCard<Stage: View, Content: View>: View {
 
     private var art: some View {
         TimelineView(.animation(paused: !forgeRunning)) { ctx in
-            forgedArt(look(at: ctx.date))
+            let look = self.look(at: ctx.date)
+            ZStack(alignment: .top) {
+                if look.bloom > 0 {
+                    // Centred on the art (the bloom is 1.6 × the art).
+                    ItemForgeBloom(amount: look.bloom, size: artSize)
+                        .offset(y: LayoutConstants.itemCardCrestClear - artSize * 0.3)
+                }
+                forgedArt(look)
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
         }
     }
 
@@ -281,8 +295,11 @@ struct ItemModalCard<Stage: View, Content: View>: View {
             }
             .shadow(color: tint.opacity(treatment.glows ? DarkFantasyTheme.opacityStrong : 0), radius: 16)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 10, y: 12)
+            // Knocked back in depth by the blow, away from the hammer.
+            .rotation3DEffect(.degrees(look.tilt), axis: (x: 1, y: -0.45, z: 0),
+                              anchor: .bottom, perspective: 0.55)
             .offset(x: look.shake, y: look.jolt)
-            .overlay { ItemForgeBurst(look: look, size: artSize) }
+            .overlay { ItemForgeOverlay(look: look, size: artSize) }
             .offset(y: LayoutConstants.itemCardCrestClear
                 + (floating ? -MotionConstants.itemCardFloat : MotionConstants.itemCardFloat))
             .accessibilityHidden(true)
