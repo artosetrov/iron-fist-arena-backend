@@ -44,27 +44,24 @@ export default async function ReferralsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Referral Claims</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Приглашения</h1>
         <p className="text-muted-foreground">
-          Audit log of referrer ↔ invitee qualifications. A claim row is
-          written when the invitee hits the qualification threshold
-          (see <code>awardReferralQualificationIfEligible</code> in{' '}
-          <code>backend/src/lib/game/tutorial.ts</code>).
+          Кто кого привёл в игру. Запись появляется, когда приглашённый друг дошёл до нужного места в обучении.
         </p>
       </div>
 
       <div className="grid gap-3 grid-cols-3">
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Total claims</CardTitle></CardHeader>
-          <CardContent className="text-2xl font-bold">{total.toLocaleString()}</CardContent>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Всего</CardTitle></CardHeader>
+          <CardContent className="text-2xl font-bold">{total.toLocaleString('ru-RU')}</CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Last 7 days</CardTitle></CardHeader>
-          <CardContent className="text-2xl font-bold">{last7dCount.toLocaleString()}</CardContent>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">За 7 дней</CardTitle></CardHeader>
+          <CardContent className="text-2xl font-bold">{last7dCount.toLocaleString('ru-RU')}</CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Shown</CardTitle></CardHeader>
-          <CardContent className="text-2xl font-bold">{claims.length.toLocaleString()}</CardContent>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Показано</CardTitle></CardHeader>
+          <CardContent className="text-2xl font-bold">{claims.length.toLocaleString('ru-RU')}</CardContent>
         </Card>
       </div>
 
@@ -72,9 +69,9 @@ export default async function ReferralsPage() {
         <table className="w-full text-sm">
           <thead className="bg-muted/50">
             <tr>
-              <th className="text-left p-3 font-medium">Referrer</th>
-              <th className="text-left p-3 font-medium">Invitee</th>
-              <th className="text-left p-3 font-medium">Qualified at</th>
+              <th className="text-left p-3 font-medium">Пригласил</th>
+              <th className="text-left p-3 font-medium">Пришёл</th>
+              <th className="text-left p-3 font-medium">Засчитано</th>
             </tr>
           </thead>
           <tbody>
@@ -99,14 +96,13 @@ export default async function ReferralsPage() {
         </table>
         {claims.length === 0 && (
           <div className="p-8 text-center text-muted-foreground text-sm">
-            No referral claims yet.
+            Пока никто никого не привёл.
           </div>
         )}
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Read-only Phase 1. Dispute-resolution / manual-credit actions land in
-        Phase 2 behind <code>AdminLog</code> auditing.
+        Только просмотр. Наградить вручную можно со страницы игрока.
       </p>
     </div>
   )

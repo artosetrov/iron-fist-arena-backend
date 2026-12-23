@@ -24,6 +24,8 @@
     "db:fix:referral-rewards": "tsx prisma/fix-referral-rewards.ts",
     "docs:balance": "tsx scripts/generate-balance-docs.ts",
     "docs:balance:check": "tsx scripts/generate-balance-docs.ts --check",
+    "admin:defaults": "tsx scripts/export-admin-defaults.ts",
+    "admin:defaults:check": "tsx scripts/export-admin-defaults.ts --check",
     "sim:economy": "tsx scripts/simulate-economy.ts",
     "sim:progression": "tsx scripts/simulate-progression.ts",
     "test:economy-sim": "vitest run tests/economy/sink-ratio.test.ts"

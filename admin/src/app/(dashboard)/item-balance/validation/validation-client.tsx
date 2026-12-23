@@ -131,15 +131,15 @@ export function ValidationClient() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <ShieldAlert className="h-5 w-5" />
-                Balance Validation
+                Проверка каталога
               </CardTitle>
               <CardDescription>
-                Scans all equipment items and flags any with power deviation beyond the configured threshold.
+                Ищем вещи, чья сила слишком далеко от нормы своего уровня.
               </CardDescription>
             </div>
             <Button onClick={runValidation} disabled={running}>
               <RefreshCw className={`h-4 w-4 mr-2 ${running ? 'animate-spin' : ''}`} />
-              {running ? 'Validating...' : 'Run Validation'}
+              {running ? 'Проверяю…' : 'Проверить'}
             </Button>
           </div>
         </CardHeader>
@@ -152,31 +152,31 @@ export function ValidationClient() {
             <Card>
               <CardContent className="pt-6 text-center">
                 <div className="text-2xl font-bold">{result.totalItems}</div>
-                <div className="text-xs text-muted-foreground">Total Items</div>
+                <div className="text-xs text-muted-foreground">Всего вещей</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6 text-center">
                 <div className="text-2xl font-bold text-green-500">{result.validItems}</div>
-                <div className="text-xs text-muted-foreground">Valid</div>
+                <div className="text-xs text-muted-foreground">В норме</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6 text-center">
                 <div className="text-2xl font-bold text-red-500">{result.flaggedItems.length}</div>
-                <div className="text-xs text-muted-foreground">Flagged</div>
+                <div className="text-xs text-muted-foreground">Под вопросом</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6 text-center">
                 <div className="text-2xl font-bold text-orange-500">{result.stats.overpoweredCount}</div>
-                <div className="text-xs text-muted-foreground">Overpowered</div>
+                <div className="text-xs text-muted-foreground">Слишком сильные</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6 text-center">
                 <div className="text-2xl font-bold text-blue-500">{result.stats.underpoweredCount}</div>
-                <div className="text-xs text-muted-foreground">Underpowered</div>
+                <div className="text-xs text-muted-foreground">Слишком слабые</div>
               </CardContent>
             </Card>
           </div>
@@ -185,23 +185,23 @@ export function ValidationClient() {
           {result.flaggedItems.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Flagged Items</CardTitle>
+                <CardTitle>Под вопросом</CardTitle>
                 <CardDescription>
-                  Sorted by deviation (worst first). Click a row to see details and suggestions.
+                  Сначала самые далёкие от нормы. Нажми на строку, чтобы увидеть подсказку.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Item</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Rarity</TableHead>
-                      <TableHead>Level</TableHead>
-                      <TableHead className="text-right">Power</TableHead>
-                      <TableHead className="text-right">Expected</TableHead>
-                      <TableHead className="text-right">Deviation</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>Вещь</TableHead>
+                      <TableHead>Тип</TableHead>
+                      <TableHead>Редкость</TableHead>
+                      <TableHead>Уровень</TableHead>
+                      <TableHead className="text-right">Сила</TableHead>
+                      <TableHead className="text-right">Норма</TableHead>
+                      <TableHead className="text-right">Отклонение</TableHead>
+                      <TableHead>Статус</TableHead>
                       <TableHead />
                     </TableRow>
                   </TableHeader>
@@ -247,7 +247,7 @@ export function ValidationClient() {
                               <div className="p-4 space-y-4">
                                 {/* Current stats */}
                                 <div>
-                                  <h4 className="text-sm font-medium mb-2">Current Stats</h4>
+                                  <h4 className="text-sm font-medium mb-2">Сейчас</h4>
                                   <div className="flex gap-2 flex-wrap">
                                     {Object.entries(item.baseStats).map(([stat, val]) => (
                                       <Badge key={stat} variant="outline" className="font-mono">
@@ -260,7 +260,7 @@ export function ValidationClient() {
                                 {/* Warnings */}
                                 {item.warnings.length > 0 && (
                                   <div>
-                                    <h4 className="text-sm font-medium mb-2">Warnings</h4>
+                                    <h4 className="text-sm font-medium mb-2">Что не так</h4>
                                     <ul className="text-xs text-muted-foreground space-y-1">
                                       {item.warnings.map((w, i) => (
                                         <li key={i}>- {w}</li>
@@ -272,7 +272,7 @@ export function ValidationClient() {
                                 {/* Suggestion */}
                                 {suggestions[item.id] ? (
                                   <div className="border rounded-md p-3 space-y-3">
-                                    <h4 className="text-sm font-medium">Suggested Changes</h4>
+                                    <h4 className="text-sm font-medium">Как поправить</h4>
                                     <div className="flex gap-2 flex-wrap">
                                       {Object.entries(suggestions[item.id].suggestedStats).map(([stat, val]) => {
                                         const old = item.baseStats[stat] ?? 0
@@ -292,7 +292,7 @@ export function ValidationClient() {
                                     </ul>
                                     {appliedIds.has(item.id) ? (
                                       <Badge variant="default" className="bg-green-500">
-                                        <Check className="h-3 w-3 mr-1" /> Applied
+                                        <Check className="h-3 w-3 mr-1" /> Применено
                                       </Badge>
                                     ) : (
                                       <Button
@@ -300,7 +300,7 @@ export function ValidationClient() {
                                         onClick={() => applySuggestion(item.id)}
                                         disabled={applyingId === item.id}
                                       >
-                                        {applyingId === item.id ? 'Applying...' : 'Apply Changes'}
+                                        {applyingId === item.id ? 'Применяю…' : 'Применить'}
                                       </Button>
                                     )}
                                   </div>
@@ -312,7 +312,7 @@ export function ValidationClient() {
                                     disabled={loadingSuggestion === item.id}
                                   >
                                     <Wand2 className="h-3 w-3 mr-1" />
-                                    {loadingSuggestion === item.id ? 'Loading...' : 'Get Suggestions'}
+                                    {loadingSuggestion === item.id ? 'Загружаю…' : 'Подсказать'}
                                   </Button>
                                 )}
                               </div>
@@ -330,7 +330,7 @@ export function ValidationClient() {
           {result.flaggedItems.length === 0 && (
             <Card>
               <CardContent className="py-12 text-center text-muted-foreground">
-                All items are within the acceptable balance range.
+                Все вещи в пределах нормы.
               </CardContent>
             </Card>
           )}

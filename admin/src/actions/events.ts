@@ -36,7 +36,7 @@ export async function createEvent(data: {
       endAt: new Date(data.endAt),
     },
   })
-  auditLog(admin, 'create_event', `event/${event.id}`, {
+  await auditLog(admin, 'create_event', `event/${event.id}`, {
     eventKey: data.eventKey,
     title: data.title,
     eventType: data.eventType,
@@ -74,7 +74,7 @@ export async function updateEvent(
     where: { id },
     data: updateData,
   })
-  auditLog(admin, 'update_event', `event/${id}`, {
+  await auditLog(admin, 'update_event', `event/${id}`, {
     updatedFields: Object.keys(updateData),
   })
   return updated
@@ -87,7 +87,7 @@ export async function deleteEvent(id: string) {
   // Fetch the event title before deleting so we can include it in the audit log.
   const event = await prisma.event.findUnique({ where: { id }, select: { title: true, eventKey: true } })
   await prisma.event.delete({ where: { id } })
-  auditLog(admin, 'delete_event', `event/${id}`, {
+  await auditLog(admin, 'delete_event', `event/${id}`, {
     eventKey: event?.eventKey,
     title: event?.title,
   })
@@ -105,7 +105,7 @@ export async function toggleEventActive(id: string) {
     where: { id },
     data: { isActive: !event.isActive },
   })
-  auditLog(admin, 'toggle_event_active', `event/${id}`, {
+  await auditLog(admin, 'toggle_event_active', `event/${id}`, {
     eventKey: event.eventKey,
     isActive: updated.isActive,
   })

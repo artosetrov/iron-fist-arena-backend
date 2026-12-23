@@ -48,7 +48,7 @@ export async function createAppearance(data: AppearanceSkinInput) {
     })
   })
 
-  auditLog(admin, 'create_appearance', `appearance/${skin.id}`, {
+  await auditLog(admin, 'create_appearance', `appearance/${skin.id}`, {
     skinKey: payload.skinKey,
     name: payload.name,
     origin: payload.origin,
@@ -104,7 +104,7 @@ export async function updateAppearance(
     })
   })
 
-  auditLog(admin, 'update_appearance', `appearance/${id}`, {
+  await auditLog(admin, 'update_appearance', `appearance/${id}`, {
     skinKey: payload.skinKey,
     origin: payload.origin,
     gender: payload.gender,
@@ -131,7 +131,7 @@ export async function deleteAppearance(id: string) {
 
   await prisma.appearanceSkin.delete({ where: { id } })
 
-  auditLog(admin, 'delete_appearance', `appearance/${id}`, {
+  await auditLog(admin, 'delete_appearance', `appearance/${id}`, {
     skinKey: skin?.skinKey,
     name: skin?.name,
   })

@@ -57,10 +57,9 @@ export default async function ModerationPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Moderation</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Жалобы</h1>
         <p className="text-muted-foreground">
-          Player reports from the app (names, messages, behaviour). {data.openCount} open. Dismiss, warn, or ban;
-          a ban sets <code>users.is_banned</code> and closes the user&apos;s other open reports.
+          На имена, сообщения и поведение. Ждут решения: {data.openCount}.
         </p>
       </div>
       <ModerationClient open={data.open} recent={data.recent} />

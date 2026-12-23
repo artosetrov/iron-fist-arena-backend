@@ -68,8 +68,8 @@ export function ProfilesClient({
         }),
       })
       if (!res.ok) {
-        const error = await res.json().catch(() => ({ error: 'Failed to save profile' }))
-        setMessage(error.error ?? `Failed to save ${profile.itemType}`)
+        const error = await res.json().catch(() => ({ error: 'Не получилось сохранить' }))
+        setMessage(error.error ?? 'Не получилось сохранить')
         return
       }
       setEditingId(null)
@@ -78,7 +78,7 @@ export function ProfilesClient({
       setMessage('')
       router.refresh()
     } catch {
-      setMessage(`Failed to save ${profile.itemType}`)
+      setMessage('Не получилось сохранить')
     } finally {
       setSavingId(null)
     }
@@ -109,16 +109,16 @@ export function ProfilesClient({
                     <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={savingId === profile.id}>
                       <X className="h-3 w-3" />
                     </Button>
-                    <Button size="sm" onClick={() => saveProfile(profile)} disabled={savingId !== null}>
+                    <Button size="sm" onClick={() => saveProfile(profile)} disabled={savingId !== null} aria-label="Сохранить">
                       <Save className={`h-3 w-3 ${savingId === profile.id ? 'animate-pulse' : ''}`} />
                     </Button>
                   </div>
                 ) : savedId === profile.id ? (
                   <Badge variant="default" className="bg-green-500">
-                    <Check className="h-3 w-3 mr-1" /> Saved
+                    <Check className="h-3 w-3 mr-1" /> Сохранено
                   </Badge>
                 ) : (
-                  <Button size="sm" variant="ghost" onClick={() => startEdit(profile)}>
+                  <Button size="sm" variant="ghost" onClick={() => startEdit(profile)} aria-label="Изменить">
                     <Pencil className="h-3 w-3" />
                   </Button>
                 )}
@@ -167,7 +167,7 @@ export function ProfilesClient({
 
               {/* Power weight */}
               <div className="flex items-center gap-2 pt-2 border-t">
-                <span className="text-xs font-medium">Power Weight</span>
+                <span className="text-xs font-medium">Вес силы</span>
                 {isEditing ? (
                   <Input
                     type="number"
@@ -189,7 +189,7 @@ export function ProfilesClient({
 
       {profiles.length === 0 && (
         <div className="col-span-full text-center py-12 text-muted-foreground">
-          No item balance profiles found. Run the balance seed script first.
+          Профилей пока нет.
         </div>
       )}
       </div>

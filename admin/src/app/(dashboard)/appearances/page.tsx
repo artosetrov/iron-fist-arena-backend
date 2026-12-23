@@ -7,9 +7,9 @@ export default async function AppearancesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Appearances</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Скины</h1>
         <p className="text-muted-foreground">
-          Manage hero skins and avatars for the Change Appearance feature. {skins.length} skins total.
+          Внешность героев для экрана «Внешность». Скинов: {skins.length}.
         </p>
       </div>
       <AppearancesClient skins={JSON.parse(JSON.stringify(skins))} />

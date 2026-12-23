@@ -39,9 +39,9 @@ export default async function SettingsPage() {
   if (admin.role !== 'admin') {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Доступ</h1>
         <div className="rounded-md bg-destructive/10 border border-destructive/30 px-4 py-3 text-sm text-destructive">
-          You do not have permission to access admin settings. Only admins can view this page.
+          Эту страницу видит только роль admin.
         </div>
       </div>
     )
@@ -56,9 +56,9 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Доступ</h1>
         <p className="text-muted-foreground">
-          Admin dashboard settings and system information.
+          Кто может заходить в панель.
         </p>
       </div>
       <SettingsClient

@@ -93,7 +93,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
   const [filterGender, setFilterGender] = useState<string>('all')
 
   const getErrorMessage = (error: unknown) =>
-    error instanceof Error ? error.message : 'Request failed'
+    error instanceof Error ? error.message : 'Запрос не прошёл'
 
   const parseWholeNumberInput = (value: string) => {
     const parsed = Number.parseInt(value, 10)
@@ -143,7 +143,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
     const file = fileList[0]
 
     if (!file.type.startsWith('image/')) {
-      setError('Only image files are allowed')
+      setError('Можно загружать только картинки')
       return
     }
 
@@ -156,7 +156,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
       formData.append('file', file)
       const result = await uploadAsset('assets', uploadPath, formData)
       setForm((prev) => ({ ...prev, imageUrl: result.publicUrl }))
-      toast.success('Image uploaded')
+      toast.success('Картинка загружена')
     } catch (err) {
       const message = getErrorMessage(err)
       setError(message)
@@ -171,11 +171,11 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
     setError('')
 
     if (!form.skinKey.trim()) {
-      setError('Skin Key is required')
+      setError('Нужен ключ скина')
       return
     }
     if (!form.name.trim()) {
-      setError('Name is required')
+      setError('Нужно имя')
       return
     }
 
@@ -201,7 +201,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
         await createAppearance(payload)
       }
       setDialogOpen(false)
-      toast.success(editingSkin ? 'Skin updated' : 'Skin created')
+      toast.success(editingSkin ? 'Скин изменён' : 'Скин создан')
       router.refresh()
     } catch (err) {
       const message = getErrorMessage(err)
@@ -219,7 +219,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
       await deleteAppearance(deletingSkin.id)
       setDeleteDialogOpen(false)
       setDeletingSkin(null)
-      toast.success('Skin deleted')
+      toast.success('Скин удалён')
       router.refresh()
     } catch (err) {
       const message = getErrorMessage(err)
@@ -237,14 +237,14 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
   return (
     <>
       {/* Toolbar */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Select value={filterOrigin} onValueChange={setFilterOrigin}>
             <SelectTrigger className="w-36">
-              <SelectValue placeholder="Race" />
+              <SelectValue placeholder="Раса" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Races</SelectItem>
+              <SelectItem value="all">Все расы</SelectItem>
               {ORIGINS.map((o) => (
                 <SelectItem key={o} value={o}>{capitalize(o)}</SelectItem>
               ))}
@@ -255,9 +255,9 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="male">Male</SelectItem>
-              <SelectItem value="female">Female</SelectItem>
+              <SelectItem value="all">Все</SelectItem>
+              <SelectItem value="male">Мужчина</SelectItem>
+              <SelectItem value="female">Женщина</SelectItem>
             </SelectContent>
           </Select>
           <span className="text-sm text-muted-foreground">
@@ -266,7 +266,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
         </div>
         <Button onClick={openCreate}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Skin
+          Добавить скин
         </Button>
       </div>
 
@@ -274,7 +274,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
       {filteredSkins.length === 0 ? (
         <div className="rounded-lg border border-border p-8 text-center text-muted-foreground">
           <ImageIcon className="mx-auto h-12 w-12 mb-4 opacity-50" />
-          <p>No skins match filters.</p>
+          <p>Под фильтр ничего не подходит.</p>
         </div>
       ) : (
         <div className="space-y-8">
@@ -307,7 +307,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                       )}
                       {skin.isDefault && (
                         <Badge className="absolute top-0.5 right-0.5 bg-green-600/80 text-white text-[8px] px-1 py-0">
-                          DEF
+                          ОСН
                         </Badge>
                       )}
                     </div>
@@ -338,7 +338,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                         </div>
                       )}
                       <div className="flex justify-end gap-0.5">
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => openEdit(skin)}>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => openEdit(skin)} aria-label="Изменить">
                           <Pencil className="h-3 w-3" />
                         </Button>
                         <Button
@@ -348,8 +348,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                           onClick={() => {
                             setDeletingSkin(skin)
                             setDeleteDialogOpen(true)
-                          }}
-                        >
+                          }} aria-label="Удалить">
                           <Trash2 className="h-3 w-3 text-destructive" />
                         </Button>
                       </div>
@@ -366,9 +365,9 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingSkin ? 'Edit Skin' : 'Add Skin'}</DialogTitle>
+            <DialogTitle>{editingSkin ? 'Изменить скин' : 'Добавить скин'}</DialogTitle>
             <DialogDescription>
-              {editingSkin ? 'Update skin details.' : 'Create a new hero appearance skin.'}
+              {editingSkin ? 'Что игрок увидит в выборе внешности.' : 'Новая внешность героя.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -380,17 +379,17 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="skinKey">Skin Key</Label>
+                <Label htmlFor="skinKey">Ключ скина</Label>
                 <Input
                   id="skinKey"
                   value={form.skinKey}
                   onChange={(e) => setForm({ ...form, skinKey: e.target.value })}
-                  placeholder="e.g. human_m_knight"
+                  placeholder="например human_m_knight"
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="name">Display Name</Label>
+                <Label htmlFor="name">Имя в игре</Label>
                 <Input
                   id="name"
                   value={form.name}
@@ -403,7 +402,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
 
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Race</Label>
+                <Label>Раса</Label>
                 <Select value={form.origin} onValueChange={(v) => setForm({ ...form, origin: v })}>
                   <SelectTrigger>
                     <SelectValue />
@@ -416,7 +415,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Gender</Label>
+                <Label>Пол</Label>
                 <Select value={form.gender} onValueChange={(v) => setForm({ ...form, gender: v })}>
                   <SelectTrigger>
                     <SelectValue />
@@ -429,7 +428,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Rarity</Label>
+                <Label>Редкость</Label>
                 <Select value={form.rarity} onValueChange={(v) => setForm({ ...form, rarity: v })}>
                   <SelectTrigger>
                     <SelectValue />
@@ -445,7 +444,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
 
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="priceGold">Gold</Label>
+                <Label htmlFor="priceGold">Золото</Label>
                 <Input
                   id="priceGold"
                   type="number"
@@ -458,7 +457,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="priceGems">Gems</Label>
+                <Label htmlFor="priceGems">Гемы</Label>
                 <Input
                   id="priceGems"
                   type="number"
@@ -471,7 +470,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="sortOrder">Sort</Label>
+                <Label htmlFor="sortOrder">Порядок</Label>
                 <Input
                   id="sortOrder"
                   type="number"
@@ -494,16 +493,16 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                   }))
                 }
               />
-              <Label>Default skin (free for new characters of this origin and gender)</Label>
+              <Label>Основной скин: бесплатный для новых героев этой расы и пола</Label>
             </div>
 
             <p className="text-xs text-muted-foreground">
-              Only one default skin should exist per origin and gender pair. Saving a new default will replace the previous one.
+              Основной скин у пары «раса и пол» может быть только один. Новый заменит старый.
             </p>
 
             {/* Image Upload */}
             <div className="space-y-2">
-              <Label>Image</Label>
+              <Label>Картинка</Label>
               {form.imageUrl ? (
                 <div className="space-y-2">
                   <div className="rounded-lg border border-border overflow-hidden bg-muted">
@@ -511,7 +510,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                     <img
                       src={form.imageUrl}
                       key={form.imageUrl}
-                      alt="Preview"
+                      alt="Как выглядит"
                       className="w-full max-h-48 object-contain"
                     />
                   </div>
@@ -519,7 +518,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                     <Input
                       value={form.imageUrl}
                       onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                      placeholder="Image URL"
+                      placeholder="Адрес картинки"
                       className="font-mono text-xs"
                     />
                     <Button
@@ -529,7 +528,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploading}
                     >
-                      {uploading ? 'Uploading...' : 'Replace'}
+                      {uploading ? 'Загружаю…' : 'Заменить'}
                     </Button>
                   </div>
                 </div>
@@ -545,7 +544,7 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
                 >
                   <Upload className="mx-auto h-6 w-6 text-muted-foreground mb-1" />
                   <p className="text-sm text-muted-foreground">
-                    {uploading ? 'Uploading...' : 'Click or drag image to upload'}
+                    {uploading ? 'Загружаю…' : 'Нажми или перетащи картинку'}
                   </p>
                 </div>
               )}
@@ -560,10 +559,10 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
 
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancel
+                Отмена
               </Button>
               <Button type="submit" disabled={submitting || uploading}>
-                {submitting ? 'Saving...' : editingSkin ? 'Update Skin' : 'Create Skin'}
+                {submitting ? 'Saving...' : editingSkin ? 'Сохранить скин' : 'Создать скин'}
               </Button>
             </div>
           </form>
@@ -574,15 +573,15 @@ export function AppearancesClient({ skins }: { skins: Skin[] }) {
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Skin</DialogTitle>
+            <DialogTitle>Удалить скин</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete &quot;{deletingSkin?.name}&quot;? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-3 pt-2">
-            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>Отмена</Button>
             <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
-              {deleting ? 'Deleting...' : 'Delete'}
+              {deleting ? 'Удаляю…' : 'Удалить'}
             </Button>
           </div>
         </DialogContent>

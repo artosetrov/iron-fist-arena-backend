@@ -82,7 +82,7 @@ function buildZodSchema(columns: ColumnInfo[], isEdit: boolean) {
               return false
             }
           },
-          { message: 'Invalid JSON' }
+          { message: 'Это не JSON' }
         )
         break
       case 'enum':
@@ -272,7 +272,7 @@ export function DynamicForm({
                     disabled={isDisabled}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder={`Select ${col.column_name}`} />
+                      <SelectValue placeholder={`Выбери ${col.column_name}`} />
                     </SelectTrigger>
                     <SelectContent>
                       {col.enum_values!.map((val) => (
@@ -321,7 +321,7 @@ export function DynamicForm({
 
       <div className="flex justify-end pt-4">
         <Button type="submit" disabled={isLoading}>
-          {isLoading ? 'Saving...' : isEdit ? 'Update Record' : 'Create Record'}
+          {isLoading ? 'Saving...' : isEdit ? 'Сохранить запись' : 'Создать запись'}
         </Button>
       </div>
     </form>

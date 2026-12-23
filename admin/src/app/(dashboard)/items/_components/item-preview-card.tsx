@@ -50,7 +50,7 @@ export function ItemPreviewCard({
           <button
             onClick={onClose}
             className="absolute top-3 right-3 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors z-10"
-            aria-label="Close"
+            aria-label="Закрыть"
           >
             <X className="h-4 w-4" />
           </button>
@@ -70,10 +70,10 @@ export function ItemPreviewCard({
                   <div
                     className="absolute bottom-0 left-0 right-0 bg-amber-500/90 text-[8px] font-bold text-center uppercase tracking-wider text-black px-1 py-0.5"
                     title={fallbackImageKey
-                      ? `Borrowed from ${fallbackImageKey} — upload real art`
-                      : 'Borrowed from a sibling item — upload real art'}
+                      ? `Взята у ${fallbackImageKey}, своей нет`
+                      : 'Взята у похожей вещи, своей нет'}
                   >
-                    Borrowed
+                    Чужая картинка
                   </div>
                 )}
               </>
@@ -103,7 +103,7 @@ export function ItemPreviewCard({
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Level {form.itemLevel}
+              Уровень {form.itemLevel}
               {form.classRestriction && form.classRestriction !== 'none' && (
                 <span className="text-amber-400"> &middot; {form.classRestriction} only</span>
               )}
@@ -118,7 +118,7 @@ export function ItemPreviewCard({
           <CardContent className="py-3 px-4">
             <div className="flex items-center gap-1.5 mb-2">
               <Shield className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Stats</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Характеристики</span>
             </div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1">
               {nonZeroStats.map(s => (
@@ -158,24 +158,24 @@ export function ItemPreviewCard({
           <CardContent className="py-3 px-4">
             <div className="flex items-center gap-1.5 mb-2">
               <Coins className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Economy</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Экономика</span>
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {form.buyPrice > 0 && (
                 <div>
-                  <span className="text-muted-foreground">Buy: </span>
-                  <span className="text-yellow-400 font-medium">{form.buyPrice.toLocaleString()}g</span>
+                  <span className="text-muted-foreground">Купить: </span>
+                  <span className="text-yellow-400 font-medium">{form.buyPrice.toLocaleString('ru-RU')}g</span>
                 </div>
               )}
               {form.sellPrice > 0 && (
                 <div>
-                  <span className="text-muted-foreground">Sell: </span>
-                  <span className="text-yellow-400 font-medium">{form.sellPrice.toLocaleString()}g</span>
+                  <span className="text-muted-foreground">Продать: </span>
+                  <span className="text-yellow-400 font-medium">{form.sellPrice.toLocaleString('ru-RU')}g</span>
                 </div>
               )}
               {form.dropChance > 0 && (
                 <div>
-                  <span className="text-muted-foreground">Drop: </span>
+                  <span className="text-muted-foreground">Выпадает: </span>
                   <span className="font-medium">{(form.dropChance * 100).toFixed(1)}%</span>
                 </div>
               )}
@@ -190,10 +190,10 @@ export function ItemPreviewCard({
           <CardContent className="py-3 px-4">
             <div className="flex items-center gap-1.5 mb-1">
               <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Upgrade</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Заточка</span>
             </div>
             <p className="text-sm">
-              Max <span className="text-blue-400 font-medium">+{form.maxUpgradeLevel}</span>
+              До <span className="text-blue-400 font-medium">+{form.maxUpgradeLevel}</span>
               <span className="text-muted-foreground"> ({form.scalingType})</span>
             </p>
           </CardContent>
@@ -210,7 +210,7 @@ export function ItemPreviewCard({
             {form.setName && (
               <div className="flex items-center gap-1.5">
                 <Gem className="h-3.5 w-3.5 text-green-400" />
-                <span className="text-sm text-green-400">Set: {form.setName}</span>
+                <span className="text-sm text-green-400">Комплект: {form.setName}</span>
               </div>
             )}
             {form.catalogId && (

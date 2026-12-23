@@ -52,6 +52,8 @@ jobs:
       - run: npx prisma generate
       - run: npx vitest run
       - run: npm run docs:balance:check
+      # The admin panel shows these as the game's current numbers.
+      - run: npm run admin:defaults:check
       - run: npx next build
 
   admin-build:

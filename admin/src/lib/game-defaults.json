@@ -1,0 +1,1125 @@
+{
+  "_note": "Generated from backend code by backend/scripts/export-admin-defaults.ts. Do not edit by hand.",
+  "config": {
+    "battle_pass.bp_xp_per_achievement": 100,
+    "battle_pass.bp_xp_per_dungeon_floor": 30,
+    "battle_pass.bp_xp_per_pvp": 20,
+    "battle_pass.bp_xp_per_quest": 50,
+    "combat.cha_miss_cap": 20,
+    "combat.cha_miss_per_point": 0.2,
+    "combat.crit_multiplier": 1.5,
+    "combat.crit_per_agi": 0.2,
+    "combat.crit_per_luk": 0.6,
+    "combat.damage_variance": 0.1,
+    "combat.dodge_per_agi": 0.2,
+    "combat.dodge_per_luk": 0.1,
+    "combat.max_crit_chance": 50,
+    "combat.max_dodge_chance": 30,
+    "combat.max_resist_reduction": 0.6,
+    "combat.max_turns": 15,
+    "combat.min_damage": 1,
+    "combat.poison_armor_penetration": 0.3,
+    "combat.rogue_dodge_bonus": 2,
+    "combat.rogue_execute_damage_bonus": 0.15,
+    "combat.rogue_execute_hp_threshold": 0.35,
+    "combat.tank_damage_reduction": 0.85,
+    "combat.zone.chest_blocked_mult": 0.6,
+    "combat.zone.head_blocked_mult": 0.35,
+    "combat.zone.head_counter_mult": 0.15,
+    "combat.zone.head_crit_mult": 1.8,
+    "combat.zone.legs_blocked_mult": 0.5,
+    "combat.zone.legs_open_mult": 0.85,
+    "consumable.hp_restore_percent.health_potion_large": 100,
+    "consumable.hp_restore_percent.health_potion_medium": 50,
+    "consumable.hp_restore_percent.health_potion_small": 25,
+    "consumable.hp_restore_percent.stamina_potion_large": 0,
+    "consumable.hp_restore_percent.stamina_potion_medium": 0,
+    "consumable.hp_restore_percent.stamina_potion_small": 0,
+    "consumable.price.health_potion_large": 700,
+    "consumable.price.health_potion_medium": 350,
+    "consumable.price.health_potion_small": 150,
+    "consumable.price.stamina_potion_large": 2000,
+    "consumable.price.stamina_potion_medium": 250,
+    "consumable.price.stamina_potion_small": 100,
+    "consumable.stamina_restore.health_potion_large": 0,
+    "consumable.stamina_restore.health_potion_medium": 0,
+    "consumable.stamina_restore.health_potion_small": 0,
+    "consumable.stamina_restore.stamina_potion_large": 999,
+    "consumable.stamina_restore.stamina_potion_medium": 60,
+    "consumable.stamina_restore.stamina_potion_small": 30,
+    "daily_login_rewards": [
+      {
+        "type": "gold",
+        "amount": 150,
+        "displayName": "150 Gold",
+        "displayIcon": "icon-gold"
+      },
+      {
+        "type": "consumable",
+        "amount": 1,
+        "displayName": "1 Stamina Potion",
+        "displayIcon": "icon-stamina-small",
+        "itemId": "stamina_potion_small"
+      },
+      {
+        "type": "gold",
+        "amount": 300,
+        "displayName": "300 Gold",
+        "displayIcon": "icon-gold"
+      },
+      {
+        "type": "consumable",
+        "amount": 2,
+        "displayName": "2 Stamina Potions",
+        "displayIcon": "icon-stamina-small",
+        "itemId": "stamina_potion_small"
+      },
+      {
+        "type": "gold",
+        "amount": 500,
+        "displayName": "500 Gold",
+        "displayIcon": "icon-gold"
+      },
+      {
+        "type": "consumable",
+        "amount": 1,
+        "displayName": "1 Large Stamina Potion",
+        "displayIcon": "icon-stamina-large",
+        "itemId": "stamina_potion_large"
+      },
+      {
+        "type": "gems",
+        "amount": 25,
+        "displayName": "25 Gems",
+        "displayIcon": "icon-gems"
+      }
+    ],
+    "dice.boss_phase2_hp": 0.5,
+    "dice.boss_second_die_mult": 0.6,
+    "dice.chest_mult": 1,
+    "dice.damage_scale": 1.4,
+    "dice.damage_variance": 0.1,
+    "dice.fatigue_per_round": 0.15,
+    "dice.fatigue_start_round": 10,
+    "dice.focus_max": 5,
+    "dice.focus_per_round": 1,
+    "dice.focus_start": 2,
+    "dice.head_mult": 1.6,
+    "dice.legs_mult": 0.9,
+    "dice.max_rounds": 15,
+    "dice.reroll_cost": 2,
+    "dice.set_face_cost": 4,
+    "dice.window_ms": 8000,
+    "drop_chances.boss": 0.75,
+    "drop_chances.dungeon_easy": 0.2,
+    "drop_chances.dungeon_hard": 0.4,
+    "drop_chances.dungeon_normal": 0.3,
+    "drop_chances.pvp": 0.15,
+    "drop_chances.training": 0.05,
+    "elo.calibration_games": 10,
+    "elo.k_calibration": 48,
+    "elo.k_default": 32,
+    "elo.min_rating": 0,
+    "extra_pvp.stamina_granted": 5,
+    "first_win_bonus.gold_mult": 2,
+    "first_win_bonus.xp_mult": 2,
+    "gem_costs.battle_pass_premium": 700,
+    "gem_costs.extra_pvp_combat": 50,
+    "gem_costs.gold_mine_boost": 15,
+    "gem_costs.gold_mine_buy_slot": 50,
+    "gem_costs.stamina_refill": 50,
+    "gold_rewards.defender_paid_per_day": 5,
+    "gold_rewards.defender_reward_share": 0.34,
+    "gold_rewards.pvp_loss_base": 50,
+    "gold_rewards.pvp_win_base": 150,
+    "gold_rewards.revenge_multiplier": 1.5,
+    "gold_rewards.training_loss": 10,
+    "gold_rewards.training_win": 30,
+    "hp_regen.regen_interval_minutes": 5,
+    "hp_regen.regen_rate": 1,
+    "inventory.base_slots": 28,
+    "inventory.expand_amount": 10,
+    "inventory.expand_cost_gold": 5000,
+    "inventory.max_expansions": 3,
+    "item_balance.armor_per_end": 2,
+    "item_balance.armor_per_str": 0.5,
+    "item_balance.class_damage_scaling": {
+      "warrior": {
+        "stat": "str",
+        "multiplier": 1.9,
+        "levelBonus": 2
+      },
+      "tank": {
+        "stat": "str",
+        "multiplier": 1.3,
+        "levelBonus": 2
+      },
+      "rogue": {
+        "stat": "agi",
+        "multiplier": 1.5,
+        "levelBonus": 2
+      },
+      "mage": {
+        "stat": "int",
+        "multiplier": 1.4,
+        "levelBonus": 2
+      }
+    },
+    "item_balance.drop_chance_cap": 0.95,
+    "item_balance.hp_base": 80,
+    "item_balance.hp_per_end": 3,
+    "item_balance.hp_per_vit": 5,
+    "item_balance.level_rarity_bonus_distribution": {
+      "rare": 0.4,
+      "epic": 0.35,
+      "legendary": 0.25
+    },
+    "item_balance.level_rarity_bonus_per_level": 0.2,
+    "item_balance.level_variance": 2,
+    "item_balance.luk_drop_bonus_per_point": 0.003,
+    "item_balance.mr_per_int": 0.5,
+    "item_balance.mr_per_wis": 2,
+    "item_balance.upgrade_cost_base": 150,
+    "item_balance.upgrade_cost_exponent": 1.4,
+    "item_balance.upgrade_cost_formula": "exponential",
+    "item_balance.upgrade_failure_downgrade_threshold": 8,
+    "item_balance.upgrade_protection_gem_cost": 40,
+    "item_balance.upgrade_stat_bonus_per_level": 1,
+    "matchmaking.gear_score_tolerance": 0.8,
+    "matchmaking.level_range": 10,
+    "passives.free_respec_per_week": 1,
+    "passives.free_respec_window_days": 7,
+    "passives.max_passive_points": 50,
+    "passives.points_per_level": 1,
+    "passives.respec_gem_cost": 50,
+    "prestige.max_level": 50,
+    "prestige.stat_bonus_per_prestige": 0.05,
+    "prestige.stat_points_per_level": 3,
+    "pvp_ranks.bronze": 0,
+    "pvp_ranks.diamond": 3000,
+    "pvp_ranks.gold": 1500,
+    "pvp_ranks.grandmaster": 4250,
+    "pvp_ranks.master": 3750,
+    "pvp_ranks.platinum": 2250,
+    "pvp_ranks.silver": 750,
+    "rarity_distribution.common": 50,
+    "rarity_distribution.epic": 4,
+    "rarity_distribution.legendary": 1,
+    "rarity_distribution.rare": 15,
+    "rarity_distribution.uncommon": 30,
+    "skills.learn_gold_cost": 200,
+    "skills.max_equipped_slots": 4,
+    "skills.upgrade_gold_base": 500,
+    "skills.upgrade_gold_per_rank": 500,
+    "stamina.boss": 40,
+    "stamina.dungeon_easy": 15,
+    "stamina.dungeon_hard": 25,
+    "stamina.dungeon_normal": 20,
+    "stamina.free_pvp_per_day": 3,
+    "stamina.max": 180,
+    "stamina.pvp_cost": 10,
+    "stamina.regen_interval_minutes": 8,
+    "stamina.regen_rate": 1,
+    "stamina.training": 5,
+    "stamina_refill_dr.cost_multipliers": [
+      1,
+      1.6,
+      2.8,
+      4.8
+    ],
+    "stamina_refill_dr.daily_cap": 4,
+    "training_xp_dr.floor_multiplier": 0.1,
+    "training_xp_dr.full_xp_clears": 6,
+    "training_xp_dr.half_xp_clears": 6,
+    "upgrade_chances": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      80,
+      60,
+      40,
+      30,
+      20
+    ],
+    "win_streak.3_bonus": 0.15,
+    "win_streak.5_bonus": 0.3,
+    "win_streak.8_bonus": 0.5,
+    "xp_rewards.pvp_loss_xp": 50,
+    "xp_rewards.pvp_win_xp": 150,
+    "xp_rewards.training_loss_xp": 20,
+    "xp_rewards.training_win_xp": 60
+  },
+  "facts": {
+    "xpPerLevel": [
+      480,
+      600,
+      720,
+      840,
+      960,
+      1080,
+      1200,
+      1320,
+      1440,
+      1560,
+      1680,
+      1800,
+      1920,
+      2040,
+      2160,
+      2280,
+      2400,
+      2520,
+      2640,
+      2760,
+      2880,
+      3000,
+      3120,
+      3240,
+      3360,
+      3480,
+      3600,
+      3720,
+      3840,
+      3960,
+      4080,
+      4200,
+      4320,
+      4440,
+      4560,
+      4680,
+      4800,
+      4920,
+      5040,
+      5160,
+      5280,
+      5400,
+      5520,
+      5640,
+      5760,
+      5880,
+      6000,
+      6120,
+      6240
+    ],
+    "levelRewardStep": 0.040000000000000036,
+    "bpXpPerLevel": [
+      150,
+      200,
+      250,
+      300,
+      350,
+      400,
+      450,
+      500,
+      550,
+      600,
+      650,
+      700,
+      750,
+      800,
+      850,
+      900,
+      950,
+      1000,
+      1050,
+      1100,
+      1150,
+      1200,
+      1250,
+      1300,
+      1350,
+      1400,
+      1450,
+      1500,
+      1550,
+      1600
+    ],
+    "statPurchase": {
+      "ESCALATION": [
+        15,
+        20,
+        30,
+        45,
+        65
+      ],
+      "DAILY_LIMIT": 5,
+      "GLOBAL_CAP": 50
+    },
+    "passives": {
+      "POINTS_PER_LEVEL": 1,
+      "MAX_PASSIVE_POINTS": 50,
+      "RESPEC_GEM_COST": 50,
+      "RESPEC_GOLD_COST": 5000,
+      "BASE_ACTIVE_SLOTS": 3,
+      "MAX_ACTIVE_SLOTS": 4,
+      "PREMIUM_ACTIVE_SLOT_GEM_COST": 100,
+      "FREE_RESPEC_PER_WEEK": 1,
+      "FREE_RESPEC_WINDOW_DAYS": 7
+    },
+    "repair": {
+      "goldPerPoint": 5,
+      "rarity": {
+        "common": 1,
+        "uncommon": 1.2,
+        "rare": 1.5,
+        "epic": 1.5,
+        "legendary": 2
+      }
+    },
+    "mine": {
+      "hours": 4,
+      "min": 40,
+      "max": 100,
+      "slots": 3,
+      "boost": 2
+    },
+    "gemCard": {
+      "INSTANT_GEMS": 150,
+      "DAILY_GEMS": 50,
+      "DAYS": 30
+    },
+    "iap": {
+      "gems_small": {
+        "gems": 100,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 0.99
+      },
+      "gems_medium": {
+        "gems": 550,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 4.99
+      },
+      "gems_large": {
+        "gems": 1200,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 9.99
+      },
+      "gems_huge": {
+        "gems": 2500,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 19.99
+      },
+      "gems_mega": {
+        "gems": 6500,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 49.99
+      },
+      "gold_500": {
+        "gems": 0,
+        "gold": 500,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 0.99,
+        "enabled": false
+      },
+      "gold_1200": {
+        "gems": 0,
+        "gold": 1200,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 1.99,
+        "enabled": false
+      },
+      "gold_3500": {
+        "gems": 0,
+        "gold": 3500,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 4.99,
+        "enabled": false
+      },
+      "gold_8000": {
+        "gems": 0,
+        "gold": 8000,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 9.99,
+        "enabled": false
+      },
+      "gold_20000": {
+        "gems": 0,
+        "gold": 20000,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 19.99,
+        "enabled": false
+      },
+      "adventurer_bundle_I": {
+        "gems": 600,
+        "gold": 3000,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 4.99,
+        "items": [
+          {
+            "type": "protection_scroll",
+            "quantity": 1
+          }
+        ]
+      },
+      "adventurer_bundle_II": {
+        "gems": 1400,
+        "gold": 10000,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 9.99,
+        "items": [
+          {
+            "type": "protection_scroll",
+            "quantity": 3
+          },
+          {
+            "type": "legendary_shard",
+            "quantity": 1
+          }
+        ]
+      },
+      "adventurer_bundle_III": {
+        "gems": 3200,
+        "gold": 20000,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 19.99,
+        "items": [
+          {
+            "type": "protection_scroll",
+            "quantity": 5
+          },
+          {
+            "type": "legendary_shard",
+            "quantity": 5
+          }
+        ]
+      },
+      "monthly_gem_card": {
+        "gems": 150,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": true,
+        "price": 4.99
+      },
+      "starter_bundle": {
+        "gems": 200,
+        "gold": 3000,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 2.99,
+        "oneTime": true
+      },
+      "premium_forever": {
+        "gems": 0,
+        "gold": 0,
+        "premium": true,
+        "monthlyGemCard": false,
+        "price": 9.99,
+        "enabled": false
+      },
+      "premium_pass_monthly": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 4.99,
+        "subscription": {
+          "durationDays": 30,
+          "monthlyGems": 300
+        }
+      }
+    },
+    "milestones": [
+      {
+        "level": 10,
+        "gold": 1000,
+        "gems": 20
+      },
+      {
+        "level": 12,
+        "gold": 400,
+        "gems": 10
+      },
+      {
+        "level": 15,
+        "gold": 1500,
+        "gems": 25
+      },
+      {
+        "level": 18,
+        "gold": 600,
+        "gems": 10
+      },
+      {
+        "level": 20,
+        "gold": 2500,
+        "gems": 40
+      },
+      {
+        "level": 22,
+        "gold": 800,
+        "gems": 15
+      },
+      {
+        "level": 25,
+        "gold": 3000,
+        "gems": 50
+      },
+      {
+        "level": 27,
+        "gold": 1000,
+        "gems": 15
+      },
+      {
+        "level": 30,
+        "gold": 4000,
+        "gems": 60
+      },
+      {
+        "level": 32,
+        "gold": 1200,
+        "gems": 20
+      },
+      {
+        "level": 35,
+        "gold": 5000,
+        "gems": 75
+      },
+      {
+        "level": 37,
+        "gold": 1500,
+        "gems": 20
+      },
+      {
+        "level": 40,
+        "gold": 7500,
+        "gems": 100
+      },
+      {
+        "level": 42,
+        "gold": 2000,
+        "gems": 25
+      },
+      {
+        "level": 45,
+        "gold": 2500,
+        "gems": 30
+      },
+      {
+        "level": 47,
+        "gold": 3000,
+        "gems": 40
+      },
+      {
+        "level": 50,
+        "gold": 10000,
+        "gems": 150
+      }
+    ],
+    "halls": [
+      {
+        "key": "cell",
+        "name": "Prisoner's Cell",
+        "source": {
+          "kind": "level",
+          "level": 1
+        }
+      },
+      {
+        "key": "barracks",
+        "name": "Barracks",
+        "source": {
+          "kind": "level",
+          "level": 10
+        }
+      },
+      {
+        "key": "war-chamber",
+        "name": "War Chamber",
+        "source": {
+          "kind": "level",
+          "level": 20
+        }
+      },
+      {
+        "key": "throne",
+        "name": "Throne Hall",
+        "source": {
+          "kind": "level",
+          "level": 30
+        }
+      },
+      {
+        "key": "hoard",
+        "name": "Dragon Hoard",
+        "source": {
+          "kind": "level",
+          "level": 40
+        }
+      },
+      {
+        "key": "chapel",
+        "name": "Moonlit Chapel",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 2500
+        }
+      },
+      {
+        "key": "warcamp",
+        "name": "Warlord's Tent",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 5000
+        }
+      },
+      {
+        "key": "crypt",
+        "name": "Frozen Crypt",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 8000
+        }
+      },
+      {
+        "key": "inferno",
+        "name": "Infernal Forge",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 300
+        }
+      },
+      {
+        "key": "sanctum",
+        "name": "Celestial Sanctum",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 500
+        }
+      }
+    ],
+    "frames": [
+      {
+        "key": "iron-warden",
+        "name": "Iron Warden",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 2500
+        }
+      },
+      {
+        "key": "bone-carver",
+        "name": "Bone Carver",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 8000
+        }
+      },
+      {
+        "key": "dragon-hoard",
+        "name": "Dragon Hoard",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 400
+        }
+      },
+      {
+        "key": "fungal-grotto",
+        "name": "Fungal Grotto",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "fungal_grotto",
+          "dungeonName": "Fungal Grotto"
+        }
+      },
+      {
+        "key": "frozen-abyss",
+        "name": "Frozen Abyss",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "frozen_abyss",
+          "dungeonName": "Frozen Abyss"
+        }
+      },
+      {
+        "key": "infernal-throne",
+        "name": "Infernal Throne",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "infernal_throne",
+          "dungeonName": "Infernal Throne"
+        }
+      },
+      {
+        "key": "arena-gold",
+        "name": "Gilded Laurel",
+        "source": {
+          "kind": "rank",
+          "tier": "gold",
+          "tierName": "Gold"
+        }
+      },
+      {
+        "key": "arena-diamond",
+        "name": "Diamond Edge",
+        "source": {
+          "kind": "rank",
+          "tier": "diamond",
+          "tierName": "Diamond"
+        }
+      },
+      {
+        "key": "arena-grandmaster",
+        "name": "Crowned Skull",
+        "source": {
+          "kind": "rank",
+          "tier": "grandmaster",
+          "tierName": "Grandmaster"
+        }
+      }
+    ],
+    "runes": [
+      {
+        "key": "warrior.wrath",
+        "class": "warrior",
+        "tier": "lesser",
+        "die": "atk",
+        "name": "Wrath",
+        "desc": "On hit: +1 Focus",
+        "asset": "rune-warrior-wrath"
+      },
+      {
+        "key": "warrior.blade",
+        "class": "warrior",
+        "tier": "lesser",
+        "die": "atk",
+        "name": "Blade",
+        "desc": "This face hits 15% harder",
+        "asset": "rune-warrior-blade"
+      },
+      {
+        "key": "warrior.mail",
+        "class": "warrior",
+        "tier": "lesser",
+        "die": "grd",
+        "name": "Mail",
+        "desc": "Hits taken −40%",
+        "asset": "rune-warrior-mail"
+      },
+      {
+        "key": "warrior.endurance",
+        "class": "warrior",
+        "tier": "lesser",
+        "die": "grd",
+        "name": "Endurance",
+        "desc": "On block: heal 20% HP",
+        "asset": "rune-warrior-endurance"
+      },
+      {
+        "key": "warrior.frenzy",
+        "class": "warrior",
+        "tier": "path",
+        "die": "atk",
+        "name": "Frenzy",
+        "desc": "On hit: a second strike at 40%",
+        "asset": "rune-warrior-frenzy"
+      },
+      {
+        "key": "warrior.bulwark",
+        "class": "warrior",
+        "tier": "path",
+        "die": "grd",
+        "name": "Bulwark",
+        "desc": "On block: heal 20% HP and +1 Focus",
+        "asset": "rune-warrior-bulwark"
+      },
+      {
+        "key": "warrior.headsman",
+        "class": "warrior",
+        "tier": "path",
+        "die": "atk",
+        "name": "Headsman",
+        "desc": "Enemy under 40% HP: crit ×2, can’t be blocked",
+        "asset": "rune-warrior-headsman"
+      },
+      {
+        "key": "warrior.beast",
+        "class": "warrior",
+        "tier": "great",
+        "die": "atk",
+        "name": "Beast",
+        "desc": "×1.8 to any zone; you take +15% this round",
+        "asset": "rune-warrior-beast"
+      },
+      {
+        "key": "warrior.oath",
+        "class": "warrior",
+        "tier": "great",
+        "die": "grd",
+        "name": "Oath",
+        "desc": "Other zones −30%; your strike +20%",
+        "asset": "rune-warrior-oath"
+      },
+      {
+        "key": "rogue.dagger",
+        "class": "rogue",
+        "tier": "lesser",
+        "die": "atk",
+        "name": "Dagger",
+        "desc": "If blocked: 60% still lands",
+        "asset": "rune-rogue-dagger"
+      },
+      {
+        "key": "rogue.bloodletting",
+        "class": "rogue",
+        "tier": "lesser",
+        "die": "atk",
+        "name": "Bloodletting",
+        "desc": "On hit: bleed 25% next round",
+        "asset": "rune-rogue-bloodletting"
+      },
+      {
+        "key": "rogue.evasion",
+        "class": "rogue",
+        "tier": "lesser",
+        "die": "grd",
+        "name": "Evasion",
+        "desc": "On block: +3 Focus",
+        "asset": "rune-rogue-evasion"
+      },
+      {
+        "key": "rogue.smoke",
+        "class": "rogue",
+        "tier": "lesser",
+        "die": "grd",
+        "name": "Smoke",
+        "desc": "20%: a strike at another zone misses",
+        "asset": "rune-rogue-smoke"
+      },
+      {
+        "key": "rogue.shadowstrike",
+        "class": "rogue",
+        "tier": "path",
+        "die": "atk",
+        "name": "Shadowstrike",
+        "desc": "Striking first: crits and can’t be blocked",
+        "asset": "rune-rogue-shadowstrike"
+      },
+      {
+        "key": "rogue.riposte",
+        "class": "rogue",
+        "tier": "path",
+        "die": "grd",
+        "name": "Riposte",
+        "desc": "On block: counter for 140% of your hit",
+        "asset": "rune-rogue-riposte"
+      },
+      {
+        "key": "rogue.venom",
+        "class": "rogue",
+        "tier": "path",
+        "die": "atk",
+        "name": "Venom",
+        "desc": "On hit: poison 20% for 2 rounds",
+        "asset": "rune-rogue-venom"
+      },
+      {
+        "key": "rogue.vanish",
+        "class": "rogue",
+        "tier": "great",
+        "die": "grd",
+        "name": "Vanish",
+        "desc": "35%: a strike at you misses, +1 Focus",
+        "asset": "rune-rogue-vanish"
+      },
+      {
+        "key": "rogue.reaper",
+        "class": "rogue",
+        "tier": "great",
+        "die": "atk",
+        "name": "Reaper",
+        "desc": "Crit ×1.5; unblockable on a poisoned foe",
+        "asset": "rune-rogue-reaper"
+      },
+      {
+        "key": "mage.spark",
+        "class": "mage",
+        "tier": "lesser",
+        "die": "atk",
+        "name": "Spark",
+        "desc": "+15% damage, ignores Wall",
+        "asset": "rune-mage-spark"
+      },
+      {
+        "key": "mage.mana",
+        "class": "mage",
+        "tier": "lesser",
+        "die": "atk",
+        "name": "Mana",
+        "desc": "On land: +1 Focus",
+        "asset": "rune-mage-mana"
+      },
+      {
+        "key": "mage.barrier",
+        "class": "mage",
+        "tier": "lesser",
+        "die": "grd",
+        "name": "Barrier",
+        "desc": "Hits taken −30%",
+        "asset": "rune-mage-barrier"
+      },
+      {
+        "key": "mage.mirror",
+        "class": "mage",
+        "tier": "lesser",
+        "die": "grd",
+        "name": "Mirror",
+        "desc": "On block: reflect 60% back",
+        "asset": "rune-mage-mirror"
+      },
+      {
+        "key": "mage.flame",
+        "class": "mage",
+        "tier": "path",
+        "die": "atk",
+        "name": "Flame",
+        "desc": "Ignores Wall; on hit: burn 20% for 2 rounds",
+        "asset": "rune-mage-flame"
+      },
+      {
+        "key": "mage.flow",
+        "class": "mage",
+        "tier": "path",
+        "die": "grd",
+        "name": "Flow",
+        "desc": "On land: +2 Focus",
+        "asset": "rune-mage-flow"
+      },
+      {
+        "key": "mage.frost",
+        "class": "mage",
+        "tier": "path",
+        "die": "grd",
+        "name": "Frost",
+        "desc": "Struck here: freeze — their attack die locks, −30%",
+        "asset": "rune-mage-frost"
+      },
+      {
+        "key": "mage.meteor",
+        "class": "mage",
+        "tier": "great",
+        "die": "atk",
+        "name": "Meteor",
+        "desc": "At least ×1.2 and can’t be blocked",
+        "asset": "rune-mage-meteor"
+      },
+      {
+        "key": "mage.time",
+        "class": "mage",
+        "tier": "great",
+        "die": "grd",
+        "name": "Time",
+        "desc": "On land: +1 Focus, and refunds an attack-die action",
+        "asset": "rune-mage-time"
+      },
+      {
+        "key": "tank.ram",
+        "class": "tank",
+        "tier": "lesser",
+        "die": "atk",
+        "name": "Ram",
+        "desc": "+15% damage; on legs the sweep lasts 2 rounds",
+        "asset": "rune-tank-ram"
+      },
+      {
+        "key": "tank.stone",
+        "class": "tank",
+        "tier": "lesser",
+        "die": "grd",
+        "name": "Stone",
+        "desc": "Hits taken −30%",
+        "asset": "rune-tank-stone"
+      },
+      {
+        "key": "tank.thorns",
+        "class": "tank",
+        "tier": "lesser",
+        "die": "grd",
+        "name": "Thorns",
+        "desc": "On take: 25% goes back to the attacker",
+        "asset": "rune-tank-thorns"
+      },
+      {
+        "key": "tank.fortify",
+        "class": "tank",
+        "tier": "lesser",
+        "die": "grd",
+        "name": "Fortify",
+        "desc": "On block: heal 20% HP",
+        "asset": "rune-tank-fortify"
+      },
+      {
+        "key": "tank.challenge",
+        "class": "tank",
+        "tier": "path",
+        "die": "atk",
+        "name": "Challenge",
+        "desc": "+20% damage; on hit: their next attack lands on your guard",
+        "asset": "rune-tank-challenge"
+      },
+      {
+        "key": "tank.wall",
+        "class": "tank",
+        "tier": "path",
+        "die": "grd",
+        "name": "Wall",
+        "desc": "Other zones −40%",
+        "asset": "rune-tank-wall"
+      },
+      {
+        "key": "tank.unbreakable",
+        "class": "tank",
+        "tier": "path",
+        "die": "grd",
+        "name": "Unbreakable",
+        "desc": "Hits −25%; under 50% HP a hit takes ≤ 10% HP",
+        "asset": "rune-tank-unbreakable"
+      },
+      {
+        "key": "tank.bastion",
+        "class": "tank",
+        "tier": "great",
+        "die": "grd",
+        "name": "Bastion",
+        "desc": "Other zones −30%; reflects 30% of every hit",
+        "asset": "rune-tank-bastion"
+      },
+      {
+        "key": "tank.earthshatter",
+        "class": "tank",
+        "tier": "great",
+        "die": "atk",
+        "name": "Earthshatter",
+        "desc": "On hit: 50% stun — they skip their next strike",
+        "asset": "rune-tank-earthshatter"
+      }
+    ]
+  }
+}

@@ -16,13 +16,12 @@ import {
 } from '@/components/ui/select'
 import {
   Search, Trophy, Target, TrendingUp, Plus, Pencil,
-  Trash2, Download, Loader2, ToggleLeft, ToggleRight,
+  Trash2, Loader2, ToggleLeft, ToggleRight,
 } from 'lucide-react'
 import {
   createAchievementDefinition,
   updateAchievementDefinition,
   deleteAchievementDefinition,
-  seedAchievementDefinitions,
 } from '@/actions/achievement-definitions'
 import {
   ACHIEVEMENT_CATEGORIES,
@@ -114,14 +113,12 @@ export function AchievementsClient({
   const [deletingDef, setDeletingDef] = useState<AchievementDef | null>(null)
   const [form, setForm] = useState<FormData>(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
-  const [seeding, setSeeding] = useState(false)
-  const [seedResult, setSeedResult] = useState<string | null>(null)
 
   // ---- helpers ----
 
   const refresh = () => router.refresh()
   const getErrorMessage = (error: unknown) =>
-    error instanceof Error ? error.message : 'Request failed'
+    error instanceof Error ? error.message : 'Запрос не прошёл'
 
   const parseWholeNumber = (value: string) => {
     const parsed = Number.parseInt(value, 10)
@@ -193,7 +190,7 @@ export function AchievementsClient({
         })
       }
       setDialogOpen(false)
-      toast.success(editingDef ? 'Achievement updated' : 'Achievement created')
+      toast.success(editingDef ? 'Достижение изменено' : 'Достижение создано')
       refresh()
     } catch (error) {
       toast.error(getErrorMessage(error))
@@ -209,7 +206,7 @@ export function AchievementsClient({
       await deleteAchievementDefinition(deletingDef.id)
       setDeleteDialogOpen(false)
       setDeletingDef(null)
-      toast.success('Achievement deleted')
+      toast.success('Достижение удалено')
       refresh()
     } catch (error) {
       toast.error(getErrorMessage(error))
@@ -221,27 +218,10 @@ export function AchievementsClient({
   const handleToggleActive = async (def: AchievementDef) => {
     try {
       await updateAchievementDefinition(def.id, { active: !def.active })
-      toast.success(def.active ? 'Achievement deactivated' : 'Achievement activated')
+      toast.success(def.active ? 'Достижение выключено' : 'Достижение включено')
       refresh()
     } catch (error) {
       toast.error(getErrorMessage(error))
-    }
-  }
-
-  const handleSeed = async () => {
-    setSeeding(true)
-    setSeedResult(null)
-    try {
-      const result = await seedAchievementDefinitions()
-      setSeedResult(`Created ${result.created}, skipped ${result.skipped} (total ${result.total})`)
-      toast.success('Achievement definitions seeded')
-      refresh()
-    } catch (error) {
-      const message = getErrorMessage(error)
-      setSeedResult(message)
-      toast.error(message)
-    } finally {
-      setSeeding(false)
     }
   }
 
@@ -282,39 +262,39 @@ export function AchievementsClient({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Definitions
+              Список
             </CardTitle>
             <Trophy className="h-4 w-4 text-amber-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{initialDefs.length}</div>
             <p className="text-xs text-muted-foreground">
-              {initialDefs.filter((d) => d.active).length} active / {initialDefs.filter((d) => !d.active).length} inactive
+              {initialDefs.filter((d) => d.active).length} включено, {initialDefs.filter((d) => !d.active).length} выключено
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Earned
+              Всего получено
             </CardTitle>
             <Target className="h-4 w-4 text-green-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{overall.completedAchievements.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">of {overall.totalAchievements.toLocaleString()} tracked</p>
+            <div className="text-2xl font-bold">{overall.completedAchievements.toLocaleString('ru-RU')}</div>
+            <p className="text-xs text-muted-foreground">из {overall.totalAchievements.toLocaleString('ru-RU')}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Completion Rate
+              Доля получивших
             </CardTitle>
             <TrendingUp className="h-4 w-4 text-purple-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{overall.overallCompletionRate}%</div>
-            <p className="text-xs text-muted-foreground">across all players</p>
+            <p className="text-xs text-muted-foreground">среди всех игроков</p>
           </CardContent>
         </Card>
       </div>
@@ -329,7 +309,7 @@ export function AchievementsClient({
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          Definitions ({initialDefs.length})
+          Список ({initialDefs.length})
         </button>
         <button
           onClick={() => setTab('stats')}
@@ -339,7 +319,7 @@ export function AchievementsClient({
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          Player Stats ({uniqueKeys})
+          Кто получил ({uniqueKeys})
         </button>
       </div>
 
@@ -348,7 +328,7 @@ export function AchievementsClient({
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search achievements..."
+            placeholder="Найти достижение…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -358,10 +338,10 @@ export function AchievementsClient({
         {tab === 'definitions' && (
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
             <SelectTrigger className="w-[160px]">
-              <SelectValue placeholder="Category" />
+              <SelectValue placeholder="Категория" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
+              <SelectItem value="all">Все категории</SelectItem>
               {CATEGORIES.map((c) => (
                 <SelectItem key={c} value={c}>
                   {c.charAt(0).toUpperCase() + c.slice(1)}
@@ -373,20 +353,12 @@ export function AchievementsClient({
 
         {tab === 'definitions' && (
           <div className="flex items-center gap-2 ml-auto">
-            <Button variant="outline" size="sm" onClick={handleSeed} disabled={seeding}>
-              {seeding ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Download className="h-4 w-4 mr-1" />}
-              Seed Defaults
-            </Button>
             <Button size="sm" onClick={openCreate}>
-              <Plus className="h-4 w-4 mr-1" /> Add Achievement
+              <Plus className="h-4 w-4 mr-1" /> Добавить достижение
             </Button>
           </div>
         )}
       </div>
-
-      {seedResult && (
-        <p className="text-sm text-muted-foreground">{seedResult}</p>
-      )}
 
       {/* DEFINITIONS TAB */}
       {tab === 'definitions' && (
@@ -395,13 +367,13 @@ export function AchievementsClient({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Key</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Title</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Category</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Target</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Reward</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Status</th>
-                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">Actions</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Ключ</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Название</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Категория</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Цель</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Награда</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Статус</th>
+                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">Действия</th>
                 </tr>
               </thead>
               <tbody>
@@ -409,8 +381,8 @@ export function AchievementsClient({
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
                       {initialDefs.length === 0
-                        ? 'No achievement definitions yet. Click "Seed Defaults" to populate from the catalog.'
-                        : 'No matching achievements found.'}
+                        ? 'В базе достижений нет, игра берёт список из кода.'
+                        : 'Ничего не нашлось.'}
                     </td>
                   </tr>
                 ) : (
@@ -423,7 +395,7 @@ export function AchievementsClient({
                           {def.category}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 font-mono">{def.target.toLocaleString()}</td>
+                      <td className="px-4 py-3 font-mono">{def.target.toLocaleString('ru-RU')}</td>
                       <td className="px-4 py-3">
                         <span className="font-medium">{def.rewardAmount}</span>{' '}
                         <span className="text-muted-foreground">{def.rewardType}</span>
@@ -437,21 +409,21 @@ export function AchievementsClient({
                         <button
                           onClick={() => handleToggleActive(def)}
                           className="flex items-center gap-1 text-xs"
-                          title={def.active ? 'Click to deactivate' : 'Click to activate'}
+                          title={def.active ? 'Нажми, чтобы выключить' : 'Нажми, чтобы включить'}
                         >
                           {def.active ? (
-                            <><ToggleRight className="h-4 w-4 text-green-400" /> <span className="text-green-400">Active</span></>
+                            <><ToggleRight className="h-4 w-4 text-green-400" /> <span className="text-green-400">Включено</span></>
                           ) : (
-                            <><ToggleLeft className="h-4 w-4 text-muted-foreground" /> <span className="text-muted-foreground">Inactive</span></>
+                            <><ToggleLeft className="h-4 w-4 text-muted-foreground" /> <span className="text-muted-foreground">Выключено</span></>
                           )}
                         </button>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => openEdit(def)}>
+                          <Button variant="ghost" size="sm" onClick={() => openEdit(def)} aria-label="Изменить">
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => openDelete(def)} className="text-red-400 hover:text-red-300">
+                          <Button variant="ghost" size="sm" onClick={() => openDelete(def)} className="text-red-400 hover:text-red-300" aria-label="Удалить">
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         </div>
@@ -463,7 +435,7 @@ export function AchievementsClient({
             </table>
           </div>
           <p className="text-sm text-muted-foreground">
-            Showing {filteredDefs.length} of {initialDefs.length} definitions
+            Показано {filteredDefs.length} из {initialDefs.length}
           </p>
         </>
       )}
@@ -475,26 +447,26 @@ export function AchievementsClient({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Achievement Key</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Total Tracked</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Completed</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Completion %</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Progress</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Ключ достижения</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Идут к цели</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Получили</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Получили, %</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Прогресс</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredStats.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
-                      No achievement stats found.
+                      Пока никто не продвинулся.
                     </td>
                   </tr>
                 ) : (
                   filteredStats.map((stat) => (
                     <tr key={stat.achievementKey} className="border-b border-border hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3 font-mono text-sm">{stat.achievementKey}</td>
-                      <td className="px-4 py-3">{stat.totalCount.toLocaleString()}</td>
-                      <td className="px-4 py-3">{stat.completedCount.toLocaleString()}</td>
+                      <td className="px-4 py-3">{stat.totalCount.toLocaleString('ru-RU')}</td>
+                      <td className="px-4 py-3">{stat.completedCount.toLocaleString('ru-RU')}</td>
                       <td className="px-4 py-3 font-medium">
                         <span className={
                           stat.completionRate >= 75 ? 'text-green-400' :
@@ -522,7 +494,7 @@ export function AchievementsClient({
             </table>
           </div>
           <p className="text-sm text-muted-foreground">
-            Showing {filteredStats.length} of {stats.length} achievement types
+            Показано {filteredStats.length} из {stats.length}
           </p>
         </>
       )}
@@ -531,30 +503,30 @@ export function AchievementsClient({
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingDef ? 'Edit Achievement' : 'New Achievement'}</DialogTitle>
+            <DialogTitle>{editingDef ? 'Изменить достижение' : 'Новое достижение'}</DialogTitle>
             <DialogDescription>
               {editingDef
-                ? `Editing ${editingDef.key}`
-                : 'Define a new achievement for players to earn.'}
+                ? `Правим ${editingDef.key}`
+                : 'Что нужно сделать и что за это дадут.'}
             </DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4 py-2">
             {!editingDef && (
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Key</label>
+                <label className="text-sm font-medium">Ключ</label>
                 <Input
-                  placeholder="e.g. pvp_wins_200"
+                  placeholder="например pvp_wins_200"
                   value={form.key}
                   onChange={(e) => updateField('key', e.target.value)}
                 />
-                <p className="text-xs text-muted-foreground">Unique snake_case identifier. Cannot be changed after creation.</p>
+                <p className="text-xs text-muted-foreground">Уникальное имя латиницей через подчёркивание. Потом не поменять.</p>
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Title</label>
+                <label className="text-sm font-medium">Название</label>
                 <Input
                   placeholder="Win 200 PvP Battles"
                   value={form.title}
@@ -562,10 +534,10 @@ export function AchievementsClient({
                 />
               </div>
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Category</label>
+                <label className="text-sm font-medium">Категория</label>
                 <Select value={form.category} onValueChange={(v) => updateField('category', v)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select..." />
+                    <SelectValue placeholder="Выбери…" />
                   </SelectTrigger>
                   <SelectContent>
                     {CATEGORIES.map((c) => (
@@ -579,7 +551,7 @@ export function AchievementsClient({
             </div>
 
             <div className="grid gap-1.5">
-              <label className="text-sm font-medium">Description</label>
+              <label className="text-sm font-medium">Описание</label>
               <Input
                 placeholder="Win 200 PvP battles"
                 value={form.description}
@@ -589,7 +561,7 @@ export function AchievementsClient({
 
             <div className="grid grid-cols-3 gap-4">
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Target</label>
+                <label className="text-sm font-medium">Цель</label>
                 <Input
                   type="number"
                   value={form.target}
@@ -598,7 +570,7 @@ export function AchievementsClient({
                 />
               </div>
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Reward Type</label>
+                <label className="text-sm font-medium">Что дают</label>
                 <Select value={form.rewardType} onValueChange={(v) => updateField('rewardType', v)}>
                   <SelectTrigger>
                     <SelectValue />
@@ -613,7 +585,7 @@ export function AchievementsClient({
                 </Select>
               </div>
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Amount</label>
+                <label className="text-sm font-medium">Сколько</label>
                 <Input
                   type="number"
                   value={form.rewardAmount}
@@ -625,7 +597,7 @@ export function AchievementsClient({
 
             {cosmeticRewardSelected && (
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Reward ID</label>
+                <label className="text-sm font-medium">Ключ награды</label>
                 <Input
                   placeholder={ACHIEVEMENT_COSMETIC_REWARD_TYPES.includes(form.rewardType as 'title' | 'frame')
                     ? `e.g. ${form.rewardType === 'title' ? 'chosen' : 'ornate_gold'}`
@@ -634,22 +606,22 @@ export function AchievementsClient({
                   onChange={(e) => updateField('rewardId', e.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Cosmetic achievement rewards use this catalog identifier for the unlocked title or frame.
+                  Для титула или рамки укажи ключ из каталога.
                 </p>
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Icon</label>
+                <label className="text-sm font-medium">Иконка</label>
                 <Input
-                  placeholder="icon name"
+                  placeholder="имя иконки"
                   value={form.icon}
                   onChange={(e) => updateField('icon', e.target.value)}
                 />
               </div>
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Sort Order</label>
+                <label className="text-sm font-medium">Порядок</label>
                 <Input
                   type="number"
                   value={form.sortOrder}
@@ -660,20 +632,20 @@ export function AchievementsClient({
             </div>
 
             <p className="text-xs text-muted-foreground">
-              Live achievement reward claims support gold, gems, XP, and cosmetic title/frame rewards.
+              Игра умеет выдавать золото, гемы, опыт, титулы и рамки.
             </p>
           </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>
-              Cancel
+              Отмена
             </Button>
             <Button
               onClick={handleSave}
               disabled={saving || !form.title || !form.category || !form.target || (cosmeticRewardSelected && !form.rewardId.trim())}
             >
               {saving && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-              {editingDef ? 'Save Changes' : 'Create'}
+              {editingDef ? 'Сохранить' : 'Создать'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -683,19 +655,18 @@ export function AchievementsClient({
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Delete Achievement</DialogTitle>
+            <DialogTitle>Удалить достижение</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete <strong>{deletingDef?.key}</strong>? This cannot be undone.
-              Existing player progress for this achievement will remain but no new progress will be tracked.
+              Точно удалить <strong>{deletingDef?.key}</strong>? Вернуть нельзя. Прогресс игроков останется, но новый считаться не будет.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={saving}>
-              Cancel
+              Отмена
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-              Delete
+              Удалить
             </Button>
           </DialogFooter>
         </DialogContent>

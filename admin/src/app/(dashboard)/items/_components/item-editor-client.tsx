@@ -128,11 +128,11 @@ export function ItemEditorClient({
 
     const file = fileList[0]
     if (!file.type.match(/^image\/(png|jpe?g|webp)$/)) {
-      setError('Only PNG, JPG, and WebP images are allowed.')
+      setError('Можно PNG, JPG и WebP.')
       return
     }
     if (file.size > 2 * 1024 * 1024) {
-      setError('Image must be under 2MB.')
+      setError('Картинка должна быть меньше 2 МБ.')
       return
     }
 
@@ -147,10 +147,10 @@ export function ItemEditorClient({
     try {
       const result = await uploadAsset('assets', uploadPath, formData)
       updateField('imageUrl', result.publicUrl)
-      setSuccess('Image uploaded successfully.')
+      setSuccess('Картинка загружена.')
       setTimeout(() => setSuccess(''), 3000)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed')
+      setError(err instanceof Error ? err.message : 'Не загрузилось')
     } finally {
       setIsUploading(false)
     }
@@ -167,11 +167,11 @@ export function ItemEditorClient({
     setSuccess('')
 
     if (!form.itemName.trim()) {
-      setError('Item Name is required.')
+      setError('Нужно название.')
       return
     }
     if (!form.catalogId.trim()) {
-      setError('Catalog ID is required.')
+      setError('Нужен ключ каталога.')
       return
     }
 
@@ -220,13 +220,13 @@ export function ItemEditorClient({
       })
       if (!res.ok) {
         const data = await res.json()
-        setError(data.error || 'Failed to save item')
+        setError(data.error || 'Не получилось сохранить')
         return
       }
       router.push('/items')
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save item')
+      setError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setIsSaving(false)
     }
@@ -250,25 +250,25 @@ export function ItemEditorClient({
         <Tabs defaultValue="basic" className="w-full">
           <TabsList className="w-full justify-start flex-wrap h-auto gap-1 bg-transparent p-0">
             <TabsTrigger value="basic" className="gap-1.5 data-[state=active]:bg-muted">
-              <Swords className="h-3.5 w-3.5" /> Basic
+              <Swords className="h-3.5 w-3.5" /> Главное
             </TabsTrigger>
             <TabsTrigger value="stats" className="gap-1.5 data-[state=active]:bg-muted">
-              <BarChart3 className="h-3.5 w-3.5" /> Stats
+              <BarChart3 className="h-3.5 w-3.5" /> Характеристики
             </TabsTrigger>
             <TabsTrigger value="upgrade" className="gap-1.5 data-[state=active]:bg-muted">
-              <TrendingUp className="h-3.5 w-3.5" /> Upgrade
+              <TrendingUp className="h-3.5 w-3.5" /> Заточка
             </TabsTrigger>
             <TabsTrigger value="effects" className="gap-1.5 data-[state=active]:bg-muted">
-              <Sparkles className="h-3.5 w-3.5" /> Effects
+              <Sparkles className="h-3.5 w-3.5" /> Эффекты
             </TabsTrigger>
             <TabsTrigger value="economy" className="gap-1.5 data-[state=active]:bg-muted">
-              <Coins className="h-3.5 w-3.5" /> Economy
+              <Coins className="h-3.5 w-3.5" /> Экономика
             </TabsTrigger>
             <TabsTrigger value="image" className="gap-1.5 data-[state=active]:bg-muted">
-              <ImageIcon className="h-3.5 w-3.5" /> Image
+              <ImageIcon className="h-3.5 w-3.5" /> Картинка
             </TabsTrigger>
             <TabsTrigger value="description" className="gap-1.5 data-[state=active]:bg-muted">
-              <FileText className="h-3.5 w-3.5" /> Description
+              <FileText className="h-3.5 w-3.5" /> Описание
             </TabsTrigger>
           </TabsList>
 
@@ -276,7 +276,7 @@ export function ItemEditorClient({
           <TabsContent value="basic" className="space-y-4 mt-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="itemName">Item Name *</Label>
+                <Label htmlFor="itemName">Название *</Label>
                 <Input
                   id="itemName"
                   value={form.itemName}
@@ -287,9 +287,9 @@ export function ItemEditorClient({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="catalogId">
-                  Catalog ID *
+                  Ключ в каталоге *
                   {!catalogIdManual && (
-                    <span className="ml-2 text-xs text-muted-foreground">(auto)</span>
+                    <span className="ml-2 text-xs text-muted-foreground">(сам)</span>
                   )}
                 </Label>
                 <Input
@@ -307,7 +307,7 @@ export function ItemEditorClient({
 
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Item Type</Label>
+                <Label>Тип вещи</Label>
                 <Select value={form.itemType} onValueChange={v => updateField('itemType', v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -320,7 +320,7 @@ export function ItemEditorClient({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Rarity</Label>
+                <Label>Редкость</Label>
                 <Select value={form.rarity} onValueChange={v => updateField('rarity', v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -333,7 +333,7 @@ export function ItemEditorClient({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="itemLevel">Item Level</Label>
+                <Label htmlFor="itemLevel">Уровень вещи</Label>
                 <Input
                   id="itemLevel"
                   type="number"
@@ -346,7 +346,7 @@ export function ItemEditorClient({
 
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="itemClass">Item Class</Label>
+                <Label htmlFor="itemClass">Подкласс</Label>
                 <Input
                   id="itemClass"
                   value={form.itemClass}
@@ -355,7 +355,7 @@ export function ItemEditorClient({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Class Restriction</Label>
+                <Label>Только для класса</Label>
                 <Select value={form.classRestriction} onValueChange={v => updateField('classRestriction', v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -367,22 +367,13 @@ export function ItemEditorClient({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="setName">Set Name</Label>
-                <Input
-                  id="setName"
-                  value={form.setName}
-                  onChange={e => updateField('setName', e.target.value)}
-                  placeholder="Dragon Set"
-                />
-              </div>
             </div>
           </TabsContent>
 
           {/* ─── STATS ─── */}
           <TabsContent value="stats" className="space-y-4 mt-4">
             <p className="text-sm text-muted-foreground">
-              Set base stat values. Only non-zero stats are saved.
+              Базовые характеристики. Нули не сохраняются.
             </p>
             <div className="grid grid-cols-3 gap-4">
               {STAT_KEYS.map(s => (
@@ -403,11 +394,11 @@ export function ItemEditorClient({
           {/* ─── UPGRADE ─── */}
           <TabsContent value="upgrade" className="space-y-4 mt-4">
             <p className="text-sm text-muted-foreground">
-              Configure how this item scales with upgrades (+1 through +max).
+              Как вещь растёт от заточки.
             </p>
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="maxUpgrade">Max Upgrade Level</Label>
+                <Label htmlFor="maxUpgrade">Предел заточки</Label>
                 <Input
                   id="maxUpgrade"
                   type="number"
@@ -418,7 +409,7 @@ export function ItemEditorClient({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Scaling Type</Label>
+                <Label>Как растёт</Label>
                 <Select value={form.scalingType} onValueChange={v => updateField('scalingType', v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -433,7 +424,7 @@ export function ItemEditorClient({
             </div>
 
             <Separator />
-            <p className="text-sm font-medium">Per Upgrade Level Increase</p>
+            <p className="text-sm font-medium">Прибавка за уровень</p>
             <div className="grid grid-cols-3 gap-4">
               {UPGRADE_STAT_KEYS.map(s => (
                 <div key={s.key} className="space-y-2">
@@ -454,24 +445,24 @@ export function ItemEditorClient({
           {/* ─── EFFECTS ─── */}
           <TabsContent value="effects" className="space-y-4 mt-4">
             <div className="space-y-2">
-              <Label htmlFor="specialEffect">Special Effect</Label>
+              <Label htmlFor="specialEffect">Особый эффект</Label>
               <Input
                 id="specialEffect"
                 value={form.specialEffect}
                 onChange={e => updateField('specialEffect', e.target.value)}
                 placeholder="+20% all damage, +10% crit"
               />
-              <p className="text-xs text-muted-foreground">Active ability or on-hit effect text</p>
+              <p className="text-xs text-muted-foreground">Что вещь делает в бою</p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="uniquePassive">Unique Passive</Label>
+              <Label htmlFor="uniquePassive">Уникальное свойство</Label>
               <Input
                 id="uniquePassive"
                 value={form.uniquePassive}
                 onChange={e => updateField('uniquePassive', e.target.value)}
                 placeholder="Critical hits restore 5% HP"
               />
-              <p className="text-xs text-muted-foreground">Always-active passive bonus text</p>
+              <p className="text-xs text-muted-foreground">Бонус, который работает всегда</p>
             </div>
           </TabsContent>
 
@@ -479,7 +470,7 @@ export function ItemEditorClient({
           <TabsContent value="economy" className="space-y-4 mt-4">
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="buyPrice">Buy Price (gold)</Label>
+                <Label htmlFor="buyPrice">Цена, золото</Label>
                 <Input
                   id="buyPrice"
                   type="number"
@@ -489,7 +480,7 @@ export function ItemEditorClient({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="sellPrice">Sell Price (gold)</Label>
+                <Label htmlFor="sellPrice">Цена продажи, золото</Label>
                 <Input
                   id="sellPrice"
                   type="number"
@@ -499,7 +490,7 @@ export function ItemEditorClient({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="dropChance">Drop Chance (0-1)</Label>
+                <Label htmlFor="dropChance">Шанс выпасть, от 0 до 1</Label>
                 <Input
                   id="dropChance"
                   type="number"
@@ -526,7 +517,7 @@ export function ItemEditorClient({
             >
               <Upload className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
               <p className="text-sm text-muted-foreground">
-                Drag & drop an image, or click to browse
+                Перетащи картинку или нажми, чтобы выбрать
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 PNG, JPG, WebP &middot; Max 2MB
@@ -543,7 +534,7 @@ export function ItemEditorClient({
 
             {/* Manual URL input */}
             <div className="space-y-2">
-              <Label htmlFor="imageUrl">Or paste Image URL manually</Label>
+              <Label htmlFor="imageUrl">Или вставь адрес картинки</Label>
               <Input
                 id="imageUrl"
                 value={form.imageUrl}
@@ -557,7 +548,7 @@ export function ItemEditorClient({
               <div className="flex items-start gap-3">
                 <div className="w-24 h-24 rounded-lg border border-border overflow-hidden bg-muted">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={form.imageUrl} key={form.imageUrl} alt="Item" className="w-full h-full object-cover" />
+                  <img src={form.imageUrl} key={form.imageUrl} alt="Вещь" className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs text-muted-foreground truncate">{form.imageUrl}</p>
@@ -568,7 +559,7 @@ export function ItemEditorClient({
                     className="mt-1 text-destructive"
                     onClick={() => updateField('imageUrl', '')}
                   >
-                    <X className="h-3.5 w-3.5 mr-1" /> Remove
+                    <X className="h-3.5 w-3.5 mr-1" /> Убрать
                   </Button>
                 </div>
               </div>
@@ -576,7 +567,7 @@ export function ItemEditorClient({
 
             <Separator />
             <div className="space-y-2">
-              <Label htmlFor="imageKey">Image Key (iOS Asset Catalog)</Label>
+              <Label htmlFor="imageKey">Картинка в приложении</Label>
               <Input
                 id="imageKey"
                 value={form.imageKey}
@@ -584,18 +575,18 @@ export function ItemEditorClient({
                 placeholder="wpn_iron_sword"
               />
               <p className="text-xs text-muted-foreground">
-                Used by the iOS app to load a local bundled image. Auto-generated from Catalog ID.
+                Имя картинки внутри iOS-приложения. Берётся из ключа каталога.
               </p>
             </div>
             <Separator />
             <p className="text-sm font-medium flex items-center gap-1.5">
-              <Wand2 className="h-4 w-4" /> AI Generation (metadata)
+              <Wand2 className="h-4 w-4" /> Для генерации картинки
             </p>
             <p className="text-xs text-muted-foreground">
-              These fields are saved client-side for future AI image generation integration.
+              Эти поля пока только подсказка себе, в игру они не идут.
             </p>
             <div className="space-y-2">
-              <Label htmlFor="imagePrompt">Image Prompt</Label>
+              <Label htmlFor="imagePrompt">Описание картинки</Label>
               <Textarea
                 id="imagePrompt"
                 value={form.imagePrompt}
@@ -606,9 +597,9 @@ export function ItemEditorClient({
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Image Style</Label>
+                <Label>Стиль картинки</Label>
                 <Select value={form.imageStyle} onValueChange={v => updateField('imageStyle', v)}>
-                  <SelectTrigger><SelectValue placeholder="Select style" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Выбери стиль" /></SelectTrigger>
                   <SelectContent>
                     {IMAGE_STYLES.map(s => (
                       <SelectItem key={s} value={s}>{s}</SelectItem>
@@ -617,9 +608,9 @@ export function ItemEditorClient({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Image Size</Label>
+                <Label>Размер</Label>
                 <Select value={form.imageSize} onValueChange={v => updateField('imageSize', v)}>
-                  <SelectTrigger><SelectValue placeholder="Select size" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Выбери размер" /></SelectTrigger>
                   <SelectContent>
                     {IMAGE_SIZES.map(s => (
                       <SelectItem key={s} value={s}>{s}x{s}</SelectItem>
@@ -633,7 +624,7 @@ export function ItemEditorClient({
           {/* ─── DESCRIPTION ─── */}
           <TabsContent value="description" className="space-y-4 mt-4">
             <div className="space-y-2">
-              <Label htmlFor="description">Item Description / Lore</Label>
+              <Label htmlFor="description">Описание и история</Label>
               <Textarea
                 id="description"
                 value={form.description}
@@ -649,11 +640,11 @@ export function ItemEditorClient({
         <Separator />
         <div className="flex items-center justify-between pt-2">
           <Button type="button" variant="outline" onClick={() => router.push('/items')}>
-            <ArrowLeft className="h-4 w-4 mr-2" /> Back to Items
+            <ArrowLeft className="h-4 w-4 mr-2" /> К списку вещей
           </Button>
           <Button onClick={handleSave} disabled={isUploading || isSaving}>
             <Save className="h-4 w-4 mr-2" />
-            {isSaving ? 'Saving...' : item ? 'Update Item' : 'Create Item'}
+            {isSaving ? 'Saving...' : item ? 'Сохранить вещь' : 'Создать вещь'}
           </Button>
         </div>
       </div>
@@ -661,7 +652,7 @@ export function ItemEditorClient({
       {/* Right: Sticky Preview */}
       <div className="w-[340px] shrink-0 hidden lg:block">
         <div className="sticky top-6">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Live Preview</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Так увидит игрок</p>
           <ItemPreviewCard
             form={form}
             fallbackImageUrl={fallbackImageUrl}

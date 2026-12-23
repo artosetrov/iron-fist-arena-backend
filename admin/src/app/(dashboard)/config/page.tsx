@@ -12,9 +12,9 @@ export default async function ConfigPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Live Config</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Все ключи</h1>
         <p className="text-muted-foreground">
-          Manage game configuration values in real-time. {configs.length} config keys.
+          Сырые настройки из базы. Для обычных правок удобнее страница «Числа игры»: там есть проверка, сравнение и возврат. Ключей: {configs.length}.
         </p>
       </div>
       <ConfigClient configs={JSON.parse(JSON.stringify(configs))} />

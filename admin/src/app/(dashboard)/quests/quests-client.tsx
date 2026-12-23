@@ -34,8 +34,6 @@ import {
   createQuestDefinition,
   updateQuestDefinition,
   deleteQuestDefinition,
-  seedQuestDefinitions,
-  getQuestDefinitions,
 } from '@/actions/quest-definitions'
 import { useToast } from '@/hooks/use-toast'
 import type { QuestDefinitionRecord } from '@/lib/quest-definitions'
@@ -96,7 +94,7 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
   }
 
   const getErrorMessage = (error: unknown) =>
-    error instanceof Error ? error.message : 'Request failed'
+    error instanceof Error ? error.message : 'Запрос не прошёл'
 
   const sortQuests = (items: QuestDefinitionRecord[]) =>
     [...items].sort((left, right) => left.questType.localeCompare(right.questType))
@@ -108,7 +106,7 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
 
   const handleSave = async () => {
     if (!formData.questType || !formData.title || !formData.description) {
-      toast({ title: 'Error', description: 'Quest Type, Title, and Description are required', variant: 'destructive' })
+      toast({ title: 'Ошибка', description: 'Нужны тип, название и описание', variant: 'destructive' })
       return
     }
 
@@ -128,7 +126,7 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
         setQuests((current) =>
           sortQuests(current.map((quest) => (quest.id === editingId ? updated : quest)))
         )
-        toast({ title: 'Success', description: 'Quest updated' })
+        toast({ title: 'Готово', description: 'Задание изменено' })
       } else {
         const created = await createQuestDefinition({
           questType: formData.questType,
@@ -142,11 +140,11 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
           rewardGems: formData.rewardGems,
         })
         setQuests((current) => sortQuests([...current, created]))
-        toast({ title: 'Success', description: 'Quest created' })
+        toast({ title: 'Готово', description: 'Задание создано' })
       }
       setIsOpen(false)
     } catch (error) {
-      toast({ title: 'Error', description: getErrorMessage(error), variant: 'destructive' })
+      toast({ title: 'Ошибка', description: getErrorMessage(error), variant: 'destructive' })
     } finally {
       setIsLoading(false)
     }
@@ -158,24 +156,10 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
     try {
       await deleteQuestDefinition(deleteId)
       setQuests((current) => current.filter((quest) => quest.id !== deleteId))
-      toast({ title: 'Success', description: 'Quest deleted' })
+      toast({ title: 'Готово', description: 'Задание удалено' })
       setDeleteId(null)
     } catch (error) {
-      toast({ title: 'Error', description: getErrorMessage(error), variant: 'destructive' })
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const handleSeed = async () => {
-    setIsLoading(true)
-    try {
-      await seedQuestDefinitions()
-      const newQuests = await getQuestDefinitions()
-      setQuests(sortQuests(newQuests))
-      toast({ title: 'Success', description: 'Quest definitions seeded' })
-    } catch (error) {
-      toast({ title: 'Error', description: getErrorMessage(error), variant: 'destructive' })
+      toast({ title: 'Ошибка', description: getErrorMessage(error), variant: 'destructive' })
     } finally {
       setIsLoading(false)
     }
@@ -191,11 +175,11 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
         sortQuests(current.map((item) => (item.id === quest.id ? updated : item)))
       )
       toast({
-        title: 'Success',
-        description: updated.active ? 'Quest activated' : 'Quest deactivated',
+        title: 'Готово',
+        description: updated.active ? 'Задание включено' : 'Задание выключено',
       })
     } catch (error) {
-      toast({ title: 'Error', description: getErrorMessage(error), variant: 'destructive' })
+      toast({ title: 'Ошибка', description: getErrorMessage(error), variant: 'destructive' })
     } finally {
       setIsLoading(false)
     }
@@ -206,40 +190,40 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
       <div className="flex gap-2">
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
-            <Button onClick={() => handleOpenDialog()}>Add Quest</Button>
+            <Button onClick={() => handleOpenDialog()}>Добавить задание</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{editingId ? 'Edit Quest' : 'Create Quest'}</DialogTitle>
+              <DialogTitle>{editingId ? 'Изменить задание' : 'Создать задание'}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label>Quest Type</Label>
+                <Label>Тип задания</Label>
                 <Input
                   disabled={!!editingId}
                   value={formData.questType}
                   onChange={(e) => setFormData({ ...formData, questType: e.target.value })}
-                  placeholder="e.g. pvp_wins"
+                  placeholder="например pvp_wins"
                 />
               </div>
               <div>
-                <Label>Title</Label>
+                <Label>Название</Label>
                 <Input
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="e.g. Warrior"
+                  placeholder="например Warrior"
                 />
               </div>
               <div>
-                <Label>Description</Label>
+                <Label>Описание</Label>
                 <Input
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="e.g. Win PvP battles"
+                  placeholder="например Win PvP battles"
                 />
               </div>
               <div>
-                <Label>Icon</Label>
+                <Label>Иконка</Label>
                 <Input
                   value={formData.icon}
                   onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
@@ -248,7 +232,7 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Min Target</Label>
+                  <Label>Цель от</Label>
                   <Input
                     type="number"
                     value={formData.minTarget}
@@ -262,7 +246,7 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
                   />
                 </div>
                 <div>
-                  <Label>Max Target</Label>
+                  <Label>Цель до</Label>
                   <Input
                     type="number"
                     value={formData.maxTarget}
@@ -278,7 +262,7 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <Label>Gold Reward</Label>
+                  <Label>Золото</Label>
                   <Input
                     type="number"
                     value={formData.rewardGold}
@@ -292,7 +276,7 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
                   />
                 </div>
                 <div>
-                  <Label>XP Reward</Label>
+                  <Label>Опыт</Label>
                   <Input
                     type="number"
                     value={formData.rewardXp}
@@ -306,7 +290,7 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
                   />
                 </div>
                 <div>
-                  <Label>Gems Reward</Label>
+                  <Label>Гемы</Label>
                   <Input
                     type="number"
                     value={formData.rewardGems}
@@ -322,33 +306,30 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
-              <Button onClick={handleSave} disabled={isLoading}>{isLoading ? 'Saving...' : 'Save'}</Button>
+              <Button variant="outline" onClick={() => setIsOpen(false)}>Отмена</Button>
+              <Button onClick={handleSave} disabled={isLoading}>{isLoading ? 'Сохраняю…' : 'Сохранить'}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
-        <Button variant="outline" onClick={handleSeed} disabled={isLoading}>
-          Seed Defaults
-        </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Quests ({quests.length})</CardTitle>
+          <CardTitle>Задания ({quests.length})</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Type</TableHead>
-                <TableHead>Title</TableHead>
-                <TableHead>Icon</TableHead>
-                <TableHead>Target Range</TableHead>
-                <TableHead>Gold</TableHead>
-                <TableHead>XP</TableHead>
-                <TableHead>Gems</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead>Тип</TableHead>
+                <TableHead>Название</TableHead>
+                <TableHead>Иконка</TableHead>
+                <TableHead>Цель</TableHead>
+                <TableHead>Золото</TableHead>
+                <TableHead>Опыт</TableHead>
+                <TableHead>Гемы</TableHead>
+                <TableHead>Статус</TableHead>
+                <TableHead>Действия</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -363,7 +344,7 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
                   <TableCell className="text-sm">{quest.rewardGems}</TableCell>
                   <TableCell>
                     <Badge variant={quest.active ? 'default' : 'secondary'}>
-                      {quest.active ? 'Active' : 'Inactive'}
+                      {quest.active ? 'Включено' : 'Выключено'}
                     </Badge>
                   </TableCell>
                   <TableCell className="space-x-2">
@@ -373,21 +354,21 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
                       onClick={() => handleToggleActive(quest)}
                       disabled={isLoading}
                     >
-                      {quest.active ? 'Deactivate' : 'Activate'}
+                      {quest.active ? 'Выключить' : 'Включить'}
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => handleOpenDialog(quest)}
                     >
-                      Edit
+                      Изменить
                     </Button>
                     <Button
                       variant="destructive"
                       size="sm"
                       onClick={() => setDeleteId(quest.id)}
                     >
-                      Delete
+                      Удалить
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -399,13 +380,13 @@ export function QuestsClient({ initialQuests }: QuestsClientProps) {
 
       <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
         <AlertDialogContent>
-          <AlertDialogTitle>Delete Quest</AlertDialogTitle>
+          <AlertDialogTitle>Удалить задание</AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure? This cannot be undone.
+            Точно? Вернуть нельзя.
           </AlertDialogDescription>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>Отмена</AlertDialogCancel>
           <AlertDialogAction onClick={handleDelete} disabled={isLoading}>
-            {isLoading ? 'Deleting...' : 'Delete'}
+            {isLoading ? 'Удаляю…' : 'Удалить'}
           </AlertDialogAction>
         </AlertDialogContent>
       </AlertDialog>

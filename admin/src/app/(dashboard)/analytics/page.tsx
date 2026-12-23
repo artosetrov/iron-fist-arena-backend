@@ -10,13 +10,13 @@ type DayRow = { day: Date; users: bigint }
 type RetentionRow = { cohort_users: bigint; d1: bigint; d7: bigint }
 
 const FUNNEL: { name: string; label: string }[] = [
-  { name: 'signup', label: 'Signed up' },
-  { name: 'tutorial_complete', label: 'Finished tutorial' },
-  { name: 'first_pvp', label: 'First PvP' },
-  { name: 'daily_login', label: 'Claimed a daily login' },
-  { name: 'level_up', label: 'Levelled up' },
-  { name: 'iap_started', label: 'Opened a purchase' },
-  { name: 'iap_purchase', label: 'Paid' },
+  { name: 'signup', label: 'Завели аккаунт' },
+  { name: 'tutorial_complete', label: 'Прошли обучение' },
+  { name: 'first_pvp', label: 'Первый бой на арене' },
+  { name: 'daily_login', label: 'Забрали награду за вход' },
+  { name: 'level_up', label: 'Подняли уровень' },
+  { name: 'iap_started', label: 'Открыли оплату' },
+  { name: 'iap_purchase', label: 'Заплатили' },
 ]
 
 async function loadData() {
@@ -46,7 +46,7 @@ async function loadData() {
       FROM analytics_events e JOIN cohort c ON c.user_id = e.user_id
       WHERE e.name IN ('signup','tutorial_complete','first_pvp','daily_login','level_up','iap_started','iap_purchase')
       GROUP BY e.name`,
-    // D1 / D7: users who signed up 8–30 days ago and had ANY event on day +1 / +7.
+    // D1 / Через неделю: users who signed up 8–30 days ago and had ANY event on day +1 / +7.
     prisma.$queryRaw<RetentionRow[]>`
       WITH cohort AS (
         SELECT user_id, MIN(date_trunc('day', created_at)) AS d0
@@ -93,34 +93,33 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
+        <h1 className="text-2xl font-bold tracking-tight">События аналитики</h1>
         <p className="text-muted-foreground">
-          Product events from <code>analytics_events</code> — server-side funnel events plus iOS client
-          events. {data.total.toLocaleString()} events stored.
-          {data.total === 0 && ' Nothing yet: the table fills once the backend with persistence is deployed.'}
+          Всё, что игра записывает в <code>analytics_events</code>: и сервер, и приложение. Всего событий: {data.total.toLocaleString('ru-RU')}.
+          {data.total === 0 && ' Пока пусто: таблица заполнится, когда сервер начнёт писать события.'}
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Retention</CardTitle>
-            <CardDescription>Signup cohort 8–30 days old ({data.retention.cohort} users)</CardDescription>
+            <CardTitle>Возвраты</CardTitle>
+            <CardDescription>Пришли 8–30 дней назад ({data.retention.cohort} чел.)</CardDescription>
           </CardHeader>
           <CardContent className="space-y-1 text-sm">
-            <div>D1: <strong>{pct(data.retention.d1, data.retention.cohort)}</strong></div>
-            <div>D7: <strong>{pct(data.retention.d7, data.retention.cohort)}</strong></div>
+            <div>Через день: <strong>{pct(data.retention.d1, data.retention.cohort)}</strong></div>
+            <div>Через неделю: <strong>{pct(data.retention.d7, data.retention.cohort)}</strong></div>
           </CardContent>
         </Card>
 
         <Card className="md:col-span-2">
           <CardHeader>
-            <CardTitle>Daily active users</CardTitle>
-            <CardDescription>Distinct users with any event, last 14 days</CardDescription>
+            <CardTitle>Играли по дням</CardTitle>
+            <CardDescription>Сколько людей сделали хоть что-то, 14 дней</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2 text-sm">
-              {data.dau.length === 0 && <span className="text-muted-foreground">No data</span>}
+              {data.dau.length === 0 && <span className="text-muted-foreground">Нет данных</span>}
               {data.dau.map((d) => (
                 <div key={d.day} className="rounded border px-2 py-1">
                   <div className="text-muted-foreground text-xs">{d.day}</div>
@@ -134,16 +133,16 @@ export default async function AnalyticsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Funnel — last 30 days signup cohort</CardTitle>
-          <CardDescription>Users from the cohort who ever reached each step</CardDescription>
+          <CardTitle>Путь новичков за 30 дней</CardTitle>
+          <CardDescription>Сколько людей дошли до каждого шага</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Step</TableHead>
-                <TableHead className="text-right">Users</TableHead>
-                <TableHead className="text-right">% of signups</TableHead>
+                <TableHead>Шаг</TableHead>
+                <TableHead className="text-right">Людей</TableHead>
+                <TableHead className="text-right">% от пришедших</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -161,21 +160,21 @@ export default async function AnalyticsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Event volume</CardTitle>
-          <CardDescription>All event names, 7 vs 30 days</CardDescription>
+          <CardTitle>Сколько событий</CardTitle>
+          <CardDescription>Все события за 7 и 30 дней</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Event</TableHead>
-                <TableHead className="text-right">7d</TableHead>
-                <TableHead className="text-right">30d</TableHead>
+                <TableHead>Событие</TableHead>
+                <TableHead className="text-right">7 дней</TableHead>
+                <TableHead className="text-right">30 дней</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {names.length === 0 && (
-                <TableRow><TableCell colSpan={3} className="text-muted-foreground">No events yet</TableCell></TableRow>
+                <TableRow><TableCell colSpan={3} className="text-muted-foreground">Событий пока нет</TableCell></TableRow>
               )}
               {names.map((n) => (
                 <TableRow key={n}>

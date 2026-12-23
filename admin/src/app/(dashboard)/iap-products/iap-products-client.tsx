@@ -34,15 +34,15 @@ export function IapProductsClient({ products }: { products: IapProductRow[] }) {
     <div className="space-y-4">
       <div className="grid gap-3 grid-cols-3">
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Total SKUs</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Всего товаров</CardTitle></CardHeader>
           <CardContent className="text-2xl font-bold">{products.length}</CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Enabled</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Включено</CardTitle></CardHeader>
           <CardContent className="text-2xl font-bold text-green-400">{enabledCount}</CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Disabled (grandfathered)</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Выключено, старые покупки живут</CardTitle></CardHeader>
           <CardContent className="text-2xl font-bold text-yellow-400">{disabledCount}</CardContent>
         </Card>
       </div>
@@ -50,7 +50,7 @@ export function IapProductsClient({ products }: { products: IapProductRow[] }) {
       <div className="flex items-center gap-3">
         <Input
           type="search"
-          placeholder="Filter by product id…"
+          placeholder="Найти товар…"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           className="max-w-xs"
@@ -61,7 +61,7 @@ export function IapProductsClient({ products }: { products: IapProductRow[] }) {
             checked={hideDisabled}
             onChange={(e) => setHideDisabled(e.target.checked)}
           />
-          Hide disabled
+          Скрыть выключенные
         </label>
       </div>
 
@@ -69,13 +69,13 @@ export function IapProductsClient({ products }: { products: IapProductRow[] }) {
         <table className="w-full text-sm">
           <thead className="bg-muted/50">
             <tr>
-              <th className="text-left p-3 font-medium">Product ID</th>
-              <th className="text-right p-3 font-medium">Price (USD)</th>
-              <th className="text-right p-3 font-medium">Gems</th>
-              <th className="text-right p-3 font-medium">Gold</th>
-              <th className="text-left p-3 font-medium">Flags</th>
-              <th className="text-left p-3 font-medium">Extras</th>
-              <th className="text-left p-3 font-medium">Status</th>
+              <th className="text-left p-3 font-medium">Товар</th>
+              <th className="text-right p-3 font-medium">Цена, $</th>
+              <th className="text-right p-3 font-medium">Гемы</th>
+              <th className="text-right p-3 font-medium">Золото</th>
+              <th className="text-left p-3 font-medium">Метки</th>
+              <th className="text-left p-3 font-medium">Ещё внутри</th>
+              <th className="text-left p-3 font-medium">Статус</th>
             </tr>
           </thead>
           <tbody>
@@ -86,9 +86,9 @@ export function IapProductsClient({ products }: { products: IapProductRow[] }) {
                 <td className="p-3 text-right">{p.gems || '—'}</td>
                 <td className="p-3 text-right">{p.gold || '—'}</td>
                 <td className="p-3 space-x-1">
-                  {p.premium && <Badge variant="secondary">premium</Badge>}
-                  {p.monthlyGemCard && <Badge variant="secondary">monthly-card</Badge>}
-                  {p.subscription && <Badge variant="secondary">subscription</Badge>}
+                  {p.premium && <Badge variant="secondary">премиум</Badge>}
+                  {p.monthlyGemCard && <Badge variant="secondary">карта гемов</Badge>}
+                  {p.subscription && <Badge variant="secondary">подписка</Badge>}
                 </td>
                 <td className="p-3 text-xs">
                   {p.items && p.items.length > 0
@@ -97,9 +97,9 @@ export function IapProductsClient({ products }: { products: IapProductRow[] }) {
                 </td>
                 <td className="p-3">
                   {p.enabled ? (
-                    <Badge className="bg-green-500/20 text-green-300">enabled</Badge>
+                    <Badge className="bg-green-500/20 text-green-300">включён</Badge>
                   ) : (
-                    <Badge className="bg-yellow-500/20 text-yellow-300">disabled</Badge>
+                    <Badge className="bg-yellow-500/20 text-yellow-300">выключен</Badge>
                   )}
                 </td>
               </tr>
@@ -108,17 +108,12 @@ export function IapProductsClient({ products }: { products: IapProductRow[] }) {
         </table>
         {filtered.length === 0 && (
           <div className="p-8 text-center text-muted-foreground text-sm">
-            No products match the current filter.
+            Под фильтр ничего не подходит.
           </div>
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        Read-only view. To change a product&apos;s <code>enabled</code> flag or
-        price, edit <code>backend/src/lib/game/balance.ts</code> <code>IAP_PRODUCTS</code>
-        and deploy. Apple StoreKit config must be kept in sync per{' '}
-        <code>backend/CLAUDE.md</code> IAP rules.
-      </p>
+      <p className="text-sm text-muted-foreground">Только просмотр: состав и цена меняются в коде сервера и в App Store Connect вместе.</p>
     </div>
   )
 }

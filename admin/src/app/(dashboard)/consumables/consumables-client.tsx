@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateConfigsBatch } from '@/actions/config'
+import { GAME_DEFAULTS } from '@/lib/balance-schema'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -30,26 +31,14 @@ type ConfigEntry = {
   description: string | null
 }
 
-// Canonical backend fallback values — used only when no GameConfig override exists yet.
+// What the game uses when game_config has no override. Generated from backend code.
+const POTIONS = ['stamina_potion_small', 'stamina_potion_medium', 'stamina_potion_large', 'health_potion_small', 'health_potion_medium', 'health_potion_large']
+const fromCode = (prefix: string, keys: string[]) =>
+  Object.fromEntries(keys.map((k) => [k, Number(GAME_DEFAULTS[`${prefix}.${k}`])])) as Record<string, number>
 const BACKEND_DEFAULTS = {
-  prices: {
-    stamina_potion_small: 100,
-    stamina_potion_medium: 250,
-    stamina_potion_large: 500,
-    health_potion_small: 150,
-    health_potion_medium: 350,
-    health_potion_large: 700,
-  } as Record<string, number>,
-  stamina_restore: {
-    stamina_potion_small: 30,
-    stamina_potion_medium: 60,
-    stamina_potion_large: 999,
-  } as Record<string, number>,
-  hp_restore_percent: {
-    health_potion_small: 25,
-    health_potion_medium: 50,
-    health_potion_large: 100,
-  } as Record<string, number>,
+  prices: fromCode('consumable.price', POTIONS),
+  stamina_restore: fromCode('consumable.stamina_restore', POTIONS.filter((k) => k.startsWith('stamina'))),
+  hp_restore_percent: fromCode('consumable.hp_restore_percent', POTIONS.filter((k) => k.startsWith('health'))),
 }
 
 const CONSUMABLE_LABELS: Record<string, string> = {
@@ -129,10 +118,10 @@ export function ConsumablesClient({
 
       await updateConfigsBatch(updates)
 
-      setMessage('All consumable configs saved and pushed live successfully.')
+      setMessage('Сохранено. Игра подхватит за пять минут.')
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save')
+      setError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setIsSaving(false)
     }
@@ -154,10 +143,7 @@ export function ConsumablesClient({
       <div className="rounded-md bg-amber-600/10 border border-amber-600/30 px-4 py-3 text-sm text-amber-400 flex items-start gap-2">
         <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
         <div>
-          <strong>Note:</strong> The backend shop and consumable runtime already read these{' '}
-          <code className="rounded bg-amber-600/10 px-1 py-0.5 text-[11px]">GameConfig</code>{' '}
-          keys live. The numbers below are fallback values only when an override has not been
-          saved yet.
+          <strong>Важно:</strong> Магазин и зелья уже читают эти ключи из{' '} базы. Если ключа там нет, ниже стоит число из кода.
         </div>
       </div>
 
@@ -166,10 +152,10 @@ export function ConsumablesClient({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FlaskConical className="h-5 w-5" />
-            Consumable Catalog Items
+            Зелья в каталоге
           </CardTitle>
           <CardDescription>
-            Items with type &quot;consumable&quot; from the Items catalog. Edit them in the Items section.
+            Сами зелья правятся в разделе «Вещи».
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -177,19 +163,19 @@ export function ConsumablesClient({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Name</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Catalog ID</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Rarity</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Effect</th>
-                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">Buy Price</th>
-                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">Sell Price</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Название</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Ключ в каталоге</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Редкость</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Эффект</th>
+                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">Цена покупки</th>
+                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">Цена продажи</th>
                 </tr>
               </thead>
               <tbody>
                 {items.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                      No consumable items found in catalog. Create them in the Items section.
+                      Зелий в каталоге нет. Создать можно в разделе «Вещи».
                     </td>
                   </tr>
                 ) : (
@@ -201,8 +187,8 @@ export function ConsumablesClient({
                         <Badge className={RARITY_COLORS[item.rarity] ?? ''}>{item.rarity}</Badge>
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">{item.specialEffect ?? '—'}</td>
-                      <td className="px-4 py-3 text-right">{item.buyPrice.toLocaleString()}g</td>
-                      <td className="px-4 py-3 text-right">{item.sellPrice.toLocaleString()}g</td>
+                      <td className="px-4 py-3 text-right">{item.buyPrice.toLocaleString('ru-RU')} зол.</td>
+                      <td className="px-4 py-3 text-right">{item.sellPrice.toLocaleString('ru-RU')} зол.</td>
                     </tr>
                   ))
                 )}
@@ -217,21 +203,21 @@ export function ConsumablesClient({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Zap className="h-5 w-5 text-yellow-400" />
-            Stamina Potions
+            Зелья стамины
           </CardTitle>
-          <CardDescription>Configure prices and stamina restore amounts. 999 = full restore.</CardDescription>
+          <CardDescription>Цена и сила. 999 наливает полную полоску.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="rounded-lg border border-border">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Potion</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Зелье</th>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                    <div className="flex items-center gap-1"><Coins className="h-3 w-3" /> Buy Price (gold)</div>
+                    <div className="flex items-center gap-1"><Coins className="h-3 w-3" /> Цена, золото</div>
                   </th>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                    <div className="flex items-center gap-1"><Zap className="h-3 w-3" /> Stamina Restore</div>
+                    <div className="flex items-center gap-1"><Zap className="h-3 w-3" /> Даёт стамины</div>
                   </th>
                 </tr>
               </thead>
@@ -270,21 +256,21 @@ export function ConsumablesClient({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Heart className="h-5 w-5 text-red-400" />
-            Health Potions
+            Зелья здоровья
           </CardTitle>
-          <CardDescription>Configure prices and HP restore percentage. 100 = full restore.</CardDescription>
+          <CardDescription>Цена и сила. 100 лечит полностью.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="rounded-lg border border-border">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Potion</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Зелье</th>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                    <div className="flex items-center gap-1"><Coins className="h-3 w-3" /> Buy Price (gold)</div>
+                    <div className="flex items-center gap-1"><Coins className="h-3 w-3" /> Цена, золото</div>
                   </th>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                    <div className="flex items-center gap-1"><Heart className="h-3 w-3" /> HP Restore (%)</div>
+                    <div className="flex items-center gap-1"><Heart className="h-3 w-3" /> Лечит, %</div>
                   </th>
                 </tr>
               </thead>
@@ -324,7 +310,7 @@ export function ConsumablesClient({
       <div className="flex justify-end">
         <Button onClick={handleSaveAll} disabled={isSaving} size="lg">
           <Save className="mr-2 h-4 w-4" />
-          {isSaving ? 'Saving...' : 'Save All Consumable Config'}
+          {isSaving ? 'Сохраняю…' : 'Сохранить зелья'}
         </Button>
       </div>
     </div>

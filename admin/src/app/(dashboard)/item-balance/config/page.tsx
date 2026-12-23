@@ -12,9 +12,9 @@ export default async function ConfigEditorPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Balance Config Editor</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Формулы вещей</h1>
         <p className="text-muted-foreground">
-          Edit all item balance parameters. Saves now go through the canonical backend admin surface.
+          Из чего складывается сила и цена вещи.
         </p>
       </div>
       <ConfigEditorClient

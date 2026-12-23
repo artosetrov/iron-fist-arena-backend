@@ -1,11 +1,14 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
 import { LogOut } from 'lucide-react'
-import { MobileSidebar } from './sidebar'
+import { SearchBox } from '@/components/hx/search'
+import { MobileSidebar, type Badges } from './sidebar'
 
-export function Header({ email, role }: { email?: string | null; role?: string }) {
+const ROLES: Record<string, string> = { admin: 'админ', developer: 'разработчик', moderator: 'модератор' }
+
+export function Header({ name, role, badges, closed }: { name: string; role: string; badges: Badges; closed: string[] }) {
   const router = useRouter()
 
   async function handleLogout() {
@@ -15,18 +18,20 @@ export function Header({ email, role }: { email?: string | null; role?: string }
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:px-6">
-      <div className="flex items-center gap-2">
-        <MobileSidebar />
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="text-right">
-          <p className="text-sm font-medium truncate max-w-[150px] sm:max-w-none">{email || 'Admin'}</p>
-          <p className="text-xs text-muted-foreground capitalize hidden sm:block">{role || 'admin'}</p>
-        </div>
-        <Button variant="ghost" size="icon" onClick={handleLogout}>
+    <header className="sticky top-0 z-30 flex items-center gap-2.5 bg-background px-4 py-3 md:px-7">
+      <MobileSidebar badges={badges} />
+      <SearchBox />
+      <div className="ml-auto flex items-center gap-2.5">
+        <Link href="/live#switches" className="hx-btn hidden sm:inline-flex">
+          {closed.length === 0 ? <span className="text-success">Всё открыто</span> : <span className="text-danger">Закрыто: {closed.join(', ').toLowerCase()}</span>}
+        </Link>
+        <span className="hidden max-w-[180px] text-right text-sm leading-tight xl:block">
+          <span className="block truncate">{name}</span>
+          <span className="text-muted-foreground">{ROLES[role] ?? role}</span>
+        </span>
+        <button type="button" onClick={handleLogout} aria-label="Выйти" title="Выйти" className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-edge hover:border-[#8a7350]">
           <LogOut className="h-4 w-4" />
-        </Button>
+        </button>
       </div>
     </header>
   )

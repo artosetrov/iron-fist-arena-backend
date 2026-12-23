@@ -15,9 +15,9 @@ export default async function ItemBalancePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Item Balance</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Сила вещей</h1>
         <p className="text-muted-foreground">
-          Overview of item balance, power scores, and simulation history.
+          Проверка каталога и симуляции боёв.
         </p>
       </div>
       <BalanceDashboardClient

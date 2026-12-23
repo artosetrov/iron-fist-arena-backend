@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import DungeonMapEditorClient from './dungeon-map-client'
 
 export const metadata: Metadata = {
-  title: 'Dungeon Map Editor | Hexbound Admin',
+  title: 'Карта подземелий',
 }
 
 export default function DungeonMapPage() {

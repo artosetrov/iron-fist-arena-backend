@@ -109,6 +109,16 @@ Mandatory drift check before deploy:
 python3 scripts/check_schema_drift.py
 ```
 
+## Admin Panel Numbers
+
+The admin shows the game's numbers from a generated file. After changing `balance.ts`, `live-config.ts`, runes, halls, frames, milestones or IAP:
+
+```bash
+cd backend && npm run admin:defaults   # CI runs admin:defaults:check
+```
+
+Rules: `docs/05_admin_panel/ADMIN_CAPABILITIES.md`.
+
 ## Git / Deploy
 
 Backend deploy path and admin deploy path are different:

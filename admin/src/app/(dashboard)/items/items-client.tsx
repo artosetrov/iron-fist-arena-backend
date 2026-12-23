@@ -106,14 +106,14 @@ export function ItemsClient({ items }: { items: Item[] }) {
       const res = await fetch(`/api/items?id=${deletingItem.id}`, { method: 'DELETE' })
       if (!res.ok) {
         const data = await res.json()
-        setError(data.error || 'Failed to delete item')
+        setError(data.error || 'Не получилось удалить')
         return
       }
       setDeleteDialogOpen(false)
       setDeletingItem(null)
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete')
+      setError(err instanceof Error ? err.message : 'Не получилось удалить')
     } finally {
       setIsDeleting(false)
     }
@@ -132,7 +132,7 @@ export function ItemsClient({ items }: { items: Item[] }) {
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search items..."
+            placeholder="Найти вещь…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -140,10 +140,10 @@ export function ItemsClient({ items }: { items: Item[] }) {
         </div>
         <Select value={filterType} onValueChange={setFilterType}>
           <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="Item Type" />
+            <SelectValue placeholder="Тип вещи" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
+            <SelectItem value="all">Все типы</SelectItem>
             {ITEM_TYPES.map((t) => (
               <SelectItem key={t} value={t}>
                 {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -153,10 +153,10 @@ export function ItemsClient({ items }: { items: Item[] }) {
         </Select>
         <Select value={filterRarity} onValueChange={setFilterRarity}>
           <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="Rarity" />
+            <SelectValue placeholder="Редкость" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Rarities</SelectItem>
+            <SelectItem value="all">Все редкости</SelectItem>
             {RARITIES.map((r) => (
               <SelectItem key={r} value={r}>
                 {r.charAt(0).toUpperCase() + r.slice(1)}
@@ -166,7 +166,7 @@ export function ItemsClient({ items }: { items: Item[] }) {
         </Select>
         <Button onClick={() => router.push('/items/new')}>
           <Plus className="mr-2 h-4 w-4" />
-          Create Item
+          Создать вещь
         </Button>
       </div>
 
@@ -176,20 +176,20 @@ export function ItemsClient({ items }: { items: Item[] }) {
           <thead>
             <tr className="border-b border-border bg-muted/50">
               <th className="px-4 py-3 text-left font-medium text-muted-foreground w-10"></th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Name</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Type</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Rarity</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Level</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Buy Price</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Sell Price</th>
-              <th className="px-4 py-3 text-right font-medium text-muted-foreground">Actions</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Название</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Тип</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Редкость</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Уровень</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Цена покупки</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Цена продажи</th>
+              <th className="px-4 py-3 text-right font-medium text-muted-foreground">Действия</th>
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
-                  No items found.
+                  Вещей не нашлось.
                 </td>
               </tr>
             ) : (
@@ -208,7 +208,7 @@ export function ItemsClient({ items }: { items: Item[] }) {
                             : 'border-green-600/40 bg-muted'
                           : 'border-dashed border-red-500/30 bg-red-500/5'
                       }`}
-                      title={item.imageBorrowed ? 'Borrowed art — upload real image' : undefined}
+                      title={item.imageBorrowed ? 'Картинка чужая, своей нет' : undefined}
                     >
                       {item.imageUrl ? (
                         <>
@@ -220,7 +220,7 @@ export function ItemsClient({ items }: { items: Item[] }) {
                           />
                           {item.imageBorrowed && (
                             <span className="absolute bottom-0 left-0 right-0 bg-amber-500/90 text-[7px] font-bold text-center uppercase tracking-wider text-black leading-none py-[1px]">
-                              Borrowed
+                              Чужая картинка
                             </span>
                           )}
                         </>
@@ -237,14 +237,14 @@ export function ItemsClient({ items }: { items: Item[] }) {
                     <Badge className={RARITY_COLORS[item.rarity] ?? ''}>{item.rarity}</Badge>
                   </td>
                   <td className="px-4 py-3">{item.itemLevel}</td>
-                  <td className="px-4 py-3">{item.buyPrice.toLocaleString()}</td>
-                  <td className="px-4 py-3">{item.sellPrice.toLocaleString()}</td>
+                  <td className="px-4 py-3">{item.buyPrice.toLocaleString('ru-RU')}</td>
+                  <td className="px-4 py-3">{item.sellPrice.toLocaleString('ru-RU')}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1">
                       <Button
                         variant="ghost"
                         size="icon"
-                        title="Preview"
+                        title="Как выглядит"
                         onClick={(e) => {
                           e.stopPropagation()
                           setPreviewItem(item)
@@ -258,8 +258,7 @@ export function ItemsClient({ items }: { items: Item[] }) {
                         onClick={(e) => {
                           e.stopPropagation()
                           router.push(`/items/${item.id}/edit`)
-                        }}
-                      >
+                        }} aria-label="Изменить">
                         <Pencil className="h-4 w-4" />
                       </Button>
                       <Button
@@ -268,8 +267,7 @@ export function ItemsClient({ items }: { items: Item[] }) {
                         onClick={(e) => {
                           e.stopPropagation()
                           openDelete(item)
-                        }}
-                      >
+                        }} aria-label="Удалить">
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
@@ -282,7 +280,7 @@ export function ItemsClient({ items }: { items: Item[] }) {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Showing {filtered.length} of {items.length} items
+        Показано {filtered.length} из {items.length}
         {items.filter((i) => i.imageBorrowed).length > 0 && (
           <span className="ml-2 text-amber-500">
             &middot; {items.filter((i) => i.imageBorrowed).length} using borrowed art
@@ -294,17 +292,17 @@ export function ItemsClient({ items }: { items: Item[] }) {
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Item</DialogTitle>
+            <DialogTitle>Удалить вещь</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete &quot;{deletingItem?.itemName}&quot;? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>
-              Cancel
+              Отмена
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? 'Удаляю…' : 'Удалить'}
             </Button>
           </div>
         </DialogContent>
