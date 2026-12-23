@@ -300,18 +300,9 @@ struct TalentsTabView: View {
                     .buttonStyle(.ghost)
                     .frame(width: 110)
                     .disabled(vm.isMutating)
-                Button {
-                    vm.commitPending()
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        if vm.isMutating {
-                            ProgressView().tint(DarkFantasyTheme.textOnGold)
-                        }
-                        Text("Apply · \(vm.pendingCost) SP")
-                    }
-                }
-                .buttonStyle(.primary)
-                .disabled(vm.isMutating)
+                Button("Apply · \(vm.pendingCost) SP") { vm.commitPending() }
+                    .buttonStyle(.primary)
+                    .buttonLoading(vm.isMutating)
             }
             .padding(.top, LayoutConstants.spaceXS)
         }

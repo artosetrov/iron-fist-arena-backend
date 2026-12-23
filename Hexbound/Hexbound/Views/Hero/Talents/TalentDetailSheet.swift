@@ -43,7 +43,8 @@ struct TalentDetailSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if vm.hasPendingChanges { stagedStrip }
+            // With nothing more to learn here, the footer itself is APPLY.
+            if vm.hasPendingChanges && primary.enabled { stagedStrip }
 
             // A short screen gives up the flavor line first, then scrolls.
             ViewThatFits(in: .vertical) {
@@ -390,7 +391,7 @@ struct TalentDetailSheet: View {
     // MARK: - Footer (always on screen)
 
     private enum Action {
-        case learn, socket, stagePath(maxSteps: Int?), none
+        case learn, socket, stagePath(maxSteps: Int?), apply, none
     }
 
     private var primary: (label: String, enabled: Bool, action: Action, note: String?) {
@@ -413,15 +414,25 @@ struct TalentDetailSheet: View {
             return ("Need \(path.total) SP", false, .none, nil)
         }
         let next = vm.nextRankCost(for: node) ?? 0
-        let label = (eff > 0 ? "Learn Rank \(eff + 1)" : "Learn") + " · \(next) SP"
-        let enabled = vm.canStageRankUp(node)
-        let left = vm.pointsAvailableAfterPending
-        let note = enabled ? nil : "You have \(left) SP. Next point at level \(vm.level + 1)."
-        return (label, enabled, .learn, note)
+        guard vm.canStageRankUp(node) else {
+            // The button says what is missing; one point comes with every level.
+            let short = max(1, next - vm.pointsAvailableAfterPending)
+            return ("Need \(short) More SP · Level \(vm.level + short)", false, .none, nil)
+        }
+        return ((eff > 0 ? "Learn Rank \(eff + 1)" : "Learn") + " · \(next) SP", true, .learn, nil)
+    }
+
+    /// One main action at a time: while changes wait and this node has nothing
+    /// left to press, the big plate applies them.
+    private var footerAction: (label: String, enabled: Bool, action: Action, note: String?) {
+        let p = primary
+        guard vm.hasPendingChanges, !p.enabled else { return p }
+        return ("Apply · \(vm.pendingCost) SP", true, .apply,
+                vm.pendingRanks.count > 1 ? vm.pendingSummary : nil)
     }
 
     private var footer: some View {
-        let p = primary
+        let p = footerAction
         let canUndo = eff > committed
         return VStack(spacing: LayoutConstants.spaceSM) {
             if let note = p.note {
@@ -441,6 +452,7 @@ struct TalentDetailSheet: View {
                 }
                 Button(p.label) { perform(p.action) }
                     .buttonStyle(.primary)
+                    .buttonLoading(vm.isMutating)
                     .disabled(!p.enabled || vm.isMutating)
             }
         }
@@ -454,6 +466,8 @@ struct TalentDetailSheet: View {
             vm.stageNextRank(node)
         case .socket:
             onOpenDice()
+        case .apply:
+            vm.commitPending()
         case .stagePath(let maxSteps):
             vm.stagePath(to: node, maxSteps: maxSteps)
         case .none:
