@@ -232,6 +232,7 @@
 		55384939A59DB1194B7B4831 /* HeroDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BBF308478B5B2817B50708 /* HeroDetailView.swift */; };
 		55384939A59DB1194B7B4832 /* HeroInventoryTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BBF308478B5B2817B50709 /* HeroInventoryTab.swift */; };
 		55384939A59DB1194B7B4833 /* HeroStatsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BBF308478B5B2817B5070A /* HeroStatsTab.swift */; };
+		FC9F5F341F964D6E96CA20FC /* GuestOathBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE943B84C1944853A6CFCC30 /* GuestOathBanner.swift */; };
 		554ADF9C431484FE80147946 /* SessionSummaryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19E58EABF5212122B0E5E5A /* SessionSummaryViewModel.swift */; };
 		555A0B0C05EBE703CD233DEB /* hit_magical.caf in Resources */ = {isa = PBXBuildFile; fileRef = 21EB5EE4AA980ADB311B3FFB /* hit_magical.caf */; };
 		558F8F3C3614A51F648F9622 /* CachedAssetImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EF70965657F120803C752C /* CachedAssetImage.swift */; };
@@ -468,6 +469,8 @@
 		1D36F3C5107782C4D27F7A4F /* wood_splinter_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = FDD35CAF4160481AA3D66DA4 /* wood_splinter_2.caf */; };
 		F45A97E04DC9A70AAD130AC9 /* teeth_clatter.caf in Resources */ = {isa = PBXBuildFile; fileRef = 960C0D0A9A14AAC7860B57AE /* teeth_clatter.caf */; };
 		2113339D70123272C0293F24 /* bone_crunch.caf in Resources */ = {isa = PBXBuildFile; fileRef = 38415FDEEFE0A146E5E3241E /* bone_crunch.caf */; };
+		3A9A5AB8A20EB65CCA20D05E /* finale_burst.caf in Resources */ = {isa = PBXBuildFile; fileRef = 5ACEF55A5049515C3900517E /* finale_burst.caf */; };
+		313445E9A18ADBE718D1411C /* finale_crack.caf in Resources */ = {isa = PBXBuildFile; fileRef = F727290CC14CAC23E136D1BE /* finale_crack.caf */; };
 		D011A4086D652CF31F8A09C9 /* debris_settle.caf in Resources */ = {isa = PBXBuildFile; fileRef = 595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */; };
 		D31547B88BE3B6FD186BE01B /* scorch_sizzle.caf in Resources */ = {isa = PBXBuildFile; fileRef = E88ED6CBA59F70EF599BCBEC /* scorch_sizzle.caf */; };
 		357CD4D45B735B167DAC9F95 /* bolt_zap.caf in Resources */ = {isa = PBXBuildFile; fileRef = 40AFDFF06DB089D62C0A7470 /* bolt_zap.caf */; };
@@ -768,6 +771,7 @@
 		20BBF308478B5B2817B50708 /* HeroDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroDetailView.swift; sourceTree = "<group>"; };
 		20BBF308478B5B2817B50709 /* HeroInventoryTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroInventoryTab.swift; sourceTree = "<group>"; };
 		20BBF308478B5B2817B5070A /* HeroStatsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroStatsTab.swift; sourceTree = "<group>"; };
+		EE943B84C1944853A6CFCC30 /* GuestOathBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestOathBanner.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5D /* ConsumableCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsumableCatalog.swift; sourceTree = "<group>"; };
 		218B22634BDF8DD52EFCB0D6 /* Item.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Item.swift; sourceTree = "<group>"; };
 		21EB5EE4AA980ADB311B3FFB /* hit_magical.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_magical.caf; sourceTree = "<group>"; };
@@ -1261,6 +1265,8 @@
 		FDD35CAF4160481AA3D66DA4 /* wood_splinter_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wood_splinter_2.caf; sourceTree = "<group>"; };
 		960C0D0A9A14AAC7860B57AE /* teeth_clatter.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = teeth_clatter.caf; sourceTree = "<group>"; };
 		38415FDEEFE0A146E5E3241E /* bone_crunch.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = bone_crunch.caf; sourceTree = "<group>"; };
+		5ACEF55A5049515C3900517E /* finale_burst.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = finale_burst.caf; sourceTree = "<group>"; };
+		F727290CC14CAC23E136D1BE /* finale_crack.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = finale_crack.caf; sourceTree = "<group>"; };
 		595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = debris_settle.caf; sourceTree = "<group>"; };
 		E88ED6CBA59F70EF599BCBEC /* scorch_sizzle.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = scorch_sizzle.caf; sourceTree = "<group>"; };
 		40AFDFF06DB089D62C0A7470 /* bolt_zap.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = bolt_zap.caf; sourceTree = "<group>"; };
@@ -1534,6 +1540,8 @@
 				FDD35CAF4160481AA3D66DA4 /* wood_splinter_2.caf */,
 				960C0D0A9A14AAC7860B57AE /* teeth_clatter.caf */,
 				38415FDEEFE0A146E5E3241E /* bone_crunch.caf */,
+				5ACEF55A5049515C3900517E /* finale_burst.caf */,
+				F727290CC14CAC23E136D1BE /* finale_crack.caf */,
 				595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */,
 				E88ED6CBA59F70EF599BCBEC /* scorch_sizzle.caf */,
 				40AFDFF06DB089D62C0A7470 /* bolt_zap.caf */,
@@ -2023,6 +2031,7 @@
 				20BBF308478B5B2817B50708 /* HeroDetailView.swift */,
 				20BBF308478B5B2817B50709 /* HeroInventoryTab.swift */,
 				20BBF308478B5B2817B5070A /* HeroStatsTab.swift */,
+				EE943B84C1944853A6CFCC30 /* GuestOathBanner.swift */,
 				5AB28E8F5F2F9E8128879CC0 /* Talents */,
 				AA90990EA26AD83C262927DD /* Dice */,
 			);
@@ -2608,6 +2617,8 @@
 				1D36F3C5107782C4D27F7A4F /* wood_splinter_2.caf in Resources */,
 				F45A97E04DC9A70AAD130AC9 /* teeth_clatter.caf in Resources */,
 				2113339D70123272C0293F24 /* bone_crunch.caf in Resources */,
+				3A9A5AB8A20EB65CCA20D05E /* finale_burst.caf in Resources */,
+				313445E9A18ADBE718D1411C /* finale_crack.caf in Resources */,
 				D011A4086D652CF31F8A09C9 /* debris_settle.caf in Resources */,
 				D31547B88BE3B6FD186BE01B /* scorch_sizzle.caf in Resources */,
 				357CD4D45B735B167DAC9F95 /* bolt_zap.caf in Resources */,
@@ -2964,6 +2975,7 @@
 				55384939A59DB1194B7B4831 /* HeroDetailView.swift in Sources */,
 				55384939A59DB1194B7B4832 /* HeroInventoryTab.swift in Sources */,
 				55384939A59DB1194B7B4833 /* HeroStatsTab.swift in Sources */,
+				FC9F5F341F964D6E96CA20FC /* GuestOathBanner.swift in Sources */,
 				867AD63D2EA83A7C48FDA067 /* CharacterDisplay.swift in Sources */,
 				FEF22085A9926BC6841BD45A /* CharacterPortraitInfo.swift in Sources */,
 				7C6DB2C84DB9BB54722F72DF /* IntegratedCharacterCard.swift in Sources */,

@@ -138,6 +138,10 @@ enum SFX: String, CaseIterable {
     case frostCrackle = "frost_crackle"    // Ice blow frosting the board
     case acidHiss = "acid_hiss"            // Poison blow eating into the board
 
+    // Duel finale — the loser's card (`DuelFinaleOverlay`, scripts/sfx/finale_shatter.py)
+    case finaleCrack = "finale_crack"      // Its seams open, up to the burst
+    case finaleBurst = "finale_burst"      // It bursts and the pieces come down
+
     var filename: String { rawValue + ".caf" }
 
     /// Number of available sound files for this SFX (1 = no variations).
@@ -183,6 +187,25 @@ enum SFX: String, CaseIterable {
         case .swingWhoosh:      return 2  // swing_whoosh + _2
         case .woodSplinter:     return 2  // wood_splinter + _2
         default:                return 1
+        }
+    }
+
+    // MARK: - Gain
+
+    /// Lift over the effects slider. The files are levelled against each
+    /// other, but the battle track is mastered about as loud as a blow, and
+    /// at equal sliders it buried them (Art, 2026-12-23). 1 = as is.
+    var gain: Float {
+        switch self {
+        case .hitPhysical, .hitMagical, .hitCritical, .hitPoison, .hitRogue, .hitTrue,
+             .combatBlock, .bodyThud, .woodSplinter, .boneCrunch:
+            return 2.5
+        case .swingWhoosh:
+            return 3
+        case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss:
+            return 1.8
+        default:
+            return 1
         }
     }
 
@@ -366,7 +389,8 @@ enum SFX: String, CaseIterable {
 
         // Duel table layers — the hit sound under them already carries the haptic
         case .swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
-             .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss:
+             .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
+             .finaleCrack, .finaleBurst:
             return nil
         }
     }
