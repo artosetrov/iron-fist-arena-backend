@@ -108,6 +108,7 @@ final class DiceTableScene {
     private var felt: ModelEntity?
     private var ground: ModelEntity?
     private var scenery: DiceTableScenery?
+    private var sceneryLoad: Cancellable?
     private var dice: [Slot: DieEntity] = [:]
     private var updateSub: Cancellable?
     private var clock: Double = 0
@@ -183,7 +184,6 @@ final class DiceTableScene {
         view.renderOptions.insert(.disableDepthOfField)
         view.renderOptions.insert(.disableCameraGrain)
         view.renderOptions.insert(.disablePersonOcclusion)
-        view.scene.addAnchor(root)
         build()
         updateSub = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
             let dt = event.deltaTime
@@ -319,15 +319,47 @@ final class DiceTableScene {
         felt.model?.materials = [material]
     }
 
-    /// The tabletop around the mat (unlit: its shadow and edge fades are painted in).
+    /// The tabletop around the mat (unlit: its shadow and edge fades are painted in),
+    /// then the table goes on stage.
+    ///
+    /// RealityKit's own loader reads the picture, off the main thread and behind
+    /// the engine's materials, which it is still going through on the first fight.
+    /// Meshes shown before it is done make the main thread wait for the rest
+    /// (~540 ms, 2026-12-23), so the picture arriving is the cue to show them.
     func setScenery(_ newScenery: DiceTableScenery) {
-        guard newScenery != scenery, let ground,
-              let image = UIImage(named: newScenery.asset)?.cgImage,
-              let texture = try? TextureResource.generate(from: image, options: .init(semantic: .color)) else { return }
+        guard newScenery != scenery else { stage(); return }
         scenery = newScenery
+        sceneryLoad = TextureResource.loadAsync(named: newScenery.asset, options: .init(semantic: .color))
+            .sink(receiveCompletion: { [weak self] result in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    if case .failure = result { self.paintGround(Self.sceneryTexture(newScenery)) }
+                    self.stage()
+                }
+            }, receiveValue: { [weak self] texture in
+                MainActor.assumeIsolated { self?.paintGround(texture) }
+            })
+    }
+
+    private static func sceneryTexture(_ scenery: DiceTableScenery) -> TextureResource? {
+        guard let image = UIImage(named: scenery.asset)?.cgImage else { return nil }
+        return try? TextureResource.generate(from: image, options: .init(semantic: .color))
+    }
+
+    private func paintGround(_ texture: TextureResource?) {
+        guard let texture else { return }
         var material = UnlitMaterial()
         material.color = .init(tint: .white, texture: .init(texture))
-        ground.model?.materials = [material]
+        ground?.model?.materials = [material]
+    }
+
+    /// The table is in the scene; the opening curtain waits for it.
+    private(set) var isStaged = false
+
+    private func stage() {
+        guard !isStaged, let view = arView else { return }
+        isStaged = true
+        view.scene.addAnchor(root)
     }
 
     /// Where the mat goes: the view minus the header above it and the buttons below.
@@ -1138,7 +1170,7 @@ final class DiceTableScene {
     /// the rendered camera, so this converges over a few frames; the view
     /// stays transparent until it has.
     private func fitCameraIfNeeded() {
-        guard let view = arView else { return }
+        guard isStaged, let view = arView else { return }
         let bounds = view.bounds.size
         guard bounds.width > 20, bounds.height > 20 else { return }
         if bounds != fittedBounds {
