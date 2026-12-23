@@ -68,8 +68,8 @@ export function BalanceDashboardClient({
         credentials: 'include',
       })
       if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: 'Validation failed' }))
-        setValidationError(data.error ?? 'Validation failed')
+        const data = await res.json().catch(() => ({ error: 'Проверка не удалась' }))
+        setValidationError(data.error ?? 'Проверка не удалась')
         return
       }
       const data = await res.json()
@@ -81,7 +81,7 @@ export function BalanceDashboardClient({
       })
       router.refresh()
     } catch (error) {
-      setValidationError(error instanceof Error ? error.message : 'Validation failed')
+      setValidationError(error instanceof Error ? error.message : 'Проверка не удалась')
     } finally {
       setValidating(false)
     }
@@ -93,50 +93,50 @@ export function BalanceDashboardClient({
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Items</CardTitle>
+            <CardTitle className="text-sm font-medium">Всего вещей</CardTitle>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{summary.totalItems}</div>
-            <p className="text-xs text-muted-foreground">Equipment items in catalog</p>
+            <p className="text-xs text-muted-foreground">в каталоге</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Config Values</CardTitle>
+            <CardTitle className="text-sm font-medium">Настроек</CardTitle>
             <Settings className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{summary.totalConfigs}</div>
-            <p className="text-xs text-muted-foreground">Balance parameters</p>
+            <p className="text-xs text-muted-foreground">чисел в формулах</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Item Profiles</CardTitle>
+            <CardTitle className="text-sm font-medium">Профили вещей</CardTitle>
             <Layers className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{summary.totalProfiles}</div>
-            <p className="text-xs text-muted-foreground">Item type profiles</p>
+            <p className="text-xs text-muted-foreground">по типам вещей</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Last Simulation</CardTitle>
+            <CardTitle className="text-sm font-medium">Последняя симуляция</CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
               {summary.lastSimDate
-                ? new Date(summary.lastSimDate).toLocaleDateString()
-                : 'Never'}
+                ? new Date(summary.lastSimDate).toLocaleDateString('ru-RU')
+                : 'никогда'}
             </div>
             <p className="text-xs text-muted-foreground">
-              {summary.lastSimType ? RUN_TYPE_LABELS[summary.lastSimType] ?? summary.lastSimType : 'No simulations run'}
+              {summary.lastSimType ? RUN_TYPE_LABELS[summary.lastSimType] ?? summary.lastSimType : 'Ещё не запускали'}
             </p>
           </CardContent>
         </Card>
@@ -147,8 +147,8 @@ export function BalanceDashboardClient({
         <Link href="/item-balance/config">
           <Card className="cursor-pointer hover:bg-accent/50 transition-colors">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Config Editor</CardTitle>
-              <CardDescription>Edit power scores, stat ranges, economy, combat formulas</CardDescription>
+              <CardTitle className="text-sm">Формулы</CardTitle>
+              <CardDescription>Сила, характеристики, экономика, бой</CardDescription>
             </CardHeader>
             <CardContent>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -159,8 +159,8 @@ export function BalanceDashboardClient({
         <Link href="/item-balance/profiles">
           <Card className="cursor-pointer hover:bg-accent/50 transition-colors">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Item Profiles</CardTitle>
-              <CardDescription>Configure stat weights per item type</CardDescription>
+              <CardTitle className="text-sm">Профили вещей</CardTitle>
+              <CardDescription>Какие характеристики даёт каждый тип вещи</CardDescription>
             </CardHeader>
             <CardContent>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -171,8 +171,8 @@ export function BalanceDashboardClient({
         <Link href="/item-balance/validation">
           <Card className="cursor-pointer hover:bg-accent/50 transition-colors">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Validation</CardTitle>
-              <CardDescription>Detect overpowered or underpowered items</CardDescription>
+              <CardTitle className="text-sm">Проверка</CardTitle>
+              <CardDescription>Найти слишком сильные и слишком слабые вещи</CardDescription>
             </CardHeader>
             <CardContent>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -183,8 +183,8 @@ export function BalanceDashboardClient({
         <Link href="/item-balance/simulation">
           <Card className="cursor-pointer hover:bg-accent/50 transition-colors">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Simulation</CardTitle>
-              <CardDescription>Run combat sims, class matchups, item impact</CardDescription>
+              <CardTitle className="text-sm">Симуляция</CardTitle>
+              <CardDescription>Бои, классы друг против друга, влияние вещи</CardDescription>
             </CardHeader>
             <CardContent>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -200,13 +200,13 @@ export function BalanceDashboardClient({
             <div>
               <CardTitle className="flex items-center gap-2">
                 <ShieldAlert className="h-5 w-5" />
-                Quick Validation
+                Быстрая проверка
               </CardTitle>
-              <CardDescription>Run a balance check on all items in the catalog</CardDescription>
+              <CardDescription>Проверить все вещи каталога</CardDescription>
             </div>
             <Button onClick={runValidation} disabled={validating} size="sm">
               <RefreshCw className={`h-4 w-4 mr-2 ${validating ? 'animate-spin' : ''}`} />
-              {validating ? 'Validating...' : 'Run Validation'}
+              {validating ? 'Проверяю…' : 'Проверить'}
             </Button>
           </div>
         </CardHeader>
@@ -222,28 +222,28 @@ export function BalanceDashboardClient({
             <div className="grid grid-cols-4 gap-4 text-center">
               <div>
                 <div className="text-lg font-bold">{validationResult.totalItems}</div>
-                <div className="text-xs text-muted-foreground">Total Items</div>
+                <div className="text-xs text-muted-foreground">Всего вещей</div>
               </div>
               <div>
                 <div className={`text-lg font-bold ${validationResult.flaggedItems > 0 ? 'text-red-500' : 'text-green-500'}`}>
                   {validationResult.flaggedItems}
                 </div>
-                <div className="text-xs text-muted-foreground">Flagged</div>
+                <div className="text-xs text-muted-foreground">Под вопросом</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-orange-500">{validationResult.overpowered}</div>
-                <div className="text-xs text-muted-foreground">Overpowered</div>
+                <div className="text-xs text-muted-foreground">Слишком сильные</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-blue-500">{validationResult.underpowered}</div>
-                <div className="text-xs text-muted-foreground">Underpowered</div>
+                <div className="text-xs text-muted-foreground">Слишком слабые</div>
               </div>
             </div>
             {validationResult.flaggedItems > 0 && (
               <div className="mt-4">
                 <Link href="/item-balance/validation">
                   <Button variant="outline" size="sm">
-                    View Details <ArrowRight className="h-3 w-3 ml-1" />
+                    Подробнее <ArrowRight className="h-3 w-3 ml-1" />
                   </Button>
                 </Link>
               </div>
@@ -256,8 +256,8 @@ export function BalanceDashboardClient({
       {recentSims.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Recent Simulations</CardTitle>
-            <CardDescription>Last 5 simulation runs</CardDescription>
+            <CardTitle>Последние симуляции</CardTitle>
+            <CardDescription>Пять последних</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -270,7 +270,7 @@ export function BalanceDashboardClient({
                     <span className="text-sm text-muted-foreground">{sim.summary ?? '—'}</span>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    {new Date(sim.createdAt).toLocaleString()}
+                    {new Date(sim.createdAt).toLocaleString('ru-RU')}
                   </span>
                 </div>
               ))}

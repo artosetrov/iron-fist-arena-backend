@@ -105,12 +105,12 @@ export default function DungeonMapEditorClient() {
         body: JSON.stringify({ layout }),
       })
       if (res.ok) {
-        showToast('Saved successfully!')
+        showToast('Сохранено')
       } else {
-        showToast('Save failed')
+        showToast('Не получилось сохранить')
       }
     } catch {
-      showToast('Save failed')
+      showToast('Не получилось сохранить')
     } finally {
       setSaving(false)
     }
@@ -119,7 +119,7 @@ export default function DungeonMapEditorClient() {
   const handleReset = () => {
     setDungeons(DEFAULT_DUNGEONS)
     setSelected(null)
-    showToast('Reset to defaults')
+    showToast('Вернули стандартную раскладку')
   }
 
   const handleSizeChange = (id: string, newSize: number) => {
@@ -141,14 +141,14 @@ export default function DungeonMapEditorClient() {
       <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
         <div className="flex items-center gap-3">
           <MapPin className="w-5 h-5 text-amber-400" />
-          <h1 className="text-xl font-bold text-zinc-100">Dungeon Map Editor</h1>
+          <h1 className="text-xl font-bold text-zinc-100">Карта подземелий</h1>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleReset}>
-            <RotateCcw className="w-4 h-4 mr-1" /> Reset
+            <RotateCcw className="w-4 h-4 mr-1" /> Сбросить
           </Button>
           <Button size="sm" onClick={handleSave} disabled={saving}>
-            <Save className="w-4 h-4 mr-1" /> {saving ? 'Saving...' : 'Save to Server'}
+            <Save className="w-4 h-4 mr-1" /> {saving ? 'Сохраняю…' : 'Сохранить в игру'}
           </Button>
         </div>
       </div>
@@ -161,7 +161,7 @@ export default function DungeonMapEditorClient() {
           <img
             ref={imageRef}
             src="/dange.jpg"
-            alt="Dungeon Map"
+            alt="Карта подземелий"
             className="block w-full max-w-[1400px] select-none"
             draggable={false}
             style={{ imageRendering: 'auto' }}
@@ -259,7 +259,7 @@ export default function DungeonMapEditorClient() {
                 style={{ backgroundColor: selectedDungeon.color }}
               />
               <span className="text-sm font-semibold text-zinc-200">{selectedDungeon.label}</span>
-              <span className="text-xs text-zinc-500">Lvl {selectedDungeon.minLevel}</span>
+              <span className="text-xs text-zinc-500">Ур. {selectedDungeon.minLevel}</span>
             </div>
 
             <div className="flex items-center gap-2 text-xs text-zinc-400 font-mono">
@@ -268,7 +268,7 @@ export default function DungeonMapEditorClient() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs text-zinc-500">Size:</span>
+              <span className="text-xs text-zinc-500">Размер:</span>
               <input
                 type="range"
                 min={0.05}
@@ -282,7 +282,7 @@ export default function DungeonMapEditorClient() {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-zinc-500">Click a dungeon node to select, drag to reposition</p>
+          <p className="text-sm text-zinc-500">Нажми на подземелье, чтобы выбрать, и перетащи на место</p>
         )}
       </div>
 

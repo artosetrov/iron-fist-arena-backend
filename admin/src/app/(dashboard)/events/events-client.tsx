@@ -106,7 +106,7 @@ export function EventsClient({ events }: { events: Event[] }) {
       await toggleEventActive(event.id)
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update event status')
+      setError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setTogglingEventId(null)
     }
@@ -120,7 +120,7 @@ export function EventsClient({ events }: { events: Event[] }) {
     try {
       parsedConfig = JSON.parse(form.config || '{}')
     } catch {
-      setError('Invalid JSON in Config field')
+      setError('В настройках ошибка: это не JSON')
       return
     }
 
@@ -150,7 +150,7 @@ export function EventsClient({ events }: { events: Event[] }) {
       setDialogOpen(false)
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save event')
+      setError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setIsSaving(false)
     }
@@ -165,7 +165,7 @@ export function EventsClient({ events }: { events: Event[] }) {
       setDeletingEvent(null)
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete')
+      setError(err instanceof Error ? err.message : 'Не получилось удалить')
     } finally {
       setIsDeleting(false)
     }
@@ -176,14 +176,14 @@ export function EventsClient({ events }: { events: Event[] }) {
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus className="mr-2 h-4 w-4" />
-          Create Event
+          Создать событие
         </Button>
       </div>
 
       {events.length === 0 ? (
         <div className="rounded-lg border border-border p-8 text-center text-muted-foreground">
           <Calendar className="mx-auto h-12 w-12 mb-4 opacity-50" />
-          <p>No events created yet.</p>
+          <p>Событий ещё не было. Они работают только на арене: множат золото, опыт и шанс вещи.</p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -217,8 +217,8 @@ export function EventsClient({ events }: { events: Event[] }) {
                     {event.description}
                   </p>
                   <div className="text-xs text-muted-foreground space-y-1">
-                    <p>Start: {formatDate(event.startAt)}</p>
-                    <p>End: {formatDate(event.endAt)}</p>
+                    <p>Начало: {formatDate(event.startAt)}</p>
+                    <p>Конец: {formatDate(event.endAt)}</p>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -228,14 +228,14 @@ export function EventsClient({ events }: { events: Event[] }) {
                         disabled={togglingEventId === event.id || isSaving || isDeleting}
                       />
                       <span className="text-xs text-muted-foreground">
-                        {event.isActive ? 'Active' : 'Inactive'}
+                        {event.isActive ? 'Включено' : 'Выключено'}
                       </span>
                       {expired && (
-                        <Badge variant="secondary" className="text-xs">Expired</Badge>
+                        <Badge variant="secondary" className="text-xs">Закончилось</Badge>
                       )}
                       {upcoming && (
                         <Badge className="bg-blue-600/20 text-blue-400 border-blue-600 text-xs">
-                          Upcoming
+                          Ждёт начала
                         </Badge>
                       )}
                       {event.isActive && !expired && !upcoming && (
@@ -243,7 +243,7 @@ export function EventsClient({ events }: { events: Event[] }) {
                       )}
                     </div>
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => openEdit(event)}>
+                      <Button variant="ghost" size="icon" onClick={() => openEdit(event)} aria-label="Изменить">
                         <Pencil className="h-4 w-4" />
                       </Button>
                       <Button
@@ -252,8 +252,7 @@ export function EventsClient({ events }: { events: Event[] }) {
                         onClick={() => {
                           setDeletingEvent(event)
                           setDeleteDialogOpen(true)
-                        }}
-                      >
+                        }} aria-label="Удалить">
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
@@ -269,9 +268,9 @@ export function EventsClient({ events }: { events: Event[] }) {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingEvent ? 'Edit Event' : 'Create Event'}</DialogTitle>
+            <DialogTitle>{editingEvent ? 'Изменить событие' : 'Создать событие'}</DialogTitle>
             <DialogDescription>
-              {editingEvent ? 'Update event details.' : 'Schedule a new in-game event.'}
+              {editingEvent ? 'Что и когда меняется в игре.' : 'Новое событие в игре.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -281,17 +280,17 @@ export function EventsClient({ events }: { events: Event[] }) {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="eventKey">Event Key</Label>
+              <Label htmlFor="eventKey">Ключ события</Label>
               <Input
                 id="eventKey"
                 value={form.eventKey}
                 onChange={(e) => setForm({ ...form, eventKey: e.target.value })}
-                placeholder="e.g. gold_rush_march_2026"
+                placeholder="например gold_rush_march_2026"
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
+              <Label htmlFor="title">Название</Label>
               <Input
                 id="title"
                 value={form.title}
@@ -301,7 +300,7 @@ export function EventsClient({ events }: { events: Event[] }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">Описание</Label>
               <Textarea
                 id="description"
                 value={form.description}
@@ -311,7 +310,7 @@ export function EventsClient({ events }: { events: Event[] }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Event Type</Label>
+              <Label>Тип события</Label>
               <Select value={form.eventType} onValueChange={(v) => setForm({ ...form, eventType: v })}>
                 <SelectTrigger>
                   <SelectValue />
@@ -326,7 +325,7 @@ export function EventsClient({ events }: { events: Event[] }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="config">Config (JSON)</Label>
+              <Label htmlFor="config">Настройки (JSON)</Label>
               <Textarea
                 id="config"
                 value={form.config}
@@ -338,7 +337,7 @@ export function EventsClient({ events }: { events: Event[] }) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="startAt">Start At</Label>
+                <Label htmlFor="startAt">Начало</Label>
                 <Input
                   id="startAt"
                   type="datetime-local"
@@ -348,7 +347,7 @@ export function EventsClient({ events }: { events: Event[] }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="endAt">End At</Label>
+                <Label htmlFor="endAt">Конец</Label>
                 <Input
                   id="endAt"
                   type="datetime-local"
@@ -360,10 +359,10 @@ export function EventsClient({ events }: { events: Event[] }) {
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={isSaving}>
-                Cancel
+                Отмена
               </Button>
               <Button type="submit" disabled={isSaving}>
-                {isSaving ? 'Saving...' : editingEvent ? 'Update Event' : 'Create Event'}
+                {isSaving ? 'Saving...' : editingEvent ? 'Сохранить событие' : 'Создать событие'}
               </Button>
             </div>
           </form>
@@ -374,17 +373,17 @@ export function EventsClient({ events }: { events: Event[] }) {
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Event</DialogTitle>
+            <DialogTitle>Удалить событие</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete &quot;{deletingEvent?.title}&quot;? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>
-              Cancel
+              Отмена
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? 'Удаляю…' : 'Удалить'}
             </Button>
           </div>
         </DialogContent>

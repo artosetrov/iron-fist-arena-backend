@@ -66,13 +66,13 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
         })
         if (!res.ok) {
           const data = await res.json()
-          setError(data.error || 'Failed to create dungeon')
+          setError(data.error || 'Не получилось сохранить')
           return
         }
         const dungeon = await res.json()
         router.push(`/dungeons/${dungeon.id}`)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to create dungeon')
+        setError(err instanceof Error ? err.message : 'Не получилось сохранить')
       } finally {
         setIsCreating(false)
       }
@@ -91,14 +91,14 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
       const res = await fetch(`/api/dungeons/${deletingDungeon.id}`, { method: 'DELETE' })
       if (!res.ok) {
         const data = await res.json()
-        setError(data.error || 'Failed to delete dungeon')
+        setError(data.error || 'Не получилось удалить')
         return
       }
       setDeleteDialogOpen(false)
       setDeletingDungeon(null)
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete')
+      setError(err instanceof Error ? err.message : 'Не получилось удалить')
     } finally {
       setIsDeleting(false)
     }
@@ -109,7 +109,7 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
       {error && (
         <div className="rounded-md bg-destructive/10 border border-destructive/30 px-4 py-3 text-sm text-destructive">
           {error}
-          <button className="ml-2 underline" onClick={() => setError('')}>Dismiss</button>
+          <button className="ml-2 underline" onClick={() => setError('')}>Закрыть</button>
         </div>
       )}
 
@@ -117,7 +117,7 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search dungeons..."
+            placeholder="Найти подземелье…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -125,7 +125,7 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
         </div>
         <Button onClick={handleCreate} disabled={isCreating}>
           <Plus className="mr-2 h-4 w-4" />
-          {isCreating ? 'Creating...' : 'Create New Dungeon'}
+          {isCreating ? 'Создаю…' : 'Новое подземелье'}
         </Button>
       </div>
 
@@ -133,14 +133,14 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/50">
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Dungeon</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Slug</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Level Req</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Difficulty</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Type</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Bosses</th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Status</th>
-              <th className="px-4 py-3 text-right font-medium text-muted-foreground">Actions</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Подземелье</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Ключ</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">С уровня</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Сложность</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Тип</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Боссы</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">Статус</th>
+              <th className="px-4 py-3 text-right font-medium text-muted-foreground">Действия</th>
             </tr>
           </thead>
           <tbody>
@@ -148,8 +148,8 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
               <tr>
                 <td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">
                   <Castle className="mx-auto mb-3 h-8 w-8 opacity-40" />
-                  <p>No dungeons found.</p>
-                  <p className="text-xs mt-1">Create your first dungeon to get started.</p>
+                  <p>Подземелий не нашлось.</p>
+                  <p className="text-xs mt-1">Создай первое.</p>
                 </td>
               </tr>
             ) : (
@@ -182,7 +182,7 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
                       ? 'bg-green-600/20 text-green-400 border-green-600'
                       : 'bg-zinc-600/20 text-zinc-400 border-zinc-600'
                     }>
-                      {d.isActive ? 'Active' : 'Disabled'}
+                      {d.isActive ? 'Включено' : 'Скрыто'}
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -190,15 +190,13 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={(e) => { e.stopPropagation(); router.push(`/dungeons/${d.id}`) }}
-                      >
+                        onClick={(e) => { e.stopPropagation(); router.push(`/dungeons/${d.id}`) }} aria-label="Изменить">
                         <Pencil className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={(e) => { e.stopPropagation(); openDelete(d) }}
-                      >
+                        onClick={(e) => { e.stopPropagation(); openDelete(d) }} aria-label="Удалить">
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
@@ -211,24 +209,24 @@ export function DungeonsClient({ dungeons }: { dungeons: DungeonSummary[] }) {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Showing {filtered.length} of {dungeons.length} dungeons
+        Показано {filtered.length} из {dungeons.length}
       </p>
 
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Dungeon</DialogTitle>
+            <DialogTitle>Удалить подземелье</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete &quot;{deletingDungeon?.name}&quot;?
-              This will remove all bosses, waves, abilities, and drop tables. This action cannot be undone.
+              Вместе с ним исчезнут боссы, умения и добыча. Вернуть нельзя.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>
-              Cancel
+              Отмена
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? 'Удаляю…' : 'Удалить'}
             </Button>
           </div>
         </DialogContent>

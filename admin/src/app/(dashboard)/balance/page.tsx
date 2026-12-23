@@ -1,25 +1,10 @@
-import { getBalanceConfigs } from '@/actions/balance'
-import { getAdminUser } from '@/lib/auth'
-import { redirect } from 'next/navigation'
+import { getBalanceState } from '@/actions/balance'
+import { BALANCE_GROUPS } from '@/lib/balance-schema'
 import { BalanceClient } from './balance-client'
 
-export default async function BalancePage() {
-  const admin = await getAdminUser()
-  if (!admin) redirect('/login')
+export const metadata = { title: 'Баланс' }
 
-  const configs = await getBalanceConfigs()
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Game Balance</h1>
-        <p className="text-muted-foreground">
-          Manage primary live balance tuning surfaces. Specialized potion values stay on
-          Consumables, and raw fallback keys remain available in Live Config. {configs.length}{' '}
-          values loaded.
-        </p>
-      </div>
-      <BalanceClient configs={JSON.parse(JSON.stringify(configs))} />
-    </div>
-  )
+export default async function BalancePage({ searchParams }: { searchParams: Promise<{ group?: string }> }) {
+  const [{ group }, state] = await Promise.all([searchParams, getBalanceState()])
+  return <BalanceClient key={JSON.stringify(state.values)} {...state} initialGroup={BALANCE_GROUPS.find((g) => g.id === group)?.id ?? 'stamina'} />
 }

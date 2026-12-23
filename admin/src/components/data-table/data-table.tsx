@@ -124,7 +124,7 @@ function CollapsibleJson({ value }: { value: string }) {
       <button
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
-        aria-label={expanded ? 'Collapse JSON preview' : 'Expand JSON preview'}
+        aria-label={expanded ? 'Свернуть JSON' : 'Развернуть JSON'}
         className="font-mono text-xs text-primary hover:underline cursor-pointer text-left"
       >
         {expanded ? 'Collapse' : preview}
@@ -198,10 +198,10 @@ export function DataTable({
   }
 
   const getSortAriaLabel = (colName: string) => {
-    if (sortColumn !== colName) return `Sort by ${colName}`
+    if (sortColumn !== colName) return `Сортировать по ${colName}`
     return sortDir === 'asc'
-      ? `Sort by ${colName}, currently ascending`
-      : `Sort by ${colName}, currently descending`
+      ? `Сортировать по ${colName}, сейчас по возрастанию`
+      : `Сортировать по ${colName}, сейчас по убыванию`
   }
 
   const confirmDelete = () => {
@@ -218,19 +218,19 @@ export function DataTable({
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
-            placeholder="Search..."
+            placeholder="Найти…"
             value={searchValue}
             onChange={(e) => onSearch(e.target.value, searchColumn)}
             className="pl-9"
-            aria-label="Search table records"
+            aria-label="Поиск по таблице"
           />
         </div>
         <Select
           value={searchColumn}
           onValueChange={(val) => onSearch(searchValue, val)}
         >
-          <SelectTrigger className="w-full sm:w-[200px]" aria-label="Select column to search">
-            <SelectValue placeholder="Search column" />
+          <SelectTrigger className="w-full sm:w-[200px]" aria-label="По какому столбцу искать">
+            <SelectValue placeholder="Столбец" />
           </SelectTrigger>
           <SelectContent>
             {textColumns.map((col) => (
@@ -265,12 +265,12 @@ export function DataTable({
                   >
                     {col.column_name}
                     {col.is_primary_key && (
-                      <span className="ml-1 text-primary" aria-label="Primary Key">PK</span>
+                      <span className="ml-1 text-primary" aria-label="Первичный ключ">PK</span>
                     )}
                     {col.is_foreign_key && (
                       <span
                         className="ml-1 text-warning"
-                        aria-label={`Foreign Key to ${col.foreign_table}.${col.foreign_column}`}
+                        aria-label={`Ссылка на ${col.foreign_table}.${col.foreign_column}`}
                       >
                         FK
                       </span>
@@ -283,7 +283,7 @@ export function DataTable({
                   </th>
                 ))}
                 <th className="px-3 py-2.5 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider w-[100px]">
-                  Actions
+                  Действия
                 </th>
               </tr>
             </thead>
@@ -294,7 +294,7 @@ export function DataTable({
                     colSpan={columns.length + 1}
                     className="px-3 py-12 text-center text-muted-foreground"
                   >
-                    No records found.
+                    Записей не нашлось.
                   </td>
                 </tr>
               ) : (
@@ -316,7 +316,7 @@ export function DataTable({
                         variant="ghost"
                         size="icon"
                         onClick={() => onEdit(row)}
-                        aria-label={`Edit record ${String(row[primaryKeyColumn] ?? idx)}`}
+                        aria-label={`Изменить запись ${String(row[primaryKeyColumn] ?? idx)}`}
                         className="h-9 w-9 md:h-9 md:w-9 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0"
                       >
                         <Pencil className="h-4 w-4" />
@@ -325,7 +325,7 @@ export function DataTable({
                         variant="ghost"
                         size="icon"
                         onClick={() => setDeleteTarget(String(row[primaryKeyColumn]))}
-                        aria-label={`Delete record ${String(row[primaryKeyColumn] ?? idx)}`}
+                        aria-label={`Удалить запись ${String(row[primaryKeyColumn] ?? idx)}`}
                         className="text-destructive hover:text-destructive h-9 w-9 md:h-9 md:w-9 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -342,19 +342,19 @@ export function DataTable({
       {/* Pagination */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left" aria-live="polite">
-          Page {page} of {totalPages} &middot; {totalRows} rows
+          Страница {page} из {totalPages}, строк {totalRows}
         </p>
-        <div className="flex items-center justify-center gap-2" role="navigation" aria-label="Table pagination">
+        <div className="flex items-center justify-center gap-2" role="navigation" aria-label="Страницы таблицы">
           <Button
             variant="outline"
             size="sm"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            aria-label="Go to previous page"
+            aria-label="Предыдущая страница"
             className="min-h-[44px] md:min-h-0"
           >
             <ChevronLeft className="mr-1 h-4 w-4" />
-            <span className="hidden sm:inline">Previous</span>
+            <span className="hidden sm:inline">Назад</span>
           </Button>
           <span className="text-sm text-muted-foreground sm:hidden" aria-hidden="true">{page}/{totalPages}</span>
           <Button
@@ -362,10 +362,10 @@ export function DataTable({
             size="sm"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            aria-label="Go to next page"
+            aria-label="Следующая страница"
             className="min-h-[44px] md:min-h-0"
           >
-            <span className="hidden sm:inline">Next</span>
+            <span className="hidden sm:inline">Дальше</span>
             <ChevronRight className="ml-1 h-4 w-4" />
           </Button>
         </div>
@@ -375,18 +375,18 @@ export function DataTable({
       <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Record</AlertDialogTitle>
+            <AlertDialogTitle>Удалить запись</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete record <strong className="font-mono">{deleteTarget}</strong>? This action cannot be undone.
+              Точно удалить запись <strong className="font-mono">{deleteTarget}</strong>? Вернуть нельзя.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Отмена</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              Удалить
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

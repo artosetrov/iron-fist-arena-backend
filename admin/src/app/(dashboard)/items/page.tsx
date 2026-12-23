@@ -21,9 +21,9 @@ export default async function ItemsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Item Catalog</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Вещи</h1>
         <p className="text-muted-foreground">
-          Manage the game item catalog. {items.length} items total.
+          Всё, что можно надеть, купить и выбить. Вещей: {items.length}.
         </p>
       </div>
       <ItemsClient items={JSON.parse(JSON.stringify(items))} />

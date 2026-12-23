@@ -24,9 +24,9 @@ export default async function ConsumablesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Consumables</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Зелья</h1>
         <p className="text-muted-foreground">
-          Manage potion prices, effects, and consumable items. {consumableItems.length} consumables in catalog.
+          Цена и сила зелий.
         </p>
       </div>
       <ConsumablesClient

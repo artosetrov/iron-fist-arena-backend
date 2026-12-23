@@ -1,5 +1,7 @@
+import Link from 'next/link'
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { getBalanceState } from '@/actions/balance'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 const BUCKETS = [
@@ -14,16 +16,19 @@ const BUCKETS = [
 
 async function loadData() {
   const activeSince = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+  // People only: arena bots are characters too, and every attack on one touches its row.
+  const activeHero = {
+    lastPlayed: { gte: activeSince },
+    user: { OR: [{ authProvider: null }, { authProvider: { not: 'bot' } }] },
+  }
 
   const [
     activeCharacters7d,
     matchesPlayed7d,
     distribution,
-    kCalibration,
-    kDefault,
-    calibrationGames,
+    { values },
   ] = await Promise.all([
-    prisma.character.count({ where: { updatedAt: { gte: activeSince } } }),
+    prisma.character.count({ where: activeHero }),
     prisma.pvpMatch.count({ where: { playedAt: { gte: activeSince } } }),
     Promise.all(
       BUCKETS.map(async (b) => ({
@@ -31,14 +36,12 @@ async function loadData() {
         count: await prisma.character.count({
           where: {
             pvpRating: { gte: b.min, lte: b.max },
-            updatedAt: { gte: activeSince },
+            ...activeHero,
           },
         }),
       })),
     ),
-    prisma.gameConfig.findUnique({ where: { key: 'elo.k_calibration' } }),
-    prisma.gameConfig.findUnique({ where: { key: 'elo.k_default' } }),
-    prisma.gameConfig.findUnique({ where: { key: 'elo.calibration_games' } }),
+    getBalanceState(),
   ])
 
   return {
@@ -46,9 +49,9 @@ async function loadData() {
     matchesPlayed7d,
     distribution,
     config: {
-      kCalibration: typeof kCalibration?.value === 'number' ? kCalibration.value : 48,
-      kDefault: typeof kDefault?.value === 'number' ? kDefault.value : 32,
-      calibrationGames: typeof calibrationGames?.value === 'number' ? calibrationGames.value : 10,
+      kCalibration: values['elo.k_calibration'],
+      kDefault: values['elo.k_default'],
+      calibrationGames: values['elo.calibration_games'],
     },
   }
 }
@@ -61,37 +64,34 @@ export default async function MatchmakingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Matchmaking</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Подбор соперников</h1>
         <p className="text-muted-foreground">
-          ELO config + active-population rating distribution (last 7 days).
-          Tuning K-factor / calibration window is done at <code>/config</code>{' '}
-          (keys <code>elo.k_calibration</code>, <code>elo.k_default</code>,{' '}
-          <code>elo.calibration_games</code>).
+          Как распределён рейтинг у тех, кто играл за 7 дней. Числа меняются на странице <Link href="/balance?group=ranks" className="underline underline-offset-4">«Числа игры»</Link>.
         </p>
       </div>
 
       <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Active (7d)</CardTitle></CardHeader>
-          <CardContent className="text-2xl font-bold">{data.activeCharacters7d.toLocaleString()}</CardContent>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Играли за 7 дней</CardTitle></CardHeader>
+          <CardContent className="text-2xl font-bold">{data.activeCharacters7d.toLocaleString('ru-RU')}</CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Matches (7d)</CardTitle></CardHeader>
-          <CardContent className="text-2xl font-bold">{data.matchesPlayed7d.toLocaleString()}</CardContent>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Боёв за 7 дней</CardTitle></CardHeader>
+          <CardContent className="text-2xl font-bold">{data.matchesPlayed7d.toLocaleString('ru-RU')}</CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">K factor (calibration / default)</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Шаг рейтинга: новичок и остальные</CardTitle></CardHeader>
           <CardContent className="text-2xl font-bold">{data.config.kCalibration} / {data.config.kDefault}</CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Calibration games</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Боёв новичка</CardTitle></CardHeader>
           <CardContent className="text-2xl font-bold">{data.config.calibrationGames}</CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Rating distribution — active characters</CardTitle>
+          <CardTitle>Рейтинг активных героев</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
@@ -105,12 +105,12 @@ export default async function MatchmakingPage() {
                   <div className="w-20 text-xs font-mono text-muted-foreground">{b.label}</div>
                   <div className="flex-1 h-6 bg-muted rounded relative overflow-hidden">
                     <div
-                      className="h-full bg-blue-500/60"
+                      className="h-full bg-primary"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
                   <div className="w-24 text-xs text-right text-muted-foreground">
-                    {b.count.toLocaleString()} ({share}%)
+                    {b.count.toLocaleString('ru-RU')} ({share}%)
                   </div>
                 </div>
               )
@@ -120,9 +120,7 @@ export default async function MatchmakingPage() {
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        Read-only Phase 1. Balance notes in{' '}
-        <code>docs/06_game_systems/BALANCE_CONSTANTS.md</code> §ELO. Starting
-        rating is <code>1000</code> (Character schema default).
+        Стартовый рейтинг 1 000.
       </p>
     </div>
   )

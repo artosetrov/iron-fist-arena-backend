@@ -13,9 +13,9 @@ export default async function SeasonsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Seasons</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Сезоны</h1>
         <p className="text-muted-foreground">
-          Manage competitive seasons and battle passes. {seasons.length} seasons total.
+          Сезон даёт Battle Pass. Без активного сезона он не работает.
         </p>
       </div>
       <SeasonsClient seasons={JSON.parse(JSON.stringify(seasons))} />

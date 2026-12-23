@@ -51,9 +51,9 @@ export default async function AchievementsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Achievements</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Достижения</h1>
         <p className="text-muted-foreground">
-          Manage achievement definitions and view player completion statistics.
+          Что можно получить в игре и сколько героев уже получили.
         </p>
       </div>
       <AchievementsClient stats={stats} overall={overall} definitions={definitions} />

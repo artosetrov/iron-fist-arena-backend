@@ -16,11 +16,10 @@ copies of the *numbers* necessarily remain:
 
   1. `PvPLadder.fallback` in Swift — drawn on a cold start, before the first
      /api/game/init answers.
-  2. The `defaultValue` shown for each `pvp_ranks.*` field in the admin balance
-     panel — what an operator sees as "the current value" before overriding it.
-  3. The `rank_*` achievement targets in the admin seeder. An achievement called
-     "Silver" has to unlock where Silver starts; it shipped unlocking at 1200,
-     which is Silver I.
+  2. admin/src/lib/game-defaults.json — what the balance panel shows as "the
+     current value" before an override. It is generated from backend code
+     (`npm run admin:defaults` in backend/), so drift here means it was not
+     regenerated.
 
 Neither can import from tier.ts (different app, different language), so this
 script is what keeps them honest.
@@ -38,6 +37,7 @@ Exit codes:
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -46,17 +46,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 TIER_TS = ROOT / "backend/src/lib/game/tier.ts"
 LADDER_SWIFT = ROOT / "Hexbound/Hexbound/Models/PvPLadder.swift"
-ADMIN_BALANCE = ROOT / "admin/src/app/(dashboard)/balance/balance-client.tsx"
-ADMIN_ACHIEVEMENTS = ROOT / "admin/src/actions/achievement-definitions.ts"
-
-# Achievements named after a tier must unlock at that tier's floor. The backend
-# catalog derives them from tier.ts; the admin seeder cannot import it.
-RANK_ACHIEVEMENT_TIERS = {
-    "rank_silver": "silver",
-    "rank_gold": "gold",
-    "rank_diamond": "diamond",
-    "rank_grandmaster": "grandmaster",
-}
+ADMIN_DEFAULTS = ROOT / "admin/src/lib/game-defaults.json"
 
 VERBOSE = "--verbose" in sys.argv
 
@@ -137,38 +127,19 @@ def parse_ladder_swift() -> list[dict]:
 
 
 def parse_admin_floors() -> dict[str, int]:
-    """`pvp_ranks.*` defaultValue in the admin balance panel."""
-    text = read(ADMIN_BALANCE)
-    floors = {
-        key: int(value)
-        for key, value in re.findall(
-            r"key:\s*'pvp_ranks\.([a-z]+)'.*?defaultValue:\s*(\d+)", text
-        )
-    }
+    """`pvp_ranks.*` in the admin panel's generated defaults."""
+    config = json.loads(read(ADMIN_DEFAULTS)).get("config", {})
+    prefix = "pvp_ranks."
+    floors = {k[len(prefix):]: int(v) for k, v in config.items() if k.startswith(prefix)}
     if not floors:
-        fail("no pvp_ranks.* fields found in the admin balance panel", 2)
+        fail("no pvp_ranks.* keys found in admin/src/lib/game-defaults.json", 2)
     return floors
-
-
-def parse_admin_rank_achievements() -> dict[str, int]:
-    """`rank_*` targets in the admin achievement seeder."""
-    text = read(ADMIN_ACHIEVEMENTS)
-    targets = {
-        key: int(target)
-        for key, target in re.findall(
-            r"key:\s*'(rank_[a-z]+)',\s*target:\s*(\d+)", text
-        )
-    }
-    if not targets:
-        fail("no rank_* achievements found in the admin achievement seeder", 2)
-    return targets
 
 
 def main() -> None:
     server = parse_tier_ts()
     client = parse_ladder_swift()
     admin = parse_admin_floors()
-    admin_achievements = parse_admin_rank_achievements()
 
     problems: list[str] = []
 
@@ -196,24 +167,12 @@ def main() -> None:
             problems.append(f"admin balance panel has no 'pvp_ranks.{key}' field")
         elif admin[key] != floor:
             problems.append(
-                f"pvp_ranks.{key}: defaultValue {admin[key]} in the admin panel "
+                f"pvp_ranks.{key}: {admin[key]} in the admin panel's defaults "
                 f"but {floor} in tier.ts — operators would see the wrong current value"
             )
 
     for key in sorted(set(admin) - set(server_floors)):
         problems.append(f"admin balance panel edits 'pvp_ranks.{key}', which is not a tier")
-
-    for achievement, tier in sorted(RANK_ACHIEVEMENT_TIERS.items()):
-        if tier not in server_floors:
-            problems.append(f"'{achievement}' names tier '{tier}', which is not on the ladder")
-        elif achievement not in admin_achievements:
-            problems.append(f"admin achievement seeder has no '{achievement}'")
-        elif admin_achievements[achievement] != server_floors[tier]:
-            problems.append(
-                f"{achievement}: target {admin_achievements[achievement]} in the admin seeder "
-                f"but {tier} starts at {server_floors[tier]} — the badge would be awarded "
-                f"at the wrong tier"
-            )
 
     if VERBOSE:
         for tier in server:
@@ -233,8 +192,7 @@ def main() -> None:
 
     print(
         f"[ladder-parity] OK — {len(server)} tiers agree across tier.ts, "
-        f"PvPLadder.fallback, the admin balance panel and "
-        f"{len(RANK_ACHIEVEMENT_TIERS)} rank achievements"
+        f"PvPLadder.fallback and the admin panel's defaults"
     )
 
 

@@ -17,9 +17,9 @@ export default async function TablesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Database Tables</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Таблицы базы</h1>
         <p className="text-muted-foreground">
-          Browse and manage all {tables.length} tables in the database.
+          Прямой доступ к данным. Правка здесь сразу попадает в игру без проверок. Таблиц: {tables.length}.
         </p>
       </div>
 
@@ -44,10 +44,10 @@ export default async function TablesPage() {
               <CardContent>
                 <div className="flex items-center gap-3">
                   <Badge variant="secondary">
-                    {table.row_count.toLocaleString()} rows
+                    {table.row_count.toLocaleString('ru-RU')} строк
                   </Badge>
                   <Badge variant="outline">
-                    {table.columns.length} columns
+                    {table.columns.length} столбцов
                   </Badge>
                 </div>
               </CardContent>

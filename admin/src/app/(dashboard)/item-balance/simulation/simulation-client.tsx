@@ -132,27 +132,27 @@ export function SimulationClient({
   return (
     <Tabs defaultValue="combat" className="space-y-4">
       <TabsList>
-        <TabsTrigger value="combat">Combat Simulator</TabsTrigger>
-        <TabsTrigger value="matchups">Class Matchups</TabsTrigger>
-        <TabsTrigger value="impact">Item Impact</TabsTrigger>
-        <TabsTrigger value="history">History</TabsTrigger>
+        <TabsTrigger value="combat">Бой один на один</TabsTrigger>
+        <TabsTrigger value="matchups">Классы</TabsTrigger>
+        <TabsTrigger value="impact">Влияние вещи</TabsTrigger>
+        <TabsTrigger value="history">История</TabsTrigger>
       </TabsList>
 
       {/* Combat Simulator */}
       <TabsContent value="combat" className="space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle>1v1 Combat Simulation</CardTitle>
-            <CardDescription>Configure two fighters and run thousands of simulated fights.</CardDescription>
+            <CardTitle>Бой один на один</CardTitle>
+            <CardDescription>Настрой двух бойцов и прогони тысячи боёв.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Fighter A */}
               <div className="space-y-3">
-                <h3 className="font-medium text-sm">Fighter A</h3>
+                <h3 className="font-medium text-sm">Боец А</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <Label className="text-xs">Class</Label>
+                    <Label className="text-xs">Класс</Label>
                     <Select value={classA} onValueChange={setClassA}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -163,11 +163,11 @@ export function SimulationClient({
                     </Select>
                   </div>
                   <div>
-                    <Label className="text-xs">Level</Label>
+                    <Label className="text-xs">Уровень</Label>
                     <Input type="number" value={levelA} onChange={(e) => setLevelA(+e.target.value)} min={1} max={50} />
                   </div>
                   <div className="col-span-2">
-                    <Label className="text-xs">Gear Power Score</Label>
+                    <Label className="text-xs">Сила вещей</Label>
                     <Input type="number" value={gearA} onChange={(e) => setGearA(+e.target.value)} min={0} />
                   </div>
                 </div>
@@ -175,10 +175,10 @@ export function SimulationClient({
 
               {/* Fighter B */}
               <div className="space-y-3">
-                <h3 className="font-medium text-sm">Fighter B</h3>
+                <h3 className="font-medium text-sm">Боец Б</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <Label className="text-xs">Class</Label>
+                    <Label className="text-xs">Класс</Label>
                     <Select value={classB} onValueChange={setClassB}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -189,25 +189,25 @@ export function SimulationClient({
                     </Select>
                   </div>
                   <div>
-                    <Label className="text-xs">Level</Label>
+                    <Label className="text-xs">Уровень</Label>
                     <Input type="number" value={levelB} onChange={(e) => setLevelB(+e.target.value)} min={1} max={50} />
                   </div>
                   <div className="col-span-2">
-                    <Label className="text-xs">Gear Power Score</Label>
+                    <Label className="text-xs">Сила вещей</Label>
                     <Input type="number" value={gearB} onChange={(e) => setGearB(+e.target.value)} min={0} />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-end gap-4 mt-4">
+            <div className="flex flex-wrap items-end gap-4 mt-4">
               <div>
-                <Label className="text-xs">Iterations</Label>
+                <Label className="text-xs">Сколько боёв</Label>
                 <Input type="number" value={combatIterations} onChange={(e) => setCombatIterations(+e.target.value)} min={100} max={10000} className="w-32" />
               </div>
               <Button onClick={runCombatSim} disabled={combatRunning}>
                 {combatRunning ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
-                {combatRunning ? 'Running...' : 'Run Simulation'}
+                {combatRunning ? 'Считаю…' : 'Запустить'}
               </Button>
             </div>
           </CardContent>
@@ -217,20 +217,20 @@ export function SimulationClient({
         {combatResult && (
           <Card>
             <CardHeader>
-              <CardTitle>Results</CardTitle>
+              <CardTitle>Итог</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: `${classA} Win Rate`, value: `${combatResult.winRateA}%`, color: Number(combatResult.winRateA) > 50 ? 'text-green-500' : 'text-red-500' },
-                  { label: `${classB} Win Rate`, value: `${combatResult.winRateB}%`, color: Number(combatResult.winRateB) > 50 ? 'text-green-500' : 'text-red-500' },
-                  { label: 'Avg Turns', value: String(combatResult.avgTurns) },
+                  { label: `${classA}, побед`, value: `${combatResult.winRateA}%`, color: Number(combatResult.winRateA) > 50 ? 'text-green-500' : 'text-red-500' },
+                  { label: `${classB}, побед`, value: `${combatResult.winRateB}%`, color: Number(combatResult.winRateB) > 50 ? 'text-green-500' : 'text-red-500' },
+                  { label: 'Ходов в среднем', value: String(combatResult.avgTurns) },
                   { label: `${classA} Avg DMG/Hit`, value: String(combatResult.avgDamagePerHitA) },
                   { label: `${classB} Avg DMG/Hit`, value: String(combatResult.avgDamagePerHitB) },
-                  { label: `${classA} Crit Rate`, value: `${combatResult.critRateA}%` },
-                  { label: `${classB} Crit Rate`, value: `${combatResult.critRateB}%` },
-                  { label: `${classA} Dodge Rate`, value: `${combatResult.dodgeRateA}%` },
-                  { label: `${classB} Dodge Rate`, value: `${combatResult.dodgeRateB}%` },
+                  { label: `${classA}, крит`, value: `${combatResult.critRateA}%` },
+                  { label: `${classB}, крит`, value: `${combatResult.critRateB}%` },
+                  { label: `${classA}, уклонение`, value: `${combatResult.dodgeRateA}%` },
+                  { label: `${classB}, уклонение`, value: `${combatResult.dodgeRateB}%` },
                 ].map(({ label, value, color }) => (
                   <div key={label} className="text-center p-3 border rounded-md">
                     <div className={`text-lg font-bold ${color ?? ''}`}>{value}</div>
@@ -247,26 +247,26 @@ export function SimulationClient({
       <TabsContent value="matchups" className="space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle>Class Matchup Matrix</CardTitle>
-            <CardDescription>4x4 round-robin win rate matrix at a given level and gear power.</CardDescription>
+            <CardTitle>Классы друг против друга</CardTitle>
+            <CardDescription>Кто кого бьёт при одном уровне и силе вещей.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex items-end gap-4">
+            <div className="flex flex-wrap items-end gap-4">
               <div>
-                <Label className="text-xs">Level</Label>
+                <Label className="text-xs">Уровень</Label>
                 <Input type="number" value={matchupLevel} onChange={(e) => setMatchupLevel(+e.target.value)} min={1} max={50} className="w-24" />
               </div>
               <div>
-                <Label className="text-xs">Gear Power</Label>
+                <Label className="text-xs">Сила вещей</Label>
                 <Input type="number" value={matchupGear} onChange={(e) => setMatchupGear(+e.target.value)} min={0} className="w-24" />
               </div>
               <div>
-                <Label className="text-xs">Iterations</Label>
+                <Label className="text-xs">Сколько боёв</Label>
                 <Input type="number" value={matchupIterations} onChange={(e) => setMatchupIterations(+e.target.value)} min={100} max={5000} className="w-24" />
               </div>
               <Button onClick={runMatchups} disabled={matchupRunning}>
                 {matchupRunning ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
-                {matchupRunning ? 'Running...' : 'Run Matchups'}
+                {matchupRunning ? 'Считаю…' : 'Сравнить классы'}
               </Button>
             </div>
           </CardContent>
@@ -275,7 +275,7 @@ export function SimulationClient({
         {matchupResult && (
           <Card>
             <CardHeader>
-              <CardTitle>Win Rate Heatmap</CardTitle>
+              <CardTitle>Доля побед</CardTitle>
               <CardDescription>Row = attacker, Column = defender. Values show attacker win rate %.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -315,14 +315,14 @@ export function SimulationClient({
       <TabsContent value="impact" className="space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle>Item Impact Simulation</CardTitle>
-            <CardDescription>See how adding specific stats affects combat performance.</CardDescription>
+            <CardTitle>Влияние вещи</CardTitle>
+            <CardDescription>Что изменится, если надеть вещь.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 <div>
-                  <Label className="text-xs">Class</Label>
+                  <Label className="text-xs">Класс</Label>
                   <Select value={impactClass} onValueChange={setImpactClass}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -333,13 +333,13 @@ export function SimulationClient({
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-xs">Level</Label>
+                  <Label className="text-xs">Уровень</Label>
                   <Input type="number" value={impactLevel} onChange={(e) => setImpactLevel(+e.target.value)} min={1} max={50} />
                 </div>
               </div>
 
               <div>
-                <Label className="text-xs mb-2 block">Item Stats</Label>
+                <Label className="text-xs mb-2 block">Характеристики вещи</Label>
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
                   {STATS.map((stat) => (
                     <div key={stat}>
@@ -358,7 +358,7 @@ export function SimulationClient({
 
               <Button onClick={runItemImpact} disabled={impactRunning}>
                 {impactRunning ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
-                {impactRunning ? 'Running...' : 'Run Simulation'}
+                {impactRunning ? 'Считаю…' : 'Запустить'}
               </Button>
             </div>
           </CardContent>
@@ -367,14 +367,14 @@ export function SimulationClient({
         {impactResult && (
           <Card>
             <CardHeader>
-              <CardTitle>Impact Results</CardTitle>
+              <CardTitle>Что изменилось</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                  { label: 'DPS Change', value: `${Number(impactResult.dpsChangePercent) > 0 ? '+' : ''}${impactResult.dpsChangePercent}%`, sub: `${impactResult.baselineDps} → ${impactResult.withItemDps}` },
-                  { label: 'Win Rate Change', value: `${Number(impactResult.winRateChange) > 0 ? '+' : ''}${impactResult.winRateChange}%`, sub: `${impactResult.baselineWinRate}% → ${impactResult.withItemWinRate}%` },
-                  { label: 'TTK Change', value: `${Number(impactResult.ttkChange) > 0 ? '+' : ''}${impactResult.ttkChange}`, sub: `${impactResult.baselineTtk} → ${impactResult.withItemTtk} turns` },
+                  { label: 'Урон', value: `${Number(impactResult.dpsChangePercent) > 0 ? '+' : ''}${impactResult.dpsChangePercent}%`, sub: `${impactResult.baselineDps} → ${impactResult.withItemDps}` },
+                  { label: 'Доля побед', value: `${Number(impactResult.winRateChange) > 0 ? '+' : ''}${impactResult.winRateChange}%`, sub: `${impactResult.baselineWinRate}% → ${impactResult.withItemWinRate}%` },
+                  { label: 'Ходов до победы', value: `${Number(impactResult.ttkChange) > 0 ? '+' : ''}${impactResult.ttkChange}`, sub: `${impactResult.baselineTtk} → ${impactResult.withItemTtk} turns` },
                 ].map(({ label, value, sub }) => (
                   <div key={label} className="text-center p-4 border rounded-md">
                     <div className={`text-xl font-bold ${Number(value) > 0 ? 'text-green-500' : Number(value) < 0 ? 'text-red-500' : ''}`}>
@@ -394,8 +394,8 @@ export function SimulationClient({
       <TabsContent value="history" className="space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle>Simulation History</CardTitle>
-            <CardDescription>Past simulation runs</CardDescription>
+            <CardTitle>История симуляций</CardTitle>
+            <CardDescription>Прошлые прогоны</CardDescription>
           </CardHeader>
           <CardContent>
             {history.length > 0 ? (
@@ -409,14 +409,14 @@ export function SimulationClient({
                       <span className="text-sm">{sim.summary ?? '—'}</span>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {new Date(sim.createdAt).toLocaleString()}
+                      {new Date(sim.createdAt).toLocaleString('ru-RU')}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="text-center py-8 text-muted-foreground">
-                No simulation runs yet. Run a simulation above to see results here.
+                Прогонов пока не было. Запусти симуляцию выше.
               </div>
             )}
           </CardContent>

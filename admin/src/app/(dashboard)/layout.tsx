@@ -1,28 +1,28 @@
 import { redirect } from 'next/navigation'
 import { getAdminUser } from '@/lib/auth'
-import { Sidebar } from '@/components/layout/sidebar'
+import { prisma } from '@/lib/prisma'
+import { getKillSwitches } from '@/actions/kill-switch'
+import { Sidebar, SectionTabs, type Badges } from '@/components/layout/sidebar'
 import { Header } from '@/components/layout/header'
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const admin = await getAdminUser()
+  if (!admin) redirect('/login')
 
-  if (!admin) {
-    redirect('/login')
-  }
+  const [reports, switches] = await Promise.all([
+    prisma.userReport.count({ where: { status: 'open' } }),
+    getKillSwitches(),
+  ])
+  const badges: Badges = reports > 0 ? { Игроки: { text: String(reports), label: 'открытых жалоб' } } : {}
 
   return (
-    <div className="flex min-h-screen">
-      <a href="#main-content" className="skip-to-content">
-        Skip to content
-      </a>
-      <Sidebar />
-      <div className="flex flex-1 flex-col md:pl-64">
-        <Header email={admin.email} role={admin.role} />
-        <main id="main-content" className="flex-1 overflow-y-auto p-4 md:p-6" tabIndex={-1}>
+    <div className="min-h-screen text-[0.9375rem] leading-normal">
+      <a href="#main-content" className="skip-to-content">К содержанию</a>
+      <Sidebar badges={badges} />
+      <div className="min-w-0 lg:pl-60">
+        <Header name={admin.username || admin.email || 'Админ'} role={admin.role} badges={badges} closed={switches.filter((s) => !s.open).map((s) => s.title)} />
+        <main id="main-content" className="flex flex-col gap-6 px-4 pb-24 pt-1 md:px-7" tabIndex={-1}>
+          <SectionTabs />
           {children}
         </main>
       </div>

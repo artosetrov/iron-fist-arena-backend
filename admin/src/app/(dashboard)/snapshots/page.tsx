@@ -12,9 +12,9 @@ export default async function SnapshotsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Config Snapshots</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Снимки настроек</h1>
         <p className="text-muted-foreground">
-          Manage configuration snapshots. Create snapshots before making config changes and rollback to previous states if needed.
+          Копия всех настроек целиком: числа, раскладка города, карта подземелий. Чтобы вернуть одну правку баланса, хватит кнопки на странице «Числа игры».
         </p>
       </div>
       <SnapshotsClient

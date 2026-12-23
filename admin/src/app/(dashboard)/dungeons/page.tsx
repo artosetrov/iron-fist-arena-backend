@@ -17,9 +17,9 @@ export default async function DungeonsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dungeon Editor</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Подземелья</h1>
         <p className="text-muted-foreground">
-          Create, edit and balance dungeons. {dungeons.length} dungeons total.
+          Боссы, добыча и вход.
         </p>
       </div>
       <DungeonsClient dungeons={JSON.parse(JSON.stringify(dungeons))} />

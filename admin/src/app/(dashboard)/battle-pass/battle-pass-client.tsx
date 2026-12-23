@@ -49,7 +49,7 @@ type EditingState = {
 }
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Request failed'
+  return error instanceof Error ? error.message : 'Запрос не прошёл'
 }
 
 function sortRewards(rewards: BattlePassReward[]): BattlePassReward[] {
@@ -147,7 +147,7 @@ export function BattlePassClient({
     rewardAmount: number
   }) => {
     if (!selectedSeasonId) {
-      toast.error('Select a season first')
+      toast.error('Сначала выбери сезон')
       return
     }
 
@@ -159,7 +159,7 @@ export function BattlePassClient({
       })
       await refreshSeasonRewards(selectedSeasonId)
       setIsAddOpen(false)
-      toast.success('Reward created')
+      toast.success('Награда создана')
     } catch (error) {
       toast.error(getErrorMessage(error))
     } finally {
@@ -173,7 +173,7 @@ export function BattlePassClient({
     value: string | number
   ) => {
     if (!selectedSeasonId) {
-      toast.error('Select a season first')
+      toast.error('Сначала выбери сезон')
       return
     }
 
@@ -186,7 +186,7 @@ export function BattlePassClient({
       })
       await refreshSeasonRewards(selectedSeasonId)
       setEditing(null)
-      toast.success('Reward updated')
+      toast.success('Награда изменена')
     } catch (error) {
       toast.error(getErrorMessage(error))
     } finally {
@@ -195,9 +195,9 @@ export function BattlePassClient({
   }
 
   const handleDeleteReward = async (rewardId: string) => {
-    if (!confirm('Delete this reward?')) return
+    if (!confirm('Удалить эту награду?')) return
     if (!selectedSeasonId) {
-      toast.error('Select a season first')
+      toast.error('Сначала выбери сезон')
       return
     }
 
@@ -205,7 +205,7 @@ export function BattlePassClient({
     try {
       await deleteBattlePassReward(rewardId)
       await refreshSeasonRewards(selectedSeasonId)
-      toast.success('Reward deleted')
+      toast.success('Награда удалена')
     } catch (error) {
       toast.error(getErrorMessage(error))
     } finally {
@@ -215,13 +215,13 @@ export function BattlePassClient({
 
   const handleBulkCreate = async () => {
     if (!selectedSeasonId) {
-      toast.error('Select a season first')
+      toast.error('Сначала выбери сезон')
       return
     }
 
     const level = Number.parseInt(bulkMaxLevel, 10)
     if (!level || level < 1) {
-      toast.error('Invalid max level')
+      toast.error('Неверный уровень')
       return
     }
 
@@ -230,7 +230,7 @@ export function BattlePassClient({
       await bulkCreateBattlePassRewards(selectedSeasonId, level)
       await refreshSeasonRewards(selectedSeasonId)
       setIsBulkOpen(false)
-      toast.success('Default rewards generated')
+      toast.success('Награды заполнены')
     } catch (error) {
       toast.error(getErrorMessage(error))
     } finally {
@@ -242,10 +242,10 @@ export function BattlePassClient({
     <div className="space-y-6">
       <Card>
         <CardContent className="pt-6">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-end gap-4">
             <div className="flex-1">
               <label className="text-sm font-medium text-muted-foreground">
-                Season
+                Сезон
               </label>
               <Select value={selectedSeasonId} onValueChange={setSelectedSeasonId}>
                 <SelectTrigger>
@@ -254,7 +254,7 @@ export function BattlePassClient({
                 <SelectContent>
                   {seasons.map((season) => (
                     <SelectItem key={season.id} value={season.id}>
-                      {season.theme || `Season ${season.number}`}
+                      {season.theme || `Сезон ${season.number}`}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -269,20 +269,19 @@ export function BattlePassClient({
                   disabled={!selectedSeasonId}
                 >
                   <Wand2 className="mr-2 h-4 w-4" />
-                  Generate Default Rewards
+                  Заполнить награды
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Generate Default Rewards</DialogTitle>
+                  <DialogTitle>Заполнить награды</DialogTitle>
                   <DialogDescription>
-                    Create default free and premium rewards for all levels up to
-                    the specified maximum. Existing rewards will be skipped.
+                    Создаст бесплатные и премиум-награды до указанного уровня. Те, что уже есть, не тронет.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium">Max Level</label>
+                    <label className="text-sm font-medium">До уровня</label>
                     <Input
                       type="number"
                       value={bulkMaxLevel}
@@ -296,7 +295,7 @@ export function BattlePassClient({
                     disabled={isLoading || !selectedSeasonId}
                     className="w-full"
                   >
-                    Generate
+                    Заполнить
                   </Button>
                 </div>
               </DialogContent>
@@ -306,12 +305,12 @@ export function BattlePassClient({
               <DialogTrigger asChild>
                 <Button className="mt-6" disabled={!selectedSeasonId}>
                   <Plus className="mr-2 h-4 w-4" />
-                  Add Reward
+                  Добавить награду
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Add Reward</DialogTitle>
+                  <DialogTitle>Добавить награду</DialogTitle>
                 </DialogHeader>
                 <AddRewardForm onSubmit={handleAddReward} isLoading={isLoading} />
               </DialogContent>
@@ -323,14 +322,14 @@ export function BattlePassClient({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm font-medium">
-            {selectedSeason?.theme || `Season ${selectedSeason?.number}`} Rewards
+            {selectedSeason?.theme || `Сезон ${selectedSeason?.number}`} Награда
           </CardTitle>
           <Gift className="h-4 w-4 text-amber-400" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{seasonRewards.length}</div>
           <p className="text-xs text-muted-foreground">
-            {rewardsByLevel.length} levels configured
+            уровней: {rewardsByLevel.length}
           </p>
         </CardContent>
       </Card>
@@ -340,13 +339,13 @@ export function BattlePassClient({
           <thead>
             <tr className="border-b border-border bg-muted/50">
               <th className="w-20 px-4 py-3 text-left font-medium text-muted-foreground">
-                Level
+                Уровень
               </th>
               <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                Free Reward
+                Бесплатно
               </th>
               <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                Premium Reward
+                Премиум
               </th>
             </tr>
           </thead>
@@ -357,8 +356,7 @@ export function BattlePassClient({
                   colSpan={3}
                   className="px-4 py-8 text-center text-muted-foreground"
                 >
-                  No rewards configured. Use `Generate Default Rewards` or `Add
-                  Reward` to get started.
+                  Наград пока нет. Заполни все сразу или добавь по одной.
                 </td>
               </tr>
             ) : (
@@ -524,14 +522,13 @@ function RewardCell({
           size="sm"
           onClick={() => void onDelete(reward.id)}
           disabled={isLoading}
-          className="h-7 px-2"
-        >
+          className="h-7 px-2" aria-label="Удалить">
           <Trash2 className="h-4 w-4 text-red-400" />
         </Button>
       </div>
 
       <div className="flex items-center gap-2 text-xs">
-        <span className="text-muted-foreground">Reward ID</span>
+        <span className="text-muted-foreground">Ключ награды</span>
         {isEditingRewardId ? (
           <Input
             autoFocus
@@ -571,7 +568,7 @@ function RewardCell({
               })
             }
           >
-            {reward.rewardId ?? (rewardIdRequired ? 'Set required reward ID' : 'No reward ID')}
+            {reward.rewardId ?? (rewardIdRequired ? 'Укажи ключ награды' : 'Без ключа')}
           </button>
         )}
       </div>
@@ -605,7 +602,7 @@ function AddRewardForm({
     const numAmount = Number.parseInt(amount, 10)
 
     if (!numLevel || numAmount < 1) {
-      toast.error('Invalid input')
+      toast.error('Проверь поля')
       return
     }
 
@@ -621,7 +618,7 @@ function AddRewardForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="text-sm font-medium">Level</label>
+        <label className="text-sm font-medium">Уровень</label>
         <Input
           type="number"
           value={level}
@@ -632,7 +629,7 @@ function AddRewardForm({
       </div>
 
       <div>
-        <label className="text-sm font-medium">Track</label>
+        <label className="text-sm font-medium">Дорожка</label>
         <Select
           value={isPremium ? 'premium' : 'free'}
           onValueChange={(value) => setIsPremium(value === 'premium')}
@@ -641,14 +638,14 @@ function AddRewardForm({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="free">Free</SelectItem>
-            <SelectItem value="premium">Premium</SelectItem>
+            <SelectItem value="free">Бесплатная</SelectItem>
+            <SelectItem value="premium">Премиум</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div>
-        <label className="text-sm font-medium">Reward Type</label>
+        <label className="text-sm font-medium">Что дают</label>
         <Select
           value={rewardType}
           onValueChange={(value) => {
@@ -674,20 +671,20 @@ function AddRewardForm({
       </div>
 
       <div>
-        <label className="text-sm font-medium">Reward ID</label>
+        <label className="text-sm font-medium">Ключ награды</label>
         <Input
           value={rewardId}
           onChange={(event) => setRewardId(event.target.value)}
           placeholder={
             requiresRewardId
-              ? 'Required for this reward type'
-              : 'Optional for this reward type'
+              ? 'Для этой награды обязателен'
+              : 'Для этой награды не обязателен'
           }
         />
       </div>
 
       <div>
-        <label className="text-sm font-medium">Amount</label>
+        <label className="text-sm font-medium">Сколько</label>
         <Input
           type="number"
           value={amount}
@@ -697,7 +694,7 @@ function AddRewardForm({
       </div>
 
       <Button type="submit" disabled={isLoading} className="w-full">
-        Create Reward
+        Создать награду
       </Button>
     </form>
   )

@@ -32,9 +32,9 @@ function getSeasonStatus(season: Season): { label: string; variant: 'default' | 
   const now = new Date()
   const start = new Date(season.startAt)
   const end = new Date(season.endAt)
-  if (now < start) return { label: 'Upcoming', variant: 'warning' }
-  if (now > end) return { label: 'Ended', variant: 'secondary' }
-  return { label: 'Active', variant: 'success' }
+  if (now < start) return { label: 'Ждёт начала', variant: 'warning' }
+  if (now > end) return { label: 'Закончился', variant: 'secondary' }
+  return { label: 'Включено', variant: 'success' }
 }
 
 export function SeasonsClient({ seasons }: { seasons: Season[] }) {
@@ -92,13 +92,13 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
       })
       if (!res.ok) {
         const data = await res.json()
-        setError(data.error || 'Failed to save season')
+        setError(data.error || 'Не получилось сохранить')
         return
       }
       setDialogOpen(false)
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save season')
+      setError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setIsSaving(false)
     }
@@ -111,14 +111,14 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
       const res = await fetch(`/api/seasons?id=${deletingSeason.id}`, { method: 'DELETE' })
       if (!res.ok) {
         const data = await res.json()
-        setError(data.error || 'Failed to delete season')
+        setError(data.error || 'Не получилось удалить')
         return
       }
       setDeleteDialogOpen(false)
       setDeletingSeason(null)
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete')
+      setError(err instanceof Error ? err.message : 'Не получилось удалить')
     } finally {
       setIsDeleting(false)
     }
@@ -129,26 +129,26 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus className="mr-2 h-4 w-4" />
-          Create Season
+          Создать сезон
         </Button>
       </div>
 
       {seasons.length === 0 ? (
         <div className="rounded-lg border border-border p-8 text-center text-muted-foreground">
           <Trophy className="mx-auto h-12 w-12 mb-4 opacity-50" />
-          <p>No seasons created yet.</p>
+          <p>Сезонов пока нет.</p>
         </div>
       ) : (
         <div className="rounded-lg border border-border">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Season</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Theme</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Start</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">End</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Status</th>
-                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Actions</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Сезон</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Тема</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Начало</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Конец</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Статус</th>
+                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Действия</th>
               </tr>
             </thead>
             <tbody>
@@ -156,7 +156,7 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
                 const status = getSeasonStatus(season)
                 return (
                   <tr key={season.id} className="border-b border-border hover:bg-muted/30 transition-colors">
-                    <td className="px-4 py-3 font-medium">Season {season.number}</td>
+                    <td className="px-4 py-3 font-medium">Сезон {season.number}</td>
                     <td className="px-4 py-3 text-muted-foreground">{season.theme || '---'}</td>
                     <td className="px-4 py-3 text-muted-foreground">{formatDate(season.startAt)}</td>
                     <td className="px-4 py-3 text-muted-foreground">{formatDate(season.endAt)}</td>
@@ -165,7 +165,7 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" onClick={() => openEdit(season)}>
+                        <Button variant="ghost" size="icon" onClick={() => openEdit(season)} aria-label="Изменить">
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
@@ -174,8 +174,7 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
                           onClick={() => {
                             setDeletingSeason(season)
                             setDeleteDialogOpen(true)
-                          }}
-                        >
+                          }} aria-label="Удалить">
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>
@@ -192,9 +191,9 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingSeason ? 'Edit Season' : 'Create Season'}</DialogTitle>
+            <DialogTitle>{editingSeason ? 'Изменить сезон' : 'Создать сезон'}</DialogTitle>
             <DialogDescription>
-              {editingSeason ? 'Update season details.' : 'Create a new competitive season.'}
+              {editingSeason ? 'Даты и тема сезона.' : 'Новый сезон.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -204,7 +203,7 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="number">Season Number</Label>
+              <Label htmlFor="number">Номер сезона</Label>
               <Input
                 id="number"
                 type="number"
@@ -215,17 +214,17 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="theme">Theme</Label>
+              <Label htmlFor="theme">Тема</Label>
               <Input
                 id="theme"
                 value={form.theme}
                 onChange={(e) => setForm({ ...form, theme: e.target.value })}
-                placeholder="e.g. Rise of the Dragon"
+                placeholder="например Rise of the Dragon"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="startAt">Start At</Label>
+                <Label htmlFor="startAt">Начало</Label>
                 <Input
                   id="startAt"
                   type="datetime-local"
@@ -235,7 +234,7 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="endAt">End At</Label>
+                <Label htmlFor="endAt">Конец</Label>
                 <Input
                   id="endAt"
                   type="datetime-local"
@@ -247,10 +246,10 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={isSaving}>
-                Cancel
+                Отмена
               </Button>
               <Button type="submit" disabled={isSaving}>
-                {isSaving ? 'Saving...' : editingSeason ? 'Update Season' : 'Create Season'}
+                {isSaving ? 'Saving...' : editingSeason ? 'Сохранить сезон' : 'Создать сезон'}
               </Button>
             </div>
           </form>
@@ -261,17 +260,17 @@ export function SeasonsClient({ seasons }: { seasons: Season[] }) {
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Season</DialogTitle>
+            <DialogTitle>Удалить сезон</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete Season {deletingSeason?.number}? This action cannot be undone.
+              Точно удалить сезон {deletingSeason?.number}? Вернуть нельзя.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>
-              Cancel
+              Отмена
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? 'Удаляю…' : 'Удалить'}
             </Button>
           </div>
         </DialogContent>

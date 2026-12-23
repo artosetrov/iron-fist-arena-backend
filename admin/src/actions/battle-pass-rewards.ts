@@ -39,7 +39,7 @@ export async function createBattlePassReward(data: {
   const payload = sanitizeBattlePassRewardInput(data)
   const reward = await prisma.battlePassReward.create({ data: payload })
 
-  auditLog(admin, 'create_bp_reward', `bp-reward/${reward.id}`, {
+  await auditLog(admin, 'create_bp_reward', `bp-reward/${reward.id}`, {
     seasonId: payload.seasonId,
     bpLevel: payload.bpLevel,
     isPremium: payload.isPremium,
@@ -80,7 +80,7 @@ export async function updateBattlePassReward(
     },
   })
 
-  auditLog(admin, 'update_bp_reward', `bp-reward/${id}`, {
+  await auditLog(admin, 'update_bp_reward', `bp-reward/${id}`, {
     updatedFields: Object.keys(data),
     rewardType: payload.rewardType,
     rewardId: payload.rewardId,
@@ -102,7 +102,7 @@ export async function deleteBattlePassReward(id: string) {
 
   await prisma.battlePassReward.delete({ where: { id } })
 
-  auditLog(admin, 'delete_bp_reward', `bp-reward/${id}`, {
+  await auditLog(admin, 'delete_bp_reward', `bp-reward/${id}`, {
     bpLevel: reward?.bpLevel,
     isPremium: reward?.isPremium,
     seasonId: reward?.seasonId,
@@ -166,7 +166,7 @@ export async function bulkCreateBattlePassRewards(
     }
   }
 
-  auditLog(admin, 'bulk_create_bp_rewards', `season/${seasonId}`, {
+  await auditLog(admin, 'bulk_create_bp_rewards', `season/${seasonId}`, {
     maxLevel,
     created,
   })

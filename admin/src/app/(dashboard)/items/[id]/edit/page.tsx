@@ -17,8 +17,8 @@ export default async function EditItemPage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Edit Item</h1>
-        <p className="text-muted-foreground">Editing: {item.itemName}</p>
+        <h1 className="text-2xl font-bold tracking-tight">Изменить вещь</h1>
+        <p className="text-muted-foreground">Правим: {item.itemName}</p>
       </div>
       <ItemEditorClient
         item={JSON.parse(JSON.stringify(item))}

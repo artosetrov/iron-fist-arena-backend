@@ -2,14 +2,12 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { seedDefaultConfigs } from '@/actions/config'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
-import { Database, RefreshCw, CheckCircle, XCircle, Shield } from 'lucide-react'
+import { Database, CheckCircle, XCircle, Shield } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 
 type AdminUser = {
@@ -35,23 +33,7 @@ export function SettingsClient({
   const router = useRouter()
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [isSeeding, setIsSeeding] = useState(false)
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null)
-
-  async function handleSeedDefaults() {
-    setMessage('')
-    setError('')
-    setIsSeeding(true)
-    try {
-      const result = await seedDefaultConfigs()
-      setMessage(`Seeded ${result.created} configs (${result.skipped} already existed, ${result.total} total defaults)`)
-      router.refresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to seed configs')
-    } finally {
-      setIsSeeding(false)
-    }
-  }
 
   async function handleRoleChange(userId: string, newRole: string) {
     setMessage('')
@@ -65,13 +47,13 @@ export function SettingsClient({
       })
       if (!res.ok) {
         const data = await res.json()
-        setError(data.error || 'Failed to update role')
+        setError(data.error || 'Не получилось сохранить')
         return
       }
-      setMessage('Role updated successfully')
+      setMessage('Роль изменена')
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update role')
+      setError(err instanceof Error ? err.message : 'Не получилось сохранить')
     } finally {
       setUpdatingUserId(null)
     }
@@ -95,56 +77,37 @@ export function SettingsClient({
         <CardHeader>
           <div className="flex items-center gap-2">
             <Database className="h-5 w-5 text-muted-foreground" />
-            <CardTitle>Server Information</CardTitle>
+            <CardTitle>Сервер</CardTitle>
           </div>
-          <CardDescription>Current system status and database connectivity.</CardDescription>
+          <CardDescription>Связь с базой и размер настроек.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="rounded-lg border border-border p-4">
-              <p className="text-xs text-muted-foreground mb-1">Database Connection</p>
+              <p className="text-xs text-muted-foreground mb-1">База</p>
               <div className="flex items-center gap-2">
                 {dbConnected ? (
                   <>
                     <CheckCircle className="h-4 w-4 text-green-400" />
-                    <span className="text-sm font-medium text-green-400">Connected</span>
+                    <span className="text-sm font-medium text-green-400">На связи</span>
                   </>
                 ) : (
                   <>
                     <XCircle className="h-4 w-4 text-destructive" />
-                    <span className="text-sm font-medium text-destructive">Disconnected</span>
+                    <span className="text-sm font-medium text-destructive">Нет связи</span>
                   </>
                 )}
               </div>
             </div>
             <div className="rounded-lg border border-border p-4">
-              <p className="text-xs text-muted-foreground mb-1">Game Configs</p>
-              <p className="text-sm font-medium">{configCount} keys</p>
+              <p className="text-xs text-muted-foreground mb-1">Настроек в базе</p>
+              <p className="text-sm font-medium">{configCount}</p>
             </div>
             <div className="rounded-lg border border-border p-4">
-              <p className="text-xs text-muted-foreground mb-1">Admin Users</p>
-              <p className="text-sm font-medium">{adminUsers.length} users</p>
+              <p className="text-xs text-muted-foreground mb-1">Доступ к панели</p>
+              <p className="text-sm font-medium">{adminUsers.length}</p>
             </div>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Seed Defaults */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <RefreshCw className="h-5 w-5 text-muted-foreground" />
-            <CardTitle>Game Config Defaults</CardTitle>
-          </div>
-          <CardDescription>
-            Seed the default game configuration values. Existing keys will not be overwritten.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button onClick={handleSeedDefaults} disabled={isSeeding}>
-            <RefreshCw className="mr-2 h-4 w-4" />
-            {isSeeding ? 'Seeding...' : 'Seed Default Configs'}
-          </Button>
         </CardContent>
       </Card>
 
@@ -153,25 +116,25 @@ export function SettingsClient({
         <CardHeader>
           <div className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-muted-foreground" />
-            <CardTitle>Admin Users</CardTitle>
+            <CardTitle>Доступ к панели</CardTitle>
           </div>
           <CardDescription>
-            Manage admin roles. Only users with admin, moderator, or developer roles can access this dashboard.
+            Зайти могут роли admin, developer и moderator. Баланс и вход меняет только admin.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {adminUsers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No admin users found.</p>
+            <p className="text-sm text-muted-foreground">Никого нет.</p>
           ) : (
             <div className="rounded-lg border border-border">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">User</th>
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Email</th>
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Role</th>
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Last Login</th>
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Joined</th>
+                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Кто</th>
+                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Почта</th>
+                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Роль</th>
+                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Был</th>
+                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">С нами с</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -180,7 +143,7 @@ export function SettingsClient({
                       <td className="px-4 py-3 font-medium">
                         {user.username || '---'}
                         {user.id === currentAdminId && (
-                          <Badge variant="secondary" className="ml-2 text-xs">You</Badge>
+                          <Badge variant="secondary" className="ml-2 text-xs">Ты</Badge>
                         )}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">{user.email || '---'}</td>
@@ -191,7 +154,7 @@ export function SettingsClient({
                           <Select
                             value={user.role}
                             onValueChange={(v) => handleRoleChange(user.id, v)}
-                            disabled={isSeeding || updatingUserId === user.id}
+                            disabled={updatingUserId === user.id}
                           >
                             <SelectTrigger className="w-[140px] h-8">
                               <SelectValue />
@@ -200,13 +163,13 @@ export function SettingsClient({
                               <SelectItem value="admin">admin</SelectItem>
                               <SelectItem value="moderator">moderator</SelectItem>
                               <SelectItem value="developer">developer</SelectItem>
-                              <SelectItem value="player">player (revoke)</SelectItem>
+                              <SelectItem value="player">player, без доступа</SelectItem>
                             </SelectContent>
                           </Select>
                         )}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground text-xs">
-                        {user.lastLogin ? formatDate(user.lastLogin) : 'Never'}
+                        {user.lastLogin ? formatDate(user.lastLogin) : 'никогда'}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground text-xs">
                         {formatDate(user.createdAt)}
