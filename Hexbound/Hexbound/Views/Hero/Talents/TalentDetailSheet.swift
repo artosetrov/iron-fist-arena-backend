@@ -177,6 +177,26 @@ struct TalentDetailSheet: View {
         return stat.meaning(node.statValue(atRank: rank))
     }
 
+    private func rankState(_ rank: Int) -> TalentRankTrack.RankState {
+        if rank <= committed { return .learned }
+        if rank <= eff { return .staged }
+        return rank == eff + 1 ? .next : .ahead
+    }
+
+    /// Spelled out step by step: as one `map` inside the view the compiler ran
+    /// out of time on it (CI, 2026-12-23).
+    private var trackRanks: [TalentRankTrack.Rank] {
+        let stat = node.talentStat
+        let costs = node.rankCostSchedule
+        var ranks: [TalentRankTrack.Rank] = []
+        for rank in 1...max(1, maxRank) {
+            let value: String = stat.format(node.statValue(atRank: rank))
+            let cost: Int = costs.indices.contains(rank - 1) ? costs[rank - 1] : node.cost
+            ranks.append(TalentRankTrack.Rank(value: value, cost: cost, state: rankState(rank)))
+        }
+        return ranks
+    }
+
     private var rankBlock: some View {
         let stat = node.talentStat
         return VStack(spacing: LayoutConstants.spaceSM) {
@@ -184,15 +204,7 @@ struct TalentDetailSheet: View {
                 .font(DarkFantasyTheme.statPlateName)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
-            TalentRankTrack(
-                ranks: (1...maxRank).map { r in
-                    TalentRankTrack.Rank(
-                        value: stat.format(node.statValue(atRank: r)),
-                        cost: node.rankCostSchedule.indices.contains(r - 1) ? node.rankCostSchedule[r - 1] : node.cost,
-                        state: r <= committed ? .learned : (r <= eff ? .staged : (r == eff + 1 ? .next : .ahead))
-                    )
-                }
-            )
+            TalentRankTrack(ranks: trackRanks)
             Text(fightLine)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(stat.isDeadInDice ? DarkFantasyTheme.talentBad : DarkFantasyTheme.talentLabelLit)
@@ -215,7 +227,7 @@ struct TalentDetailSheet: View {
                 .foregroundStyle(stat.isDeadInDice ? DarkFantasyTheme.talentBad : DarkFantasyTheme.gold)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
             Spacer(minLength: LayoutConstants.spaceSM)
-            Text((1...maxRank).map { stat.format(node.statValue(atRank: $0)) }.joined(separator: " · "))
+            Text(trackRanks.map(\.value).joined(separator: " · "))
                 .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(DarkFantasyTheme.talentLabelLit)
         }
