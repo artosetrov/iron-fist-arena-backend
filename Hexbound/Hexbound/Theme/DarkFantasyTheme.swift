@@ -1246,6 +1246,26 @@ extension DarkFantasyTheme {
     static let shaftHell = Color(hex: 0xFF3723)
 }
 
+// MARK: - The dragon's lair (2026-12-23)
+//
+// `DragonLairView`: his own violet, the light of each class's dice, the board.
+
+extension DarkFantasyTheme {
+    static let lairShade = Color(hex: 0x06040A)
+    static let lairHex = Color(hex: 0x9A3BF0)
+    static let lairSpark = Color(hex: 0xEBCBFF)
+    static let lairAsh = Color(hex: 0xB8AD9C)
+
+    static let lairGuardian = Color(hex: 0x78BEFF)
+    static let lairWarrior = Color(hex: 0xFF6040)
+    static let lairWarlock = Color(hex: 0xBE6EFF)
+    static let lairAssassin = Color(hex: 0x78FF5A)
+
+    static let lairSign = Font.custom(displayFace, size: 46)
+    static let lairHeading = Font.custom(displayFace, size: 24)
+    static let lairLabel = Font.custom(displayFace, size: 19)
+}
+
 // MARK: - Boss cinematics (2026-12-20)
 //
 // The intro before a boss fight, the boss breaking apart after the killing

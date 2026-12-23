@@ -66,6 +66,7 @@ enum AppRoute: Hashable, Codable {
     case dungeonMapEditor
     case dungeonTrail
     case dungeonRoom
+    case dragonLair
 
     // Social
     case guildHall
@@ -240,6 +241,7 @@ struct MainRouterView: View {
         case .dungeonMap: DungeonShaftView()
         case .dungeonTrail: DungeonTrailView()
         case .dungeonRoom: DungeonRoomDetailView()
+        case .dragonLair: DragonLairView()
         
         // Social
         case .guildHall: GuildHallDetailView()

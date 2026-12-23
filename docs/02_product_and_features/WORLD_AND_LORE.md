@@ -24,7 +24,7 @@ The world is cursed. The curse is called **The Hex** — an ancient magical corr
 - His last breath is the Hex. The **Fate Dragon** drank it and has never lost a throw.
 - Since then every quarrel is settled by throwing the bones.
 - **Grothmund**, the tavern keeper, tells it. He threw against the dragon and lost everything he had, his flesh included.
-- The dragon is the last fight of the game, planned for a team. Until then his lair is the sealed bottom of the dungeon shaft.
+- The dragon is the last fight of the game, planned for a team. It takes four, one of each class. Until then his lair can only be looked at: the medallion with his face, in the dungeon shaft.
 
 This is Grothmund's version. "Nobody knows its origin" stays true for everyone else in the world.
 

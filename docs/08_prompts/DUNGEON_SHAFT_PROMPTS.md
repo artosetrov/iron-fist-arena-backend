@@ -19,7 +19,6 @@ Model `nano_banana_3` (Higgsfield), 4:5, 2k (1817 × 2272). Shipped as JPEG imag
 | `shaft-clockwork-citadel` | `8576ce74-1f59-4f26-aa45-0e4409d7db25` |
 | `shaft-abyssal-depths` | `561204e0-4899-4ab8-8518-183ddaa958e2` |
 | `shaft-infernal-throne` | `e9fa94d1-e429-4794-b3a3-4aee9ff4cbd9` |
-| `shaft-dragon-lair` (edit of `452629d9-194b-49db-be5d-e01d3dad18a3`: cube dice, no numerals) | `b2c18020-1b0c-41d3-888e-d0395a76d170` |
 | `shaft-cage` (lift, magenta key) | `72802518-ba09-4799-971a-e90d3cf84a4d` |
 | `shaft-chain` (one repeat of a straight chain, magenta key) | `4c337c67-9039-4aa7-89ef-6c9554bd3ac2` |
 

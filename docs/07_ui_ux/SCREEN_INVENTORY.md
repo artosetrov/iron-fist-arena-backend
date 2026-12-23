@@ -93,7 +93,8 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
-| Dungeon Shaft | `DungeonShaftView.swift` | default, sealed level, cleared level, seal breaking, dragon's lair (always sealed), error | Pick a dungeon: one painted way down through all of them |
+| Dungeon Shaft | `DungeonShaftView.swift` | default, sealed level, cleared level, seal breaking, error | Pick a dungeon: one painted way down through all of them; the dragon's medallion opens his lair |
+| The Dragon's Lair | `DragonLairView.swift` | waking, fight loop, lore panel, Reduce Motion (still) | The last boss, coming soon: a picture and his lore, nothing to play |
 | Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (lore, rewards, difficulty info) |
 | Dungeon Room | `DungeonRoomDetailView.swift` | room, boss, loot | Room-by-room progression |
 | Boss Detail | `BossDetailSheet.swift` | default | Boss stats, abilities, lore |
