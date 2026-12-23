@@ -254,7 +254,8 @@ struct DungeonShaftView: View {
         }
         .contentMargins(.top, layout.sceneTop, for: .scrollContent)
         .contentMargins(.bottom, max(0, layout.size.height - layout.sceneTop - layout.pitch), for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned)
+        // One level per swipe: a flick used to skip past a gate.
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
         .scrollPosition(id: $focusId, anchor: .top)
         .scrollDisabled(unseal != nil || isEntering)
         .offset(y: layout.sceneShift)
