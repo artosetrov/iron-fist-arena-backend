@@ -310,7 +310,7 @@ struct TalentDetailSheet: View {
                     .tracking(1)
                     .foregroundStyle(DarkFantasyTheme.talentPath)
             }
-            TalentFlowLayout(spacing: LayoutConstants.spaceMS) {
+            TalentFlowLayout(spacing: LayoutConstants.spaceMD) {
                 ForEach(Array(path.steps.enumerated()), id: \.element.id) { i, step in
                     let isGoal = step.id == node.id
                     TalentNodeChip(
@@ -427,8 +427,10 @@ struct TalentDetailSheet: View {
     private var footerAction: (label: String, enabled: Bool, action: Action, note: String?) {
         let p = primary
         guard vm.hasPendingChanges, !p.enabled else { return p }
+        // Apply takes every staged change, not only this node's: say which.
+        let appliesMore = !vm.pendingSummary.isEmpty && (vm.pendingRanks.count > 1 || eff == committed)
         return ("Apply · \(vm.pendingCost) SP", true, .apply,
-                vm.pendingRanks.count > 1 ? vm.pendingSummary : nil)
+                appliesMore ? "Forges \(vm.pendingSummary)" : nil)
     }
 
     private var footer: some View {
@@ -691,7 +693,7 @@ struct TalentNodeChip: View {
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .frame(width: 24, height: 24)
                             .background(ForgedIconPlate(kind: .round))
-                            .offset(x: -6, y: -6)
+                            .offset(x: -8, y: -8)
                     }
                 }
             VStack(alignment: .leading, spacing: 0) {
