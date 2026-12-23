@@ -6,7 +6,7 @@ import { PageHead } from '@/components/hx/page'
 
 export const metadata = { title: 'Журнал' }
 
-type Details = { reason?: string; note?: string; changes?: { id: string; from: number; to: number }[]; gold?: number; gems?: number; open?: boolean; recipientCount?: number; subject?: string; userId?: string; keys?: string[] }
+type Details = { reason?: string; note?: string; changes?: { id: string; from: number; to: number }[]; gold?: number; gems?: number; open?: boolean; recipientCount?: number; subject?: string; userId?: string; own?: boolean; name?: string; keys?: string[] }
 
 const FILTERS: [string, string, string[] | null][] = [
   ['', 'Всё', null],
@@ -19,6 +19,7 @@ function describe(action: string, target: string | null, d: Details) {
   if (d.changes?.length) return d.changes.map((c) => `${PARAM_BY_ID.get(c.id)?.title ?? c.id} ${fmt(c.from)} → ${fmt(c.to)}`).join(', ')
   if (action === 'grant_reward') return `${target}: ${[d.gold && `${fmt(d.gold)} золота`, d.gems && `${fmt(d.gems)} гемов`].filter(Boolean).join(', ')}`
   if (action === 'kill_switch') return `${target}: ${d.open ? 'открыто' : 'закрыто'}`
+  if (action === 'mark_own') return `${d.name}: ${d.own ? 'не считаем в статистике' : 'снова считаем в статистике'}`
   if (action === 'send_mail') return `«${d.subject}», получателей ${fmt(d.recipientCount)}`
   if (d.keys?.length) return d.keys.slice(0, 5).join(', ') + (d.keys.length > 5 ? ` и ещё ${d.keys.length - 5}` : '')
   return target ?? ''

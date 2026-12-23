@@ -1,14 +1,35 @@
 import 'server-only'
+import { cache } from 'react'
 import { Prisma } from '@prisma/client'
 import { prisma } from './prisma'
 import { TZ } from './ru'
 
 /**
  * Every figure the panel shows about players is computed here from real rows.
- * People only: the 150 arena bots are users with auth_provider = 'bot'.
+ * Real players only. Two groups are left out:
+ *  - the 150 arena bots, users with auth_provider = 'bot';
+ *  - our own accounts: staff roles, and any account marked "свой" on its card.
+ * The mark lives in the journal (admin_logs, action 'mark_own'): the newest
+ * entry for a user wins. The game never reads it and no config restore can lose it.
  * Days are Florida days; timestamps are stored in UTC without a zone.
  */
-const PEOPLE = Prisma.sql`u.auth_provider IS DISTINCT FROM 'bot'`
+const BOT = Prisma.sql`u.auth_provider IS NOT DISTINCT FROM 'bot'`
+const OWN_IDS = Prisma.sql`(
+  SELECT o.id FROM users o
+  LEFT JOIN (SELECT DISTINCT ON (target) target, details->>'own' AS own FROM admin_logs WHERE action = 'mark_own' ORDER BY target, created_at DESC) mark ON mark.target = o.id
+  WHERE COALESCE(mark.own = 'true', COALESCE(o.role, 'player') <> 'player'))`
+const HUMAN = Prisma.sql`NOT (${BOT})`
+const OWN = Prisma.sql`(${HUMAN} AND u.id IN ${OWN_IDS})`
+const PEOPLE = Prisma.sql`(${HUMAN} AND u.id NOT IN ${OWN_IDS})`
+/** Fights `m` started by a real player. */
+const FOUGHT_BY_PEOPLE = Prisma.sql`m.player1_id IN (SELECT c.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${PEOPLE})`
+
+/** Ids of real players, for the pages that count through Prisma models. */
+export const getRealPlayerIds = cache(async () => (await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`SELECT u.id FROM users u WHERE ${PEOPLE}`)).map((r) => r.id))
+
+export async function isOwnAccount(userId: string) {
+  return (await one<{ n: number }>(Prisma.sql`SELECT count(*)::int AS n FROM users u WHERE u.id = ${userId} AND ${OWN}`)).n > 0
+}
 const localDay = (column: Prisma.Sql) => Prisma.sql`((${column} AT TIME ZONE 'UTC') AT TIME ZONE ${TZ})::date`
 const TODAY = Prisma.sql`(now() AT TIME ZONE ${TZ})::date`
 /** Florida midnight `days` days ago, back in the stored UTC form. Keeps created_at indexes usable. */
@@ -29,7 +50,7 @@ export async function getPulse() {
     fightsToday: number; fightsYesterday: number; arenaToday: number; arenaYesterday: number
   }>(Prisma.sql`
     WITH act AS (${ACTIVITY}), a AS (SELECT act.* FROM act JOIN users u ON u.id = act.user_id WHERE ${PEOPLE}),
-    m AS (SELECT ${localDay(Prisma.sql`played_at`)} AS day, COALESCE(opponent_type, 'pvp') AS kind FROM pvp_matches WHERE played_at >= ${since(1)})
+    m AS (SELECT ${localDay(Prisma.sql`played_at`)} AS day, COALESCE(opponent_type, 'pvp') AS kind FROM pvp_matches m WHERE played_at >= ${since(1)} AND ${FOUGHT_BY_PEOPLE})
     SELECT
       (SELECT count(DISTINCT user_id) FROM a WHERE day = ${TODAY})::int AS today,
       (SELECT count(DISTINCT user_id) FROM a WHERE day = ${TODAY} - 1)::int AS yesterday,
@@ -39,8 +60,8 @@ export async function getPulse() {
       (SELECT count(*) FROM users u WHERE ${PEOPLE} AND u.created_at >= ${since(29)})::int AS new30,
       (SELECT COALESCE(sum(u.gold), 0) FROM users u WHERE ${PEOPLE})::float8 AS gold,
       (SELECT COALESCE(max(u.gold), 0) FROM users u WHERE ${PEOPLE})::float8 AS "topGold",
-      (SELECT count(*) FROM iap_transactions WHERE status = 'verified')::int AS purchases,
-      (SELECT count(*) FROM analytics_events WHERE name = 'iap_started')::int AS "iapStarted",
+      (SELECT count(*) FROM iap_transactions t JOIN users u ON u.id = t.user_id WHERE t.status = 'verified' AND ${PEOPLE})::int AS purchases,
+      (SELECT count(*) FROM analytics_events e JOIN users u ON u.id = e.user_id WHERE e.name = 'iap_started' AND ${PEOPLE})::int AS "iapStarted",
       (SELECT count(*) FROM m WHERE day = ${TODAY})::int AS "fightsToday",
       (SELECT count(*) FROM m WHERE day = ${TODAY} - 1)::int AS "fightsYesterday",
       (SELECT count(*) FROM m WHERE day = ${TODAY} AND kind = 'pvp')::int AS "arenaToday",
@@ -54,7 +75,7 @@ export function getFightDays(days = 14) {
       count(m.id) FILTER (WHERE m.opponent_type NOT IN ('pvp', 'bot'))::int AS pve,
       count(m.id) FILTER (WHERE m.opponent_type = 'bot')::int AS bot
     FROM generate_series(${TODAY} - ${days - 1}::int, ${TODAY}, interval '1 day') AS d(day)
-    LEFT JOIN pvp_matches m ON m.played_at >= ${since(days)} AND ${localDay(Prisma.sql`m.played_at`)} = d.day::date
+    LEFT JOIN pvp_matches m ON m.played_at >= ${since(days)} AND ${FOUGHT_BY_PEOPLE} AND ${localDay(Prisma.sql`m.played_at`)} = d.day::date
     GROUP BY 1 ORDER BY 1`)
 }
 
@@ -110,7 +131,7 @@ export async function getEconomy() {
         COALESCE(sum(u.gems) FILTER (WHERE ${PEOPLE}), 0)::float8 AS gems,
         COALESCE(percentile_disc(0.5) WITHIN GROUP (ORDER BY u.gold) FILTER (WHERE ${PEOPLE}), 0)::float8 AS median,
         COALESCE((SELECT sum(t.gold) FROM (SELECT u.gold FROM users u WHERE ${PEOPLE} ORDER BY u.gold DESC LIMIT 2) t), 0)::float8 AS top2,
-        COALESCE(sum(u.gold) FILTER (WHERE NOT (${PEOPLE})), 0)::float8 AS bots
+        COALESCE(sum(u.gold) FILTER (WHERE ${BOT}), 0)::float8 AS bots
       FROM users u`),
     prisma.$queryRaw<{ id: string; username: string | null; hero: string | null; gold: number; gems: number }[]>(Prisma.sql`
       SELECT u.id, u.username, u.gold::float8 AS gold, u.gems::float8 AS gems,
@@ -119,9 +140,9 @@ export async function getEconomy() {
     prisma.$queryRaw<{ source: string; gold: number }[]>(Prisma.sql`
       SELECT source, sum(gold)::float8 AS gold FROM (
         SELECT CASE WHEN is_revenge THEN 'revenge' WHEN COALESCE(opponent_type, 'pvp') = 'pvp' THEN 'arena' WHEN opponent_type = 'bot' THEN 'bot' ELSE 'pve' END AS source, gold_reward AS gold
-        FROM pvp_matches WHERE played_at >= ${since(6)} AND status = 'completed'
+        FROM pvp_matches m WHERE played_at >= ${since(6)} AND status = 'completed' AND ${FOUGHT_BY_PEOPLE}
         UNION ALL
-        SELECT 'mine', reward FROM gold_mine_sessions WHERE collected AND ends_at >= ${since(6)}
+        SELECT 'mine', g.reward FROM gold_mine_sessions g JOIN characters c ON c.id = g.character_id JOIN users u ON u.id = c.user_id WHERE g.collected AND g.ends_at >= ${since(6)} AND ${PEOPLE}
       ) s GROUP BY 1 HAVING sum(gold) > 0 ORDER BY 2 DESC`),
     prisma.$queryRaw<{ rarity: string; items: number; minLevel: number; maxLevel: number; minPrice: number; maxPrice: number }[]>(Prisma.sql`
       SELECT rarity::text AS rarity, count(*)::int AS items, min(item_level)::int AS "minLevel", max(item_level)::int AS "maxLevel",
@@ -134,19 +155,19 @@ export async function getEconomy() {
 export async function getFights() {
   const [arena, classes, ranks, stuck, dungeons] = await Promise.all([
     one<{ total: number; people: number; turns: number }>(Prisma.sql`
-      SELECT count(*)::int AS total, count(*) FILTER (WHERE ${PEOPLE} AND u.id IS NOT NULL)::int AS people, COALESCE(avg(NULLIF(m.turns_taken, 0)), 0)::float8 AS turns
+      SELECT count(*)::int AS total, count(*) FILTER (WHERE ${HUMAN} AND u.id IS NOT NULL)::int AS people, COALESCE(avg(NULLIF(m.turns_taken, 0)), 0)::float8 AS turns
       FROM pvp_matches m LEFT JOIN characters c ON c.id = m.player2_id LEFT JOIN users u ON u.id = c.user_id
-      WHERE m.status = 'completed' AND COALESCE(m.opponent_type, 'pvp') = 'pvp' AND m.played_at >= ${since(29)}`),
+      WHERE m.status = 'completed' AND COALESCE(m.opponent_type, 'pvp') = 'pvp' AND m.played_at >= ${since(29)} AND ${FOUGHT_BY_PEOPLE}`),
     prisma.$queryRaw<{ class: string; heroes: number; fights: number; wins: number }[]>(Prisma.sql`
       SELECT k.class,
         (SELECT count(*) FROM characters c JOIN users u ON u.id = c.user_id WHERE c.class::text = k.class AND ${PEOPLE})::int AS heroes,
         count(m.id)::int AS fights, count(m.id) FILTER (WHERE m.winner_id = m.player1_id)::int AS wins
       FROM (VALUES ('warrior'), ('rogue'), ('mage'), ('tank')) AS k(class)
       LEFT JOIN characters c ON c.class::text = k.class
-      LEFT JOIN pvp_matches m ON m.player1_id = c.id AND m.status = 'completed' AND COALESCE(m.opponent_type, 'pvp') = 'pvp' AND m.played_at >= ${since(29)}
+      LEFT JOIN pvp_matches m ON m.player1_id = c.id AND m.status = 'completed' AND COALESCE(m.opponent_type, 'pvp') = 'pvp' AND m.played_at >= ${since(29)} AND ${FOUGHT_BY_PEOPLE}
       GROUP BY 1`),
     prisma.$queryRaw<{ rating: number; bot: boolean; n: number }[]>(Prisma.sql`
-      SELECT (c.pvp_rating / 50 * 50)::int AS rating, NOT (${PEOPLE}) AS bot, count(*)::int AS n FROM characters c JOIN users u ON u.id = c.user_id GROUP BY 1, 2`),
+      SELECT (c.pvp_rating / 50 * 50)::int AS rating, (${BOT}) AS bot, count(*)::int AS n FROM characters c JOIN users u ON u.id = c.user_id WHERE ${BOT} OR ${PEOPLE} GROUP BY 1, 2`),
     getStuckFights(),
     prisma.dungeon.findMany({
       orderBy: [{ levelReq: 'asc' }, { sortOrder: 'asc' }],
@@ -160,20 +181,22 @@ export async function getStuckFights() {
   return (await one<{ n: number }>(Prisma.sql`SELECT count(*)::int AS n FROM pvp_matches WHERE status = 'in_progress' AND played_at < now() AT TIME ZONE 'UTC' - interval '1 day'`)).n
 }
 
-export type PlayerSegment = 'all' | 'today' | 'five' | 'nohero' | 'rich' | 'banned' | 'bots'
+export type PlayerSegment = 'all' | 'today' | 'five' | 'nohero' | 'rich' | 'banned' | 'own' | 'bots'
 
 export async function getPlayers(opts: { q: string; segment: PlayerSegment; page: number }) {
   const size = 40
   const q = `%${opts.q.trim()}%`
   const seen = Prisma.sql`EXISTS (SELECT 1 FROM analytics_events e WHERE e.user_id = u.id AND e.created_at >= ${since(0)})`
   const segment = {
-    all: PEOPLE,
+    // A search looks through our own accounts too: finding one is how it gets unmarked.
+    all: opts.q.trim() ? HUMAN : PEOPLE,
     today: Prisma.sql`${PEOPLE} AND (${seen} OR h.last_played >= ${since(0)})`,
     five: Prisma.sql`${PEOPLE} AND h.level >= 5`,
     nohero: Prisma.sql`${PEOPLE} AND h.id IS NULL`,
     rich: Prisma.sql`${PEOPLE} AND u.gold > 10000`,
     banned: Prisma.sql`u.is_banned`,
-    bots: Prisma.sql`u.auth_provider = 'bot'`,
+    own: OWN,
+    bots: BOT,
   }[opts.segment]
   const base = Prisma.sql`
     FROM users u LEFT JOIN LATERAL (
@@ -192,10 +215,11 @@ export async function getPlayers(opts: { q: string; segment: PlayerSegment; page
 }
 
 export async function getPeopleCounts() {
-  return one<{ people: number; heroes: number; bots: number }>(Prisma.sql`
+  return one<{ people: number; heroes: number; own: number; bots: number }>(Prisma.sql`
     SELECT (SELECT count(*) FROM users u WHERE ${PEOPLE})::int AS people,
       (SELECT count(*) FROM characters c JOIN users u ON u.id = c.user_id WHERE ${PEOPLE})::int AS heroes,
-      (SELECT count(*) FROM users u WHERE u.auth_provider = 'bot')::int AS bots`)
+      (SELECT count(*) FROM users u WHERE ${OWN})::int AS own,
+      (SELECT count(*) FROM users u WHERE ${BOT})::int AS bots`)
 }
 
 export async function getHealth() {

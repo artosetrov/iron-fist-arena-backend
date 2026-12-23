@@ -64,7 +64,7 @@ export default async function CityPage() {
             ))}
           </div>
         </div>
-        <p className="mt-2.5 text-sm text-muted-foreground">Число у здания: сколько людей заходили туда за 30 дней. Всего за это время {plural(pulse.month, 'играл', 'играли', 'играли')} {count(pulse.month, 'человек', 'человека', 'человек')}.</p>
+        <p className="mt-2.5 text-sm text-muted-foreground">Число у здания: сколько людей заходили туда за 30 дней. Всего за это время {plural(pulse.month, 'играл', 'играли', 'играли')} {count(pulse.month, 'человек', 'человека', 'человек')}.{pulse.month > 0 && Object.values(visits).every((n) => n === 0) && ' Нули не значат, что туда не ходят: версии до 1.0.6 не сообщают, какие экраны открыты внутри игры.'}</p>
       </div>
 
       <Figures items={[
@@ -72,7 +72,7 @@ export default async function CityPage() {
         { label: 'За неделю', value: fmt(pulse.week), hint: `за месяц ${fmt(pulse.month)}` },
         { label: 'Новых за неделю', value: fmt(pulse.new7), hint: `за месяц ${fmt(pulse.new30)}` },
         { label: 'Вернулись на 2-й день', value: d1 && d1.eligible ? `${d1.returned} из ${d1.eligible}` : '–', hint: d7 && d7.eligible ? `через неделю ${d7.returned} из ${d7.eligible}` : 'пришли за 30 дней' },
-        { label: 'Золота у людей', value: fmt(pulse.gold), hint: 'без ботов' },
+        { label: 'Золота у людей', value: fmt(pulse.gold), hint: 'без ботов и своих' },
         { label: 'Покупок за деньги', value: fmt(pulse.purchases), hint: `оплату открывали ${count(pulse.iapStarted, 'раз', 'раза', 'раз')}` },
       ]} />
 

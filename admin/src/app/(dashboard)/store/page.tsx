@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { getBalanceState } from '@/actions/balance'
 import { GAME_FACTS } from '@/lib/balance-schema'
-import { getPulse } from '@/lib/stats'
+import { getPulse, getRealPlayerIds } from '@/lib/stats'
 import { count, fmt } from '@/lib/ru'
 import { Block } from '@/components/hx/page'
 import { Banner } from '@/components/hx/banner'
@@ -25,7 +25,7 @@ function contents(id: string, p: Product) {
 }
 
 export default async function StorePage() {
-  const [{ values }, pulse, sold] = await Promise.all([getBalanceState(), getPulse(), prisma.iapTransaction.groupBy({ by: ['productId'], where: { status: 'verified' }, _count: { _all: true } })])
+  const [{ values }, pulse, sold] = await Promise.all([getBalanceState(), getPulse(), prisma.iapTransaction.groupBy({ by: ['productId'], where: { status: 'verified', userId: { in: await getRealPlayerIds() } }, _count: { _all: true } })])
   const products = Object.entries(GAME_FACTS.iap as Record<string, Product>).filter(([, p]) => p.enabled !== false)
   const soldOf = (id: string) => sold.filter((s) => s.productId === id || s.productId.endsWith(`.${id}`)).reduce((a, s) => a + s._count._all, 0)
   const refill = [1, ...[1, 2, 3].map((i) => values[`stamina_refill_dr.cost_multipliers/${i}`])].slice(0, values['stamina_refill_dr.daily_cap']).map((m) => fmt(Math.ceil(values['gem_costs.stamina_refill'] * m)))

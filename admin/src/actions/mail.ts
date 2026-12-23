@@ -189,8 +189,11 @@ export async function sendMail(data: SendMailInput) {
   }
 }
 
+/** Letters the game writes by itself after a fight or an invite (backend battle-mail.ts). */
+const AUTO_SENDERS = ['arena_result', 'battle_invite']
+
 /**
- * List all sent mail messages with pagination
+ * List letters sent from the panel, with pagination
  */
 export async function listMailMessages(page = 1, limit = 20) {
   const admin = await getAdminUser()
@@ -203,6 +206,7 @@ export async function listMailMessages(page = 1, limit = 20) {
 
   const [messages, total] = await Promise.all([
     prisma.mailMessage.findMany({
+      where: { senderType: { notIn: AUTO_SENDERS } },
       skip,
       take: limit,
       orderBy: { createdAt: 'desc' },
@@ -212,7 +216,7 @@ export async function listMailMessages(page = 1, limit = 20) {
         },
       },
     }),
-    prisma.mailMessage.count(),
+    prisma.mailMessage.count({ where: { senderType: { notIn: AUTO_SENDERS } } }),
   ])
 
   // Get read and claimed counts for each message

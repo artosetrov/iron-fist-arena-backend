@@ -1,18 +1,11 @@
 import Link from 'next/link'
-import { getTablesList, getTableDetails } from '@/actions/schema'
+import { getTablesSummary } from '@/actions/schema'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Database, ArrowRight } from 'lucide-react'
 
 export default async function TablesPage() {
-  const tableNames = await getTablesList()
-
-  const tables = await Promise.all(
-    tableNames.map(async (name) => {
-      const info = await getTableDetails(name)
-      return info
-    })
-  )
+  const tables = await getTablesSummary()
 
   return (
     <div className="space-y-6">
@@ -47,7 +40,7 @@ export default async function TablesPage() {
                     {table.row_count.toLocaleString('ru-RU')} строк
                   </Badge>
                   <Badge variant="outline">
-                    {table.columns.length} столбцов
+                    {table.column_count} столбцов
                   </Badge>
                 </div>
               </CardContent>

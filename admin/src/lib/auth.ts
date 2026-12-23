@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
 import { prisma } from './prisma'
@@ -8,7 +9,8 @@ export type AdminRole = 'admin' | 'moderator' | 'developer'
 
 const ALLOWED_ROLES: AdminRole[] = ['admin', 'moderator', 'developer']
 
-export async function getAdminUser() {
+/** Asks Supabase once per request, however many loaders on the page check the session. */
+export const getAdminUser = cache(async () => {
   const cookieStore = await cookies()
   const token = cookieStore.get('admin-token')?.value
   if (!token) return null
@@ -33,7 +35,7 @@ export async function getAdminUser() {
   if (!dbUser || !ALLOWED_ROLES.includes(dbUser.role as AdminRole)) return null
 
   return { ...dbUser, role: dbUser.role as AdminRole }
-}
+})
 
 export async function requireAdmin(requiredRole?: AdminRole) {
   const admin = await getAdminUser()

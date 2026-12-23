@@ -80,6 +80,22 @@ export async function sendReward(input: { characterId: string; gold: number; gem
   return { ok: true }
 }
 
+/** Our own and test accounts stay out of every figure. Nothing changes for them in the game. */
+export async function markOwnAccount(userId: string, own: boolean): Promise<{ ok: true } | { ok: false; error: string }> {
+  const admin = await getAdminUser()
+  if (!admin) return { ok: false, error: 'Сессия закончилась, войди заново.' }
+  if (!canModifyConfig(admin.role)) return { ok: false, error: 'Отмечать аккаунты могут роли admin и developer.' }
+  if (typeof own !== 'boolean' || !UUID_RE.test(String(userId))) return { ok: false, error: 'Аккаунт не найден.' }
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { username: true, email: true, authProvider: true, characters: { orderBy: { level: 'desc' }, take: 1, select: { characterName: true } } } })
+  if (!user || user.authProvider === 'bot') return { ok: false, error: 'Аккаунт не найден.' }
+  // The journal entry IS the mark (lib/stats.ts reads the newest one), so it must not fail silently.
+  await prisma.adminLog.create({
+    data: { adminId: admin.id, action: 'mark_own', target: userId, details: { own, userId, name: user.characters[0]?.characterName ?? user.username ?? user.email ?? 'Без имени' } },
+  })
+  revalidatePath('/', 'layout')
+  return { ok: true }
+}
+
 export async function banPlayer(userId: string, reason: string) {
   const admin = await getAdminUser()
   if (!admin) throw new Error('Unauthorized')

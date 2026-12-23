@@ -1,5 +1,6 @@
 import { GAME_FACTS } from '@/lib/balance-schema'
 import { prisma } from '@/lib/prisma'
+import { getRealPlayerIds } from '@/lib/stats'
 import { count, fmt } from '@/lib/ru'
 import { Block, PageHead } from '@/components/hx/page'
 import { Sprite } from '@/components/hx/sprite'
@@ -10,7 +11,7 @@ type Source = { kind: string; level?: number; currency?: string; price?: number;
 
 export default async function LooksPage() {
   const [owned, hidden] = await Promise.all([
-    prisma.cosmetic.groupBy({ by: ['type', 'refId'], _count: { _all: true } }),
+    prisma.cosmetic.groupBy({ by: ['type', 'refId'], where: { userId: { in: await getRealPlayerIds() } }, _count: { _all: true } }),
     prisma.dungeon.findMany({ where: { isActive: false }, select: { slug: true } }),
   ])
   const has = (type: string, key: string) => owned.find((o) => o.type === type && o.refId === key)?._count._all ?? 0

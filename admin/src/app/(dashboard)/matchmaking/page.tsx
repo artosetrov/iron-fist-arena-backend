@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { getRealPlayerIds } from '@/lib/stats'
 import { getBalanceState } from '@/actions/balance'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -16,10 +17,11 @@ const BUCKETS = [
 
 async function loadData() {
   const activeSince = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-  // People only: arena bots are characters too, and every attack on one touches its row.
+  // Real players only: arena bots are characters too, and every attack on one touches its row.
+  const real = { userId: { in: await getRealPlayerIds() } }
   const activeHero = {
     lastPlayed: { gte: activeSince },
-    user: { OR: [{ authProvider: null }, { authProvider: { not: 'bot' } }] },
+    ...real,
   }
 
   const [
@@ -29,7 +31,7 @@ async function loadData() {
     { values },
   ] = await Promise.all([
     prisma.character.count({ where: activeHero }),
-    prisma.pvpMatch.count({ where: { playedAt: { gte: activeSince } } }),
+    prisma.pvpMatch.count({ where: { playedAt: { gte: activeSince }, player1: real } }),
     Promise.all(
       BUCKETS.map(async (b) => ({
         ...b,

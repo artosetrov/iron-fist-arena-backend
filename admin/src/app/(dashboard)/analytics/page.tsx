@@ -1,5 +1,6 @@
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { getRealPlayerIds } from '@/lib/stats'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
@@ -20,27 +21,28 @@ const FUNNEL: { name: string; label: string }[] = [
 ]
 
 async function loadData() {
+  const real = await getRealPlayerIds()
   const since7 = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
   const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
 
   const [counts7, counts30, dau, funnelRows, retention, total] = await Promise.all([
     prisma.$queryRaw<CountRow[]>`
       SELECT name, COUNT(*)::bigint AS count FROM analytics_events
-      WHERE created_at >= ${since7} GROUP BY name ORDER BY count DESC`,
+      WHERE created_at >= ${since7} AND user_id = ANY(${real}) GROUP BY name ORDER BY count DESC`,
     prisma.$queryRaw<CountRow[]>`
       SELECT name, COUNT(*)::bigint AS count FROM analytics_events
-      WHERE created_at >= ${since30} GROUP BY name ORDER BY count DESC`,
+      WHERE created_at >= ${since30} AND user_id = ANY(${real}) GROUP BY name ORDER BY count DESC`,
     prisma.$queryRaw<DayRow[]>`
       SELECT date_trunc('day', created_at) AS day, COUNT(DISTINCT user_id)::bigint AS users
       FROM analytics_events
-      WHERE created_at >= ${new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)} AND user_id IS NOT NULL
+      WHERE created_at >= ${new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)} AND user_id = ANY(${real})
       GROUP BY 1 ORDER BY 1 DESC`,
     // Funnel over the last-30-day signup cohort: how many of those users
     // ever emitted each downstream event.
     prisma.$queryRaw<CountRow[]>`
       WITH cohort AS (
         SELECT DISTINCT user_id FROM analytics_events
-        WHERE name = 'signup' AND created_at >= ${since30} AND user_id IS NOT NULL
+        WHERE name = 'signup' AND created_at >= ${since30} AND user_id = ANY(${real})
       )
       SELECT e.name, COUNT(DISTINCT e.user_id)::bigint AS count
       FROM analytics_events e JOIN cohort c ON c.user_id = e.user_id
@@ -51,7 +53,7 @@ async function loadData() {
       WITH cohort AS (
         SELECT user_id, MIN(date_trunc('day', created_at)) AS d0
         FROM analytics_events
-        WHERE name = 'signup' AND user_id IS NOT NULL
+        WHERE name = 'signup' AND user_id = ANY(${real})
           AND created_at >= ${since30} AND created_at < ${new Date(Date.now() - 8 * 24 * 60 * 60 * 1000)}
         GROUP BY user_id
       )
@@ -64,7 +66,7 @@ async function loadData() {
           SELECT 1 FROM analytics_events e WHERE e.user_id = c.user_id
             AND date_trunc('day', e.created_at) = c.d0 + INTERVAL '7 day'))::bigint AS d7
       FROM cohort c`,
-    prisma.analyticsEvent.count(),
+    prisma.analyticsEvent.count({ where: { userId: { in: real } } }),
   ])
 
   const to = (rows: CountRow[]) => Object.fromEntries(rows.map((r) => [r.name, Number(r.count)]))
@@ -95,7 +97,7 @@ export default async function AnalyticsPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">События аналитики</h1>
         <p className="text-muted-foreground">
-          Всё, что игра записывает в <code>analytics_events</code>: и сервер, и приложение. Всего событий: {data.total.toLocaleString('ru-RU')}.
+          Что игра и сервер записали про игроков, без ботов и своих аккаунтов. Всего событий: {data.total.toLocaleString('ru-RU')}.
           {data.total === 0 && ' Пока пусто: таблица заполнится, когда сервер начнёт писать события.'}
         </p>
       </div>

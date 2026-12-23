@@ -25,7 +25,7 @@ export default async function EconomyPage() {
 
   return (
     <>
-      <Banner scene="bg-gold-mine" title={share >= 50 && totals.people > 4 ? `Двое держат ${share} % золота всех людей` : `У людей ${fmt(totals.gold)} золота`} note={`Обычный игрок держит ${fmt(totals.median)}. Ещё ${fmt(totals.bots)} лежит у ботов, это не считаем.`} />
+      <Banner scene="bg-gold-mine" title={share >= 50 && totals.people >= 20 ? `Двое держат ${share} % золота всех людей` : `У людей ${fmt(totals.gold)} золота`} note={`Обычный игрок держит ${fmt(totals.median)}. Ещё ${fmt(totals.bots)} лежит у ботов. Ботов и свои аккаунты не считаем.`} />
       <Figures items={[
         { label: 'Золота у людей', value: fmt(totals.gold), hint: count(totals.people, 'человек', 'человека', 'человек') },
         { label: 'Гемов у людей', value: fmt(totals.gems) },
