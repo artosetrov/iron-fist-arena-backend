@@ -20,6 +20,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'character_id is required' }, { status: 400 })
     }
 
+    // Read before the row is locked (CLAUDE.md: tx queries only inside).
+    const SLOT_COST = await getSLOT_COST_GEMS()
+
     // Use interactive transaction with row-level lock to prevent TOCTOU
     const result = await prisma.$transaction(async (tx) => {
       // Lock the user row for update (gems balance)
@@ -29,7 +32,6 @@ export async function POST(req: NextRequest) {
       )
 
       if (!userRow) throw new Error('USER_NOT_FOUND')
-      const SLOT_COST = await getSLOT_COST_GEMS()
       if (userRow.gems < SLOT_COST) throw new Error('NOT_ENOUGH_GEMS')
 
       // Lock the character row for update (goldMineSlots)

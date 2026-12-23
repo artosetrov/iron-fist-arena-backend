@@ -3,6 +3,7 @@ import { ConsumableType } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { canClaimDailyLogin, shouldResetStreak, getDailyReward } from '@/lib/game/daily-login'
+import { getDailyLoginRewardsConfig } from '@/lib/game/live-config'
 import { rateLimit } from '@/lib/rate-limit'
 import {
   hasPremium,
@@ -57,6 +58,10 @@ export async function POST(req: NextRequest) {
     if (character.userId !== user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
+
+    // Fills the in-process config memo, so `getDailyReward` below does not go to
+    // the database while the row is locked (CLAUDE.md: tx queries only inside).
+    await getDailyLoginRewardsConfig()
 
     // Atomic claim in interactive transaction with row lock
     const result = await prisma.$transaction(async (tx) => {

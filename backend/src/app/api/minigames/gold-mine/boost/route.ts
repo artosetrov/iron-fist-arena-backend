@@ -23,6 +23,9 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // Read before the row is locked (CLAUDE.md: tx queries only inside).
+    const BOOST_COST = await getBOOST_COST_GEMS()
+
     // Use interactive transaction with row-level lock to prevent TOCTOU
     const result = await prisma.$transaction(async (tx) => {
       // Lock the user row for update (gems balance)
@@ -32,7 +35,6 @@ export async function POST(req: NextRequest) {
       )
 
       if (!userRow) throw new Error('USER_NOT_FOUND')
-      const BOOST_COST = await getBOOST_COST_GEMS()
       if (userRow.gems < BOOST_COST) throw new Error('NOT_ENOUGH_GEMS')
 
       // Verify character ownership
