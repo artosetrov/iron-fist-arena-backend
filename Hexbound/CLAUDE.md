@@ -203,6 +203,7 @@ Character summary display. Contexts: `.hub`, `.arena`, `.dungeon`, `.hero`. Neve
 ### HeroIntegratedCard
 Equipment-first layout on Hero page (INVENTORY tab only). Portrait + equipment grid + footer.
 - Component: `Views/Components/IntegratedCharacterCard.swift` (generic: your hero, and someone else's on a profile)
+- A guest sees `GuestOathBanner` above the card (2026-12-23, Art: "кастомная плашка — заведи аккаунт"): the painted oath scroll `guest-oath-scroll` (unstamped seal, quill; Higgsfield `5ab0e3d8…`), the ask lettered in parchment ink, a gold "Create Account" plate hanging off its lower edge; the whole scroll opens `AppRoute.upgradeGuest`.
 - STATUS tab (the armory, 2026-12-19, canvas boards Ст1 / Ст2): stat points → grouped stats → prestige → respec / buy points → ARENA → DERIVED → GEAR BONUSES → session stats. Section headers are `StatGroupHeader` (kit rail + `ForgedTag`). Each stat is a forged plate (`HeroStatsTab.statCell`): the stat's sign in the round socket (`ForgedIconPlate(.round)`), name (tap = what it does), class MAIN tag, the total, `ForgedProgressBar(base:)` (base dim, gear bright, one scale for every plate), base + gear and its effect; while points are being spent a row under it holds − / what a point gives / +. ARENA: tier crest, tier + streak tag, rating, the bar to the next tier with its crest, wins / losses / win rate plaques. DERIVED: one ledger on a forged panel. GEAR BONUSES: `ForgedTag`s with stat signs.
 - Sticky tabs above ScrollView; unspent points show as "+N" on the kit's red stud (`fk-stud`) over the STATUS tab. Header: back is the painted gold arrow (`HubLogoButton`), settings on the round plate (`.forgedIcon(.round)`); the armory behind the whole screen (`ScreenBackdrop(image: "bg-armory")`)
 - Universal slots: `amulet` accepts amulet OR necklace; `relic` accepts relic OR accessory OR weapon off-hand
@@ -378,8 +379,7 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 
 ### Hub Building System
 Config: `CityBuildingConfig.swift` → `defaultCityBuildings`. Set `route: nil` only for route-less editor/config placeholders that should stay hidden from the normal player-facing hub path until a real runtime route exists.
-- Badges: gold capsule in `badgeFor()` — arena (FREE N), achievements (N), battlepass (N), gold-mine (READY), guild-hall (N)
-- Badge color is always gold
+- Badges come from `badgeFor()` — arena (FREE N), achievements (N), battlepass (N), gold-mine (READY), guild-hall (N) — and are painted things on the hanging sign (2026-12-23, `CityBuildingLabel`, `Assets.xcassets/HubBadges`): `.info` = a red pennant swaying on its rod under the plank ("2" over "free", or the bare count; Art's pick of eight), `.critical` = a red wax seal on the plank's corner (the count; a coin for READY), a quest = a brass medal with "!". No capsules. Art: `hub-badge-*` cut from Higgsfield `e5bc0dda-897f-481f-80e9-efb4fdcc0a2c` (seal, medal) and `16a44d52-5c82-44dc-9706-653687081a6a` (pennant), magenta key, same references as the «Плита» kit.
 
 ### Hub ↔ Dungeon Map Transition
 The dungeon map is **embedded inside HubView**, not presented as a fullScreenCover. Both maps live in a ZStack and crossfade via `showDungeonMap` state.

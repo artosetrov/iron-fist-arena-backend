@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "hub-badge-pennant.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "hub-badge-pennant@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "hub-badge-pennant@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
