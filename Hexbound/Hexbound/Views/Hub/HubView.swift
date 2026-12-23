@@ -292,10 +292,6 @@ struct HubView: View {
                     // Art: the first dungeon's sign was under the header, and the
                     // map should read as the road out of the castle).
                     .padding(.top, heroHeight + LayoutConstants.spaceLG)
-                    // Ends above the CASTLE button: the bottom row's signs (Infernal
-                    // Throne, "Clear Shadow Realm") sat under it, and the map
-                    // doesn't scroll up (audit 2026-12-22).
-                    .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM + 52)
                     .offset(y: dungeonMapOffset)
                     .opacity(dungeonMapOpacity)
                 }
