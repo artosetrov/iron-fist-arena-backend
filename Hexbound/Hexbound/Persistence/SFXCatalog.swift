@@ -186,6 +186,25 @@ enum SFX: String, CaseIterable {
         }
     }
 
+    // MARK: - Gain
+
+    /// Lift over the effects slider. The files are levelled against each
+    /// other, but the battle track is mastered about as loud as a blow, and
+    /// at equal sliders it buried them (Art, 2026-12-23). 1 = as is.
+    var gain: Float {
+        switch self {
+        case .hitPhysical, .hitMagical, .hitCritical, .hitPoison, .hitRogue, .hitTrue,
+             .combatBlock, .bodyThud, .woodSplinter, .boneCrunch:
+            return 2.5
+        case .swingWhoosh:
+            return 3
+        case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss:
+            return 1.8
+        default:
+            return 1
+        }
+    }
+
     // MARK: - Haptic Mapping
 
     /// Returns the haptic feedback to fire alongside this SFX.
