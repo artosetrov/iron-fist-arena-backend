@@ -31,9 +31,16 @@ struct ShopDetailView: View {
                 .ignoresSafeArea()
 
             if let vm {
-                mainContent(vm)
-                    .transaction { $0.animation = nil }
-                    .guideAnchor(GuideAnchorID.shopScreen)
+                // One ZStack: `mainContent` is several layers (the shop, the
+                // item card, the reward modal). A modifier on several views
+                // stacks them in a column — `.guideAnchor` did that (#137), so
+                // the item card opened under the shop, squeezed into the bottom
+                // half with its text cut off (Art, 2026-12-23).
+                ZStack {
+                    mainContent(vm)
+                }
+                .transaction { $0.animation = nil }
+                .guideAnchor(GuideAnchorID.shopScreen)
             }
 
             merchantOverlay()
