@@ -32,6 +32,9 @@ final class AudioManager {
     enum BGMDuckReason: Hashable {
         /// Narration or NPC dialogue over the track.
         case voice
+        /// The duel's end: the loser's card breaks. Its own reason, so the result
+        /// screen's sting, which starts as this ends, keeps its duck.
+        case finale
         /// A cinematic beat — a boss reveal, a promotion. Near silence is
         /// the point: the moment lands because the music stepped out of it.
         case ceremony
@@ -43,6 +46,7 @@ final class AudioManager {
         var fraction: Float {
             switch self {
             case .voice: 0.30
+            case .finale: 0.15
             case .ceremony: 0.06
             case .sting: 0.15
             case .blow: 0.35
