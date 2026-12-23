@@ -339,6 +339,11 @@ final class DiceTableScene {
             }, receiveValue: { [weak self] texture in
                 MainActor.assumeIsolated { self?.paintGround(texture) }
             })
+        // A picture that never arrives must not cost the player the table.
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            self?.stage()
+        }
     }
 
     private static func sceneryTexture(_ scenery: DiceTableScenery) -> TextureResource? {
