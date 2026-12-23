@@ -233,10 +233,15 @@ struct DungeonShaftView: View {
     /// it is there from the first visit, whatever is open.
     private func lairMedallion(layout: ShaftLayout) -> some View {
         let side = layout.medallionSide
+        let isDiving = isEnteringLair && !reduceMotion
+        // From its corner to where the dragon's face waits in the lair.
+        let rise = layout.size.height * 0.54 - layout.dockTotal - LayoutConstants.spaceMS - side * 0.7
+        let slide = layout.size.width / 2 - LayoutConstants.spaceSM - side / 2
         return ZStack(alignment: .bottomLeading) {
-            DragonLairMedallion(side: side) { enterLair() }
+            DragonLairMedallion(side: side, isOpening: isEnteringLair) { enterLair() }
                 // The camera goes into it; not a press effect.
-                .scaleEffect(isEnteringLair && !reduceMotion ? 7 : 1, anchor: UnitPoint(x: 0.5, y: 0.4))
+                .scaleEffect(isDiving ? 7 : 1, anchor: UnitPoint(x: 0.5, y: 0.4))
+                .offset(x: isDiving ? slide : 0, y: isDiving ? -rise : 0)
                 .padding(.leading, LayoutConstants.spaceSM)
                 .padding(.bottom, layout.dockTotal + LayoutConstants.spaceMS)
                 .allowsHitTesting(!isEntering && !isEnteringLair)

@@ -510,6 +510,8 @@ private struct LairInfoGlyph: Shape {
 /// The dragon's face on an iron medallion, hanging in the shaft. His eyes burn.
 struct DragonLairMedallion: View {
     let side: CGFloat
+    /// The name must not grow with the face when the camera dives in.
+    var isOpening = false
     let onTap: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -530,6 +532,8 @@ struct DragonLairMedallion: View {
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 5)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
                     .fixedSize()
+                    .opacity(isOpening ? 0 : 1)
+                    .animation(.easeOut(duration: MotionConstants.fast * 0.5), value: isOpening)
             }
             .contentShape(Rectangle())
         }
