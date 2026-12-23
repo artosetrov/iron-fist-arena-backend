@@ -148,6 +148,7 @@ struct DungeonShaftView: View {
                 HapticManager.heavy()
                 try await Task.sleep(for: .milliseconds(1150))
                 unseal = nil
+                updateDungeonHint()
             } catch {
                 // Skipped or left: `stopUnseal` has put the level in its final state.
             }
@@ -160,6 +161,7 @@ struct DungeonShaftView: View {
         unsealTask = nil
         focusId = current.id
         unseal = nil
+        updateDungeonHint()
     }
 
     // MARK: - The shaft
@@ -254,7 +256,8 @@ struct DungeonShaftView: View {
         }
         .contentMargins(.top, layout.sceneTop, for: .scrollContent)
         .contentMargins(.bottom, max(0, layout.size.height - layout.sceneTop - layout.pitch), for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned)
+        // One level per swipe: a flick used to skip past a gate.
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
         .scrollPosition(id: $focusId, anchor: .top)
         .scrollDisabled(unseal != nil || isEntering)
         .offset(y: layout.sceneShift)
@@ -365,6 +368,8 @@ struct DungeonShaftView: View {
 
     private func dock(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> some View {
         let isSealed = sceneState(dungeon, vm: vm) == .sealed
+        // Its seal is about to break: "Go to …" would lead right here.
+        let isGivingWay = isSealed && unseal?.id == dungeon.id
         let defeated = vm.defeatedCount(for: dungeon)
         let isCleared = !isSealed && defeated >= dungeon.totalBosses
 
@@ -401,6 +406,8 @@ struct DungeonShaftView: View {
                     if let open { ride(to: open.id) }
                 }
                 .buttonStyle(.ghost)
+                .opacity(isGivingWay ? 0 : 1)
+                .accessibilityHidden(isGivingWay)
             } else if isCleared {
                 Button("Revisit") { enter(dungeon, vm: vm) }
                     .buttonStyle(.secondary)
@@ -436,6 +443,7 @@ struct DungeonShaftView: View {
     private func statusLine(_ dungeon: DungeonInfo, isSealed: Bool, isCleared: Bool,
                             defeated: Int, vm: DungeonSelectViewModel) -> String {
         if isSealed {
+            if unseal?.id == dungeon.id { return "The seal is giving way" }
             guard let index = vm.dungeons.firstIndex(where: { $0.id == dungeon.id }), index > 0 else {
                 return "Opens at level \(dungeon.minLevel)"
             }
