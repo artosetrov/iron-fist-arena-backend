@@ -511,11 +511,14 @@ struct DiceBattleView: View {
                 focusAndSeals(.player)
                     .frame(width: barWidth)
                     .padding(.top, LayoutConstants.spaceXS)
+                // 16 pt, our floor; only a rune's long line shrinks, to 14 at most,
+                // so it is never cut sooner than it was at 14.
                 Text(vm.hint)
-                    .font(DarkFantasyTheme.uiLabel)
+                    .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.875)
                     .frame(maxWidth: .infinity, minHeight: Self.hintHeight, maxHeight: Self.hintHeight, alignment: .topLeading)
                     .padding(.top, 6)
                     .animation(.easeInOut(duration: 0.2), value: vm.hint)
