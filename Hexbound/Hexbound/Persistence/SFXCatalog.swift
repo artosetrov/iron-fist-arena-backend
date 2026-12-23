@@ -370,7 +370,8 @@ enum SFX: String, CaseIterable {
 
         // Duel table layers — the hit sound under them already carries the haptic
         case .swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
-             .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss:
+             .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
+             .finaleCrack, .finaleBurst:
             return nil
         }
     }
