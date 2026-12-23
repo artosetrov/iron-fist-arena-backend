@@ -233,11 +233,15 @@ struct TalentsTabView: View {
                     )
                     ForEach(vm.nodes) { node in
                         if let y = parkY(node, layout: layout, size: size) {
-                            Color.clear
-                                .frame(width: 1, height: 1)
-                                .id("park-" + node.id)
-                                .position(x: 0.5, y: y + 0.5)
-                                .accessibilityHidden(true)
+                            // Placed with a spacer, not `.position`: that one lays the
+                            // marker out at the top, and scrollTo went there.
+                            VStack(spacing: 0) {
+                                Color.clear.frame(width: 1, height: y)
+                                Color.clear.frame(width: 1, height: 1)
+                                    .id("park-" + node.id)
+                            }
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                         }
                     }
                 }
