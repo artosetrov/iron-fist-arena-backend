@@ -281,11 +281,9 @@ struct TalentsTabView: View {
     private func dock(bottomInset: CGFloat) -> some View {
         let count = vm.pendingRanks.count
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(count) \(count == 1 ? "CHANGE" : "CHANGES") STAGED")
-                    .font(DarkFantasyTheme.talentLabelFont)
-                    .tracking(2)
-                    .foregroundStyle(DarkFantasyTheme.talentStaged)
+            HStack(alignment: .center) {
+                ForgedTag(text: "\(count) \(count == 1 ? "Change" : "Changes") Staged",
+                          ink: DarkFantasyTheme.talentStaged, dot: DarkFantasyTheme.talentStaged)
                 Spacer()
                 Text("\(vm.pointsAvailableAfterPending) SP left")
                     .font(DarkFantasyTheme.body)
@@ -309,7 +307,7 @@ struct TalentsTabView: View {
                         if vm.isMutating {
                             ProgressView().tint(DarkFantasyTheme.textOnGold)
                         }
-                        Text("APPLY · \(vm.pendingCost) SP")
+                        Text("Apply · \(vm.pendingCost) SP")
                     }
                 }
                 .buttonStyle(.primary)
@@ -317,11 +315,9 @@ struct TalentsTabView: View {
             }
             .padding(.top, LayoutConstants.spaceXS)
         }
-        .padding(.horizontal, LayoutConstants.spaceMD + 2)
-        .padding(.top, LayoutConstants.spaceMD)
-        .padding(.bottom, max(bottomInset, LayoutConstants.spaceMS) + LayoutConstants.spaceSM)
-        .frame(maxWidth: .infinity)
-        .background(TalentPanelBackground())
+        .padding(.horizontal, TalentPanelMetrics.inset)
+        .fixedSize(horizontal: false, vertical: true)
+        .talentPanel(glow: DarkFantasyTheme.talentStaged.opacity(0.2), bottomInset: bottomInset)
     }
 
     // MARK: - TALENTS FORGED
@@ -338,7 +334,6 @@ struct TalentsTabView: View {
         VStack(spacing: LayoutConstants.spaceXS) {
             Text("Talents Forged")
                 .font(DarkFantasyTheme.talentToastTitle)
-                .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             if !moment.summary.isEmpty {
                 Text(moment.summary)
@@ -348,19 +343,10 @@ struct TalentsTabView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceMS)
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .padding(.vertical, LayoutConstants.spaceMD)
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .fill(LinearGradient(colors: [DarkFantasyTheme.talentPanelTop, DarkFantasyTheme.talentPanelBottom], startPoint: .top, endPoint: .bottom))
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                        .strokeBorder(DarkFantasyTheme.gold, lineWidth: 1)
-                )
-        )
-        .shadow(color: DarkFantasyTheme.goldGlow, radius: 18)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 12, y: 8)
+        .forgedPanel(small: true, glow: DarkFantasyTheme.goldGlow)
         .padding(.horizontal, LayoutConstants.spaceLG)
         .padding(.top, LayoutConstants.spaceMD)
         .allowsHitTesting(false)
