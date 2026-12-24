@@ -37,6 +37,8 @@ struct AvatarImageView: View {
                   let poolImage = AssetManager.shared.image(forKey: poolKey) {
             // Deterministic class-based pool fallback
             renderedImage(poolImage, key: nil)
+                // A skin that is only on the server still replaces it.
+                .task { await fetchSkin() }
         } else if isLoading {
             RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
                 .fill(DarkFantasyTheme.bgTertiary)
@@ -133,18 +135,20 @@ struct AvatarImageView: View {
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
         }
         .frame(width: size, height: size)
-            .task {
-                // Try to fetch from network in background
-                let resolvedKey = cache.skinImageKey(for: skinKey)
-                let resolvedURL = cache.skinImageURL(for: skinKey)?.absoluteString
-                guard resolvedKey != nil || resolvedURL != nil else { return }
+            .task { await fetchSkin() }
+    }
 
-                isLoading = true
-                resolvedImage = await AssetManager.shared.fetchIfNeeded(
-                    key: resolvedKey,
-                    url: resolvedURL
-                )
-                isLoading = false
-            }
+    /// Try to fetch from network in background
+    private func fetchSkin() async {
+        let resolvedKey = cache.skinImageKey(for: skinKey)
+        let resolvedURL = cache.skinImageURL(for: skinKey)?.absoluteString
+        guard resolvedKey != nil || resolvedURL != nil else { return }
+
+        isLoading = true
+        resolvedImage = await AssetManager.shared.fetchIfNeeded(
+            key: resolvedKey,
+            url: resolvedURL
+        )
+        isLoading = false
     }
 }

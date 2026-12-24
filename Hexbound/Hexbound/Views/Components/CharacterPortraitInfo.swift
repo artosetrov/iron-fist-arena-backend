@@ -43,14 +43,8 @@ struct CharacterPortraitXPInfo: View {
 
 // MARK: - CharacterPortraitRankInfo
 //
-// Slot content shown below the class tag in the portrait area of
-// `IntegratedCharacterCard` when the character has PvP rank+rating data (opponent).
-// Occupies the same vertical slot as XP info, so Hero and Opponent cards remain
-// structurally identical.
-//
-// Built from semantic DS tokens only — no inline hex values, no inline capsules
-// with manual fill + stroke. Uses `DarkFantasyTheme.caption` / `.body` text styles
-// so it stays in lockstep with the design system.
+// Under another player's name on his profile: his tier's painted crest, the tier
+// and the rating (2026-12-24: the two tinted capsules read as a template).
 
 @MainActor
 struct CharacterPortraitRankInfo: View {
@@ -59,57 +53,25 @@ struct CharacterPortraitRankInfo: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            rankPill
-            ratingPill
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(rank.label) rank, \(rating) rating")
-    }
-
-    private var rankPill: some View {
-        HStack(spacing: LayoutConstants.space2XS) {
-            Image(systemName: rank.icon)
-                .font(DarkFantasyTheme.caption.weight(.semibold))
-                .foregroundStyle(rank.color)
+            if let crest = ArenaRankMedallion.crestAsset(forTierKey: rank.key) {
+                Image(decorative: crest)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 26, height: 28)
+            }
             Text(rank.label)
-                .font(DarkFantasyTheme.caption)
-                .foregroundStyle(rank.color)
+                .font(DarkFantasyTheme.heroRibbonName)
+                .foregroundStyle(DarkFantasyTheme.statTierInk)
+            Text(rating.formatted())
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+                .monospacedDigit()
         }
-        .padding(.horizontal, LayoutConstants.spaceXS)
-        .padding(.vertical, LayoutConstants.space2XS)
-        .background(
-            Capsule()
-                .fill(rank.color.opacity(0.15))
-                .overlay(
-                    Capsule().stroke(rank.color.opacity(0.35), lineWidth: 1)
-                )
-        )
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 2, y: 1)
-    }
-
-    private var ratingPill: some View {
-        HStack(spacing: LayoutConstants.space2XS) {
-            Image("icon-pvp-rating")
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconXS, height: LayoutConstants.iconXS)
-                .foregroundStyle(DarkFantasyTheme.gold)
-            Text("\(rating)")
-                .font(DarkFantasyTheme.caption)
-                .foregroundStyle(DarkFantasyTheme.gold)
-        }
-        .padding(.horizontal, LayoutConstants.spaceXS)
-        .padding(.vertical, LayoutConstants.space2XS)
-        .background(
-            Capsule()
-                .fill(DarkFantasyTheme.gold.opacity(0.15))
-                .overlay(
-                    Capsule().stroke(DarkFantasyTheme.gold.opacity(0.35), lineWidth: 1)
-                )
-        )
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 2, y: 1)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(rank.label) rank, \(rating) rating")
     }
 }
 

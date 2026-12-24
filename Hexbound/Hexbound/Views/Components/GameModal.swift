@@ -204,16 +204,24 @@ struct ForgedDialogView: View {
                         .forgedInput(focused: fieldFocused)
                 }
 
-                VStack(spacing: LayoutConstants.spaceSM) {
-                    ForEach(ordered) { action in
-                        button(for: action)
-                    }
+                // A long list of answers (a report's reasons) scrolls on a short phone.
+                ViewThatFits(in: .vertical) {
+                    answers
+                    ScrollView(showsIndicators: false) { answers }
                 }
                 .padding(.top, LayoutConstants.spaceXS)
             }
             .padding(.top, LayoutConstants.spaceXL)
         }
         .zIndex(ZLayer.modal)
+    }
+
+    private var answers: some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            ForEach(ordered) { action in
+                button(for: action)
+            }
+        }
     }
 
     /// Answers first, the way out last.

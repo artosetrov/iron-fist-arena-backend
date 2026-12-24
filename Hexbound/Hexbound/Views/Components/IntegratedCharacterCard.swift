@@ -2,6 +2,8 @@ import SwiftUI
 
 /// IntegratedCharacterCard — THE single reusable portrait + equipment card.
 ///
+/// Another player's profile left it on 2026-12-24 for its own stage (`RivalStage`).
+///
 /// ## Why this exists
 /// Previously we had two parallel cards — `HeroIntegratedCard` (own hero, Inventory tab)
 /// and `OpponentIntegratedCard` (leaderboard detail + character profile). They drifted
@@ -15,7 +17,6 @@ import SwiftUI
 /// - `display`: anything conforming to `CharacterDisplay` (Character OR OpponentProfile)
 /// - `portraitInfo`: ViewBuilder slot rendered inside the portrait **below the class tag**
 ///     - Hero call site → `CharacterPortraitXPInfo`
-///     - Opponent call site → `CharacterPortraitRankInfo`
 ///     - No extra info → `EmptyPortraitInfo`
 /// - `footer`: ViewBuilder slot rendered below the divider (HP bar, pills, etc.)
 ///
@@ -199,47 +200,9 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
 
     // MARK: - Equipment Slot
 
-    private func findEquippedItem(slot: String, index: Int = 0) -> Item? {
-        switch slot {
-        case "ring":
-            let rings = equippedItems.filter {
-                $0.equippedSlot == "ring" || $0.equippedSlot == "ring2" || ($0.equippedSlot == nil && $0.itemType == .ring)
-            }
-            return index < rings.count ? rings[index] : nil
-        default:
-            return equippedItems.first { item in
-                // Backend is the source of truth when it's set.
-                if let explicit = item.equippedSlot {
-                    return explicit == slot
-                }
-                // Fallback for items with nil equippedSlot (e.g. fresh
-                // optimistic equip before the server response lands):
-                // match ONLY the canonical primary slot for this item
-                // type. BUG-59 (QA 2026-04-10): previously a weapon with
-                // nil slot matched both "weapon" and "relic" (universal
-                // off-hand accepts "weapon"), so one equip rendered two
-                // identical swords.
-                return Self.canonicalPrimarySlot(for: item.itemType.rawValue) == slot
-            }
-        }
-    }
-
-    /// Walks `EquipmentViewModel.slotOrder` and returns the first slot
-    /// whose `slotAccepts` list contains the given item type. Used as
-    /// the single "home" slot for items whose `equippedSlot` is nil.
-    private static func canonicalPrimarySlot(for itemType: String) -> String? {
-        for candidate in EquipmentViewModel.slotOrder {
-            let accepted = EquipmentViewModel.slotAccepts[candidate] ?? [candidate]
-            if accepted.contains(itemType) {
-                return candidate
-            }
-        }
-        return nil
-    }
-
     @ViewBuilder
     private func equipSlot(_ slot: String, size: CGFloat, index: Int = 0) -> some View {
-        let item = findEquippedItem(slot: slot, index: index)
+        let item = equippedItems.worn(in: slot, index: index)
         let slotAsset = EquipmentViewModel.slotAssets[slot]
 
         if let item {
@@ -302,6 +265,32 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
     }
 }
 
+extension [Item] {
+    /// What a hero wears in a doll slot ("helmet", "ring", "relic"…).
+    @MainActor
+    func worn(in slot: String, index: Int = 0) -> Item? {
+        if slot == "ring" {
+            let rings = filter {
+                $0.equippedSlot == "ring" || $0.equippedSlot == "ring2" || ($0.equippedSlot == nil && $0.itemType == .ring)
+            }
+            return index < rings.count ? rings[index] : nil
+        }
+        return first { item in
+            // Backend is the source of truth when it's set.
+            if let explicit = item.equippedSlot { return explicit == slot }
+            // Fallback for items with nil equippedSlot (e.g. fresh optimistic
+            // equip before the server response lands): match ONLY the canonical
+            // primary slot for this item type. BUG-59 (QA 2026-04-10):
+            // previously a weapon with nil slot matched both "weapon" and
+            // "relic" (universal off-hand accepts "weapon"), so one equip
+            // rendered two identical swords.
+            return EquipmentViewModel.slotOrder.first {
+                (EquipmentViewModel.slotAccepts[$0] ?? [$0]).contains(item.itemType.rawValue)
+            } == slot
+        }
+    }
+}
+
 /// "ring2" → "ring", "helmet" → "helmet" — for VoiceOver on empty slots.
 private func emptySlotName(_ slot: String) -> String {
     slot.trimmingCharacters(in: .decimalDigits)
@@ -329,7 +318,7 @@ extension IntegratedCharacterCard where PortraitInfo == EmptyPortraitInfo {
 
 /// Torchlight breathing in the hero's hall: two warm pools, high left and right,
 /// flickering on uneven beats, and a soft glow round the portrait's alcove.
-private struct HallFirelight: View {
+struct HallFirelight: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
