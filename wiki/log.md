@@ -1,5 +1,12 @@
 # Hexbound Wiki — Log
 
+## [2026-12-23] feature | The round's choice on the body, a new duel HUD
+
+Art: "зачем тут 2 тела, 2 ноги и 2 головы … ты выбираешь прям на теле". Canvas "Hexbound: выбор зоны на теле", boards 5–9.
+- **iOS:** `DiceChoiceModal` replaces `DiceActionSheet` (two lanes, tap a body part, reroll, verdicts, the boss's second blow, rune splits, locked lanes); `DiceBattleViewModel` (`choosing`, `pick`, `choiceLock`, the clock stops on touch); the columns beside the portraits rebuilt (`DuelStatusRow`, crystal `FocusPipsView`, `DuelLowHPTint`); the duel lesson of the guide lights the lanes. New coins `hp-status-next`, `hp-status-rage`.
+- **Backend:** `preview.o2`, `face_preview.d2` (the enraged boss's second strike). No rule or price changed.
+- **Not seen on a device** at the time of writing: built by CI only.
+
 ## [2026-12-20] feature | Revenge and challenges on the dice board
 
 Art (screenshots of the arena's Revenge tab and the old DEFEAT log): "если отсюда заходить открывается старый бой везде должен быть новый бой с 3d кубиками". Revenge and guild-hall / hub challenge accepts opened the old auto-combat screen; now they open the dice duel.
