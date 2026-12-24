@@ -77,7 +77,14 @@ struct BossArtImage: View {
                     .foregroundStyle(DarkFantasyTheme.danger)
             }
         } else {
-            AssetPlaceholderView(systemIcon: "flame.fill")
+            // The boss's art pack is still downloading: someone stands in the
+            // dark, never an icon on a square (Art, 2026-12-24).
+            Image(kind == .full ? "boss-arena-warden-full" : "boss-arena-warden-portrait")
+                .renderingMode(.template)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: contentMode)
+                .foregroundStyle(style == .hit ? DarkFantasyTheme.danger : DarkFantasyTheme.bgTertiary)
         }
     }
 }
