@@ -161,8 +161,10 @@ struct BattlePassDetailView: View {
             }
         }
         .buttonStyle(.primary)
-        .glowPulse(color: DarkFantasyTheme.goldBright, intensity: 0.5, isActive: true)
         .shimmer(color: DarkFantasyTheme.gold, duration: 3)
+        // The sheen follows the plate's cut corners instead of a square box
+        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG))
+        .glowPulse(color: DarkFantasyTheme.goldBright, intensity: 0.5, isActive: true)
     }
 
     // MARK: - Reward Track
@@ -171,8 +173,8 @@ struct BattlePassDetailView: View {
     private func rewardTrackSection(title: String, rewards: [BPReward], vm: BattlePassViewModel) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             Text(title)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.gold)
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
 
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -207,7 +209,8 @@ struct BattlePassDetailView: View {
                 }
             }
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedWell()
     }
 }
