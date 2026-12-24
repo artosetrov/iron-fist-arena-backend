@@ -76,6 +76,10 @@ A fight's stars are one row, a star and a short label each (`RewardCardStars`): 
 Crit` on the arena card, `Win · 50%+ HP · 75%+ HP` in dungeons. A missed HP star shows what the
 hero had ("49% HP"). VoiceOver reads the full condition (`StarCondition.spoken`).
 
+## Boss victory: the drop first (2026-12-24)
+
+`DungeonVictoryView` does not use `RewardCells` or the loot row. Order: who fell and the stars (one line) · the item, 184 pt (148 / 112 on shorter phones), on rays of its rarity · name · kind and the worn piece it is compared with · the three biggest stat changes · gold and XP on one line · EQUIP (only for a wearable piece with a higher stat total), then CONTINUE. A tap on the item opens `ItemDetailSheet`, view only until the bag has loaded. No drop: "Victory!" and the gold take the item's place. Canvas: "Hexbound: карта победы над боссом".
+
 ## Families — where the reward came from
 
 | Family | Crest / corners | Scene | Windows |
@@ -109,7 +113,7 @@ The tier is cosmetic — it never changes what the server grants.
 
 ## Illustration — what is shown
 
-- **Fights:** the opponent (hero portrait, mirrored) or the boss (full figure), sinking into the fade.
+- **Fights:** the opponent (hero portrait, mirrored), sinking into the fade; a boss victory shows the drop in the boss's empty pit.
   A skinless bot gets the same pool portrait as in the arena deck and the fight (`seed`: its id);
   on a scene the class-icon fallback has no plate (`AvatarImageView.showsFallbackPlate`).
 - **Heroes:** level up, rank up and the first fight show the player's own hero.

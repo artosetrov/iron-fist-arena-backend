@@ -1428,13 +1428,11 @@ final class DiceBattleViewModel {
         // (card, then the round trip), so the result screen came 1.6 s +
         // RTT after the KO; now it comes after max(1.6 s, RTT).
         // With no in-fight end card (it duplicated the result screen) the
-        // pause is just the KO beat; a boss win holds 2.7 s for the boss to
-        // break apart and SLAIN to land (`BossShatterOverlay`, 2026-12-20).
-        // Every other end plays the finale (card shatters, banner drops) before
-        // the result screen (Art, 2026-12-20: "so the win or the loss is really felt").
-        let bossWin = won && opponentType == .dungeonBoss
-        if !bossWin { finale = Finale(won: won, loser: won ? .enemy : .player) }
-        let endingCard: Duration = bossWin ? .seconds(2.7) : Self.finaleDuration
+        // pause is the finale: the loser's card shatters, the banner drops (Art,
+        // 2026-12-20: "so the win or the loss is really felt"). A boss falls the
+        // same way, in his pit and under SLAIN (Art, 2026-12-24).
+        finale = Finale(won: won, loser: won ? .enemy : .player)
+        let endingCard: Duration = Self.finaleDuration
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
         // room) and its response goes back to the rush screen.

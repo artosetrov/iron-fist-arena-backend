@@ -10,8 +10,8 @@ import SwiftUI
 //
 //   • `BossIntroOverlay`     — before the fight: out of the dark, the name slams
 //                               onto a gold plate, FIGHT!
-//   • `BossShatterOverlay`   — after the killing blow: the boss cracks with fire
-//                               and breaks apart, SLAIN stamps down.
+//   • the boss's finale      — after the killing blow: his card blows up before the
+//                               stands, SLAIN stamps down (`BossShatterOverlay.swift`).
 //   • `BossAwakeningOverlay` — the next boss: its seal on four chains breaks,
 //                               it rises out of the dark and colour runs up it.
 //

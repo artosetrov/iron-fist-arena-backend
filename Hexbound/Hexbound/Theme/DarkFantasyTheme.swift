@@ -1252,7 +1252,7 @@ extension DarkFantasyTheme {
 // MARK: - Boss cinematics (2026-12-20)
 //
 // The intro before a boss fight, the boss breaking apart after the killing
-// blow and the next boss awakening (`BossIntroOverlay`, `BossShatterOverlay`,
+// blow and the next boss awakening (`BossIntroOverlay`, `BossFinale`,
 // `BossAwakeningOverlay`): the light of the cracks, the rim on a silhouette,
 // the wax of the seal a new boss sleeps under.
 
