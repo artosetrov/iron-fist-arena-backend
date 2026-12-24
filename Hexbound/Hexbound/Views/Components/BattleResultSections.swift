@@ -271,7 +271,7 @@ extension BattleResultCardView {
     private func singleLootRow(_ item: LootItemDisplay) -> some View {
         let isRevealed = revealedLootIndices.contains(0)
         return HStack(spacing: LayoutConstants.spaceMS) {
-            lootTileFace(item, index: 0, isRevealed: isRevealed)
+            lootTileFace(item, index: 0, isRevealed: isRevealed, side: RewardCardLayout.lootTileRow)
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text("Loot")
                     .font(DarkFantasyTheme.body)
@@ -335,7 +335,7 @@ extension BattleResultCardView {
     }
 
     @ViewBuilder
-    func lootTileFace(_ item: LootItemDisplay, index: Int, isRevealed: Bool) -> some View {
+    func lootTileFace(_ item: LootItemDisplay, index: Int, isRevealed: Bool, side: CGFloat = RewardCardLayout.lootTile) -> some View {
         let rarityColor = item.rarityColor
 
         ZStack {
@@ -358,7 +358,7 @@ extension BattleResultCardView {
                             .font(DarkFantasyTheme.cardTitle)
                             .foregroundStyle(DarkFantasyTheme.borderStrong)
                     )
-                    .frame(width: Self.lootTile, height: Self.lootTile)
+                    .frame(width: side, height: side)
                     .rotation3DEffect(
                         .degrees(isRevealed ? -90 : 0),
                         axis: (x: 0, y: 1, z: 0)
@@ -379,7 +379,7 @@ extension BattleResultCardView {
                 ) {
                     config.onLootTap?(index)
                 }
-                .frame(width: Self.lootTile, height: Self.lootTile)
+                .frame(width: side, height: side)
                 .rotation3DEffect(
                     .degrees(isRevealed ? 0 : 90),
                     axis: (x: 0, y: 1, z: 0)
@@ -387,7 +387,7 @@ extension BattleResultCardView {
                 .accessibilityLabel(Text("\(item.name), \(item.rarityName)"))
             }
         }
-        .frame(width: Self.lootTile, height: Self.lootTile)
+        .frame(width: side, height: side)
         .animation(.spring(response: 0.4, dampingFraction: 0.7), value: isRevealed)
         // Epic+ items get ambient glow pulse after reveal
         .glowPulse(color: rarityColor, intensity: item.rarityTier >= 3 ? 0.5 : 0, isActive: isRevealed && item.rarityTier >= 3)
