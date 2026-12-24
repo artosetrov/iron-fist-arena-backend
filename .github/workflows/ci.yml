@@ -153,4 +153,11 @@ jobs:
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
+            | tee "$RUNNER_TEMP/build.log" \
             | xcbeautify --renderer github-actions
+
+      - name: What the compiler said
+        # xcbeautify drops a compiler crash and some type-checker errors, so a
+        # red build could name the file and not the reason.
+        if: failure()
+        run: grep -n -A 14 -E "error:|Stack dump|unable to type-check" "$RUNNER_TEMP/build.log" | head -200 || true
