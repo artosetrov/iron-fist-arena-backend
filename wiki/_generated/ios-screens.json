@@ -6,11 +6,11 @@
   ],
   "$doNotEdit": "Regenerate with scripts/wiki/generate-ios-screens.mjs",
   "counts": {
-    "routes": 49,
+    "routes": 50,
     "tabs": 0,
-    "screens": 597,
-    "viewFiles": 320,
-    "routesWithDestination": 46
+    "screens": 604,
+    "viewFiles": 323,
+    "routesWithDestination": 47
   },
   "tabs": [],
   "routes": [
@@ -184,6 +184,14 @@
       "destinationView": "DungeonRoomDetailView",
       "destinationRaw": "DungeonRoomDetailView()",
       "viewFile": "Hexbound/Hexbound/Views/Dungeon/DungeonRoomDetailView.swift",
+      "router": "main"
+    },
+    {
+      "case": "dragonLair",
+      "associatedValues": [],
+      "destinationView": "DragonLairView",
+      "destinationRaw": "DragonLairView()",
+      "viewFile": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
       "router": "main"
     },
     {
@@ -857,36 +865,6 @@
         "combatResult"
       ]
     },
-    "DiceActionSheet": {
-      "name": "DiceActionSheet",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "ZoneFigure": {
-      "name": "ZoneFigure",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "SheetVerdictPlate": {
-      "name": "SheetVerdictPlate",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "FocusCrystal": {
-      "name": "FocusCrystal",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "ActionCaption": {
-      "name": "ActionCaption",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
     "DiceBattleView": {
       "name": "DiceBattleView",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceBattleView.swift",
@@ -905,12 +883,6 @@
       "category": "Combat",
       "routes": []
     },
-    "FocusPipsView": {
-      "name": "FocusPipsView",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceBattleView.swift",
-      "category": "Combat",
-      "routes": []
-    },
     "DiceFightButton": {
       "name": "DiceFightButton",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceBattleView.swift",
@@ -920,6 +892,42 @@
     "DiceBannerView": {
       "name": "DiceBannerView",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceBattleView.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "DiceChoiceModal": {
+      "name": "DiceChoiceModal",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "ChoiceLane": {
+      "name": "ChoiceLane",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "BodyFigure": {
+      "name": "BodyFigure",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "RoundVerdictPlate": {
+      "name": "RoundVerdictPlate",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "FocusCrystal": {
+      "name": "FocusCrystal",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "FocusPipsView": {
+      "name": "FocusPipsView",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
       "category": "Combat",
       "routes": []
     },
@@ -986,6 +994,12 @@
     "DiceStatusTintView": {
       "name": "DiceStatusTintView",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceImpactFX.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "DuelLowHPTint": {
+      "name": "DuelLowHPTint",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceStrikeFX.swift",
       "category": "Combat",
       "routes": []
     },
@@ -1093,12 +1107,6 @@
     },
     "DiceTapReticle": {
       "name": "DiceTapReticle",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/Table3D/DiceTable3DView.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "DiceSwapBadge": {
-      "name": "DiceSwapBadge",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/Table3D/DiceTable3DView.swift",
       "category": "Combat",
       "routes": []
@@ -1587,8 +1595,8 @@
       "category": "Components",
       "routes": []
     },
-    "HPStatusBadges": {
-      "name": "HPStatusBadges",
+    "DuelStatusRow": {
+      "name": "DuelStatusRow",
       "path": "Hexbound/Hexbound/Views/Components/HPBarView.swift",
       "category": "Components",
       "routes": []
@@ -2296,6 +2304,44 @@
     "BossShatterOverlay": {
       "name": "BossShatterOverlay",
       "path": "Hexbound/Hexbound/Views/Dungeon/BossShatterOverlay.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "DragonLairView": {
+      "name": "DragonLairView",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": [
+        "dragonLair"
+      ]
+    },
+    "LairDragonPainting": {
+      "name": "LairDragonPainting",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "LairFight": {
+      "name": "LairFight",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "LairSign": {
+      "name": "LairSign",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "DragonLorePanel": {
+      "name": "DragonLorePanel",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "DragonLairMedallion": {
+      "name": "DragonLairMedallion",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
       "category": "Dungeon",
       "routes": []
     },
@@ -3925,6 +3971,12 @@
     },
     "PriceButtonLabel": {
       "name": "PriceButtonLabel",
+      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "StorePricesNotice": {
+      "name": "StorePricesNotice",
       "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
       "category": "Shop",
       "routes": []

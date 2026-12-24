@@ -394,10 +394,24 @@ function beastVuln(s: DiceState, side: SideId): number {
  * ±DAMAGE_VARIANCE roll is not, and a miss chance counts as an expectation.
  */
 export function previewStrike(s: DiceState, from: SideId): StrikeCalc & { expected: number } {
+  return previewFace(s, from, s.roll[from].a, 1)
+}
+
+/**
+ * The enraged boss's second strike (`a2`), or null while it rolls one die.
+ * Same formula at BOSS_SECOND_DIE_MULT, as in resolve (2026-12-23 — the round
+ * choice modal shows both blows).
+ */
+export function previewSecondStrike(s: DiceState): (StrikeCalc & { expected: number }) | null {
+  const face = s.roll.o.a2
+  return face == null ? null : previewFace(s, 'o', face, s.cfg.BOSS_SECOND_DIE_MULT)
+}
+
+function previewFace(s: DiceState, from: SideId, atkFace: number, scale: number): StrikeCalc & { expected: number } {
   const omen = isOmen(s)
-  const calc = strikeCalc(ctxFor(s, from, s.roll[from].a, omen), s.cfg)
+  const calc = strikeCalc(ctxFor(s, from, atkFace, omen), s.cfg)
   const stunned = s[from].stunned
-  const unit = s[from].hit * s.cfg.DAMAGE_SCALE * fatigueMult(s) * beastVuln(s, other(from))
+  const unit = s[from].hit * s.cfg.DAMAGE_SCALE * fatigueMult(s) * scale * beastVuln(s, other(from))
   const expected = stunned ? 0 : Math.round(unit * calc.mult * (1 - calc.missChance))
   return { ...calc, expected }
 }
@@ -417,6 +431,8 @@ export function previewFaces(s: DiceState) {
   return {
     a: FACES.map((f) => previewStrike(withP('a', f), 'p')),
     d: FACES.map((f) => previewStrike(withP('d', f), 'o')),
+    /** The boss's second strike per guard face; null without a second die. */
+    d2: s.roll.o.a2 == null ? null : FACES.map((f) => previewSecondStrike(withP('d', f))),
   }
 }
 
@@ -722,9 +738,10 @@ export function publicView(s: DiceState) {
     boss_next: s.bossNext,
     p: side(s.p),
     o: side(s.o),
-    preview: { p: chip(pPrev), o: chip(oPrev) },
-    // Die sheet grid: what each face of the player's attack / guard die would do.
-    face_preview: faces ? { a: faces.a.map(chip), d: faces.d.map(chip) } : null,
+    // o2: the enraged boss's second strike (null while it has one die).
+    preview: { p: chip(pPrev), o: chip(oPrev), o2: chip(s.finished ? null : previewSecondStrike(s)) },
+    // The round choice modal: what each face of the player's attack / guard die would do.
+    face_preview: faces ? { a: faces.a.map(chip), d: faces.d.map(chip), d2: faces.d2?.map(chip) ?? null } : null,
     rules: {
       reroll_cost: s.cfg.REROLL_COST,
       set_face_cost: s.cfg.SET_FACE_COST,

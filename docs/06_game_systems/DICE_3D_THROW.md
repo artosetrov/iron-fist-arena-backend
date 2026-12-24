@@ -118,11 +118,13 @@ Pen and ink illustration of <SURFACE>, seen from straight above in a top-down bi
 **Board lettering (`DiceForgedLabels.swift`, 2026-12-19, Art's duel board canvas, pick A).** Every piece on the 3D table comes from the «Плита» kit:
 - **Verdict per lane** (`DiceVerdictPlate`, 136 × 40 pt, at `.chipMine` / `.chipTheirs`), between the dice. The plate's metal says what the blow means for the player: your lane — gold hit or pierce, ember crit, iron BLOCKED, smoke miss; their lane — cobalt YOU BLOCK, crimson hit, pierce or crit, smoke miss. A crit keeps a glow (warm on yours, red on theirs); a change of verdict throws a short flare (off with Reduce Motion). The words follow the action sheet. Numbers drop the tilde; a resolved blow shows `−28`. The detail (`SWEEP`, `40% MISS`, `CUT`) hangs under the plate on an iron tab.
 - **Order** — the kit's round stud with 1 or 2 on the verdict's outer end, from `vm.playerStrikesFirst`. It replaced the `1ST` seal.
-- **ATTACK / GUARD** (`DiceLaneLabel`, smoke plate 128 × 32), the die sheet's names, under your two dice only, at `.yourStrike` / `.yourGuard`. The opponent's dice carry no label.
+- **ATTACK / GUARD** (`DiceLaneLabel`, smoke plate 128 × 32), under your two dice only, at `.yourStrike` / `.yourGuard`. The opponent's dice carry no label.
 - **Arrows** (`DiceLaneArrow`, `ui-arrow-up` / `ui-arrow-down`) between each verdict and the opponent's die above it, sized to that gap (`.theirFront`), left out under 22 pt.
 - The four slot ribbons (THEIR GUARD, ENEMY STRIKE, YOUR STRIKE, YOUR GUARD) and the big code-drawn table chips are gone. Round, phase, fatigue, the throw cue and the boss's NEXT use the painted iron ribbon. The 2D lanes and the Descent panels keep the compact code-drawn chip (`DiceChipView`). Fonts: `DarkFantasyTheme.diceVerdict*`, `diceLaneLabel`, `diceOrderCoin`.
 
 ## 9. Hearthstone layout and strikes into the portraits (2026-12-14)
+
+> **2026-12-23:** the columns beside the portraits now read name · Focus crystals · statuses (`DuelStatusRow`) · HP bar, top to bottom; only the ROUND ribbon (with the phase when it fits, and fatigue as "+15%") sits under theirs, and the hint shares your status row. Once the dice lie, `DiceChoiceModal` covers the table and your corner until FIGHT; the portraits stay laid out, so `portraitFrames` holds. See `DICE_RUNES_DESIGN.md`, *Модалка выбора*.
 
 Art's review of PR #35 on his phone: the result plaques covered the dice, and he wanted the heroes the way Hearthstone has them — his at the bottom, the enemy's at the top — with the strikes flying across the board. Prototype first (same artifact, variant **H1 · Портрет слева**), then this.
 

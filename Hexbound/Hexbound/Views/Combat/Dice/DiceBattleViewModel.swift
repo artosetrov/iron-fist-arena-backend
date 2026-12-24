@@ -6,8 +6,9 @@
 //  Spec: docs/06_game_systems/DICE_RUNES_DESIGN.md, prototype "Hexbound Dice Duel".
 //
 //  Flow per round:
-//    dice land (tumble) → .decide: player may spend Focus once (tap a die →
-//    reroll 2 / set face 4) → FIGHT (or the timer) → /pvp/dice/resolve →
+//    dice land (tumble) → .decide: the choice modal opens (`DiceChoiceModal`),
+//    the player may spend Focus once (reroll 2 / another body part 4) → FIGHT
+//    (or the timer) → /pvp/dice/resolve →
 //    replay the server's ordered events (enemy action, DoTs, omen, stance,
 //    both strikes, runes) → next round's dice tumble in.
 //  The server is authoritative for every number; this VM only animates.
@@ -103,6 +104,26 @@ final class DiceBattleViewModel {
         var tilt: Double = 0
     }
 
+    /// A die of the player's and the face it should show.
+    struct FacePick: Equatable {
+        let kind: DiceKind
+        let face: Int
+    }
+
+    /// Why one of the player's dice can't be changed this round.
+    enum ChoiceLock: Equatable {
+        /// Frost holds the attack die.
+        case frozen
+        /// You are stunned: no strike to aim.
+        case stunned
+        /// Your guard is broken: no zone blocks, so Focus on it is thrown away.
+        case guardBroken
+        /// They are stunned: nothing to guard against.
+        case noStrike
+        /// The round's one change is made.
+        case acted
+    }
+
     struct Banner: Equatable, Identifiable {
         let id = UUID()
         let title: String
@@ -138,7 +159,16 @@ final class DiceBattleViewModel {
     var timeRemaining: Double = 8
     var windowSeconds: Double = 8
     var autoMode: Bool = false
-    var sheetDie: DiceKind?
+    /// The round's choice modal is up (`DiceChoiceModal`): after the dice land,
+    /// until FIGHT. AUTO never opens it.
+    private(set) var choosing = false
+    /// The other face the player picked for one of their dice. Shown as if it
+    /// had happened; the Focus is spent on FIGHT.
+    private(set) var pick: FacePick?
+    /// One line in the modal that outranks its own hint: what was refused and why.
+    private(set) var choiceNote: String?
+    /// The player changed something in the modal: the round stops counting down.
+    private(set) var choiceTouched = false
     var endWon: Bool?
 
     /// The dice wait in the tray for the player's throw (3D table only).
@@ -274,6 +304,57 @@ final class DiceBattleViewModel {
 
     var canAct: Bool {
         phase.isDeciding && !hasActed && playerFocus >= rerollCost
+    }
+
+    // MARK: - The round's choice
+
+    func choiceLock(_ kind: DiceKind) -> ChoiceLock? {
+        if kind == .attack {
+            if match?.p.stunned == true { return .stunned }
+            if match?.p.frozen == true { return .frozen }
+        } else {
+            if match?.o.stunned == true { return .noStrike }
+            if match?.p.opened == true { return .guardBroken }
+        }
+        return hasActed ? .acted : nil
+    }
+
+    /// The face a die of the player's would show on FIGHT: the picked one, else the rolled one.
+    func chosenFace(_ kind: DiceKind) -> Int {
+        if let pick, pick.kind == kind { return pick.face }
+        return face(kind == .attack ? .pa : .pd) ?? 0
+    }
+
+    /// Same zone and same rune as the face showing: setting it would change nothing.
+    func isRolled(_ kind: DiceKind, face other: Int) -> Bool {
+        let now = face(kind == .attack ? .pa : .pd) ?? 0
+        let runes = kind == .attack ? match?.p.atk : match?.p.grd
+        let key: (Int) -> String? = { runes?[safe: $0] ?? nil }
+        return DiceZone.of(face: other) == DiceZone.of(face: now) && key(other) == key(now)
+    }
+
+    /// The rune key on a face of one of the player's dice.
+    func playerRuneKey(_ kind: DiceKind, face: Int) -> String? {
+        (kind == .attack ? match?.p.atk : match?.p.grd)?[safe: face] ?? nil
+    }
+
+    /// What the chosen faces come to, all of it the server's numbers.
+    /// Your strike, for the face chosen on the attack die.
+    var chosenStrike: DiceStrikePreview? {
+        guard let pick, pick.kind == .attack else { return match?.preview.p }
+        return match?.facePreview?.a[safe: pick.face]
+    }
+
+    /// Their strike, for the face chosen on the guard die.
+    var chosenIncoming: DiceStrikePreview? {
+        guard let pick, pick.kind == .guardDie else { return match?.preview.o }
+        return match?.facePreview?.d[safe: pick.face]
+    }
+
+    /// The enraged boss's second strike; nil without one, or from an older server.
+    var chosenSecond: DiceStrikePreview? {
+        guard let pick, pick.kind == .guardDie else { return match?.preview.o2 }
+        return match?.facePreview?.d2?[safe: pick.face]
     }
 
     /// Round 1 in the guided tutorial's terms (its lines follow the server's preview).
@@ -558,8 +639,7 @@ final class DiceBattleViewModel {
     /// A die on the 3D table was tapped.
     func tapTableDie(_ slot: Slot) {
         switch slot {
-        case .pa: tapDie(.attack)
-        case .pd: tapDie(.guardDie)
+        case .pa, .pd: openChoice()
         case .oa, .oa2, .od:
             guard phase.isDeciding, let f = face(slot) else { return }
             HapticManager.selection()
@@ -574,11 +654,36 @@ final class DiceBattleViewModel {
     private func beginDecide() {
         guard let m = match, !m.finished, !forfeiting else { return }
         refreshChips()
+        pick = nil
+        choiceNote = nil
+        choiceTouched = false
+        hint = ""
+        timeRemaining = windowSeconds
         phase = .decide
         PerfTrace.shared.arrive(.fightOpen)
-        refreshHint()
+        if autoMode {
+            startTimer()
+            runAuto()
+            return
+        }
+        // A beat to see the dice at rest, then the modal opens over them. The
+        // clock starts with it.
+        let landed = round
+        let beat = table == nil ? 0.05 : MotionConstants.choiceBeat
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(beat))
+            guard let self, self.round == landed else { return }
+            self.openChoice()
+        }
+    }
+
+    /// Opens the round's choice modal: where you strike, what you guard.
+    func openChoice() {
+        guard phase.isDeciding, !choosing, !autoMode, !forfeiting else { return }
+        HapticManager.light()
+        SFXManager.shared.play(.uiSlide)
+        choosing = true
         startTimer()
-        if autoMode { runAuto() }
     }
 
     /// A new hero's first round waits for the player. Round 1 used to fight
@@ -593,16 +698,16 @@ final class DiceBattleViewModel {
     private func startTimer() {
         timerTask?.cancel()
         timeRemaining = windowSeconds
-        if isLearningRound && !autoMode {
+        // A new hero reads first; anyone who started changing dice decides in peace.
+        if !autoMode && (isLearningRound || choiceTouched) {
             timerTask = nil
-            hint = "Take your time: tap a die to change it, then FIGHT."
             return
         }
         timerTask = Task { [weak self] in
             while let self, self.timeRemaining > 0 {
                 try? await Task.sleep(for: .milliseconds(100))
                 if Task.isCancelled { return }
-                if self.sheetDie == nil { self.timeRemaining = max(0, self.timeRemaining - 0.1) }
+                self.timeRemaining = max(0, self.timeRemaining - 0.1)
             }
             if Task.isCancelled { return }
             self?.fight()
@@ -611,35 +716,67 @@ final class DiceBattleViewModel {
 
     // MARK: - Player input
 
-    func tapDie(_ kind: DiceKind) {
-        guard phase.isDeciding else { return }
-        guard !hasActed else {
-            hint = "One action per round — hit FIGHT."
+    /// A body part was tapped in the modal. The rolled zone is free; any other
+    /// is a pick the player pays for on FIGHT. One change a round (the server's
+    /// rule), so a pick on one die takes back the pick on the other.
+    func choose(_ kind: DiceKind, face: Int) {
+        guard phase.isDeciding, choosing, choiceLock(kind) == nil else {
             HapticManager.warning()
             return
         }
+        touchChoice()
+        choiceNote = nil
+        if isRolled(kind, face: face) {
+            HapticManager.selection()
+            if pick?.kind == kind { pick = nil }
+            return
+        }
+        guard playerFocus >= setFaceCost else {
+            choiceNote = "Another zone takes \(setFaceCost) Focus. You have \(playerFocus)."
+            HapticManager.warning()
+            return
+        }
+        if let old = pick, old.kind != kind {
+            choiceNote = "One change a round: your \(old.kind == .attack ? "strike" : "guard") is back where it fell."
+        }
         HapticManager.selection()
-        sheetDie = kind
+        SFXManager.shared.play(.uiTap)
+        pick = FacePick(kind: kind, face: face)
     }
 
-    func closeSheet() { sheetDie = nil }
-
+    /// Reroll from the modal: spent at once, the die turns in the modal and on the table.
     func reroll(_ kind: DiceKind) {
-        sheetDie = nil
+        guard phase.isDeciding, choiceLock(kind) == nil else { return }
+        guard playerFocus >= rerollCost else {
+            choiceNote = "A reroll takes \(rerollCost) Focus. You have \(playerFocus)."
+            HapticManager.warning()
+            return
+        }
+        touchChoice()
+        choiceNote = nil
+        pick = nil
         submit(DiceActionDTO(type: "reroll", die: kind.combatKey, face: nil))
         GuideManager.shared.fire(.rerolled)
     }
 
-    func setFace(_ kind: DiceKind, face: Int) {
-        sheetDie = nil
-        submit(DiceActionDTO(type: "set", die: kind.combatKey, face: face))
+    private func touchChoice() {
+        guard !choiceTouched else { return }
+        choiceTouched = true
+        timerTask?.cancel()
+        timerTask = nil
     }
 
     func toggleAuto() {
         autoMode.toggle()
         HapticManager.selection()
         if autoMode, awaitingThrow { table?.throwNow() }
-        if autoMode, phase.isDeciding { runAuto() }
+        if autoMode, phase.isDeciding {
+            // AUTO decides for itself: the modal goes, an unpaid pick with it.
+            choosing = false
+            pick = nil
+            choiceNote = nil
+            runAuto()
+        }
     }
 
     /// Client-side autopilot: reroll a blocked strike, else reroll a guard
@@ -669,7 +806,9 @@ final class DiceBattleViewModel {
             let table = self.table
             if action.type == "reroll" {
                 // 3D: the die jumps now; its face is fixed in the air once the server answers.
-                if let table { table.beginHop(slot) } else { self.tumbling.insert(slot) }
+                // The modal's own die tumbles with it.
+                self.table?.beginHop(slot)
+                self.tumbling.insert(slot)
             }
             do {
                 let res: DiceActResponse = try await APIClient.shared.post(
@@ -700,7 +839,6 @@ final class DiceBattleViewModel {
                     self.fight()
                 } else {
                     self.phase = .decide
-                    self.refreshHint()
                     self.resumeTimer()
                 }
             } catch {
@@ -710,8 +848,9 @@ final class DiceBattleViewModel {
                 self.tumbling.remove(slot)
                 self.phase = .decide
                 self.resumeTimer()
-                let msg = Self.message(for: error, kind: kind)
-                self.hint = msg
+                // FIGHT closed the modal on the way: back to it, the pick undone.
+                self.choiceNote = Self.message(for: error, kind: kind)
+                if !self.autoMode { self.choosing = true }
                 HapticManager.error()
             }
         }
@@ -728,7 +867,14 @@ final class DiceBattleViewModel {
     func fight() {
         guard phase.isDeciding, !matchId.isEmpty else { return }
         GuideManager.shared.fire(.fightPressed)
-        sheetDie = nil
+        choosing = false
+        // The picked zone is paid for now: the die turns over on the table, then
+        // the round goes on.
+        if let pick, !hasActed {
+            self.pick = nil
+            submit(DiceActionDTO(type: "set", die: pick.kind.combatKey, face: pick.face), thenFight: true)
+            return
+        }
         timerTask?.cancel()
         timeRemaining = 0
         phase = .busy
@@ -1309,7 +1455,8 @@ final class DiceBattleViewModel {
         guard canForfeit else { return }
         forfeiting = true
         timerTask?.cancel()
-        sheetDie = nil
+        choosing = false
+        pick = nil
         Task { @MainActor [weak self] in
             guard let self else { return }
             var ratingChange: Int?
@@ -1521,22 +1668,6 @@ final class DiceBattleViewModel {
         case "pierce": return Chip(text: "PIERCE ~\(p.expected)", detail: detail, style: .pierce)
         default: return Chip(text: "HIT ~\(p.expected)", detail: detail, style: .hit)
         }
-    }
-
-    private func refreshHint() {
-        guard let m = match else { return }
-        if hasActed { hint = "Locked in. Tap Fight."; return }
-        if m.omen { hint = "Omen: no blocks this round — every strike crits."; return }
-        if playerFocus < rerollCost { hint = "Focus \(playerFocus)/\(focusMax) · a reroll costs \(rerollCost). +1 every round."; return }
-        if m.preview.p?.out == "blocked" { hint = "Blocked. Tap your attack die to change it."; return }
-        if m.preview.o?.out == "crit" { hint = "Crit incoming. Tap your guard die to block it."; return }
-        if let next = m.bossNext {
-            hint = "\(enemyName) winds up at your \(DiceZone.of(face: next).label.lowercased()) next round."
-            return
-        }
-        if let r = rune(runeKey(.pa)) ?? rune(runeKey(.pd)) { hint = "Rune \(r.name): \(r.desc)."; return }
-        if let r = rune(runeKey(.oa)) ?? rune(runeKey(.od)) { hint = "Their rune \(r.name): \(r.desc)."; return }
-        hint = "Tap a die to change it, or Fight."
     }
 
     private static func dotName(_ kind: String?) -> String {

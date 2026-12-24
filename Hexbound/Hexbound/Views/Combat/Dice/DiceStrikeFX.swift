@@ -49,6 +49,29 @@ struct DicePortraitArchShape: InsettableShape {
 
 // MARK: - Strike effects over a portrait
 
+/// Under a quarter of their HP blood closes in from the portrait's edges: the same
+/// line where the HP bar darkens and cracks. The face stays clear.
+struct DuelLowHPTint: View {
+    let fraction: Double
+
+    private var isLow: Bool { fraction > 0 && fraction < ForgedHPBarStyle.lowFraction }
+
+    var body: some View {
+        GeometryReader { geo in
+            DicePortraitArchShape()
+                .fill(RadialGradient(
+                    colors: [DarkFantasyTheme.danger.opacity(0), DarkFantasyTheme.danger.opacity(0.62)],
+                    center: UnitPoint(x: 0.5, y: 0.42),
+                    startRadius: geo.size.width * 0.3, endRadius: geo.size.width * 0.72
+                ))
+        }
+        .opacity(isLow ? 1 : 0)
+        .animation(.easeInOut(duration: MotionConstants.normal), value: isLow)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Everything the fight draws over one side's portrait, bottom to top: the light
 /// of a lasting status, the marks blows have left, the guard shield, and what is
 /// landing right now.

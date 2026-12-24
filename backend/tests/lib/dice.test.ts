@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 import {
-  aiDecide, applyAction, createDiceState, DEFAULT_DICE_CONFIG, isOmen, previewFaces, previewStrike, publicView,
+  aiDecide, applyAction, createDiceState, DEFAULT_DICE_CONFIG, isOmen, previewFaces, previewSecondStrike, previewStrike, publicView,
   resolveRound, rollRound, strikeCalc, validateAction, zoneOf, type DiceState, type SideInit,
 } from '@/lib/game/dice'
 import { RUNES, runeByNodeKey, socketsForLevel, socketUnlockLevel } from '@/lib/game/runes'
@@ -236,6 +236,25 @@ describe('round flow', () => {
     s.round = 1
     setRoll(s, [2, 4], [2, 0]) // now it shows Beast: they take more
     expect(previewStrike(s, 'p').expected).toBe(Math.round(100 * cfg.DAMAGE_SCALE * 1.15 * cfg.CHEST_MULT))
+  })
+
+  it('previews the boss second strike per guard face, at its own multiplier', () => {
+    const cfg = DEFAULT_DICE_CONFIG
+    const s = createDiceState(side('p'), side('o', { boss: true }))
+    setRoll(s, [0, 2], [2, 0]) // they strike your chest, you guard it
+    expect(previewSecondStrike(s)).toBeNull()
+    expect(publicView(s).preview.o2).toBeNull()
+    expect(publicView(s).face_preview?.d2).toBeNull()
+    s.roll.o.a2 = 4 // and again at the legs
+    const unit = 100 * cfg.DAMAGE_SCALE * cfg.BOSS_SECOND_DIE_MULT
+    const view = publicView(s)
+    expect(view.preview.o?.out).toBe('blocked')
+    expect(view.preview.o2).toMatchObject({ out: 'hit', expected: Math.round(unit * cfg.LEGS_MULT) })
+    // moving the guard to the legs trades one block for the other
+    expect(view.face_preview?.d[4]?.out).toBe('hit')
+    expect(view.face_preview?.d2?.[4]?.out).toBe('blocked')
+    s.p.opened = 1 // guard down: nothing blocks, whatever the face
+    expect(publicView(s).face_preview?.d2?.every((c) => c?.out === 'hit')).toBe(true)
   })
 
   it('face preview is gone once the match is over', () => {

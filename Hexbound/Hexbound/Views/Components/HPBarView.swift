@@ -589,52 +589,82 @@ private struct HPEnrageFang: View {
     }
 }
 
-/// The fight's effects on one side as iron-rimmed seals (beside its bar).
-/// Damage over time carries the rounds it still runs.
-struct HPStatusBadges: View {
-    let effects: HPBarEffects
+/// What is on one side of a duel, over its HP bar (2026-12-23, Art's canvas): each
+/// status is its painted coin and a forged tag. When the tags don't fit, only the
+/// first keeps its words, then none does; the coins always stay.
+struct DuelStatusRow: View {
+    var effects: HPBarEffects = .none
+    /// A boss: where it strikes next round.
+    var next: String? = nil
+    /// A boss past its fang: it strikes twice.
+    var enraged = false
 
-    private struct Seal: Identifiable, Equatable {
+    static let height: CGFloat = 30
+
+    private struct Status: Identifiable, Equatable {
         let id: String
-        let count: Int?
+        let text: String
+        var count: Int? = nil
+        let ink: Color
     }
 
-    private var seals: [Seal] {
-        var list: [Seal] = []
-        for kind in ["poison", "bleed", "burn"] where effects.has(kind) {
-            list.append(Seal(id: kind, count: effects.rounds(kind)))
+    private var statuses: [Status] {
+        var list: [Status] = []
+        if let next { list.append(Status(id: "next", text: "Next: \(next)", ink: DarkFantasyTheme.diceSheetRuneText)) }
+        if enraged { list.append(Status(id: "rage", text: "+1 Strike", ink: DarkFantasyTheme.diceSheetHitText)) }
+        for (kind, word) in [("poison", "Poison"), ("bleed", "Bleed"), ("burn", "Burn")] where effects.has(kind) {
+            let rounds = effects.rounds(kind)
+            list.append(Status(id: kind, text: "\(word) \(rounds)", count: rounds, ink: DarkFantasyTheme.diceSheetHitText))
         }
-        if effects.frozen { list.append(Seal(id: "freeze", count: nil)) }
-        if effects.stunned { list.append(Seal(id: "stun", count: nil)) }
-        if effects.shield > 0 { list.append(Seal(id: "guard", count: nil)) }
+        if effects.frozen { list.append(Status(id: "freeze", text: "Frozen", ink: DarkFantasyTheme.cyan)) }
+        if effects.stunned { list.append(Status(id: "stun", text: "Stunned", ink: DarkFantasyTheme.gold)) }
         return list
     }
 
     var body: some View {
-        let list = seals
+        let list = statuses
+        ViewThatFits(in: .horizontal) {
+            row(list, worded: list.count)
+            row(list, worded: 1)
+            row(list, worded: 0)
+        }
+        .frame(height: Self.height, alignment: .leading)
+        .animation(.easeInOut(duration: MotionConstants.fast), value: list)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(list.map(\.text).joined(separator: ", ")))
+        .accessibilityHidden(list.isEmpty)
+    }
+
+    private func row(_ list: [Status], worded: Int) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            ForEach(list) { seal in
-                HStack(spacing: LayoutConstants.space2XS) {
-                    Image("hp-status-\(seal.id)")
+            ForEach(Array(list.enumerated()), id: \.element.id) { index, status in
+                HStack(spacing: -9) {
+                    Image("hp-status-\(status.id)")
                         .resizable()
-                        .frame(width: LayoutConstants.hpBarBadge, height: LayoutConstants.hpBarBadge)
-                    if let count = seal.count, count > 0 {
-                        Text("\(count)")
-                            .font(DarkFantasyTheme.numeral)
-                            .monospacedDigit()
-                            .foregroundStyle(DarkFantasyTheme.hpBarText)
-                            .shadow(color: DarkFantasyTheme.hpBarInk, radius: 0, x: 1, y: 1)
-                            .shadow(color: DarkFantasyTheme.hpBarInk, radius: 0, x: -1, y: -1)
+                        .interpolation(.high)
+                        .frame(width: Self.height, height: Self.height)
+                        .zIndex(1)
+                        .overlay(alignment: .bottomTrailing) {
+                            if index >= worded, let count = status.count { counter(count) }
+                        }
+                    if index < worded {
+                        ForgedTag(text: status.text.uppercased(), ink: status.ink)
                     }
                 }
                 .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: MotionConstants.fast), value: list)
-        .allowsHitTesting(false)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(effects.spoken)
-        .accessibilityHidden(list.isEmpty)
+        .fixedSize()
+    }
+
+    private func counter(_ count: Int) -> some View {
+        Text("\(count)")
+            .font(DarkFantasyTheme.itemSlotTab)
+            .monospacedDigit()
+            .foregroundStyle(DarkFantasyTheme.hpBarText)
+            .shadow(color: DarkFantasyTheme.hpBarInk, radius: 0, x: 1, y: 1)
+            .shadow(color: DarkFantasyTheme.hpBarInk, radius: 0, x: -1, y: -1)
     }
 }
 
