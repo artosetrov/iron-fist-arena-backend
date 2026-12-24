@@ -33,19 +33,40 @@ final class NPCVoice {
     /// Voice `text` if a recording exists. Re-calling with the line that is
     /// already playing is a no-op; a different line interrupts the current one.
     func speak(_ text: String) {
+        speak([text])
+    }
+
+    /// Several recordings, one after another, as one line. For copy with
+    /// numbers in it: the screen shows them, the voice says the parts it has.
+    func speak(_ parts: [String]) {
         guard settings.npcVoiceEnabled, !settings.isMuted else { return }
-        let key = Self.normalize(text)
-        guard !key.isEmpty, let file = manifest[key] else { return }
-        if currentKey == key, AudioManager.shared.isVoicePlaying { return }
-        currentKey = key
+        let keys = parts.map(Self.normalize).filter { manifest[$0] != nil }
+        guard !keys.isEmpty else { return }
+        let line = keys.joined()
+        if currentKey == line, AudioManager.shared.isVoicePlaying { return }
+        currentKey = line
+        play(keys[...], of: line)
+    }
+
+    private func play(_ keys: ArraySlice<String>, of line: String) {
+        guard let key = keys.first, let file = manifest[key] else {
+            currentKey = nil
+            return
+        }
         AudioManager.shared.playVoice("NPC/\(file)") { [weak self] in
-            if self?.currentKey == key { self?.currentKey = nil }
+            // Another line took over while this one was playing.
+            guard let self, self.currentKey == line else { return }
+            self.play(keys.dropFirst(), of: line)
         }
     }
 
     /// Voice `text` only the first time it appears this launch — for banners
     /// that stay on screen and re-render (e.g. the tutorial quest banner).
+    ///
+    /// Silent while the guided tutorial runs: the guide does the talking, and a
+    /// shopkeeper's greeting would cut it off.
     func speakOnce(_ text: String) {
+        guard !GuideManager.shared.isRunning else { return }
         let key = Self.normalize(text)
         guard !spokenThisLaunch.contains(key) else { return }
         spokenThisLaunch.insert(key)
@@ -61,6 +82,13 @@ final class NPCVoice {
         if let text, Self.normalize(text) != current { return }
         currentKey = nil
         AudioManager.shared.stopVoice(fadeOut: true)
+    }
+
+    /// Stop the line `speak(_: [String])` started, unless another took over.
+    func stop(parts: [String]) {
+        let line = parts.map(Self.normalize).filter { manifest[$0] != nil }.joined()
+        guard !line.isEmpty, currentKey == line else { return }
+        stop()
     }
 
     /// True when a recording exists for `text` (used by previews / QA).

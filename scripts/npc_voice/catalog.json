@@ -1114,5 +1114,392 @@
   "source": "gate:finale",
   "tts": "Three seals, three scars. Hexbound is yours now, Gatebreaker.",
   "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_7e6657d5",
+  "speaker": "tavern",
+  "text": "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die.",
+  "key": "welcometohexboundstrangernamesgrothmundstickcloseillshowyouhownottodie",
+  "source": "guide:chapter1",
+  "tts": "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_1ff94dd7",
+  "speaker": "tavern",
+  "text": "That’s you. Win fights, fill the ring with XP, level up. New places in the city open as you grow.",
+  "key": "thatsyouwinfightsfilltheringwithxplevelupnewplacesinthecityopenasyougrow",
+  "source": "guide:chapter1",
+  "tts": "That’s you. Win fights, fill the ring with X P, level up. New places in the city open as you grow.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_0c6f0921",
+  "speaker": "tavern",
+  "text": "The Arena. Every fight pays gold and XP. Go on — tap it.",
+  "key": "thearenaeveryfightpaysgoldandxpgoontapit",
+  "source": "guide:chapter1",
+  "tts": "The Arena. Every fight pays gold and X P. Go on — tap it.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_arena_21df4c21",
+  "speaker": "arena",
+  "text": "Fresh meat! Here you fight for gold, glory and a place on the board. Swipe to pick a rival.",
+  "key": "freshmeathereyoufightforgoldgloryandaplaceontheboardswipetopickarival",
+  "source": "guide:chapter1",
+  "tts": "Fresh meat! Here you fight for gold, glory and a place on the board. Swipe to pick a rival.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_8e30660c",
+  "speaker": "arena",
+  "text": "The first one’s free and weak. Tap FIGHT.",
+  "key": "thefirstonesfreeandweaktapfight",
+  "source": "guide:chapter1",
+  "tts": "The first one’s free and weak. Tap Fight.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_tavern_99a28c82",
+  "speaker": "tavern",
+  "text": "Your dice. RED strikes, BLUE guards. Hold them, shake, and flick them up the table.",
+  "key": "yourdiceredstrikesblueguardsholdthemshakeandflickthemupthetable",
+  "source": "guide:chapter1",
+  "tts": "Your dice. Red strikes, Blue guards. Hold them, shake, and flick them up the table.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_ab734ed6",
+  "speaker": "tavern",
+  "text": "Your blow at him. The arrow is where you strike, the shield is what he guards. Same height — he blocks it.",
+  "key": "yourblowathimthearrowiswhereyoustriketheshieldiswhatheguardssameheightheblocksit",
+  "source": "guide:chapter1",
+  "tts": "Your blow at him. The arrow is where you strike, the shield is what he guards. Same height — he blocks it.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_05b14159",
+  "speaker": "tavern",
+  "text": "Don’t take that. REROLL throws your BLUE die again, for a little Focus. Luck’s on your side today.",
+  "key": "donttakethatrerollthrowsyourbluedieagainforalittlefocuslucksonyoursidetoday",
+  "source": "guide:chapter1",
+  "tts": "Don’t take that. Reroll throws your Blue die again, for a little Focus. Luck’s on your side today.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_bbb28d77",
+  "speaker": "tavern",
+  "text": "Happy with it? FIGHT — both blows land, in that order.",
+  "key": "happywithitfightbothblowslandinthatorder",
+  "source": "guide:chapter1",
+  "tts": "Happy with it? Fight — both blows land, in that order.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_merchant_5516e92c",
+  "speaker": "merchant",
+  "text": "A new face! Everything here makes you harder to kill. Let me show you what fits your purse.",
+  "key": "anewfaceeverythingheremakesyouhardertokillletmeshowyouwhatfitsyourpurse",
+  "source": "guide:chapter1",
+  "tts": "A new face! Everything here makes you harder to kill. Let me show you what fits your purse.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_0e5454ba",
+  "speaker": "merchant",
+  "text": "This one beats what you wear, and you can pay for it. Tap it.",
+  "key": "thisonebeatswhatyouwearandyoucanpayforittapit",
+  "source": "guide:chapter1",
+  "tts": "This one beats what you wear, and you can pay for it. Tap it.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_7750c961",
+  "speaker": "merchant",
+  "text": "Green numbers mean you get stronger. One tap buys it and puts it on.",
+  "key": "greennumbersmeanyougetstrongeronetapbuysitandputsiton",
+  "source": "guide:chapter1",
+  "tts": "Green numbers mean you get stronger. One tap buys it and puts it on.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_tavern_452a92fd",
+  "speaker": "tavern",
+  "text": "Ha! Your blow is a critical hit.",
+  "key": "hayourblowisacriticalhit",
+  "source": "guide:verdict",
+  "tts": "Ha! Your blow is a critical hit.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_996b105a",
+  "speaker": "tavern",
+  "text": "Good. Your blow lands.",
+  "key": "goodyourblowlands",
+  "source": "guide:verdict",
+  "tts": "Good. Your blow lands.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_c1b60633",
+  "speaker": "tavern",
+  "text": "He blocks your blow.",
+  "key": "heblocksyourblow",
+  "source": "guide:verdict",
+  "tts": "He blocks your blow.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_644a5c4b",
+  "speaker": "tavern",
+  "text": "Your blow misses.",
+  "key": "yourblowmisses",
+  "source": "guide:verdict",
+  "tts": "Your blow misses.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_577fb3b0",
+  "speaker": "tavern",
+  "text": "And you block his — same spot as your blue die.",
+  "key": "andyoublockhissamespotasyourbluedie",
+  "source": "guide:verdict",
+  "tts": "And you block his — same spot as your blue die.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_4960e898",
+  "speaker": "tavern",
+  "text": "And his swing misses you.",
+  "key": "andhisswingmissesyou",
+  "source": "guide:verdict",
+  "tts": "And his swing misses you.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_ab02153d",
+  "speaker": "tavern",
+  "text": "But his hits you hard. A critical.",
+  "key": "buthishitsyouhardacritical",
+  "source": "guide:verdict",
+  "tts": "But his hits you hard. A critical.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_3e7b3803",
+  "speaker": "tavern",
+  "text": "But his gets through to you.",
+  "key": "buthisgetsthroughtoyou",
+  "source": "guide:verdict",
+  "tts": "But his gets through to you.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_merchant_176c8a0a",
+  "speaker": "merchant",
+  "text": "Look all you like. Touching costs extra.",
+  "key": "lookallyouliketouchingcostsextra",
+  "source": "hoard:chatter",
+  "tts": "Look all you like. Touching costs extra.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_41fe0640",
+  "speaker": "merchant",
+  "text": "Tap a thing. I'll take it off the shelf for you.",
+  "key": "tapathingilltakeitofftheshelfforyou",
+  "source": "hoard:chatter",
+  "tts": "Tap a thing. I'll take it off the shelf for you.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_ffc4903c",
+  "speaker": "merchant",
+  "text": "Every price is on its tag. No tricks. Today.",
+  "key": "everypriceisonitstagnotrickstoday",
+  "source": "hoard:chatter",
+  "tts": "Every price is on its tag. No tricks. Today.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_289c455c",
+  "speaker": "merchant",
+  "text": "The crown? You rent it by the month.",
+  "key": "thecrownyourentitbythemonth",
+  "source": "hoard:chatter",
+  "tts": "The crown? You rent it by the month.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_14a5c824",
+  "speaker": "merchant",
+  "text": "That big chest bit a customer once.",
+  "key": "thatbigchestbitacustomeronce",
+  "source": "hoard:chatter",
+  "tts": "That big chest bit a customer once.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_4f6e35db",
+  "speaker": "merchant",
+  "text": "No coin today. The lock's jammed. Come back soon.",
+  "key": "nocointodaythelocksjammedcomebacksoon",
+  "source": "hoard:chatter",
+  "tts": "No coin today. The lock's jammed. Come back soon.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_b5ce91ef",
+  "speaker": "merchant",
+  "text": "Pleasure. Come back richer.",
+  "key": "pleasurecomebackricher",
+  "source": "hoard:chatter",
+  "tts": "Pleasure. Come back richer.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_f0e4f7d3",
+  "speaker": "merchant",
+  "text": "New blood, full bag. Go make a mess.",
+  "key": "newbloodfullbaggomakeamess",
+  "source": "hoard:thanks",
+  "tts": "New blood, full bag. Go make a mess.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_603ad8d5",
+  "speaker": "merchant",
+  "text": "Come back tomorrow. I'll have more for you.",
+  "key": "comebacktomorrowillhavemoreforyou",
+  "source": "hoard:thanks",
+  "tts": "Come back tomorrow. I'll have more for you.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_01f337b1",
+  "speaker": "merchant",
+  "text": "You paid. I'm crying. Both true.",
+  "key": "youpaidimcryingbothtrue",
+  "source": "hoard:thanks",
+  "tts": "You paid. I'm crying. Both true.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_7445c70c",
+  "speaker": "merchant",
+  "text": "Same price as the plain gems. You get more of them, and everything else in the box.",
+  "key": "samepriceastheplaingemsyougetmoreofthemandeverythingelseinthebox",
+  "source": "hoard:pitch",
+  "tts": "Same price as the plain gems. You get more of them, and everything else in the box.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_3d07aad0",
+  "speaker": "merchant",
+  "text": "Another stretch on top. The days you have left are kept.",
+  "key": "anotherstretchontopthedaysyouhaveleftarekept",
+  "source": "hoard:pitch",
+  "tts": "Another stretch on top. The days you have left are kept.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_351e142d",
+  "speaker": "merchant",
+  "text": "Gems now, then more each day you log in. Miss a day, and that day's gems are gone.",
+  "key": "gemsnowthenmoreeachdayyouloginmissadayandthatdaysgemsaregone",
+  "source": "hoard:pitch",
+  "tts": "Gems now, then more each day you log in. Miss a day, and that day's gems are gone.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_fc33b7c4",
+  "speaker": "merchant",
+  "text": "Packed it for new blood like you. I only sell it to you once.",
+  "key": "packeditfornewbloodlikeyouionlysellittoyouonce",
+  "source": "hoard:pitch",
+  "tts": "Packed it for new blood like you. I only sell it to you once.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_f737face",
+  "speaker": "merchant",
+  "text": "Gems, gold, and a scroll for when the anvil turns on you.",
+  "key": "gemsgoldandascrollforwhentheanvilturnsonyou",
+  "source": "hoard:pitch",
+  "tts": "Gems, gold, and a scroll for when the anvil turns on you.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_58cb4187",
+  "speaker": "merchant",
+  "text": "The lid stopped closing a while ago. Your problem now.",
+  "key": "thelidstoppedclosingawhileagoyourproblemnow",
+  "source": "hoard:pitch",
+  "tts": "The lid stopped closing a while ago. Your problem now.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_dfcdf842",
+  "speaker": "merchant",
+  "text": "The big one. It bit a customer once.",
+  "key": "thebigoneitbitacustomeronce",
+  "source": "hoard:pitch",
+  "tts": "The big one. It bit a customer once.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_1ebca741",
+  "speaker": "merchant",
+  "text": "One shard. Small, sharp, honest. Unlike me.",
+  "key": "oneshardsmallsharphonestunlikeme",
+  "source": "hoard:pitch",
+  "tts": "One shard. Small, sharp, honest. Unlike me.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_7c905fb1",
+  "speaker": "merchant",
+  "text": "Whatever laid these is not coming back for them. I checked.",
+  "key": "whateverlaidtheseisnotcomingbackforthemichecked",
+  "source": "hoard:pitch",
+  "tts": "Whatever laid these is not coming back for them. I checked.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_e11f3e0a",
+  "speaker": "merchant",
+  "text": "The skulls are decorative. Mostly.",
+  "key": "theskullsaredecorativemostly",
+  "source": "hoard:pitch",
+  "tts": "The skulls are decorative. Mostly.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_3cfefbde",
+  "speaker": "merchant",
+  "text": "It weeps gems. I never asked why.",
+  "key": "itweepsgemsineveraskedwhy",
+  "source": "hoard:pitch",
+  "tts": "It weeps gems. I never asked why.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_4134da6b",
+  "speaker": "merchant",
+  "text": "The biggest pile of gems I have. Mind the crown, he may want it back.",
+  "key": "thebiggestpileofgemsihavemindthecrownhemaywantitback",
+  "source": "hoard:pitch",
+  "tts": "The biggest pile of gems I have. Mind the crown, he may want it back.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_e25a2eb8",
+  "speaker": "merchant",
+  "text": "Fight as you always do. The purse fills faster.",
+  "key": "fightasyoualwaysdothepursefillsfaster",
+  "source": "hoard:pitch",
+  "tts": "Fight as you always do. The purse fills faster.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
  }
 ]

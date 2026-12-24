@@ -74,9 +74,9 @@ struct OnboardingDetailView: View {
             case .forging: break
             }
         }
-        .onDisappear {
-            AudioManager.shared.stopBGM()
-        }
+        // No `stopBGM()` on the way out: this screen disappears after the city
+        // has appeared, so it silenced the city's track for every new hero
+        // (Art, 2026-12-24). The next screen's `playBGM` swaps the track.
         .task {
             if vm.allSkins.isEmpty { vm.fetchSkins() }
             vm.fetchCreationOptions()

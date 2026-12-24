@@ -57,6 +57,24 @@ for x in re.findall(r'return "([^"]+)"', gl): add("Tavern Keeper", x, "gate")
 tv = open(f"{SRC}/Views/Tutorial/TutorialView.swift").read()
 for x in re.findall(r'\? "(Three seals, three scars[^"]+)"', tv): add("Tavern Keeper", x, "gate:finale")
 
+# 9. Guided tutorial, chapter I (GuideManager): fixed lines, and the numberless
+#    `voice:` recordings of the lines that hold numbers
+gm = open(f"{SRC}/Tutorial/GuideManager.swift").read()
+for step in gm[gm.index("static let chapterOne"):gm.index("static func verdictLine")].split("GuideStep(")[1:]:
+    who = {"arena": "Arena Master", "merchant": "Merchant"}.get((re.search(r"speaker: \.(\w+)", step) or [0, ""])[1], "Tavern Keeper")
+    said = re.search(r'voice: \{ _ in \["([^"]+)"\]', step) or re.search(r'line: \{ _ in "([^"]+)"', step)
+    if said: add(who, said[1], "guide:chapter1")
+for x in re.findall(r'"([^"]+[.!])"', gm[gm.index("static func verdictVoice"):]): add("Tavern Keeper", x, "guide:verdict")
+
+# 10. The Hoard (real-money shop): the goblin's chatter, his word on each thing, his thanks
+hv = open(f"{SRC}/Views/Shop/CurrencyPurchaseView.swift").read()
+def block(src, start, end): i = src.index(start); return src[i:src.index(end, i)]
+for x in re.findall(r'"([^"]+)"', block(hv, "static let chatter = [", "]")): add("Merchant", x, "hoard:chatter")
+for x in re.findall(r'"(No coin today[^"]+|Pleasure\.[^"]+)"', hv): add("Merchant", x, "hoard:chatter")
+for x in re.findall(r': "([^"]+)"', block(hv, "static let thanks", "\n    ]")): add("Merchant", x, "hoard:thanks")
+for x in re.findall(r'[?:] "([^"]+)"', block(hv, "func pitchVoice", "\n    }\n")): add("Merchant", x, "hoard:pitch")
+for x in re.findall(r'pitch: "([^"]+)"', open(f"{SRC}/Views/Shop/Hoard/HoardOffer.swift").read()): add("Merchant", x, "hoard:pitch")
+
 SPEAKER = {"Tavern Keeper":"tavern","Guide":"tavern","Arena Master":"arena","Merchant":"merchant","Sage":"sage","Healer":"healer",
   "Field Medic":"medic","Blacksmith":"smith","Dungeon Guide":"dungeon","Dungeon Keeper":"dungeon","Mine Foreman":"mine",
   "Herald":"herald","Chronicler":"chronicler","Trickster":"finch","Finch":"finch","Lady Fortuna":"fortuna",

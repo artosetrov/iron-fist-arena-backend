@@ -40,6 +40,8 @@ def main(src):
                 chain.append(WARM)
             chain.append("loudnorm=I=-16:TP=-1.5:LRA=11")
             chain.append("silenceremove=start_periods=1:start_threshold=-50dB")
+            # AAC overshoots the loudnorm ceiling: keep under check_audio_levels' -1 dBFS.
+            chain.append("aresample=44100,alimiter=limit=0.63:level=false")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", ",".join(chain),
                             "-ac", "1", "-ar", "44100", "-c:a", "aac", "-b:a", "64k",
                             os.path.join(OUT, lid + ".m4a")], check=True)

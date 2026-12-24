@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "gate-door-right.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "gate-door-right@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "gate-door-right@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
