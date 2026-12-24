@@ -3,9 +3,9 @@
  "demon_f_ashen_valkyrie": {
   "src": "raw/demon_f_ashen_valkyrie.png",
   "job": "89f8abba-2132-49c7-a466-0845f5f71916",
-  "eye": 614,
-  "chin": 881,
-  "cx": 983,
+  "eye": 737,
+  "chin": 1004,
+  "cx": 1096,
   "key": "FF00FF"
  },
  "demon_f_blood_oracle": {
@@ -18,9 +18,9 @@
  },
  "demon_f_brass_bulwark": {
   "src": "raw/demon_f_brass_bulwark.png",
-  "job": "96e49551-a759-45f4-9511-be685d710636",
-  "eye": 778,
-  "chin": 1075,
+  "job": "bfbc6f60-6e05-4747-bdf0-4b2ec4b5d76a",
+  "eye": 696,
+  "chin": 973,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -34,10 +34,10 @@
  },
  "demon_f_cinder_witch": {
   "src": "raw/demon_f_cinder_witch.png",
-  "job": "0e435b6a-f26c-4f37-9097-6e078dc6ab72",
-  "eye": 727,
-  "chin": 1065,
-  "cx": 1085,
+  "job": "16266243-02bf-4fbf-8f06-1ff367817e23",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "demon_f_cutthroat": {
@@ -52,31 +52,31 @@
   "src": "raw/demon_f_demoness.png",
   "job": "03230f78-bbc7-48f7-9fa1-8138b56d0112",
   "eye": 696,
-  "chin": 973,
+  "chin": 943,
   "cx": 1024,
   "key": "FF00FF"
  },
  "demon_f_fury": {
   "src": "raw/demon_f_fury.png",
   "job": "fe4280aa-6df0-46be-9fbd-498f5b472677",
-  "eye": 614,
-  "chin": 911,
-  "cx": 1024,
+  "eye": 543,
+  "chin": 821,
+  "cx": 1116,
   "key": "FF00FF"
  },
  "demon_f_hellblade_queen": {
   "src": "raw/demon_f_hellblade_queen.png",
   "job": "4b72bbc9-266b-4f9a-9eee-be93cc612109",
-  "eye": 553,
-  "chin": 778,
-  "cx": 881,
+  "eye": 737,
+  "chin": 1002,
+  "cx": 1167,
   "key": "FF00FF"
  },
  "demon_f_hellfire": {
   "src": "raw/demon_f_hellfire.png",
   "job": "63aa7803-b39b-4542-955e-f371db261880",
   "eye": 696,
-  "chin": 960,
+  "chin": 932,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -91,24 +91,24 @@
  "demon_f_night_temptress": {
   "src": "raw/demon_f_night_temptress.png",
   "job": "ae5913dd-3b95-4d21-9e8b-bec473861fab",
-  "eye": 410,
-  "chin": 594,
-  "cx": 881,
+  "eye": 676,
+  "chin": 921,
+  "cx": 1147,
   "key": "00FF00"
  },
  "demon_f_obsidian_aegis": {
   "src": "raw/demon_f_obsidian_aegis.png",
   "job": "271fca45-1a70-4002-bb2b-7811c1b9a8a9",
-  "eye": 481,
-  "chin": 717,
-  "cx": 1085,
+  "eye": 573,
+  "chin": 809,
+  "cx": 1167,
   "key": "FF00FF"
  },
  "demon_f_shadow_witch": {
   "src": "raw/demon_f_shadow_witch.png",
   "job": "d9771301-3649-4fe3-8f9f-080a0a395437",
   "eye": 696,
-  "chin": 994,
+  "chin": 975,
   "cx": 1060,
   "key": "FF00FF"
  },
@@ -139,9 +139,9 @@
  "demon_m_chain_reaver": {
   "src": "raw/demon_m_chain_reaver.png",
   "job": "5411178d-e46c-49b9-b5fc-30c38e1d6e1b",
-  "eye": 635,
-  "chin": 901,
-  "cx": 983,
+  "eye": 563,
+  "chin": 852,
+  "cx": 1188,
   "key": "FF00FF"
  },
  "demon_m_ember_acolyte": {
@@ -156,23 +156,23 @@
   "src": "raw/demon_m_fiend.png",
   "job": "5789d7a5-a46c-4209-82e1-bdaf7cfb7f88",
   "eye": 696,
-  "chin": 943,
+  "chin": 925,
   "cx": 1024,
   "key": "FF00FF"
  },
  "demon_m_furnace_guard": {
   "src": "raw/demon_m_furnace_guard.png",
-  "job": "47ff2ddd-c77a-4cf3-a468-48bb956d7ff5",
-  "eye": 553,
-  "chin": 809,
-  "cx": 983,
+  "job": "37e7b138-66dd-4d0c-8774-c12e0e4f00b2",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "demon_m_hellborn": {
   "src": "raw/demon_m_hellborn.png",
   "job": "0e54b853-205f-41c0-b63f-d0b60afabd57",
   "eye": 696,
-  "chin": 948,
+  "chin": 921,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -195,16 +195,17 @@
  "demon_m_imp_thief": {
   "src": "raw/demon_m_imp_thief.png",
   "job": "3f594b0c-3034-48a0-9396-de514c6c0c12",
-  "eye": 317,
-  "chin": 492,
-  "cx": 1024,
-  "key": "FF00FF"
+  "eye": 614,
+  "chin": 871,
+  "cx": 1106,
+  "key": "FF00FF",
+  "dx": -0.04
  },
  "demon_m_infernal": {
   "src": "raw/demon_m_infernal.png",
   "job": "d0469066-b11e-4695-a98f-8d2a6cf24a0c",
   "eye": 696,
-  "chin": 943,
+  "chin": 921,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -244,16 +245,16 @@
   "src": "raw/demon_m_warlock.png",
   "job": "96b77bba-97b1-43bb-a29e-8014fee52783",
   "eye": 696,
-  "chin": 973,
+  "chin": 948,
   "cx": 1024,
   "key": "FF00FF"
  },
  "dogfolk_f_badger_shieldmaiden": {
   "src": "raw/dogfolk_f_badger_shieldmaiden.png",
   "job": "c3e530d4-44d0-4cec-b443-ce4f8f228a35",
-  "eye": 625,
-  "chin": 860,
-  "cx": 881,
+  "eye": 563,
+  "chin": 899,
+  "cx": 1106,
   "key": "FF00FF"
  },
  "dogfolk_f_croc_huntress": {
@@ -268,7 +269,7 @@
   "src": "raw/dogfolk_f_feral.png",
   "job": "9e939821-3a62-4d4d-88ab-8a1174d6f9d8",
   "eye": 696,
-  "chin": 973,
+  "chin": 1004,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -276,7 +277,7 @@
   "src": "raw/dogfolk_f_fox_thief.png",
   "job": "a31f11f4-f55d-455b-b5a2-7e4c8ea409b6",
   "eye": 655,
-  "chin": 942,
+  "chin": 989,
   "cx": 1085,
   "key": "FF00FF"
  },
@@ -284,23 +285,23 @@
   "src": "raw/dogfolk_f_hare_witch.png",
   "job": "ace7d371-a6d7-48e0-a244-0e1c7fcd31cf",
   "eye": 604,
-  "chin": 881,
-  "cx": 1024,
+  "chin": 912,
+  "cx": 1055,
   "key": "FF00FF"
  },
  "dogfolk_f_lioness": {
   "src": "raw/dogfolk_f_lioness.png",
   "job": "daf1ad85-0a79-4772-b486-4ab144d11e91",
-  "eye": 481,
-  "chin": 758,
-  "cx": 922,
+  "eye": 573,
+  "chin": 888,
+  "cx": 1106,
   "key": "FF00FF"
  },
  "dogfolk_f_moon_dancer": {
   "src": "raw/dogfolk_f_moon_dancer.png",
   "job": "0b50944d-fac9-4172-8dab-89f076b8d1f6",
   "eye": 696,
-  "chin": 988,
+  "chin": 961,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -314,10 +315,10 @@
  },
  "dogfolk_f_owl_seer": {
   "src": "raw/dogfolk_f_owl_seer.png",
-  "job": "0bb65992-4db3-4f4c-8956-268bb98922db",
-  "eye": 635,
-  "chin": 922,
-  "cx": 881,
+  "job": "f52b321f-97e7-46df-800a-d5ca12fe96c7",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "dogfolk_f_she_wolf": {
@@ -339,8 +340,8 @@
  "dogfolk_f_spirit_fox": {
   "src": "raw/dogfolk_f_spirit_fox.png",
   "job": "cd4ed64d-7bcd-4928-ac9e-d0508e410e1a",
-  "eye": 707,
-  "chin": 952,
+  "eye": 604,
+  "chin": 931,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -348,15 +349,15 @@
   "src": "raw/dogfolk_f_swift_paw.png",
   "job": "06070df8-74db-487b-a5dc-06194fffbc28",
   "eye": 696,
-  "chin": 973,
+  "chin": 937,
   "cx": 1024,
   "key": "FF00FF"
  },
  "dogfolk_f_tigress_blade": {
   "src": "raw/dogfolk_f_tigress_blade.png",
   "job": "70e6258c-7d0d-4a15-887d-0849c5560c9c",
-  "eye": 553,
-  "chin": 860,
+  "eye": 604,
+  "chin": 951,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -364,18 +365,17 @@
   "src": "raw/dogfolk_f_tortoise_warden.png",
   "job": "acc26ec4-abfc-482a-944a-123b5bbfa8dc",
   "eye": 512,
-  "chin": 727,
-  "cx": 1229,
+  "chin": 781,
+  "cx": 1208,
   "key": "FF00FF"
  },
  "dogfolk_f_ursa_matriarch": {
   "src": "raw/dogfolk_f_ursa_matriarch.png",
   "job": "cb37d9ef-c5f7-43f4-b838-e9ca21db0f15",
-  "eye": 481,
-  "chin": 758,
-  "cx": 860,
-  "key": "FF00FF",
-  "dx": -0.036
+  "eye": 502,
+  "chin": 828,
+  "cx": 1085,
+  "key": "FF00FF"
  },
  "dogfolk_m_alpha": {
   "src": "raw/dogfolk_m_alpha.png",
@@ -387,12 +387,11 @@
  },
  "dogfolk_m_bear_berserker": {
   "src": "raw/dogfolk_m_bear_berserker.png",
-  "job": "ec925129-3743-45ee-9417-51427187e177",
-  "eye": 666,
-  "chin": 983,
-  "cx": 983,
-  "key": "FF00FF",
-  "dx": -0.037
+  "job": "ebddf8df-8193-4a84-bcf8-78ec843e8e9d",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
+  "key": "FF00FF"
  },
  "dogfolk_m_boar_bulwark": {
   "src": "raw/dogfolk_m_boar_bulwark.png",
@@ -405,17 +404,17 @@
  "dogfolk_m_bull_brute": {
   "src": "raw/dogfolk_m_bull_brute.png",
   "job": "83e160ea-2438-4e61-a895-09851455c25d",
-  "eye": 461,
-  "chin": 768,
-  "cx": 983,
+  "eye": 614,
+  "chin": 937,
+  "cx": 1085,
   "key": "FF00FF"
  },
  "dogfolk_m_croc_warlord": {
   "src": "raw/dogfolk_m_croc_warlord.png",
-  "job": "407761fd-9c9e-4375-a2bc-811ac95b4f31",
-  "eye": 573,
-  "chin": 809,
-  "cx": 922,
+  "job": "db22c0c8-ae11-4a57-8a11-02fcf16934cc",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "dogfolk_m_guardian": {
@@ -430,16 +429,16 @@
   "src": "raw/dogfolk_m_howler.png",
   "job": "8e0dd6c2-c8b7-46f0-90f4-50acd1b0107c",
   "eye": 696,
-  "chin": 973,
+  "chin": 948,
   "cx": 1024,
   "key": "FF00FF"
  },
  "dogfolk_m_moon_seer": {
   "src": "raw/dogfolk_m_moon_seer.png",
   "job": "85fa3e79-71be-4876-8a1d-edb9927256c2",
-  "eye": 717,
-  "chin": 963,
-  "cx": 1065,
+  "eye": 625,
+  "chin": 953,
+  "cx": 1075,
   "key": "FF00FF"
  },
  "dogfolk_m_panther_shade": {
@@ -452,10 +451,10 @@
  },
  "dogfolk_m_raccoon_bandit": {
   "src": "raw/dogfolk_m_raccoon_bandit.png",
-  "job": "697eec30-ba95-421c-bfb1-a5d0647e4886",
-  "eye": 655,
-  "chin": 922,
-  "cx": 1085,
+  "job": "29b48569-006f-4745-96c2-692a6c92f5d5",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "dogfolk_m_ram_druid": {
@@ -469,9 +468,9 @@
  "dogfolk_m_rat_cutpurse": {
   "src": "raw/dogfolk_m_rat_cutpurse.png",
   "job": "fd490919-89da-47c9-9350-48534c962a26",
-  "eye": 410,
-  "chin": 676,
-  "cx": 1126,
+  "eye": 543,
+  "chin": 839,
+  "cx": 1085,
   "key": "FF00FF"
  },
  "dogfolk_m_rhino_guard": {
@@ -485,32 +484,32 @@
  "dogfolk_m_toad_shaman": {
   "src": "raw/dogfolk_m_toad_shaman.png",
   "job": "7526a751-a7c0-4baa-80f2-5fb10f094445",
-  "eye": 461,
-  "chin": 809,
-  "cx": 1034,
+  "eye": 451,
+  "chin": 834,
+  "cx": 1147,
   "key": "FF00FF"
  },
  "dogfolk_m_tracker": {
   "src": "raw/dogfolk_m_tracker.png",
   "job": "6179cc29-5d99-42ea-b784-416b3a157a7c",
   "eye": 696,
-  "chin": 973,
+  "chin": 948,
   "cx": 1024,
   "key": "FF00FF"
  },
  "dogfolk_m_wolf_lord": {
   "src": "raw/dogfolk_m_wolf_lord.png",
   "job": "1d1b3f5b-d007-42e9-998d-faa442c66b10",
-  "eye": 696,
-  "chin": 983,
-  "cx": 1188,
+  "eye": 553,
+  "chin": 872,
+  "cx": 1270,
   "key": "FF00FF"
  },
  "human_f_archer": {
   "src": "raw/human_f_archer.png",
   "job": "b348ff43-179c-4687-a0f3-051a3ecd9fe1",
   "eye": 696,
-  "chin": 973,
+  "chin": 948,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -525,17 +524,17 @@
  "human_f_blade_dancer": {
   "src": "raw/human_f_blade_dancer.png",
   "job": "bb05f7c0-ef0d-4cc2-8b9e-b51e2b356c98",
-  "eye": 532,
-  "chin": 799,
-  "cx": 901,
+  "eye": 655,
+  "chin": 922,
+  "cx": 860,
   "key": "FF00FF"
  },
  "human_f_duelist": {
   "src": "raw/human_f_duelist.png",
   "job": "ee435396-7f16-45c5-9236-0dcb8780e07f",
-  "eye": 881,
-  "chin": 1126,
-  "cx": 1004,
+  "eye": 778,
+  "chin": 1083,
+  "cx": 1055,
   "key": "FF00FF"
  },
  "human_f_hedge_witch": {
@@ -549,24 +548,24 @@
  "human_f_herbalist": {
   "src": "raw/human_f_herbalist.png",
   "job": "cde8269c-f452-4645-a9eb-9e8c523e31bf",
-  "eye": 727,
-  "chin": 983,
-  "cx": 881,
+  "eye": 655,
+  "chin": 956,
+  "cx": 1106,
   "key": "FF00FF"
  },
  "human_f_iron_matron": {
   "src": "raw/human_f_iron_matron.png",
   "job": "df719a29-3dc6-460d-9e4e-7229b723a590",
-  "eye": 717,
-  "chin": 1004,
-  "cx": 1096,
+  "eye": 625,
+  "chin": 937,
+  "cx": 1085,
   "key": "FF00FF"
  },
  "human_f_noblewoman": {
   "src": "raw/human_f_noblewoman.png",
   "job": "02492f95-f5f2-4720-94d3-03e05b9249ae",
   "eye": 696,
-  "chin": 973,
+  "chin": 952,
   "cx": 990,
   "key": "FF00FF"
  },
@@ -581,33 +580,33 @@
  "human_f_shieldmaiden": {
   "src": "raw/human_f_shieldmaiden.png",
   "job": "bbc439ed-6e10-4433-9de0-aaa78587f742",
-  "eye": 512,
-  "chin": 778,
-  "cx": 1085,
+  "eye": 604,
+  "chin": 900,
+  "cx": 1147,
   "key": "FF00FF"
  },
  "human_f_star_oracle": {
   "src": "raw/human_f_star_oracle.png",
   "job": "06971b1d-824c-49a3-80fa-d5fbcf4bd0c7",
-  "eye": 584,
-  "chin": 922,
-  "cx": 1178,
+  "eye": 635,
+  "chin": 942,
+  "cx": 1147,
   "key": "00FF00"
  },
  "human_f_templar_saint": {
   "src": "raw/human_f_templar_saint.png",
   "job": "59892fb6-65f3-44f5-91e6-011d411a8f45",
-  "eye": 481,
-  "chin": 707,
-  "cx": 819,
+  "eye": 655,
+  "chin": 881,
+  "cx": 840,
   "key": "FF00FF"
  },
  "human_f_valkyrie": {
   "src": "raw/human_f_valkyrie.png",
   "job": "5223fe03-0b9e-4057-8a90-6abd0409f968",
-  "eye": 614,
-  "chin": 840,
-  "cx": 1167,
+  "eye": 686,
+  "chin": 976,
+  "cx": 1188,
   "key": "FF00FF"
  },
  "human_f_velvet_mask": {
@@ -629,17 +628,17 @@
  "human_m_archmage": {
   "src": "raw/human_m_archmage.png",
   "job": "66a72c45-1a0b-4404-ac4e-c135a90ab208",
-  "eye": 614,
-  "chin": 860,
+  "eye": 696,
+  "chin": 1020,
   "cx": 1106,
   "key": "00FF00"
  },
  "human_m_bastion_lord": {
   "src": "raw/human_m_bastion_lord.png",
   "job": "049cf614-dcdf-4906-b483-c2b112104ae3",
-  "eye": 236,
-  "chin": 451,
-  "cx": 1065,
+  "eye": 348,
+  "chin": 587,
+  "cx": 1085,
   "key": "FF00FF"
  },
  "human_m_crusader": {
@@ -668,10 +667,10 @@
  },
  "human_m_highwayman": {
   "src": "raw/human_m_highwayman.png",
-  "job": "4d24fba0-41e0-4b31-9c3e-dcec444e1c25",
-  "eye": 727,
-  "chin": 1004,
-  "cx": 1126,
+  "job": "386252ce-f718-4cd0-8698-5d3ebf33d9fa",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "human_m_knight": {
@@ -694,32 +693,32 @@
   "src": "raw/human_m_nobleman.png",
   "job": "20e709ae-39f1-4001-91a1-deadd26e0700",
   "eye": 696,
-  "chin": 973,
+  "chin": 952,
   "cx": 1024,
   "key": "FF00FF"
  },
  "human_m_pit_champion": {
   "src": "raw/human_m_pit_champion.png",
   "job": "9c7f32f9-2365-486c-91a2-2d30192a0033",
-  "eye": 707,
-  "chin": 983,
-  "cx": 1024,
+  "eye": 676,
+  "chin": 1001,
+  "cx": 1126,
   "key": "FF00FF"
  },
  "human_m_ranger": {
   "src": "raw/human_m_ranger.png",
   "job": "73b1ed66-5536-47bf-9d34-d72d498e64f5",
   "eye": 696,
-  "chin": 937,
+  "chin": 906,
   "cx": 1024,
   "key": "FF00FF"
  },
  "human_m_sellsword": {
   "src": "raw/human_m_sellsword.png",
   "job": "d1c9859b-ed99-4a92-9728-c72ec71a54bc",
-  "eye": 563,
-  "chin": 881,
-  "cx": 932,
+  "eye": 553,
+  "chin": 899,
+  "cx": 1188,
   "key": "FF00FF"
  },
  "human_m_shieldbearer": {
@@ -733,17 +732,17 @@
  "human_m_storm_magus": {
   "src": "raw/human_m_storm_magus.png",
   "job": "2b1732b9-465c-4f0e-883f-f72e556ff276",
-  "eye": 553,
-  "chin": 819,
-  "cx": 1024,
+  "eye": 717,
+  "chin": 1019,
+  "cx": 1126,
   "key": "FF00FF"
  },
  "orc_f_axe_mother": {
   "src": "raw/orc_f_axe_mother.png",
   "job": "b74bb570-4478-4faf-a118-397f1cf9546d",
-  "eye": 645,
-  "chin": 973,
-  "cx": 1137,
+  "eye": 604,
+  "chin": 908,
+  "cx": 1085,
   "key": "FF00FF"
  },
  "orc_f_blood_witch": {
@@ -756,10 +755,10 @@
  },
  "orc_f_bone_caller": {
   "src": "raw/orc_f_bone_caller.png",
-  "job": "2e6ec708-b1fc-4dc9-bf9d-e8e16c3bebf5",
-  "eye": 635,
-  "chin": 963,
-  "cx": 1004,
+  "job": "3fd947ce-05a1-4be0-a354-1fb4ba98747e",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "orc_f_cauldron_guard": {
@@ -774,40 +773,40 @@
   "src": "raw/orc_f_huntress.png",
   "job": "754f26fe-7229-488c-8b3c-e65987c5638d",
   "eye": 696,
-  "chin": 973,
+  "chin": 952,
   "cx": 1024,
   "key": "FF00FF"
  },
  "orc_f_ironhide": {
   "src": "raw/orc_f_ironhide.png",
-  "job": "9a97171e-c5c3-4288-8c4c-72ae32d1f67c",
-  "eye": 481,
-  "chin": 768,
-  "cx": 1085,
+  "job": "bfce2ffa-0c53-439b-8e2a-da9bbf388bf2",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "orc_f_savage": {
   "src": "raw/orc_f_savage.png",
   "job": "50f7aa78-195b-4137-9a1e-46077558a491",
   "eye": 696,
-  "chin": 952,
+  "chin": 919,
   "cx": 1024,
   "key": "FF00FF"
  },
  "orc_f_scout": {
   "src": "raw/orc_f_scout.png",
   "job": "e5981b4a-514e-4005-a7cf-74d8be622420",
-  "eye": 532,
-  "chin": 819,
-  "cx": 1085,
+  "eye": 573,
+  "chin": 892,
+  "cx": 1137,
   "key": "FF00FF"
  },
  "orc_f_shadow_tusk": {
   "src": "raw/orc_f_shadow_tusk.png",
   "job": "c49cb18b-6468-4549-8c58-a2873ea0101a",
   "eye": 553,
-  "chin": 778,
-  "cx": 1126,
+  "chin": 809,
+  "cx": 1116,
   "key": "FF00FF"
  },
  "orc_f_stone_mother": {
@@ -821,9 +820,9 @@
  "orc_f_storm_mother": {
   "src": "raw/orc_f_storm_mother.png",
   "job": "8b426091-217b-4643-ba26-831ed463ef20",
-  "eye": 778,
-  "chin": 1065,
-  "cx": 1024,
+  "eye": 717,
+  "chin": 1036,
+  "cx": 1147,
   "key": "FF00FF"
  },
  "orc_f_tusk_reaver": {
@@ -862,7 +861,7 @@
   "src": "raw/orc_f_witch_doctor.png",
   "job": "c8dfd194-cc7a-4a53-8ce3-78e4cdafc307",
   "eye": 696,
-  "chin": 948,
+  "chin": 925,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -870,23 +869,23 @@
   "src": "raw/orc_m_berserker.png",
   "job": "bb1c6086-6eb0-4c41-8015-fdc12858b91f",
   "eye": 696,
-  "chin": 973,
+  "chin": 948,
   "cx": 1024,
   "key": "FF00FF"
  },
  "orc_m_bloodlord": {
   "src": "raw/orc_m_bloodlord.png",
   "job": "e1f0f58b-ec46-4cdd-9182-db3040fda77d",
-  "eye": 369,
-  "chin": 594,
-  "cx": 963,
+  "eye": 492,
+  "chin": 717,
+  "cx": 1106,
   "key": "FF00FF"
  },
  "orc_m_boulder": {
   "src": "raw/orc_m_boulder.png",
   "job": "bb0499c5-0058-4e7e-bf41-f556428df5cc",
-  "eye": 379,
-  "chin": 666,
+  "eye": 369,
+  "chin": 681,
   "cx": 1178,
   "key": "FF00FF"
  },
@@ -901,9 +900,9 @@
  "orc_m_fire_shaman": {
   "src": "raw/orc_m_fire_shaman.png",
   "job": "3248161b-ed66-4dfe-a2c1-75a98ffe30c3",
-  "eye": 625,
-  "chin": 932,
-  "cx": 1229,
+  "eye": 666,
+  "chin": 950,
+  "cx": 1085,
   "key": "FF00FF"
  },
  "orc_m_gutripper": {
@@ -917,9 +916,9 @@
  "orc_m_iron_khan": {
   "src": "raw/orc_m_iron_khan.png",
   "job": "4300487b-80f7-4073-8a6d-c5d9c7552cd8",
-  "eye": 512,
-  "chin": 737,
-  "cx": 963,
+  "eye": 584,
+  "chin": 849,
+  "cx": 1137,
   "key": "FF00FF"
  },
  "orc_m_ironjaw": {
@@ -941,33 +940,33 @@
  "orc_m_sneak": {
   "src": "raw/orc_m_sneak.png",
   "job": "f534dfcf-7363-4549-a6fe-905d9ae423bb",
-  "eye": 512,
-  "chin": 758,
-  "cx": 1085,
+  "eye": 563,
+  "chin": 878,
+  "cx": 1147,
   "key": "FF00FF"
  },
  "orc_m_spore_shaman": {
   "src": "raw/orc_m_spore_shaman.png",
   "job": "0721548f-c529-41d7-8c35-36b0a91645d5",
-  "eye": 635,
-  "chin": 942,
-  "cx": 1085,
+  "eye": 707,
+  "chin": 1029,
+  "cx": 1106,
   "key": "FF00FF"
  },
  "orc_m_storm_seer": {
   "src": "raw/orc_m_storm_seer.png",
   "job": "e1e184f5-893f-4a7e-9b5d-ff1f5591ad28",
-  "eye": 758,
-  "chin": 1024,
-  "cx": 1034,
+  "eye": 768,
+  "chin": 1064,
+  "cx": 1188,
   "key": "FF00FF"
  },
  "orc_m_trapper": {
   "src": "raw/orc_m_trapper.png",
   "job": "c185c775-e75f-4ccc-a945-b65813f0619a",
-  "eye": 635,
-  "chin": 881,
-  "cx": 1147,
+  "eye": 676,
+  "chin": 956,
+  "cx": 1085,
   "key": "FF00FF"
  },
  "orc_m_venomfang": {
@@ -981,9 +980,9 @@
  "orc_m_warwall": {
   "src": "raw/orc_m_warwall.png",
   "job": "4f612d37-3b2a-4201-89c0-302b5cd46c73",
-  "eye": 399,
-  "chin": 635,
-  "cx": 881,
+  "eye": 502,
+  "chin": 750,
+  "cx": 1126,
   "key": "FF00FF"
  },
  "skeleton_f_banshee": {
@@ -996,9 +995,9 @@
  },
  "skeleton_f_bone_reaver": {
   "src": "raw/skeleton_f_bone_reaver.png",
-  "job": "7a1e803b-3ad7-46ca-aec6-86b1afe4f557",
-  "eye": 676,
-  "chin": 983,
+  "job": "7fbe4cbd-2e03-4c87-995c-42c1b49c9250",
+  "eye": 696,
+  "chin": 973,
   "cx": 1024,
   "key": "FF00FF"
  },
@@ -1028,10 +1027,10 @@
  },
  "skeleton_f_crypt_warden": {
   "src": "raw/skeleton_f_crypt_warden.png",
-  "job": "719a36f5-cc04-4677-97a9-72021fe2f596",
-  "eye": 737,
-  "chin": 1014,
-  "cx": 1126,
+  "job": "f3dfa690-2b2d-4e72-a80b-c50eee81abc1",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "skeleton_f_death_duchess": {
@@ -1053,9 +1052,9 @@
  "skeleton_f_grave_witch": {
   "src": "raw/skeleton_f_grave_witch.png",
   "job": "f1a30d26-dfca-4c69-89cc-a179d1b7d4c8",
-  "eye": 768,
-  "chin": 993,
-  "cx": 983,
+  "eye": 758,
+  "chin": 1039,
+  "cx": 993,
   "key": "00FF00"
  },
  "skeleton_f_iron_maiden": {
@@ -1069,66 +1068,65 @@
  "skeleton_f_lich_queen": {
   "src": "raw/skeleton_f_lich_queen.png",
   "job": "845b720e-3773-4847-b48a-5d311961ea1a",
-  "eye": 727,
-  "chin": 922,
-  "cx": 1126,
+  "eye": 655,
+  "chin": 893,
+  "cx": 1004,
   "key": "FF00FF"
  },
  "skeleton_f_masquerade": {
   "src": "raw/skeleton_f_masquerade.png",
   "job": "d2b95b57-6a41-4d22-b24c-749fec62b982",
-  "eye": 614,
-  "chin": 901,
-  "cx": 1085,
+  "eye": 676,
+  "chin": 1002,
+  "cx": 942,
   "key": "FF00FF"
  },
  "skeleton_f_ossuary_saint": {
   "src": "raw/skeleton_f_ossuary_saint.png",
   "job": "34a35a88-d9eb-4d65-9a8d-cc12f351b2f1",
-  "eye": 707,
-  "chin": 1014,
-  "cx": 983,
-  "key": "FF00FF",
-  "dx": -0.021
+  "eye": 778,
+  "chin": 1101,
+  "cx": 1004,
+  "key": "FF00FF"
  },
  "skeleton_f_specter": {
   "src": "raw/skeleton_f_specter.png",
   "job": "cb89cfa5-86da-46b5-8827-e8f782342641",
   "eye": 696,
-  "chin": 997,
+  "chin": 970,
   "cx": 1050,
   "key": "FF00FF"
  },
  "skeleton_f_widow_wraith": {
   "src": "raw/skeleton_f_widow_wraith.png",
   "job": "b357dba8-6ea9-4fa2-a2b7-bdc4b589dbc4",
-  "eye": 676,
-  "chin": 901,
-  "cx": 1024,
+  "eye": 594,
+  "chin": 850,
+  "cx": 1065,
   "key": "00FF00"
  },
  "skeleton_f_wraith": {
   "src": "raw/skeleton_f_wraith.png",
   "job": "4466784e-917b-4270-9e41-c681ce7ec119",
   "eye": 696,
-  "chin": 973,
+  "chin": 937,
   "cx": 1024,
   "key": "00FF00"
  },
  "skeleton_m_barrow_knight": {
   "src": "raw/skeleton_m_barrow_knight.png",
-  "job": "3633f671-4f57-4558-8190-18ff73f7b1f2",
-  "eye": 614,
-  "chin": 922,
-  "cx": 1065,
+  "job": "1337e396-852b-4faf-bb77-b44dcbdf5dda",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "skeleton_m_bone_alchemist": {
   "src": "raw/skeleton_m_bone_alchemist.png",
   "job": "85cd2591-cecb-44c3-bece-1940a816362b",
-  "eye": 573,
-  "chin": 860,
-  "cx": 1085,
+  "eye": 553,
+  "chin": 879,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "skeleton_m_bone_king": {
@@ -1165,42 +1163,42 @@
  },
  "skeleton_m_grave_knight": {
   "src": "raw/skeleton_m_grave_knight.png",
-  "job": "ea9a75c3-1e93-44bc-8247-9b82be761b32",
-  "eye": 543,
-  "chin": 881,
-  "cx": 1126,
+  "job": "c02b1a65-0267-448b-8abe-125cdb74593d",
+  "eye": 696,
+  "chin": 973,
+  "cx": 1024,
   "key": "FF00FF"
  },
  "skeleton_m_gravedigger": {
   "src": "raw/skeleton_m_gravedigger.png",
   "job": "7656d9b9-f881-41b2-bdf3-01406d00d9ab",
-  "eye": 655,
-  "chin": 901,
-  "cx": 1085,
+  "eye": 614,
+  "chin": 894,
+  "cx": 1055,
   "key": "FF00FF"
  },
  "skeleton_m_grinner": {
   "src": "raw/skeleton_m_grinner.png",
   "job": "3165862d-b6c8-440b-936a-ec9c7e742f71",
-  "eye": 532,
-  "chin": 819,
-  "cx": 983,
+  "eye": 594,
+  "chin": 906,
+  "cx": 1055,
   "key": "FF00FF"
  },
  "skeleton_m_lich": {
   "src": "raw/skeleton_m_lich.png",
   "job": "c809e84f-f06a-4c5b-8719-9153894ff2e3",
   "eye": 696,
-  "chin": 973,
+  "chin": 948,
   "cx": 1024,
   "key": "FF00FF"
  },
  "skeleton_m_necromancer": {
   "src": "raw/skeleton_m_necromancer.png",
   "job": "22ac248d-fd34-460a-8bbb-93419d81c30c",
-  "eye": 614,
-  "chin": 942,
-  "cx": 1300,
+  "eye": 594,
+  "chin": 943,
+  "cx": 993,
   "key": "FF00FF"
  },
  "skeleton_m_phantom_blade": {
@@ -1215,24 +1213,24 @@
   "src": "raw/skeleton_m_revenant.png",
   "job": "e2349148-deaa-4634-b1ee-350df694ddc0",
   "eye": 696,
-  "chin": 943,
+  "chin": 921,
   "cx": 1024,
   "key": "FF00FF"
  },
  "skeleton_m_soul_lich": {
   "src": "raw/skeleton_m_soul_lich.png",
   "job": "0b0593db-6d98-4fb5-a75d-2dd8be175696",
-  "eye": 471,
-  "chin": 758,
-  "cx": 1024,
+  "eye": 604,
+  "chin": 923,
+  "cx": 1055,
   "key": "00FF00"
  },
  "skeleton_m_tombguard": {
   "src": "raw/skeleton_m_tombguard.png",
   "job": "4bec5976-1c4d-4543-9569-d8d4a7d2fe9f",
-  "eye": 748,
-  "chin": 983,
-  "cx": 1198,
+  "eye": 686,
+  "chin": 980,
+  "cx": 1044,
   "key": "FF00FF"
  }
 }
