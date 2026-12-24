@@ -18,7 +18,6 @@ final class GameInitService {
         guard let charId = appState.currentCharacter?.id else { return }
 
         // Load cached layouts from disk immediately (before network)
-        cache.loadHubLayoutFromDisk()
         cache.loadDungeonMapLayoutFromDisk()
 
         // Fetch the skins catalog alongside game/init rather than after it:
