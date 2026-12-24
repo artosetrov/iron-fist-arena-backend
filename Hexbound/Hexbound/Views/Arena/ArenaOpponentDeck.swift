@@ -13,13 +13,33 @@ import SwiftUI
 // the name is shown as typed, the win chance is a ring on the frame's corner
 // opposite the level. Rating and win rate moved to the STATS drawer.
 
+/// Whoever can stand on the other side of the comparison: a card of the deck
+/// (`Opponent`) or a player whose profile is open (`OpponentProfile`).
+protocol ArenaRival {
+    var id: String { get }
+    var characterName: String { get }
+    var characterClass: CharacterClass { get }
+    var avatar: String? { get }
+    var level: Int { get }
+    var maxHp: Int { get }
+    var attackPower: Int { get }
+    var armor: Int? { get }
+    var agility: Int? { get }
+    var pvpRating: Int { get }
+    var pvpWins: Int { get }
+    var pvpLosses: Int { get }
+}
+
+extension Opponent: ArenaRival {}
+extension OpponentProfile: ArenaRival {}
+
 // MARK: - Odds
 
 enum ArenaOdds {
     /// A display-only estimate from the stats both sides already show. The
     /// server decides the fight. (Moved from the old `ArenaComparisonSheet`,
     /// same formula.)
-    static func winChance(char: Character, opponent: Opponent) -> Int {
+    static func winChance(char: Character, opponent: any ArenaRival) -> Int {
         let myPower = Double(char.attackPower) + Double(char.armor ?? 0)
             + Double(char.maxHp) / 2.0 + Double(char.agility ?? 0) * 2.0
         let theirPower = Double(opponent.attackPower) + Double(opponent.armor ?? 0)
@@ -319,9 +339,10 @@ struct ArenaDeckCard: View {
 /// under each name.
 struct ArenaVersusPanel: View {
     let character: Character
-    let opponent: Opponent
+    let opponent: any ArenaRival
     let winChance: Int
-    let onClose: () -> Void
+    /// Nil where the comparison is part of the page (a profile): no close stud.
+    var onClose: (() -> Void)? = nil
 
     private struct Row: Identifiable {
         let label: String
@@ -346,7 +367,9 @@ struct ArenaVersusPanel: View {
             header
             ForgedDivider()
             VStack(spacing: LayoutConstants.spaceMS) {
-                ForEach(rows) { row($0) }
+                ForEach(rows) {
+                    VersusBar(label: $0.label, icon: $0.icon, mine: $0.mine, theirs: $0.theirs, rivalName: opponent.characterName)
+                }
             }
             Text(verdict)
                 .font(DarkFantasyTheme.body)
@@ -357,13 +380,15 @@ struct ArenaVersusPanel: View {
         .padding(.horizontal, LayoutConstants.spaceMD + 4)
         .padding(.vertical, LayoutConstants.spaceMD + 4)
         .overlay(alignment: .topTrailing) {
-            Button(action: onClose) {
-                Image(systemName: "xmark")
+            if let onClose {
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                }
+                .buttonStyle(.closeButton)
+                .accessibilityLabel("Close comparison")
+                // Inside the panel's corner, not hanging off it.
+                .padding(LayoutConstants.spaceSM)
             }
-            .buttonStyle(.closeButton)
-            .accessibilityLabel("Close comparison")
-            // Inside the panel's corner, not hanging off it.
-            .padding(LayoutConstants.spaceSM)
         }
         .forgedPanel(glow: difficulty.color.opacity(0.22))
     }
@@ -426,39 +451,49 @@ struct ArenaVersusPanel: View {
         }
         .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .trailing)
     }
+}
 
-    // MARK: Rows: one forged bar, two sides pushing
+/// One number of yours against his: a forged bar where the two sides push
+/// (gold = you, crimson = them). The arena's drawer and a player's profile.
+struct VersusBar: View {
+    let label: String
+    let icon: String
+    let mine: Int
+    let theirs: Int
+    let rivalName: String
+    /// A percentage gets its sign.
+    var suffix = ""
 
-    private func row(_ r: Row) -> some View {
-        let total = max(1, r.mine + r.theirs)
-        let share = Double(r.mine) / Double(total)
-        return VStack(spacing: LayoutConstants.space2XS) {
+    var body: some View {
+        // Nothing on either side is a draw, not a loss.
+        let share = mine + theirs > 0 ? Double(mine) / Double(mine + theirs) : 0.5
+        VStack(spacing: LayoutConstants.space2XS) {
             HStack {
-                Text("\(r.mine)")
+                Text("\(mine)\(suffix)")
                     .font(DarkFantasyTheme.numeral)
-                    .foregroundStyle(r.mine >= r.theirs ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(mine >= theirs ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
                     .monospacedDigit()
                 Spacer()
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(r.icon)
+                    Image(icon)
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                    Text(r.label)
+                    Text(label)
                         .font(DarkFantasyTheme.heroRibbonName)
                         .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
                 Spacer()
-                Text("\(r.theirs)")
+                Text("\(theirs)\(suffix)")
                     .font(DarkFantasyTheme.numeral)
-                    .foregroundStyle(r.theirs >= r.mine ? DarkFantasyTheme.danger : DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(theirs >= mine ? DarkFantasyTheme.danger : DarkFantasyTheme.textTertiary)
                     .monospacedDigit()
             }
             ForgedProgressBar(fraction: share, height: 22, restTint: DarkFantasyTheme.danger)
                 .animation(MotionConstants.smooth, value: share)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(r.label): you \(r.mine), \(opponent.characterName) \(r.theirs)")
+        .accessibilityLabel("\(label): you \(mine)\(suffix), \(rivalName) \(theirs)\(suffix)")
     }
 }

@@ -461,3 +461,37 @@ extension HeroDetailView {
         .padding(.horizontal, LayoutConstants.spaceMS)
     }
 }
+
+/// The numbers the stats add up to, as one ledger on a forged panel.
+struct ForgedLedger: View {
+    let rows: [(String, String)]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                HStack {
+                    Text(row.0)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.ladderName.opacity(0.85))
+                    Spacer()
+                    Text(row.1)
+                        .font(DarkFantasyTheme.statLedgerValue)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .animation(.easeOut(duration: MotionConstants.tickUpShort), value: row.1)
+                }
+                .frame(height: 40)
+                .accessibilityElement(children: .combine)
+
+                if index < rows.count - 1 {
+                    ForgedDivider(showsBoss: false, railHeight: 5)
+                        .opacity(0.5)
+                }
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .forgedPanel()
+    }
+}

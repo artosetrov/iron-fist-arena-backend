@@ -3,8 +3,8 @@ import SwiftUI
 /// Another player's profile (redone 2026-12-24, Art: "templated and awkward …
 /// use the ready elements from my own profile"). The hero screen's pieces: the
 /// armory behind, HERO with the same doll card (his hall, frame, gear and HP),
-/// STATUS with the arena panel, stat plates against yours and the ledger. What
-/// you can do to him stays under the thumb: ally, message, challenge.
+/// STATUS with the arena's pre-fight comparison, then every stat on the same
+/// bars. What you can do to him stays under the thumb: ally, message, challenge.
 /// Pushed via AppRoute.characterProfile onto the NavigationStack.
 struct CharacterProfileView: View {
     let characterId: String
@@ -185,56 +185,27 @@ struct CharacterProfileView: View {
         }
     }
 
+    /// The comparison comes first, the same panel as before an arena fight.
     @ViewBuilder
     private func statusTab(_ profile: OpponentProfile) -> some View {
-        let me: Character? = appState.currentCharacter?.id == profile.id ? nil : appState.currentCharacter
-        let scale = Double(max(100, StatType.allCases.map { profile.statValue(for: $0) }.max() ?? 0))
-
+        if let me = appState.currentCharacter {
+            if me.id != profile.id {
+                ArenaVersusPanel(
+                    character: me,
+                    opponent: profile,
+                    winChance: ArenaOdds.winChance(char: me, opponent: profile)
+                )
+            }
+            RivalStats(me: me, rival: profile)
+        }
         StatGroupHeader("Arena")
         PvPStatsWidget(.full, data: profile)
-
-        ForEach(StatGroup.allCases, id: \.self) { group in
-            VStack(spacing: LayoutConstants.spaceSM) {
-                StatGroupHeader(group.rawValue)
-                ForEach(group.stats, id: \.self) { stat in
-                    RivalStatPlate(
-                        stat: stat,
-                        value: profile.statValue(for: stat),
-                        mine: me.map { Self.value(of: stat, in: $0) },
-                        characterClass: profile.characterClass,
-                        scale: scale
-                    )
-                }
-            }
-        }
-
-        StatGroupHeader("Derived")
-        ForgedLedger(rows: [
-            ("Attack power", "\(profile.attackPower) \(profile.damageTypeName)"),
-            ("Armor", "\(profile.armor ?? 0)"),
-            ("Magic resist", "\(profile.magicResist ?? 0)"),
-            ("Crit chance", String(format: "%.1f%%", profile.critChance)),
-            ("Dodge", String(format: "%.1f%%", profile.dodgeChance)),
-        ])
     }
 
     /// "war-chamber" → "War Chamber". The catalogs with the names are the
     /// owner's own requests; the keys say the same words.
     private static func title(_ key: String) -> String {
         key.replacingOccurrences(of: "-", with: " ").capitalized
-    }
-
-    private static func value(of stat: StatType, in me: Character) -> Int {
-        switch stat {
-        case .strength: me.strength ?? 0
-        case .agility: me.agility ?? 0
-        case .vitality: me.vitality ?? 0
-        case .endurance: me.endurance ?? 0
-        case .intelligence: me.intelligence ?? 0
-        case .wisdom: me.wisdom ?? 0
-        case .luck: me.luck ?? 0
-        case .charisma: me.charisma ?? 0
-        }
     }
 
     // MARK: - Dock
