@@ -77,6 +77,10 @@ struct GuildHallDetailView: View {
                     .tint(DarkFantasyTheme.gold)
             }
         }
+        .duelCodeEntry(isPresented: Binding(
+            get: { vm?.isEnteringDuelCode ?? false },
+            set: { vm?.isEnteringDuelCode = $0 }
+        ))
         .navigationBarBackButtonHidden(true)
         // Opaque, in the screen's own colour: the hall header scrolls up
         // beneath the bar, and nothing should show through behind the back button.

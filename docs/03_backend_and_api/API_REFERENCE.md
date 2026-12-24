@@ -358,6 +358,7 @@ can still be stored, but they do not yet go through a shipped FCM sender.
 | POST | /social/friends | Yes | Send/accept/decline/remove/block friend |
 | GET | /social/challenges | Yes | Incoming/outgoing/completed challenges |
 | POST | /social/challenges | Yes | Send/accept/decline duel challenge |
+| GET | /social/duel-link?code= | No | Hero behind a friend's duel link; signed in, also the hero's id and `is_own` |
 | GET | /social/messages | Yes | Conversation list |
 | POST | /social/messages | Yes | Send direct message |
 | GET | /social/status | Yes | Social badge counts (pending, challenges, messages, revenges) |

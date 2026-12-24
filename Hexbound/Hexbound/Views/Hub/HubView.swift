@@ -408,6 +408,7 @@ struct HubView: View {
         // enqueues the modal at app/character-select boot and is the single
         // decision point. Hub only mirrors `appState.dailyLoginCanClaim` for
         // the tile badge and routes manual taps through the modal queue.
+        .duelLinkPrompt()
         .task { await fetchUnreadMailCount() }
         .onAppear {
             PerfTrace.shared.arriveAtHub()

@@ -74,6 +74,8 @@ final class AppState {
     var authPath = NavigationPath()
     var mainPath = NavigationPath()
     var pendingPushRoute: AppRoute?
+    /// Code of a duel link the player opened; the hub asks about it (DuelLink.swift).
+    var pendingDuelCode: String?
 
     // MARK: - Combat
     /// Set when a fight pushes CombatDetailView before its data exists;
