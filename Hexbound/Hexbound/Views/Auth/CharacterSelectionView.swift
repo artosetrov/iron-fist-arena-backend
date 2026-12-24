@@ -109,7 +109,7 @@ struct CharacterSelectionView: View {
                         guard let hero = heroToDelete else { return }
                         heroToDelete = nil
                         Task {
-                            let success = await vm.deleteCharacter(id: hero.id)
+                            let success = await vm.deleteCharacter(id: hero.id, appState: appState)
                             if success {
                                 deckPosition = vm.selectedCharacterId
                             } else {

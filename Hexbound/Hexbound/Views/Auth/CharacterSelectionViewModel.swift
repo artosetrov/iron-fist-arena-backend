@@ -27,6 +27,7 @@ final class CharacterSelectionViewModel {
 
             // Sort by level descending (highest level first)
             characters = decoded.sorted { $0.level > $1.level }
+            appState?.userCharacters = characters
 
             // Auto-select: prefer just-created character, fall back to first
             if selectedCharacterId == nil {
@@ -58,7 +59,7 @@ final class CharacterSelectionViewModel {
     var deleteError: String?
 
     /// Permanently deletes a character. Returns true on success.
-    func deleteCharacter(id: String) async -> Bool {
+    func deleteCharacter(id: String, appState: AppState) async -> Bool {
         guard !isDeletingCharacter else { return false } // prevent double-tap
         isDeletingCharacter = true
         deleteError = nil
@@ -67,6 +68,8 @@ final class CharacterSelectionViewModel {
             try await APIClient.shared.delete(APIEndpoints.character(id))
             // Remove from local list immediately
             characters.removeAll { $0.id == id }
+            // The opening film and the hero count in Settings read the shared list.
+            appState.userCharacters.removeAll { $0.id == id }
             // If deleted hero was selected, auto-select first remaining
             if selectedCharacterId == id {
                 selectedCharacterId = characters.first?.id
