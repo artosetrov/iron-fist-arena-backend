@@ -728,17 +728,7 @@ struct DescentDiceTray: View {
         }
         .padding(LayoutConstants.spaceSM)
         .frame(maxWidth: .infinity)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-        .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.3), length: 14, thickness: 1.5)
-        .compositingGroup()
+        .forgedWell()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilitySummary)
     }

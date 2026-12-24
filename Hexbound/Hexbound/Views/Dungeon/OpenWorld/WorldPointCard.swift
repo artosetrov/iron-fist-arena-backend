@@ -379,8 +379,8 @@ struct WorldBossRow: View {
     }
 }
 
-/// What the shown boss drops, with the server's chances. A tap opens the whole
-/// dungeon's list.
+/// What the shown boss drops, with the server's chances. A tap opens the
+/// dungeon's page: all its loot and its lore.
 struct WorldDropRow: View {
     let boss: BossInfo
     let onTap: () -> Void
@@ -405,9 +405,7 @@ struct WorldDropRow: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
-                Text("All loot")
-                    .font(DarkFantasyTheme.worldPinLine)
-                    .foregroundStyle(DarkFantasyTheme.gold)
+                ForgedTag(text: "Loot & lore", ink: DarkFantasyTheme.goldBright, height: 32)
                     .fixedSize()
             }
             .frame(minHeight: LayoutConstants.touchMin)
@@ -416,7 +414,7 @@ struct WorldDropRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Drops: \(title), \(line)"))
-        .accessibilityHint("Shows everything this dungeon drops")
+        .accessibilityHint("Opens the dungeon's loot and lore")
         .accessibilityAddTraits(.isButton)
     }
 

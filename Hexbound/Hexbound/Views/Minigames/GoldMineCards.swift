@@ -625,16 +625,9 @@ struct MineExpeditionTrack: View {
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
         }
-        .padding(LayoutConstants.spaceMD)
-        .background(
-            // A touch of the mine shows through.
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.bgSecondary.opacity(0.9))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
-        )
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .padding(.vertical, LayoutConstants.spaceMD)
+        .forgedPanel()
         .animation(MotionConstants.smooth, value: expedition)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)

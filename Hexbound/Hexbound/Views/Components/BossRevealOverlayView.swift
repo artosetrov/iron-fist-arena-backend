@@ -249,22 +249,7 @@ struct BossRevealOverlayView: View {
         .padding(.horizontal, LayoutConstants.spaceMD)
         .padding(.vertical, LayoutConstants.spaceSM)
         .frame(minWidth: 80)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary.opacity(0.85),
-                glowColor: color.opacity(0.15),
-                glowIntensity: 0.35,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .innerBorder(
-            cornerRadius: LayoutConstants.panelRadius - 1,
-            inset: 1,
-            color: color.opacity(0.25)
-        )
-        .cornerDiamonds(color: color.opacity(0.4), size: 4)
-        .compositingGroup()
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 4, y: 2)
+        .forgedWell(tint: color)
     }
 
     private var ctaButton: some View {

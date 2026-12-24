@@ -157,19 +157,7 @@ struct DungeonRoomDetailView: View {
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
                     .padding(LayoutConstants.spaceLG)
-                    .background(
-                        RadialGlowBackground(
-                            baseColor: DarkFantasyTheme.bgSecondary,
-                            glowColor: DarkFantasyTheme.gold.opacity(0.15),
-                            glowIntensity: 0.5,
-                            cornerRadius: LayoutConstants.modalRadius
-                        )
-                    )
-                    .innerBorder(cornerRadius: LayoutConstants.modalRadius - 3, inset: 3, color: DarkFantasyTheme.gold.opacity(0.1))
-                    .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.5), length: 18, thickness: 2.0)
-                    .compositingGroup()
-                    .shadow(color: DarkFantasyTheme.gold.opacity(0.18), radius: 10)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 32, y: 8)
+                    .forgedPanel(glow: DarkFantasyTheme.gold.opacity(0.18))
                 }
                 .transition(.opacity)
             }
@@ -444,7 +432,7 @@ struct DungeonRoomDetailView: View {
             ForEach(drops) { loot in
                 ForgedTag(text: loot.chanceText ?? loot.detail,
                           icon: loot.resolvedImageKey,
-                          ink: loot.rarity == .common ? DarkFantasyTheme.goldBright : DarkFantasyTheme.rarityColor(for: loot.rarity),
+                          ink: DarkFantasyTheme.goldBright,
                           height: 30)
                     .accessibilityLabel(Text("Drops \(loot.name), \(loot.detail)"))
             }
