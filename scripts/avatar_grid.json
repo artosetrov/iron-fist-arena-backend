@@ -866,11 +866,11 @@
   "key": "FF00FF"
  },
  "orc_m_berserker": {
-  "src": "raw/orc_m_berserker.png",
-  "job": "bb1c6086-6eb0-4c41-8015-fdc12858b91f",
-  "eye": 696,
-  "chin": 948,
-  "cx": 1024,
+  "src": "raw/orc_m_berserker_v3.png",
+  "job": "6a3624d2-e988-4ce3-b128-f9bcd8c80362",
+  "eye": 694,
+  "chin": 952,
+  "cx": 1000,
   "key": "FF00FF"
  },
  "orc_m_bloodlord": {

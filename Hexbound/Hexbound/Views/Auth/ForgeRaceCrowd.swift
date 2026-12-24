@@ -267,12 +267,13 @@ enum ForgeCrowdLayer: Int {
         }
     }
 
-    /// Pixels kept of the 768 px master.
+    /// Pixels kept of the master: what the layer covers on a 3x phone, less for the
+    /// far one, which stands in the shade.
     var pixels: CGFloat {
         switch self {
         case .far: 512
-        case .mid: 640
-        case .near: 768
+        case .mid: 768
+        case .near: 1024
         }
     }
 }
@@ -332,7 +333,9 @@ enum ForgeCrowdCast {
     /// The portrait at its layer's size, sunk into the abyss by its layer's
     /// shade. Baked once instead of a filter on every frame.
     static func shaded(_ key: String, layer: ForgeCrowdLayer) -> UIImage? {
-        guard let source = UIImage(named: key) else { return nil }
+        // The small copy has 768 px; only the near heroes need more.
+        let large = layer == .near ? LargeHeroPortrait.decode(key) : nil
+        guard let source = large ?? UIImage(named: key) else { return nil }
         let size = CGSize(width: layer.pixels, height: layer.pixels)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

@@ -161,7 +161,8 @@ struct AppearanceHero: View {
                     CachedAssetImage(
                         key: skin.resolvedImageKey,
                         url: skin.imageUrl,
-                        systemIcon: "person.fill"
+                        systemIcon: "person.fill",
+                        usesLargePortrait: true
                     )
                     .frame(width: side, height: side)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 18, y: 8)

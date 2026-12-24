@@ -377,6 +377,7 @@
 		94B2AEFF15D1080D29199DBB /* hit_magical_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 8C776DC088952BD8D62F5E7F /* hit_magical_3.caf */; };
 		95A2C5527E0D38C558367AB0 /* combat_block.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0CCDA9FFE0140112EA65EE15 /* combat_block.caf */; };
 		95A33C717E6DFC5BB43324C7 /* AvatarImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4599C5B23903A3CEB334E06E /* AvatarImageView.swift */; };
+		B4DC85A7B6B0422F8B9ACFB7 /* LargeHeroPortrait.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAAD309C547F4863B22F6A49 /* LargeHeroPortrait.swift */; };
 		9709616BC1DA51023E75920C /* HeroCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9608EA8960D10499F6643CF0 /* HeroCardFace.swift */; };
 		EC4F22EC97C047E291E66BCF /* ActiveSlotTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C53D1206C8E11514A29D168 /* ActiveSlotTile.swift */; };
 		96844CD8AFAA42E132100B2A /* BattlePassViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB9546BEA21F368E3E72FA3 /* BattlePassViewModel.swift */; };
@@ -881,6 +882,7 @@
 		44e83640753af3d064cd2dda /* ChallengeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeService.swift; sourceTree = "<group>"; };
 		4548EC844F00904DF207ED30 /* ItemRarity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRarity.swift; sourceTree = "<group>"; };
 		4599C5B23903A3CEB334E06E /* AvatarImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarImageView.swift; sourceTree = "<group>"; };
+		FAAD309C547F4863B22F6A49 /* LargeHeroPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeHeroPortrait.swift; sourceTree = "<group>"; };
 		9608EA8960D10499F6643CF0 /* HeroCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCardFace.swift; sourceTree = "<group>"; };
 		4C53D1206C8E11514A29D168 /* ActiveSlotTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveSlotTile.swift; sourceTree = "<group>"; };
 		476A9CFCA1A9D35CCC98890C /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
@@ -1773,6 +1775,7 @@
 			children = (
 				E3F5A7B9C1D3E5F7A9B1C3D5 /* ActiveQuestBanner.swift */,
 				4599C5B23903A3CEB334E06E /* AvatarImageView.swift */,
+				FAAD309C547F4863B22F6A49 /* LargeHeroPortrait.swift */,
 				9608EA8960D10499F6643CF0 /* HeroCardFace.swift */,
 				4C53D1206C8E11514A29D168 /* ActiveSlotTile.swift */,
 				660D282C9061E69CDF418A66 /* AssetPlaceholderView.swift */,
@@ -2838,6 +2841,7 @@
 				E55080DD83E15810D7C63678 /* SegmentedProgressBar.swift in Sources */,
 				48B45024E1F5F9192D4A497D /* AuthService.swift in Sources */,
 				95A33C717E6DFC5BB43324C7 /* AvatarImageView.swift in Sources */,
+				B4DC85A7B6B0422F8B9ACFB7 /* LargeHeroPortrait.swift in Sources */,
 				9709616BC1DA51023E75920C /* HeroCardFace.swift in Sources */,
 				EC4F22EC97C047E291E66BCF /* ActiveSlotTile.swift in Sources */,
 				0EC076CD23D49AF8714BF567 /* BPRewardNodeView.swift in Sources */,
