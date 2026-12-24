@@ -154,7 +154,7 @@ struct HeadroomPortrait: View {
             let h = geo.size.height
             let aspect = image.size.width > 0 ? image.size.height / image.size.width : 1
             let fit = image.portraitFit
-            if fit.hasBackdrop {
+            if fit.hasBackdrop && !underArch {
                 ZStack(alignment: .bottom) {
                     Color(uiColor: image.topEdgeColor)
                     Image(uiImage: image)
@@ -178,10 +178,33 @@ struct HeadroomPortrait: View {
                     .resizable()
                     .interpolation(.high)
                     .frame(width: drawn, height: drawn * aspect)
+                    .mask { cutMask(fit) }
                     .offset(x: w * (seat?.shift ?? 0), y: seat == nil ? 0 : w * PortraitFit.sink)
                     .frame(width: w, height: h, alignment: .bottom)
                     .clipped()
             }
+        }
+    }
+}
+
+extension HeadroomPortrait {
+    /// Art chopped off flat at its canvas edge (a wing, a cloud) shows a ruler
+    /// line once it is seated inside the window: that side fades out instead.
+    @ViewBuilder
+    fileprivate func cutMask(_ fit: PortraitFit) -> some View {
+        if underArch, fit.cutLeft != nil || fit.cutRight != nil || fit.cutTop != nil {
+            let fade: CGFloat = 0.07
+            let left = fit.cutLeft ?? -fade
+            let right = fit.cutRight ?? 1 + fade
+            let top = fit.cutTop ?? -fade
+            LinearGradient(colors: [.clear, .black],
+                           startPoint: UnitPoint(x: left, y: 0.5), endPoint: UnitPoint(x: left + fade, y: 0.5))
+                .mask(LinearGradient(colors: [.black, .clear],
+                                     startPoint: UnitPoint(x: right - fade, y: 0.5), endPoint: UnitPoint(x: right, y: 0.5)))
+                .mask(LinearGradient(colors: [.clear, .black],
+                                     startPoint: UnitPoint(x: 0.5, y: top), endPoint: UnitPoint(x: 0.5, y: top + fade)))
+        } else {
+            Rectangle()
         }
     }
 }
@@ -195,6 +218,10 @@ final class PortraitFit: Sendable {
     /// The figure's outline, row by row: its left and right ends from the
     /// picture's middle and the row's top from the picture's foot (0…1).
     private let outline: [Row]
+    /// Sides where the art was chopped off flat, as shares of the picture; nil = whole.
+    let cutLeft: CGFloat?
+    let cutRight: CGFloat?
+    let cutTop: CGFloat?
 
     struct Row: Sendable {
         let left: CGFloat
@@ -206,20 +233,26 @@ final class PortraitFit: Sendable {
     /// of the window's width: the ragged foot of a bust stays out of sight.
     static let sink: CGFloat = 0.03
 
-    init(figureTop: CGFloat, hasBackdrop: Bool, outline: [Row] = []) {
+    init(figureTop: CGFloat, hasBackdrop: Bool, outline: [Row] = [],
+         cutLeft: CGFloat? = nil, cutRight: CGFloat? = nil, cutTop: CGFloat? = nil) {
         self.figureTop = figureTop
         self.hasBackdrop = hasBackdrop
         self.outline = outline
+        self.cutLeft = cutLeft
+        self.cutRight = cutRight
+        self.cutTop = cutTop
     }
 
-    /// The largest size, and the least step aside, at which the whole outline
-    /// stays inside the arch. Shares of the window's width.
+    /// The largest size, and the least step aside, at which the outline stays
+    /// inside the arch and, from the chest up, between the posts (shoulders may
+    /// run behind them). Shares of the window's width.
     func archSeat(imageAspect: CGFloat, windowAspect: CGFloat) -> (scale: CGFloat, shift: CGFloat) {
         let radius: CGFloat = 0.5
         let sideAir: CGFloat = 0.03
         let topAir: CGFloat = 0.05
         let maxShift: CGFloat = 0.16
         let springLine = windowAspect - radius
+        let chest: CGFloat = 0.5
 
         var scale = HeadroomPortrait.maxScale
         while scale > 0.7 {
@@ -228,8 +261,8 @@ final class PortraitFit: Sendable {
             for row in outline {
                 let y = row.top * imageAspect * scale - Self.sink
                 if y > windowAspect - topAir { low = 1; high = -1; break }
-                let rise = y - springLine
-                guard rise > 0 else { continue }
+                guard y > chest else { continue }
+                let rise = max(0, y - springLine)
                 let reach = radius - sideAir
                 let half = max(0, reach * reach - rise * rise).squareRoot()
                 low = max(low, -half - row.left * scale)
@@ -271,7 +304,19 @@ extension UIImage {
                 return PortraitFit.Row(left: CGFloat(first) / unit - 0.5, right: CGFloat(last + 1) / unit - 0.5,
                                        top: 1 - CGFloat(y) / unit)
             }
-            fit = PortraitFit(figureTop: CGFloat(top) / unit, hasBackdrop: solid[0].count > side * 3 / 4, outline: outline)
+            // A flat run of solid cells on the outermost row or column = a cut side.
+            let flat = 13
+            let columns = (0..<side).map { x in solid.filter { $0.contains(x) }.count }
+            let left = columns.firstIndex { $0 >= 2 } ?? 0
+            let right = columns.lastIndex { $0 >= 2 } ?? side - 1
+            fit = PortraitFit(
+                figureTop: CGFloat(top) / unit,
+                hasBackdrop: solid[0].count > side * 3 / 4,
+                outline: outline,
+                cutLeft: columns[left] >= flat ? CGFloat(left) / unit : nil,
+                cutRight: columns[right] >= flat ? CGFloat(right + 1) / unit : nil,
+                cutTop: solid[top].count >= flat ? CGFloat(top) / unit : nil
+            )
         }
         Self.portraitFits.setObject(fit, forKey: self)
         return fit
