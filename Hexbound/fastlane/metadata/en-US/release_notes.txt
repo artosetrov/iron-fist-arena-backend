@@ -1,10 +1,42 @@
-• Real 3D dice: every duel is thrown onto the table
-• New duel screen: rivals and bosses face you, and every hit lands on a portrait
-• Hero Forge: a new way to create your hero, with origin scenes
-• Gate of Trials: a short guided start, with rewards along the way
-• Arena: swipe through opponents, clearer ranks and rewards
-• Hand-painted health bars, item cards, portrait frames and icons across the game
-• Faster fights and a smaller download
-• Optional reminders when your stamina is full or your mine cart is ready
-• Fixed: quests count wins in dice duels, and a lost fight no longer blocks the next one
-• More reliable purchases and wallet updates
+• Duels open behind a curtain: both heroes face off, then take their places on the board
+• A shield that shatters on a blocked hit, a clearer combat log, and session results worth reading
+• An open world: every dungeon stands on its own land, on one big painted map you drag in every direction, with a dragon's lair in the far corner
+• The city is alive: one painted panorama with changing weather, people to talk to and places with a story
+• Choose where to strike and what to guard right on the fighter's body
+• The winner's class tears the loser's card apart, while the crowd cheers or throws tomatoes
+• The Hoard: the goblin's shop is now a real counter, with every offer on his shelves
+• A new opening film, The Throw: how a dead god's bones became dice
+• Create your hero a new way: the Fate Dragon storms in over the city, deals a deck of fates and reveals yours in his fire
+• Pick your hero at a bigger, brighter Gate, and arrive in the city through the portal
+• Daily Tribute chest reveal, a living shopkeeper, a rebuilt Dice tab and Achievements
+• Every pop-up redone in the game's own forged style
+• Talents rebuilt in forged pieces, and item cards tell you when a find is better, worse or a sidegrade
+• The Mage is now the Warlock
+• A guided first chapter: your first fight, first gear and first dungeon, step by step
+• Gate of Trials: break three seals, now voiced by Grothmund the tavern keeper
+• Descent: each depth now draws its guardian from a pool of ten, with a cinematic entrance before the fight
+• Descent rooms repainted, the merchant at a lantern-lit counter
+• Boss fights: every boss now shatters, gets its SLAIN stamp, and the next one rises from its pit
+• Dungeons rebalanced: bosses match your level, and the deeper floors are a fair fight
+• Hall of Champions leaderboard, hero halls you can show off, and 40 new hero looks
+• Arena: 80 named rival fighters and a clearer side-by-side comparison
+• Revenge and challenges are now fought on the dice board
+• Classes rebalanced: warriors hit harder, and the quicker fighter no longer strikes first every round
+• The raven post: letters, tags and duel cards in your inbox
+• Gold Mine bonus round and Descent fights on the dice board
+• Sign in with Apple or Google right from sign-up
+• Fixed: the dungeon trail after a fight, round ribbons over the dice, the stat screen, reward cards on small screens
+• Your hero now arrives at a freshly painted gate, with real fire in the braziers
+• Every class has its own painted scene behind the hero: a war forge, a night alley, a warlock's sanctum, a gatehouse
+• Duels have their own battle music, heavier blows, and boards that keep the scars: scorch marks, frost, chips and teeth
+• New heroes reach the city faster
+• New portrait for the human Knight, the starting look of every male human hero
+• Sharper backgrounds
+• New sounds for claiming rewards, finishing quests, drinking potions and working the menus
+• Arena: your rating stays on one line, and battle history has a new forged look
+• Quest details open on a forged panel, and finished quests remind you to claim your reward
+• Reward cards show the full name of what you won
+• Better VoiceOver in the Arena, on the hero screen and on pop-ups
+• A dungeon run now shows exactly what it costs before you go in
+• Hub, Arena and shop banners redrawn in the forged style
+• Many smaller layout, sound and VoiceOver fixes
