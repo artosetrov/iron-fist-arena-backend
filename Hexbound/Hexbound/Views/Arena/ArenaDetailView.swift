@@ -9,6 +9,7 @@ struct ArenaDetailView: View {
     @State private var stackDepth: Int?
     @State private var refreshRotation: Double = 0
     @State private var isRefreshingDeck = false
+    @State private var isEnteringDuelCode = false
     // confirmation dialog removed — revenge triggers directly
     // NPC guide widget state — persisted so guide only shows on first visit
     @AppStorage(AppConstants.udNPCArenaGuideDismissed) private var arenaGuideDismissed = false
@@ -49,7 +50,7 @@ struct ArenaDetailView: View {
                     VStack(spacing: 0) {
                         // Tab Switcher — sticky
                         TabSwitcher(
-                            tabs: ["OPPONENTS", "REVENGE", "HISTORY"],
+                            tabs: ["OPPONENTS", "REVENGE", "HISTORY", "FRIENDS"],
                             selectedIndex: Binding(
                                 get: { vm.selectedTab },
                                 set: { newValue in
@@ -94,6 +95,10 @@ struct ArenaDetailView: View {
                                     switch vm.selectedTab {
                                     case 1: revengeTab(vm)
                                     case 2: historyTab(vm)
+                                    // Here too: the Guild Hall opens only at level 12.
+                                    case 3:
+                                        DuelFriendCard { isEnteringDuelCode = true }
+                                            .padding(.horizontal, LayoutConstants.screenPadding)
                                     default: EmptyView()
                                     }
 
@@ -180,6 +185,7 @@ struct ArenaDetailView: View {
                 }
             }
         }
+        .duelCodeEntry(isPresented: $isEnteringDuelCode)
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .npcHint(.arena, isReady: vm != nil)
@@ -700,7 +706,8 @@ struct ArenaDetailView: View {
                 }
             }
             .buttonStyle(.fight)
-            .disabled(opponent == nil || opening != nil || vm.fightingOpponentId != nil || !vm.canFight)
+            // Not before the cards are on the sand: the pit takes a moment to load.
+            .disabled(opponent == nil || !isDeckOut || opening != nil || vm.fightingOpponentId != nil || !vm.canFight)
             .accessibilityLabel(opponent.map { "Fight \($0.characterName)" } ?? "Fight")
             .guideAnchor(GuideAnchorID.arenaFight)
         }

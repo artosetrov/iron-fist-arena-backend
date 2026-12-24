@@ -16,12 +16,16 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
     let turn: String
     /// Up on screen: nothing moves while the card is down.
     let isUp: Bool
+    let onClose: () -> Void
     var isChained = false
     @ViewBuilder let figure: Figure
     @ViewBuilder let window: Window
     /// Over the window, on the left: who the figure is.
     @ViewBuilder let aside: Aside
     @ViewBuilder let content: Content
+
+    /// How far the finger has pulled the card down.
+    @GestureState(resetTransaction: Transaction(animation: MotionConstants.sheetSpring)) private var pull: CGFloat = 0
 
     var body: some View {
         content
@@ -31,6 +35,29 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
             .padding(.bottom, WorldCardMetrics.sidePadding)
             .background(alignment: .top) { stageBack }
             .overlay(alignment: .top) { stageFront }
+            .overlay(alignment: .topTrailing) { closeButton }
+            .contentShape(Rectangle())
+            .offset(y: pull)
+            .gesture(
+                DragGesture(minimumDistance: 12, coordinateSpace: .global)
+                    .updating($pull) { drag, pull, _ in pull = max(0, drag.translation.height) }
+                    .onEnded { drag in
+                        if max(drag.translation.height, drag.predictedEndTranslation.height / 2) > 70 { onClose() }
+                    }
+            )
+            .accessibilityAction(.escape, onClose)
+    }
+
+    /// On the frame's corner, over the figure.
+    private var closeButton: some View {
+        Button(action: onClose) {
+            Image(systemName: "xmark")
+                .font(.system(size: 16, weight: .heavy))
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+        }
+        .buttonStyle(.forgedIcon(.round, size: 44))
+        .offset(x: 2, y: -16)
+        .accessibilityLabel("Close")
     }
 
     /// Under the text: the panel, the window, the sill.
@@ -41,6 +68,7 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
                                      center: .center, startRadius: 0, endRadius: 170))
                 .frame(width: 340, height: 260)
                 .offset(x: shape == .boss ? 40 : 0, y: -110)
+                .allowsHitTesting(false)
             ForgedPanel()
             window
                 .frame(maxWidth: .infinity)
@@ -48,6 +76,9 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
                 .clipShape(WindowShape())
                 .padding(.horizontal, WorldCardMetrics.rim)
                 .padding(.top, WorldCardMetrics.rim)
+                // Clipping hides the picture's overflow but still lets it take
+                // taps: the blurred land covered the whole map.
+                .allowsHitTesting(false)
             Sill()
                 .frame(height: WorldCardMetrics.sillHeight)
                 .padding(.horizontal, WorldCardMetrics.rim - 1)
@@ -345,6 +376,58 @@ struct WorldBossRow: View {
         .overlay(Circle().strokeBorder(isShown ? DarkFantasyTheme.gold : DarkFantasyTheme.worldSocketRim,
                                        lineWidth: isShown ? 2 : 1))
         .shadow(color: isShown ? DarkFantasyTheme.gold.opacity(0.7) : .clear, radius: 6)
+    }
+}
+
+/// What the shown boss drops, with the server's chances. A tap opens the whole
+/// dungeon's list.
+struct WorldDropRow: View {
+    let boss: BossInfo
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                ForEach(boss.trophies) { loot in
+                    LootSlot(loot: loot, side: 38)
+                }
+                if boss.trophies.isEmpty, let gear = boss.randomGear {
+                    LootSlot(loot: gear, side: 38)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .font(DarkFantasyTheme.worldLevel)
+                        .foregroundStyle(boss.trophies.count == 1 ? boss.trophies[0].rarity.color : DarkFantasyTheme.worldInk)
+                    Text(line)
+                        .font(DarkFantasyTheme.worldPinLine)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+                Text("All loot")
+                    .font(DarkFantasyTheme.worldPinLine)
+                    .foregroundStyle(DarkFantasyTheme.gold)
+                    .fixedSize()
+            }
+            .frame(minHeight: LayoutConstants.touchMin)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Drops: \(title), \(line)"))
+        .accessibilityHint("Shows everything this dungeon drops")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var title: String {
+        let names = boss.trophies.map { "\($0.name) \($0.chanceText ?? "")" }
+        return names.isEmpty ? "Random gear \(boss.randomGear?.chanceText ?? "")" : names.joined(separator: ", ")
+    }
+
+    private var line: String {
+        boss.trophies.isEmpty ? "This boss holds no item of his own"
+                              : "and random gear \(boss.randomGear?.chanceText ?? "")"
     }
 }
 

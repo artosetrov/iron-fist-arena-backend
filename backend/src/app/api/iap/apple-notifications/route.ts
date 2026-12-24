@@ -34,6 +34,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { IAP_PRODUCTS } from '@/lib/game/balance'
 import {
+  describeVerificationError,
   isSignedDataVerificationConfigured,
   signedDataVerifierError,
   verifyWithAnyEnvironment,
@@ -196,8 +197,7 @@ export async function POST(req: NextRequest) {
       // Bad signature, wrong bundle id, expired cert, or a revocation-check
       // outage. Apple retries on any non-2xx regardless, so 401 here is a
       // signal for our own logs rather than a way to stop redelivery.
-      const message = error instanceof Error ? error.message : 'Unknown error'
-      console.error('[apple-webhook] signature verification failed:', message)
+      console.error('[apple-webhook] signature verification failed:', describeVerificationError(error))
       return NextResponse.json({ error: 'invalid signature' }, { status: 401 })
     }
 

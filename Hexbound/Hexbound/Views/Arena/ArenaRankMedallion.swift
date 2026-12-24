@@ -102,11 +102,14 @@ struct ArenaRankMedallion: View {
             if let progress {
                 Text("· \(progress.ratingToNext) to \(nextShortLabel(progress))")
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
         }
+        // The skull's glow and the crowd run right under this line.
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2)
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 5)
     }
 
     /// Always the full next label ("Silver I", "Gold III"). A bare "I"/"II"

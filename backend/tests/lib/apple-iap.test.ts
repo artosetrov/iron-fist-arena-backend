@@ -109,12 +109,61 @@ describe('verifyAppleTransaction', () => {
     ])
   })
 
-  it('does not fall back on errors other than 404', async () => {
-    fetchMock.mockResolvedValueOnce(new Response('unauthorized', { status: 401 }))
+  it('asks the sandbox when production refuses the token (401)', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 401 })).mockResolvedValueOnce(appleFound('Sandbox'))
+
+    const result = await verifyAppleTransaction('2000000123456789')
+
+    expect(result.valid).toBe(true)
+    expect(result.transactionInfo?.environment).toBe('Sandbox')
+    expect(fetchMock.mock.calls[1][0]).toBe(`${SANDBOX}/inApps/v1/transactions/2000000123456789`)
+  })
+
+  it('never finishes a purchase on a 404 when the other environment refused the token', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 401 })).mockResolvedValueOnce(appleNotFound())
+
+    const result = await verifyAppleTransaction('2000000123456789')
+
+    expect(result.valid).toBe(false)
+    expect(result.final).toBe(false)
+  })
+
+  it('stays retryable when both environments refuse the token, and logs no secrets', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    errors.mockClear()
+    fetchMock.mockImplementation(async () => new Response('', { status: 401 }))
 
     const result = await verifyAppleTransaction('2000000123456789')
 
     expect(result).toEqual({ valid: false, error: 'Apple API error: 401' })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const logged = errors.mock.calls.flat().join(' ')
+    expect(logged).toContain('"privateKeyCurve":"prime256v1"')
+    expect(logged).not.toContain('TESTKEY123')
+    expect(logged).not.toContain('00000000-0000')
+    expect(logged).not.toContain('PRIVATE KEY')
+  })
+
+  it('trims pasted whitespace and signs a short-lived token', async () => {
+    vi.stubEnv('APPLE_IAP_KEY_ID', ' TESTKEY123\n')
+    vi.stubEnv('APPLE_IAP_ISSUER_ID', '00000000-0000-0000-0000-000000000000\n')
+    fetchMock.mockResolvedValueOnce(appleFound('Production'))
+
+    await verifyAppleTransaction('2000000123456789')
+
+    const token = fetchMock.mock.calls[0][1].headers.Authorization.replace('Bearer ', '')
+    const [header, payload] = token.split('.').slice(0, 2).map((p: string) => JSON.parse(Buffer.from(p, 'base64url').toString()))
+    expect(header.kid).toBe('TESTKEY123')
+    expect(payload.iss).toBe('00000000-0000-0000-0000-000000000000')
+    expect(payload.exp - payload.iat).toBe(900)
+  })
+
+  it('does not fall back on a server error', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 500 }))
+
+    const result = await verifyAppleTransaction('2000000123456789')
+
+    expect(result).toEqual({ valid: false, error: 'Apple API error: 500' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 

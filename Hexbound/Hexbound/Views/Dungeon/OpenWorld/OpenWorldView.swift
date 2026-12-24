@@ -37,6 +37,8 @@ struct OpenWorldView: View {
     /// Into a gate or the dragon's mouth: the colour the screen goes dark in.
     @State private var darkness: Color?
     @State private var dungeonHint: NPCHint?
+    /// The dungeon whose loot list is open.
+    @State private var lootOf: DungeonInfo?
 
     private enum Selection: Equatable {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
@@ -105,6 +107,9 @@ struct OpenWorldView: View {
                 appState.mainPath.append(AppRoute.hero)
             }
         }, bottomInset: measured?.cardHeight(.boss) ?? 0)
+        .sheet(item: $lootOf) { dungeon in
+            DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount(for: dungeon) ?? 0)
+        }
         .task { await open() }
         .onAppear { AmbientManager.shared.setZone(.dungeon) }
         .onDisappear {
@@ -338,7 +343,7 @@ struct OpenWorldView: View {
             onPickSpot: { spot in
                 guard opening == nil else { return finishCeremony() }
                 tapSound()
-                select(.spot(spot))
+                if selection == .spot(spot) { closeCard() } else { select(.spot(spot)) }
             },
             onGround: { opening == nil ? closeCard() : finishCeremony() }
         ))
@@ -474,7 +479,7 @@ struct OpenWorldView: View {
             landmarkCard(id, metrics: metrics)
         case .spot(let spot):
             WorldPointCard(metrics: metrics, shape: .object, tint: DarkFantasyTheme.worldLine,
-                           turn: turnKey(card), isUp: selection != nil) {
+                           turn: turnKey(card), isUp: selection != nil, onClose: dismissCard) {
                 Image(spot.figureAsset).resizable().interpolation(.high).scaledToFit()
             } window: {
                 WorldLandWindow(point: spot.point)
@@ -485,7 +490,7 @@ struct OpenWorldView: View {
             }
         case .dragon:
             WorldPointCard(metrics: metrics, shape: .dragon, tint: DarkFantasyTheme.worldTint(WorldMap.dragonId),
-                           turn: turnKey(card), isUp: selection != nil) {
+                           turn: turnKey(card), isUp: selection != nil, onClose: dismissCard) {
                 Image("world-dragon").resizable().interpolation(.high).scaledToFit()
             } window: {
                 WorldHallWindow(asset: WorldMap.windowAsset(for: "shadow_realm"))
@@ -567,9 +572,10 @@ struct OpenWorldView: View {
         let lore = WorldMap.lore[dungeon.id] ?? dungeon.description
 
         return WorldPointCard(metrics: metrics, shape: .boss, tint: tint,
-                              turn: turnKey(.dungeon(dungeon.id)), isUp: selection != nil,
+                              turn: turnKey(.dungeon(dungeon.id)), isUp: selection != nil, onClose: dismissCard,
                               isChained: isClosed) {
-            if let boss {
+            // Art still downloading: an empty window, not a placeholder box.
+            if let boss, EnemyPortraitResolver.fullBodyAsset(boss) != nil {
                 if isClosed {
                     BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldChained)
                         .shadow(color: tint.opacity(0.8), radius: 2)
@@ -604,6 +610,13 @@ struct OpenWorldView: View {
                     .padding(.horizontal, -LayoutConstants.spaceXS)
                     .padding(.vertical, LayoutConstants.spaceXS)
                 }
+                if let boss, boss.randomGear != nil {
+                    WorldDropRow(boss: boss) {
+                        tapSound()
+                        lootOf = dungeon
+                    }
+                    .padding(.bottom, LayoutConstants.spaceSM)
+                }
                 dungeonButton(dungeon, isClosed: isClosed, isCleared: isCleared, vm: vm)
             }
         }
@@ -611,6 +624,8 @@ struct OpenWorldView: View {
 
     @ViewBuilder
     private func dungeonButton(_ dungeon: DungeonInfo, isClosed: Bool, isCleared: Bool, vm: DungeonSelectViewModel) -> some View {
+        // A run already paid for goes on for free.
+        let isUnderway = vm.currentRun?.dungeonId == dungeon.id
         if isClosed {
             // Never a dead button: it leads to the dungeon that opens this one.
             let next = vm.nextDungeonId.flatMap { id in vm.dungeons.first { $0.id == id } }
@@ -625,19 +640,22 @@ struct OpenWorldView: View {
         } else {
             Button { enter(dungeon, vm: vm) } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Descend")
-                    HStack(spacing: LayoutConstants.space2XS) {
-                        Image("icon-stamina")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 26, height: 26)
-                        Text("\(dungeon.energyCost)")
+                    Text(isUnderway ? "Continue" : "Descend")
+                    if !isUnderway {
+                        HStack(spacing: LayoutConstants.space2XS) {
+                            Image("icon-stamina")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 26, height: 26)
+                            Text("\(dungeon.energyCost)")
+                        }
                     }
                 }
             }
             .buttonStyle(.fight)
             .tutorialAnchor(.dungeonEntry)
-            .accessibilityLabel("Descend into \(dungeon.name), \(dungeon.energyCost) stamina")
+            .accessibilityLabel(isUnderway ? "Continue in \(dungeon.name)"
+                                           : "Descend into \(dungeon.name), \(dungeon.energyCost) stamina")
         }
     }
 
@@ -646,9 +664,9 @@ struct OpenWorldView: View {
         let boss = WorldMap.landmarkBosses[id]
         let tint = DarkFantasyTheme.worldTint(id)
         return WorldPointCard(metrics: metrics, shape: .boss, tint: tint, turn: turnKey(.landmark(id)),
-                              isUp: selection != nil, isChained: true) {
-            if let boss {
-                Image(boss.asset).resizable().interpolation(.high).scaledToFit()
+                              isUp: selection != nil, onClose: dismissCard, isChained: true) {
+            if let boss, let asset = EnemyPortraitResolver.bossAsset(named: boss.asset) {
+                Image(asset).resizable().interpolation(.high).scaledToFit()
                     .colorMultiply(DarkFantasyTheme.worldChained)
                     .shadow(color: tint.opacity(0.8), radius: 2)
             }
@@ -732,6 +750,8 @@ struct OpenWorldView: View {
             arrival?.cancel()
             hasArrived = true
         }
+        // The place whose card is up: the second tap puts it down.
+        if selection?.key == pin.id { return closeCard() }
         switch pin.state {
         case .dragon:
             select(.dragon)
@@ -755,6 +775,11 @@ struct OpenWorldView: View {
         cardTurn += 1
         withAnimation(MotionConstants.sheetSpring) { selection = next }
         if flies { look(at: next, seconds: WorldStage.seconds.glance) }
+    }
+
+    private func dismissCard() {
+        tapSound()
+        closeCard()
     }
 
     private func closeCard() {
@@ -928,7 +953,7 @@ private struct WorldLayout: Equatable {
     /// card go by it, the card itself is as tall as its text.
     func cardHeight(_ shape: WorldFigureShape) -> CGFloat {
         switch shape {
-        case .boss: return metrics.sill + 238
+        case .boss: return metrics.sill + 290
         case .object: return metrics.sill + 118
         case .dragon: return metrics.sill + 184
         }

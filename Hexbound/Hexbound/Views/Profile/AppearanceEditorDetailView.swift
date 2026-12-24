@@ -187,6 +187,7 @@ struct AppearanceEditorDetailView: View {
             AppearanceHero(
                 skin: vm.selectedSkin,
                 characterClass: heroClass,
+                hall: hallsVM?.stageHall,
                 frame: tab == .frames ? framesVM.stageArt : nil,
                 plateHeight: LayoutConstants.appearancePlate,
                 direction: direction

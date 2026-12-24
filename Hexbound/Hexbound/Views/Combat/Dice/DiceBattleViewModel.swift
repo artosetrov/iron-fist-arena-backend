@@ -218,8 +218,11 @@ final class DiceBattleViewModel {
     let tableScenery: DiceTableScenery
     /// 3D table unless Reduce Motion is on (then the 2D lanes).
     let prefers3DTable: Bool
-    /// The 3D table while it is on screen; nil = 2D lanes.
-    @ObservationIgnored weak var table: DiceTableScene?
+    /// The stage while it is on screen, the 3D table or a guardian's lair; nil = 2D lanes.
+    @ObservationIgnored weak var table: (any DiceStage)?
+    /// This guardian is fought in her own room, not on the table (`LairDuelView`).
+    /// Falls back to the table when Metal can't draw it.
+    var lairDuel: Bool
 
     var finalCombatData: CombatData?
     private(set) var stats = (dealt: 0, taken: 0, spent: 0)
@@ -265,6 +268,8 @@ final class DiceBattleViewModel {
     let revengeId: String?
     /// Guild-hall challenge: the challenge this duel accepts (server-checked).
     let challengeId: String?
+    /// A friend's duel link: its code (server-checked). No rating, no rewards.
+    let friendCode: String?
     private var timerTask: Task<Void, Never>?
     private var flowTask: Task<Void, Never>?
     private var completeTask: Task<Void, Never>?
@@ -280,6 +285,7 @@ final class DiceBattleViewModel {
          dungeonRunId: String?,
          revengeId: String? = nil,
          challengeId: String? = nil,
+         friendCode: String? = nil,
          attackerProfile: FighterProfile?,
          defenderProfile: FighterProfile?) {
         self.appState = appState
@@ -289,6 +295,7 @@ final class DiceBattleViewModel {
         self.dungeonRunId = dungeonRunId
         self.revengeId = revengeId
         self.challengeId = challengeId
+        self.friendCode = friendCode
         self.attackerProfile = attackerProfile
         self.defenderProfile = defenderProfile
         self.playerHp = attackerMaxHp
@@ -299,6 +306,8 @@ final class DiceBattleViewModel {
         self.tableMat = DiceTableMat.resolve(serverKey: nil, opponentType: opponentType,
                                              defenderClass: defenderProfile?.characterClass)
         self.tableScenery = DiceTableScenery.resolve(opponentType: opponentType)
+        self.lairDuel = opponentType == .descent && defenderCharacterId == "descent_maggots"
+            && !UIAccessibility.isReduceMotionEnabled
     }
 
     // MARK: - Derived
@@ -524,7 +533,8 @@ final class DiceBattleViewModel {
             opponentType: opponentType.rawValue,
             dungeonRunId: dungeonRunId,
             revengeId: revengeId,
-            challengeId: challengeId
+            challengeId: challengeId,
+            friendCode: friendCode
         )
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(APIEndpoints.pvpMatchStart, body: body)
@@ -621,7 +631,7 @@ final class DiceBattleViewModel {
 
     /// 3D: the player throws (or AUTO / the idle timeout throws for them),
     /// the dice land on the server's faces and slide into their slots.
-    private func throwOnTable(_ table: DiceTableScene, roll: DiceRollView) async {
+    private func throwOnTable(_ table: any DiceStage, roll: DiceRollView) async {
         shown = roll
         tumbling = []
         table.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
@@ -642,14 +652,14 @@ final class DiceBattleViewModel {
 
     static let throwHint = "Hold your dice, shake them and flick them up the table."
 
-    func attachTable(_ scene: DiceTableScene) {
+    func attachTable(_ scene: any DiceStage) {
         table = scene
         // The guided tutorial reads round 1 from here, so its lines match the roll.
         GuideManager.shared.battleProvider = { [weak self] in self?.guideContext }
         armTableEarly()
     }
 
-    func detachTable(_ scene: DiceTableScene) {
+    func detachTable(_ scene: any DiceStage) {
         if table === scene { table = nil }
     }
 
@@ -1188,7 +1198,7 @@ final class DiceBattleViewModel {
         let detail = ([e.opens == true ? "SWEEP" : nil] + runeNames.map { Optional($0.uppercased()) })
             .compactMap { $0 }.joined(separator: " · ")
 
-        if let table, slot != .oa2, let portrait = portraitFrames[mine ? .enemy : .player] {
+        if let table, slot != .oa2 || table.fliesSecondDie, let portrait = portraitFrames[mine ? .enemy : .player] {
             await flyStrike(e, element: element, table: table, slot: slot, mine: mine, portrait: portrait, detail: detail, sm: sm)
             return
         }
@@ -1262,7 +1272,7 @@ final class DiceBattleViewModel {
     /// the board into it — it rings off the shield on a block and smashes through
     /// otherwise — then both dice hop home. Same server outcome, same VFX and sounds
     /// as the lunge; the damage shows as a burst on the portrait.
-    private func flyStrike(_ e: DiceEvent, element: DiceStrikeElement, table: DiceTableScene, slot: Slot, mine: Bool,
+    private func flyStrike(_ e: DiceEvent, element: DiceStrikeElement, table: any DiceStage, slot: Slot, mine: Bool,
                            portrait: CGRect, detail: String, sm: Double) async {
         let defender: DuelSide = mine ? .enemy : .player
         let out = e.out ?? "hit"
@@ -1270,8 +1280,11 @@ final class DiceBattleViewModel {
         let guardSlot = DiceTableScene.guardSlot(against: slot)
         let zone = e.guardZone ?? DiceZone.of(face: face(guardSlot) ?? 2)
         // Your portrait sits under the board (hit its upper part), theirs above it (the lower part).
-        let target = CGPoint(x: portrait.midX,
-                             y: portrait.midY + (defender == .enemy ? 0.3 : -0.3) * portrait.height)
+        // A lair picks its own spot: the zone your die shows, on her body.
+        let target = table.aim(slot, fallback: CGPoint(
+            x: portrait.midX,
+            y: portrait.midY + (defender == .enemy ? 0.3 : -0.3) * portrait.height
+        ))
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
         lunging = slot
 
@@ -1298,6 +1311,7 @@ final class DiceBattleViewModel {
             SFXManager.shared.play(.combatBlock)
             // sparks, a ring, dust and stone off the shield — the bar does not move
             land(Splat(side: defender, damage: 0, crit: false, kind: .blocked))
+            table.strikeStopped(at: target)
             table.shake(MotionConstants.strikeKickBlocked)
             popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
             setChip(mine, Chip(text: "Blocked", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
@@ -1608,7 +1622,7 @@ final class DiceBattleViewModel {
             combatLog: [line(attackerCharacterId, enemyMaxHp - enemyHp, crit: playerLandedCrit),
                         line(defenderCharacterId, playerMaxHp - playerHp, crit: false)],
             // "challenge" puts GUILD HALL on the result screen, as the server's answer will.
-            result: result, source: challengeId != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
+            result: result, source: challengeId != nil || friendCode != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
             matchId: matchId)
     }
 

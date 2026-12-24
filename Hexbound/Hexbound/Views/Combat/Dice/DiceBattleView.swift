@@ -95,7 +95,10 @@ struct DiceBattleView: View {
             ZStack(alignment: .top) {
                 DarkFantasyTheme.bgPrimary.ignoresSafeArea()
 
-                if vm.prefers3DTable {
+                if vm.lairDuel {
+                    // A guardian with a room of her own: no table, no portraits.
+                    LairDuelView(vm: vm, onUnavailable: { vm.lairDuel = false })
+                } else if vm.prefers3DTable {
                     duelTableScreen(geo)
                 } else {
                     // Reduce Motion: flat lanes. A boss still stands on top
@@ -159,16 +162,19 @@ struct DiceBattleView: View {
                     }
                 }
 
-                if let impact = vm.impact {
+                if let impact = vm.impact, !vm.lairDuel {
                     DuelImpactLayer(impact: impact)
                         .id(impact.id)
                         .zIndex(12)
                 }
 
-                CombatVFXOverlay(vfxManager: vm.vfxManager, speedMultiplier: 1.0)
-                    .allowsHitTesting(false)
-                CombatFXImageOverlay(fxManager: vm.fxImageManager)
-                    .allowsHitTesting(false)
+                // A lair bleeds by itself.
+                if !vm.lairDuel {
+                    CombatVFXOverlay(vfxManager: vm.vfxManager, speedMultiplier: 1.0)
+                        .allowsHitTesting(false)
+                    CombatFXImageOverlay(fxManager: vm.fxImageManager)
+                        .allowsHitTesting(false)
+                }
 
                 if let banner = vm.banner {
                     DiceBannerView(banner: banner) { vm.banner = nil }
@@ -180,7 +186,7 @@ struct DiceBattleView: View {
                 // The end on stage: the loser's card shatters, the banner drops,
                 // then the result screen (Art, 2026-12-20). A boss goes the same
                 // way, in his pit, under SLAIN (Art, 2026-12-24).
-                if let finale = vm.finale {
+                if let finale = vm.finale, !vm.lairDuel {
                     DuelFinaleOverlay(
                         finale: finale,
                         loser: finale.loser == .player ? vm.attackerProfile : vm.defenderProfile,

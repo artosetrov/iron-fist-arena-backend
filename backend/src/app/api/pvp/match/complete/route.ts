@@ -7,6 +7,7 @@ import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { getKFactor } from '@/lib/game/elo'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
+import { rollBossTrophy } from '@/lib/game/dungeon-loot'
 import {
   getGoldRewardsConfig,
   getXpRewardsConfig,
@@ -91,6 +92,36 @@ interface StoredRound {
   defender_hp_after: number
 }
 
+/** The rounds as turns, in the shape iOS CombatData reads. */
+function buildCombatLog(choices: StoredRound[]): Array<Record<string, unknown>> {
+  const combat_log: Array<Record<string, unknown>> = []
+  for (const r of choices) {
+    const p = r.player_strike
+    combat_log.push({
+      attacker_id: p.attackerId,
+      action: p.isDodge ? 'dodge' : (p.skillUsed ? 'skill' : 'attack'),
+      damage: p.damage, is_crit: p.isCrit, is_miss: false,
+      is_dodge: !!p.isDodge, target_zone: p.targetZone ?? null,
+      defend_zone: p.defendZone ?? null, status_applied: null,
+      heal: p.healAmount ?? null, skill_used: p.skillUsed ?? null,
+      skill_key: p.skillKey ?? null, damage_type: p.damageType ?? null,
+    })
+    if (r.opp_strike) {
+      const o = r.opp_strike
+      combat_log.push({
+        attacker_id: o.attackerId,
+        action: o.isDodge ? 'dodge' : (o.skillUsed ? 'skill' : 'attack'),
+        damage: o.damage, is_crit: o.isCrit, is_miss: false,
+        is_dodge: !!o.isDodge, target_zone: o.targetZone ?? null,
+        defend_zone: o.defendZone ?? null, status_applied: null,
+        heal: o.healAmount ?? null, skill_used: o.skillUsed ?? null,
+        skill_key: o.skillKey ?? null, damage_type: o.damageType ?? null,
+      })
+    }
+  }
+  return combat_log
+}
+
 function isNewUtcDay(date: Date | null): boolean {
   if (!date) return true
   const today = new Date()
@@ -154,6 +185,7 @@ export async function POST(req: NextRequest) {
     const matchKind = isPvp ? pvpMatchKind(match.matchType, match.isRevenge) : 'ranked'
     const isRevengeMatch = matchKind === 'revenge'
     const isChallengeMatch = matchKind === 'challenge'
+    const isFriendlyMatch = matchKind === 'friendly'
 
     if (isPvp && !match.player2Id) {
       return NextResponse.json(
@@ -238,7 +270,8 @@ export async function POST(req: NextRequest) {
           origin: defender.origin,
           avatar: defender.avatar,
           level: defender.level,
-          maxHp: defender.maxHp,
+          // A friendly duel is fought on the opener's HP on both sides.
+          maxHp: isFriendlyMatch ? attacker.maxHp : defender.maxHp,
           pvpRating: defender.pvpRating,
           pvpCalibrationGames: defender.pvpCalibrationGames,
           highestPvpRank: defender.highestPvpRank,
@@ -298,6 +331,70 @@ export async function POST(req: NextRequest) {
       attackerWon ? attacker.id : (isPvp && defender ? defender.id : null)
     const loserCharacterId =
       attackerWon ? (isPvp && defender ? defender.id : null) : attacker.id
+
+    // A friendly duel (a friend's link): nothing is at stake, so only the match
+    // row closes and both heroes read the result in their mail.
+    if (isFriendlyMatch && defender) {
+      const combat_log = buildCombatLog(choices)
+      const closed = await prisma.pvpMatch.updateMany({
+        where: { id: match.id, status: 'in_progress' },
+        data: {
+          winnerId, loserId,
+          combatLog: JSON.parse(JSON.stringify(combat_log)) as Prisma.InputJsonValue,
+          turnsTaken: combat_log.length,
+          goldReward: 0,
+          xpReward: 0,
+          status: 'completed',
+        },
+      })
+      if (closed.count === 0) return NextResponse.json({ error: 'Match already completed' }, { status: 409 })
+
+      const [winner, loser] = attackerWon ? [attacker, defender] : [defender, attacker]
+      afterResponse(`pvp match/complete friendly ${match.id}`, () => createBattleResultMail(prisma, {
+        winnerId, loserId,
+        winnerName: winner.characterName, loserName: loser.characterName,
+        winnerAvatar: winner.avatar, loserAvatar: loser.avatar,
+        winnerClass: winner.class, loserClass: loser.class,
+        fightType: 'challenge',
+        matchId: match.id,
+        totalTurns: combat_log.length,
+        winnerRatingBefore: winner.pvpRating, winnerRatingAfter: winner.pvpRating,
+        winnerGold: 0, winnerXp: 0,
+        loserRatingBefore: loser.pvpRating, loserRatingAfter: loser.pvpRating,
+        loserGold: 0, loserXp: 0,
+      }))
+
+      return NextResponse.json({
+        player: {
+          id: attacker.id, character_name: attacker.characterName,
+          class: attacker.class, origin: attacker.origin, level: attacker.level,
+          max_hp: attacker.maxHp, current_hp: attacker.currentHp, avatar: attacker.avatar,
+        },
+        enemy: {
+          id: defender.id, character_name: defender.characterName,
+          class: defender.class, origin: defender.origin, level: defender.level,
+          max_hp: defenderProxy.maxHp, current_hp: defenderFinalHp, avatar: defender.avatar,
+        },
+        combat_log,
+        result: {
+          is_win: attackerWon, winner_id: winnerId,
+          gold_reward: 0, xp_reward: 0,
+          turns_taken: combat_log.length, rating_change: 0,
+          rating_before: attacker.pvpRating, rating_after: attacker.pvpRating,
+          first_win_bonus: false, leveled_up: false,
+        },
+        post_combat_hp: { player: attacker.currentHp, enemy: defenderFinalHp },
+        rewards: { gold: 0, xp: 0 },
+        activeEvents: [],
+        loot: [],
+        // "challenge" keeps the Guild Hall button on the result screen.
+        source: 'challenge',
+        match_kind: matchKind,
+        opponent_type: opponentType,
+        matchId: match.id,
+        durability_changes: [],
+      })
+    }
 
     // ELO: for PvP, full K-factor symmetric calc. For bots, use a scaled-down
     // asymmetric change so grinding bots doesn't pump rating (matches the
@@ -508,32 +605,7 @@ export async function POST(req: NextRequest) {
       defenderUpdate.pvpWinStreak = 0
     }
 
-    // Reconstruct turns in iOS CombatData-compatible shape
-    const combat_log: Array<Record<string, unknown>> = []
-    for (const r of choices) {
-      const p = r.player_strike
-      combat_log.push({
-        attacker_id: p.attackerId,
-        action: p.isDodge ? 'dodge' : (p.skillUsed ? 'skill' : 'attack'),
-        damage: p.damage, is_crit: p.isCrit, is_miss: false,
-        is_dodge: !!p.isDodge, target_zone: p.targetZone ?? null,
-        defend_zone: p.defendZone ?? null, status_applied: null,
-        heal: p.healAmount ?? null, skill_used: p.skillUsed ?? null,
-        skill_key: p.skillKey ?? null, damage_type: p.damageType ?? null,
-      })
-      if (r.opp_strike) {
-        const o = r.opp_strike
-        combat_log.push({
-          attacker_id: o.attackerId,
-          action: o.isDodge ? 'dodge' : (o.skillUsed ? 'skill' : 'attack'),
-          damage: o.damage, is_crit: o.isCrit, is_miss: false,
-          is_dodge: !!o.isDodge, target_zone: o.targetZone ?? null,
-          defend_zone: o.defendZone ?? null, status_applied: null,
-          heal: o.healAmount ?? null, skill_used: o.skillUsed ?? null,
-          skill_key: o.skillKey ?? null, damage_type: o.damageType ?? null,
-        })
-      }
-    }
+    const combat_log = buildCombatLog(choices)
 
     // For dungeon_boss, pre-compute the next floor + advance conditions so we
     // can bundle the DungeonRun update into the same transaction.
@@ -706,10 +778,14 @@ export async function POST(req: NextRequest) {
 
     // The response carries the attacker's level-up, the loot and the
     // durability changes, so only those hold it.
-    const [levelUpResult, lootItem, durabilityResult] = await Promise.all([
+    const [levelUpResult, lootItem, trophy, durabilityResult] = await Promise.all([
       afterCommit('level-up', applyLevelUp(prisma, attacker.id), null),
       lootKey
         ? afterCommit('loot', rollAndPersistLoot(prisma, attacker.id, attacker.level, lootKey, attacker.luk), null)
+        : Promise.resolve(null),
+      // The boss's own trophy, a separate roll at the chance its card shows.
+      attackerWon && isDungeonBoss && dungeonRun
+        ? afterCommit('trophy', rollBossTrophy(prisma, attacker.id, dungeonRun.dungeonId, dungeonRun.currentFloor), null)
         : Promise.resolve(null),
       afterCommit('durability', degradeEquipment(prisma, attacker.id), { degraded: [], anyBroken: false }),
     ])
@@ -823,6 +899,7 @@ export async function POST(req: NextRequest) {
     ]))
 
     const loot: LootResponseItem[] = []
+    if (trophy) loot.push(trophy)
     if (lootItem) loot.push(lootItem)
 
     const ratingChange = attackerNewRating - attacker.pvpRating

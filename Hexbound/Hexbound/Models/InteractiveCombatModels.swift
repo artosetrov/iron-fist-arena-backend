@@ -46,6 +46,9 @@ struct InteractiveMatchStartRequest: Encodable, Sendable {
     var revengeId: String? = nil
     /// Guild-hall challenge (2026-12-20): the challenge this duel accepts.
     var challengeId: String? = nil
+    /// A friend's duel link (2026-12-24): the code it carried. Even sides,
+    /// nothing at stake.
+    var friendCode: String? = nil
 }
 
 /// Who a duel is against, for the duel header before `/match/start` answers
@@ -66,6 +69,8 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
     let avatar: String?
     /// Worn portrait frame key; nil for bots, bosses and heroes without one.
     let frame: String?
+    /// The hall behind him (`HeroHall` key); nil = his class's room.
+    let heroHall: String?
     let maxHp: Int
     let currentHp: Int
 
@@ -73,7 +78,7 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
         case id
         case characterName
         case characterClass = "class"
-        case origin, level, avatar, frame
+        case origin, level, avatar, frame, heroHall
         case maxHp
         case currentHp
     }

@@ -525,8 +525,7 @@ extension ClaimRewardConfig {
 
     private static func consumableName(_ id: String?) -> String {
         guard let id else { return "Potion" }
-        return id
-            .replacingOccurrences(of: "_", with: " ")
-            .capitalized
+        // The catalog's own name: "Large Stamina Potion", not "Stamina Potion Large".
+        return ConsumableCatalog.displayName(forKnownOrRaw: id)
     }
 }

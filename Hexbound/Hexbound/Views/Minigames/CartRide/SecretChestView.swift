@@ -80,8 +80,7 @@ struct SecretChestView: View {
             if isOpened {
                 TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
                     let turn = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 26) / 26
-                    SecretChestRays(color: glow)
-                        .rotationEffect(.degrees(turn * 360))
+                    SecretChestRays(color: glow, turn: turn)
                 }
                 .transition(.opacity)
             }
@@ -188,16 +187,21 @@ struct SecretChestView: View {
     }
 }
 
+/// Rays past every edge of the screen. The turn is drawn, not a
+/// `rotationEffect`: a turned canvas shows its own cut corners.
 private struct SecretChestRays: View {
     let color: Color
+    /// 0…1 of a full circle.
+    let turn: Double
 
     var body: some View {
         Canvas { context, size in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
-            let radius = max(size.width, size.height) * 0.6
+            // Past the corners, whatever way the rays point.
+            let radius = hypot(size.width, size.height) * 0.75
             var rays = Path()
             for index in 0..<16 {
-                let angle = Double(index) / 16 * 2 * Double.pi
+                let angle = (Double(index) / 16 + turn) * 2 * Double.pi
                 rays.move(to: centre)
                 for edge in [angle - 0.075, angle + 0.075] {
                     rays.addLine(to: CGPoint(x: centre.x + CGFloat(cos(edge)) * radius,

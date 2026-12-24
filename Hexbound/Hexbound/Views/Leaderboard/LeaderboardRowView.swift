@@ -157,10 +157,13 @@ struct LeaderboardRowView: View {
     let valueKind: LadderValueKind
     let isSelf: Bool
     let onTap: (() -> Void)?
+    /// The hero's id, so a bot without a skin has one face on every screen.
+    private var seed: String?
 
     init(entry: LeaderboardEntry, isSelf: Bool, valueKind: LadderValueKind, onTap: (() -> Void)?) {
         self.place = entry.rank
         self.name = entry.characterName
+        self.seed = entry.characterId
         self.characterClass = CharacterClass(rawValue: entry.characterClass) ?? .warrior
         self.avatar = entry.avatar
         self.level = entry.level
@@ -201,7 +204,7 @@ struct LeaderboardRowView: View {
                         .frame(width: (place ?? 0) > 99 ? 38 : 28)
                 }
 
-                ArchPortrait(avatar: avatar, characterClass: characterClass, seed: name)
+                ArchPortrait(avatar: avatar, characterClass: characterClass, seed: seed ?? name)
 
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
@@ -288,6 +291,15 @@ struct LeaderboardPodium: View {
         }
     }
 
+    /// How high the place seal's centre sits over the window. It rides on the top of
+    /// a plain arch and stands above a crest (a dragon's head, a crown, wings), so
+    /// what the player bought or earned is not hidden (Art, 2026-12-24).
+    private func sealLift(on frame: PortraitFrameArt, window: CGFloat, seal: CGFloat) -> CGFloat {
+        let top = frame.spillAbove
+        let crested = top > 0.27
+        return window * max(0.2, top) + (crested ? seal * 0.4 : 0)
+    }
+
     @ViewBuilder
     private func slot(at index: Int, place: Int) -> some View {
         if entries.indices.contains(index) {
@@ -296,6 +308,9 @@ struct LeaderboardPodium: View {
             let tile = CGSize(width: window, height: (window * LayoutConstants.heroFrameWindowAspect).rounded())
             let seal: CGFloat = place == 1 ? 44 : 36
             let isMe = entry.characterId == myCharacterId
+            // His own frame and room: what he bought is seen by everyone.
+            let frame = PortraitFrameArt.worn(entry.portraitFrame)
+            let lift = sealLift(on: frame, window: window, seal: seal)
 
             Button {
                 onTap(entry)
@@ -305,19 +320,24 @@ struct LeaderboardPodium: View {
                         skinKey: entry.avatar,
                         characterClass: CharacterClass(rawValue: entry.characterClass) ?? .warrior,
                         size: window,
-                        deterministicSeed: entry.characterName,
+                        deterministicSeed: entry.characterId,
                         standsInFrame: true
                     )
                     .frame(width: tile.width, height: tile.height)
+                    .background(HeroClassScene(
+                        characterClass: CharacterClass(rawValue: entry.characterClass) ?? .warrior,
+                        size: tile,
+                        hall: HeroHall.worn(entry.heroHall, level: entry.level ?? 1)
+                    ))
                     .clipped()
-                    .portraitFrame(.standard, tile: tile)
+                    .portraitFrame(frame, tile: tile)
                     .overlay(alignment: .top) {
                         LadderPlaceSeal(place: place, size: seal)
-                            .offset(y: -window * 0.2 - seal * 0.5)
+                            .offset(y: -lift - seal * 0.5)
                     }
                     // Room for the arch's crest and foot, which spill past the tile.
-                    .padding(.top, window * 0.2 + seal * 0.5)
-                    .padding(.bottom, window * 0.2)
+                    .padding(.top, max(lift + seal * 0.5, window * frame.spillAbove))
+                    .padding(.bottom, window * max(0.2, frame.spillBelow))
 
                     Text(entry.characterName)
                         .font(place == 1 ? DarkFantasyTheme.ladderPodiumNameTop : DarkFantasyTheme.ladderPodiumName)

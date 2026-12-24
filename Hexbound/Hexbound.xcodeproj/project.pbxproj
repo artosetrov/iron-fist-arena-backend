@@ -316,6 +316,7 @@
 		6803C8D75E743FA8C424C2FE /* dungeon_enter_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1A5B5A0C77C035AA4DA3B248 /* dungeon_enter_3.caf */; };
 		686C1E3DC89210E398D031FF /* InventoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1B4BDE312B412B655B4901 /* InventoryViewModel.swift */; };
 		69ed6fbf2f47f2843d8c3f50 /* ChallengeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44e83640753af3d064cd2dda /* ChallengeService.swift */; };
+		D0E11A6C2F4B4C0E9A7D1201 /* DuelLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E11A6C2F4B4C0E9A7D1202 /* DuelLink.swift */; };
 		6B3AA0AE4FC179DBECC75D9C /* battle_start.caf in Resources */ = {isa = PBXBuildFile; fileRef = FC77CC6E25A2848F71E8C5C2 /* battle_start.caf */; };
 		6BABCB454266D18FDAA57772 /* footstep_wood.caf in Resources */ = {isa = PBXBuildFile; fileRef = D4557A9628595902AF088B03 /* footstep_wood.caf */; };
 		6CD62A87D50EC73FA010F9FA /* IntroFilmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77652C9FE7EBA66EE8BDC30 /* IntroFilmView.swift */; };
@@ -709,6 +710,12 @@
 		CCD713BAE17E41C85E5C6301 /* HoardShelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */; };
 		C51D64B1336866963B1ACE52 /* HoardAltar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */; };
 		4D355B6093D09525E0E77D87 /* StorePricesNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */; };
+		1A1B0E57D1CE000000000002 /* DiceStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000001 /* DiceStage.swift */; };
+		1A1B0E57D1CE000000000004 /* LairMaggot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000003 /* LairMaggot.swift */; };
+		1A1B0E57D1CE000000000006 /* LairEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000005 /* LairEngine.swift */; };
+		1A1B0E57D1CE000000000008 /* LairScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000007 /* LairScene.swift */; };
+		1A1B0E57D1CE00000000000A /* LairDuelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000009 /* LairDuelView.swift */; };
+		1A1B0E57D1CE00000000000C /* Lair.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE00000000000B /* Lair.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -924,6 +931,7 @@
 		EFA36D1BE3CB4FC8E81328C4 /* DragonLair.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DragonLair/DragonLair.metal; sourceTree = "<group>"; };
 		42A1B2C3D4E5F60DM4ED001 /* DungeonMapEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonMapEditorView.swift; sourceTree = "<group>"; };
 		44e83640753af3d064cd2dda /* ChallengeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeService.swift; sourceTree = "<group>"; };
+		D0E11A6C2F4B4C0E9A7D1202 /* DuelLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelLink.swift; sourceTree = "<group>"; };
 		4548EC844F00904DF207ED30 /* ItemRarity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRarity.swift; sourceTree = "<group>"; };
 		4599C5B23903A3CEB334E06E /* AvatarImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarImageView.swift; sourceTree = "<group>"; };
 		FAAD309C547F4863B22F6A49 /* LargeHeroPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeHeroPortrait.swift; sourceTree = "<group>"; };
@@ -1422,6 +1430,12 @@
 		8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardShelves.swift; sourceTree = "<group>"; };
 		14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardAltar.swift; sourceTree = "<group>"; };
 		FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePricesNotice.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000001 /* DiceStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceStage.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000003 /* LairMaggot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LairMaggot.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000005 /* LairEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LairEngine.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000007 /* LairScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LairScene.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000009 /* LairDuelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LairDuelView.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE00000000000B /* Lair.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Lair.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1934,6 +1948,19 @@
 			path = Leaderboard;
 			sourceTree = "<group>";
 		};
+		1A1B0E57D1CE000000000100 /* Lair */ = {
+			isa = PBXGroup;
+			children = (
+				1A1B0E57D1CE000000000001 /* DiceStage.swift */,
+				1A1B0E57D1CE000000000003 /* LairMaggot.swift */,
+				1A1B0E57D1CE000000000005 /* LairEngine.swift */,
+				1A1B0E57D1CE000000000007 /* LairScene.swift */,
+				1A1B0E57D1CE000000000009 /* LairDuelView.swift */,
+				1A1B0E57D1CE00000000000B /* Lair.metal */,
+			);
+			path = Lair;
+			sourceTree = "<group>";
+		};
 		161A8D0D1DB08F319A815E36 /* Table3D */ = {
 			isa = PBXGroup;
 			children = (
@@ -1965,6 +1992,7 @@
 				D1CE100C0DE0000000000B02 /* DicePanelArt.swift */,
 				8618CAA2253A835C52D80CB6 /* DiceBattleViewModel.swift */,
 				53FD6B4B6E7031B6B2A02939 /* DiceBattleView.swift */,
+				1A1B0E57D1CE000000000100 /* Lair */,
 				161A8D0D1DB08F319A815E36 /* Table3D */,
 			);
 			path = Dice;
@@ -2030,6 +2058,7 @@
 				39859708651A5AACC1204865 /* BattlePassService.swift */,
 				D9E867F52B861525354D0709 /* BattlePreloader.swift */,
 				44e83640753af3d064cd2dda /* ChallengeService.swift */,
+				D0E11A6C2F4B4C0E9A7D1202 /* DuelLink.swift */,
 				F7A5811B35D2599327C7F9CE /* CharacterService.swift */,
 				3890414A062272EB010CBAE9 /* CombatEngine.swift */,
 				E7B9B469AFD9966B84710379 /* DailyLoginService.swift */,
@@ -2964,6 +2993,7 @@
 				3254d57a2f3cd270a74f672b /* TutorialService.swift in Sources */,
 				CSVW0001BLD000000000001 /* CharacterSelectionViewModel.swift in Sources */,
 				69ed6fbf2f47f2843d8c3f50 /* ChallengeService.swift in Sources */,
+				D0E11A6C2F4B4C0E9A7D1201 /* DuelLink.swift in Sources */,
 				FF8A6609F9A15BDE7717A743 /* ButtonStyles.swift in Sources */,
 				92770A80367263C6EF378362 /* CardStyles.swift in Sources */,
 				85C24BBCD5A6445D0A756627 /* ForgedKit.swift in Sources */,
@@ -2991,6 +3021,12 @@
 				24C4A717838FD9999F9078AC /* DuelShatter3D.swift in Sources */,
 				D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */,
 				D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */,
+				1A1B0E57D1CE000000000002 /* DiceStage.swift in Sources */,
+				1A1B0E57D1CE000000000004 /* LairMaggot.swift in Sources */,
+				1A1B0E57D1CE000000000006 /* LairEngine.swift in Sources */,
+				1A1B0E57D1CE000000000008 /* LairScene.swift in Sources */,
+				1A1B0E57D1CE00000000000A /* LairDuelView.swift in Sources */,
+				1A1B0E57D1CE00000000000C /* Lair.metal in Sources */,
 				D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */,
 				51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */,
 				D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */,
@@ -3374,6 +3410,7 @@
 				CURRENT_PROJECT_VERSION = 16;
 				VERSIONING_SYSTEM = "apple-generic";
 				VERSION_INFO_PREFIX = "";
+				EMBED_ASSET_PACKS_IN_PRODUCT_BUNDLE = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Hexbound/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Hexbound;

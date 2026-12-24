@@ -229,6 +229,10 @@ struct HexboundApp: App {
                 Task { await AssetManager.shared.syncWithServer() }
             }
             .onOpenURL { url in
+                if let code = DuelLink.code(from: url) {
+                    appState.pendingDuelCode = code
+                    return
+                }
                 _ = GoogleSignInHelper.handle(url)
             }
             // The game's own question before the system permission alert.

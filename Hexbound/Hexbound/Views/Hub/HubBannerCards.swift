@@ -5,6 +5,8 @@ import SwiftUI
 struct FirstWinBonusCard: View {
     @Environment(AppState.self) private var appState
 
+    private var earnsXp: Bool { appState.currentCharacter?.earnsXp ?? true }
+
     var body: some View {
         Button {
             SFXManager.shared.play(.uiTap)
@@ -34,7 +36,10 @@ struct FirstWinBonusCard: View {
                 }
                 Spacer(minLength: 0)
                 ForgedTag(text: "×2", icon: "icon-gold", ink: DarkFantasyTheme.goldBright, height: 26)
-                ForgedTag(text: "×2", icon: "icon-xp", ink: DarkFantasyTheme.goldBright, height: 26)
+                // At the level cap the XP doubles into nothing.
+                if earnsXp {
+                    ForgedTag(text: "×2", icon: "icon-xp", ink: DarkFantasyTheme.goldBright, height: 26)
+                }
             }
             .padding(.leading, LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.spaceMD)
@@ -42,7 +47,7 @@ struct FirstWinBonusCard: View {
             .forgedWell(tint: DarkFantasyTheme.gold)
             .glowPulse(color: DarkFantasyTheme.gold, intensity: 0.25)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("First win bonus: double gold and double XP for your first arena win today")
+            .accessibilityLabel("First win bonus: double gold\(earnsXp ? " and double XP" : "") for your first arena win today")
         }
         .buttonStyle(.plain)
     }
@@ -451,7 +456,7 @@ struct QuestRewardWidget: View {
     private func rewardRow(gold: Int, xp: Int, gems: Int?) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             if gold > 0 { rewardAmount("icon-gold", gold, name: "gold") }
-            if xp > 0 { rewardAmount("icon-xp", xp, name: "XP") }
+            if xp > 0, appState.currentCharacter?.earnsXp ?? true { rewardAmount("icon-xp", xp, name: "XP") }
             if let gems, gems > 0 { rewardAmount("icon-gems", gems, name: "gems") }
         }
     }

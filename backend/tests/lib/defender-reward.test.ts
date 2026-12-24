@@ -34,7 +34,7 @@ describe('defenseIsPaid', () => {
     const { prisma, count } = db(0)
     await defenseIsPaid(prisma, 'hero', NOW, 5)
     expect(count).toHaveBeenCalledWith({
-      where: { player2Id: 'hero', status: 'completed', playedAt: { gte: new Date('2026-12-18T00:00:00Z') } },
+      where: { player2Id: 'hero', status: 'completed', matchType: { not: 'friendly' }, playedAt: { gte: new Date('2026-12-18T00:00:00Z') } },
     })
   })
 

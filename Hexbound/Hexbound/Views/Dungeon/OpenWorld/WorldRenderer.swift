@@ -128,9 +128,12 @@ final class WorldRenderer {
               let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary)
         else { return nil }
         let width = image.width, height = image.height
-        // The picture's own colour space: its numbers arrive as they are.
+        // The picture's own colour space: its numbers arrive as they are. A gray
+        // picture (the cart's mask) gets an RGB one: its own would make pixels of
+        // fewer than the four bytes the texture reads.
+        let rgb = image.colorSpace.flatMap { $0.model == .rgb ? $0 : nil } ?? CGColorSpaceCreateDeviceRGB()
         guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: image.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
+                                      space: rgb,
                                       bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),
               let pixels = context.data
         else { return nil }

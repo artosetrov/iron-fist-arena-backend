@@ -10,6 +10,7 @@ import Foundation
 /// is NOT part of this protocol — it is injected into the card via ViewBuilder slots by the
 /// call site (see `IntegratedCharacterCard.portraitInfo` and `footer`).
 protocol CharacterDisplay {
+    var id: String { get }
     var characterName: String { get }
     var characterClass: CharacterClass { get }
     var avatar: String? { get }
@@ -40,8 +41,6 @@ extension Character: CharacterDisplay {
 
 extension OpponentProfile: CharacterDisplay {
     // The other members already exist with matching names — no bridging needed.
-    /// A profile does not carry the frame yet (the server sends it only with a
-    /// duel), so someone else's doll shows the standard arch.
-    var portraitFrameKey: String? { nil }
+    var portraitFrameKey: String? { portraitFrame }
     var heroHallKey: String { HeroHall.shown(worn: heroHall, level: level) }
 }

@@ -5,8 +5,11 @@
 • Choose where to strike and what to guard right on the fighter's body
 • The winner's class tears the loser's card apart, while the crowd cheers or throws tomatoes
 • The Arena stands over a living pit, and new bosses break out of their seals
+• Duel a friend: send a link or a code and fight on even stats, nothing at stake
 • Runaway Cart: ride the Gold Mine rails and look for secret chests
 • A Focus potion for dungeon bosses
+• Dungeon bosses drop what their cards show, with trophies you can't buy anywhere
+• The Mother of Maggots fights you in her own lair
 • The Hoard: the goblin's shop is now a real counter, with every offer on his shelves
 • A new opening film, The Throw: how a dead god's bones became dice
 • Create your hero a new way: the Fate Dragon storms in over the city, deals a deck of fates and reveals yours in his fire
@@ -36,11 +39,8 @@
 • Duels have their own battle music, heavier blows, and boards that keep the scars: scorch marks, frost, chips and teeth
 • New heroes reach the city faster
 • Every hero look redrawn or refitted: one style, one size, sharp on the full-screen stage
-• Sharper backgrounds
 • New sounds for claiming rewards, finishing quests, drinking potions and working the menus
-• Arena: your rating stays on one line, and battle history has a new forged look
 • Quest details open on a forged panel, and finished quests remind you to claim your reward
-• Reward cards show the full name of what you won
 • Better VoiceOver in the Arena, on the hero screen and on pop-ups
 • A dungeon run now shows exactly what it costs before you go in
 • Hub, Arena and shop banners redrawn in the forged style

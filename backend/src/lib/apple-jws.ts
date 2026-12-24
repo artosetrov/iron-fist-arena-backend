@@ -29,7 +29,7 @@
 
 import * as fs from 'fs'
 import * as path from 'path'
-import { SignedDataVerifier, Environment } from '@apple/app-store-server-library'
+import { SignedDataVerifier, Environment, VerificationException, VerificationStatus } from '@apple/app-store-server-library'
 
 // Apple sends sandbox and production notifications to the SAME url, and a
 // SignedDataVerifier rejects any payload whose environment doesn't match its
@@ -76,7 +76,7 @@ export function getSignedDataVerifiers(): SignedDataVerifier[] {
     return []
   }
 
-  const bundleId = process.env.APPLE_BUNDLE_ID || 'com.hexbound.app'
+  const bundleId = process.env.APPLE_BUNDLE_ID?.trim() || 'com.hexbound.app'
   const rawAppAppleId = process.env.APPLE_APP_APPLE_ID?.trim()
   const appAppleId = rawAppAppleId ? Number(rawAppAppleId) : undefined
 
@@ -126,6 +126,20 @@ export async function verifyWithAnyEnvironment<T>(
     }
   }
   throw lastError instanceof Error ? lastError : new Error('Apple JWS verification failed')
+}
+
+/**
+ * Apple's VerificationException has no message, only a status: name it.
+ * It comes from the last verifier tried, the sandbox one, so
+ * INVALID_ENVIRONMENT there means a production payload that the production
+ * verifier had already refused.
+ */
+export function describeVerificationError(error: unknown): string {
+  if (error instanceof VerificationException) {
+    const cause = error.cause instanceof Error ? `: ${error.cause.message}` : ''
+    return `${VerificationStatus[error.status]}${cause}`
+  }
+  return error instanceof Error ? error.message : 'Unknown error'
 }
 
 /** Why verification is unavailable, for logging. Null when it is available. */

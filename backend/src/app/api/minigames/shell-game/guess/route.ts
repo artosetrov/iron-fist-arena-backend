@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { afterResponse } from '@/lib/after-response'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
@@ -118,7 +119,7 @@ export async function POST(req: NextRequest) {
       // W3.D5 — Weekly BP challenge: Lucky Hand slot
       updateWeeklyChallengeProgress(prisma, result.characterId, 'shell_game_play'),
     ])
-    updateTutorialQuestProgress(prisma, result.characterId, 'try_tavern').catch(() => {})
+    afterResponse('tutorial quest', () => updateTutorialQuestProgress(prisma, result.characterId, 'try_tavern'))
 
     return NextResponse.json({
       won: result.won,

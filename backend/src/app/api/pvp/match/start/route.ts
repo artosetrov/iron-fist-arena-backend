@@ -14,6 +14,7 @@ import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getDiceConfig, getStaminaConfig } from '@/lib/game/live-config'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
+import { shownHall } from '@/lib/game/hero-halls'
 import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
 import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
@@ -21,6 +22,8 @@ import { randomUUID } from 'crypto'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
 import { checkChallengeEntry, checkRevengeEntry, type PvpMatchKind } from '@/lib/game/pvp-match-kind'
+import { befriendFromLink, evenSides, friendlyDuelsToday, FRIENDLY_DUELS_PER_DAY, isBlockedPair } from '@/lib/game/friendly-duel'
+import { normalizeReferralCode } from '@/lib/game/tutorial'
 import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
 import { afterResponse } from '@/lib/after-response'
 import { createDiceState, publicView, rollRound } from '@/lib/game/dice'
@@ -82,10 +85,12 @@ function dungeonEnemyToCharacterStats(enemy: Enemy): CharacterStats {
  * Gate: `INTERACTIVE_COMBAT_V1` env flag. 404 when off.
  *
  * Body: { character_id, opponent_id, opponent_type?, dungeon_run_id?,
- *         revenge_id?, challenge_id? }
+ *         revenge_id?, challenge_id?, friend_code? }
  * `revenge_id` / `challenge_id` (player opponents only) open an arena revenge
  * or accept a guild-hall challenge as a dice duel (lib/game/pvp-match-kind.ts):
  * the revenge entry is spent and the challenge accepted with this match.
+ * `friend_code` (the code of a duel link, must be the opponent's) opens a
+ * friendly duel: even sides, nothing at stake (lib/game/friendly-duel.ts).
  * Returns: { match_id, attacker{...}, defender{...}, stamina, max_rounds }
  */
 
@@ -137,6 +142,7 @@ export async function POST(req: NextRequest) {
       dungeon_run_id,
       revenge_id,
       challenge_id,
+      friend_code,
     } = body ?? {}
 
     if (typeof character_id !== 'string' || typeof opponent_id !== 'string') {
@@ -160,15 +166,17 @@ export async function POST(req: NextRequest) {
     // with revenge_id, the challenge accept) stay for older app builds.
     const revengeId = typeof revenge_id === 'string' && revenge_id.length > 0 ? revenge_id : null
     const challengeId = typeof challenge_id === 'string' && challenge_id.length > 0 ? challenge_id : null
-    if (revengeId && challengeId) {
-      return NextResponse.json({ error: 'A duel is a revenge or a challenge, not both' }, { status: 400 })
+    const friendCode = typeof friend_code === 'string' && friend_code.length > 0 ? normalizeReferralCode(friend_code) : null
+    if ([revengeId, challengeId, friendCode].filter(Boolean).length > 1) {
+      return NextResponse.json({ error: 'A duel is a revenge, a challenge or a friendly one, not several' }, { status: 400 })
     }
-    if ((revengeId || challengeId) && opponentType !== 'pvp') {
-      return NextResponse.json({ error: 'Revenge and challenges are fought against a player' }, { status: 400 })
+    if ((revengeId || challengeId || friendCode) && opponentType !== 'pvp') {
+      return NextResponse.json({ error: 'Revenge, challenges and friendly duels are fought against a player' }, { status: 400 })
     }
-    const matchKind: PvpMatchKind = revengeId ? 'revenge' : challengeId ? 'challenge' : 'ranked'
+    const matchKind: PvpMatchKind = revengeId ? 'revenge' : challengeId ? 'challenge' : friendCode ? 'friendly' : 'ranked'
     const isRevenge = matchKind === 'revenge'
     const isChallenge = matchKind === 'challenge'
+    const isFriendly = matchKind === 'friendly'
 
     if ((opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent') && typeof dungeon_run_id !== 'string') {
       return NextResponse.json(
@@ -179,11 +187,11 @@ export async function POST(req: NextRequest) {
 
     const select = {
       id: true, userId: true, characterName: true, class: true, origin: true,
-      level: true, avatar: true, portraitFrame: true, maxHp: true, currentHp: true, lastHpUpdate: true,
+      level: true, avatar: true, portraitFrame: true, heroHall: true, maxHp: true, currentHp: true, lastHpUpdate: true,
       currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
       pvpRating: true, freePvpToday: true, freePvpDate: true,
       user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
-      pvpWins: true, pvpLosses: true,
+      pvpWins: true, pvpLosses: true, referralCode: true,
     } as const
 
     // For PvP mode, defender is a real character row. For bot / dungeon_boss,
@@ -223,6 +231,22 @@ export async function POST(req: NextRequest) {
     }
     if (opponentType === 'bot' && !isNpcBot(opponent_id)) {
       return NextResponse.json({ error: 'Invalid bot opponent id (expected npc_* prefix)' }, { status: 400 })
+    }
+
+    // The link's code must be the opponent's own, or anyone could open a
+    // friendly duel (and mail its result) against any hero by id.
+    if (isFriendly && defender) {
+      if (!defender.referralCode || normalizeReferralCode(defender.referralCode) !== friendCode) {
+        return NextResponse.json({ error: 'This duel link is not valid' }, { status: 400 })
+      }
+      const [blocked, today] = await Promise.all([
+        isBlockedPair(prisma, attacker.id, defender.id),
+        friendlyDuelsToday(prisma, attacker.id, new Date()),
+      ])
+      if (blocked) return NextResponse.json({ error: 'This opponent is not available.' }, { status: 403 })
+      if (today >= FRIENDLY_DUELS_PER_DAY) {
+        return NextResponse.json({ error: 'Enough friendly duels for today. Come back tomorrow!' }, { status: 429 })
+      }
     }
 
     // The revenge entry / challenge must be the caller's and still open. The
@@ -358,7 +382,7 @@ export async function POST(req: NextRequest) {
     const minHp = minFightHp(attacker.maxHp)
     // Rush carries its own HP% between rooms — the character HP gate doesn't apply.
     const isRush = opponentType === 'dungeon_rush'
-    if (!isRush && !isDescent && preHp < minHp) {
+    if (!isRush && !isDescent && !isFriendly && preHp < minHp) {
       return NextResponse.json(
         { error: 'Not enough health to fight. Use a health potion first!',
           currentHp: preHp, minHealthRequired: minHp, maxHp: attacker.maxHp },
@@ -366,7 +390,7 @@ export async function POST(req: NextRequest) {
       )
     }
     // A challenge is free for the one who accepts it: the challenger paid on send.
-    const skipStaminaGate = opponentType === 'dungeon_boss' || isRush || isDescent || isChallenge
+    const skipStaminaGate = opponentType === 'dungeon_boss' || isRush || isDescent || isChallenge || isFriendly
     const preStamina = await calculateCurrentStamina(
       attacker.currentStamina, attacker.maxStamina,
       attacker.lastStaminaUpdate ?? new Date()
@@ -390,7 +414,7 @@ export async function POST(req: NextRequest) {
       loadCombatCharacter(attacker.id),
       opponentType === 'pvp' && defender ? loadCombatCharacter(defender.id) : Promise.resolve(null),
       getDiceConfig(),
-      loadDiceLoadout(attacker.id, attacker.class, attacker.level),
+      isFriendly ? Promise.resolve(emptyLoadout()) : loadDiceLoadout(attacker.id, attacker.class, attacker.level),
       opponentType === 'pvp' && defender
         ? loadDiceLoadout(defender.id, defender.class, defender.level)
         : Promise.resolve(null),
@@ -415,7 +439,7 @@ export async function POST(req: NextRequest) {
     }
     const descentFoe = descentSides?.foe ?? null
     const descentCombat = descentState?.combat ?? null
-    const defenderStats: CharacterStats =
+    let defenderStats: CharacterStats =
       descentFoe && descentCombat
         ? {
             ...generateBotCombatStats(opponent_id, attackerStats, 0),
@@ -440,7 +464,15 @@ export async function POST(req: NextRequest) {
     // and per-strike hit at match start; the whole duel then runs on this
     // state. Active slots / consumables don't exist in dice combat.
     const matchId = randomUUID()
-    const [hitP, hitO] = descentSides
+    // Friendly duel: both fight with the opener's numbers and bare dice.
+    const even = isFriendly
+      ? evenSides({ maxHp: attacker.maxHp, agi: attackerStats.agi }, (await diceHitProfile(attackerStats, attackerStats)).hit)
+      : null
+    if (even) defenderStats = { ...defenderStats, maxHp: even.maxHp, agi: even.agi }
+    if (even) { attackerMaxHp = even.maxHp; attackerStartHp = even.maxHp }
+    const [hitP, hitO] = even
+      ? [{ hit: even.hit, lifesteal: 0 }, { hit: even.hit, lifesteal: 0 }]
+      : descentSides
       ? [
           { hit: descentSides.hero.hit, lifesteal: descentSides.hero.lifesteal },
           { hit: descentSides.foe.hit, lifesteal: descentSides.foe.lifesteal },
@@ -449,7 +481,9 @@ export async function POST(req: NextRequest) {
           diceHitProfile(attackerStats, defenderStats),
           diceHitProfile(defenderStats, attackerStats),
         ])
-    const loadoutO = descentSides
+    const loadoutO = even
+      ? emptyLoadout()
+      : descentSides
       ? { atk: descentSides.foe.atk, grd: descentSides.foe.grd }
       : playerLoadoutO
       ?? (opponentType === 'bot'
@@ -495,7 +529,7 @@ export async function POST(req: NextRequest) {
       if (!locked) throw new Error('ATTACKER_NOT_FOUND')
 
       const lockedMinHp = minFightHp(locked.max_hp)
-      if (!isRush && !isDescent && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
+      if (!isRush && !isDescent && !isFriendly && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
 
       const lockedSt = await calculateCurrentStamina(
         locked.current_stamina, locked.max_stamina,
@@ -611,6 +645,10 @@ export async function POST(req: NextRequest) {
       afterResponse(`pvp match/start invite ${challengeId}`, () => updateBattleInviteStatus(prisma, challengeId, 'accepted'))
     }
 
+    if (isFriendly && defender) {
+      afterResponse(`pvp match/start allies ${match.id}`, () => befriendFromLink(prisma, attacker.id, defender.id))
+    }
+
     // Interactive Combat is a discrete duel — both fighters enter at full HP.
     // Classic `/fight` used persisted currentHp but the UI never rendered it;
     // Interactive Combat shows the HP bar from round 0, so persisted damage
@@ -628,7 +666,9 @@ export async function POST(req: NextRequest) {
           level: defender.level,
           avatar: defender.avatar,
           frame: wearableFrame(defender.portraitFrame),
-          max_hp: defender.maxHp,
+          // The room he stands in, the same one as on his arena card.
+          hero_hall: shownHall(defender.heroHall, defender.level),
+          max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
       : {
@@ -639,6 +679,7 @@ export async function POST(req: NextRequest) {
           level: defenderStats.level,
           avatar: defenderStats.avatar,
           frame: null as string | null, // bots and bosses wear no frame
+          hero_hall: null as string | null, // nor a hall
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -657,6 +698,8 @@ export async function POST(req: NextRequest) {
         level: attacker.level,
         avatar: attacker.avatar,
         frame: wearableFrame(attacker.portraitFrame),
+        // Null = none worn: his own card shows his class's room.
+        hero_hall: attacker.heroHall,
         max_hp: attackerMaxHp,
         current_hp: startAttackerHp,
       },

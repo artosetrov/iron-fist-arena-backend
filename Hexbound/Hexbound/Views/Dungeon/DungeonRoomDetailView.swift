@@ -186,14 +186,7 @@ struct DungeonRoomDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text(vm?.dungeon?.name ?? "DUNGEON")
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(accentOrange)
-                    .tracking(0.5)
-                    // Sized once to its final width: the toolbar measured the
-                    // placeholder and cut "TRAINING CAMP" to "TRAININ" (QA 2026-12-20, B41).
-                    .lineLimit(1)
-                    .fixedSize()
+                DungeonBarTitle(name: vm?.dungeon?.name, color: accentOrange)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { showDungeonInfo = true } label: {
@@ -442,15 +435,14 @@ struct DungeonRoomDetailView: View {
     // MARK: Stat chips
 
     private func statChips(boss: BossInfo) -> some View {
-        let drops = boss.loot
-            .filter { $0.resolvedImageKey.map { UIImage(named: $0) != nil } ?? false }
-            .prefix(2)
+        // The gold, then the boss's own item; a boss without one shows the gear.
+        let drops = Array(boss.loot.prefix(1)) + [boss.trophies.first ?? boss.randomGear].compactMap { $0 }
 
         return HStack(spacing: LayoutConstants.spaceSM) {
             ForgedTag(text: "\(boss.hp) HP", ink: DarkFantasyTheme.diceSheetHitText, height: 30)
                 .accessibilityLabel(Text("\(boss.hp) HP"))
-            ForEach(Array(drops)) { loot in
-                ForgedTag(text: loot.rarity == .common ? loot.detail : loot.rarity.displayName,
+            ForEach(drops) { loot in
+                ForgedTag(text: loot.chanceText ?? loot.detail,
                           icon: loot.resolvedImageKey,
                           ink: loot.rarity == .common ? DarkFantasyTheme.goldBright : DarkFantasyTheme.rarityColor(for: loot.rarity),
                           height: 30)
@@ -712,5 +704,33 @@ struct DungeonRoomDetailView: View {
                 }
             }
         }
+    }
+}
+
+/// The dungeon's name in the navigation bar. The bar measures the title once, on
+/// the placeholder, and keeps that width: a long name was cut ("TRAININ", B41) or
+/// slid under the back arrow ("Desecrated Catacombs", QA 2026-12-24). So the room
+/// is taken at once, for the longest name there is.
+struct DungeonBarTitle: View {
+    let name: String?
+    let color: Color
+
+    var body: some View {
+        ZStack {
+            title("Desecrated Catacombs").hidden()
+            title(name ?? "")
+        }
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name ?? "Dungeon")
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func title(_ text: String) -> some View {
+        Text(text)
+            .font(DarkFantasyTheme.section)
+            .foregroundStyle(color)
+            .tracking(0.5)
+            .lineLimit(1)
     }
 }

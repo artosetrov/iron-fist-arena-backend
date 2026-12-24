@@ -15,14 +15,16 @@ struct DailyQuestsDetailView: View {
 
             if let vm {
                 VStack(spacing: 0) {
-                    // Reset timer on a forged tag
-                    TimelineView(.periodic(from: .now, by: 60)) { _ in
-                        ForgedTag(text: "New quests in \(timeUntilReset())",
-                                  icon: "icon-hourglass", ink: DarkFantasyTheme.gold, height: 28)
+                    // Reset timer on a forged tag; "All Done!" carries its own.
+                    if !(vm.allClaimed && vm.bonusClaimedToday) || vm.quests.isEmpty {
+                        TimelineView(.periodic(from: .now, by: 60)) { _ in
+                            ForgedTag(text: "New quests in \(timeUntilReset())",
+                                      icon: "icon-hourglass", ink: DarkFantasyTheme.gold, height: 28)
+                        }
+                        .padding(.top, LayoutConstants.spaceSM)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Daily quests reset: \(vm.resetTimeText)")
                     }
-                    .padding(.top, LayoutConstants.spaceSM)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Daily quests reset: \(vm.resetTimeText)")
 
                     if vm.quests.isEmpty {
                         // No data to show. Decide between skeleton and error:
@@ -368,13 +370,16 @@ struct DailyQuestsDetailView: View {
         .accessibilityLabel("Progress \(done) of \(quest.target)")
     }
 
+    /// At the level cap XP goes nowhere: no reward tag for it.
+    private var earnsXp: Bool { appState.currentCharacter?.earnsXp ?? true }
+
     /// The quest's rewards, each on a forged tag.
     private func rewardTags(_ quest: Quest) -> some View {
         HStack(spacing: LayoutConstants.spaceXS + 2) {
             if quest.rewardGold > 0 {
                 rewardTag(asset: "icon-gold", value: quest.rewardGold, color: DarkFantasyTheme.goldBright, label: "gold")
             }
-            if quest.rewardXp > 0 {
+            if quest.rewardXp > 0, earnsXp {
                 rewardTag(asset: "icon-xp", value: quest.rewardXp, color: DarkFantasyTheme.xpRing, label: "XP")
             }
             if let gems = quest.rewardGems, gems > 0 {
@@ -395,62 +400,66 @@ struct DailyQuestsDetailView: View {
     /// one seal per quest handed in, the chest's own rewards, CLAIM when all are in.
     @ViewBuilder
     private func chestBar(vm: DailyQuestsViewModel) -> some View {
-        HStack(alignment: .center, spacing: LayoutConstants.spaceMS) {
-            Image(vm.bonusClaimedToday ? "rush2-chest-gold-open" : "rush2-chest-gold-closed")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: Self.chestArtSize, height: Self.chestArtSize)
-                .shadow(color: vm.canClaimBonus ? DarkFantasyTheme.goldGlow : .clear, radius: 14)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 3)
-                .padding(.top, -Self.chestRise)
-                .accessibilityHidden(true)
+        // CLAIM on its own row: beside the chest and three reward tags it pushed
+        // the whole screen wider than the phone (QA 2026-12-24).
+        VStack(spacing: LayoutConstants.spaceSM) {
+            HStack(alignment: .center, spacing: LayoutConstants.spaceMS) {
+                Image(vm.bonusClaimedToday ? "rush2-chest-gold-open" : "rush2-chest-gold-closed")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: Self.chestArtSize, height: Self.chestArtSize)
+                    .shadow(color: vm.canClaimBonus ? DarkFantasyTheme.goldGlow : .clear, radius: 14)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 3)
+                    .padding(.top, -Self.chestRise)
+                    .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS + 2) {
-                HStack {
-                    Text("Daily Chest")
-                        .font(DarkFantasyTheme.cardTitle)
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                        .tracking(0.5)
-                    Spacer(minLength: 0)
-                    Text("\(vm.claimedCount) / \(vm.quests.count)")
-                        .font(DarkFantasyTheme.numeral)
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                        .monospacedDigit()
-                }
-
-                // One socket per quest: the green seal once it is handed in.
-                HStack(spacing: LayoutConstants.spaceXS + 2) {
-                    ForEach(0..<vm.quests.count, id: \.self) { index in
-                        Image(index < vm.claimedCount ? "slot-seal-claimed" : "fk-icon-round-disabled")
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
-                            .frame(width: 28, height: 28)
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceXS + 2) {
+                    HStack {
+                        Text("Daily Chest")
+                            .font(DarkFantasyTheme.cardTitle)
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .tracking(0.5)
+                        Spacer(minLength: 0)
+                        Text("\(vm.claimedCount) / \(vm.quests.count)")
+                            .font(DarkFantasyTheme.numeral)
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .monospacedDigit()
                     }
-                }
-                .accessibilityHidden(true)
 
-                if vm.bonusClaimedToday {
-                    TimelineView(.periodic(from: .now, by: 60)) { _ in
-                        Text("Claimed · next chest in \(timeUntilReset())")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textStatusGood)
-                    }
-                } else {
-                    // Real chest amounts from GET /api/quests/daily
-                    // (`daily_bonus_reward`); the old hard-coded 500 / 10
-                    // left out the 300 XP the server also grants.
-                    let chest = vm.bonusReward
+                    // One socket per quest: the green seal once it is handed in.
                     HStack(spacing: LayoutConstants.spaceXS + 2) {
-                        if chest.gold > 0 {
-                            rewardTag(asset: "icon-gold", value: chest.gold, color: DarkFantasyTheme.goldBright, label: "gold")
+                        ForEach(0..<vm.quests.count, id: \.self) { index in
+                            Image(index < vm.claimedCount ? "slot-seal-claimed" : "fk-icon-round-disabled")
+                                .resizable()
+                                .interpolation(.high)
+                                .scaledToFit()
+                                .frame(width: 28, height: 28)
                         }
-                        if chest.xp > 0 {
-                            rewardTag(asset: "icon-xp", value: chest.xp, color: DarkFantasyTheme.xpRing, label: "XP")
+                    }
+                    .accessibilityHidden(true)
+
+                    if vm.bonusClaimedToday {
+                        TimelineView(.periodic(from: .now, by: 60)) { _ in
+                            Text("Claimed · next chest in \(timeUntilReset())")
+                                .font(DarkFantasyTheme.body)
+                                .foregroundStyle(DarkFantasyTheme.textStatusGood)
                         }
-                        if chest.gems > 0 {
-                            rewardTag(asset: "icon-gems", value: chest.gems, color: DarkFantasyTheme.cyan, label: "gems")
+                    } else {
+                        // Real chest amounts from GET /api/quests/daily
+                        // (`daily_bonus_reward`); the old hard-coded 500 / 10
+                        // left out the 300 XP the server also grants.
+                        let chest = vm.bonusReward
+                        HStack(spacing: LayoutConstants.spaceXS + 2) {
+                            if chest.gold > 0 {
+                                rewardTag(asset: "icon-gold", value: chest.gold, color: DarkFantasyTheme.goldBright, label: "gold")
+                            }
+                            if chest.xp > 0, earnsXp {
+                                rewardTag(asset: "icon-xp", value: chest.xp, color: DarkFantasyTheme.xpRing, label: "XP")
+                            }
+                            if chest.gems > 0 {
+                                rewardTag(asset: "icon-gems", value: chest.gems, color: DarkFantasyTheme.cyan, label: "gems")
+                            }
                         }
                     }
                 }
@@ -464,8 +473,7 @@ struct DailyQuestsDetailView: View {
                 } label: {
                     Text("Claim")
                         .tracking(2)
-                        .padding(.horizontal, LayoutConstants.spaceSM)
-                        .frame(minHeight: Self.actionHeight)
+                        .frame(maxWidth: .infinity, minHeight: Self.actionHeight)
                 }
                 .buttonStyle(.compactPrimary)
                 .buttonLoading(vm.isClaimingBonus)

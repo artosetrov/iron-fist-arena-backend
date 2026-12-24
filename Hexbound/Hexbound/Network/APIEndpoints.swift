@@ -180,6 +180,7 @@ enum APIEndpoints {
     static let socialMessages = "/api/social/messages"
     static let socialStatus = "/api/social/status"
     static let socialChallenges = "/api/social/challenges"
+    static let socialDuelLink = "/api/social/duel-link"
     static let socialRelationship = "/api/social/relationship"
     static let socialReport = "/api/social/report"
 
