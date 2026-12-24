@@ -18,8 +18,9 @@ enum CityMap {
     static let size = CGSize(width: 2000, height: 857)
     /// The way out, under the wall.
     static let gate = CGPoint(x: 1000, y: 640)
-    /// Where the camera stands when the hub opens: the arena, the gate.
-    static let home: CGFloat = 1110
+    /// Where the camera stands when the hub opens: the arena, a little left of
+    /// the hub's icons.
+    static let home: CGFloat = 1222
     /// The painted bowl of the arena, for the tutorial's light.
     static let arena = CGRect(x: 1085, y: 150, width: 230, height: 235)
 

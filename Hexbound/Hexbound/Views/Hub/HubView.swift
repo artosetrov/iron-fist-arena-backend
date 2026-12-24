@@ -214,7 +214,7 @@ struct HubView: View {
 
             // The clock and the hero's name read over any sky.
             DarkFantasyTheme.sceneTopFade
-                .opacity(0.7)
+                .opacity(0.72)
                 .frame(height: LayoutConstants.hubSceneFade)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
