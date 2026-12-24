@@ -6,7 +6,7 @@ import SwiftUI
 /// mirror `IAP_PRODUCTS` in backend/src/lib/game/balance.ts, and the server
 /// decides what is actually granted.
 ///
-/// There is deliberately no price here. Cards show StoreKit's localized
+/// There is deliberately no price here. Price tags show StoreKit's localized
 /// `displayPrice` — a hardcoded US figure is a false price in every other
 /// storefront (same reasoning as `PremiumPurchaseView`).
 struct CurrencyPackage: Identifiable {
@@ -19,8 +19,6 @@ struct CurrencyPackage: Identifiable {
     /// Card title for named offers ("STARTER BUNDLE"). Gem packs have none —
     /// their amount is the title.
     let title: String?
-    let isBestValue: Bool
-    let isPopular: Bool
     /// Everything else in the box — the gems and consumables of a bundle whose
     /// headline figure is gold. Listed on the card so it never understates
     /// what the player is paying for.
@@ -28,7 +26,6 @@ struct CurrencyPackage: Identifiable {
 
     init(id: String, currencyType: CurrencyType, amount: Int, bonusAmount: Int = 0,
          productId: String, title: String? = nil,
-         isBestValue: Bool = false, isPopular: Bool = false,
          extras: [PackageReward] = []) {
         self.id = id
         self.currencyType = currencyType
@@ -36,8 +33,6 @@ struct CurrencyPackage: Identifiable {
         self.bonusAmount = bonusAmount
         self.productId = productId
         self.title = title
-        self.isBestValue = isBestValue
-        self.isPopular = isPopular
         self.extras = extras
     }
 
@@ -54,33 +49,8 @@ struct CurrencyPackage: Identifiable {
         [PackageReward(kind: currencyType == .gold ? .gold : .gems, quantity: totalAmount)] + extras
     }
 
-    /// Per-tier illustration. Falls back to the plain currency icon while a
-    /// tier's art is not in the asset catalog yet.
-    var artAsset: String {
-        let tier: String? = switch id {
-        // Economy v3 bundles reuse the retired gold-pack tier art so each card
-        // still reads as its own tier.
-        case "starter_bundle":        "shop-gold-tier1"
-        case "adventurer_bundle_I":   "shop-gold-tier2"
-        case "adventurer_bundle_II":  "shop-gold-tier4"
-        case "adventurer_bundle_III": "shop-gold-tier5"
-        // docs/08_prompts/CURRENCY_GEMS_PROMPTS.md: shard → cluster → chalice → coffer → hoard
-        case "gems_small":            "shop-gems-tier1"
-        case "gems_medium":           "shop-gems-tier2"
-        case "gems_large":            "shop-gems-tier3"
-        case "gems_huge":             "shop-gems-tier4"
-        case "gems_mega":             "shop-gems-tier5"
-        default:                      nil
-        }
-        guard let tier, UIImage(named: tier) != nil else { return currencyType.assetIcon }
-        return tier
-    }
-
     enum CurrencyType: String {
         case gold, gems
-        var assetIcon: String { self == .gold ? "icon-gold" : "icon-gems" }
-        var label: String { self == .gold ? "GOLD" : "GEMS" }
-        var accentColor: Color { self == .gold ? DarkFantasyTheme.goldBright : DarkFantasyTheme.cyan }
     }
 }
 
@@ -119,15 +89,6 @@ struct PackageReward: Identifiable, Hashable {
         case .gems: "icon-gems"
         case .protectionScroll: "icon-protection-scroll"
         case .legendaryShard: "icon-legendary-shard"
-        }
-    }
-
-    /// SF Symbol shown only while the item art is missing from the catalog.
-    var fallbackSymbol: String {
-        switch kind {
-        case .gold, .gems: "circle.fill"
-        case .protectionScroll: "scroll.fill"
-        case .legendaryShard: "diamond.fill"
         }
     }
 

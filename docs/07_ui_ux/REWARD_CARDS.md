@@ -138,7 +138,7 @@ The tier is cosmetic — it never changes what the server grants.
 | Dungeon Rush run end (The Descent) | `DescentResultCard` (over the run screen, 0.9 s after the last blow so its effects play) | dungeon | what came out (gold + XP, item rarities; shards do not count); victory at least gold; a fall or a retreat: dimmed | victory: the matching `rush2-chest-*-open` on `rush2-bg-treasure`; escaped: on `rush2-bg-entrance`; a fall: the hero in the depth's hall |
 | Dungeon Rush v1 treasure | `TreasureRewardOverlay` | dungeon | the gold (a buff: at least silver) | the matching `rush2-chest-*-open` on `bg-rush-treasure` — v1 is not reachable since The Descent (no route opens `DungeonRushDetailView`) |
 | Gold Mine payout | `MineClaimRewardView` | mine | the payout (the chest: at least gold) | gold / gems art; the chest scene inside the card |
-| Purchase reveal | `PurchaseRewardRevealView` | merchant | the pack (`-tierN` of its art), else the amounts | the pack's own painting, or gold / gems art |
+| Purchase reveal | `HoardAltar` (`Views/Shop/Hoard`) | none since 2026-12-23 | the thing itself, on the spot | not a reward card: the shop has its own ceremony |
 
 The Descent's in-run beats (spoils after a fight, an opened chest, an event's loot, the
 guardian's relic) stay in its action panel: they are steps of one continuous run, not

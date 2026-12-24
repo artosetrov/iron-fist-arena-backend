@@ -3,131 +3,85 @@ import StoreKit
 
 // MARK: - CurrencyPurchaseView
 
-/// GET CURRENCY — the real-money shop: bundles, gem packs and the two
-/// recurring offers. Cards live in CurrencyOfferCards.swift, the "purchase
-/// complete" ceremony in PurchaseRewardRevealView.swift.
+/// GET CURRENCY as «The Hoard» (2026-12-23, Art: "not a template, everything
+/// custom, animated, so you want to buy it all"; prototype "Hexbound goblin
+/// shop"). One painted scene instead of tabs of cards: the goblin behind his
+/// counter, every product standing on a shelf with its price on a tag. A tap
+/// takes a thing off its shelf (`HoardAltar`): what is inside jumps out, and
+/// the same screen is the "purchase complete" ceremony.
+///
+/// This file is the shop's business: prices, purchases, what the goblin says.
+/// The scene lives in `Views/Shop/Hoard/`.
 struct CurrencyPurchaseView: View {
+    /// Which shelf to open on: 0 the counter, 1 the gems, 2 the Gem Card and Premium.
     var initialTab: Int = 0
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     // Observed so prices re-render when StoreKit finishes loading products.
     @ObservedObject private var store = StoreKitService.shared
-    @State private var selectedTab: Int = 0
     @State private var purchaseState: PurchaseState = .idle
-    @State private var reveal: PurchaseRevealContent?
     @State private var productLoadFinished = false
 
+    /// The thing in the player's hands.
+    @State private var picked: HoardOffer?
+    @State private var isWon = false
+    @State private var closeRequests = 0
+    /// The wallet as it was when the purchase started.
+    @State private var balanceBefore: (gold: Int, gems: Int) = (0, 0)
+    /// The Starter Bundle was bought on this visit: its tag says so.
+    @State private var starterJustSold = false
+
+    @State private var line = ""
+    @State private var lineIndex = 0
+    @State private var pendulum = ShaftPendulum()
+    @State private var hops: [String: Int] = [:]
+    @State private var didOpen = false
+
     /// Starter Bundle availability and Monthly Gem Card terms/status, from
-    /// GET /api/iap/offers. Observable, so the cards follow it.
+    /// GET /api/iap/offers. Observable, so the shelves follow it.
     private var offers: IAPOffersService { .shared }
 
-    private let tabs = ["BUNDLES", "GEMS", "SPECIAL"]
+    /// Kill switch (admin → Feature Flags → iap_enabled). The server rejects
+    /// receipts too; this keeps the player from paying Apple for something we
+    /// cannot grant right now.
+    private var isPaused: Bool { !cache.isKillSwitchOn("iap_enabled") }
 
-    private static let monthlyGemCardOfferId = "monthly_gem_card"
-
-    // Contents mirror IAP_PRODUCTS in backend/src/lib/game/balance.ts.
-
-    // Once per account: hidden after the first purchase (IAPOffersService).
-    private let starterBundle = CurrencyPackage(
-        id: "starter_bundle", currencyType: .gold, amount: 3000,
-        productId: IAPProduct.starterBundle.rawValue, title: "Starter Bundle",
-        extras: [.gems(200)]
-    )
-
-    // Adventurer's Bundles (Economy v3). The old flat gold packs (gold_500 …
-    // gold_20000) are retired: the backend returns 410 for them, so listing
-    // them charged the player and delivered nothing.
-    // BEST VALUE is on III: per dollar it matches II on gold and beats it on
-    // gems (+14%) and Legendary Shards (2.5×); II only leads on scrolls.
-    private let adventurerBundles: [CurrencyPackage] = [
-        .init(id: "adventurer_bundle_I", currencyType: .gold, amount: 3000,
-              productId: IAPProduct.adventurerBundleI.rawValue, title: "Adventurer's Bundle I",
-              extras: [.gems(600), .protectionScrolls(1)]),
-        .init(id: "adventurer_bundle_II", currencyType: .gold, amount: 10000,
-              productId: IAPProduct.adventurerBundleII.rawValue, title: "Adventurer's Bundle II",
-              extras: [.gems(1400), .protectionScrolls(3), .legendaryShards(1)]),
-        .init(id: "adventurer_bundle_III", currencyType: .gold, amount: 20000,
-              productId: IAPProduct.adventurerBundleIII.rawValue, title: "Adventurer's Bundle III",
-              isBestValue: true,
-              extras: [.gems(3200), .protectionScrolls(5), .legendaryShards(5)]),
-    ]
-
-    // Gem packs — docs/02_product_and_features/ECONOMY.md. Every pack is ~100
-    // gems per dollar before its bonus, so the biggest bonus is the best value.
-    private let gemPackages: [CurrencyPackage] = [
-        .init(id: "gems_small", currencyType: .gems, amount: 100,
-              productId: IAPProduct.gemsSmall.rawValue),
-        .init(id: "gems_medium", currencyType: .gems, amount: 500, bonusAmount: 50,
-              productId: IAPProduct.gemsMedium.rawValue, isPopular: true),
-        .init(id: "gems_large", currencyType: .gems, amount: 1000, bonusAmount: 200,
-              productId: IAPProduct.gemsLarge.rawValue),
-        .init(id: "gems_huge", currencyType: .gems, amount: 2000, bonusAmount: 500,
-              productId: IAPProduct.gemsHuge.rawValue),
-        .init(id: "gems_mega", currencyType: .gems, amount: 5000, bonusAmount: 1500,
-              productId: IAPProduct.gemsMega.rawValue, isBestValue: true),
+    private static let chatter = [
+        "Look all you like. Touching costs extra.",
+        "Tap a thing. I'll take it off the shelf for you.",
+        "Every price is on its tag. No tricks. Today.",
+        "The crown? You rent it by the month.",
+        "That big chest bit a customer once.",
     ]
 
     var body: some View {
-        ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                balanceBar
-
-                TabSwitcher(
-                    tabs: tabs,
-                    selectedIndex: $selectedTab
-                )
-                .padding(.horizontal, LayoutConstants.screenPadding)
-                .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
-
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: LayoutConstants.sectionGap) {
-                        // Kill switch (admin → Feature Flags → iap_enabled). The
-                        // server rejects receipts too; this keeps the player from
-                        // paying Apple for something we cannot grant right now.
-                        if !cache.isKillSwitchOn("iap_enabled") {
-                            purchasesPausedNotice
-                        }
-
-                        switch selectedTab {
-                        case 0: bundlesTab
-                        case 1: gemsTab
-                        default: specialTab
-                        }
-
-                        Button {
-                            restorePurchases()
-                        } label: {
-                            Text("Restore Purchases")
-                        }
-                        .buttonStyle(.ghost)
-                        .padding(.top, LayoutConstants.spaceSM)
-                        .padding(.bottom, LayoutConstants.spaceLG)
-                    }
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-                    // Room above the first card for its ribbon.
-                    .padding(.top, LayoutConstants.spaceLG)
+        GeometryReader { outer in
+            let insets = outer.safeAreaInsets
+            let layout = HoardLayout(
+                size: CGSize(width: outer.size.width, height: outer.size.height + insets.top + insets.bottom),
+                topInset: insets.top, bottomInset: insets.bottom
+            )
+            ZStack(alignment: .top) {
+                DarkFantasyTheme.hoardDark
+                shop(layout: layout)
+                    .accessibilityHidden(picked != nil)
+                if let picked {
+                    altar(picked, layout: layout)
                 }
+                header(layout: layout)
             }
-
-            if let reveal {
-                PurchaseRewardRevealView(content: reveal) {
-                    withAnimation(.easeOut(duration: MotionConstants.overlayFade)) {
-                        self.reveal = nil
-                    }
-                    purchaseState = .idle
-                }
-                .transition(.opacity)
-                .zIndex(1)
-            }
+            .frame(width: layout.size.width, height: layout.size.height)
+            .clipped()
+            .ignoresSafeArea()
         }
+        .background(DarkFantasyTheme.hoardDark.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .navigationBar)
         .onAppear {
-            if initialTab != 0 && initialTab < tabs.count {
-                selectedTab = initialTab
-            }
+            guard !didOpen else { return }
+            didOpen = true
+            line = isPaused ? "No coin today. The lock's jammed. Come back soon." : Self.chatter[0]
         }
         // StoreKit loads products once at init; if that attempt failed
         // (offline at launch) every price would stay unknown for the session.
@@ -141,147 +95,310 @@ struct CurrencyPurchaseView: View {
         .task {
             await offers.refresh(userId: appState.currentUser?.id)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                HubLogoButton()
-            }
-            .noGlassPlatter()
-            ToolbarItem(placement: .principal) {
-                Text("Get Currency")
-                    .font(DarkFantasyTheme.title)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-            }
-        }
+        .task { await stir() }
     }
 
-    // MARK: - Balance
+    // MARK: - Header
 
-    /// Both balances, always — including a zero gem balance, which is exactly
-    /// when the player is most likely to be on this screen.
-    private var balanceBar: some View {
-        HStack(spacing: LayoutConstants.spaceLG) {
-            CurrencyDisplay(
-                gold: appState.currentCharacter?.gold ?? 0,
-                size: .standard,
-                currencyType: .gold
-            )
-            Rectangle()
-                .fill(DarkFantasyTheme.borderSubtle)
-                .frame(width: 1, height: LayoutConstants.iconXL)
-                .accessibilityHidden(true)
-            CurrencyDisplay(
-                gold: 0,
-                gems: appState.currentCharacter?.gems ?? 0,
-                size: .standard,
-                currencyType: .gems
-            )
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .background(DarkFantasyTheme.bgSecondary)
-        .overlay(alignment: .bottom) {
-            EtchedGroove()
-        }
-    }
-
-    private var purchasesPausedNotice: some View {
-        Text("Purchases are temporarily unavailable. Please check back soon.")
-            .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.textSecondary)
-            .multilineTextAlignment(.center)
-            .padding(LayoutConstants.cardPadding)
-            .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .fill(DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-    }
-
-    // MARK: - Tabs
-
-    @ViewBuilder
-    private var bundlesTab: some View {
-        if offers.isStarterBundleAvailable(for: appState.currentUser?.id) {
-            StarterBundleCard(
-                package: starterBundle,
-                price: price(for: starterBundle.productId),
-                priceLoading: isPriceLoading,
-                isPurchasing: isPurchasing(starterBundle.id),
-                onBuy: { buy(starterBundle) }
-            )
-
-            OrnamentalSectionHeader(title: "Adventurer's Bundles")
-                .padding(.top, LayoutConstants.spaceSM)
-        }
-
-        ForEach(adventurerBundles) { pkg in
-            BundleOfferCard(
-                package: pkg,
-                price: price(for: pkg.productId),
-                priceLoading: isPriceLoading,
-                isPurchasing: isPurchasing(pkg.id),
-                onBuy: { buy(pkg) }
-            )
-        }
-    }
-
-    /// Two tiles per row; the last pack (the hoard) closes the grid full-width.
-    @ViewBuilder
-    private var gemsTab: some View {
-        let tiles = Array(gemPackages.dropLast())
-
-        ForEach(Array(stride(from: 0, to: tiles.count, by: 2)), id: \.self) { start in
-            HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
-                gemTile(tiles[start])
-                if start + 1 < tiles.count {
-                    gemTile(tiles[start + 1])
-                } else {
-                    Color.clear.frame(maxWidth: .infinity)
+    /// The wallet stays over everything: a purchase's coins fly into it.
+    private func header(layout: HoardLayout) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            HubLogoButton {
+                if picked != nil {
+                    closeRequests += 1
+                } else if !appState.mainPath.isEmpty {
+                    appState.mainPath.removeLast(1)
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
+            Text("The Hoard")
+                .font(DarkFantasyTheme.title)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .subtleShadow()
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            wallet(.gold, icon: "icon-gold", value: appState.currentCharacter?.gold ?? 0,
+                   color: DarkFantasyTheme.goldBright, label: "Gold")
+            wallet(.gems, icon: "icon-gems", value: appState.currentCharacter?.gems ?? 0,
+                   color: DarkFantasyTheme.cyan, label: "Gems")
         }
-
-        if let hoard = gemPackages.last {
-            GemPackWideCard(
-                package: hoard,
-                price: price(for: hoard.productId),
-                priceLoading: isPriceLoading,
-                isPurchasing: isPurchasing(hoard.id),
-                onBuy: { buy(hoard) }
-            )
+        .frame(height: HoardLayout.headerHeight)
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.top, layout.topInset)
+        .background(alignment: .top) {
+            LinearGradient(colors: [DarkFantasyTheme.hoardDark.opacity(0.92), DarkFantasyTheme.hoardDark.opacity(0)],
+                           startPoint: UnitPoint(x: 0.5, y: 0.45), endPoint: .bottom)
+                .frame(height: layout.headerBottom + 14)
+                .allowsHitTesting(false)
         }
     }
 
-    private func gemTile(_ pkg: CurrencyPackage) -> some View {
-        GemPackTile(
-            package: pkg,
-            price: price(for: pkg.productId),
-            priceLoading: isPriceLoading,
-            isPurchasing: isPurchasing(pkg.id),
-            onBuy: { buy(pkg) }
+    private func wallet(_ currency: FlightCurrency, icon: String, value: Int, color: Color, label: String) -> some View {
+        WalletCounter(currency: currency, icon: icon, value: value, color: color,
+                      iconSize: 26, font: DarkFantasyTheme.numeral,
+                      spacing: LayoutConstants.spaceXS, label: label)
+            .subtleShadow()
+            .layoutPriority(1)
+    }
+
+    // MARK: - The shop
+
+    private func shop(layout: HoardLayout) -> some View {
+        ScrollViewReader { scroll in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    HoardStage(layout: layout, line: line, onPoke: talk) {
+                        if let starter = stock.first(where: { $0.shelf == .counter }) {
+                            item(starter, index: 0, layout: layout)
+                                .offset(x: (starter.x - starter.height * starter.aspect / 2) * layout.u,
+                                        y: starter.shelf.base * layout.u)
+                        }
+                    }
+                    cabinet(layout: layout)
+                    floor
+                        .padding(.bottom, layout.bottomInset)
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { pendulum.scrolled(to: $0) }
+            }
+            .scrollDisabled(picked != nil)
+            .onAppear {
+                if let shelf = Self.shelf(forTab: initialTab) { scroll.scrollTo(shelf, anchor: .center) }
+            }
+            // The shelf follows what the player leafs to, so it flies back home.
+            .onChange(of: picked) { old, offer in
+                guard old != nil, let offer, offer.shelf != .counter else { return }
+                scroll.scrollTo(offer.shelf, anchor: .center)
+            }
+        }
+    }
+
+    private func cabinet(layout: HoardLayout) -> some View {
+        let u = layout.u
+        return ZStack(alignment: .topLeading) {
+            HoardCabinet(layout: layout)
+            VStack(spacing: 0) {
+                ForEach(HoardShelf.allCases.dropFirst(), id: \.self) { shelf in
+                    Color.clear.frame(height: layout.cabinetHeight / 4).id(shelf)
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+
+            ForEach(Array(stock.filter { $0.shelf != .counter }.enumerated()), id: \.element.id) { index, offer in
+                item(offer, index: index % 3, layout: layout)
+                    .offset(x: (offer.x - offer.height * offer.aspect / 2) * u,
+                            y: (offer.shelf.base - offer.height) * u)
+            }
+            HoardTags(layout: layout, tags: tags, pendulum: pendulum, isPaused: picked != nil)
+            if !reduceMotion, picked == nil {
+                HoardGlints(spots: stock.filter { $0.shelf != .counter }.map { offer in
+                    let width = offer.height * offer.aspect
+                    return CGRect(x: (offer.x - width / 2) * u, y: (offer.shelf.base - offer.height) * u,
+                                  width: width * u, height: offer.height * u)
+                })
+            }
+        }
+        .frame(width: layout.size.width, height: layout.cabinetHeight, alignment: .topLeading)
+    }
+
+    private func item(_ offer: HoardOffer, index: Int, layout: HoardLayout) -> some View {
+        HoardShelfItem(
+            offer: offer, layout: layout, index: index, spoken: spoken(offer),
+            isAway: picked == offer, hops: hops[offer.id] ?? 0,
+            onTap: { take(offer) }
         )
     }
 
-    @ViewBuilder
-    private var specialTab: some View {
-        MonthlyGemCardOffer(
+    private var floor: some View {
+        Button { restorePurchases() } label: { Text("Restore Purchases") }
+            .buttonStyle(.ghost)
+            .padding(.horizontal, LayoutConstants.screenPadding)
+            .padding(.top, LayoutConstants.spaceXL)
+            .padding(.bottom, LayoutConstants.spaceMD)
+            .background {
+                LinearGradient(colors: [DarkFantasyTheme.hoardFloor, DarkFantasyTheme.hoardDark],
+                               startPoint: .top, endPoint: .bottom)
+            }
+    }
+
+    private static func shelf(forTab tab: Int) -> HoardShelf? {
+        switch tab {
+        case 1: return .gems
+        case 2: return .special
+        default: return nil
+        }
+    }
+
+    /// Everything still for sale to this account.
+    private var stock: [HoardOffer] {
+        let hasStarter = offers.isStarterBundleAvailable(for: appState.currentUser?.id)
+        return HoardOffer.all.filter { offer in
+            // Bought a moment ago: it stays in the player's hands until closed.
+            offer.id != HoardOffer.starterId || hasStarter || picked == offer
+        }
+    }
+
+    // MARK: - Tags
+
+    private var tags: [(offer: HoardOffer, text: HoardTagText)] {
+        let onSale = Set(stock.map(\.id))
+        return HoardOffer.all.compactMap { offer in
+            if offer.id == HoardOffer.starterId {
+                if starterJustSold { return (offer, HoardTagText(main: .sold)) }
+                guard onSale.contains(offer.id) else { return nil }
+                return (offer, HoardTagText(main: priceTag(offer), note: "one per account"))
+            }
+            if case .premium = offer.kind {
+                if store.isPremium { return (offer, HoardTagText(main: .word("Active"))) }
+                return (offer, HoardTagText(main: priceTag(offer), note: "a month"))
+            }
+            if case .gemCard = offer.kind, offers.gemCard.active {
+                let days = offers.gemCard.daysRemaining
+                return (offer, HoardTagText(main: priceTag(offer), note: days == 1 ? "1 day left" : "\(days) days left"))
+            }
+            return (offer, HoardTagText(main: priceTag(offer)))
+        }
+    }
+
+    private func priceTag(_ offer: HoardOffer) -> HoardTagText.Main {
+        if let price = price(for: offer.productId) { return .price(price) }
+        return isPriceLoading ? .loading : .unknown
+    }
+
+    private func spoken(_ offer: HoardOffer) -> String {
+        var parts: [String]
+        switch offer.kind {
+        case .package(let package): parts = [offer.name, package.rewards.map(\.label).joined(separator: ", ")]
+        case .gemCard: parts = [offer.name, "Up to \(offers.gemCard.maxGems.formatted()) gems over \(offers.gemCard.days) days"]
+        case .premium: parts = [offer.name, "Monthly subscription"]
+        }
+        if let price = price(for: offer.productId) { parts.append(price) }
+        return parts.joined(separator: ". ")
+    }
+
+    // MARK: - Off the shelf
+
+    private func altar(_ offer: HoardOffer, layout: HoardLayout) -> some View {
+        HoardAltar(
+            offer: offer,
+            layout: layout,
+            subtitle: subtitle(for: offer),
+            pitch: isPaused ? "Purchases are temporarily unavailable. Please check back soon." : pitch(for: offer),
             terms: offers.gemCard,
-            valueLine: gemCardValueLine,
-            price: price(for: IAPProduct.monthlyGemCard.rawValue),
+            price: price(for: offer.productId),
             priceLoading: isPriceLoading,
-            isPurchasing: isPurchasing(Self.monthlyGemCardOfferId),
-            onBuy: { buyMonthlyGemCard() }
+            isPurchasing: purchaseState == .purchasing(packageId: offer.id),
+            isPaused: isPaused,
+            isWon: isWon,
+            comesBack: !(isWon && offer.id == HoardOffer.starterId),
+            closeRequests: closeRequests,
+            onBuy: { buy(offer) },
+            onStep: { step($0) },
+            onClosed: { putBack(offer) }
         )
+        .zIndex(1)
+    }
 
-        PremiumUnlockCard(
-            price: price(for: IAPProduct.premiumPassMonthly.rawValue),
-            onOpen: { appState.mainPath.append(AppRoute.premiumPurchase) }
-        )
+    private func take(_ offer: HoardOffer) {
+        guard picked == nil else { return }
+        isWon = false
+        picked = offer
+    }
+
+    private func step(_ direction: Int) {
+        let shelf = stock
+        guard let picked, let index = shelf.firstIndex(of: picked) else { return }
+        self.picked = shelf[(index + direction + shelf.count) % shelf.count]
+    }
+
+    private func putBack(_ offer: HoardOffer) {
+        let bought = isWon
+        picked = nil
+        isWon = false
+        if purchaseState == .success(packageId: offer.id) { purchaseState = .idle }
+        if bought {
+            line = Self.thanks[offer.id] ?? "Pleasure. Come back richer."
+        } else {
+            hops[offer.id, default: 0] += 1
+        }
+    }
+
+    private static let thanks: [String: String] = [
+        HoardOffer.starterId: "New blood, full bag. Go make a mess.",
+        HoardOffer.gemCardId: "Come back tomorrow. I'll have more for you.",
+        "adventurer_bundle_III": "You paid. I'm crying. Both true.",
+    ]
+
+    private func subtitle(for offer: HoardOffer) -> String? {
+        switch offer.kind {
+        case .package(let package):
+            if offer.id == HoardOffer.starterId { return "One per account" }
+            return package.bonusPercent.map { "+\($0)% bonus gems" }
+        case .gemCard:
+            let terms = offers.gemCard
+            if isWon { return "\(terms.daysRemaining) days of +\(terms.dailyGems) gems ahead" }
+            if terms.active {
+                return terms.daysRemaining == 1 ? "Active · 1 day left" : "Active · \(terms.daysRemaining) days left"
+            }
+            return "Up to \(terms.maxGems.formatted()) gems over \(terms.days) days"
+        case .premium:
+            return store.isPremium ? "Active" : nil
+        }
+    }
+
+    // MARK: - The goblin's words
+
+    private func talk() {
+        lineIndex = (lineIndex + 1) % Self.chatter.count
+        line = Self.chatter[lineIndex]
+    }
+
+    /// What he says about a thing. Figures only where the server or StoreKit
+    /// stand behind them.
+    private func pitch(for offer: HoardOffer) -> String {
+        switch offer.kind {
+        case .package(let package):
+            return twinLine(offer, package) ?? offer.pitch
+        case .gemCard:
+            let terms = offers.gemCard
+            if terms.active {
+                return "Another \(terms.days) days on top. The days you have left are kept."
+            }
+            return "\(terms.instantGems) now, then \(terms.dailyGems) each day you log in. Miss a day and that day's gems are gone."
+        case .premium:
+            return offer.pitch
+        }
+    }
+
+    /// "Same price as the 550 gems. You get 50 more, and everything else in the
+    /// box." (Economy Rule 10: show the value comparison). Only when StoreKit
+    /// confirms both SKUs cost the same in this storefront.
+    private func twinLine(_ offer: HoardOffer, _ package: CurrencyPackage) -> String? {
+        guard let twinId = offer.twinId,
+              let twin = HoardOffer.all.first(where: { $0.id == twinId })?.package,
+              let mine = store.products.first(where: { $0.id == package.productId })?.price,
+              let its = store.products.first(where: { $0.id == twin.productId })?.price,
+              mine == its
+        else { return nil }
+        let gems = package.rewards.filter { $0.kind == .gems }.reduce(0) { $0 + $1.quantity }
+        let more = gems - twin.totalAmount
+        guard more > 0 else { return nil }
+        return "Same price as the \(twin.totalAmount.formatted()) gems. You get \(more.formatted()) more, and everything else in the box."
+    }
+
+    /// Now and then something on the shelves cannot sit still.
+    private func stir() async {
+        guard !reduceMotion else { return }
+        var turn = 0
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(2.6))
+            guard !Task.isCancelled, picked == nil else { continue }
+            let goods = stock
+            guard !goods.isEmpty else { continue }
+            turn += 5
+            hops[goods[turn % goods.count].id, default: 0] += 1
+        }
     }
 
     // MARK: - Prices
@@ -291,77 +408,88 @@ struct CurrencyPurchaseView: View {
         store.products.first { $0.id == productId }?.displayPrice
     }
 
-    /// True while the first product fetch is still running, so cards show a
+    /// True while the first product fetch is still running, so tags show a
     /// placeholder rather than a guessed price.
     private var isPriceLoading: Bool {
         store.products.isEmpty && !productLoadFinished
     }
 
-    private func isPurchasing(_ offerId: String) -> Bool {
-        purchaseState == .purchasing(packageId: offerId)
-    }
-
-    /// "Up to 3× the gems of the 550-gem pack, same price" (Economy Rule 10:
-    /// show the value comparison). Only when StoreKit confirms both SKUs cost
-    /// the same in this storefront; rounded down, never up.
-    private var gemCardValueLine: String? {
-        guard let pack = gemPackages.first(where: { $0.id == "gems_medium" }),
-              let cardPrice = store.product(for: .monthlyGemCard)?.price,
-              let packPrice = store.products.first(where: { $0.id == pack.productId })?.price,
-              cardPrice == packPrice, pack.totalAmount > 0
-        else { return nil }
-        let multiple = (Double(offers.gemCard.maxGems) / Double(pack.totalAmount) * 10).rounded(.down) / 10
-        guard multiple >= 1.5 else { return nil }
-        let shown = multiple == multiple.rounded() ? String(Int(multiple)) : String(format: "%.1f", multiple)
-        return "Up to \(shown)× the gems of the \(pack.totalAmount.formatted())-gem pack, same price"
-    }
-
     // MARK: - Purchase Actions
 
-    private func buy(_ pkg: CurrencyPackage) {
-        startPurchase(productId: pkg.productId, offerId: pkg.id,
-                      content: PurchaseRevealContent(package: pkg))
+    private func buy(_ offer: HoardOffer) {
+        // The Premium screen carries the subscription's terms and links.
+        if case .premium = offer.kind {
+            appState.mainPath.append(AppRoute.premiumPurchase)
+            return
+        }
+        startPurchase(offer)
     }
 
-    private func buyMonthlyGemCard() {
-        startPurchase(productId: IAPProduct.monthlyGemCard.rawValue,
-                      offerId: Self.monthlyGemCardOfferId,
-                      content: .monthlyGemCard(terms: offers.gemCard))
-    }
-
-    private func startPurchase(productId: String, offerId: String, content: PurchaseRevealContent) {
+    private func startPurchase(_ offer: HoardOffer) {
         guard purchaseState == .idle else { return }
         guard cache.isKillSwitchOn("iap_enabled") else {
             appState.showToast("Purchases unavailable", subtitle: "Please check back soon", type: .info)
             return
         }
 
-        withAnimation(MotionConstants.snappy) { purchaseState = .purchasing(packageId: offerId) }
+        balanceBefore = (appState.currentCharacter?.gold ?? 0, appState.currentCharacter?.gems ?? 0)
+        withAnimation(MotionConstants.snappy) { purchaseState = .purchasing(packageId: offer.id) }
 
         Task {
             do {
                 // StoreKitService redeems on the server before finishing the
                 // transaction, so reaching this line means the account was
                 // actually credited.
-                _ = try await store.purchase(productId: productId)
-                await MainActor.run { celebrate(content, offerId: offerId) }
+                _ = try await store.purchase(productId: offer.productId)
+                await MainActor.run { celebrate(offer) }
             } catch {
                 await MainActor.run {
-                    handlePurchaseFailure(error, content: content, offerId: offerId) {
-                        startPurchase(productId: productId, offerId: offerId, content: content)
-                    }
+                    handlePurchaseFailure(error, offer: offer) { startPurchase(offer) }
                 }
             }
         }
     }
 
-    private func celebrate(_ content: PurchaseRevealContent, offerId: String) {
-        purchaseState = .success(packageId: offerId)
-        appState.invalidateCache("character")
-        updateOffers(after: offerId)
-        withAnimation(.easeOut(duration: MotionConstants.overlayFade)) {
-            reveal = content
+    /// The ceremony on the altar, then the coins into the wallet.
+    private func celebrate(_ offer: HoardOffer) {
+        purchaseState = .success(packageId: offer.id)
+        let gain = contents(of: offer)
+        let before = balanceBefore
+        updateOffers(after: offer.id)
+        // A retry from the ribbon can find the player leafing through
+        // something else, or back in front of the shelves.
+        if picked != offer {
+            purchaseState = .idle
+            appState.invalidateCache("character")
+            appState.showToast("Purchase delivered", subtitle: "\(offer.name) is yours.", type: .reward)
+            return
         }
+        withAnimation(MotionConstants.dramatic) { isWon = true }
+        Task { @MainActor in
+            // The slam and the burst first (HoardAltar.celebrate).
+            if !reduceMotion { try? await Task.sleep(for: .seconds(0.75)) }
+            // The server has credited the account. A refresh may have brought
+            // that in already (the app comes back from Apple's sheet), so only
+            // what is still missing is added here.
+            let goldNow = appState.currentCharacter?.gold ?? 0
+            let gemsNow = appState.currentCharacter?.gems ?? 0
+            appState.creditRewardOptimistically(
+                gold: min(gain.gold, before.gold + gain.gold - goldNow),
+                gems: min(gain.gems, before.gems + gain.gems - gemsNow),
+                xp: 0
+            )
+            appState.currencyFlights.gain(.gold, amount: gain.gold, from: HoardAltar.anchor)
+            appState.currencyFlights.gain(.gems, amount: gain.gems, from: HoardAltar.anchor)
+            appState.invalidateCache("character")
+        }
+    }
+
+    private func contents(of offer: HoardOffer) -> (gold: Int, gems: Int) {
+        guard let package = offer.package else { return (0, offers.gemCard.instantGems) }
+        func sum(_ kind: PackageReward.Kind) -> Int {
+            package.rewards.filter { $0.kind == kind }.reduce(0) { $0 + $1.quantity }
+        }
+        return (sum(.gold), sum(.gems))
     }
 
     /// Optimistic: the Starter Bundle goes away and the Gem Card shows its new
@@ -369,9 +497,10 @@ struct CurrencyPurchaseView: View {
     private func updateOffers(after offerId: String) {
         let userId = appState.currentUser?.id
         switch offerId {
-        case starterBundle.id:
+        case HoardOffer.starterId:
+            starterJustSold = true
             offers.starterBundleBought(userId: userId)
-        case Self.monthlyGemCardOfferId:
+        case HoardOffer.gemCardId:
             offers.gemCardBought()
         default:
             return
@@ -383,8 +512,7 @@ struct CurrencyPurchaseView: View {
     /// "Retry" must never start a new purchase — that would charge twice.
     private func handlePurchaseFailure(
         _ error: Error,
-        content: PurchaseRevealContent,
-        offerId: String,
+        offer: HoardOffer,
         retryPurchase: @escaping () -> Void
     ) {
         withAnimation(MotionConstants.snappy) { purchaseState = .idle }
@@ -408,7 +536,7 @@ struct CurrencyPurchaseView: View {
                 subtitle: "It will arrive automatically. Retry to deliver it now.",
                 type: .error,
                 actionLabel: "Retry",
-                action: { retryDelivery(content: content, offerId: offerId) }
+                action: { retryDelivery(offer) }
             )
 
         case .unknownProduct?, .verificationFailed?:
@@ -444,9 +572,9 @@ struct CurrencyPurchaseView: View {
 
     /// Retry for `.deliveryDeferred`: hands the unfinished transaction back to
     /// the server instead of buying again.
-    private func retryDelivery(content: PurchaseRevealContent, offerId: String) {
+    private func retryDelivery(_ offer: HoardOffer) {
         guard purchaseState == .idle else { return }
-        withAnimation(MotionConstants.snappy) { purchaseState = .purchasing(packageId: offerId) }
+        withAnimation(MotionConstants.snappy) { purchaseState = .purchasing(packageId: offer.id) }
 
         Task {
             let result = await store.redeemUnfinished()
@@ -458,7 +586,7 @@ struct CurrencyPurchaseView: View {
                         subtitle: "Check your connection. It will also arrive automatically.",
                         type: .error,
                         actionLabel: "Retry",
-                        action: { retryDelivery(content: content, offerId: offerId) }
+                        action: { retryDelivery(offer) }
                     )
                 } else if result.hasUndeliverable {
                     withAnimation(MotionConstants.snappy) { purchaseState = .idle }
@@ -469,7 +597,7 @@ struct CurrencyPurchaseView: View {
                     )
                 } else {
                     // Redeemed now, or already credited by an earlier attempt.
-                    celebrate(content, offerId: offerId)
+                    celebrate(offer)
                 }
             }
         }

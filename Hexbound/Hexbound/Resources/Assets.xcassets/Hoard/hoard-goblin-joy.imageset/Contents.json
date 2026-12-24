@@ -1,0 +1,18 @@
+{
+  "images": [
+    {
+      "filename": "hoard-goblin-joy@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "hoard-goblin-joy@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
