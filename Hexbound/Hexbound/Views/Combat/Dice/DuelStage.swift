@@ -354,7 +354,7 @@ struct DuelFinaleOverlay: View {
                 shards = StageShard.make(card: card, seed: loser?.id ?? "duel")
                 if finale.won { HapticManager.victory() } else { HapticManager.defeat() }
                 if !reduceMotion {
-                    SFXManager.shared.preload([.finaleCrack, .finaleBurst] + [element.sound].compactMap { $0 })
+                    SFXManager.shared.preload([.finaleCrack, .finaleBurst] + [finale.won ? .crowdCheer : .crowdBoo] + [element.sound].compactMap { $0 })
                     AudioManager.shared.duckBGM(for: .finale)
                     shatter = makeShatter(card: card, size: geo.size)
                 }
@@ -372,6 +372,10 @@ struct DuelFinaleOverlay: View {
                 if !reduceMotion {
                     SFXManager.shared.play(.finaleBurst)
                     if let sound = element.sound { SFXManager.shared.play(sound) }
+                    // The crowd finds its voice once it is back on its feet.
+                    try? await Task.sleep(for: .seconds(0.35))
+                    guard !Task.isCancelled else { return }
+                    SFXManager.shared.play(finale.won ? .crowdCheer : .crowdBoo)
                 }
             }
             .onDisappear {
@@ -398,6 +402,10 @@ struct DuelFinaleOverlay: View {
             let cracked = StageEase.phase(t, Self.crack, Self.burst - Self.crack)
             // The screen takes the blow: the fire jolts with the pieces' camera.
             let jolt = t < Self.burst ? 0 : 13 * exp(-(t - Self.burst) * 5)
+            // The stands, behind everything.
+            if !reduceMotion {
+                DuelCrowd(won: finale.won, t: t, r: t - Self.burst)
+            }
             // Under the card: light from its seams, then the fire that tears it apart.
             if !reduceMotion, t >= Self.crack, t < Self.burst + 2.2 {
                 DuelBlastFire(center: center, cardWidth: cw, element: element, t: t - Self.burst, crack: cracked)
@@ -428,6 +436,9 @@ struct DuelFinaleOverlay: View {
             if !reduceMotion, t >= Self.crack {
                 DuelBlastSparks(center: center, cardWidth: cw, element: element, remains: DuelRemains(avatar: loser?.avatar),
                                 t: t - Self.burst, crack: cracked)
+            }
+            if !reduceMotion, t >= Self.burst {
+                DuelCrowdToss(won: finale.won, r: t - Self.burst)
             }
 
             DuelBannerDrop(won: finale.won, forfeited: finale.forfeited, t: t - Self.banner,

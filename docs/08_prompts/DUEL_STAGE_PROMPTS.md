@@ -12,3 +12,15 @@ Model nano_banana_3, style anchor = approved iron ribbon job `69dd6457-e75f-47c8
 | `duel-valance` | `d39c302b-496c-4620-bff5-4a8e0713267d` | 16:9 | 390 wide | swagged valance, iron rod, skull plaque |
 
 Prompt shape: "Pen and ink illustration of one VICTORY WAR BANNER … a broad EMPTY horizontal band … completely blank, where a word is typeset later in code: no text, no letters, no runes on it …" (defeat, curtain half, valance likewise; full prompts in the Higgsfield jobs above).
+
+## The stands (2026-12-23)
+
+Art: monsters and spectators pop up behind the finale, rejoice at a win, go "ugh" at a loss. Code: `Views/Combat/Dice/DuelCrowd.swift`. Model nano_banana_3, magenta key, style bible verbatim; anchor = three shipped portraits (hellknight, grave knight, widowmaker) on one sheet, media `ad1d20b0-54dd-47f5-bae4-8d311216b7b5`.
+
+| Sheet | Job | Notes |
+|---|---|---|
+| Cheering, 8 regulars, 2 rows of 4 | `3bea8d02-b622-44c3-ae26-18254d5cdbf6` | goblin, cyclops, skeleton, dwarf / orc, rat-man, imp, hag; first roll |
+| Booing | `6ec49545-956f-437b-b9f1-8a33c9e23e6d` | edit of the cheering sheet, "change ONLY their poses and expressions" |
+| Tomato, splat, bone, cabbage | `cc6fa300-a0ca-4a74-aa47-0938e1aef907` | |
+
+Cut: `python3 scripts/duel_crowd_assets.py cheer.png boo.png toss.png` → `Assets.xcassets/DuelCrowd`. Sounds: Mirelo SFX 2, `crowd_boo` job `0c36a6f3-3b36-4b24-8172-8cbdbbfd5f5a`, `crowd_cheer` job `ca19b284-04ae-4cc2-a1c1-dbc647e70840`.
