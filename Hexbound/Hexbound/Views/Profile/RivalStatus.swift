@@ -1,43 +1,20 @@
-import SwiftUI
+import Foundation
 
-// The STATUS side of another player's profile, on the pieces of your own hero's
-// STATUS tab (2026-12-24, Art: "use the ready elements from my own profile").
-
-/// Every stat of his against yours, on the arena's tug-of-war bars (2026-12-24,
-/// Art: "his stats must come compared with yours at once, like in the arena").
-struct RivalStats: View {
-    let me: Character
-    let rival: OpponentProfile
-
-    var body: some View {
-        ForEach(StatGroup.allCases, id: \.self) { group in
-            section(group.rawValue) {
-                ForEach(group.stats, id: \.self) { stat in
-                    bar(stat.fullName, stat.iconAsset, mine(stat), rival.statValue(for: stat))
-                }
-            }
+extension OpponentProfile {
+    /// Every stat of his beside yours, for the arena's comparison panel on his
+    /// profile (attack, defense and HP are already on it).
+    func versusDetails(me: Character) -> [VersusRow] {
+        let stats = StatGroup.allCases.flatMap(\.stats).map { stat in
+            VersusRow(label: stat.fullName, icon: stat.iconAsset, mine: Self.value(of: stat, in: me), theirs: statValue(for: stat))
         }
-        section("Derived") {
-            bar("Magic resist", "icon-magic", me.magicResist ?? 0, rival.magicResist ?? 0)
-            bar("Crit chance", "icon-crit", Int(me.critChance.rounded()), Int(rival.critChance.rounded()), suffix: "%")
-            bar("Dodge", "icon-agility", Int(me.dodgeChance.rounded()), Int(rival.dodgeChance.rounded()), suffix: "%")
-        }
+        return stats + [
+            VersusRow(label: "Resist", icon: "icon-magic", mine: me.magicResist ?? 0, theirs: magicResist ?? 0),
+            VersusRow(label: "Crit", icon: "icon-crit", mine: Int(me.critChance.rounded()), theirs: Int(critChance.rounded()), suffix: "%"),
+            VersusRow(label: "Dodge", icon: "icon-boots", mine: Int(me.dodgeChance.rounded()), theirs: Int(dodgeChance.rounded()), suffix: "%"),
+        ]
     }
 
-    private func section<Bars: View>(_ word: String, @ViewBuilder bars: () -> Bars) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            StatGroupHeader(word)
-            VStack(spacing: LayoutConstants.spaceMS) { bars() }
-                .padding(LayoutConstants.spaceMD + 4)
-                .forgedPanel()
-        }
-    }
-
-    private func bar(_ label: String, _ icon: String, _ mine: Int, _ theirs: Int, suffix: String = "") -> VersusBar {
-        VersusBar(label: label, icon: icon, mine: mine, theirs: theirs, rivalName: rival.characterName, suffix: suffix)
-    }
-
-    private func mine(_ stat: StatType) -> Int {
+    private static func value(of stat: StatType, in me: Character) -> Int {
         switch stat {
         case .strength: me.strength ?? 0
         case .agility: me.agility ?? 0

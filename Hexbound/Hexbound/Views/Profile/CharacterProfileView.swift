@@ -4,7 +4,7 @@ import SwiftUI
 /// use the ready elements from my own profile"). The hero screen's pieces: the
 /// armory behind, HERO with the same doll card (his hall, frame, gear and HP),
 /// STATUS with the arena's pre-fight comparison, then every stat on the same
-/// bars. What you can do to him stays under the thumb: ally, message, challenge.
+/// two bars. What you can do to him stays under the thumb: ally, message, challenge.
 /// Pushed via AppRoute.characterProfile onto the NavigationStack.
 struct CharacterProfileView: View {
     let characterId: String
@@ -185,21 +185,20 @@ struct CharacterProfileView: View {
         }
     }
 
-    /// The comparison comes first, the same panel as before an arena fight.
+    /// One panel, the arena's own: you against him, then his standing on a strip.
     @ViewBuilder
     private func statusTab(_ profile: OpponentProfile) -> some View {
-        if let me = appState.currentCharacter {
-            if me.id != profile.id {
-                ArenaVersusPanel(
-                    character: me,
-                    opponent: profile,
-                    winChance: ArenaOdds.winChance(char: me, opponent: profile)
-                )
-            }
-            RivalStats(me: me, rival: profile)
+        if let me = appState.currentCharacter, me.id != profile.id {
+            ArenaVersusPanel(
+                character: me,
+                opponent: profile,
+                winChance: ArenaOdds.winChance(char: me, opponent: profile),
+                details: profile.versusDetails(me: me)
+            )
+            PvPStatsWidget(.compact, data: profile)
+        } else {
+            PvPStatsWidget(.full, data: profile)
         }
-        StatGroupHeader("Arena")
-        PvPStatsWidget(.full, data: profile)
     }
 
     /// "war-chamber" → "War Chamber". The catalogs with the names are the
