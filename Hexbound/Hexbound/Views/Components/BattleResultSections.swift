@@ -252,8 +252,7 @@ extension BattleResultCardView {
 
     // MARK: - Loot Section
 
-    /// Loot tile side and tiles per row (`RewardCardLayout`).
-    static var lootTile: CGFloat { RewardCardLayout.lootTile }
+    /// Tiles per row (`RewardCardLayout`).
     static var lootPerRow: Int { RewardCardLayout.lootPerRow }
 
     @ViewBuilder
