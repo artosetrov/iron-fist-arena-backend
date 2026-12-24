@@ -346,7 +346,7 @@ private struct LairSign: View {
     }
 
     private var chain: some View {
-        ShaftChain(width: 18).brightness(-0.08)
+        LairChain(width: 18).brightness(-0.08)
     }
 
     private var board: some View {
@@ -502,5 +502,30 @@ private struct LairInfoGlyph: Shape {
             path.closeSubpath()
         }
         return path
+    }
+}
+
+// MARK: - Chain
+
+/// A hanging iron chain, one link sprite repeated for as long as it is tall.
+private struct LairChain: View {
+    let width: CGFloat
+
+    /// Height of one repeat ÷ its width (the sprite's own proportions).
+    private static let pitch: CGFloat = 42.0 / 28.0
+
+    var body: some View {
+        Canvas { context, size in
+            let link = context.resolve(Image("lair-chain"))
+            let step = size.width * Self.pitch
+            // From the bottom up: the last link always meets what hangs on it.
+            var y = size.height - step
+            while y > -step {
+                context.draw(link, in: CGRect(x: 0, y: y, width: size.width, height: step + 0.5))
+                y -= step
+            }
+        }
+        .frame(width: width)
+        .accessibilityHidden(true)
     }
 }

@@ -253,17 +253,18 @@ struct WorldLife {
 
     init() {
         func add(_ count: Int, _ make: () -> Mote) { for _ in 0..<count { motes.append(make()) } }
-        func any(_ range: ClosedRange<Double>) -> Double { .random(in: range) }
-        add(90) { Mote(kind: .snow, x: any(170...830), y: any(420...920), age: 0, speed: any(14...34), seed: any(0...9), size: any(0.8...2.5)) }
-        add(34) { Mote(kind: .spore, x: any(30...450), y: any(780...1110), age: 0, speed: 0, seed: any(0...9), size: any(1.2...3)) }
-        add(18) { Mote(kind: .firefly, x: any(30...450), y: any(1250...1510), age: 0, speed: 0, seed: any(0...9), size: 1.6) }
-        add(18) { Mote(kind: .ember, x: 0, y: 0, age: any(0...1), speed: any(0.16...0.36), seed: any(0...9), size: 1.5) }
-        add(8) { Mote(kind: .ember, x: 0, y: 0, age: any(0...1), speed: any(0.16...0.36), seed: any(0...9), size: 1.5, isFromForge: true) }
-        add(34) { Mote(kind: .hex, x: any(1000...1460), y: any(1560...1920), age: any(0...1), speed: any(0.1...0.24), seed: any(0...9), size: 1.8) }
-        add(16) { Mote(kind: .hex, x: any(1210...1440), y: any(1130...1360), age: any(0...1), speed: any(0.1...0.22), seed: any(0...9), size: 1.8) }
-        add(16) { Mote(kind: .smoke, x: 0, y: 0, age: any(0...1), speed: any(0.05...0.08), seed: any(0...9), size: 0) }
-        flocks = (0..<3).map { i in
-            Flock(x: -200 - Double(i) * 700, y: 300 + Double(i) * 560, speed: 46 + Double(i) * 9, count: 5 + i, seed: Double(i) * 3)
+        func pick(_ range: ClosedRange<Double>) -> Double { .random(in: range) }
+        add(90) { Mote(kind: .snow, x: pick(170...830), y: pick(420...920), age: 0, speed: pick(14...34), seed: pick(0...9), size: pick(0.8...2.5)) }
+        add(34) { Mote(kind: .spore, x: pick(30...450), y: pick(780...1110), age: 0, speed: 0, seed: pick(0...9), size: pick(1.2...3)) }
+        add(18) { Mote(kind: .firefly, x: pick(30...450), y: pick(1250...1510), age: 0, speed: 0, seed: pick(0...9), size: 1.6) }
+        add(18) { Mote(kind: .ember, x: 0, y: 0, age: pick(0...1), speed: pick(0.16...0.36), seed: pick(0...9), size: 1.5) }
+        add(8) { Mote(kind: .ember, x: 0, y: 0, age: pick(0...1), speed: pick(0.16...0.36), seed: pick(0...9), size: 1.5, isFromForge: true) }
+        add(34) { Mote(kind: .hex, x: pick(1000...1460), y: pick(1560...1920), age: pick(0...1), speed: pick(0.1...0.24), seed: pick(0...9), size: 1.8) }
+        add(16) { Mote(kind: .hex, x: pick(1210...1440), y: pick(1130...1360), age: pick(0...1), speed: pick(0.1...0.22), seed: pick(0...9), size: 1.8) }
+        add(16) { Mote(kind: .smoke, x: 0, y: 0, age: pick(0...1), speed: pick(0.05...0.08), seed: pick(0...9), size: 0) }
+        flocks = (0..<3).map { i -> Flock in
+            let n = Double(i)
+            return Flock(x: -200 - n * 700, y: 300 + n * 560, speed: 46 + n * 9, count: 5 + i, seed: n * 3)
         }
     }
 
@@ -283,8 +284,8 @@ struct WorldLife {
 
         for (index, fire) in Self.fires.enumerated() {
             let i = Double(index)
-            light(WorldSprite.glow, fire.0, fire.1, fire.2 * 1.6, SIMD3(1, 0.55, 0.2),
-                  0.25 + 0.12 * sin(t * 7 + i * 2.1) * sin(t * 3.3 + i))
+            let flicker: Double = sin(t * 7 + i * 2.1) * sin(t * 3.3 + i)
+            light(WorldSprite.glow, fire.0, fire.1, fire.2 * 1.6, SIMD3(1, 0.55, 0.2), 0.25 + 0.12 * flicker)
         }
         light(WorldSprite.glow, 1218, 1770, 210, SIMD3(0.55, 0.2, 0.92), 0.2 + 0.12 * sin(t * 1.6))
         for eye in Self.dragonEyes {
@@ -310,28 +311,42 @@ struct WorldLife {
                     mote.y = 420
                     mote.x = .random(in: 170...830)
                 }
-                let edge = min(1, (mote.y - 420) / 60, (940 - mote.y) / 80, (mote.x - 150) / 80, max(0, (840 - mote.x) / 80))
+                let vertical: Double = min((mote.y - 420) / 60, (940 - mote.y) / 80)
+                let sideways: Double = min((mote.x - 150) / 80, max(0, (840 - mote.x) / 80))
+                let edge: Double = min(1, vertical, sideways)
                 light(WorldSprite.mote, mote.x, mote.y, mote.size, SIMD3(1, 1, 1), 0.75 * edge, minRadius: 0.6)
             case .spore:
-                light(WorldSprite.mote, mote.x + sin(t * 0.4 + seed) * 24, mote.y + cos(t * 0.33 + seed * 2) * 18,
-                      mote.size, SIMD3(0.51, 1, 0.47), 0.35 + 0.4 * sin(t * 1.4 + seed), minRadius: 0.6)
+                let x: Double = mote.x + sin(t * 0.4 + seed) * 24
+                let y: Double = mote.y + cos(t * 0.33 + seed * 2) * 18
+                let strength: Double = 0.35 + 0.4 * sin(t * 1.4 + seed)
+                light(WorldSprite.mote, x, y, mote.size, SIMD3(0.51, 1, 0.47), strength, minRadius: 0.6)
             case .firefly:
-                light(WorldSprite.mote, mote.x + sin(t * 0.5 + seed) * 30, mote.y + sin(t * 0.7 + seed * 3) * 16,
-                      mote.size, SIMD3(1, 0.89, 0.51), 0.9 * sin(t * 1.9 + seed * 4), minRadius: 0.6)
+                let x: Double = mote.x + sin(t * 0.5 + seed) * 30
+                let y: Double = mote.y + sin(t * 0.7 + seed * 3) * 16
+                let strength: Double = 0.9 * sin(t * 1.9 + seed * 4)
+                light(WorldSprite.mote, x, y, mote.size, SIMD3(1, 0.89, 0.51), strength, minRadius: 0.6)
             case .ember:
-                let from = mote.isFromForge ? (826.0, 1190.0, 60.0) : (787.0, 985.0, 150.0)
-                light(WorldSprite.mote, from.0 + sin(seed * 5) * 26 + sin(t * 2 + seed) * 10 + age * 34, from.1 - age * from.2,
-                      mote.size + (1 - age) * 1.1, SIMD3(1, 0.67, 0.27), (1 - age) * 0.95, minRadius: 0.6)
+                let from: (x: Double, y: Double, rise: Double) = mote.isFromForge ? (826, 1190, 60) : (787, 985, 150)
+                let spread: Double = sin(seed * 5) * 26
+                let sway: Double = sin(t * 2 + seed) * 10
+                let x: Double = from.x + spread + sway + age * 34
+                let y: Double = from.y - age * from.rise
+                let left: Double = 1 - age
+                light(WorldSprite.mote, x, y, mote.size + left * 1.1, SIMD3(1, 0.67, 0.27), left * 0.95, minRadius: 0.6)
             case .hex:
-                light(WorldSprite.mote, mote.x + sin(t * 0.8 + seed) * 10, mote.y - age * 80, mote.size,
-                      SIMD3(0.75, 0.43, 1), sin(age * .pi) * 0.85, minRadius: 0.6)
+                let x: Double = mote.x + sin(t * 0.8 + seed) * 10
+                let y: Double = mote.y - age * 80
+                let strength: Double = sin(age * Double.pi) * 0.85
+                light(WorldSprite.mote, x, y, mote.size, SIMD3(0.75, 0.43, 1), strength, minRadius: 0.6)
             case .smoke:
-                let point = CGPoint(x: 790 + age * 190 + sin(seed) * 14, y: 968 - age * 250 + cos(seed) * 10)
-                let radius = 16 + age * 62
+                let x: Double = 790 + age * 190 + sin(seed) * 14
+                let y: Double = 968 - age * 250 + cos(seed) * 10
+                let point = CGPoint(x: x, y: y)
+                let radius: Double = 16 + age * 62
+                let tint: SIMD3<Float> = age < 0.12 ? SIMD3(0.47, 0.24, 0.14) : SIMD3(0.23, 0.2, 0.2)
+                let strength: Double = sin(min(1, age * 1.15) * Double.pi) * 0.5
                 guard seen.insetBy(dx: -radius, dy: -radius).contains(point) else { continue }
-                solids.append(WorldSprite(WorldSprite.smoke, at: point, radius: radius,
-                                          color: age < 0.12 ? SIMD3(0.47, 0.24, 0.14) : SIMD3(0.23, 0.2, 0.2),
-                                          strength: sin(min(1, age * 1.15) * .pi) * 0.5))
+                solids.append(WorldSprite(WorldSprite.smoke, at: point, radius: radius, color: tint, strength: strength))
             }
         }
 
@@ -343,11 +358,13 @@ struct WorldLife {
             }
             let flock = flocks[index]
             for i in 0..<flock.count {
-                let place = Double(i) - Double(flock.count) / 2
-                let point = CGPoint(x: flock.x - abs(place) * 24 - Double(i) * 3,
-                                    y: flock.y + place * 21 + sin(t * 0.8 + Double(i)) * 6)
+                let n = Double(i)
+                let place: Double = n - Double(flock.count) / 2
+                let x: Double = flock.x - abs(place) * 24 - n * 3
+                let y: Double = flock.y + place * 21 + sin(t * 0.8 + n) * 6
+                let point = CGPoint(x: x, y: y)
                 guard seen.insetBy(dx: -80, dy: -80).contains(point) else { continue }
-                let flap = sin(t * 8 + Double(i) * 1.7 + flock.seed)
+                let flap: Double = sin(t * 8 + n * 1.7 + flock.seed)
                 solids.append(WorldSprite(WorldSprite.crow, at: CGPoint(x: point.x + 14, y: point.y + 46), radius: 11,
                                           color: .zero, strength: 0.28, flap: flap))
                 solids.append(WorldSprite(WorldSprite.crow, at: point, radius: 11,
