@@ -93,7 +93,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
-| Dungeon Shaft | `DungeonShaftView.swift` | default, sealed level, cleared level, seal breaking, error | Pick a dungeon: one painted way down through all of them; the dragon's medallion opens his lair |
+| Open World | `OpenWorldView.swift` | arrival, dungeon card (open / closed / cleared), spot card, dragon card, whole world, mist lifting, error | Pick a dungeon on one painted land you drag in every direction; the dragon's cave in the corner opens his lair; City button |
 | The Dragon's Lair | `DragonLairView.swift` | waking, fight loop, lore panel, Reduce Motion (still) | The last boss, coming soon: a picture and his lore, nothing to play |
 | Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (lore, rewards, difficulty info) |
 | Dungeon Room | `DungeonRoomDetailView.swift` | room, boss, loot | Room-by-room progression |
@@ -231,7 +231,7 @@ The lists below are useful as a design-gap working snapshot, but they should be 
 | P0 | Inbox Detail | `InboxDetailView.swift` | Mail system UI |
 | P1 | Session Summary | `SessionSummaryView.swift` | End-of-session recap |
 | P1 | Loot (Combat) | `LootDetailView.swift` | Post-combat reward display |
-| P1 | Dungeon Shaft | `DungeonShaftView.swift` | Dungeon selection |
+| P1 | Open World | `OpenWorldView.swift` | Dungeon selection |
 | P1 | Dungeon Defeat | `DungeonDefeatView.swift` | Defeat + retry screen |
 | P1 | Premium Purchase | `PremiumPurchaseView.swift` | IAP cosmetics store |
 | P1 | Boss Detail | `BossDetailSheet.swift` | Boss info sheet |

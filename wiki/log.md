@@ -1,5 +1,12 @@
 # Hexbound Wiki — Log
 
+## [2026-12-23] feature | The open world replaces the dungeon shaft
+
+Art: "просто скролл от подземелья к подземелью скучно", he asked for a map of several screens that drags in every direction. `AppRoute.dungeonMap` now opens `OpenWorldView` (`Views/Dungeon/OpenWorld/`): one painted land with every dungeon on it, the dragon's cave in the corner, 23 spots kept for events, a City button.
+- **New:** `OpenWorldView`, `WorldMap`, `WorldStage`, `WorldPins`, `WorldRenderer`, `OpenWorld.metal`; data sets `open-world-map`, `-mask`, `-relief`; `icon-city`.
+- **Removed:** `DungeonShaftView` / `Pieces` / `Scene`, the medallion entry of the dragon's lair, `Assets.xcassets/DungeonShaft` (13 MB).
+- **Docs:** `Hexbound/CLAUDE.md` (The Open World), `docs/08_prompts/OPEN_WORLD_PROMPTS.md`, `SCREEN_INVENTORY.md`, `wiki/features/dungeons.md`.
+
 ## [2026-12-20] feature | Revenge and challenges on the dice board
 
 Art (screenshots of the arena's Revenge tab and the old DEFEAT log): "если отсюда заходить открывается старый бой везде должен быть новый бой с 3d кубиками". Revenge and guild-hall / hub challenge accepts opened the old auto-combat screen; now they open the dice duel.

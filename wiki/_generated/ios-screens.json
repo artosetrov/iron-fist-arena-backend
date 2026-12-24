@@ -6,11 +6,11 @@
   ],
   "$doNotEdit": "Regenerate with scripts/wiki/generate-ios-screens.mjs",
   "counts": {
-    "routes": 49,
+    "routes": 50,
     "tabs": 0,
-    "screens": 597,
-    "viewFiles": 320,
-    "routesWithDestination": 46
+    "screens": 602,
+    "viewFiles": 325,
+    "routesWithDestination": 47
   },
   "tabs": [],
   "routes": [
@@ -157,9 +157,9 @@
       "case": "dungeonMap",
       "associatedValues": [],
       "doc": "Dungeon",
-      "destinationView": "DungeonShaftView",
-      "destinationRaw": "DungeonShaftView()",
-      "viewFile": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftView.swift",
+      "destinationView": "OpenWorldView",
+      "destinationRaw": "OpenWorldView()",
+      "viewFile": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
       "router": "main"
     },
     {
@@ -184,6 +184,14 @@
       "destinationView": "DungeonRoomDetailView",
       "destinationRaw": "DungeonRoomDetailView()",
       "viewFile": "Hexbound/Hexbound/Views/Dungeon/DungeonRoomDetailView.swift",
+      "router": "main"
+    },
+    {
+      "case": "dragonLair",
+      "associatedValues": [],
+      "destinationView": "DragonLairView",
+      "destinationRaw": "DragonLairView()",
+      "viewFile": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
       "router": "main"
     },
     {
@@ -2299,6 +2307,44 @@
       "category": "Dungeon",
       "routes": []
     },
+    "DragonLairView": {
+      "name": "DragonLairView",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": [
+        "dragonLair"
+      ]
+    },
+    "LairDragonPainting": {
+      "name": "LairDragonPainting",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "LairFight": {
+      "name": "LairFight",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "LairSign": {
+      "name": "LairSign",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "DragonLorePanel": {
+      "name": "DragonLorePanel",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "LairChain": {
+      "name": "LairChain",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
     "BossArtImage": {
       "name": "BossArtImage",
       "path": "Hexbound/Hexbound/Views/Dungeon/DungeonBossCard.swift",
@@ -2369,62 +2415,6 @@
         "dungeonRoom"
       ]
     },
-    "ShaftSceneView": {
-      "name": "ShaftSceneView",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftFires": {
-      "name": "ShaftFires",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftChain": {
-      "name": "ShaftChain",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftSeal": {
-      "name": "ShaftSeal",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftCage": {
-      "name": "ShaftCage",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftMotes": {
-      "name": "ShaftMotes",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftDepthRail": {
-      "name": "ShaftDepthRail",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftBossRow": {
-      "name": "ShaftBossRow",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "DungeonShaftView": {
-      "name": "DungeonShaftView",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftView.swift",
-      "category": "Dungeon",
-      "routes": [
-        "dungeonMap"
-      ]
-    },
     "DungeonTrailView": {
       "name": "DungeonTrailView",
       "path": "Hexbound/Hexbound/Views/Dungeon/DungeonTrailView.swift",
@@ -2466,6 +2456,56 @@
     "LootPreviewSheet": {
       "name": "LootPreviewSheet",
       "path": "Hexbound/Hexbound/Views/Dungeon/LootPreviewSheet.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "OpenWorldView": {
+      "name": "OpenWorldView",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
+      "category": "Dungeon",
+      "routes": [
+        "dungeonMap"
+      ]
+    },
+    "WorldSignpostView": {
+      "name": "WorldSignpostView",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldPins": {
+      "name": "WorldPins",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "PinName": {
+      "name": "PinName",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "NextArrow": {
+      "name": "NextArrow",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldHero": {
+      "name": "WorldHero",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "SpotButton": {
+      "name": "SpotButton",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldBossRow": {
+      "name": "WorldBossRow",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
       "category": "Dungeon",
       "routes": []
     },

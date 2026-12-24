@@ -14,7 +14,7 @@ Players select a dungeon, enter a room, fight enemies round-by-round, progress t
 ## Entry points
 
 - **iOS screens:**
-  - `Hexbound/Hexbound/Views/Dungeon/DungeonShaftView.swift` (+ `DungeonShaftScene.swift`, `DungeonShaftPieces.swift`) — the way down through every dungeon (2026-12-23; replaced the card list and the overland map)
+  - `Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift` (+ `WorldMap`, `WorldStage`, `WorldPins`, `WorldRenderer`, `OpenWorld.metal`) — the painted land every dungeon stands on (2026-12-23; replaced the shaft, the card list and the overland map)
   - `Hexbound/Hexbound/Views/Dungeon/DungeonRoomDetailView.swift` — active room combat
   - `Hexbound/Hexbound/Views/Dungeon/DungeonVictoryView.swift` / `DungeonDefeatView.swift` — run resolution
   - `Hexbound/Hexbound/Views/Dungeon/BossDetailSheet.swift`, `DungeonInfoSheet.swift`, `LootPreviewSheet.swift` — info modals
