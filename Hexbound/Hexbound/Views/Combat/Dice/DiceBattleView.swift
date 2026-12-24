@@ -72,20 +72,23 @@ struct DiceBattleView: View {
         return t
     }
 
-    /// The kill overlay holds from the KO through `.finished`, so it is
-    /// still up while the battle screen pops back to the dungeon.
-    private var showsKillOverlay: Bool {
-        guard vm.endWon == true else { return false }
-        switch vm.phase {
-        case .ending, .completing, .finished: return true
-        default: return false
-        }
+    /// A felled boss's finale: his card, his pit, SLAIN (`BossShatterOverlay.swift`).
+    private func bossFinale(_ finale: DiceBattleViewModel.Finale) -> BossFinale? {
+        guard finale.won, vm.opponentType == .dungeonBoss, let boss else { return nil }
+        return BossFinale(
+            boss: boss,
+            dungeonId: bossDungeonId,
+            rounds: min(vm.round, vm.maxRounds),
+            dealt: vm.stats.dealt,
+            taken: vm.stats.taken,
+            counting: vm.phase == .completing
+        )
     }
 
     var body: some View {
         // No VICTORY/DEFEAT card inside the fight: the result screen comes
         // right after and says it again — "first I lost, then a modal says I
-        // lost" (Art, 2026-12-16). Boss wins keep their kill overlay.
+        // lost" (Art, 2026-12-16).
         GeometryReader { geo in
             let compact = geo.size.height < 760
             let stageHeight = bossStageHeight(geo.size)
@@ -175,13 +178,15 @@ struct DiceBattleView: View {
                 }
 
                 // The end on stage: the loser's card shatters, the banner drops,
-                // then the result screen (Art, 2026-12-20).
+                // then the result screen (Art, 2026-12-20). A boss goes the same
+                // way, in his pit, under SLAIN (Art, 2026-12-24).
                 if let finale = vm.finale {
                     DuelFinaleOverlay(
                         finale: finale,
                         loser: finale.loser == .player ? vm.attackerProfile : vm.defenderProfile,
                         winner: finale.loser == .player ? vm.defenderProfile : vm.attackerProfile,
-                        startFrame: vm.portraitFrames[finale.loser]
+                        startFrame: vm.portraitFrames[finale.loser],
+                        boss: bossFinale(finale)
                     )
                     .transition(.opacity)
                     .zIndex(25)
@@ -195,28 +200,11 @@ struct DiceBattleView: View {
                     .transition(.opacity)
                     .zIndex(30)
                 }
-
-                // Killing blow on a dungeon boss: it cracks with fire and
-                // breaks apart, SLAIN stamps down (canvas board Б4) while the
-                // match settles; the victory card follows in the dungeon.
-                if let boss, showsKillOverlay {
-                    BossShatterOverlay(
-                        boss: boss,
-                        dungeonId: bossDungeonId,
-                        rounds: min(vm.round, vm.maxRounds),
-                        dealt: vm.stats.dealt,
-                        taken: vm.stats.taken,
-                        counting: vm.phase == .completing
-                    )
-                    .transition(.opacity)
-                    .zIndex(20)
-                }
             }
             .animation(.easeOut(duration: 0.2), value: vm.choosing)
             // The whole screen kicks with a blow that goes through.
             .modifier(DuelScreenShake(impact: vm.impact))
             .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
-            .animation(.easeOut(duration: 0.25), value: showsKillOverlay)
         }
         .overlayPreferenceValue(FighterAnchorKey.self) { entries in
             GeometryReader { proxy in
@@ -1244,7 +1232,7 @@ struct DiceBannerView: View {
 
 // The round's choice and the Focus crystals live in DiceChoiceModal.swift.
 
-// The killing blow on a dungeon boss lives in BossShatterOverlay.swift.
+// A felled boss's card, pit and SLAIN live in BossShatterOverlay.swift.
 
 
 extension DiceBattleView {
