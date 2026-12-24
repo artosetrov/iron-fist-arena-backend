@@ -90,7 +90,7 @@ fragment float4 citySkyFragment(CityScreen in [[stage_in]],
     color += spark * frame.skyLow.a * 0.5 * (0.6 + 0.4 * sin(frame.time * 2 + seed * 60)) * step(0.45, seed)
              * (1 - smoothstep(170.0, 240.0, s.y));
 
-    float away = length(s - frame.moon.xy / frame.moon.z) / 230;
+    float away = length(s - frame.moon.xy / frame.moon.z) / 190;
     color += frame.glow.rgb * frame.glow.a * max(0.0, 1 - away) * (0.5 + 0.06 * sin(frame.time));
     color += float3(0.10, 0.12, 0.17) * frame.skyTop.a;
     return float4(color, 1);
