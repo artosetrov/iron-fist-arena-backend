@@ -58,6 +58,10 @@ struct PortraitFrameArt: Equatable, Sendable {
         named(key) ?? standard
     }
 
+    /// How far the art runs past the window above and below, in window widths.
+    var spillAbove: CGFloat { window.minY * aspect / window.width }
+    var spillBelow: CGFloat { (1 - window.maxY) * aspect / window.width }
+
     /// The canvas size that puts the window exactly on a `tile`-sized portrait,
     /// and the offset of the canvas centre from the tile centre.
     func layout(forTile tile: CGSize) -> (size: CGSize, offset: CGSize) {

@@ -1,4 +1,5 @@
 import { shownHall } from '@/lib/game/hero-halls'
+import { wearableFrame } from '@/lib/game/portrait-frames'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -72,6 +73,7 @@ export async function GET(req: NextRequest) {
       gender: true,
       avatar: true,
       heroHall: true,
+      portraitFrame: true,
       gearScore: true,
       str: true,
       agi: true,
@@ -158,6 +160,7 @@ export async function GET(req: NextRequest) {
         ...opp,
         // The room his card stands in (by level, or the one he wears).
         heroHall: shownHall(opp.heroHall, opp.level),
+        portraitFrame: wearableFrame(opp.portraitFrame),
         ratingDiff: Math.abs((opp.pvpRating ?? 1000) - playerRating),
         levelDiff: Math.abs(opp.level - character.level),
         gearDiff: Math.abs((opp.gearScore ?? 0) - playerGearScore),
