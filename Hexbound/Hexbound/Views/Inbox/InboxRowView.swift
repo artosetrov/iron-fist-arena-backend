@@ -67,28 +67,7 @@ struct InboxRowView: View {
                 expandedContent
             }
         }
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: isExpanded
-                    ? accentColor.opacity(0.06) : DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(
-            cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(
-            cornerRadius: LayoutConstants.cardRadius - 2, inset: 2,
-            color: message.isRead
-                ? DarkFantasyTheme.borderMedium.opacity(0.15)
-                : accentColor.opacity(0.12)
-        )
-        .cornerBrackets(
-            color: (message.isRead ? DarkFantasyTheme.borderMedium : accentColor).opacity(0.3),
-            length: 12, thickness: 1.5)
-        .compositingGroup()
-        .cardShadow()
+        .forgedWell(tint: message.isRead ? nil : accentColor)
         .brightness(isPressed ? -0.06 : 0)
     }
 
@@ -182,46 +161,19 @@ struct InboxRowView: View {
     }
 
     private func ratingChangeBadge(_ change: Int) -> some View {
-        let color = change >= 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger
         let text = "\(change > 0 ? "+" : "")\(change)"
-        return HStack(spacing: LayoutConstants.space2XS) {
-            Image(change >= 0 ? "reward-rating-up" : "reward-rating-down")
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-
-            Text(text)
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(color)
-        }
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(
-            Capsule()
-                .fill(DarkFantasyTheme.bgTertiary)
-                .overlay(
-                    Capsule()
-                        .stroke(color.opacity(0.3), lineWidth: 0.5)
-                )
+        return ForgedTag(
+            text: text,
+            icon: change >= 0 ? "reward-rating-up" : "reward-rating-down",
+            // The arrow carries the colour: red ink is lost on steel
+            ink: DarkFantasyTheme.textPrimary
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Rating \(text)")
     }
 
     private func statusCapsule(_ text: String, color: Color) -> some View {
-        Text(text)
-            .font(DarkFantasyTheme.body.weight(.semibold))
-            .foregroundStyle(color)
-            .padding(.horizontal, LayoutConstants.spaceSM)
-            .padding(.vertical, LayoutConstants.spaceXS)
-            .background(
-                Capsule()
-                    .fill(DarkFantasyTheme.bgTertiary)
-                    .overlay(
-                        Capsule()
-                            .stroke(color.opacity(0.3), lineWidth: 0.5)
-                    )
-            )
+        ForgedTag(text: text, ink: DarkFantasyTheme.textPrimary, dot: color)
     }
 
     // MARK: - Sender Icon
@@ -276,24 +228,13 @@ struct InboxRowView: View {
     }
 
     private func artTile(_ asset: String) -> some View {
-        RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-            .fill(
-                LinearGradient(
-                    colors: [DarkFantasyTheme.bgTertiary, DarkFantasyTheme.bgSecondary],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
+        ForgedIconPlate(kind: .iron)
             .frame(width: tileSize, height: tileSize)
             .overlay(
                 Image(asset)
                     .resizable()
                     .scaledToFit()
-                    .padding(LayoutConstants.spaceXS)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(accentColor.opacity(message.isRead ? 0.25 : 0.5), lineWidth: 1)
+                    .padding(LayoutConstants.spaceSM)
             )
             .accessibilityHidden(true)
     }
@@ -414,7 +355,7 @@ struct InboxRowView: View {
 
                 Spacer()
 
-                Text("\(battle.totalTurns) turns")
+                Text(battle.totalTurns == 1 ? "1 turn" : "\(battle.totalTurns) turns")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }
@@ -469,18 +410,7 @@ struct InboxRowView: View {
             }
         }
         .padding(LayoutConstants.cardPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgTertiary.opacity(0.6),
-                glowColor: accentColor.opacity(0.04),
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.radiusSM
-            )
-        )
-        .innerBorder(
-            cornerRadius: LayoutConstants.radiusSM - 1, inset: 1,
-            color: accentColor.opacity(0.08))
-        .compositingGroup()
+        .forgedWell(tint: accentColor)
     }
 
     /// 20pt painted icon in a 24pt column, so the labels line up.
@@ -507,18 +437,7 @@ struct InboxRowView: View {
             }
         }
         .padding(LayoutConstants.spaceMD)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgTertiary.opacity(0.6),
-                glowColor: accentColor.opacity(0.04),
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.radiusSM
-            )
-        )
-        .innerBorder(
-            cornerRadius: LayoutConstants.radiusSM - 1, inset: 1,
-            color: accentColor.opacity(0.08))
-        .compositingGroup()
+        .forgedWell(tint: accentColor)
         .opacity(message.isClaimed ? 0.6 : 1)
     }
 
@@ -621,18 +540,7 @@ struct InboxRowView: View {
             }
         }
         .padding(LayoutConstants.cardPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgTertiary.opacity(0.6),
-                glowColor: accentColor.opacity(0.04),
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.radiusSM
-            )
-        )
-        .innerBorder(
-            cornerRadius: LayoutConstants.radiusSM - 1, inset: 1,
-            color: accentColor.opacity(0.08))
-        .compositingGroup()
+        .forgedWell(tint: accentColor)
     }
 
     private func inviteStatusColor(_ status: String) -> Color {
@@ -689,16 +597,6 @@ struct InboxRowView: View {
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }
         }
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .fill(DarkFantasyTheme.bgSecondary.opacity(0.6))
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .stroke(DarkFantasyTheme.goldDim.opacity(0.2), lineWidth: 0.5)
-                )
-        )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(attachment.amount) \(attachmentLabel(for: attachment.type))")
     }

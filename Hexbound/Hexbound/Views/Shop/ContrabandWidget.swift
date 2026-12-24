@@ -8,7 +8,7 @@ import SwiftUI
 /// - **Cooldown**: countdown + progress; the crate itself comes down its chain
 ///   in `BlackMarketStage` above (2026-12-24).
 /// - **Available**: "TONIGHT'S CRATE", the real rewards in the slots,
-///   flavour line, and a full-width PRY IT OPEN button with the price on it.
+///   flavour line, and a full-width crimson button with the price on it.
 ///
 /// The keeper himself lives in `BlackMarketStage`, so the card no longer
 /// repeats "THE SCAVENGER".
@@ -67,7 +67,7 @@ struct ContrabandWidget: View {
 
 // MARK: - Card chrome
 
-/// Crimson crate frame shared by every state.
+/// The kit's painted panel, lit in the market's crimson. Shared by every state.
 private struct CrateCard<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -75,27 +75,9 @@ private struct CrateCard<Content: View>: View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             content
         }
-        .padding(LayoutConstants.spaceMD)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusXL)
-                .fill(
-                    LinearGradient(
-                        colors: [DarkFantasyTheme.bmCounterTop, DarkFantasyTheme.bmCounterBottom],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusXL)
-                .stroke(DarkFantasyTheme.contrabandAccent.opacity(0.6), lineWidth: 1)
-        )
-        .shadow(color: DarkFantasyTheme.contrabandAccent.opacity(0.18), radius: 14)
-        .cornerBrackets(
-            color: DarkFantasyTheme.contrabandAccent.opacity(0.35),
-            length: 14,
-            thickness: 1.5
-        )
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .padding(.vertical, LayoutConstants.spaceMD)
+        .forgedPanel(glow: DarkFantasyTheme.contrabandAccent.opacity(0.3))
     }
 }
 
@@ -121,7 +103,7 @@ private struct CrateTitle: View {
     }
 }
 
-/// Dashed slot that holds one reward (or a sealed "?").
+/// One reward, or a sealed "?" in the kit's empty socket.
 private struct CrateSlot<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -129,26 +111,19 @@ private struct CrateSlot<Content: View>: View {
         content
             .frame(maxWidth: .infinity)
             .frame(height: 92)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .fill(DarkFantasyTheme.bgAbyss.opacity(0.7))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                    .strokeBorder(
-                        DarkFantasyTheme.bmCounterEdge,
-                        style: StrokeStyle(lineWidth: 1, dash: [5, 4])
-                    )
-            )
     }
 }
 
 private struct SealedSlot: View {
     var body: some View {
         CrateSlot {
-            Text("?")
-                .font(DarkFantasyTheme.title)
-                .foregroundStyle(DarkFantasyTheme.bmCounterEdge)
+            ItemSlotEmptyView()
+                .overlay {
+                    Text("?")
+                        .font(DarkFantasyTheme.title)
+                        .foregroundStyle(DarkFantasyTheme.contrabandBright)
+                }
+                .padding(LayoutConstants.spaceXS)
         }
         .accessibilityHidden(true)
     }
@@ -174,23 +149,8 @@ private struct CooldownCrate: View {
                     trailingColor: DarkFantasyTheme.contrabandBright
                 )
 
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule()
-                            .fill(DarkFantasyTheme.bgAbyss)
-                        Capsule()
-                            .fill(
-                                LinearGradient(
-                                    colors: [DarkFantasyTheme.bmCounterEdge, DarkFantasyTheme.contrabandBright],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .frame(width: geo.size.width * progress)
-                            .animation(.linear(duration: 1), value: progress)
-                    }
-                }
-                .frame(height: 8)
+                ForgedProgressBar(fraction: progress, tint: DarkFantasyTheme.contrabandBright)
+                    .animation(.linear(duration: 1), value: progress)
 
                 Text("Crate #\(claimNumber) is coming down. \(claimNumber.isMultiple(of: 2) ? "This one costs gold." : "This one is free.")")
                     .font(DarkFantasyTheme.body)
@@ -229,9 +189,9 @@ private struct AvailableCrate: View {
     @State private var breathe = false
 
     private var ctaTitle: String {
-        if offer.isFree { return "PRY IT OPEN · FREE" }
-        if !canAfford { return "NOT ENOUGH GOLD" }
-        return "PRY IT OPEN · \(offer.price.formatted()) GOLD"
+        if offer.isFree { return "Pry It Open · Free" }
+        if !canAfford { return "Not Enough Gold" }
+        return "Pry It Open · \(offer.price.formatted()) Gold"
     }
 
     var body: some View {
@@ -243,6 +203,7 @@ private struct AvailableCrate: View {
                     .font(DarkFantasyTheme.uiLabel.italic())
                     .foregroundStyle(DarkFantasyTheme.contrabandInk)
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             HStack(spacing: LayoutConstants.spaceSM) {
@@ -262,42 +223,17 @@ private struct AvailableCrate: View {
                 HapticManager.heavy()
                 onClaim()
             } label: {
-                Group {
-                    if isClaiming {
-                        ForgedCogLoader()
-                    } else {
-                        Text(ctaTitle)
-                            .font(DarkFantasyTheme.buttonLabel)
-                            .tracking(0.5)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
+                if isClaiming {
+                    ForgedCogLoader()
+                } else {
+                    Text(ctaTitle)
                 }
-                .foregroundStyle(DarkFantasyTheme.contrabandInk)
-                .frame(maxWidth: .infinity)
-                .frame(height: LayoutConstants.touchComfortable)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .fill(
-                            LinearGradient(
-                                colors: canAfford
-                                    ? [DarkFantasyTheme.contrabandBright, DarkFantasyTheme.bmCounterEdge]
-                                    : [DarkFantasyTheme.bmSignTop, DarkFantasyTheme.bmSignBottom],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .stroke(DarkFantasyTheme.contrabandBright.opacity(canAfford ? 0.9 : 0.3), lineWidth: 1)
-                )
-                .shadow(
-                    color: DarkFantasyTheme.contrabandAccent.opacity(canAfford && breathe ? 0.6 : 0.25),
-                    radius: 14
-                )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.danger)
+            .shadow(
+                color: DarkFantasyTheme.contrabandAccent.opacity(canAfford && breathe ? 0.6 : 0.25),
+                radius: 14
+            )
             .disabled(!canAfford || isClaiming)
             .accessibilityLabel(offer.isFree ? "Open the crate for free" : "Open the crate for \(offer.price) gold")
         }

@@ -82,18 +82,7 @@ struct SkeletonOpponentCard: View {
             }
         }
         .padding(LayoutConstants.bannerPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(DarkFantasyTheme.borderSubtle.opacity(0.4), lineWidth: 0.5)
-        )
+        .forgedWell()
     }
 }
 
@@ -126,14 +115,7 @@ struct SkeletonQuestCard: View {
             SkeletonRect(width: 44, height: 20, cornerRadius: LayoutConstants.spaceMS) // pill-like half-height
         }
         .padding(LayoutConstants.bannerPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
+        .forgedWell()
     }
 }
 
@@ -152,14 +134,7 @@ struct SkeletonLeaderboardRow: View {
             SkeletonRect(width: 50, height: 16)
         }
         .padding(LayoutConstants.spaceMS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
+        .forgedWell()
     }
 }
 
@@ -194,14 +169,7 @@ struct SkeletonAchievementCard: View {
             SkeletonRect(width: 50, height: 24, cornerRadius: LayoutConstants.radiusLG)
         }
         .padding(LayoutConstants.bannerPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
+        .forgedWell()
     }
 }
 
@@ -233,14 +201,7 @@ struct SkeletonMineSlot: View {
             SkeletonRect(width: 64, height: 32, cornerRadius: LayoutConstants.radiusMD)
         }
         .padding(LayoutConstants.spaceMS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
+        .forgedWell()
     }
 }
 
@@ -265,19 +226,7 @@ struct SkeletonConversationCard: View {
             }
         }
         .padding(LayoutConstants.spaceSM)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-        .cornerBrackets(color: DarkFantasyTheme.borderMedium.opacity(0.3), length: 10, thickness: 1)
-        .compositingGroup()
-        .cardShadow()
+        .forgedWell()
     }
 }
 

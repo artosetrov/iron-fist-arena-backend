@@ -65,28 +65,7 @@ struct EmptyStateView: View {
                 }
             }
             .padding(LayoutConstants.spaceLG)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.4,
-                    cornerRadius: LayoutConstants.panelRadius
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.08, bottomShadow: 0.12)
-            .innerBorder(
-                cornerRadius: LayoutConstants.panelRadius - 3,
-                inset: 3,
-                color: DarkFantasyTheme.borderMedium.opacity(0.15)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-            .cornerBrackets(color: DarkFantasyTheme.borderMedium, length: 14, thickness: 1.5)
-            .cornerDiamonds(color: DarkFantasyTheme.goldDim, size: 4)
-            .compositingGroup()
-            .cardShadow()
+            .forgedPanel()
             .padding(.horizontal, LayoutConstants.screenPadding)
 
             Spacer()
@@ -253,20 +232,9 @@ struct EmptyStateSteps: View {
                 }
             }
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-        .cornerBrackets(color: DarkFantasyTheme.borderMedium.opacity(0.3), length: 10, thickness: 1)
-        .compositingGroup()
-        .cardShadow()
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceXS)
+        .forgedWell()
     }
 }
 
