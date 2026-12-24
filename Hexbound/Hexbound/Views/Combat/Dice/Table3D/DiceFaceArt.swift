@@ -61,6 +61,14 @@ enum DiceFaceArt {
         for (face, picture) in painted where cache[face] == nil { store(face, picture.cgImage) }
     }
 
+    /// The same pictures as plain images, for a stage that isn't RealityKit (`LairScene`).
+    static func pictures(_ faces: [Face]) async -> [CGImage] {
+        let jobs = faces.map { ($0, panel($0)) }
+        return await Task.detached(priority: .userInitiated) {
+            jobs.compactMap { image($0.0, panel: $0.1).cgImage }
+        }.value
+    }
+
     @discardableResult
     private static func store(_ face: Face, _ picture: CGImage?) -> TextureResource? {
         guard let picture,
