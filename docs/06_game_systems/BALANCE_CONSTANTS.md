@@ -373,6 +373,7 @@ The ride that replaced the coin rush in the app; older versions still play the r
 
 | Property | Value | Details |
 |----------|-------|---------|
+| Rides per day | 3 per account | `RIDES_PER_DAY`, live key `gold_mine.rides_per_day`; UTC day, all heroes together, a dropped ride costs nothing |
 | Most gold per ride | 150 | `RIDE_MAX_GOLD`, the secret chest aside |
 | Tipped cart keeps | 50 % | `RIDE_TIP_KEEP` |
 | Depths | 3 × 20 s | gold ×1 / ×1.5 / ×2; a lift between them |
@@ -381,7 +382,7 @@ The ride that replaced the coin rush in the app; older versions still play the r
 | Secret chest | gold 30–60 78 %, small stamina potion 17 %, rare 4.2 %, epic 0.7 %, legendary 0.1 % | tiers the hero's level has no gear for fall to the one below; the app shows the odds |
 | Guarantee | 20th chest without gear holds rare or better | counted from the paid rides themselves |
 
-A bot of middling skill (400 rides per plan): haul up at the first lift ≈ 45 gold, at the second ≈ 95, to the bottom ≈ 103 with 42 % of carts tipped. Nine carts a day at ≈ 95 is ≈ 850 gold, about 10 % of a level 20 day and, with the carts themselves, still under R13's 25 %.
+A bot of middling skill (400 rides per plan): haul up at the first lift ≈ 45 gold, at the second ≈ 95, to the bottom ≈ 103 with 42 % of carts tipped. Three rides a day come to ≈ 340 gold with the chests, 490 at the cap. With nine carts collected the mine is then 19–20 % of the simulator's active player (R13 allows 25 %); a ride on every one of those carts would be 26–30 %. Guard: `tests/economy/gold-mine-share.test.ts`.
 
 ### Boost Mechanics
 

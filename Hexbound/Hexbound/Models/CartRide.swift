@@ -10,6 +10,10 @@ struct CartRideTerms: Codable, Equatable {
     }
 
     let maxGold: Int
+    /// Rides an account has per UTC day, all its heroes together.
+    let ridesPerDay: Int
+    let ridesLeft: Int
+    let ridesResetAt: String
     let tipKeepPercent: Int
     let wallChancePercent: Int
     let chestOdds: [Odd]
@@ -20,6 +24,14 @@ struct CartRideTerms: Codable, Equatable {
     let chestsFound: Int
     var chestsSinceGear: Int
     var bestGold: Int
+
+    var resetDate: Date? { parseGoldMineISODate(ridesResetAt) }
+
+    /// A new day began while the screen was open: the rides are back.
+    func ridesLeft(now: Date) -> Int {
+        guard let resetDate, now >= resetDate else { return ridesLeft }
+        return ridesPerDay
+    }
 
     var chestsToGear: Int { max(1, chestPity - chestsSinceGear) }
 

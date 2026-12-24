@@ -230,7 +230,7 @@ private let goldMinePlainISO: ISO8601DateFormatter = {
 }()
 
 /// Parsed every second per tunnel on the mine screen — formatters are shared.
-private func parseGoldMineISODate(_ raw: String) -> Date? {
+func parseGoldMineISODate(_ raw: String) -> Date? {
     goldMineFractionalISO.date(from: raw) ?? goldMinePlainISO.date(from: raw)
 }
 

@@ -10,8 +10,12 @@
  * tunnel hides a secret wall, what the chest behind it holds, how deep a ride
  * of this length can have gone, and the most it can pay.
  *
- * One ride per cart, like the round it replaces. Legacy app versions still
- * play that one through /slot-minigame (shaft-catalog.ts).
+ * One ride per cart and RIDES_PER_DAY per account. The day's limit is what
+ * holds the economy: carts can go 18 times a day per hero, an account can have
+ * five heroes on one wallet, and ECONOMY_RULES R13 keeps the whole mine under a
+ * quarter of an active player's gold (tests/economy/gold-mine-share.test.ts).
+ * Legacy app versions still play the old round through /slot-minigame
+ * (shaft-catalog.ts).
  */
 
 export const RIDE_GAME_TYPE = 'gold_mine_cart' as const
@@ -21,6 +25,9 @@ export const RIDE_LEG_SECONDS = 20
 export const RIDE_DEPTHS = 3
 /** Rides wait at the lift for a decision, so the session outlives the 60 s. */
 export const RIDE_SESSION_TTL_SEC = 600
+
+/** Rides an account has per UTC day. Live key `gold_mine.rides_per_day`. */
+export const RIDES_PER_DAY = 3
 
 /** The most one ride can pay, chest aside. */
 export const RIDE_MAX_GOLD = 150
@@ -153,10 +160,19 @@ export function settleRide(claim: RideClaim): { gold: number; gems: number } {
   }
 }
 
+/** The UTC day `now` falls in. */
+export function rideDay(now: Date): { start: Date; end: Date } {
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+  return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) }
+}
+
 /** Everything the app prints about the ride. */
-export function rideEconomyJson(gearLevel: number, history: { found: number; sinceGear: number; best: number }) {
+export function rideEconomyJson(gearLevel: number, history: { found: number; sinceGear: number; best: number }, day: { limit: number; taken: number; end: Date }) {
   return {
     max_gold: RIDE_MAX_GOLD,
+    rides_per_day: day.limit,
+    rides_left: Math.max(0, day.limit - day.taken),
+    rides_reset_at: day.end.toISOString(),
     tip_keep_percent: Math.round(RIDE_TIP_KEEP * 100),
     leg_seconds: RIDE_LEG_SECONDS,
     depths: RIDE_DEPTHS,

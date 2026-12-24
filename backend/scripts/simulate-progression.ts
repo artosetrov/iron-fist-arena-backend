@@ -65,8 +65,11 @@ const POWER_RARITY_MULT: Record<Rarity, number> = {
 /** api/quests/daily `QUEST_POOL` without shell_game_play: the mean of three quests. */
 const QUESTS_GOLD_PER_DAY = 500
 const QUESTS_XP_PER_DAY = 365
-/** gold-mine.ts: 40–100 a cart, minigame up to +15%, chest 150 per 5 hauls; one slot, three collects a day. */
-const MINE_GOLD_PER_DAY = 331
+/**
+ * One slot, three collects a day. gold-mine.ts: 40–100 a cart, chest 150 per 5 hauls = 300.
+ * runaway-cart.ts: three rides at ≈ 100 gold and ≈ 13 of chest gold = 338.
+ */
+const MINE_GOLD_PER_DAY = 638
 const MINE_UNLOCK_LEVEL = 6
 /** tutorial.ts `WELCOME_GIFT.baseGold`. */
 const STARTING_GOLD = 500

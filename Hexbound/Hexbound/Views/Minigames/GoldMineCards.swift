@@ -64,7 +64,7 @@ struct MineTunnelLevel: View {
                 ZStack(alignment: .leading) {
                     switch phase {
                     case .idle: idleBody
-                    case .mining: miningBody
+                    case .mining: miningBody(now: now)
                     case .ready: readyBody
                     }
                 }
@@ -159,13 +159,15 @@ struct MineTunnelLevel: View {
 
     // MARK: Mining — the cart rides up the rails (drawn below)
 
-    private var miningBody: some View {
+    private func miningBody(now: Date) -> some View {
         let slot = vm.slot(index)
+        let noRides = vm.economy?.ride?.ridesLeft(now: now) == 0
         return HStack(spacing: LayoutConstants.spaceSM) {
             MineChip(
                 icon: "icon-mine-bonus",
-                text: slot.hasPlayedMinigame ? "Ride done" : "Ride the cart",
-                color: slot.hasPlayedMinigame ? DarkFantasyTheme.success : DarkFantasyTheme.goldBright,
+                text: slot.hasPlayedMinigame ? "Ride done" : (noRides ? "No rides left" : "Ride the cart"),
+                color: slot.hasPlayedMinigame ? DarkFantasyTheme.success
+                    : (noRides ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright),
                 action: onOpen
             )
             MineChip(
