@@ -612,6 +612,8 @@ struct OpenWorldView: View {
 
     @ViewBuilder
     private func dungeonButton(_ dungeon: DungeonInfo, isClosed: Bool, isCleared: Bool, vm: DungeonSelectViewModel) -> some View {
+        // A run already paid for goes on for free.
+        let isUnderway = vm.currentRun?.dungeonId == dungeon.id
         if isClosed {
             // Never a dead button: it leads to the dungeon that opens this one.
             let next = vm.nextDungeonId.flatMap { id in vm.dungeons.first { $0.id == id } }
@@ -626,19 +628,22 @@ struct OpenWorldView: View {
         } else {
             Button { enter(dungeon, vm: vm) } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Descend")
-                    HStack(spacing: LayoutConstants.space2XS) {
-                        Image("icon-stamina")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 26, height: 26)
-                        Text("\(dungeon.energyCost)")
+                    Text(isUnderway ? "Continue" : "Descend")
+                    if !isUnderway {
+                        HStack(spacing: LayoutConstants.space2XS) {
+                            Image("icon-stamina")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 26, height: 26)
+                            Text("\(dungeon.energyCost)")
+                        }
                     }
                 }
             }
             .buttonStyle(.fight)
             .tutorialAnchor(.dungeonEntry)
-            .accessibilityLabel("Descend into \(dungeon.name), \(dungeon.energyCost) stamina")
+            .accessibilityLabel(isUnderway ? "Continue in \(dungeon.name)"
+                                           : "Descend into \(dungeon.name), \(dungeon.energyCost) stamina")
         }
     }
 

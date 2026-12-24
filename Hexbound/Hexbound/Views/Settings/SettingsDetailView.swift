@@ -304,7 +304,7 @@ struct SettingsDetailView: View {
 
     private var versionLabel: some View {
         ForgedTag(text: "Hexbound v\(AppConstants.appVersion) (\(AppConstants.buildNumber))",
-                  ink: DarkFantasyTheme.textTertiary)
+                  ink: DarkFantasyTheme.textSecondary)
             .frame(maxWidth: .infinity)
             .padding(.top, LayoutConstants.spaceSM)
     }

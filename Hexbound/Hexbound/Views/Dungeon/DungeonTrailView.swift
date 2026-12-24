@@ -155,9 +155,9 @@ struct DungeonTrailView: View {
         let stops = min(dungeon.bosses.count, config.stands.count)
         let defeated = min(vm.defeatedCount, dungeon.totalBosses)
         if defeated >= stops {
-            return geometry.fraction(leg: stops - 1, t: 0.8)
+            return geometry.fraction(leg: stops - 1, t: geometry.clearSpot(leg: stops - 1, near: 0.8, named: stops))
         }
-        return geometry.fraction(leg: defeated, t: 0.55)
+        return geometry.fraction(leg: defeated, t: geometry.clearSpot(leg: defeated, near: 0.55, named: defeated + 1))
     }
 
     // MARK: - Navigation
@@ -757,6 +757,35 @@ struct DungeonTrailGeometry {
         let f = position - CGFloat(i)
         return (lengths[i] + (lengths[i + 1] - lengths[i]) * f) / totalLength
     }
+
+    /// Where on `leg` the hero's token stands clear of the bosses' name plates,
+    /// and of the bosses themselves where it can, close to `near`. On half of the
+    /// maps the middle of a leg is right on a plate: the token hid "Arena Warden"
+    /// (QA 2026-12-24). The first `named` bosses wear their name, the rest a number.
+    func clearSpot(leg: Int, near: CGFloat, named: Int) -> CGFloat {
+        let unit = 1 / Self.usualHeight
+        func overlap(_ a: CGRect, _ b: CGRect) -> CGFloat {
+            let common = a.intersection(b)
+            return common.isNull ? 0 : common.width * common.height
+        }
+        func cost(_ t: CGFloat) -> CGFloat {
+            let foot = point(atFraction: fraction(leg: leg, t: t))
+            let token = CGRect(x: foot.x - 26 * unit, y: foot.y - 62 * unit, width: 52 * unit, height: 62 * unit)
+            var cost = abs(t - near) * 0.0004
+            for (index, stand) in stops.dropFirst().enumerated() {
+                let half = (index < named ? 90 : 17) * unit
+                let plate = CGRect(x: stand.x - half, y: stand.y + 4 * unit, width: half * 2, height: 30 * unit)
+                let tall = index == stops.count - 2 ? DungeonTrailConfig.lairHeight : DungeonTrailConfig.bossHeight
+                let figure = CGRect(x: stand.x - tall * 0.3, y: stand.y - tall, width: tall * 0.6, height: tall)
+                cost += overlap(token, plate) * 4 + overlap(token, figure)
+            }
+            return cost
+        }
+        return stride(from: CGFloat(0.2), through: 0.8, by: 0.05).min { cost($0) < cost($1) } ?? near
+    }
+
+    /// The map's usual height on a phone, in points: sizes given in points become map units.
+    private static let usualHeight: CGFloat = 650
 
     /// Point (map units) at a fraction of the trail's length.
     func point(atFraction fraction: CGFloat) -> CGPoint {

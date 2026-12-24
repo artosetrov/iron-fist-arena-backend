@@ -33,6 +33,8 @@ struct CartRideResultView: View {
     }
     private var paid: Int { payout?.rideGold ?? expected }
 
+    private var hasLoot: Bool { paid > 0 || (payout?.rideGems ?? 0) > 0 }
+
     private var title: String {
         if paid == 0 { return "Empty Cart" }
         if report.tipped { return "Half Is Still Loot" }
@@ -139,7 +141,7 @@ struct CartRideResultView: View {
                 if payout?.chest != nil {
                     withAnimation(MotionConstants.smooth) { showsChest = true }
                 } else {
-                    SFXManager.shared.play(.coinsJingle)
+                    SFXManager.shared.play(hasLoot ? .coinsJingle : .uiTap)
                     onClose()
                 }
             } label: {
@@ -147,7 +149,7 @@ struct CartRideResultView: View {
                     if payout == nil {
                         ForgedCogLoader()
                     } else {
-                        Text(payout?.chest != nil ? "Open the Chest" : "Collect")
+                        Text(payout?.chest != nil ? "Open the Chest" : hasLoot ? "Collect" : "Back to the Mine")
                     }
                 }
                 .frame(maxWidth: .infinity)

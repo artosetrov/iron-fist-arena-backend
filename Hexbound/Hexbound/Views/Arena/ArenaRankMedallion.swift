@@ -102,7 +102,7 @@ struct ArenaRankMedallion: View {
             if let progress {
                 Text("· \(progress.ratingToNext) to \(nextShortLabel(progress))")
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }

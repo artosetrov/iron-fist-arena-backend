@@ -140,6 +140,8 @@ struct Character: Codable, Identifiable {
 
     /// Mirrors backend `PRESTIGE.MAX_LEVEL` and `gear-level.ts`.
     static let maxLevel = 50
+    /// Below the level cap: XP still fills a bar.
+    var earnsXp: Bool { level < Character.maxLevel }
 
     /// The level this character may equip / shop gear at. Prestige resets
     /// `level` to 1 but keeps the gear earned, so every client-side level gate

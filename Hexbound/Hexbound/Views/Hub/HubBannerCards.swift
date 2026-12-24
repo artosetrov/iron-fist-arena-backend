@@ -451,7 +451,7 @@ struct QuestRewardWidget: View {
     private func rewardRow(gold: Int, xp: Int, gems: Int?) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             if gold > 0 { rewardAmount("icon-gold", gold, name: "gold") }
-            if xp > 0 { rewardAmount("icon-xp", xp, name: "XP") }
+            if xp > 0, appState.currentCharacter?.earnsXp ?? true { rewardAmount("icon-xp", xp, name: "XP") }
             if let gems, gems > 0 { rewardAmount("icon-gems", gems, name: "gems") }
         }
     }

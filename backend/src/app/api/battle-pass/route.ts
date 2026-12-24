@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { afterResponse } from '@/lib/after-response'
 import { getOrRolloverActiveSeason } from '@/lib/game/battle-pass'
 import { bpXpForLevel } from '@/lib/game/balance'
 import { formatRewardTypeName } from '@/lib/game/reward-display'
@@ -119,7 +120,7 @@ export async function GET(req: NextRequest) {
       }))
 
     // Tutorial quest: explore_endgame (fire-and-forget)
-    updateTutorialQuestProgress(prisma, characterId, 'explore_endgame').catch(() => {})
+    afterResponse('tutorial quest', () => updateTutorialQuestProgress(prisma, characterId, 'explore_endgame'))
 
     return NextResponse.json({
       season_name: activeSeason.theme ?? `Season ${activeSeason.number}`,

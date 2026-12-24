@@ -334,11 +334,15 @@ private extension DungeonCatalogEntry {
             )
         }
 
-        let baseLoot: [LootPreview] = [
-            LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: "Varies", imageKey: "loot-gold"),
-            LootPreview(icon: "star.fill", name: "XP", detail: "Varies", imageKey: "loot-xp"),
-        ]
-        let combinedLoot = baseLoot + dungeonLoot
+        /// Gold and XP grow with the floor (`LootPreview.bossGold`).
+        func pay(floor: Int) -> [LootPreview] {
+            [
+                LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold",
+                            detail: LootPreview.bossGold(floor: floor), imageKey: "loot-gold"),
+                LootPreview(icon: "star.fill", name: "XP",
+                            detail: LootPreview.bossXP(floor: floor), imageKey: "loot-xp"),
+            ]
+        }
 
         let parsedBosses: [BossInfo] = bosses.enumerated().map { idx, boss in
             // `image_url` holds the xcassets name of the portrait
@@ -363,7 +367,7 @@ private extension DungeonCatalogEntry {
                 description: boss.description,
                 portraitImage: portrait,
                 fullImage: full,
-                loot: combinedLoot,
+                loot: pay(floor: idx + 1) + dungeonLoot,
                 // Training Camp floors 1–9 are sparring partners; only the
                 // last one is a boss. The bundled list already says so —
                 // the server catalog didn't, so a warm cache made every

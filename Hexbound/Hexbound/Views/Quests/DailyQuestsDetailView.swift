@@ -15,14 +15,16 @@ struct DailyQuestsDetailView: View {
 
             if let vm {
                 VStack(spacing: 0) {
-                    // Reset timer on a forged tag
-                    TimelineView(.periodic(from: .now, by: 60)) { _ in
-                        ForgedTag(text: "New quests in \(timeUntilReset())",
-                                  icon: "icon-hourglass", ink: DarkFantasyTheme.gold, height: 28)
+                    // Reset timer on a forged tag; "All Done!" carries its own.
+                    if !(vm.allClaimed && vm.bonusClaimedToday) || vm.quests.isEmpty {
+                        TimelineView(.periodic(from: .now, by: 60)) { _ in
+                            ForgedTag(text: "New quests in \(timeUntilReset())",
+                                      icon: "icon-hourglass", ink: DarkFantasyTheme.gold, height: 28)
+                        }
+                        .padding(.top, LayoutConstants.spaceSM)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Daily quests reset: \(vm.resetTimeText)")
                     }
-                    .padding(.top, LayoutConstants.spaceSM)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Daily quests reset: \(vm.resetTimeText)")
 
                     if vm.quests.isEmpty {
                         // No data to show. Decide between skeleton and error:
@@ -368,13 +370,16 @@ struct DailyQuestsDetailView: View {
         .accessibilityLabel("Progress \(done) of \(quest.target)")
     }
 
+    /// At the level cap XP goes nowhere: no reward tag for it.
+    private var earnsXp: Bool { appState.currentCharacter?.earnsXp ?? true }
+
     /// The quest's rewards, each on a forged tag.
     private func rewardTags(_ quest: Quest) -> some View {
         HStack(spacing: LayoutConstants.spaceXS + 2) {
             if quest.rewardGold > 0 {
                 rewardTag(asset: "icon-gold", value: quest.rewardGold, color: DarkFantasyTheme.goldBright, label: "gold")
             }
-            if quest.rewardXp > 0 {
+            if quest.rewardXp > 0, earnsXp {
                 rewardTag(asset: "icon-xp", value: quest.rewardXp, color: DarkFantasyTheme.xpRing, label: "XP")
             }
             if let gems = quest.rewardGems, gems > 0 {
@@ -449,7 +454,7 @@ struct DailyQuestsDetailView: View {
                             if chest.gold > 0 {
                                 rewardTag(asset: "icon-gold", value: chest.gold, color: DarkFantasyTheme.goldBright, label: "gold")
                             }
-                            if chest.xp > 0 {
+                            if chest.xp > 0, earnsXp {
                                 rewardTag(asset: "icon-xp", value: chest.xp, color: DarkFantasyTheme.xpRing, label: "XP")
                             }
                             if chest.gems > 0 {

@@ -175,7 +175,10 @@ final class DescentViewModel {
             attackerMaxHp: s.hero.maxHp,
             defenderMaxHp: c.maxHp,
             opponentType: .descent,
-            dungeonRunId: s.runId
+            dungeonRunId: s.runId,
+            rival: DuelRivalHint(name: c.name, level: c.level, characterClass: .warrior, avatar: c.art),
+            attackerHp: s.hero.hp,
+            defenderHp: c.hp
         ))
     }
 

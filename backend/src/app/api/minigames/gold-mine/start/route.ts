@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { afterResponse } from '@/lib/after-response'
 import {
   buildSlotsArray,
   MINE_DURATION_HOURS,
@@ -110,7 +111,7 @@ export async function POST(req: NextRequest) {
     const slots = await buildSlotsArray(prisma, character_id, character.goldMineSlots)
 
     // Tutorial quest progress (non-critical, fire-and-forget)
-    updateTutorialQuestProgress(prisma, character_id, 'start_mining').catch(() => {})
+    afterResponse('tutorial quest', () => updateTutorialQuestProgress(prisma, character_id, 'start_mining'))
 
     return NextResponse.json({ slots })
   } catch (error) {

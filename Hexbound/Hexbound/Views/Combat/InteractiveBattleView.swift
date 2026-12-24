@@ -1166,6 +1166,8 @@ struct InteractiveBattleRouteView: View {
     var challengeId: String? = nil
     var friendCode: String? = nil
     var rival: DuelRivalHint? = nil
+    var attackerHp: Int? = nil
+    var defenderHp: Int? = nil
 
     @State private var vm: DiceBattleViewModel?
 
@@ -1186,7 +1188,7 @@ struct InteractiveBattleRouteView: View {
         }
         .onAppear {
             if vm == nil {
-                vm = DiceBattleViewModel(
+                let model = DiceBattleViewModel(
                     appState: appState,
                     attackerCharacterId: characterId,
                     defenderCharacterId: opponentId,
@@ -1200,6 +1202,9 @@ struct InteractiveBattleRouteView: View {
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
+                if let attackerHp { model.playerHp = min(attackerHp, attackerMaxHp) }
+                if let defenderHp { model.enemyHp = min(defenderHp, defenderMaxHp) }
+                vm = model
             }
         }
         .onDisappear {
