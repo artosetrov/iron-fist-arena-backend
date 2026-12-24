@@ -155,7 +155,10 @@ struct SessionSummaryView: View {
             }
             HStack(spacing: LayoutConstants.spaceMD) {
                 earned(icon: "icon-gold", value: summary.goldEarned, suffix: nil, color: DarkFantasyTheme.goldBright)
-                earned(icon: "icon-xp", value: summary.xpEarned, suffix: "XP", color: DarkFantasyTheme.textPrimary)
+                // At the top level XP goes nowhere; no other card promises it
+                if appState.currentCharacter?.earnsXp ?? true {
+                    earned(icon: "icon-xp", value: summary.xpEarned, suffix: "XP", color: DarkFantasyTheme.textPrimary)
+                }
                 if let loot = summary.loot, !loot.isEmpty {
                     Spacer(minLength: 0)
                     Button {
@@ -188,6 +191,7 @@ struct SessionSummaryView: View {
                 }
             }
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Plus \(value) \(suffix ?? "gold")")
