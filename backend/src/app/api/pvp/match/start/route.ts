@@ -14,6 +14,7 @@ import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getDiceConfig, getStaminaConfig } from '@/lib/game/live-config'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
+import { shownHall } from '@/lib/game/hero-halls'
 import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
 import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
@@ -186,7 +187,7 @@ export async function POST(req: NextRequest) {
 
     const select = {
       id: true, userId: true, characterName: true, class: true, origin: true,
-      level: true, avatar: true, portraitFrame: true, maxHp: true, currentHp: true, lastHpUpdate: true,
+      level: true, avatar: true, portraitFrame: true, heroHall: true, maxHp: true, currentHp: true, lastHpUpdate: true,
       currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
       pvpRating: true, freePvpToday: true, freePvpDate: true,
       user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
@@ -665,6 +666,8 @@ export async function POST(req: NextRequest) {
           level: defender.level,
           avatar: defender.avatar,
           frame: wearableFrame(defender.portraitFrame),
+          // The room he stands in, the same one as on his arena card.
+          hero_hall: shownHall(defender.heroHall, defender.level),
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -676,6 +679,7 @@ export async function POST(req: NextRequest) {
           level: defenderStats.level,
           avatar: defenderStats.avatar,
           frame: null as string | null, // bots and bosses wear no frame
+          hero_hall: null as string | null, // nor a hall
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -694,6 +698,8 @@ export async function POST(req: NextRequest) {
         level: attacker.level,
         avatar: attacker.avatar,
         frame: wearableFrame(attacker.portraitFrame),
+        // Null = none worn: his own card shows his class's room.
+        hero_hall: attacker.heroHall,
         max_hp: attackerMaxHp,
         current_hp: startAttackerHp,
       },

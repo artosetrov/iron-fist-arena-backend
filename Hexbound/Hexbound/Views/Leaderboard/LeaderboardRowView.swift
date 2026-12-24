@@ -296,6 +296,8 @@ struct LeaderboardPodium: View {
             let tile = CGSize(width: window, height: (window * LayoutConstants.heroFrameWindowAspect).rounded())
             let seal: CGFloat = place == 1 ? 44 : 36
             let isMe = entry.characterId == myCharacterId
+            // His own frame and room: what he bought is seen by everyone.
+            let frame = PortraitFrameArt.worn(entry.portraitFrame)
 
             Button {
                 onTap(entry)
@@ -309,15 +311,20 @@ struct LeaderboardPodium: View {
                         standsInFrame: true
                     )
                     .frame(width: tile.width, height: tile.height)
+                    .background(HeroClassScene(
+                        characterClass: CharacterClass(rawValue: entry.characterClass) ?? .warrior,
+                        size: tile,
+                        hall: HeroHall.worn(entry.heroHall, level: entry.level ?? 1)
+                    ))
                     .clipped()
-                    .portraitFrame(.standard, tile: tile)
+                    .portraitFrame(frame, tile: tile)
                     .overlay(alignment: .top) {
                         LadderPlaceSeal(place: place, size: seal)
                             .offset(y: -window * 0.2 - seal * 0.5)
                     }
                     // Room for the arch's crest and foot, which spill past the tile.
-                    .padding(.top, window * 0.2 + seal * 0.5)
-                    .padding(.bottom, window * 0.2)
+                    .padding(.top, max(window * 0.2 + seal * 0.5, window * frame.spillAbove))
+                    .padding(.bottom, window * max(0.2, frame.spillBelow))
 
                     Text(entry.characterName)
                         .font(place == 1 ? DarkFantasyTheme.ladderPodiumNameTop : DarkFantasyTheme.ladderPodiumName)

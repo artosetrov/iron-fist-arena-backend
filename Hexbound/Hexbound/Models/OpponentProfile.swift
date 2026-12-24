@@ -11,6 +11,8 @@ struct OpponentProfile: Codable, Identifiable {
     let avatar: String?
     /// The hall his card stands in, as the server shows it (nil from old servers).
     var heroHall: String? = nil
+    /// The portrait frame he wears (`PortraitFrameArt` key); nil = the standard arch.
+    var portraitFrame: String? = nil
     let level: Int
     let prestigeLevel: Int?
 
@@ -52,6 +54,7 @@ struct OpponentProfile: Codable, Identifiable {
         case gender
         case avatar
         case heroHall
+        case portraitFrame
         case level
         case prestigeLevel
         case currentHp

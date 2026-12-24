@@ -128,6 +128,8 @@ struct AppearanceRoom: View {
 struct AppearanceHero: View {
     let skin: AppearanceSkin?
     let characterClass: CharacterClass
+    /// The room in the frame's window; nil = the class's own.
+    let hall: String?
     /// The frame tried on; nil = no frame (LOOKS and HALLS).
     let frame: PortraitFrameArt?
     /// The name plate lies over the bare hero's chest; a frame stands above it.
@@ -151,6 +153,12 @@ struct AppearanceHero: View {
                             standsInFrame: true
                         )
                         .id(skin?.skinKey)
+                        .background(HeroClassScene(
+                            characterClass: characterClass,
+                            size: CGSize(width: width * frame.window.width,
+                                         height: width * frame.aspect * frame.window.height),
+                            hall: hall
+                        ))
                     }
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 18, y: 12)
                     .padding(.bottom, plateHeight + LayoutConstants.spaceSM)

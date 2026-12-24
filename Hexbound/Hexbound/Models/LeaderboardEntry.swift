@@ -6,6 +6,9 @@ struct LeaderboardEntry: Codable, Identifiable {
     let characterName: String
     let characterClass: String
     let avatar: String?
+    /// The hall and the frame he wears, as others see them (nil from old servers).
+    var heroHall: String? = nil
+    var portraitFrame: String? = nil
     let level: Int?
     let value: Int
     var rank: Int
@@ -21,7 +24,7 @@ struct LeaderboardEntry: Codable, Identifiable {
         case characterId
         case characterName
         case characterClass = "class"  // Swift reserved word
-        case avatar, level, value, rank
+        case avatar, heroHall, portraitFrame, level, value, rank
         case tierKey, division, tierLabel
     }
 
