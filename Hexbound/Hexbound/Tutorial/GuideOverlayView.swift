@@ -214,7 +214,7 @@ private struct GuideStage: View {
         // Under SKIP TIPS, over the card's picture.
         if step.keepsAboveClear { return safeTop + 60 }
         if hole.midY > size.height * 0.5 {
-            return max(safeTop + 24, hole.minY - speechHeight - 96)
+            return max(safeTop + 24, hole.minY - speechHeight - 104)
         }
         return min(hole.maxY + 104, lowest)
     }
@@ -339,9 +339,11 @@ private struct GuidePress: View {
 
     var body: some View {
         let cycle = CGFloat((t / 1.4).truncatingRemainder(dividingBy: 1))
+        // The finger lands on the middle of the target, whatever it is (Art,
+        // 2026-12-24: at 82 % of the height it pointed under the button).
         // Down, hold, up: the press is the middle of the cycle.
         let lift: CGFloat = 18 * (1 - max(0, sin(cycle * .pi)))
-        let tip = CGPoint(x: hole.midX, y: hole.minY + hole.height * 0.82)
+        let tip = CGPoint(x: hole.midX, y: hole.midY)
         // The ring opens right after the finger touches.
         let ring: CGFloat = max(0, (cycle - 0.5) / 0.5)
         let ringSize: CGFloat = 24 + 56 * ring
