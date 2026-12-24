@@ -241,6 +241,10 @@ struct ArenaPitBackdrop: View {
                 ArenaPitLayer(stage: stage)
                     .opacity(stage.isReady ? 1 : 0)
                     .animation(.easeOut(duration: MotionConstants.normal), value: stage.isReady)
+                if !stage.isReady {
+                    // A black screen reads as a broken one.
+                    HexPulseLoader(.standard)
+                }
             }
             // The title, the tabs and the rating are read over the stands.
             GeometryReader { geo in

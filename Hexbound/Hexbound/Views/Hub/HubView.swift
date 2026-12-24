@@ -233,19 +233,19 @@ struct HubView: View {
                     .padding(.horizontal, LayoutConstants.screenPadding)
                 }
 
-                // First Win Bonus — prominent above fold
-                if appState.currentCharacter?.firstWinToday == false {
-                    FirstWinBonusCard()
-                        .padding(.horizontal, LayoutConstants.screenPadding)
+                // One banner at a time: two of them hid the moon and the roofs
+                // (QA 2026-12-24). A rival waiting for an answer goes first, then
+                // a reward ready to take, then the day's bonus.
+                Group {
+                    if !cache.incomingChallenges.isEmpty {
+                        BattleInviteBanner()
+                    } else if appState.cachedTypedQuests?.contains(where: \.canClaim) == true {
+                        QuestRewardWidget()
+                    } else if appState.currentCharacter?.firstWinToday == false {
+                        FirstWinBonusCard()
+                    }
                 }
-
-                // Battle Invite Banner — shows when pending PvP challenges exist
-                BattleInviteBanner()
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-
-                // Quest Reward Widget — shows when completed quests have unclaimed rewards
-                QuestRewardWidget()
-                    .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.horizontal, LayoutConstants.screenPadding)
 
                 // The NPC quest moved from a full-width banner here to the
                 // right-rail medallion (2026-12-17: it covered the city).

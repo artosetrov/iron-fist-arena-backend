@@ -28,6 +28,7 @@ struct RewardCells<Headline: View>: View {
     var tag: String? = nil
     let headline: Headline
 
+    @Environment(AppState.self) private var appState: AppState?
     @State private var counted: [RewardCell.Item.Kind: Int] = [:]
     @State private var started: Set<RewardCell.Item.Kind> = []
     /// One per kind: a newer count (a corrected amount) silences an older one.
@@ -101,9 +102,18 @@ struct RewardCells<Headline: View>: View {
         return [currencies, xp].filter { !$0.isEmpty }
     }
 
+    /// At the level cap XP goes nowhere, so it isn't shown as a reward — unless
+    /// it is the whole reward (an empty panel would say less).
+    private var shownItems: [RewardCell.Item] {
+        let paid = items.filter { $0.amount > 0 }
+        guard appState?.currentCharacter?.earnsXp == false else { return paid }
+        let useful = paid.filter { $0.kind != .xp }
+        return useful.isEmpty ? paid : useful
+    }
+
     /// The items as the cells draw them: a self-counting item gets its count and its beat.
     private var resolvedItems: [RewardCell.Item] {
-        items.filter { $0.amount > 0 }.map { item in
+        shownItems.map { item in
             guard item.shown == nil else { return item }
             var drawn = item
             drawn.shown = counted[item.kind] ?? 0

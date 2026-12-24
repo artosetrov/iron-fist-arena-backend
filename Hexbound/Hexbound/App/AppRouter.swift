@@ -51,7 +51,11 @@ enum AppRoute: Hashable, Codable {
         /// A friend's duel link: its code. No rating, no rewards.
         friendCode: String? = nil,
         /// Header for a rival who isn't in the arena's opponent list.
-        rival: DuelRivalHint? = nil
+        rival: DuelRivalHint? = nil,
+        /// HP a fight starts with when it isn't full (The Descent): the bars
+        /// are right before the server answers.
+        attackerHp: Int? = nil,
+        defenderHp: Int? = nil
     )
 
     // Arena
@@ -216,7 +220,7 @@ struct MainRouterView: View {
         case .combat: CombatDetailView()
         case .combatResult: CombatResultDetailView()
         case .loot: LootDetailView()
-        case .interactiveBattle(let characterId, let opponentId, let attackerMaxHp, let defenderMaxHp, let opponentType, let dungeonRunId, let revengeId, let challengeId, let friendCode, let rival):
+        case .interactiveBattle(let characterId, let opponentId, let attackerMaxHp, let defenderMaxHp, let opponentType, let dungeonRunId, let revengeId, let challengeId, let friendCode, let rival, let attackerHp, let defenderHp):
             InteractiveBattleRouteView(
                 characterId: characterId,
                 opponentId: opponentId,
@@ -227,7 +231,9 @@ struct MainRouterView: View {
                 revengeId: revengeId,
                 challengeId: challengeId,
                 friendCode: friendCode,
-                rival: rival
+                rival: rival,
+                attackerHp: attackerHp,
+                defenderHp: defenderHp
             )
         
         // Arena

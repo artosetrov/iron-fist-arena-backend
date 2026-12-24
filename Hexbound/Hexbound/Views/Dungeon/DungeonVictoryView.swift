@@ -335,7 +335,8 @@ struct DungeonVictoryView: View {
                 .frame(height: 8)
             SpoilsLine(
                 gold: drops.isEmpty ? 0 : vm.victoryGold,
-                xp: vm.victoryXP,
+                // At the level cap XP goes nowhere: only the gold, unless the line would be empty.
+                xp: vm.preFightLevel >= Character.maxLevel && !drops.isEmpty ? 0 : vm.victoryXP,
                 level: xpLevel
             )
         }

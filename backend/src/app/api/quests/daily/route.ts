@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { patientTx } from '@/lib/patient-tx'
 import { DailyQuest, QuestType } from '@prisma/client'
 import { invalidatePassiveCache, invalidateSkillCache } from '@/lib/game/combat-loader'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
@@ -243,7 +244,7 @@ export async function POST(req: NextRequest) {
 
     if (action === 'claim') {
       // Atomic read-check-write to prevent double-claim
-      const result = await prisma.$transaction(async (tx) => {
+      const result = await patientTx(prisma, async (tx) => {
         // Set lock timeout to prevent indefinite hangs on concurrent claims
         await tx.$executeRawUnsafe(`SET LOCAL lock_timeout = '5s'`)
         // Lock the quest row with FOR UPDATE (table mapped to "daily_quests", columns are snake_case)

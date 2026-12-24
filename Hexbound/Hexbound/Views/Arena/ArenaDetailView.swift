@@ -706,7 +706,8 @@ struct ArenaDetailView: View {
                 }
             }
             .buttonStyle(.fight)
-            .disabled(opponent == nil || opening != nil || vm.fightingOpponentId != nil || !vm.canFight)
+            // Not before the cards are on the sand: the pit takes a moment to load.
+            .disabled(opponent == nil || !isDeckOut || opening != nil || vm.fightingOpponentId != nil || !vm.canFight)
             .accessibilityLabel(opponent.map { "Fight \($0.characterName)" } ?? "Fight")
             .guideAnchor(GuideAnchorID.arenaFight)
         }

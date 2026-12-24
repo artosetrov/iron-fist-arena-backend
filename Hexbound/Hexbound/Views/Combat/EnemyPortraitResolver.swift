@@ -106,6 +106,15 @@ enum EnemyPortraitResolver {
         return nil
     }
 
+    /// Boss art named directly, without a `BossInfo` (the map's landmarks).
+    /// nil until its On-Demand pack lands; asking for it starts the download.
+    static func bossAsset(named asset: String) -> String? {
+        _ = BossArtPacks.shared.revision
+        if UIImage(named: asset) != nil { return asset }
+        BossArtPacks.shared.noteMissing(asset)
+        return nil
+    }
+
     /// Derive a rush enemy portrait asset from the fighter's name.
     /// "Flame Sprite" → "rush-flame-sprite-portrait", with a `-full`
     /// fallback before returning nil. The slug strips apostrophes and

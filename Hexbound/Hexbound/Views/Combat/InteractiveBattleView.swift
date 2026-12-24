@@ -739,6 +739,14 @@ struct DuelFighterCard: View {
             framedOrFilled(bossImage, assetName: bossAsset)
                 .scaleEffect(x: mirrorScale, y: 1)
         } else if isEnemy,
+                  let descentArt = profile.avatar, descentArt.hasPrefix("rush2-"),
+                  let descentImage = UIImage(named: descentArt) {
+            // Descent foes: the server sends the mob's own art key as its avatar.
+            // Before the lookup by name: that finds the first Dungeon Rush's
+            // paintings, another creature than the one on the scene (QA 2026-12-24).
+            framedOrFilled(descentImage, assetName: descentArt)
+                .scaleEffect(x: mirrorScale, y: 1)
+        } else if isEnemy,
                   let rushAsset = EnemyPortraitResolver.rushEnemyPortrait(for: profile.name) {
             Group {
                 if let rushImage = UIImage(named: rushAsset) {
@@ -748,12 +756,6 @@ struct DuelFighterCard: View {
                 }
             }
             .scaleEffect(x: mirrorScale, y: 1)
-        } else if isEnemy,
-                  let descentArt = profile.avatar, descentArt.hasPrefix("rush2-"),
-                  let descentImage = UIImage(named: descentArt) {
-            // Descent foes: the server sends the mob's own art key as its avatar.
-            framedOrFilled(descentImage, assetName: descentArt)
-                .scaleEffect(x: mirrorScale, y: 1)
         } else {
             AvatarImageView(
                 skinKey: profile.avatar,
@@ -1164,6 +1166,8 @@ struct InteractiveBattleRouteView: View {
     var challengeId: String? = nil
     var friendCode: String? = nil
     var rival: DuelRivalHint? = nil
+    var attackerHp: Int? = nil
+    var defenderHp: Int? = nil
 
     @State private var vm: DiceBattleViewModel?
 
@@ -1184,7 +1188,7 @@ struct InteractiveBattleRouteView: View {
         }
         .onAppear {
             if vm == nil {
-                vm = DiceBattleViewModel(
+                let model = DiceBattleViewModel(
                     appState: appState,
                     attackerCharacterId: characterId,
                     defenderCharacterId: opponentId,
@@ -1198,6 +1202,9 @@ struct InteractiveBattleRouteView: View {
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
+                if let attackerHp { model.playerHp = min(attackerHp, attackerMaxHp) }
+                if let defenderHp { model.enemyHp = min(defenderHp, defenderMaxHp) }
+                vm = model
             }
         }
         .onDisappear {
