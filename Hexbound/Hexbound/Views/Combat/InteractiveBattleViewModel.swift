@@ -1230,7 +1230,7 @@ struct FighterProfile: Equatable, Sendable {
         self.level = opponent.level
         self.characterClass = opponent.characterClass
         self.avatar = opponent.avatar
-        self.frame = nil
+        self.frame = opponent.portraitFrame
         self.hall = HeroHall.worn(opponent.heroHall, level: opponent.level)
     }
 }
