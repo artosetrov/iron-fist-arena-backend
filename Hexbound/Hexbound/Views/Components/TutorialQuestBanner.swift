@@ -96,7 +96,7 @@ struct TutorialQuestBanner: View {
                     .accessibilityLabel("Go to \(destination)")
                 }
             }
-            .modifier(QuestRewardCardStyle(accentColor: isCompleted ? DarkFantasyTheme.success : DarkFantasyTheme.gold))
+            .modifier(HubForgedStrip(tint: isCompleted ? DarkFantasyTheme.success : DarkFantasyTheme.gold))
             .contentShape(Rectangle())
             .onTapGesture { if !isCompleted { onTap() } }
             .task(id: npcMessage) { NPCVoice.shared.speakOnce(npcMessage) }

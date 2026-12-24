@@ -428,20 +428,19 @@ struct QuestRewardWidget: View {
 
     private func singleQuestCard(_ quest: Quest) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            AssetPlaceholderView(systemIcon: "scroll.fill")
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+            questStud
 
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(quest.title)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
 
                 rewardRow(gold: quest.rewardGold, xp: quest.rewardXp, gems: quest.rewardGems)
             }
 
-            Spacer(minLength: 4)
+            Spacer(minLength: LayoutConstants.spaceXS)
 
             Button {
                 claimQuest(quest)
@@ -457,8 +456,9 @@ struct QuestRewardWidget: View {
             }
             .buttonStyle(.compactPrimary)
             .disabled(claimingId != nil)
+            .accessibilityLabel("Claim quest reward: \(quest.title)")
         }
-        .modifier(QuestRewardCardStyle(accentColor: DarkFantasyTheme.cyan))
+        .modifier(HubForgedStrip())
     }
 
     // MARK: - Multiple Quests
@@ -470,70 +470,72 @@ struct QuestRewardWidget: View {
             appState.mainPath.append(AppRoute.dailyQuests)
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Image("hud-daily-quests")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+                questStud
 
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("\(claimableQuests.count) REWARDS READY")
-                        .font(DarkFantasyTheme.body)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(claimableQuests.count) Rewards Ready")
+                        .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
 
                     Text("Tap to claim your quest rewards")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
-                Spacer(minLength: 4)
+                Spacer(minLength: LayoutConstants.spaceXS)
 
-                Image(systemName: "chevron.right")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.gold.opacity(0.7))
+                Image("ui-arrow-right")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 18, height: 18)
+                    .accessibilityHidden(true)
             }
+            .modifier(HubForgedStrip())
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(QuestRewardCardStyle(accentColor: DarkFantasyTheme.gold))
     }
 
-    // MARK: - Reward Pills
+    /// The painted quest scroll on the gold stud, as on `ActiveQuestBanner`.
+    private var questStud: some View {
+        Image("arena-quest-scroll")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 30, height: 30)
+            .frame(width: 44, height: 44)
+            .background(ForgedIconPlate(kind: .gold))
+            .accessibilityHidden(true)
+    }
+
+    // MARK: - Rewards
 
     private func rewardRow(gold: Int, xp: Int, gems: Int?) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            if gold > 0 {
-                HStack(spacing: LayoutConstants.space2XS) {
-                    Image("icon-gold")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                    Text("+\(gold)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                }
-            }
-            if xp > 0 {
-                HStack(spacing: LayoutConstants.space2XS) {
-                    Image("icon-xp")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                    Text("+\(xp)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.cyan)
-                }
-            }
-            if let gems, gems > 0 {
-                HStack(spacing: LayoutConstants.space2XS) {
-                    Image("icon-gems")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                    Text("+\(gems)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.purple)
-                }
-            }
+            if gold > 0 { rewardAmount("icon-gold", gold, name: "gold") }
+            if xp > 0 { rewardAmount("icon-xp", xp, name: "XP") }
+            if let gems, gems > 0 { rewardAmount("icon-gems", gems, name: "gems") }
         }
+    }
+
+    /// The icon says which currency it is; the number is one ink for all three.
+    private func rewardAmount(_ icon: String, _ amount: Int, name: String) -> some View {
+        HStack(spacing: LayoutConstants.space2XS) {
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+            Text("+\(amount)")
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(amount) \(name)")
     }
 
     // MARK: - Claim Logic
@@ -553,31 +555,19 @@ struct QuestRewardWidget: View {
     }
 }
 
-// MARK: - Quest Reward Card Style
+// MARK: - Hub Forged Strip
 
-struct QuestRewardCardStyle: ViewModifier {
-    let accentColor: Color
+/// The painted strip of the hub's quest banners: the same insets and forged
+/// well as `FirstWinBonusCard`. Replaced the code-drawn navy card with a cyan
+/// stroke (Art, 2026-12-23: "не кастомный баннер").
+struct HubForgedStrip: ViewModifier {
+    var tint: Color = DarkFantasyTheme.gold
 
     func body(content: Content) -> some View {
         content
-            .padding(LayoutConstants.bannerPadding)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.4,
-                    cornerRadius: LayoutConstants.panelRadius
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.06, bottomShadow: 0.10)
-            .innerBorder(cornerRadius: LayoutConstants.panelRadius - 2, inset: 2, color: accentColor.opacity(0.08))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(accentColor.opacity(0.5), lineWidth: 1.5)
-            )
-            .cornerBrackets(color: accentColor.opacity(0.4), length: 12, thickness: 1.5)
-            .compositingGroup()
-            .shadow(color: accentColor.opacity(0.12), radius: 6, y: 2)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.4), radius: 3, y: 1)
+            .padding(.leading, LayoutConstants.spaceSM)
+            .padding(.trailing, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceSM)
+            .forgedWell(tint: tint)
     }
 }

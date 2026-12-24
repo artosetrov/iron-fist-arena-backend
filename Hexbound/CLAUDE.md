@@ -424,6 +424,7 @@ Config: `CityBuildingConfig.swift` → `defaultCityBuildings`. Set `route: nil` 
 ### Card Icons — Assets, Not Emoji
 **Never use emoji (🎯, 🎁, ❓) as icons in HUD cards, banners, or WidgetPills.** Always use asset images from `Assets.xcassets`. For WidgetPill, use `imageAsset:` parameter.
 - `FirstWinBonusCard` → `Image("reward-first-win")`
+- `QuestRewardWidget` → `Image("arena-quest-scroll")` on the gold stud (`ForgedIconPlate(.gold)`); the hub quest banners share one painted strip, `HubForgedStrip`
 - `DailyLoginCard` → `Image("hud-gift")`
 
 ### HUD Cards Over Map — Opaque Backgrounds
