@@ -391,7 +391,8 @@ struct HubView: View {
                         characterLevel: appState.currentCharacter?.level ?? 1
                     ) {
                         appState.selectedDungeonId = nextId
-                        appState.mainPath.append(AppRoute.dungeonRoom)
+                        // A living world is the boss list and the bosses in one.
+                        appState.mainPath.append(LivingWorlds.isReady(nextId) ? AppRoute.dungeonTrail : AppRoute.dungeonRoom)
                     } else {
                         appState.mainPath.append(AppRoute.dungeonMap)
                     }

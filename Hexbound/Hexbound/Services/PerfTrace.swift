@@ -32,6 +32,8 @@ final class PerfTrace: NSObject {
         case gateToHub
         /// The fight screen opens → the first round can be played.
         case fightOpen
+        /// A living dungeon is pushed → its first picture.
+        case livingDungeon
 
         var signpostName: StaticString {
             switch self {
@@ -41,6 +43,7 @@ final class PerfTrace: NSObject {
             case .forgeToHub: "forgeToHub"
             case .gateToHub: "gateToHub"
             case .fightOpen: "fightOpen"
+            case .livingDungeon: "livingDungeon"
             }
         }
     }

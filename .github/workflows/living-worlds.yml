@@ -1,0 +1,75 @@
+name: Living worlds - pictures
+
+# Builds the app for a simulator, lets it walk through a living dungeon by itself
+# (LivingPreviewView) and keeps the screenshots and a film of the walk. Metal cannot be
+# seen any other way without a Mac at hand.
+on:
+  workflow_dispatch:
+    inputs:
+      world:
+        description: Dungeon id
+        default: training_camp
+      slain:
+        description: Bosses already slain
+        default: '3'
+      film:
+        description: Play the first flight (1 or 0)
+        default: '1'
+  push:
+    branches: ['feat/living-*']
+    paths:
+      - 'Hexbound/Hexbound/Views/Dungeon/Living/**'
+      - 'Hexbound/Hexbound/Resources/LivingWorlds/**'
+      - 'Hexbound/Hexbound/Views/Dev/LivingPreviewView.swift'
+      - '.github/workflows/living-worlds.yml'
+
+jobs:
+  tour:
+    name: A walk on the simulator
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: Hexbound
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode
+        run: sudo xcode-select -switch /Applications/Xcode.app
+
+      - name: Provide a config the app agrees to start with
+        # Nothing answers at these addresses: the walk needs no server.
+        run: |
+          sed -e 's/your-project/preview/; s/your-supabase-publishable-key/preview-key/; s/your-google-client-id/preview/g; s/^HEXBOUND_SENTRY_DSN.*/HEXBOUND_SENTRY_DSN =/' \
+            Config/Local.secrets.example.xcconfig > Config/Local.secrets.xcconfig
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Hexbound.xcodeproj \
+            -scheme Hexbound \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/xcodebuild.log" \
+            | xcbeautify --renderer github-actions
+
+      - name: Raw compiler errors
+        if: failure()
+        run: grep -n -A12 -E "error:|Stack dump|While |Please submit a bug report" "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160 || true
+
+      - name: Walk
+        env:
+          SIMCTL_CHILD_LIVING_PREVIEW: ${{ inputs.world || 'training_camp' }}
+          SIMCTL_CHILD_LIVING_SLAIN: ${{ inputs.slain || '3' }}
+          SIMCTL_CHILD_LIVING_FILM: ${{ inputs.film || '1' }}
+        run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tour
+          path: ${{ runner.temp }}/tour

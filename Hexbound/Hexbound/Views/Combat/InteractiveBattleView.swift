@@ -1269,7 +1269,12 @@ struct InteractiveBattleRouteView: View {
             } else {
                 appState.showToast("Match ended", type: .info)
             }
-            if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+            // Into a living world there is no slide: his room comes out of the dark.
+            var back = Transaction()
+            back.disablesAnimations = appState.isLivingDungeonOpen
+            withTransaction(back) {
+                if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+            }
         case .finished where vm.settlesInBackground:
             // Arena duel: the VM has put the result on appState already —
             // provisional until /match/complete lands, then the real one — and

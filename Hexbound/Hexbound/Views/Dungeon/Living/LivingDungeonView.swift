@@ -1,0 +1,292 @@
+import SwiftUI
+
+// MARK: - A dungeon as a living world
+
+/// The whole run through a dungeon on one screen: the painted land with ten
+/// places on it, the way from one to the next, and every boss's own room.
+///
+/// The picture and the order of events are the world's script (`LivingStage`).
+/// Here are the words, the buttons and everything that counts, on the same
+/// `DungeonRoomViewModel` as the old screens: energy, health, progress, rewards.
+///
+/// **The fight is on the dice table, as in the arena** (Art, 2026-12-24). The
+/// world gives what is around it: the boss bursts in, then FIGHT; back from the
+/// table he burns to ash in his room, the reward is taken over it, the next way
+/// is born and the hero walks on.
+struct LivingDungeonView: View {
+    let dungeonId: String
+    /// The world cannot run here: the old screens take over.
+    let onBroken: () -> Void
+
+    @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
+    @State private var vm: DungeonRoomViewModel?
+    @State private var stage: LivingStage
+    /// Navigation depth of this screen, to tell a pop from a push.
+    @State private var depth: Int?
+    @State private var isCovered = false
+    /// FIGHT was pressed and the table is being laid.
+    @State private var isLaying = false
+    /// The server is slow: say so.
+    @State private var showsWait = false
+    /// The table lies over this screen: the next appearance brings a result.
+    @State private var isAtTable = false
+    @State private var showsDefeat = false
+    @State private var showsPage = false
+    @State private var dossier: BossInfo?
+
+    init(dungeonId: String, onBroken: @escaping () -> Void) {
+        self.dungeonId = dungeonId
+        self.onBroken = onBroken
+        _stage = State(initialValue: LivingStage(dungeonId: dungeonId))
+    }
+
+    private var settings: SettingsManager { SettingsManager.shared }
+
+    var body: some View {
+        GeometryReader { outer in
+            let insets = outer.safeAreaInsets
+            ZStack {
+                DarkFantasyTheme.livingDark
+                LivingStageView(stage: stage)
+                    .accessibilityHidden(true)
+                if let vm, let dungeon = vm.dungeon, let story = stage.story {
+                    LivingPanels(
+                        stage: stage, vm: vm, dungeon: dungeon, story: story, top: insets.top, bottom: insets.bottom,
+                        showsWait: showsWait,
+                        onLeave: leave,
+                        onFight: { fight(vm) },
+                        onPage: { showsPage = true },
+                        onDossier: { dossier = $0 }
+                    )
+                }
+                reward
+            }
+            .frame(width: outer.size.width, height: outer.size.height + insets.top + insets.bottom)
+            .clipped()
+            .ignoresSafeArea()
+        }
+        .background(DarkFantasyTheme.livingDark.ignoresSafeArea())
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showsPage) {
+            if let dungeon = vm?.dungeon {
+                DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount ?? 0)
+            }
+        }
+        .navigationDestination(item: $dossier) { boss in
+            if let vm { dossierPage(boss, vm: vm) }
+        }
+        .task { await open() }
+        .onAppear { appeared() }
+        .onDisappear { disappeared() }
+        // `onAppear` is not certain when a pushed screen is popped without a slide.
+        .onChange(of: appState.mainPath.count) { old, new in
+            if new < old, new == depth { appeared() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            stage.isAwake = phase == .active && !isCovered
+        }
+        .onChange(of: stage.isBroken) { _, isBroken in
+            guard isBroken else { return }
+            stopSound()
+            onBroken()
+        }
+        .onChange(of: vm?.defeatedCount) { _, slain in
+            // Another phone has gone further. A win of this screen walks on by itself.
+            guard let slain, let vm, !vm.showVictory, case .map = stage.screen else { return }
+            stage.jump(to: slain)
+        }
+        .onChange(of: stage.screen) { _, screen in entered(screen) }
+        .onChange(of: vm?.showDefeat) { _, isShown in
+            // TRY AGAIN: he stands there still.
+            if isShown == false, showsDefeat {
+                showsDefeat = false
+                stage.stay()
+            }
+        }
+        .onChange(of: settings.sfxVolume) { applyVolumes() }
+        .onChange(of: settings.bgmVolume) { applyVolumes() }
+        .onChange(of: settings.isMuted) { applyVolumes() }
+    }
+
+    // MARK: - Opening and leaving
+
+    private func open() async {
+        guard vm == nil else { return }
+        let model = DungeonRoomViewModel(appState: appState, cache: cache)
+        model.opensTableInTheDark = true
+        vm = model
+        stage.onStruck = { layTable(model) }
+        stage.onCleared = { model.celebrateClear() }
+        applyVolumes()
+        // The list and the progress come from the cache at once, the server's answer later.
+        async let fresh: Void = model.loadState()
+        while model.dungeon == nil, model.errorMessage == nil, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(30))
+        }
+        guard let dungeon = model.dungeon, !Task.isCancelled else {
+            stage.close()
+            onBroken()
+            return
+        }
+        let isFirst = !LivingWorlds.hasSeenFilm(dungeonId)
+        await stage.open(.init(
+            dungeonId: dungeonId, slain: min(model.defeatedCount, dungeon.totalBosses), isStill: reduceMotion,
+            showsFilm: isFirst, line: WorldMap.lore[dungeonId] ?? dungeon.description
+        ))
+        await fresh
+    }
+
+    private func appeared() {
+        if depth == nil { depth = appState.mainPath.count }
+        isCovered = false
+        appState.isLivingDungeonOpen = true
+        AudioManager.shared.duckBGM(for: .world)
+        AmbientManager.shared.setZone(nil)
+        stage.isAwake = scenePhase != .background
+        if isAtTable { returnFromTable() }
+    }
+
+    private func disappeared() {
+        let count = appState.mainPath.count
+        // Covered by a sheet's page or the table, or popped off the stack.
+        isCovered = count > (depth ?? 0)
+        stage.isAwake = false
+        stopSound()
+        guard !isCovered else { return }
+        appState.isLivingDungeonOpen = false
+        stage.close()
+        AmbientManager.shared.setZone(appState.mainPath.isEmpty ? .hub : .dungeon)
+    }
+
+    private func stopSound() { AudioManager.shared.restoreBGM(for: .world) }
+
+    private func applyVolumes() {
+        stage.setVolumes(music: settings.isMuted ? 0 : settings.bgmVolume, effects: settings.isMuted ? 0 : settings.sfxVolume)
+    }
+
+    private func leave() {
+        SFXManager.shared.play(.uiTap)
+        if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+    }
+
+    private func entered(_ screen: LivingStage.Screen) {
+        switch screen {
+        case .map: LivingWorlds.setFilmSeen(dungeonId)
+        case .meet: HapticManager.heavy()
+        case .won: HapticManager.victory()
+        default: break
+        }
+    }
+
+    // MARK: - The fight
+
+    /// FIGHT from his room or his dossier: health and energy, then he comes at
+    /// the camera while the run opens on the server.
+    private func fight(_ vm: DungeonRoomViewModel) {
+        guard !isLaying, !vm.isFighting, case .meet(let place) = stage.screen else { return }
+        guard vm.isFit() else { return }
+        vm.selectBoss(at: place - 1)
+        guard vm.canFightSelectedBoss else { return }
+        isLaying = true
+        HapticManager.heavy()
+        vm.prewarmRunIfNeeded()
+        stage.strike()
+    }
+
+    /// It is dark and only his eyes are left: open the table over it.
+    private func layTable(_ vm: DungeonRoomViewModel) {
+        Task { @MainActor in
+            let patience = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(1200))
+                if !Task.isCancelled { withAnimation(.easeOut(duration: MotionConstants.normal)) { showsWait = true } }
+            }
+            let count = appState.mainPath.count
+            await vm.fight()
+            patience.cancel()
+            showsWait = false
+            isLaying = false
+            if appState.mainPath.count > count {
+                isAtTable = true
+            } else if !vm.showVictory, !vm.showDefeat {
+                // It could not be laid; the model has said why.
+                stage.stay()
+            } else {
+                returnFromTable()
+            }
+        }
+    }
+
+    private func returnFromTable() {
+        guard let vm else { return }
+        isAtTable = false
+        vm.applyPendingResult()
+        if vm.showVictory {
+            stage.fell()
+        } else if vm.showDefeat {
+            stage.lost()
+            Task { @MainActor in
+                // He is seen first, then the bad news.
+                try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 700))
+                if vm.showDefeat { withAnimation(.easeOut(duration: MotionConstants.normal)) { showsDefeat = true } }
+            }
+        } else {
+            stage.stay()
+        }
+    }
+
+    // MARK: - After it
+
+    @ViewBuilder
+    private var reward: some View {
+        if let vm {
+            if vm.showVictory, case .won(let place) = stage.screen {
+                DungeonVictoryView(vm: vm, onward: .init(
+                    title: (place >= vm.dungeon?.totalBosses ?? 10 ? stage.story?.last : stage.story?.deeper) ?? "Continue",
+                    action: { walkOn(vm) }
+                ))
+                .transition(.opacity)
+                .zIndex(ZLayer.modal)
+            }
+            if showsDefeat, vm.showDefeat {
+                DungeonDefeatView(vm: vm)
+                    .transition(.opacity)
+                    .zIndex(ZLayer.modal)
+            }
+        }
+    }
+
+    private func walkOn(_ vm: DungeonRoomViewModel) {
+        vm.closeVictoryInWorld()
+        stage.deeper()
+    }
+
+    // MARK: - Dossier
+
+    private func dossierPage(_ boss: BossInfo, vm: DungeonRoomViewModel) -> some View {
+        let index = (vm.dungeon?.bosses ?? []).firstIndex { $0.id == boss.id } ?? 0
+        return BossDetailSheet(
+            boss: boss,
+            state: vm.bossState(at: index),
+            bossIndex: index,
+            stamina: vm.stamina,
+            energyCost: vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost,
+            isFighting: vm.isFighting,
+            onFight: {
+                dossier = nil
+                Task { @MainActor in
+                    // The page slides away first: he should be seen coming.
+                    try? await Task.sleep(for: .milliseconds(420))
+                    fight(vm)
+                }
+            },
+            onLootTap: { _ in },
+            totalStages: vm.dungeon?.totalBosses ?? 10,
+            runActive: vm.hasActiveRun
+        )
+    }
+}

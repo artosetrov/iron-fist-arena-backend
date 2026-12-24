@@ -30,7 +30,11 @@ struct HexboundApp: App {
                 // the title screen in its launch state.
                 switch appState.currentScreen {
                 case .auth:
+                    #if DEBUG
+                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else { AuthRouterView() }
+                    #else
                     AuthRouterView()
+                    #endif
                 case .characterSelect:
                     CharacterSelectionView()
                 case .cinematicOpen(let heroName):

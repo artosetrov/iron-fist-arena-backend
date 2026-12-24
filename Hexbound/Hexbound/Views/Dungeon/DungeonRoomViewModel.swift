@@ -239,6 +239,95 @@ final class DungeonRoomViewModel {
 
     // MARK: - Fight
 
+    /// Set by the living world: his room goes dark before the dice table opens,
+    /// so the table is simply there, without a slide.
+    var opensTableInTheDark = false
+
+    /// Health and energy for the next fight. When one is short, says so with the
+    /// way out, and the answer is no.
+    func isFit() -> Bool {
+        // The server refuses a fight under 30% HP. Soft client check (HP may
+        // lag a regen tick) so the player gets a potion, not a dead intro.
+        if let char = appState.currentCharacter,
+           char.currentHp < Int((Double(char.maxHp) * 0.3).rounded(.up)) {
+            HapticManager.error()
+            appState.showToast(
+                "Not enough health",
+                subtitle: "Heal to 30% HP to fight",
+                type: .error,
+                actionLabel: "Use potion"
+            ) {
+                Task { await self.useHealthPotion() }
+            }
+            return false
+        }
+        let cost = dungeon?.energyCost ?? DungeonInfo.defaultRunCost
+        guard hasActiveRun || stamina >= cost else {
+            HapticManager.error()
+            CharacterService.showOutOfStamina(
+                appState: appState,
+                refillGemCost: cache.gameConfig?.staminaRefillGems
+            )
+            return false
+        }
+        return true
+    }
+
+    func useHealthPotion() async {
+        // Straight from the tutorial into a dungeon the bag isn't loaded yet;
+        // "Use potion" silently did nothing (QA 2026-12-16). Load it first.
+        if appState.cachedInventory == nil {
+            _ = await InventoryService(appState: appState).loadInventory()
+        }
+        guard var items = appState.cachedInventory else {
+            appState.showToast("Couldn't open your bag", subtitle: "Check connection and try again", type: .error)
+            return
+        }
+        guard let potion = items.first(where: { $0.consumableType?.contains("health_potion") == true }) else {
+            appState.showToast("No health potions available", type: .error)
+            return
+        }
+
+        // Optimistic UI — update cache + HP immediately
+        let previousItems = items
+        let previousHp = appState.currentCharacter?.currentHp ?? 0
+        let maxHp = appState.currentCharacter?.maxHp ?? 1
+
+        if let qty = potion.quantity, qty > 1 {
+            items = items.map { existing in
+                guard existing.id == potion.id else { return existing }
+                var updated = existing
+                updated.quantity = qty - 1
+                return updated
+            }
+        } else {
+            items.removeAll { $0.id == potion.id }
+        }
+        appState.cachedInventory = items
+
+        let estimatedHeal = max(Int(Double(maxHp) * 0.3), 50)
+        let newHp = min(previousHp + estimatedHeal, maxHp)
+        appState.currentCharacter?.currentHp = newHp
+
+        HapticManager.success()
+        // No success toast — haptic provides feedback
+
+        // Fire API in background
+        let potionId = potion.id
+        let consumableType = potion.consumableType
+        let service = InventoryService(appState: appState)
+        Task {
+            let success = await service.useItem(inventoryId: potionId, consumableType: consumableType)
+            if !success {
+                await MainActor.run {
+                    appState.cachedInventory = previousItems
+                    appState.currentCharacter?.currentHp = previousHp
+                    appState.showToast("Failed to use potion", type: .error)
+                }
+            }
+        }
+    }
+
     /// In-flight run start kicked off by `prewarmRunIfNeeded()`.
     private var runStartTask: Task<Void, Never>?
 
@@ -307,14 +396,18 @@ final class DungeonRoomViewModel {
            let boss = selectedBoss {
             isFighting = false
             let bossMaxHp = boss.hp > 0 ? boss.hp : char.maxHp
-            appState.mainPath.append(AppRoute.interactiveBattle(
-                characterId: char.id,
-                opponentId: EnemyPortraitResolver.opponentId(for: boss),
-                attackerMaxHp: char.maxHp,
-                defenderMaxHp: bossMaxHp,
-                opponentType: .dungeonBoss,
-                dungeonRunId: runId
-            ))
+            var push = Transaction()
+            push.disablesAnimations = opensTableInTheDark
+            withTransaction(push) {
+                appState.mainPath.append(AppRoute.interactiveBattle(
+                    characterId: char.id,
+                    opponentId: EnemyPortraitResolver.opponentId(for: boss),
+                    attackerMaxHp: char.maxHp,
+                    defenderMaxHp: bossMaxHp,
+                    opponentType: .dungeonBoss,
+                    dungeonRunId: runId
+                ))
+            }
             return
         }
 
@@ -553,8 +646,7 @@ final class DungeonRoomViewModel {
         showVictory = false
         if isDungeonComplete {
             // Go back to dungeon select
-            appState.showCelebration(.dungeonClear, title: "Dungeon Complete!", subtitle: "All bosses defeated")
-            appState.invalidateCache("quests")
+            celebrateClear()
             // Queue a "next dungeon unsealed" ceremony on the dungeon map,
             // if the player's clear unlocked the following dungeon in the
             // sequence. Played by `OpenWorldView`.
@@ -565,6 +657,20 @@ final class DungeonRoomViewModel {
             selectedBossIndex = currentBossIndex
             queueBossUnlockIfAny()
         }
+    }
+
+    func celebrateClear() {
+        appState.showCelebration(.dungeonClear, title: "Dungeon Complete!", subtitle: "All bosses defeated")
+        appState.invalidateCache("quests")
+    }
+
+    /// The living world: the card closes, and what follows is played there.
+    /// Nothing is popped; the next dungeon is queued at once, in case the player
+    /// leaves before the last scene is over.
+    func closeVictoryInWorld() {
+        showVictory = false
+        selectedBossIndex = currentBossIndex
+        if isDungeonComplete { queueNextDungeonUnlockIfAny() }
     }
 
     /// Close the victory overlay and put the next boss on the stage.

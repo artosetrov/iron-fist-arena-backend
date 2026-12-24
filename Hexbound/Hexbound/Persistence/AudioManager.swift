@@ -60,6 +60,8 @@ final class AudioManager {
         case finale
         /// The opening film carries its own music (`IntroFilmView`): silence.
         case film
+        /// A living dungeon carries its own music too (`LivingSound`).
+        case world
         /// A cinematic beat — a boss reveal, a promotion. Near silence is
         /// the point: the moment lands because the music stepped out of it.
         case ceremony
@@ -71,7 +73,7 @@ final class AudioManager {
         var fraction: Float {
             switch self {
             case .voice: 0.45
-            case .film: 0
+            case .film, .world: 0
             case .finale: 0.15
             case .ceremony: 0.06
             case .sting: 0.15
