@@ -87,7 +87,7 @@ static float3 pitLight(float2 uv, float2 screen, float3 mask, constant PitFrame 
 
     float e1 = length((uv - float2(0.443, 0.476)) * fit), e2 = length((uv - float2(0.558, 0.476)) * fit);
     float glare = 0.75 + 0.25 * sin(t * 2.6) + frame.fury * 0.9;
-    color += frame.eyes.rgb * glare * ((exp(-e1 * 32) + exp(-e2 * 32)) * 1.25 + (exp(-e1 * 9) + exp(-e2 * 9)) * 0.1);
+    color += frame.eyes.rgb * glare * ((exp(-e1 * 32) + exp(-e2 * 32)) * 1.05 + (exp(-e1 * 9) + exp(-e2 * 9)) * 0.06);
     color += glare * (exp(-e1 * 85) + exp(-e2 * 85)) * 0.8;
 
     color = mix(color, color * float3(1.35, 0.55, 0.45), frame.fury * 0.55);

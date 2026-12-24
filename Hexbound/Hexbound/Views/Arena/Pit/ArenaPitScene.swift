@@ -615,7 +615,7 @@ struct ArenaPitScene {
         }
         for one in loud where one.t > 0 {
             let up = ArenaDuelPose.ease(one.t / 0.22) * (1 - ArenaDuelPose.ease((one.t - 1.5) / 0.4))
-            let foot = SIMD2((one.isLeft ? 6 : 434) * u + pan.x * 2, h + (39 - up * 150 - abs(sin(time * 9)) * 9) * u)
+            let foot = SIMD2((one.isLeft ? 6 : 434) * u + pan.x * 0.4, h + (39 - up * 150 - abs(sin(time * 9)) * 9) * u)
             out.append(figure(PitAtlas.fans[one.picture], foot: foot, height: 178 * u, angle: sin(time * 8) * 0.05,
                               flipped: !one.isLeft))
         }
