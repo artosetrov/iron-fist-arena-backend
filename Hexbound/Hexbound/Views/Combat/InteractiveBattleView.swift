@@ -767,12 +767,12 @@ struct DuelFighterCard: View {
         }
     }
 
-    /// Framed (arched) tiles: the figure stands large in the window
+    /// Bosses and mobs. Framed (arched) tiles: the figure is seated under the arch
     /// (`HeadroomPortrait`); other tiles keep the cropped fill.
     @ViewBuilder
     private func framedOrFilled(_ image: UIImage, assetName: String) -> some View {
         if arched {
-            HeadroomPortrait(image: image)
+            HeadroomPortrait(image: image, underArch: true)
         } else {
             Image(assetName)
                 .resizable()

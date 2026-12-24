@@ -127,8 +127,14 @@ struct PortraitFrameThumb<Portrait: View>: View {
 /// Nothing is painted behind it, so the caller's room shows
 /// (`HeroClassScene`, a boss's pit). A portrait with its own painted backdrop is
 /// fitted to the width, the headroom being the flat colour of its top edge.
+///
+/// Bosses and mobs are not on the heroes' avatar grid: their art runs to the
+/// picture's edges, with the head off to one side. `underArch` seats them by
+/// their outline instead (`PortraitFit.archSeat`; Art, 2026-12-24: the skeleton
+/// "stands out from all the others").
 struct HeadroomPortrait: View {
     let image: UIImage
+    var underArch = false
 
     /// The most a small figure grows over the window's width.
     static let maxScale: CGFloat = 1.34
@@ -165,12 +171,14 @@ struct HeadroomPortrait: View {
                 .frame(width: w, height: h, alignment: .bottom)
                 .clipped()
             } else {
-                let drawn = w * Self.scale(figureTop: fit.figureTop, imageAspect: aspect,
-                                           windowAspect: w > 0 ? h / w : 1)
+                let seat = underArch ? fit.archSeat(imageAspect: aspect, windowAspect: w > 0 ? h / w : 1) : nil
+                let drawn = w * (seat?.scale ?? Self.scale(figureTop: fit.figureTop, imageAspect: aspect,
+                                                           windowAspect: w > 0 ? h / w : 1))
                 Image(uiImage: image)
                     .resizable()
                     .interpolation(.high)
                     .frame(width: drawn, height: drawn * aspect)
+                    .offset(x: w * (seat?.shift ?? 0), y: seat == nil ? 0 : w * PortraitFit.sink)
                     .frame(width: w, height: h, alignment: .bottom)
                     .clipped()
             }
@@ -184,10 +192,53 @@ final class PortraitFit: Sendable {
     let figureTop: CGFloat
     /// The picture has its own painted backdrop (its top edge is opaque).
     let hasBackdrop: Bool
+    /// The figure's outline, row by row: its left and right ends from the
+    /// picture's middle and the row's top from the picture's foot (0…1).
+    private let outline: [Row]
 
-    init(figureTop: CGFloat, hasBackdrop: Bool) {
+    struct Row: Sendable {
+        let left: CGFloat
+        let right: CGFloat
+        let top: CGFloat
+    }
+
+    /// How far a figure seated under the arch sinks behind the sill, as a share
+    /// of the window's width: the ragged foot of a bust stays out of sight.
+    static let sink: CGFloat = 0.03
+
+    init(figureTop: CGFloat, hasBackdrop: Bool, outline: [Row] = []) {
         self.figureTop = figureTop
         self.hasBackdrop = hasBackdrop
+        self.outline = outline
+    }
+
+    /// The largest size, and the least step aside, at which the whole outline
+    /// stays inside the arch. Shares of the window's width.
+    func archSeat(imageAspect: CGFloat, windowAspect: CGFloat) -> (scale: CGFloat, shift: CGFloat) {
+        let radius: CGFloat = 0.5
+        let sideAir: CGFloat = 0.03
+        let topAir: CGFloat = 0.05
+        let maxShift: CGFloat = 0.16
+        let springLine = windowAspect - radius
+
+        var scale = HeadroomPortrait.maxScale
+        while scale > 0.7 {
+            var low = -maxShift
+            var high = maxShift
+            for row in outline {
+                let y = row.top * imageAspect * scale - Self.sink
+                if y > windowAspect - topAir { low = 1; high = -1; break }
+                let rise = y - springLine
+                guard rise > 0 else { continue }
+                let reach = radius - sideAir
+                let half = max(0, reach * reach - rise * rise).squareRoot()
+                low = max(low, -half - row.left * scale)
+                high = min(high, half - row.right * scale)
+            }
+            if low <= high { return (scale, min(max(0, low), high)) }
+            scale -= 0.02
+        }
+        return (0.7, 0)
     }
 }
 
@@ -212,9 +263,15 @@ extension UIImage {
         }
         if drawn {
             // Solid pixels per row, top row first; a lone spark is not the figure.
-            let solid = (0..<side).map { y in (0..<side).filter { px[(y * side + $0) * 4 + 3] > 64 }.count }
-            let top = solid.firstIndex { $0 >= 2 } ?? 0
-            fit = PortraitFit(figureTop: CGFloat(top) / CGFloat(side), hasBackdrop: solid[0] > side * 3 / 4)
+            let solid: [[Int]] = (0..<side).map { y in (0..<side).filter { px[(y * side + $0) * 4 + 3] > 64 } }
+            let top = solid.firstIndex { $0.count >= 2 } ?? 0
+            let unit = CGFloat(side)
+            let outline: [PortraitFit.Row] = solid.enumerated().compactMap { y, row in
+                guard row.count >= 2, let first = row.first, let last = row.last else { return nil }
+                return PortraitFit.Row(left: CGFloat(first) / unit - 0.5, right: CGFloat(last + 1) / unit - 0.5,
+                                       top: 1 - CGFloat(y) / unit)
+            }
+            fit = PortraitFit(figureTop: CGFloat(top) / unit, hasBackdrop: solid[0].count > side * 3 / 4, outline: outline)
         }
         Self.portraitFits.setObject(fit, forKey: self)
         return fit
