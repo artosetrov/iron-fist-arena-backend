@@ -39,6 +39,7 @@ struct GuideOverlayView: View {
                 .task(id: step.id) {
                     await releaseIfUnreachable(step: step, screen: geo.frame(in: .global))
                 }
+                .modifier(GuideVoice(stepId: step.id, parts: step.voice?(guide.battle) ?? [step.line(guide.battle)]))
             }
             .ignoresSafeArea()
             }
@@ -70,6 +71,24 @@ struct GuideOverlayView: View {
             && appState.claimRewardConfig == nil
             && !appState.isBossRevealing
             && appState.activeRankUp == nil
+    }
+}
+
+// MARK: - Voice
+
+/// Reads the step aloud, and stops with it.
+private struct GuideVoice: ViewModifier {
+    let stepId: String
+    let parts: [String]
+
+    func body(content: Content) -> some View {
+        content
+            .task(id: [stepId] + parts) {
+                // The last step's line must not run on over this one.
+                NPCVoice.shared.stop()
+                NPCVoice.shared.speak(parts)
+            }
+            .onDisappear { NPCVoice.shared.stop(parts: parts) }
     }
 }
 
@@ -166,8 +185,16 @@ private struct GuideStage: View {
                     stops: [
                         .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
                         .init(color: .clear, location: 0.22),
-                        .init(color: .clear, location: 0.62),
-                        .init(color: DarkFantasyTheme.bgAbyss, location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+            }
+            // Sinks into the veil: a fade to a flat colour ended on a line.
+            .mask {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0.7),
+                        .init(color: .clear, location: 1),
                     ],
                     startPoint: .top, endPoint: .bottom
                 )
@@ -422,7 +449,12 @@ private struct GuideSpeechBox: View {
                 .font(DarkFantasyTheme.guideName)
                 .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.textOnGold)
-                .frame(width: 150, height: 32)
+                .lineLimit(1)
+                .fixedSize()
+                // Clear of the rivets: ARENA MASTER ran onto them.
+                .padding(.horizontal, 26)
+                .frame(minWidth: 150)
+                .frame(height: 32)
                 .background(
                     Image("guide-nametab")
                         .resizable(capInsets: EdgeInsets(top: 0, leading: 30, bottom: 0, trailing: 30), resizingMode: .stretch)

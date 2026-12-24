@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "onboarding-arena-battle.jpg",
+      "filename": "guide-scene-arena.jpg",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "onboarding-arena-battle@2x.jpg",
+      "filename": "guide-scene-arena@2x.jpg",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "onboarding-arena-battle@3x.jpg",
+      "filename": "guide-scene-arena@3x.jpg",
       "idiom": "universal",
       "scale": "3x"
     }

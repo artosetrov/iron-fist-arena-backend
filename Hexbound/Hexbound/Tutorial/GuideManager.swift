@@ -81,6 +81,10 @@ struct GuideStep {
     /// and the veil thins, so that stays readable.
     var keepsAboveClear = false
     var line: @MainActor (GuideBattleContext) -> String = { _ in "" }
+    /// What is said aloud when the line holds numbers: recordings played in a
+    /// row. nil = the line itself. Every string here and every fixed line needs
+    /// a recording (`scripts/npc_voice`), or the step is silent.
+    var voice: (@MainActor (GuideBattleContext) -> [String])?
     var skip: @MainActor (GuideBattleContext) -> Bool = { _ in false }
 
     /// The gauntlet presses on the hole (the player must tap it) — otherwise
@@ -329,7 +333,7 @@ enum GuideScript {
     static let chapterOne: [GuideStep] = [
         GuideStep(
             id: "hub.welcome", screen: GuideAnchorID.hubHero,
-            scene: "onboarding-tavern-keeper", advance: .tap,
+            scene: "guide-scene-tavern", advance: .tap,
             line: { _ in "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die." }
         ),
         GuideStep(
@@ -343,7 +347,7 @@ enum GuideScript {
         ),
         GuideStep(
             id: "arena.intro", speaker: .arena, screen: GuideAnchorID.arenaFight,
-            scene: "onboarding-arena-battle", advance: .tap,
+            scene: "guide-scene-arena", advance: .tap,
             line: { _ in "Fresh meat! Here you fight for gold, glory and a place on the board. Swipe to pick a rival." }
         ),
         GuideStep(
@@ -364,12 +368,14 @@ enum GuideScript {
         GuideStep(
             id: "battle.guardLane", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleGuardLane,
             advance: .tap,
-            line: { ctx in verdictLine(ctx) }
+            line: { ctx in verdictLine(ctx) },
+            voice: { ctx in verdictVoice(ctx) }
         ),
         GuideStep(
             id: "battle.reroll", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleReroll,
             advance: .event(.rerolled),
             line: { ctx in "Don’t take that. REROLL throws your BLUE die again for \(ctx.rerollCost) Focus. Luck’s on your side today." },
+            voice: { _ in ["Don’t take that. REROLL throws your BLUE die again, for a little Focus. Luck’s on your side today."] },
             skip: { ctx in !ctx.theyGetThrough || !ctx.canReroll }
         ),
         GuideStep(
@@ -382,7 +388,7 @@ enum GuideScript {
         ),
         GuideStep(
             id: shopIntro, speaker: .merchant, screen: GuideAnchorID.shopScreen,
-            scene: "onboarding-merchant-meet", mode: .soft, advance: .tap,
+            scene: "guide-scene-merchant", mode: .soft, advance: .tap,
             line: { _ in "A new face! Everything here makes you harder to kill. Let me show you what fits your purse." }
         ),
         GuideStep(
@@ -417,5 +423,25 @@ enum GuideScript {
         default: theirs = "before anyone swings."
         }
         return "\(yours), \(theirs)"
+    }
+
+    /// The same verdicts as two recordings, without the damage numbers.
+    @MainActor
+    static func verdictVoice(_ ctx: GuideBattleContext) -> [String] {
+        let yours: String
+        switch ctx.yourOut {
+        case "crit": yours = "Ha! Your blow is a critical hit."
+        case "hit", "pierce": yours = "Good. Your blow lands."
+        case "blocked": yours = "He blocks your blow."
+        case "miss": yours = "Your blow misses."
+        default: return []
+        }
+        switch ctx.theirOut {
+        case "blocked": return [yours, "And you block his — same spot as your blue die."]
+        case "miss": return [yours, "And his swing misses you."]
+        case "crit": return [yours, "But his hits you hard. A critical."]
+        case "hit", "pierce": return [yours, "But his gets through to you."]
+        default: return [yours]
+        }
     }
 }

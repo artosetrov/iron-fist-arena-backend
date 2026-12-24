@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "onboarding-merchant-meet.jpg",
+      "filename": "guide-scene-merchant.jpg",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "onboarding-merchant-meet@2x.jpg",
+      "filename": "guide-scene-merchant@2x.jpg",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "onboarding-merchant-meet@3x.jpg",
+      "filename": "guide-scene-merchant@3x.jpg",
       "idiom": "universal",
       "scale": "3x"
     }

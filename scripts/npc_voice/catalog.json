@@ -1114,5 +1114,185 @@
   "source": "gate:finale",
   "tts": "Three seals, three scars. Hexbound is yours now, Gatebreaker.",
   "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_7e6657d5",
+  "speaker": "tavern",
+  "text": "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die.",
+  "key": "welcometohexboundstrangernamesgrothmundstickcloseillshowyouhownottodie",
+  "source": "guide:chapter1",
+  "tts": "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_1ff94dd7",
+  "speaker": "tavern",
+  "text": "That’s you. Win fights, fill the ring with XP, level up. New places in the city open as you grow.",
+  "key": "thatsyouwinfightsfilltheringwithxplevelupnewplacesinthecityopenasyougrow",
+  "source": "guide:chapter1",
+  "tts": "That’s you. Win fights, fill the ring with X P, level up. New places in the city open as you grow.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_0c6f0921",
+  "speaker": "tavern",
+  "text": "The Arena. Every fight pays gold and XP. Go on — tap it.",
+  "key": "thearenaeveryfightpaysgoldandxpgoontapit",
+  "source": "guide:chapter1",
+  "tts": "The Arena. Every fight pays gold and X P. Go on — tap it.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_arena_21df4c21",
+  "speaker": "arena",
+  "text": "Fresh meat! Here you fight for gold, glory and a place on the board. Swipe to pick a rival.",
+  "key": "freshmeathereyoufightforgoldgloryandaplaceontheboardswipetopickarival",
+  "source": "guide:chapter1",
+  "tts": "Fresh meat! Here you fight for gold, glory and a place on the board. Swipe to pick a rival.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_8e30660c",
+  "speaker": "arena",
+  "text": "The first one’s free and weak. Tap FIGHT.",
+  "key": "thefirstonesfreeandweaktapfight",
+  "source": "guide:chapter1",
+  "tts": "The first one’s free and weak. Tap Fight.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_tavern_99a28c82",
+  "speaker": "tavern",
+  "text": "Your dice. RED strikes, BLUE guards. Hold them, shake, and flick them up the table.",
+  "key": "yourdiceredstrikesblueguardsholdthemshakeandflickthemupthetable",
+  "source": "guide:chapter1",
+  "tts": "Your dice. Red strikes, Blue guards. Hold them, shake, and flick them up the table.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_ab734ed6",
+  "speaker": "tavern",
+  "text": "Your blow at him. The arrow is where you strike, the shield is what he guards. Same height — he blocks it.",
+  "key": "yourblowathimthearrowiswhereyoustriketheshieldiswhatheguardssameheightheblocksit",
+  "source": "guide:chapter1",
+  "tts": "Your blow at him. The arrow is where you strike, the shield is what he guards. Same height — he blocks it.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_05b14159",
+  "speaker": "tavern",
+  "text": "Don’t take that. REROLL throws your BLUE die again, for a little Focus. Luck’s on your side today.",
+  "key": "donttakethatrerollthrowsyourbluedieagainforalittlefocuslucksonyoursidetoday",
+  "source": "guide:chapter1",
+  "tts": "Don’t take that. Reroll throws your Blue die again, for a little Focus. Luck’s on your side today.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_bbb28d77",
+  "speaker": "tavern",
+  "text": "Happy with it? FIGHT — both blows land, in that order.",
+  "key": "happywithitfightbothblowslandinthatorder",
+  "source": "guide:chapter1",
+  "tts": "Happy with it? Fight — both blows land, in that order.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_merchant_5516e92c",
+  "speaker": "merchant",
+  "text": "A new face! Everything here makes you harder to kill. Let me show you what fits your purse.",
+  "key": "anewfaceeverythingheremakesyouhardertokillletmeshowyouwhatfitsyourpurse",
+  "source": "guide:chapter1",
+  "tts": "A new face! Everything here makes you harder to kill. Let me show you what fits your purse.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_0e5454ba",
+  "speaker": "merchant",
+  "text": "This one beats what you wear, and you can pay for it. Tap it.",
+  "key": "thisonebeatswhatyouwearandyoucanpayforittapit",
+  "source": "guide:chapter1",
+  "tts": "This one beats what you wear, and you can pay for it. Tap it.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_7750c961",
+  "speaker": "merchant",
+  "text": "Green numbers mean you get stronger. One tap buys it and puts it on.",
+  "key": "greennumbersmeanyougetstrongeronetapbuysitandputsiton",
+  "source": "guide:chapter1",
+  "tts": "Green numbers mean you get stronger. One tap buys it and puts it on.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_tavern_452a92fd",
+  "speaker": "tavern",
+  "text": "Ha! Your blow is a critical hit.",
+  "key": "hayourblowisacriticalhit",
+  "source": "guide:verdict",
+  "tts": "Ha! Your blow is a critical hit.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_996b105a",
+  "speaker": "tavern",
+  "text": "Good. Your blow lands.",
+  "key": "goodyourblowlands",
+  "source": "guide:verdict",
+  "tts": "Good. Your blow lands.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_c1b60633",
+  "speaker": "tavern",
+  "text": "He blocks your blow.",
+  "key": "heblocksyourblow",
+  "source": "guide:verdict",
+  "tts": "He blocks your blow.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_644a5c4b",
+  "speaker": "tavern",
+  "text": "Your blow misses.",
+  "key": "yourblowmisses",
+  "source": "guide:verdict",
+  "tts": "Your blow misses.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_577fb3b0",
+  "speaker": "tavern",
+  "text": "And you block his — same spot as your blue die.",
+  "key": "andyoublockhissamespotasyourbluedie",
+  "source": "guide:verdict",
+  "tts": "And you block his — same spot as your blue die.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_4960e898",
+  "speaker": "tavern",
+  "text": "And his swing misses you.",
+  "key": "andhisswingmissesyou",
+  "source": "guide:verdict",
+  "tts": "And his swing misses you.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_ab02153d",
+  "speaker": "tavern",
+  "text": "But his hits you hard. A critical.",
+  "key": "buthishitsyouhardacritical",
+  "source": "guide:verdict",
+  "tts": "But his hits you hard. A critical.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_tavern_3e7b3803",
+  "speaker": "tavern",
+  "text": "But his gets through to you.",
+  "key": "buthisgetsthroughtoyou",
+  "source": "guide:verdict",
+  "tts": "But his gets through to you.",
+  "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
  }
 ]

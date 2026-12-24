@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "onboarding-tavern-keeper.jpg",
+      "filename": "guide-scene-tavern.jpg",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "onboarding-tavern-keeper@2x.jpg",
+      "filename": "guide-scene-tavern@2x.jpg",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "onboarding-tavern-keeper@3x.jpg",
+      "filename": "guide-scene-tavern@3x.jpg",
       "idiom": "universal",
       "scale": "3x"
     }
