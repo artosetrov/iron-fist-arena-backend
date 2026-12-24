@@ -79,8 +79,8 @@ struct DuelCrowd: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .task {
-            let won = won
-            art = await Task.detached(priority: .userInitiated) { Self.prepare(won: won) }.value
+            let win = won
+            art = await Task.detached(priority: .userInitiated) { Self.prepare(won: win) }.value
         }
     }
 
@@ -178,11 +178,11 @@ struct DuelCrowdToss: View {
             if won {
                 guard let coin = ctx.resolveSymbol(id: "coin") else { return }
                 for c in Self.coins {
-                    let q = r - c.at
+                    let q = CGFloat(r - c.at)
                     guard q > 0 else { continue }
                     let p = CGPoint(x: c.x * size.width + c.vx * q, y: size.height - 40 - c.vy * q + 520 * q * q)
                     guard p.y < size.height + 30 else { continue }
-                    put(coin, ctx, at: p, width: 20, angle: c.turn + q * 7)
+                    put(coin, ctx, at: p, width: 20, angle: c.turn + Double(q) * 7)
                 }
             } else {
                 for s in Self.shots { shoot(s, ctx, size) }
@@ -201,7 +201,7 @@ struct DuelCrowdToss: View {
     }
 
     private func shoot(_ s: Shot, _ ctx: GraphicsContext, _ size: CGSize) {
-        let k = (r - s.at) / Self.flight
+        let k = CGFloat((r - s.at) / Self.flight)
         guard k > 0, let thing = ctx.resolveSymbol(id: s.what) else { return }
         let target = CGPoint(x: s.x * size.width, y: s.y * size.height)
         if k < 1 {
@@ -209,21 +209,21 @@ struct DuelCrowdToss: View {
             let start = CGPoint(x: s.from * size.width, y: size.height - 90)
             let p = CGPoint(x: start.x + (target.x - start.x) * k,
                             y: start.y + (target.y - start.y) * k - 418 * k * (1 - k))
-            put(thing, ctx, at: p, width: 44 * (0.55 + 0.95 * k * k), angle: s.turn + k * s.spin)
+            put(thing, ctx, at: p, width: 44 * (0.55 + 0.95 * k * k), angle: s.turn + Double(k) * s.spin)
             return
         }
-        let q = r - s.at - Self.flight
+        let q = CGFloat(r - s.at - Self.flight)
         if s.what == "tomato", let splat = ctx.resolveSymbol(id: "splat") {
             let pop = min(1, q / 0.07) * 0.55 - min(1, max(0, q - 0.07) / 0.1) * 0.12
             let slide = max(0, q - 0.25)
             var c = ctx
-            c.opacity = 1 - min(1, max(0, q - 1.5) / 0.6)
+            c.opacity = Double(1 - min(1, max(0, q - 1.5) / 0.6))
             put(splat, c, at: CGPoint(x: target.x, y: target.y + 26 * slide * slide), width: 96 * (0.7 + pop), angle: s.turn)
         } else {
             // Bounces off the glass and drops.
             let p = CGPoint(x: target.x + (s.x - 0.5) * 160 * q, y: target.y - 120 * q + 900 * q * q)
             guard p.y < size.height + 60 else { return }
-            put(thing, ctx, at: p, width: 66, angle: s.turn + s.spin + q * 8)
+            put(thing, ctx, at: p, width: 66, angle: s.turn + s.spin + Double(q) * 8)
         }
     }
 

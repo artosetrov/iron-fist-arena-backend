@@ -354,7 +354,9 @@ struct DuelFinaleOverlay: View {
                 shards = StageShard.make(card: card, seed: loser?.id ?? "duel")
                 if finale.won { HapticManager.victory() } else { HapticManager.defeat() }
                 if !reduceMotion {
-                    SFXManager.shared.preload([.finaleCrack, .finaleBurst] + [finale.won ? .crowdCheer : .crowdBoo] + [element.sound].compactMap { $0 })
+                    var sounds: [SFX] = [.finaleCrack, .finaleBurst, finale.won ? .crowdCheer : .crowdBoo]
+                    if let own = element.sound { sounds.append(own) }
+                    SFXManager.shared.preload(sounds)
                     AudioManager.shared.duckBGM(for: .finale)
                     shatter = makeShatter(card: card, size: geo.size)
                 }
