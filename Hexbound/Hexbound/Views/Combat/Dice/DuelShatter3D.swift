@@ -236,7 +236,7 @@ enum CardOutline {
                 stack.append((lo, at)); stack.append((at, hi))
             }
         }
-        return zip(p, keep).filter(\.1).map(\.0)
+        return p.indices.filter { keep[$0] }.map { p[$0] }
     }
 }
 
@@ -301,14 +301,18 @@ struct DuelRemains {
     /// Skins are named `<origin>_<m|f>_<look>`; a bot without one leaves embers.
     init(avatar: String?) {
         let origin = avatar?.split(separator: "_").first.flatMap { CharacterOrigin(rawValue: String($0)) }
+        let look: (Color, Double, Double)
         switch origin {
-        case .human: (color, rise, size) = (DarkFantasyTheme.goldBright, 1, 1)
-        case .orc: (color, rise, size) = (DarkFantasyTheme.hpBlood, -1.5, 1.5)          // blood drips
-        case .skeleton: (color, rise, size) = (DarkFantasyTheme.blastStormLight, 1.3, 1.9) // souls leave
-        case .demon: (color, rise, size) = (DarkFantasyTheme.glowEmber, 2, 1.1)          // hell fire climbs
-        case .dogfolk: (color, rise, size) = (DarkFantasyTheme.classWarrior, 0.55, 1.2)
-        case nil: (color, rise, size) = (DarkFantasyTheme.goldBright, 1, 1)
+        case .human: look = (DarkFantasyTheme.goldBright, 1, 1)
+        case .orc: look = (DarkFantasyTheme.hpBlood, -1.5, 1.5)          // blood drips
+        case .skeleton: look = (DarkFantasyTheme.blastStormLight, 1.3, 1.9) // souls leave
+        case .demon: look = (DarkFantasyTheme.glowEmber, 2, 1.1)          // hell fire climbs
+        case .dogfolk: look = (DarkFantasyTheme.classWarrior, 0.55, 1.2)
+        case nil: look = (DarkFantasyTheme.goldBright, 1, 1)
         }
+        color = look.0
+        rise = look.1
+        size = look.2
     }
 }
 
@@ -423,8 +427,7 @@ final class CardShatterScene {
         cardWorld = [w, h]
         let cx = Float(s.center.x - s.viewSize.width / 2) * unit
         let cy = Float(s.viewSize.height / 2 - s.center.y) * unit
-        center = SIMD3<Float>(cx, cy, 0)
-        let center = center
+        self.center = SIMD3<Float>(cx, cy, 0)
         let thickness = w * 0.045
 
         // Light: warm key from the upper left, cold rim, and the furnace behind.
