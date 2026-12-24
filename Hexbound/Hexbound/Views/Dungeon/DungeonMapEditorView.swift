@@ -14,6 +14,14 @@ struct AdminLayoutSaveResponse: Decodable {
 
 // MARK: - Dungeon Map Editor Detail View (admin tool: drag dungeon nodes, save to server)
 
+struct AdminLayoutSaveRequest: Encodable {
+    let layout: AdminLayoutSnapshot
+}
+
+struct AdminLayoutSaveResponse: Decodable {
+    let layout: AdminLayoutSnapshot?
+}
+
 struct DungeonMapEditorView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
