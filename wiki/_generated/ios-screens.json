@@ -905,8 +905,8 @@
       "category": "Combat",
       "routes": []
     },
-    "RoundVerdictPlate": {
-      "name": "RoundVerdictPlate",
+    "LaneVerdictPlate": {
+      "name": "LaneVerdictPlate",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
       "category": "Combat",
       "routes": []

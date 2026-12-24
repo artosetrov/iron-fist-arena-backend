@@ -133,12 +133,12 @@ private struct ChoiceLane: View {
     private var strikerStunned: Bool { (mine ? vm.match?.p.stunned : vm.match?.o.stunned) ?? false }
     private var guardUp: Bool { !((mine ? vm.match?.o.opened : vm.match?.p.opened) ?? false) }
 
-    private var verdict: RoundVerdict {
-        RoundVerdict.make(mine ? vm.chosenStrike : vm.chosenIncoming, mine: mine, strikerStunned: strikerStunned)
+    private var verdict: LaneVerdict {
+        LaneVerdict.make(mine ? vm.chosenStrike : vm.chosenIncoming, mine: mine, strikerStunned: strikerStunned)
     }
-    private var secondVerdict: RoundVerdict? {
+    private var secondVerdict: LaneVerdict? {
         guard secondFace != nil else { return nil }
-        return RoundVerdict.make(vm.chosenSecond, mine: false, strikerStunned: strikerStunned)
+        return LaneVerdict.make(vm.chosenSecond, mine: false, strikerStunned: strikerStunned)
     }
 
     /// The blows of this lane, on the body.
@@ -322,10 +322,10 @@ private struct ChoiceLane: View {
 
     private var verdicts: some View {
         HStack(spacing: Self.gap) {
-            RoundVerdictPlate(verdict: verdict, zone: secondVerdict == nil ? nil : DiceZone.of(face: strikeFace),
+            LaneVerdictPlate(verdict: verdict, zone: secondVerdict == nil ? nil : DiceZone.of(face: strikeFace),
                               order: vm.match == nil ? nil : (vm.playerStrikesFirst == mine ? 1 : 2))
             if let secondFace, let second = secondVerdict {
-                RoundVerdictPlate(verdict: second, zone: DiceZone.of(face: secondFace), order: nil)
+                LaneVerdictPlate(verdict: second, zone: DiceZone.of(face: secondFace), order: nil)
             }
         }
         .frame(height: Self.plateHeight)
@@ -568,7 +568,7 @@ private struct BodyFigure: View {
 /// What one blow comes to for the player, on a plate in the duel board's metals:
 /// gold you hit, ember you crit, iron they block, crimson you take it, cobalt you
 /// block, smoke nothing happens.
-private struct RoundVerdict: Equatable {
+private struct LaneVerdict: Equatable {
     let family: ForgedPlateFamily
     let label: String
     /// The number, "about": the blow still rolls its spread.
@@ -579,17 +579,17 @@ private struct RoundVerdict: Equatable {
     var isStopped = false
     var isCrit = false
 
-    static func make(_ p: DiceStrikePreview?, mine: Bool, strikerStunned: Bool) -> RoundVerdict {
+    static func make(_ p: DiceStrikePreview?, mine: Bool, strikerStunned: Bool) -> LaneVerdict {
         if strikerStunned {
-            return RoundVerdict(family: mine ? .smoke : .cobalt, label: mine ? "No strike" : "They can’t strike", isStopped: true)
+            return LaneVerdict(family: mine ? .smoke : .cobalt, label: mine ? "No strike" : "They can’t strike", isStopped: true)
         }
         // An older server: the zones are on the body, the number isn't known.
-        guard let p else { return RoundVerdict(family: .smoke, label: mine ? "Strike" : "Incoming") }
+        guard let p else { return LaneVerdict(family: .smoke, label: mine ? "Strike" : "Incoming") }
         if p.out == "blocked" {
-            return RoundVerdict(family: mine ? .iron : .cobalt, label: mine ? "They block" : "You block", isStopped: true)
+            return LaneVerdict(family: mine ? .iron : .cobalt, label: mine ? "They block" : "You block", isStopped: true)
         }
         if p.out == "miss" {
-            return RoundVerdict(family: mine ? .smoke : .cobalt, label: mine ? "You miss" : "They miss", isStopped: true)
+            return LaneVerdict(family: mine ? .smoke : .cobalt, label: mine ? "You miss" : "They miss", isStopped: true)
         }
         let crit = p.out == "crit"
         let label: String
@@ -603,13 +603,13 @@ private struct RoundVerdict: Equatable {
         var notes: [String] = []
         if p.missChance > 0 { notes.append("\(Int((p.missChance * 100).rounded()))% miss") }
         if p.opens { notes.append("guard breaks") }
-        return RoundVerdict(family: mine ? (crit ? .ember : .gold) : .crimson, label: label, value: "~\(p.expected)",
+        return LaneVerdict(family: mine ? (crit ? .ember : .gold) : .crimson, label: label, value: "~\(p.expected)",
                             detail: notes.isEmpty ? nil : notes.joined(separator: " · "), isCrit: crit)
     }
 }
 
-private struct RoundVerdictPlate: View {
-    let verdict: RoundVerdict
+private struct LaneVerdictPlate: View {
+    let verdict: LaneVerdict
     /// Named when the lane holds two blows: which one this plate is about.
     let zone: DiceZone?
     /// 1 or 2: which blow of the round lands first.
