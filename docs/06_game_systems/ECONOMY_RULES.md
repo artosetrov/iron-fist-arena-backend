@@ -181,6 +181,8 @@ Consumable prices live on a **multiple-of-PvP-win** scale, level-scaled:
 - HP Potion Small ≈ **1.3× one PvP win**.
 - HP Potion Large ≈ **2.6× one PvP win**.
 
+- Focus Potion ≈ **10× one PvP win** (`dice.focus_potion_wins`, 2026-12-24, Art: "super expensive"). Gold only, dungeon bosses only, once a fight: R17 keeps it out of PvP.
+
 If a consumable falls outside ±20% of its target ratio after a balance change, retune.
 
 **Shipped (2026-10-17):** prices are flat, from live-config `consumable.price.*`

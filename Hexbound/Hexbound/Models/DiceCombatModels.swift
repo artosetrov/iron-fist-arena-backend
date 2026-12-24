@@ -149,7 +149,15 @@ struct DiceMatchView: Decodable, Sendable, Equatable {
     let preview: DicePreviewPair
     /// Optional: older servers don't send it (a picked zone then shows no number).
     let facePreview: DiceFacePreview?
+    /// Dungeon boss fights only (server since 2026-12-24): one potion a fight.
+    let focusPotion: DiceFocusPotion?
     let rules: DiceRules
+}
+
+/// The Focus potion: fills Focus to the max, once a fight, for gold.
+struct DiceFocusPotion: Decodable, Sendable, Equatable {
+    let price: Int
+    let used: Bool
 }
 
 struct DiceRuneInfo: Decodable, Sendable, Equatable, Identifiable {
@@ -229,6 +237,16 @@ struct DiceActRequest: Encodable, Sendable {
 
 struct DiceActResponse: Decodable, Sendable {
     let face: Int
+    let dice: DiceMatchView
+}
+
+struct DicePotionRequest: Encodable, Sendable {
+    let matchId: String
+    let round: Int
+}
+
+struct DicePotionResponse: Decodable, Sendable {
+    let gold: Int
     let dice: DiceMatchView
 }
 

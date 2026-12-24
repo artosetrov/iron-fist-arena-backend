@@ -565,6 +565,12 @@ export const DICE = {
   BOSS_PHASE2_HP: 0.5,
   /** …which strikes at this share of a normal hit. */
   BOSS_SECOND_DIE_MULT: 0.6,
+  /**
+   * Focus potion: once per dungeon boss fight, fills Focus to the max, for gold.
+   * The price in arena wins at the hero's level (ECONOMY_RULES R7.4); 0 = off.
+   * Never in PvP (R17).
+   */
+  FOCUS_POTION_WINS: 10,
 } as const;
 
 // --- Prestige ---

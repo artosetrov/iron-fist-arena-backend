@@ -320,7 +320,8 @@
         "DAMAGE_SCALE": 1.4,
         "WINDOW_MS": 8000,
         "BOSS_PHASE2_HP": 0.5,
-        "BOSS_SECOND_DIE_MULT": 0.6
+        "BOSS_SECOND_DIE_MULT": 0.6,
+        "FOCUS_POTION_WINS": 10
       },
       "doc": "Dice combat (docs/06_game_systems/DICE_RUNES_DESIGN.md). Two d6 per fighter —\nattack + guard, faces head/head/chest/chest/legs/legs. Same zone = block.\nPrototype sims: smart Focus use ≈53% vs smart, ≈16% never spending; ~7 rounds.\nTune live via game_config `dice.*` (see getDiceConfig in live-config.ts)."
     },
