@@ -256,7 +256,40 @@ extension BattleResultCardView {
     static var lootTile: CGFloat { RewardCardLayout.lootTile }
     static var lootPerRow: Int { RewardCardLayout.lootPerRow }
 
+    @ViewBuilder
     var lootSection: some View {
+        if config.lootItems.count == 1 {
+            singleLootRow(config.lootItems[0])
+        } else {
+            lootGrid
+        }
+    }
+
+    /// One drop lies on its side, tile and name in a row: half the height of
+    /// the grid, so it stays above the buttons on a full duel card (QA
+    /// 2026-12-24: the drop hid under "Back to Arena").
+    private func singleLootRow(_ item: LootItemDisplay) -> some View {
+        let isRevealed = revealedLootIndices.contains(0)
+        return HStack(spacing: LayoutConstants.spaceMS) {
+            lootTileFace(item, index: 0, isRevealed: isRevealed)
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                Text("Loot")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+                    .accessibilityAddTraits(.isHeader)
+                Text(item.name)
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .foregroundStyle(item.rarityColor)
+                    .lineLimit(2)
+                    .opacity(isRevealed ? 1 : 0)
+                    .animation(.easeOut(duration: MotionConstants.fast), value: isRevealed)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var lootGrid: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             Text("Loot")
                 .font(DarkFantasyTheme.body)
