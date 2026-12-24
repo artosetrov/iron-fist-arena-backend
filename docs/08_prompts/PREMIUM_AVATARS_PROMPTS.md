@@ -119,7 +119,7 @@ Art: «первые аватарки разных размеров, у одно�
 | skin_key | Исходник (Image 3) |
 |---|---|
 | `human_f_archer` | `User/Hero/image 218.png` (совпал с CDN по md5) |
-| `orc_m_berserker` | `User/Hero/image 220.png` — файл с CDN в репо не нашёлся, взят близкий орк |
+| `orc_m_berserker` | скриншот экрана Appearance от Арта (первая перерисовка взяла чужого орка, исправлено) |
 | `orc_f_huntress` | `User/Hero/image 224.png` — то же |
 | `skeleton_m_bone_warrior` | `User/Hero/image 280.png` (md5), зелёный ключ |
 | `skeleton_f_banshee` | `User/Hero/image 253.png` (md5) |
@@ -253,3 +253,11 @@ ASSET: A half-body character portrait (head, shoulders and chest, cut off at mid
 - 14 скинов, которым после уменьшения не хватило тела или обрубило щит, дорисованы (job id обновлены).
 
 **Правило:** новый скин принимать только на общем листе рядом с соседями, а не по линиям сетки.
+
+## Крупная копия 1440 px (2026-12-24)
+
+Арт: на экране Appearance герой пиксельный. Сцена рисует его шириной до 503 pt (≈1440 px на 3x), а в `PremiumAvatars` 768 px.
+
+- `PremiumAvatarsLarge/<skin_key>-large.dataset` — та же картинка по той же сетке, 1440 px, WebP q80. Пишет её тот же `scripts/avatar_grid.py` вместе с обычной; `--large-only` пишет только её.
+- В коде — `LargeHeroPortrait.swift`. Берётся сама, если портрет рисуется крупнее 768 px больше чем на 10%; маленькие аватарки её не декодируют.
+- **Правило:** исходник новой генерации — 2k; скин без крупной копии на сцене будет мыльным.
