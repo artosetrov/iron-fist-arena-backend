@@ -3,9 +3,9 @@
   "$generatedFrom": "backend/src/lib/game/balance.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-balance-constants.mjs",
   "counts": {
-    "constants": 32,
-    "functions": 10,
-    "unevaluated": 0
+    "constants": 39,
+    "functions": 11,
+    "unevaluated": 2
   },
   "constants": {
     "STAMINA": {
@@ -35,6 +35,12 @@
       },
       "doc": "--- Stamina Refill Diminishing Returns (W3.D4) ---\n\nIndustry precedent: Clash Royale gem-for-gold, LoL boosts, Genshin Fragile Resin.\nRule: the Nth refill of the day costs more gems than the previous one so whales\ncannot buy unlimited energy at a flat rate. Free-to-play users are unaffected\nbecause the base price equals STAMINA_REFILL in GEM_COSTS.\n\nCost formula for refill index `n` (0-indexed):\n  cost_n = base_cost × REFILL_COST_MULTIPLIERS[min(n, cap)]\n\nA hard cap prevents a 5th+ refill on the same day — there is no price that\nmakes a 20-refill day healthy for the economy."
     },
+    "STAMINA_POTION_DR": {
+      "value": {
+        "DAILY_CAP": 2
+      },
+      "doc": "--- Stamina potion daily cap (2026-09-12) ---\nGem refills were capped at 4/day, but potions — which restore the SAME bar\nand are handed out free by contraband — had no cap at all. Matching the two\nkeeps stamina an actual throttle instead of a formality."
+    },
     "TRAINING_XP_DR": {
       "value": {
         "FULL_XP_CLEARS": 6,
@@ -43,6 +49,13 @@
       },
       "doc": "--- Training / Dungeon XP Diminishing Returns (W3.D4) ---\n\nIndustry precedent: WoW rested XP (soft), LoL FWoTD (first win of the day),\nRaid: Shadow Legends Dungeon Energy, Genshin daily commissions.\nRule: first N dungeon clears/day give full XP. The next M are at 50%. Beyond\nthat, XP floors at 10% (never zero — never brick the player if they want to\nkeep playing, just remove the farming incentive).\n\nThe multiplier is chosen by the NUMBER of dungeon clears taken today, not by\ntotal XP earned, so that long boss fights are not disproportionately nerfed."
     },
+    "MATCHMAKING": {
+      "value": {
+        "LEVEL_RANGE": 10,
+        "GEAR_SCORE_TOLERANCE": 0.8
+      },
+      "doc": "--- Matchmaking (live-tunable via live-config `matchmaking.*`) ---"
+    },
     "HP_REGEN": {
       "value": {
         "REGEN_RATE": 1,
@@ -50,13 +63,27 @@
       },
       "doc": "--- HP Regen ---"
     },
+    "MONTHLY_GEM_CARD": {
+      "value": {
+        "INSTANT_GEMS": 150,
+        "DAILY_GEMS": 50,
+        "DAYS": 30
+      },
+      "doc": "--- Monthly Gem Card ---\nSold as \"150 gems now + 50 gems a day for 30 days\" (up to 1,650). The instant\npart is IAP_PRODUCTS.monthly_gem_card.gems; the daily part is claimed lazily\nby `grantDailyGemCard` on /api/game/init — once per UTC day the player opens\nthe game, so missed days are not paid out (nothing paid it at all before\nAUDIT-2026-10-13 H3).\n\n2026-10-15: was 50 + 10/day = 350 (≈70 gems/$) — less per dollar than the\n$4.99 gem pack (550, ≈110 gems/$) while the store sold it as the best deal.\nUp to 1,650 is ≈331 gems/$, 3× the pack, and still time-gated: 50/day is one\nfirst-of-day stamina refill (GEM_COSTS.STAMINA_REFILL), so money cannot buy\nit faster. A repeat purchase extends the card by DAYS (startOrExtendGemCard)."
+    },
+    "XP_CURVE_SCALE": {
+      "value": 3,
+      "doc": "--- XP ---\nScale on the whole level curve. ONE knob, mirrored in iOS\n`Character.xpCurveScale` — change both or the XP bar lies.\nWhy 3 (2026-10-14 balance audit): with the design curve alone (55k total)\nand PvP XP level-scaled at +4%/level on top, a full-stamina player hit L50\non day 12 — day 4 with the legal four gem refills — under a 90-day Battle\nPass season, with nine of ten buildings open by day 2. ×3 puts L50 near\nday 35 without touching the reward side. It also makes the empty level\nbands (16–19, 22–24, 26–29, …) three times longer in wall-clock, so it is\nmeant to ship together with content in those bands — skill unlocks and\nitems at itemLevel 41–50 — not instead of it."
+    },
     "GOLD_REWARDS": {
       "value": {
         "PVP_WIN_BASE": 150,
         "PVP_LOSS_BASE": 50,
         "TRAINING_WIN": 30,
         "TRAINING_LOSS": 10,
-        "REVENGE_MULTIPLIER": 1.5
+        "REVENGE_MULTIPLIER": 1.5,
+        "DEFENDER_REWARD_SHARE": 0.34,
+        "DEFENDER_PAID_PER_DAY": 5
       },
       "doc": "--- Gold rewards (Economy v2 — reduced to fix gold hyperinflation) ---"
     },
@@ -111,7 +138,7 @@
         {
           "type": "consumable",
           "amount": 1,
-          "displayName": "1 S. Potion",
+          "displayName": "1 Stamina Potion",
           "displayIcon": "icon-stamina-small",
           "itemId": "stamina_potion_small"
         },
@@ -124,7 +151,7 @@
         {
           "type": "consumable",
           "amount": 2,
-          "displayName": "2 S. Potions",
+          "displayName": "2 Stamina Potions",
           "displayIcon": "icon-stamina-small",
           "itemId": "stamina_potion_small"
         },
@@ -137,7 +164,7 @@
         {
           "type": "consumable",
           "amount": 1,
-          "displayName": "1 L. Potion",
+          "displayName": "1 Large Stamina Potion",
           "displayIcon": "icon-stamina-large",
           "itemId": "stamina_potion_large"
         },
@@ -152,163 +179,8 @@
       "doc": "--- Daily login rewards (Economy v2 — reduced gold days to prevent passive > active income) ---"
     },
     "IAP_PRODUCTS": {
-      "value": {
-        "gems_small": {
-          "gems": 100,
-          "gold": 0,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 0.99
-        },
-        "gems_medium": {
-          "gems": 550,
-          "gold": 0,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 4.99
-        },
-        "gems_large": {
-          "gems": 1200,
-          "gold": 0,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 9.99
-        },
-        "gems_huge": {
-          "gems": 2500,
-          "gold": 0,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 19.99
-        },
-        "gems_mega": {
-          "gems": 6500,
-          "gold": 0,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 49.99
-        },
-        "gold_500": {
-          "gems": 0,
-          "gold": 500,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 0.99,
-          "enabled": false
-        },
-        "gold_1200": {
-          "gems": 0,
-          "gold": 1200,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 1.99,
-          "enabled": false
-        },
-        "gold_3500": {
-          "gems": 0,
-          "gold": 3500,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 4.99,
-          "enabled": false
-        },
-        "gold_8000": {
-          "gems": 0,
-          "gold": 8000,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 9.99,
-          "enabled": false
-        },
-        "gold_20000": {
-          "gems": 0,
-          "gold": 20000,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 19.99,
-          "enabled": false
-        },
-        "adventurer_bundle_I": {
-          "gems": 600,
-          "gold": 3000,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 4.99,
-          "items": [
-            {
-              "type": "protection_scroll",
-              "quantity": 1
-            }
-          ]
-        },
-        "adventurer_bundle_II": {
-          "gems": 1400,
-          "gold": 10000,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 9.99,
-          "items": [
-            {
-              "type": "protection_scroll",
-              "quantity": 3
-            },
-            {
-              "type": "legendary_shard",
-              "quantity": 1
-            }
-          ]
-        },
-        "adventurer_bundle_III": {
-          "gems": 3200,
-          "gold": 20000,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 19.99,
-          "items": [
-            {
-              "type": "protection_scroll",
-              "quantity": 5
-            },
-            {
-              "type": "legendary_shard",
-              "quantity": 5
-            }
-          ]
-        },
-        "monthly_gem_card": {
-          "gems": 50,
-          "gold": 0,
-          "premium": false,
-          "monthlyGemCard": true,
-          "price": 4.99
-        },
-        "starter_bundle": {
-          "gems": 200,
-          "gold": 3000,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 2.99
-        },
-        "premium_forever": {
-          "gems": 0,
-          "gold": 0,
-          "premium": true,
-          "monthlyGemCard": false,
-          "price": 9.99,
-          "enabled": false
-        },
-        "premium_pass_monthly": {
-          "gems": 0,
-          "gold": 0,
-          "premium": false,
-          "monthlyGemCard": false,
-          "price": 4.99,
-          "subscription": {
-            "durationDays": 30,
-            "monthlyGems": 300
-          }
-        }
-      },
+      "__raw": "{\n  // Gem packs (core premium currency — always enabled)\n  gems_small:  { gems: 100,  gold: 0, premium: false, monthlyGemCard: false, price: 0.99 },\n  gems_medium: { gems: 550,  gold: 0, premium: false, monthlyGemCard: false, price: 4.99 },\n  gems_large:  { gems: 1200, gold: 0, premium: false, monthlyGemCard: false, price: 9.99 },\n  gems_huge:   { gems: 2500, gold: 0, premium: false, monthlyGemCard: false, price: 19.99 },\n  gems_mega:   { gems: 6500, gold: 0, premium: false, monthlyGemCard: false, price: 49.99 },\n  // Flat gold packs — DISABLED in Economy v3. Selling gold directly shortcuts the\n  // soft-currency loop and erodes the gem→gold shop. Replaced by Adventurer's Bundles.\n  // See ECONOMY_RULES.md R10.2, R15.\n  gold_500:    { gems: 0, gold: 500,   premium: false, monthlyGemCard: false, price: 0.99,  enabled: false },\n  gold_1200:   { gems: 0, gold: 1200,  premium: false, monthlyGemCard: false, price: 1.99,  enabled: false },\n  gold_3500:   { gems: 0, gold: 3500,  premium: false, monthlyGemCard: false, price: 4.99,  enabled: false },\n  gold_8000:   { gems: 0, gold: 8000,  premium: false, monthlyGemCard: false, price: 9.99,  enabled: false },\n  gold_20000:  { gems: 0, gold: 20000, premium: false, monthlyGemCard: false, price: 19.99, enabled: false },\n  // Adventurer's Bundles — v3 replacement for flat gold packs. Mixed gems+gold + consumables.\n  // Extras route to the user's most-recently-updated character. See ECONOMY_RULES.md R10.3.\n  //   I   — 1× Protection Scroll (rationale: first-time +9 attempts).\n  //   II  — 3× Protection Scroll + 1× Legendary Shard (mid-game +10 push).\n  //   III — 5× Protection Scroll + 5× Legendary Shard (whale bundle, crafting-grade).\n  adventurer_bundle_I:   { gems: 600,  gold: 3000,  premium: false, monthlyGemCard: false, price: 4.99,\n    items: [{ type: 'protection_scroll', quantity: 1 }] },\n  adventurer_bundle_II:  { gems: 1400, gold: 10000, premium: false, monthlyGemCard: false, price: 9.99,\n    items: [{ type: 'protection_scroll', quantity: 3 }, { type: 'legendary_shard', quantity: 1 }] },\n  adventurer_bundle_III: { gems: 3200, gold: 20000, premium: false, monthlyGemCard: false, price: 19.99,\n    items: [{ type: 'protection_scroll', quantity: 5 }, { type: 'legendary_shard', quantity: 5 }] },\n  // Monthly Gem Card (instant gems here + a daily_gem_card row; the daily part\n  // is granted lazily by /api/game/init — see MONTHLY_GEM_CARD)\n  monthly_gem_card: { gems: MONTHLY_GEM_CARD.INSTANT_GEMS, gold: 0, premium: false, monthlyGemCard: true, price: 4.99 },\n  // Starter Bundle — once per account for new players (creates habit)\n  starter_bundle: { gems: 200, gold: 3000, premium: false, monthlyGemCard: false, price: 2.99, oneTime: true },\n  // Premium Forever — DISABLED for new purchases in Economy v3.\n  // Existing owners keep entitlement (server checks `premiumUntil`). New monetization path:\n  // Premium Pass (30-day subscription) — see docs/06_game_systems/PREMIUM_PASS_MIGRATION.md.\n  premium_forever: { gems: 0, gold: 0, premium: true, monthlyGemCard: false, price: 9.99, enabled: false },\n  // Premium Pass — 30-day auto-renewable subscription. Economy v3 successor to premium_forever.\n  // Grants premium entitlement for the subscription window + 300 gems per renewal.\n  // Verified by Apple Server Notifications v2 webhook; tracked in premium_subscriptions table.\n  // Field mapping: price = introductory/list price; actual charge is Apple's renewal amount.\n  // See docs/06_game_systems/PREMIUM_PASS_MIGRATION.md.\n  premium_pass_monthly: {\n    gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99,\n    subscription: { durationDays: 30, monthlyGems: 300 },\n  },\n}",
+      "error": "MONTHLY_GEM_CARD is not defined",
       "typeAnnotation": "Record<string, IapProduct>"
     },
     "BATTLE_PASS": {
@@ -337,16 +209,9 @@
       "doc": "--- ELO ---"
     },
     "PVP_RANKS": {
-      "value": {
-        "BRONZE": 0,
-        "SILVER": 750,
-        "GOLD": 1500,
-        "PLATINUM": 2250,
-        "DIAMOND": 3000,
-        "MASTER": 3750,
-        "GRANDMASTER": 4250
-      },
-      "doc": "--- PvP Rank Thresholds (W3.D5 — Variant A ladder rewrite) ---\n\nLadder: Bronze → Silver → Gold → Platinum → Diamond → Master → Grandmaster → Challenger\nEach ranged tier is 750 ELO wide with 3 divisions (III → II → I, 250 ELO each).\nMaster (3750-4249) and Grandmaster (4250+) have no divisions.\nChallenger is top-100 leaderboard rank inside the Grandmaster rating band —\nNOT a persistent rating threshold, so no constant here.\n\nIndustry precedent: LoL 10 tiers × 4 div, Valorant 9 × 3, Apex 8 × 4.\nStarting rating 1000 (Character.pvpRating default) lands in Silver II.\n\nThese constants are kept for live-config compatibility AND as the source\nof truth for tier floors, but the ladder logic lives in tier.ts\n(tierFromRating / divisionFromRating). Do not duplicate those computations\nhere — import from tier.ts instead."
+      "__raw": "{\n  BRONZE: minRatingForTier('bronze'),\n  SILVER: minRatingForTier('silver'),\n  GOLD: minRatingForTier('gold'),\n  PLATINUM: minRatingForTier('platinum'),\n  DIAMOND: minRatingForTier('diamond'),\n  MASTER: minRatingForTier('master'),\n  GRANDMASTER: minRatingForTier('grandmaster'),\n}",
+      "error": "minRatingForTier is not defined",
+      "doc": "--- PvP Rank Thresholds (W3.D5 — Variant A ladder rewrite) ---\n\nLadder: Bronze → Silver → Gold → Platinum → Diamond → Master → Grandmaster → Challenger\nEach ranged tier is 750 ELO wide with 3 divisions (III → II → I, 250 ELO each).\nMaster and Grandmaster have no divisions. The widths below describe the\nfrozen defaults; once an operator edits `pvp_ranks.*` the tiers are whatever\nresolveTierRanges() produces, so read tier.ts rather than this comment.\nChallenger is top-100 leaderboard rank inside the Grandmaster rating band —\nNOT a persistent rating threshold, so no constant here.\n\nIndustry precedent: LoL 10 tiers × 4 div, Valorant 9 × 3, Apex 8 × 4.\nStarting rating 1000 (Character.pvpRating default) lands in Silver II.\n\nThese constants exist so the admin balance panel can edit tier floors under\nthe `pvp_ranks.*` keys. They are DERIVED from tier.ts, not typed out again:\nas literals they were a second copy of the ladder that nothing checked, and\na second copy of a table is a table that will eventually disagree with the\nfirst one. The ladder logic itself (tierFromRating / divisionFromRating)\nlives in tier.ts — never re-derive it here."
     },
     "COMBAT": {
       "value": {
@@ -355,10 +220,11 @@
         "CRIT_MULTIPLIER": 1.5,
         "MAX_CRIT_CHANCE": 50,
         "MAX_DODGE_CHANCE": 30,
-        "ROGUE_DODGE_BONUS": 4,
+        "ROGUE_DODGE_BONUS": 2,
         "TANK_DAMAGE_REDUCTION": 0.85,
         "DAMAGE_VARIANCE": 0.1,
         "POISON_ARMOR_PENETRATION": 0.3,
+        "MAX_RESIST_REDUCTION": 0.6,
         "CRIT_PER_LUK": 0.6,
         "CRIT_PER_AGI": 0.2,
         "DODGE_PER_AGI": 0.2,
@@ -415,6 +281,48 @@
         "MISMATCH_OFFENSE_BONUS": 5,
         "MATCH_DEFENSE_BONUS": 15
       }
+    },
+    "ZONE_MATRIX": {
+      "value": {
+        "HEAD_CRIT_MULT": 1.8,
+        "HEAD_BLOCKED_MULT": 0.35,
+        "HEAD_COUNTER_MULT": 0.15,
+        "CHEST_BLOCKED_MULT": 0.6,
+        "LEGS_OPEN_MULT": 0.85,
+        "LEGS_BLOCKED_MULT": 0.5
+      },
+      "doc": "--- Zone Matrix v2 (Combat v2, docs/06_game_systems/COMBAT_V2_DESIGN.md §3) ---\n\nReplaces the intrinsic STANCE_ZONES bonuses when `combat.zone_matrix_v2` is on.\nThe whole zone interaction lives in the pair (attack, opponent block):\n\n  attack \\ block   | open zone                          | blocked (attack == opp.block)\n  -----------------+------------------------------------+------------------------------------\n  head             | guaranteed crit × HEAD_CRIT_MULT   | × HEAD_BLOCKED_MULT + defender counters\n  chest            | × 1 (normal crit roll)             | × CHEST_BLOCKED_MULT\n  legs             | × LEGS_OPEN_MULT, opens opponent   | × LEGS_BLOCKED_MULT\n\n\"Opens opponent\" = the opponent's block does not apply on the NEXT round.\nNumbers come from scripts/zone_matrix_sim.py: mixed equilibrium on both sides\n(block 50/21/29, attack 14/50/36), a head-spammer loses to a turtle bot (20%),\nan adaptive reader beats a head-spammer (100%). Tune via live-config keys\n`combat.zone.*` without a deploy."
+    },
+    "ZONE_POLICY": {
+      "value": {
+        "PERSONALITY_NOISE": 0.12,
+        "GHOST_NOISE": 0.15,
+        "GHOST_MIN_ROUNDS": 6,
+        "GHOST_DECAY": 0.85,
+        "PATTERN_TAIL": 8
+      },
+      "doc": "Zone-policy noise: share of rounds in which a bot personality / ghost picks\nuniformly instead of following its pattern. Keeps patterns readable but not\na deterministic puzzle."
+    },
+    "DICE": {
+      "value": {
+        "HEAD_MULT": 1.6,
+        "CHEST_MULT": 1,
+        "LEGS_MULT": 0.9,
+        "FOCUS_START": 2,
+        "FOCUS_PER_ROUND": 1,
+        "FOCUS_MAX": 5,
+        "REROLL_COST": 2,
+        "SET_FACE_COST": 4,
+        "MAX_ROUNDS": 15,
+        "FATIGUE_START_ROUND": 10,
+        "FATIGUE_PER_ROUND": 0.15,
+        "DAMAGE_VARIANCE": 0.1,
+        "DAMAGE_SCALE": 1.4,
+        "WINDOW_MS": 8000,
+        "BOSS_PHASE2_HP": 0.5,
+        "BOSS_SECOND_DIE_MULT": 0.6
+      },
+      "doc": "Dice combat (docs/06_game_systems/DICE_RUNES_DESIGN.md). Two d6 per fighter —\nattack + guard, faces head/head/chest/chest/legs/legs. Same zone = block.\nPrototype sims: smart Focus use ≈53% vs smart, ≈16% never spending; ~7 rounds.\nTune live via game_config `dice.*` (see getDiceConfig in live-config.ts)."
     },
     "PRESTIGE": {
       "value": {
@@ -493,7 +401,7 @@
         "BASE": 150,
         "EXPONENT": 1.4
       },
-      "doc": "--- Equipment Upgrade Costs (Economy v2 — exponential to create endgame gold sink) ---"
+      "doc": "--- Equipment Upgrade Costs (Economy v2 — power-law endgame gold sink) ---\n\nMirrors the LIVE route formula in item-balance.ts `getUpgradeCost`\n('exponential' mode): cost to reach +N = BASE × N^EXPONENT. This file used\nto say 150 × 1.4^N (a true exponential, ~10.5k for +1..+10) while the route\ncharged 150 × N^1.4 (~17.6k) — and the economy simulator imports THIS one,\nso it under-estimated the sink by ~40% (2026-10-14 balance audit). Same\nnumbers as the admin seed; if you change one, change all three."
     },
     "SKILLS": {
       "value": {
@@ -509,7 +417,12 @@
         "POINTS_PER_LEVEL": 1,
         "MAX_PASSIVE_POINTS": 50,
         "RESPEC_GEM_COST": 50,
-        "RESPEC_GOLD_COST": 5000
+        "RESPEC_GOLD_COST": 5000,
+        "BASE_ACTIVE_SLOTS": 3,
+        "MAX_ACTIVE_SLOTS": 4,
+        "PREMIUM_ACTIVE_SLOT_GEM_COST": 100,
+        "FREE_RESPEC_PER_WEEK": 1,
+        "FREE_RESPEC_WINDOW_DAYS": 7
       },
       "doc": "--- Passive Tree ---"
     },
@@ -567,19 +480,24 @@
   },
   "functions": {
     "trainingXpMultiplier": {
-      "signature": "export function trainingXpMultiplier(clearsToday: number): number",
-      "body": "if (clearsToday < 0) return 1;\n  if (clearsToday < TRAINING_XP_DR.FULL_XP_CLEARS) return 1;\n  if (clearsToday < TRAINING_XP_DR.FULL_XP_CLEARS + TRAINING_XP_DR.HALF_XP_CLEARS) return 0.5;\n  return TRAINING_XP_DR.FLOOR_MULTIPLIER;",
+      "signature": "export function trainingXpMultiplier( clearsToday: number, cfg:",
+      "body": "FULL_XP_CLEARS: number; HALF_XP_CLEARS: number; FLOOR_MULTIPLIER: number",
       "doc": "Multiplier to apply to a dungeon XP reward based on how many clears\nthe character has already done today.\n@param clearsToday Number of dungeon clears already counted today (pre-increment)."
     },
     "staminaRefillGemCost": {
-      "signature": "export function staminaRefillGemCost(baseCost: number, refillsToday: number): number | null",
-      "body": "if (refillsToday < 0) refillsToday = 0;\n  if (refillsToday >= STAMINA_REFILL_DR.DAILY_CAP) return null;\n  const mult = STAMINA_REFILL_DR.COST_MULTIPLIERS[refillsToday]\n    ?? STAMINA_REFILL_DR.COST_MULTIPLIERS[STAMINA_REFILL_DR.COST_MULTIPLIERS.length - 1];\n  return Math.ceil(baseCost * mult);",
+      "signature": "export function staminaRefillGemCost( baseCost: number, refillsToday: number, cfg:",
+      "body": "DAILY_CAP: number; COST_MULTIPLIERS: readonly number[]",
       "doc": "Gem cost for the Nth stamina refill of the day. Returns null if the daily\nrefill cap has been hit.\n@param baseCost       The base gem cost from GEM_COSTS.STAMINA_REFILL.\n@param refillsToday   Number of refills already used today (pre-increment)."
     },
     "xpForLevel": {
       "signature": "export function xpForLevel(level: number): number",
-      "body": "return 100 * level + 20 * level * level;",
-      "doc": "--- XP ---\nXP required to reach the given level (cumulative threshold)."
+      "body": "return (100 * level + 20 * level * level) * XP_CURVE_SCALE;",
+      "doc": "Cumulative XP threshold for a level: `(100N + 20N²) × XP_CURVE_SCALE`\n(BALANCE_CONSTANTS.md \"XP Formula\", scaled). Level 50 = 165,000 total.\nNOT the per-level requirement. `checkLevelUp` resets `currentXp` on every\nlevel, so it must use `xpToNextLevel` below. Feeding this cumulative value\ninto the per-level loop made L50 cost ~986k XP (×18 the design) — the\n\"XP curve\" item open since the April balance audit (AUDIT-2026-10-13 H6)."
+    },
+    "xpToNextLevel": {
+      "signature": "export function xpToNextLevel(level: number): number",
+      "body": "return xpForLevel(level + 1) - xpForLevel(level);",
+      "doc": "XP needed to finish `level` (reach `level + 1`) when XP resets per level.\n`xpForLevel(level + 1) - xpForLevel(level)` = `(120 + 40·level) × scale`.\nAt scale 3: L1→2 = 480, L10→11 = 1,560, L49→50 = 6,240; sum 1..49 = 164,640.\niOS mirrors this in `Character.xpNeeded` — keep both in sync."
     },
     "bpXpForLevel": {
       "signature": "export function bpXpForLevel(level: number): number",
@@ -612,8 +530,8 @@
     },
     "upgradeCost": {
       "signature": "export function upgradeCost(plusLevel: number): number",
-      "body": "return Math.floor(UPGRADE_COSTS.BASE * Math.pow(UPGRADE_COSTS.EXPONENT, plusLevel));",
-      "doc": "Calculate gold cost for upgrading to +N. Exponential: 150 × 1.4^N"
+      "body": "return Math.round(UPGRADE_COSTS.BASE * Math.pow(plusLevel, UPGRADE_COSTS.EXPONENT));",
+      "doc": "Gold cost for upgrading to +N: 150 × N^1.4 (same curve as the live route)."
     }
   }
 }

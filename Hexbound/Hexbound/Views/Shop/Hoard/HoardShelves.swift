@@ -362,7 +362,7 @@ struct HoardPriceTag: View {
 struct HoardTags: View {
     let layout: HoardLayout
     let tags: [(offer: HoardOffer, text: HoardTagText)]
-    let pendulum: ShaftPendulum
+    let pendulum: HoardPendulum
     let isPaused: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -434,5 +434,40 @@ struct HoardGlints: View {
         }
         path.closeSubpath()
         return path
+    }
+}
+
+// MARK: - The pendulum
+
+/// The pull of the scroll on the price tags: a damped pendulum. A plain class on
+/// purpose — the scroll feeds it every frame and must not redraw the screen;
+/// only the tags read it, on their own clock.
+@MainActor
+final class HoardPendulum {
+    private var angle: Double = 0
+    private var velocity: Double = 0
+    private var push: Double = 0
+    private var lastOffset: CGFloat?
+    private var lastTick: Date?
+
+    func scrolled(to offset: CGFloat) {
+        if let lastOffset {
+            push += Double(max(-30, min(30, lastOffset - offset)))
+        }
+        lastOffset = offset
+    }
+
+    /// Degrees off the vertical at this moment.
+    func swing(at date: Date) -> Double {
+        let elapsed = min(0.05, max(0, date.timeIntervalSince(lastTick ?? date)))
+        lastTick = date
+        // Tuned at 60 steps a second; `frames` keeps it the same at 120.
+        let frames = elapsed * 60
+        velocity += -angle * 0.035 * frames + push * 0.012
+        velocity *= pow(0.955, frames)
+        angle += velocity * frames
+        push = 0
+        let idle = sin(date.timeIntervalSinceReferenceDate / 1.3) * 0.7
+        return max(-9, min(9, angle + idle))
     }
 }

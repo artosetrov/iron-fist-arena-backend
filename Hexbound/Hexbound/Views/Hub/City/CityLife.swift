@@ -1,0 +1,617 @@
+import Foundation
+import simd
+
+// MARK: - Sprites
+
+/// One quad for `citySpriteVertex`. Mirrors `CitySprite` in City.metal.
+struct CitySprite {
+    var position: SIMD2<Float>
+    var reach: SIMD2<Float>
+    var source: SIMD4<Float> = .zero
+    var color: SIMD4<Float>
+    var kind: Float
+    var angle: Float = 0
+    var flap: Float = 0
+    private var pad: Float = 0
+
+    enum Kind: Float { case glow, dot, smoke, crow, picture, horizon, streak, ring, flake }
+
+    init(_ kind: Kind, x: Double, y: Double, width: Double, height: Double, color: SIMD3<Float>, strength: Double,
+         angle: Double = 0, flap: Double = 0, source: SIMD4<Float> = .zero) {
+        position = SIMD2(Float(x), Float(y))
+        reach = SIMD2(Float(width / 2), Float(height / 2))
+        self.source = source
+        self.color = SIMD4(color, Float(max(0, min(1, strength))))
+        self.kind = kind.rawValue
+        self.angle = Float(angle)
+        self.flap = Float(flap)
+    }
+}
+
+/// Where each picture lies in `city-atlas`, px (printed by `scripts/city_assets.py`).
+private enum CityAtlas {
+    static let moon = SIMD4<Float>(16, 16, 460, 460)
+    static let clouds: [SIMD4<Float>] = [
+        SIMD4(492, 16, 420, 177), SIMD4(16, 492, 420, 191), SIMD4(452, 492, 420, 208),
+        SIMD4(16, 716, 420, 175), SIMD4(452, 716, 420, 195),
+    ]
+    static let doctor = SIMD4<Float>(16, 927, 194, 230)
+    static let thief = SIMD4<Float>(226, 927, 174, 230)
+    static let rat = SIMD4<Float>(416, 927, 230, 199)
+    static let knight = SIMD4<Float>(662, 927, 187, 230)
+    static let digger = SIMD4<Float>(16, 1173, 147, 230)
+    static let butcher = SIMD4<Float>(179, 1173, 229, 230)
+    static let cultist = SIMD4<Float>(424, 1173, 174, 230)
+    static let cage = SIMD4<Float>(614, 1173, 90, 230)
+}
+
+// MARK: - People
+
+/// Somebody with business in the city. Walks a path there and back.
+struct CityWalker {
+    let id: String
+    let name: String
+    let line: String
+    fileprivate let picture: SIMD4<Float>
+    /// City units.
+    fileprivate let height: Double
+    fileprivate let speed: Double
+    fileprivate let path: [SIMD2<Double>]
+    /// Seconds at each end.
+    fileprivate var rest: Double = 1.5
+    fileprivate var lamp: SIMD3<Float>?
+    fileprivate var isDrunk = false
+    /// Bolts when tapped.
+    fileprivate var isShy = false
+
+    fileprivate var walked: Double = 0
+    fileprivate var direction: Double = 1
+    fileprivate var pause: Double = 0
+    fileprivate var jump: Double = 0
+    fileprivate var rush: Double = 0
+    fileprivate(set) var place = SIMD2<Double>(0, 0)
+    fileprivate var facing: Double = 1
+
+    fileprivate init(_ id: String, _ picture: SIMD4<Float>, name: String, line: String,
+                     height: Double, speed: Double, path: [SIMD2<Double>]) {
+        self.id = id
+        self.picture = picture
+        self.name = name
+        self.line = line
+        self.height = height
+        self.speed = speed
+        self.path = path
+    }
+
+    fileprivate var length: Double {
+        zip(path, path.dropFirst()).reduce(0) { $0 + simd_distance($1.0, $1.1) }
+    }
+
+    fileprivate mutating func step(_ dt: Double, time: Double) {
+        let total = length
+        if pause > 0 {
+            pause -= dt
+        } else {
+            let hurry: Double = rush > 0 ? 3.4 : 1
+            let sway: Double = isDrunk ? 0.6 + 0.6 * sin(time * 1.7) : 1
+            walked += direction * speed * hurry * sway * dt
+            if walked >= total {
+                (walked, direction, pause) = (total, -1, rest)
+            } else if walked <= 0 {
+                (walked, direction, pause) = (0, 1, rest)
+            }
+        }
+        rush = max(0, rush - dt)
+        jump = max(0, jump - dt * 2.2)
+
+        var left = walked
+        for (a, b) in zip(path, path.dropFirst()) {
+            let span = simd_distance(a, b)
+            if left <= span || b == path.last {
+                place = a + (b - a) * min(1, left / max(span, 0.01))
+                facing = (b.x - a.x) * direction >= 0 ? 1 : -1
+                break
+            }
+            left -= span
+        }
+    }
+
+    fileprivate static let everyone: [CityWalker] = {
+        let doctor = CityWalker("doctor", CityAtlas.doctor, name: "The Corpse Cart",
+            line: "He counts your fingers as he passes. One of the bodies waves.", height: 57, speed: 15,
+            path: [SIMD2(470, 500), SIMD2(590, 512), SIMD2(705, 512), SIMD2(840, 452), SIMD2(930, 455),
+                   SIMD2(1010, 498), SIMD2(1075, 470), SIMD2(1180, 430), SIMD2(1262, 402)])
+        var thief = CityWalker("thief", CityAtlas.thief, name: "Caught a Thief",
+            line: "He drops the bag: buttons, teeth and your own glove. He swears he found it.", height: 46, speed: 44,
+            path: [SIMD2(500, 478), SIMD2(600, 486), SIMD2(716, 494), SIMD2(735, 540), SIMD2(640, 560),
+                   SIMD2(545, 530), SIMD2(500, 478)])
+        thief.rest = 5
+        thief.isShy = true
+        thief.walked = 150
+        var rat = CityWalker("rat", CityAtlas.rat, name: "Rat King's Tithe",
+            line: "You step on its tail. It spits out a tooth. You count yours, just in case.", height: 30, speed: 78,
+            path: [SIMD2(-40, 573), SIMD2(250, 572), SIMD2(520, 572), SIMD2(820, 571)])
+        rat.rest = 6
+        rat.isShy = true
+        rat.walked = 600
+        var knight = CityWalker("knight", CityAtlas.knight, name: "Sir Osric the Legless",
+            line: "He bets his other leg that you cannot beat a six.", height: 52, speed: 9,
+            path: [SIMD2(1168, 520), SIMD2(1226, 548), SIMD2(1296, 552), SIMD2(1240, 540)])
+        knight.isDrunk = true
+        knight.walked = 60
+        var digger = CityWalker("digger", CityAtlas.digger, name: "Fresh Grave",
+            line: "Something down there is knocking. He keeps digging.", height: 50, speed: 8,
+            path: [SIMD2(1640, 552), SIMD2(1712, 550), SIMD2(1790, 556)])
+        digger.rest = 4
+        digger.lamp = SIMD3(1, 0.69, 0.33)
+        digger.walked = 90
+        var butcher = CityWalker("butcher", CityAtlas.butcher, name: "The Butcher",
+            line: "Fresh today. He will not say what it was yesterday.", height: 59, speed: 5,
+            path: [SIMD2(628, 566), SIMD2(666, 562)])
+        butcher.rest = 7
+        var cultist = CityWalker("cultist", CityAtlas.cultist, name: "Night Feeding",
+            line: "They feed the hand every night. Tonight it closed one finger.", height: 52, speed: 11,
+            path: [SIMD2(1330, 262), SIMD2(1408, 282), SIMD2(1448, 296)])
+        cultist.rest = 3
+        cultist.lamp = SIMD3(0.69, 0.36, 1)
+        cultist.walked = 40
+        return [doctor, thief, rat, knight, digger, butcher, cultist]
+    }()
+}
+
+// MARK: - The view
+
+/// Turns city units into screen points for one frame. The sky was drawn on a
+/// canvas 874 pt tall; `scale` stretches it to the phone.
+struct CityLens {
+    let view: CGSize
+    let camera: WorldCamera
+    let center: SIMD2<Double>
+    let zoom: Double
+    let scale: Double
+    /// 0…1: how far along the city the camera stands.
+    let pan: Double
+
+    init(view: CGSize, camera: WorldCamera) {
+        self.view = view
+        self.camera = camera
+        center = SIMD2(Double(camera.center.x), Double(camera.center.y))
+        zoom = Double(camera.zoom)
+        scale = Double(view.height) / 874
+        let half = Double(view.width) / 2 / max(0.01, Double(view.height) / Double(CityMap.size.height))
+        pan = (center.x - half) / max(1, Double(CityMap.size.width) - half * 2)
+    }
+
+    var width: Double { Double(view.width) }
+    var height: Double { Double(view.height) }
+    /// The canvas's width in its own points.
+    var skyWidth: Double { width / scale }
+    /// How far the sky slides up when the zoomed camera looks down.
+    var rise: Double { (center.y - Double(CityMap.size.height) / 2) * zoom * 0.5 }
+
+    func x(_ value: Double) -> Double { (value - center.x) * zoom + width / 2 }
+    func y(_ value: Double) -> Double { (value - center.y) * zoom + height / 2 }
+
+    func shows(_ x: Double, _ y: Double, margin: Double) -> Bool {
+        x > -margin && x < width + margin && y > -margin && y < height + margin
+    }
+
+    static let moonRadius: Double = 58
+    /// Screen pt.
+    var moon: SIMD2<Double> { SIMD2((262 - pan * 190) * scale, 112 * scale - rise) }
+}
+
+// MARK: - Everything that moves
+
+/// The people, the fires and what the weather brings. Steps once per frame and
+/// lists the quads: behind the city, and over it.
+struct CityLife {
+    private struct Cloud {
+        let picture: Int
+        var x: Double
+        let y: Double
+        let width: Double
+        let depth: Double
+        let speed: Double
+    }
+
+    private struct Mote {
+        var x: Double
+        var y: Double
+        var age: Double
+        let speed: Double
+        var seed: Double
+        var size: Double = 1
+        var source = 0
+    }
+
+    private struct Flock {
+        var x: Double
+        var y: Double
+        let speed: Double
+        let count: Int
+        let seed: Double
+    }
+
+    private(set) var walkers = CityWalker.everyone
+    private var clouds: [Cloud] = []
+    private var veils: [Cloud] = []
+    private var embers: [Mote] = []
+    private var smoke: [Mote] = []
+    private var wisps: [Mote] = []
+    private var bubbles: [Mote] = []
+    private var drops: [Mote] = []
+    private var splashes: [Mote] = []
+    private var flakes: [Mote] = []
+    private var flocks: [Flock] = []
+
+    // The storm.
+    private var untilBolt: Double = 3
+    private var bolt: Double = 0
+    private var boltX: Double = 0
+    private var boltSeed: Double = 0
+    /// Set for one step when lightning strikes.
+    private(set) var hasStruck = false
+
+    /// 0…1 of the light of a strike.
+    var flash: Double {
+        guard bolt > 0 else { return 0 }
+        if bolt > 0.86 { return 1 }
+        return bolt > 0.74 ? 0.15 : bolt * 0.9
+    }
+
+    init() {
+        func pick(_ range: ClosedRange<Double>) -> Double { .random(in: range) }
+        for i in 0..<9 {
+            let n = Double(i)
+            clouds.append(Cloud(picture: i % 5, x: pick(0...1), y: 40 + (n * 37).truncatingRemainder(dividingBy: 150),
+                                width: pick(170...300), depth: 0.25 + Double(i % 3) * 0.16, speed: pick(0.004...0.009)))
+        }
+        for i in 0..<4 {
+            let n = Double(i)
+            veils.append(Cloud(picture: (i + 2) % 5, x: n / 4 + pick(0...0.1), y: 96 + (n * 61).truncatingRemainder(dividingBy: 110),
+                               width: pick(300...420), depth: 0.5, speed: pick(0.007...0.012)))
+        }
+        embers = (0..<60).map { Mote(x: 0, y: 0, age: pick(0...1), speed: pick(0.22...0.52), seed: pick(0...9), source: $0 % CityMap.fires.count) }
+        smoke = (0..<26).map { Mote(x: 0, y: 0, age: pick(0...1), speed: pick(0.06...0.11), seed: pick(0...9), source: $0 % CityMap.chimneys.count) }
+        wisps = (0..<26).map { _ in Mote(x: pick(0...2000), y: pick(260...540), age: 0, speed: 0, seed: pick(0...9)) }
+        bubbles = (0..<16).map { _ in Mote(x: pick(1250...1310), y: pick(450...495), age: pick(0...1), speed: 0.6, seed: 0) }
+        // Rain and ash fall over the screen, not over the city: 0…1 of it.
+        drops = (0..<170).map { _ in Mote(x: pick(0...1.3), y: pick(0...1), age: 0, speed: pick(900...1400), seed: 0, size: pick(14...32)) }
+        splashes = (0..<46).map { _ in Mote(x: pick(0...2000), y: pick(380...570), age: pick(0...1), speed: 3, seed: 0) }
+        flakes = (0..<120).map { _ in Mote(x: pick(0...1), y: pick(0...1), age: 0, speed: pick(18...56), seed: pick(0...9), size: pick(0.8...3)) }
+        flocks = (0..<3).map { i -> Flock in
+            let n = Double(i)
+            return Flock(x: -200 - n * 500, y: 70 + n * 50, speed: 40 + n * 12, count: 4 + i, seed: n * 3)
+        }
+        for index in walkers.indices { walkers[index].step(0, time: 0) }
+    }
+
+    // MARK: Touch
+
+    /// Whoever stands under the finger. `point` in city units, `zoom` pt per unit.
+    func walker(at point: SIMD2<Double>, zoom: Double) -> CityWalker? {
+        func away(_ walker: CityWalker) -> Double {
+            simd_distance(walker.place - SIMD2(0, walker.height / 2), point)
+        }
+        return walkers
+            .filter { away($0) < max(24 / zoom, $0.height * 0.55) }
+            .min { away($0) < away($1) }
+    }
+
+    mutating func startle(_ id: String) {
+        guard let index = walkers.firstIndex(where: { $0.id == id }) else { return }
+        walkers[index].jump = 1
+        if walkers[index].isShy {
+            walkers[index].rush = 1.6
+            walkers[index].pause = 0
+        }
+    }
+
+    // MARK: Step
+
+    mutating func step(_ dt: Double, time: Double, sky: CitySky) {
+        hasStruck = false
+        for index in walkers.indices { walkers[index].step(dt, time: time) }
+
+        if sky.rain > 0.6, dt > 0 {
+            untilBolt -= dt
+            if untilBolt < 0 {
+                untilBolt = .random(in: 6...14)
+                bolt = 1
+                boltX = .random(in: 40...340)
+                boltSeed = .random(in: 0...99)
+                hasStruck = true
+            }
+        }
+        bolt = max(0, bolt - dt * 1.9)
+
+        let push = 0.5 + Double(sky.wind) * 2.4
+        for index in clouds.indices { clouds[index].x = (clouds[index].x + clouds[index].speed * push * dt).truncatingRemainder(dividingBy: 1) }
+        for index in veils.indices { veils[index].x = (veils[index].x + veils[index].speed * push * dt).truncatingRemainder(dividingBy: 1) }
+
+        for index in flocks.indices {
+            flocks[index].x += flocks[index].speed * (1 + Double(sky.wind)) * dt
+            if flocks[index].x > Double(CityMap.size.width) + 200 {
+                flocks[index].x = -240
+                flocks[index].y = .random(in: 60...260)
+            }
+        }
+    }
+
+    // MARK: Behind the city
+
+    func back(_ lens: CityLens, time t: Double, sky: CitySky) -> [CitySprite] {
+        var list: [CitySprite] = []
+        let k = lens.scale
+        let moon = lens.moon
+        let side: Double = CityLens.moonRadius * 2 * k
+        list.append(CitySprite(.picture, x: moon.x, y: moon.y, width: side, height: side, color: sky.moon,
+                               strength: 1 - 0.55 * Double(sky.rain), source: CityAtlas.moon))
+        for cloud in clouds { list.append(sprite(of: cloud, lens, strength: 0.55 * Double(sky.cloud))) }
+        if bolt > 0.02 { lightning(lens, into: &list) }
+
+        // The mountains and the god who died on them. Left of the picture its
+        // mirror carries on.
+        let left: Double = (372 - lens.pan * 848) * k
+        let top: Double = -58 * k - lens.rise
+        let wide: Double = 1250 * k
+        let tall: Double = wide * 716 / 2048
+        let haze = SIMD3(sky.horizon.x, sky.horizon.y, sky.horizon.z)
+        let hazeStrength = max(0.1, Double(sky.horizon.w) - flash * 0.5)
+        list.append(CitySprite(.horizon, x: left + wide / 2, y: top + tall / 2, width: wide, height: tall, color: haze,
+                               strength: hazeStrength, source: SIMD4(0, 0, 1, 1)))
+        if left > 0 {
+            let part: Double = 0.4
+            list.append(CitySprite(.horizon, x: left - wide * part / 2 + 0.5, y: top + tall / 2, width: wide * part, height: tall,
+                                   color: haze, strength: hazeStrength, source: SIMD4(0, 0, -Float(part), 1)))
+        }
+        let pulse: Double = Double(sky.eyes) * (0.75 + 0.25 * sin(t * 2.1))
+        let iris: SIMD3<Float> = sky.hex > 0.5 ? SIMD3(0.55, 1, 0.47) : SIMD3(1, 0.27, 0.12)
+        for eye in [SIMD3<Double>(364, 240, 30), SIMD3<Double>(405, 180, 32)] {
+            let x = left + eye.x * k, y = top + eye.y * k
+            list.append(CitySprite(.glow, x: x, y: y, width: eye.z * 2 * k, height: eye.z * 2 * k, color: iris, strength: pulse))
+            list.append(CitySprite(.glow, x: x, y: y, width: 18 * k, height: 18 * k, color: SIMD3(1, 0.86, 0.67), strength: pulse))
+        }
+        for cloud in veils { list.append(sprite(of: cloud, lens, strength: 0.34 * Double(sky.cloud))) }
+        return list
+    }
+
+    private func sprite(of cloud: Cloud, _ lens: CityLens, strength: Double) -> CitySprite {
+        let picture = CityAtlas.clouds[cloud.picture]
+        let span: Double = lens.skyWidth + cloud.width * 2
+        let drift: Double = cloud.x * span - lens.pan * 1606 * cloud.depth
+        let x: Double = (drift + span * 4).truncatingRemainder(dividingBy: span) - cloud.width / 2
+        let height: Double = cloud.width * Double(picture.w / picture.z)
+        return CitySprite(.picture, x: x * lens.scale, y: cloud.y * lens.scale - lens.rise,
+                          width: cloud.width * lens.scale, height: height * lens.scale,
+                          color: SIMD3(1, 1, 1), strength: strength, source: picture)
+    }
+
+    private func lightning(_ lens: CityLens, into list: inout [CitySprite]) {
+        let k = lens.scale
+        let strength = min(1, bolt * 1.3)
+        var from = SIMD2<Double>(boltX / 402 * lens.skyWidth, 0)
+        func segment(_ a: SIMD2<Double>, _ b: SIMD2<Double>) {
+            let middle = (a + b) / 2 * k
+            let length = simd_distance(a, b) * k
+            let angle = atan2(b.y - a.y, b.x - a.x)
+            for (thick, light) in [(16.0, 0.18), (3.0, 1.0)] {
+                list.append(CitySprite(.streak, x: middle.x, y: middle.y - lens.rise, width: length * 1.5, height: thick * k * 0.7,
+                                       color: SIMD3(0.88, 0.93, 1), strength: strength * light, angle: angle))
+            }
+        }
+        for i in 0..<11 {
+            let n = Double(i)
+            let to = from + SIMD2(sin(boltSeed * (n + 1) * 7.3) * 21, 21)
+            segment(from, to)
+            if i == 4 || i == 6 { segment(to, to + SIMD2(24 * sin(boltSeed + n), 26)) }
+            from = to
+        }
+    }
+
+    // MARK: Over the city
+
+    mutating func front(_ lens: CityLens, time t: Double, step dt: Double, sky: CitySky) -> [CitySprite] {
+        var list: [CitySprite] = []
+        list.reserveCapacity(420)
+        people(lens, t, sky, into: &list)
+        lights(lens, t, dt, sky, into: &list)
+        air(lens, t, dt, sky, into: &list)
+        return list
+    }
+
+    private func people(_ lens: CityLens, _ t: Double, _ sky: CitySky, into list: inout [CitySprite]) {
+        let z = lens.zoom
+        // The hanged man on the mine's crane.
+        let hook = SIMD2(lens.x(152), lens.y(284))
+        if lens.shows(hook.x, hook.y, margin: 80 * z) {
+            let tall: Double = 58 * z
+            let swing: Double = sin(t * 1.3) * (0.07 + Double(sky.wind) * 0.12)
+            list.append(CitySprite(.picture, x: hook.x - sin(swing) * tall / 2, y: hook.y + cos(swing) * tall / 2,
+                                   width: tall * 90 / 230, height: tall, color: SIMD3(1, 1, 1), strength: 1,
+                                   angle: swing, source: CityAtlas.cage))
+        }
+        let light = Float(0.86 * (Double(sky.tint.y) * 0.5 + 0.5) + flash * 0.8)
+        for walker in walkers.sorted(by: { $0.place.y < $1.place.y }) {
+            let x = lens.x(walker.place.x), y = lens.y(walker.place.y)
+            guard lens.shows(x, y, margin: 60 * z) else { continue }
+            let tall: Double = walker.height * z
+            let wide: Double = tall * Double(walker.picture.z / walker.picture.w)
+            let isMoving = walker.pause <= 0
+            let pace: Double = walker.id == "rat" ? 22 : (walker.rush > 0 ? 18 : 8)
+            let beat: Double = isMoving ? t * pace : t * 1.6
+            let hop: Double = isMoving ? abs(sin(beat)) * tall * 0.05 : 0
+            let leap: Double = sin(walker.jump * Double.pi) * tall * 0.5
+            list.append(CitySprite(.smoke, x: x, y: y, width: wide * 1.1, height: tall * 0.22, color: .zero, strength: 0.7))
+            if let lamp = walker.lamp {
+                list.append(CitySprite(.glow, x: x + walker.facing * wide * 0.32, y: y - tall * 0.45, width: tall * 2.2, height: tall * 2.2,
+                                       color: lamp, strength: 0.34 + 0.08 * sin(t * 6)))
+            }
+            var lean: Double = isMoving ? sin(beat) * 0.05 : sin(beat) * 0.02
+            if walker.isDrunk { lean += sin(t * 1.3) * 0.14 }
+            let breath: Double = isMoving ? 1 : 1 + sin(beat) * 0.015
+            let body: Double = tall * breath
+            var source = walker.picture
+            if walker.facing < 0 { source.z = -source.z }
+            // Turns around the feet.
+            list.append(CitySprite(.picture, x: x + sin(lean) * body / 2, y: y - hop - leap - cos(lean) * body / 2, width: wide, height: body,
+                                   color: SIMD3(repeating: light), strength: 1, angle: lean, source: source))
+        }
+    }
+
+    private mutating func lights(_ lens: CityLens, _ t: Double, _ dt: Double, _ sky: CitySky, into list: inout [CitySprite]) {
+        let z = lens.zoom
+        func glow(_ x: Double, _ y: Double, _ radius: Double, _ color: SIMD3<Float>, _ strength: Double) {
+            let (sx, sy, r) = (lens.x(x), lens.y(y), radius * z)
+            guard strength > 0.02, lens.shows(sx, sy, margin: r) else { return }
+            list.append(CitySprite(.glow, x: sx, y: sy, width: r * 2, height: r * 2, color: color, strength: strength))
+        }
+        for (index, fire) in CityMap.fires.enumerated() {
+            let i = Double(index)
+            let flicker: Double = sin(t * 7 + i * 2.1) * sin(t * 3.3 + i)
+            glow(fire.x, fire.y, fire.z * 1.7, SIMD3(1, 0.55, 0.2), 0.27 + 0.1 * flicker)
+        }
+        for (index, light) in CityMap.hexLights.enumerated() {
+            glow(light.x, light.y, light.z * 1.7, SIMD3(0.67, 0.31, 1), 0.3 + 0.12 * sin(t * 2.3 + Double(index)))
+        }
+        for (index, light) in CityMap.toxicLights.enumerated() {
+            glow(light.x, light.y, light.z, SIMD3(0.43, 1, 0.24), 0.13 + 0.06 * sin(t * 1.4 + Double(index)) + Double(sky.hex) * 0.16)
+        }
+        // Things with a story glint now and then.
+        for (index, spot) in CityMap.spots.enumerated() {
+            let wave: Double = max(0, sin(t * 1.5 + Double(index) * 2.3))
+            let glint: Double = pow(wave, 8)
+            glow(Double(spot.point.x), Double(spot.point.y), 18 + 10 * glint, SIMD3(1, 0.84, 0.5), 0.7 * glint)
+        }
+
+        let wind = Double(sky.wind), heat = Double(sky.ember)
+        for index in embers.indices {
+            embers[index].age += embers[index].speed * dt
+            if embers[index].age > 1 { embers[index].age = 0; embers[index].seed = .random(in: 0...9) }
+            let ember = embers[index]
+            let fire = CityMap.fires[ember.source]
+            let isBig = fire.z > 60
+            let spread: Double = sin(ember.seed * 5) * (isBig ? 14 : 4) + sin(t * 2 + ember.seed) * 6
+            let rise: Double = ember.age * (isBig ? 120 : 46) * (0.7 + heat * 0.4)
+            let x = lens.x(fire.x + spread + ember.age * 30 * wind), y = lens.y(fire.y - 8 - rise)
+            guard lens.shows(x, y, margin: 4) else { continue }
+            let side: Double = (isBig ? 3.8 : 2.6) * z
+            list.append(CitySprite(.dot, x: x, y: y, width: side, height: side, color: SIMD3(1, 0.66, 0.27),
+                                   strength: (1 - ember.age) * min(1, 0.35 + heat * 0.6)))
+        }
+        for index in smoke.indices {
+            smoke[index].age += smoke[index].speed * dt
+            if smoke[index].age > 1 { smoke[index].age = 0; smoke[index].seed = .random(in: 0...9) }
+            let puff = smoke[index]
+            let from = CityMap.chimneys[puff.source]
+            let x = lens.x(from.x + puff.age * (20 + 90 * wind) + sin(puff.seed + puff.age * 4) * 8)
+            let y = lens.y(from.y - puff.age * 110)
+            let side: Double = (5 + puff.age * from.z) * z * 2
+            guard lens.shows(x, y, margin: side) else { continue }
+            let strength: Double = sin(min(1, puff.age * 1.2) * Double.pi) * 0.34
+            list.append(CitySprite(.smoke, x: x, y: y, width: side, height: side, color: SIMD3(0.38, 0.37, 0.38), strength: strength))
+        }
+    }
+
+    private mutating func air(_ lens: CityLens, _ t: Double, _ dt: Double, _ sky: CitySky, into list: inout [CitySprite]) {
+        let z = lens.zoom
+        let hex = Double(sky.hex), rain = Double(sky.rain), wind = Double(sky.wind)
+
+        let wispColor: SIMD3<Float> = hex > 0.4 ? SIMD3(0.59, 1, 0.47) : SIMD3(1, 0.87, 0.55)
+        for wisp in wisps {
+            let strength: Double = (hex * 0.9 + (1 - rain) * 0.16) * max(0, sin(t * 1.3 + wisp.seed * 4))
+            let x = lens.x(wisp.x + sin(t * 0.4 + wisp.seed) * 40), y = lens.y(wisp.y + sin(t * 0.6 + wisp.seed * 3) * 18)
+            guard strength > 0.03, lens.shows(x, y, margin: 14 * z) else { continue }
+            let side: Double = (hex > 0.4 ? 26 : 12) * z
+            list.append(CitySprite(.glow, x: x, y: y, width: side, height: side, color: wispColor, strength: strength * 0.6))
+            list.append(CitySprite(.dot, x: x, y: y, width: 3.4, height: 3.4, color: wispColor, strength: strength))
+        }
+        // The swamp by the tavern.
+        for index in bubbles.indices {
+            bubbles[index].age += bubbles[index].speed * dt
+            if bubbles[index].age > 1 {
+                let isLeft = Bool.random()
+                bubbles[index].age = 0
+                bubbles[index].x = isLeft ? .random(in: 1250...1310) : .random(in: 1360...1460)
+                bubbles[index].y = isLeft ? .random(in: 450...495) : .random(in: 505...519)
+            }
+            let bubble = bubbles[index]
+            let x = lens.x(bubble.x), y = lens.y(bubble.y)
+            guard lens.shows(x, y, margin: 10) else { continue }
+            list.append(CitySprite(.ring, x: x, y: y, width: 3 + bubble.age * 16 * z, height: 2 + bubble.age * 8 * z,
+                                   color: SIMD3(0.7, 0.86, 0.47), strength: (1 - bubble.age) * 0.7))
+        }
+
+        for flock in flocks {
+            for i in 0..<flock.count {
+                let n = Double(i)
+                let place: Double = n - Double(flock.count) / 2
+                let x = lens.x(flock.x - abs(place) * 24 - n * 5)
+                let y = lens.y(flock.y + place * 13 + sin(t * 0.8 + n) * 6)
+                guard lens.shows(x, y, margin: 20) else { continue }
+                list.append(CitySprite(.crow, x: x, y: y, width: 15 * z, height: 15 * z, color: SIMD3(0.03, 0.027, 0.04), strength: 1,
+                                       flap: sin(t * 9 + n * 1.7 + flock.seed)))
+            }
+        }
+
+        if rain > 0.02 { rainfall(lens, dt, rain, into: &list) }
+        let sparks = Double(sky.ember) - 1
+        if sparks > 0.02 || sky.ash > 0.3 { ashfall(lens, t, dt, sparks: sparks, ash: Double(sky.ash), wind: wind, into: &list) }
+    }
+
+    private mutating func rainfall(_ lens: CityLens, _ dt: Double, _ rain: Double, into list: inout [CitySprite]) {
+        let tilt: Double = atan2(1, -0.2)
+        for index in drops.indices {
+            drops[index].y += drops[index].speed * dt / lens.height
+            drops[index].x -= drops[index].speed * 0.2 * dt / lens.width
+            if drops[index].y > 1 {
+                drops[index].y = -0.04
+                drops[index].x = .random(in: 0...1.4)
+            }
+            let drop = drops[index]
+            list.append(CitySprite(.streak, x: drop.x * lens.width, y: drop.y * lens.height, width: drop.size * 1.3, height: 1.2,
+                                   color: SIMD3(0.69, 0.77, 0.88), strength: 0.5 * rain, angle: tilt))
+        }
+        let reach = lens.width / lens.zoom / 2 + 10
+        for index in splashes.indices {
+            splashes[index].age += dt * splashes[index].speed
+            if splashes[index].age > 1 {
+                splashes[index].age = 0
+                splashes[index].x = lens.center.x + .random(in: -reach...reach)
+                splashes[index].y = .random(in: 380...580)
+            }
+            let splash = splashes[index]
+            let x = lens.x(splash.x), y = lens.y(splash.y)
+            guard lens.shows(x, y, margin: 6) else { continue }
+            list.append(CitySprite(.ring, x: x, y: y, width: 3 + splash.age * 10, height: 1.6 + splash.age * 4.6,
+                                   color: SIMD3(0.75, 0.82, 0.91), strength: 0.5 * rain * (1 - splash.age * 0.5)))
+        }
+    }
+
+    /// Sparks go up on a blood moon, bone ash comes down.
+    private mutating func ashfall(_ lens: CityLens, _ t: Double, _ dt: Double, sparks: Double, ash: Double, wind: Double,
+                                  into list: inout [CitySprite]) {
+        for index in flakes.indices {
+            let way: Double = sparks > 0.02 ? -1.3 : 1
+            flakes[index].y += flakes[index].speed * way * dt / lens.height
+            flakes[index].x += (sin(t + flakes[index].seed) * 12 - 16 * wind) * dt / lens.width
+            if flakes[index].y > 1 || flakes[index].y < 0 {
+                flakes[index].y = way > 0 ? 0 : 1
+                flakes[index].x = .random(in: 0...1)
+            }
+            if flakes[index].x < 0 { flakes[index].x = 1 }
+            let flake = flakes[index]
+            let x = flake.x * lens.width, y = flake.y * lens.height
+            if sparks > 0.02 {
+                guard index.isMultiple(of: 2) else { continue }
+                let strength: Double = sparks * 1.3 * (0.4 + 0.5 * sin(t * 5 + flake.seed))
+                list.append(CitySprite(.dot, x: x, y: y, width: flake.size * 1.6, height: flake.size * 1.6,
+                                       color: SIMD3(1, 0.5, 0.16), strength: strength))
+            } else {
+                list.append(CitySprite(.flake, x: x, y: y, width: flake.size * 2.2, height: flake.size * 1.1,
+                                       color: SIMD3(0.84, 0.82, 0.81), strength: 0.8 * ash, angle: t + flake.seed))
+            }
+        }
+    }
+}

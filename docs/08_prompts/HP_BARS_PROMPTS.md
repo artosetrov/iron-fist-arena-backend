@@ -33,6 +33,7 @@ Prototype canvas: https://claude.ai/artifact/1w7J56kdrJ42K8zbQSDfVN · code: `Vi
 | `hp-cracks` | 20 pt tall | ink cracks over the window at low HP |
 | `hp-fx-*` | 20 pt tall | frost top/bottom, ooze top/bottom, burn top (char + flames), bleed bottom |
 | `hp-status-*` | 28 pt | poison, bleed, burn, freeze, stun, taunt, guard, regen |
+| `hp-status-next`, `hp-status-rage` | 32 pt | a boss's next strike (slit eye on violet), its second strike (horned skull on red); 2026-12-23, Higgsfield `1f561d8a-46da-4428-a95f-6222ec27cea3`, green key, cut by hand (not written by `hp_bar_assets.py`) |
 | `hp-boss-notch` | 50 pt tall | the enrage fang: skull clasp on the top rail, tip under the bottom rail |
 
 ## Prompts and jobs

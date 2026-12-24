@@ -112,7 +112,6 @@ enum AppRoute: Hashable, Codable {
     // Dev (routed to UnavailableRouteView in Release builds)
     case screenCatalog
     case designSystem
-    case hubEditor
     case cardsCatalog
     case progressBarsCatalog
     case badgesCatalog
@@ -238,7 +237,7 @@ struct MainRouterView: View {
         case .premiumPurchase: PremiumPurchaseView()
         
         // Dungeon
-        case .dungeonMap: DungeonShaftView()
+        case .dungeonMap: OpenWorldView()
         case .dungeonTrail: DungeonTrailView()
         case .dungeonRoom: DungeonRoomDetailView()
         case .dragonLair: DragonLairView()
@@ -292,7 +291,6 @@ struct MainRouterView: View {
         #if DEBUG
         case .screenCatalog: ScreenCatalogView()
         case .designSystem: DesignSystemPreview()
-        case .hubEditor: HubEditorDetailView()
         case .dungeonMapEditor: DungeonMapEditorView()
         case .cardsCatalog: CardsCatalogView()
         case .progressBarsCatalog: ProgressBarsCatalogView()
@@ -300,7 +298,7 @@ struct MainRouterView: View {
         case .componentsCatalog: ComponentsCatalogView()
         case .modalsCatalog: ModalsCatalogView()
         #else
-        case .screenCatalog, .designSystem, .hubEditor, .dungeonMapEditor,
+        case .screenCatalog, .designSystem, .dungeonMapEditor,
              .cardsCatalog, .progressBarsCatalog, .badgesCatalog, .componentsCatalog, .modalsCatalog:
             UnavailableRouteView()
         #endif

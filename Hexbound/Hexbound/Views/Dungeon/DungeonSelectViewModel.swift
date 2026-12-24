@@ -92,7 +92,7 @@ final class DungeonSelectViewModel {
     /// doesn't matter here, `loadProgress` refreshes right after, and a boss
     /// beaten a second ago is already patched into this map.
     func primeFromCache() {
-        dungeons = DungeonShaftScene.sorted(cache.dungeonList.isEmpty ? DungeonInfo.fallback : cache.dungeonList)
+        dungeons = WorldMap.sorted(cache.dungeonList.isEmpty ? DungeonInfo.fallback : cache.dungeonList)
         if !cache.dungeonProgress.isEmpty { dungeonProgress = cache.dungeonProgress }
     }
 
@@ -108,7 +108,7 @@ final class DungeonSelectViewModel {
         // Process dungeon list
         if let serverDungeonList = await serverDungeons, !serverDungeonList.isEmpty {
                 // Server list + the code-only starters (see `DungeonInfo.merged`).
-                dungeons = DungeonShaftScene.sorted(DungeonInfo.merged(withServer: serverDungeonList))
+                dungeons = WorldMap.sorted(DungeonInfo.merged(withServer: serverDungeonList))
                 cache.cacheDungeonList(dungeons)
         }
 

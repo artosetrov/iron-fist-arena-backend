@@ -696,17 +696,6 @@ enum DarkFantasyTheme {
 
     static let upgradeBlue = Color(hex: 0x60A5FA)
 
-    // MARK: - City Map Sky & Atmosphere
-
-    static let skyNight = Color(hex: 0x0A0A12)
-    static let moonGlowOuter1 = Color(hex: 0xE8E0D0)
-    static let moonGlowOuter2 = Color(hex: 0xCCBBAA)
-    static let moonGlowOuter3 = Color(hex: 0x8888AA)
-    static let moonGlowInner1 = Color(hex: 0xFFF8E8)
-    static let moonGlowInner2 = Color(hex: 0xDDCCAA)
-    static let fogLight = Color(hex: 0x2A2A3A)
-    static let fogMid = Color(hex: 0x1A1A2A)
-    static let fogDark = Color(hex: 0x0A0A15)
 
     // MARK: - City Map Glow Effects
 
@@ -1217,42 +1206,28 @@ extension DarkFantasyTheme {
     static let crestSoulShadow = Color(hex: 0x08060A)
 }
 
-// MARK: - Dungeon shaft (2026-12-23)
+// MARK: - The open world (2026-12-23)
 //
-// The way down through every dungeon (`DungeonShaftView`): the rock the
-// scenes are cut into, the night over the Training Camp, the dock under the
-// shaft and the light each level burns with.
+// `OpenWorldView`: the dark past the edge of the map, the card under it, the
+// names on the ground. The painting's own colours live in OpenWorld.metal.
 
 extension DarkFantasyTheme {
-    /// The rock at the edges of every painting; the shaft between two scenes.
-    static let shaftRock = Color(hex: 0x1C1914)
-    static let shaftNight = Color(hex: 0x0E141B)
-    /// The top row of the Training Camp painting.
-    static let shaftNightLow = Color(hex: 0x18212B)
-    static let shaftDock = Color(hex: 0x0D0B09)
-    static let shaftDim = Color(hex: 0x0F0D0B)
-    static let shaftInk = Color(hex: 0xFFF4DC)
-    static let shaftInkSealed = Color(hex: 0xB9B1A1)
-    static let shaftLine = Color(hex: 0xF0B45C)
-    static let shaftSocket = Color(hex: 0x1B1815)
-    static let shaftSocketRim = Color(hex: 0x4A4238)
-    static let shaftSlain = Color(hex: 0xC2281F)
-    static let shaftLantern = Color(hex: 0xFFAA46)
+    /// Same as the mist at the world's edge in OpenWorld.metal.
+    static let worldDark = Color(hex: 0x0B0F13)
+    static let worldDock = Color(hex: 0x0C0B0A)
+    static let worldInk = Color(hex: 0xFFF4DC)
+    static let worldInkClosed = Color(hex: 0xC9BFA8)
+    static let worldLine = Color(hex: 0xF0B45C)
+    static let worldCleared = Color(hex: 0x9BD07A)
+    static let worldSocket = Color(hex: 0x1B1815)
+    static let worldSocketRim = Color(hex: 0x4A4238)
+    static let worldSlain = Color(hex: 0xC2281F)
+    static let worldLantern = Color(hex: 0xFFAA46)
 
-    static let shaftName = Font.custom(displayFace, size: 36)
-    static let shaftLevel = Font.custom("Oswald-Regular", size: 17)
-
-    static let shaftFire = Color(hex: 0xFF9632)
-    static let shaftCrypt = Color(hex: 0xAA5FFF)
-    static let shaftLava = Color(hex: 0xFF6919)
-    static let shaftSpore = Color(hex: 0x96D75A)
-    static let shaftMagma = Color(hex: 0xFF5A23)
-    static let shaftFrost = Color(hex: 0x82CDFF)
-    static let shaftSun = Color(hex: 0xFFDC82)
-    static let shaftVoid = Color(hex: 0x8C46F0)
-    static let shaftSpark = Color(hex: 0x5ADCCD)
-    static let shaftDeep = Color(hex: 0x5AC8D2)
-    static let shaftHell = Color(hex: 0xFF3723)
+    static let worldName = Font.custom(displayFace, size: 36)
+    static let worldLevel = Font.custom("Oswald-Regular", size: 17)
+    static let worldPin = Font.custom(displayFace, size: 23)
+    static let worldPinLine = Font.custom("Oswald-Regular", size: 15)
 }
 
 // MARK: - The dragon's lair (2026-12-23)
@@ -1272,7 +1247,6 @@ extension DarkFantasyTheme {
 
     static let lairSign = Font.custom(displayFace, size: 46)
     static let lairHeading = Font.custom(displayFace, size: 24)
-    static let lairLabel = Font.custom(displayFace, size: 19)
 }
 
 // MARK: - Boss cinematics (2026-12-20)

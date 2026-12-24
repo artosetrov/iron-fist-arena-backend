@@ -153,4 +153,13 @@ jobs:
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
+            | tee "$RUNNER_TEMP/xcodebuild.log" \
             | xcbeautify --renderer github-actions
+
+      # xcbeautify drops compiler crashes and some errors: the job then says
+      # only "exit code 65".
+      - name: Raw compiler errors
+        if: failure()
+        run: |
+          xcodebuild -version
+          grep -n -A12 -E "error:|Stack dump|While |Please submit a bug report" "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -120 || true

@@ -1,0 +1,117 @@
+import Foundation
+import simd
+
+// MARK: - Weather over the city
+
+/// Five skies. The hour picks one, the same for everybody; a tap on the moon
+/// turns to the next.
+enum CityWeather: Int, CaseIterable {
+    case skullMoon, storm, bloodMoon, hexFog, boneAsh
+
+    var name: String {
+        switch self {
+        case .skullMoon: return "Skull Moon"
+        case .storm: return "Storm"
+        case .bloodMoon: return "Blood Moon"
+        case .hexFog: return "Hex Fog"
+        case .boneAsh: return "Bone Ash"
+        }
+    }
+
+    var line: String {
+        switch self {
+        case .skullMoon: return "He is watching. He has been dead for ages and still he is watching."
+        case .storm: return "The city gets its wash. The blood stays."
+        case .bloodMoon: return "The dead god has opened one eye."
+        case .hexFog: return "Breathe through your nose. Better, don't."
+        case .boneAsh: return "Somewhere a graveyard is on fire."
+        }
+    }
+
+    var next: CityWeather { Self(rawValue: (rawValue + 1) % Self.allCases.count) ?? .skullMoon }
+
+    /// Clear nights between the bad ones.
+    private static let order: [CityWeather] = [.skullMoon, .storm, .skullMoon, .bloodMoon, .skullMoon, .hexFog, .skullMoon, .boneAsh]
+    /// Three minutes each: a visit or two to the city sees a change.
+    private static let turn: TimeInterval = 180
+
+    static func slot(at date: Date) -> Int { Int(date.timeIntervalSince1970 / turn) }
+    static func at(slot: Int) -> CityWeather { order[slot % order.count] }
+}
+
+/// Everything a weather changes, as plain numbers, so one sky can turn into
+/// another. Light and matter of the painting, not interface colours.
+struct CitySky: Equatable {
+    var top: SIMD3<Float>
+    var low: SIMD3<Float>
+    /// Haze over the horizon: colour, strength.
+    var horizon: SIMD4<Float>
+    /// Light on the ground.
+    var tint: SIMD3<Float>
+    var moon: SIMD3<Float>
+    var glow: SIMD3<Float>
+    var cloud: Float
+    var rain: Float = 0
+    var ash: Float = 0
+    var fog: Float
+    var fogColor: SIMD3<Float>
+    var ember: Float
+    /// How awake the dead god is.
+    var eyes: Float
+    var wind: Float
+    var hex: Float = 0
+
+    private static func rgb(_ r: Float, _ g: Float, _ b: Float) -> SIMD3<Float> { SIMD3(r, g, b) / 255 }
+    private static func haze(_ r: Float, _ g: Float, _ b: Float, _ a: Float) -> SIMD4<Float> { SIMD4(rgb(r, g, b), a) }
+
+    init(_ weather: CityWeather) {
+        switch weather {
+        case .skullMoon:
+            top = Self.rgb(10, 14, 30); low = Self.rgb(52, 60, 84); horizon = Self.haze(30, 40, 66, 0.42)
+            tint = SIMD3(1, 1, 1); moon = Self.rgb(255, 244, 214); glow = Self.rgb(190, 200, 230); cloud = 0.75
+            fog = 0.16; fogColor = SIMD3(0.30, 0.35, 0.42); ember = 0.5; eyes = 0.15; wind = 0.35
+        case .storm:
+            top = Self.rgb(8, 11, 18); low = Self.rgb(34, 42, 54); horizon = Self.haze(16, 22, 34, 0.66)
+            tint = SIMD3(0.68, 0.76, 0.9); moon = Self.rgb(120, 130, 150); glow = Self.rgb(70, 84, 110); cloud = 1
+            rain = 1
+            fog = 0.3; fogColor = SIMD3(0.24, 0.29, 0.36); ember = 0.15; eyes = 0.1; wind = 1
+        case .bloodMoon:
+            top = Self.rgb(24, 5, 8); low = Self.rgb(112, 26, 20); horizon = Self.haze(58, 10, 14, 0.55)
+            tint = SIMD3(1.12, 0.76, 0.7); moon = Self.rgb(255, 74, 48); glow = Self.rgb(255, 60, 34); cloud = 0.8
+            ash = 0.12
+            fog = 0.16; fogColor = SIMD3(0.34, 0.09, 0.08); ember = 1.6; eyes = 1; wind = 0.5
+        case .hexFog:
+            top = Self.rgb(8, 18, 16); low = Self.rgb(38, 72, 48); horizon = Self.haze(18, 44, 34, 0.6)
+            tint = SIMD3(0.8, 0.98, 0.84); moon = Self.rgb(170, 255, 170); glow = Self.rgb(90, 220, 110); cloud = 0.6
+            hex = 1
+            fog = 1; fogColor = SIMD3(0.17, 0.33, 0.22); ember = 0.2; eyes = 0.5; wind = 0.15
+        case .boneAsh:
+            top = Self.rgb(22, 22, 26); low = Self.rgb(92, 88, 88); horizon = Self.haze(66, 64, 70, 0.6)
+            tint = SIMD3(0.92, 0.93, 0.97); moon = Self.rgb(230, 226, 220); glow = Self.rgb(150, 146, 146); cloud = 0.9
+            ash = 1
+            fog = 0.34; fogColor = SIMD3(0.44, 0.43, 0.44); ember = 0.3; eyes = 0.1; wind = 0.6
+        }
+    }
+
+    /// `k` of the way from this sky to another.
+    func turned(to other: CitySky, by k: Float) -> CitySky {
+        func mix(_ a: Float, _ b: Float) -> Float { a + (b - a) * k }
+        var sky = self
+        sky.top = simd_mix(top, other.top, SIMD3(repeating: k))
+        sky.low = simd_mix(low, other.low, SIMD3(repeating: k))
+        sky.horizon = simd_mix(horizon, other.horizon, SIMD4(repeating: k))
+        sky.tint = simd_mix(tint, other.tint, SIMD3(repeating: k))
+        sky.moon = simd_mix(moon, other.moon, SIMD3(repeating: k))
+        sky.glow = simd_mix(glow, other.glow, SIMD3(repeating: k))
+        sky.fogColor = simd_mix(fogColor, other.fogColor, SIMD3(repeating: k))
+        sky.cloud = mix(cloud, other.cloud)
+        sky.rain = mix(rain, other.rain)
+        sky.ash = mix(ash, other.ash)
+        sky.fog = mix(fog, other.fog)
+        sky.ember = mix(ember, other.ember)
+        sky.eyes = mix(eyes, other.eyes)
+        sky.wind = mix(wind, other.wind)
+        sky.hex = mix(hex, other.hex)
+        return sky
+    }
+}

@@ -3,7 +3,7 @@
 //  Hexbound
 //
 //  The 3D dice table in the battle screen: the RealityKit view, the touch
-//  layer (hold · shake · flick, tap a die) and the SwiftUI pieces drawn over
+//  layer (hold · shake · flick, tap their die) and the SwiftUI pieces drawn over
 //  it — the lane verdicts, ATTACK / GUARD under your dice, the arrows of
 //  the two blows, status tags, the throw cue. Replaces the 2D lanes
 //  (DiceTableView) unless Reduce Motion is on.
@@ -82,8 +82,6 @@ struct DiceTable3DView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilitySummary))
         .accessibilityAction(named: Text("Throw the dice")) { scene.throwNow() }
-        .accessibilityAction(named: Text("Change the attack die")) { vm.tapDie(.attack) }
-        .accessibilityAction(named: Text("Change the guard die")) { vm.tapDie(.guardDie) }
         .onAppear {
             DiceThrowLibrary.shared.warmUp()
             scene.resume()
@@ -136,14 +134,12 @@ struct DiceTable3DView: View {
 
     // MARK: - Guided tutorial marks
 
-    /// Invisible rects the guided tutorial lights (2026-12-21): the tray you
-    /// throw from, their two dice, the two verdicts, your guard die. Only
-    /// while the guide runs; the dice must be at rest except for the tray.
+    /// The invisible rect the guided tutorial lights on the table (2026-12-21):
+    /// the tray you throw from. The rest of its duel lesson is in the choice modal.
     @ViewBuilder
     private func guideMarkers(_ overlay: DiceTableOverlay) -> some View {
         GeometryReader { geo in
             let bounds = CGRect(origin: .zero, size: geo.size)
-            let die = overlay.dieSize
             ZStack(alignment: .topLeading) {
                 // Not behind the curtain: the lesson lit the closed drapes, and the
                 // dice flew by themselves before it was read (audit 2026-12-23, M3).
@@ -151,18 +147,6 @@ struct DiceTable3DView: View {
                     let cue = overlay.cuePoint
                     let tray = CGRect(x: cue.x - 150, y: cue.y - 30, width: 300, height: 190)
                     Self.mark(tray.intersection(bounds), GuideAnchorID.battleTray)
-                }
-                if overlay.ready && overlay.labelsVisible {
-                    if let r = Self.box([overlay.slotPoints[.oa], overlay.slotPoints[.od],
-                                         vm.face(.oa2) != nil ? overlay.slotPoints[.oa2] : nil], pad: die * 0.8) {
-                        Self.mark(r.intersection(bounds), GuideAnchorID.battleTheirDice)
-                    }
-                    if let r = Self.box([overlay.labelPoints[.chipMine], overlay.labelPoints[.chipTheirs]], padX: 80, padY: 30) {
-                        Self.mark(r.intersection(bounds), GuideAnchorID.battleVerdicts)
-                    }
-                    if let r = Self.box([overlay.slotPoints[.pd]], pad: die * 0.85) {
-                        Self.mark(r.intersection(bounds), GuideAnchorID.battleGuardDie)
-                    }
                 }
             }
         }
@@ -177,17 +161,6 @@ struct DiceTable3DView: View {
             // Padding, not offset: the anchor reports its laid-out frame.
             .padding(.leading, max(0, rect.minX))
             .padding(.top, max(0, rect.minY))
-    }
-
-    private static func box(_ points: [CGPoint?], pad: CGFloat) -> CGRect? {
-        box(points, padX: pad, padY: pad)
-    }
-
-    private static func box(_ points: [CGPoint?], padX: CGFloat, padY: CGFloat) -> CGRect? {
-        let ps = points.compactMap { $0 }
-        guard let minX = ps.map(\.x).min(), let maxX = ps.map(\.x).max(),
-              let minY = ps.map(\.y).min(), let maxY = ps.map(\.y).max() else { return nil }
-        return CGRect(x: minX - padX, y: minY - padY, width: maxX - minX + 2 * padX, height: maxY - minY + 2 * padY)
     }
 
     // MARK: - Overlay
@@ -224,19 +197,11 @@ struct DiceTable3DView: View {
                     .position(p)
             }
 
-            // What you can change sits on the table under the die: a rune seal
-            // that turns, breathes and sends out a ring, plus a turn badge on
-            // the die's corner (Art, 2026-12-21: no one saw the dice were
-            // tappable; the gold squares sat off the dice).
+            // The die you changed this round stays framed while the blows land.
             ForEach([DiceBattleViewModel.Slot.pa, .pd], id: \.self) { slot in
-                if let p = overlay.slotPoints[slot], vm.canAct || vm.changed.contains(slot) {
-                    let changed = vm.changed.contains(slot)
-                    DiceTapReticle(size: overlay.dieSize, strong: changed, pulses: vm.canAct && !changed)
+                if let p = overlay.slotPoints[slot], vm.changed.contains(slot) {
+                    DiceTapReticle(size: overlay.dieSize, strong: true, pulses: false)
                         .position(x: p.x, y: p.y + overlay.dieSize * DiceTapReticle.centerDrop)
-                    if vm.canAct {
-                        DiceSwapBadge(changed: changed)
-                            .position(x: p.x + overlay.dieSize * 0.55, y: p.y - overlay.dieSize * 0.47)
-                    }
                 }
             }
 
@@ -338,12 +303,12 @@ private struct DiceARViewContainer: UIViewRepresentable {
 }
 
 
-// MARK: - Tap affordance
+// MARK: - Die frame
 
-/// Four gold corner brackets framing a die you can change — around it, never
-/// over it (a flat ring drawn over the 3D die read as a squashed disc on top
-/// of it, Art 2026-12-21). They breathe outward and glow while the die waits
-/// for a tap; set solid once it's changed.
+/// Four corner brackets framing a die — around it, never over it (a flat ring
+/// drawn over the 3D die read as a squashed disc on top of it, Art 2026-12-21):
+/// gold for a die you changed, tinted for a boss's powers. They can breathe
+/// outward (`pulses`) to call for a tap.
 struct DiceTapReticle: View {
     /// From the slot point (the die's top face) to the middle of the whole
     /// die as it stands on the table, top face and front side together.
@@ -403,31 +368,5 @@ struct DiceCornerBrackets: Shape {
         p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - a))
         return p
-    }
-}
-
-/// A round forged stud with a turning arrow on a die's corner: "this one
-/// can be changed". It bobs while you can act; gold once you changed it.
-struct DiceSwapBadge: View {
-    let changed: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || changed)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
-            ZStack {
-                ForgedIconPlate(kind: changed ? .gold : .round)
-                DiceCycleArrowShape()
-                    .stroke(changed ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.goldBright,
-                            style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                    .padding(8)
-                    .rotationEffect(.degrees(reduceMotion || changed ? 0 : sin(t * 2 * .pi / 1.6) * 25))
-            }
-            .frame(width: 30, height: 30)
-            .offset(y: reduceMotion || changed ? 0 : -2.5 * abs(sin(t * .pi / 1.6)))
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 3, y: 2)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }

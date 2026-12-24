@@ -18,7 +18,6 @@ final class GameInitService {
         guard let charId = appState.currentCharacter?.id else { return }
 
         // Load cached layouts from disk immediately (before network)
-        cache.loadHubLayoutFromDisk()
         cache.loadDungeonMapLayoutFromDisk()
 
         // Fetch the skins catalog alongside game/init rather than after it:
@@ -93,7 +92,6 @@ final class GameInitService {
             // a ladder that cannot be rendered.
             PvPLadder.adopt(response.config.pvpLadder)
             cache.cacheFeatureFlags(response.featureFlags.compactMapValues(\.boolValue))
-            cache.cacheHubLayout(mapLayout(response.hubLayout))
             cache.cacheDungeonMapLayout(mapLayout(response.dungeonMapLayout))
 
             // Calculate server time delta for client-side stamina calculation
@@ -164,7 +162,6 @@ private struct GameInitResponse: Decodable {
     let dailyLogin: DailyLoginData
     let config: GameInitConfigPayload
     let featureFlags: [String: JSONValue]
-    let hubLayout: [String: LayoutOverridePayload]
     let dungeonMapLayout: [String: LayoutOverridePayload]
     let serverTime: String
 

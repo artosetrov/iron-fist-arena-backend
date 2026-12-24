@@ -243,6 +243,8 @@ extension MotionConstants {
 
 // MARK: - Duel strike (2026-12-18): one blow, always in this order
 extension MotionConstants {
+    /// The dice lie still this long before the choice modal opens over them.
+    static let choiceBeat: Double = 0.35
     /// The blow lands and everything holds: this is where its weight comes from.
     static let strikeHitStop: Double = 0.06
     static let strikeHitStopCrit: Double = 0.09

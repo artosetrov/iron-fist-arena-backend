@@ -5,13 +5,13 @@ import SwiftUI
 struct HubView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
-    /// Height of the HUD (hero medallion + banners). The maps run under it,
+    @State private var city = CityStage()
+    /// Through a door: the screen is dark until the next one is up.
+    @State private var isEntering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Height of the HUD (hero medallion + banners). The city runs under it,
     /// so the floating icons start below this line.
     @State private var hudHeight: CGFloat = 0
-    /// Height of the hero header alone. The city starts halfway down it and
-    /// fades in from there (Art, 2026-12-17: the map began right at the
-    /// header's top edge, a hard line under the status bar).
-    @State private var heroHeight: CGFloat = 0
     @State private var hubHint: NPCHint?
 
     // Onboarding flow state
@@ -203,11 +203,23 @@ struct HubView: View {
     }
 
     var body: some View {
-        // The HUD floats over the city (medallion header, 2026-12-16). The screen
-        // is bgPrimary from the status bar down; the city starts halfway down
-        // the hero header and fades in from there (2026-12-17), so no map edge
-        // draws a line.
+        // The city fills the screen from edge to edge; the HUD floats over it.
         ZStack(alignment: .top) {
+            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty) { building in
+                guard let route = building.route, let sign = CityMap.sign(of: building.id) else { return }
+                enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
+            }
+            .tutorialAnchor(.hubCityMap)
+            .ignoresSafeArea()
+
+            // The clock and the hero's name read over any sky.
+            DarkFantasyTheme.sceneTopFade
+                .opacity(0.72)
+                .frame(height: LayoutConstants.hubSceneFade)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+
             // HUD widgets at top
             VStack(spacing: LayoutConstants.spaceMS) {
                 // Unified Hero Widget (replaces StaminaBarView + HubCharacterCardWrapper)
@@ -218,7 +230,6 @@ struct HubView: View {
                         onTap: { appState.mainPath.append(AppRoute.hero) }
                     )
                     .tutorialAnchor(.hubCharacterCard)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heroHeight = $0 }
                     .padding(.horizontal, LayoutConstants.screenPadding)
                 }
 
@@ -242,105 +253,96 @@ struct HubView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hudHeight = $0 }
             .zIndex(ZLayer.hud)
 
-            // Map area
-            ZStack {
-                // Black base to avoid any white flashes
-                DarkFantasyTheme.bgPrimary
-
-                CityMapView(labelTopInset: heroHeight / 2)
-                    // Pause the map's animated layers while a pushed screen
-                    // covers it (see HubEffectsActiveKey).
-                    .environment(\.hubEffectsActive, appState.mainPath.isEmpty)
-                    .tutorialAnchor(.hubCityMap)
-                    .overlay(alignment: .top) { sceneTopFade }
-                    // Starts halfway down the hero header, not at its top edge.
-                    .padding(.top, heroHeight / 2)
-            }
-            .clipped()
-            .overlay(alignment: .topTrailing) {
-                // Floating action icons
-                VStack(spacing: LayoutConstants.spaceSM) {
-                    if let quest = activeTutorialQuest {
-                        QuestMedallionIcon(
-                            progress: quest.progress,
-                            target: quest.target,
-                            isCompleted: quest.isCompleted
-                        ) { showQuestSheet = true }
-                    }
-
-                    FloatingActionIcon(
-                        customIcon: "hud-daily-login",
-                        badgeActive: appState.dailyLoginCanClaim,
-                        accentColor: DarkFantasyTheme.goldBright,
-                        size: 62
-                    ) {
-                        // BUG-53: route manual opens through the shared modal
-                        // queue so Daily Login and Level Up can't stack, and
-                        // mark "shown today" so a cold restart on the same day
-                        // won't re-auto-open. Previously this bypassed both
-                        // the queue and the shown-today guard.
-                        appState.markDailyLoginShownToday()
-                        appState.enqueueModal(.dailyLogin)
-                    }
-                    .accessibilityLabel("Daily Login")
-                    .tutorialAnchor(.hubDailyLogin)
-
-                    FloatingActionIcon(
-                        customIcon: "hud-daily-quests",
-                        badgeActive: {
-                            guard let quests = appState.cachedTypedQuests, !quests.isEmpty else { return false }
-                            let hasClaimable = quests.contains(where: \.canClaim)
-                            let hasIncomplete = quests.contains(where: { !$0.completed })
-                            return hasClaimable || hasIncomplete
-                        }(),
-                        accentColor: DarkFantasyTheme.gold,
-                        size: 62
-                    ) {
-                        appState.mainPath.append(AppRoute.dailyQuests)
-                    }
-                    .accessibilityLabel("Daily Quests")
-
-                    FloatingActionIcon(
-                        customIcon: "hud-inbox",
-                        badgeActive: appState.unreadMailCount > 0,
-                        accentColor: DarkFantasyTheme.gold,
-                        size: 62
-                    ) {
-                        appState.mainPath.append(AppRoute.inbox)
-                    }
-                    .accessibilityLabel("Inbox")
-
-                    FloatingSoundToggle(size: 50)
-                        .accessibilityLabel("Toggle sound")
+            // Floating action icons
+            VStack(spacing: LayoutConstants.spaceSM) {
+                if let quest = activeTutorialQuest {
+                    QuestMedallionIcon(
+                        progress: quest.progress,
+                        target: quest.target,
+                        isCompleted: quest.isCompleted
+                    ) { showQuestSheet = true }
                 }
-                .padding(.top, hudHeight + LayoutConstants.spaceSM)
-                .padding(.trailing, LayoutConstants.screenPadding)
-            }
-            .overlay(alignment: .bottom) {
-                // The way down: the shaft through every dungeon.
-                Button {
-                    HapticManager.medium()
-                    appState.mainPath.append(AppRoute.dungeonMap)
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Image("ui-arrow-down")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 18, height: 18)
-                        Text("Adventures")
-                            .font(DarkFantasyTheme.section)
-                    }
-                    .frame(width: 200)
-                    .padding(.horizontal, LayoutConstants.spaceMS)
-                    .padding(.vertical, LayoutConstants.spaceSM)
+
+                FloatingActionIcon(
+                    customIcon: "hud-daily-login",
+                    badgeActive: appState.dailyLoginCanClaim,
+                    accentColor: DarkFantasyTheme.goldBright,
+                    size: 62
+                ) {
+                    // BUG-53: route manual opens through the shared modal
+                    // queue so Daily Login and Level Up can't stack, and
+                    // mark "shown today" so a cold restart on the same day
+                    // won't re-auto-open. Previously this bypassed both
+                    // the queue and the shown-today guard.
+                    appState.markDailyLoginShownToday()
+                    appState.enqueueModal(.dailyLogin)
                 }
-                .buttonStyle(.compactPrimary)
-                .accessibilityLabel("Go to Adventures")
-                .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
+                .accessibilityLabel("Daily Login")
+                .tutorialAnchor(.hubDailyLogin)
+
+                FloatingActionIcon(
+                    customIcon: "hud-daily-quests",
+                    badgeActive: {
+                        guard let quests = appState.cachedTypedQuests, !quests.isEmpty else { return false }
+                        let hasClaimable = quests.contains(where: \.canClaim)
+                        let hasIncomplete = quests.contains(where: { !$0.completed })
+                        return hasClaimable || hasIncomplete
+                    }(),
+                    accentColor: DarkFantasyTheme.gold,
+                    size: 62
+                ) {
+                    appState.mainPath.append(AppRoute.dailyQuests)
+                }
+                .accessibilityLabel("Daily Quests")
+
+                FloatingActionIcon(
+                    customIcon: "hud-inbox",
+                    badgeActive: appState.unreadMailCount > 0,
+                    accentColor: DarkFantasyTheme.gold,
+                    size: 62
+                ) {
+                    appState.mainPath.append(AppRoute.inbox)
+                }
+                .accessibilityLabel("Inbox")
+
+                FloatingSoundToggle(size: 50)
+                    .accessibilityLabel("Toggle sound")
             }
+            .padding(.top, hudHeight + LayoutConstants.spaceSM)
+            .padding(.trailing, LayoutConstants.screenPadding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+
+            // The way out: through the city gate into the open world.
+            Button {
+                HapticManager.medium()
+                SFXManager.shared.play(.dungeonDoorOpen)
+                enter(.dungeonMap, through: CityMap.gate)
+            } label: {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Image("ui-arrow-down")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 18, height: 18)
+                    Text("Adventures")
+                        .font(DarkFantasyTheme.section)
+                }
+                .frame(width: 200)
+                .padding(.horizontal, LayoutConstants.spaceMS)
+                .padding(.vertical, LayoutConstants.spaceSM)
+            }
+            .buttonStyle(.compactPrimary)
+            .accessibilityLabel("Go to Adventures")
+            .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+
+            DarkFantasyTheme.bgAbyss
+                .opacity(isEntering ? 1 : 0)
+                .ignoresSafeArea()
+                .allowsHitTesting(isEntering)
+                .accessibilityHidden(true)
+                .zIndex(ZLayer.hud + 1)
         }
         .ignoresSafeArea(edges: .bottom)
-        // The status bar on the same colour as the strip above the city map.
         .background(DarkFantasyTheme.bgPrimary.ignoresSafeArea())
         .persistentSystemOverlays(.hidden)
         .navigationBarHidden(true)
@@ -494,15 +496,29 @@ struct HubView: View {
         }
     }
 
-    // MARK: - Map Top Edge
+    // MARK: - Through a door
 
-    /// A map's soft top edge: bgPrimary (the screen above it) easing to clear,
-    /// so the map fades in instead of starting on a line. An overlay, not a
-    /// mask: the animated city map stays out of an offscreen pass.
-    private var sceneTopFade: some View {
-        DarkFantasyTheme.sceneTopFade
-            .frame(height: LayoutConstants.hubSceneFade)
-            .allowsHitTesting(false)
+    /// The camera leans into the door while the screen goes dark, and the next
+    /// screen is simply there: no longer than the system's slide would take.
+    private func enter(_ route: AppRoute, through door: CGPoint) {
+        guard !isEntering else { return }
+        guard !reduceMotion else {
+            appState.mainPath.append(route)
+            return
+        }
+        let seconds = MotionConstants.fast
+        city.fly(.init(center: door, zoom: 3.4, duration: seconds * 1.5, isDive: true))
+        withAnimation(.easeIn(duration: seconds)) { isEntering = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(seconds))
+            var cut = Transaction()
+            cut.disablesAnimations = true
+            withTransaction(cut) { appState.mainPath.append(route) }
+            // Reset under the pushed screen; also the double-tap guard.
+            try? await Task.sleep(for: .milliseconds(450))
+            city.surface()
+            isEntering = false
+        }
     }
 
     // MARK: - Contextual Hint

@@ -8,8 +8,8 @@
   "counts": {
     "routes": 49,
     "tabs": 0,
-    "screens": 597,
-    "viewFiles": 320,
+    "screens": 591,
+    "viewFiles": 328,
     "routesWithDestination": 46
   },
   "tabs": [],
@@ -157,9 +157,9 @@
       "case": "dungeonMap",
       "associatedValues": [],
       "doc": "Dungeon",
-      "destinationView": "DungeonShaftView",
-      "destinationRaw": "DungeonShaftView()",
-      "viewFile": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftView.swift",
+      "destinationView": "OpenWorldView",
+      "destinationRaw": "OpenWorldView()",
+      "viewFile": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
       "router": "main"
     },
     {
@@ -184,6 +184,14 @@
       "destinationView": "DungeonRoomDetailView",
       "destinationRaw": "DungeonRoomDetailView()",
       "viewFile": "Hexbound/Hexbound/Views/Dungeon/DungeonRoomDetailView.swift",
+      "router": "main"
+    },
+    {
+      "case": "dragonLair",
+      "associatedValues": [],
+      "destinationView": "DragonLairView",
+      "destinationRaw": "DragonLairView()",
+      "viewFile": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
       "router": "main"
     },
     {
@@ -410,14 +418,6 @@
       "destinationView": "DesignSystemPreview",
       "destinationRaw": "DesignSystemPreview()",
       "viewFile": "Hexbound/Hexbound/Views/Dev/DesignSystemPreview.swift",
-      "router": "main"
-    },
-    {
-      "case": "hubEditor",
-      "associatedValues": [],
-      "destinationView": "HubEditorDetailView",
-      "destinationRaw": "HubEditorDetailView()",
-      "viewFile": "Hexbound/Hexbound/Views/Hub/HubEditorDetailView.swift",
       "router": "main"
     },
     {
@@ -857,36 +857,6 @@
         "combatResult"
       ]
     },
-    "DiceActionSheet": {
-      "name": "DiceActionSheet",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "ZoneFigure": {
-      "name": "ZoneFigure",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "SheetVerdictPlate": {
-      "name": "SheetVerdictPlate",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "FocusCrystal": {
-      "name": "FocusCrystal",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "ActionCaption": {
-      "name": "ActionCaption",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceActionSheet.swift",
-      "category": "Combat",
-      "routes": []
-    },
     "DiceBattleView": {
       "name": "DiceBattleView",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceBattleView.swift",
@@ -905,12 +875,6 @@
       "category": "Combat",
       "routes": []
     },
-    "FocusPipsView": {
-      "name": "FocusPipsView",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceBattleView.swift",
-      "category": "Combat",
-      "routes": []
-    },
     "DiceFightButton": {
       "name": "DiceFightButton",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceBattleView.swift",
@@ -920,6 +884,42 @@
     "DiceBannerView": {
       "name": "DiceBannerView",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceBattleView.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "DiceChoiceModal": {
+      "name": "DiceChoiceModal",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "ChoiceLane": {
+      "name": "ChoiceLane",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "BodyFigure": {
+      "name": "BodyFigure",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "LaneVerdictPlate": {
+      "name": "LaneVerdictPlate",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "FocusCrystal": {
+      "name": "FocusCrystal",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "FocusPipsView": {
+      "name": "FocusPipsView",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceChoiceModal.swift",
       "category": "Combat",
       "routes": []
     },
@@ -986,6 +986,12 @@
     "DiceStatusTintView": {
       "name": "DiceStatusTintView",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceImpactFX.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "DuelLowHPTint": {
+      "name": "DuelLowHPTint",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceStrikeFX.swift",
       "category": "Combat",
       "routes": []
     },
@@ -1093,12 +1099,6 @@
     },
     "DiceTapReticle": {
       "name": "DiceTapReticle",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/Table3D/DiceTable3DView.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "DiceSwapBadge": {
-      "name": "DiceSwapBadge",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/Table3D/DiceTable3DView.swift",
       "category": "Combat",
       "routes": []
@@ -1587,8 +1587,8 @@
       "category": "Components",
       "routes": []
     },
-    "HPStatusBadges": {
-      "name": "HPStatusBadges",
+    "DuelStatusRow": {
+      "name": "DuelStatusRow",
       "path": "Hexbound/Hexbound/Views/Components/HPBarView.swift",
       "category": "Components",
       "routes": []
@@ -2299,6 +2299,44 @@
       "category": "Dungeon",
       "routes": []
     },
+    "DragonLairView": {
+      "name": "DragonLairView",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": [
+        "dragonLair"
+      ]
+    },
+    "LairDragonPainting": {
+      "name": "LairDragonPainting",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "LairFight": {
+      "name": "LairFight",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "LairSign": {
+      "name": "LairSign",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "DragonLorePanel": {
+      "name": "DragonLorePanel",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "LairChain": {
+      "name": "LairChain",
+      "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
     "BossArtImage": {
       "name": "BossArtImage",
       "path": "Hexbound/Hexbound/Views/Dungeon/DungeonBossCard.swift",
@@ -2369,62 +2407,6 @@
         "dungeonRoom"
       ]
     },
-    "ShaftSceneView": {
-      "name": "ShaftSceneView",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftFires": {
-      "name": "ShaftFires",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftChain": {
-      "name": "ShaftChain",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftSeal": {
-      "name": "ShaftSeal",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftCage": {
-      "name": "ShaftCage",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftMotes": {
-      "name": "ShaftMotes",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftDepthRail": {
-      "name": "ShaftDepthRail",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftBossRow": {
-      "name": "ShaftBossRow",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "DungeonShaftView": {
-      "name": "DungeonShaftView",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftView.swift",
-      "category": "Dungeon",
-      "routes": [
-        "dungeonMap"
-      ]
-    },
     "DungeonTrailView": {
       "name": "DungeonTrailView",
       "path": "Hexbound/Hexbound/Views/Dungeon/DungeonTrailView.swift",
@@ -2466,6 +2448,56 @@
     "LootPreviewSheet": {
       "name": "LootPreviewSheet",
       "path": "Hexbound/Hexbound/Views/Dungeon/LootPreviewSheet.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "OpenWorldView": {
+      "name": "OpenWorldView",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
+      "category": "Dungeon",
+      "routes": [
+        "dungeonMap"
+      ]
+    },
+    "WorldSignpostView": {
+      "name": "WorldSignpostView",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldPins": {
+      "name": "WorldPins",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "PinName": {
+      "name": "PinName",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "NextArrow": {
+      "name": "NextArrow",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldHero": {
+      "name": "WorldHero",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "SpotButton": {
+      "name": "SpotButton",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldBossRow": {
+      "name": "WorldBossRow",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
       "category": "Dungeon",
       "routes": []
     },
@@ -2605,6 +2637,18 @@
       "category": "Hub",
       "routes": []
     },
+    "LivingCityView": {
+      "name": "LivingCityView",
+      "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
+      "category": "Hub",
+      "routes": []
+    },
+    "CitySigns": {
+      "name": "CitySigns",
+      "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
+      "category": "Hub",
+      "routes": []
+    },
     "CityBuildingLabel": {
       "name": "CityBuildingLabel",
       "path": "Hexbound/Hexbound/Views/Hub/CityBuildingLabel.swift",
@@ -2629,78 +2673,6 @@
       "category": "Hub",
       "routes": []
     },
-    "CityBuildingView": {
-      "name": "CityBuildingView",
-      "path": "Hexbound/Hexbound/Views/Hub/CityBuildingView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "LanternGlowLayer": {
-      "name": "LanternGlowLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "LanternGlow": {
-      "name": "LanternGlow",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "FogLayer": {
-      "name": "FogLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "WindParticlesLayer": {
-      "name": "WindParticlesLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "FallingLeavesLayer": {
-      "name": "FallingLeavesLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "ChimneySmokeLayer": {
-      "name": "ChimneySmokeLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "StormEffectLayer": {
-      "name": "StormEffectLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "CityMapView": {
-      "name": "CityMapView",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "ParallaxLayer": {
-      "name": "ParallaxLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "SkyObjectView": {
-      "name": "SkyObjectView",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "ScrollPositionIndicator": {
-      "name": "ScrollPositionIndicator",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapView.swift",
-      "category": "Hub",
-      "routes": []
-    },
     "FirstWinBonusCard": {
       "name": "FirstWinBonusCard",
       "path": "Hexbound/Hexbound/Views/Hub/HubBannerCards.swift",
@@ -2716,26 +2688,6 @@
     "QuestRewardWidget": {
       "name": "QuestRewardWidget",
       "path": "Hexbound/Hexbound/Views/Hub/HubBannerCards.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "HubEditorDetailView": {
-      "name": "HubEditorDetailView",
-      "path": "Hexbound/Hexbound/Views/Hub/HubEditorDetailView.swift",
-      "category": "Hub",
-      "routes": [
-        "hubEditor"
-      ]
-    },
-    "DraggableEditorBuilding": {
-      "name": "DraggableEditorBuilding",
-      "path": "Hexbound/Hexbound/Views/Hub/HubEditorDetailView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "DraggableEditorSkyObject": {
-      "name": "DraggableEditorSkyObject",
-      "path": "Hexbound/Hexbound/Views/Hub/HubEditorDetailView.swift",
       "category": "Hub",
       "routes": []
     },
@@ -3869,84 +3821,6 @@
       "category": "Shop",
       "routes": []
     },
-    "StarterBundleCard": {
-      "name": "StarterBundleCard",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "BundleOfferCard": {
-      "name": "BundleOfferCard",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "GemPackTile": {
-      "name": "GemPackTile",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "GemPackWideCard": {
-      "name": "GemPackWideCard",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "GemAmountLabel": {
-      "name": "GemAmountLabel",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "MonthlyGemCardOffer": {
-      "name": "MonthlyGemCardOffer",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "PremiumUnlockCard": {
-      "name": "PremiumUnlockCard",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "OfferRibbon": {
-      "name": "OfferRibbon",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "BonusPill": {
-      "name": "BonusPill",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "PriceButtonLabel": {
-      "name": "PriceButtonLabel",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "PackageRewardRow": {
-      "name": "PackageRewardRow",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "RewardIcon": {
-      "name": "RewardIcon",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "OfferFeatureRow": {
-      "name": "OfferFeatureRow",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
     "CurrencyPurchaseView": {
       "name": "CurrencyPurchaseView",
       "path": "Hexbound/Hexbound/Views/Shop/CurrencyPurchaseView.swift",
@@ -3954,6 +3828,96 @@
       "routes": [
         "currencyPurchase"
       ]
+    },
+    "HoardAltar": {
+      "name": "HoardAltar",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardBuyLabel": {
+      "name": "HoardBuyLabel",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardLootCell": {
+      "name": "HoardLootCell",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardGemDays": {
+      "name": "HoardGemDays",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardPerks": {
+      "name": "HoardPerks",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardJoy": {
+      "name": "HoardJoy",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardRays": {
+      "name": "HoardRays",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardBurstView": {
+      "name": "HoardBurstView",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardStage": {
+      "name": "HoardStage",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardSpeech": {
+      "name": "HoardSpeech",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardCabinet": {
+      "name": "HoardCabinet",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardShelfItem": {
+      "name": "HoardShelfItem",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardPriceTag": {
+      "name": "HoardPriceTag",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardTags": {
+      "name": "HoardTags",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardGlints": {
+      "name": "HoardGlints",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
     },
     "MerchantStripView": {
       "name": "MerchantStripView",
@@ -3984,12 +3948,6 @@
     "ComparisonRow": {
       "name": "ComparisonRow",
       "path": "Hexbound/Hexbound/Views/Shop/PremiumPurchaseView.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "PurchaseRewardRevealView": {
-      "name": "PurchaseRewardRevealView",
-      "path": "Hexbound/Hexbound/Views/Shop/PurchaseRewardRevealView.swift",
       "category": "Shop",
       "routes": []
     },
@@ -4028,6 +3986,12 @@
     "ShopRoomScrim": {
       "name": "ShopRoomScrim",
       "path": "Hexbound/Hexbound/Views/Shop/ShopkeeperHeader.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "StorePricesNotice": {
+      "name": "StorePricesNotice",
+      "path": "Hexbound/Hexbound/Views/Shop/StorePricesNotice.swift",
       "category": "Shop",
       "routes": []
     },

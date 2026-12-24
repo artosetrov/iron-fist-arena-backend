@@ -32,10 +32,8 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | Hub | `HubView.swift` | default, loading | Main home: stamina bar, character card, city map, floating buttons |
 | Hero Detail | `HeroDetailView.swift` | INVENTORY tab, STATUS tab, TALENTS tab, DICE tab, stat points banner | Character equipment (INVENTORY tab via `IntegratedCharacterCard`), Repair Equipment widget (mass repair all damaged equipped items), stats & stat allocation (STATUS tab), stance display |
 | Talents tab | `TalentsTabView.swift` | tree, node card (talent / locked + path / rune / keystone / ultimate), staged dock, TALENTS FORGED toast, BUILD sheet, ? sheet, loading, load failed | Forged talent tree (2026-12-18): LEARN stages, APPLY forges; the tab owns the space under the tabs so the card and APPLY stay on screen |
-| City Map | `CityMapView.swift` | default | Interactive hub map with buildings |
+| Living City | `City/LivingCityView.swift` | default, note, locked place, Reduce Motion | The hub's painted city: buildings, people, five weathers (2026-12-23) |
 | City Building | `CityBuildingView.swift` | default | Individual building on city map (with `CityBuildingConfig`, `CityBuildingLabel`) |
-| City Map Effects | `CityMapEffects.swift` | — | Ambient particle/glow effects on city map |
-| Hub Editor | `HubEditorDetailView.swift` | default | Hub layout customization |
 | Stance Selector | `StanceSelectorDetailView.swift` | default | Combat stance (attack/defense zone) selection |
 
 ## Arena / PvP
@@ -93,7 +91,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
-| Dungeon Shaft | `DungeonShaftView.swift` | default, sealed level, cleared level, seal breaking, error | Pick a dungeon: one painted way down through all of them; the dragon's medallion opens his lair |
+| Open World | `OpenWorldView.swift` | arrival, dungeon card (open / closed / cleared), spot card, dragon card, whole world, mist lifting, error | Pick a dungeon on one painted land you drag in every direction; the dragon's cave in the corner opens his lair; City button |
 | The Dragon's Lair | `DragonLairView.swift` | waking, fight loop, lore panel, Reduce Motion (still) | The last boss, coming soon: a picture and his lore, nothing to play |
 | Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (lore, rewards, difficulty info) |
 | Dungeon Room | `DungeonRoomDetailView.swift` | room, boss, loot | Room-by-room progression |
@@ -231,11 +229,11 @@ The lists below are useful as a design-gap working snapshot, but they should be 
 | P0 | Inbox Detail | `InboxDetailView.swift` | Mail system UI |
 | P1 | Session Summary | `SessionSummaryView.swift` | End-of-session recap |
 | P1 | Loot (Combat) | `LootDetailView.swift` | Post-combat reward display |
-| P1 | Dungeon Shaft | `DungeonShaftView.swift` | Dungeon selection |
+| P1 | Open World | `OpenWorldView.swift` | Dungeon selection |
 | P1 | Dungeon Defeat | `DungeonDefeatView.swift` | Defeat + retry screen |
 | P1 | Premium Purchase | `PremiumPurchaseView.swift` | IAP cosmetics store |
 | P1 | Boss Detail | `BossDetailSheet.swift` | Boss info sheet |
 | P1 | Loot Preview | `LootPreviewSheet.swift` | Pre-battle loot preview |
-| P2 | City Map | `CityMapView.swift` | Hub building map (interactive) |
+| P2 | Living City | `City/LivingCityView.swift` | The hub's painted city (interactive) |
 | P2 | Daily Login Popup | `DailyLoginPopupView.swift` | Auto-popup variant |
 | P2 | Season Summary | `SeasonSummaryModalView.swift` | End-of-season modal |

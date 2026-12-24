@@ -286,9 +286,8 @@ enum GuideAnchorID {
     static let arenaFight = "arena.fight"
     static let battleTable = "battle.table"
     static let battleTray = "battle.tray"
-    static let battleTheirDice = "battle.theirDice"
-    static let battleVerdicts = "battle.verdicts"
-    static let battleGuardDie = "battle.guardDie"
+    static let battleStrikeLane = "battle.strikeLane"
+    static let battleGuardLane = "battle.guardLane"
     static let battleReroll = "battle.reroll"
     static let battleFight = "battle.fight"
     static let shopScreen = "shop.screen"
@@ -358,25 +357,19 @@ enum GuideScript {
             line: { _ in "Your dice. RED strikes, BLUE guards. Hold them, shake, and flick them up the table." }
         ),
         GuideStep(
-            id: "battle.theirDice", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleTheirDice,
+            id: "battle.strikeLane", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleStrikeLane,
             advance: .tap,
-            line: { _ in "He threw too. His red die is where he strikes you, his blue one is where he guards." }
+            line: { _ in "Your blow at him. The arrow is where you strike, the shield is what he guards. Same height — he blocks it." }
         ),
         GuideStep(
-            id: "battle.verdicts", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleVerdicts,
+            id: "battle.guardLane", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleGuardLane,
             advance: .tap,
             line: { ctx in verdictLine(ctx) }
         ),
         GuideStep(
-            id: "battle.guardDie", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleGuardDie,
-            advance: .appears(GuideAnchorID.battleReroll),
-            line: { _ in "Don’t take that. Tap your BLUE die — it can be thrown again." },
-            skip: { ctx in !ctx.theyGetThrough || !ctx.canReroll }
-        ),
-        GuideStep(
             id: "battle.reroll", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleReroll,
             advance: .event(.rerolled),
-            line: { ctx in "REROLL throws it again for \(ctx.rerollCost) Focus. Luck’s on your side today." },
+            line: { ctx in "Don’t take that. REROLL throws your BLUE die again for \(ctx.rerollCost) Focus. Luck’s on your side today." },
             skip: { ctx in !ctx.theyGetThrough || !ctx.canReroll }
         ),
         GuideStep(

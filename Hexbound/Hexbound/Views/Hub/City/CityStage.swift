@@ -1,0 +1,489 @@
+import SwiftUI
+import UIKit
+
+// MARK: - Stage
+
+/// The city on screen: what the signs follow, and the camera's commands. The
+/// hub owns it, `CityStageController` drives it.
+@MainActor @Observable
+final class CityStage {
+    // MARK: Shown
+
+    /// Pt per city unit at zoom 1: the painting is as tall as the screen.
+    fileprivate(set) var unit: CGFloat = 0
+    fileprivate(set) var zoom: CGFloat = 1
+    /// The arena on screen while the tutorial points at it.
+    fileprivate(set) var arenaFrame: CGRect?
+
+    // MARK: Not drawn by SwiftUI
+
+    @ObservationIgnored var isStill = false
+    /// A screen lies over the hub: nothing moves under it.
+    @ObservationIgnored var isPaused = false { didSet { if isPaused != oldValue { driver?.pauseChanged() } } }
+    @ObservationIgnored var marksArena = false
+    @ObservationIgnored var onTouch: () -> Void = {}
+    @ObservationIgnored var onStrike: () -> Void = {}
+    @ObservationIgnored var onStorm: () -> Void = {}
+    /// The signs' halves and hooks, city units: a pan never stops with one cut
+    /// by the icon column.
+    @ObservationIgnored var signs: [(center: CGFloat, half: CGFloat)] = []
+    @ObservationIgnored fileprivate weak var driver: CityStageController?
+    @ObservationIgnored fileprivate var waiting: Flight?
+    @ObservationIgnored private var mist: [String: (veil: (center: CGPoint, radius: CGFloat), now: Double, target: Double)] = [:]
+
+    // Weather.
+    @ObservationIgnored private var slot = -1
+    @ObservationIgnored private(set) var weather = CityWeather.skullMoon
+    @ObservationIgnored private var from = CitySky(.skullMoon)
+    @ObservationIgnored private var turned: Float = 1
+
+    struct Flight {
+        var center: CGPoint
+        var zoom: CGFloat = 1
+        var duration: Double
+        /// Through a door: past the edge and the zoom limit.
+        var isDive = false
+    }
+
+    func fly(_ flight: Flight) {
+        var flight = flight
+        if isStill { flight.duration = 0 }
+        guard let driver, driver.isReady else {
+            waiting = flight
+            return
+        }
+        driver.start(flight)
+    }
+
+    /// Puts the camera back where it stood before the dive.
+    func surface() { driver?.surface() }
+
+    // MARK: Touch
+
+    enum Hit {
+        case walker(CityWalker), building(String), spot(CitySpot), moon
+    }
+
+    /// What lies under a tap; `point` in the signs' own space.
+    func hit(at point: CGPoint) -> Hit? {
+        guard unit > 0, let driver else { return nil }
+        let place = CGPoint(x: point.x / unit, y: point.y / unit)
+        if let walker = driver.walker(at: place) { return .walker(walker) }
+        if let id = CityMap.building(at: place) { return .building(id) }
+        if let spot = CityMap.spots.first(where: { hypot($0.point.x - place.x, $0.point.y - place.y) < $0.radius }) { return .spot(spot) }
+        return driver.isMoon(at: place) ? .moon : nil
+    }
+
+    func startle(_ walker: CityWalker) { driver?.startle(walker.id) }
+
+    // MARK: Mist
+
+    /// A closed place stands in mist. `lifts` lets it blow away.
+    func setMist(_ id: String, isClosed: Bool, lifts: Bool) {
+        guard let veil = CityMap.veil(of: id) else { return }
+        let target: Double = isClosed ? 1 : 0
+        mist[id] = (veil, lifts ? (mist[id]?.now ?? target) : target, target)
+    }
+
+    fileprivate func veils(step: Double) -> [SIMD4<Float>] {
+        mist.keys.sorted().compactMap { id in
+            guard var place = mist[id] else { return nil }
+            let gap = place.target - place.now
+            if gap != 0 {
+                place.now += min(abs(gap), step / 2.2) * (gap < 0 ? -1 : 1)
+                mist[id] = place
+            }
+            guard place.now > 0 else { return nil }
+            return SIMD4(Float(place.veil.center.x), Float(place.veil.center.y), Float(place.veil.radius), Float(place.now))
+        }
+    }
+
+    // MARK: Weather
+
+    /// The next sky, until the hour brings its own.
+    func turnWeather() { turn(to: weather.next) }
+
+    private func turn(to next: CityWeather) {
+        guard next != weather else { return }
+        from = sky
+        weather = next
+        turned = isStill ? 1 : 0
+        if next == .storm { onStorm() }
+    }
+
+    private var sky: CitySky {
+        let to = CitySky(weather)
+        guard turned < 1 else { return to }
+        return from.turned(to: to, by: turned * turned * (3 - 2 * turned))
+    }
+
+    fileprivate func sky(step: Double) -> CitySky {
+        let now = CityWeather.slot(at: Date())
+        if now != slot {
+            let isFirst = slot < 0
+            slot = now
+            turn(to: CityWeather.at(slot: now))
+            if isFirst { turned = 1 }
+        }
+        turned = min(1, turned + Float(step / 3))
+        return sky
+    }
+}
+
+// MARK: - SwiftUI bridge
+
+struct CityStageView<Signs: View>: UIViewControllerRepresentable {
+    let stage: CityStage
+    let signs: Signs
+
+    func makeUIViewController(context: Context) -> CityStageController {
+        let controller = CityStageController(stage: stage, signs: AnyView(signs))
+        stage.driver = controller
+        return controller
+    }
+
+    func updateUIViewController(_ controller: CityStageController, context: Context) {
+        controller.setSigns(AnyView(signs))
+    }
+}
+
+/// The same idea as the open world's stage: the system's scroll view carries
+/// the signs and does the panning and the pinch, the city is drawn behind it
+/// from wherever it is.
+final class CityStageController: UIViewController, UIScrollViewDelegate {
+    private let stage: CityStage
+    private let canvas = CityCanvas()
+    private let scroll = CityScrollView()
+    private let ground = UIView()
+    private let host: UIHostingController<AnyView>
+    private var link: CADisplayLink?
+    private var clock: Double = 0
+    private var lastTick: CFTimeInterval?
+    private var frameStep: Double = 0
+    private var lastTouch: CFTimeInterval = 0
+    private var surfacePoint: WorldCamera?
+    private var pausing: DispatchWorkItem?
+
+    private struct Trip {
+        let from: WorldCamera
+        let to: WorldCamera
+        let start: CFTimeInterval
+        let duration: Double
+        let isDive: Bool
+    }
+    private var trip: Trip?
+
+    init(stage: CityStage, signs: AnyView) {
+        self.stage = stage
+        host = UIHostingController(rootView: signs)
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    deinit { link?.invalidate() }
+
+    func setSigns(_ signs: AnyView) { host.rootView = signs }
+
+    // MARK: Set up
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(DarkFantasyTheme.bgPrimary)
+        view.clipsToBounds = true
+        canvas.alpha = 0
+        view.addSubview(canvas)
+
+        scroll.delegate = self
+        scroll.backgroundColor = .clear
+        scroll.contentInsetAdjustmentBehavior = .never
+        scroll.showsVerticalScrollIndicator = false
+        scroll.showsHorizontalScrollIndicator = false
+        scroll.scrollsToTop = false
+        scroll.bounces = false
+        scroll.bouncesZoom = false
+        scroll.minimumZoomScale = 1
+        scroll.maximumZoomScale = Self.maxZoom
+        view.addSubview(scroll)
+
+        ground.backgroundColor = .clear
+        scroll.addSubview(ground)
+
+        addChild(host)
+        host.safeAreaRegions = []
+        host.view.backgroundColor = .clear
+        ground.addSubview(host.view)
+        host.didMove(toParent: self)
+
+        canvas.frameState = { [weak self] in self?.nextFrame() ?? CityFrameState(
+            camera: WorldCamera(center: .zero, zoom: 1), time: 0, step: 0, sky: CitySky(.skullMoon), veils: []) }
+
+        Task { [weak self] in
+            let renderer = await CityArt.renderer()
+            guard let self, let renderer else { return }
+            canvas.renderer = renderer
+            UIView.animate(withDuration: stage.isStill ? 0 : MotionConstants.normal) { self.canvas.alpha = 1 }
+        }
+    }
+
+    private static let maxZoom: CGFloat = 2.05
+    private static let diveZoom: CGFloat = 3.4
+
+    var isReady: Bool { stage.unit > 0 }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        canvas.frame = view.bounds
+        guard scroll.frame != view.bounds, view.bounds.height > 0 else { return }
+        let center = isReady ? camera.center : CGPoint(x: CityMap.home, y: CityMap.size.height / 2)
+        // The land always fills the screen, on a wide one too.
+        let unit = max(view.bounds.height / CityMap.size.height, view.bounds.width / CityMap.size.width)
+        scroll.zoomScale = 1
+        scroll.frame = view.bounds
+        ground.frame = CGRect(x: 0, y: 0, width: CityMap.size.width * unit, height: CityMap.size.height * unit)
+        host.view.frame = ground.bounds
+        scroll.contentSize = ground.bounds.size
+        stage.unit = unit
+        trip = nil
+        set(WorldCamera(center: center, zoom: unit))
+        if let waiting = stage.waiting {
+            stage.waiting = nil
+            stage.fly(waiting)
+        }
+    }
+
+    // MARK: Clock
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard link == nil else { return }
+        lastTick = nil
+        let link = CADisplayLink(target: CityTicker { [weak self] in self?.tick($0) }, selector: #selector(CityTicker.tick))
+        link.add(to: .main, forMode: .common)
+        link.isPaused = stage.isPaused
+        self.link = link
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        link?.invalidate()
+        link = nil
+    }
+
+    /// The city still moves while the next screen slides over it.
+    func pauseChanged() {
+        pausing?.cancel()
+        guard stage.isPaused else {
+            lastTick = nil
+            link?.isPaused = false
+            return
+        }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.stage.isPaused else { return }
+            self.link?.isPaused = true
+        }
+        pausing = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: work)
+    }
+
+    private func tick(_ link: CADisplayLink) {
+        let now = link.timestamp
+        let step = min(0.05, now - (lastTick ?? now))
+        lastTick = now
+        if !stage.isStill {
+            clock += step
+            frameStep += step
+        }
+        advanceTrip(now: now)
+        markArena()
+        // Fires and rain run well at 30; the finger and the flight get 60.
+        let isBusy = trip != nil || scroll.isTracking || scroll.isDecelerating || scroll.isZooming || now - lastTouch < 1
+        let rate: Float = isBusy ? 60 : 30
+        if link.preferredFrameRateRange.preferred != rate {
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: isBusy ? 120 : 30, preferred: rate)
+        }
+        canvas.setNeedsLayout()
+    }
+
+    private func nextFrame() -> CityFrameState {
+        let step = frameStep
+        frameStep = 0
+        let sky = stage.sky(step: step)
+        if let renderer = canvas.renderer {
+            renderer.life.step(step, time: clock, sky: sky)
+            if renderer.life.hasStruck { stage.onStrike() }
+        }
+        return CityFrameState(camera: camera, time: clock, step: step, sky: sky, veils: stage.veils(step: step))
+    }
+
+    // MARK: Camera
+
+    private var camera: WorldCamera {
+        let zoom = scroll.zoomScale * stage.unit
+        guard zoom > 0 else { return WorldCamera(center: .zero, zoom: 1) }
+        return WorldCamera(
+            center: CGPoint(x: (scroll.contentOffset.x + scroll.bounds.width / 2) / zoom,
+                            y: (scroll.contentOffset.y + scroll.bounds.height / 2) / zoom),
+            zoom: zoom
+        )
+    }
+
+    private func set(_ camera: WorldCamera) {
+        scroll.zoomScale = camera.zoom / stage.unit
+        let offset = CGPoint(x: camera.center.x * camera.zoom - scroll.bounds.width / 2,
+                             y: camera.center.y * camera.zoom - scroll.bounds.height / 2)
+        scroll.contentOffset = inside(offset)
+    }
+
+    /// The nearest place where the city covers the whole screen.
+    private func inside(_ offset: CGPoint) -> CGPoint {
+        let zoom = scroll.zoomScale
+        let right = max(0, ground.bounds.width * zoom - scroll.bounds.width)
+        let bottom = max(0, ground.bounds.height * zoom - scroll.bounds.height)
+        return CGPoint(x: min(max(offset.x, 0), right), y: min(max(offset.y, 0), bottom))
+    }
+
+    private func keepInside() {
+        let offset = inside(scroll.contentOffset)
+        if abs(offset.x - scroll.contentOffset.x) > 0.5 || abs(offset.y - scroll.contentOffset.y) > 0.5 {
+            scroll.contentOffset = offset
+        }
+    }
+
+    func start(_ flight: CityStage.Flight) {
+        scroll.setContentOffset(scroll.contentOffset, animated: false)
+        if flight.isDive, surfacePoint == nil { surfacePoint = camera }
+        scroll.maximumZoomScale = flight.isDive ? Self.diveZoom : Self.maxZoom
+        let limit = flight.isDive ? Self.diveZoom : Self.maxZoom
+        let zoom = min(limit, max(1, flight.zoom)) * stage.unit
+        let target = WorldCamera(center: flight.center, zoom: zoom)
+        guard flight.duration > 0 else {
+            trip = nil
+            set(target)
+            return
+        }
+        // Aim where the camera can really stand, or the flight ends in a wall.
+        let half = CGSize(width: scroll.bounds.width / 2 / zoom, height: scroll.bounds.height / 2 / zoom)
+        let center = CGPoint(x: min(max(target.center.x, half.width), CityMap.size.width - half.width),
+                             y: min(max(target.center.y, half.height), CityMap.size.height - half.height))
+        trip = Trip(from: camera, to: WorldCamera(center: center, zoom: zoom),
+                    start: CACurrentMediaTime(), duration: flight.duration, isDive: flight.isDive)
+    }
+
+    func surface() {
+        guard let surfacePoint else { return }
+        self.surfacePoint = nil
+        trip = nil
+        set(surfacePoint)
+        scroll.maximumZoomScale = Self.maxZoom
+        canvas.setNeedsLayout()
+    }
+
+    private func advanceTrip(now: CFTimeInterval) {
+        guard let trip else { return }
+        // Typed all the way: Xcode on CI finds `pow` and `*` ambiguous otherwise.
+        let k: Double = min(1, max(0, (now - trip.start) / trip.duration))
+        let rest: Double = 2 - 2 * k
+        let soft: Double = k < 0.5 ? 4 * k * k * k : 1 - rest * rest * rest / 2
+        // A dive only gathers speed: the dark ends it.
+        let ease = CGFloat(trip.isDive ? k * k : soft)
+        let zoom: CGFloat = trip.from.zoom * pow(trip.to.zoom / trip.from.zoom, ease)
+        let x: CGFloat = trip.from.center.x + (trip.to.center.x - trip.from.center.x) * ease
+        let y: CGFloat = trip.from.center.y + (trip.to.center.y - trip.from.center.y) * ease
+        set(WorldCamera(center: CGPoint(x: x, y: y), zoom: zoom))
+        if k >= 1 { self.trip = nil }
+    }
+
+    private func markArena() {
+        var next: CGRect?
+        if stage.marksArena, trip == nil {
+            let camera = camera
+            let box = CityMap.arena
+            next = CGRect(x: ((box.minX - camera.center.x) * camera.zoom + scroll.bounds.width / 2).rounded(),
+                          y: ((box.minY - camera.center.y) * camera.zoom + scroll.bounds.height / 2).rounded(),
+                          width: (box.width * camera.zoom).rounded(), height: (box.height * camera.zoom).rounded())
+        }
+        if stage.arenaFrame != next { stage.arenaFrame = next }
+    }
+
+    // MARK: Touch
+
+    func walker(at place: CGPoint) -> CityWalker? {
+        canvas.renderer?.life.walker(at: SIMD2(Double(place.x), Double(place.y)), zoom: Double(camera.zoom))
+    }
+
+    func startle(_ id: String) { canvas.renderer?.life.startle(id) }
+
+    func isMoon(at place: CGPoint) -> Bool {
+        let lens = CityLens(view: scroll.bounds.size, camera: camera)
+        let moon = lens.moon
+        let away = hypot(lens.x(Double(place.x)) - moon.x, lens.y(Double(place.y)) - moon.y)
+        return away < (CityLens.moonRadius + 6) * lens.scale
+    }
+
+    // MARK: Scroll view
+
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { ground }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        canvas.setNeedsLayout()
+        if scroll.isTracking || scroll.isZooming { keepInside() }
+    }
+
+    func scrollViewDidZoom(_ scrollView: UIScrollView) {
+        canvas.setNeedsLayout()
+        if stage.zoom != scrollView.zoomScale { stage.zoom = scrollView.zoomScale }
+    }
+
+    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) { touched() }
+    func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) { touched() }
+
+    /// The hub's icons stand still over the right edge. A pan settles the short
+    /// way that leaves no sign cut by them (audit 2026-12-22).
+    func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint,
+                                   targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+        guard scrollView.zoomScale < 1.05, stage.unit > 0 else { return }
+        let width = scrollView.bounds.width
+        let limit = max(0, scrollView.contentSize.width - width)
+        let column: CGFloat = 92
+        let spans = stage.signs.map { ($0.center * stage.unit - $0.half, $0.center * stage.unit + $0.half) }
+        func isClear(_ x: CGFloat) -> Bool {
+            let start = x + width - column
+            return !spans.contains { $0.0 < start && $0.1 > start }
+        }
+        let start = min(max(0, targetContentOffset.pointee.x), limit)
+        guard !isClear(start) else { return }
+        for step in stride(from: CGFloat(4), through: 160, by: 4) {
+            for x in [start + step, start - step] where x >= 0 && x <= limit && isClear(x) {
+                // A finger that just lets go: the system would jump there.
+                if abs(velocity.x) < 0.05 {
+                    targetContentOffset.pointee = scrollView.contentOffset
+                    stage.fly(.init(center: CGPoint(x: (x + width / 2) / stage.unit, y: CityMap.size.height / 2),
+                                    duration: MotionConstants.normal))
+                } else {
+                    targetContentOffset.pointee.x = x
+                }
+                return
+            }
+        }
+    }
+
+    private func touched() {
+        trip = nil
+        lastTouch = CACurrentMediaTime()
+        stage.onTouch()
+    }
+}
+
+/// Signs must not swallow a drag that starts on them.
+private final class CityScrollView: UIScrollView {
+    override func touchesShouldCancel(in view: UIView) -> Bool { true }
+}
+
+/// A display link holds its target; this keeps it from holding the screen.
+private final class CityTicker {
+    private let action: (CADisplayLink) -> Void
+    init(_ action: @escaping (CADisplayLink) -> Void) { self.action = action }
+    @objc func tick(_ link: CADisplayLink) { action(link) }
+}

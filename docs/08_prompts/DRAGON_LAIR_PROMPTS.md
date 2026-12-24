@@ -10,6 +10,7 @@ Full prompts are stored with their jobs. Assets: `Assets.xcassets/DragonLair`.
 | `lair-hero-<class>`, `-strike` (sheet of eight, green key) | `f7925828-7048-446d-9cd7-75a914d45841` |
 | `lair-medallion` (green key) | `b483ee40-b597-469c-9efb-a3eff1aefdef` |
 | `lair-sign` (magenta key) | `bf7f55cf-7d6f-421e-b02e-0647504de36a` |
+| `lair-chain` (one repeat of a straight chain, magenta key; came from the old dungeon shaft) | `4c337c67-9039-4aa7-89ef-6c9554bd3ac2` |
 | `lair-mark-<class>-<rune>` | cut in code from the `rune-<class>-<rune>` stones, in the class's colour |
 
 - `lair-dragon` ships at 1152 × 2048 per half on every scale's largest file: it is drawn through a full-screen shader, and two halves at 3x would take 34 MB of memory.
