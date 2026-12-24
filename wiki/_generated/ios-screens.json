@@ -8,8 +8,8 @@
   "counts": {
     "routes": 49,
     "tabs": 0,
-    "screens": 590,
-    "viewFiles": 326,
+    "screens": 591,
+    "viewFiles": 328,
     "routesWithDestination": 46
   },
   "tabs": [],
@@ -3821,90 +3821,6 @@
       "category": "Shop",
       "routes": []
     },
-    "StarterBundleCard": {
-      "name": "StarterBundleCard",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "BundleOfferCard": {
-      "name": "BundleOfferCard",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "GemPackTile": {
-      "name": "GemPackTile",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "GemPackWideCard": {
-      "name": "GemPackWideCard",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "GemAmountLabel": {
-      "name": "GemAmountLabel",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "MonthlyGemCardOffer": {
-      "name": "MonthlyGemCardOffer",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "PremiumUnlockCard": {
-      "name": "PremiumUnlockCard",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "OfferRibbon": {
-      "name": "OfferRibbon",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "BonusPill": {
-      "name": "BonusPill",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "PriceButtonLabel": {
-      "name": "PriceButtonLabel",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "StorePricesNotice": {
-      "name": "StorePricesNotice",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "PackageRewardRow": {
-      "name": "PackageRewardRow",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "RewardIcon": {
-      "name": "RewardIcon",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "OfferFeatureRow": {
-      "name": "OfferFeatureRow",
-      "path": "Hexbound/Hexbound/Views/Shop/CurrencyOfferCards.swift",
-      "category": "Shop",
-      "routes": []
-    },
     "CurrencyPurchaseView": {
       "name": "CurrencyPurchaseView",
       "path": "Hexbound/Hexbound/Views/Shop/CurrencyPurchaseView.swift",
@@ -3912,6 +3828,96 @@
       "routes": [
         "currencyPurchase"
       ]
+    },
+    "HoardAltar": {
+      "name": "HoardAltar",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardBuyLabel": {
+      "name": "HoardBuyLabel",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardLootCell": {
+      "name": "HoardLootCell",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardGemDays": {
+      "name": "HoardGemDays",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardPerks": {
+      "name": "HoardPerks",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardJoy": {
+      "name": "HoardJoy",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardRays": {
+      "name": "HoardRays",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardBurstView": {
+      "name": "HoardBurstView",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardAltar.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardStage": {
+      "name": "HoardStage",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardSpeech": {
+      "name": "HoardSpeech",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardCabinet": {
+      "name": "HoardCabinet",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardShelfItem": {
+      "name": "HoardShelfItem",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardPriceTag": {
+      "name": "HoardPriceTag",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardTags": {
+      "name": "HoardTags",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "HoardGlints": {
+      "name": "HoardGlints",
+      "path": "Hexbound/Hexbound/Views/Shop/Hoard/HoardShelves.swift",
+      "category": "Shop",
+      "routes": []
     },
     "MerchantStripView": {
       "name": "MerchantStripView",
@@ -3942,12 +3948,6 @@
     "ComparisonRow": {
       "name": "ComparisonRow",
       "path": "Hexbound/Hexbound/Views/Shop/PremiumPurchaseView.swift",
-      "category": "Shop",
-      "routes": []
-    },
-    "PurchaseRewardRevealView": {
-      "name": "PurchaseRewardRevealView",
-      "path": "Hexbound/Hexbound/Views/Shop/PurchaseRewardRevealView.swift",
       "category": "Shop",
       "routes": []
     },
@@ -3986,6 +3986,12 @@
     "ShopRoomScrim": {
       "name": "ShopRoomScrim",
       "path": "Hexbound/Hexbound/Views/Shop/ShopkeeperHeader.swift",
+      "category": "Shop",
+      "routes": []
+    },
+    "StorePricesNotice": {
+      "name": "StorePricesNotice",
+      "path": "Hexbound/Hexbound/Views/Shop/StorePricesNotice.swift",
       "category": "Shop",
       "routes": []
     },
