@@ -43,7 +43,7 @@ struct HoardStage<Goods: View>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .keyframeAnimator(initialValue: CGFloat.zero, trigger: pokes) { view, lift in
+            .keyframeAnimator(initialValue: CGFloat.zero, trigger: pokes) { [reduceMotion] view, lift in
                 view.offset(y: reduceMotion ? 0 : lift)
             } keyframes: { _ in
                 CubicKeyframe(10, duration: 0.1)
@@ -61,7 +61,7 @@ struct HoardStage<Goods: View>: View {
 
             HoardSpeech(text: line)
                 .frame(width: 172 * u, alignment: .leading)
-                .frame(width: layout.size.width - LayoutConstants.spaceMS, height: layout.stageHeight, alignment: .topTrailing)
+                .frame(width: max(0, layout.size.width - LayoutConstants.spaceMS), height: layout.stageHeight, alignment: .topTrailing)
                 .padding(.top, layout.headerBottom + LayoutConstants.spaceSM)
                 .frame(height: layout.stageHeight, alignment: .top)
                 .allowsHitTesting(false)

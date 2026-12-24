@@ -222,19 +222,7 @@ extension GuildHallDetailView {
             }
         }
         .padding(LayoutConstants.spaceSM)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.danger.opacity(0.05),
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.danger.opacity(0.08))
-        .cornerBrackets(color: DarkFantasyTheme.danger.opacity(0.3), length: 14, thickness: 1.5)
-        .compositingGroup()
-        .cardShadow()
+        .forgedWell(tint: DarkFantasyTheme.danger)
     }
 
     // MARK: - Outgoing Challenge Card (cancel button + status pill + expiry timer)
@@ -325,18 +313,7 @@ extension GuildHallDetailView {
         }
         .padding(LayoutConstants.spaceSM)
         .opacity(isDimmed ? 0.7 : 1.0)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.1))
-        .compositingGroup()
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
+        .forgedWell()
     }
 
     /// Status pill for outgoing challenges
@@ -424,18 +401,7 @@ extension GuildHallDetailView {
             Spacer()
         }
         .padding(LayoutConstants.spaceSM)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: accentColor.opacity(0.04),
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: accentColor.opacity(0.08))
-        .compositingGroup()
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
+        .forgedWell(tint: accentColor)
     }
 
     /// Empty Duels: how a duel works, then warriors you've met with one-tap

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { afterResponse } from '@/lib/after-response'
 
 /**
  * GET /api/social/status?character_id=xxx
@@ -24,11 +25,11 @@ export async function GET(req: NextRequest) {
     if (!character) return NextResponse.json({ error: 'Character not found' }, { status: 404 })
     if (character.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-    // Update lastActiveAt (fire-and-forget)
-    prisma.character.update({
+    // Update lastActiveAt after the response: the reply doesn't carry it.
+    afterResponse('last active', () => prisma.character.update({
       where: { id: characterId },
       data: { lastActiveAt: new Date() },
-    }).catch(() => {})
+    }))
 
     // Count pending friend requests (incoming)
     const pendingRequests = await prisma.friendship.count({

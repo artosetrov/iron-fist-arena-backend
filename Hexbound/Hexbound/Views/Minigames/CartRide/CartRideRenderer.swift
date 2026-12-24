@@ -226,8 +226,11 @@ final class CartRideRenderer: @unchecked Sendable {
     private func drawQuads<Quad>(_ quads: [Quad], pipeline: MTLRenderPipelineState, depth: MTLDepthStencilState,
                                  encoder: MTLRenderCommandEncoder) {
         guard !quads.isEmpty,
-              let buffer = device.makeBuffer(bytes: quads, length: MemoryLayout<Quad>.stride * quads.count,
-                                             options: .storageModeShared) else { return }
+              let buffer = quads.withUnsafeBytes({ bytes in
+                  bytes.baseAddress.flatMap {
+                      device.makeBuffer(bytes: $0, length: bytes.count, options: .storageModeShared)
+                  }
+              }) else { return }
         encoder.setRenderPipelineState(pipeline)
         encoder.setDepthStencilState(depth)
         encoder.setVertexBuffer(buffer, offset: 0, index: 1)

@@ -437,7 +437,9 @@ private struct ItemModalRays: View {
             stops.append(Gradient.Stop(color: lit, location: start))
             stops.append(Gradient.Stop(color: lit, location: edge))
             stops.append(Gradient.Stop(color: dark, location: edge))
-            stops.append(Gradient.Stop(color: dark, location: start + step))
+            // The next wedge's own start: `start + step` can land a rounding
+            // error past it, and SwiftUI then reports unordered stops.
+            stops.append(Gradient.Stop(color: dark, location: Double(i + 1) * step))
         }
         return stops
     }
@@ -460,6 +462,30 @@ struct ItemModalFrame: View {
                 .offset(y: -rise)
         }
         .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// The shop card's painted rarity frame around a plain list of facts (a
+    /// drop's card in a dungeon or after a fight): the same frame wherever an
+    /// item opens (2026-12-24).
+    func itemRarityFrame(_ rarity: ItemRarity) -> some View {
+        padding(.horizontal, LayoutConstants.itemCardFaceInset + LayoutConstants.spaceMS)
+            .padding(.top, LayoutConstants.itemCardFaceInset + LayoutConstants.spaceSM)
+            .padding(.bottom, min(ItemModalCardStyle.bottomClearance(rarity), 44))
+            .background {
+                ItemModalCardFace(
+                    tint: DarkFantasyTheme.rarityColor(for: rarity),
+                    artCenterY: 0,
+                    scrimTop: 0,
+                    lit: false
+                )
+                .padding(LayoutConstants.itemCardFaceInset)
+            }
+            .overlay { ItemModalFrame(rarity: rarity).allowsHitTesting(false) }
+            .compositingGroup()
+            .shadow(color: DarkFantasyTheme.rarityColor(for: rarity).opacity(0.25), radius: 14)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 32, y: 8)
     }
 }
 

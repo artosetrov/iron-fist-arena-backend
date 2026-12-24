@@ -215,7 +215,7 @@ type PvpResolveTx = {
     create: ReturnType<typeof vi.fn>
   }
   revengeQueue: {
-    update: ReturnType<typeof vi.fn>
+    updateMany: ReturnType<typeof vi.fn>
   }
   pvpBattleTicket: {
     update: ReturnType<typeof vi.fn>
@@ -241,7 +241,7 @@ function seedCombatCharacters(requestCount = 1) {
 }
 
 function createPvpResolveTx(
-  battleState: { ticketConsumed: boolean; matchCount: number },
+  battleState: { ticketConsumed: boolean; matchCount: number; revengeUsed?: boolean },
   options?: {
     ticketOverrides?: Partial<{
       character_id: string
@@ -317,7 +317,11 @@ function createPvpResolveTx(
       }),
     },
     revengeQueue: {
-      update: vi.fn(),
+      updateMany: vi.fn(async () => {
+        const open = !battleState.revengeUsed
+        battleState.revengeUsed = true
+        return { count: open ? 1 : 0 }
+      }),
     },
     pvpBattleTicket: {
       update: vi.fn(async () => {
@@ -453,6 +457,34 @@ describe('POST /api/pvp/resolve', () => {
       error: 'This battle was already resolved.',
     })
     expect(battleState.matchCount).toBe(1)
+  })
+
+  it('pays one revenge entry once, even with two tickets for it', async () => {
+    const revenge = {
+      id: 'rev-1', victimId: 'char-1', attackerId: 'char-2', isUsed: false,
+      expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+    }
+    // Both requests read the entry before either of them commits.
+    prismaMock.revengeQueue.findUnique.mockResolvedValue(revenge)
+    const shared: { ticketConsumed: boolean; matchCount: number; revengeUsed?: boolean } = {
+      ticketConsumed: false, matchCount: 0, revengeUsed: false,
+    }
+    prismaMock.$transaction.mockImplementation(
+      async (callback: (innerTx: PvpResolveTx) => Promise<unknown>) => {
+        shared.ticketConsumed = false // each request brings its own fresh ticket
+        return callback(createPvpResolveTx(shared, { ticketOverrides: { revenge_id: 'rev-1' } }))
+      },
+    )
+    seedCombatCharacters(2)
+    const send = () => POST(makeNextRequest('http://localhost/api/pvp/resolve', {
+      method: 'POST',
+      body: JSON.stringify({ ...defaultRequestBody, revenge_id: 'rev-1' }),
+    }))
+
+    expect((await send()).status).toBe(200)
+    const second = await send()
+    expect(second.status).toBe(409)
+    await expect(second.json()).resolves.toMatchObject({ error: 'Revenge has already been used' })
   })
 
   it('returns the authoritative server result when the client reports the wrong winner', async () => {

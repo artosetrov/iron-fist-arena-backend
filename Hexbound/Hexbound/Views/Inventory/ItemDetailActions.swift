@@ -609,32 +609,7 @@ extension ItemDetailSheet {
                 .disabled(purchaseQuantity >= maxQty)
                 .accessibilityLabel("Increase quantity")
             }
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.3,
-                    cornerRadius: LayoutConstants.panelRadius
-                )
-            )
-            .surfaceLighting(
-                cornerRadius: LayoutConstants.panelRadius,
-                topHighlight: 0.06,
-                bottomShadow: 0.10
-            )
-            .innerBorder(
-                cornerRadius: LayoutConstants.panelRadius - 2,
-                inset: 2,
-                color: DarkFantasyTheme.borderMedium.opacity(0.15)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-            .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.4), length: 10, thickness: 1)
-            .compositingGroup()
-            .shadow(color: DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacitySoft), radius: 6)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
+            .forgedWell()
 
             HStack(spacing: LayoutConstants.spaceXS) {
                 ForEach(quantityPresets(maxQty: maxQty), id: \.self) { preset in

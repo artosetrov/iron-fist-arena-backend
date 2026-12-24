@@ -659,7 +659,6 @@
 		FDC084356F65FE817387BB67 /* HeroForgeOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C32A0D0D13CFB0AAECC6847C /* HeroForgeOverlayView.swift */; };
 		FE5A756EC46BA49C9CB41A5F /* ui_open.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7C880E81BB00C0825153DE0E /* ui_open.caf */; };
 		FEF22085A9926BC6841BD45A /* CharacterPortraitInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C1892A44F2E9F60825C782E /* CharacterPortraitInfo.swift */; };
-		FF720FAABC1734C818B30FCE /* battle-combat.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 03211693FA838BABF0DDF071 /* battle-combat.mp3 */; };
 		FF8A6609F9A15BDE7717A743 /* ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97F7A52D6B95D6E098D95620 /* ButtonStyles.swift */; };
 		GSIG00001BLD00001 /* GoogleSignInHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = GSIG00001REF00001 /* GoogleSignInHelper.swift */; };
 		GSIG00001BLD00002 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = GSIG00001PKG00002 /* GoogleSignIn */; };
@@ -803,7 +802,6 @@
 		D35CE70A000000000000000D /* DescentViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DescentViewModel.swift; sourceTree = "<group>"; };
 		PRIV00001000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		02F525698FF57035C2C32D1B /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
-		03211693FA838BABF0DDF071 /* battle-combat.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "battle-combat.mp3"; path = "Hexbound/Resources/Audio/BGM/battle-combat.mp3"; sourceTree = SOURCE_ROOT; };
 		0337A4B35D2288E5501C6665 /* Achievement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Achievement.swift; sourceTree = "<group>"; };
 		03FC9B3E7614444A857B307E /* gold_mine_5.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gold_mine_5.caf; sourceTree = "<group>"; };
 		04865AFFACFB9EDDD9C35F8F /* hit_critical_6.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_critical_6.caf; sourceTree = "<group>"; };
@@ -2252,7 +2250,6 @@
 			isa = PBXGroup;
 			children = (
 				69222F90A75EB0B4EF5146D9 /* arena-pvp.mp3 */,
-				03211693FA838BABF0DDF071 /* battle-combat.mp3 */,
 				8680209AC977567266A09DA1 /* defeat-sting.mp3 */,
 				8A933FE01392FF1908BB0C9A /* main-theme.mp3 */,
 				5EA3B7CC187AA9D9F65AE2FE /* music-dungeon.mp3 */,
@@ -2715,7 +2712,6 @@
 				FA1D5ADF4E4BF99CD25E24A0 /* battle_defeat.caf in Resources */,
 				6B3AA0AE4FC179DBECC75D9C /* battle_start.caf in Resources */,
 				921CAA9BEBB39497D275B487 /* battle_victory.caf in Resources */,
-				FF720FAABC1734C818B30FCE /* battle-combat.mp3 in Resources */,
 				BBB8B9E8F57D0BF54124F9BE /* Cinzel-Bold.ttf in Resources */,
 				8F0977045407AC94C914BE2A /* PirataOne-Regular.ttf in Resources */,
 				95A2C5527E0D38C558367AB0 /* combat_block.caf in Resources */,

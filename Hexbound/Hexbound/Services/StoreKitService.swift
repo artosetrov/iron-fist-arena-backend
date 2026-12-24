@@ -118,7 +118,9 @@ final class StoreKitService: ObservableObject {
         do {
             products = try await Product.products(for: Set(productIDs))
         } catch {
+            #if DEBUG
             print("[StoreKit] Failed to load products: \(error)")
+            #endif
         }
     }
 

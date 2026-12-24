@@ -26,6 +26,7 @@ import { updateMultipleAchievements } from '@/lib/game/achievements'
 import { goldBonusMultiplier, xpBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
+import { claimRevenge, REVENGE_USED } from '@/lib/game/revenge-claim'
 
 function isFirstWinOfDay(firstWinDate: Date | null): boolean {
   if (!firstWinDate) return true
@@ -128,8 +129,6 @@ export async function POST(
       )
     }
 
-    const newStamina = currentStamina - STAMINA.PVP_COST
-
     // Load combat-ready characters with skills + passives
     const [attackerStats, defenderStats] = await Promise.all([
       loadCombatCharacter(attacker.id),
@@ -178,8 +177,6 @@ export async function POST(
     const attackerFinalHp = Math.max(combatResult.finalHp[attacker.id] ?? 0, 0)
     const attackerRestHp = restHpAfterFight(attackerFinalHp, attacker.maxHp)
     const attackerUpdate: Record<string, unknown> = {
-      currentStamina: newStamina,
-      lastStaminaUpdate: now,
       currentHp: attackerRestHp,
       lastHpUpdate: now,
       pvpRating: attackerNewRating,
@@ -233,13 +230,30 @@ export async function POST(
       defenderUpdate.pvpWinStreak = 0
     }
 
-    const [updatedAttacker, , , , pvpMatch] = await prisma.$transaction([
-      prisma.character.update({ where: { id: attacker.id }, data: attackerUpdate }),
-      prisma.character.update({ where: { id: defender.id }, data: defenderUpdate }),
+    const { updatedAttacker, pvpMatch, newStamina } = await prisma.$transaction(async (tx) => {
+      await claimRevenge(tx, revenge_id, attacker.id, now)
+
+      // Stamina from the locked row: a parallel fight may have spent it.
+      const [locked] = await tx.$queryRaw<Array<{
+        current_stamina: number; max_stamina: number; last_stamina_update: Date | null
+      }>>`SELECT current_stamina, max_stamina, last_stamina_update
+          FROM characters WHERE id = ${attacker.id} FOR UPDATE`
+      if (!locked) throw new Error('ATTACKER_NOT_FOUND')
+      const { stamina } = await calculateCurrentStamina(
+        locked.current_stamina, locked.max_stamina, locked.last_stamina_update ?? now,
+      )
+      if (stamina < STAMINA.PVP_COST) throw new Error('NOT_ENOUGH_STAMINA')
+      const newStamina = stamina - STAMINA.PVP_COST
+
+      const updatedAttacker = await tx.character.update({
+        where: { id: attacker.id },
+        data: { ...attackerUpdate, currentStamina: newStamina, lastStaminaUpdate: now },
+      })
+      await tx.character.update({ where: { id: defender.id }, data: defenderUpdate })
       // Gold rewards on user level (shared wallet)
-      prisma.user.update({ where: { id: attacker.userId }, data: { gold: { increment: goldReward } } }),
-      prisma.user.update({ where: { id: defender.userId }, data: { gold: { increment: defenderGoldReward } } }),
-      prisma.pvpMatch.create({
+      await tx.user.update({ where: { id: attacker.userId }, data: { gold: { increment: goldReward } } })
+      await tx.user.update({ where: { id: defender.userId }, data: { gold: { increment: defenderGoldReward } } })
+      const pvpMatch = await tx.pvpMatch.create({
         data: {
           player1Id: attacker.id,
           player2Id: defender.id,
@@ -256,12 +270,9 @@ export async function POST(
           matchType: 'revenge',
           isRevenge: true,
         },
-      }),
-      prisma.revengeQueue.update({
-        where: { id: revenge_id },
-        data: { isUsed: true },
-      }),
-    ])
+      })
+      return { updatedAttacker, pvpMatch, newStamina }
+    })
 
     // Check for level-up after XP award
     await applyLevelUp(prisma, attacker.id)
@@ -370,6 +381,12 @@ export async function POST(
       durability_changes: durabilityResult.degraded,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === REVENGE_USED) {
+      return NextResponse.json({ error: 'Revenge has already been used' }, { status: 409 })
+    }
+    if (error instanceof Error && error.message === 'NOT_ENOUGH_STAMINA') {
+      return NextResponse.json({ error: 'Not enough stamina' }, { status: 400 })
+    }
     console.error('pvp revenge [id] error:', error)
     return NextResponse.json({ error: 'Failed to process revenge match' }, { status: 500 })
   }

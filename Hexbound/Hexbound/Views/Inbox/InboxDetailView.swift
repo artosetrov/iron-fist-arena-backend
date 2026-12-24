@@ -11,16 +11,10 @@ struct InboxDetailView: View {
 
     var body: some View {
         ZStack {
-            // Background
-            DarkFantasyTheme.bgPrimary
-                .ignoresSafeArea()
+            // The raven post: the room a letter thread already happens in
+            ScreenBackdrop(image: "bg-raven-post", scrim: viewModel.filteredItems.isEmpty ? .text : .standard)
 
             VStack(spacing: 0) {
-                // Ornamental title — sticky above scroll
-                OrnamentalTitle("Messages", subtitle: unreadSubtitle)
-                    .padding(.top, LayoutConstants.spaceXS)
-                    .padding(.bottom, LayoutConstants.spaceXS)
-
                 // Tab switcher — matches Guild Hall style; unread count per tab
                 TabSwitcher(
                     tabs: InboxFilter.allCases.map(\.rawValue),
@@ -53,6 +47,11 @@ struct InboxDetailView: View {
                 HubLogoButton()
             }
             .noGlassPlatter()
+            ToolbarItem(placement: .principal) {
+                Text("Messages")
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+            }
         }
         .task {
             await viewModel.fetchAll(characterId: characterId)
@@ -189,11 +188,6 @@ struct InboxDetailView: View {
 
     // MARK: - Helpers
 
-    private var unreadSubtitle: String? {
-        guard viewModel.totalUnreadCount > 0 else { return nil }
-        return "\(viewModel.totalUnreadCount) unread"
-    }
-
     private var loadingState: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             // Skeleton cards — same rhythm as the real list
@@ -271,23 +265,10 @@ private struct InboxConversationRow: View {
 
                     // Badge: unread (gold) or total count (subtle)
                     if let count = badgeCount {
-                        Text(count > 99 ? "99+" : "\(count)")
-                            .font(DarkFantasyTheme.body.weight(.semibold))
-                            .foregroundStyle(hasUnread ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textSecondary)
-                            .padding(.horizontal, LayoutConstants.spaceSM)
-                            .padding(.vertical, LayoutConstants.space2XS)
-                            .background(
-                                Capsule()
-                                    .fill(hasUnread ? DarkFantasyTheme.gold : DarkFantasyTheme.bgTertiary)
-                            )
-                            .overlay(
-                                Capsule()
-                                    .stroke(
-                                        hasUnread ? DarkFantasyTheme.goldBright.opacity(0.4) : DarkFantasyTheme.borderSubtle,
-                                        lineWidth: hasUnread ? 0 : 0.5
-                                    )
-                            )
-                            .shadow(color: hasUnread ? DarkFantasyTheme.gold.opacity(0.4) : .clear, radius: 4)
+                        ForgedTag(
+                            text: count > 99 ? "99+" : "\(count)",
+                            ink: hasUnread ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary
+                        )
                             .accessibilityLabel(hasUnread ? "\(count) unread" : "\(count) letters")
                     }
                 }
@@ -295,27 +276,7 @@ private struct InboxConversationRow: View {
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
         .padding(.vertical, LayoutConstants.spaceMS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: hasUnread ? accentColor.opacity(0.06) : DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(
-            cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(
-            cornerRadius: LayoutConstants.cardRadius - 2, inset: 2,
-            color: hasUnread
-                ? accentColor.opacity(0.12)
-                : DarkFantasyTheme.borderMedium.opacity(0.15)
-        )
-        .cornerBrackets(
-            color: accentColor.opacity(0.3),
-            length: 10, thickness: 1)
-        .compositingGroup()
-        .cardShadow()
+        .forgedWell(tint: hasUnread ? accentColor : nil)
         .brightness(isPressed ? -0.06 : 0)
         .onLongPressGesture(minimumDuration: .infinity, pressing: { pressing in
             isPressed = pressing
@@ -434,14 +395,7 @@ private struct SkeletonMailRow: View {
                 .frame(width: 50, height: 12)
         }
         .padding(LayoutConstants.spaceMD)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
+        .forgedWell()
         .opacity(shimmer ? 0.5 : 1.0)
         .onAppear {
             withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
