@@ -4,11 +4,14 @@ import SwiftUI
 // MARK: - A living dungeon without a server
 
 /// Opens a living dungeon straight from the launch, with a mock hero, and walks
-/// through it by itself: map, whole world, the boss's entrance, his fall, the
-/// next way. For the pictures of `.github/workflows/living-worlds.yml` and for a
-/// quick look on a simulator:
+/// through it by itself: map, whole world, the boss's entrance, the table (dark
+/// here), his fall, the reward, the next way. For the pictures of
+/// `.github/workflows/living-worlds.yml` and for a look on a simulator:
 ///
 ///     LIVING_PREVIEW=training_camp LIVING_SLAIN=3 LIVING_FILM=1
+///
+/// `LIVING_HAND=1` leaves the walk to a finger: FIGHT lays an empty table, and
+/// the buttons on the left edge end that fight.
 ///
 /// Every stop is printed as `[tour] <name>`; the script that watches the
 /// console takes a screenshot there.
@@ -17,6 +20,8 @@ struct LivingPreviewView: View {
 
     /// The stage on screen, set by `LivingStage.open`.
     static weak var stage: LivingStage?
+    /// The button of the reward card, set by `LivingDungeonView`.
+    static var onward: (() -> Void)?
 
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
@@ -26,6 +31,7 @@ struct LivingPreviewView: View {
     private var environment: [String: String] { ProcessInfo.processInfo.environment }
     private var slain: Int { Int(environment["LIVING_SLAIN"] ?? "") ?? 3 }
     private var id: String { Self.dungeonId ?? "training_camp" }
+    private var isByHand: Bool { environment["LIVING_HAND"] == "1" }
 
     var body: some View {
         NavigationStack {
@@ -33,18 +39,52 @@ struct LivingPreviewView: View {
                 Text("The world broke down").foregroundStyle(DarkFantasyTheme.textPrimary)
             } else if isReady {
                 LivingDungeonView(dungeonId: id) { isBroken = true }
+                    .overlay(alignment: .leading) { if isByHand { hand } }
             }
         }
         .task {
             MockData.injectIntoAppState(appState)
             appState.selectedDungeonId = id
             cache.cacheDungeonProgress([id: slain])
+            DungeonRoomViewModel.standInRun = "preview"
             LivingWorlds.setFilmSeen(id, environment["LIVING_FILM"] != "1")
             stop("launch, world ready: \(LivingWorlds.isReady(id))")
             isReady = true
-            await tour()
+            if !isByHand { await tour() }
         }
     }
+
+    // MARK: By hand
+
+    private var hand: some View {
+        VStack(spacing: LayoutConstants.spaceXS) {
+            Button("win") { settle(won: true) }
+            Button("lose") { settle(won: false) }
+            Button("fps") { Self.stage?.toggleMeter() }
+        }
+        .font(DarkFantasyTheme.worldPinLine)
+        .foregroundStyle(DarkFantasyTheme.worldInk)
+        .buttonStyle(.bordered)
+        .controlSize(.mini)
+    }
+
+    /// The table closes with this result.
+    private func settle(won: Bool) {
+        guard !appState.mainPath.isEmpty else { return }
+        let mock = MockData.combatData
+        appState.pendingDungeonBossResult = CombatData(
+            player: mock.player, enemy: mock.enemy, combatLog: [],
+            result: CombatResultInfo(
+                isWin: won, winnerId: won ? MockData.playerId : MockData.enemyId, goldReward: won ? 120 : 0, xpReward: won ? 90 : 0,
+                turnsTaken: 5, ratingChange: nil, ratingBefore: nil, ratingAfter: nil, tierChange: nil, firstWinBonus: nil,
+                leveledUp: false, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil
+            ),
+            rewards: CombatRewards(gold: won ? 120 : 0, xp: won ? 90 : 0)
+        )
+        appState.mainPath.removeLast()
+    }
+
+    // MARK: By itself
 
     private func stop(_ name: String) {
         // Unbuffered: the watcher reads line by line.
@@ -95,12 +135,14 @@ struct LivingPreviewView: View {
         await wait(1.4)
         stop("only his eyes")
         await wait(1)
-        Self.stage?.fell()
+        settle(won: true)
         await wait(1)
         stop("he burns")
         await reach("won") { if case .won = $0 { true } else { false } }
+        await wait(2.5)
+        stop("reward")
         await wait(1.5)
-        Self.stage?.deeper()
+        Self.onward?()
         for moment in 1...6 {
             await wait(1.5)
             stop("way \(moment)")

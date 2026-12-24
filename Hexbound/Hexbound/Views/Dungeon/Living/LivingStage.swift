@@ -90,12 +90,15 @@ final class LivingStage {
     private(set) var meter: String?
     #endif
 
+    // Counters, not closures: a closure of the screen kept here would keep the
+    // whole world alive after the screen is gone.
+    /// Goes up when he has come at the camera and it is dark: lay the table.
+    private(set) var strikes = 0
+    /// Goes up when the last boss's scene has played out.
+    private(set) var endings = 0
+
     // MARK: Not drawn
 
-    /// He has come at the camera and it is dark: lay the table.
-    @ObservationIgnored var onStruck: () -> Void = {}
-    /// The last boss's scene has played out.
-    @ObservationIgnored var onCleared: () -> Void = {}
     @ObservationIgnored let dungeonId: String
     @ObservationIgnored fileprivate weak var canvas: LivingCanvas?
     @ObservationIgnored private(set) var script: LivingScript?
@@ -178,8 +181,8 @@ final class LivingStage {
         case "say": line = Line(text: text, seconds: number / 1000)
         case "world": story = try? JSONDecoder().decode(Story.self, from: Data(text.utf8))
         case "ready": PerfTrace.shared.arrive(.livingDungeon)
-        case "struck": onStruck()
-        case "cleared": onCleared()
+        case "struck": strikes += 1
+        case "cleared": endings += 1
         case "broken": isBroken = true
         default: break
         }
@@ -198,7 +201,7 @@ final class LivingStage {
     func closeCard() { script?.call("closeCard") }
     /// Out of a room, back to the map.
     func back() { script?.call("back") }
-    /// FIGHT: he comes at the camera; `onStruck` follows.
+    /// FIGHT: he comes at the camera; `strikes` follows.
     func strike() { script?.call("strike") }
     /// No fight after all: he steps back into his room.
     func stay() { script?.call("stay") }

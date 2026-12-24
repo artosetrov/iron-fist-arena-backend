@@ -64,6 +64,8 @@ struct LivingDungeonView: View {
             .onChange(of: scenePhase) { _, phase in stage.isAwake = phase == .active && !isCovered }
             .onChange(of: stage.screen) { _, screen in entered(screen) }
             .onChange(of: stage.isBroken) { _, isBroken in if isBroken { brokeDown() } }
+            .onChange(of: stage.strikes) { if let vm { layTable(vm) } }
+            .onChange(of: stage.endings) { vm?.celebrateClear() }
             .onChange(of: vm?.defeatedCount) { catchUp() }
             .onChange(of: vm?.showDefeat) { _, isShown in if isShown == false { tryAgain() } }
             .onChange(of: sliders) { applyVolumes() }
@@ -122,8 +124,6 @@ struct LivingDungeonView: View {
         let model = DungeonRoomViewModel(appState: appState, cache: cache)
         model.opensTableInTheDark = true
         vm = model
-        stage.onStruck = { layTable(model) }
-        stage.onCleared = { model.celebrateClear() }
         applyVolumes()
         // The list and the progress come from the cache at once, the server's answer later.
         async let fresh: Void = model.loadState()
@@ -154,9 +154,9 @@ struct LivingDungeonView: View {
     }
 
     private func disappeared() {
-        let count = appState.mainPath.count
-        // Covered by a sheet's page or the table, or popped off the stack.
-        isCovered = count > (depth ?? 0)
+        // Covered by the table or another page of the path, by the dossier (it is
+        // not on the path), or popped off the stack.
+        isCovered = appState.mainPath.count > (depth ?? 0) || dossier != nil
         stage.isAwake = false
         stopSound()
         guard !isCovered else { return }
@@ -185,7 +185,11 @@ struct LivingDungeonView: View {
             LivingWorlds.setFilmSeen(dungeonId)
             catchUp()
         case .meet: HapticManager.heavy()
-        case .won: HapticManager.victory()
+        case .won:
+            HapticManager.victory()
+            #if DEBUG
+            if let vm, LivingPreviewView.dungeonId != nil { LivingPreviewView.onward = { walkOn(vm) } }
+            #endif
         default: break
         }
     }

@@ -420,6 +420,8 @@ struct HubView: View {
             updateHubHint()
             // Music and atmosphere both come from the zone.
             AmbientManager.shared.setZone(.hub)
+            // A link can pop everything while the dice table lies over a dungeon.
+            appState.isLivingDungeonOpen = false
             // Background prefetches — deferred until the transition settles.
             scheduleHubPrefetch()
         }

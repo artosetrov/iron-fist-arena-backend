@@ -343,9 +343,18 @@ final class DungeonRoomViewModel {
         }
     }
 
+    #if DEBUG
+    /// A run without a server, for `LivingPreviewView`.
+    static var standInRun: String?
+    #endif
+
     private func startRunIfNeeded() async {
         guard runId.isEmpty else { return }
         #if DEBUG
+        if let run = Self.standInRun {
+            runId = run
+            return
+        }
         print("[DUNGEON-COMBAT] no runId, starting new run for dungeon=\(dungeon?.id ?? "nil")")
         #endif
         let startResult = await service.start(dungeonId: dungeon?.id ?? "", difficulty: "normal")
