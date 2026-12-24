@@ -186,14 +186,7 @@ struct DungeonRoomDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text(vm?.dungeon?.name ?? "DUNGEON")
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(accentOrange)
-                    .tracking(0.5)
-                    // Sized once to its final width: the toolbar measured the
-                    // placeholder and cut "TRAINING CAMP" to "TRAININ" (QA 2026-12-20, B41).
-                    .lineLimit(1)
-                    .fixedSize()
+                DungeonBarTitle(name: vm?.dungeon?.name, color: accentOrange)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { showDungeonInfo = true } label: {
@@ -712,5 +705,33 @@ struct DungeonRoomDetailView: View {
                 }
             }
         }
+    }
+}
+
+/// The dungeon's name in the navigation bar. The bar measures the title once, on
+/// the placeholder, and keeps that width: a long name was cut ("TRAININ", B41) or
+/// slid under the back arrow ("Desecrated Catacombs", QA 2026-12-24). So the room
+/// is taken at once, for the longest name there is.
+struct DungeonBarTitle: View {
+    let name: String?
+    let color: Color
+
+    var body: some View {
+        ZStack {
+            title("Desecrated Catacombs").hidden()
+            title(name ?? "")
+        }
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name ?? "Dungeon")
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func title(_ text: String) -> some View {
+        Text(text)
+            .font(DarkFantasyTheme.section)
+            .foregroundStyle(color)
+            .tracking(0.5)
+            .lineLimit(1)
     }
 }

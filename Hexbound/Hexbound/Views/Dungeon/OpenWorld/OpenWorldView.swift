@@ -569,7 +569,8 @@ struct OpenWorldView: View {
         return WorldPointCard(metrics: metrics, shape: .boss, tint: tint,
                               turn: turnKey(.dungeon(dungeon.id)), isUp: selection != nil, onClose: dismissCard,
                               isChained: isClosed) {
-            if let boss {
+            // Art still downloading: an empty window, not a placeholder box.
+            if let boss, EnemyPortraitResolver.fullBodyAsset(boss) != nil {
                 if isClosed {
                     BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldChained)
                         .shadow(color: tint.opacity(0.8), radius: 2)
@@ -647,8 +648,8 @@ struct OpenWorldView: View {
         let tint = DarkFantasyTheme.worldTint(id)
         return WorldPointCard(metrics: metrics, shape: .boss, tint: tint, turn: turnKey(.landmark(id)),
                               isUp: selection != nil, onClose: dismissCard, isChained: true) {
-            if let boss {
-                Image(boss.asset).resizable().interpolation(.high).scaledToFit()
+            if let boss, let asset = EnemyPortraitResolver.bossAsset(named: boss.asset) {
+                Image(asset).resizable().interpolation(.high).scaledToFit()
                     .colorMultiply(DarkFantasyTheme.worldChained)
                     .shadow(color: tint.opacity(0.8), radius: 2)
             }
