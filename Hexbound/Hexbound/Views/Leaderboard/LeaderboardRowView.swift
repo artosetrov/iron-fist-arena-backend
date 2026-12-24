@@ -307,7 +307,7 @@ struct LeaderboardPodium: View {
             let isMe = entry.characterId == myCharacterId
             // His own frame and room: what he bought is seen by everyone.
             let frame = PortraitFrameArt.worn(entry.portraitFrame)
-            let sealLift = sealLift(on: frame, window: window, seal: seal)
+            let lift = sealLift(on: frame, window: window, seal: seal)
 
             Button {
                 onTap(entry)
@@ -330,10 +330,10 @@ struct LeaderboardPodium: View {
                     .portraitFrame(frame, tile: tile)
                     .overlay(alignment: .top) {
                         LadderPlaceSeal(place: place, size: seal)
-                            .offset(y: -sealLift - seal * 0.5)
+                            .offset(y: -lift - seal * 0.5)
                     }
                     // Room for the arch's crest and foot, which spill past the tile.
-                    .padding(.top, max(sealLift + seal * 0.5, window * frame.spillAbove))
+                    .padding(.top, max(lift + seal * 0.5, window * frame.spillAbove))
                     .padding(.bottom, window * max(0.2, frame.spillBelow))
 
                     Text(entry.characterName)
