@@ -65,6 +65,7 @@ struct ForgeHeroCard: View {
             let artRect = CGRect(x: win.minX, y: win.minY, width: win.width, height: win.height - bottomBlock)
 
             ZStack(alignment: .topLeading) {
+                HeroCardWell(tier: tier, width: w, height: h)
                 // 1. Card body under the frame (a little larger than the window so no seam shows).
                 RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
                     .fill(DarkFantasyTheme.bgSecondary)

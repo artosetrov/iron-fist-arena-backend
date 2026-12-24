@@ -9,7 +9,7 @@
 //  table and each flies into its place and becomes it.
 //
 //  End: the loser's portrait leaves its place as a hero card, flies to the
-//  centre, cracks and bursts into shards; the painted VICTORY / DEFEAT banner
+//  centre, cracks and is torn apart by fire; the painted VICTORY / DEFEAT banner
 //  drops and sways; then the result screen opens. Leaving an arena duel loses
 //  it — the same defeat plays.
 //
@@ -41,6 +41,7 @@ struct DuelStageCard: View {
                              width: (g.windowR - g.windowL) * w, height: (g.windowB - g.windowT) * h)
             let bleed = w * LayoutConstants.heroFaceBleed
             ZStack(alignment: .topLeading) {
+                HeroCardWell(tier: tier, width: w, height: h)
                 HeroCardFace(
                     name: profile.name,
                     characterClass: profile.characterClass,
@@ -320,6 +321,8 @@ struct DuelCurtainIntro: View {
 struct DuelFinaleOverlay: View {
     let finale: DiceBattleViewModel.Finale
     let loser: FighterProfile?
+    /// Whoever won: his class is what tears the card apart.
+    let winner: FighterProfile?
     /// The loser's portrait in window coordinates; nil = the card rises from the centre.
     let startFrame: CGRect?
 
@@ -333,8 +336,9 @@ struct DuelFinaleOverlay: View {
     /// The loser's card drawn once — the flight animates an image, not the live card.
     @State private var cardImage: UIImage?
 
-    /// The beats, in seconds (the view model holds the screen for 3.4 s).
-    private static let fly = 0.55, crack = 0.62, burst = 1.15, banner = 1.25
+    /// The beats, in seconds (the view model holds the screen for
+    /// `DiceBattleViewModel.finaleDuration`). The banner waits for the fire.
+    private static let fly = 0.55, crack = 0.62, burst = 1.15, banner = 1.75
 
     var body: some View {
         GeometryReader { geo in
@@ -350,7 +354,7 @@ struct DuelFinaleOverlay: View {
                 shards = StageShard.make(card: card, seed: loser?.id ?? "duel")
                 if finale.won { HapticManager.victory() } else { HapticManager.defeat() }
                 if !reduceMotion {
-                    SFXManager.shared.preload([.finaleCrack, .finaleBurst])
+                    SFXManager.shared.preload([.finaleCrack, .finaleBurst] + [element.sound].compactMap { $0 })
                     AudioManager.shared.duckBGM(for: .finale)
                     shatter = makeShatter(card: card, size: geo.size)
                 }
@@ -360,12 +364,15 @@ struct DuelFinaleOverlay: View {
                 // each with its sound: until 2026-12-23 it broke in silence (Art).
                 try? await Task.sleep(for: .seconds(Self.crack))
                 guard !Task.isCancelled else { return }
-                shatter?.begin(burstIn: Self.burst - Self.crack)
+                shatter?.begin(burst: start.addingTimeInterval(Self.burst))
                 if !reduceMotion { SFXManager.shared.play(.finaleCrack) }
                 try? await Task.sleep(for: .seconds(Self.burst - Self.crack))
                 guard !Task.isCancelled else { return }
                 HapticManager.heavy()
-                if !reduceMotion { SFXManager.shared.play(.finaleBurst) }
+                if !reduceMotion {
+                    SFXManager.shared.play(.finaleBurst)
+                    if let sound = element.sound { SFXManager.shared.play(sound) }
+                }
             }
             .onDisappear {
                 shatter?.stop()
@@ -378,6 +385,8 @@ struct DuelFinaleOverlay: View {
         .accessibilityLabel(finale.won ? "Victory" : (finale.forfeited ? "Defeat. You left the fight." : "Defeat"))
     }
 
+    private var element: DuelElement { DuelElement(winner: winner?.characterClass) }
+
     @ViewBuilder
     private func stage(t: Double, size: CGSize, space: StageSpace, cw: CGFloat) -> some View {
         let ch = cw * DuelStageCard.aspect
@@ -385,6 +394,15 @@ struct DuelFinaleOverlay: View {
         ZStack {
             // The table darkens under the verdict.
             DarkFantasyTheme.bgAbyss.opacity(0.72 * StageEase.phase(t, 0, 0.45))
+
+            let cracked = StageEase.phase(t, Self.crack, Self.burst - Self.crack)
+            // The screen takes the blow: the fire jolts with the pieces' camera.
+            let jolt = t < Self.burst ? 0 : 13 * exp(-(t - Self.burst) * 5)
+            // Under the card: light from its seams, then the fire that tears it apart.
+            if !reduceMotion, t >= Self.crack, t < Self.burst + 2.2 {
+                DuelBlastFire(center: center, cardWidth: cw, element: element, t: t - Self.burst, crack: cracked)
+                    .offset(x: sin(t * 91) * jolt, y: cos(t * 79) * jolt)
+            }
 
             if let loser {
                 if reduceMotion {
@@ -400,9 +418,6 @@ struct DuelFinaleOverlay: View {
                     CardShatterView(scene: shatter)
                         .frame(width: size.width, height: size.height)
                         .opacity(t >= Self.crack ? 1 : 0)
-                    if t >= Self.burst {
-                        ShatterDebris(center: center, cardWidth: cw, won: finale.won, t: t - Self.burst)
-                    }
                 } else if t < Self.burst {
                     whole(t: t, loser: loser, size: size, space: space, cw: cw, ch: ch, center: center)
                 } else {
@@ -410,12 +425,10 @@ struct DuelFinaleOverlay: View {
                 }
             }
 
-            // The burst's flash: gold for a win, ember red for a loss.
-            RadialGradient(
-                colors: [(finale.won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger).opacity(0.55), .clear],
-                center: UnitPoint(x: 0.5, y: 0.6), startRadius: 0, endRadius: size.width * 0.8
-            )
-            .opacity(reduceMotion ? 0 : flash(t))
+            if !reduceMotion, t >= Self.crack {
+                DuelBlastSparks(center: center, cardWidth: cw, element: element, remains: DuelRemains(avatar: loser?.avatar),
+                                t: t - Self.burst, crack: cracked)
+            }
 
             DuelBannerDrop(won: finale.won, forfeited: finale.forfeited, t: t - Self.banner,
                            width: min(size.width * 0.64, 250), still: reduceMotion)
@@ -441,14 +454,8 @@ struct DuelFinaleOverlay: View {
         return CardShatterScene(.init(
             image: image, cardSize: card,
             center: CGPoint(x: size.width / 2, y: size.height * 0.6),
-            viewSize: size, seed: loser.id, won: finale.won
+            viewSize: size, seed: loser.id, element: element
         ))
-    }
-
-    private func flash(_ t: Double) -> Double {
-        let x = t - Self.burst
-        guard x >= 0 else { return 0 }
-        return max(0, 1 - x / 0.45)
     }
 
     /// Before the burst: the portrait becomes the card, flies to the centre, cracks.

@@ -342,6 +342,15 @@ enum DarkFantasyTheme {
     static let forgedInkSmokeDisabled = Color(hex: 0x8A8A96)  // on the disabled outline plate
     static let forgedInkEngrave = Color(hex: 0xFFECAA)        // light hairline under letters on gold
     // The seal's light: its core stone, the lit rivets, the glow on a busy button.
+    // The blast that tears the loser's card apart, by the winner's class (`DuelElement`).
+    static let blastFireLight = Color(hex: 0xFFC850)
+    static let blastFireGlow = Color(hex: 0xFF8A1E)
+    static let blastPoisonLight = Color(hex: 0xA8FF50)
+    static let blastPoisonGlow = Color(hex: 0x5FD020)
+    static let blastArcaneLight = Color(hex: 0x8F9BFF)
+    static let blastArcaneGlow = Color(hex: 0x6A50FF)
+    static let blastStormLight = Color(hex: 0xD0E2FF)
+    static let blastStormGlow = Color(hex: 0x8FB8FF)
     static let forgedGlowCore = Color(hex: 0xFFFAE1)
     static let forgedGlowAmber = Color(hex: 0xFFBE50)
     static let forgedGlowEmber = Color(hex: 0xFF9628)
