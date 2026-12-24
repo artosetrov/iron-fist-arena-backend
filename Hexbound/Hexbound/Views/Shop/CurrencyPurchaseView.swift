@@ -35,7 +35,7 @@ struct CurrencyPurchaseView: View {
 
     @State private var line = ""
     @State private var lineIndex = 0
-    @State private var pendulum = ShaftPendulum()
+    @State private var pendulum = HoardPendulum()
     @State private var hops: [String: Int] = [:]
     @State private var didOpen = false
 
