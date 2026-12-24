@@ -6,7 +6,8 @@ import UIKit
 // "Fight me" by link (2026-12-24). A hero's duel link is
 // https://www.hexboundapp.com/duel/<code>, where <code> is the hero's invite
 // code. The page opens the app through hexbound://duel/<code>; a friend without
-// the game installs it and types the code in Guild Hall → Duels.
+// the game installs it and taps the link again, or types the code in
+// Arena → Friends (or Guild Hall → Duels, open from level 12).
 //
 // The duel itself is /pvp/match/start with `friend_code`: even sides, no
 // rating, no gold (backend/src/lib/game/friendly-duel.ts).
@@ -174,7 +175,7 @@ extension View {
 
 // MARK: - Guild Hall card
 
-/// Top of Guild Hall → Duels: send my link, or type a friend's code.
+/// Arena → Friends and the top of Guild Hall → Duels: send my link, or type a friend's code.
 struct DuelFriendCard: View {
     @Environment(AppState.self) private var appState
 
@@ -231,7 +232,7 @@ struct DuelFriendCard: View {
 
 // MARK: - Code dialog
 
-/// "Enter a Duel Code" over the whole guild hall. The hub asks the question
+/// "Enter a Duel Code" over the whole screen that shows the card. The hub asks the question
 /// afterwards (DuelLinkPrompt), the same way as for an opened link.
 private struct DuelCodeEntry: ViewModifier {
     @Environment(AppState.self) private var appState
