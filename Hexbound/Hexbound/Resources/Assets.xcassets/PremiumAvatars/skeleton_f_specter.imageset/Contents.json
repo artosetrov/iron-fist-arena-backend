@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "skeleton_f_specter.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "skeleton_f_specter@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "skeleton_f_specter@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

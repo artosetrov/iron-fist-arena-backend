@@ -1,0 +1,16 @@
+# Runaway Cart art: prompts and jobs (2026-12-24)
+
+Six paintings for the Gold Mine's ride. Model `nano_banana_2_1`, 1:1, 2k; all approved on the first roll. Everything else in the scene (coin, gem, chest) is game art. Pack them with `python3 scripts/cart_ride_assets.py <dir>`.
+
+| Raw | Subject | Reference | Key | Job |
+|---|---|---|---|---|
+| `wall.png` | seamless rock wall, front-on, thin gold veins | `bg-gold-mine` `57f32b96` | none | `940c4b98-3a3a-40ee-8455-c5290b9b609d` |
+| `cart.png` | the side-view cart seen from behind and a little above, empty | `mine-cart-side-full` `6ed58fb0` | FF00FF | `d4d96a93-4be6-4616-9497-daa84c8ca812` |
+| `arch.png` | timber frame, front-on, two lit lanterns, empty opening | `bg-gold-mine` | FF00FF | `4daf917a-119f-47e5-8d7a-15fd25e7fc1a` |
+| `track.png` | seamless railway from directly above, six sleepers | `bg-gold-mine` | none | `6d4b2722-399a-49bd-ab5a-30a93c0e976e` |
+| `sheet-a.png` | 2 × 2: amethyst cluster, powder keg with skull and fuse, cracked boulder, gold nugget | `chest_godplate` `1c5bda93` | 00FF00 | `e08f4e6f-73f9-4dc8-9503-136f7789eaaa` |
+| `sheet-b.png` | 2 × 2: cracked glowing wall, the same wall broken open, three gold bars, cave bat | `chest_godplate` | 00FF00 | `a4656636-788f-45b7-8dbf-65d4b13ab8e8` |
+
+Exception to "no light in a PNG": the cracked wall and the lanterns carry their painted glow; the light they throw is the shader's.
+
+The shader mirrors `cart-wall` and `cart-track` at their edges, so a seam cannot show.

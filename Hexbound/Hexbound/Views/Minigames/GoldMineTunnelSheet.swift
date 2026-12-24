@@ -5,15 +5,16 @@ struct MineTunnelTarget: Identifiable, Equatable {
     let id: Int
 }
 
-/// Tap on a tunnel: what this cart brings, the optional bonus run, the
+/// Tap on a tunnel: what this cart brings, the optional ride, the
 /// double haul, and the tunnel's main action (send / collect).
 struct MineTunnelSheet: View {
     let index: Int
     @Bindable var vm: GoldMineViewModel
-    /// The bonus round is a full-screen cover; the parent closes this sheet
-    /// first and opens the round once it is gone.
-    let onPlayBonus: () -> Void
+    /// The ride is a full-screen cover; the parent closes this sheet
+    /// first and opens the ride once it is gone.
+    let onRide: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var showsOdds = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -26,7 +27,7 @@ struct MineTunnelSheet: View {
                     artPanel(phase: phase, now: now)
                     haulRow(phase: phase, slot: slot)
                     if phase != .idle {
-                        bonusRow(slot: slot)
+                        rideRows(slot: slot, now: now)
                         boostRow(slot: slot)
                     }
                     primaryAction(phase: phase, slot: slot)
@@ -40,6 +41,13 @@ struct MineTunnelSheet: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .forgedDialog(
+            "Secret Chest Odds",
+            isPresented: $showsOdds,
+            medal: .key,
+            message: vm.economy?.ride?.oddsText,
+            actions: [.cancel("Close")]
+        )
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(DarkFantasyTheme.bgSecondary)
@@ -197,45 +205,57 @@ struct MineTunnelSheet: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Bonus run (optional)
+    // MARK: The ride (optional)
 
-    private func bonusRow(slot: GoldMineSlotResponse) -> some View {
+    @ViewBuilder
+    private func rideRows(slot: GoldMineSlotResponse, now: Date) -> some View {
+        let left = vm.economy?.ride?.ridesLeft(now: now)
         optionRow(
             icon: "icon-mine-bonus",
-            title: "Bonus run",
-            tag: "Optional",
-            text: bonusText,
+            title: "Runaway Cart",
+            tag: left.map { "\($0) left today" },
+            text: rideText(now: now),
             accent: DarkFantasyTheme.gold
         ) {
             if slot.hasPlayedMinigame {
-                doneLabel("Played", color: DarkFantasyTheme.success)
+                doneLabel("Done", color: DarkFantasyTheme.success)
+            } else if left == 0 {
+                doneLabel("Tomorrow", color: DarkFantasyTheme.textSecondary)
             } else {
                 Button {
-                    onPlayBonus()
+                    onRide()
                 } label: {
-                    Text("Play")
+                    Text("Ride")
                 }
                 .buttonStyle(.compactPrimary)
-                .disabled(vm.isStartingSlotMinigame)
-                .accessibilityLabel("Play the bonus run")
+                .disabled(vm.isStartingRide)
+                .accessibilityLabel("Ride the cart")
+            }
+        }
+        if let terms = vm.economy?.ride {
+            optionRow(
+                icon: "mine-chest-closed",
+                title: "Secret chests",
+                tag: terms.chestsFound > 0 ? "\(terms.chestsFound) found" : nil,
+                text: terms.chestsToGear == 1
+                    ? "The next one holds rare gear or better."
+                    : "Rare gear or better within \(terms.chestsToGear) chests.",
+                accent: DarkFantasyTheme.gold
+            ) {
+                Button("Odds") { showsOdds = true }
+                    .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
+                    .accessibilityLabel("Secret chest odds")
             }
         }
     }
 
-    private var bonusText: String {
-        guard let economy = vm.economy, let cap = economy.bonusCapPercent else {
-            return "Catch falling coins for extra gold on this cart."
+    private func rideText(now: Date) -> String {
+        guard let terms = vm.economy?.ride else { return "Load gold on both sides and keep the cart level." }
+        if terms.ridesLeft(now: now) == 0, let reset = terms.resetDate {
+            return "Today's rides are done. New ones in \(GoldMineViewModel.clock(reset.timeIntervalSince(now)))."
         }
-        let seconds = economy.bonusSeconds.map { " for \($0) s" } ?? ""
-        var text = "Catch falling coins\(seconds): up to +\(cap)% gold"
-        if let gemCap = economy.bonusGemCap, gemCap > 0, let share = economy.bonusGemCatchPercent {
-            text += gemCap == 1
-                ? ", and a gem if you catch \(share)% of them."
-                : ", and up to \(gemCap) gems if you catch \(share)% of them."
-        } else {
-            text += "."
-        }
-        return text
+        let best = terms.bestGold > 0 ? " Your best: \(terms.bestGold)." : ""
+        return "Load gold on both sides and keep her level: up to \(terms.maxGold) gold on top." + best
     }
 
     // MARK: Double haul

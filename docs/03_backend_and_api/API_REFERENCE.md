@@ -61,6 +61,7 @@ Creates a new live match row (`pvp_matches` with `status = in_progress`) and ret
 - **Body**: `{ opponent_id: string, ticket_id: string }`
 - **Response**: `{ match_id, attacker_hp, defender_hp, max_rounds, actives: InteractiveActiveSlotSnapshot[], opponent_actives: InteractiveActiveSlotSnapshot[] }`
 - **Revenge and challenges (2026-12-20)**: optional `revenge_id` or `challenge_id` (player opponents only; not both) open an arena revenge or accept a guild-hall challenge as a dice duel. Revenge: the entry must be the caller's, open and against `opponent_id`; it is spent in the start transaction, costs stamina and never a free fight. Challenge: the caller must be the challenged player and `opponent_id` the challenger; it is accepted here (free for the accepter), closed by `/pvp/match/complete` (or by a forfeit). Errors: the entry checks (`404 / 403 / 400`, an expired challenge `410`), `409 Revenge is no longer available` / `409 Challenge is no longer pending` when the entry went in a race. The response carries `match_kind: ranked | revenge | challenge` (null for non-player opponents). Rules: `backend/src/lib/game/pvp-match-kind.ts`.
+- **Focus potion** (dungeon boss fights): `dice.focus_potion: { price, used } | null`; `POST /api/pvp/dice/focus-potion` `{ match_id, round }` → `{ gold, dice }`, 409 `potion_unavailable | potion_used | focus_full | not_enough_gold`.
 - **Dice combat fields**: `dice` (public match view, round 1 rolled; includes `preview` — each side's strike on the current faces — and `face_preview: { a: chip[6], d: chip[6], d2: chip[6] | null }` for the round's choice modal: the player's strike per attack face, the opponent's strike per player guard face, the enraged boss's second strike per player guard face (`preview.o2` is that strike on the current faces, `null` with one die); `null` once finished), `rune_info`, and `dice_table` — the defender's table key for the 3D dice (`tavern | warrior | rogue | mage | tank | arena | dungeon | dragon | frost | royal`, see `docs/06_game_systems/DICE_3D_THROW.md` §7).
 
 #### `POST /pvp/strike`
@@ -230,8 +231,10 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /minigames/gold-mine/buy-slot | Yes | Add slot |
 | POST | /minigames/gold-mine/boost | Yes | Speed up |
 | POST | /minigames/gold-mine/minigame-bonus | Yes | Finalize aggregate bonus minigame |
-| POST | /minigames/gold-mine/slot-minigame/start | Yes | Open per-slot bonus session |
-| POST | /minigames/gold-mine/slot-minigame/submit | Yes | Finalize per-slot bonus session |
+| POST | /minigames/gold-mine/ride/start | Yes | Open the Runaway Cart for a cart (once per cart, 3 per account a day; reopening keeps the tunnel; 409 when the day is used up) |
+| POST | /minigames/gold-mine/ride/finish | Yes | Settle a ride: gold, gem, secret chest. Repeatable: a paid ride answers with the same payout |
+| POST | /minigames/gold-mine/slot-minigame/start | Yes | Legacy (app up to 1.0.6): open the falling-coins round |
+| POST | /minigames/gold-mine/slot-minigame/submit | Yes | Legacy (app up to 1.0.6): finalize the falling-coins round |
 
 ## Shell Game
 

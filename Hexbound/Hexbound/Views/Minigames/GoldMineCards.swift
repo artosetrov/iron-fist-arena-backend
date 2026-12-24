@@ -5,7 +5,7 @@ import SwiftUI
 // Each mine slot is a tunnel level down a ladder. Its state reads from the
 // art, not from labels: an empty cart parked at the start of the rails =
 // send one, a full cart riding them = on its way up, a full cart at the end
-// = collect. Tap a tunnel for the optional bonus run and the double haul
+// = collect. Tap a tunnel for the optional ride and the double haul
 // (`MineTunnelSheet`).
 //
 // Art pass 2 (2026-10-17): side-view carts standing on a tiled iron track
@@ -64,7 +64,7 @@ struct MineTunnelLevel: View {
                 ZStack(alignment: .leading) {
                     switch phase {
                     case .idle: idleBody
-                    case .mining: miningBody
+                    case .mining: miningBody(now: now)
                     case .ready: readyBody
                     }
                 }
@@ -159,13 +159,15 @@ struct MineTunnelLevel: View {
 
     // MARK: Mining — the cart rides up the rails (drawn below)
 
-    private var miningBody: some View {
+    private func miningBody(now: Date) -> some View {
         let slot = vm.slot(index)
+        let noRides = vm.economy?.ride?.ridesLeft(now: now) == 0
         return HStack(spacing: LayoutConstants.spaceSM) {
             MineChip(
                 icon: "icon-mine-bonus",
-                text: slot.hasPlayedMinigame ? "Bonus played" : "Bonus run",
-                color: slot.hasPlayedMinigame ? DarkFantasyTheme.success : DarkFantasyTheme.goldBright,
+                text: slot.hasPlayedMinigame ? "Ride done" : (noRides ? "No rides left" : "Ride the cart"),
+                color: slot.hasPlayedMinigame ? DarkFantasyTheme.success
+                    : (noRides ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright),
                 action: onOpen
             )
             MineChip(
@@ -424,7 +426,7 @@ struct MineStatePill: View {
     }
 }
 
-/// Small tappable tag on a mining tunnel (bonus run, double haul).
+/// Small tappable tag on a mining tunnel (the ride, double haul).
 struct MineChip: View {
     let icon: String
     let text: String

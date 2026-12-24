@@ -120,6 +120,7 @@ enum SFX: String, CaseIterable {
     // Dice table (3D throw)
     case diceHit = "dice_hit"              // A die lands / knocks a die or the rim
     case diceShake = "dice_shake"          // Dice rattling in the hand
+    case focusEmpty = "focus_empty"        // Not enough Focus: two dull crystal knocks
 
     // The Deck of Fate (hero creation) — the scene fires its own haptics
     case dragonRoar = "dragon_roar"
@@ -143,6 +144,11 @@ enum SFX: String, CaseIterable {
     case finaleBurst = "finale_burst"      // It bursts and the pieces come down
     case crowdCheer = "crowd_cheer"        // The stands after a won duel
     case crowdBoo = "crowd_boo"            // …and after a lost one
+
+    // A new boss awakens (`BossAwakeningOverlay`, scripts/sfx/boss_awakening.py)
+    case bossSealHit = "boss_seal_hit"     // It rams the seal, a chain snaps
+    case bossSealBurst = "boss_seal_burst" // The wax, the oil, the fire going out
+    case bossLand = "boss_land"            // It drops into the pit, the ground breaks
 
     var filename: String { rawValue + ".caf" }
 
@@ -204,7 +210,8 @@ enum SFX: String, CaseIterable {
             return 2.5
         case .swingWhoosh:
             return 3
-        case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss:
+        case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
+             .diceHit:
             return 1.8
         default:
             return 1
@@ -228,6 +235,8 @@ enum SFX: String, CaseIterable {
             return { HapticManager.light() }
         case .uiError:
             return { HapticManager.error() }
+        case .focusEmpty:
+            return { HapticManager.warning() }
 
         // UI — special moments
         case .uiPurchase, .uiEquip, .uiUnequip:
@@ -393,6 +402,10 @@ enum SFX: String, CaseIterable {
         case .swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
              .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
              .finaleCrack, .finaleBurst, .crowdCheer, .crowdBoo:
+            return nil
+
+        // A boss awakens — `BossAwakeningOverlay` fires its own haptics
+        case .bossSealHit, .bossSealBurst, .bossLand:
             return nil
         }
     }

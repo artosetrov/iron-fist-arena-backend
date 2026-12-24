@@ -66,7 +66,16 @@ enum CityArt {
     /// Call it on every way into the hub.
     static func prewarm() { _ = task() }
 
-    static func renderer() async -> CityRenderer? { await task().value }
+    /// A load that failed is not kept, or the city would stay dark until the
+    /// next launch: tried once more now, and again on the next way in.
+    static func renderer() async -> CityRenderer? {
+        for _ in 0..<2 {
+            let current = task()
+            if let renderer = await current.value { return renderer }
+            if loading == current { loading = nil }
+        }
+        return nil
+    }
 
     private static func task() -> Task<CityRenderer?, Never> {
         if let loading { return loading }

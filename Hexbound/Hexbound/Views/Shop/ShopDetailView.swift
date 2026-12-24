@@ -124,23 +124,76 @@ struct ShopDetailView: View {
 
     @ViewBuilder
     private func mainContent(_ vm: ShopViewModel) -> some View {
-        VStack(spacing: 0) {
-            // Screen title
-            ShopkeeperHeader(
-                style: .shop,
-                title: "Shop",
-                tagline: "Goblin trading post",
-                keeperName: "Sterling the merchant",
-                keeperImage: NPCSpeaker.merchant.portrait,
-                lines: ShopkeeperLines.merchant
+        // Scrolling the goods takes the keeper and his sign away; the purse and
+        // the tabs stay at the top (Art, 2026-12-24).
+        ScrollViewReader { proxy in
+            ShopScroll {
+                // Screen title
+                ShopkeeperHeader(
+                    style: .shop,
+                    title: "Shop",
+                    tagline: "Goblin trading post",
+                    keeperName: "Sterling the merchant",
+                    keeperImage: NPCSpeaker.merchant.portrait,
+                    lines: ShopkeeperLines.merchant
+                )
+            } pinned: {
+                VStack(spacing: 0) {
+                    currencyBar(vm)
+                    tabBar(vm)
+                }
+            } content: {
+                scrollingContent(vm)
+            }
+            .gesture(tabSwipe(vm))
+            // The guide points at one tile, and it can be below the fold
+            // (QA 2026-12-22): bring it up before the hand shows.
+            .task(id: guideTarget(vm)) {
+                guard let id = guideTarget(vm) else { return }
+                try? await Task.sleep(for: .milliseconds(150))
+                withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                    proxy.scrollTo(id, anchor: .center)
+                }
+            }
+        }
+
+        // Item detail modal (unified template)
+        itemDetailOverlay(vm)
+
+        // Claim reward ceremony modal (offer purchases)
+        if let rewardConfig = vm.claimRewardConfig {
+            ClaimRewardModalView(config: rewardConfig) {
+                rewardConfig.onDismiss?()
+                vm.claimRewardConfig = nil
+            }
+            .transition(.opacity)
+            .zIndex(ZLayer.ceremony)
+        }
+    }
+
+    private func tabBar(_ vm: ShopViewModel) -> some View {
+        TabSwitcher(
+            tabs: ShopViewModel.tabs,
+            selectedIndex: Binding(
+                get: { vm.selectedTab },
+                set: { vm.selectedTab = $0 }
             )
+        )
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
+        .accessibilityLabel("Shop tabs: \(ShopViewModel.tabs.joined(separator: ", "))")
+        .accessibilityValue("Current tab: \(ShopViewModel.tabs[vm.selectedTab])")
+        .onChange(of: vm.selectedTab) { _, newTab in
+            tipProvider.updateTab(newTab)
+        }
+    }
 
-            currencyBar(vm)
-
+    /// What scrolls under the pinned bar: the quest, the offers, the goods.
+    private func scrollingContent(_ vm: ShopViewModel) -> some View {
+        VStack(spacing: 0) {
             // Active quest banner
             ActiveQuestBanner(questTypes: ["gold_spent"])
                 .padding(.horizontal, LayoutConstants.screenPadding)
-                .padding(.top, LayoutConstants.spaceSM)
                 .padding(.bottom, LayoutConstants.spaceSM)
 
             // Special Offers carousel. It used to be hidden until "The
@@ -159,38 +212,9 @@ struct ShopDetailView: View {
                 .padding(.bottom, LayoutConstants.spaceSM)
             }
 
-            // Tab switcher
-            TabSwitcher(
-                tabs: ShopViewModel.tabs,
-                selectedIndex: Binding(
-                    get: { vm.selectedTab },
-                    set: { vm.selectedTab = $0 }
-                )
-            )
-            .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
-            .accessibilityLabel("Shop tabs: \(ShopViewModel.tabs.joined(separator: ", "))")
-            .accessibilityValue("Current tab: \(ShopViewModel.tabs[vm.selectedTab])")
-            .onChange(of: vm.selectedTab) { _, newTab in
-                tipProvider.updateTab(newTab)
-            }
-
-            // Content area
             shopContent(vm)
         }
-
-        // Item detail modal (unified template)
-        itemDetailOverlay(vm)
-
-        // Claim reward ceremony modal (offer purchases)
-        if let rewardConfig = vm.claimRewardConfig {
-            ClaimRewardModalView(config: rewardConfig) {
-                rewardConfig.onDismiss?()
-                vm.claimRewardConfig = nil
-            }
-            .transition(.opacity)
-            .zIndex(ZLayer.ceremony)
-        }
+        .padding(.bottom, showMerchant ? 80 : 0)
     }
 
     // MARK: - Currency Bar
@@ -234,15 +258,7 @@ struct ShopDetailView: View {
         } else if vm.isLoading && vm.items.isEmpty {
             skeletonGrid()
         } else if vm.filteredItems.isEmpty {
-            // Short screens: the scene scrolls instead of clipping.
-            ViewThatFits(in: .vertical) {
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    shopEmptyState(vm)
-                    Spacer(minLength: 0)
-                }
-                ScrollView { shopEmptyState(vm) }
-            }
+            shopEmptyState(vm)
         } else {
             itemGrid(vm)
         }
@@ -279,38 +295,20 @@ struct ShopDetailView: View {
     // MARK: - Skeleton Grid
 
     private func skeletonGrid() -> some View {
-        ScrollView {
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: Self.gridColumns),
-                spacing: LayoutConstants.shopGap
-            ) {
-                ForEach(0..<8, id: \.self) { index in
-                    SkeletonShopItemCard()
-                        .staggeredAppear(index: index)
-                }
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: Self.gridColumns),
+            spacing: LayoutConstants.shopGap
+        ) {
+            ForEach(0..<8, id: \.self) { index in
+                SkeletonShopItemCard()
+                    .staggeredAppear(index: index)
             }
-            .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.vertical, LayoutConstants.spaceSM)
         }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.vertical, LayoutConstants.spaceSM)
     }
 
     // MARK: - Item Grid
-
-    @ViewBuilder
-    private func itemGrid(_ vm: ShopViewModel) -> some View {
-        ScrollViewReader { proxy in
-            itemScroll(vm)
-                // The guide points at one tile, and it can be below the fold
-                // (QA 2026-12-22): bring it up before the hand shows.
-                .task(id: guideTarget(vm)) {
-                    guard let id = guideTarget(vm) else { return }
-                    try? await Task.sleep(for: .milliseconds(150))
-                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
-                        proxy.scrollTo(id, anchor: .center)
-                    }
-                }
-        }
-    }
 
     /// The tile the guide's shop part is about; nil outside it.
     private func guideTarget(_ vm: ShopViewModel) -> String? {
@@ -319,43 +317,40 @@ struct ShopDetailView: View {
         return vm.guideItemId
     }
 
-    @ViewBuilder
-    private func itemScroll(_ vm: ShopViewModel) -> some View {
-        ScrollView {
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: Self.gridColumns),
-                spacing: LayoutConstants.shopGap
-            ) {
-                if vm.selectedTab == 0 {
-                    sectionedItemsContent(vm)
-                } else {
-                    filteredItemsContent(vm)
-                }
+    private func itemGrid(_ vm: ShopViewModel) -> some View {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.shopGap), count: Self.gridColumns),
+            spacing: LayoutConstants.shopGap
+        ) {
+            if vm.selectedTab == 0 {
+                sectionedItemsContent(vm)
+            } else {
+                filteredItemsContent(vm)
             }
-            .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.vertical, LayoutConstants.spaceSM)
         }
-        .transition(.opacity.combined(with: .scale(scale: 0.98)))
-        .contentMargins(.bottom, showMerchant ? 80 : 0, for: .scrollContent)
-        .gesture(
-            DragGesture(minimumDistance: 50, coordinateSpace: .local)
-                .onEnded { value in
-                    let horizontal = value.translation.width
-                    let vertical = abs(value.translation.height)
-                    guard abs(horizontal) > vertical * 1.5 else { return }
-                    if horizontal < 0 && vm.selectedTab < ShopViewModel.tabs.count - 1 {
-                        HapticManager.selection()
-                        withAnimation(MotionConstants.tabIndicatorSlide) {
-                            vm.selectedTab += 1
-                        }
-                    } else if horizontal > 0 && vm.selectedTab > 0 {
-                        HapticManager.selection()
-                        withAnimation(MotionConstants.tabIndicatorSlide) {
-                            vm.selectedTab -= 1
-                        }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.vertical, LayoutConstants.spaceSM)
+    }
+
+    /// A sideways swipe over the goods goes to the next tab.
+    private func tabSwipe(_ vm: ShopViewModel) -> some Gesture {
+        DragGesture(minimumDistance: 50, coordinateSpace: .local)
+            .onEnded { value in
+                let horizontal = value.translation.width
+                let vertical = abs(value.translation.height)
+                guard abs(horizontal) > vertical * 1.5 else { return }
+                if horizontal < 0 && vm.selectedTab < ShopViewModel.tabs.count - 1 {
+                    HapticManager.selection()
+                    withAnimation(MotionConstants.tabIndicatorSlide) {
+                        vm.selectedTab += 1
+                    }
+                } else if horizontal > 0 && vm.selectedTab > 0 {
+                    HapticManager.selection()
+                    withAnimation(MotionConstants.tabIndicatorSlide) {
+                        vm.selectedTab -= 1
                     }
                 }
-        )
+            }
     }
 
     // MARK: - Sectioned Items (All tab)
@@ -541,5 +536,93 @@ struct ShopDetailView: View {
             }
             .transition(.scale.combined(with: .opacity))
         }
+    }
+}
+
+// MARK: - Scroll with a header that leaves
+
+/// How far the header has gone. A class, so a scrolled frame redraws the header
+/// and the mask only, never the goods. Clamped: once the header is gone it
+/// stops changing.
+@MainActor
+@Observable
+private final class ShopScrollState {
+    var shift: CGFloat = 0
+    var leavingHeight: CGFloat = 196
+    var pinnedHeight: CGFloat = 140
+    @ObservationIgnored var top: CGFloat = 0
+
+    func contentMoved(to y: CGFloat) {
+        let next = min(max(top - y, 0), leavingHeight)
+        if next != shift { shift = next }
+    }
+}
+
+/// `leaving` scrolls off with the content, `pinned` stops at the top. The
+/// header lies over the scroll view, so nothing changes size while a finger is
+/// on it; the mask keeps the content from showing behind the header.
+private struct ShopScroll<Leaving: View, Pinned: View, Content: View>: View {
+    @ViewBuilder let leaving: Leaving
+    @ViewBuilder let pinned: Pinned
+    @ViewBuilder let content: Content
+
+    @State private var state = ShopScrollState()
+    @State private var viewport: CGFloat = 0
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, state.leavingHeight + state.pinnedHeight)
+                    // A short tab can still hold the header up: switching tabs
+                    // must not drop it back down.
+                    .frame(minHeight: viewport + state.leavingHeight, alignment: .top)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
+                        state.contentMoved(to: $0)
+                    }
+            }
+            .mask { ShopScrollMask(state: state) }
+
+            ShopScrollHeader(state: state, leaving: leaving, pinned: pinned)
+        }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            state.top = frame.minY
+            viewport = frame.height
+        }
+    }
+}
+
+private struct ShopScrollMask: View {
+    let state: ShopScrollState
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Color.clear
+                .frame(height: state.leavingHeight + state.pinnedHeight - state.shift)
+            Rectangle()
+                // Down to the screen's edge, under the home indicator.
+                .padding(.bottom, -LayoutConstants.space2XL * 2)
+        }
+    }
+}
+
+private struct ShopScrollHeader<Leaving: View, Pinned: View>: View {
+    let state: ShopScrollState
+    let leaving: Leaving
+    let pinned: Pinned
+
+    var body: some View {
+        VStack(spacing: 0) {
+            leaving
+                // Gone before it slides under the back arrow and the clock.
+                .opacity(1 - Double(min(state.shift / (state.leavingHeight * 0.6), 1)))
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { state.leavingHeight = $0 }
+            pinned
+                // Taps between the tabs must not reach a tile hidden behind.
+                .background(Color.clear.contentShape(Rectangle()).onTapGesture {})
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { state.pinnedHeight = $0 }
+        }
+        .offset(y: -state.shift)
     }
 }

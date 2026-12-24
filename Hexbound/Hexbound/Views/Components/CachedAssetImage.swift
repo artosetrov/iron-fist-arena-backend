@@ -17,6 +17,8 @@ struct CachedAssetImage: View {
     let url: String?
     var systemIcon: String = "questionmark"
     var contentMode: ContentMode = .fill
+    /// A hero drawn larger than his 768 px copy: use the big one (`LargeHeroPortrait`).
+    var usesLargePortrait: Bool = false
 
     @State private var loadedImage: UIImage?
     @State private var isLoading = false
@@ -24,10 +26,11 @@ struct CachedAssetImage: View {
     var body: some View {
         Group {
             if let image = loadedImage ?? AssetManager.shared.image(forKey: key) {
-                Image(uiImage: image)
-                    .resizable()
-                    .interpolation(.high)
-                    .aspectRatio(contentMode: contentMode)
+                if usesLargePortrait {
+                    SharpHeroPortrait(key: key, small: image) { picture($0) }
+                } else {
+                    picture(image)
+                }
             } else if isLoading {
                 // Skeleton placeholder while downloading
                 RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
@@ -53,6 +56,13 @@ struct CachedAssetImage: View {
             loadedImage = await AssetManager.shared.fetchIfNeeded(key: key, url: url)
             isLoading = false
         }
+    }
+
+    private func picture(_ image: UIImage) -> some View {
+        Image(uiImage: image)
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(contentMode: contentMode)
     }
 }
 

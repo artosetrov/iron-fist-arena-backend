@@ -30,7 +30,7 @@ final class DiceBattleViewModel {
 
     enum Phase: Equatable {
         case intro                          // waiting for /match/start
-        case decide                         // timer running, player may act
+        case decide                         // player may act; no clock (see startTimer)
         case busy                           // act / resolve in flight or animating
         case ending                         // KO landed — VICTORY / DEFEAT card
         case completing                     // /match/complete in flight
@@ -167,8 +167,24 @@ final class DiceBattleViewModel {
     private(set) var pick: FacePick?
     /// One line in the modal that outranks its own hint: what was refused and why.
     private(set) var choiceNote: String?
-    /// The player changed something in the modal: the round stops counting down.
-    private(set) var choiceTouched = false
+    /// The Focus the player just tried to spend and doesn't have. Shown in
+    /// crystals, not in words (`DiceChoiceModal`); clears itself.
+    struct FocusRefusal: Equatable {
+        let id: Int
+        let kind: DiceKind
+        /// The body part they tapped; nil = Reroll.
+        let face: Int?
+        let cost: Int
+    }
+    private(set) var focusRefusal: FocusRefusal?
+    /// Refusals so far: each one shakes the crystals again.
+    private(set) var focusRefusals = 0
+    /// "Drink it for N gold?" is up.
+    var confirmsPotion = false
+    /// Taps on the potion the hero couldn't pay for: each one shakes its price.
+    private(set) var potionRefusals = 0
+    /// Drunk this fight (also when the server's answer to it was lost).
+    private var potionDrunk = false
     var endWon: Bool?
 
     /// The dice wait in the tray for the player's throw (3D table only).
@@ -450,7 +466,8 @@ final class DiceBattleViewModel {
         // hit). Data only: this is 44 takes, too many to hold as prepared players.
         SFXManager.shared.preloadData([.swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
                                        .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
-                                       .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss])
+                                       .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss,
+                                       .focusEmpty, .potionUse])
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
@@ -656,7 +673,7 @@ final class DiceBattleViewModel {
         refreshChips()
         pick = nil
         choiceNote = nil
-        choiceTouched = false
+        focusRefusal = nil
         hint = ""
         timeRemaining = windowSeconds
         phase = .decide
@@ -666,8 +683,7 @@ final class DiceBattleViewModel {
             runAuto()
             return
         }
-        // A beat to see the dice at rest, then the modal opens over them. The
-        // clock starts with it.
+        // A beat to see the dice at rest, then the modal opens over them.
         let landed = round
         let beat = table == nil ? 0.05 : MotionConstants.choiceBeat
         Task { @MainActor [weak self] in
@@ -686,23 +702,16 @@ final class DiceBattleViewModel {
         startTimer()
     }
 
-    /// A new hero's first round waits for the player. Round 1 used to fight
-    /// itself a few seconds after the throw, before the player had read the
-    /// omen or found FIGHT — the game seemed to play alone (QA 2026-12-16).
-    /// The server doesn't enforce the window (rules.windowMs is a client hint).
-    private var isLearningRound: Bool {
-        guard round == 1, let hero = appState.currentCharacter else { return false }
-        return hero.pvpWins + hero.pvpLosses < 3
-    }
-
+    /// The round never counts down on a player who is choosing (Art, 2026-12-24:
+    /// "sometimes the timer runs, sometimes it doesn't"). It used to run until the
+    /// first tap and not at all in a new hero's first round. Only AUTO keeps the
+    /// clock, as its safety net when a server answer fails. The server doesn't
+    /// enforce the window (rules.windowMs is a client hint).
     private func startTimer() {
         timerTask?.cancel()
+        timerTask = nil
         timeRemaining = windowSeconds
-        // A new hero reads first; anyone who started changing dice decides in peace.
-        if !autoMode && (isLearningRound || choiceTouched) {
-            timerTask = nil
-            return
-        }
+        guard autoMode else { return }
         timerTask = Task { [weak self] in
             while let self, self.timeRemaining > 0 {
                 try? await Task.sleep(for: .milliseconds(100))
@@ -724,16 +733,15 @@ final class DiceBattleViewModel {
             HapticManager.warning()
             return
         }
-        touchChoice()
         choiceNote = nil
+        focusRefusal = nil
         if isRolled(kind, face: face) {
             HapticManager.selection()
             if pick?.kind == kind { pick = nil }
             return
         }
         guard playerFocus >= setFaceCost else {
-            choiceNote = "Another zone takes \(setFaceCost) Focus. You have \(playerFocus)."
-            HapticManager.warning()
+            refuseFocus(kind, face: face, cost: setFaceCost)
             return
         }
         if let old = pick, old.kind != kind {
@@ -748,22 +756,91 @@ final class DiceBattleViewModel {
     func reroll(_ kind: DiceKind) {
         guard phase.isDeciding, choiceLock(kind) == nil else { return }
         guard playerFocus >= rerollCost else {
-            choiceNote = "A reroll takes \(rerollCost) Focus. You have \(playerFocus)."
-            HapticManager.warning()
+            refuseFocus(kind, face: nil, cost: rerollCost)
             return
         }
-        touchChoice()
         choiceNote = nil
+        focusRefusal = nil
         pick = nil
         submit(DiceActionDTO(type: "reroll", die: kind.combatKey, face: nil))
         GuideManager.shared.fire(.rerolled)
     }
 
-    private func touchChoice() {
-        guard !choiceTouched else { return }
-        choiceTouched = true
-        timerTask?.cancel()
-        timerTask = nil
+    // MARK: - The Focus potion (dungeon bosses, 2026-12-24)
+
+    /// The potion on offer: a dungeon boss fight, not drunk yet.
+    var focusPotion: DiceFocusPotion? {
+        guard !potionDrunk, let potion = match?.focusPotion, !potion.used else { return nil }
+        return potion
+    }
+    var canPayPotion: Bool { (appState.currentCharacter?.gold ?? 0) >= (focusPotion?.price ?? 0) }
+    var potionMessage: String {
+        "Fills your Focus to \(focusMax). Once a fight. You have \((appState.currentCharacter?.gold ?? 0).formatted()) gold."
+    }
+
+    /// A tap on the potion. It is dear, so it always asks first.
+    func askPotion() {
+        guard phase.isDeciding, choosing, focusPotion != nil, playerFocus < focusMax else { return }
+        guard canPayPotion else {
+            potionRefusals += 1
+            SFXManager.shared.play(.uiError)
+            return
+        }
+        confirmsPotion = true
+    }
+
+    func drinkPotion() {
+        guard phase.isDeciding, choosing, !matchId.isEmpty, let potion = focusPotion, canPayPotion else { return }
+        choiceNote = nil
+        focusRefusal = nil
+        phase = .busy
+        // On screen at once; the server's word follows.
+        let before = playerFocus
+        let paid = appState.applyOptimisticCurrencyDelta(gold: -potion.price, gems: 0)
+        potionDrunk = true
+        playerFocus = focusMax
+        SFXManager.shared.play(.potionUse)
+        flowTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let res: DicePotionResponse = try await APIClient.shared.post(
+                    APIEndpoints.pvpDiceFocusPotion,
+                    body: DicePotionRequest(matchId: self.matchId, round: self.round)
+                )
+                self.apply(res.dice, syncHp: false)
+            } catch {
+                // "potion_used": an earlier try got through and only its answer was lost.
+                if Self.errorCode(error) != "potion_used" {
+                    self.appState.revertRewardCredit(paid)
+                    self.potionDrunk = false
+                    self.playerFocus = before
+                    self.choiceNote = "The potion didn’t open. Your gold is back."
+                    HapticManager.error()
+                }
+            }
+            self.phase = .decide
+        }
+    }
+
+    private static func errorCode(_ error: Error) -> String? {
+        guard case APIError.clientError(_, let message, let body) = error else { return nil }
+        return body?["error"] as? String ?? message
+    }
+
+    /// Not enough Focus: the crystals say it (sound, shake, the empty sockets
+    /// burn), then it clears.
+    private func refuseFocus(_ kind: DiceKind, face: Int?, cost: Int) {
+        choiceNote = nil
+        focusRefusals += 1
+        let refusal = FocusRefusal(id: focusRefusals, kind: kind, face: face, cost: cost)
+        focusRefusal = refusal
+        SFXManager.shared.play(.focusEmpty)
+        AccessibilityNotification.Announcement("Not enough Focus. It takes \(cost), you have \(playerFocus).").post()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(MotionConstants.focusRefusalHold))
+            guard let self, self.focusRefusal?.id == refusal.id else { return }
+            self.focusRefusal = nil
+        }
     }
 
     func toggleAuto() {
@@ -1351,13 +1428,11 @@ final class DiceBattleViewModel {
         // (card, then the round trip), so the result screen came 1.6 s +
         // RTT after the KO; now it comes after max(1.6 s, RTT).
         // With no in-fight end card (it duplicated the result screen) the
-        // pause is just the KO beat; a boss win holds 2.7 s for the boss to
-        // break apart and SLAIN to land (`BossShatterOverlay`, 2026-12-20).
-        // Every other end plays the finale (card shatters, banner drops) before
-        // the result screen (Art, 2026-12-20: "so the win or the loss is really felt").
-        let bossWin = won && opponentType == .dungeonBoss
-        if !bossWin { finale = Finale(won: won, loser: won ? .enemy : .player) }
-        let endingCard: Duration = bossWin ? .seconds(2.7) : Self.finaleDuration
+        // pause is the finale: the loser's card shatters, the banner drops (Art,
+        // 2026-12-20: "so the win or the loss is really felt"). A boss falls the
+        // same way, in his pit and under SLAIN (Art, 2026-12-24).
+        finale = Finale(won: won, loser: won ? .enemy : .player)
+        let endingCard: Duration = Self.finaleDuration
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
         // room) and its response goes back to the rush screen.

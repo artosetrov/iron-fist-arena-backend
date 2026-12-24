@@ -26,6 +26,10 @@ import {
   MINIGAME_GEM_CATCH_THRESHOLD,
   slotMinigameCapFraction,
 } from '@/lib/game/shaft-catalog'
+import { effectiveGearLevel } from '@/lib/game/gear-level'
+import { getGoldMineConfig } from '@/lib/game/live-config'
+import { rideDay, rideEconomyJson } from '@/lib/game/runaway-cart'
+import { countRidesToday, loadRideHistory } from '@/lib/game/runaway-cart-store'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -57,7 +61,14 @@ export async function GET(req: NextRequest) {
     // There is always an expedition to show: with none running, the one the
     // next collect will start (progress 0). Collecting never needs a pick.
     const shaft = currentShaft(character)
-    const [boostCost, slotCost] = await Promise.all([getBOOST_COST_GEMS(), getSLOT_COST_GEMS()])
+    const now = new Date()
+    const [boostCost, slotCost, rideHistory, mineConfig, ridesTaken] = await Promise.all([
+      getBOOST_COST_GEMS(),
+      getSLOT_COST_GEMS(),
+      loadRideHistory(prisma, characterId),
+      getGoldMineConfig(),
+      countRidesToday(prisma, user.id, now, { open: false }),
+    ])
 
     return NextResponse.json({
       slots,
@@ -79,6 +90,13 @@ export async function GET(req: NextRequest) {
         gem_max: GEM_DROP_MAX,
         chest_gold: EXPEDITION_CHEST_GOLD,
         chest_gems: EXPEDITION_CHEST_GEMS,
+        // The Runaway Cart (2026-12-24). The bonus_* terms below belong to the
+        // falling-coins round that app versions up to 1.0.6 still play.
+        ride: rideEconomyJson(effectiveGearLevel(character.level, character.prestigeLevel), rideHistory, {
+          limit: mineConfig.RIDES_PER_DAY,
+          taken: ridesTaken,
+          end: rideDay(now).end,
+        }),
         // Optional bonus round: up to this % of the cart on top, plus a gem
         // when the player catches at least `bonus_gem_catch_percent` of coins.
         bonus_seconds: MINIGAME_DURATION_SEC,

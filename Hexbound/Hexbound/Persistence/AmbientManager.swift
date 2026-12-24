@@ -185,6 +185,9 @@ final class AmbientManager {
     /// Pass `nil` to stop all ambient audio.
     func setZone(_ zone: AmbientZone?) {
         guard zone != currentZone else {
+            // The title and the hero forge play their own track without a zone:
+            // back in the same place, its music still has to come back.
+            if let track = zone?.bgmTrack { AudioManager.shared.playBGM(track) }
             syncVolume()
             return
         }

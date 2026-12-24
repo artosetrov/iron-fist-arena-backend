@@ -44,6 +44,9 @@ GROUPS = {
     },
     # a blow in the duel: the streak of the swing, the crack a crit leaves on the frame
     "strike": {"fx-slash": 150, "fx-crack-great": 160},
+    # a new boss awakens (`BossAwakeningOverlay`; scripts/boss_awakening_cut.py writes the pieces)
+    "awakening": {"fx-boss-seal": 190, "fx-boss-seal-broken": 190, "fx-boss-link": 22,
+                  "fx-boss-gore": 420, "fx-boss-eyes": 300, "fx-boss-crater": 440},
     # the five elements of a blow (the duel's states: bleed, burn, freeze, poison, stun)
     "blood": element("blood"),
     "fire": element("fire"),

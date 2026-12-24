@@ -5,11 +5,12 @@ import SwiftUI
 /// Redesigned 2026-10-16 with the Black Market header (design canvas,
 /// concept A): one crimson crate card in both states, so the screen keeps its
 /// shape while the timer runs.
-/// - **Cooldown**: "SCOURING THE DOCKS…", countdown + progress, three sealed slots.
+/// - **Cooldown**: countdown + progress; the crate itself comes down its chain
+///   in `BlackMarketStage` above (2026-12-24).
 /// - **Available**: "TONIGHT'S CRATE", the real rewards in the slots,
 ///   flavour line, and a full-width PRY IT OPEN button with the price on it.
 ///
-/// The keeper himself lives in `ShopkeeperHeader`, so the card no longer
+/// The keeper himself lives in `BlackMarketStage`, so the card no longer
 /// repeats "THE SCAVENGER".
 struct ContrabandWidget: View {
     let state: ContrabandUIState
@@ -30,7 +31,7 @@ struct ContrabandWidget: View {
                     }
                     .frame(height: 140)
                 }
-            case .cooldown(let nextAt, _, let totalSeconds, let claimNumber):
+            case .cooldown(let nextAt, _, let totalSeconds, let claimNumber, _):
                 CooldownCrate(
                     nextAt: nextAt,
                     totalSeconds: totalSeconds,
@@ -168,7 +169,7 @@ private struct CooldownCrate: View {
 
             CrateCard {
                 CrateTitle(
-                    title: "Scouring the Docks…",
+                    title: "Lowering the Crate",
                     trailing: Self.format(remaining),
                     trailingColor: DarkFantasyTheme.contrabandBright
                 )
@@ -191,14 +192,8 @@ private struct CooldownCrate: View {
                 }
                 .frame(height: 8)
 
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    SealedSlot()
-                    SealedSlot()
-                    SealedSlot()
-                }
-
-                Text("Crate #\(claimNumber) is on its way. Come back when the lamp is lit.")
-                    .font(DarkFantasyTheme.uiLabel)
+                Text("Crate #\(claimNumber) is coming down. \(claimNumber.isMultiple(of: 2) ? "This one costs gold." : "This one is free.")")
+                    .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.contrabandMuted)
             }
             .accessibilityElement(children: .combine)

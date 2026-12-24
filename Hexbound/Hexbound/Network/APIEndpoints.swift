@@ -49,6 +49,7 @@ enum APIEndpoints {
     static let pvpMatchForfeit = "/api/pvp/match/forfeit"
     // Dice combat (DICE_RUNES_DESIGN.md)
     static let pvpDiceAct = "/api/pvp/dice/act"
+    static let pvpDiceFocusPotion = "/api/pvp/dice/focus-potion"
     static let pvpDiceResolve = "/api/pvp/dice/resolve"
     static let dice = "/api/dice"
     static let diceSocket = "/api/dice/socket"
@@ -135,8 +136,8 @@ enum APIEndpoints {
     static let goldMineStart = "/api/minigames/gold-mine/start"
     static let goldMineCollect = "/api/minigames/gold-mine/collect"
     static let goldMineCollectAll = "/api/minigames/gold-mine/collect-all"
-    static let goldMineSlotMinigameStart = "/api/minigames/gold-mine/slot-minigame/start"
-    static let goldMineSlotMinigameSubmit = "/api/minigames/gold-mine/slot-minigame/submit"
+    static let goldMineRideStart = "/api/minigames/gold-mine/ride/start"
+    static let goldMineRideFinish = "/api/minigames/gold-mine/ride/finish"
     static let goldMineBoost = "/api/minigames/gold-mine/boost"
     static let goldMineBuySlot = "/api/minigames/gold-mine/buy-slot"
 

@@ -47,7 +47,7 @@ final class AudioManager {
 
         var fraction: Float {
             switch self {
-            case .voice: 0.30
+            case .voice: 0.45
             case .film: 0
             case .finale: 0.15
             case .ceremony: 0.06
@@ -208,7 +208,7 @@ final class AudioManager {
         }
         // Keep voice volume in sync with settings
         if let vp = voicePlayer {
-            vp.volume = settings.isMuted ? 0 : settings.bgmVolume
+            vp.volume = settings.isMuted ? 0 : settings.voiceVolume
         }
     }
 

@@ -33,6 +33,12 @@ enum DarkFantasyTheme {
 
     static let danger = Color(hex: 0xE63946)          // Danger, defeat, HP critical
     static let dangerGlow = danger.opacity(0.25)
+    /// Blood that runs down the glass as an arena fight opens (2026-12-24).
+    static let pitBloodInk = Color(hex: 0x170203)
+    static let pitBloodDeep = Color(hex: 0x350405)
+    static let pitBlood = Color(hex: 0x5E0908)
+    static let pitBloodWet = Color(hex: 0x84110C)
+    static let pitBloodShine = Color(hex: 0xFF8C6E).opacity(0.34)
     static let success = Color(hex: 0x2ECC71)         // Victory, HP high, heal
     static let successGlow = success.opacity(0.25)
     static let info = Color(hex: 0x3498DB)            // Info, links, mana
@@ -752,6 +758,8 @@ enum DarkFantasyTheme {
     static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
     /// VICTORY / DEFEAT on the duel's painted banner (2026-12-20).
     static let duelVerdict = Font.custom("PirataOne-Regular", size: 40)
+    /// VS on the splash of blood as an arena fight opens (2026-12-24).
+    static let arenaVersus = Font.custom(displayFace, size: 92)
     /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
     static let ledgerScript = Font.custom("Georgia-Italic", size: 21)
     /// Guided tutorial (2026-12-21): what the guide says, the hint under it, the name on the gold tab.
@@ -1018,7 +1026,6 @@ extension DarkFantasyTheme {
     static let gateTitleGold = Color(hex: 0xF6E2A8)
     static let gateParchment = Color(hex: 0xE6DCC6)
     static let gateBody = Color(hex: 0xBFB6A3)
-    static let gateStampFill = Color(hex: 0x3C1E06)
     // Ambience
     static let gateEmber = Color(hex: 0xFFB347)
     /// The Fate Dragon's runes and eyes (`FateDeckScene`).
@@ -1027,7 +1034,6 @@ extension DarkFantasyTheme {
     static let gateDoorLight = Color(hex: 0xFFCF6A)
 
     static let gateTrialTitle = Font.custom("Oswald-Regular", size: 32)
-    static let gateStamp = Font.custom("Oswald-Regular", size: 22)
     static let gateNumeral = Font.custom("Oswald-Regular", size: 13)
     static let gateQuote = Font.custom("Georgia-Italic", size: 15)
     static let gateRewardValue = Font.custom("Oswald-Regular", size: 22)
@@ -1226,8 +1232,34 @@ extension DarkFantasyTheme {
 
     static let worldName = Font.custom(displayFace, size: 36)
     static let worldLevel = Font.custom("Oswald-Regular", size: 17)
-    static let worldPin = Font.custom(displayFace, size: 23)
     static let worldPinLine = Font.custom("Oswald-Regular", size: 15)
+    /// A dungeon's name on its plate, a thing's name under its marker, the
+    /// boss's name in the card's window.
+    static let worldPlate = Font.custom(displayFace, size: 20)
+    static let worldMarker = Font.custom(displayFace, size: 17)
+    static let worldBoss = Font.custom(displayFace, size: 29)
+    static let worldCardName = Font.custom(displayFace, size: 32)
+
+    /// A boss behind chains, and one nobody has met yet: laid over the art.
+    static let worldChained = Color(hex: 0x9A9A9A)
+    static let worldUnmet = Color(hex: 0x1E1C1C)
+
+    /// The light of each land, behind the figure on its card.
+    static func worldTint(_ dungeonId: String) -> Color { worldTints[dungeonId] ?? worldLine }
+    private static let worldTints: [String: Color] = [
+        "training_camp": Color(hex: 0xF09A3C),
+        "desecrated_catacombs": Color(hex: 0xA98BE8),
+        "volcanic_forge": Color(hex: 0xFF6A2A),
+        "fungal_grotto": Color(hex: 0x9CC84A),
+        "scorched_mines": Color(hex: 0xFF7A2E),
+        "frozen_abyss": Color(hex: 0x8FD8F5),
+        "realm_of_light": Color(hex: 0xFFDF7A),
+        "shadow_realm": Color(hex: 0x9A5CFF),
+        "clockwork_citadel": Color(hex: 0xE0A24A),
+        "abyssal_depths": Color(hex: 0x4FC3C7),
+        "infernal_throne": Color(hex: 0xFF4A3A),
+        "dragon": Color(hex: 0xB45CFF),
+    ]
 }
 
 // MARK: - The dragon's lair (2026-12-23)
@@ -1252,7 +1284,7 @@ extension DarkFantasyTheme {
 // MARK: - Boss cinematics (2026-12-20)
 //
 // The intro before a boss fight, the boss breaking apart after the killing
-// blow and the next boss awakening (`BossIntroOverlay`, `BossShatterOverlay`,
+// blow and the next boss awakening (`BossIntroOverlay`, `BossFinale`,
 // `BossAwakeningOverlay`): the light of the cracks, the rim on a silhouette,
 // the wax of the seal a new boss sleeps under.
 

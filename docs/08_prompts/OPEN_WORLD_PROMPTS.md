@@ -17,3 +17,21 @@ Model `nano_banana_3` (Higgsfield), 3:4. Full prompts are stored with their jobs
 - `open-world-relief`: R = height (hills for the parallax), G = where water falls. Hand-placed.
 - They are data sets, not image sets: `WorldRenderer` reads the bytes itself, so there is no second decoded copy in `UIImage`'s cache.
 - A new painting needs a new mask and relief, and new points in `WorldMap` and `WorldLife.fires`.
+
+## The card and the markers (2026-12-24)
+
+Canvas: https://claude.ai/artifact/YBjMSmmKojT9T3UFaRnYDc. Approved by Art 2026-12-24. Model `nano_banana_3`.
+Cut with `python3 scripts/world_point_assets.py <masters>`; masters are the raw PNGs under the names below.
+
+| Master | Asset | Job | Key |
+|---|---|---|---|
+| `dragon` | `world-dragon`, `world-dragon-face` (reference: the lair's awake dragon) | `d2c52513-f578-499b-9437-7dcf672c203d` | green |
+| `cart` | `spot-cart` | `dc1e4384-068f-4a05-9d06-5e0a4fd2bb33` | green |
+| `sword` | `spot-sword` | `575b3a4b-0f8c-4e47-9f4d-87733762c260` | green |
+| `stones` | `spot-stones` | `09187fd4-c8b1-4439-855c-cce55010bf32` | magenta |
+| `rock` | `spot-rock` | `eddf0e22-2705-4449-b011-25c74c426998` | magenta |
+| `sheet-a` (4K, 3 × 3) | colossus, bones, mill / camp, tower, pines / skull, bell, wheel | `34e8004d-f72d-4be3-8300-64207f26b345` | magenta |
+| `sheet-b` (4K, 3 × 3) | ice, graves, shallows / pool, lantern, dice / shore, gallery, burrow | `6c26b933-a2c4-4bcd-9ad8-88af306c5136` | magenta |
+
+- Every thing has two sets: `spot-<art>` for the card, `spot-icon-<art>` for the marker. The wreck uses the Descent's chest.
+- `spot-pin` is the kit's `fk-seal-frame` with a dark bed; `world-window-<dungeon>` are cut from `bg-pit-<dungeon>`; `open-world-blur` is the painting out of focus. All made by the script.

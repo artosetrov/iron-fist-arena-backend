@@ -9,6 +9,10 @@ import SwiftUI
 /// Scavenger's timed contraband drop — was a widget stacked on top of the
 /// shop's gear list. One building with no screen, one screen with two
 /// merchants. This separates them.
+///
+/// Since 2026-12-24 the waiting is the show (Art: "old and boring"): the crate
+/// comes down on its chain as the timer runs and can be knocked on
+/// (`BlackMarketStage`); the crate's card and the counter stand under it.
 struct BlackMarketDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
@@ -16,18 +20,7 @@ struct BlackMarketDetailView: View {
 
     var body: some View {
         ZStack {
-            // The Scavenger's cellar den (2026-10-16) — its own room, so the
-            // black market never reads as a second copy of the shop.
-            GeometryReader { geo in
-                Image("bg-black-market")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped()
-            }
-            .ignoresSafeArea()
-            ShopRoomScrim()
-                .ignoresSafeArea()
+            DarkFantasyTheme.bgAbyss.ignoresSafeArea()
 
             if let vm {
                 content(vm)
@@ -75,39 +68,29 @@ struct BlackMarketDetailView: View {
     @ViewBuilder
     private func content(_ vm: BlackMarketViewModel) -> some View {
         VStack(spacing: 0) {
-            ShopkeeperHeader(
-                style: .blackMarket,
-                title: "Black Market",
-                tagline: "No questions · No refunds",
-                keeperName: "The Scavenger",
-                keeperImage: "npc-scavenger",
-                lines: ShopkeeperLines.scavenger
-            )
+            BlackMarketStage(state: vm.contrabandState)
 
             currencyBar(vm)
 
-            ScrollView {
-                VStack(spacing: LayoutConstants.spaceMD) {
-                    ContrabandWidget(
-                        state: vm.contrabandState,
-                        canAfford: vm.canAfford,
-                        isClaiming: vm.isClaiming,
-                        onClaim: { Task { await vm.claim() } },
-                        onRefresh: { Task { await vm.load() } }
-                    )
-
-                    lore
-                }
-                .padding(.vertical, LayoutConstants.spaceMD)
+            VStack(spacing: LayoutConstants.spaceSM) {
+                ContrabandWidget(
+                    state: vm.contrabandState,
+                    canAfford: vm.canAfford,
+                    isClaiming: vm.isClaiming,
+                    onClaim: { Task { await vm.claim() } },
+                    onRefresh: { Task { await vm.load() } }
+                )
+                lore
             }
-            .scrollIndicators(.hidden)
+            .padding(.vertical, LayoutConstants.spaceMS)
+            .background(DarkFantasyTheme.bgAbyss.ignoresSafeArea(edges: .bottom))
         }
     }
 
     // MARK: - Lore
 
     private var lore: some View {
-        Text("One crate a day. Odd crates are free, even ones cost gold.")
+        Text("A new crate every 2 hours. Odd crates are free, even ones cost gold.")
             .font(DarkFantasyTheme.caption)
             .foregroundStyle(DarkFantasyTheme.textSecondary)
             .multilineTextAlignment(.center)

@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "orc_f_witch_doctor.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "orc_f_witch_doctor@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "orc_f_witch_doctor@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

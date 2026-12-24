@@ -72,20 +72,23 @@ struct DiceBattleView: View {
         return t
     }
 
-    /// The kill overlay holds from the KO through `.finished`, so it is
-    /// still up while the battle screen pops back to the dungeon.
-    private var showsKillOverlay: Bool {
-        guard vm.endWon == true else { return false }
-        switch vm.phase {
-        case .ending, .completing, .finished: return true
-        default: return false
-        }
+    /// A felled boss's finale: his card, his pit, SLAIN (`BossShatterOverlay.swift`).
+    private func bossFinale(_ finale: DiceBattleViewModel.Finale) -> BossFinale? {
+        guard finale.won, vm.opponentType == .dungeonBoss, let boss else { return nil }
+        return BossFinale(
+            boss: boss,
+            dungeonId: bossDungeonId,
+            rounds: min(vm.round, vm.maxRounds),
+            dealt: vm.stats.dealt,
+            taken: vm.stats.taken,
+            counting: vm.phase == .completing
+        )
     }
 
     var body: some View {
         // No VICTORY/DEFEAT card inside the fight: the result screen comes
         // right after and says it again — "first I lost, then a modal says I
-        // lost" (Art, 2026-12-16). Boss wins keep their kill overlay.
+        // lost" (Art, 2026-12-16).
         GeometryReader { geo in
             let compact = geo.size.height < 760
             let stageHeight = bossStageHeight(geo.size)
@@ -175,13 +178,15 @@ struct DiceBattleView: View {
                 }
 
                 // The end on stage: the loser's card shatters, the banner drops,
-                // then the result screen (Art, 2026-12-20).
+                // then the result screen (Art, 2026-12-20). A boss goes the same
+                // way, in his pit, under SLAIN (Art, 2026-12-24).
                 if let finale = vm.finale {
                     DuelFinaleOverlay(
                         finale: finale,
                         loser: finale.loser == .player ? vm.attackerProfile : vm.defenderProfile,
                         winner: finale.loser == .player ? vm.defenderProfile : vm.attackerProfile,
-                        startFrame: vm.portraitFrames[finale.loser]
+                        startFrame: vm.portraitFrames[finale.loser],
+                        boss: bossFinale(finale)
                     )
                     .transition(.opacity)
                     .zIndex(25)
@@ -195,28 +200,11 @@ struct DiceBattleView: View {
                     .transition(.opacity)
                     .zIndex(30)
                 }
-
-                // Killing blow on a dungeon boss: it cracks with fire and
-                // breaks apart, SLAIN stamps down (canvas board Б4) while the
-                // match settles; the victory card follows in the dungeon.
-                if let boss, showsKillOverlay {
-                    BossShatterOverlay(
-                        boss: boss,
-                        dungeonId: bossDungeonId,
-                        rounds: min(vm.round, vm.maxRounds),
-                        dealt: vm.stats.dealt,
-                        taken: vm.stats.taken,
-                        counting: vm.phase == .completing
-                    )
-                    .transition(.opacity)
-                    .zIndex(20)
-                }
             }
             .animation(.easeOut(duration: 0.2), value: vm.choosing)
             // The whole screen kicks with a blow that goes through.
             .modifier(DuelScreenShake(impact: vm.impact))
             .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
-            .animation(.easeOut(duration: 0.25), value: showsKillOverlay)
         }
         .overlayPreferenceValue(FighterAnchorKey.self) { entries in
             GeometryReader { proxy in
@@ -226,6 +214,10 @@ struct DiceBattleView: View {
             }
             .allowsHitTesting(false)
         }
+        .forgedDialog("Focus Potion", isPresented: $vm.confirmsPotion, message: vm.potionMessage, actions: [
+            ForgedDialogAction(title: "Drink for \((vm.focusPotion?.price ?? 0).formatted()) Gold") { vm.drinkPotion() },
+            .cancel("Not Now"),
+        ])
         .onAppear {
             // The fight has its own music, not the hub's (Art, 2026-12-21):
             // only the old auto-fight screen ever set it. Back to where we
@@ -546,12 +538,6 @@ struct DiceBattleView: View {
         .frame(height: zone)
     }
 
-    /// The clock under FIGHT; full once the player started changing dice (it stopped).
-    private var timeLeft: Double {
-        if vm.choiceTouched { return 1 }
-        return vm.windowSeconds > 0 ? vm.timeRemaining / vm.windowSeconds : 0
-    }
-
     /// AUTO and FIGHT across the screen under your portrait (Art, 2026-12-19: "the
     /// fight controls the full width of the screen").
     private var duelControls: some View {
@@ -559,8 +545,6 @@ struct DiceBattleView: View {
             if vm.settlesInBackground { leaveButton }
             autoIconButton
             DiceFightButton(
-                remainingFraction: timeLeft,
-                isCritical: vm.phase.isDeciding && !vm.choiceTouched && vm.timeRemaining <= 2,
                 enabled: vm.phase.isDeciding,
                 action: { vm.fight() }
             )
@@ -966,8 +950,6 @@ struct DiceBattleView: View {
             .accessibilityValue(vm.autoMode ? "On" : "Off")
 
             DiceFightButton(
-                remainingFraction: timeLeft,
-                isCritical: vm.phase.isDeciding && !vm.choiceTouched && vm.timeRemaining <= 2,
                 enabled: vm.phase.isDeciding,
                 action: { vm.fight() }
             )
@@ -1202,8 +1184,6 @@ struct DiceEndCard: View {
 // MARK: - Small pieces
 
 struct DiceFightButton: View {
-    let remainingFraction: Double
-    let isCritical: Bool
     let enabled: Bool
     let action: () -> Void
 
@@ -1217,24 +1197,6 @@ struct DiceFightButton: View {
         .buttonStyle(.primary(enabled: enabled))
         .disabled(!enabled)
         .guideAnchor(GuideAnchorID.battleFight)
-        .overlay(alignment: .bottom) {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(Color.black.opacity(0.25))
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(isCritical ? DarkFantasyTheme.danger : DarkFantasyTheme.gold.opacity(0.9))
-                        .frame(width: geo.size.width * max(0, min(1, remainingFraction)))
-                        .animation(.linear(duration: 0.1), value: remainingFraction)
-                }
-                .frame(height: 4)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-            .padding(.horizontal, LayoutConstants.spaceSM)
-            .padding(.bottom, LayoutConstants.spaceXS)
-            .allowsHitTesting(false)
-            .opacity(enabled ? 1 : 0)
-        }
         .accessibilityLabel(Text("Fight"))
     }
 }
@@ -1274,7 +1236,7 @@ struct DiceBannerView: View {
 
 // The round's choice and the Focus crystals live in DiceChoiceModal.swift.
 
-// The killing blow on a dungeon boss lives in BossShatterOverlay.swift.
+// A felled boss's card, pit and SLAIN live in BossShatterOverlay.swift.
 
 
 extension DiceBattleView {

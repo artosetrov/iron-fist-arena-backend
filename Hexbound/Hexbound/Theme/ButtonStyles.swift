@@ -663,19 +663,19 @@ extension ButtonStyle where Self == ColorToggleButtonStyle {
     }
 }
 
-// MARK: - Get More Button (currency purchase — the outline plate, gold lettering)
+// MARK: - Get More Button (currency purchase — the ember plate: on the outline
+// plate it sank into the counter, Art 2026-12-24; gold is taken by the tab below)
 // Used in: Shop currency bar
 
 struct GetMoreButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         ForgedButtonChrome(
             configuration: configuration,
-            family: .smoke,
-            layout: .hug(minHeight: LayoutConstants.buttonHeightSM, horizontal: LayoutConstants.spaceMD),
+            family: .ember,
+            layout: .hug(minHeight: 44, horizontal: LayoutConstants.spaceMD),
             font: DarkFantasyTheme.buttonLabelCompact,
             fontSize: 16,
             tracking: 1,
-            ink: DarkFantasyTheme.goldBright,
             glow: DarkFantasyTheme.goldGlow,
             sound: .uiTapHeavy
         )
