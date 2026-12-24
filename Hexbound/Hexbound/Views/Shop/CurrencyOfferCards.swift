@@ -62,6 +62,7 @@ struct StarterBundleCard: View {
             }
             .buttonStyle(.primary)
             .buttonLoading(isPurchasing)
+            .disabled(price == nil)
             .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
@@ -129,6 +130,7 @@ struct BundleOfferCard: View {
             }
             .buttonStyle(.compactPrimary)
             .buttonLoading(isPurchasing)
+            .disabled(price == nil)
             .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
@@ -176,6 +178,7 @@ struct GemPackTile: View {
             }
             .buttonStyle(.compactPrimary)
             .buttonLoading(isPurchasing)
+            .disabled(price == nil)
             .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
         }
         // Same top inset with or without a ribbon, so tiles in a row line up.
@@ -223,6 +226,7 @@ struct GemPackWideCard: View {
                 }
                 .buttonStyle(.compactPrimary)
                 .buttonLoading(isPurchasing)
+                .disabled(price == nil)
                 .accessibilityLabel(buyLabel(package.spokenSummary, price: price, isPurchasing: isPurchasing))
             }
         }
@@ -340,6 +344,7 @@ struct MonthlyGemCardOffer: View {
             }
             .buttonStyle(.primary)
             .buttonLoading(isPurchasing)
+            .disabled(price == nil)
             .accessibilityLabel(buyLabel(terms.active ? "\(terms.days) more days of the Monthly Gem Card" : "Monthly Gem Card",
                                          price: price, isPurchasing: isPurchasing))
         }
@@ -506,14 +511,48 @@ struct PriceButtonLabel: View {
                         .redacted(reason: .placeholder)
                 }
             } else {
-                // StoreKit has no price for this SKU right now. Apple's sheet
-                // shows the real one before the player confirms.
-                Text(verb ?? "BUY")
+                // StoreKit has no price for this SKU right now: nothing to sell
+                // (the button is off). A bare BUY hid what it costs and failed
+                // on the tap (audit 2026-12-23, M7).
+                Text("Unavailable")
             }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// The App Store sent no prices: say so and offer to ask again.
+struct StorePricesNotice: View {
+    let isLoading: Bool
+    let onRetry: () -> Void
+
+    var body: some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            Text("The App Store isn’t answering, so prices can’t be shown. Check your connection and try again.")
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: onRetry) {
+                Text("Try Again")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.secondary)
+            .buttonLoading(isLoading)
+            .disabled(isLoading)
+        }
+        .padding(LayoutConstants.cardPadding)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
+                .fill(DarkFantasyTheme.bgSecondary)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
+                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
+        )
     }
 }
 
@@ -626,7 +665,7 @@ extension CurrencyPackage {
 /// VoiceOver label for a buy button.
 private func buyLabel(_ what: String, price: String?, isPurchasing: Bool) -> String {
     if isPurchasing { return "Purchasing \(what)" }
-    guard let price else { return "Buy \(what)" }
+    guard let price else { return "\(what), price unavailable" }
     return "Buy \(what) for \(price)"
 }
 

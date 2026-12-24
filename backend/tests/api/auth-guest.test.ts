@@ -79,6 +79,19 @@ describe('POST /api/auth/guest', () => {
     expect(prismaMock.user.create).not.toHaveBeenCalled()
   })
 
+  it('never echoes the password hash, the device secret or the role (audit L9)', async () => {
+    prismaMock.user.findUnique.mockResolvedValueOnce({
+      id: 'guest-user-1', email: null, username: 'Guest1111', gold: 5, gems: 1,
+      passwordHash: 'hash', deviceId: 'secret', role: 'player', isBanned: false,
+    })
+    const response = await POST(
+      makeNextRequest('http://localhost/api/auth/guest', { method: 'POST' }),
+    )
+    await expect(response.json()).resolves.toEqual({
+      user: { id: 'guest-user-1', email: null, username: 'Guest1111', gold: 5, gems: 1 },
+    })
+  })
+
   it('creates the missing local row for a valid guest auth user', async () => {
     const response = await POST(
       makeNextRequest('http://localhost/api/auth/guest', { method: 'POST' }),

@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-
-// Never echo password_hash, device_id (the guest-login secret) or role.
-function publicUser(u: { id: string; email: string | null; username: string | null; gold: number; gems: number }) {
-  return { id: u.id, email: u.email, username: u.username, gold: u.gold, gems: u.gems }
-}
+import { publicUser } from '@/lib/public-user'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)

@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { CharacterOrigin } from '@prisma/client'
 import { ORIGIN_BONUSES, STAT_KEYS, calculateMaxHp } from '@/lib/game/creation-stats'
+import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 const ORIGIN_CHANGE_COST = 100
 
@@ -95,7 +96,7 @@ export async function PATCH(
       return { character, gold: updatedUser.gold }
     })
 
-    return NextResponse.json({ character: { ...updated.character, gold: updated.gold }, gold: updated.gold })
+    return NextResponse.json({ character: { ...withFreshDailyPvp(updated.character), gold: updated.gold }, gold: updated.gold })
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === 'NOT_FOUND') return NextResponse.json({ error: 'Character not found' }, { status: 404 })

@@ -74,7 +74,10 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
             footer()
                 .padding(LayoutConstants.heroCardPadding)
         }
-        .background { cardBackground }
+        // The hall is painted 9:16, taller than the card: clipping hides what
+        // sticks out above and below, but it still took the touches there (the
+        // guest banner over the card was dead to taps, 2026-12-23).
+        .background { cardBackground.allowsHitTesting(false) }
         .overlay(
             RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius)
                 .stroke(DarkFantasyTheme.bgCardBorder, lineWidth: 1)

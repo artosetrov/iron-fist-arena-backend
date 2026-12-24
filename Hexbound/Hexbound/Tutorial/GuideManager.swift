@@ -77,6 +77,9 @@ struct GuideStep {
     var hint: String?
     /// Waits for its event without drawing anything.
     var silent = false
+    /// The line talks about what is over the hole: the speech goes to the top
+    /// and the veil thins, so that stays readable.
+    var keepsAboveClear = false
     var line: @MainActor (GuideBattleContext) -> String = { _ in "" }
     var skip: @MainActor (GuideBattleContext) -> Bool = { _ in false }
 
@@ -332,7 +335,7 @@ enum GuideScript {
         ),
         GuideStep(
             id: "hub.hero", screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubHero, advance: .tap,
-            line: { _ in "That’s you. Win fights, fill the ring with XP, level up. Every level opens something new in the city." }
+            line: { _ in "That’s you. Win fights, fill the ring with XP, level up. New places in the city open as you grow." }
         ),
         GuideStep(
             id: toArena, screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubArena,
@@ -396,7 +399,7 @@ enum GuideScript {
         ),
         GuideStep(
             id: "shop.buy", speaker: .merchant, screen: GuideAnchorID.shopBuy, anchor: GuideAnchorID.shopBuy,
-            mode: .soft, advance: .event(.itemBought),
+            mode: .soft, advance: .event(.itemBought), keepsAboveClear: true,
             line: { _ in "Green numbers mean you get stronger. One tap buys it and puts it on." }
         ),
     ]

@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { calculateCurrentHp } from '@/lib/game/hp-regen'
+import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 export async function GET(
   req: NextRequest,
@@ -66,7 +67,7 @@ export async function GET(
 
     return NextResponse.json({
       character: {
-        ...character,
+        ...withFreshDailyPvp(character),
         currentStamina: staminaResult.stamina,
         currentHp: hpResult.hp,
         gold: dbUser?.gold ?? 0,

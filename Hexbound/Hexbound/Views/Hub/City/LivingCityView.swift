@@ -360,8 +360,9 @@ struct LivingCityView: View {
     /// Guild Hall scales by what's actually waiting:
     ///   - Unread messages or incoming challenges → `.critical` (social
     ///     interaction is time-sensitive).
-    ///   - Pending friend requests or pending revenges → `.info` (passive,
-    ///     no expiration pressure).
+    ///   - Pending friend requests → `.info` (passive, no expiration pressure).
+    ///     Revenges are not counted: they are taken in the Arena, and the hall
+    ///     showed "5" with nothing inside (audit 2026-12-23, L15).
     ///   - Nothing → `.none`.
     private func buildGuildHallBadge() -> BuildingBadge {
         guard let social = cache.socialStatus else { return .none }
@@ -369,7 +370,6 @@ struct LivingCityView: View {
         let unreadMsg  = social.unreadMessages
         let challenges = social.pendingChallenges
         let friendReq  = social.pendingRequests
-        let revenges   = social.pendingRevenges
 
         // Critical tier — someone is waiting for a response RIGHT NOW.
         if unreadMsg > 0 || challenges > 0 {
@@ -378,9 +378,8 @@ struct LivingCityView: View {
         }
 
         // Info tier — passive social state, no response deadline.
-        if friendReq > 0 || revenges > 0 {
-            let total = friendReq + revenges
-            return .info("\(total)", severity: 15 + total)
+        if friendReq > 0 {
+            return .info("\(friendReq)", severity: 15 + friendReq)
         }
 
         return .none
