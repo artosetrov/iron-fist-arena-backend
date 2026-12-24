@@ -145,7 +145,9 @@ struct DiceTable3DView: View {
             let bounds = CGRect(origin: .zero, size: geo.size)
             let die = overlay.dieSize
             ZStack(alignment: .topLeading) {
-                if overlay.ready && overlay.awaitingThrow {
+                // Not behind the curtain: the lesson lit the closed drapes, and the
+                // dice flew by themselves before it was read (audit 2026-12-23, M3).
+                if overlay.ready && overlay.awaitingThrow && !vm.versusBeat {
                     let cue = overlay.cuePoint
                     let tray = CGRect(x: cue.x - 150, y: cue.y - 30, width: 300, height: 190)
                     Self.mark(tray.intersection(bounds), GuideAnchorID.battleTray)
@@ -219,13 +221,6 @@ struct DiceTable3DView: View {
             if let p = overlay.labelPoints[.chipTheirs] {
                 DiceVerdictPlate(chip: vm.chipO, lane: .defense, order: order(m, mine: false))
                     .scaleEffect(scale)
-                    .position(p)
-            }
-
-            if let next = m?.bossNext, let p = overlay.labelPoints[.bossNext] {
-                // Violet like the "shows next strike" power it belongs to.
-                DiceForgedRibbon(text: "Next: \(DiceZone.of(face: next).label)",
-                                 textColor: DarkFantasyTheme.btnPurpleBright)
                     .position(p)
             }
 

@@ -34,6 +34,7 @@ import {
   REPAIR_RARITY_MULTIPLIERS,
 } from '@/lib/game/item-balance'
 import { buildEffectiveItemStats } from '@/lib/game/item-stats'
+import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 // Quest metadata for formatting
 const QUEST_META: Record<QuestType, { title: string; description: (target: number) => string; icon: string }> = {
@@ -386,7 +387,7 @@ export async function GET(req: NextRequest) {
           }
         : null,
       character: {
-        ...character,
+        ...withFreshDailyPvp(character, now),
         currentStamina: staminaResult.stamina,
         currentHp: hpResult.hp,
         gold: userRecord?.gold ?? 0,

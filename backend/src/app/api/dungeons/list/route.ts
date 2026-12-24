@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
+import { getStaminaConfig } from '@/lib/game/live-config'
 
 /**
  * GET /api/dungeons/list
@@ -18,6 +19,12 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    // The client opens every run on `normal`, and /dungeons/start charges by
+    // difficulty, so this is what a run really costs. The table's own
+    // `energy_cost` (10–30) was shown on the buttons and never charged
+    // (audit 2026-12-23, H1).
+    const runCost = (await getStaminaConfig()).DUNGEON_NORMAL
+
     const dungeons = await prisma.dungeon.findMany({
       where: { isActive: true },
       orderBy: { sortOrder: 'asc' },
@@ -68,7 +75,7 @@ export async function GET(req: NextRequest) {
       description: d.description,
       lore: d.lore,
       level_req: d.levelReq,
-      energy_cost: d.energyCost,
+      energy_cost: runCost,
       image_url: d.imageUrl,
       background_url: d.backgroundUrl,
       difficulty: d.difficulty,

@@ -9,6 +9,7 @@ import {
   isDifferentUtcDay,
   currentDailyValue,
   incrementDaily,
+  withFreshDailyPvp,
 } from '../../src/lib/game/daily-counter';
 
 describe('isDifferentUtcDay (W3.D4)', () => {
@@ -108,5 +109,24 @@ describe('incrementDaily (W3.D4)', () => {
     const earlierToday = new Date(Date.UTC(2026, 3, 10, 3, 0, 0));
     const { nextDate } = incrementDaily(5, earlierToday, today);
     expect(nextDate).toBe(today);
+  });
+});
+
+describe('withFreshDailyPvp (audit 2026-12-23, M1)', () => {
+  const now = new Date('2026-12-24T00:05:00.000Z');
+  const row = { id: 'c1', freePvpToday: 3, firstWinToday: true };
+
+  it("drops yesterday's free fights and first win", () => {
+    const yesterday = new Date('2026-12-23T23:55:00.000Z');
+    expect(withFreshDailyPvp({ ...row, freePvpDate: yesterday, firstWinDate: yesterday }, now)).toMatchObject({
+      id: 'c1', freePvpToday: 0, firstWinToday: false,
+    });
+  });
+
+  it("keeps today's values, each by its own date", () => {
+    const today = new Date('2026-12-24T00:01:00.000Z');
+    expect(withFreshDailyPvp({ ...row, freePvpDate: today, firstWinDate: null }, now)).toMatchObject({
+      freePvpToday: 3, firstWinToday: false,
+    });
   });
 });

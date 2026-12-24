@@ -6,6 +6,7 @@ import { invalidateSkillCache, invalidatePassiveCache } from '@/lib/game/combat-
 import { rateLimit } from '@/lib/rate-limit'
 import { CharacterOrigin } from '@prisma/client'
 import { baseStatsFor, STAT_KEYS } from '@/lib/game/creation-stats'
+import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 
 
@@ -97,7 +98,7 @@ export async function POST(
       prisma.character.findUnique({ where: { id } }),
       prisma.user.findUnique({ where: { id: user.id }, select: { gold: true, gems: true } }),
     ])
-    return NextResponse.json({ character: { ...updated, gold: wallet?.gold ?? 0, gems: wallet?.gems ?? 0 } })
+    return NextResponse.json({ character: { ...(updated && withFreshDailyPvp(updated)), gold: wallet?.gold ?? 0, gems: wallet?.gems ?? 0 } })
   } catch (error) {
     if (error instanceof Error) {
       const map: Record<string, { msg: string; status: number }> = {

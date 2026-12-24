@@ -134,7 +134,7 @@ private struct GuideStage: View {
             .scaledToFill()
             .frame(width: size.width, height: size.height)
             .clipped()
-            .opacity(hard ? 0.9 : 0.74)
+            .opacity(hard ? 0.9 : (step.keepsAboveClear ? 0.45 : 0.74))
             .mask(shape.fill(style: FillStyle(eoFill: true)))
             .animation(.easeInOut(duration: MotionConstants.normal), value: hole)
         if hard {
@@ -184,6 +184,8 @@ private struct GuideStage: View {
         let lowest = size.height - safeBottom - speechHeight - 16
         if step.scene != nil { return min(size.height * 0.62 - 24, lowest) }
         guard let hole else { return lowest }
+        // Under SKIP TIPS, over the card's picture.
+        if step.keepsAboveClear { return safeTop + 60 }
         if hole.midY > size.height * 0.5 {
             return max(safeTop + 24, hole.minY - speechHeight - 96)
         }
