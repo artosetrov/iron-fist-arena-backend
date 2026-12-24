@@ -51,6 +51,7 @@ A new player watches the opening film, forges a hero in three steps (origin, cla
 - `Hexbound/Hexbound/Views/Auth/ForgeOriginPanel.swift`, `ForgeClassPanel.swift`, `ForgeNamePanel.swift` — the step panels
 - `Hexbound/Hexbound/Views/Auth/ForgeHeroCard.swift` — the hero being forged on the gate deck's painted card (2026-12-17; replaced the round portrait)
 - `Hexbound/Hexbound/Views/Auth/ForgeBackdrop.swift` — `ForgeBackdropView`: the origin's painted scene (`ForgeScenes/forge-scene-<origin>`) with code light, fog, particles, and the class layer around the card
+- `Hexbound/Hexbound/Views/Auth/ForgeRaceCrowd.swift` — `ForgeRaceCrowdView`: on the Origin step, six heroes of the chosen race (three men, three women) around the card on three parallax layers; a tile tap or a swipe on the card changes the race and sweeps the layers (`ForgeRaceMove`)
 - `Hexbound/Hexbound/Views/Auth/ForgeChronicler.swift` — `ForgeChroniclerDesk`: the Chronicler checks the name in his ledger (poses `npc-chronicler-check / -yes / -no`)
 - `Hexbound/Hexbound/Views/Auth/CharacterSelectionView.swift` — the gate deck; its last card is the painted `GateForgeCard` (`forge-card-anvil`, forge light and hammer strikes in code)
 - `Hexbound/Hexbound/Views/Auth/IntroFilmView.swift` — `intro-film.mp4`, played once per account on a phone (`IntroFilm.isSeen`, cleared on logout); captions when the sound is off; how it was made: `docs/08_prompts/INTRO_FILM.md`
