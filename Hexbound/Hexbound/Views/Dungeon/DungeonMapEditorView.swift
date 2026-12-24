@@ -2,6 +2,16 @@ import SwiftUI
 
 #if DEBUG
 
+typealias AdminLayoutSnapshot = [String: [String: CGFloat]]
+
+struct AdminLayoutSaveRequest: Encodable {
+    let layout: AdminLayoutSnapshot
+}
+
+struct AdminLayoutSaveResponse: Decodable {
+    let layout: AdminLayoutSnapshot?
+}
+
 // MARK: - Dungeon Map Editor Detail View (admin tool: drag dungeon nodes, save to server)
 
 struct DungeonMapEditorView: View {
