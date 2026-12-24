@@ -318,7 +318,9 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
     private func settleFoot(step: Double) {
         let foot = scroll.contentInset.bottom
         guard trip == nil, foot > footGoal else { return }
-        scroll.contentInset.bottom = stage.isStill ? footGoal : max(footGoal, foot - max(foot * 9, 160) * step)
+        let speed: CGFloat = max(foot * 9, 160)
+        let next: CGFloat = foot - speed * CGFloat(step)
+        scroll.contentInset.bottom = stage.isStill ? footGoal : max(footGoal, next)
         keepInside()
     }
 
@@ -348,9 +350,11 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
 
     private func advanceTrip(now: CFTimeInterval) {
         guard let trip else { return }
-        let k = min(1, max(0, (now - trip.start) / trip.duration))
-        let ease = k < 0.5 ? 4 * k * k * k : 1 - pow(-2 * k + 2, 3) / 2
-        let zoom = exp(log(trip.from.zoom) + (log(trip.to.zoom) - log(trip.from.zoom)) * ease)
+        // Typed all the way: Xcode on CI finds `log` and `*` ambiguous otherwise.
+        let k: Double = min(1, max(0, (now - trip.start) / trip.duration))
+        let rest: Double = 2 - 2 * k
+        let ease = CGFloat(k < 0.5 ? 4 * k * k * k : 1 - rest * rest * rest / 2)
+        let zoom: CGFloat = trip.from.zoom * pow(trip.to.zoom / trip.from.zoom, ease)
         set(WorldCamera(
             center: CGPoint(x: trip.from.center.x + (trip.to.center.x - trip.from.center.x) * ease,
                             y: trip.from.center.y + (trip.to.center.y - trip.from.center.y) * ease),
