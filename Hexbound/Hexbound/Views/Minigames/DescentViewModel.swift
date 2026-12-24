@@ -209,6 +209,9 @@ final class DescentViewModel {
             return
         }
         duelTask?.cancel()
+        // The panel says "Low health — drink before you fight": let the hero do it.
+        // A mimic bites and used to open the duel a second later (QA 2026-12-24).
+        if let hero = snapshot?.hero, hero.isLow, hero.potions > 0 { return }
         duelTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.1))
             guard !Task.isCancelled else { return }
