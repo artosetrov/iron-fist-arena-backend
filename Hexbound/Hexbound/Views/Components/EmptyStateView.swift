@@ -232,7 +232,8 @@ struct EmptyStateSteps: View {
                 }
             }
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceXS)
         .forgedWell()
     }
 }

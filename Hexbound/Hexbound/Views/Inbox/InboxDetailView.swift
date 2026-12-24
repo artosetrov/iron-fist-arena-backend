@@ -12,7 +12,7 @@ struct InboxDetailView: View {
     var body: some View {
         ZStack {
             // The raven post: the room a letter thread already happens in
-            ScreenBackdrop(image: "bg-raven-post")
+            ScreenBackdrop(image: "bg-raven-post", scrim: viewModel.filteredItems.isEmpty ? .text : .standard)
 
             VStack(spacing: 0) {
                 // Tab switcher — matches Guild Hall style; unread count per tab

@@ -625,7 +625,8 @@ struct MineExpeditionTrack: View {
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
         }
-        .padding(LayoutConstants.spaceMD)
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .padding(.vertical, LayoutConstants.spaceMD)
         .forgedPanel()
         .animation(MotionConstants.smooth, value: expedition)
         .accessibilityElement(children: .ignore)

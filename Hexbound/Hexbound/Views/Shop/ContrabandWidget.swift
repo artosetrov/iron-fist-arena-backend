@@ -75,7 +75,8 @@ private struct CrateCard<Content: View>: View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             content
         }
-        .padding(LayoutConstants.spaceMD)
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .padding(.vertical, LayoutConstants.spaceMD)
         .forgedPanel(glow: DarkFantasyTheme.contrabandAccent.opacity(0.3))
     }
 }
@@ -202,6 +203,7 @@ private struct AvailableCrate: View {
                     .font(DarkFantasyTheme.uiLabel.italic())
                     .foregroundStyle(DarkFantasyTheme.contrabandInk)
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             HStack(spacing: LayoutConstants.spaceSM) {

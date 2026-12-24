@@ -161,19 +161,19 @@ struct InboxRowView: View {
     }
 
     private func ratingChangeBadge(_ change: Int) -> some View {
-        let color = change >= 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger
         let text = "\(change > 0 ? "+" : "")\(change)"
         return ForgedTag(
             text: text,
             icon: change >= 0 ? "reward-rating-up" : "reward-rating-down",
-            ink: color
+            // The arrow carries the colour: red ink is lost on steel
+            ink: DarkFantasyTheme.textPrimary
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Rating \(text)")
     }
 
     private func statusCapsule(_ text: String, color: Color) -> some View {
-        ForgedTag(text: text, ink: color)
+        ForgedTag(text: text, ink: DarkFantasyTheme.textPrimary, dot: color)
     }
 
     // MARK: - Sender Icon
@@ -355,7 +355,7 @@ struct InboxRowView: View {
 
                 Spacer()
 
-                Text("\(battle.totalTurns) turns")
+                Text(battle.totalTurns == 1 ? "1 turn" : "\(battle.totalTurns) turns")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }

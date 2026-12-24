@@ -94,7 +94,7 @@ struct StashDetailView: View {
 
     private func stashHeader(_ vm: StashViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Image(decorative: "icon-chest")
+            Image(decorative: "reward-loot")
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
