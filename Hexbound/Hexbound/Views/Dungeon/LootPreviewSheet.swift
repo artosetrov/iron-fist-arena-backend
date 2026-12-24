@@ -97,54 +97,11 @@ struct LootPreviewSheet: View {
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                     }
 
-                    if let boss {
-                        HStack {
-                            Text("Dropped by")
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                            Spacer()
-                            Text("\(boss.id). \(boss.name)")
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        }
-                        .font(DarkFantasyTheme.body)
-                    }
-
-                    ForEach(statLines, id: \.name) { stat in
-                        HStack {
-                            Text(stat.name)
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                            Spacer()
-                            if stat.value > 0 {
-                                Text("+\(stat.value)")
-                                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                            }
-                            // Against the piece in that slot now.
-                            if worn != nil, stat.change != 0 {
-                                Text(stat.change > 0 ? "(+\(stat.change))" : "(\(stat.change))")
-                                    .foregroundStyle(stat.change > 0 ? DarkFantasyTheme.textStatusGood : DarkFantasyTheme.textDanger)
-                            }
-                        }
-                        .font(DarkFantasyTheme.body)
-                    }
+                    details
                 }
                 .padding(LayoutConstants.cardPadding)
 
-                // Does it suit the hero
-                if let fit {
-                    Rectangle()
-                        .fill(DarkFantasyTheme.borderSubtle)
-                        .frame(height: 1)
-
-                    VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                        Text(fit.short)
-                            .font(DarkFantasyTheme.body.weight(.semibold))
-                            .foregroundStyle(fit.ink)
-                        Text(worn.map { "Worn now: \($0.displayName)" } ?? "Nothing worn in this slot")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(LayoutConstants.cardPadding)
-                }
+                verdict
 
                 // Description
                 if let blurb {
@@ -183,13 +140,76 @@ struct LootPreviewSheet: View {
         }
     }
 
+    /// Who holds it, and its stats against the worn piece.
+    @ViewBuilder
+    private var details: some View {
+        if let boss {
+            HStack {
+                Text("Dropped by")
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                Spacer()
+                Text("\(boss.id). \(boss.name)")
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+            }
+            .font(DarkFantasyTheme.body)
+        }
+
+        ForEach(statLines, id: \.name) { stat in
+            HStack {
+                Text(stat.name)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                Spacer()
+                if stat.value > 0 {
+                    Text("+\(stat.value)")
+                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                }
+                // Against the piece in that slot now.
+                if worn != nil, stat.change != 0 {
+                    Text(stat.change > 0 ? "(+\(stat.change))" : "(\(stat.change))")
+                        .foregroundStyle(stat.change > 0 ? DarkFantasyTheme.textStatusGood : DarkFantasyTheme.textDanger)
+                }
+            }
+            .font(DarkFantasyTheme.body)
+        }
+    }
+
+    /// Does it suit the hero.
+    @ViewBuilder
+    private var verdict: some View {
+        if let fit {
+            Rectangle()
+                .fill(DarkFantasyTheme.borderSubtle)
+                .frame(height: 1)
+
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                Text(fit.short)
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .foregroundStyle(fit.ink)
+                Text(worn.map { "Worn now: \($0.displayName)" } ?? "Nothing worn in this slot")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(LayoutConstants.cardPadding)
+        }
+    }
+
+    private struct StatLine {
+        let name: String
+        let value: Int
+        let change: Int
+    }
+
     /// Its stats, then the ones the worn piece has and it lacks.
-    private var statLines: [(name: String, value: Int, change: Int)] {
-        let old = worn?.effectiveStats ?? [:]
-        return Set(loot.stats.keys).union(old.filter { $0.value != 0 }.keys)
-            .map { key in (key, loot.stats[key] ?? 0, old[key] ?? 0) }
-            .sorted { $0.1 == $1.1 ? $0.0 < $1.0 : $0.1 > $1.1 }
-            .map { (Item.statLabels[$0.0] ?? $0.0.capitalized, $0.1, $0.1 - $0.2) }
+    private var statLines: [StatLine] {
+        let new: [String: Int] = loot.stats
+        let old: [String: Int] = (worn?.effectiveStats ?? [:]).filter { $0.value != 0 }
+        let keys: [String] = Set(new.keys).union(old.keys).sorted()
+        let lines: [StatLine] = keys.map { key in
+            let value = new[key] ?? 0
+            return StatLine(name: Item.statLabels[key] ?? key.capitalized, value: value, change: value - (old[key] ?? 0))
+        }
+        return lines.sorted { a, b in a.value == b.value ? a.name < b.name : a.value > b.value }
     }
 
     private var blurb: String? {
