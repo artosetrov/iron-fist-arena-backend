@@ -561,22 +561,7 @@ struct CombatDetailView: View {
         }
         .padding(LayoutConstants.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.06, bottomShadow: 0.10)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.danger.opacity(0.08))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
-        .cornerBrackets(color: DarkFantasyTheme.danger.opacity(0.3), length: 12, thickness: 1.5)
-        .cardShadow()
+        .forgedWell(tint: DarkFantasyTheme.danger)
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.top, LayoutConstants.spaceSM)
         .frame(maxHeight: .infinity)

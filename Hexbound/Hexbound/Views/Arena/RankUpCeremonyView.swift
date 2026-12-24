@@ -149,18 +149,7 @@ struct RankUpCeremonyView: View {
         .padding(.vertical, LayoutConstants.spaceSM)
         .padding(.horizontal, LayoutConstants.spaceMD)
         .frame(minWidth: isOld ? 88 : 112)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: isOld ? DarkFantasyTheme.bgTertiary : rankColor(for: newRank).opacity(0.15),
-                glowIntensity: isOld ? 0.3 : 0.6,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: frameColor.opacity(0.2))
-        .cornerBrackets(color: frameColor.opacity(0.5), length: 12, thickness: 1.5)
-        .compositingGroup()
+        .forgedWell(tint: isOld ? nil : rankColor(for: newRank))
     }
 
     // MARK: - Animation

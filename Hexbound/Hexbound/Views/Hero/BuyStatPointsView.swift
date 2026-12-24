@@ -115,18 +115,7 @@ struct BuyStatPointsView: View {
             .buttonStyle(.ghost)
         }
         .padding(LayoutConstants.cardPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.cyan.opacity(0.05),
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(DarkFantasyTheme.cyan.opacity(0.2), lineWidth: 1)
-        )
+        .forgedWell(tint: DarkFantasyTheme.cyan)
         .padding(.horizontal, LayoutConstants.screenPadding)
     }
 
@@ -149,14 +138,7 @@ struct BuyStatPointsView: View {
         }
         .padding(LayoutConstants.spaceMS)
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .fill(DarkFantasyTheme.gold.opacity(0.06))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(DarkFantasyTheme.gold.opacity(0.2), lineWidth: 1)
-        )
+        .forgedWell(tint: DarkFantasyTheme.gold)
         .padding(.horizontal, LayoutConstants.screenPadding)
     }
 
@@ -291,22 +273,7 @@ struct BuyStatPointsView: View {
             }
         }
         .padding(LayoutConstants.spaceMS)
-        .background(
-            RadialGlowBackground(
-                baseColor: isNext ? DarkFantasyTheme.bgSecondary : DarkFantasyTheme.bgSecondary.opacity(0.6),
-                glowColor: isNext ? DarkFantasyTheme.cyan.opacity(0.04) : .clear,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(
-                    isNext ? DarkFantasyTheme.cyan.opacity(0.3)
-                    : DarkFantasyTheme.borderSubtle,
-                    lineWidth: 1
-                )
-        )
+        .forgedWell(tint: isNext ? DarkFantasyTheme.cyan : nil)
         .opacity(isPurchased ? 0.5 : 1)
     }
 
@@ -328,41 +295,17 @@ struct BuyStatPointsView: View {
             }
 
             // Progress bar
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(DarkFantasyTheme.bgTertiary)
-
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(
-                            LinearGradient(
-                                colors: [DarkFantasyTheme.cyan.opacity(0.8), DarkFantasyTheme.cyan],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(width: geo.size.width * CGFloat(vm.totalPurchased) / CGFloat(max(vm.globalCap, 1)))
-                }
-            }
-            .frame(height: 6)
+            ForgedProgressBar(
+                fraction: Double(vm.totalPurchased) / Double(max(vm.globalCap, 1)),
+                tint: DarkFantasyTheme.cyan
+            )
 
             Text("\(vm.globalCap - vm.totalPurchased) purchases remaining")
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textDisabled)
         }
         .padding(LayoutConstants.cardPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
+        .forgedWell()
         .padding(.horizontal, LayoutConstants.screenPadding)
     }
 

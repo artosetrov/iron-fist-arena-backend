@@ -47,8 +47,9 @@ struct GuildHallHeader: View {
 
 // MARK: - Banner tabs
 
-/// The three tabs as hanging pennants with their emblems — crimson and gold
-/// when raised. Plays the same tap sound and haptic as `TabSwitcher`.
+/// The three tabs with their emblems on the kit's trough, the open one a gold
+/// plate (2026-12-24; they were drawn pennants, the last tabs off the kit).
+/// Plays the same tap sound and haptic as `TabSwitcher`.
 struct GuildBannerTabs: View {
     struct Item: Identifiable {
         let id: Int
@@ -61,7 +62,7 @@ struct GuildBannerTabs: View {
     @Binding var selectedIndex: Int
 
     var body: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
+        HStack(spacing: 0) {
             ForEach(items) { item in
                 let isOn = item.id == selectedIndex
                 Button {
@@ -70,18 +71,16 @@ struct GuildBannerTabs: View {
                     SFXManager.shared.play(.uiTap)
                     HapticManager.selection()
                 } label: {
-                    GuildPennant(title: item.title, emblem: item.emblem, isRaised: isOn)
+                    GuildTabLabel(title: item.title.capitalized, emblem: item.emblem, isOpen: isOn)
                         .overlay(alignment: .topTrailing) {
                             if item.badge > 0 {
                                 Text("\(item.badge)")
-                                    .font(DarkFantasyTheme.numeral)
-                                    .monospacedDigit()
-                                    .foregroundStyle(DarkFantasyTheme.textOnGold)
-                                    .padding(.horizontal, LayoutConstants.spaceXS)
-                                    .frame(minWidth: 22, minHeight: 22)
-                                    .background(Capsule().fill(DarkFantasyTheme.goldBright))
-                                    .overlay(Capsule().stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5))
-                                    .offset(x: 4, y: -6)
+                                    .font(DarkFantasyTheme.badge)
+                                    .foregroundStyle(DarkFantasyTheme.badgeStudInk)
+                                    .padding(.horizontal, 5)
+                                    .frame(minWidth: 24, minHeight: 24)
+                                    .background(Image(decorative: "fk-stud").resizable())
+                                    .offset(x: -2, y: -10)
                             }
                         }
                 }
@@ -90,70 +89,38 @@ struct GuildBannerTabs: View {
                 .accessibilityAddTraits(isOn ? [.isSelected] : [])
             }
         }
+        .background(ForgedPlate(family: .smoke))
         .accessibilityElement(children: .contain)
     }
 }
 
-struct GuildPennant: View {
+private struct GuildTabLabel: View {
     let title: String
     let emblem: String
-    let isRaised: Bool
+    let isOpen: Bool
 
     var body: some View {
-        let shape = GuildPennantShape()
         HStack(spacing: LayoutConstants.spaceXS) {
             Image(emblem)
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
-                .frame(width: 30, height: 26)
-                .saturation(isRaised ? 1 : 0.6)
+                .frame(width: 28, height: 24)
+                .saturation(isOpen ? 1 : 0.6)
                 .accessibilityHidden(true)
             Text(title)
                 .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(0.5)
-                .foregroundStyle(isRaised ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+                .foregroundStyle(isOpen ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
-        .padding(.horizontal, LayoutConstants.spaceXS)
-        .padding(.bottom, LayoutConstants.spaceSM)
+        .padding(.horizontal, LayoutConstants.spaceSM)
         .frame(maxWidth: .infinity)
-        .frame(height: 60)
-        .background(
-            shape.fill(
-                LinearGradient(
-                    colors: isRaised
-                        ? [DarkFantasyTheme.btnDangerFill, DarkFantasyTheme.btnDangerStroke]
-                        : [DarkFantasyTheme.bgElevated, DarkFantasyTheme.bgSecondary],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-        )
-        .overlay(
-            shape.stroke(isRaised ? DarkFantasyTheme.gold : DarkFantasyTheme.borderMedium, lineWidth: isRaised ? 2 : 1)
-        )
-        .shadow(color: isRaised ? DarkFantasyTheme.dangerGlow.opacity(0.35) : .clear, radius: 8)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 4, y: 3)
-        .contentShape(shape)
-    }
-}
-
-/// A banner cut into a swallow point at the bottom.
-struct GuildPennantShape: Shape {
-    /// How deep the point is, as a share of the height.
-    var point: CGFloat = 0.2
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - rect.height * point))
-        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - rect.height * point))
-        path.closeSubpath()
-        return path
+        .frame(height: LayoutConstants.touchMin)
+        .background {
+            if isOpen { ForgedPlate(family: .gold).padding(3) }
+        }
+        .contentShape(Rectangle())
     }
 }
 

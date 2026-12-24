@@ -305,24 +305,7 @@ struct LootDetailView: View {
                         .padding(.vertical, LayoutConstants.spaceMD)
                 }
             }
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.4,
-                    cornerRadius: LayoutConstants.modalRadius
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.modalRadius, topHighlight: 0.08, bottomShadow: 0.14)
-            .innerBorder(cornerRadius: LayoutConstants.modalRadius - 3, inset: 3, color: rarityColor.opacity(0.12))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.modalRadius)
-                    .stroke(rarityColor.opacity(0.5), lineWidth: 2)
-            )
-            .cornerBrackets(color: rarityColor.opacity(0.5), length: 18, thickness: 2.0)
-            .cornerDiamonds(color: rarityColor.opacity(0.4), size: 6)
-            .shadow(color: rarityColor.opacity(0.18), radius: 10, y: 0)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 32, y: 8)
+            .itemRarityFrame(rarity)
             .padding(.horizontal, LayoutConstants.screenPadding)
             .fixedSize(horizontal: false, vertical: true)
             .transition(.scale(scale: 0.85).combined(with: .opacity))

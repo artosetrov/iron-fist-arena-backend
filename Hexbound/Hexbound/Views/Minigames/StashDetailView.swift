@@ -12,7 +12,8 @@ struct StashDetailView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            // The chest stands in the tavern
+            ScreenBackdrop(image: "bg-tavern")
 
             if let vm = vm {
                 stashContent(vm)
@@ -34,7 +35,7 @@ struct StashDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Chest")
+                Text("Shared Chest")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -93,30 +94,29 @@ struct StashDetailView: View {
 
     private func stashHeader(_ vm: StashViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            // Chest icon
-            GameGlyph("shippingbox.fill")
-                .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(DarkFantasyTheme.gold)
+            Image(decorative: "icon-chest")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
 
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("Shared Chest")
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+            Text("One chest for all your heroes")
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
 
-                Text("Shared across all your characters")
-                    .font(DarkFantasyTheme.caption)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-            }
-
-            Spacer()
+            Spacer(minLength: LayoutConstants.spaceSM)
 
             // Slot counter
-            Text("\(vm.items.count)/\(vm.maxSlots)")
-                .font(DarkFantasyTheme.uiLabel.bold())
-                .foregroundStyle(vm.items.count >= vm.maxSlots
-                    ? DarkFantasyTheme.danger
-                    : DarkFantasyTheme.textSecondary)
+            ForgedTag(
+                text: "\(vm.items.count)/\(vm.maxSlots)",
+                ink: vm.items.count >= vm.maxSlots ? DarkFantasyTheme.danger : DarkFantasyTheme.textSecondary
+            )
+            .accessibilityLabel("\(vm.items.count) of \(vm.maxSlots) slots taken")
         }
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedWell()
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.top, LayoutConstants.spaceSM)
     }
