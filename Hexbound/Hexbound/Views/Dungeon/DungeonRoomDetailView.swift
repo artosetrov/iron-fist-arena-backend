@@ -444,7 +444,7 @@ struct DungeonRoomDetailView: View {
             ForEach(drops) { loot in
                 ForgedTag(text: loot.chanceText ?? loot.detail,
                           icon: loot.resolvedImageKey,
-                          ink: loot.rarity == .common ? DarkFantasyTheme.goldBright : DarkFantasyTheme.rarityColor(for: loot.rarity),
+                          ink: DarkFantasyTheme.goldBright,
                           height: 30)
                     .accessibilityLabel(Text("Drops \(loot.name), \(loot.detail)"))
             }

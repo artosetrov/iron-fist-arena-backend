@@ -121,7 +121,7 @@ struct BossDetailSheet: View {
         // Loot detail modal — renders ON TOP of boss detail (FIX #4)
         .overlay {
             if showLootModal, let loot = selectedLootForModal {
-                LootPreviewSheet(loot: loot, onClose: {
+                LootPreviewSheet(loot: loot, boss: loot.isTrophy ? boss : nil, onClose: {
                     withAnimation(MotionConstants.snappy) {
                         showLootModal = false
                     }

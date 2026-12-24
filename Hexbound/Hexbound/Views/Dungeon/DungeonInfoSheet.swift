@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// The dungeon's sheet (canvas board Б6, 2026-12-20): its trail as a banner
-/// with the name, level / energy / bosses on forged tags, your path as the
-/// boss medallions, rewards on painted slots, the lore on parchment.
+/// The dungeon's page: its trail as a banner with the name, level / energy /
+/// bosses on forged tags, then two tabs (Art, 2026-12-24). Loot: every item
+/// under the boss that holds it, its chance, and whether it suits the hero.
+/// Lore: the place's story on parchment and everyone who waits inside. Opens
+/// from the map card, the trail and the boss room.
 struct DungeonInfoSheet: View {
 
     let dungeon: DungeonInfo
@@ -20,6 +22,7 @@ struct DungeonInfoSheet: View {
     private var totalBosses: Int { dungeon.totalBosses }
     /// The item whose card is open.
     @State private var openLoot: LootPreview?
+    @State private var tab = 0
 
     // MARK: - Body
 
@@ -32,9 +35,13 @@ struct DungeonInfoSheet: View {
                 VStack(alignment: .leading, spacing: LayoutConstants.sectionGap) {
                     header
                     tagsRow
-                    pathSection
-                    lootSection
-                    loreSection
+                    TabSwitcher(tabs: ["LOOT", "LORE"], selectedIndex: $tab)
+                    if tab == 0 {
+                        lootSection
+                    } else {
+                        loreSection
+                        residents
+                    }
                     Spacer(minLength: onEnter != nil ? 120 : LayoutConstants.spaceLG)
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding)
@@ -48,10 +55,16 @@ struct DungeonInfoSheet: View {
         }
         .overlay {
             if let openLoot {
-                LootPreviewSheet(loot: openLoot) {
+                LootPreviewSheet(loot: openLoot, boss: holder(of: openLoot)) {
                     withAnimation(MotionConstants.snappy) { self.openLoot = nil }
                 }
                 .transition(.opacity)
+            }
+        }
+        // The verdicts compare with what the hero wears.
+        .task {
+            if appState.cachedInventory == nil {
+                _ = await InventoryService(appState: appState).loadInventory()
             }
         }
     }
@@ -108,81 +121,101 @@ struct DungeonInfoSheet: View {
         HStack(spacing: LayoutConstants.spaceSM) {
             ForgedTag(text: "LV \(dungeon.minLevel)–\(dungeon.maxLevel)", ink: DarkFantasyTheme.gold, height: 30)
             ForgedTag(text: "\(dungeon.energyCost) ENERGY", icon: "icon-stamina", ink: DarkFantasyTheme.xpRing, height: 30)
-            ForgedTag(text: "\(totalBosses) BOSSES", ink: DarkFantasyTheme.textSecondary, height: 30)
+            ForgedTag(text: "\(min(defeatedCount, totalBosses))/\(totalBosses) BOSSES", ink: DarkFantasyTheme.textSecondary, height: 30)
         }
         .frame(maxWidth: .infinity)
     }
 
-    // MARK: - Your path
-
-    private var pathSection: some View {
-        let bosses = dungeon.bosses
-        let done = min(defeatedCount, bosses.count)
-        return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            StatGroupHeader("Your path")
-            BossPathRow(
-                bosses: bosses,
-                state: { index in
-                    index < done ? .defeated : (index == done ? .current : .locked)
-                },
-                selectedIndex: done
-            ) { _ in }
-            .allowsHitTesting(false)
-            HStack {
-                Text("\(done) of \(totalBosses) defeated")
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Spacer(minLength: LayoutConstants.spaceSM)
-                if let next = bosses[safe: done] {
-                    Text("Next: ").foregroundStyle(DarkFantasyTheme.textSecondary)
-                        + Text(next.name).foregroundStyle(DarkFantasyTheme.textPrimary).bold()
-                } else {
-                    Text("All cleared").foregroundStyle(DarkFantasyTheme.textStatusGood)
-                }
-            }
-            .font(DarkFantasyTheme.body)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-        }
-    }
-
     // MARK: - Loot
 
-    /// Every item of the dungeon with the boss that holds it and the chance the
-    /// server rolls (Art, 2026-12-24: "show what drops in the dungeon").
     private var lootSection: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            StatGroupHeader("Loot")
-            ForEach(dungeon.bosses) { boss in
-                ForEach(boss.trophies) { loot in
-                    lootRow(loot, from: "Boss \(boss.id) · \(boss.name)")
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
+            if let summary {
+                Text(summary)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+            }
+            ForEach(dungeon.bosses.filter { !$0.trophies.isEmpty }) { boss in
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                    bossLine(boss)
+                    ForEach(boss.trophies) { lootRow($0) }
                 }
             }
             if let gear = dungeon.bosses.first?.randomGear, let last = dungeon.bosses.last?.randomGear {
-                lootRow(gear, from: "Any boss · \(last.chanceText ?? "") from the last")
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                    StatGroupHeader("Any boss")
+                    lootRow(gear, note: "The last boss: \(last.chanceText ?? "")")
+                }
             }
         }
     }
 
-    private func lootRow(_ loot: LootPreview, from boss: String) -> some View {
-        Button {
+    /// "4 items here beat what you wear." nil until the drops are known.
+    private var summary: String? {
+        let items = dungeon.bosses.flatMap(\.trophies)
+        guard !items.isEmpty, let judge = LootJudge(appState) else { return nil }
+        let better = items.filter { judge.fit(of: $0).isUpgrade }.count
+        switch better {
+        case 0: return "Nothing here beats what you wear."
+        case 1: return "1 item here beats what you wear."
+        default: return "\(better) items here beat what you wear."
+        }
+    }
+
+    private func state(of boss: BossInfo) -> BossState {
+        boss.id <= defeatedCount ? .defeated : boss.id == defeatedCount + 1 ? .current : .locked
+    }
+
+    private func bossLine(_ boss: BossInfo) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            BossMedallion(boss: boss, state: state(of: boss), size: 38)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(boss.name)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                Text("Boss \(boss.id) · Level \(boss.level)")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func holder(of loot: LootPreview) -> BossInfo? {
+        loot.isRandomGear ? nil : dungeon.bosses.first { $0.loot.contains(loot) }
+    }
+
+    private func lootRow(_ loot: LootPreview, note: String? = nil) -> some View {
+        let fit = loot.isTrophy ? LootJudge(appState)?.fit(of: loot) : nil
+        return Button {
             HapticManager.light()
             withAnimation(MotionConstants.snappy) { openLoot = loot }
         } label: {
             HStack(spacing: LayoutConstants.spaceMS) {
-                LootSlot(loot: loot, side: 52)
+                LootSlot(loot: loot, side: 60)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(loot.name)
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(loot.isRandomGear ? DarkFantasyTheme.textPrimary : loot.rarity.color)
-                    Text(boss)
+                    Text(note ?? loot.kindLine ?? "")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    if let fit {
+                        Text(fit.short)
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(fit.ink)
+                    }
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 Text(loot.chanceText ?? "")
-                    .font(DarkFantasyTheme.cardTitle)
+                    .font(DarkFantasyTheme.dungeonChance)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .fixedSize()
             }
@@ -194,7 +227,9 @@ struct DungeonInfoSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(loot.name), \(loot.chanceText ?? ""), \(boss)"))
+        .accessibilityLabel(Text([loot.name, loot.chanceText, note ?? loot.kindLine, fit?.short]
+            .compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityHint("Shows the item")
         .accessibilityAddTraits(.isButton)
     }
 
@@ -202,9 +237,8 @@ struct DungeonInfoSheet: View {
 
     private var loreSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            StatGroupHeader("Lore")
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                Text(dungeon.description)
+                Text(WorldMap.lore[dungeon.id] ?? dungeon.description)
                     .font(DarkFantasyTheme.body.italic())
                     .foregroundStyle(DarkFantasyTheme.scrollParchmentInk)
                     .lineSpacing(4)
@@ -221,6 +255,23 @@ struct DungeonInfoSheet: View {
                     .resizable(capInsets: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14), resizingMode: .stretch)
                     .interpolation(.high)
                     .dualShadow(glowColor: .clear, depth: .panel)
+            }
+        }
+    }
+
+    /// Everyone inside, in the order they are met.
+    private var residents: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+            StatGroupHeader("Who waits inside")
+            ForEach(dungeon.bosses) { boss in
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                    bossLine(boss)
+                    Text(boss.description)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -271,8 +322,18 @@ struct DungeonInfoSheet: View {
             return "The catacombs were once a sacred burial ground for the noble houses of the old kingdom. When the Lich King Verath rose from death, he corrupted the sacred wards and turned the dead against the living. Now the tunnels writhe with restless spirits and undead horrors, all serving the will of their skeletal overlord."
         case "volcanic_forge":
             return "Long ago, the dwarven smiths of the Molten Clan built their greatest forge within the heart of an active volcano. When the mountain erupted, the forge absorbed the primal fire, creating a self-sustaining inferno. The creatures within have been tempered by millennia of heat, making them nearly indestructible. At its core, Pyrox the Eternal burns with the fury of creation itself."
+        case "fungal_grotto":
+            return "Swamp folk came down here for mushrooms and stayed for the quiet. Now they stand between the stalks with caps growing from their shoulders, and every one of them breathes in time with the rest. The Overgrowth at the bottom does not hate you. It has simply run out of room, and you look like good soil."
+        case "scorched_mines":
+            return "The deeper the shaft went, the warmer the walls grew, and the company paid double for warm stone. On the last day a pick went through into something red, and the light came up faster than the lift. Pyrax took the foreman's chair. The shifts were never called off, so the dead still clock in."
+        case "frozen_abyss":
+            return "Four thousand soldiers marched under the glacier with torches, drums and a month of bread. They meant to wait for the Hex to pass overhead. It never came looking. The cold did, and Glacius counted them one by one as the drums stopped. On still nights the ice keeps the beat."
+        case "realm_of_light":
+            return "Pilgrims crossed the world to kneel here, and the light healed them, and went on healing them until nothing was left to heal. The monks learned to cast no shadow. What beats inside the Heart of the Ray is the last piece of the god that has not noticed he is dead."
+        case "shadow_realm":
+            return "The city was built around this gate, and nobody wrote down why. Those who go through say the streets on the other side are the same ones, only everyone has turned to look at you. The Whispering Dark knows your name already. It learned it the first time you threw the dice."
         default:
-            return "A dangerous place filled with powerful enemies and valuable treasure."
+            return "Nobody who came back agreed on what is down there."
         }
     }
 }
