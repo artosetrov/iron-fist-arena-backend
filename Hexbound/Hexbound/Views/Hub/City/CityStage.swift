@@ -454,18 +454,24 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
         }
         let start = min(max(0, targetContentOffset.pointee.x), limit)
         guard !isClear(start) else { return }
-        for step in stride(from: CGFloat(4), through: 160, by: 4) {
-            for x in [start + step, start - step] where x >= 0 && x <= limit && isClear(x) {
-                // A finger that just lets go: the system would jump there.
-                if abs(velocity.x) < 0.05 {
-                    targetContentOffset.pointee = scrollView.contentOffset
-                    stage.fly(.init(center: CGPoint(x: (x + width / 2) / stage.unit, y: CityMap.size.height / 2),
-                                    duration: MotionConstants.normal))
-                } else {
-                    targetContentOffset.pointee.x = x
-                }
-                return
-            }
+        let steps = Array(stride(from: CGFloat(4), through: 160, by: 4))
+        func isFree(_ x: CGFloat) -> Bool { x >= 0 && x <= limit && isClear(x) }
+        let nearest = steps.flatMap { [start + $0, start - $0] }.first(where: isFree)
+        // On the way the finger went, if there is room: the city must not run back
+        // from the building the player was going to.
+        let way: CGFloat = velocity.x < 0 ? -1 : 1
+        let isMoving = abs(velocity.x) >= 0.05
+        let onTheWay = isMoving ? steps.map { start + $0 * way }.first(where: isFree) : nil
+        guard let x = onTheWay ?? nearest else { return }
+        // The system glides on only from a real throw. After a slow finger it would
+        // jump, and against the finger it crawled for five seconds, eating the
+        // first tap (QA 2026-12-24): then a short flight takes it there.
+        if abs(velocity.x) >= 0.3, (x - scrollView.contentOffset.x) * way > 0 {
+            targetContentOffset.pointee.x = x
+        } else {
+            targetContentOffset.pointee = scrollView.contentOffset
+            stage.fly(.init(center: CGPoint(x: (x + width / 2) / stage.unit, y: CityMap.size.height / 2),
+                            duration: MotionConstants.normal))
         }
     }
 
