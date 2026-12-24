@@ -12,8 +12,8 @@ import SwiftUI
 //                               onto a gold plate, FIGHT!
 //   • the boss's finale      — after the killing blow: his card blows up before the
 //                               stands, SLAIN stamps down (`BossShatterOverlay.swift`).
-//   • `BossAwakeningOverlay` — the next boss: its seal on four chains breaks,
-//                               it rises out of the dark and colour runs up it.
+//   • `BossAwakeningOverlay` — the next boss: it rams its seal from behind, the
+//                               chains snap, the light goes, eyes, it lands.
 //
 // Each cinematic runs on one clock (`TimelineView`) and reads every piece's
 // state off the time since it started, so a tap skips to its last frame and

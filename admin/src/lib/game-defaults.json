@@ -129,6 +129,7 @@
     "gem_costs.gold_mine_boost": 15,
     "gem_costs.gold_mine_buy_slot": 50,
     "gem_costs.stamina_refill": 50,
+    "gold_mine.rides_per_day": 3,
     "gold_rewards.defender_paid_per_day": 5,
     "gold_rewards.defender_reward_share": 0.34,
     "gold_rewards.pvp_loss_base": 50,

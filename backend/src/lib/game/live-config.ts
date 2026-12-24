@@ -3,6 +3,7 @@
 // Reads from GameConfig DB with balance.ts constants as fallbacks
 // =============================================================================
 
+import { RIDES_PER_DAY } from './runaway-cart'
 import { getGameConfig, getGameConfigs } from './config'
 import { resolveTierRanges, ladderContract, type PvPLadderContract } from './tier'
 import {
@@ -332,6 +333,12 @@ export async function getGemCostsConfig() {
     GOLD_MINE_BUY_SLOT: configs['gem_costs.gold_mine_buy_slot'] as number,
     GOLD_MINE_BOOST: configs['gem_costs.gold_mine_boost'] as number,
   }
+}
+
+// --- Gold Mine ---
+export async function getGoldMineConfig() {
+  const configs = await getGameConfigs({ 'gold_mine.rides_per_day': RIDES_PER_DAY })
+  return { RIDES_PER_DAY: configs['gold_mine.rides_per_day'] as number }
 }
 
 // --- Inventory ---

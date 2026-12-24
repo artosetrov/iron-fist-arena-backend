@@ -11,6 +11,8 @@ struct ContrabandResponse: Codable {
     let nextAvailableAt: String?
     let cooldownSeconds: Int?
     let totalCooldownSeconds: Int?
+    /// One word per thing in the crate on its way: metal, glass, crystal, paper.
+    let knockHints: [String]?
 
     // Available fields
     let offer: ContrabandOffer?
@@ -49,7 +51,7 @@ struct ContrabandClaimResponse: Codable {
 /// Convenience enum for the view layer — parsed from ContrabandResponse.
 enum ContrabandUIState {
     case loading
-    case cooldown(nextAt: Date, cooldownSeconds: Int, totalSeconds: Int, claimNumber: Int)
+    case cooldown(nextAt: Date, cooldownSeconds: Int, totalSeconds: Int, claimNumber: Int, hints: [String])
     case available(offer: ContrabandOffer)
     case error
 
@@ -69,7 +71,8 @@ enum ContrabandUIState {
                     nextAt: nextAt,
                     cooldownSeconds: cooldown,
                     totalSeconds: total,
-                    claimNumber: response.claimNumber ?? 1
+                    claimNumber: response.claimNumber ?? 1,
+                    hints: response.knockHints ?? []
                 )
             }
         }

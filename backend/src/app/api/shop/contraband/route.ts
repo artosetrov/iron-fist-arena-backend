@@ -164,6 +164,15 @@ function generateLoot(
   return picked
 }
 
+/** What a knock on the next crate gives away: the kind of thing, not the amount. */
+const KNOCK_HINTS: Record<RewardGrantEntry['type'], string> = {
+  gold: 'metal',
+  gems: 'crystal',
+  xp: 'paper',
+  consumable: 'glass',
+  item: 'metal',
+}
+
 /**
  * Gold cost for paid drops — scales with level.
  */
@@ -204,6 +213,7 @@ const FLAVOR_TEXTS = [
  * - status: "available" | "cooldown"
  * - If available: the generated offer (contents, price, isFree, flavorText)
  * - If cooldown: nextAvailableAt, cooldownSeconds, totalCooldownSeconds
+ * - If cooldown: knockHints, one per thing in the crate on its way
  * - Always: claimNumber (next), totalClaims
  */
 export async function GET(req: NextRequest) {
@@ -249,6 +259,11 @@ export async function GET(req: NextRequest) {
           total_cooldown_seconds: COOLDOWN_SECONDS,
           claim_number: nextClaimNumber,
           total_claims: totalClaims,
+          // The crate on its way is already decided; the app lets the player
+          // knock on it (2026-12-24).
+          knock_hints: generateLoot(characterId, nextClaimNumber, character.level).map(
+            (reward) => KNOCK_HINTS[reward.type]
+          ),
         })
       }
     }

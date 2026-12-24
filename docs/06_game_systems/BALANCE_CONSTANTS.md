@@ -367,6 +367,23 @@ Players earn free gems from:
 
 The bonus round (coin rush) is **optional** since 2026-10-16: a ready cart is collected whether or not its bonus was played; an unplayed bonus is forfeited at collect.
 
+### Runaway Cart (2026-12-24)
+
+The ride that replaced the coin rush in the app; older versions still play the rush. One per cart, optional. Constants: `runaway-cart.ts`; the road itself: `CartTuning` in `CartRideEngine.swift`.
+
+| Property | Value | Details |
+|----------|-------|---------|
+| Rides per day | 3 per account | `RIDES_PER_DAY`, live key `gold_mine.rides_per_day`; UTC day, all heroes together, a dropped ride costs nothing |
+| Most gold per ride | 150 | `RIDE_MAX_GOLD`, the secret chest aside |
+| Tipped cart keeps | 50 % | `RIDE_TIP_KEEP` |
+| Depths | 3 × 20 s | gold ×1 / ×1.5 / ×2; a lift between them |
+| Gem | up to 1 | last depth only |
+| Secret wall | 35 % of rides | rolled once per cart |
+| Secret chest | gold 30–60 78 %, small stamina potion 17 %, rare 4.2 %, epic 0.7 %, legendary 0.1 % | tiers the hero's level has no gear for fall to the one below; the app shows the odds |
+| Guarantee | 20th chest without gear holds rare or better | counted from the paid rides themselves |
+
+A bot of middling skill (400 rides per plan): haul up at the first lift ≈ 45 gold, at the second ≈ 95, to the bottom ≈ 103 with 42 % of carts tipped. Three rides a day come to ≈ 340 gold with the chests, 490 at the cap. With nine carts collected the mine is then 19–20 % of the simulator's active player (R13 allows 25 %); a ride on every one of those carts would be 26–30 %. Guard: `tests/economy/gold-mine-share.test.ts`.
+
 ### Boost Mechanics
 
 | Cost | Effect |

@@ -924,3 +924,119 @@ export async function claimPreviewedLoot(
   }
   return granted;
 }
+
+// =============================================================================
+// Secret chests (Gold Mine's Runaway Cart)
+// =============================================================================
+
+/**
+ * Put one piece of gear of the given rarity into the character's bag.
+ *
+ * The rarity was promised by the chest, so unlike a fight's drop this never
+ * turns into a shard: a piece that beats the worn one is preferred, any piece
+ * the class can wear is accepted, and a full bag takes it anyway (one item
+ * over; the bag then stays closed for buying until there is room). Steps down
+ * a rarity only when the catalog has nothing at this level.
+ * `tx` queries only; load `powerCtx` before the transaction.
+ */
+export async function grantChestGear(
+  tx: Prisma.TransactionClient,
+  characterId: string,
+  rarity: 'rare' | 'epic' | 'legendary',
+  powerCtx: ItemPowerContext,
+): Promise<LootResponseItem | null> {
+  const character = await tx.character.findUnique({
+    where: { id: characterId },
+    select: {
+      class: true,
+      level: true,
+      prestigeLevel: true,
+      equipment: {
+        where: { isEquipped: true },
+        select: {
+          upgradeLevel: true,
+          item: { select: { itemType: true, rarity: true, baseStats: true } },
+        },
+      },
+    },
+  });
+  if (!character) return null;
+
+  const wornPower: Record<string, number> = {};
+  for (const eq of character.equipment) {
+    const power = itemPowerScoreWith(
+      powerCtx,
+      (eq.item.baseStats as Record<string, number>) ?? {},
+      eq.item.rarity,
+      eq.upgradeLevel,
+      eq.item.itemType,
+    );
+    wornPower[eq.item.itemType] = Math.max(wornPower[eq.item.itemType] ?? 0, power);
+  }
+
+  const ladder = RARITIES.slice(0, RARITIES.indexOf(rarity) + 1).reverse();
+  const pool = await tx.item.findMany({
+    where: {
+      rarity: { in: ladder },
+      itemType: { not: 'consumable' },
+      itemLevel: { lte: effectiveGearLevel(character.level, character.prestigeLevel) + 2 },
+      dropChance: { gt: 0 },
+      OR: [
+        { classRestriction: null },
+        { classRestriction: { in: CLASS_COMPAT[character.class] as unknown as string[] } },
+      ],
+    },
+  });
+  const tier = ladder.find((r) => pool.some((item) => item.rarity === r));
+  if (!tier) return null;
+
+  const ofTier = pool.filter((item) => item.rarity === tier);
+  const useful = ofTier.filter((item) => {
+    const worn = wornPower[item.itemType] ?? 0;
+    if (worn <= 0) return true;
+    const power = itemPowerScoreWith(
+      powerCtx,
+      (item.baseStats as Record<string, number>) ?? {},
+      item.rarity,
+      0,
+      item.itemType,
+    );
+    return power >= GEAR_AWARE_ALPHA * worn;
+  });
+  const choices = useful.length > 0 ? useful : ofTier;
+  const picked = choices[Math.floor(Math.random() * choices.length)];
+
+  const image = await resolveImage(tx, {
+    imageKey: picked.imageKey,
+    imageUrl: picked.imageUrl,
+    itemType: picked.itemType,
+    rarity: picked.rarity,
+  });
+  const rolledStats = rollItemStats(picked.baseStats, picked.rarity);
+  const row = await tx.equipmentInventory.create({
+    data: {
+      characterId,
+      itemId: picked.id,
+      upgradeLevel: 0,
+      durability: 100,
+      maxDurability: 100,
+      isEquipped: false,
+      rolledStats: Object.keys(rolledStats).length > 0 ? rolledStats : Prisma.JsonNull,
+    },
+  });
+  return {
+    id: row.id,
+    name: picked.itemName,
+    type: picked.itemType,
+    item_type: picked.itemType,
+    rarity: picked.rarity,
+    item_level: picked.itemLevel,
+    upgrade_level: 0,
+    base_stats: (picked.baseStats as Record<string, number>) ?? {},
+    rolled_stats: rolledStats,
+    image_key: image.imageKey,
+    image_url: image.imageUrl,
+    sell_price: picked.sellPrice,
+    shard: null,
+  };
+}

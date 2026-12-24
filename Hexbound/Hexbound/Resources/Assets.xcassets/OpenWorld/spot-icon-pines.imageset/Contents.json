@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "spot-icon-pines.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "spot-icon-pines@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "spot-icon-pines@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

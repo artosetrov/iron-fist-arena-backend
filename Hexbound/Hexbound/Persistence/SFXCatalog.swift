@@ -145,6 +145,11 @@ enum SFX: String, CaseIterable {
     case crowdCheer = "crowd_cheer"        // The stands after a won duel
     case crowdBoo = "crowd_boo"            // …and after a lost one
 
+    // A new boss awakens (`BossAwakeningOverlay`, scripts/sfx/boss_awakening.py)
+    case bossSealHit = "boss_seal_hit"     // It rams the seal, a chain snaps
+    case bossSealBurst = "boss_seal_burst" // The wax, the oil, the fire going out
+    case bossLand = "boss_land"            // It drops into the pit, the ground breaks
+
     var filename: String { rawValue + ".caf" }
 
     /// Number of available sound files for this SFX (1 = no variations).
@@ -397,6 +402,10 @@ enum SFX: String, CaseIterable {
         case .swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
              .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
              .finaleCrack, .finaleBurst, .crowdCheer, .crowdBoo:
+            return nil
+
+        // A boss awakens — `BossAwakeningOverlay` fires its own haptics
+        case .bossSealHit, .bossSealBurst, .bossLand:
             return nil
         }
     }

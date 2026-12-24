@@ -231,8 +231,10 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /minigames/gold-mine/buy-slot | Yes | Add slot |
 | POST | /minigames/gold-mine/boost | Yes | Speed up |
 | POST | /minigames/gold-mine/minigame-bonus | Yes | Finalize aggregate bonus minigame |
-| POST | /minigames/gold-mine/slot-minigame/start | Yes | Open per-slot bonus session |
-| POST | /minigames/gold-mine/slot-minigame/submit | Yes | Finalize per-slot bonus session |
+| POST | /minigames/gold-mine/ride/start | Yes | Open the Runaway Cart for a cart (once per cart, 3 per account a day; reopening keeps the tunnel; 409 when the day is used up) |
+| POST | /minigames/gold-mine/ride/finish | Yes | Settle a ride: gold, gem, secret chest. Repeatable: a paid ride answers with the same payout |
+| POST | /minigames/gold-mine/slot-minigame/start | Yes | Legacy (app up to 1.0.6): open the falling-coins round |
+| POST | /minigames/gold-mine/slot-minigame/submit | Yes | Legacy (app up to 1.0.6): finalize the falling-coins round |
 
 ## Shell Game
 

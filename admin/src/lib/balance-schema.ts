@@ -114,6 +114,7 @@ const ROWS: Row[] = [
   ['rewards', 'gold_rewards.revenge_multiplier', 'Месть', 'множитель золота', '×', 1, 5, 0.1],
   ['rewards', 'gold_rewards.defender_paid_per_day', 'Оплаченных защит в день', '', '', 0, 100, 1],
   ['rewards', 'gold_rewards.defender_reward_share', 'Доля защитника', '', 'доля', 0, 1, 0.01],
+  ['rewards', 'gold_mine.rides_per_day', 'Заездов в шахте в день', 'на аккаунт, до 150 золота за заезд', '', 0, 5, 1],
   ['rewards', 'training_xp_dr.full_xp_clears', 'Этажей с полным опытом', 'в день, в подземельях', '', 0, 100, 1],
   ['rewards', 'training_xp_dr.half_xp_clears', 'Ещё этажей за половину', '', '', 0, 100, 1],
   ['rewards', 'training_xp_dr.floor_multiplier', 'Дальше опыт', 'доля от полного', 'доля', 0, 1, 0.05],

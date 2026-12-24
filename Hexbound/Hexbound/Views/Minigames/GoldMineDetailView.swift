@@ -11,8 +11,8 @@ struct GoldMineDetailView: View {
     @State var vm: GoldMineViewModel?
     /// Tunnel whose details sheet is open.
     @State private var openTunnel: MineTunnelTarget?
-    /// Bonus round asked for from the sheet — opened once the sheet is gone.
-    @State private var bonusAfterSheet: Int?
+    /// Ride asked for from the sheet — opened once the sheet is gone.
+    @State private var rideAfterSheet: Int?
     /// 1 Hz shaft ticker, built once instead of on every `body` redraw.
     private let ticker = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
 
@@ -44,24 +44,27 @@ struct GoldMineDetailView: View {
             if shown { openTunnel = nil }
         }
         .fullScreenCover(item: Binding(
-            get: { vm?.pendingMinigameSession },
-            set: { vm?.pendingMinigameSession = $0 }
+            get: { vm?.pendingRide },
+            set: { vm?.pendingRide = $0 }
         )) { session in
-            GoldMineMiniGameView(
+            CartRideView(
                 session: session,
-                character: appState.currentCharacter,
-                onFinish: { payload in vm?.applySlotMinigameResult(payload) },
-                onSkip: { vm?.cancelMinigameSession() }
+                terms: vm?.economy?.ride,
+                onSettle: { report in
+                    guard let vm else { throw CancellationError() }
+                    return try await vm.settleRide(report, session: session)
+                },
+                onUnavailable: { vm?.rideUnavailable() }
             )
         }
         .sheet(item: $openTunnel, onDismiss: {
-            guard let index = bonusAfterSheet else { return }
-            bonusAfterSheet = nil
-            Task { await vm?.startSlotMinigame(slotIndex: index) }
+            guard let index = rideAfterSheet else { return }
+            rideAfterSheet = nil
+            Task { await vm?.startRide(slotIndex: index) }
         }) { target in
             if let vm {
                 MineTunnelSheet(index: target.id, vm: vm) {
-                    bonusAfterSheet = target.id
+                    rideAfterSheet = target.id
                     openTunnel = nil
                 }
             }
