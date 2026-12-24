@@ -1,7 +1,6 @@
 {
   "identifier": "D7A8F3E1-2B4C-4D5E-9F6A-1234567890AB",
-  "type": "local",
-  "version": 3,
+  "nonRenewingSubscriptions": [],
   "products": [
     {
       "displayPrice": "0.99",
@@ -155,8 +154,6 @@
     }
   ],
   "settings": {
-    "_applicationInternalID": "hexbound",
-    "_developerTeamID": "XXXXXXXXXX",
     "_failTransactionsEnabled": false,
     "_locale": "en_US",
     "_storefront": "USA",
@@ -237,5 +234,9 @@
         }
       ]
     }
-  ]
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
 }
