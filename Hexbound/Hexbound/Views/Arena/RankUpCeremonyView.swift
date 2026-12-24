@@ -132,7 +132,6 @@ struct RankUpCeremonyView: View {
 
     private func rankBadge(rank: String, isOld: Bool) -> some View {
         let color = isOld ? DarkFantasyTheme.textSecondary : rankColor(for: newRank)
-        let frameColor = isOld ? DarkFantasyTheme.borderMedium : rankColor(for: newRank)
         return VStack(spacing: LayoutConstants.spaceXS) {
             Image(systemName: PvPRank.icon(forTierKey: PvPRank.tierKey(fromLabel: rank)))
                 .font((isOld ? DarkFantasyTheme.section : DarkFantasyTheme.title).bold())
