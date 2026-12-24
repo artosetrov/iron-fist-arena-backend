@@ -50,9 +50,26 @@ struct LivingDungeonView: View {
         return settings.isMuted ? [0, 0] : [settings.bgmVolume, settings.sfxVolume]
     }
 
-    // Cut into steps: as one expression the wiring was too much for the type
-    // checker (CI, 2026-12-24).
+    // Cut into steps of a few modifiers: as one expression the wiring is too much
+    // for the type checker (CI and Xcode 26, 2026-12-24).
     var body: some View {
+        listening
+            .onChange(of: vm?.defeatedCount) { _, _ in catchUp() }
+            .onChange(of: vm?.showDefeat) { _, isShown in if isShown == false { tryAgain() } }
+            .onChange(of: sliders) { _, _ in applyVolumes() }
+    }
+
+    /// What the world tells.
+    private var listening: some View {
+        present
+            .onChange(of: stage.screen) { _, screen in entered(screen) }
+            .onChange(of: stage.strikes) { _, _ in layTable() }
+            .onChange(of: stage.endings) { _, _ in vm?.celebrateClear() }
+            .onChange(of: stage.isBroken) { _, isBroken in if isBroken { brokeDown() } }
+    }
+
+    /// Being on screen, under another one, or gone.
+    private var present: some View {
         pages
             .task { await open() }
             .onAppear { appeared() }
@@ -62,13 +79,6 @@ struct LivingDungeonView: View {
                 if new < old, new == depth { appeared() }
             }
             .onChange(of: scenePhase) { _, phase in stage.isAwake = phase == .active && !isCovered }
-            .onChange(of: stage.screen) { _, screen in entered(screen) }
-            .onChange(of: stage.isBroken) { _, isBroken in if isBroken { brokeDown() } }
-            .onChange(of: stage.strikes) { if let vm { layTable(vm) } }
-            .onChange(of: stage.endings) { vm?.celebrateClear() }
-            .onChange(of: vm?.defeatedCount) { catchUp() }
-            .onChange(of: vm?.showDefeat) { _, isShown in if isShown == false { tryAgain() } }
-            .onChange(of: sliders) { applyVolumes() }
     }
 
     /// The other screens this one opens.
@@ -218,7 +228,8 @@ struct LivingDungeonView: View {
     }
 
     /// It is dark and only his eyes are left: open the table over it.
-    private func layTable(_ vm: DungeonRoomViewModel) {
+    private func layTable() {
+        guard let vm else { return }
         Task { @MainActor in
             let patience = Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(1200))
