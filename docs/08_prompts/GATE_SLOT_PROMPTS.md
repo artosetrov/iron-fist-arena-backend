@@ -34,3 +34,20 @@ Side cards dim to 0.35.
 `Gate/gate-stamp`: the blank iron plaque with split wax seals behind "Seal II Broken" / "The Gate Is Open" (`GateStamp` in `TutorialView`). It replaced a code-drawn rounded rectangle. The word is type (`DarkFantasyTheme.title`), set in the calm middle: 52 % of the width, centred 14.3 % of the height above the image's middle, because the chains hang below the plate.
 
 `nano_banana_3`, 2k, 21:9, thinking high, magenta key, reference = the guide dialog sheet `8b1a704b-d519-460c-911c-673e1f7299b4`. Job `03a19d93-fe75-4958-a759-ddc02db5d002`. Ingested with `ingest_generated_sprite.py --pt 312 --margin 6`.
+
+## Gate scene in layers (2026-12-24)
+
+Art: "the background must be cool, grim, in our style, wow, with animation, atmosphere and depth". `GateAmbience` in `TutorialView` moves five planes; `scripts/gate_layers.py <folder>` cuts them from masters that share one 9:16 canvas. All `nano_banana_3`, 4k, thinking high.
+
+| Master | Job | Plane |
+|---|---|---|
+| gate with doors (approved picture) | `3473ddde-9d23-4b90-981f-6a46535472f5` | source of the three edits below |
+| `nosky.png`, edit: sky to magenta | `3e6c08ad-94ac-432f-91e1-a7c855a5ebab` | `gate-arch` |
+| `noteeth.png`, edit: teeth removed | `6f746f05-ca08-4a33-a3f4-c0e858ebc307` | `gate-door-left`, `gate-door-right` |
+| `sky.png`, edit: gate removed | `5bba21a5-ceb9-4e6a-baa9-f54c981533ee` | `gate-sky` |
+| `city.png` | `346a5469-6769-4857-8b87-1e8423d278ea` | `gate-city`, seen through the open doors |
+| `frame.png` (2k) | `336bba90-c571-4f0c-bed2-421d0b560fdb` | `gate-frame`, darkened, blurred, the noose left out |
+
+Spare gate, a horned demon with stone hands: `88455afa-093e-44f4-8e1d-bfbea8d6b42e`.
+
+Code only: the drift of the planes, the coals in the skull's eyes (brighter with each broken seal), the doors on their hinges, fog, embers, crows, the far flash.

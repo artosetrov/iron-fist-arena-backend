@@ -34,34 +34,41 @@ struct TutorialView: View {
 
     var body: some View {
         ZStack {
-            GateAmbience(finale: finale)
+            GateAmbience(broken: brokenShown, total: objectives.count, open: finale)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
 
             LinearGradient(stops: [
-                .init(color: DarkFantasyTheme.bgAbyss.opacity(0.75), location: 0),
-                .init(color: .clear, location: 0.18),
+                .init(color: DarkFantasyTheme.bgAbyss.opacity(0.7), location: 0),
+                .init(color: .clear, location: 0.15),
                 .init(color: .clear, location: 0.42),
-                .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 0.6),
-                .init(color: DarkFantasyTheme.bgPrimary, location: 0.74),
+                .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 0.58),
+                .init(color: DarkFantasyTheme.bgPrimary, location: 0.7),
             ], startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea()
             .allowsHitTesting(false)
 
+            // The backdrop measures the whole screen, so the seals do too.
             GeometryReader { geo in
+                let sealsY = GateLayout(size: geo.size).sealsY
                 sealRow
-                    .position(x: geo.size.width / 2, y: geo.size.height * 0.27)
+                    // The open doors take the seals with them.
+                    .opacity(finale ? 0 : 1)
+                    .animation(.easeOut(duration: 0.5), value: finale)
+                    .position(x: geo.size.width / 2, y: sealsY)
 
                 if let stampText {
                     GateStamp(text: stampText)
                         .rotationEffect(.degrees(-4))
                         .offset(y: stampDown ? 0 : -LayoutConstants.spaceXL)
                         .opacity(stampDown ? 1 : 0)
-                        .position(x: geo.size.width / 2, y: geo.size.height * 0.27 - 92)
+                        // Over the skull's teeth, under its eyes.
+                        .position(x: geo.size.width / 2, y: sealsY - 82)
                         .accessibilityAddTraits(.isHeader)
                 }
             }
+            .ignoresSafeArea()
 
             VStack(spacing: LayoutConstants.spaceMS) {
                 Spacer(minLength: 0)
@@ -117,7 +124,7 @@ struct TutorialView: View {
     // MARK: - Seals
 
     private var sealRow: some View {
-        HStack(alignment: .center, spacing: LayoutConstants.spaceLG) {
+        HStack(alignment: .center, spacing: LayoutConstants.spaceXS) {
             ForEach(Array(objectives.enumerated()), id: \.element.id) { index, objective in
                 GateSeal(
                     objective: objective,
@@ -213,10 +220,6 @@ struct TutorialView: View {
                 .fixedSize(horizontal: false, vertical: true)
             rewardTiles(gold: objective.rewardGold, xp: objective.rewardXP, gems: objective.rewardGems)
                 .padding(.top, LayoutConstants.spaceSM)
-            Text("Break all three seals to open the gate.")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-                .padding(.top, LayoutConstants.spaceXS)
         }
         .padding(LayoutConstants.spaceMD)
         .background(gateCardBackground)
@@ -259,17 +262,20 @@ struct TutorialView: View {
 
     @ViewBuilder
     private func rewardTiles(gold: Int, xp: Int, gems: Int) -> some View {
-        // One reward is a tile, not a bar across the card (Art, 2026-12-24).
-        let alone = [gold, xp, gems].filter { $0 > 0 }.count == 1
+        // One size whatever the count (Art, 2026-12-24): a third of the row each.
+        let count = [gold, xp, gems].filter { $0 > 0 }.count
         HStack(spacing: LayoutConstants.spaceSM) {
             if gold > 0 {
-                RewardTile(icon: "icon-gold", value: gold, label: "Gold", tint: DarkFantasyTheme.goldBright, alone: alone)
+                RewardTile(icon: "icon-gold", value: gold, label: "Gold", tint: DarkFantasyTheme.goldBright)
             }
             if xp > 0 {
-                RewardTile(icon: "icon-xp", value: xp, label: "XP", tint: DarkFantasyTheme.xpRing, alone: alone)
+                RewardTile(icon: "icon-xp", value: xp, label: "XP", tint: DarkFantasyTheme.xpRing)
             }
             if gems > 0 {
-                RewardTile(icon: "icon-gems", value: gems, label: "Gems", tint: DarkFantasyTheme.cyan, alone: alone)
+                RewardTile(icon: "icon-gems", value: gems, label: "Gems", tint: DarkFantasyTheme.cyan)
+            }
+            ForEach(min(count, 3)..<3, id: \.self) { _ in
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
             }
         }
     }
@@ -414,8 +420,8 @@ private struct GateSeal: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var glow = false
 
-    private let current: CGFloat = 76
-    private let small: CGFloat = 62
+    private let current: CGFloat = 60
+    private let small: CGFloat = 54
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceXS) {
@@ -442,10 +448,8 @@ private struct GateSeal: View {
         }
     }
 
-    private var label: String {
-        if case .broken = face { return "\(objective.numeral) · BROKEN" }
-        return objective.numeral
-    }
+    /// The numeral alone: the split wax says "broken".
+    private var label: String { objective.numeral }
 
     private var currentFace: some View {
         ZStack {
@@ -519,44 +523,18 @@ private struct RewardTile: View {
     let value: Int
     let label: String
     let tint: Color
-    /// The only tile in its row: it keeps its own width.
-    var alone = false
 
-    /// Side by side when one or two share the row; three (the finale) stack
-    /// icon over value over label, else "+150" and "GOLD" broke letter by
-    /// letter (QA 2026-12-21).
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            wide
-            narrow
-        }
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceMS)
-        .frame(maxWidth: alone ? nil : .infinity)
-        .forgedPanel(small: true, glow: tint.opacity(0.22))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(value) \(label.lowercased())")
-    }
-
-    private var wide: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            iconView
-            VStack(alignment: .leading, spacing: 0) {
-                valueText
-                labelText
-            }
-            .fixedSize()
-            if !alone { Spacer(minLength: 0) }
-        }
-    }
-
-    private var narrow: some View {
         VStack(spacing: LayoutConstants.space2XS) {
             iconView
             valueText
             labelText
         }
+        .padding(.vertical, LayoutConstants.spaceSM)
         .frame(maxWidth: .infinity)
+        .forgedPanel(small: true, glow: tint.opacity(0.22))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(value) \(label.lowercased())")
     }
 
     private var iconView: some View {
@@ -612,78 +590,248 @@ private struct GateStamp: View {
     }
 }
 
-// MARK: - Ambience (backdrop drift, fog, embers)
+// MARK: - The gate, in layers
 
-/// The gate backdrop with slow camera drift, a fog band and rising embers.
-/// One `TimelineView` of pure time functions, like `AmbientStormView`:
-/// 30 fps, paused off screen and with Reduce Motion (still frame).
+/// Where things are on the painted gate, in fractions of its canvas (9 : 16,
+/// written by scripts/gate_layers.py). The seals hang on the doors, so the
+/// screen asks here too.
+struct GateLayout {
+    let size: CGSize
+
+    /// The painting is wider than the screen: room for the drift.
+    var artWidth: CGFloat { size.width * 1.15 }
+    var artHeight: CGFloat { artWidth * 16 / 9 }
+    /// The plates stop here: below it the cards cover the steps.
+    static let cut: CGFloat = 0.74
+    static let doors = CGRect(x: 0.2576, y: 0.2880, width: 0.4858, height: 0.3566)
+    /// Where the leaves meet.
+    static let seam: CGFloat = 0.4984
+    static let eyes = [CGPoint(x: 0.427, y: 0.196), CGPoint(x: 0.575, y: 0.196)]
+
+    /// The middle of the row of seals, from the top of the screen.
+    var sealsY: CGFloat { min(size.width * 0.755, size.height * 0.35) }
+    var origin: CGPoint {
+        CGPoint(x: (size.width - artWidth) / 2, y: sealsY - 0.395 * artHeight)
+    }
+
+    func rect(_ unit: CGRect) -> CGRect {
+        CGRect(x: origin.x + unit.minX * artWidth, y: origin.y + unit.minY * artHeight,
+               width: unit.width * artWidth, height: unit.height * artHeight)
+    }
+
+    func point(_ unit: CGPoint) -> CGPoint {
+        CGPoint(x: origin.x + unit.x * artWidth, y: origin.y + unit.y * artHeight)
+    }
+}
+
+/// The dead god's skull over two doors, five planes deep (Art, 2026-12-24:
+/// "wow, animation, atmosphere and depth"): sky, the burning city behind the
+/// doors, the gate, its leaves, and a frame of thorns and chains close to the
+/// eye. Each plane drifts by its own depth. A broken seal wakes the skull's
+/// eyes a little more; the last one swings the doors open on the city.
+/// One `TimelineView` of pure time functions, 30 fps, paused off screen and
+/// with Reduce Motion (still frame).
 private struct GateAmbience: View {
-    let finale: Bool
+    let broken: Int
+    let total: Int
+    let open: Bool
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || scenePhase != .active)) { context in
-            scene(at: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate)
+        GeometryReader { geo in
+            let layout = GateLayout(size: geo.size)
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || scenePhase != .active)) { context in
+                scene(layout, at: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate)
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            .clipped()
+        }
+        .background(DarkFantasyTheme.bgAbyss)
+    }
+
+    /// How far a plane has moved: near ones more than far ones.
+    private func drift(_ depth: CGFloat, _ t: TimeInterval) -> CGSize {
+        CGSize(width: CGFloat(sin(t / 4.1)) * depth, height: CGFloat(sin(t / 5.7 + 1)) * depth * 0.45)
+    }
+
+    private func scene(_ layout: GateLayout, at t: TimeInterval) -> some View {
+        let flicker: Double = 0.82 + 0.12 * sin(t * 5.3) + 0.06 * sin(t * 12.7)
+        return ZStack(alignment: .topLeading) {
+            sky(layout, t: t)
+            Canvas { gc, size in drawCrows(in: &gc, size: size, t: t) }
+            city(layout, t: t, flicker: flicker)
+            gate(layout, flicker: flicker)
+                .offset(drift(5, t))
+            Canvas { gc, size in drawFogAndEmbers(in: &gc, size: size, t: t) }
+            frame(layout)
+                .offset(drift(15, t))
         }
     }
 
-    // `scene` and `drawFogAndEmbers` used to be one expression inside `body`.
-    // Xcode 16 (CI) gave up on it: "unable to type-check this expression in
-    // reasonable time". Same picture, split up, with the time-driven numbers typed.
-    private func scene(at t: TimeInterval) -> some View {
-        let driftX = CGFloat(sin(t / 23) * 6)
-        let driftY = CGFloat(sin(t / 17) * 8)
-        let glow: Double = 0.7 + 0.2 * sin(t * 1.6)
-        return GeometryReader { geo in
-            ZStack {
-                Image("bg-title")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .scaleEffect(1.1) // static: room for the drift
-                    .offset(x: driftX, y: driftY)
-                    .clipped()
+    // MARK: Planes
 
-                if finale {
-                    RadialGradient(
-                        colors: [DarkFantasyTheme.gateSealLight, DarkFantasyTheme.gateDoorLight.opacity(0.55), .clear],
-                        center: UnitPoint(x: 0.5, y: 0.47), startRadius: 0, endRadius: geo.size.width * 0.42)
-                        .opacity(glow)
-                        .blendMode(.screen)
-                }
+    private func sky(_ layout: GateLayout, t: TimeInterval) -> some View {
+        // A far flash behind the clouds every eleven seconds or so.
+        let beat = t.truncatingRemainder(dividingBy: 11.3)
+        let flash: Double = reduceMotion || beat > 0.5 ? 0 : sin(beat / 0.5 * .pi) * 0.16
+        return Image(decorative: "gate-sky")
+            .resizable()
+            .frame(width: layout.artWidth, height: layout.artHeight * GateLayout.cut)
+            .brightness(flash)
+            .position(x: layout.size.width / 2, y: layout.origin.y + layout.artHeight * GateLayout.cut / 2)
+            .offset(drift(-6, t))
+    }
 
-                Canvas { gc, size in
-                    drawFogAndEmbers(in: &gc, size: size, t: t)
-                }
+    /// Seen only through the open doors.
+    private func city(_ layout: GateLayout, t: TimeInterval, flicker: Double) -> some View {
+        let hole = layout.rect(GateLayout.doors)
+        let sway = drift(-5, t)
+        return ZStack {
+            Image(decorative: "gate-city")
+                .resizable()
+                .scaledToFill()
+                .frame(width: hole.width + 24, height: hole.height + 24)
+                .offset(sway)
+            RadialGradient(
+                colors: [DarkFantasyTheme.gateEmber.opacity(0.32), DarkFantasyTheme.hoardFire.opacity(0.14), .clear],
+                center: UnitPoint(x: 0.5, y: 0.3), startRadius: 0, endRadius: hole.width * 0.7)
+                .opacity(open ? flicker : 0)
+                .blendMode(.screen)
+        }
+        .frame(width: hole.width, height: hole.height)
+        .clipped()
+        .offset(x: hole.minX, y: hole.minY)
+        .offset(drift(5, t))
+    }
+
+    private func gate(_ layout: GateLayout, flicker: Double) -> some View {
+        let doors = layout.rect(GateLayout.doors)
+        let seam = layout.origin.x + GateLayout.seam * layout.artWidth
+        let awake = open ? 1 : Double(broken) / Double(max(total, 1)) * 0.75
+        return ZStack(alignment: .topLeading) {
+            leaf("gate-door-left", width: seam - doors.minX, height: doors.height, hinge: .leading)
+                .offset(x: doors.minX, y: doors.minY)
+            leaf("gate-door-right", width: doors.maxX - seam, height: doors.height, hinge: .trailing)
+                .offset(x: seam, y: doors.minY)
+
+            Image(decorative: "gate-arch")
+                .resizable()
+                .frame(width: layout.artWidth, height: layout.artHeight * GateLayout.cut)
+                .offset(x: layout.origin.x, y: layout.origin.y)
+
+            // The fire behind the doors falls out onto the steps.
+            Ellipse()
+                .fill(RadialGradient(
+                    colors: [DarkFantasyTheme.gateEmber.opacity(0.3), .clear],
+                    center: .center, startRadius: 0, endRadius: doors.width * 0.75))
+                .frame(width: doors.width * 1.5, height: doors.height * 1.2)
+                .position(x: doors.midX, y: doors.midY)
+                .opacity(open ? flicker * 0.7 : 0)
+                .blendMode(.screen)
+
+            ForEach(Array(GateLayout.eyes.enumerated()), id: \.offset) { _, eye in
+                GateEye(radius: layout.artWidth * 0.04)
+                    .position(layout.point(eye))
+                    .opacity(awake * flicker)
             }
+        }
+        .animation(.easeInOut(duration: 1.4), value: open)
+        .animation(.easeOut(duration: 0.6), value: broken)
+    }
+
+    /// One leaf on its hinge; it swings away from the viewer.
+    private func leaf(_ name: String, width: CGFloat, height: CGFloat, hinge: UnitPoint) -> some View {
+        Image(decorative: name)
+            .resizable()
+            .frame(width: width, height: height)
+            .brightness(open ? -0.25 : 0)
+            .rotation3DEffect(.degrees(open ? (hinge == .leading ? 74 : -74) : 0),
+                              axis: (x: 0, y: 1, z: 0), anchor: hinge, perspective: 0.55)
+    }
+
+    /// Thorns, spikes and chains at the very front, out of focus and dark.
+    private func frame(_ layout: GateLayout) -> some View {
+        let width = layout.size.width * 1.2
+        let height = width * 16 / 9 * GateLayout.cut
+        return Image(decorative: "gate-frame")
+            .resizable()
+            .frame(width: width, height: height)
+            .position(x: layout.size.width / 2, y: height / 2 - 34)
+    }
+
+    // MARK: Air
+
+    private func drawCrows(in gc: inout GraphicsContext, size: CGSize, t: TimeInterval) {
+        for i in 0..<4 {
+            let seed = Double(i)
+            let period: Double = 19 + seed * 5
+            let p: Double = (t / period + seed * 0.37).truncatingRemainder(dividingBy: 1)
+            let x = CGFloat(p) * (size.width + 80) - 40
+            let y = size.height * CGFloat(0.09 + 0.035 * seed) + CGFloat(sin(t * 0.9 + seed * 2)) * 9
+            let span = CGFloat(6 + seed.truncatingRemainder(dividingBy: 2) * 3)
+            let lift = CGFloat(sin(t * (7 + seed))) * span * 0.55
+            var wings = Path()
+            wings.move(to: CGPoint(x: x - span, y: y - lift))
+            wings.addQuadCurve(to: CGPoint(x: x, y: y), control: CGPoint(x: x - span * 0.4, y: y - lift - 3))
+            wings.addQuadCurve(to: CGPoint(x: x + span, y: y - lift), control: CGPoint(x: x + span * 0.4, y: y - lift - 3))
+            gc.stroke(wings, with: .color(DarkFantasyTheme.bgAbyss.opacity(0.9)), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
         }
     }
 
     private func drawFogAndEmbers(in gc: inout GraphicsContext, size: CGSize, t: TimeInterval) {
-        // Fog band across the gate
-        let fogWidth: CGFloat = size.width * 1.3
-        let fogSway = CGFloat(sin(t / 9) * 30)
-        let fogRect = CGRect(x: (size.width - fogWidth) / 2 + fogSway,
-                             y: size.height * 0.36, width: fogWidth, height: size.height * 0.16)
-        gc.drawLayer { layer in
-            layer.addFilter(.blur(radius: 28))
-            layer.fill(Path(ellipseIn: fogRect), with: .color(DarkFantasyTheme.gateFog.opacity(0.16)))
-        }
-        // Embers rising from the bottom
-        for i in 0..<14 {
+        // Three slow banks of fog at the foot of the doors.
+        for i in 0..<3 {
             let seed = Double(i)
-            let period: Double = 6.0 + seed.truncatingRemainder(dividingBy: 4)
+            let width: CGFloat = size.width * 1.1
+            let x = size.width * CGFloat(0.5 + 0.34 * sin(t / (8 + seed * 3) + seed * 2.1))
+            let y = size.height * CGFloat(0.40 + 0.04 * seed)
+            var bank = gc
+            bank.translateBy(x: x, y: y)
+            bank.scaleBy(x: 1, y: 0.22)
+            bank.fill(Path(ellipseIn: CGRect(x: -width / 2, y: -width / 2, width: width, height: width)),
+                      with: .radialGradient(Gradient(colors: [DarkFantasyTheme.gateFog.opacity(0.20), .clear]),
+                                            center: .zero, startRadius: 0, endRadius: width / 2))
+        }
+        // Embers: small far ones, a few big ones near the eye. The open doors
+        // let more out.
+        let count = open ? 34 : 18
+        for i in 0..<count {
+            let seed = Double(i)
+            let near = i.isMultiple(of: 6)
+            let period: Double = (near ? 4.0 : 6.5) + seed.truncatingRemainder(dividingBy: 4)
             let p: Double = (t / period + seed * 0.618).truncatingRemainder(dividingBy: 1)
             let baseX: Double = abs(sin(seed * 12.9898) * 43758.5453).truncatingRemainder(dividingBy: 1)
-            let x: CGFloat = CGFloat(baseX) * size.width + CGFloat(sin(t * 0.8 + seed) * 10)
-            let y: CGFloat = size.height * 0.92 - CGFloat(p) * size.height * 0.55
+            let x: CGFloat = CGFloat(baseX) * size.width + CGFloat(sin(t * 0.8 + seed) * (near ? 22 : 10))
+            let y: CGFloat = size.height * 0.62 - CGFloat(p) * size.height * 0.58
             let a: Double = sin(p * .pi)
-            let r: CGFloat = i.isMultiple(of: 3) ? 1.2 : 1.8
+            let r: CGFloat = near ? 3 : 1.5
             gc.fill(Path(ellipseIn: CGRect(x: x - r * 3, y: y - r * 3, width: r * 6, height: r * 6)),
-                    with: .color(DarkFantasyTheme.gateEmber.opacity(0.18 * a)))
+                    with: .color(DarkFantasyTheme.gateEmber.opacity(0.16 * a)))
             gc.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                    with: .color(DarkFantasyTheme.gateEmber.opacity(0.9 * a)))
+                    with: .color(DarkFantasyTheme.gateEmber.opacity((near ? 0.6 : 0.9) * a)))
         }
+    }
+}
+
+/// A coal in the skull's socket.
+private struct GateEye: View {
+    let radius: CGFloat
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(
+                    colors: [DarkFantasyTheme.hoardFire.opacity(0.85), DarkFantasyTheme.hoardFire.opacity(0.25), .clear],
+                    center: .center, startRadius: 0, endRadius: radius * 2.4))
+                .frame(width: radius * 4.8, height: radius * 4.8)
+            Circle()
+                .fill(RadialGradient(
+                    colors: [DarkFantasyTheme.gateSealLight, DarkFantasyTheme.gateEmber, .clear],
+                    center: .center, startRadius: 0, endRadius: radius * 0.55))
+                .frame(width: radius * 1.1, height: radius * 1.1)
+        }
+        .blendMode(.screen)
     }
 }
