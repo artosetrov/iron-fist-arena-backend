@@ -18,6 +18,7 @@
 - `Hexbound/Hexbound/Views/Shop/ShopViewModel.swift` — state management, покупки
 - `Hexbound/Hexbound/Views/Shop/ShopOfferBannerView.swift` — баннер спецпредложений
 - `Hexbound/Hexbound/Views/Shop/CurrencyPurchaseView.swift` — IAP flow (gold/gems)
+- `Hexbound/Hexbound/Views/Shop/Hoard/` — its scene: shelves, price tags, the altar and purchase ceremony
 - `Hexbound/Hexbound/Views/Shop/PremiumPurchaseView.swift` — premium покупки
 - `Hexbound/Hexbound/Views/Shop/MerchantStripView.swift` — NPC merchant UI
 

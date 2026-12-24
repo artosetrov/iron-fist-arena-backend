@@ -1262,3 +1262,37 @@ extension DarkFantasyTheme {
     /// Red light behind a sealed boss.
     static let bossSealGlow = Color(hex: 0x781010)
 }
+
+// MARK: - The Hoard (2026-12-23)
+//
+// The goblin's shop (`CurrencyPurchaseView`, `Views/Shop/Hoard/`): ink on the
+// parchment price tags, the lamps over the shelves, and the light each thing
+// throws when it is taken off its shelf.
+
+extension DarkFantasyTheme {
+    static let hoardTagInk = Color(hex: 0x2B1709)
+    static let hoardSoldInk = Color(hex: 0x7D1D12)
+    /// The outline of the numbers painted over the goods.
+    static let hoardOutline = Color(hex: 0x120B07)
+    static let hoardInk = Color(hex: 0xFFF3D6)
+    static let hoardInkDim = Color(hex: 0xDCCAA8)
+    static let hoardFloor = Color(hex: 0x1A100A)
+    static let hoardDark = Color(hex: 0x080507)
+    static let hoardFlash = Color(hex: 0xFFF3D0)
+
+    static let hoardLampWarm = Color(hex: 0xFFB45C)
+    static let hoardLampViolet = Color(hex: 0xB98CFF)
+
+    static let hoardAmber = Color(hex: 0xFFA63D)
+    static let hoardEmber = Color(hex: 0xFF8B3D)
+    static let hoardFire = Color(hex: 0xFF6A2B)
+    static let hoardViolet = Color(hex: 0x9B6BFF)
+    static let hoardAmethyst = Color(hex: 0xB05CFF)
+
+    static let hoardPrice = Font.custom(displayFace, size: 22)
+    static let hoardTagNote = Font.custom(displayFace, size: 16)
+    static let hoardAmount = Font.custom("Oswald-Regular", size: 21)
+    static let hoardAmountSmall = Font.custom("Oswald-Regular", size: 16)
+    static let hoardName = Font.custom(displayFace, size: 38)
+    static let hoardLoot = Font.custom("Oswald-Regular", size: 25)
+}
