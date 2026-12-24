@@ -34,7 +34,9 @@ struct ShopkeeperHeader: View {
     /// Bumped on each tap: the keeper leans in to say his line.
     @State private var nod = 0
 
-    static let height: CGFloat = 196
+    /// The mine is taller: the foreman's news runs to three lines, and the third
+    /// was cut by the counter bar (audit 2026-12-23, L17).
+    private var height: CGFloat { style == .goldMine ? 216 : 196 }
 
     var body: some View {
         GeometryReader { geo in
@@ -44,11 +46,11 @@ struct ShopkeeperHeader: View {
                 if style == .blackMarket {
                     lanternGlow
                         .frame(width: 300, height: 300)
-                        .position(x: geo.size.width - 70, y: Self.height * 0.45)
+                        .position(x: geo.size.width - 70, y: height * 0.45)
                 }
 
                 keeper
-                    .frame(width: geo.size.width, height: Self.height, alignment: .bottomTrailing)
+                    .frame(width: geo.size.width, height: height, alignment: .bottomTrailing)
 
                 VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                     signboard(width: signWidth)
@@ -58,7 +60,7 @@ struct ShopkeeperHeader: View {
                 .padding(.leading, LayoutConstants.screenPadding)
             }
         }
-        .frame(height: Self.height)
+        .frame(height: height)
         .onAppear {
             lineIndex = lines.isEmpty ? 0 : (startIndex.map { min(max($0, 0), lines.count - 1) } ?? Int.random(in: 0..<lines.count))
             isOnScreen = true
@@ -134,7 +136,7 @@ struct ShopkeeperHeader: View {
                 Image(keeperImage)
                     .resizable()
                     .scaledToFit()
-                    .frame(height: Self.height + 8)
+                    .frame(height: height + 8)
                     .scaleEffect(x: -1, y: 1) // face the content on the left
                     .offset(y: reduceMotion ? 0 : -2.2 * (0.5 + 0.5 * sin(t * 2 * .pi / 3.6)))
                     .rotationEffect(.degrees(reduceMotion ? 0 : 0.9 * sin(t * 2 * .pi / 5.2)), anchor: UnitPoint(x: 0.55, y: 1))

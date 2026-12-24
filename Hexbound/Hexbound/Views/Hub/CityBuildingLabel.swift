@@ -31,19 +31,20 @@ struct CityBuildingLabel: View {
                         .allowsHitTesting(false)
                 }
             }
-            .overlay(alignment: .bottomTrailing) {
+            // Hung by a plain offset from the top: the alignment guides used
+            // here were ignored, and the pennant and the medal covered the
+            // name on the plank (audit 2026-12-23, M2).
+            .overlay(alignment: .topTrailing) {
                 if showsBadge, badge.priority == .info {
                     HubSignTag(text: badge.text, swaying: visible)
-                        .alignmentGuide(.bottom) { d in d[.top] + 5 }
-                        .padding(.trailing, 14)
+                        .offset(x: -14, y: Self.plankBottom - 5)
                         .allowsHitTesting(false)
                 }
             }
-            .overlay(alignment: .bottomLeading) {
+            .overlay(alignment: .topLeading) {
                 if hasQuest && !isLocked {
                     HubSignMedal(swaying: visible)
-                        .alignmentGuide(.bottom) { d in d[.top] + 4 }
-                        .padding(.leading, 18)
+                        .offset(x: 18, y: Self.plankBottom - 4)
                         .allowsHitTesting(false)
                 }
             }
@@ -53,6 +54,9 @@ struct CityBuildingLabel: View {
             .offset(y: visible ? 0 : 6)
             .animation(.easeOut(duration: 0.25), value: visible)
     }
+
+    /// Bottom edge of an open sign's plank (`HangingSign`, 56 pt tall).
+    private static let plankBottom: CGFloat = 56
 
     private var showsBadge: Bool { !isLocked && badge.shouldShow }
 

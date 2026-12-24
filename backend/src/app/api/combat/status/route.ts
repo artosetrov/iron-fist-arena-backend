@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getStaminaConfig } from '@/lib/game/live-config'
+import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -90,7 +91,7 @@ export async function GET(req: NextRequest) {
         calibrationGames: character.pvpCalibrationGames,
       },
       freePvpRemaining,
-      firstWinToday: character.firstWinToday,
+      firstWinToday: withFreshDailyPvp(character).firstWinToday,
     })
   } catch (error) {
     console.error('combat status error:', error)

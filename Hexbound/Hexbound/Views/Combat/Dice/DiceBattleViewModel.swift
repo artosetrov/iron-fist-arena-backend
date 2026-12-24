@@ -396,6 +396,17 @@ final class DiceBattleViewModel {
         hint = Self.throwHint
     }
 
+    /// How long the dice wait for a hand before they fly by themselves. The
+    /// first lesson is read before it is done.
+    private var idleBeforeThrow: Double { GuideManager.shared.isRunning ? 25 : 7 }
+
+    /// The curtain is off the table: the player sees the dice from now on.
+    func curtainOpened() {
+        versusBeat = false
+        portraitsLanded = true
+        if !autoMode { table?.restartIdleCount(idleBeforeThrow) }
+    }
+
     /// The thin "Connecting" pill: only while the first answer is overdue.
     var showsConnecting: Bool {
         guard case .intro = phase else { return false }
@@ -520,7 +531,7 @@ final class DiceBattleViewModel {
         // The wait ends here: the rest is the player's own throw (up to 7 s).
         PerfTrace.shared.arrive(.fightOpen)
         hint = autoMode ? "" : Self.throwHint
-        await table.throwRound(roll: roll, auto: autoMode)
+        await table.throwRound(roll: roll, auto: autoMode, idle: idleBeforeThrow)
         awaitingThrow = false
         if hint == Self.throwHint { hint = "" }
         GuideManager.shared.fire(.diceLanded)

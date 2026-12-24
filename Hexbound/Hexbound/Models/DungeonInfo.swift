@@ -175,7 +175,11 @@ struct DungeonInfo: Identifiable {
     let description: String
     let minLevel: Int
     let maxLevel: Int
+    /// Stamina to open a run. The server sends the real price (`/dungeons/list`);
+    /// the built-in dungeons carry the same default.
     let energyCost: Int
+    /// `STAMINA.DUNGEON_NORMAL` in backend/src/lib/game/balance.ts.
+    static let defaultRunCost = 20
     let bosses: [BossInfo]
     let themeColor: Color
     let rewardIcons: [String]    // Quick preview icons for dungeon card
@@ -204,7 +208,7 @@ struct DungeonInfo: Identifiable {
         name: "Training Camp",
         icon: GameIcon.battle,
         description: "On the outskirts of the Stray City lies an old training ground, built by the first Arena fighters.",
-        minLevel: 1, maxLevel: 10, energyCost: 10,
+        minLevel: 1, maxLevel: 10, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
             // BUG-44/45/46 (QA 2026-04-10): HP lowered 250 → 120 and description
             // now says "won't fight back" to match the new server-side passive
@@ -312,7 +316,7 @@ struct DungeonInfo: Identifiable {
         name: "Desecrated Catacombs",
         icon: "skull.fill",
         description: "Beneath the old cemetery lies a labyrinth of crumbling tombs and forgotten kings.",
-        minLevel: 10, maxLevel: 20, energyCost: 12,
+        minLevel: 10, maxLevel: 20, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
             BossInfo(id: 1, name: "Tomb Rat King", level: 10, hp: 350,
                      description: "Leads a swarm of diseased vermin.",
@@ -407,7 +411,7 @@ struct DungeonInfo: Identifiable {
         name: "Volcanic Forge",
         icon: "flame.fill",
         description: "Deep inside the molten mountain, ancient forges still burn with primal fire.",
-        minLevel: 20, maxLevel: 30, energyCost: 15,
+        minLevel: 20, maxLevel: 30, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
             BossInfo(id: 1, name: "Lava Crawler", level: 20, hp: 583,
                      description: "Slithers through magma like water.",

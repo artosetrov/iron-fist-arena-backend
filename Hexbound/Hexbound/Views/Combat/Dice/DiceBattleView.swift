@@ -141,7 +141,7 @@ struct DiceBattleView: View {
                             stageReady: { vm.table?.isStaged == true },
                             portraitFrame: { vm.portraitFrames[$0] },
                             onLand: { vm.portraitsLanded = true },
-                            onDone: { vm.versusBeat = false; vm.portraitsLanded = true }
+                            onDone: { vm.curtainOpened() }
                         )
                         .zIndex(15)
                     } else {
@@ -654,9 +654,21 @@ struct DiceBattleView: View {
         if let fatigue = vm.fatigueLabel {
             DiceForgedRibbon(text: "FATIGUE \(fatigue)", textColor: DarkFantasyTheme.danger)
         }
-        if phase, !phaseLabel.isEmpty {
+        if let next = nextStrike {
+            // In YOUR MOVE's place while you decide: hung over the table it slid
+            // under that ribbon (audit 2026-12-23, L1). Violet like the "shows
+            // next strike" power it belongs to; the lit FIGHT says whose move it is.
+            DiceForgedRibbon(text: "Next: \(next)", textColor: DarkFantasyTheme.btnPurpleBright)
+        } else if phase, !phaseLabel.isEmpty {
             DiceForgedRibbon(text: phaseLabel)
         }
+    }
+
+    /// Where the boss strikes next round, while the player can still act on it.
+    private var nextStrike: String? {
+        guard case .decide = vm.phase, !vm.hasActed, !vm.awaitingThrow,
+              let next = vm.match?.bossNext else { return nil }
+        return DiceZone.of(face: next).label
     }
 
     /// Leave the duel (arena only): it is lost — asks first.

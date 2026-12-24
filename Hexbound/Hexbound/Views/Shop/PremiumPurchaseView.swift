@@ -23,6 +23,7 @@ struct PremiumPurchaseView: View {
     @State private var purchaseState: PurchaseState = .idle
     @State private var showSuccessOverlay = false
     @State private var shimmerOffset: CGFloat = -200
+    @State private var isRetryingPrice = false
 
     // Economy v3: `premium_forever` is retired (backend returns 410).
     // Premium is now a 30-day auto-renewable pass — see
@@ -35,10 +36,8 @@ struct PremiumPurchaseView: View {
         return formatted == "—" ? nil : formatted
     }
 
-    /// Price for display. Shows a placeholder rather than a guessed figure:
-    /// quoting the US list price to a player in another storefront is a false
-    /// price claim, and App Store review reads the displayed price.
-    private var price: String { storePrice ?? "—" }
+    /// The first price request has come back (with a price or without one).
+    @State private var priceRequested = false
 
     // Only benefits the server actually grants. Until 2026-10-14 this list
     // promised nine; the backend implemented two. A paid auto-renewing
@@ -126,7 +125,10 @@ struct PremiumPurchaseView: View {
         // StoreKit loads products once at init; if that first attempt failed
         // (offline at launch) the price would stay unknown for the whole
         // session. Re-entering the screen retries it.
-        .task { await store.loadProducts() }
+        .task {
+            await store.loadProducts()
+            priceRequested = true
+        }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
@@ -177,23 +179,26 @@ struct PremiumPurchaseView: View {
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
 
-            // Price pill
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Text(price)
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text("Per Month")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+            // Price pill — only with the storefront's real price: a guessed US
+            // figure is a false price claim, and "— Per Month" says nothing.
+            if let storePrice {
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Text(storePrice)
+                        .font(DarkFantasyTheme.section)
+                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    Text("Per Month")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                }
+                .padding(.horizontal, LayoutConstants.spaceLG)
+                .padding(.vertical, LayoutConstants.spaceSM)
+                .background(
+                    Capsule().fill(DarkFantasyTheme.bgPremium)
+                )
+                .overlay(
+                    Capsule().stroke(DarkFantasyTheme.premiumPink.opacity(0.4), lineWidth: 1)
+                )
             }
-            .padding(.horizontal, LayoutConstants.spaceLG)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(
-                Capsule().fill(DarkFantasyTheme.bgPremium)
-            )
-            .overlay(
-                Capsule().stroke(DarkFantasyTheme.premiumPink.opacity(0.4), lineWidth: 1)
-            )
         }
     }
 
@@ -252,14 +257,24 @@ struct PremiumPurchaseView: View {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     GameGlyph("crown.fill")
                         .font(DarkFantasyTheme.cardTitle)
-                    Text("UNLOCK PREMIUM — \(price)")
+                    Text(storePrice.map { "UNLOCK PREMIUM — \($0)" } ?? "UNLOCK PREMIUM")
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: LayoutConstants.buttonHeightLG)
             }
             .buttonStyle(PremiumButtonStyle())
             .buttonLoading(isPurchasing)
-            .disabled(isPurchasing)
+            .disabled(isPurchasing || storePrice == nil)
+
+            if storePrice == nil, priceRequested {
+                StorePricesNotice(isLoading: isRetryingPrice) {
+                    isRetryingPrice = true
+                    Task {
+                        await store.loadProducts()
+                        isRetryingPrice = false
+                    }
+                }
+            }
 
             // Error message
             if case .failed(let message) = purchaseState {
@@ -510,7 +525,7 @@ struct PremiumFeatureRow: View {
                 Text(feature.description)
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: 0)

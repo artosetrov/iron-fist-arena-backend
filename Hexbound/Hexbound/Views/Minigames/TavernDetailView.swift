@@ -12,8 +12,7 @@ import SwiftUI
 
 /// The store build ships without the wagering games (`AppConstants.gamblingMinigamesEnabled`,
 /// App Review 2.3.6). Their hosts stay in the painting and keep their idle life, but the
-/// corner sits in shadow, a tap gives no reaction and opens nothing, and the plate reads
-/// COMING SOON without naming the game.
+/// corner sits in shadow, a tap gives no reaction and opens nothing, and there is no plate.
 private extension TavernTapTarget {
     var isComingSoon: Bool {
         switch self {
@@ -195,26 +194,6 @@ struct TavernDetailView: View {
     private static let keeperLine = AppConstants.gamblingMinigamesEnabled
         ? "They gamble for gold at the tavern — give it a try!"
         : "The mine earns gold while you sleep. Start mining."
-
-    // MARK: - Aggregated currency totals (account-wide)
-
-    /// Sum of gold across every character on the account. Falls back to the
-    /// current character's gold when `userCharacters` hasn't been loaded yet.
-    private var totalGold: Int {
-        if !appState.userCharacters.isEmpty {
-            return appState.userCharacters.reduce(0) { $0 + $1.gold }
-        }
-        return appState.currentCharacter?.gold ?? 0
-    }
-
-    /// Sum of gems across every character on the account. Falls back to the
-    /// current character's gems when `userCharacters` hasn't been loaded yet.
-    private var totalGems: Int {
-        if !appState.userCharacters.isEmpty {
-            return appState.userCharacters.reduce(0) { $0 + ($1.gems ?? 0) }
-        }
-        return appState.currentCharacter?.gems ?? 0
-    }
 
     var body: some View {
         GeometryReader { geo in
@@ -478,35 +457,11 @@ struct TavernDetailView: View {
 
     @ViewBuilder
     private func plate(_ host: TavernHost) -> some View {
-        if host.id.isComingSoon {
-            comingSoonPlate
-        } else {
+        // A closed host has no plate at all: "Coming Soon" in a store build reads
+        // as unfinished to App Review (audit 2026-12-23, L16).
+        if !host.id.isComingSoon {
             openPlate(host)
         }
-    }
-
-    /// Same plate shape, muted, not a button; never names the game.
-    private var comingSoonPlate: some View {
-        Text("Coming Soon")
-            .font(DarkFantasyTheme.buttonLabelCompact)
-            .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .fixedSize()
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceXS)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-            .depthShadow(.panel)
-            .padding(LayoutConstants.spaceSM)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Coming soon")
     }
 
     private func openPlate(_ host: TavernHost) -> some View {
@@ -571,11 +526,12 @@ struct TavernDetailView: View {
         .allowsHitTesting(false)
     }
 
-    /// Account-wide gold and gems, the same totals the Shared Chest card used to show.
+    /// The account's wallet. Every hero carries the same one, so it is read once:
+    /// summing the heroes showed it as many times over (audit 2026-12-23, M14).
     private var purse: some View {
         CurrencyDisplay(
-            gold: totalGold,
-            gems: totalGems,
+            gold: appState.currentCharacter?.gold ?? 0,
+            gems: appState.currentCharacter?.gems ?? 0,
             size: .compact,
             animated: false
         )

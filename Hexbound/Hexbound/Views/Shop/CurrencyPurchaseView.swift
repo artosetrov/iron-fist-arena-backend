@@ -16,6 +16,7 @@ struct CurrencyPurchaseView: View {
     @State private var purchaseState: PurchaseState = .idle
     @State private var reveal: PurchaseRevealContent?
     @State private var productLoadFinished = false
+    @State private var isRetryingPrices = false
 
     /// Starter Bundle availability and Monthly Gem Card terms/status, from
     /// GET /api/iap/offers. Observable, so the cards follow it.
@@ -88,6 +89,8 @@ struct CurrencyPurchaseView: View {
                         // paying Apple for something we cannot grant right now.
                         if !cache.isKillSwitchOn("iap_enabled") {
                             purchasesPausedNotice
+                        } else if store.products.isEmpty && productLoadFinished {
+                            StorePricesNotice(isLoading: isRetryingPrices) { retryPrices() }
                         }
 
                         switch selectedTab {
@@ -285,6 +288,15 @@ struct CurrencyPurchaseView: View {
     }
 
     // MARK: - Prices
+
+    private func retryPrices() {
+        guard !isRetryingPrices else { return }
+        isRetryingPrices = true
+        Task {
+            await store.loadProducts()
+            isRetryingPrices = false
+        }
+    }
 
     /// Localized App Store price, or nil until StoreKit has the product.
     private func price(for productId: String) -> String? {

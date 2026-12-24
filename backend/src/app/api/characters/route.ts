@@ -7,6 +7,7 @@ import { CharacterClass, CharacterOrigin, CharacterGender } from '@prisma/client
 import { calculateCurrentHp } from '@/lib/game/hp-regen'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { baseStatsFor, calculateMaxHp, STAT_KEYS } from '@/lib/game/creation-stats'
+import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 // Avatar validation is done against the appearance_skins DB table at runtime
 
@@ -49,7 +50,9 @@ type CharacterListRow = {
   pvpWinStreak: number
   pvpLossStreak: number
   firstWinToday: boolean
+  firstWinDate: Date | null
   freePvpToday: number
+  freePvpDate: Date | null
   inventorySlots: number
   createdAt: Date
   gearScore: number
@@ -96,7 +99,9 @@ async function fetchCharacterRows(userId: string): Promise<CharacterListRow[]> {
         pvpWinStreak: true,
         pvpLossStreak: true,
         firstWinToday: true,
+        firstWinDate: true,
         freePvpToday: true,
+        freePvpDate: true,
         inventorySlots: true,
         createdAt: true,
         gearScore: true,
@@ -143,7 +148,9 @@ async function fetchCharacterRows(userId: string): Promise<CharacterListRow[]> {
       c.pvp_win_streak AS "pvpWinStreak",
       c.pvp_loss_streak AS "pvpLossStreak",
       c.first_win_today AS "firstWinToday",
+      c.first_win_date AS "firstWinDate",
       c.free_pvp_today AS "freePvpToday",
+      c.free_pvp_date AS "freePvpDate",
       c.inventory_slots AS "inventorySlots",
       c.created_at AS "createdAt",
       c.gear_score AS "gearScore"
@@ -155,7 +162,7 @@ async function fetchCharacterRows(userId: string): Promise<CharacterListRow[]> {
 
 function normalizeCharacterRow(row: CharacterListRow): CharacterListRow {
   return {
-    ...row,
+    ...withFreshDailyPvp(row),
     class: Object.values(CharacterClass).includes(row.class as CharacterClass) ? row.class : CharacterClass.warrior,
     origin: Object.values(CharacterOrigin).includes(row.origin as CharacterOrigin) ? row.origin : CharacterOrigin.human,
     gender: row.gender && Object.values(CharacterGender).includes(row.gender as CharacterGender)

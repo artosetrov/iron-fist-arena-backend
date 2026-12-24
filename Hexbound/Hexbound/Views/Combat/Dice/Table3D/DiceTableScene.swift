@@ -47,7 +47,6 @@ enum DiceTableLabel: Hashable {
     case chipMine, chipTheirs
     /// Where the opponent's dice meet the table, nearest you: the lane arrows end there.
     case theirFront
-    case bossNext
 }
 
 @MainActor
@@ -456,7 +455,7 @@ final class DiceTableScene {
     /// Round start: dice back to the trays, wait for the player's throw (or
     /// throw for them on `auto` / after a few idle seconds), play it, slide
     /// the dice into their slots. Returns when they rest there.
-    func throwRound(roll: DiceRollView, auto: Bool) async {
+    func throwRound(roll: DiceRollView, auto: Bool, idle: Double = 7) async {
         // Dice already in the hand (picked up early, see `armEarly`) stay there.
         let inHand = hold != nil || queuedFlick != nil
         if !inHand, inSlots || dice.values.contains(where: { $0.entity.isEnabled && $0.entity.position.y > Self.half + 0.05 }) {
@@ -465,7 +464,7 @@ final class DiceTableScene {
         overlay.labelsVisible = false
         overlay.awaitingThrow = true
         pendingRound = PendingRound(roll: roll)
-        autoThrowAt = clock + (auto ? 0.45 : 7)
+        autoThrowAt = clock + (auto ? 0.45 : idle)
         publishOverlay(force: true)
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
             roundWaiter = cont
@@ -487,6 +486,13 @@ final class DiceTableScene {
         overlay.awaitingThrow = true
         autoThrowAt = nil
         publishOverlay(force: true)
+    }
+
+    /// The curtain just opened: the idle count starts now, not when the roll
+    /// came in behind it.
+    func restartIdleCount(_ idle: Double) {
+        guard overlay.awaitingThrow, hold == nil, autoThrowAt != nil else { return }
+        autoThrowAt = clock + idle
     }
 
     /// AUTO pressed while the dice wait in the tray.
@@ -1243,7 +1249,6 @@ final class DiceTableScene {
         put(.chipMine, [pa.x, 0.02, 0])
         put(.chipTheirs, [oa.x, 0.02, 0])
         put(.theirFront, [od.x, 0, od.z + h])
-        put(.bossNext, [oa.x + 0.55, DiceCube.edge + 0.05, oa.z - h - 0.62])
         if let a = view.project([pa.x - h, DiceCube.edge, pa.z]), let b = view.project([pa.x + h, DiceCube.edge, pa.z]) {
             overlay.dieSize = abs(b.x - a.x)
         }
