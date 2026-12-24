@@ -196,9 +196,11 @@ struct CityLens {
         x > -margin && x < width + margin && y > -margin && y < height + margin
     }
 
-    static let moonRadius: Double = 58
+    /// Big and low: the hero's plate covers the sky above, so the skull looks
+    /// over the roofs from under it.
+    static let moonRadius: Double = 80
     /// Screen pt.
-    var moon: SIMD2<Double> { SIMD2((262 - pan * 190) * scale, 112 * scale - rise) }
+    var moon: SIMD2<Double> { SIMD2((262 - pan * 190) * scale, 166 * scale - rise) }
 }
 
 // MARK: - Everything that moves
