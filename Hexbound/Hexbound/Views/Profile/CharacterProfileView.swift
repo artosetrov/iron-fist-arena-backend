@@ -1,27 +1,28 @@
 import SwiftUI
 
-/// Full-page opponent profile (replaced a modal sheet, removed 2026-10-14).
+/// Another player's profile (redone 2026-12-24, Art: "templated and awkward …
+/// use the ready elements from my own profile"). The hero screen's pieces: the
+/// armory behind, HERO with the same doll card (his hall, frame, gear and HP),
+/// STATUS with the arena's pre-fight comparison, then every stat on the same
+/// two bars. What you can do to him stays under the thumb: ally, message, challenge.
 /// Pushed via AppRoute.characterProfile onto the NavigationStack.
-/// Shows portrait+equipment card, action buttons with new friend UX, PvP stats, and stats.
 struct CharacterProfileView: View {
     let characterId: String
     let characterName: String
+    /// The conversation with him lies right under this screen: Message goes back
+    /// to it instead of pushing a second one.
+    var openedFromThread = false
 
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
 
     @State private var profile: OpponentProfile?
-    @State private var isLoading = true
-    @State private var errorMessage: String?
-
-    // Friendship state
+    @State private var loadFailed = false
     @State private var friendshipState: FriendshipButtonState = .none
-
-    // Challenge state
     @State private var challengeSent = false
-
-    // Friend chip animation
-    @State private var showFriendChip = false
+    @State private var selectedTab = 0
+    @State private var inspectedItem: Item?
+    @State private var isConfirmingRemoval = false
 
     /// Report sheet. UGC reporting is required by App Store guideline 1.2, and
     /// this profile is the only place a player can be reported as a person
@@ -30,420 +31,282 @@ struct CharacterProfileView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            // The same armory as behind your own hero: dark, so everything on it reads.
+            ScreenBackdrop(image: "bg-armory")
 
-            if isLoading {
-                loadingView
-            } else if let error = errorMessage {
-                errorView(error)
-            } else if let profile {
-                profilePage(profile)
+            VStack(spacing: 0) {
+                header
+                if let profile {
+                    profilePage(profile)
+                } else if loadFailed {
+                    Spacer()
+                    EmptyStateScene(
+                        art: "empty-scrolls",
+                        title: "No word of this hero",
+                        message: "The raven came back empty. Check your connection and try again.",
+                        actionLabel: "Try Again",
+                        action: { Task { await loadProfile() } }
+                    )
+                    Spacer()
+                } else {
+                    Spacer()
+                    HexPulseLoader(.compact)
+                        .tint(DarkFantasyTheme.gold)
+                    Spacer()
+                }
             }
-        }
-        .navigationBarBackButtonHidden(true)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                HubLogoButton()
-            }
-            .noGlassPlatter()
-            ToolbarItem(placement: .principal) {
-                Text(characterName)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-            }
-        }
-        .task {
-            await loadProfile()
-        }
-        .transaction { $0.animation = nil }
-    }
+            .transaction { $0.animation = nil }
 
-    // MARK: - Loading / Error
-
-    private var loadingView: some View {
-        VStack(spacing: LayoutConstants.spaceMD) {
-            HexPulseLoader(.compact)
-                .tint(DarkFantasyTheme.gold)
-                .scaleEffect(1.3)
-            Text("Loading profile...")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-        }
-    }
-
-    private func errorView(_ message: String) -> some View {
-        VStack(spacing: LayoutConstants.spaceMD) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(DarkFantasyTheme.cinematicTitle)
-                .foregroundStyle(DarkFantasyTheme.danger)
-
-            Text(message)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .multilineTextAlignment(.center)
-
-            Button("Retry") { Task { await loadProfile() } }
-                .buttonStyle(.primary)
-        }
-        .padding(LayoutConstants.screenPadding)
-    }
-
-    // MARK: - Main Page
-
-    private func profilePage(_ profile: OpponentProfile) -> some View {
-        ScrollView {
-            VStack(spacing: LayoutConstants.spaceMD) {
-                // Portrait + equipment grid
-                IntegratedCharacterCard(
-                    display: profile,
-                    equippedItems: profile.equipment ?? [],
-                    portraitInfo: {
-                        CharacterPortraitRankInfo(
-                            rank: profile.pvpRank,
-                            rating: profile.pvpRating
-                        )
-                    },
-                    footer: {
-                        HPBarView(
-                            currentHp: profile.currentHp,
-                            maxHp: profile.maxHp,
-                            size: .large,
-                            label: "HP"
-                        )
-                    }
+            if let item = inspectedItem {
+                ItemDetailSheet(
+                    item: item,
+                    comparedItem: nil,
+                    playerGems: 0,
+                    upgradeChances: [],
+                    onEquip: {}, onUnequip: {}, onSell: {}, onUse: {},
+                    onUpgrade: { _ in }, onRepair: {},
+                    onClose: { inspectedItem = nil },
+                    viewMode: true
                 )
-
-                // Friend status chip — appears below card when request sent or is friend
-                friendStatusRow
-
-                // Action buttons
-                actionButtons
-
-                // Report — low-emphasis, required for UGC (App Store 1.2)
-                reportButton(profile)
-
-                // PvP stats — unified full widget
-                PvPStatsWidget(.full, data: profile)
-
-                GoldDivider()
-
-                // Base stats with player comparison
-                baseStatsSection(profile)
-
-                GoldDivider()
-
-                // Derived stats
-                derivedStatsSection(profile)
-
-                Spacer(minLength: LayoutConstants.spaceLG)
+                .zIndex(ZLayer.modal)
             }
-            .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.top, LayoutConstants.spaceMD)
-            .padding(.bottom, LayoutConstants.spaceLG)
         }
-    }
-
-    // MARK: - Report
-
-    private func reportButton(_ profile: OpponentProfile) -> some View {
-        Button {
-            showReportDialog = true
-        } label: {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "flag")
-                Text("Report player")
-            }
-            .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.textTertiary)
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.buttonHeightMD)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Report this player")
+        // Dialogs hang on the whole screen. On a button inside the scroll the
+        // next blocks were drawn over them (Art, 2026-12-24).
         .reportPlayerDialog(
             isPresented: $showReportDialog,
-            targetId: profile.id,
-            targetName: profile.characterName,
+            targetId: characterId,
+            targetName: characterName,
             context: .profile
         )
+        .forgedDialog(
+            "Part ways?",
+            isPresented: $isConfirmingRemoval,
+            medal: .flag,
+            message: "\(characterName) will no longer be your ally.",
+            actions: [
+                ForgedDialogAction(title: "Remove Ally", role: .destructive) { removeFriend() },
+                .cancel("Keep"),
+            ]
+        )
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
+        .task { await loadProfile() }
     }
 
-    // MARK: - Friend Status Row (new UX)
+    // MARK: - Header
 
-    @ViewBuilder
-    private var friendStatusRow: some View {
+    private var header: some View {
+        HStack {
+            HubLogoButton()
+            Spacer()
+            if let tag = friendshipTag {
+                ForgedTag(text: tag.text, icon: tag.icon, ink: tag.ink)
+            }
+        }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .frame(minHeight: LayoutConstants.touchMin)
+    }
+
+    private var friendshipTag: (text: String, icon: String?, ink: Color)? {
         switch friendshipState {
-        case .requestSent:
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image("hud-inbox")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                Text("Request Sent")
-                    .font(DarkFantasyTheme.body.bold())
-            }
-            .foregroundStyle(DarkFantasyTheme.gold)
-            .padding(.horizontal, LayoutConstants.spaceSM + 2)
-            .padding(.vertical, LayoutConstants.spaceXS)
-            .background(
-                Capsule()
-                    .fill(DarkFantasyTheme.gold.opacity(0.1))
-                    .overlay(Capsule().stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1))
-            )
-            .opacity(showFriendChip ? 1 : 0)
-            .scaleEffect(showFriendChip ? 1 : 0.85)
-            .animation(.spring(response: 0.4, dampingFraction: 0.7), value: showFriendChip)
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-        case .requestReceived:
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image("hud-inbox")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                Text("Wants to be an ally")
-                    .font(DarkFantasyTheme.body.bold())
-            }
-            .foregroundStyle(DarkFantasyTheme.success)
-            .padding(.horizontal, LayoutConstants.spaceSM + 2)
-            .padding(.vertical, LayoutConstants.spaceXS)
-            .background(
-                Capsule()
-                    .fill(DarkFantasyTheme.success.opacity(0.1))
-                    .overlay(Capsule().stroke(DarkFantasyTheme.success.opacity(0.3), lineWidth: 1))
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-        case .friends:
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "person.2.fill")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                Text("Ally")
-                    .font(DarkFantasyTheme.body.bold())
-            }
-            .foregroundStyle(DarkFantasyTheme.success)
-            .padding(.horizontal, LayoutConstants.spaceSM + 2)
-            .padding(.vertical, LayoutConstants.spaceXS)
-            .background(
-                Capsule()
-                    .fill(DarkFantasyTheme.success.opacity(0.1))
-                    .overlay(Capsule().stroke(DarkFantasyTheme.success.opacity(0.3), lineWidth: 1))
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-        default:
-            EmptyView()
+        case .none: nil
+        case .requestSent: ("Request sent", "icon-stamina-timer", DarkFantasyTheme.ladderYouFill)
+        case .requestReceived: ("Wants to be allies", "icon-guild", DarkFantasyTheme.ladderYouFill)
+        case .friends: ("Ally", "icon-guild", DarkFantasyTheme.success)
+        case .blocked, .blockedBy: ("Blocked", "icon-padlock", DarkFantasyTheme.danger)
+        case .maxReached: ("Ally list full", "icon-guild", DarkFantasyTheme.ladderSub)
         }
     }
 
-    // MARK: - Action Buttons
+    // MARK: - Page
 
-    private var actionButtons: some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            // Row 1: Challenge (full width)
-            Button { sendChallenge() } label: {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    if challengeSent {
-                        Image(systemName: "checkmark.circle.fill")
-                        Text("Challenge Sent")
+    private func profilePage(_ profile: OpponentProfile) -> some View {
+        VStack(spacing: 0) {
+            TabSwitcher(tabs: ["HERO", "STATUS"], selectedIndex: $selectedTab)
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
+
+            ScrollView {
+                VStack(spacing: LayoutConstants.sectionGap) {
+                    if selectedTab == 0 {
+                        heroTab(profile)
                     } else {
-                        GameGlyph("flame.fill")
-                        Text("Challenge")
+                        statusTab(profile)
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.vertical, LayoutConstants.spaceSM)
             }
-            .buttonStyle(.primary)
-            .disabled(challengeSent)
-
-            // Row 2: Message + dynamic friend button
-            HStack(spacing: LayoutConstants.spaceSM) {
-                // Message always present
-                Button(action: navigateToMessage) {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image("hud-inbox")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                        Text("Message")
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.secondary)
-
-                // Friend button — changes shape by state
-                friendActionButton
-            }
+            .id(selectedTab)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if profile.id != appState.currentCharacter?.id { dock }
         }
     }
 
     @ViewBuilder
-    private var friendActionButton: some View {
-        switch friendshipState {
-        case .none:
-            Button { sendFriendRequest() } label: {
+    private func heroTab(_ profile: OpponentProfile) -> some View {
+        IntegratedCharacterCard(
+            display: profile,
+            equippedItems: profile.equipment ?? [],
+            onTapSlot: { item in
+                HapticManager.light()
+                inspectedItem = item
+            },
+            portraitInfo: {
+                CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
+            },
+            footer: {
+                HPBarView(currentHp: profile.currentHp, maxHp: profile.maxHp, size: .large)
+            }
+        )
+
+        // What he wears, by name: what a player buys has to be seen.
+        let hall = ForgedTag(text: "Hall: \(Self.title(profile.heroHallKey))", ink: DarkFantasyTheme.ladderName, height: 28)
+        let frame = ForgedTag(text: "Frame: \(Self.title(PortraitFrameArt.worn(profile.portraitFrameKey).key))", ink: DarkFantasyTheme.ladderName, height: 28)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: LayoutConstants.spaceSM) { hall; frame }
+            VStack(spacing: LayoutConstants.spaceXS) { hall; frame }
+        }
+
+        if profile.id != appState.currentCharacter?.id {
+            // Low-emphasis, required for UGC (App Store 1.2)
+            Button {
+                showReportDialog = true
+            } label: {
+                Text("Report player")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+                    .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// One panel, the arena's own: you against him, then his standing on a strip.
+    @ViewBuilder
+    private func statusTab(_ profile: OpponentProfile) -> some View {
+        if let me = appState.currentCharacter, me.id != profile.id {
+            ArenaVersusPanel(
+                character: me,
+                opponent: profile,
+                winChance: ArenaOdds.winChance(char: me, opponent: profile),
+                details: profile.versusDetails(me: me)
+            )
+            PvPStatsWidget(.compact, data: profile)
+        } else {
+            PvPStatsWidget(.full, data: profile)
+        }
+    }
+
+    /// "war-chamber" → "War Chamber". The catalogs with the names are the
+    /// owner's own requests; the keys say the same words.
+    private static func title(_ key: String) -> String {
+        key.replacingOccurrences(of: "-", with: " ").capitalized
+    }
+
+    // MARK: - Dock
+
+    private var dock: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            allyButton
+
+            Button(action: navigateToMessage) {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "person.badge.plus")
-                    Text("Add Ally")
+                    dockIcon("hud-inbox")
+                    Text("Message")
                 }
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)
 
-        case .requestSent:
-            // Button disappears — chip shows above
-            EmptyView()
-
-        case .requestReceived:
-            Button { acceptFriendRequest() } label: {
+            Button(action: sendChallenge) {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "checkmark")
-                    Text("Accept")
+                    dockIcon("icon-fights")
+                    Text(challengeSent ? "Sent" : "Challenge")
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.primary)
-
-        case .friends:
-            // Show ··· context menu (remove/block)
-            Menu {
-                Button(role: .destructive) {
-                    removeFriend()
-                } label: {
-                    Label("Remove Ally", systemImage: "person.badge.minus")
-                }
-            } label: {
-                Text("···")
-                    .font(DarkFantasyTheme.section.bold())
-                    .frame(width: 52, height: 44)
-            }
-            .buttonStyle(.neutral)
-
-        case .blocked, .blockedBy:
-            Button {} label: {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "hand.raised.fill")
-                    Text("Blocked")
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.neutral)
-            .disabled(true)
-
-        case .maxReached:
-            Button {} label: {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "person.crop.circle.badge.exclamationmark")
-                    Text("List Full")
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.neutral)
-            .disabled(true)
+            .buttonStyle(.fight)
+            .disabled(challengeSent)
+            .accessibilityLabel(challengeSent ? "Challenge sent" : "Challenge \(characterName)")
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.top, LayoutConstants.spaceLG)
+        .padding(.bottom, LayoutConstants.spaceSM)
+        .background {
+            LinearGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgPrimary.opacity(0), location: 0),
+                    .init(color: DarkFantasyTheme.bgPrimary.opacity(0.92), location: 0.45),
+                    .init(color: DarkFantasyTheme.bgPrimary, location: 1),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
         }
     }
 
-    // MARK: - PvP Section (moved to PvPStatsWidget)
-
-    // MARK: - Base Stats
-
-    private func baseStatsSection(_ profile: OpponentProfile) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            ForEach(StatGroup.allCases, id: \.self) { group in
-                VStack(spacing: LayoutConstants.spaceSM) {
-                    StatGroupHeader(group.rawValue)
-                    ForEach(group.stats, id: \.self) { stat in
-                        OpponentStatCell(
-                            stat: stat,
-                            value: profile.statValue(for: stat),
-                            playerValue: playerStatValue(for: stat)
-                        )
+    /// One square plate for the ally business; the header's tag says where you stand.
+    private var allyButton: some View {
+        let ally: (icon: String, plus: Bool, label: String, action: (() -> Void)?) = switch friendshipState {
+        case .none: ("icon-guild", true, "Add ally", { sendFriendRequest() })
+        case .requestReceived: ("icon-guild", true, "Accept ally request", { acceptFriendRequest() })
+        case .friends: ("icon-guild", false, "Remove ally", { isConfirmingRemoval = true })
+        case .requestSent: ("icon-stamina-timer", false, "Ally request sent", nil)
+        case .blocked, .blockedBy: ("icon-padlock", false, "Blocked", nil)
+        case .maxReached: ("icon-guild", false, "Ally list full", nil)
+        }
+        return Button {
+            ally.action?()
+        } label: {
+            Image(decorative: ally.icon)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 30, height: 30)
+                .overlay(alignment: .bottomTrailing) {
+                    if ally.plus {
+                        Image(decorative: "slot-plus")
+                            .resizable()
+                            .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                            .offset(x: 6, y: 5)
                     }
                 }
-            }
         }
+        .buttonStyle(.forgedIcon(friendshipState == .requestReceived ? .gold : .iron, size: LayoutConstants.buttonHeightMD))
+        .disabled(ally.action == nil)
+        .opacity(ally.action == nil ? 0.6 : 1)
+        .accessibilityLabel(ally.label)
     }
 
-    private func playerStatValue(for stat: StatType) -> Int {
-        guard let c = appState.currentCharacter else { return 0 }
-        switch stat {
-        case .strength:     return c.strength ?? 0
-        case .agility:      return c.agility ?? 0
-        case .vitality:     return c.vitality ?? 0
-        case .endurance:    return c.endurance ?? 0
-        case .intelligence: return c.intelligence ?? 0
-        case .wisdom:       return c.wisdom ?? 0
-        case .luck:         return c.luck ?? 0
-        case .charisma:     return c.charisma ?? 0
-        }
-    }
-
-    @ViewBuilder
-    // MARK: - Stat Cells & Headers (uses shared OpponentStatCell, StatGroupHeader components)
-
-    // MARK: - Derived Stats
-
-    private func derivedStatsSection(_ profile: OpponentProfile) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            sectionHeader("DERIVED STATS")
-
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: LayoutConstants.spaceSM) {
-                derivedRow("Attack", value: "\(profile.attackPower) \(profile.damageTypeName)", color: DarkFantasyTheme.statBarFill)
-                derivedRow("Armor", value: "\(profile.armor ?? 0)", color: DarkFantasyTheme.statBarFill)
-                derivedRow("Magic Resist", value: "\(profile.magicResist ?? 0)", color: DarkFantasyTheme.statBarFill)
-                derivedRow("Crit", value: String(format: "%.1f%%", profile.critChance), color: DarkFantasyTheme.statBarFill)
-                derivedRow("Dodge", value: String(format: "%.1f%%", profile.dodgeChance), color: DarkFantasyTheme.statBarFill)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func derivedRow(_ label: String, value: String, color: Color) -> some View {
-        HStack {
-            Text(label)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-            Spacer()
-            Text(value)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(color)
-                .monospacedDigit()
-        }
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary.opacity(0.5),
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.2,
-                cornerRadius: LayoutConstants.radiusSM
-            )
-        )
-        .innerBorder(cornerRadius: LayoutConstants.radiusSM - 1, inset: 1, color: DarkFantasyTheme.borderMedium.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-    }
-
-    // MARK: - Helpers
-
-    private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.textSecondary)
-            .tracking(2)
-            .frame(maxWidth: .infinity, alignment: .leading)
+    private func dockIcon(_ asset: String) -> some View {
+        Image(decorative: asset)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
     }
 
     // MARK: - Actions
 
     private func navigateToMessage() {
+        if openedFromThread, !appState.mainPath.isEmpty {
+            appState.mainPath.removeLast()
+            return
+        }
         appState.mainPath.append(AppRoute.guildHallMessage(
             characterId: characterId,
             characterName: characterName,
             avatar: profile?.avatar,
-            characterClass: profile?.characterClass.rawValue
+            characterClass: profile?.characterClass.rawValue,
+            fromProfile: true
         ))
     }
 
@@ -454,11 +317,6 @@ struct CharacterProfileView: View {
         let previousState = friendshipState
         withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
             friendshipState = .requestSent
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
-                showFriendChip = true
-            }
         }
         SFXManager.shared.play(.uiConfirm)
         HapticManager.success()
@@ -475,13 +333,11 @@ struct CharacterProfileView: View {
                 // Revert on failure
                 HapticManager.error()
                 withAnimation { self.friendshipState = previousState }
-                self.showFriendChip = false
                 let reason: String
                 switch errorMsg {
                 case "Already friends or request pending":
                     reason = "Request already sent"
                     self.friendshipState = .requestSent
-                    self.showFriendChip = true
                 case "Friend list full":
                     reason = "Ally list full (max 50)"
                     self.friendshipState = .maxReached
@@ -504,7 +360,6 @@ struct CharacterProfileView: View {
 
         // Optimistic: show friends state instantly
         withAnimation { friendshipState = .friends }
-        showFriendChip = true
         HapticManager.success()
 
         // Fire API in background
@@ -516,7 +371,6 @@ struct CharacterProfileView: View {
             )
             if !success {
                 withAnimation { self.friendshipState = .requestReceived }
-                self.showFriendChip = false
                 self.appState.showToast("Failed to accept request", type: .error)
             }
         }
@@ -527,7 +381,6 @@ struct CharacterProfileView: View {
 
         // Optimistic: remove instantly
         withAnimation { friendshipState = .none }
-        showFriendChip = false
         HapticManager.light()
 
         // Fire API in background
@@ -536,7 +389,6 @@ struct CharacterProfileView: View {
             let success = await SocialService.shared.removeFriend(characterId: charId, friendId: targetId)
             if !success {
                 withAnimation { self.friendshipState = .friends }
-                self.showFriendChip = true
                 self.appState.showToast("Failed to remove ally", type: .error)
             }
         }
@@ -582,12 +434,8 @@ struct CharacterProfileView: View {
         // refetch silently in the background. Otherwise show the loader.
         if let cached = cache.cachedOpponentProfile(characterId: characterId) {
             profile = cached
-            isLoading = false
-            errorMessage = nil
-        } else {
-            isLoading = true
-            errorMessage = nil
         }
+        loadFailed = false
 
         do {
             let response: OpponentProfileResponse = try await APIClient.shared.get(
@@ -599,11 +447,9 @@ struct CharacterProfileView: View {
             // Only surface the error when we have nothing to display.
             // Stale cache is better than a failed-load screen.
             if profile == nil {
-                errorMessage = "Failed to load profile"
+                loadFailed = true
             }
         }
-
-        isLoading = false
 
         // Fetch friendship status in parallel
         if let charId = appState.currentCharacter?.id {
@@ -612,10 +458,6 @@ struct CharacterProfileView: View {
                 targetId: characterId
             )
             friendshipState = state
-            // Show chip immediately if already in relationship state
-            if state == .requestSent || state == .friends || state == .requestReceived {
-                showFriendChip = true
-            }
         }
     }
 }

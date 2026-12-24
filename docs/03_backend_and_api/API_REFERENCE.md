@@ -44,7 +44,7 @@
 | POST | /pvp/resolve | Yes | Finalize battle (server verifies) |
 | POST | /pvp/opponents | Yes | Recent opponents list |
 | POST | /pvp/revenge/[id] | Yes | Revenge battle |
-| GET | /pvp/history | Yes | Match history |
+| GET | /pvp/history | Yes | Arena match history; `include_bots=1` adds the starter bots (`npc_…`) |
 | POST | /pvp/match/start | Yes | Interactive Combat v1 — create live match + return initial snapshot |
 | POST | /pvp/strike | Yes | Interactive Combat v1 — resolve ONE round (player + opponent turn) |
 | POST | /pvp/match/complete | Yes | Interactive Combat v1 — finalize match, award rewards, return summary |

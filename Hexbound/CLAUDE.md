@@ -217,8 +217,7 @@ Equipment-first layout on Hero page (INVENTORY tab only). Portrait + equipment g
 - **One button:** Buy for (gems on amethyst, gold on gold) / Equip / Equipped / how to earn it. Looks confirm in a sheet; equipping keeps the player on the screen.
 - New thing to try on = an `AppearanceItem`; no new gallery view.
 - **Portrait = the hero in his frame** (2026-12-18, `HeroDollPortrait`): a 2×3 cell holding the painted portrait frame the hero wears (`display.portraitFrameKey` → `PortraitFrameArt.worn`, the standard arch when null), the whole figure in its window, the level on the gold seal (`hero-level-seal`, upper right), the class crest on the kit's round stud (upper left), the name on the iron ribbon across the frame's foot (`HeroNameRibbon`), the class line, then the `portraitInfo` slot. Low HP reddens the window and pulses the frame's glow. Sizes are fractions of the cell: `LayoutConstants.heroFrame*`. Do not bring back the full-bleed avatar, the glow border or the shimmer.
-- `portraitInfo`: `CharacterPortraitXPInfo` (your hero: the kit's `ForgedProgressBar` + "XP n / m") or `CharacterPortraitRankInfo` (a profile).
-- A profile's doll shows the standard arch: `OpponentProfile` carries no frame (the server sends it only with a duel).
+- `portraitInfo`: `CharacterPortraitXPInfo` (your hero: the kit's `ForgedProgressBar` + "XP n / m") or `CharacterPortraitRankInfo` (a rival: tier crest, tier, rating).
 - Footer: HP is the hero's forged bar (`HPBarView(size: .large)`, rails 30 pt, number in the window)
 - **Slots** are painted (`ItemCardView(.equipment(...))`, see below): no E tag in the doll, durability is the bar along the bottom of the opening, an empty socket shows its slot icon and — with `onTapEmptySlot` — the painted plus that leads to the Shop
 - Layout tokens: `LayoutConstants.hero*` for card/slot sizing and bar heights
@@ -468,9 +467,13 @@ Config: `CityBuildingConfig.swift` → `defaultCityBuildings` (name, route, port
 - Scripts are formatted: `npx prettier@3 --config scripts/living_worlds.prettierrc.json --write "Hexbound/Hexbound/Resources/LivingWorlds/**/*.js"`.
 - Prompts, job ids and the art pipeline: `docs/08_prompts/LIVING_DUNGEONS_PROMPTS.md`.
 
-### Public Profile Sheet
-`.sheet(item:)` with `.large` detent. Model: `OpponentProfile`. Equipment grid uses `ItemCardView(.equipment())`.
-- Challenge/Message/AddFriend buttons all fully functional
+### Another player's profile
+`CharacterProfileView` + `RivalStatus.swift` (2026-12-24, Art: "use the ready elements from my own profile"; a first version with the hall behind the whole screen was turned down the same day: too bright, the controls got lost). Pushed as `AppRoute.characterProfile`, own header, no navigation bar.
+- **The hero screen's pieces**: `ScreenBackdrop(image: "bg-armory")`, `TabSwitcher` HERO / STATUS. HERO = `IntegratedCharacterCard` (his hall inside the card, his frame, gear, HP; a worn item opens `ItemDetailSheet(viewMode:)`), his hall and frame named on `ForgedTag`s, Report. STATUS = the arena's own `ArenaVersusPanel` (any `ArenaRival`) with every stat in `details`, then `PvPStatsWidget(.compact)`. A number is one line, `VersusBar`: your bar to the left, his to the right, the name between them. A rival's number never stands without yours.
+- Always pass `seed: id` to a rival's portrait: seeded bots carry skin keys the game has no art for, and without a seed they show the class icon.
+- **Dock** under the thumb: ally (square plate), Message, Challenge.
+- **Profile and conversation link to each other**: pass `fromThread` / `fromProfile`, the button then pops back instead of pushing a copy. Never push one over the other without the flag.
+- **Dialogs hang on the screen's root**, never on a view inside a `ScrollView`: `.forgedDialog` is an overlay of the view it is on, and the next blocks draw over it.
 
 ## Asset & Icon Rules (CRITICAL)
 

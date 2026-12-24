@@ -88,7 +88,9 @@ final class PvPService {
         do {
             let response: PvPHistoryResponse = try await APIClient.shared.get(
                 APIEndpoints.pvpHistory,
-                params: ["character_id": charId]
+                // The first arena rivals are bots without a profile; older builds
+                // would offer them as allies, so the server lists them on request.
+                params: ["character_id": charId, "include_bots": "1"]
             )
             return response.history
         } catch let apiError as APIError {

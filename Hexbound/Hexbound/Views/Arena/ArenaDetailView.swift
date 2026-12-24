@@ -848,7 +848,16 @@ struct ArenaDetailView: View {
                         .padding(.horizontal, LayoutConstants.screenPadding)
                 }
             } else if vm.history.isEmpty {
-                emptyState(icon: "doc.text", message: "No match history yet.\nFight to see your results!")
+                EmptyStateScene(
+                    art: "empty-battles",
+                    title: "No fights yet",
+                    message: "Every arena fight is written down here: who you met, how it ended, what it paid.",
+                    actionLabel: "Find Opponents",
+                    action: {
+                        vm.selectedTab = 0
+                        vm.loadTabData()
+                    }
+                )
             } else {
                 ForEach(vm.history) { match in
                     historyRow(match)
