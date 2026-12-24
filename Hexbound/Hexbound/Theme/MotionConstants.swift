@@ -245,6 +245,8 @@ extension MotionConstants {
 extension MotionConstants {
     /// The dice lie still this long before the choice modal opens over them.
     static let choiceBeat: Double = 0.35
+    /// Not enough Focus: the price hangs on the zone, the empty sockets burn.
+    static let focusRefusalHold: Double = 2.4
     /// The blow lands and everything holds: this is where its weight comes from.
     static let strikeHitStop: Double = 0.06
     static let strikeHitStopCrit: Double = 0.09

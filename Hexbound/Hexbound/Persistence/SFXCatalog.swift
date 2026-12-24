@@ -120,6 +120,7 @@ enum SFX: String, CaseIterable {
     // Dice table (3D throw)
     case diceHit = "dice_hit"              // A die lands / knocks a die or the rim
     case diceShake = "dice_shake"          // Dice rattling in the hand
+    case focusEmpty = "focus_empty"        // Not enough Focus: two dull crystal knocks
 
     // The Deck of Fate (hero creation) — the scene fires its own haptics
     case dragonRoar = "dragon_roar"
@@ -204,7 +205,8 @@ enum SFX: String, CaseIterable {
             return 2.5
         case .swingWhoosh:
             return 3
-        case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss:
+        case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
+             .diceHit:
             return 1.8
         default:
             return 1
@@ -228,6 +230,8 @@ enum SFX: String, CaseIterable {
             return { HapticManager.light() }
         case .uiError:
             return { HapticManager.error() }
+        case .focusEmpty:
+            return { HapticManager.warning() }
 
         // UI — special moments
         case .uiPurchase, .uiEquip, .uiUnequip:
