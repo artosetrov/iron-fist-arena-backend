@@ -140,12 +140,13 @@ struct ForgeRaceCrowdView: View {
     /// Clear under the top bar and before the panel, whose tiles stand on the open scene.
     private func fade(size: CGSize) -> some View {
         let h = max(1, size.height)
-        let top = max(0, card.minY - 107) / h
-        let bottom = min(1, (card.maxY + 128) / h)
+        let top = min(1, max(0, card.minY - 107) / h)
+        let bottom = max(top, min(1, (card.maxY + 128) / h))
+        let lit = min(bottom, top + 70 / h)
         return LinearGradient(stops: [
             .init(color: .clear, location: top),
-            .init(color: .black, location: min(bottom, top + 70 / h)),
-            .init(color: .black, location: max(top, min(bottom, (card.maxY - 10) / h))),
+            .init(color: .black, location: lit),
+            .init(color: .black, location: max(lit, min(bottom, (card.maxY - 10) / h))),
             .init(color: .clear, location: bottom),
         ], startPoint: .top, endPoint: .bottom)
     }

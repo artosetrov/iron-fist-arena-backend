@@ -20,6 +20,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { incrementGuildChallenge } from '@/lib/game/guild-challenge'
 import { goldBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
+import { afterResponse } from '@/lib/after-response'
 
 interface DungeonFightState {
   enemies: Enemy[]
@@ -316,11 +317,11 @@ export async function POST(req: NextRequest) {
       degradeEquipment(prisma, character_id),
     ])
 
-    // Guild challenge increments (fire-and-forget)
-    incrementGuildChallenge(prisma, 'dungeons_cleared', 1).catch(() => {})
-    incrementGuildChallenge(prisma, 'gold_earned', goldReward).catch(() => {})
+    // Guild challenge increments (after the response)
+    afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'dungeons_cleared', 1))
+    afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'gold_earned', goldReward))
     if (state.isBoss) {
-      incrementGuildChallenge(prisma, 'bosses_killed', 1).catch(() => {})
+      afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'bosses_killed', 1))
     }
 
     const loot: LootResponseItem[] = []

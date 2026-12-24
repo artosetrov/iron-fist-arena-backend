@@ -25,6 +25,7 @@ import { goldBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game
 import { CHALLENGE_GOLD_MULTIPLIER } from '@/lib/game/pvp-match-kind'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
+import { afterResponse } from '@/lib/after-response'
 
 const MAX_PENDING_CHALLENGES = 5
 const CHALLENGE_EXPIRY_HOURS = 24
@@ -409,8 +410,8 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
   if (sendResult instanceof NextResponse) return sendResult
   const challenge = sendResult
 
-  // Fire-and-forget: create battle invite mail in defender's inbox
-  createBattleInviteMail(prisma, {
+  // After the response: create battle invite mail in defender's inbox
+  afterResponse('battle invite mail', () => createBattleInviteMail(prisma, {
     challengeId: challenge.id,
     challengerId: character.id,
     challengerName: character.characterName,
@@ -422,7 +423,7 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
     message: challenge.message,
     goldWager: 0,
     expiresAt,
-  }).catch((err: unknown) => console.error('battle invite mail error:', err))
+  }))
 
   return NextResponse.json({
     challenge: {
@@ -669,39 +670,47 @@ async function handleAccept(character: ChallengeActor, body: ChallengeDecisionBo
     throw error
   }
 
-  // Post-combat async side effects
-  Promise.allSettled([
-    applyLevelUp(prisma, winnerId),
-    applyLevelUp(prisma, loserId),
-    updateDailyQuestProgress(prisma, winnerId, 'pvp_wins'),
-    // W3.D5 — Weekly BP challenges (challenge/duel wins count as pvp_wins)
-    updateWeeklyChallengeProgress(prisma, winnerId, 'pvp_wins'),
-    degradeEquipment(prisma, winnerId),
-    degradeEquipment(prisma, loserId),
-    cacheDeletePrefix(`leaderboard:`),
-    updateBattleInviteStatus(prisma, challenge_id, 'accepted'),
-    createBattleResultMail(prisma, {
-      winnerId,
-      loserId,
-      winnerName: challengerWon ? challenge.challenger.characterName : character.characterName,
-      loserName: challengerWon ? character.characterName : challenge.challenger.characterName,
-      winnerAvatar: challengerWon ? (challenge.challenger.avatar ?? null) : (character.avatar ?? null),
-      loserAvatar: challengerWon ? (character.avatar ?? null) : (challenge.challenger.avatar ?? null),
-      winnerClass: challengerWon ? challenge.challenger.class : character.class,
-      loserClass: challengerWon ? character.class : challenge.challenger.class,
-      fightType: 'challenge',
-      matchId: pvpMatch.id,
-      totalTurns: combatResult.totalTurns,
-      winnerRatingBefore: winner.pvpRating,
-      winnerRatingAfter: newWinnerRating,
-      winnerGold,
-      winnerXp,
-      loserRatingBefore: loser.pvpRating,
-      loserRatingAfter: newLoserRating,
-      loserGold,
-      loserXp,
-    }),
-  ]).catch((error: unknown) => console.error('duel post-combat side effects error:', error))
+  // Post-combat side effects, after the response. A floating promise here was
+  // frozen with the function, so a duel could lose its level-ups, quest
+  // progress, durability and result mail. allSettled: one failure is logged
+  // and doesn't stop the others.
+  afterResponse('duel side effects', async () => {
+    const settled = await Promise.allSettled([
+      applyLevelUp(prisma, winnerId),
+      applyLevelUp(prisma, loserId),
+      updateDailyQuestProgress(prisma, winnerId, 'pvp_wins'),
+      // W3.D5 — Weekly BP challenges (challenge/duel wins count as pvp_wins)
+      updateWeeklyChallengeProgress(prisma, winnerId, 'pvp_wins'),
+      degradeEquipment(prisma, winnerId),
+      degradeEquipment(prisma, loserId),
+      cacheDeletePrefix(`leaderboard:`),
+      updateBattleInviteStatus(prisma, challenge_id, 'accepted'),
+      createBattleResultMail(prisma, {
+        winnerId,
+        loserId,
+        winnerName: challengerWon ? challenge.challenger.characterName : character.characterName,
+        loserName: challengerWon ? character.characterName : challenge.challenger.characterName,
+        winnerAvatar: challengerWon ? (challenge.challenger.avatar ?? null) : (character.avatar ?? null),
+        loserAvatar: challengerWon ? (character.avatar ?? null) : (challenge.challenger.avatar ?? null),
+        winnerClass: challengerWon ? challenge.challenger.class : character.class,
+        loserClass: challengerWon ? character.class : challenge.challenger.class,
+        fightType: 'challenge',
+        matchId: pvpMatch.id,
+        totalTurns: combatResult.totalTurns,
+        winnerRatingBefore: winner.pvpRating,
+        winnerRatingAfter: newWinnerRating,
+        winnerGold,
+        winnerXp,
+        loserRatingBefore: loser.pvpRating,
+        loserRatingAfter: newLoserRating,
+        loserGold,
+        loserXp,
+      }),
+    ])
+    for (const r of settled) {
+      if (r.status === 'rejected') console.error(`duel side effect (match ${pvpMatch.id}):`, r.reason)
+    }
+  })
 
   // Build response with combat data for the accepter (defender)
   const defenderWon = !challengerWon
@@ -771,9 +780,8 @@ async function handleDecline(character: ChallengeActor, body: ChallengeDecisionB
     },
   })
 
-  // Fire-and-forget: update invite mail status
-  updateBattleInviteStatus(prisma, challenge_id, 'declined')
-    .catch((err: unknown) => console.error('invite status update error:', err))
+  // After the response: update invite mail status
+  afterResponse('invite status', () => updateBattleInviteStatus(prisma, challenge_id, 'declined'))
 
   return NextResponse.json({ success: true })
 }

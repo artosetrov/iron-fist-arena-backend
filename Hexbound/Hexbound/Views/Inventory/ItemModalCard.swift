@@ -437,7 +437,9 @@ private struct ItemModalRays: View {
             stops.append(Gradient.Stop(color: lit, location: start))
             stops.append(Gradient.Stop(color: lit, location: edge))
             stops.append(Gradient.Stop(color: dark, location: edge))
-            stops.append(Gradient.Stop(color: dark, location: start + step))
+            // The next wedge's own start: `start + step` can land a rounding
+            // error past it, and SwiftUI then reports unordered stops.
+            stops.append(Gradient.Stop(color: dark, location: Double(i + 1) * step))
         }
         return stops
     }

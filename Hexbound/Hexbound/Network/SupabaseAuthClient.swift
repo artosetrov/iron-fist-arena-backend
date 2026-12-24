@@ -31,7 +31,8 @@ actor SupabaseAuthClient {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        // The project key goes on `apikey` only: a publishable key isn't a JWT,
+        // so it doesn't belong in `Authorization`.
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
 
         request.httpBody = try encoder.encode(SupabaseRefreshTokenRequest(refreshToken: refreshToken))
@@ -75,7 +76,8 @@ actor SupabaseAuthClient {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        // The project key goes on `apikey` only: a publishable key isn't a JWT,
+        // so it doesn't belong in `Authorization`.
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
 
         request.httpBody = try encoder.encode(SupabaseResendConfirmationRequest(type: "signup", email: email))
@@ -97,6 +99,10 @@ actor SupabaseAuthClient {
         switch httpResponse.statusCode {
         case 200..<300:
             return
+        // The gateway refused this build's project key and never looked at the
+        // session. Our mistake, not the player's: keep their tokens.
+        case 401 where httpResponse.value(forHTTPHeaderField: "sb-error-code")?.contains("API_KEY") == true:
+            throw APIError.serverError(statusCode: 401, message: "Auth service refused the app's key")
         case 400, 401, 403:
             throw APIError.unauthorized
         default:
