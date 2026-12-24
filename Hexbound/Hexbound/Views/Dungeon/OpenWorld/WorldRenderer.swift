@@ -1,3 +1,5 @@
+import Accelerate
+import ImageIO
 import Metal
 import MetalKit
 import UIKit
@@ -115,14 +117,54 @@ final class WorldRenderer {
 
     /// Straight from the catalog's data, not through `UIImage`: its cache would
     /// keep a second decoded copy of the largest picture in the app.
+    ///
+    /// The CPU writes every pixel, the small copies too. `MTKTextureLoader` with
+    /// private storage fills a texture by a GPU command of its own and cannot say
+    /// that the command was dropped (the app left the screen, the GPU was busy or
+    /// out of memory): the texture is there, but empty.
     static func texture(_ device: MTLDevice, _ name: String, mipmapped: Bool) -> MTLTexture? {
-        guard let data = NSDataAsset(name: name)?.data else { return nil }
-        return try? MTKTextureLoader(device: device).newTexture(data: data, options: [
-            .SRGB: false,
-            .generateMipmaps: mipmapped,
-            .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue),
-            .textureStorageMode: NSNumber(value: MTLStorageMode.private.rawValue),
-        ])
+        guard let data = NSDataAsset(name: name)?.data,
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary)
+        else { return nil }
+        let width = image.width, height = image.height
+        // The picture's own colour space: its numbers arrive as they are.
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: image.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),
+              let pixels = context.data
+        else { return nil }
+        context.interpolationQuality = .none
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+        // Halves down to a few pixels across; nothing is ever shown smaller.
+        var levels = 1
+        while mipmapped, min(width, height) >> levels >= 4 { levels += 1 }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .rgba8Unorm, width: width, height: height, mipmapped: false
+        )
+        descriptor.mipmapLevelCount = levels
+        descriptor.usage = .shaderRead
+        descriptor.storageMode = .shared
+        guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
+        texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0,
+                        withBytes: pixels, bytesPerRow: context.bytesPerRow)
+
+        var large = vImage_Buffer(data: pixels, height: vImagePixelCount(height), width: vImagePixelCount(width),
+                                  rowBytes: context.bytesPerRow)
+        var owned: [UnsafeMutableRawPointer] = []
+        defer { owned.forEach { free($0) } }
+        for level in 1..<levels {
+            let w = width >> level, h = height >> level
+            guard let memory = malloc(w * h * 4) else { return nil }
+            owned.append(memory)
+            var small = vImage_Buffer(data: memory, height: vImagePixelCount(h), width: vImagePixelCount(w), rowBytes: w * 4)
+            guard vImageScale_ARGB8888(&large, &small, nil, vImage_Flags(kvImageNoFlags)) == kvImageNoError else { return nil }
+            texture.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: level, withBytes: memory, bytesPerRow: w * 4)
+            large = small
+        }
+        // The context owns `pixels`: it must outlive the last read of them.
+        return withExtendedLifetime(context) { texture }
     }
 
     static func grainTexture(_ device: MTLDevice) -> MTLTexture? {
