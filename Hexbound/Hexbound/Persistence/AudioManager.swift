@@ -1,5 +1,28 @@
 import AVFoundation
 
+/// Where a finished one-shot `AVAudioPlayer` goes instead of being dropped.
+///
+/// When a sound ends, AVFoundation posts "finished" to the main thread by
+/// itself, delegate or not. A player released in that same moment, from
+/// another queue or by a timer set to the sound's length, leaves the message
+/// addressed to freed memory: `EXC_BAD_ACCESS` in `objc_msgSend` under
+/// `__NSThreadPerformPerform`. A device crash of 2026-12-24 has that stack; the
+/// race is the likely cause, it was not reproduced. So the player is stopped,
+/// kept long enough for the message to land, and let go on main.
+enum AudioPlayerRetirement {
+    private struct Box: @unchecked Sendable { let players: [AVAudioPlayer] }
+    private static let grace: TimeInterval = 2
+
+    static func retire(_ players: [AVAudioPlayer]) {
+        guard !players.isEmpty else { return }
+        players.forEach { $0.stop() }
+        let box = Box(players: players)
+        DispatchQueue.main.asyncAfter(deadline: .now() + grace) {
+            withExtendedLifetime(box) {}
+        }
+    }
+}
+
 /// Serial queue for audio file I/O and `AVAudioSession` (de)activation —
 /// work that blocks and must never run on main during a transition.
 /// Serial so a deactivate queued by `stopBGM()` can't land after the
@@ -282,6 +305,7 @@ final class AudioManager {
                     self.restoreBGM(for: .voice)
                     self.currentVoice = nil
                     self.voicePlayer = nil
+                    AudioPlayerRetirement.retire([player])
                     onFinish?()
                 }
             }
@@ -313,13 +337,13 @@ final class AudioManager {
                     player.volume = startVol * frac
                     try? await Task.sleep(nanoseconds: stepDuration)
                 }
-                player.stop()
+                AudioPlayerRetirement.retire([player])
                 self.voicePlayer = nil
                 self.currentVoice = nil
                 self.restoreBGM(for: .voice)
             }
         } else {
-            player.stop()
+            AudioPlayerRetirement.retire([player])
             voicePlayer = nil
             currentVoice = nil
             restoreBGM(for: .voice)
@@ -369,6 +393,7 @@ final class AudioManager {
             try? await Task.sleep(for: .seconds(seconds))
             guard let self, self.stingPlayer === player else { return }
             self.stingPlayer = nil
+            AudioPlayerRetirement.retire([player])
             self.restoreBGM(for: .sting)
         }
     }
@@ -382,7 +407,7 @@ final class AudioManager {
         // Holds the player until it is silent: a cut mid-note clicks.
         Task {
             try? await Task.sleep(for: .seconds(fade))
-            player.stop()
+            AudioPlayerRetirement.retire([player])
         }
     }
 

@@ -123,12 +123,14 @@ final class SFXPlaybackEngine: @unchecked Sendable {
             print("[SFXManager] play() refused, retrying: \(filename)")
             #endif
             pools[filename]?.removeAll { $0 === player }
+            AudioPlayerRetirement.retire([player])
             releaseIdlePlayers()
             guard let fresh = makePlayer(for: filename) else { return }
             fresh.volume = volume
             if fresh.play() {
                 pools[filename, default: []].append(fresh)
             } else {
+                AudioPlayerRetirement.retire([fresh])
                 #if DEBUG
                 print("[SFXManager] play() refused twice: \(filename)")
                 #endif
@@ -154,7 +156,7 @@ final class SFXPlaybackEngine: @unchecked Sendable {
 
     func clear() {
         queue.async { [self] in
-            for pool in pools.values { pool.forEach { $0.stop() } }
+            AudioPlayerRetirement.retire(pools.values.flatMap { $0 })
             pools.removeAll()
             dataCache.removeAll()
             missing.removeAll()
@@ -163,11 +165,19 @@ final class SFXPlaybackEngine: @unchecked Sendable {
 
     // MARK: Queue-confined helpers
 
+    /// "Idle" may mean "ended this very moment", so the players are retired,
+    /// not dropped (see `AudioPlayerRetirement`).
     private func releaseIdlePlayers() {
+        var idle: [AVAudioPlayer] = []
         for (name, pool) in pools {
-            let busy = pool.filter(\.isPlaying)
+            // Asked once: a player can end between two questions.
+            var busy: [AVAudioPlayer] = []
+            for player in pool {
+                if player.isPlaying { busy.append(player) } else { idle.append(player) }
+            }
             pools[name] = busy.isEmpty ? nil : busy
         }
+        AudioPlayerRetirement.retire(idle)
     }
 
     private func dequeuePlayer(for filename: String) -> AVAudioPlayer? {
