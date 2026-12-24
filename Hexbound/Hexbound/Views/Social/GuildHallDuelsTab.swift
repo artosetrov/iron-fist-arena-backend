@@ -37,6 +37,9 @@ extension GuildHallDetailView {
 
     @ViewBuilder
     func duelsContent(_ vm: GuildHallViewModel) -> some View {
+        DuelFriendCard { vm.isEnteringDuelCode = true }
+            .padding(.horizontal, LayoutConstants.screenPadding)
+
         // Incoming challenges (urgent — shown first)
         if !vm.incomingChallenges.isEmpty {
             duelsSectionLabel("INCOMING CHALLENGES", count: vm.incomingChallenges.count)
@@ -464,6 +467,8 @@ extension GuildHallDetailView {
                 title: "No duels yet",
                 message: "Challenge any warrior to a one-on-one fight — it counts for rating."
             )
+
+            DuelFriendCard { vm.isEnteringDuelCode = true }
 
             // Facts mirror backend/src/app/api/social/challenges/route.ts:
             // CHALLENGE_EXPIRY_HOURS = 24; on resolve both sides get gold + XP,

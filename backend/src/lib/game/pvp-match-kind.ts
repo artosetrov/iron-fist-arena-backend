@@ -15,14 +15,17 @@
 //   challenge — free for the one who accepts (the challenger paid on send),
 //               both sides are paid, the winner's gold ×1.2, no loot, no
 //               revenge entry; the challenge closes with the match.
+//   friendly  — opened from a friend's link; even sides and nothing at stake
+//               (lib/game/friendly-duel.ts).
 
-export type PvpMatchKind = 'ranked' | 'revenge' | 'challenge'
+export type PvpMatchKind = 'ranked' | 'revenge' | 'challenge' | 'friendly'
 
 /** The winner's gold multiplier in a challenge duel (both paths). */
 export const CHALLENGE_GOLD_MULTIPLIER = 1.2
 
 /** What a player-vs-player match is, from its stored row. */
 export function pvpMatchKind(matchType: string | null | undefined, isRevenge: boolean | null | undefined): PvpMatchKind {
+  if (matchType === 'friendly') return 'friendly'
   if (matchType === 'challenge') return 'challenge'
   if (isRevenge === true || matchType === 'revenge') return 'revenge'
   return 'ranked'

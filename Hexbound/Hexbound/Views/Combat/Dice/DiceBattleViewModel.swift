@@ -265,6 +265,8 @@ final class DiceBattleViewModel {
     let revengeId: String?
     /// Guild-hall challenge: the challenge this duel accepts (server-checked).
     let challengeId: String?
+    /// A friend's duel link: its code (server-checked). No rating, no rewards.
+    let friendCode: String?
     private var timerTask: Task<Void, Never>?
     private var flowTask: Task<Void, Never>?
     private var completeTask: Task<Void, Never>?
@@ -280,6 +282,7 @@ final class DiceBattleViewModel {
          dungeonRunId: String?,
          revengeId: String? = nil,
          challengeId: String? = nil,
+         friendCode: String? = nil,
          attackerProfile: FighterProfile?,
          defenderProfile: FighterProfile?) {
         self.appState = appState
@@ -289,6 +292,7 @@ final class DiceBattleViewModel {
         self.dungeonRunId = dungeonRunId
         self.revengeId = revengeId
         self.challengeId = challengeId
+        self.friendCode = friendCode
         self.attackerProfile = attackerProfile
         self.defenderProfile = defenderProfile
         self.playerHp = attackerMaxHp
@@ -524,7 +528,8 @@ final class DiceBattleViewModel {
             opponentType: opponentType.rawValue,
             dungeonRunId: dungeonRunId,
             revengeId: revengeId,
-            challengeId: challengeId
+            challengeId: challengeId,
+            friendCode: friendCode
         )
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(APIEndpoints.pvpMatchStart, body: body)
@@ -1608,7 +1613,7 @@ final class DiceBattleViewModel {
             combatLog: [line(attackerCharacterId, enemyMaxHp - enemyHp, crit: playerLandedCrit),
                         line(defenderCharacterId, playerMaxHp - playerHp, crit: false)],
             // "challenge" puts GUILD HALL on the result screen, as the server's answer will.
-            result: result, source: challengeId != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
+            result: result, source: challengeId != nil || friendCode != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
             matchId: matchId)
     }
 

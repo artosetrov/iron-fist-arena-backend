@@ -45,6 +45,8 @@ class GuildHallViewModel {
     var outgoingChallenges: [OutgoingChallenge] = []
     var completedChallenges: [CompletedChallenge] = []
     var duelsLoadState: LoadState = .idle
+    /// The "Enter a Duel Code" dialog (DuelLink.swift).
+    var isEnteringDuelCode = false
 
     // Processing states
     var processingRequestId: String?

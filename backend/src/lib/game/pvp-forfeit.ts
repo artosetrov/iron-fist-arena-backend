@@ -22,6 +22,7 @@
 
 import type { PrismaClient } from '@prisma/client'
 import { getEloConfig } from './live-config'
+import { FRIENDLY_MATCH_TYPE } from './friendly-duel'
 
 type DiceSnapshot = { dice?: { finished?: boolean; winner?: string | null } } | null
 
@@ -99,6 +100,15 @@ export async function settleAsLoss(
     }>>`SELECT pvp_rating, pvp_calibration_games FROM characters WHERE id = ${characterId} FOR UPDATE`
     const attacker = rows[0]
     if (!attacker) return null
+
+    // A friendly duel has nothing at stake: walking out just closes it.
+    if (match.matchType === FRIENDLY_MATCH_TYPE) {
+      const closed = await tx.pvpMatch.updateMany({
+        where: { id: match.id, status: 'in_progress' },
+        data: { status: 'completed', winnerId: match.player2Id, loserId: characterId, goldReward: 0, xpReward: 0 },
+      })
+      return closed.count === 1 ? { before: attacker.pvp_rating, after: attacker.pvp_rating } : null
+    }
 
     const k = kFor(attacker.pvp_calibration_games)
     let ratingAfter: number

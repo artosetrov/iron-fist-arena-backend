@@ -316,6 +316,7 @@
 		6803C8D75E743FA8C424C2FE /* dungeon_enter_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1A5B5A0C77C035AA4DA3B248 /* dungeon_enter_3.caf */; };
 		686C1E3DC89210E398D031FF /* InventoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1B4BDE312B412B655B4901 /* InventoryViewModel.swift */; };
 		69ed6fbf2f47f2843d8c3f50 /* ChallengeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44e83640753af3d064cd2dda /* ChallengeService.swift */; };
+		D0E11A6C2F4B4C0E9A7D1201 /* DuelLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E11A6C2F4B4C0E9A7D1202 /* DuelLink.swift */; };
 		6B3AA0AE4FC179DBECC75D9C /* battle_start.caf in Resources */ = {isa = PBXBuildFile; fileRef = FC77CC6E25A2848F71E8C5C2 /* battle_start.caf */; };
 		6BABCB454266D18FDAA57772 /* footstep_wood.caf in Resources */ = {isa = PBXBuildFile; fileRef = D4557A9628595902AF088B03 /* footstep_wood.caf */; };
 		6CD62A87D50EC73FA010F9FA /* IntroFilmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77652C9FE7EBA66EE8BDC30 /* IntroFilmView.swift */; };
@@ -924,6 +925,7 @@
 		EFA36D1BE3CB4FC8E81328C4 /* DragonLair.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DragonLair/DragonLair.metal; sourceTree = "<group>"; };
 		42A1B2C3D4E5F60DM4ED001 /* DungeonMapEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonMapEditorView.swift; sourceTree = "<group>"; };
 		44e83640753af3d064cd2dda /* ChallengeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeService.swift; sourceTree = "<group>"; };
+		D0E11A6C2F4B4C0E9A7D1202 /* DuelLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelLink.swift; sourceTree = "<group>"; };
 		4548EC844F00904DF207ED30 /* ItemRarity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRarity.swift; sourceTree = "<group>"; };
 		4599C5B23903A3CEB334E06E /* AvatarImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarImageView.swift; sourceTree = "<group>"; };
 		FAAD309C547F4863B22F6A49 /* LargeHeroPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeHeroPortrait.swift; sourceTree = "<group>"; };
@@ -2030,6 +2032,7 @@
 				39859708651A5AACC1204865 /* BattlePassService.swift */,
 				D9E867F52B861525354D0709 /* BattlePreloader.swift */,
 				44e83640753af3d064cd2dda /* ChallengeService.swift */,
+				D0E11A6C2F4B4C0E9A7D1202 /* DuelLink.swift */,
 				F7A5811B35D2599327C7F9CE /* CharacterService.swift */,
 				3890414A062272EB010CBAE9 /* CombatEngine.swift */,
 				E7B9B469AFD9966B84710379 /* DailyLoginService.swift */,
@@ -2964,6 +2967,7 @@
 				3254d57a2f3cd270a74f672b /* TutorialService.swift in Sources */,
 				CSVW0001BLD000000000001 /* CharacterSelectionViewModel.swift in Sources */,
 				69ed6fbf2f47f2843d8c3f50 /* ChallengeService.swift in Sources */,
+				D0E11A6C2F4B4C0E9A7D1201 /* DuelLink.swift in Sources */,
 				FF8A6609F9A15BDE7717A743 /* ButtonStyles.swift in Sources */,
 				92770A80367263C6EF378362 /* CardStyles.swift in Sources */,
 				85C24BBCD5A6445D0A756627 /* ForgedKit.swift in Sources */,

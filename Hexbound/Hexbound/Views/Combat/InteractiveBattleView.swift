@@ -1114,6 +1114,7 @@ struct InteractiveBattleRouteView: View {
     let dungeonRunId: String?
     var revengeId: String? = nil
     var challengeId: String? = nil
+    var friendCode: String? = nil
     var rival: DuelRivalHint? = nil
 
     @State private var vm: DiceBattleViewModel?
@@ -1145,6 +1146,7 @@ struct InteractiveBattleRouteView: View {
                     dungeonRunId: dungeonRunId,
                     revengeId: revengeId,
                     challengeId: challengeId,
+                    friendCode: friendCode,
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
@@ -1249,7 +1251,7 @@ struct InteractiveBattleRouteView: View {
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
             // A revenge or a challenge must not fall back to a plain ranked
             // fight against the same player: say so, the next tap goes classic.
-            if revengeId != nil || challengeId != nil {
+            if revengeId != nil || challengeId != nil || friendCode != nil {
                 appState.showToast("Couldn't start the duel", subtitle: "Tap it again", type: .info)
                 return
             }
