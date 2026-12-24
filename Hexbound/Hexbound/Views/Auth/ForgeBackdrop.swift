@@ -16,7 +16,9 @@ import SwiftUI
 ///  • the origin's life: dust, camp-fire sparks, ghost wisps, embers, fireflies;
 ///  • once a class is chosen, its layer around the hero card: warrior sparks,
 ///    assassin smoke and blade glints, the mage's turning rune circle, the
-///    guardian's shield ward.
+///    guardian's shield ward;
+///  • on the Origin step, the race's own heroes around the card
+///    (`ForgeRaceCrowdView`).
 /// Changing the origin cross-fades the scene under a flash of the origin's colour.
 ///
 /// Like `AmbientStormView` it is one `TimelineView` (30 fps, 20 in Low Power) of
@@ -30,6 +32,12 @@ struct ForgeBackdropView: View {
     let heroClass: CharacterClass?
     /// The hero card, in global coordinates: the class layer gathers around it.
     var cardFrame: CGRect = .zero
+    /// The race's heroes around the card (`ForgeRaceCrowdView`), on the Origin
+    /// step only: from step 2 the class layer gathers there.
+    var showsCrowd = false
+    var gender: CharacterGender = .male
+    /// Horizontal drag of the card on the Origin step.
+    var raceDrag: CGFloat = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -37,6 +45,14 @@ struct ForgeBackdropView: View {
     @State private var isVisible = false
     @State private var flash: Double = 0
     @State private var classChangedAt: Date?
+    @State private var raceMove: ForgeRaceMove?
+    /// The race was chosen while the finger was still down.
+    @State private var raceChosenMidDrag = false
+
+    private struct RaceInput: Equatable {
+        let origin: CharacterOrigin
+        let drag: CGFloat
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -51,6 +67,7 @@ struct ForgeBackdropView: View {
             let begun = start
             let changed = classChangedAt
             let cls = heroClass
+            let move = raceMove
 
             ZStack {
                 DarkFantasyTheme.bgAbyss
@@ -58,7 +75,8 @@ struct ForgeBackdropView: View {
                 // The painting: one per origin, cross-faded.
                 TimelineView(.animation(minimumInterval: lowPower ? 1.0 / 20.0 : 1.0 / 30.0, paused: paused)) { timeline in
                     let t: Double = still ? 0 : max(0, timeline.date.timeIntervalSince(begun))
-                    ForgeSceneImage(scenery: scenery, cover: ForgeScenery.cover(size), time: t)
+                    ForgeSceneImage(scenery: scenery, cover: ForgeScenery.cover(size), time: t,
+                                    slide: sceneSlide(move, at: timeline.date))
                 }
                 .id(origin)
                 .transition(.opacity)
@@ -96,6 +114,20 @@ struct ForgeBackdropView: View {
                                center: UnitPoint(x: 0.5, y: 0.42), startRadius: 0, endRadius: size.height * 0.5)
                     .blendMode(.screen)
 
+                // The race itself, between the scene and the card.
+                if showsCrowd {
+                    ForgeRaceCrowdView(
+                        origin: origin,
+                        gender: gender,
+                        card: card,
+                        move: move,
+                        drag: raceChosenMidDrag ? 0 : raceDrag,
+                        still: still,
+                        paused: paused
+                    )
+                    .transition(.opacity)
+                }
+
                 // Legibility: dark under the top bar and the panels.
                 LinearGradient(stops: [
                     .init(color: DarkFantasyTheme.bgAbyss.opacity(0.8), location: 0),
@@ -106,6 +138,7 @@ struct ForgeBackdropView: View {
                 ], startPoint: .top, endPoint: .bottom)
             }
             .animation(.easeInOut(duration: 0.9), value: origin)
+            .animation(MotionConstants.smooth, value: showsCrowd)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
@@ -117,8 +150,63 @@ struct ForgeBackdropView: View {
             flash = 1
             withAnimation(.easeOut(duration: 0.9)) { flash = 0 }
         }
+        .onChange(of: RaceInput(origin: origin, drag: raceDrag)) { old, new in
+            follow(from: old, to: new)
+        }
+        .task(id: raceMove) {
+            // At rest the crowd drops back to its slow clock.
+            guard raceMove != nil else { return }
+            try? await Task.sleep(for: .seconds(ForgeRaceMove.duration))
+            guard !Task.isCancelled else { return }
+            raceMove = nil
+        }
         .onChange(of: heroClass) { _, new in
             classChangedAt = new == nil || reduceMotion ? nil : Date()
+        }
+    }
+
+    // MARK: Race change
+
+    /// The new scene drifts in from the side of the change: the slowest layer.
+    private func sceneSlide(_ move: ForgeRaceMove?, at date: Date) -> CGFloat {
+        guard let move, move.goal == 1 else { return 0 }
+        return move.direction * 24 * CGFloat(1 - move.progress(at: date, stiffness: ForgeCrowdLayer.far.stiffness))
+    }
+
+    /// Turns taps and swipes into one `ForgeRaceMove`. The gesture's reset and the
+    /// new race may arrive together or in either order.
+    private func follow(from old: RaceInput, to new: RaceInput) {
+        guard !reduceMotion, showsCrowd else {
+            raceMove = nil
+            raceChosenMidDrag = false
+            return
+        }
+        let now = Date()
+        if new.origin != old.origin {
+            let swipe = raceChosenMidDrag ? 0 : old.drag
+            if swipe != 0, ForgeRaceMove.neighbour(of: old.origin, drag: swipe) == new.origin {
+                raceMove = ForgeRaceMove(from: old.origin, to: new.origin, direction: swipe < 0 ? 1 : -1,
+                                         start: ForgeRaceMove.progress(drag: swipe), goal: 1, at: now)
+            } else if let back = raceMove, back.goal == 0, back.to == new.origin, now.timeIntervalSince(back.at) < 0.25 {
+                raceMove = ForgeRaceMove(from: old.origin, to: new.origin, direction: back.direction,
+                                         start: back.progress(at: now, stiffness: ForgeCrowdLayer.mid.stiffness),
+                                         goal: 1, at: now)
+            } else {
+                raceMove = ForgeRaceMove(from: old.origin, to: new.origin,
+                                         direction: ForgeRaceMove.direction(from: old.origin, to: new.origin),
+                                         start: 0, goal: 1, at: now)
+            }
+            raceChosenMidDrag = new.drag != 0
+        } else if old.drag == 0, new.drag != 0 {
+            // A new swipe takes over whatever was still settling.
+            raceMove = nil
+        } else if old.drag != 0, new.drag == 0 {
+            if !raceChosenMidDrag {
+                raceMove = ForgeRaceMove(from: new.origin, to: ForgeRaceMove.neighbour(of: new.origin, drag: old.drag),
+                                         direction: old.drag < 0 ? 1 : -1,
+                                         start: ForgeRaceMove.progress(drag: old.drag), goal: 0, at: now)
+            }
+            raceChosenMidDrag = false
         }
     }
 }
@@ -130,6 +218,8 @@ private struct ForgeSceneImage: View {
     let scenery: ForgeScenery
     let cover: CGRect
     let time: Double
+    /// Points off its place while the race changes.
+    var slide: CGFloat = 0
 
     var body: some View {
         let drift = ForgeScenery.drift(time)
@@ -137,7 +227,7 @@ private struct ForgeSceneImage: View {
             .resizable()
             .frame(width: cover.width, height: cover.height)
             .scaleEffect(ForgeScenery.zoom) // static: room for the drift, never animated
-            .offset(drift)
+            .offset(x: drift.width + slide, y: drift.height)
             .position(x: cover.midX, y: cover.midY)
     }
 }

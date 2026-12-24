@@ -417,6 +417,7 @@
 		85E6F29868BE09D73AD14692 /* ForgeChronicler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 314F84BE0DA8B0A08C36E0D6 /* ForgeChronicler.swift */; };
 		F3BDE67C5073AE89C8635E4A /* ForgeHeroCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20F144AC1D4EEE9575DA4DB /* ForgeHeroCard.swift */; };
 		52E79591293AEC2FECE9A9DE /* ForgeBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CDE1F0B6E04CBBB3C4D32DA /* ForgeBackdrop.swift */; };
+		7A41C0D2E95B4F1C8E30B6A1 /* ForgeRaceCrowd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A41C0D2E95B4F1C8E30B6A2 /* ForgeRaceCrowd.swift */; };
 		A1B2C3D4E5F6789012340001 /* TutorialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6789012340002 /* TutorialView.swift */; };
 		A1B2C3D4E5F6789012340003 /* TutorialStepCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6789012340004 /* TutorialStepCard.swift */; };
 		A1B2C3D4E5F6789012340005 /* NPCSpeechBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6789012340006 /* NPCSpeechBubble.swift */; };
@@ -486,6 +487,7 @@
 		2113339D70123272C0293F24 /* bone_crunch.caf in Resources */ = {isa = PBXBuildFile; fileRef = 38415FDEEFE0A146E5E3241E /* bone_crunch.caf */; };
 		3A9A5AB8A20EB65CCA20D05E /* finale_burst.caf in Resources */ = {isa = PBXBuildFile; fileRef = 5ACEF55A5049515C3900517E /* finale_burst.caf */; };
 		313445E9A18ADBE718D1411C /* finale_crack.caf in Resources */ = {isa = PBXBuildFile; fileRef = F727290CC14CAC23E136D1BE /* finale_crack.caf */; };
+		1D650B3D1EABE0AEB3D4911C /* focus_empty.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2F82C05A9E4905E2195AB5BC /* focus_empty.caf */; };
 		D011A4086D652CF31F8A09C9 /* debris_settle.caf in Resources */ = {isa = PBXBuildFile; fileRef = 595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */; };
 		D31547B88BE3B6FD186BE01B /* scorch_sizzle.caf in Resources */ = {isa = PBXBuildFile; fileRef = E88ED6CBA59F70EF599BCBEC /* scorch_sizzle.caf */; };
 		357CD4D45B735B167DAC9F95 /* bolt_zap.caf in Resources */ = {isa = PBXBuildFile; fileRef = 40AFDFF06DB089D62C0A7470 /* bolt_zap.caf */; };
@@ -1048,6 +1050,7 @@
 		314F84BE0DA8B0A08C36E0D6 /* ForgeChronicler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeChronicler.swift; sourceTree = "<group>"; };
 		C20F144AC1D4EEE9575DA4DB /* ForgeHeroCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeHeroCard.swift; sourceTree = "<group>"; };
 		3CDE1F0B6E04CBBB3C4D32DA /* ForgeBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeBackdrop.swift; sourceTree = "<group>"; };
+		7A41C0D2E95B4F1C8E30B6A2 /* ForgeRaceCrowd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeRaceCrowd.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6789012340002 /* TutorialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6789012340004 /* TutorialStepCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialStepCard.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6789012340006 /* NPCSpeechBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCSpeechBubble.swift; sourceTree = "<group>"; };
@@ -1290,6 +1293,7 @@
 		38415FDEEFE0A146E5E3241E /* bone_crunch.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = bone_crunch.caf; sourceTree = "<group>"; };
 		5ACEF55A5049515C3900517E /* finale_burst.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = finale_burst.caf; sourceTree = "<group>"; };
 		F727290CC14CAC23E136D1BE /* finale_crack.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = finale_crack.caf; sourceTree = "<group>"; };
+		2F82C05A9E4905E2195AB5BC /* focus_empty.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = focus_empty.caf; sourceTree = "<group>"; };
 		595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = debris_settle.caf; sourceTree = "<group>"; };
 		E88ED6CBA59F70EF599BCBEC /* scorch_sizzle.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = scorch_sizzle.caf; sourceTree = "<group>"; };
 		40AFDFF06DB089D62C0A7470 /* bolt_zap.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = bolt_zap.caf; sourceTree = "<group>"; };
@@ -1571,6 +1575,7 @@
 				38415FDEEFE0A146E5E3241E /* bone_crunch.caf */,
 				5ACEF55A5049515C3900517E /* finale_burst.caf */,
 				F727290CC14CAC23E136D1BE /* finale_crack.caf */,
+				2F82C05A9E4905E2195AB5BC /* focus_empty.caf */,
 				595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */,
 				E88ED6CBA59F70EF599BCBEC /* scorch_sizzle.caf */,
 				40AFDFF06DB089D62C0A7470 /* bolt_zap.caf */,
@@ -1698,6 +1703,7 @@
 				314F84BE0DA8B0A08C36E0D6 /* ForgeChronicler.swift */,
 				C20F144AC1D4EEE9575DA4DB /* ForgeHeroCard.swift */,
 				3CDE1F0B6E04CBBB3C4D32DA /* ForgeBackdrop.swift */,
+				7A41C0D2E95B4F1C8E30B6A2 /* ForgeRaceCrowd.swift */,
 				C413E383C1949E4D72157CC2 /* OnboardingDetailView.swift */,
 				2664891309A585651CF5E2CD /* OnboardingViewModel.swift */,
 				DF910FAC6901DEB5410930AB /* RegisterDetailView.swift */,
@@ -2660,6 +2666,7 @@
 				2113339D70123272C0293F24 /* bone_crunch.caf in Resources */,
 				3A9A5AB8A20EB65CCA20D05E /* finale_burst.caf in Resources */,
 				313445E9A18ADBE718D1411C /* finale_crack.caf in Resources */,
+				1D650B3D1EABE0AEB3D4911C /* focus_empty.caf in Resources */,
 				D011A4086D652CF31F8A09C9 /* debris_settle.caf in Resources */,
 				D31547B88BE3B6FD186BE01B /* scorch_sizzle.caf in Resources */,
 				357CD4D45B735B167DAC9F95 /* bolt_zap.caf in Resources */,
@@ -3114,6 +3121,7 @@
 				85E6F29868BE09D73AD14692 /* ForgeChronicler.swift in Sources */,
 				F3BDE67C5073AE89C8635E4A /* ForgeHeroCard.swift in Sources */,
 				52E79591293AEC2FECE9A9DE /* ForgeBackdrop.swift in Sources */,
+				7A41C0D2E95B4F1C8E30B6A1 /* ForgeRaceCrowd.swift in Sources */,
 				B2C3D4E5F60718A9B0C1D2E5 /* NetworkMonitor.swift in Sources */,
 				C3D4E5F60718A9B0C1D2E3F4 /* HPBarView.swift in Sources */,
 				B2C3D4E5F60718A9B0C1D2E3 /* OfflineBannerView.swift in Sources */,

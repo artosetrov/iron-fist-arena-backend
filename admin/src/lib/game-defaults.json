@@ -103,6 +103,7 @@
     "dice.fatigue_start_round": 10,
     "dice.focus_max": 5,
     "dice.focus_per_round": 1,
+    "dice.focus_potion_wins": 10,
     "dice.focus_start": 2,
     "dice.head_mult": 1.6,
     "dice.legs_mult": 0.9,

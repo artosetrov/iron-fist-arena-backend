@@ -29,18 +29,19 @@ final class SFXManager {
 
     /// Play a sound effect by SFX enum case (with paired haptic feedback).
     /// If the SFX has variations, picks one at random for variety.
-    func play(_ sfx: SFX) {
+    /// `level` (0…1) quietens one playback: a die that barely taps the board.
+    func play(_ sfx: SFX, level: Float = 1) {
         let count = sfx.variationCount
         if count > 1 {
             let pick = Int.random(in: 1...count)
             if pick == 1 {
-                play(filename: sfx.filename, gain: sfx.gain)
+                play(filename: sfx.filename, gain: sfx.gain * level)
             } else {
                 // e.g. "hit_physical_2.caf"
-                play(filename: sfx.rawValue + "_\(pick).caf", gain: sfx.gain)
+                play(filename: sfx.rawValue + "_\(pick).caf", gain: sfx.gain * level)
             }
         } else {
-            play(filename: sfx.filename, gain: sfx.gain)
+            play(filename: sfx.filename, gain: sfx.gain * level)
         }
         // Fire paired haptic if haptics enabled
         if settings.hapticsEnabled {

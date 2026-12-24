@@ -226,6 +226,10 @@ struct DiceBattleView: View {
             }
             .allowsHitTesting(false)
         }
+        .forgedDialog("Focus Potion", isPresented: $vm.confirmsPotion, message: vm.potionMessage, actions: [
+            ForgedDialogAction(title: "Drink for \((vm.focusPotion?.price ?? 0).formatted()) Gold") { vm.drinkPotion() },
+            .cancel("Not Now"),
+        ])
         .onAppear {
             // The fight has its own music, not the hub's (Art, 2026-12-21):
             // only the old auto-fight screen ever set it. Back to where we
@@ -546,12 +550,6 @@ struct DiceBattleView: View {
         .frame(height: zone)
     }
 
-    /// The clock under FIGHT; full once the player started changing dice (it stopped).
-    private var timeLeft: Double {
-        if vm.choiceTouched { return 1 }
-        return vm.windowSeconds > 0 ? vm.timeRemaining / vm.windowSeconds : 0
-    }
-
     /// AUTO and FIGHT across the screen under your portrait (Art, 2026-12-19: "the
     /// fight controls the full width of the screen").
     private var duelControls: some View {
@@ -559,8 +557,6 @@ struct DiceBattleView: View {
             if vm.settlesInBackground { leaveButton }
             autoIconButton
             DiceFightButton(
-                remainingFraction: timeLeft,
-                isCritical: vm.phase.isDeciding && !vm.choiceTouched && vm.timeRemaining <= 2,
                 enabled: vm.phase.isDeciding,
                 action: { vm.fight() }
             )
@@ -966,8 +962,6 @@ struct DiceBattleView: View {
             .accessibilityValue(vm.autoMode ? "On" : "Off")
 
             DiceFightButton(
-                remainingFraction: timeLeft,
-                isCritical: vm.phase.isDeciding && !vm.choiceTouched && vm.timeRemaining <= 2,
                 enabled: vm.phase.isDeciding,
                 action: { vm.fight() }
             )
@@ -1202,8 +1196,6 @@ struct DiceEndCard: View {
 // MARK: - Small pieces
 
 struct DiceFightButton: View {
-    let remainingFraction: Double
-    let isCritical: Bool
     let enabled: Bool
     let action: () -> Void
 
@@ -1217,24 +1209,6 @@ struct DiceFightButton: View {
         .buttonStyle(.primary(enabled: enabled))
         .disabled(!enabled)
         .guideAnchor(GuideAnchorID.battleFight)
-        .overlay(alignment: .bottom) {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(Color.black.opacity(0.25))
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(isCritical ? DarkFantasyTheme.danger : DarkFantasyTheme.gold.opacity(0.9))
-                        .frame(width: geo.size.width * max(0, min(1, remainingFraction)))
-                        .animation(.linear(duration: 0.1), value: remainingFraction)
-                }
-                .frame(height: 4)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-            .padding(.horizontal, LayoutConstants.spaceSM)
-            .padding(.bottom, LayoutConstants.spaceXS)
-            .allowsHitTesting(false)
-            .opacity(enabled ? 1 : 0)
-        }
         .accessibilityLabel(Text("Fight"))
     }
 }

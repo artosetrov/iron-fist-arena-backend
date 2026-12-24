@@ -67,6 +67,7 @@ const ROWS: Row[] = [
   ['dice', 'dice.fatigue_per_round', 'Усталость за раунд', 'прибавка к урону', 'доля', 0, 1, 0.01],
   ['dice', 'dice.boss_phase2_hp', 'Ярость босса', 'второй кубик ниже этой доли здоровья', 'доля', 0, 1, 0.05],
   ['dice', 'dice.boss_second_die_mult', 'Второй кубик босса', 'сила удара', '×', 0, 2, 0.05],
+  ['dice', 'dice.focus_potion_wins', 'Зелье фокуса', 'раз за бой, только боссы подземелий; 0 выключает', 'побед на арене', 0, 100, 1],
 
   ['stats', 'item_balance.class_damage_scaling/warrior/multiplier', 'Воин', 'урон за единицу силы', '×', 0.5, 4, 0.1],
   ['stats', 'item_balance.class_damage_scaling/rogue/multiplier', 'Разбойник', 'урон за единицу ловкости', '×', 0.5, 4, 0.1],
