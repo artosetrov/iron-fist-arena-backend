@@ -288,6 +288,15 @@ struct LeaderboardPodium: View {
         }
     }
 
+    /// How high the place seal's centre sits over the window. It rides on the top of
+    /// a plain arch and stands above a crest (a dragon's head, a crown, wings), so
+    /// what the player bought or earned is not hidden (Art, 2026-12-24).
+    private func sealLift(on frame: PortraitFrameArt, window: CGFloat, seal: CGFloat) -> CGFloat {
+        let top = frame.spillAbove
+        let crested = top > 0.27
+        return window * max(0.2, top) + (crested ? seal * 0.4 : 0)
+    }
+
     @ViewBuilder
     private func slot(at index: Int, place: Int) -> some View {
         if entries.indices.contains(index) {
@@ -298,6 +307,7 @@ struct LeaderboardPodium: View {
             let isMe = entry.characterId == myCharacterId
             // His own frame and room: what he bought is seen by everyone.
             let frame = PortraitFrameArt.worn(entry.portraitFrame)
+            let sealLift = sealLift(on: frame, window: window, seal: seal)
 
             Button {
                 onTap(entry)
@@ -320,10 +330,10 @@ struct LeaderboardPodium: View {
                     .portraitFrame(frame, tile: tile)
                     .overlay(alignment: .top) {
                         LadderPlaceSeal(place: place, size: seal)
-                            .offset(y: -window * 0.2 - seal * 0.5)
+                            .offset(y: -sealLift - seal * 0.5)
                     }
                     // Room for the arch's crest and foot, which spill past the tile.
-                    .padding(.top, max(window * 0.2 + seal * 0.5, window * frame.spillAbove))
+                    .padding(.top, max(sealLift + seal * 0.5, window * frame.spillAbove))
                     .padding(.bottom, window * max(0.2, frame.spillBelow))
 
                     Text(entry.characterName)
