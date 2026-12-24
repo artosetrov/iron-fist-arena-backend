@@ -202,7 +202,7 @@ Character summary display. Contexts: `.hub`, `.arena`, `.dungeon`, `.hero`. Neve
 
 ### HeroIntegratedCard
 Equipment-first layout on Hero page (INVENTORY tab only). Portrait + equipment grid + footer.
-- Component: `Views/Components/IntegratedCharacterCard.swift` (your hero; another player has his own stage, see *Another player's profile*)
+- Component: `Views/Components/IntegratedCharacterCard.swift` (generic: your hero, and someone else's on a profile)
 - A guest sees `GuestOathBanner` above the card (2026-12-23, Art: "компактнее и заметнее"): one 64 pt parchment strip (`scroll-parchment`), the unstamped wax seal (`guest-oath-seal`, cut from the oath scroll, Higgsfield `5ab0e3d8…`), two lines in ink and a gold "Sign Up" plate; the whole strip is the button and opens `AppRoute.upgradeGuest`.
 - The card's hall painting is taller than the card and `.clipped()` does not clip touches: a `scaledToFill` background takes `.allowsHitTesting(false)`, or it eats the taps of its neighbours.
 - STATUS tab (the armory, 2026-12-19, canvas boards Ст1 / Ст2): stat points → grouped stats → prestige → respec / buy points → ARENA → DERIVED → GEAR BONUSES → session stats. Section headers are `StatGroupHeader` (kit rail + `ForgedTag`). Each stat is a forged plate (`HeroStatsTab.statCell`): the stat's sign in the round socket (`ForgedIconPlate(.round)`), name (tap = what it does), class MAIN tag, the total, `ForgedProgressBar(base:)` (base dim, gear bright, one scale for every plate), base + gear and its effect; while points are being spent a row under it holds − / what a point gives / +. ARENA: tier crest, tier + streak tag, rating, the bar to the next tier with its crest, wins / losses / win rate plaques. DERIVED: one ledger on a forged panel. GEAR BONUSES: `ForgedTag`s with stat signs.
@@ -453,11 +453,9 @@ Config: `CityBuildingConfig.swift` → `defaultCityBuildings` (name, route, port
 - Prompts and job ids: `docs/08_prompts/DRAGON_LAIR_PROMPTS.md`.
 
 ### Another player's profile
-`CharacterProfileView` + `RivalStage.swift` (2026-12-24, Art: "he should walk in and be blown away: the rival's gear, his avatar, what background, what frame"). Pushed as `AppRoute.characterProfile`, own header, no navigation bar.
-- **Room**: his hall behind the whole screen (`AppearanceRoom` + `HallFirelight`), lit in his rank's colour.
-- **Stage**: `HeroDollPortrait` in the frame he wears, his hall in its window, five painted slots on each side; a worn item opens its `ItemDetailSheet(viewMode:)`. No gear at all = no sockets, the hero takes the width. His hall and frame are named on `ForgedTag`s.
+`CharacterProfileView` + `RivalStatus.swift` (2026-12-24, Art: "use the ready elements from my own profile"; a first version with the hall behind the whole screen was turned down the same day: too bright, the controls got lost). Pushed as `AppRoute.characterProfile`, own header, no navigation bar.
+- **The hero screen's pieces**: `ScreenBackdrop(image: "bg-armory")`, `TabSwitcher` HERO / STATUS. HERO = `IntegratedCharacterCard` (his hall inside the card, his frame, gear, HP; a worn item opens `ItemDetailSheet(viewMode:)`), his hall and frame named on `ForgedTag`s, Report. STATUS = `PvPStatsWidget(.full)`, `RivalStatPlate`s (his number against yours), `ForgedLedger`.
 - Always pass `seed: id` to a rival's portrait: seeded bots carry skin keys the game has no art for, and without a seed they show the class icon.
-- Then `PvPStatsWidget(.full)` (the same arena panel as Hero STATUS) and `RivalComparison`, you against him on one panel. Report sits at the foot.
 - **Dock** under the thumb: ally (square plate), Message, Challenge.
 - **Profile and conversation link to each other**: pass `fromThread` / `fromProfile`, the button then pops back instead of pushing a copy. Never push one over the other without the flag.
 - **Dialogs hang on the screen's root**, never on a view inside a `ScrollView`: `.forgedDialog` is an overlay of the view it is on, and the next blocks draw over it.

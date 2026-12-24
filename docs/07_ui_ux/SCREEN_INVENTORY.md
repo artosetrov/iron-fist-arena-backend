@@ -137,7 +137,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 |--------|-----------|--------|---------|
 | Settings | `SettingsDetailView.swift` | default | Audio, language, account |
 | Appearance Editor | `AppearanceEditorDetailView.swift` | default | Skin/avatar customization |
-| Character Profile | `CharacterProfileView.swift`, `RivalStage.swift` | loading, load failed, geared, no gear, own profile (no dock) | Another player: his hall, frame and gear, arena standing, you against him; ally / message / challenge (2026-12-24) |
+| Character Profile | `CharacterProfileView.swift`, `RivalStatus.swift` | HERO tab, STATUS tab, loading, load failed, own profile (no dock) | Another player on the hero screen's pieces: doll card with his hall, frame and gear; arena, stats against yours, derived; ally / message / challenge (2026-12-24) |
 | Session Summary | `SessionSummaryView.swift` | default | End-of-session stats recap |
 
 ## Tutorial

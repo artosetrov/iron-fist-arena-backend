@@ -326,14 +326,4 @@ extension LayoutConstants {
     /// How far the next look slides in, and the swipe that calls it.
     static let appearanceSlide: CGFloat = 60
     static let appearanceSwipe: CGFloat = 40
-
-    // MARK: Another player's profile (`RivalStage`)
-    /// A gear slot beside the rival; five of them stand as tall as he does.
-    static let rivalSlot: CGFloat = 62
-    /// His portrait cell between the two gear columns, and alone when he wears nothing.
-    static let rivalHeroWidth: CGFloat = 220
-    static let rivalHeroAloneWidth: CGFloat = 320
-    /// The cell's height ÷ width: crest, window, ribbon, class and rank.
-    static let rivalHeroAspect: CGFloat = 1.45
-    static let rivalHeroAloneAspect: CGFloat = 1.34
 }

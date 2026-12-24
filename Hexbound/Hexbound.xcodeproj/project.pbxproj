@@ -98,7 +98,7 @@
 		12b2d3701fb92408896cf8f6 /* TutorialFightViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = a88ef9c1968c5343e8193155 /* TutorialFightViewModel.swift */; };
 		1319D12813B623F2F4645229 /* StatGroupHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A35B4497ADFD41203D1C25B5 /* StatGroupHeader.swift */; };
 		133BCF6F5AF0C4039402EE8C /* CharacterProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD2DC92408DE4EFDCC992B0A /* CharacterProfileView.swift */; };
-		1CD2B63ED31E4D3C8725E27A /* RivalStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF02CAE10295493CBCB6E28C /* RivalStage.swift */; };
+		1CD2B63ED31E4D3C8725E27A /* RivalStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF02CAE10295493CBCB6E28C /* RivalStatus.swift */; };
 		16A08B71E27755812F6FD690 /* CharacterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A5811B35D2599327C7F9CE /* CharacterService.swift */; };
 		16B59C2FAEEF11F734FD5448 /* dungeon_door_open_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = CB8384DA28AE13378A264D6A /* dungeon_door_open_2.caf */; };
 		16d6f9f14664ce442317ef3e /* StatPurchase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776542cff60cc81ecdff074b /* StatPurchase.swift */; };
@@ -1375,7 +1375,7 @@
 		FC15BB8FDFD7CC2BEE0A2F98 /* crowd_roar_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_roar_2.caf; sourceTree = "<group>"; };
 		FC77CC6E25A2848F71E8C5C2 /* battle_start.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = battle_start.caf; sourceTree = "<group>"; };
 		FD2DC92408DE4EFDCC992B0A /* CharacterProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterProfileView.swift; sourceTree = "<group>"; };
-		EF02CAE10295493CBCB6E28C /* RivalStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RivalStage.swift; sourceTree = "<group>"; };
+		EF02CAE10295493CBCB6E28C /* RivalStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RivalStatus.swift; sourceTree = "<group>"; };
 		FD851560B8E3B1D8E32EC92E /* coins_jingle_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = coins_jingle_3.caf; sourceTree = "<group>"; };
 		FDAE41BCB1FB2232906E8C39 /* Oswald-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Oswald-Regular.ttf"; sourceTree = "<group>"; };
 		FDD453A18C4C94AB5159BEAA /* amb_bone_rattle.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = amb_bone_rattle.mp3; sourceTree = "<group>"; };
@@ -2466,7 +2466,7 @@
 				37908CEADCF9D62D07055FEB /* HeroHalls.swift */,
 				29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */,
 				FD2DC92408DE4EFDCC992B0A /* CharacterProfileView.swift */,
-				EF02CAE10295493CBCB6E28C /* RivalStage.swift */,
+				EF02CAE10295493CBCB6E28C /* RivalStatus.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -2934,7 +2934,7 @@
 				23E21DC16DC8C3627EF3E8AE /* AppRouter.swift in Sources */,
 				EF81A20CF9208442CCE499D0 /* AppState.swift in Sources */,
 				133BCF6F5AF0C4039402EE8C /* CharacterProfileView.swift in Sources */,
-				1CD2B63ED31E4D3C8725E27A /* RivalStage.swift in Sources */,
+				1CD2B63ED31E4D3C8725E27A /* RivalStatus.swift in Sources */,
 				5AC235A0F3A53A8C85479DED /* AppearanceEditorDetailView.swift in Sources */,
 				9121AA92CB9AFC72BF9F1C8C /* AppearanceEditorViewModel.swift in Sources */,
 				3128BEFDF1C8153BD901654A /* AppearanceStage.swift in Sources */,

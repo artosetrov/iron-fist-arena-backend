@@ -21,8 +21,6 @@ struct HeroDollPortrait<Info: View>: View {
     var prestige: Int? = nil
     /// Picks a stable pool portrait when the skin can't be resolved (bots).
     var seed: String? = nil
-    /// The room in the window (`HeroHall` key); nil = the class's own backdrop.
-    var hall: String? = nil
     /// The portrait cell this view fills.
     let size: CGSize
     @ViewBuilder var info: () -> Info
@@ -41,19 +39,12 @@ struct HeroDollPortrait<Info: View>: View {
                 characterClass: characterClass,
                 size: windowW,
                 deterministicSeed: seed,
-                showsFallbackPlate: hall == nil,
                 standsInFrame: true
             )
             .frame(width: windowW, height: windowH)
             // The class's own backdrop behind the figure (Art, 2026-12-19: the
             // hall is the room around the card; the window keeps the class).
-            .background {
-                if let hall {
-                    HeroClassScene(characterClass: characterClass, size: tile, hall: hall)
-                } else {
-                    HeroCardMat(characterClass: characterClass, size: tile)
-                }
-            }
+            .background(HeroCardMat(characterClass: characterClass, size: tile))
             .overlay {
                 // Low HP: the window reddens (the frame's glow pulses below).
                 if isLowHp {
