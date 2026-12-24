@@ -378,6 +378,16 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 - Exceptions to the motion rules, on purpose (Art approved the prototype): glints, swinging tags and a hop now and then run while the shelves are up; the flight and the slam scale the object. Reduce Motion: everything stands still.
 - Art and prompts: `docs/08_prompts/GOBLIN_SHOP_PROMPTS.md`, `scripts/hoard_assets.py`.
 
+### The Runaway Cart (the mine's bonus ride)
+`Views/Minigames/CartRide/` (2026-12-24, Art: "a deep background that moves too … hold a balance, or not take everything"). Rules only in `CartRideEngine` (numbers: `CartTuning`), sound, sparks and HUD in `CartRideStage`, layout of the road in `CartRideScene`, drawing in `CartRideRenderer` + `CartRide.metal`; payout, caps and chest odds are the server's (`runaway-cart.ts`).
+- The tunnel is code (relief, bends, lamp light) over two seamless paintings, `cart-wall` and `cart-track`; everything standing in it is a picture from `cart-atlas`. New art = `scripts/cart_ride_assets.py`, which also writes `CartAtlas.swift`; prompts `docs/08_prompts/CART_RIDE_PROMPTS.md`.
+- Touches go to the Metal view, not to SwiftUI gestures: a tap counts as the finger lands. What lies over the tunnel takes `.allowsHitTesting(false)` unless it is a button.
+- The HUD reads published values that change only when they change (`publish()`); nothing in SwiftUI redraws per frame except the balance beam.
+- `CartTuning.legSeconds` and `RIDE_LEG_SECONDS` must match, or the server refuses honest rides.
+
+### Black Market
+`BlackMarketStage` (2026-12-24): the crate comes down its chain with the timer; knocks play the server's `knock_hints` about the crate that will really open. Under it the counter and `ContrabandWidget`.
+
 ### Leaderboard (the hall of champions)
 2026-12-19, canvas "кит v2 и экраны" board Л1 (Art: the list was "super boring and templated"). `LeaderboardDetailView` + pieces in `Views/Leaderboard/LeaderboardRowView.swift`:
 - `ScreenBackdrop(image: "bg-hall-of-champions")` behind everything; title in the bar, the search lens on the round plate (`.forgedIcon(.round)`) opens the field in a forged trough under it.

@@ -25,24 +25,22 @@ final class GoldMineViewModel {
     /// Prices, payout ranges and bonus-round terms from /status.
     var economy: GoldMineEconomy?
 
-    // MARK: Bonus round (optional coin rush)
+    // MARK: The ride (optional)
 
-    /// Non-nil while the bonus round is on screen (fullScreenCover).
-    var pendingMinigameSession: MinigameSessionInfo?
-    var isStartingSlotMinigame = false
+    /// Non-nil while the Runaway Cart is on screen (fullScreenCover).
+    var pendingRide: CartRideSession?
+    private(set) var isStartingRide = false
 
     var isCollectingAll = false
 
     // MARK: Rewards
 
-    /// Reward celebration: Collect All, an expedition chest or a bonus round.
+    /// Reward celebration: Collect All or an expedition chest.
     var claimReward: ClaimRewardData?
     /// Last single-cart payout — that tunnel shows "+86" for a moment.
     var recentHaul: RecentHaul?
 
     struct ClaimRewardData: Equatable {
-        enum Kind { case haul, bonus }
-        let kind: Kind
         let goldEarned: Int
         let gemsEarned: Int
         let chest: GoldMineExpeditionChest?
@@ -174,8 +172,9 @@ final class GoldMineViewModel {
         if let economy, let total = expedition?.total {
             lines.append("Every \(total) carts open the chest: \(economy.chestGold) gold, \(economy.chestGems) gems.")
         }
-        if let cap = economy?.bonusCapPercent {
-            lines.append("The bonus run is optional — up to \(cap)% more gold.")
+        if let ride = economy?.ride {
+            lines.append("Ride a cart down yourself: up to \(ride.maxGold) gold more.")
+            lines.append("Load her even, or she tips. And hands off the kegs!")
         }
         if let cost = boostCost, let times = boostMultiplier {
             lines.append("\(cost) gems make any cart bring \(times == 2 ? "twice" : "\(times)×") its haul.")
@@ -225,7 +224,7 @@ final class GoldMineViewModel {
             // A change made since this was asked for (or still in flight)
             // owns the tunnels; this answer could undo it.
             guard epoch == mutationEpoch, busySlots.isEmpty, !isCollectingAll,
-                  !isBuyingSlot, !isStartingSlotMinigame else { return }
+                  !isBuyingSlot, !isStartingRide else { return }
             slots = merged(data.slots)
             maxSlots = data.maxSlots
             if let shaft = data.activeShaft { expedition = shaft }
@@ -314,7 +313,6 @@ final class GoldMineViewModel {
             }
             if let chest = data.expeditionChest {
                 claimReward = ClaimRewardData(
-                    kind: .haul,
                     goldEarned: data.goldCollected,
                     gemsEarned: data.gemsCollected,
                     chest: chest
@@ -362,7 +360,7 @@ final class GoldMineViewModel {
         advanceExpeditionLocally(by: ready.count)
         var showedOptimistic = false
         if !chestLikely, knownGold > 0 || knownGems > 0 {
-            claimReward = ClaimRewardData(kind: .haul, goldEarned: knownGold, gemsEarned: knownGems, chest: nil)
+            claimReward = ClaimRewardData(goldEarned: knownGold, gemsEarned: knownGems, chest: nil)
             showedOptimistic = true
         }
         SFXManager.shared.play(.coinDrop)
@@ -379,7 +377,6 @@ final class GoldMineViewModel {
             cache.cacheGoldMineExpedition(expedition)
 
             let reward = ClaimRewardData(
-                kind: .haul,
                 goldEarned: data.goldCollected,
                 gemsEarned: data.gemsCollected,
                 chest: data.expeditionChest
@@ -407,52 +404,56 @@ final class GoldMineViewModel {
         }
     }
 
-    // MARK: - Bonus round
+    // MARK: - The ride
 
-    /// Opens the optional coin rush for a cart. Idempotent server-side: a
-    /// round already in flight comes back as-is.
-    func startSlotMinigame(slotIndex: Int) async {
-        guard !isStartingSlotMinigame, let charId = appState.currentCharacter?.id else { return }
-        isStartingSlotMinigame = true
+    /// Opens the optional Runaway Cart for a cart. A ride already open comes
+    /// back as it was, with the same tunnel.
+    func startRide(slotIndex: Int) async {
+        guard !isStartingRide, let charId = appState.currentCharacter?.id else { return }
+        isStartingRide = true
         mutationEpoch &+= 1
         defer {
-            isStartingSlotMinigame = false
+            isStartingRide = false
             mutationEpoch &+= 1
         }
 
         do {
-            let data: GoldMineSlotMinigameStartResponse = try await APIClient.shared.post(
-                APIEndpoints.goldMineSlotMinigameStart,
+            let data: CartRideStartResponse = try await APIClient.shared.post(
+                APIEndpoints.goldMineRideStart,
                 body: GoldMineSlotActionRequest(characterId: charId, slotIndex: slotIndex)
             )
             apply(data.slots, only: [slotIndex])
-            if let shaft = data.activeShaft { expedition = shaft }
-            if let session = data.minigameSession {
-                pendingMinigameSession = session
-                HapticManager.medium()
-            }
+            pendingRide = data.ride
+            HapticManager.medium()
         } catch {
-            appState.showToast("Couldn't start the bonus run", subtitle: Self.reason(error), type: .error)
+            appState.showToast("Couldn't start the ride", subtitle: Self.reason(error), type: .error)
+            reloadIfOutOfSync(error)
         }
     }
 
-    /// Applies /slot-minigame/submit (via the round's `onFinish`).
-    func applySlotMinigameResult(_ data: GoldMineSlotMinigameSubmitResponse) {
+    /// Settles a finished ride. The server answers a repeat with the same
+    /// payout, so the ride's screen may call it again after a lost connection.
+    func settleRide(_ report: CartRideReport, session: CartRideSession) async throws -> CartRidePayout {
+        guard let charId = appState.currentCharacter?.id else { throw CancellationError() }
+        let data: CartRidePayout = try await APIClient.shared.post(
+            APIEndpoints.goldMineRideFinish,
+            body: CartRideFinishRequest(
+                characterId: charId, slotIndex: session.slotIndex, sessionId: session.id,
+                depth: report.depth, goldCarried: report.goldCarried, tipped: report.tipped,
+                gem: report.gem, wallBroken: report.wallBroken
+            )
+        )
         mutationEpoch &+= 1
         applyBalances(gold: data.gold, gems: data.gems)
-        if let index = pendingMinigameSession?.slotIndex {
-            apply(data.slots, only: [index])
-        } else {
-            slots = merged(data.slots)
-        }
-        pendingMinigameSession = nil
-        if data.bonusGold > 0 || data.bonusGems > 0 {
-            claimReward = ClaimRewardData(kind: .bonus, goldEarned: data.bonusGold, gemsEarned: data.bonusGems, chest: nil)
-        }
+        apply(data.slots, only: [session.slotIndex])
+        // The bag and the potions hold something the app has not seen yet.
+        if data.chest?.item != nil || data.chest?.consumable != nil { appState.invalidateCache("inventory") }
+        Task { await loadStatus() }
+        return data
     }
 
-    func cancelMinigameSession() {
-        pendingMinigameSession = nil
+    func rideUnavailable() {
+        appState.showToast("The ride can't run on this device", type: .error)
     }
 
     // MARK: - Double haul

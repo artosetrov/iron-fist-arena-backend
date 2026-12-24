@@ -1,15 +1,14 @@
 import SwiftUI
 
 /// Signboard + keeper header for the keeper screens (2026-10-16, design
-/// canvas "Shop vs Black Market headers", concept A): Shop, Black Market and
-/// the Gold Mine (foreman, 2026-10-17).
+/// canvas "Shop vs Black Market headers", concept A): the Shop and the Gold
+/// Mine (foreman, 2026-10-17).
 ///
 /// The title hangs on a signboard on the left, the keeper stands on the right
 /// and says one line in a speech bubble. The currency bar directly below is
 /// styled as the counter (`ShopCounterBackground`), so the keeper reads as
-/// standing behind it. Shop = warm oak and gold with Sterling the goblin;
-/// Black Market = charred board, crimson and the Scavenger with his lantern —
-/// the two places are told apart at a glance.
+/// standing behind it. Since 2026-12-24 the black market is a scene of its own
+/// (`BlackMarketStage`) and shares only the board and the counter.
 struct ShopkeeperHeader: View {
     enum Style {
         case shop
@@ -29,7 +28,6 @@ struct ShopkeeperHeader: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lineIndex = 0
-    @State private var lanternLit = false
     @State private var isOnScreen = false
     /// Bumped on each tap: the keeper leans in to say his line.
     @State private var nod = 0
@@ -43,17 +41,12 @@ struct ShopkeeperHeader: View {
             let signWidth = min(212, geo.size.width * 0.56)
 
             ZStack(alignment: .topLeading) {
-                if style == .blackMarket {
-                    lanternGlow
-                        .frame(width: 300, height: 300)
-                        .position(x: geo.size.width - 70, y: height * 0.45)
-                }
-
                 keeper
                     .frame(width: geo.size.width, height: height, alignment: .bottomTrailing)
 
                 VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                    signboard(width: signWidth)
+                    KeeperSignboard(style: style, title: title, tagline: tagline, width: signWidth,
+                                    isSwinging: isOnScreen && !reduceMotion)
                     bubble
                         .frame(maxWidth: signWidth, alignment: .leading)
                 }
@@ -64,7 +57,6 @@ struct ShopkeeperHeader: View {
         .onAppear {
             lineIndex = lines.isEmpty ? 0 : (startIndex.map { min(max($0, 0), lines.count - 1) } ?? Int.random(in: 0..<lines.count))
             isOnScreen = true
-            if !reduceMotion { lanternLit = true }
             // Greets once per launch; tapping the keeper always speaks.
             if lines.indices.contains(lineIndex) { NPCVoice.shared.speakOnce(lines[lineIndex]) }
         }
@@ -72,48 +64,6 @@ struct ShopkeeperHeader: View {
             isOnScreen = false
             if lines.indices.contains(lineIndex) { NPCVoice.shared.stop(lines[lineIndex]) }
         }
-    }
-
-    // MARK: - Signboard
-
-    /// The painted board (`shop-signboard`, 660×397 @3x): chains above, the
-    /// plank face below 31 % of its height. Words are set in code.
-    private static let signAspect: CGFloat = 397.0 / 660.0
-    private static let boardTop: CGFloat = 0.31
-
-    private func signboard(width: CGFloat) -> some View {
-        let height = width * Self.signAspect
-        let boardHeight = height * (1 - Self.boardTop)
-        return Image("shop-signboard")
-            .resizable()
-            .interpolation(.high)
-            .frame(width: width, height: height)
-            .colorMultiply(style == .blackMarket ? DarkFantasyTheme.textSecondary : .white)
-            .overlay(alignment: .top) {
-                VStack(spacing: 0) {
-                    Text(title)
-                        .font(DarkFantasyTheme.title)
-                        .foregroundStyle(titleColor)
-                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 2)
-                        .shadow(color: style == .blackMarket ? titleGlow : .clear, radius: 10)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text(tagline)
-                        .font(DarkFantasyTheme.tale)
-                        .foregroundStyle(taglineColor)
-                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .padding(.horizontal, width * 0.11)
-                .frame(width: width, height: boardHeight * 0.80)
-                .padding(.top, height * Self.boardTop + boardHeight * 0.08)
-            }
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 8, y: 5)
-            .modifier(SignSway(base: style == .blackMarket ? -4 : 0, isActive: isOnScreen && !reduceMotion))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(title). \(tagline)")
-            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: - Keeper
@@ -156,22 +106,6 @@ struct ShopkeeperHeader: View {
         .accessibilityHint("Says something else")
     }
 
-    private var lanternGlow: some View {
-        RadialGradient(
-            colors: [DarkFantasyTheme.contrabandAccent.opacity(0.45), .clear],
-            center: .center,
-            startRadius: 0,
-            endRadius: 150
-        )
-        .opacity(lanternLit ? 1 : 0.7)
-        .animation(
-            reduceMotion ? nil : .easeInOut(duration: 1.3).repeatForever(autoreverses: true),
-            value: lanternLit
-        )
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
     // MARK: - Speech bubble
 
     @ViewBuilder
@@ -183,76 +117,84 @@ struct ShopkeeperHeader: View {
                 bottomTrailingRadius: LayoutConstants.radiusLG,
                 topTrailingRadius: LayoutConstants.radiusLG
             )
-            let line = Text("“\(lines[lineIndex])”")
+            Text("“\(lines[lineIndex])”")
                 .font(bubbleFont)
-                .foregroundStyle(style == .blackMarket ? DarkFantasyTheme.contrabandInk : DarkFantasyTheme.npcSpeechText)
+                .foregroundStyle(DarkFantasyTheme.npcSpeechText)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, LayoutConstants.spaceMS)
                 .padding(.vertical, LayoutConstants.spaceSM)
-            Group {
-                if style == .blackMarket {
-                    // The fence keeps his contraband palette.
-                    line
-                        .background(shape.fill(bubbleFill))
-                        .overlay(shape.stroke(bubbleBorder, lineWidth: 1))
-                } else {
-                    // Shop and mine keepers speak from the NPC frame's iron (2026-12-17).
-                    line.npcForgedPlate(shape)
-                }
-            }
-            .id(lineIndex)
-            .transition(.opacity)
-            .accessibilityLabel("\(keeperName) says: \(lines[lineIndex])")
+                .npcForgedPlate(shape)
+                .id(lineIndex)
+                .transition(.opacity)
+                .accessibilityLabel("\(keeperName) says: \(lines[lineIndex])")
         }
     }
 
-    // MARK: - Palette
+    /// The mine keeps the 16 pt minimum; the shop keeps its original look.
+    private var bubbleFont: Font { style == .goldMine ? DarkFantasyTheme.body : DarkFantasyTheme.uiLabel }
+}
+
+// MARK: - Signboard
+
+/// The painted board (`shop-signboard`, 660×397 @3x) swinging on its chains,
+/// the words set in code. The black market hangs it in its own scene
+/// (`BlackMarketStage`).
+struct KeeperSignboard: View {
+    let style: ShopkeeperHeader.Style
+    let title: String
+    let tagline: String
+    let width: CGFloat
+    let isSwinging: Bool
+
+    /// Chains above, the plank face below 31 % of its height.
+    private static let aspect: CGFloat = 397.0 / 660.0
+    private static let boardTop: CGFloat = 0.31
+
+    var body: some View {
+        let height = width * Self.aspect
+        let boardHeight = height * (1 - Self.boardTop)
+        Image("shop-signboard")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: width, height: height)
+            .colorMultiply(style == .blackMarket ? DarkFantasyTheme.textSecondary : .white)
+            .overlay(alignment: .top) {
+                VStack(spacing: 0) {
+                    Text(title)
+                        .font(DarkFantasyTheme.title)
+                        .foregroundStyle(titleColor)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 2)
+                        .shadow(color: style == .blackMarket ? DarkFantasyTheme.contrabandAccent.opacity(0.7) : .clear, radius: 10)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(tagline)
+                        .font(DarkFantasyTheme.tale)
+                        .foregroundStyle(taglineColor)
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .padding(.horizontal, width * 0.11)
+                .frame(width: width, height: boardHeight * 0.80)
+                .padding(.top, height * Self.boardTop + boardHeight * 0.08)
+            }
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 8, y: 5)
+            .modifier(SignSway(base: style == .blackMarket ? -4 : 0, isActive: isSwinging))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(title). \(tagline)")
+            .accessibilityAddTraits(.isHeader)
+    }
 
     private var titleColor: Color {
-        switch style {
-        case .shop, .goldMine: return DarkFantasyTheme.goldBright
-        case .blackMarket: return DarkFantasyTheme.contrabandBright
-        }
+        style == .blackMarket ? DarkFantasyTheme.contrabandBright : DarkFantasyTheme.goldBright
     }
-    private var titleGlow: Color { DarkFantasyTheme.contrabandAccent.opacity(0.7) }
+
     private var taglineColor: Color {
         switch style {
         case .shop: return DarkFantasyTheme.shopSignTagline
         case .blackMarket: return DarkFantasyTheme.contrabandMuted
         case .goldMine: return DarkFantasyTheme.mineSignTagline
-        }
-    }
-    private var signColors: [Color] {
-        switch style {
-        case .shop: return [DarkFantasyTheme.shopSignTop, DarkFantasyTheme.shopSignBottom]
-        case .blackMarket: return [DarkFantasyTheme.bmSignTop, DarkFantasyTheme.bmSignBottom]
-        case .goldMine: return [DarkFantasyTheme.mineSignTop, DarkFantasyTheme.mineSignBottom]
-        }
-    }
-    private var signEdge: Color {
-        switch style {
-        case .shop: return DarkFantasyTheme.shopSignEdge
-        case .blackMarket: return DarkFantasyTheme.bmSignEdge
-        case .goldMine: return DarkFantasyTheme.mineSignEdge
-        }
-    }
-    private var chainColor: Color {
-        switch style {
-        case .shop: return DarkFantasyTheme.shopChain
-        case .blackMarket: return DarkFantasyTheme.bmChain
-        case .goldMine: return DarkFantasyTheme.mineChain
-        }
-    }
-    /// Black market only; the shop and mine bubbles are `npcForgedPlate`.
-    private var bubbleFill: Color { DarkFantasyTheme.bmBubble.opacity(0.94) }
-    private var bubbleBorder: Color { DarkFantasyTheme.contrabandAccent.opacity(0.55) }
-    /// The mine keeps the 16 pt minimum; the shops keep their original look.
-    private var bubbleFont: Font {
-        switch style {
-        case .shop: return DarkFantasyTheme.uiLabel
-        case .blackMarket: return DarkFantasyTheme.uiLabel.italic()
-        case .goldMine: return DarkFantasyTheme.body
         }
     }
 }

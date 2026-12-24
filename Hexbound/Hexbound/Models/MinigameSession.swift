@@ -70,22 +70,6 @@ struct ActiveShaft: Codable, Equatable {
     }
 }
 
-/// A pending Gold Mine mini-game session returned by /slot-minigame/start
-/// (Variant D Phase 2 — per-slot) or the legacy /collect-all flow (Phase 1).
-/// Created server-side, claimed once via /slot-minigame/submit.
-///
-/// `slotIndex` is nil only for the legacy aggregate flow and will be dropped
-/// once all clients have migrated.
-struct MinigameSessionInfo: Codable, Equatable, Identifiable {
-    let id: String
-    let slotIndex: Int?
-    let shaftKey: ShaftKey
-    let passiveGoldAmount: Int
-    let capGold: Int
-    let gemCap: Int
-    let expiresAt: String
-}
-
 enum GoldMineSlotStatus: String, Codable {
     case idle
     case mining
@@ -215,11 +199,8 @@ struct GoldMineEconomy: Codable, Equatable {
     let gemMax: Int
     let chestGold: Int
     let chestGems: Int
-    // Bonus round (optional coin rush) — newer than the rest, so optional.
-    let bonusSeconds: Int?
-    let bonusCapPercent: Int?
-    let bonusGemCap: Int?
-    let bonusGemCatchPercent: Int?
+    /// The Runaway Cart's terms; nil from a backend older than the ride.
+    let ride: CartRideTerms?
 }
 
 /// Paid when an expedition fills (`expedition_chest` on collect responses).
@@ -262,17 +243,6 @@ struct GoldMineCharacterRequest: Encodable {
     let characterId: String
 }
 
-struct GoldMineSlotMinigameSubmitRequest: Encodable {
-    let characterId: String
-    let slotIndex: Int?
-    let sessionId: String
-    let caughtCount: Int
-    let spawnedCount: Int
-    let goldClaimedInSession: Int
-    let gemsClaimedInSession: Int
-    let skipped: Bool
-}
-
 struct GoldMineStartResponse: Codable, GoldMineSlotsBridge {
     let slots: [GoldMineSlotResponse]
 }
@@ -297,12 +267,6 @@ struct GoldMineCollectAllResponse: Codable, GoldMineSlotsBridge {
     let expeditionChest: GoldMineExpeditionChest?
 }
 
-struct GoldMineSlotMinigameStartResponse: Codable, GoldMineSlotsBridge {
-    let slots: [GoldMineSlotResponse]
-    let activeShaft: ActiveShaft?
-    let minigameSession: MinigameSessionInfo?
-}
-
 struct GoldMineBoostResponse: Codable, GoldMineSlotsBridge {
     let slots: [GoldMineSlotResponse]
     let gems: Int
@@ -312,14 +276,6 @@ struct GoldMineBuySlotResponse: Codable, GoldMineSlotsBridge {
     let slots: [GoldMineSlotResponse]
     let maxSlots: Int
     let gems: Int
-}
-
-struct GoldMineSlotMinigameSubmitResponse: Codable, GoldMineSlotsBridge {
-    let bonusGold: Int
-    let bonusGems: Int
-    let gold: Int
-    let gems: Int
-    let slots: [GoldMineSlotResponse]
 }
 
 struct FortuneWheelStatusResponse: Codable {
@@ -403,30 +359,4 @@ struct ShellGameGuessResponse: Codable {
     let winningCup: Int
     let winAmount: Int
     let gold: Int
-}
-
-// MARK: - Mini-game drop values (client visual only)
-
-/// Static weight table for falling drops. Values are visual — final reward
-/// is always capped server-side in /slot-minigame/submit. Kept deterministic
-/// so playtesting stays reproducible.
-///
-/// NOTE: Drop weights are now per-wave (see `MinigameWave` in
-/// GoldMineMiniGameView.swift). These constants are kept for backward
-/// compat and as default fallback values.
-enum MinigameDropValue {
-    /// Default gold drop weights (used by warmup wave).
-    static let goldDrops: [(value: Int, weight: Int)] = [
-        (1, 55),
-        (2, 25),
-        (3, 12),
-        (5, 6),
-        (10, 2),
-    ]
-
-    /// Default gem drop weight (3%).
-    static let gemDropWeight: Int = 3
-
-    /// Max drops spawned per 60s session (~160, varies by wave pacing).
-    static let spawnPerSession: Int = 160
 }
