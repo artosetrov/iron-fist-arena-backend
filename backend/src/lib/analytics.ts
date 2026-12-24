@@ -16,6 +16,8 @@
  * experience or produce 500s.
  */
 
+import { afterResponse } from './after-response'
+
 export type AuthProvider = 'email' | 'guest' | 'google' | 'apple'
 
 /**
@@ -184,31 +186,23 @@ export function setAnalyticsBackend(b: AnalyticsBackend): void {
 }
 
 /**
- * Fire-and-forget track. Never throws, never awaits into the caller's request
- * path, logs failures to stderr. Safe to call anywhere — including inside
- * Prisma transactions (though track() should generally be called *after* the
- * transaction commits so we don't emit events for rolled-back operations).
- */
-/**
  * Ingest client-originated events (see POST /api/analytics/events).
- * Fire-and-forget like `track()`.
+ * After the response, like `track()`.
  */
 export function trackClientEvents(events: ClientEvent[]): void {
-  try {
-    void backend.trackClient?.(events).catch((err) => {
-      console.error('[analytics] client batch failed:', err)
-    })
-  } catch (err) {
-    console.error('[analytics] client batch synchronous error:', err)
-  }
+  afterResponse('analytics client batch', async () => {
+    await backend.trackClient?.(events)
+  })
 }
 
+/**
+ * Track without holding up the caller: never throws, failures are logged.
+ * The write runs through `afterResponse`, which keeps the function alive until
+ * it lands. A bare floating promise was frozen with the function as soon as
+ * the response left, and the events were lost with P1017 / P2024 / P1001
+ * (audit 2026-12-23, M9). Call it after a transaction commits, not inside, so
+ * rolled-back work emits nothing.
+ */
 export function track(event: AnalyticsEvent): void {
-  try {
-    void backend.track(event).catch((err) => {
-      console.error(`[analytics] ${event.name} track failed:`, err)
-    })
-  } catch (err) {
-    console.error(`[analytics] ${event.name} synchronous track error:`, err)
-  }
+  afterResponse(`analytics ${event.name}`, () => backend.track(event))
 }

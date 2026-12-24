@@ -105,7 +105,7 @@ struct DungeonRoomDetailView: View {
                             boss: boss,
                             dungeonId: vm.dungeon?.id,
                             dungeonName: vm.dungeon?.name ?? "Dungeon",
-                            energyCost: vm.hasActiveRun ? nil : (vm.dungeon?.energyCost ?? 10),
+                            energyCost: vm.hasActiveRun ? nil : (vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost),
                             onFight: {
                                 vm.dismissBossUnlock()
                                 startFight(vm: vm, boss: boss)
@@ -250,7 +250,7 @@ struct DungeonRoomDetailView: View {
                     state: vm.bossState(at: bossIdx),
                     bossIndex: bossIdx,
                     stamina: vm.stamina,
-                    energyCost: vm.dungeon?.energyCost ?? 10,
+                    energyCost: vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost,
                     isFighting: vm.isFighting,
                     onFight: {
                         // Latency pass (2026-10-15): the intro starts on the
@@ -463,7 +463,7 @@ struct DungeonRoomDetailView: View {
 
     @ViewBuilder
     private func actionRow(vm: DungeonRoomViewModel, boss: BossInfo, state: BossState) -> some View {
-        let cost = vm.dungeon?.energyCost ?? 10
+        let cost = vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost
         switch state {
         case .current:
             HStack(spacing: LayoutConstants.spaceSM) {
@@ -580,7 +580,7 @@ struct DungeonRoomDetailView: View {
             }
             return
         }
-        let cost = vm.dungeon?.energyCost ?? 10
+        let cost = vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost
         guard vm.hasActiveRun || vm.stamina >= cost else {
             HapticManager.error()
             CharacterService.showOutOfStamina(

@@ -286,9 +286,9 @@ struct HoardAltar: View {
                 }
                 .buttonStyle(.primary)
                 .buttonLoading(isPurchasing)
-                .disabled(isPaused)
+                .disabled(isPaused || price == nil)
                 .accessibilityLabel(isPurchasing ? "Purchasing \(offer.name)"
-                                    : price.map { "\(verb), \(offer.name), \($0)" } ?? "\(verb), \(offer.name)")
+                                    : price.map { "\(verb), \(offer.name), \($0)" } ?? "\(offer.name), price unavailable")
             }
         }
         .opacity(hasArrived ? 1 : 0)
@@ -450,9 +450,10 @@ private struct HoardBuyLabel: View {
                     Text("$0.00").redacted(reason: .placeholder)
                 }
             } else {
-                // StoreKit has no price for this SKU right now. Apple's sheet
-                // shows the real one before the player confirms.
-                Text(verb)
+                // StoreKit has no price for this SKU right now: nothing to sell
+                // (the button is off). A bare verb hid what it costs and failed
+                // on the tap (audit 2026-12-23, M7).
+                Text("Unavailable")
             }
         }
         .lineLimit(1)

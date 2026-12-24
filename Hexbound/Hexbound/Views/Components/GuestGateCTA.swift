@@ -17,8 +17,7 @@ import SwiftUI
 ///   the hero gate, where the full card pushed the ENTER button off screen
 ///   and its gold button competed with ENTER (QA 2026-12-16).
 ///
-/// Does NOT compete with a bottom gold primary CTA — uses a tonal
-/// background with inner border rather than a full gold fill, so the
+/// Every variant sits on the kit's forged well, not on a gold fill, so the
 /// screen's primary action remains visually dominant.
 struct GuestGateCTA: View {
     enum Variant {
@@ -47,7 +46,7 @@ struct GuestGateCTA: View {
     }
 
     private var ctaLabel: String {
-        hasProgress ? "SAVE MY PROGRESS" : "CREATE ACCOUNT"
+        hasProgress ? "Save My Progress" : "Create Account"
     }
 
     // MARK: - Body
@@ -79,7 +78,7 @@ struct GuestGateCTA: View {
 
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                     Text(title)
-                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
 
                     Text(subtitle)
@@ -105,24 +104,7 @@ struct GuestGateCTA: View {
             .buttonStyle(.compactPrimary)
         }
         .padding(LayoutConstants.spaceMD)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.gold.opacity(0.08),
-                glowIntensity: 0.5,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .innerBorder(
-            cornerRadius: LayoutConstants.cardRadius - 2,
-            inset: 2,
-            color: DarkFantasyTheme.gold.opacity(0.12)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
-        )
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
+        .forgedWell(tint: DarkFantasyTheme.gold)
     }
 
     // MARK: - Soft Variant
@@ -133,7 +115,7 @@ struct GuestGateCTA: View {
 
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text(title)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                 Text(subtitle)
                     .font(DarkFantasyTheme.body)
@@ -171,14 +153,7 @@ struct GuestGateCTA: View {
             }
         }
         .padding(LayoutConstants.spaceSM)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(DarkFantasyTheme.bgElevated)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 1)
-        )
+        .forgedWell(tint: DarkFantasyTheme.gold)
     }
 
     // MARK: - Strip Variant
@@ -239,8 +214,11 @@ struct GuestGateCTA: View {
     private var iconBadge: some View {
         Image("icon-padlock")
             .resizable()
-            .aspectRatio(contentMode: .fit)
-            .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+            .scaledToFit()
+            .frame(width: 30, height: 30)
+            .frame(width: 44, height: 44)
+            .background(ForgedIconPlate(kind: .gold))
+            .accessibilityHidden(true)
     }
 }
 

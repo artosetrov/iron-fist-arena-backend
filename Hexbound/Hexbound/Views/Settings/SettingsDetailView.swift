@@ -111,7 +111,9 @@ struct SettingsDetailView: View {
                 SettingsLinkRow(icon: "icon-fights", title: "Create New Hero",
                                 value: "\(appState.userCharacters.count)/5") {
                     HapticManager.medium()
+                    // Straight to the forge; back from it is the gate.
                     appState.switchToCharacterSelect()
+                    appState.authPath.append(AppRoute.onboarding)
                 }
                 .accessibilityLabel("Create a new hero, \(appState.userCharacters.count) of 5 slots used")
             }

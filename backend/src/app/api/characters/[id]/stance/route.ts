@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { STANCE_ZONES } from '@/lib/game/balance'
+import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 export async function POST(
   req: NextRequest,
@@ -60,7 +61,7 @@ export async function POST(
       prisma.user.findUnique({ where: { id: user.id }, select: { gold: true, gems: true } }),
     ])
 
-    return NextResponse.json({ character: { ...updated, gold: wallet?.gold ?? 0, gems: wallet?.gems ?? 0 } })
+    return NextResponse.json({ character: { ...(updated && withFreshDailyPvp(updated)), gold: wallet?.gold ?? 0, gems: wallet?.gems ?? 0 } })
   } catch (error) {
     console.error('stance error:', error)
     return NextResponse.json(

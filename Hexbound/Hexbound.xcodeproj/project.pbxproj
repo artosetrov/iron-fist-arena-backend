@@ -672,6 +672,7 @@
 		1C29C392A2CF6D2301694EC4 /* HoardOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5D298C8E29FB53046F4D46 /* HoardOffer.swift */; };
 		CCD713BAE17E41C85E5C6301 /* HoardShelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */; };
 		C51D64B1336866963B1ACE52 /* HoardAltar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */; };
+		4D355B6093D09525E0E77D87 /* StorePricesNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -1348,6 +1349,7 @@
 		AC5D298C8E29FB53046F4D46 /* HoardOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardOffer.swift; sourceTree = "<group>"; };
 		8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardShelves.swift; sourceTree = "<group>"; };
 		14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardAltar.swift; sourceTree = "<group>"; };
+		FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePricesNotice.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1405,6 +1407,7 @@
 				72DCB01C78E840C4C69F0E46 /* ContrabandWidget.swift */,
 				33EBD10D82F8AB4DDA2DBD61 /* ShopkeeperHeader.swift */,
 				AC5D298C8E29FB53046F4D46 /* HoardOffer.swift */,
+				FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */,
 				8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */,
 				14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */,
 				9B61D08312F184A7F1239B21 /* CurrencyPurchaseView.swift */,
@@ -2907,6 +2910,7 @@
 				5612940BBC1C68FBEB84BECD /* CombatViewModel.swift in Sources */,
 				10321B57C050901C03935EAA /* CurrencyDisplay.swift in Sources */,
 				1C29C392A2CF6D2301694EC4 /* HoardOffer.swift in Sources */,
+				4D355B6093D09525E0E77D87 /* StorePricesNotice.swift in Sources */,
 				CCD713BAE17E41C85E5C6301 /* HoardShelves.swift in Sources */,
 				C51D64B1336866963B1ACE52 /* HoardAltar.swift in Sources */,
 				236853BBCCDB12E40C142824 /* CurrencyPurchaseView.swift in Sources */,

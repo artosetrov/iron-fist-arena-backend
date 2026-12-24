@@ -22,6 +22,7 @@ struct CurrencyPurchaseView: View {
     @ObservedObject private var store = StoreKitService.shared
     @State private var purchaseState: PurchaseState = .idle
     @State private var productLoadFinished = false
+    @State private var isRetryingPrices = false
 
     /// The thing in the player's hands.
     @State private var picked: HoardOffer?
@@ -68,6 +69,11 @@ struct CurrencyPurchaseView: View {
                     .accessibilityHidden(picked != nil)
                 if let picked {
                     altar(picked, layout: layout)
+                } else if store.products.isEmpty, productLoadFinished, !isPaused {
+                    StorePricesNotice(isLoading: isRetryingPrices) { retryPrices() }
+                        .padding(.horizontal, LayoutConstants.screenPadding)
+                        .padding(.bottom, max(layout.bottomInset, LayoutConstants.spaceMD))
+                        .frame(maxHeight: .infinity, alignment: .bottom)
                 }
                 header(layout: layout)
             }
@@ -273,7 +279,7 @@ struct CurrencyPurchaseView: View {
         case .gemCard: parts = [offer.name, "Up to \(offers.gemCard.maxGems.formatted()) gems over \(offers.gemCard.days) days"]
         case .premium: parts = [offer.name, "Monthly subscription"]
         }
-        if let price = price(for: offer.productId) { parts.append(price) }
+        parts.append(price(for: offer.productId) ?? "Price unavailable")
         return parts.joined(separator: ". ")
     }
 
@@ -402,6 +408,15 @@ struct CurrencyPurchaseView: View {
     }
 
     // MARK: - Prices
+
+    private func retryPrices() {
+        guard !isRetryingPrices else { return }
+        isRetryingPrices = true
+        Task {
+            await store.loadProducts()
+            isRetryingPrices = false
+        }
+    }
 
     /// Localized App Store price, or nil until StoreKit has the product.
     private func price(for productId: String) -> String? {

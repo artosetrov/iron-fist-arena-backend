@@ -63,3 +63,27 @@ export function incrementDaily(
   const base = currentDailyValue(stored, storedDate, now);
   return { nextValue: base + delta, nextDate: now };
 }
+
+/**
+ * The arena's daily counters as the client should see them today.
+ *
+ * `free_pvp_today` / `first_win_today` are only rewritten by the next fight, so
+ * after midnight UTC the row still holds yesterday's values. The fight routes
+ * already ignored them, but the client got them raw and showed "10 STA" for a
+ * fight that was free (audit 2026-12-23, M1). Every route that returns a hero
+ * row goes through here.
+ */
+export function withFreshDailyPvp<
+  T extends {
+    freePvpToday: number;
+    freePvpDate?: Date | null;
+    firstWinToday: boolean;
+    firstWinDate?: Date | null;
+  },
+>(row: T, now: Date = new Date()): T {
+  return {
+    ...row,
+    freePvpToday: currentDailyValue(row.freePvpToday, row.freePvpDate, now),
+    firstWinToday: isDifferentUtcDay(row.firstWinDate, now) ? false : row.firstWinToday,
+  };
+}

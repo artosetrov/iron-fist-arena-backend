@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { publicUser } from '@/lib/public-user'
 
 /**
  * Legacy compatibility surface.
@@ -8,11 +9,6 @@ import { prisma } from '@/lib/prisma'
  * This route only syncs local profile fields after an already-authenticated
  * provider link flow. It is not the main guest->email/social upgrade path.
  */
-// Never echo password_hash, device_id (the guest-login secret) or role.
-function publicUser(u: { id: string; email: string | null; username: string | null; gold: number; gems: number }) {
-  return { id: u.id, email: u.email, username: u.username, gold: u.gold, gems: u.gems }
-}
-
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

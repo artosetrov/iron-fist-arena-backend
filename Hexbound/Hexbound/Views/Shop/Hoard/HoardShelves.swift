@@ -304,7 +304,7 @@ struct HoardTagText: Equatable {
         case price(String)
         /// StoreKit is still loading.
         case loading
-        /// StoreKit has no price for it: Apple's sheet shows the real one.
+        /// StoreKit has no price for it: nothing to sell right now.
         case unknown
         case word(String)
         case sold
@@ -331,7 +331,7 @@ struct HoardPriceTag: View {
                 switch tag.main {
                 case .price(let price): Text(price)
                 case .loading: Text("$0.00").redacted(reason: .placeholder)
-                case .unknown: Text("Buy")
+                case .unknown: Text("No price")
                 case .word(let word): Text(word)
                 case .sold: Text("Sold").foregroundStyle(DarkFantasyTheme.hoardSoldInk)
                 }
