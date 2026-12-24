@@ -38,6 +38,8 @@ struct CurrencyPurchaseView: View {
     @State private var pendulum = HoardPendulum()
     @State private var hops: [String: Int] = [:]
     @State private var didOpen = false
+    /// The shelves have moved up under the header.
+    @State private var isScrolled = false
 
     /// Starter Bundle availability and Monthly Gem Card terms/status, from
     /// GET /api/iap/offers. Observable, so the shelves follow it.
@@ -88,6 +90,14 @@ struct CurrencyPurchaseView: View {
             guard !didOpen else { return }
             didOpen = true
             line = isPaused ? "No coin today. The lock's jammed. Come back soon." : Self.chatter[0]
+            NPCVoice.shared.speakOnce(line)
+        }
+        .onDisappear { NPCVoice.shared.stop() }
+        // Off the shelf, or leafed to: he says his word on it.
+        .onChange(of: picked) { _, offer in
+            guard let offer else { return }
+            NPCVoice.shared.stop()
+            if !isPaused { NPCVoice.shared.speak(pitchVoice(for: offer)) }
         }
         // StoreKit loads products once at init; if that attempt failed
         // (offline at launch) every price would stay unknown for the session.
@@ -133,8 +143,10 @@ struct CurrencyPurchaseView: View {
         .padding(.horizontal, LayoutConstants.spaceMS)
         .padding(.top, layout.topInset)
         .background(alignment: .top) {
-            LinearGradient(colors: [DarkFantasyTheme.hoardDark.opacity(0.92), DarkFantasyTheme.hoardDark.opacity(0)],
-                           startPoint: UnitPoint(x: 0.5, y: 0.45), endPoint: .bottom)
+            // Denser once goods pass under it: the purse was unreadable over a
+            // price tag (Art's screenshot, 2026-12-24).
+            LinearGradient(colors: [DarkFantasyTheme.hoardDark.opacity(isScrolled ? 1 : 0.92), DarkFantasyTheme.hoardDark.opacity(0)],
+                           startPoint: UnitPoint(x: 0.5, y: isScrolled ? 0.86 : 0.45), endPoint: .bottom)
                 .frame(height: layout.headerBottom + 14)
                 .allowsHitTesting(false)
         }
@@ -162,10 +174,16 @@ struct CurrencyPurchaseView: View {
                         }
                     }
                     cabinet(layout: layout)
+                        // The lowest tags hang over the cabinet's edge: the
+                        // floor drew over them (Art, 2026-12-24).
+                        .zIndex(1)
                     floor
                         .padding(.bottom, layout.bottomInset)
                 }
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { pendulum.scrolled(to: $0) }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
+                    pendulum.scrolled(to: y)
+                    if isScrolled != (y < -40) { isScrolled = y < -40 }
+                }
             }
             .scrollDisabled(picked != nil)
             .onAppear {
@@ -220,7 +238,8 @@ struct CurrencyPurchaseView: View {
         Button { restorePurchases() } label: { Text("Restore Purchases") }
             .buttonStyle(.ghost)
             .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.top, LayoutConstants.spaceXL)
+            // Clear of the tags hanging from the last shelf.
+            .padding(.top, LayoutConstants.space2XL + LayoutConstants.spaceMD)
             .padding(.bottom, LayoutConstants.spaceMD)
             .background {
                 LinearGradient(colors: [DarkFantasyTheme.hoardFloor, DarkFantasyTheme.hoardDark],
@@ -325,8 +344,10 @@ struct CurrencyPurchaseView: View {
         if purchaseState == .success(packageId: offer.id) { purchaseState = .idle }
         if bought {
             line = Self.thanks[offer.id] ?? "Pleasure. Come back richer."
+            NPCVoice.shared.speak(line)
         } else {
             hops[offer.id, default: 0] += 1
+            NPCVoice.shared.stop()
         }
     }
 
@@ -358,6 +379,7 @@ struct CurrencyPurchaseView: View {
     private func talk() {
         lineIndex = (lineIndex + 1) % Self.chatter.count
         line = Self.chatter[lineIndex]
+        NPCVoice.shared.speak(line)
     }
 
     /// What he says about a thing. Figures only where the server or StoreKit
@@ -372,6 +394,23 @@ struct CurrencyPurchaseView: View {
                 return "Another \(terms.days) days on top. The days you have left are kept."
             }
             return "\(terms.instantGems) now, then \(terms.dailyGems) each day you log in. Miss a day and that day's gems are gone."
+        case .premium:
+            return offer.pitch
+        }
+    }
+
+    /// The same word aloud. Lines with figures in them are said without:
+    /// every string needs a recording (`scripts/npc_voice`).
+    private func pitchVoice(for offer: HoardOffer) -> String {
+        switch offer.kind {
+        case .package(let package):
+            return twinLine(offer, package) == nil
+                ? offer.pitch
+                : "Same price as the plain gems. You get more of them, and everything else in the box."
+        case .gemCard:
+            return offers.gemCard.active
+                ? "Another stretch on top. The days you have left are kept."
+                : "Gems now, then more each day you log in. Miss a day, and that day's gems are gone."
         case .premium:
             return offer.pitch
         }

@@ -58,7 +58,7 @@ struct TutorialView: View {
                         .rotationEffect(.degrees(-4))
                         .offset(y: stampDown ? 0 : -LayoutConstants.spaceXL)
                         .opacity(stampDown ? 1 : 0)
-                        .position(x: geo.size.width / 2, y: geo.size.height * 0.27 - 84)
+                        .position(x: geo.size.width / 2, y: geo.size.height * 0.27 - 92)
                         .accessibilityAddTraits(.isHeader)
                 }
             }
@@ -141,17 +141,12 @@ struct TutorialView: View {
 
     // MARK: - Grothmund
 
-    private var keeperLine: some View {
-        HStack(alignment: .bottom, spacing: LayoutConstants.spaceMS) {
-            Image(NPCSpeaker.tavern.face)
-                .resizable()
-                .scaledToFill()
-                .frame(width: LayoutConstants.icon3XL - 10, height: LayoutConstants.icon3XL - 10)
-                .clipShape(Circle())
-                .padding(5)
-                .background(ForgedIconPlate(kind: .round))
-                .accessibilityHidden(true)
+    private static let keeperSize: CGFloat = 132
 
+    private var keeperLine: some View {
+        // Waist up at the edge of his panel, as the other NPCs stand (Art,
+        // 2026-12-24): his head rises over the frame.
+        ZStack(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text("Grothmund · Tavern Keeper")
                     .font(DarkFantasyTheme.heroRibbonName)
@@ -164,10 +159,22 @@ struct TutorialView: View {
                     .id(finale ? "finale" : shownObjective.id)
                     .transition(.opacity)
             }
-            .padding(.horizontal, LayoutConstants.spaceMD)
+            .padding(.leading, Self.keeperSize - LayoutConstants.spaceSM)
+            .padding(.trailing, LayoutConstants.spaceMD)
             .padding(.vertical, LayoutConstants.spaceMS)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: Self.keeperSize - LayoutConstants.spaceXL, alignment: .leading)
             .forgedPanel(small: true)
+
+            Image(NPCSpeaker.tavern.portrait)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: Self.keeperSize, height: Self.keeperSize, alignment: .bottom)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 6, y: 3)
+                // Down to the panel's inner rim, inside its left corner.
+                .offset(x: -LayoutConstants.spaceXS, y: -5)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -252,15 +259,17 @@ struct TutorialView: View {
 
     @ViewBuilder
     private func rewardTiles(gold: Int, xp: Int, gems: Int) -> some View {
+        // One reward is a tile, not a bar across the card (Art, 2026-12-24).
+        let alone = [gold, xp, gems].filter { $0 > 0 }.count == 1
         HStack(spacing: LayoutConstants.spaceSM) {
             if gold > 0 {
-                RewardTile(icon: "icon-gold", value: gold, label: "Gold", tint: DarkFantasyTheme.goldBright)
+                RewardTile(icon: "icon-gold", value: gold, label: "Gold", tint: DarkFantasyTheme.goldBright, alone: alone)
             }
             if xp > 0 {
-                RewardTile(icon: "icon-xp", value: xp, label: "XP", tint: DarkFantasyTheme.xpRing)
+                RewardTile(icon: "icon-xp", value: xp, label: "XP", tint: DarkFantasyTheme.xpRing, alone: alone)
             }
             if gems > 0 {
-                RewardTile(icon: "icon-gems", value: gems, label: "Gems", tint: DarkFantasyTheme.cyan)
+                RewardTile(icon: "icon-gems", value: gems, label: "Gems", tint: DarkFantasyTheme.cyan, alone: alone)
             }
         }
     }
@@ -338,14 +347,14 @@ struct TutorialView: View {
 
         brokenShown = (pending && !reduceMotion) ? from : done
         if !pending && done == total {
-            stampText = "THE GATE IS OPEN"
+            stampText = "The Gate Is Open"
             stampDown = true
         }
         withAnimation(MotionConstants.smooth.delay(MotionConstants.instant)) { appeared = true }
 
         guard pending else { return }
         if reduceMotion {
-            stampText = done == total ? "THE GATE IS OPEN" : "SEAL \(objectives[done - 1].numeral) BROKEN"
+            stampText = done == total ? "The Gate Is Open" : "Seal \(objectives[done - 1].numeral) Broken"
             stampDown = true
             tutorial.markSealsSeen()
             return
@@ -371,7 +380,7 @@ struct TutorialView: View {
         SFXManager.shared.play(.dungeonUnlock)
         withAnimation(MotionConstants.dramatic) { crackOpen = true }
         withAnimation(.easeOut(duration: MotionConstants.reward)) { burst = true }
-        stampText = last ? "THE GATE IS OPEN" : "SEAL \(objectives[index].numeral) BROKEN"
+        stampText = last ? "The Gate Is Open" : "Seal \(objectives[index].numeral) Broken"
         stampDown = false
         withAnimation(MotionConstants.springBouncy.delay(MotionConstants.instant)) { stampDown = true }
 
@@ -510,6 +519,8 @@ private struct RewardTile: View {
     let value: Int
     let label: String
     let tint: Color
+    /// The only tile in its row: it keeps its own width.
+    var alone = false
 
     /// Side by side when one or two share the row; three (the finale) stack
     /// icon over value over label, else "+150" and "GOLD" broke letter by
@@ -521,7 +532,7 @@ private struct RewardTile: View {
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
         .padding(.vertical, LayoutConstants.spaceMS)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: alone ? nil : .infinity)
         .forgedPanel(small: true, glow: tint.opacity(0.22))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(value) \(label.lowercased())")
@@ -535,7 +546,7 @@ private struct RewardTile: View {
                 labelText
             }
             .fixedSize()
-            Spacer(minLength: 0)
+            if !alone { Spacer(minLength: 0) }
         }
     }
 
@@ -576,18 +587,28 @@ private struct RewardTile: View {
 private struct GateStamp: View {
     let text: String
 
+    /// Width of the painted plaque, and its width ÷ height.
+    private static let width: CGFloat = 312
+    private static let aspect: CGFloat = 936.0 / 300.0
+
+    /// The painted plaque (`gate-stamp`); the word is type.
     var body: some View {
         Text(text)
-            .font(DarkFantasyTheme.gateStamp)
-            .tracking(3)
+            .font(DarkFantasyTheme.title)
             .foregroundStyle(DarkFantasyTheme.gateSealLight)
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .fill(DarkFantasyTheme.gateStampFill.opacity(0.85)))
-            .overlay(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .stroke(DarkFantasyTheme.gateSealRing, lineWidth: 2))
-            .shadow(color: DarkFantasyTheme.gateSealMid.opacity(0.55), radius: 18)
+            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(width: Self.width * 0.52)
+            .offset(y: Self.width / Self.aspect * -0.143)
+            .frame(width: Self.width, height: Self.width / Self.aspect)
+            .background {
+                Image(decorative: "gate-stamp")
+                    .resizable()
+                    .interpolation(.high)
+            }
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 8, y: 5)
+            .shadow(color: DarkFantasyTheme.gateSealMid.opacity(0.4), radius: 18)
     }
 }
 

@@ -1018,7 +1018,6 @@ extension DarkFantasyTheme {
     static let gateTitleGold = Color(hex: 0xF6E2A8)
     static let gateParchment = Color(hex: 0xE6DCC6)
     static let gateBody = Color(hex: 0xBFB6A3)
-    static let gateStampFill = Color(hex: 0x3C1E06)
     // Ambience
     static let gateEmber = Color(hex: 0xFFB347)
     /// The Fate Dragon's runes and eyes (`FateDeckScene`).
@@ -1027,7 +1026,6 @@ extension DarkFantasyTheme {
     static let gateDoorLight = Color(hex: 0xFFCF6A)
 
     static let gateTrialTitle = Font.custom("Oswald-Regular", size: 32)
-    static let gateStamp = Font.custom("Oswald-Regular", size: 22)
     static let gateNumeral = Font.custom("Oswald-Regular", size: 13)
     static let gateQuote = Font.custom("Georgia-Italic", size: 15)
     static let gateRewardValue = Font.custom("Oswald-Regular", size: 22)

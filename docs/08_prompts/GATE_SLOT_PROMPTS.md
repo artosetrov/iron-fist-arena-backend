@@ -28,3 +28,9 @@ dimmed; a class-coloured rim glow flares when a new hero settles in
 Side cards dim to 0.35.
 
 - **Slot, stone removed (edit of the first slot):** "Edit the first reference image: keep the riveted iron card frame exactly identical (same claw clamps, same horned skull shield on top, same rune lock plate at the bottom, same proportions and colours) and remove everything else: no stone wall, no stone blocks, no chains, no rubble. Only the iron frame floating alone, its inner opening pitch black." + the template.
+
+## Gate stamp (2026-12-24)
+
+`Gate/gate-stamp`: the blank iron plaque with split wax seals behind "Seal II Broken" / "The Gate Is Open" (`GateStamp` in `TutorialView`). It replaced a code-drawn rounded rectangle. The word is type (`DarkFantasyTheme.title`), set in the calm middle: 52 % of the width, centred 14.3 % of the height above the image's middle, because the chains hang below the plate.
+
+`nano_banana_3`, 2k, 21:9, thinking high, magenta key, reference = the guide dialog sheet `8b1a704b-d519-460c-911c-673e1f7299b4`. Job `03a19d93-fe75-4958-a759-ddc02db5d002`. Ingested with `ingest_generated_sprite.py --pt 312 --margin 6`.

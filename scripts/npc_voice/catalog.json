@@ -1294,5 +1294,212 @@
   "source": "guide:verdict",
   "tts": "But his gets through to you.",
   "voice": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+ },
+ {
+  "id": "npc_merchant_176c8a0a",
+  "speaker": "merchant",
+  "text": "Look all you like. Touching costs extra.",
+  "key": "lookallyouliketouchingcostsextra",
+  "source": "hoard:chatter",
+  "tts": "Look all you like. Touching costs extra.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_41fe0640",
+  "speaker": "merchant",
+  "text": "Tap a thing. I'll take it off the shelf for you.",
+  "key": "tapathingilltakeitofftheshelfforyou",
+  "source": "hoard:chatter",
+  "tts": "Tap a thing. I'll take it off the shelf for you.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_ffc4903c",
+  "speaker": "merchant",
+  "text": "Every price is on its tag. No tricks. Today.",
+  "key": "everypriceisonitstagnotrickstoday",
+  "source": "hoard:chatter",
+  "tts": "Every price is on its tag. No tricks. Today.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_289c455c",
+  "speaker": "merchant",
+  "text": "The crown? You rent it by the month.",
+  "key": "thecrownyourentitbythemonth",
+  "source": "hoard:chatter",
+  "tts": "The crown? You rent it by the month.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_14a5c824",
+  "speaker": "merchant",
+  "text": "That big chest bit a customer once.",
+  "key": "thatbigchestbitacustomeronce",
+  "source": "hoard:chatter",
+  "tts": "That big chest bit a customer once.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_4f6e35db",
+  "speaker": "merchant",
+  "text": "No coin today. The lock's jammed. Come back soon.",
+  "key": "nocointodaythelocksjammedcomebacksoon",
+  "source": "hoard:chatter",
+  "tts": "No coin today. The lock's jammed. Come back soon.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_b5ce91ef",
+  "speaker": "merchant",
+  "text": "Pleasure. Come back richer.",
+  "key": "pleasurecomebackricher",
+  "source": "hoard:chatter",
+  "tts": "Pleasure. Come back richer.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_f0e4f7d3",
+  "speaker": "merchant",
+  "text": "New blood, full bag. Go make a mess.",
+  "key": "newbloodfullbaggomakeamess",
+  "source": "hoard:thanks",
+  "tts": "New blood, full bag. Go make a mess.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_603ad8d5",
+  "speaker": "merchant",
+  "text": "Come back tomorrow. I'll have more for you.",
+  "key": "comebacktomorrowillhavemoreforyou",
+  "source": "hoard:thanks",
+  "tts": "Come back tomorrow. I'll have more for you.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_01f337b1",
+  "speaker": "merchant",
+  "text": "You paid. I'm crying. Both true.",
+  "key": "youpaidimcryingbothtrue",
+  "source": "hoard:thanks",
+  "tts": "You paid. I'm crying. Both true.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_7445c70c",
+  "speaker": "merchant",
+  "text": "Same price as the plain gems. You get more of them, and everything else in the box.",
+  "key": "samepriceastheplaingemsyougetmoreofthemandeverythingelseinthebox",
+  "source": "hoard:pitch",
+  "tts": "Same price as the plain gems. You get more of them, and everything else in the box.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_3d07aad0",
+  "speaker": "merchant",
+  "text": "Another stretch on top. The days you have left are kept.",
+  "key": "anotherstretchontopthedaysyouhaveleftarekept",
+  "source": "hoard:pitch",
+  "tts": "Another stretch on top. The days you have left are kept.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_351e142d",
+  "speaker": "merchant",
+  "text": "Gems now, then more each day you log in. Miss a day, and that day's gems are gone.",
+  "key": "gemsnowthenmoreeachdayyouloginmissadayandthatdaysgemsaregone",
+  "source": "hoard:pitch",
+  "tts": "Gems now, then more each day you log in. Miss a day, and that day's gems are gone.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_fc33b7c4",
+  "speaker": "merchant",
+  "text": "Packed it for new blood like you. I only sell it to you once.",
+  "key": "packeditfornewbloodlikeyouionlysellittoyouonce",
+  "source": "hoard:pitch",
+  "tts": "Packed it for new blood like you. I only sell it to you once.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_f737face",
+  "speaker": "merchant",
+  "text": "Gems, gold, and a scroll for when the anvil turns on you.",
+  "key": "gemsgoldandascrollforwhentheanvilturnsonyou",
+  "source": "hoard:pitch",
+  "tts": "Gems, gold, and a scroll for when the anvil turns on you.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_58cb4187",
+  "speaker": "merchant",
+  "text": "The lid stopped closing a while ago. Your problem now.",
+  "key": "thelidstoppedclosingawhileagoyourproblemnow",
+  "source": "hoard:pitch",
+  "tts": "The lid stopped closing a while ago. Your problem now.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_dfcdf842",
+  "speaker": "merchant",
+  "text": "The big one. It bit a customer once.",
+  "key": "thebigoneitbitacustomeronce",
+  "source": "hoard:pitch",
+  "tts": "The big one. It bit a customer once.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_1ebca741",
+  "speaker": "merchant",
+  "text": "One shard. Small, sharp, honest. Unlike me.",
+  "key": "oneshardsmallsharphonestunlikeme",
+  "source": "hoard:pitch",
+  "tts": "One shard. Small, sharp, honest. Unlike me.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_7c905fb1",
+  "speaker": "merchant",
+  "text": "Whatever laid these is not coming back for them. I checked.",
+  "key": "whateverlaidtheseisnotcomingbackforthemichecked",
+  "source": "hoard:pitch",
+  "tts": "Whatever laid these is not coming back for them. I checked.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_e11f3e0a",
+  "speaker": "merchant",
+  "text": "The skulls are decorative. Mostly.",
+  "key": "theskullsaredecorativemostly",
+  "source": "hoard:pitch",
+  "tts": "The skulls are decorative. Mostly.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_3cfefbde",
+  "speaker": "merchant",
+  "text": "It weeps gems. I never asked why.",
+  "key": "itweepsgemsineveraskedwhy",
+  "source": "hoard:pitch",
+  "tts": "It weeps gems. I never asked why.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_4134da6b",
+  "speaker": "merchant",
+  "text": "The biggest pile of gems I have. Mind the crown, he may want it back.",
+  "key": "thebiggestpileofgemsihavemindthecrownhemaywantitback",
+  "source": "hoard:pitch",
+  "tts": "The biggest pile of gems I have. Mind the crown, he may want it back.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+ },
+ {
+  "id": "npc_merchant_e25a2eb8",
+  "speaker": "merchant",
+  "text": "Fight as you always do. The purse fills faster.",
+  "key": "fightasyoualwaysdothepursefillsfaster",
+  "source": "hoard:pitch",
+  "tts": "Fight as you always do. The purse fills faster.",
+  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
  }
 ]
