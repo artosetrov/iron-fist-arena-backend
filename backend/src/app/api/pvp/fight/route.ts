@@ -33,6 +33,7 @@ import { incrementGuildChallenge } from '@/lib/game/guild-challenge'
 import { freePvpPerDay, goldBonusMultiplier, xpBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
+import { afterResponse } from '@/lib/after-response'
 
 function isNewUtcDay(date: Date | null): boolean {
   if (!date) return true
@@ -451,11 +452,11 @@ export async function POST(req: NextRequest) {
       })(),
     ])
 
-    // 8. Increment guild challenge (fire-and-forget)
+    // 8. Increment guild challenge (after the response)
     if (attackerWon) {
-      incrementGuildChallenge(prisma, 'pvp_wins', 1).catch(() => {})
+      afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'pvp_wins', 1))
     }
-    incrementGuildChallenge(prisma, 'gold_earned', goldReward).catch(() => {})
+    afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'gold_earned', goldReward))
 
     const loot: LootResponseItem[] = []
     if (lootItem) loot.push(lootItem)

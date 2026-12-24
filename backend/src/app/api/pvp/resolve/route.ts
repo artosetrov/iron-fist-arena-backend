@@ -37,6 +37,7 @@ import { freePvpPerDay, goldBonusMultiplier, xpBonusMultiplier, PREMIUM_ENTITLEM
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { BOT_TICKET_SECRET_MISSING, createBotBattleTicketId } from '@/lib/game/bot-ticket'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
+import { afterResponse } from '@/lib/after-response'
 
 function isNewUtcDay(date: Date | null): boolean {
   if (!date) return true
@@ -537,8 +538,8 @@ export async function POST(req: NextRequest) {
       await getPvpLadderRanges(),
     )
 
-    // Fire-and-forget: create battle result mail for both players
-    createBattleResultMail(prisma, {
+    // After the response: create battle result mail for both players
+    afterResponse('battle mail', () => createBattleResultMail(prisma, {
       winnerId,
       loserId,
       winnerName: attackerWon ? attacker.characterName : defender.characterName,
@@ -558,7 +559,7 @@ export async function POST(req: NextRequest) {
       loserRatingAfter: attackerWon ? defenderNewRating : attackerNewRating,
       loserGold: defenderGoldReward,
       loserXp: defenderXpReward,
-    }).catch((err: unknown) => console.error('battle mail error (pvp/resolve):', err))
+    }))
 
     return NextResponse.json({
       verified: true,

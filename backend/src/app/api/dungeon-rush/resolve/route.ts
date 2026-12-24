@@ -20,6 +20,7 @@ import { lockDungeonRunForUpdate } from '@/lib/game/dungeon-run-lock'
 import { incrementGuildChallenge } from '@/lib/game/guild-challenge'
 import { goldBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { grantRewardEntries } from '@/lib/game/reward-grants'
+import { afterResponse } from '@/lib/after-response'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -376,7 +377,7 @@ export async function POST(req: NextRequest) {
 
     // Guild challenge: gold earned from non-combat rooms
     if (resolvedRoom.rewards.gold > 0) {
-      incrementGuildChallenge(prisma, 'gold_earned', resolvedRoom.rewards.gold).catch(() => {})
+      afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'gold_earned', resolvedRoom.rewards.gold))
     }
 
     if (resolvedRoom.leveled_up) {

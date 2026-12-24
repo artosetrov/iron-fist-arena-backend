@@ -17,6 +17,7 @@ import {
   getUpgradeStatBonus,
 } from '@/lib/game/item-balance'
 import { buildEffectiveItemStats } from '@/lib/game/item-stats'
+import { afterResponse } from '@/lib/after-response'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -170,7 +171,7 @@ export async function POST(req: NextRequest) {
       updateWeeklyChallengeProgress(prisma, character_id, 'gold_spent', upgradeCost),
     ])
     if (success) {
-      incrementGuildChallenge(prisma, 'items_upgraded', 1).catch(() => {})
+      afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'items_upgraded', 1))
     }
 
     if (success && result.updatedItem.isEquipped) {
