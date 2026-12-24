@@ -1232,5 +1232,53 @@
   "chin": 980,
   "cx": 1044,
   "key": "FF00FF"
+ },
+ "demon_f_succubus": {
+  "src": "raw/demon_f_succubus.png",
+  "job": "9d39b0e3-0722-452b-b0d0-787ae272f8f4",
+  "eye": 795,
+  "chin": 1085,
+  "cx": 1015,
+  "key": "FF00FF"
+ },
+ "human_f_priestess": {
+  "src": "raw/human_f_priestess.png",
+  "job": "72d2da65-f54c-4d44-b580-ab35924a45ad",
+  "eye": 645,
+  "chin": 910,
+  "cx": 1120,
+  "key": "FF00FF"
+ },
+ "human_f_sorceress": {
+  "src": "raw/human_f_sorceress.png",
+  "job": "b632fc82-df09-47a3-8f47-4eae60dd7d1d",
+  "eye": 762,
+  "chin": 1032,
+  "cx": 1080,
+  "key": "FF00FF"
+ },
+ "human_m_paladin": {
+  "src": "raw/human_m_paladin.png",
+  "job": "f78c9620-9e2d-47a6-a1fe-99e8c1124e06",
+  "eye": 725,
+  "chin": 1010,
+  "cx": 1090,
+  "key": "FF00FF"
+ },
+ "orc_m_warchief": {
+  "src": "raw/orc_m_warchief.png",
+  "job": "c2d3e6c5-3cbf-4b76-bb8d-3a4e039fcbd5",
+  "eye": 738,
+  "chin": 1038,
+  "cx": 1012,
+  "key": "FF00FF"
+ },
+ "skeleton_m_death_knight": {
+  "src": "raw/skeleton_m_death_knight.png",
+  "job": "3d21fe5a-a75e-4ab3-bd23-3f7684554d6e",
+  "eye": 605,
+  "chin": 835,
+  "cx": 1060,
+  "key": "FF00FF"
  }
 }
