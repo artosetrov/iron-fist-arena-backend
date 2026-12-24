@@ -1207,6 +1207,7 @@ struct FighterProfile: Equatable, Sendable {
             .flatMap { CharacterClass(rawValue: $0.lowercased()) } ?? .warrior
         self.avatar = snapshot.avatar
         self.frame = snapshot.frame
+        self.hall = HeroHall.worn(snapshot.heroHall, level: self.level)
     }
 
     /// Optimistic factory — build from the player's cached `Character` so the

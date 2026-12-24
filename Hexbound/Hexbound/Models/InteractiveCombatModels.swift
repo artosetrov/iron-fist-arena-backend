@@ -69,6 +69,8 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
     let avatar: String?
     /// Worn portrait frame key; nil for bots, bosses and heroes without one.
     let frame: String?
+    /// The hall behind him (`HeroHall` key); nil = his class's room.
+    let heroHall: String?
     let maxHp: Int
     let currentHp: Int
 
@@ -76,7 +78,7 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
         case id
         case characterName
         case characterClass = "class"
-        case origin, level, avatar, frame
+        case origin, level, avatar, frame, heroHall
         case maxHp
         case currentHp
     }

@@ -118,41 +118,107 @@ struct PortraitFrameThumb<Portrait: View>: View {
     }
 }
 
-/// How a portrait sits in a frame's window (2026-12-18, Art: "the hero must not be
-/// cropped, he must sit in the frame" — and no blur above him). Portraits are about
-/// square and the window is 1.14 tall, so filling it cut heads, horns and hair under
-/// the arch. Instead the portrait is fitted to the window's width and stands on its
-/// bottom edge; the headroom above is one flat colour taken from the portrait's own
-/// top edge (its painted backdrop), and the top of the portrait fades into it.
+/// How a portrait sits in a frame's window. The hero is never cut at the top
+/// (Art, 2026-12-18: heads, horns and hair stay whole) and fills the window
+/// (Art, 2026-12-24: "the hero is very small in the avatar, a lot of space above").
+///
+/// A cutout is enlarged until its own top edge nears the arch, at most
+/// `maxScale`, and stands on the bottom edge: the shoulders run off the sides.
+/// Nothing is painted behind it, so the caller's room shows
+/// (`HeroClassScene`, a boss's pit). A portrait with its own painted backdrop is
+/// fitted to the width, the headroom being the flat colour of its top edge.
 struct HeadroomPortrait: View {
     let image: UIImage
+
+    /// The most a small figure grows over the window's width.
+    static let maxScale: CGFloat = 1.34
+    /// Air kept between the figure and the window's top, as a share of its width.
+    private static let topAir: CGFloat = 0.07
+
+    /// Drawn width ÷ window width.
+    static func scale(figureTop: CGFloat, imageAspect: CGFloat, windowAspect: CGFloat) -> CGFloat {
+        // A wide creature would lose its sides.
+        guard imageAspect >= 0.95, figureTop < 1 else { return 1 }
+        return min(maxScale, max(1, (windowAspect - topAir) / (imageAspect * (1 - figureTop))))
+    }
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
-            let fittedH = image.size.width > 0 ? w * image.size.height / image.size.width : w
-            ZStack(alignment: .bottom) {
-                Color(uiColor: image.topEdgeColor)
+            let aspect = image.size.width > 0 ? image.size.height / image.size.width : 1
+            let fit = image.portraitFit
+            if fit.hasBackdrop {
+                ZStack(alignment: .bottom) {
+                    Color(uiColor: image.topEdgeColor)
+                    Image(uiImage: image)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: w, height: w * aspect)
+                        .mask {
+                            LinearGradient(
+                                stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12)],
+                                startPoint: .top, endPoint: .bottom
+                            )
+                        }
+                }
+                .frame(width: w, height: h, alignment: .bottom)
+                .clipped()
+            } else {
+                let drawn = w * Self.scale(figureTop: fit.figureTop, imageAspect: aspect,
+                                           windowAspect: w > 0 ? h / w : 1)
                 Image(uiImage: image)
                     .resizable()
                     .interpolation(.high)
-                    .frame(width: w, height: fittedH)
-                    .mask {
-                        LinearGradient(
-                            stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12)],
-                            startPoint: .top, endPoint: .bottom
-                        )
-                    }
+                    .frame(width: drawn, height: drawn * aspect)
+                    .frame(width: w, height: h, alignment: .bottom)
+                    .clipped()
             }
-            .frame(width: w, height: h, alignment: .bottom)
-            .clipped()
         }
+    }
+}
+
+/// What `HeadroomPortrait` needs to know about a picture.
+final class PortraitFit: Sendable {
+    /// Where the figure starts, as a share of the picture's height.
+    let figureTop: CGFloat
+    /// The picture has its own painted backdrop (its top edge is opaque).
+    let hasBackdrop: Bool
+
+    init(figureTop: CGFloat, hasBackdrop: Bool) {
+        self.figureTop = figureTop
+        self.hasBackdrop = hasBackdrop
     }
 }
 
 extension UIImage {
     private static let edgeColors = NSCache<UIImage, UIColor>()
+    private static let portraitFits = NSCache<UIImage, PortraitFit>()
+
+    /// Measured once per image (one 64×64 draw) and cached.
+    var portraitFit: PortraitFit {
+        if let hit = Self.portraitFits.object(forKey: self) { return hit }
+        var fit = PortraitFit(figureTop: 0, hasBackdrop: false)
+        let side = 64
+        var px = [UInt8](repeating: 0, count: side * side * 4)
+        let drawn = px.withUnsafeMutableBytes { buffer -> Bool in
+            guard let cg = cgImage,
+                  let ctx = CGContext(data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8,
+                                      bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.interpolationQuality = .medium
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        if drawn {
+            // Solid pixels per row, top row first; a lone spark is not the figure.
+            let solid = (0..<side).map { y in (0..<side).filter { px[(y * side + $0) * 4 + 3] > 64 }.count }
+            let top = solid.firstIndex { $0 >= 2 } ?? 0
+            fit = PortraitFit(figureTop: CGFloat(top) / CGFloat(side), hasBackdrop: solid[0] > side * 3 / 4)
+        }
+        Self.portraitFits.setObject(fit, forKey: self)
+        return fit
+    }
 
     /// The average colour of the top 3 % of the image — a portrait's backdrop.
     /// Measured once per image (one 1×1 draw) and cached.
