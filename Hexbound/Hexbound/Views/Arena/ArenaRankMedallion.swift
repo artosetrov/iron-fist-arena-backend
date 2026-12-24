@@ -24,7 +24,8 @@ struct ArenaRankMedallion: View {
     private var progress: PvPRankProgress? { character.pvpRankProgress }
     private var winStreak: Int { max(0, character.pvpCurrentStreak) }
 
-    private let ringSize: CGFloat = 76
+    /// 60 since the living pit (2026-12-24): the stands need the room.
+    private let ringSize: CGFloat = 60
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMD) {

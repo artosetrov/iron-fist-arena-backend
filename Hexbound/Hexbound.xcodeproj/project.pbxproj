@@ -448,6 +448,11 @@
 		A916227E1717BEEED8902DB9 /* amb_ominous_rumble.caf in Resources */ = {isa = PBXBuildFile; fileRef = F0D2887DE9EBEA3D73595949 /* amb_ominous_rumble.caf */; };
 		AA1BC0E1F7A24D8E9C3D5A05 /* ArenaOpponentDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentDeck.swift */; };
 		AA1BC0E1F7A24D8E9C3D5B07 /* ArenaRankMedallion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1BC0E1F7A24D8E9C3D5B08 /* ArenaRankMedallion.swift */; };
+		FDC3519100A9E6960A8216B2 /* ArenaPit.metal in Sources */ = {isa = PBXBuildFile; fileRef = 3F3A1582923178D916CAB1DF /* ArenaPit.metal */; };
+		A95F7313662668CF19954664 /* ArenaPitScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8052A6A9BC73380ED89B1F99 /* ArenaPitScene.swift */; };
+		02FA5F57DACA17E1A4E3546F /* ArenaPitRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C729D07101BD15E566DCB4AA /* ArenaPitRenderer.swift */; };
+		61005C5C6EC6C1E736622845 /* ArenaPitStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18D307A153E68CCE22F5A2AE /* ArenaPitStage.swift */; };
+		4B01FABA0BB6AF16CF323251 /* ArenaFightOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD438328BC1D3EDA8B6BF59 /* ArenaFightOpening.swift */; };
 		AAA20B5F92A1A7803ABFCB3C /* HexPulseLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA51BA22E1C9E99ECDDDE93F /* HexPulseLoader.swift */; };
 		5DDA77F73C83D7E17DCF1EE3 /* ForgedSeal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FCF569ED377AD31ECD53AAB /* ForgedSeal.swift */; };
 		AB392EFE4F889BCC0C41A3A8 /* dungeon_door_close.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0BB05E1367953E51C8696212 /* dungeon_door_close.caf */; };
@@ -1099,6 +1104,11 @@
 		A9F77C1F26D7F3F4A893CD9D /* PvPRank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PvPRank.swift; sourceTree = "<group>"; };
 		AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentDeck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaOpponentDeck.swift; sourceTree = "<group>"; };
 		AA1BC0E1F7A24D8E9C3D5B08 /* ArenaRankMedallion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaRankMedallion.swift; sourceTree = "<group>"; };
+		3F3A1582923178D916CAB1DF /* ArenaPit.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Pit/ArenaPit.metal; sourceTree = "<group>"; };
+		8052A6A9BC73380ED89B1F99 /* ArenaPitScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pit/ArenaPitScene.swift; sourceTree = "<group>"; };
+		C729D07101BD15E566DCB4AA /* ArenaPitRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pit/ArenaPitRenderer.swift; sourceTree = "<group>"; };
+		18D307A153E68CCE22F5A2AE /* ArenaPitStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pit/ArenaPitStage.swift; sourceTree = "<group>"; };
+		CAD438328BC1D3EDA8B6BF59 /* ArenaFightOpening.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pit/ArenaFightOpening.swift; sourceTree = "<group>"; };
 		AA710DEA74DE34B17C932FE7 /* hit_critical_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_critical_3.caf; sourceTree = "<group>"; };
 		AB9A6B1D0F6FECA30FCAD7F3 /* Inter-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
 		AC2F4A6B8C9D0E1F2A3B4C51 /* GuildHallAlliesTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuildHallAlliesTab.swift; sourceTree = "<group>"; };
@@ -2394,6 +2404,11 @@
 				910F65D9F5A816029B1BB05C /* ArenaDetailView.swift */,
 				AA1BC0E1F7A24D8E9C3D5A06 /* ArenaOpponentDeck.swift */,
 				AA1BC0E1F7A24D8E9C3D5B08 /* ArenaRankMedallion.swift */,
+				3F3A1582923178D916CAB1DF /* ArenaPit.metal */,
+				8052A6A9BC73380ED89B1F99 /* ArenaPitScene.swift */,
+				C729D07101BD15E566DCB4AA /* ArenaPitRenderer.swift */,
+				18D307A153E68CCE22F5A2AE /* ArenaPitStage.swift */,
+				CAD438328BC1D3EDA8B6BF59 /* ArenaFightOpening.swift */,
 				C268D3E4D32E3822E9F6013B /* ArenaViewModel.swift */,
 				A5495C24F8D2EDB96BF629CD /* OpponentCardView.swift */,
 				689574F6AED50BD6EB0CD419 /* RankUpCeremonyView.swift */,
@@ -2829,6 +2844,11 @@
 				1F27464EED177725EDC9108F /* RankUpCeremonyView.swift in Sources */,
 				AA1BC0E1F7A24D8E9C3D5A05 /* ArenaOpponentDeck.swift in Sources */,
 				AA1BC0E1F7A24D8E9C3D5B07 /* ArenaRankMedallion.swift in Sources */,
+				FDC3519100A9E6960A8216B2 /* ArenaPit.metal in Sources */,
+				A95F7313662668CF19954664 /* ArenaPitScene.swift in Sources */,
+				02FA5F57DACA17E1A4E3546F /* ArenaPitRenderer.swift in Sources */,
+				61005C5C6EC6C1E736622845 /* ArenaPitStage.swift in Sources */,
+				4B01FABA0BB6AF16CF323251 /* ArenaFightOpening.swift in Sources */,
 				23092D3C445756F441D90B22 /* ArenaViewModel.swift in Sources */,
 				0BE3C5E0FAB536974BC44084 /* AudioManager.swift in Sources */,
 				0C2A7F9E1B5D3C8A9E7F4B2D /* AssetManager.swift in Sources */,
