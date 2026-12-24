@@ -1226,8 +1226,34 @@ extension DarkFantasyTheme {
 
     static let worldName = Font.custom(displayFace, size: 36)
     static let worldLevel = Font.custom("Oswald-Regular", size: 17)
-    static let worldPin = Font.custom(displayFace, size: 23)
     static let worldPinLine = Font.custom("Oswald-Regular", size: 15)
+    /// A dungeon's name on its plate, a thing's name under its marker, the
+    /// boss's name in the card's window.
+    static let worldPlate = Font.custom(displayFace, size: 20)
+    static let worldMarker = Font.custom(displayFace, size: 17)
+    static let worldBoss = Font.custom(displayFace, size: 29)
+    static let worldCardName = Font.custom(displayFace, size: 32)
+
+    /// A boss behind chains, and one nobody has met yet: laid over the art.
+    static let worldChained = Color(hex: 0x9A9A9A)
+    static let worldUnmet = Color(hex: 0x1E1C1C)
+
+    /// The light of each land, behind the figure on its card.
+    static func worldTint(_ dungeonId: String) -> Color { worldTints[dungeonId] ?? worldLine }
+    private static let worldTints: [String: Color] = [
+        "training_camp": Color(hex: 0xF09A3C),
+        "desecrated_catacombs": Color(hex: 0xA98BE8),
+        "volcanic_forge": Color(hex: 0xFF6A2A),
+        "fungal_grotto": Color(hex: 0x9CC84A),
+        "scorched_mines": Color(hex: 0xFF7A2E),
+        "frozen_abyss": Color(hex: 0x8FD8F5),
+        "realm_of_light": Color(hex: 0xFFDF7A),
+        "shadow_realm": Color(hex: 0x9A5CFF),
+        "clockwork_citadel": Color(hex: 0xE0A24A),
+        "abyssal_depths": Color(hex: 0x4FC3C7),
+        "infernal_throne": Color(hex: 0xFF4A3A),
+        "dragon": Color(hex: 0xB45CFF),
+    ]
 }
 
 // MARK: - The dragon's lair (2026-12-23)

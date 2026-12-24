@@ -19,6 +19,8 @@ struct WorldPin: Identifiable, Equatable {
     let state: State
     /// The next fight: the arrow hangs over it.
     let isNext: Bool
+    /// Who guards the way: the face on the plate.
+    var boss: BossInfo?
 
     var line: String {
         switch state {
@@ -36,6 +38,8 @@ struct WorldPin: Identifiable, Equatable {
 struct WorldPins: View {
     let stage: WorldStage
     let pins: [WorldPin]
+    /// Its card is up: the plate would only repeat the name.
+    let selectedId: String?
     let onPick: (WorldPin) -> Void
     let onPickSpot: (WorldSpot) -> Void
     let onGround: () -> Void
@@ -48,14 +52,10 @@ struct WorldPins: View {
                 .accessibilityHidden(true)
 
             ForEach(WorldMap.spots) { spot in
-                SpotButton(spot: spot) { onPickSpot(spot) }
+                SpotMarker(spot: spot, isNear: stage.nearSpots.contains(spot.id)) { onPickSpot(spot) }
                     .scaleEffect(scale(floor: 0.8))
                     .position(ground(spot.point))
             }
-            .opacity(stage.isFar ? 0 : 1)
-            .allowsHitTesting(!stage.isFar)
-            .accessibilityHidden(stage.isFar)
-            .animation(.easeOut(duration: MotionConstants.fast), value: stage.isFar)
 
             ForEach(pins) { pin in
                 Button { onPick(pin) } label: {
@@ -64,12 +64,15 @@ struct WorldPins: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(pin.name). \(pin.line)")
+                // The building itself; the plate under it speaks for both.
+                .accessibilityHidden(true)
                 .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y - 60)))
 
-                PinName(pin: pin)
-                    .scaleEffect(scale(floor: 0.74), anchor: .top)
-                    .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y + PinName.height / 2 / WorldStage.unit)))
+                DungeonPlate(pin: pin, isFar: stage.isFar) { onPick(pin) }
+                    .scaleEffect(scale(floor: 0.8))
+                    .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y + DungeonPlate.height / 2 / WorldStage.unit)))
+                    .opacity(pin.id == selectedId ? 0 : 1)
+                    .allowsHitTesting(pin.id != selectedId)
 
                 if pin.isNext {
                     NextArrow()
@@ -97,16 +100,21 @@ struct WorldPins: View {
     }
 }
 
-// MARK: - Name
+// MARK: - Dungeon plate
 
-private struct PinName: View {
+/// A dungeon's name is a button and looks like one: a forged plate with who
+/// or what waits there. From afar only the name fits.
+private struct DungeonPlate: View {
     let pin: WorldPin
-    static let height: CGFloat = 50
+    let isFar: Bool
+    let action: () -> Void
+
+    static let height: CGFloat = 52
 
     private var ink: Color {
         switch pin.state {
-        case .cleared, .open: return DarkFantasyTheme.goldBright
-        case .closed, .unreachable: return DarkFantasyTheme.worldInk
+        case .cleared, .open: return DarkFantasyTheme.worldInk
+        case .closed, .unreachable: return DarkFantasyTheme.worldInkClosed
         case .dragon: return DarkFantasyTheme.lairSpark
         }
     }
@@ -114,36 +122,98 @@ private struct PinName: View {
     private var lineInk: Color {
         switch pin.state {
         case .cleared: return DarkFantasyTheme.worldCleared
-        case .open: return DarkFantasyTheme.gold
+        case .open: return DarkFantasyTheme.worldInk
         case .closed, .unreachable: return DarkFantasyTheme.worldInkClosed
         case .dragon: return DarkFantasyTheme.lairSpark
         }
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text(pin.name)
-                .font(DarkFantasyTheme.worldPin)
-                .foregroundStyle(ink)
-            HStack(spacing: LayoutConstants.spaceXS) {
-                if case .closed = pin.state {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 11))
-                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+        Button(action: action) {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                if !isFar { badge.frame(width: 34, height: 34) }
+                VStack(alignment: .leading, spacing: -2) {
+                    Text(pin.name)
+                        .font(DarkFantasyTheme.worldPlate)
+                        .foregroundStyle(ink)
+                    if !isFar {
+                        Text(pin.line)
+                            .font(DarkFantasyTheme.worldPinLine)
+                            .foregroundStyle(lineInk)
+                    }
                 }
-                Text(pin.line)
-                    .font(DarkFantasyTheme.worldPinLine)
-                    .foregroundStyle(lineInk)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
+                if !isFar {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .heavy))
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                }
             }
+            .fixedSize()
+            .padding(.horizontal, isFar ? LayoutConstants.spaceMS : LayoutConstants.spaceMD)
         }
-        .fixedSize()
-        // Read over snow, lava and water alike.
-        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
-        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 4)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 9)
-        .frame(height: Self.height, alignment: .top)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        .buttonStyle(MapPlateStyle(family: pin.isNext ? .ember : .smoke, height: isFar ? 38 : Self.height))
+        .accessibilityLabel("\(pin.name). \(pin.line)")
+    }
+
+    @ViewBuilder
+    private var badge: some View {
+        switch pin.state {
+        case .open:
+            if let boss = pin.boss {
+                BossArtImage(boss: boss, kind: .portrait, style: .lit, contentMode: .fill)
+                    .frame(width: 34, height: 34)
+                    .background(DarkFantasyTheme.worldSocket)
+                    .clipShape(Circle())
+                    .overlay(Circle().strokeBorder(DarkFantasyTheme.gold, lineWidth: 1.5))
+            }
+        case .cleared:
+            Image("herald-mark-check").resizable().interpolation(.high).scaledToFit()
+        case .closed, .unreachable:
+            Image("gate-seal-locked").resizable().interpolation(.high).scaledToFit()
+        case .dragon:
+            Image("world-dragon-face").resizable().interpolation(.high).scaledToFill()
+                .frame(width: 34, height: 34)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(DarkFantasyTheme.lairSpark, lineWidth: 1.5))
+        }
+    }
+}
+
+/// The kit's plate at a height of its own, dark behind the outline one: the
+/// land must not show through the name.
+private struct MapPlateStyle: ButtonStyle {
+    let family: ForgedPlateFamily
+    let height: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(height: height)
+            .background {
+                PlateBed().fill(DarkFantasyTheme.worldDock)
+                ForgedPlate(family: family, state: configuration.isPressed ? .pressed : .normal)
+            }
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 4, y: 3)
+            .frame(minHeight: 60)
+            .contentShape(Rectangle())
+    }
+}
+
+private struct PlateBed: Shape {
+    func path(in rect: CGRect) -> Path {
+        let box = rect.insetBy(dx: rect.height * 0.07, dy: rect.height * 0.07)
+        let cut = rect.height * 0.2
+        return Path { path in
+            path.move(to: CGPoint(x: box.minX + cut, y: box.minY))
+            path.addLine(to: CGPoint(x: box.maxX - cut, y: box.minY))
+            path.addLine(to: CGPoint(x: box.maxX, y: box.minY + cut))
+            path.addLine(to: CGPoint(x: box.maxX, y: box.maxY - cut))
+            path.addLine(to: CGPoint(x: box.maxX - cut, y: box.maxY))
+            path.addLine(to: CGPoint(x: box.minX + cut, y: box.maxY))
+            path.addLine(to: CGPoint(x: box.minX, y: box.maxY - cut))
+            path.addLine(to: CGPoint(x: box.minX, y: box.minY + cut))
+            path.closeSubpath()
+        }
     }
 }
 
@@ -214,71 +284,68 @@ private struct WorldHero: View {
 
 // MARK: - Spots
 
-/// No badge over it: the painted thing itself is the button, and it glints
-/// (`WorldLife`). Art: "the icons in circles are too boring".
-private struct SpotButton: View {
+/// A gold stud from afar and at the screen's edge; closer it opens into a
+/// forged hexagon with the thing itself in it and its name (Art, 2026-12-24:
+/// "just dots from afar, icons when you come near"). Never a circle: he
+/// turned those down.
+private struct SpotMarker: View {
     let spot: WorldSpot
+    let isNear: Bool
     let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
-            Color.clear
-                .frame(width: 72, height: 72)
-                .contentShape(Rectangle())
+            ZStack {
+                stud
+                    .scaleEffect(isNear ? 0.3 : 1)
+                    .opacity(isNear ? 0 : 1)
+                marker
+                    .scaleEffect(isNear ? 1 : 0.3)
+                    .opacity(isNear ? 1 : 0)
+            }
+            .animation(reduceMotion ? nil : MotionConstants.springBouncy, value: isNear)
+            .frame(width: 64, height: 72)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ScalePressStyle())
         .accessibilityLabel(spot.name)
     }
-}
 
-// MARK: - Boss sockets
-
-/// Ten sockets, one per boss: beaten ones crossed out in blood, the next one
-/// ringed in gold, the rest still in the dark.
-struct WorldBossRow: View {
-    let bosses: [BossInfo]
-    let defeated: Int
-    var side: CGFloat = 32
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(bosses.enumerated()), id: \.offset) { index, boss in
-                if index > 0 { Spacer(minLength: 2) }
-                socket(boss, isSlain: index < defeated, isNext: index == defeated)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(min(defeated, bosses.count)) of \(bosses.count) bosses beaten")
+    private var stud: some View {
+        Rectangle()
+            .fill(DarkFantasyTheme.goldBright)
+            .overlay(Rectangle().strokeBorder(DarkFantasyTheme.bgAbyss, lineWidth: 2))
+            .frame(width: 14, height: 14)
+            .rotationEffect(.degrees(45))
+            .shadow(color: DarkFantasyTheme.goldBright.opacity(0.8), radius: 6)
     }
 
-    private func socket(_ boss: BossInfo, isSlain: Bool, isNext: Bool) -> some View {
+    private var marker: some View {
         ZStack {
-            Circle().fill(DarkFantasyTheme.worldSocket)
-            if isSlain || isNext {
-                BossArtImage(boss: boss, kind: .portrait, style: isSlain ? .defeated : .lit, contentMode: .fill)
-                    .frame(width: side, height: side)
-                    .clipShape(Circle())
-            }
-            if isSlain {
-                SlainCross()
-                    .stroke(DarkFantasyTheme.worldSlain, style: StrokeStyle(lineWidth: 3.6, lineCap: .round))
-                    .padding(6)
-            }
+            Image("spot-pin")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(height: 66)
+                .shadow(color: DarkFantasyTheme.worldLantern.opacity(0.6), radius: 5)
+            Image(spot.iconAsset)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 56, height: 56)
         }
-        .frame(width: side, height: side)
-        .overlay(Circle().strokeBorder(isNext ? DarkFantasyTheme.gold : DarkFantasyTheme.worldSocketRim,
-                                       lineWidth: isNext ? 2 : 1))
-        .shadow(color: isNext ? DarkFantasyTheme.gold.opacity(0.7) : .clear, radius: 6)
-    }
-}
-
-private struct SlainCross: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        return path
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 4)
+        .overlay(alignment: .bottom) {
+            Text(spot.name)
+                .font(DarkFantasyTheme.worldMarker)
+                .foregroundStyle(DarkFantasyTheme.worldInk)
+                .fixedSize()
+                // Read over snow, lava and water alike.
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 5)
+                .offset(y: 20)
+        }
     }
 }
