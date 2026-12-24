@@ -13,7 +13,8 @@
  *
  * APPLE_IAP_ENVIRONMENT (production | sandbox, default production) only picks
  * which App Store environment is asked FIRST. A transaction it does not know
- * (404) is looked up in the other one: App Review and TestFlight buy in the
+ * (404), or a token it refuses (401: Apple keeps the production API closed to
+ * some apps while the sandbox accepts the same key), is looked up in the other one: App Review and TestFlight buy in the
  * sandbox with production-signed builds, so a production server that only
  * asks production fails every reviewer purchase (Guideline 2.1) — and a
  * sandbox-only one fails every real purchase after launch.
@@ -146,17 +147,38 @@ function loadApplePrivateKey(): string | undefined {
 }
 
 function getAppleConfig() {
-  const keyId = process.env.APPLE_IAP_KEY_ID
-  const issuerId = process.env.APPLE_IAP_ISSUER_ID
+  // A pasted trailing space or newline is enough for Apple to answer 401.
+  const keyId = process.env.APPLE_IAP_KEY_ID?.trim()
+  const issuerId = process.env.APPLE_IAP_ISSUER_ID?.trim()
   const privateKey = loadApplePrivateKey()
-  const bundleId = process.env.APPLE_BUNDLE_ID || 'com.hexbound.app'
-  const environment = process.env.APPLE_IAP_ENVIRONMENT || 'production'
+  const bundleId = process.env.APPLE_BUNDLE_ID?.trim() || 'com.hexbound.app'
+  const environment = process.env.APPLE_IAP_ENVIRONMENT?.trim() || 'production'
 
   if (!keyId || !issuerId || !privateKey) {
     return null // Config not set — skip verification
   }
 
   return { keyId, issuerId, privateKey, bundleId, environment }
+}
+
+/**
+ * What a 401 needs for diagnosis, without the values: which setting has the
+ * wrong shape. The bundle id is public. Never log the key or the ids.
+ */
+function describeAppleConfig(config: { keyId: string; issuerId: string; privateKey: string; bundleId: string }) {
+  let privateKeyCurve = 'unreadable'
+  try {
+    const key = crypto.createPrivateKey(config.privateKey)
+    privateKeyCurve = key.asymmetricKeyDetails?.namedCurve ?? key.asymmetricKeyType ?? 'unknown'
+  } catch {
+    // stays 'unreadable'
+  }
+  return JSON.stringify({
+    bundleId: config.bundleId,
+    keyIdLooksRight: /^[A-Z0-9]{10}$/.test(config.keyId),
+    issuerIdLooksRight: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(config.issuerId),
+    privateKeyCurve, // must be prime256v1
+  })
 }
 
 /**
@@ -175,7 +197,7 @@ function generateAppleJWT(keyId: string, issuerId: string, privateKey: string, b
   const payload = {
     iss: issuerId,
     iat: now,
-    exp: now + 3600, // 1 hour
+    exp: now + 900, // 15 minutes; Apple refuses long-lived tokens
     aud: 'appstoreconnect-v1',
     bid: bundleId,
   }
@@ -292,14 +314,15 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
       config.bundleId
     )
 
-    // The configured environment first, then the other one on a 404 — see the
-    // header comment. Any other failure is final: a 401 or a 5xx says nothing
-    // about which environment owns the transaction.
+    // The configured environment first, then the other one on a 404 or a 401 —
+    // see the header comment. Anything else (5xx, 429) stops here: the client
+    // retries on its own.
     const order: StoreKitEnvironment[] = config.environment === 'sandbox'
       ? ['sandbox', 'production']
       : ['production', 'sandbox']
 
     let response: Response | undefined
+    let refused = false
     for (const [i, env] of order.entries()) {
       response = await fetch(
         `${STOREKIT_API_HOSTS[env]}/inApps/v1/transactions/${encodeURIComponent(transactionId)}`,
@@ -313,10 +336,15 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
           signal: AbortSignal.timeout(10_000),
         }
       )
-      // The last 404 falls through with its body unread, for the error below.
-      if (response.status !== 404 || i === order.length - 1) break
+      if (response.status === 401) {
+        refused = true
+        console.error(`[Apple IAP] ${env} refused our token (401): ${describeAppleConfig(config)}`)
+      }
+      // The last answer falls through with its body unread, for the error below.
+      if ((response.status !== 404 && response.status !== 401) || i === order.length - 1) break
+      const { status } = response
       await response.text().catch(() => '') // drain before the next request
-      console.warn(`[Apple IAP] Transaction ${transactionId} not found in ${env}, asking ${order[i + 1]}`)
+      console.warn(`[Apple IAP] Transaction ${transactionId}: ${env} answered ${status}, asking ${order[i + 1]}`)
     }
 
     if (!response) {
@@ -340,7 +368,9 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
         }
         return {
           valid: false,
-          final: errorCode === APPLE_TRANSACTION_ID_NOT_FOUND,
+          // An environment that refused our token never looked: the purchase
+          // may live there, so this 404 alone must not finish it.
+          final: !refused && errorCode === APPLE_TRANSACTION_ID_NOT_FOUND,
           error: 'Transaction not found in App Store',
         }
       }

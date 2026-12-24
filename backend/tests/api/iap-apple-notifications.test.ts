@@ -45,6 +45,7 @@ vi.mock('@/lib/prisma', () => ({
 vi.mock('@/lib/apple-jws', () => ({
   isSignedDataVerificationConfigured: () => mockGetSignedDataVerifier() !== null,
   signedDataVerifierError: () => 'test: verifier unavailable',
+  describeVerificationError: (error: unknown) => String(error),
   verifyWithAnyEnvironment: async (decode: (v: typeof verifierMock) => Promise<unknown>) => {
     const verifier = mockGetSignedDataVerifier()
     if (!verifier) throw new Error('not configured')
