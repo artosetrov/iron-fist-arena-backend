@@ -449,7 +449,7 @@ struct OpenWorldView: View {
         case .dungeon(let id):
             if let dungeon = vm.dungeons.first(where: { $0.id == id }) { dungeonCard(dungeon, vm: vm) }
         case .landmark(let id):
-            plainCard(WorldMap.place(for: id)?.name ?? "", "No road leads here yet.")
+            plainCard(WorldMap.place(for: id)?.name ?? "", (WorldMap.lore[id].map { $0 + " " } ?? "") + "No road leads here yet.")
         case .spot(let spot):
             plainCard(spot.name, spot.line)
         case .dragon:
@@ -500,15 +500,26 @@ struct OpenWorldView: View {
             }
             .accessibilityElement(children: .combine)
 
-            Text(statusLine(dungeon, isClosed: isClosed, isCleared: isCleared, defeated: defeated, vm: vm))
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(isClosed ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldLine)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.bottom, LayoutConstants.spaceMS)
-
-            WorldBossRow(bosses: dungeon.bosses, defeated: defeated, isSealed: isClosed)
-                .padding(.bottom, LayoutConstants.spaceMS)
+            if isClosed {
+                Text(WorldMap.lore[dungeon.id] ?? dungeon.description)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, LayoutConstants.spaceMS)
+                sealRow(dungeon, vm: vm)
+                    .padding(.bottom, LayoutConstants.spaceMS)
+            } else {
+                Text(statusLine(dungeon, isCleared: isCleared, defeated: defeated, vm: vm))
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.worldLine)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.bottom, LayoutConstants.spaceMS)
+                WorldBossRow(bosses: dungeon.bosses, defeated: defeated)
+                    .padding(.bottom, LayoutConstants.spaceMS)
+            }
 
             if isClosed {
                 // Never a dead button: it leads to the dungeon that opens this one.
@@ -541,21 +552,54 @@ struct OpenWorldView: View {
         }
     }
 
+    /// What opens a closed dungeon, next to its seal.
+    private func sealRow(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> some View {
+        let lines = sealLines(dungeon, vm: vm)
+        return HStack(spacing: LayoutConstants.spaceMS) {
+            Image("gate-seal-locked")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 44, height: 44)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(lines.how)
+                    .font(DarkFantasyTheme.worldLevel)
+                    .foregroundStyle(DarkFantasyTheme.worldLine)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if let left = lines.left {
+                    Text(left)
+                        .font(DarkFantasyTheme.worldPinLine)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func sealLines(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> (how: String, left: String?) {
+        guard let index = vm.dungeons.firstIndex(where: { $0.id == dungeon.id }), index > 0 else {
+            return ("Opens at level \(dungeon.minLevel)", nil)
+        }
+        let before = vm.dungeons[index - 1]
+        let how = before.bosses.last.map { "Opens when \($0.name) falls" } ?? "Opens after \(before.name)"
+        let now = vm.dungeons.firstIndex { $0.id == vm.nextDungeonId } ?? 0
+        let left = index - now
+        return (how, left > 1 ? "Last boss of \(before.name) · \(left) dungeons to clear" : "Last boss of \(before.name)")
+    }
+
     private func levelLine(_ dungeon: DungeonInfo) -> String {
         dungeon.maxLevel > dungeon.minLevel
             ? "Lv. \(dungeon.minLevel)–\(dungeon.maxLevel)"
             : "Lv. \(dungeon.minLevel)"
     }
 
-    private func statusLine(_ dungeon: DungeonInfo, isClosed: Bool, isCleared: Bool,
+    private func statusLine(_ dungeon: DungeonInfo, isCleared: Bool,
                             defeated: Int, vm: DungeonSelectViewModel) -> String {
-        if isClosed {
-            guard let index = vm.dungeons.firstIndex(where: { $0.id == dungeon.id }), index > 0 else {
-                return "Opens at level \(dungeon.minLevel)"
-            }
-            let before = vm.dungeons[index - 1]
-            return "Slay \(before.bosses.last?.name ?? "the lord of \(before.name)") to lift the mist"
-        }
         if isCleared {
             return dungeon.id == vm.dungeons.last?.id ? "Cleared. Only the dragon is left" : "Cleared. The road goes on"
         }
@@ -750,8 +794,8 @@ private struct WorldLayout: Equatable {
     let bottomInset: CGFloat
 
     static let buttonSide: CGFloat = 48
-    /// Name, line, sockets, button.
-    static let cardHeight: CGFloat = 200
+    /// Name, lore, seal, button: the tallest card.
+    static let cardHeight: CGFloat = 226
 
     var headerTop: CGFloat { max(topInset, LayoutConstants.spaceMD) }
     var headerBottom: CGFloat { headerTop + Self.buttonSide }

@@ -30,7 +30,7 @@ struct WorldPin: Identifiable, Equatable {
     }
 }
 
-/// Everything that stands on the ground: names, the event spots, the hero. Laid
+/// Everything that stands on the ground: names, the hero and what can be tapped. Laid
 /// out once in ground points; the scroll view moves and zooms the lot. Only the
 /// zoom redraws it, to keep the names readable from afar.
 struct WorldPins: View {
@@ -212,72 +212,22 @@ private struct WorldHero: View {
     }
 }
 
-// MARK: - Event spots
+// MARK: - Spots
 
+/// No badge over it: the painted thing itself is the button, and it glints
+/// (`WorldLife`). Art: "the icons in circles are too boring".
 private struct SpotButton: View {
     let spot: WorldSpot
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            SpotGlyph(kind: spot.kind)
-                .stroke(DarkFantasyTheme.worldInk, style: StrokeStyle(lineWidth: 1.9, lineCap: .round, lineJoin: .round))
-                .frame(width: 18, height: 18)
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(DarkFantasyTheme.worldDock.opacity(0.8)))
-                .overlay(Circle().strokeBorder(DarkFantasyTheme.gold.opacity(0.85), lineWidth: 2))
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
-                .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
-                .contentShape(Circle())
+            Color.clear
+                .frame(width: 72, height: 72)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(spot.name)
-    }
-}
-
-/// Drawn on a 24 × 24 grid.
-private struct SpotGlyph: Shape {
-    let kind: WorldSpot.Kind
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
-        func line(_ points: CGPoint...) { path.addLines(points) }
-        switch kind {
-        case .rune:
-            line(at(12, 3), at(12, 21))
-            line(at(12, 7), at(18, 11))
-            line(at(12, 12), at(6, 16))
-        case .dig:
-            line(at(5, 20), at(15, 9))
-            path.move(to: at(10, 5))
-            path.addQuadCurve(to: at(20, 13), control: at(18, 5))
-        case .beast:
-            path.move(to: at(7, 15))
-            path.addCurve(to: at(12, 3), control1: at(1, 10), control2: at(5, 3))
-            path.addCurve(to: at(17, 15), control1: at(19, 3), control2: at(23, 10))
-            path.addLine(to: at(17, 20))
-            path.addLine(to: at(7, 20))
-            path.closeSubpath()
-            line(at(9, 10), at(9, 11.5))
-            line(at(15, 10), at(15, 11.5))
-            line(at(12, 17), at(12, 20))
-        case .chest:
-            path.move(to: at(3, 12))
-            path.addCurve(to: at(8, 5), control1: at(3, 7), control2: at(5, 5))
-            path.addLine(to: at(16, 5))
-            path.addCurve(to: at(21, 12), control1: at(19, 5), control2: at(21, 7))
-            path.addLine(to: at(21, 20))
-            path.addLine(to: at(3, 20))
-            path.closeSubpath()
-            line(at(3, 12), at(21, 12))
-            line(at(12, 11), at(12, 15))
-        case .dice:
-            line(at(12, 2.5), at(20, 7), at(20, 17), at(12, 21.5), at(4, 17), at(4, 7), at(12, 2.5))
-            line(at(4, 7), at(12, 11.5), at(20, 7))
-            line(at(12, 11.5), at(12, 21.5))
-        }
-        return path.applying(CGAffineTransform(scaleX: rect.width / 24, y: rect.height / 24))
     }
 }
 
@@ -288,18 +238,17 @@ private struct SpotGlyph: Shape {
 struct WorldBossRow: View {
     let bosses: [BossInfo]
     let defeated: Int
-    let isSealed: Bool
     var side: CGFloat = 32
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(bosses.enumerated()), id: \.offset) { index, boss in
                 if index > 0 { Spacer(minLength: 2) }
-                socket(boss, isSlain: !isSealed && index < defeated, isNext: !isSealed && index == defeated)
+                socket(boss, isSlain: index < defeated, isNext: index == defeated)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isSealed ? "\(bosses.count) bosses" : "\(min(defeated, bosses.count)) of \(bosses.count) bosses beaten")
+        .accessibilityLabel("\(min(defeated, bosses.count)) of \(bosses.count) bosses beaten")
     }
 
     private func socket(_ boss: BossInfo, isSlain: Bool, isNext: Bool) -> some View {

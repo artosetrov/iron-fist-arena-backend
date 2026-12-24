@@ -292,6 +292,14 @@ struct WorldLife {
             light(WorldSprite.glow, eye.x, eye.y, 11, SIMD3(0.84, 0.55, 1), 0.55 + 0.45 * sin(t * 2.3))
         }
 
+        for (index, spot) in WorldMap.spots.enumerated() {
+            let wave: Double = max(0, sin(t * 1.5 + Double(index) * 2.3))
+            let glint: Double = pow(wave, 8)
+            let x = Double(spot.point.x), y = Double(spot.point.y)
+            light(WorldSprite.glow, x, y, 20 + 12 * glint, SIMD3(1, 0.84, 0.5), 0.75 * glint)
+            light(WorldSprite.mote, x, y, 2.6 * glint, SIMD3(1, 0.97, 0.86), glint)
+        }
+
         for index in motes.indices {
             var mote = motes[index]
             defer { motes[index] = mote }
