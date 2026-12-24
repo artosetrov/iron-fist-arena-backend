@@ -61,7 +61,7 @@ export async function POST(
       prisma.user.findUnique({ where: { id: user.id }, select: { gold: true, gems: true } }),
     ])
 
-    return NextResponse.json({ character: { ...withFreshDailyPvp(updated), gold: wallet?.gold ?? 0, gems: wallet?.gems ?? 0 } })
+    return NextResponse.json({ character: { ...(updated && withFreshDailyPvp(updated)), gold: wallet?.gold ?? 0, gems: wallet?.gems ?? 0 } })
   } catch (error) {
     console.error('stance error:', error)
     return NextResponse.json(
