@@ -13,6 +13,7 @@ import { createSeededRng, diceHitProfile, initCombatConfig, type CharacterStats 
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getDiceConfig, getStaminaConfig } from '@/lib/game/live-config'
+import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
 import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
 import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
@@ -469,6 +470,14 @@ export async function POST(req: NextRequest) {
       },
       DICE_CFG,
     )
+    // Dungeon bosses only: PvP takes no consumables (ECONOMY_RULES R17), and the
+    // Descent and Rush keep their own economy.
+    if (opponentType === 'dungeon_boss' && DICE_CFG.FOCUS_POTION_WINS > 0) {
+      diceState.focusPotion = {
+        price: Math.round(levelScaledReward(GOLD_REWARDS.PVP_WIN_BASE, attacker.level) * DICE_CFG.FOCUS_POTION_WINS),
+        used: false,
+      }
+    }
     rollRound(diceState, createSeededRng(deriveCombatSeed(matchId, 1, 'roll')))
     const interactiveActives = { dice: diceState }
 

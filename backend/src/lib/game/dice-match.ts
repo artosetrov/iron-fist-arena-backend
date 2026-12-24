@@ -36,8 +36,9 @@ export async function saveDiceMatch(
   match: PvpMatch,
   state: DiceState,
   extra: Prisma.PvpMatchUpdateManyMutationInput = {},
+  db: Pick<Prisma.TransactionClient, 'pvpMatch'> = prisma,
 ): Promise<boolean> {
-  const res = await prisma.pvpMatch.updateMany({
+  const res = await db.pvpMatch.updateMany({
     where: { id: match.id, status: 'in_progress', updatedAt: match.updatedAt },
     data: { ...extra, interactiveActives: { dice: state } as unknown as Prisma.InputJsonValue },
   })

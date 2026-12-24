@@ -14,10 +14,11 @@ const { state, prismaMock } = vi.hoisted(() => {
     passives: Array<{ node: { nodeKey: string } }>
     dieRunes: Array<{ die: string; faceIndex: number; runeKey: string }>
     liveMatch: unknown
+    gold: number
   } = {
     match: null, writes: [], updateCount: 1,
     character: { id: 'char-1', userId: 'user-1', class: 'warrior', level: 25 },
-    passives: [], dieRunes: [], liveMatch: null,
+    passives: [], dieRunes: [], liveMatch: null, gold: 5000,
   }
   const prismaMock = {
     pvpMatch: {
@@ -48,7 +49,10 @@ const { state, prismaMock } = vi.hoisted(() => {
       }),
     },
     $transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) => cb(prismaMock)),
-    $queryRawUnsafe: vi.fn(async () => []),
+    $queryRawUnsafe: vi.fn(async (sql: string) => (sql.includes('FROM users') ? [{ gold: state.gold }] : [])),
+    user: {
+      update: vi.fn(async (args: { data: { gold: { decrement: number } } }) => ({ gold: state.gold - args.data.gold.decrement })),
+    },
   }
   return { state, prismaMock }
 })
@@ -56,8 +60,11 @@ const { state, prismaMock } = vi.hoisted(() => {
 vi.mock('@/lib/auth', () => ({ getAuthUser: vi.fn(async () => ({ id: 'user-1' })) }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => true) }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
+vi.mock('@/lib/game/daily-quests', () => ({ updateDailyQuestProgress: vi.fn(async () => {}) }))
+vi.mock('@/lib/game/weekly-challenges', () => ({ updateWeeklyChallengeProgress: vi.fn(async () => {}) }))
 
 import { POST as act } from '@/app/api/pvp/dice/act/route'
+import { POST as drink } from '@/app/api/pvp/dice/focus-potion/route'
 import { POST as resolve } from '@/app/api/pvp/dice/resolve/route'
 import { POST as socket } from '@/app/api/dice/socket/route'
 import { createDiceState, rollRound } from '@/lib/game/dice'
@@ -110,6 +117,61 @@ describe('POST /api/pvp/dice/act', () => {
     state.match = { ...freshMatch(), interactiveActives: { p1: [], p2: [] } }
     const r = await post(act, 'http://localhost/api/pvp/dice/act', { match_id: 'match-1', round: 1, action: { type: 'reroll', die: 'a' } })
     expect(r.status).toBe(409)
+  })
+})
+
+describe('POST /api/pvp/dice/focus-potion', () => {
+  const url = 'http://localhost/api/pvp/dice/focus-potion'
+  const bossMatch = () => {
+    const m = freshMatch()
+    m.interactiveActives.dice.focusPotion = { price: 1500, used: false }
+    return m
+  }
+  beforeEach(() => { vi.clearAllMocks(); state.writes = []; state.updateCount = 1; state.gold = 5000; state.match = bossMatch() })
+
+  it('takes the gold, fills Focus, and only once a fight', async () => {
+    const r = await post(drink, url, { match_id: 'match-1', round: 1 })
+    expect(r.status).toBe(200)
+    expect(r.json.gold).toBe(3500)
+    expect(r.json.dice.p.focus).toBe(5)
+    expect(r.json.dice.focus_potion).toEqual({ price: 1500, used: true })
+    // The round's one change is still there.
+    expect(r.json.dice.acted).toBeNull()
+    state.match = { ...bossMatch(), interactiveActives: state.writes[0].interactiveActives }
+    const again = await post(drink, url, { match_id: 'match-1', round: 1 })
+    expect(again.status).toBe(409)
+    expect(again.json.error).toBe('potion_used')
+  })
+
+  it('is not for sale without a dungeon boss', async () => {
+    state.match = freshMatch()
+    const r = await post(drink, url, { match_id: 'match-1', round: 1 })
+    expect(r.status).toBe(409)
+    expect(r.json.error).toBe('potion_unavailable')
+    expect(prismaMock.user.update).not.toHaveBeenCalled()
+  })
+
+  it('refuses a hero who cannot pay, and shows the match unchanged', async () => {
+    state.gold = 1499
+    const r = await post(drink, url, { match_id: 'match-1', round: 1 })
+    expect(r.status).toBe(409)
+    expect(r.json.error).toBe('not_enough_gold')
+    expect(r.json.dice.p.focus).toBe(2)
+    expect(r.json.dice.focus_potion.used).toBe(false)
+    expect(state.writes).toHaveLength(0)
+  })
+
+  it('does not sell to a full hero, and rolls the payment back on a lost race', async () => {
+    const full = bossMatch()
+    full.interactiveActives.dice.p.focus = 5
+    state.match = full
+    expect((await post(drink, url, { match_id: 'match-1', round: 1 })).json.error).toBe('focus_full')
+    state.match = bossMatch()
+    state.updateCount = 0
+    const lost = await post(drink, url, { match_id: 'match-1', round: 1 })
+    expect(lost.status).toBe(409)
+    // The write that lost ran inside the transaction, so its throw undoes the payment.
+    await expect(prismaMock.$transaction.mock.results.at(-1)?.value).rejects.toThrow('CONCURRENT')
   })
 })
 

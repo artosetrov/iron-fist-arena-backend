@@ -226,6 +226,10 @@ struct DiceBattleView: View {
             }
             .allowsHitTesting(false)
         }
+        .forgedDialog("Focus Potion", isPresented: $vm.confirmsPotion, message: vm.potionMessage, actions: [
+            ForgedDialogAction(title: "Drink for \((vm.focusPotion?.price ?? 0).formatted()) Gold") { vm.drinkPotion() },
+            .cancel("Not Now"),
+        ])
         .onAppear {
             // The fight has its own music, not the hub's (Art, 2026-12-21):
             // only the old auto-fight screen ever set it. Back to where we

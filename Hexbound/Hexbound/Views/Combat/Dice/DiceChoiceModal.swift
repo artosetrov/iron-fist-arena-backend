@@ -70,19 +70,50 @@ struct DiceChoiceModal: View {
             }
             .lineLimit(1)
             .frame(height: 28)
-            ZStack(alignment: .topLeading) {
-                if let refusal = vm.focusRefusal {
-                    FocusWaysOut(rerollCost: refusal.face != nil && vm.playerFocus >= vm.rerollCost ? vm.rerollCost : nil)
-                        .transition(.opacity)
-                } else {
-                    hintLine.transition(.opacity)
+            HStack(alignment: .center, spacing: LayoutConstants.spaceSM) {
+                ZStack(alignment: .topLeading) {
+                    if let refusal = vm.focusRefusal {
+                        // Beside the potion there is no room for Reroll: its plate glows anyway.
+                        FocusWaysOut(rerollCost: vm.focusPotion == nil && refusal.face != nil && vm.playerFocus >= vm.rerollCost
+                                     ? vm.rerollCost : nil)
+                            .transition(.opacity)
+                    } else {
+                        hintLine.transition(.opacity)
+                    }
                 }
+                .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40, alignment: .topLeading)
+                if let potion = vm.focusPotion { potionButton(potion) }
             }
-            .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40, alignment: .topLeading)
             .animation(.easeOut(duration: MotionConstants.instant), value: vm.focusRefusal != nil)
         }
         .padding(.horizontal, LayoutConstants.spaceMS)
         .frame(height: Self.footerHeight, alignment: .top)
+    }
+
+    /// The Focus potion of a dungeon boss fight, its price on the plate. It lights
+    /// up when a tap was short of Focus.
+    private func potionButton(_ potion: DiceFocusPotion) -> some View {
+        let full = vm.playerFocus >= vm.focusMax
+        return Button { vm.askPotion() } label: {
+            HStack(spacing: LayoutConstants.spaceXS) {
+                Image(decorative: "focus-potion")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 24, height: 30)
+                CurrencyDisplay(gold: potion.price, size: .mini, currencyType: .gold, animated: false,
+                                textColorOverride: vm.canPayPotion ? nil : DarkFantasyTheme.danger)
+            }
+        }
+        .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
+        .fixedSize()
+        .opacity(full ? 0.55 : 1)
+        .disabled(full)
+        .contentShape(Rectangle().inset(by: -6))
+        .shadow(color: DarkFantasyTheme.goldBright.opacity(vm.focusRefusal != nil && vm.canPayPotion ? 0.9 : 0), radius: 9)
+        .animation(.easeOut(duration: MotionConstants.fast), value: vm.focusRefusal)
+        .focusShake(vm.potionRefusals)
+        .accessibilityLabel(Text("Focus potion, fills your Focus, \(potion.price) gold" + (vm.canPayPotion ? "" : ", not enough gold")))
     }
 
     private var hintLine: some View {

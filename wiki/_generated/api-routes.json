@@ -3,11 +3,11 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 211,
-    "withAuth": 150,
+    "total": 212,
+    "withAuth": 151,
     "admin": 34,
-    "rateLimited": 100,
-    "transactional": 84,
+    "rateLimited": 101,
+    "transactional": 85,
     "namespaces": 41
   },
   "routes": {
@@ -2004,6 +2004,18 @@
         "rateLimited": true,
         "idempotencyKey": false,
         "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/dice/focus-potion",
+        "file": "backend/src/app/api/pvp/dice/focus-potion/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
       },
       {
         "url": "/api/pvp/dice/resolve",
