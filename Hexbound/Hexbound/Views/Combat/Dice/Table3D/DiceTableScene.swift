@@ -1167,7 +1167,8 @@ final class DiceTableScene {
     private func impactFeedback(_ strength: Float, kind: DiceThrowClip.Impact.Kind) {
         if strength > 1.2, clock - lastImpactSound > 0.045 {
             lastImpactSound = clock
-            SFXManager.shared.play(.diceHit)
+            // Same knock at one loudness read as a machine: a graze is quiet, a slam full.
+            SFXManager.shared.play(.diceHit, level: max(0.3, min(1, strength / 7)))
         }
         if strength > 3.5, clock - lastImpactHaptic > 0.08 {
             lastImpactHaptic = clock

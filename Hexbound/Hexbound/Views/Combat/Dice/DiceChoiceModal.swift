@@ -56,7 +56,8 @@ struct DiceChoiceModal: View {
                     .tracking(1)
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .accessibilityHidden(true)
-                FocusPipsView(focus: vm.playerFocus, max: vm.focusMax, spending: spending)
+                FocusPipsView(focus: vm.playerFocus, max: vm.focusMax, spending: spending,
+                              refusedCost: vm.focusRefusal?.cost ?? 0, refusals: vm.focusRefusals)
                 Spacer(minLength: LayoutConstants.spaceSM)
                 Text("Your HP")
                     .font(DarkFantasyTheme.diceRibbon)
@@ -69,17 +70,30 @@ struct DiceChoiceModal: View {
             }
             .lineLimit(1)
             .frame(height: 28)
-            Text(hint)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(vm.choiceNote != nil ? DarkFantasyTheme.diceSheetNeed
-                                 : vm.pick != nil ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.875)
-                .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40, alignment: .topLeading)
-                .animation(.easeInOut(duration: MotionConstants.instant), value: hint)
+            ZStack(alignment: .topLeading) {
+                if let refusal = vm.focusRefusal {
+                    FocusWaysOut(rerollCost: refusal.face != nil && vm.playerFocus >= vm.rerollCost ? vm.rerollCost : nil)
+                        .transition(.opacity)
+                } else {
+                    hintLine.transition(.opacity)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40, alignment: .topLeading)
+            .animation(.easeOut(duration: MotionConstants.instant), value: vm.focusRefusal != nil)
         }
         .padding(.horizontal, LayoutConstants.spaceMS)
         .frame(height: Self.footerHeight, alignment: .top)
+    }
+
+    private var hintLine: some View {
+        Text(hint)
+            .font(DarkFantasyTheme.body)
+            .foregroundStyle(vm.choiceNote != nil ? DarkFantasyTheme.diceSheetNeed
+                             : vm.pick != nil ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+            .lineLimit(2)
+            .minimumScaleFactor(0.875)
+            .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40, alignment: .topLeading)
+            .animation(.easeInOut(duration: MotionConstants.instant), value: hint)
     }
 
     private var hint: String {
@@ -117,6 +131,11 @@ private struct ChoiceLane: View {
 
     private var mine: Bool { kind == .attack }
     private var lock: DiceBattleViewModel.ChoiceLock? { vm.choiceLock(kind) }
+
+    /// The Focus this lane's last tap was short of.
+    private var refusal: DiceBattleViewModel.FocusRefusal? {
+        vm.focusRefusal?.kind == kind ? vm.focusRefusal : nil
+    }
 
     /// Room over the verdict: the dice, the body.
     private var stage: CGFloat { height - 2 * Self.pad - Self.plateHeight - Self.gap }
@@ -174,6 +193,8 @@ private struct ChoiceLane: View {
             guardZone: guardUp ? DiceZone.of(face: guardFace) : nil,
             cells: cells,
             locked: lock != nil,
+            refusal: refusal,
+            focus: vm.playerFocus,
             onTap: { vm.choose(kind, face: $0) }
         )
     }
@@ -290,6 +311,8 @@ private struct ChoiceLane: View {
                 .frame(height: Self.buttonHeight)
         } else {
             let short = vm.playerFocus < vm.rerollCost
+            // Refused another zone: this is what the Focus still buys, so it lights up.
+            let offered = refusal?.face != nil && !short
             Button { vm.reroll(kind) } label: {
                 HStack(spacing: 3) {
                     Text("Reroll")
@@ -300,7 +323,11 @@ private struct ChoiceLane: View {
             }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
             .fixedSize()
-            .opacity(short ? 0.55 : 1)
+            .opacity(short && refusal == nil ? 0.55 : 1)
+            .shadow(color: DarkFantasyTheme.goldBright.opacity(offered ? 0.9 : 0), radius: 9)
+            .shadow(color: DarkFantasyTheme.danger.opacity(short && refusal != nil ? 0.8 : 0), radius: 7)
+            .animation(.easeOut(duration: MotionConstants.fast), value: refusal)
+            .focusShake(refusal?.face == nil ? refusal?.id ?? 0 : 0)
             // The plate stays 36 pt; the tap area reaches the 48 pt floor.
             .contentShape(Rectangle().inset(by: -6))
             .accessibilityLabel(Text("Reroll your \(mine ? "attack" : "guard") die, \(vm.rerollCost) Focus"))
@@ -366,6 +393,8 @@ private struct BodyFigure: View {
     let guardZone: DiceZone?
     let cells: [Cell]
     let locked: Bool
+    let refusal: DiceBattleViewModel.FocusRefusal?
+    let focus: Int
     let onTap: (Int) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -412,7 +441,11 @@ private struct BodyFigure: View {
             marks
                 .allowsHitTesting(false)
             ForEach(cells) { cell in cellButton(cell) }
+            if let refusal, let cell = cells.first(where: { $0.face == refusal.face }) {
+                price(refusal, on: cell)
+            }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: MotionConstants.instant), value: refusal)
         .frame(width: width, height: height)
         .animation(reduceMotion ? nil : .easeOut(duration: MotionConstants.instant), value: blows)
         .animation(reduceMotion ? nil : .easeOut(duration: MotionConstants.instant), value: guardZone)
@@ -440,6 +473,26 @@ private struct BodyFigure: View {
             .frame(width: box.width, height: box.height)
             .position(x: box.midX, y: box.midY)
             .accessibilityHidden(true)
+    }
+
+    /// Refused: the zone goes red and its price hangs on it, the crystals you
+    /// have lit, the ones you lack burning in their sockets.
+    private func price(_ refusal: DiceBattleViewModel.FocusRefusal, on cell: Cell) -> some View {
+        let box = frame(cell)
+        let shape = RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+        return ZStack {
+            shape.fill(DarkFantasyTheme.danger.opacity(0.22))
+                .overlay { shape.stroke(DarkFantasyTheme.danger, lineWidth: 2) }
+                .shadow(color: DarkFantasyTheme.danger.opacity(0.6), radius: 7)
+                .frame(width: box.width, height: box.height)
+                .position(x: box.midX, y: box.midY)
+            FocusPriceTag(cost: refusal.cost, focus: focus, refusals: refusal.id)
+                .focusShake(refusal.id)
+                .position(x: width / 2, y: max(FocusPriceTag.height / 2, box.midY))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .transition(.opacity)
     }
 
     private func cellButton(_ cell: Cell) -> some View {
@@ -702,6 +755,10 @@ struct FocusPipsView: View {
     let max: Int
     var spending: Int = 0
     var width: CGFloat = 11
+    /// What the player just tried to pay (0 = nothing refused): the sockets short
+    /// of it burn red, the row shakes on every new `refusals`.
+    var refusedCost: Int = 0
+    var refusals: Int = 0
 
     static let height: CGFloat = 26
 
@@ -709,11 +766,14 @@ struct FocusPipsView: View {
     @State private var dim = false
 
     // Explicit init — the `@State private` var would make the memberwise one private.
-    init(focus: Int, max: Int, spending: Int = 0, width: CGFloat = 11) {
+    init(focus: Int, max: Int, spending: Int = 0, width: CGFloat = 11,
+         refusedCost: Int = 0, refusals: Int = 0) {
         self.focus = focus
         self.max = max
         self.spending = spending
         self.width = width
+        self.refusedCost = refusedCost
+        self.refusals = refusals
     }
 
     var body: some View {
@@ -722,9 +782,15 @@ struct FocusPipsView: View {
                 let leaving = spending > 0 && i < focus && i >= focus - spending
                 FocusCrystal(lit: i < focus, width: width)
                     .opacity(leaving ? (reduceMotion ? 0.5 : dim ? 0.25 : 1) : 1)
+                    .overlay {
+                        if i >= focus && i < refusedCost {
+                            MissingCrystal(width: width, refusals: refusals)
+                        }
+                    }
             }
         }
         .frame(height: Self.height)
+        .focusShake(refusals)
         .animation(.easeOut(duration: 0.2), value: focus)
         .task(id: spending) { await blink() }
         .accessibilityElement(children: .ignore)
@@ -740,4 +806,129 @@ struct FocusPipsView: View {
             withAnimation(.easeInOut(duration: 0.35)) { dim.toggle() }
         }
     }
+}
+
+// MARK: - Not enough Focus (2026-12-24, Art: "a red caption is unclear and boring")
+
+/// A crystal that isn't there: a red ghost in its socket, two flares, then a glow
+/// that holds as long as the refusal does.
+private struct MissingCrystal: View {
+    let width: CGFloat
+    let refusals: Int
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var flare = 1.0
+
+    var body: some View {
+        Image(decorative: "focus-crystal")
+            .resizable()
+            .scaledToFit()
+            .frame(width: width, height: width * 84 / 37)
+            .saturation(0)
+            .colorMultiply(DarkFantasyTheme.danger)
+            .shadow(color: DarkFantasyTheme.danger.opacity(0.9), radius: 5)
+            .opacity(flare)
+            .task(id: refusals) { await burn() }
+    }
+
+    private func burn() async {
+        flare = 1
+        guard !reduceMotion else { return }
+        for level in [0.15, 1, 0.15, 1, 0.7] {
+            try? await Task.sleep(for: .milliseconds(130))
+            if Task.isCancelled { return }
+            withAnimation(.easeInOut(duration: MotionConstants.instant)) { flare = level }
+        }
+    }
+}
+
+/// The price in crystals on an iron plate: yours lit, the missing ones burning.
+private struct FocusPriceTag: View {
+    let cost: Int
+    let focus: Int
+    let refusals: Int
+
+    static let height: CGFloat = 40
+    private static let crystal: CGFloat = 13
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ForEach(0..<max(1, cost), id: \.self) { i in
+                FocusCrystal(lit: i < focus, width: Self.crystal)
+                    .overlay {
+                        if i >= focus { MissingCrystal(width: Self.crystal, refusals: refusals) }
+                    }
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: Self.height)
+        .background(ForgedPlate(family: .iron))
+        .shadow(color: DarkFantasyTheme.danger.opacity(0.55), radius: 9)
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4, y: 3)
+        .fixedSize()
+    }
+}
+
+/// Where Focus comes from and what it still buys, under the shaken crystals.
+private struct FocusWaysOut: View {
+    /// nil = not even a reroll.
+    let rerollCost: Int?
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            HStack(spacing: 5) {
+                Text("+1")
+                    .font(DarkFantasyTheme.numeral)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                FocusCrystal(lit: true, width: 9)
+                Text("every round")
+            }
+            if let rerollCost {
+                Text("or")
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                HStack(spacing: 4) {
+                    Text("Reroll")
+                    ForEach(0..<max(0, rerollCost), id: \.self) { _ in FocusCrystal(lit: true, width: 9) }
+                }
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+            }
+        }
+        .font(DarkFantasyTheme.diceRibbon)
+        .foregroundStyle(DarkFantasyTheme.textPrimary)
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Focus grows by 1 every round." + (rerollCost.map { " A reroll takes \($0)." } ?? "")))
+    }
+}
+
+/// A refusal's shake: sideways, dying out. Still with Reduce Motion.
+private struct FocusShake: ViewModifier {
+    let trigger: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var kick = 0
+
+    func body(content: Content) -> some View {
+        content
+            .keyframeAnimator(initialValue: CGFloat.zero, trigger: kick) { view, dx in
+                view.offset(x: dx)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    CubicKeyframe(-7, duration: 0.05)
+                    CubicKeyframe(7, duration: 0.07)
+                    CubicKeyframe(-5, duration: 0.07)
+                    CubicKeyframe(4, duration: 0.07)
+                    CubicKeyframe(-2, duration: 0.06)
+                    CubicKeyframe(0, duration: 0.06)
+                }
+            }
+            // Also on appearing with a refusal (the price tag); 0 = nothing to shake for.
+            .onChange(of: trigger, initial: true) { old, new in
+                guard new > 0, !reduceMotion, old != new || kick == 0 else { return }
+                kick += 1
+            }
+    }
+}
+
+private extension View {
+    func focusShake(_ trigger: Int) -> some View { modifier(FocusShake(trigger: trigger)) }
 }
