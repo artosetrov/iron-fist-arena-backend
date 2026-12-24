@@ -18,17 +18,24 @@ struct WorldPlace: Identifiable {
     let stand: String
 }
 
-/// A thing painted on the land with a story to it: it glints now and then, a
-/// tap tells the story. Room for events and mini-games later.
+/// A thing painted on the land with a story to it: a gold stud from afar, a
+/// marker with its picture up close, a tap tells the story. Room for events
+/// and mini-games later.
 struct WorldSpot: Identifiable {
     let name: String
+    /// Its picture: `spot-<art>` on the card, `spot-icon-<art>` in the marker.
+    let art: String
     let point: CGPoint
     let line: String
 
     var id: String { name }
+    var iconAsset: String { "spot-icon-" + art }
+    /// The wreck's chest is the one from the Descent.
+    var figureAsset: String { art == "chest" ? "rush-ui-treasure-chest" : "spot-" + art }
 
-    init(_ name: String, _ x: CGFloat, _ y: CGFloat, _ line: String) {
+    init(_ name: String, _ art: String, _ x: CGFloat, _ y: CGFloat, _ line: String) {
         self.name = name
+        self.art = art
         point = CGPoint(x: x, y: y)
         self.line = line
     }
@@ -60,6 +67,18 @@ enum WorldMap {
     /// Painted on the map whether or not the server has them open.
     static let landmarks: Set<String> = ["clockwork_citadel", "infernal_throne"]
 
+    /// Who waits at the end of a landmark, which the server sends no bosses for.
+    static let landmarkBosses: [String: (name: String, asset: String)] = [
+        "clockwork_citadel": ("The Grand Engine", "boss-the-grand-engine-full"),
+        "infernal_throne": ("Archfiend Malachar", "boss-archfiend-malachar-full"),
+    ]
+
+    /// The hall in the card's window; nil for a dungeon without a painted pit.
+    static func windowAsset(for id: String) -> String? {
+        let name = "world-window-" + id.replacingOccurrences(of: "_", with: "-")
+        return UIImage(named: name) != nil ? name : nil
+    }
+
     /// What the land remembers. Two short sentences at most, like all lore here.
     static let lore: [String: String] = [
         "training_camp": "The first Arena fighters built it. The Hex moved in after they left.",
@@ -76,29 +95,29 @@ enum WorldMap {
     ]
 
     static let spots: [WorldSpot] = [
-        WorldSpot("Standing Stones", 525, 325, "Five stones, one for each people. They have not faced each other since the god died."),
-        WorldSpot("The Giant's Sword", 918, 312, "Nobody has pulled it out. Nobody has found the hand it fell from."),
-        WorldSpot("The Fallen Colossus", 742, 486, "It walked for nine days to reach the wall. It fell on the tenth."),
-        WorldSpot("Beast Bones", 1000, 662, "Hunters camp inside the ribs. Nothing that is still alive comes near them."),
-        WorldSpot("The Wreck", 522, 1246, "She carried dice to the far shore. The captain threw against the tide."),
-        WorldSpot("The Old Mill", 1452, 912, "It grinds bones now. The grain ran out long ago."),
-        WorldSpot("The Bridge Camp", 868, 1590, "The guards let you cross for one throw. Most people walk back."),
-        WorldSpot("The Watchtower", 1392, 1470, "One watchman, one bell, one way to look: at the cave."),
-        WorldSpot("Pine Trail", 92, 392, "The trees were planted to hide the road. The road moved."),
-        WorldSpot("The Lost Cart", 1172, 880, "It comes back up full every morning. Nobody is left down there to load it."),
-        WorldSpot("Horned Skull", 905, 948, "Too small for a dragon. Too big for anything else."),
-        WorldSpot("The Lone Rock", 570, 1382, "Sailors swear it stood on the other bank last winter."),
-        WorldSpot("Buried Bell", 66, 1492, "It fell from the temple and still rings when the light goes out."),
-        WorldSpot("The Great Wheel", 96, 1836, "It turns the wrong way when the Hex is strong."),
-        WorldSpot("Glacier Edge", 716, 640, "There are faces in the ice. Each spring there are more."),
-        WorldSpot("The Drowned Yard", 1372, 440, "The graves flooded first. The dead moved uphill."),
-        WorldSpot("The Shallows", 812, 1905, "You can walk out to the skull at low tide. Mind the tide."),
-        WorldSpot("Glow Pool", 398, 1034, "Drink, and you will see in the dark. You will not want to."),
-        WorldSpot("The Hanged Lantern", 72, 846, "Whoever lit it never came back for it."),
-        WorldSpot("The Crossroads", 1062, 1128, "Debts are settled here. Look at the ground before you sit down."),
-        WorldSpot("Cracked Shore", 1172, 1420, "The land broke off here the night the god died."),
-        WorldSpot("The Old Gallery", 1152, 778, "The first miners sealed it from the inside."),
-        WorldSpot("Root Burrow", 292, 1112, "The roots grow toward footsteps."),
+        WorldSpot("Standing Stones", "stones", 525, 325, "Five stones, one for each people. They have not faced each other since the god died."),
+        WorldSpot("The Giant's Sword", "sword", 918, 312, "Nobody has pulled it out. Nobody has found the hand it fell from."),
+        WorldSpot("The Fallen Colossus", "colossus", 742, 486, "It walked for nine days to reach the wall. It fell on the tenth."),
+        WorldSpot("Beast Bones", "bones", 1000, 662, "Hunters camp inside the ribs. Nothing that is still alive comes near them."),
+        WorldSpot("The Wreck", "chest", 522, 1246, "She carried dice to the far shore. The captain threw against the tide."),
+        WorldSpot("The Old Mill", "mill", 1452, 912, "It grinds bones now. The grain ran out long ago."),
+        WorldSpot("The Bridge Camp", "camp", 868, 1590, "The guards let you cross for one throw. Most people walk back."),
+        WorldSpot("The Watchtower", "tower", 1392, 1470, "One watchman, one bell, one way to look: at the cave."),
+        WorldSpot("Pine Trail", "pines", 92, 392, "The trees were planted to hide the road. The road moved."),
+        WorldSpot("The Lost Cart", "cart", 1172, 880, "It comes back up full every morning. Nobody is left down there to load it."),
+        WorldSpot("Horned Skull", "skull", 905, 948, "Too small for a dragon. Too big for anything else."),
+        WorldSpot("The Lone Rock", "rock", 570, 1382, "Sailors swear it stood on the other bank last winter."),
+        WorldSpot("Buried Bell", "bell", 66, 1492, "It fell from the temple and still rings when the light goes out."),
+        WorldSpot("The Great Wheel", "wheel", 96, 1836, "It turns the wrong way when the Hex is strong."),
+        WorldSpot("Glacier Edge", "ice", 716, 640, "There are faces in the ice. Each spring there are more."),
+        WorldSpot("The Drowned Yard", "graves", 1372, 440, "The graves flooded first. The dead moved uphill."),
+        WorldSpot("The Shallows", "shallows", 812, 1905, "You can walk out to the skull at low tide. Mind the tide."),
+        WorldSpot("Glow Pool", "pool", 398, 1034, "Drink, and you will see in the dark. You will not want to."),
+        WorldSpot("The Hanged Lantern", "lantern", 72, 846, "Whoever lit it never came back for it."),
+        WorldSpot("The Crossroads", "dice", 1062, 1128, "Debts are settled here. Look at the ground before you sit down."),
+        WorldSpot("Cracked Shore", "shore", 1172, 1420, "The land broke off here the night the god died."),
+        WorldSpot("The Old Gallery", "gallery", 1152, 778, "The first miners sealed it from the inside."),
+        WorldSpot("Root Burrow", "burrow", 292, 1112, "The roots grow toward footsteps."),
     ]
 
     private static func place(_ id: String, _ name: String, _ foot: (CGFloat, CGFloat),

@@ -74,14 +74,25 @@ struct ArenaOpponentDeck: View {
     let opponents: [Opponent]
     let character: Character
     @Binding var position: String?
+    /// The pit behind the deck moves with it (`Views/Arena/Pit`).
+    let stage: ArenaPitStage
+    /// False while the cards are in the skull's mouth: before the first set and
+    /// between two sets.
+    let isOut: Bool
     /// Tap on the card in the middle (opens the comparison).
     let onTapCurrent: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private static let space = "arena-deck"
 
     var body: some View {
         GeometryReader { geo in
             let byHeight = (geo.size.height - LayoutConstants.spaceLG * 2) / ArenaDeckCard.aspect
-            let cardWidth = max(150, min(300, geo.size.width * 0.72, byHeight))
+            // Narrower than the hero deck: the stands and the skull show round it.
+            let cardWidth = max(150, min(300, geo.size.width * 0.6, byHeight))
             let cardHeight = ArenaDeckCard.height(forWidth: cardWidth)
+            let step = cardWidth + LayoutConstants.spaceMD
+            let inset = (geo.size.width - cardWidth) / 2
 
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: LayoutConstants.spaceMD) {
@@ -113,13 +124,31 @@ struct ArenaOpponentDeck: View {
                 .scrollTargetLayout()
                 // Room for the middle card's glow.
                 .padding(.vertical, LayoutConstants.spaceLG)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.space)).minX } action: { x in
+                    stage.scrolled(to: Double((inset - x) / step))
+                }
             }
-            .contentMargins(.horizontal, (geo.size.width - cardWidth) / 2, for: .scrollContent)
+            .coordinateSpace(name: Self.space)
+            .contentMargins(.horizontal, inset, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $position)
             .scrollClipDisabled()
             .frame(height: cardHeight + LayoutConstants.spaceLG * 2)
-            .frame(width: geo.size.width, height: geo.size.height)
+            .scaleEffect(isOut || reduceMotion ? 1 : 0.08)
+            .rotationEffect(.degrees(isOut || reduceMotion ? 0 : -26))
+            .offset(y: isOut || reduceMotion ? 0 : -cardHeight * 0.28)
+            .opacity(isOut ? 1 : 0)
+            .animation(isOut ? .spring(response: 0.55, dampingFraction: 0.7) : .easeIn(duration: 0.3), value: isOut)
+            // Measured outside the flight above. At the foot of its place: the free room goes to the stands above.
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                stage.place(
+                    card: CGRect(x: frame.midX - cardWidth / 2,
+                                 y: frame.maxY - LayoutConstants.spaceLG - cardHeight,
+                                 width: cardWidth, height: cardHeight),
+                    step: step, count: opponents.count
+                )
+            }
         }
     }
 

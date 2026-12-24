@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "spot-tower.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "spot-tower@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "spot-tower@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

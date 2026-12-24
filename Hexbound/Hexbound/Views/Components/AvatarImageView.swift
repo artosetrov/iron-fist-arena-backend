@@ -8,6 +8,7 @@ import SwiftUI
 /// both the primary skin and the pool fallback fail does it show the class icon fallback.
 struct AvatarImageView: View {
     @Environment(GameDataCache.self) private var cache
+    @Environment(\.displayScale) private var displayScale
 
     let skinKey: String?
     let characterClass: CharacterClass
@@ -30,11 +31,11 @@ struct AvatarImageView: View {
     var body: some View {
         let resolvedKey = cache.skinImageKey(for: skinKey)
         if let image = resolvedImage ?? AssetManager.shared.image(forKey: resolvedKey) {
-            renderedImage(image)
+            renderedImage(image, key: resolvedKey)
         } else if let poolKey = classPoolKey,
                   let poolImage = AssetManager.shared.image(forKey: poolKey) {
             // Deterministic class-based pool fallback
-            renderedImage(poolImage)
+            renderedImage(poolImage, key: nil)
         } else if isLoading {
             RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
                 .fill(DarkFantasyTheme.bgTertiary)
@@ -52,7 +53,16 @@ struct AvatarImageView: View {
     // MARK: - Rendered Image
 
     @ViewBuilder
-    private func renderedImage(_ image: UIImage) -> some View {
+    private func renderedImage(_ image: UIImage, key: String?) -> some View {
+        if key != nil, LargeHeroPortrait.isNeeded(points: size, displayScale: displayScale) {
+            SharpHeroPortrait(key: key, small: image) { picture($0) }
+        } else {
+            picture(image)
+        }
+    }
+
+    @ViewBuilder
+    private func picture(_ image: UIImage) -> some View {
         if standsInFrame {
             HeadroomPortrait(image: image)
         } else {

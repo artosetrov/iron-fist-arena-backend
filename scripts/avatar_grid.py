@@ -25,6 +25,10 @@ Usage:
   python3 scripts/avatar_grid.py <skin_key> --src raw.png --eye 712 --chin 1030 --cx 1004 [--key FF00FF]
   python3 scripts/avatar_grid.py --batch scripts/avatar_grid.json [--only key1,key2] [--src-root DIR]
 
+Every run also writes the big copy, PremiumAvatarsLarge/<skin_key>-large.dataset (1440 px WebP):
+the Appearance stage draws the hero ~480 pt wide, where 768 px are blurred. --large-only writes
+just that one.
+
 Writes Assets.xcassets/PremiumAvatars/<skin_key>.imageset (@1x/@2x/@3x, Contents.json) unless
 --folder is given. Prints the scale and warns when the bust does not reach the bottom edge.
 """
@@ -42,6 +46,8 @@ except ImportError:
 
 PT = 256                  # canvas side at @1x
 EYE, CHIN, CX = 0.375, 0.525, 0.500
+LARGE = 1440              # side of the big copy
+LARGE_QUALITY = 80
 MAX_GROW = 0.09           # a face may grow up to 9% to close a gap under the bust
 
 
@@ -127,7 +133,21 @@ def write_imageset(canvas3, name, folder):
     return out_dir
 
 
-def run_one(name, src_path, eye, chin, cx, key_hex, folder, dry=False, dx=0.0, dy=0.0, max_grow=MAX_GROW):
+def write_large(canvas, name):
+    out_dir = os.path.join(XCASSETS, "PremiumAvatarsLarge", f"{name}-large.dataset")
+    os.makedirs(out_dir, exist_ok=True)
+    canvas.save(os.path.join(out_dir, f"{name}-large.webp"), quality=LARGE_QUALITY, method=6, alpha_quality=90)
+    contents = {
+        "data": [{"filename": f"{name}-large.webp", "idiom": "universal"}],
+        "info": {"author": "xcode", "version": 1},
+    }
+    with open(os.path.join(out_dir, "Contents.json"), "w") as f:
+        json.dump(contents, f, indent=2)
+        f.write("\n")
+
+
+def run_one(name, src_path, eye, chin, cx, key_hex, folder, dry=False, dx=0.0, dy=0.0, max_grow=MAX_GROW,
+            large_only=False):
     src = load_source(src_path, key_hex)
     canvas, info = place(src, eye, chin, cx, PT * 3, max_grow, dx, dy)
     flag = ""
@@ -135,7 +155,10 @@ def run_one(name, src_path, eye, chin, cx, key_hex, folder, dry=False, dx=0.0, d
         flag = f"  WARNING: bust stops at {info['bottom']:.2f} of the canvas - regenerate or extend"
     print(f"{name}: scale {info['scale']}, top {info['top']}, bottom {info['bottom']}, grown {info['grown']}{flag}")
     if not dry:
-        write_imageset(canvas, name, folder)
+        if not large_only:
+            write_imageset(canvas, name, folder)
+        if folder == "PremiumAvatars":
+            write_large(place(src, eye, chin, cx, LARGE, max_grow, dx, dy)[0], name)
     return canvas, info
 
 
@@ -148,6 +171,7 @@ def main():
     ap.add_argument("--src-root", default=".")
     ap.add_argument("--folder", default="PremiumAvatars")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--large-only", action="store_true")
     a = ap.parse_args()
     if a.batch:
         data = json.load(open(a.batch))
@@ -157,11 +181,13 @@ def main():
                 continue
             path = m["src"] if os.path.isabs(m["src"]) else os.path.join(a.src_root, m["src"])
             run_one(name, path, m["eye"], m["chin"], m["cx"], m.get("key"), m.get("folder", a.folder), a.dry_run,
-                    m.get("dx", 0.0), m.get("dy", 0.0), m.get("max_grow", MAX_GROW))
+                    m.get("dx", 0.0), m.get("dy", 0.0), m.get("max_grow", MAX_GROW),
+                    a.large_only)
         return
     if not (a.name and a.src and a.eye is not None and a.chin is not None and a.cx is not None):
         ap.error("give <name> --src --eye --chin --cx, or --batch")
-    run_one(a.name, a.src, a.eye, a.chin, a.cx, a.key, a.folder, a.dry_run)
+    run_one(a.name, a.src, a.eye, a.chin, a.cx, a.key, a.folder, a.dry_run,
+            large_only=a.large_only)
 
 
 if __name__ == "__main__":

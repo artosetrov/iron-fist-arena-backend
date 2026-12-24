@@ -1,0 +1,360 @@
+import SwiftUI
+
+// MARK: - The card of a point on the map
+
+/// What the card shows above its text (2026-12-24, Art: "a beautiful sheet
+/// at the bottom, only with more graphics: the monster sticks out of the
+/// frame, and if it is a chest, the chest sticks out"; canvas "Hexbound:
+/// панель точки на карте"). A forged panel with a window into the place, and
+/// the figure standing on the window's sill, too big for the frame.
+struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: View {
+    let metrics: WorldCardMetrics
+    let shape: WorldFigureShape
+    /// The light of the land behind the figure.
+    let tint: Color
+    /// Changes with every new figure: it jumps out again.
+    let turn: String
+    /// Up on screen: nothing moves while the card is down.
+    let isUp: Bool
+    var isChained = false
+    @ViewBuilder let figure: Figure
+    @ViewBuilder let window: Window
+    /// Over the window, on the left: who the figure is.
+    @ViewBuilder let aside: Aside
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, WorldCardMetrics.sidePadding)
+            .padding(.top, metrics.sill + LayoutConstants.spaceMS)
+            .padding(.bottom, WorldCardMetrics.sidePadding)
+            .background(alignment: .top) { stageBack }
+            .overlay(alignment: .top) { stageFront }
+    }
+
+    /// Under the text: the panel, the window, the sill.
+    private var stageBack: some View {
+        ZStack(alignment: .top) {
+            Ellipse()
+                .fill(RadialGradient(colors: [tint.opacity(0.5), tint.opacity(0)],
+                                     center: .center, startRadius: 0, endRadius: 170))
+                .frame(width: 340, height: 260)
+                .offset(x: shape == .boss ? 40 : 0, y: -110)
+            ForgedPanel()
+            window
+                .frame(maxWidth: .infinity)
+                .frame(height: metrics.sill - WorldCardMetrics.rim)
+                .clipShape(WindowShape())
+                .padding(.horizontal, WorldCardMetrics.rim)
+                .padding(.top, WorldCardMetrics.rim)
+            Sill()
+                .frame(height: WorldCardMetrics.sillHeight)
+                .padding(.horizontal, WorldCardMetrics.rim - 1)
+                .offset(y: metrics.sill - WorldCardMetrics.sillHeight / 2)
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// Over the panel: the figure, its chains, its name.
+    private var stageFront: some View {
+        let side = metrics.figure(shape)
+        return ZStack(alignment: .top) {
+            WorldFigure(isUp: isUp, tint: tint) { figure }
+                .id(turn)
+                .frame(width: side, height: side, alignment: .bottom)
+                .frame(maxWidth: .infinity, alignment: shape == .object ? .center : .trailing)
+                .offset(x: shape == .dragon ? WorldCardMetrics.margin : 0,
+                        y: metrics.sill + shape.drop - side)
+                .accessibilityHidden(true)
+            if isChained {
+                ChainCross()
+                    .frame(height: metrics.sill - WorldCardMetrics.rim)
+                    .clipShape(WindowShape())
+                    .padding(.horizontal, WorldCardMetrics.rim)
+                    .padding(.top, WorldCardMetrics.rim)
+                Image("gate-seal-locked")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: ChainCross.lockSide, height: ChainCross.lockSide)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 5, y: 3)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, metrics.figure(.boss) / 2 - ChainCross.lockSide / 2)
+                    .padding(.top, metrics.sill * 0.6 - ChainCross.lockSide / 2)
+                    .accessibilityHidden(true)
+            }
+            aside
+                .frame(width: WorldCardMetrics.asideWidth, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, WorldCardMetrics.sidePadding + LayoutConstants.spaceXS)
+                .padding(.top, WorldCardMetrics.sidePadding + LayoutConstants.spaceXS)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// How a figure stands on the sill.
+enum WorldFigureShape {
+    /// On the right, its name on the left.
+    case boss
+    /// In the middle.
+    case object
+    /// Head and claws, off the right edge of the screen.
+    case dragon
+
+    /// How far below the sill's middle it reaches: feet stand in front of
+    /// it, the dragon's claws hang over it.
+    var drop: CGFloat {
+        switch self {
+        case .boss, .object: return 4
+        case .dragon: return 14
+        }
+    }
+}
+
+struct WorldCardMetrics: Equatable {
+    /// From the panel's top to the middle of the sill.
+    let sill: CGFloat
+
+    static let rim: CGFloat = 8
+    static let sillHeight: CGFloat = 12
+    static let sidePadding: CGFloat = 20
+    /// From the card to the edge of the screen.
+    static let margin: CGFloat = 10
+    static let asideWidth: CGFloat = 122
+
+    /// A short phone keeps more of the map: the window and the figure shrink.
+    init(screenHeight: CGFloat) {
+        sill = screenHeight < 750 ? 132 : 171
+    }
+
+    /// Side of the square the figure fits in.
+    func figure(_ shape: WorldFigureShape) -> CGFloat {
+        switch shape {
+        case .boss: return sill * 1.53
+        case .object: return sill * 1.65
+        case .dragon: return sill * 1.86
+        }
+    }
+}
+
+// MARK: - Figure
+
+/// Jumps out of the window, then breathes. Moves on purpose while the card is
+/// up (an exception to the motion rules, like the land behind it).
+private struct WorldFigure<Art: View>: View {
+    let isUp: Bool
+    let tint: Color
+    @ViewBuilder let art: Art
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isOut = false
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !isUp)) { timeline in
+            let time = timeline.date.timeIntervalSinceReferenceDate
+            let breath: CGFloat = reduceMotion ? 0 : CGFloat(1 - cos(time * 1.75)) / 2
+            art
+                .scaleEffect(x: 1 + breath * 0.01, y: 1 + breath * 0.026, anchor: .bottom)
+                .overlay { if !reduceMotion { WorldSparks(time: time, tint: tint) } }
+        }
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 6, y: 5)
+        .scaleEffect(isOut || reduceMotion ? 1 : 0.6, anchor: .bottom)
+        .offset(y: isOut || reduceMotion ? 0 : 90)
+        .opacity(isOut ? 1 : 0)
+        .onAppear {
+            withAnimation(reduceMotion ? .easeOut(duration: MotionConstants.fast) : MotionConstants.springBouncy) { isOut = true }
+        }
+    }
+}
+
+/// A few sparks of the land's colour rising past the figure.
+private struct WorldSparks: View {
+    let time: Double
+    let tint: Color
+
+    var body: some View {
+        Canvas { context, size in
+            for index in 0..<7 {
+                // Typed all the way, for the compiler's sake.
+                let seed = Double(index)
+                let life: Double = 2.6 + Double(index % 4) * 0.5
+                let age: Double = (time / life + seed * 0.37).truncatingRemainder(dividingBy: 1)
+                let across: Double = (seed * 0.319 + 0.08).truncatingRemainder(dividingBy: 1)
+                let x: Double = Double(size.width) * across + age * 14
+                let y: Double = Double(size.height) * (1 - age * 0.62)
+                let side: Double = 2.5 + Double(index % 3)
+                context.opacity = min(1, age * 6) * (1 - age)
+                context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: side, height: side)), with: .color(tint))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Pieces
+
+/// The window follows the panel's cut corners.
+private struct WindowShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let cut = ForgedKitMetrics.panelCorner - WorldCardMetrics.rim
+        return Path { path in
+            path.move(to: CGPoint(x: rect.minX + cut, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX - cut, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + cut))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + cut))
+            path.closeSubpath()
+        }
+    }
+}
+
+private struct Sill: View {
+    var body: some View {
+        Canvas { context, size in
+            ForgedThreePart.tile("fk-divider-m", aspect: ForgedKitMetrics.dividerTile,
+                                 in: CGRect(origin: .zero, size: size), context: &context)
+        }
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 3)
+    }
+}
+
+/// Two chains across a closed dungeon's boss, bolted behind the frame.
+private struct ChainCross: View {
+    static let lockSide: CGFloat = 68
+
+    var body: some View {
+        GeometryReader { proxy in
+            // Where the boss's middle is: the lock hangs there.
+            let center = CGPoint(x: proxy.size.width - (proxy.size.height + WorldCardMetrics.rim) * 1.53 / 2 + WorldCardMetrics.rim,
+                                 y: (proxy.size.height + WorldCardMetrics.rim) * 0.6 - WorldCardMetrics.rim)
+            ForEach([66.0, -66.0], id: \.self) { angle in
+                Canvas { context, size in
+                    let link = context.resolve(Image("lair-chain"))
+                    let step = size.width * 1.5
+                    var y: CGFloat = 0
+                    while y < size.height {
+                        context.draw(link, in: CGRect(x: 0, y: y, width: size.width, height: step + 0.5))
+                        y += step
+                    }
+                }
+                .frame(width: 24, height: 380)
+                .rotationEffect(.degrees(angle))
+                .position(center)
+            }
+            .accessibilityHidden(true)
+            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 3)
+        }
+    }
+}
+
+// MARK: - Windows
+
+/// The dungeon's hall, dark on the left where the name stands.
+struct WorldHallWindow: View {
+    let asset: String?
+
+    var body: some View {
+        Color.clear
+            .overlay {
+                if let asset {
+                    Image(asset).resizable().interpolation(.high).scaledToFill()
+                }
+            }
+            .background(DarkFantasyTheme.worldSocket)
+            .overlay {
+                LinearGradient(colors: [DarkFantasyTheme.worldDock.opacity(0.8), DarkFantasyTheme.worldDock.opacity(0.1)],
+                               startPoint: .leading, endPoint: UnitPoint(x: 0.62, y: 0.5))
+            }
+            .overlay {
+                LinearGradient(colors: [DarkFantasyTheme.worldDock.opacity(0), DarkFantasyTheme.worldDock.opacity(0.7)],
+                               startPoint: UnitPoint(x: 0.5, y: 0.55), endPoint: .bottom)
+            }
+            .clipped()
+    }
+}
+
+/// The land a thing stands on, out of focus.
+struct WorldLandWindow: View {
+    let point: CGPoint
+    /// Points per world unit.
+    private static let zoom: CGFloat = 1.5
+
+    var body: some View {
+        GeometryReader { proxy in
+            Image("open-world-blur")
+                .resizable()
+                .frame(width: WorldMap.size.width * Self.zoom, height: WorldMap.size.height * Self.zoom)
+                .offset(x: proxy.size.width / 2 - point.x * Self.zoom, y: proxy.size.height / 2 - point.y * Self.zoom)
+        }
+        .background(DarkFantasyTheme.worldSocket)
+        .overlay {
+            RadialGradient(colors: [DarkFantasyTheme.worldLantern.opacity(0.18), DarkFantasyTheme.worldDock.opacity(0.62)],
+                           center: .center, startRadius: 0, endRadius: 190)
+        }
+        .clipped()
+    }
+}
+
+// MARK: - Boss sockets
+
+/// Ten sockets, one per boss: beaten ones crossed out in blood, the next one
+/// lit, the rest still in the dark. A tap calls that boss into the window.
+struct WorldBossRow: View {
+    let bosses: [BossInfo]
+    let defeated: Int
+    let shown: Int
+    let onPick: (Int) -> Void
+    private let side: CGFloat = 32
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(bosses.enumerated()), id: \.offset) { index, boss in
+                Button { onPick(index) } label: {
+                    socket(boss, isSlain: index < defeated, isKnown: index <= defeated, isShown: index == shown)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: LayoutConstants.touchMin)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Boss \(index + 1), \(index <= defeated ? boss.name : "unknown")")
+                .accessibilityValue(index < defeated ? "Beaten" : index == defeated ? "Next" : "Waits")
+                .accessibilityAddTraits(index == shown ? .isSelected : [])
+            }
+        }
+    }
+
+    private func socket(_ boss: BossInfo, isSlain: Bool, isKnown: Bool, isShown: Bool) -> some View {
+        ZStack {
+            Circle().fill(DarkFantasyTheme.worldSocket)
+            if isKnown {
+                BossArtImage(boss: boss, kind: .portrait, style: isSlain ? .defeated : .lit, contentMode: .fill)
+                    .frame(width: side, height: side)
+                    .clipShape(Circle())
+            }
+            if isSlain {
+                SlainCross()
+                    .stroke(DarkFantasyTheme.worldSlain, style: StrokeStyle(lineWidth: 3.6, lineCap: .round))
+                    .padding(6)
+            }
+        }
+        .frame(width: side, height: side)
+        .overlay(Circle().strokeBorder(isShown ? DarkFantasyTheme.gold : DarkFantasyTheme.worldSocketRim,
+                                       lineWidth: isShown ? 2 : 1))
+        .shadow(color: isShown ? DarkFantasyTheme.gold.opacity(0.7) : .clear, radius: 6)
+    }
+}
+
+private struct SlainCross: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        return path
+    }
+}

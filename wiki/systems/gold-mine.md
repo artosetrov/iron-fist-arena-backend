@@ -29,10 +29,14 @@ Passive income system. No stamina cost. Timer-based slots.
 - **5 hauls** open the chest: **150 gold + 2 gems** (`gold-mine-expedition.ts`); extra carts carry over
 - The next expedition starts on its own — no shaft picker (shafts only change the bonus-round backdrop)
 
-## Bonus round (optional)
+## The ride (optional, 2026-12-24)
 
-- 60 s coin rush per cart; up to +15% gold at mine level 1 (+19% at level 3), plus 1 gem at ≥75% catch
-- Never required: a ready cart is collected whether or not it was played
+- Three rides per account a UTC day (`gold_mine.rides_per_day`); carts past that are only collected
+- Runaway Cart, one per cart: gold tapped on the left loads the left side, on the right the right one; a cart that leans too far tips and keeps half
+- Kegs are not to be touched, boulders are smashed, bats swatted, a tap on the cart's side throws a piece out
+- Three depths of 20 s with a lift after each: haul up or go deeper; at most 150 gold and 1 gem
+- 35% of carts hide a secret wall with a chest; odds on the tunnel sheet, gear guaranteed by the 20th
+- Never required: a ready cart is collected whether or not it was ridden
 
 ## Collection Flow
 

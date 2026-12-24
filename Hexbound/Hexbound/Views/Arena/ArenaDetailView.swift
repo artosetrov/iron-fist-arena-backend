@@ -1,3 +1,4 @@
+import QuartzCore
 import SwiftUI
 
 struct ArenaDetailView: View {
@@ -17,29 +18,35 @@ struct ArenaDetailView: View {
     @State private var showLowHPGuide = false
     @State private var arenaHint: NPCHint?
 
+    // The living pit (2026-12-24, `Views/Arena/Pit`).
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var stage = ArenaPitStage()
+    /// The whole glass, safe areas included.
+    @State private var glass = CGSize.zero
+    @State private var isDeckOut = false
+    @State private var opening: Opening?
+
+    /// The way into a fight: who meets whom, and on what clock.
+    private struct Opening {
+        var clock: ArenaFightClock
+        let hero: FighterProfile
+        let rival: FighterProfile
+        let card: CGRect
+        /// Blood covers the glass: the interface is back under it.
+        var isCovered = false
+    }
+    private var isGlassTaken: Bool { opening.map { !$0.isCovered } ?? false }
+
     var body: some View {
         ZStack {
-            // Background image with dark overlay
-            GeometryReader { geo in
-                Image("bg-arena")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped()
-            }
-            .ignoresSafeArea()
-            DarkFantasyTheme.bgBackdrop
+            ArenaPitBackdrop(stage: stage, isDimmed: (vm?.selectedTab ?? 0) != 0, isOpen: isGlassTaken)
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { glass = $0 }
                 .ignoresSafeArea()
 
             Group {
             if let vm {
                 ZStack {
                     VStack(spacing: 0) {
-                        // Screen title — sticky above tabs
-                        OrnamentalTitle("Arena", accentColor: DarkFantasyTheme.danger)
-                            .padding(.top, LayoutConstants.spaceXS)
-                            .padding(.bottom, LayoutConstants.spaceXS)
-
                         // Tab Switcher — sticky
                         TabSwitcher(
                             tabs: ["OPPONENTS", "REVENGE", "HISTORY"],
@@ -54,7 +61,8 @@ struct ArenaDetailView: View {
                         // No label on the switcher: it overwrote each tab's own
                         // name, so VoiceOver read "Arena tabs" three times.
                         .padding(.horizontal, LayoutConstants.screenPadding)
-                        .padding(.bottom, LayoutConstants.spaceSM)
+                        .padding(.vertical, LayoutConstants.spaceSM)
+                        .modifier(ArenaChrome(isHidden: isGlassTaken))
 
                         if vm.selectedTab == 0 {
                             // Opponents: a fixed screen — deck in the middle,
@@ -122,7 +130,7 @@ struct ArenaDetailView: View {
                     }
 
                     // Collapsed NPC mini avatar (hidden when HP is critical)
-                    if showArenaGuideMini, appState.currentCharacter != nil {
+                    if showArenaGuideMini, opening == nil, appState.currentCharacter != nil {
                         VStack {
                             Spacer()
                             HStack {
@@ -147,10 +155,6 @@ struct ArenaDetailView: View {
             } else {
                 // Skeleton placeholder — shown only while vm is nil
                 VStack(spacing: 0) {
-                    OrnamentalTitle("Arena", accentColor: DarkFantasyTheme.danger)
-                        .padding(.top, LayoutConstants.spaceXS)
-                        .padding(.bottom, LayoutConstants.spaceXS)
-
                     ScrollView {
                         VStack(spacing: LayoutConstants.sectionGap) {
                             ForEach(0..<3, id: \.self) { _ in
@@ -164,6 +168,17 @@ struct ArenaDetailView: View {
             }
             } // Group
             .transaction { $0.animation = nil }
+
+            if let opening {
+                ArenaBloodCurtain(clock: opening.clock)
+                if !opening.isCovered {
+                    Button(action: skipOpening) {
+                        DarkFantasyTheme.bgAbyss.opacity(0.001).ignoresSafeArea()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Skip to the fight")
+                }
+            }
         }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -182,11 +197,23 @@ struct ArenaDetailView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
+                    .modifier(ArenaChrome(isHidden: isGlassTaken))
+            }
+            .noGlassPlatter()
+            // In the bar, not under it: the stands get the height (2026-12-24).
+            ToolbarItem(placement: .principal) {
+                Text("Arena")
+                    .font(DarkFantasyTheme.title)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 6, y: 2)
+                    .accessibilityAddTraits(.isHeader)
+                    .modifier(ArenaChrome(isHidden: isGlassTaken))
             }
             .noGlassPlatter()
             ToolbarItem(placement: .navigationBarTrailing) {
                 if let vm, vm.selectedTab == 0, !vm.opponents.isEmpty {
                     refreshButton(vm)
+                        .modifier(ArenaChrome(isHidden: isGlassTaken))
                 }
             }
             .noGlassPlatter()
@@ -221,6 +248,16 @@ struct ArenaDetailView: View {
             guard let opponentId = newValue, let vm else { return }
             appState.pendingClassicFightOpponentId = nil
             Task { await vm.fight(opponentId: opponentId, forceClassic: true) }
+        }
+        .task {
+            stage.isStill = reduceMotion
+            await stage.load()
+        }
+        .onChange(of: reduceMotion) { _, still in stage.isStill = still }
+        .onChange(of: vm?.selectedTab) { _, tab in stage.isPaused = (tab ?? 0) != 0 }
+        // The first set comes out once there is a skull for it to come out of.
+        .task(id: canBringOut) {
+            if canBringOut, !isDeckOut { await bringOut() }
         }
         .task {
             // One coach on the first visit: the Arena Master hint (.npcHint
@@ -402,6 +439,7 @@ struct ArenaDetailView: View {
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding + LayoutConstants.spaceXS)
                 .padding(.top, LayoutConstants.spaceXS)
+                .modifier(ArenaChrome(isHidden: isGlassTaken))
             }
 
             if vm.isLoadingOpponents && vm.opponents.isEmpty {
@@ -430,15 +468,23 @@ struct ArenaDetailView: View {
                             opponents: vm.opponents,
                             character: char,
                             position: deckPosition(vm),
-                            onTapCurrent: { toggleComparison(vm) }
+                            stage: stage,
+                            isOut: isDeckOut,
+                            onTapCurrent: {
+                                stage.jeer()
+                                toggleComparison(vm)
+                            }
                         )
                         .tutorialAnchor(.arenaOpponent)
                         .animation(MotionConstants.spring, value: vm.deckOpponentId)
+                        .opacity(isGlassTaken ? 0 : 1)
+                        .overlay { pitFront }
 
                         ArenaDeckPager(opponents: vm.opponents, position: deckPosition(vm))
+                            .opacity(isRefreshingDeck ? 0 : 1)
+                            .animation(MotionConstants.snappy, value: isRefreshingDeck)
+                            .modifier(ArenaChrome(isHidden: isGlassTaken))
                     }
-                    .opacity(isRefreshingDeck ? 0 : 1)
-                    .animation(MotionConstants.snappy, value: isRefreshingDeck)
 
                     if vm.showComparison, let opponent = vm.deckOpponent {
                         ArenaVersusPanel(
@@ -456,6 +502,8 @@ struct ArenaDetailView: View {
                     guard old != nil, new != nil else { return }
                     HapticManager.light()
                     SFXManager.shared.play(.uiSlide)
+                    guard isDeckOut, let page = vm.opponents.firstIndex(where: { $0.id == new }) else { return }
+                    stage.expect(page: page, chance: ArenaOdds.winChance(char: char, opponent: vm.opponents[page]))
                 }
 
                 VStack(spacing: LayoutConstants.spaceMS) {
@@ -464,10 +512,101 @@ struct ArenaDetailView: View {
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.bottom, LayoutConstants.spaceSM)
+                .modifier(ArenaChrome(isHidden: isGlassTaken))
             } else {
                 Spacer(minLength: 0)
             }
         }
+    }
+
+    // MARK: - The pit
+
+    /// In front of the cards, as wide as the glass: the opening's two cards, the
+    /// bone heap and all that flies. The pager and the buttons lie over it.
+    private var pitFront: some View {
+        GeometryReader { geo in
+            let corner = geo.frame(in: .global).origin
+            ZStack {
+                if let opening {
+                    ArenaFightCards(clock: opening.clock, hero: opening.hero, rival: opening.rival, card: opening.card)
+                }
+                if !stage.hasFailed {
+                    ArenaPitLayer(stage: stage, isFront: true)
+                }
+                LinearGradient(
+                    stops: [
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0), location: 0.77),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.62), location: 0.84),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.93), location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .opacity(isGlassTaken ? 0.5 : 1)
+            }
+            .frame(width: glass.width, height: glass.height)
+            .offset(x: -corner.x, y: -corner.y)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var canBringOut: Bool {
+        (stage.isReady || stage.hasFailed) && !(vm?.opponents.isEmpty ?? true)
+    }
+
+    /// The set flies out of the skull's mouth and lands.
+    private func bringOut() async {
+        if let vm, let char = vm.character, let first = vm.deckOpponent {
+            stage.face(chance: ArenaOdds.winChance(char: char, opponent: first))
+        }
+        isDeckOut = true
+        guard !reduceMotion else { return }
+        try? await Task.sleep(for: .milliseconds(380))
+        stage.enter()
+    }
+
+    // MARK: - The way into a fight
+
+    private func startFight(_ vm: ArenaViewModel, _ opponent: Opponent) {
+        guard opening == nil, !vm.refusesFight() else { return }
+        HapticManager.heavy()
+        // The guided first fight keeps its own pace.
+        guard !reduceMotion, stage.isReady, !GuideManager.shared.isRunning,
+              let char = vm.character, stage.scene.card.height > 0
+        else {
+            Task { await vm.fight(opponentId: opponent.id) }
+            return
+        }
+        vm.showComparison = false
+        SFXManager.shared.play(.gongHit)
+        let clock = ArenaFightClock(start: CACurrentMediaTime(), isShort: !ArenaOpeningLog.takeFull(for: char.id))
+        stage.open(clock)
+        opening = Opening(clock: clock, hero: FighterProfile(character: char),
+                          rival: FighterProfile(opponent: opponent), card: stage.scene.card)
+        Task { await playOpening(vm, against: opponent.id) }
+    }
+
+    private func playOpening(_ vm: ArenaViewModel, against id: String) async {
+        func beat() -> Double { opening?.clock.beat(at: CACurrentMediaTime()) ?? ArenaFightClock.over }
+        while beat() < ArenaFightClock.covered - 0.02 {
+            try? await Task.sleep(for: .milliseconds(12))
+        }
+        opening?.isCovered = true
+        // Gone from the arena meanwhile: no fight out of nowhere.
+        if appState.mainPath.count == stackDepth {
+            await vm.fight(opponentId: id, isCut: true)
+        }
+        // If the duel could not open, the blood drains off the arena.
+        while beat() < ArenaFightClock.over {
+            try? await Task.sleep(for: .milliseconds(30))
+        }
+        opening = nil
+        stage.open(nil)
+    }
+
+    private func skipOpening() {
+        opening?.clock.skip(at: CACurrentMediaTime())
+        if let opening { stage.open(opening.clock) }
     }
 
     private func deckPosition(_ vm: ArenaViewModel) -> Binding<String?> {
@@ -537,8 +676,7 @@ struct ArenaDetailView: View {
 
             Button {
                 guard let opponent else { return }
-                HapticManager.heavy()
-                Task { await vm.fight(opponentId: opponent.id) }
+                startFight(vm, opponent)
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     if isFighting {
@@ -562,7 +700,7 @@ struct ArenaDetailView: View {
                 }
             }
             .buttonStyle(.fight)
-            .disabled(opponent == nil || vm.fightingOpponentId != nil || !vm.canFight)
+            .disabled(opponent == nil || opening != nil || vm.fightingOpponentId != nil || !vm.canFight)
             .accessibilityLabel(opponent.map { "Fight \($0.characterName)" } ?? "Fight")
             .guideAnchor(GuideAnchorID.arenaFight)
         }
@@ -588,14 +726,16 @@ struct ArenaDetailView: View {
         .accessibilityLabel("Find new opponents")
     }
 
-    /// New opponents: the deck fades out, a fresh set loads, the deck fades
-    /// back in on the first card.
+    /// New opponents: the skull swallows the set, a fresh one loads and flies out.
     private func animatedRefresh(_ vm: ArenaViewModel) async {
         guard !isRefreshingDeck else { return }
         isRefreshingDeck = true
-        try? await Task.sleep(for: .milliseconds(200))
+        stage.swallow()
+        isDeckOut = false
+        try? await Task.sleep(for: .milliseconds(320))
         await vm.refreshOpponents()
         isRefreshingDeck = false
+        await bringOut()
     }
 
     // MARK: - Revenge Tab
@@ -827,5 +967,18 @@ struct ArenaDetailView: View {
             cta()
         }
         .padding(.top, LayoutConstants.spaceXL)
+    }
+}
+
+/// The interface steps aside while the opening has the glass.
+private struct ArenaChrome: ViewModifier {
+    let isHidden: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isHidden ? 0 : 1)
+            .animation(.easeOut(duration: MotionConstants.fast), value: isHidden)
+            .allowsHitTesting(!isHidden)
+            .accessibilityHidden(isHidden)
     }
 }

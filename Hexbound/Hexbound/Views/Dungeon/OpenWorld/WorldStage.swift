@@ -13,6 +13,8 @@ final class WorldStage {
     fileprivate(set) var zoom: CGFloat = 1
     /// Seen from so far that only the names fit.
     fileprivate(set) var isFar = false
+    /// Things close enough for a marker instead of a stud.
+    fileprivate(set) var nearSpots: Set<String> = []
     var showsPins = false
     private(set) var hero = WorldRoute([WorldMap.gate])
     /// The walk under way; nil while the hero stands at the end of `hero`.
@@ -269,6 +271,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         followHero()
         settleFoot(step: step)
         updateSignpost()
+        updateNearSpots()
         // Water runs well at 30; the finger and the flight get 60.
         let isBusy = trip != nil || scroll.isTracking || scroll.isDecelerating || scroll.isZooming || now - lastTouch < 1
         let rate: Float = isBusy ? 60 : 30
@@ -400,6 +403,21 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
             }
         }
         if stage.signpost != next { stage.signpost = next }
+    }
+
+    /// A thing opens its marker once it is well on the screen.
+    private func updateNearSpots() {
+        var near: Set<String> = []
+        if !stage.isFar {
+            let camera = camera
+            let area = view.bounds.inset(by: UIEdgeInsets(top: 118, left: 22, bottom: 40, right: 22))
+            for spot in WorldMap.spots {
+                let point = CGPoint(x: (spot.point.x - camera.center.x) * camera.zoom + scroll.bounds.width / 2,
+                                    y: (spot.point.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2)
+                if area.contains(point) { near.insert(spot.id) }
+            }
+        }
+        if stage.nearSpots != near { stage.nearSpots = near }
     }
 
     // MARK: Scroll view

@@ -23,6 +23,12 @@ struct OpenWorldView: View {
     @State private var selection: Selection?
     /// The last card shown, so it doesn't go blank on its way down.
     @State private var shownCard: Selection?
+    /// A boss tapped in the row; nil = the next one.
+    @State private var shownBoss: Int?
+    /// Counts the cards shown: the figure jumps out every time.
+    @State private var cardTurn = 0
+    /// The screen's measures, for the camera.
+    @State private var measured: WorldLayout?
     /// The land whose mist is lifting right now.
     @State private var opening: String?
     @State private var ceremony: Task<Void, Never>?
@@ -36,6 +42,15 @@ struct OpenWorldView: View {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
 
         static func == (a: Selection, b: Selection) -> Bool { a.key == b.key }
+
+        /// How its figure stands on the card.
+        var shape: WorldFigureShape {
+            switch self {
+            case .dungeon, .landmark: return .boss
+            case .spot: return .object
+            case .dragon: return .dragon
+            }
+        }
 
         var key: String {
             switch self {
@@ -78,8 +93,8 @@ struct OpenWorldView: View {
             .frame(width: layout.size.width, height: layout.size.height)
             .clipped()
             .ignoresSafeArea()
-            .onAppear { stage.clearArea = layout.clearArea }
-            .onChange(of: layout.size) { stage.clearArea = layout.clearArea }
+            .onAppear { measure(layout) }
+            .onChange(of: layout) { measure(layout) }
         }
         .background(DarkFantasyTheme.worldDark.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
@@ -89,7 +104,7 @@ struct OpenWorldView: View {
             if dungeonHint?.id == "dungeon_low_hp" {
                 appState.mainPath.append(AppRoute.hero)
             }
-        }, bottomInset: WorldLayout.cardHeight)
+        }, bottomInset: measured?.cardHeight(.boss) ?? 0)
         .task { await open() }
         .onAppear { AmbientManager.shared.setZone(.dungeon) }
         .onDisappear {
@@ -98,6 +113,11 @@ struct OpenWorldView: View {
             // Back in the city; a dungeon pushed on top keeps the dungeon sound.
             if appState.mainPath.isEmpty { AmbientManager.shared.setZone(.hub) }
         }
+    }
+
+    private func measure(_ layout: WorldLayout) {
+        measured = layout
+        stage.clearArea = layout.clearArea
     }
 
     // MARK: - Opening
@@ -223,7 +243,8 @@ struct OpenWorldView: View {
                 state = .open(line: "Boss \(defeated + 1) of \(dungeon.totalBosses)")
             }
             let isNext = opening == nil && dungeon.id == vm.nextDungeonId && defeated < dungeon.totalBosses
-            return WorldPin(id: dungeon.id, name: dungeon.name, foot: place.foot, state: state, isNext: isNext)
+            return WorldPin(id: dungeon.id, name: dungeon.name, foot: place.foot, state: state, isNext: isNext,
+                            boss: dungeon.bosses.indices.contains(defeated) ? dungeon.bosses[defeated] : nil)
         }
         for place in WorldMap.dungeons where WorldMap.landmarks.contains(place.id) && places[place.id] == nil {
             result.append(WorldPin(id: place.id, name: place.name, foot: place.foot, state: .unreachable, isNext: false))
@@ -268,7 +289,7 @@ struct OpenWorldView: View {
         selection = nil
         dungeonHint = nil
         stage.stand(at: start)
-        look(at: start, seconds: 0, cardHeight: 0)
+        look(at: start, seconds: 0, over: nil)
         let route = WorldRoute(WorldMap.route(from: start.stand, to: place.stand))
         let seconds = min(4.4, max(2, route.length / 260))
         ceremony = Task { @MainActor in
@@ -277,7 +298,7 @@ struct OpenWorldView: View {
                 stage.walk(along: route, duration: seconds, isFollowed: true)
                 SFXManager.shared.play(.footstepStone)
                 try await Task.sleep(for: .seconds(seconds))
-                look(at: place, seconds: WorldStage.seconds.glance, cardHeight: 0)
+                look(at: place, seconds: WorldStage.seconds.glance, over: nil)
                 try await Task.sleep(for: .milliseconds(500))
                 stage.setMist(id, veil: place.veil, isClosed: false, lifts: true)
                 SFXManager.shared.play(.dungeonUnlock)
@@ -312,6 +333,7 @@ struct OpenWorldView: View {
         WorldStageView(stage: stage, pins: WorldPins(
             stage: stage,
             pins: pins(vm),
+            selectedId: selection?.key,
             onPick: { pick($0, vm: vm) },
             onPickSpot: { spot in
                 guard opening == nil else { return finishCeremony() }
@@ -336,12 +358,12 @@ struct OpenWorldView: View {
         if let card = shownCard {
             VStack {
                 Spacer(minLength: 0)
-                cardView(card, vm: vm)
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-                    .padding(.bottom, max(layout.bottomInset, LayoutConstants.spaceMD))
+                cardView(card, vm: vm, metrics: layout.metrics)
+                    .padding(.horizontal, WorldCardMetrics.margin)
+                    .padding(.bottom, layout.cardBottom)
             }
             .frame(height: layout.size.height)
-            .offset(y: selection == nil ? 60 : 0)
+            .offset(y: selection == nil ? (reduceMotion ? 0 : 140) : 0)
             .opacity(selection == nil ? 0 : 1)
             // Not `.disabled`: the plate would flash grey on the way in.
             .allowsHitTesting(selection != nil && darkness == nil)
@@ -360,7 +382,7 @@ struct OpenWorldView: View {
                 .init(color: DarkFantasyTheme.worldDock.opacity(0.82), location: 0.3),
                 .init(color: DarkFantasyTheme.worldDock, location: 0.56),
             ], startPoint: .top, endPoint: .bottom)
-            .frame(height: layout.cardTotal + 90)
+            .frame(height: layout.cardHeight(shownCard?.shape ?? .boss) + layout.cardBottom + 120)
             .opacity(selection == nil ? 0 : 1)
         }
         .frame(height: layout.size.height)
@@ -444,140 +466,224 @@ struct OpenWorldView: View {
     // MARK: - Card
 
     @ViewBuilder
-    private func cardView(_ card: Selection, vm: DungeonSelectViewModel) -> some View {
+    private func cardView(_ card: Selection, vm: DungeonSelectViewModel, metrics: WorldCardMetrics) -> some View {
         switch card {
         case .dungeon(let id):
-            if let dungeon = vm.dungeons.first(where: { $0.id == id }) { dungeonCard(dungeon, vm: vm) }
+            if let dungeon = vm.dungeons.first(where: { $0.id == id }) { dungeonCard(dungeon, vm: vm, metrics: metrics) }
         case .landmark(let id):
-            plainCard(WorldMap.place(for: id)?.name ?? "", (WorldMap.lore[id].map { $0 + " " } ?? "") + "No road leads here yet.")
+            landmarkCard(id, metrics: metrics)
         case .spot(let spot):
-            plainCard(spot.name, spot.line)
+            WorldPointCard(metrics: metrics, shape: .object, tint: DarkFantasyTheme.worldLine,
+                           turn: turnKey(card), isUp: selection != nil) {
+                Image(spot.figureAsset).resizable().interpolation(.high).scaledToFit()
+            } window: {
+                WorldLandWindow(point: spot.point)
+            } aside: {
+                EmptyView()
+            } content: {
+                cardText(spot.name, spot.line)
+            }
         case .dragon:
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                plainCard(WorldMap.dragon.name, "He has never lost a throw. Four heroes, one of each class.",
-                          ink: DarkFantasyTheme.lairSpark)
-                Button("Look inside") { enterLair() }
-                    .buttonStyle(.secondary)
+            WorldPointCard(metrics: metrics, shape: .dragon, tint: DarkFantasyTheme.worldTint(WorldMap.dragonId),
+                           turn: turnKey(card), isUp: selection != nil) {
+                Image("world-dragon").resizable().interpolation(.high).scaledToFit()
+            } window: {
+                WorldHallWindow(asset: WorldMap.windowAsset(for: "shadow_realm"))
+            } aside: {
+                EmptyView()
+            } content: {
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+                    cardText(WorldMap.dragon.name, "He has never lost a throw. Four heroes, one of each class.",
+                             ink: DarkFantasyTheme.lairSpark)
+                    Button("Look inside") { enterLair() }
+                        .buttonStyle(.secondary)
+                }
             }
         }
     }
 
-    private func plainCard(_ title: String, _ line: String, ink: Color = DarkFantasyTheme.worldInk) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title)
-                .font(DarkFantasyTheme.worldName)
-                .foregroundStyle(ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .subtleShadow()
+    private func turnKey(_ card: Selection) -> String { "\(card.key)-\(shownBoss ?? -1)-\(cardTurn)" }
+
+    private func cardText(_ title: String, _ line: String, level: String? = nil,
+                          ink: Color = DarkFantasyTheme.worldInk) -> some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+            HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
+                Text(title)
+                    .font(DarkFantasyTheme.worldCardName)
+                    .foregroundStyle(ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .subtleShadow()
+                Spacer(minLength: 0)
+                if let level {
+                    Text(level)
+                        .font(DarkFantasyTheme.worldLevel)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                        .fixedSize()
+                }
+            }
             Text(line)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                .lineLimit(3)
+                .minimumScaleFactor(0.85)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    private func dungeonCard(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> some View {
+    /// Who stands in the window.
+    private func bossPlate(_ over: String, _ name: String, _ under: String?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(over)
+                .font(DarkFantasyTheme.worldPinLine)
+                .foregroundStyle(DarkFantasyTheme.worldLine)
+            Text(name)
+                .font(DarkFantasyTheme.worldBoss)
+                .foregroundStyle(DarkFantasyTheme.worldInk)
+                .lineLimit(3)
+                .minimumScaleFactor(0.7)
+            if let under {
+                Text(under)
+                    .font(DarkFantasyTheme.worldPinLine)
+                    .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+            }
+        }
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 5)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func dungeonCard(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel, metrics: WorldCardMetrics) -> some View {
         let isClosed = !isOpen(dungeon, vm)
         let defeated = vm.defeatedCount(for: dungeon)
         let isCleared = !isClosed && defeated >= dungeon.totalBosses
+        let last = max(0, dungeon.bosses.count - 1)
+        // Closed: whoever waits at the end. Open: the one tapped, or the next.
+        let shown = isClosed ? last : min(shownBoss ?? defeated, last)
+        let boss = dungeon.bosses.indices.contains(shown) ? dungeon.bosses[shown] : nil
+        let tint = DarkFantasyTheme.worldTint(dungeon.id)
+        let lore = WorldMap.lore[dungeon.id] ?? dungeon.description
 
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
-                Text(dungeon.name)
-                    .font(DarkFantasyTheme.worldName)
-                    .foregroundStyle(isClosed ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .subtleShadow()
-                Spacer(minLength: 0)
-                Text(levelLine(dungeon))
-                    .font(DarkFantasyTheme.worldLevel)
-                    .foregroundStyle(DarkFantasyTheme.worldInkClosed)
-                    .fixedSize()
-            }
-            .accessibilityElement(children: .combine)
-
-            if isClosed {
-                Text(WorldMap.lore[dungeon.id] ?? dungeon.description)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.worldInk)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.85)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, LayoutConstants.spaceMS)
-                sealRow(dungeon, vm: vm)
-                    .padding(.bottom, LayoutConstants.spaceMS)
-            } else {
-                Text(statusLine(dungeon, isCleared: isCleared, defeated: defeated, vm: vm))
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.worldLine)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .padding(.bottom, LayoutConstants.spaceMS)
-                WorldBossRow(bosses: dungeon.bosses, defeated: defeated)
-                    .padding(.bottom, LayoutConstants.spaceMS)
-            }
-
-            if isClosed {
-                // Never a dead button: it leads to the dungeon that opens this one.
-                let next = vm.nextDungeonId.flatMap { id in vm.dungeons.first { $0.id == id } }
-                Button("Go to \(next?.name ?? "the gate")") {
-                    tapSound()
-                    if let next { select(.dungeon(next.id)) }
+        return WorldPointCard(metrics: metrics, shape: .boss, tint: tint,
+                              turn: turnKey(.dungeon(dungeon.id)), isUp: selection != nil,
+                              isChained: isClosed) {
+            if let boss {
+                if isClosed {
+                    BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldChained)
+                        .shadow(color: tint.opacity(0.8), radius: 2)
+                } else if shown < defeated {
+                    BossArtImage(boss: boss, style: .defeated)
+                } else if shown == defeated {
+                    BossArtImage(boss: boss)
+                } else {
+                    BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldUnmet)
+                        .shadow(color: tint, radius: 2)
+                        .shadow(color: tint.opacity(0.7), radius: 6)
                 }
-                .buttonStyle(.ghost)
-            } else if isCleared {
-                Button("Revisit") { enter(dungeon, vm: vm) }
-                    .buttonStyle(.secondary)
-            } else {
-                Button { enter(dungeon, vm: vm) } label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Text("Descend")
-                        HStack(spacing: LayoutConstants.space2XS) {
-                            Image("icon-stamina")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 26, height: 26)
-                            Text("\(dungeon.energyCost)")
-                        }
+            }
+        } window: {
+            WorldHallWindow(asset: WorldMap.windowAsset(for: dungeon.id))
+        } aside: {
+            if let boss {
+                bossPlate(isClosed ? "Final boss" : "Boss \(shown + 1) of \(dungeon.totalBosses)", boss.name,
+                          isClosed ? nil : shown < defeated ? "Beaten" : shown == defeated ? "Guards the way" : "Waits in the dark")
+            }
+        } content: {
+            VStack(alignment: .leading, spacing: 0) {
+                cardText(dungeon.name, isCleared ? clearedLine(dungeon, vm: vm) : lore, level: levelLine(dungeon))
+                if isClosed {
+                    sealRow(dungeon, vm: vm)
+                        .padding(.vertical, LayoutConstants.spaceMS)
+                } else {
+                    WorldBossRow(bosses: dungeon.bosses, defeated: defeated, shown: shown) { index in
+                        tapSound()
+                        shownBoss = index
                     }
+                    .padding(.horizontal, -LayoutConstants.spaceXS)
+                    .padding(.vertical, LayoutConstants.spaceXS)
                 }
-                .buttonStyle(.fight)
-                .tutorialAnchor(.dungeonEntry)
-                .accessibilityLabel("Descend into \(dungeon.name), \(dungeon.energyCost) stamina")
+                dungeonButton(dungeon, isClosed: isClosed, isCleared: isCleared, vm: vm)
             }
         }
     }
 
-    /// What opens a closed dungeon, next to its seal.
-    private func sealRow(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> some View {
-        let lines = sealLines(dungeon, vm: vm)
-        return HStack(spacing: LayoutConstants.spaceMS) {
-            Image("gate-seal-locked")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: 44, height: 44)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(lines.how)
-                    .font(DarkFantasyTheme.worldLevel)
-                    .foregroundStyle(DarkFantasyTheme.worldLine)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                if let left = lines.left {
-                    Text(left)
-                        .font(DarkFantasyTheme.worldPinLine)
-                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+    @ViewBuilder
+    private func dungeonButton(_ dungeon: DungeonInfo, isClosed: Bool, isCleared: Bool, vm: DungeonSelectViewModel) -> some View {
+        if isClosed {
+            // Never a dead button: it leads to the dungeon that opens this one.
+            let next = vm.nextDungeonId.flatMap { id in vm.dungeons.first { $0.id == id } }
+            Button("Go to \(next?.name ?? "the gate")") {
+                tapSound()
+                if let next { select(.dungeon(next.id)) }
+            }
+            .buttonStyle(.ghost)
+        } else if isCleared {
+            Button("Revisit") { enter(dungeon, vm: vm) }
+                .buttonStyle(.secondary)
+        } else {
+            Button { enter(dungeon, vm: vm) } label: {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Text("Descend")
+                    HStack(spacing: LayoutConstants.space2XS) {
+                        Image("icon-stamina")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 26, height: 26)
+                        Text("\(dungeon.energyCost)")
+                    }
                 }
             }
-            Spacer(minLength: 0)
+            .buttonStyle(.fight)
+            .tutorialAnchor(.dungeonEntry)
+            .accessibilityLabel("Descend into \(dungeon.name), \(dungeon.energyCost) stamina")
         }
+    }
+
+    /// Painted on the map, switched off on the server.
+    private func landmarkCard(_ id: String, metrics: WorldCardMetrics) -> some View {
+        let boss = WorldMap.landmarkBosses[id]
+        let tint = DarkFantasyTheme.worldTint(id)
+        return WorldPointCard(metrics: metrics, shape: .boss, tint: tint, turn: turnKey(.landmark(id)),
+                              isUp: selection != nil, isChained: true) {
+            if let boss {
+                Image(boss.asset).resizable().interpolation(.high).scaledToFit()
+                    .colorMultiply(DarkFantasyTheme.worldChained)
+                    .shadow(color: tint.opacity(0.8), radius: 2)
+            }
+        } window: {
+            WorldHallWindow(asset: WorldMap.windowAsset(for: id))
+        } aside: {
+            if let boss { bossPlate("Final boss", boss.name, nil) }
+        } content: {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+                cardText(WorldMap.place(for: id)?.name ?? "", WorldMap.lore[id] ?? "")
+                Text("No road leads here yet")
+                    .font(DarkFantasyTheme.worldLevel)
+                    .foregroundStyle(DarkFantasyTheme.worldLine)
+            }
+        }
+    }
+
+    /// What opens a closed dungeon.
+    private func sealRow(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> some View {
+        let lines = sealLines(dungeon, vm: vm)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(lines.how)
+                .font(DarkFantasyTheme.worldLevel)
+                .foregroundStyle(DarkFantasyTheme.worldLine)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            if let left = lines.left {
+                Text(left)
+                    .font(DarkFantasyTheme.worldPinLine)
+                    .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -598,13 +704,8 @@ struct OpenWorldView: View {
             : "Lv. \(dungeon.minLevel)"
     }
 
-    private func statusLine(_ dungeon: DungeonInfo, isCleared: Bool,
-                            defeated: Int, vm: DungeonSelectViewModel) -> String {
-        if isCleared {
-            return dungeon.id == vm.dungeons.last?.id ? "Cleared. Only the dragon is left" : "Cleared. The road goes on"
-        }
-        guard dungeon.bosses.indices.contains(defeated) else { return "The way is open" }
-        return "\(dungeon.bosses[defeated].name) guards the way"
+    private func clearedLine(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> String {
+        dungeon.id == vm.dungeons.last?.id ? "Cleared. Only the dragon is left" : "Cleared. The road goes on"
     }
 
     private func nextBoss(_ vm: DungeonSelectViewModel) -> BossInfo? {
@@ -632,14 +733,26 @@ struct OpenWorldView: View {
             hasArrived = true
         }
         switch pin.state {
-        case .dragon: select(.dragon)
-        case .unreachable: select(.landmark(pin.id))
-        case .cleared, .open, .closed: select(.dungeon(pin.id))
+        case .dragon:
+            select(.dragon)
+        case .unreachable:
+            SFXManager.shared.play(.chainRattle)
+            select(.landmark(pin.id))
+        case .closed:
+            SFXManager.shared.play(.chainRattle)
+            select(.dungeon(pin.id))
+        case .open:
+            SFXManager.shared.play(.creatureGrowl)
+            select(.dungeon(pin.id))
+        case .cleared:
+            select(.dungeon(pin.id))
         }
     }
 
     private func select(_ next: Selection, flies: Bool = true) {
         shownCard = next
+        shownBoss = nil
+        cardTurn += 1
         withAnimation(MotionConstants.sheetSpring) { selection = next }
         if flies { look(at: next, seconds: WorldStage.seconds.glance) }
     }
@@ -653,21 +766,37 @@ struct OpenWorldView: View {
     private func look(at selection: Selection, seconds: Double) {
         switch selection {
         case .dungeon(let id):
-            if let vm, let place = places(vm)[id] { look(at: place, seconds: seconds) }
+            if let vm, let place = places(vm)[id] { look(at: place, seconds: seconds, over: .boss) }
         case .landmark(let id):
-            if let place = WorldMap.place(for: id) { look(at: place, seconds: seconds) }
+            if let place = WorldMap.place(for: id) { look(at: place, seconds: seconds, over: .boss) }
         case .dragon:
-            look(at: WorldMap.dragon, seconds: seconds)
+            look(at: WorldMap.dragon, seconds: seconds, over: .dragon)
         case .spot(let spot):
-            stage.fly(.init(center: CGPoint(x: spot.point.x, y: spot.point.y + 90), zoom: 1,
-                            duration: seconds, cardHeight: WorldLayout.cardHeight))
+            look(at: spot.point, below: 52, seconds: seconds, over: .object)
         }
     }
 
-    /// The building ends up above the card.
-    private func look(at place: WorldPlace, seconds: Double, cardHeight: CGFloat = WorldLayout.cardHeight) {
-        stage.fly(.init(center: CGPoint(x: place.foot.x, y: place.foot.y + 50), zoom: 1,
-                        duration: seconds, cardHeight: cardHeight))
+    /// `shape`: whose figure sticks out of the card; nil = no card.
+    private func look(at place: WorldPlace, seconds: Double, over shape: WorldFigureShape?) {
+        look(at: place.foot, below: 0, seconds: seconds, over: shape)
+    }
+
+    /// The point ends up above the card and its figure, or a little over the
+    /// middle of the screen when there is no card. `below`: points to keep
+    /// clear under it, for a marker's name.
+    private func look(at point: CGPoint, below: CGFloat, seconds: Double, over shape: WorldFigureShape?) {
+        var drop: CGFloat = 50
+        var room: CGFloat = 0
+        if let shape, let measured {
+            room = measured.cardHeight(shape) + measured.cardBottom
+            let overhang = measured.metrics.figure(shape) - measured.metrics.sill
+            let clear = measured.size.height - room - overhang - LayoutConstants.spaceMS - below
+            // On a short phone the building may go under the figure, not under the header.
+            let y = max(measured.headerBottom + 150, clear)
+            drop = (measured.size.height / 2 - y) / WorldStage.unit
+        }
+        stage.fly(.init(center: CGPoint(x: point.x, y: point.y + drop), zoom: 1,
+                        duration: seconds, cardHeight: room))
     }
 
     private func toggleWorld(_ vm: DungeonSelectViewModel) {
@@ -794,12 +923,22 @@ private struct WorldLayout: Equatable {
     let bottomInset: CGFloat
 
     static let buttonSide: CGFloat = 48
-    /// Name, lore, seal, button: the tallest card.
-    static let cardHeight: CGFloat = 226
+
+    /// About how tall each card stands: the camera and the shade under the
+    /// card go by it, the card itself is as tall as its text.
+    func cardHeight(_ shape: WorldFigureShape) -> CGFloat {
+        switch shape {
+        case .boss: return metrics.sill + 238
+        case .object: return metrics.sill + 118
+        case .dragon: return metrics.sill + 184
+        }
+    }
+    var metrics: WorldCardMetrics { WorldCardMetrics(screenHeight: size.height) }
+    /// The panel has a frame of its own: it may stand lower than the safe area.
+    var cardBottom: CGFloat { max(bottomInset - LayoutConstants.spaceMS, LayoutConstants.spaceMS) }
 
     var headerTop: CGFloat { max(topInset, LayoutConstants.spaceMD) }
     var headerBottom: CGFloat { headerTop + Self.buttonSide }
-    var cardTotal: CGFloat { Self.cardHeight + max(bottomInset, LayoutConstants.spaceMD) }
 
     /// Where the signpost may stand: under the header, clear of the side
     /// buttons and the screen's edge.

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Gold Mine payout celebration: a Collect All haul, a bonus run, and — when
-/// the haul filled the expedition — the chest.
+/// Gold Mine payout celebration: a Collect All haul and — when the haul
+/// filled the expedition — the chest.
 ///
 /// Since 2026-10-22 it is a mine reward card (`RewardCard`): the haul stands in
 /// the mine's tunnel as the card's illustration, the card's metal follows the
@@ -87,7 +87,7 @@ struct MineClaimRewardView: View {
                     artRatio: artRatio,
                     header: {
                         RewardCardTitle(
-                            title: reward.kind == .bonus ? "BONUS RUN" : "MINE HAUL",
+                            title: "MINE HAUL",
                             subtitle: reward.chest == nil ? nil : "Expedition complete"
                         )
                     },

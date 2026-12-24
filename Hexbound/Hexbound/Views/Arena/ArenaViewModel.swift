@@ -225,11 +225,13 @@ final class ArenaViewModel {
         appState.mainPath.removeLast()
     }
 
-    func fight(opponentId: String, forceClassic: Bool = false) async {
+    /// Says why a fight can't open and returns true. Asked before the arena's
+    /// opening plays, so the show never ends in a refusal.
+    func refusesFight() -> Bool {
         // Kill switch — mirrors the server-side check in /pvp/match/start.
         if !cache.isKillSwitchOn("pvp_enabled") {
             appState.showToast("Arena closed", subtitle: "Back soon — try a dungeon meanwhile", type: .info)
-            return
+            return true
         }
 
         // Client-side stamina pre-check: avoid "Preparing..." spinner
@@ -244,8 +246,15 @@ final class ArenaViewModel {
         let staminaCost = cache.gameConfig?.pvpStaminaCost ?? 10
         if !hasFreePvp && (appState.currentCharacter?.currentStamina ?? 0) < staminaCost {
             CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
-            return
+            return true
         }
+        return false
+    }
+
+    /// `isCut`: the duel is simply there, with no slide (the arena's opening
+    /// has already covered the glass).
+    func fight(opponentId: String, forceClassic: Bool = false, isCut: Bool = false) async {
+        if refusesFight() { return }
         AnalyticsService.shared.track(.pvpFightStart, ["bot": .bool(opponentId.hasPrefix("npc_"))])
 
         // Interactive Combat v1 routing — when server flag is on
@@ -276,13 +285,17 @@ final class ArenaViewModel {
                 try? await Task.sleep(for: .milliseconds(800))
                 if self?.fightingOpponentId == opponentId { self?.fightingOpponentId = nil }
             }
-            appState.mainPath.append(AppRoute.interactiveBattle(
-                characterId: char.id,
-                opponentId: opponent.id,
-                attackerMaxHp: char.maxHp,
-                defenderMaxHp: opponent.maxHp,
-                opponentType: opponentType
-            ))
+            var push = Transaction()
+            push.disablesAnimations = isCut
+            withTransaction(push) {
+                appState.mainPath.append(AppRoute.interactiveBattle(
+                    characterId: char.id,
+                    opponentId: opponent.id,
+                    attackerMaxHp: char.maxHp,
+                    defenderMaxHp: opponent.maxHp,
+                    opponentType: opponentType
+                ))
+            }
             return
         }
 
