@@ -19,6 +19,8 @@ struct HeroDollPortrait<Info: View>: View {
     let frameKey: String?
     var isLowHp: Bool = false
     var prestige: Int? = nil
+    /// The hero's id: a bot without a skin keeps the face it has in the arena.
+    var seed: String? = nil
     /// The portrait cell this view fills.
     let size: CGSize
     @ViewBuilder var info: () -> Info
@@ -36,6 +38,7 @@ struct HeroDollPortrait<Info: View>: View {
                 skinKey: avatar,
                 characterClass: characterClass,
                 size: windowW,
+                deterministicSeed: seed,
                 standsInFrame: true
             )
             .frame(width: windowW, height: windowH)
