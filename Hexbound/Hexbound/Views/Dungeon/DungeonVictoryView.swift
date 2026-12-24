@@ -95,7 +95,7 @@ struct DungeonVictoryView: View {
 
     /// EQUIP is offered for a piece the hero can wear that beats the worn one.
     private var equipOffer: Item? {
-        guard let drop = drops.first, !isGone(drop), let item = item(of: drop),
+        guard let drop = drops.first, !isGone(drop), let item = self.item(of: drop),
               let bag, item.itemType != .consumable, item.isEquipped != true, !equipSent else { return nil }
         return bag.canEquip(item) && isBetter(item) ? item : nil
     }
@@ -118,7 +118,7 @@ struct DungeonVictoryView: View {
     }
 
     private func open(_ drop: CombatLootItem) {
-        guard !isGone(drop), let item = item(of: drop) else { return }
+        guard !isGone(drop), let item = self.item(of: drop) else { return }
         HapticManager.light()
         bag?.selectItem(item)
     }
@@ -268,9 +268,9 @@ struct DungeonVictoryView: View {
 
     /// Name, kind, and what the piece changes.
     private func dropWords(_ drop: CombatLootItem) -> some View {
-        let rarity = rarity(of: drop)
-        let item = item(of: drop)
-        let worn = item.flatMap { worn(against: $0) }
+        let rarity = self.rarity(of: drop)
+        let item = self.item(of: drop)
+        let worn: Item? = item.flatMap { self.worn(against: $0) }
         return VStack(spacing: LayoutConstants.space2XS) {
             Text(item?.displayName ?? drop.displayName)
                 .font(DarkFantasyTheme.title)
@@ -292,7 +292,7 @@ struct DungeonVictoryView: View {
 
     private func kindLine(rarity: ItemRarity, item: Item?, worn: Item?) -> String {
         guard let item else { return "Added to your shards" }
-        let kind = "\(rarity.displayName) \(item.itemType.displayName.lowercased())"
+        let kind = "\(rarity.rawValue.capitalized) \(item.itemType.displayName.lowercased())"
         if item.isEquipped == true { return "\(kind) · equipped" }
         return worn.map { "\(kind) · vs \($0.displayName)" } ?? kind
     }
