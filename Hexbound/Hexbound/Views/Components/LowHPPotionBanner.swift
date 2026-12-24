@@ -16,32 +16,32 @@ struct LowHPPotionBanner: View {
     }
 
     var body: some View {
-        HStack(spacing: LayoutConstants.spaceMD) {
-            // Potion icon
+        HStack(spacing: LayoutConstants.spaceSM) {
             Image("health_potion_small")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 40, height: 40)
-                .breathing(scale: 0.06, isActive: true)
+                .frame(width: 32, height: 32)
+                .frame(width: 44, height: 44)
+                .background(ForgedIconPlate(kind: .iron))
+                .accessibilityHidden(true)
 
-            // Text
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text("Critical HP!")
-                    .font(DarkFantasyTheme.body)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Critical HP")
+                    .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.danger)
+                    .lineLimit(1)
 
                 Text(hasHealthPotion
-                     ? "Drink a potion to restore health before your next fight."
-                     : "You have no potions. Visit the shop to stock up!")
-                    .font(DarkFantasyTheme.body)
+                     ? "Drink a potion before your next fight"
+                     : "No potions left. The shop has more")
+                    .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Spacer()
+            Spacer(minLength: LayoutConstants.spaceXS)
 
-            // Action button — design system ButtonStyle
             Button {
                 if hasHealthPotion {
                     onDrinkPotion()
@@ -49,28 +49,11 @@ struct LowHPPotionBanner: View {
                     onGoToShop()
                 }
             } label: {
-                Text(hasHealthPotion ? "HEAL" : "SHOP")
+                Text(hasHealthPotion ? "Heal" : "Shop")
+                    .frame(minWidth: 60)
             }
             .buttonStyle(.compactPrimary)
         }
-        .padding(LayoutConstants.cardPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.danger.opacity(0.08),
-                glowColor: DarkFantasyTheme.danger.opacity(0.04),
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.06, bottomShadow: 0.10)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.danger.opacity(0.10))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.danger.opacity(0.35), lineWidth: 1.5)
-        )
-        .cornerBrackets(color: DarkFantasyTheme.danger.opacity(0.4), length: 10, thickness: 1.2)
-        .compositingGroup()
-        .shadow(color: DarkFantasyTheme.danger.opacity(0.1), radius: 4, y: 1)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 2, y: 1)
+        .modifier(ForgedBannerStrip(tint: DarkFantasyTheme.danger))
     }
 }

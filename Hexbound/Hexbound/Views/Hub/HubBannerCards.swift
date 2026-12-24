@@ -78,142 +78,77 @@ struct BattleInviteBanner: View {
 
     private func inviteCard(_ challenge: IncomingChallenge) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            // Header row
-            HStack(spacing: LayoutConstants.spaceXS) {
-                GameGlyph(GameIcon.battle)
-                    .font(DarkFantasyTheme.body.bold())
-                    .foregroundStyle(DarkFantasyTheme.btnOrangePrimary)
-
-                Text("Battle Challenge")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.btnOrangePrimary)
-
-                Spacer()
-
-                if challenges.count > 1 {
-                    Text("+\(challenges.count - 1) more")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-            }
-
-            // Challenger info row
-            HStack(spacing: LayoutConstants.spaceMD) {
-                // Avatar
-                if let avatar = challenge.challenger.avatar, !avatar.isEmpty {
-                    AvatarImageView(
-                        skinKey: avatar,
-                        characterClass: challenge.challenger.classEnum,
-                        size: 40
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-                } else {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                        .frame(width: 40, height: 40)
-                        .overlay(
-                            Image(systemName: "person.fill")
-                                .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        )
-                }
-
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text(challenge.challenger.characterName)
-                        .font(DarkFantasyTheme.section)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Text("Lv.\(challenge.challenger.level)")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                        Text(challenge.challenger.rankName)
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.gold)
-                    }
-                }
-
-                Spacer()
-            }
-
-            // Action buttons
             HStack(spacing: LayoutConstants.spaceSM) {
-                Button {
-                    acceptChallenge(challenge)
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        if isAccepting {
-                            ForgedCogLoader()
-                                .tint(DarkFantasyTheme.textOnGold)
-                                .scaleEffect(0.7)
-                        } else {
-                            GameGlyph(GameIcon.battle)
-                                .font(DarkFantasyTheme.body.bold())
-                        }
-                        Text("Fight")
-                            .font(DarkFantasyTheme.body)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.primary)
-                .disabled(isAccepting || isDeclining)
+                AvatarImageView(
+                    skinKey: challenge.challenger.avatar,
+                    characterClass: challenge.challenger.classEnum,
+                    size: 36
+                )
+                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusXS))
+                .frame(width: 44, height: 44)
+                .background(ForgedIconPlate(kind: .iron))
+                .accessibilityHidden(true)
 
-                Button {
-                    declineChallenge(challenge)
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        if isDeclining {
-                            ForgedCogLoader()
-                                .tint(DarkFantasyTheme.textSecondary)
-                                .scaleEffect(0.7)
-                        } else {
-                            Image(systemName: "xmark")
-                                .font(DarkFantasyTheme.body.bold())
-                        }
-                        Text("Decline")
-                            .font(DarkFantasyTheme.body)
-                    }
-                    .frame(maxWidth: .infinity)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Battle Challenge")
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text("\(challenge.challenger.characterName) · Lv.\(challenge.challenger.level) · \(challenge.challenger.rankName)")
+                        .font(DarkFantasyTheme.caption)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .lineLimit(1)
                 }
-                .buttonStyle(.secondary)
-                .disabled(isAccepting || isDeclining)
 
-                // View all button (if multiple)
+                Spacer(minLength: LayoutConstants.spaceXS)
+
+                // The rest of the challenges wait in the Guild Hall.
                 if challenges.count > 1 {
                     Button {
                         HapticManager.light()
                         appState.mainPath.append(AppRoute.guildHall)
                     } label: {
-                        Image(systemName: "list.bullet")
-                            .font(DarkFantasyTheme.body.weight(.semibold))
+                        ForgedTag(text: "+\(challenges.count - 1)", icon: "icon-fights", ink: DarkFantasyTheme.goldBright)
+                            .frame(minHeight: LayoutConstants.touchMin)
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.secondary)
+                    .buttonStyle(.plain)
                     .disabled(isAccepting || isDeclining)
-                    .accessibilityLabel("View all challenges")
+                    .accessibilityLabel("View all \(challenges.count) challenges")
                 }
             }
+
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Button {
+                    acceptChallenge(challenge)
+                } label: {
+                    inviteButtonLabel("Fight", busy: isAccepting)
+                }
+                .buttonStyle(.compactFight)
+
+                Button {
+                    declineChallenge(challenge)
+                } label: {
+                    inviteButtonLabel("Decline", busy: isDeclining)
+                }
+                .buttonStyle(.compactOutline(color: DarkFantasyTheme.textSecondary))
+            }
+            .disabled(isAccepting || isDeclining)
         }
-        .padding(LayoutConstants.bannerPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(cornerRadius: LayoutConstants.panelRadius - 2, inset: 2, color: DarkFantasyTheme.btnOrangePrimary.opacity(0.12))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(DarkFantasyTheme.btnOrangePrimary.opacity(0.5), lineWidth: 1.5)
-        )
-        .cornerBrackets(color: DarkFantasyTheme.btnOrangePrimary.opacity(0.5), length: 14, thickness: 1.5)
-        .compositingGroup()
-        .shadow(color: DarkFantasyTheme.btnOrangePrimary.opacity(0.12), radius: 8, y: 2)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 3, y: 1)
+        .modifier(ForgedBannerStrip(tint: DarkFantasyTheme.btnOrangePrimary))
+    }
+
+    private func inviteButtonLabel(_ title: String, busy: Bool) -> some View {
+        Group {
+            if busy {
+                ForgedCogLoader().scaleEffect(0.7)
+            } else {
+                Text(title)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 44)
     }
 
     // MARK: - Actions
@@ -428,20 +363,19 @@ struct QuestRewardWidget: View {
 
     private func singleQuestCard(_ quest: Quest) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            AssetPlaceholderView(systemIcon: "scroll.fill")
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+            questStud
 
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(quest.title)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
 
                 rewardRow(gold: quest.rewardGold, xp: quest.rewardXp, gems: quest.rewardGems)
             }
 
-            Spacer(minLength: 4)
+            Spacer(minLength: LayoutConstants.spaceXS)
 
             Button {
                 claimQuest(quest)
@@ -457,8 +391,9 @@ struct QuestRewardWidget: View {
             }
             .buttonStyle(.compactPrimary)
             .disabled(claimingId != nil)
+            .accessibilityLabel("Claim quest reward: \(quest.title)")
         }
-        .modifier(QuestRewardCardStyle(accentColor: DarkFantasyTheme.cyan))
+        .modifier(ForgedBannerStrip())
     }
 
     // MARK: - Multiple Quests
@@ -470,70 +405,72 @@ struct QuestRewardWidget: View {
             appState.mainPath.append(AppRoute.dailyQuests)
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Image("hud-daily-quests")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+                questStud
 
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("\(claimableQuests.count) REWARDS READY")
-                        .font(DarkFantasyTheme.body)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(claimableQuests.count) Rewards Ready")
+                        .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
 
                     Text("Tap to claim your quest rewards")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
-                Spacer(minLength: 4)
+                Spacer(minLength: LayoutConstants.spaceXS)
 
-                Image(systemName: "chevron.right")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.gold.opacity(0.7))
+                Image("ui-arrow-right")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 18, height: 18)
+                    .accessibilityHidden(true)
             }
+            .modifier(ForgedBannerStrip())
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(QuestRewardCardStyle(accentColor: DarkFantasyTheme.gold))
     }
 
-    // MARK: - Reward Pills
+    /// The painted quest scroll on the gold stud, as on `ActiveQuestBanner`.
+    private var questStud: some View {
+        Image("arena-quest-scroll")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 30, height: 30)
+            .frame(width: 44, height: 44)
+            .background(ForgedIconPlate(kind: .gold))
+            .accessibilityHidden(true)
+    }
+
+    // MARK: - Rewards
 
     private func rewardRow(gold: Int, xp: Int, gems: Int?) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            if gold > 0 {
-                HStack(spacing: LayoutConstants.space2XS) {
-                    Image("icon-gold")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                    Text("+\(gold)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                }
-            }
-            if xp > 0 {
-                HStack(spacing: LayoutConstants.space2XS) {
-                    Image("icon-xp")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                    Text("+\(xp)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.cyan)
-                }
-            }
-            if let gems, gems > 0 {
-                HStack(spacing: LayoutConstants.space2XS) {
-                    Image("icon-gems")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                    Text("+\(gems)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.purple)
-                }
-            }
+            if gold > 0 { rewardAmount("icon-gold", gold, name: "gold") }
+            if xp > 0 { rewardAmount("icon-xp", xp, name: "XP") }
+            if let gems, gems > 0 { rewardAmount("icon-gems", gems, name: "gems") }
         }
+    }
+
+    /// The icon says which currency it is; the number is one ink for all three.
+    private func rewardAmount(_ icon: String, _ amount: Int, name: String) -> some View {
+        HStack(spacing: LayoutConstants.space2XS) {
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+            Text("+\(amount)")
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(amount) \(name)")
     }
 
     // MARK: - Claim Logic
@@ -553,31 +490,19 @@ struct QuestRewardWidget: View {
     }
 }
 
-// MARK: - Quest Reward Card Style
+// MARK: - Forged Banner Strip
 
-struct QuestRewardCardStyle: ViewModifier {
-    let accentColor: Color
+/// The painted strip every compact banner sits on (hub, arena, inbox): the same insets and forged
+/// well as `FirstWinBonusCard`. Replaced the code-drawn navy card with a cyan
+/// stroke (Art, 2026-12-23: "не кастомный баннер").
+struct ForgedBannerStrip: ViewModifier {
+    var tint: Color = DarkFantasyTheme.gold
 
     func body(content: Content) -> some View {
         content
-            .padding(LayoutConstants.bannerPadding)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgSecondary,
-                    glowColor: DarkFantasyTheme.bgTertiary,
-                    glowIntensity: 0.4,
-                    cornerRadius: LayoutConstants.panelRadius
-                )
-            )
-            .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.06, bottomShadow: 0.10)
-            .innerBorder(cornerRadius: LayoutConstants.panelRadius - 2, inset: 2, color: accentColor.opacity(0.08))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(accentColor.opacity(0.5), lineWidth: 1.5)
-            )
-            .cornerBrackets(color: accentColor.opacity(0.4), length: 12, thickness: 1.5)
-            .compositingGroup()
-            .shadow(color: accentColor.opacity(0.12), radius: 6, y: 2)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.4), radius: 3, y: 1)
+            .padding(.leading, LayoutConstants.spaceSM)
+            .padding(.trailing, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceSM)
+            .forgedWell(tint: tint)
     }
 }

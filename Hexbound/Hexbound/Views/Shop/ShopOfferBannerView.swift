@@ -65,8 +65,8 @@ private struct OfferCard: View {
     private var isFree: Bool { offer.salePrice == 0 }
 
     private var ctaLabel: String {
-        if !offer.canPurchase { return "CLAIMED" }
-        return isFree ? "CLAIM" : "BUY"
+        if !offer.canPurchase { return "Claimed" }
+        return isFree ? "Claim" : "Buy"
     }
 
     private var accent: Color {
@@ -82,31 +82,7 @@ private struct OfferCard: View {
         .padding(.horizontal, LayoutConstants.spaceMD)
         .padding(.top, LayoutConstants.spaceMS)
         .padding(.bottom, LayoutConstants.spaceMS)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius))
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius, topHighlight: 0.08, bottomShadow: 0.12)
-        .innerBorder(
-            cornerRadius: LayoutConstants.cardRadius - 2,
-            inset: 2,
-            color: accent.opacity(0.08)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(accent.opacity(0.55), lineWidth: 1.5)
-        )
-        .cornerBrackets(
-            color: accent.opacity(0.4),
-            length: 14,
-            thickness: 1.5
-        )
-        .cardShadow()
+        .forgedPanel(glow: accent.opacity(0.25))
     }
 
     // MARK: Header row (title/desc + ribbon/counter)
@@ -115,9 +91,8 @@ private struct OfferCard: View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text(offer.title)
-                    .font(DarkFantasyTheme.buttonLabel)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .tracking(0.5)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
@@ -130,13 +105,7 @@ private struct OfferCard: View {
                 }
 
                 if let remaining = offer.timeRemaining {
-                    HStack(spacing: LayoutConstants.space2XS) {
-                        Image(systemName: "clock")
-                            .font(DarkFantasyTheme.badge)
-                        Text(remaining)
-                            .font(DarkFantasyTheme.badge)
-                    }
-                    .foregroundStyle(DarkFantasyTheme.stamina)
+                    ForgedTag(text: remaining, icon: "icon-stamina-timer", ink: DarkFantasyTheme.stamina)
                 }
             }
 
@@ -144,34 +113,14 @@ private struct OfferCard: View {
 
             VStack(alignment: .trailing, spacing: LayoutConstants.space2XS) {
                 if offer.hasDiscount {
-                    Text("-\(offer.discountPct)%")
-                        .font(DarkFantasyTheme.badge)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        .padding(.horizontal, LayoutConstants.spaceXS)
-                        .padding(.vertical, LayoutConstants.space2XS)
-                        .background(
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                                .fill(DarkFantasyTheme.danger)
-                        )
-                        .shadow(color: DarkFantasyTheme.danger.opacity(0.4), radius: 3)
+                    ForgedTag(text: "-\(offer.discountPct)%", ink: DarkFantasyTheme.goldBright)
                 }
 
                 if offer.maxPurchases > 0 {
-                    HStack(spacing: LayoutConstants.space2XS) {
-                        Circle()
-                            .fill(offer.canPurchase ? DarkFantasyTheme.success : DarkFantasyTheme.textTertiary)
-                            .frame(width: 5, height: 5)
-                        Text("\(offer.purchasesMade)/\(offer.maxPurchases)")
-                            .font(DarkFantasyTheme.badge)
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    }
-                    .padding(.horizontal, LayoutConstants.spaceXS)
-                    .padding(.vertical, LayoutConstants.space2XS)
-                    .background(
-                        Capsule().fill(DarkFantasyTheme.bgAbyss.opacity(0.75))
-                    )
-                    .overlay(
-                        Capsule().stroke(DarkFantasyTheme.gold.opacity(0.3), lineWidth: 0.5)
+                    ForgedTag(
+                        text: "\(offer.purchasesMade)/\(offer.maxPurchases)",
+                        ink: DarkFantasyTheme.textPrimary,
+                        dot: offer.canPurchase ? DarkFantasyTheme.success : DarkFantasyTheme.textTertiary
                     )
                 }
             }

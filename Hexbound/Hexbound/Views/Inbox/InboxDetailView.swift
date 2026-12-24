@@ -463,9 +463,12 @@ private struct ErrorBanner: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.danger)
+            Image("fk-mark-cross")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 16, height: 16)
+                .frame(width: 40, height: 40)
+                .background(ForgedIconPlate(kind: .round))
                 .accessibilityHidden(true)
 
             Text(message)
@@ -477,25 +480,10 @@ private struct ErrorBanner: View {
 
             if let onRetry {
                 Button("Retry") { onRetry() }
-                    .buttonStyle(.plain)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .frame(minHeight: LayoutConstants.touchMin)
+                    .buttonStyle(.compactPrimary)
             }
         }
-        .padding(LayoutConstants.spaceMD)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.danger.opacity(0.1),
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.radiusMD
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.radiusMD)
-        .innerBorder(cornerRadius: LayoutConstants.radiusMD - 2, inset: 2, color: DarkFantasyTheme.danger.opacity(0.1))
-        .compositingGroup()
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.4), radius: 4, y: 2)
+        .modifier(ForgedBannerStrip(tint: DarkFantasyTheme.danger))
     }
 }
 
