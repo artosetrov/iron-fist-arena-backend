@@ -124,8 +124,6 @@
 		21B9E87E71801B52E8D4E699 /* AssetPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660D282C9061E69CDF418A66 /* AssetPlaceholderView.swift */; };
 		23092D3C445756F441D90B22 /* ArenaViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C268D3E4D32E3822E9F6013B /* ArenaViewModel.swift */; };
 		236853BBCCDB12E40C142824 /* CurrencyPurchaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B61D08312F184A7F1239B21 /* CurrencyPurchaseView.swift */; };
-		13050DD16FB08B23D205881A /* PurchaseRewardRevealView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DE0AB79224E9E90C7D7C109 /* PurchaseRewardRevealView.swift */; };
-		40B7C9735650F7D549986B9A /* CurrencyOfferCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 312398C6371CC3A67934903A /* CurrencyOfferCards.swift */; };
 		238EDD0CB8CF0B8924DB7ED9 /* StanceSelectorDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E46B20C184654286C13C40 /* StanceSelectorDetailView.swift */; };
 		23E21DC16DC8C3627EF3E8AE /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2744738D97AFEFDA525A07D0 /* AppRouter.swift */; };
 		2640A473732509AAF202AEC2 /* BattlePreloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E867F52B861525354D0709 /* BattlePreloader.swift */; };
@@ -671,6 +669,10 @@
 		A7B1C2D3E4F5061728395A6B /* TalentsSummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C1D2E3F4061728394A5B6C /* TalentsSummaryCard.swift */; };
 		A7E1C0DE00000000000000A2 /* GatePortal.metal in Sources */ = {isa = PBXBuildFile; fileRef = A7E1C0DE00000000000000A1 /* GatePortal.metal */; };
 		7C19FACF9D941694FE79636E /* FateDeck.metal in Sources */ = {isa = PBXBuildFile; fileRef = D878B46A081381ED1F458EE1 /* FateDeck.metal */; };
+		1C29C392A2CF6D2301694EC4 /* HoardOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5D298C8E29FB53046F4D46 /* HoardOffer.swift */; };
+		CCD713BAE17E41C85E5C6301 /* HoardShelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */; };
+		C51D64B1336866963B1ACE52 /* HoardAltar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */; };
+		4D355B6093D09525E0E77D87 /* StorePricesNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -1008,8 +1010,6 @@
 		9AF8ADC51BB174F8BA5545E1 /* combat_dodge_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = combat_dodge_3.caf; sourceTree = "<group>"; };
 		9B1E3F5A7B8C9D0E1F2A3B4D /* GuildHallViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuildHallViewModel.swift; sourceTree = "<group>"; };
 		9B61D08312F184A7F1239B21 /* CurrencyPurchaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyPurchaseView.swift; sourceTree = "<group>"; };
-		4DE0AB79224E9E90C7D7C109 /* PurchaseRewardRevealView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseRewardRevealView.swift; sourceTree = "<group>"; };
-		312398C6371CC3A67934903A /* CurrencyOfferCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyOfferCards.swift; sourceTree = "<group>"; };
 		9D3616ED882512BF3531BF89 /* GoldMineDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldMineDetailView.swift; sourceTree = "<group>"; };
 		9D3616ED882512BF3531BF8A /* GoldMineCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldMineCards.swift; sourceTree = "<group>"; };
 		9E87AA6F0256AA378D3CBCB6 /* ClaimRewardModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaimRewardModalView.swift; sourceTree = "<group>"; };
@@ -1346,6 +1346,10 @@
 		B7C1D2E3F4061728394A5B6C /* TalentsSummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalentsSummaryCard.swift; sourceTree = "<group>"; };
 		A7E1C0DE00000000000000A1 /* GatePortal.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = GatePortal.metal; sourceTree = "<group>"; };
 		D878B46A081381ED1F458EE1 /* FateDeck.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = FateDeck.metal; sourceTree = "<group>"; };
+		AC5D298C8E29FB53046F4D46 /* HoardOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardOffer.swift; sourceTree = "<group>"; };
+		8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardShelves.swift; sourceTree = "<group>"; };
+		14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardAltar.swift; sourceTree = "<group>"; };
+		FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePricesNotice.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1402,9 +1406,11 @@
 			children = (
 				72DCB01C78E840C4C69F0E46 /* ContrabandWidget.swift */,
 				33EBD10D82F8AB4DDA2DBD61 /* ShopkeeperHeader.swift */,
+				AC5D298C8E29FB53046F4D46 /* HoardOffer.swift */,
+				FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */,
+				8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */,
+				14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */,
 				9B61D08312F184A7F1239B21 /* CurrencyPurchaseView.swift */,
-				4DE0AB79224E9E90C7D7C109 /* PurchaseRewardRevealView.swift */,
-				312398C6371CC3A67934903A /* CurrencyOfferCards.swift */,
 				0D6E2F7A8B9C0D1E2F3A4B5C /* MerchantTipProvider.swift */,
 				2F8A4B9C0D1E2F3A4B5C6D7E /* MerchantStripView.swift */,
 				PP0001FREF00001 /* PremiumPurchaseView.swift */,
@@ -2903,9 +2909,11 @@
 				31B34AC527771ECE05F9D5E8 /* CombatResultDetailView.swift in Sources */,
 				5612940BBC1C68FBEB84BECD /* CombatViewModel.swift in Sources */,
 				10321B57C050901C03935EAA /* CurrencyDisplay.swift in Sources */,
+				1C29C392A2CF6D2301694EC4 /* HoardOffer.swift in Sources */,
+				4D355B6093D09525E0E77D87 /* StorePricesNotice.swift in Sources */,
+				CCD713BAE17E41C85E5C6301 /* HoardShelves.swift in Sources */,
+				C51D64B1336866963B1ACE52 /* HoardAltar.swift in Sources */,
 				236853BBCCDB12E40C142824 /* CurrencyPurchaseView.swift in Sources */,
-				13050DD16FB08B23D205881A /* PurchaseRewardRevealView.swift in Sources */,
-				40B7C9735650F7D549986B9A /* CurrencyOfferCards.swift in Sources */,
 				5171B41A35F2E62A243FBCFE /* DailyLoginData.swift in Sources */,
 				10E50C50C3B3FBD36E06DBB1 /* DailyLoginRewardDef.swift in Sources */,
 				0B58867E1D94FBCA4EEB8007 /* DailyLoginDetailView.swift in Sources */,
