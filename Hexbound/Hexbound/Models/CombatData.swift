@@ -220,6 +220,9 @@ struct CombatLootItem: Codable, Identifiable {
     let itemLevel: Int?
     let upgradeLevel: Int?
     let baseStats: [String: Int]?
+    /// This copy's bonus over the catalogue, rolled when it dropped.
+    let rolledStats: [String: Int]?
+    let sellPrice: Int?
     let imageKey: String?
     let imageUrl: String?
 
@@ -230,8 +233,26 @@ struct CombatLootItem: Codable, Identifiable {
     /// Resolved display name — prefers itemName, falls back to name
     var displayName: String { itemName ?? name ?? "Unknown Item" }
 
+    /// The drop as a bag item, until the bag itself has loaded. nil for a shard.
+    var asItem: Item? {
+        guard let id, let type = itemType.flatMap(ItemType.init(rawValue:)) else { return nil }
+        return Item(
+            id: id,
+            itemName: displayName,
+            itemType: type,
+            rarity: rarity.flatMap(ItemRarity.init(rawValue:)) ?? .common,
+            itemLevel: itemLevel ?? 1,
+            upgradeLevel: upgradeLevel,
+            baseStats: baseStats,
+            rolledStats: rolledStats,
+            sellPrice: sellPrice,
+            imageUrl: imageUrl,
+            imageKey: imageKey
+        )
+    }
+
     private enum CodingKeys: String, CodingKey {
-        case id, itemName, name, itemType, rarity, itemLevel, upgradeLevel, baseStats, imageKey, imageUrl
+        case id, itemName, name, itemType, rarity, itemLevel, upgradeLevel, baseStats, rolledStats, sellPrice, imageKey, imageUrl
     }
 }
 
