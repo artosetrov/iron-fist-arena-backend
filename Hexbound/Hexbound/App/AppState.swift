@@ -184,7 +184,7 @@ final class AppState {
 
     /// Pending dungeon unlocks (slugs) — enqueued by `DungeonRoomViewModel`
     /// when the player clears a dungeon and the next one in the sequence
-    /// just became available. `DungeonShaftView` breaks their seals.
+    /// just became available. `OpenWorldView` lifts their mist.
     var pendingDungeonUnlocks: [String] = []
 
     // MARK: - UI State

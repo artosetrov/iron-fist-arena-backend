@@ -1,0 +1,397 @@
+import SwiftUI
+import UIKit
+
+// MARK: - Stage
+
+/// The world on screen: what the pins show, and the camera's commands. The
+/// screen owns it, `WorldStageController` drives it.
+@MainActor @Observable
+final class WorldStage {
+    // MARK: Shown
+
+    /// Scroll view zoom: 1 = the everyday view.
+    fileprivate(set) var zoom: CGFloat = 1
+    /// Seen from so far that only the names fit.
+    fileprivate(set) var isFar = false
+    var showsPins = false
+    private(set) var hero = WorldRoute([WorldMap.gate])
+    /// The walk under way; nil while the hero stands at the end of `hero`.
+    private(set) var walk: Walk?
+    /// Points the way to the next dungeon while it is off screen.
+    fileprivate(set) var signpost: Signpost?
+
+    struct Signpost: Equatable {
+        var position: CGPoint
+        var angle: Double
+    }
+
+    struct Walk: Equatable {
+        let start: Date
+        let duration: Double
+
+        /// 0…1 of the road, with a soft start and stop.
+        func progress(at date: Date) -> CGFloat {
+            let k = min(1, max(0, date.timeIntervalSince(start) / duration))
+            return CGFloat(k * k * (3 - 2 * k))
+        }
+        func isOver(at date: Date) -> Bool { date.timeIntervalSince(start) >= duration }
+    }
+
+    // MARK: Not drawn by SwiftUI
+
+    /// The place the signpost leads to; nil hides it.
+    @ObservationIgnored var signpostTarget: CGPoint?
+    /// Clear part of the screen for the signpost.
+    @ObservationIgnored var clearArea = CGRect.zero
+    /// Mist per land: where, and 1 = closed … 0 = open.
+    @ObservationIgnored private var mist: [String: (veil: (center: CGPoint, radius: CGFloat), now: Double, target: Double)] = [:]
+    @ObservationIgnored var onTouch: () -> Void = {}
+    @ObservationIgnored fileprivate weak var driver: WorldStageController?
+    /// Asked for before the screen has a size.
+    @ObservationIgnored fileprivate var waiting: Flight?
+    @ObservationIgnored var isStill = false
+
+    struct Flight {
+        var center: CGPoint
+        var zoom: CGFloat
+        var duration: Double
+        /// Free screen height to give up at the bottom, for the card.
+        var cardHeight: CGFloat
+        /// Into a gate: past the normal zoom limit.
+        var isDive = false
+    }
+
+    /// Pt per world unit at zoom 1.
+    static let unit: CGFloat = 1.07
+    static let seconds = (glance: 0.7, ride: 1.2, arrival: 2.4)
+
+    func fly(_ flight: Flight) {
+        guard let driver, driver.isReady else {
+            waiting = flight
+            return
+        }
+        driver.start(isStill ? Flight(center: flight.center, zoom: flight.zoom, duration: 0,
+                                      cardHeight: flight.cardHeight, isDive: flight.isDive) : flight)
+    }
+
+    /// The whole world, top to bottom.
+    func showAll(duration: Double) {
+        fly(Flight(center: CGPoint(x: driver?.camera.center.x ?? WorldMap.size.width / 2, y: WorldMap.size.height / 2),
+                   zoom: 0, duration: duration, cardHeight: 0))
+    }
+
+    /// Puts the hero down at a place.
+    func stand(at place: WorldPlace) {
+        walk = nil
+        hero = WorldRoute([WorldMap.stand(of: place)])
+    }
+
+    /// Walks the hero along the roads. `isFollowed`: the camera goes with them.
+    func walk(along route: WorldRoute, duration: Double, isFollowed: Bool) {
+        hero = route
+        guard !isStill, route.length > 0 else {
+            walk = nil
+            return
+        }
+        walk = Walk(start: Date(), duration: duration)
+        if isFollowed { driver?.isFollowing = true }
+    }
+
+    /// A land's mist. `lifts` lets it blow away instead of vanishing.
+    func setMist(_ id: String, veil: (center: CGPoint, radius: CGFloat), isClosed: Bool, lifts: Bool) {
+        let target: Double = isClosed ? 1 : 0
+        let now = lifts ? (mist[id]?.now ?? 1) : target
+        mist[id] = (veil, now, target)
+    }
+
+    fileprivate func veils(step: Double) -> [SIMD4<Float>] {
+        mist.keys.sorted().compactMap { id in
+            guard var land = mist[id] else { return nil }
+            let gap = land.target - land.now
+            if gap != 0 {
+                land.now += min(abs(gap), step / 1.9) * (gap < 0 ? -1 : 1)
+                mist[id] = land
+            }
+            guard land.now > 0 else { return nil }
+            return SIMD4(Float(land.veil.center.x), Float(land.veil.center.y), Float(land.veil.radius), Float(land.now))
+        }
+    }
+}
+
+// MARK: - SwiftUI bridge
+
+struct WorldStageView<Pins: View>: UIViewControllerRepresentable {
+    let stage: WorldStage
+    let pins: Pins
+
+    func makeUIViewController(context: Context) -> WorldStageController {
+        let controller = WorldStageController(stage: stage, pins: AnyView(pins))
+        stage.driver = controller
+        return controller
+    }
+
+    func updateUIViewController(_ controller: WorldStageController, context: Context) {
+        controller.setPins(AnyView(pins))
+    }
+}
+
+/// The system's own scroll view carries the pins and does the panning, the
+/// coasting and the pinch; the painting is drawn behind it from wherever it is.
+final class WorldStageController: UIViewController, UIScrollViewDelegate {
+    private let stage: WorldStage
+    private let canvas = WorldCanvas()
+    private let scroll = WorldScrollView()
+    private let ground = UIView()
+    private let host: UIHostingController<AnyView>
+    private var link: CADisplayLink?
+    private var clock: Double = 0
+    private var lastTick: CFTimeInterval?
+    private var frameStep: Double = 0
+    private var lastTouch: CFTimeInterval = 0
+
+    private struct Trip {
+        let from: WorldCamera
+        let to: WorldCamera
+        let start: CFTimeInterval
+        let duration: Double
+    }
+    private var trip: Trip?
+
+    init(stage: WorldStage, pins: AnyView) {
+        self.stage = stage
+        host = UIHostingController(rootView: pins)
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    deinit { link?.invalidate() }
+
+    func setPins(_ pins: AnyView) { host.rootView = pins }
+
+    // MARK: Set up
+
+    private var groundSize: CGSize {
+        CGSize(width: WorldMap.size.width * WorldStage.unit, height: WorldMap.size.height * WorldStage.unit)
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(DarkFantasyTheme.worldDark)
+        view.clipsToBounds = true
+        view.addSubview(canvas)
+
+        scroll.delegate = self
+        scroll.backgroundColor = .clear
+        scroll.contentInsetAdjustmentBehavior = .never
+        scroll.showsVerticalScrollIndicator = false
+        scroll.showsHorizontalScrollIndicator = false
+        scroll.scrollsToTop = false
+        scroll.maximumZoomScale = Self.maxZoom
+        view.addSubview(scroll)
+
+        ground.frame = CGRect(origin: .zero, size: groundSize)
+        ground.backgroundColor = .clear
+        scroll.addSubview(ground)
+        scroll.contentSize = groundSize
+
+        addChild(host)
+        host.safeAreaRegions = []
+        host.view.backgroundColor = .clear
+        host.view.frame = ground.bounds
+        ground.addSubview(host.view)
+        host.didMove(toParent: self)
+
+        canvas.frameState = { [weak self] in
+            guard let self else { return (WorldCamera(center: .zero, zoom: 1), 0, []) }
+            let step = self.frameStep
+            self.frameStep = 0
+            return (self.camera, self.clock, self.stage.veils(step: step))
+        }
+    }
+
+    private static let maxZoom: CGFloat = 1.7
+    private static let diveZoom: CGFloat = 4
+
+    /// The whole height of the world fits.
+    private var minZoom: CGFloat { view.bounds.height / groundSize.height }
+
+    var isReady: Bool { view.bounds.height > 0 && scroll.bounds.height > 0 }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        canvas.frame = view.bounds
+        guard scroll.frame != view.bounds, view.bounds.height > 0 else { return }
+        scroll.frame = view.bounds
+        scroll.minimumZoomScale = minZoom
+        if let waiting = stage.waiting {
+            stage.waiting = nil
+            stage.fly(waiting)
+        }
+    }
+
+    // MARK: Clock
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard link == nil else { return }
+        lastTick = nil
+        let link = CADisplayLink(target: WorldTicker { [weak self] in self?.tick($0) }, selector: #selector(WorldTicker.tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        link?.invalidate()
+        link = nil
+    }
+
+    private func tick(_ link: CADisplayLink) {
+        let now = link.timestamp
+        let step = min(0.05, now - (lastTick ?? now))
+        lastTick = now
+        if !stage.isStill { clock += step }
+        frameStep += step
+        advanceTrip(now: now)
+        followHero()
+        updateSignpost()
+        // Water runs well at 30; the finger and the flight get 60.
+        let isBusy = trip != nil || scroll.isTracking || scroll.isDecelerating || scroll.isZooming || now - lastTouch < 1
+        let rate: Float = isBusy ? 60 : 30
+        if link.preferredFrameRateRange.preferred != rate {
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: isBusy ? 120 : 30, preferred: rate)
+        }
+        canvas.setNeedsLayout()
+    }
+
+    // MARK: Camera
+
+    var camera: WorldCamera {
+        let zoom = scroll.zoomScale * WorldStage.unit
+        guard zoom > 0 else { return WorldCamera(center: .zero, zoom: 1) }
+        return WorldCamera(
+            center: CGPoint(x: (scroll.contentOffset.x + scroll.bounds.width / 2) / zoom,
+                            y: (scroll.contentOffset.y + scroll.bounds.height / 2) / zoom),
+            zoom: zoom
+        )
+    }
+
+    private func set(_ camera: WorldCamera) {
+        scroll.zoomScale = camera.zoom / WorldStage.unit
+        scroll.contentOffset = CGPoint(x: camera.center.x * camera.zoom - scroll.bounds.width / 2,
+                                       y: camera.center.y * camera.zoom - scroll.bounds.height / 2)
+    }
+
+    func start(_ flight: WorldStage.Flight) {
+        isFollowing = false
+        scroll.setContentOffset(scroll.contentOffset, animated: false)
+        scroll.maximumZoomScale = flight.isDive ? Self.diveZoom : Self.maxZoom
+        // The last row of the world can still climb over the card.
+        scroll.contentInset.bottom = flight.cardHeight
+        let zoom = (flight.isDive ? Self.diveZoom : max(minZoom, min(Self.maxZoom, flight.zoom))) * WorldStage.unit
+        let half = CGSize(width: scroll.bounds.width / 2 / zoom, height: scroll.bounds.height / 2 / zoom)
+        let foot = flight.cardHeight / zoom
+        var center = flight.center
+        if !flight.isDive {
+            center.x = min(max(center.x, half.width), max(half.width, WorldMap.size.width - half.width))
+            center.y = min(max(center.y, half.height), max(half.height, WorldMap.size.height - half.height + foot))
+        }
+        let target = WorldCamera(center: center, zoom: zoom)
+        guard flight.duration > 0 else {
+            trip = nil
+            set(target)
+            return
+        }
+        trip = Trip(from: camera, to: target, start: CACurrentMediaTime(), duration: flight.duration)
+    }
+
+    private func advanceTrip(now: CFTimeInterval) {
+        guard let trip else { return }
+        let k = min(1, max(0, (now - trip.start) / trip.duration))
+        let ease = k < 0.5 ? 4 * k * k * k : 1 - pow(-2 * k + 2, 3) / 2
+        let zoom = exp(log(trip.from.zoom) + (log(trip.to.zoom) - log(trip.from.zoom)) * ease)
+        set(WorldCamera(
+            center: CGPoint(x: trip.from.center.x + (trip.to.center.x - trip.from.center.x) * ease,
+                            y: trip.from.center.y + (trip.to.center.y - trip.from.center.y) * ease),
+            zoom: zoom
+        ))
+        if k >= 1 { self.trip = nil }
+    }
+
+    /// The camera keeps the walking hero in the middle.
+    var isFollowing = false {
+        didSet { if isFollowing { trip = nil } }
+    }
+
+    private func followHero() {
+        guard isFollowing else { return }
+        guard let walk = stage.walk else {
+            isFollowing = false
+            return
+        }
+        let now = Date()
+        let hero = stage.hero.step(at: walk.progress(at: now)).point
+        var next = camera
+        next.center.x += (hero.x - next.center.x) * 0.08
+        next.center.y += (hero.y + 40 - next.center.y) * 0.08
+        next.zoom += (WorldStage.unit - next.zoom) * 0.08
+        set(next)
+        if walk.isOver(at: now) { isFollowing = false }
+    }
+
+    private func updateSignpost() {
+        var next: WorldStage.Signpost?
+        let area = stage.clearArea
+        if let target = stage.signpostTarget, trip == nil, !isFollowing, !stage.isFar, !area.isEmpty {
+            let camera = camera
+            let point = CGPoint(x: (target.x - camera.center.x) * camera.zoom + scroll.bounds.width / 2,
+                                y: (target.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2)
+            if !area.insetBy(dx: -20, dy: -20).contains(point) {
+                let (dx, dy) = (point.x - area.midX, point.y - area.midY)
+                let scale = min(area.width / 2 / max(abs(dx), 0.01), area.height / 2 / max(abs(dy), 0.01))
+                next = .init(position: CGPoint(x: (area.midX + dx * scale).rounded(), y: (area.midY + dy * scale).rounded()),
+                             angle: (atan2(dx, -dy) * 60).rounded() / 60)
+            }
+        }
+        if stage.signpost != next { stage.signpost = next }
+    }
+
+    // MARK: Scroll view
+
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { ground }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) { canvas.setNeedsLayout() }
+
+    func scrollViewDidZoom(_ scrollView: UIScrollView) {
+        canvas.setNeedsLayout()
+        if stage.zoom != scrollView.zoomScale { stage.zoom = scrollView.zoomScale }
+        let isFar = scrollView.zoomScale < 0.6
+        if stage.isFar != isFar { stage.isFar = isFar }
+    }
+
+    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) { touched() }
+    func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) { touched() }
+
+    private func touched() {
+        trip = nil
+        isFollowing = false
+        lastTouch = CACurrentMediaTime()
+        stage.onTouch()
+        // The card is going away: the room it had goes with the next bounce.
+        scroll.contentInset.bottom = 0
+    }
+}
+
+/// Pins must not swallow a drag that starts on them.
+private final class WorldScrollView: UIScrollView {
+    override func touchesShouldCancel(in view: UIView) -> Bool { true }
+}
+
+/// A display link holds its target; this keeps it from holding the screen.
+private final class WorldTicker {
+    private let action: (CADisplayLink) -> Void
+    init(_ action: @escaping (CADisplayLink) -> Void) { self.action = action }
+    @objc func tick(_ link: CADisplayLink) { action(link) }
+}

@@ -5,7 +5,7 @@ import SwiftUI
 /// The Fate Dragon's own place (2026-12-23, Art: "like the adventures, but with
 /// one boss, the dragon from the lore; super baroque, super scary; for now only
 /// graphics and a Coming Soon sign"; canvas "Hexbound — логово дракона"). The
-/// way in is the medallion in the dungeon shaft.
+/// way in is his cave in the corner of the open world.
 ///
 /// Nothing here reaches the server and nothing can be played: he wakes, four
 /// heroes, one of each class, throw their dice at him, and a sign hangs in
@@ -364,7 +364,7 @@ private struct LairSign: View {
                         .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 2)
                     Text("He has never lost a throw")
                         .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.shaftInk)
+                        .foregroundStyle(DarkFantasyTheme.worldInk)
                         .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
                 }
                 .lineLimit(1)
@@ -418,7 +418,7 @@ private struct DragonLorePanel: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             Text("The Fate Dragon")
-                .font(DarkFantasyTheme.shaftName)
+                .font(DarkFantasyTheme.worldName)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
@@ -436,8 +436,8 @@ private struct DragonLorePanel: View {
                             .scaledToFit()
                             .accessibilityHidden(true)
                         Text(hero.characterClass.displayName)
-                            .font(DarkFantasyTheme.shaftLevel)
-                            .foregroundStyle(DarkFantasyTheme.shaftInk)
+                            .font(DarkFantasyTheme.worldLevel)
+                            .foregroundStyle(DarkFantasyTheme.worldInk)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
@@ -480,7 +480,7 @@ private struct DragonLorePanel: View {
     private func line(_ text: String) -> some View {
         Text(text)
             .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.shaftInk)
+            .foregroundStyle(DarkFantasyTheme.worldInk)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -502,68 +502,5 @@ private struct LairInfoGlyph: Shape {
             path.closeSubpath()
         }
         return path
-    }
-}
-
-// MARK: - The way in
-
-/// The dragon's face on an iron medallion, hanging in the shaft. His eyes burn.
-struct DragonLairMedallion: View {
-    let side: CGFloat
-    /// The name must not grow with the face when the camera dives in.
-    var isOpening = false
-    let onTap: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        Button(action: onTap) {
-            VStack(spacing: LayoutConstants.space2XS) {
-                Image("lair-medallion")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: side, height: side)
-                    .shadow(color: DarkFantasyTheme.lairHex.opacity(0.5), radius: 12)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 6, y: 5)
-                    .overlay { eyes }
-                Text("Dragon's Lair")
-                    .font(DarkFantasyTheme.lairLabel)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 5)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
-                    .fixedSize()
-                    .opacity(isOpening ? 0 : 1)
-                    .animation(.easeOut(duration: MotionConstants.fast * 0.5), value: isOpening)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("The Dragon's Lair")
-        .accessibilityHint("Coming soon")
-    }
-
-    private var eyes: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { timeline in
-            Canvas { context, size in
-                let t = timeline.date.timeIntervalSinceReferenceDate
-                context.opacity = reduceMotion ? 0.7 : 0.62 + 0.38 * sin(t * 1.7)
-                for x in [0.41, 0.59] {
-                    let center = CGPoint(x: size.width * x, y: size.height * 0.465)
-                    let radius = size.width * 0.12
-                    context.fill(
-                        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius,
-                                               width: radius * 2, height: radius * 2)),
-                        with: .radialGradient(
-                            Gradient(colors: [DarkFantasyTheme.lairSpark, DarkFantasyTheme.lairHex.opacity(0.6),
-                                              DarkFantasyTheme.lairHex.opacity(0)]),
-                            center: center, startRadius: 0, endRadius: radius
-                        )
-                    )
-                }
-            }
-        }
-        .blendMode(.screen)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }

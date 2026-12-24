@@ -559,7 +559,7 @@ final class DungeonRoomViewModel {
             appState.invalidateCache("quests")
             // Queue a "next dungeon unsealed" ceremony on the dungeon map,
             // if the player's clear unlocked the following dungeon in the
-            // sequence. Played by `DungeonShaftView`.
+            // sequence. Played by `OpenWorldView`.
             queueNextDungeonUnlockIfAny()
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
         } else {
@@ -586,11 +586,11 @@ final class DungeonRoomViewModel {
         pendingBossUnlock = boss
     }
 
-    /// Queue the "seal breaks" ceremony when the player clears the current
-    /// dungeon and opens the next one down. Played by `DungeonShaftView`.
+    /// Queue the "mist lifts" ceremony when the player clears the current
+    /// dungeon and opens the next one. Played by `OpenWorldView`.
     private func queueNextDungeonUnlockIfAny() {
         guard let currentId = dungeon?.id else { return }
-        let all = DungeonShaftScene.sorted(cache.dungeonList.isEmpty ? DungeonInfo.fallback : cache.dungeonList)
+        let all = WorldMap.sorted(cache.dungeonList.isEmpty ? DungeonInfo.fallback : cache.dungeonList)
         guard let idx = all.firstIndex(where: { $0.id == currentId }),
               idx + 1 < all.count else { return }
         let nextId = all[idx + 1].id

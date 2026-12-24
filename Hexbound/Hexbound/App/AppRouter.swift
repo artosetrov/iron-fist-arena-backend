@@ -238,7 +238,7 @@ struct MainRouterView: View {
         case .premiumPurchase: PremiumPurchaseView()
         
         // Dungeon
-        case .dungeonMap: DungeonShaftView()
+        case .dungeonMap: OpenWorldView()
         case .dungeonTrail: DungeonTrailView()
         case .dungeonRoom: DungeonRoomDetailView()
         case .dragonLair: DragonLairView()
