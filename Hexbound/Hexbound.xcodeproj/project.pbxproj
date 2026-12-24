@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		940E5DE36C10EC46FEC06A43 /* CartRideFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */; };
 		CA0EFBD166AF4DAC07F06763 /* cart_coin_6.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2EB76276637E11A30F8A3389 /* cart_coin_6.caf */; };
 		8214402CC37FF4858FAC16B0 /* cart_coin_5.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1F01AB1411505E58C88B716C /* cart_coin_5.caf */; };
 		BE3AED0E633E75ED8A3FAC70 /* cart_coin_4.caf in Resources */ = {isa = PBXBuildFile; fileRef = F599DA8A7EB44EC9BB13F0EE /* cart_coin_4.caf */; };
@@ -701,6 +702,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideFrame.swift; sourceTree = "<group>"; };
 		2EB76276637E11A30F8A3389 /* cart_coin_6.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_6.caf; sourceTree = "<group>"; };
 		1F01AB1411505E58C88B716C /* cart_coin_5.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_5.caf; sourceTree = "<group>"; };
 		F599DA8A7EB44EC9BB13F0EE /* cart_coin_4.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_4.caf; sourceTree = "<group>"; };
@@ -2166,6 +2168,7 @@
 				190306381C1E684C6D48DCA9 /* CartRideStage.swift */,
 				5C119DDAC36F3676E46314E1 /* CartRideScene.swift */,
 				E38AFE708938A2E965EE0E58 /* CartRideRenderer.swift */,
+				CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */,
 				8947BECEF4D021F07E17C76E /* CartRideEngine.swift */,
 				12ECDA72ABC067A8F85BBB70 /* CartAtlas.swift */,
 				E1204A650345772AEB4026F5 /* MineClaimRewardView.swift */,
@@ -3072,6 +3075,7 @@
 				3FD581020CDDB2C14F99A44C /* CartRideStage.swift in Sources */,
 				67DE536AD17A6BAB080C5385 /* CartRideScene.swift in Sources */,
 				89D079E91899B27A4067B21F /* CartRideRenderer.swift in Sources */,
+				940E5DE36C10EC46FEC06A43 /* CartRideFrame.swift in Sources */,
 				5E829C40927FD499F1160618 /* CartRideEngine.swift in Sources */,
 				31ED4A0EA098A0A6678703DE /* CartAtlas.swift in Sources */,
 				3E60956EDA12F1B8ED3966F6 /* MineClaimRewardView.swift in Sources */,
