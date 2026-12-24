@@ -186,6 +186,5 @@ enum APIEndpoints {
     static let sessionSummary = "/api/session-summary"
 
     // MARK: - Admin
-    static let adminHubLayout = "/api/admin/hub-layout"
     static let adminDungeonMapLayout = "/api/admin/dungeon-map-layout"
 }

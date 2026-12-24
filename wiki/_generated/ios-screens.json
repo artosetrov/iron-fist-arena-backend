@@ -6,11 +6,11 @@
   ],
   "$doNotEdit": "Regenerate with scripts/wiki/generate-ios-screens.mjs",
   "counts": {
-    "routes": 50,
+    "routes": 49,
     "tabs": 0,
-    "screens": 604,
-    "viewFiles": 323,
-    "routesWithDestination": 47
+    "screens": 590,
+    "viewFiles": 326,
+    "routesWithDestination": 46
   },
   "tabs": [],
   "routes": [
@@ -157,9 +157,9 @@
       "case": "dungeonMap",
       "associatedValues": [],
       "doc": "Dungeon",
-      "destinationView": "DungeonShaftView",
-      "destinationRaw": "DungeonShaftView()",
-      "viewFile": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftView.swift",
+      "destinationView": "OpenWorldView",
+      "destinationRaw": "OpenWorldView()",
+      "viewFile": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
       "router": "main"
     },
     {
@@ -418,14 +418,6 @@
       "destinationView": "DesignSystemPreview",
       "destinationRaw": "DesignSystemPreview()",
       "viewFile": "Hexbound/Hexbound/Views/Dev/DesignSystemPreview.swift",
-      "router": "main"
-    },
-    {
-      "case": "hubEditor",
-      "associatedValues": [],
-      "destinationView": "HubEditorDetailView",
-      "destinationRaw": "HubEditorDetailView()",
-      "viewFile": "Hexbound/Hexbound/Views/Hub/HubEditorDetailView.swift",
       "router": "main"
     },
     {
@@ -2339,8 +2331,8 @@
       "category": "Dungeon",
       "routes": []
     },
-    "DragonLairMedallion": {
-      "name": "DragonLairMedallion",
+    "LairChain": {
+      "name": "LairChain",
       "path": "Hexbound/Hexbound/Views/Dungeon/DragonLair/DragonLairView.swift",
       "category": "Dungeon",
       "routes": []
@@ -2415,62 +2407,6 @@
         "dungeonRoom"
       ]
     },
-    "ShaftSceneView": {
-      "name": "ShaftSceneView",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftFires": {
-      "name": "ShaftFires",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftChain": {
-      "name": "ShaftChain",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftSeal": {
-      "name": "ShaftSeal",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftCage": {
-      "name": "ShaftCage",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftMotes": {
-      "name": "ShaftMotes",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftDepthRail": {
-      "name": "ShaftDepthRail",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "ShaftBossRow": {
-      "name": "ShaftBossRow",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftPieces.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "DungeonShaftView": {
-      "name": "DungeonShaftView",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonShaftView.swift",
-      "category": "Dungeon",
-      "routes": [
-        "dungeonMap"
-      ]
-    },
     "DungeonTrailView": {
       "name": "DungeonTrailView",
       "path": "Hexbound/Hexbound/Views/Dungeon/DungeonTrailView.swift",
@@ -2512,6 +2448,56 @@
     "LootPreviewSheet": {
       "name": "LootPreviewSheet",
       "path": "Hexbound/Hexbound/Views/Dungeon/LootPreviewSheet.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "OpenWorldView": {
+      "name": "OpenWorldView",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
+      "category": "Dungeon",
+      "routes": [
+        "dungeonMap"
+      ]
+    },
+    "WorldSignpostView": {
+      "name": "WorldSignpostView",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldPins": {
+      "name": "WorldPins",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "PinName": {
+      "name": "PinName",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "NextArrow": {
+      "name": "NextArrow",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldHero": {
+      "name": "WorldHero",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "SpotButton": {
+      "name": "SpotButton",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldBossRow": {
+      "name": "WorldBossRow",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift",
       "category": "Dungeon",
       "routes": []
     },
@@ -2651,6 +2637,18 @@
       "category": "Hub",
       "routes": []
     },
+    "LivingCityView": {
+      "name": "LivingCityView",
+      "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
+      "category": "Hub",
+      "routes": []
+    },
+    "CitySigns": {
+      "name": "CitySigns",
+      "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
+      "category": "Hub",
+      "routes": []
+    },
     "CityBuildingLabel": {
       "name": "CityBuildingLabel",
       "path": "Hexbound/Hexbound/Views/Hub/CityBuildingLabel.swift",
@@ -2675,78 +2673,6 @@
       "category": "Hub",
       "routes": []
     },
-    "CityBuildingView": {
-      "name": "CityBuildingView",
-      "path": "Hexbound/Hexbound/Views/Hub/CityBuildingView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "LanternGlowLayer": {
-      "name": "LanternGlowLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "LanternGlow": {
-      "name": "LanternGlow",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "FogLayer": {
-      "name": "FogLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "WindParticlesLayer": {
-      "name": "WindParticlesLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "FallingLeavesLayer": {
-      "name": "FallingLeavesLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "ChimneySmokeLayer": {
-      "name": "ChimneySmokeLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "StormEffectLayer": {
-      "name": "StormEffectLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapEffects.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "CityMapView": {
-      "name": "CityMapView",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "ParallaxLayer": {
-      "name": "ParallaxLayer",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "SkyObjectView": {
-      "name": "SkyObjectView",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "ScrollPositionIndicator": {
-      "name": "ScrollPositionIndicator",
-      "path": "Hexbound/Hexbound/Views/Hub/CityMapView.swift",
-      "category": "Hub",
-      "routes": []
-    },
     "FirstWinBonusCard": {
       "name": "FirstWinBonusCard",
       "path": "Hexbound/Hexbound/Views/Hub/HubBannerCards.swift",
@@ -2762,26 +2688,6 @@
     "QuestRewardWidget": {
       "name": "QuestRewardWidget",
       "path": "Hexbound/Hexbound/Views/Hub/HubBannerCards.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "HubEditorDetailView": {
-      "name": "HubEditorDetailView",
-      "path": "Hexbound/Hexbound/Views/Hub/HubEditorDetailView.swift",
-      "category": "Hub",
-      "routes": [
-        "hubEditor"
-      ]
-    },
-    "DraggableEditorBuilding": {
-      "name": "DraggableEditorBuilding",
-      "path": "Hexbound/Hexbound/Views/Hub/HubEditorDetailView.swift",
-      "category": "Hub",
-      "routes": []
-    },
-    "DraggableEditorSkyObject": {
-      "name": "DraggableEditorSkyObject",
-      "path": "Hexbound/Hexbound/Views/Hub/HubEditorDetailView.swift",
       "category": "Hub",
       "routes": []
     },

@@ -1,0 +1,470 @@
+import SwiftUI
+
+// MARK: - The living city
+
+/// The hub's city (2026-12-23, Art: "make the hub in the same style, animated,
+/// with relief, a mountain, small events besides the buildings; the mine is a
+/// quarry, the market is a square with a fountain; the castle wall stays at the
+/// bottom, the moon and the clouds in parallax, different weather; dark, nasty,
+/// cool"; canvas "Hexbound — живой город"). One painting, brought to life by
+/// `CityRenderer`; the panning is a system scroll view (`CityStageController`);
+/// what stands where is `CityMap`.
+///
+/// Replaced `CityMapView`: a flat ground with ten building sprites on it.
+struct LivingCityView: View {
+    @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let stage: CityStage
+    /// Off while another screen lies over the hub.
+    let isActive: Bool
+    let onOpen: (CityBuilding) -> Void
+
+    @State private var note: Note?
+    /// The last note shown, so it doesn't go blank on its way out.
+    @State private var shownNote: Note?
+    @State private var noteTimer: Task<Void, Never>?
+    @State private var pressed: String?
+
+    private struct Note: Equatable {
+        let title: String
+        let line: String
+    }
+
+    /// The glide from the market to the arena plays once per launch.
+    @MainActor private static var hasArrived = false
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            CityStageView(stage: stage, signs: CitySigns(
+                stage: stage, signs: signs, pressed: pressed,
+                onTap: { tapped(at: $0) },
+                onOpen: { open($0) }
+            ))
+            // The guided tutorial lights the arena: this reports its frame.
+            if let frame = stage.arenaFrame {
+                Color.clear
+                    .frame(width: frame.width, height: frame.height)
+                    .guideAnchor(GuideAnchorID.hubArena)
+                    .position(x: frame.midX, y: frame.midY)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            noteView
+        }
+        .onAppear { appeared() }
+        .onDisappear { noteTimer?.cancel() }
+        .onChange(of: isActive) { _, active in
+            stage.isPaused = !active
+            if !active { hideNote() }
+        }
+        .onChange(of: reduceMotion) { _, still in stage.isStill = still }
+        .onChange(of: heroLevel) { refreshMist(lifts: true) }
+        .onChange(of: appState.pendingBuildingUnlocks) { old, new in unlocked(old: old, new: new) }
+        .onChange(of: GuideManager.shared.hubFocus) { followGuide(seconds: MotionConstants.normal) }
+        .task(id: GuideManager.shared.hubFocus) {
+            // Again once the screen has settled: the veil's hole must fit.
+            guard GuideManager.shared.hubFocus != nil else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            followGuide(seconds: 0)
+        }
+    }
+
+    // MARK: - Arriving
+
+    private func appeared() {
+        stage.isStill = reduceMotion
+        stage.isPaused = !isActive
+        stage.onTouch = { hideNote() }
+        stage.onStorm = { SFXManager.shared.play(.rainAmbient) }
+        stage.onStrike = { SFXManager.shared.play(.thunderRumble) }
+        // Half a sign: letters of about 10 pt, the iron straps.
+        stage.signs = cityBuildings.compactMap { building in
+            CityMap.sign(of: building.id).map { ($0.x, CGFloat(building.label.count) * 5 + 26) }
+        }
+        refreshMist(lifts: false)
+        let isFirst = !Self.hasArrived
+        Self.hasArrived = true
+        if GuideManager.shared.hubFocus != nil {
+            followGuide(seconds: 0)
+        } else if isFirst, !reduceMotion, !GuideManager.shared.isRunning {
+            let middle = CityMap.size.height / 2
+            stage.fly(.init(center: CGPoint(x: 720, y: middle), duration: 0))
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(350))
+                guard note == nil, GuideManager.shared.hubFocus == nil else { return }
+                stage.fly(.init(center: CGPoint(x: CityMap.home, y: middle), duration: 2.6))
+            }
+        }
+    }
+
+    /// The guide's "go to the Arena" step brings the arena to the middle.
+    private func followGuide(seconds: Double) {
+        let isWanted = GuideManager.shared.hubFocus != nil
+        stage.marksArena = isWanted
+        if isWanted {
+            stage.fly(.init(center: CGPoint(x: CityMap.arena.midX, y: CityMap.size.height / 2), duration: seconds))
+        }
+    }
+
+    // MARK: - Closed places
+
+    private var heroLevel: Int { appState.currentCharacter?.level ?? 1 }
+
+    private func isLocked(_ building: CityBuilding) -> Bool {
+        building.route == nil || !BuildingUnlockConfig.isUnlocked(building.id, characterLevel: heroLevel)
+    }
+
+    /// A place waiting for its ceremony stays in the mist until then.
+    private func refreshMist(lifts: Bool) {
+        for building in cityBuildings {
+            let isClosed = isLocked(building) || appState.pendingBuildingUnlocks.contains(building.id)
+            stage.setMist(building.id, isClosed: isClosed, lifts: lifts)
+        }
+    }
+
+    /// The ceremony for a place has begun over the city: go there under it, and
+    /// blow its mist away when the ceremony is done.
+    private func unlocked(old: [String], new: [String]) {
+        guard let id = old.first(where: { !new.contains($0) }), let sign = CityMap.sign(of: id) else {
+            refreshMist(lifts: true)
+            return
+        }
+        stage.fly(.init(center: CGPoint(x: sign.x, y: CityMap.size.height / 2), duration: MotionConstants.reward))
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4))
+            refreshMist(lifts: true)
+        }
+    }
+
+    // MARK: - Taps
+
+    private func tapped(at point: CGPoint) {
+        switch stage.hit(at: point) {
+        case .building(let id):
+            open(id)
+        case .walker(let walker):
+            stage.startle(walker)
+            tell(walker.name, walker.line)
+        case .spot(let spot):
+            tell(spot.name, spot.line)
+        case .moon:
+            stage.turnWeather()
+            tell(stage.weather.name, stage.weather.line)
+        case nil:
+            hideNote()
+        }
+    }
+
+    private func open(_ id: String) {
+        guard let building = cityBuildings.first(where: { $0.id == id }) else { return }
+        hideNote()
+        guard !isLocked(building) else {
+            HapticManager.light()
+            let level = BuildingUnlockConfig.requiredLevel(for: id)
+            appState.lockedPlace = LockedPlace(
+                id: id,
+                name: building.label.capitalized,
+                art: SealedArt.name(for: building.imageName) ?? building.imageName,
+                requiredLevel: level,
+                condition: level == nil ? "Not available yet" : nil,
+                description: PlaceLore.building(id)
+            )
+            return
+        }
+        HapticManager.medium()
+        SFXManager.shared.play(.doorCreak)
+        pressed = id
+        onOpen(building)
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(500))
+            pressed = nil
+        }
+    }
+
+    // MARK: - The note
+
+    private func tell(_ title: String, _ line: String) {
+        HapticManager.light()
+        SFXManager.shared.play(.uiTap)
+        let next = Note(title: title, line: line)
+        shownNote = next
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { note = next }
+        AccessibilityNotification.Announcement("\(title). \(line)").post()
+        noteTimer?.cancel()
+        noteTimer = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4.5))
+            guard !Task.isCancelled else { return }
+            hideNote()
+        }
+    }
+
+    private func hideNote() {
+        guard note != nil else { return }
+        noteTimer?.cancel()
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { note = nil }
+    }
+
+    /// What somebody in the city has to say, over the wall.
+    private var noteView: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(shownNote?.title ?? "")
+                .font(DarkFantasyTheme.worldName)
+                .foregroundStyle(DarkFantasyTheme.worldInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .subtleShadow()
+            Text(shownNote?.line ?? "")
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.top, 70)
+        // Clear of the Adventures button.
+        .padding(.bottom, LayoutConstants.safeAreaBottom + 84)
+        .background {
+            LinearGradient(stops: [
+                .init(color: DarkFantasyTheme.worldDock.opacity(0), location: 0),
+                .init(color: DarkFantasyTheme.worldDock.opacity(0.86), location: 0.36),
+                .init(color: DarkFantasyTheme.worldDock.opacity(0.94), location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+        }
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .opacity(note == nil ? 0 : 1)
+        .offset(y: note == nil && !reduceMotion ? 20 : 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: - Signs
+
+    private var signs: [CitySign] {
+        let buildings = cityBuildings
+        let badges = filteredBadges(for: buildings)
+        let questTarget = questTargetBuildingId
+        return buildings.compactMap { building in
+            guard let hook = CityMap.sign(of: building.id), let body = CityMap.body(of: building.id) else { return nil }
+            let locked = isLocked(building)
+            let level = BuildingUnlockConfig.requiredLevel(for: building.id)
+            return CitySign(
+                id: building.id, label: building.label, hook: hook, body: body,
+                badge: locked ? .none : (badges[building.id] ?? .none),
+                lockedLine: locked ? (level.map { "LV \($0)" } ?? "Soon") : nil,
+                hasQuest: !locked && building.id == questTarget
+            )
+        }
+    }
+
+    // MARK: - Quest → Building mapping (matches backend TUTORIAL_QUESTS)
+    /// Maps quest IDs to the building they direct the player to
+    private static let questBuildingMap: [String: String] = [
+        "equip_gear": "shop",
+        "win_3_pvp": "arena",
+        "first_dungeon": "dungeon",
+        "start_mining": "gold-mine",
+        "try_tavern": "tavern",
+        "explore_endgame": "battlepass",
+        "join_guild": "guild-hall",
+    ]
+
+    /// Returns the building ID that has an active (incomplete) tutorial quest
+    private var questTargetBuildingId: String? {
+        let quests = TutorialManager.shared.tutorialQuests
+        for quest in quests {
+            if (!quest.isCompleted || !quest.rewardClaimed),
+               let buildingId = Self.questBuildingMap[quest.questId] {
+                return buildingId
+            }
+        }
+        return nil
+    }
+
+    // MARK: - W2.D5 Badge Pipeline
+
+    /// Compute ALL raw badges for the unlocked buildings, then run the cap-3
+    /// priority filter so the hub never renders more than three simultaneous
+    /// red critical pills at once.
+    ///
+    /// Input order matters: ties in the cap-3 sort are resolved left-to-right
+    /// in the building list, which matches the hub's layout order.
+    private func filteredBadges(for buildings: [CityBuilding]) -> [String: BuildingBadge] {
+        let raw: [(id: String, badge: BuildingBadge)] = buildings.compactMap { building in
+            guard !isLocked(building) else { return nil }
+            let badge = badgeFor(building)
+            guard badge.shouldShow else { return nil }
+            return (building.id, badge)
+        }
+        return BuildingBadge.applyCap(raw)
+    }
+
+    /// Raw badge for a single building (pre-cap). Returns `.none` when the
+    /// building has nothing worth surfacing right now.
+    ///
+    /// W2.D5 priorities (per design doc W2_D5_BADGE_PRIORITY_DESIGN.md):
+    ///   - `.critical` — claimable rewards (achievements, battlepass, gold
+    ///     mine ready) + urgent social state (unread msgs / incoming duels).
+    ///   - `.info`     — free attempts remaining, passive social counters.
+    ///   - Dungeon "X bosses left" badge REMOVED — it's metadata, not a
+    ///     call to action.
+    ///
+    /// Severity scales with count so the cap-3 filter prefers the building
+    /// with the most rewards waiting when it has to downgrade.
+    private func badgeFor(_ building: CityBuilding) -> BuildingBadge {
+        switch building.id {
+
+        // Arena — free PvP fights remaining. Useful but not urgent.
+        case "arena":
+            let used = appState.currentCharacter?.freePvpToday ?? 0
+            let limit = cache.gameConfig?.freePvpPerDay ?? AppConstants.freePvpPerDay
+            let remaining = limit - used
+            guard remaining > 0 else { return .none }
+            return .info("FREE \(remaining)", severity: 10 + remaining)
+
+        // Achievements — unclaimed rewards. Actionable → critical.
+        case "achievements":
+            let claimable = cache.achievements.filter(\.canClaim).count
+            guard claimable > 0 else { return .none }
+            return .critical("\(claimable)", severity: 50 + claimable * 5)
+
+        // Battle Pass — time-limited season rewards. Highest severity class
+        // because tier expiration is the most expensive miss.
+        case "battlepass":
+            guard let bp = cache.battlePassData else { return .none }
+            let claimable = (bp.freeRewards + bp.premiumRewards).filter {
+                !$0.claimed && $0.level <= bp.currentLevel && ($0.track == "free" || bp.hasPremium)
+            }.count
+            guard claimable > 0 else { return .none }
+            return .critical("\(claimable)", severity: 60 + claimable * 5)
+
+        // Gold Mine — slots ready to collect. Actionable → critical.
+        case "gold-mine":
+            let ready = cache.goldMineSlots.filter { $0.resolvedStatus() == .ready }.count
+            guard ready > 0 else { return .none }
+            return .critical("READY", severity: 40 + ready * 2)
+
+        // Guild Hall — priority depends on social state (see helper).
+        case "guild-hall":
+            return buildGuildHallBadge()
+
+        // Dungeon — W2.D5: badge REMOVED. "X bosses left" is metadata, not a
+        // signal the player can act on differently based on the number.
+
+        default:
+            return .none
+        }
+    }
+
+    /// Guild Hall scales by what's actually waiting:
+    ///   - Unread messages or incoming challenges → `.critical` (social
+    ///     interaction is time-sensitive).
+    ///   - Pending friend requests → `.info` (passive, no expiration pressure).
+    ///     Revenges are not counted: they are taken in the Arena, and the hall
+    ///     showed "5" with nothing inside (audit 2026-12-23, L15).
+    ///   - Nothing → `.none`.
+    private func buildGuildHallBadge() -> BuildingBadge {
+        guard let social = cache.socialStatus else { return .none }
+
+        let unreadMsg  = social.unreadMessages
+        let challenges = social.pendingChallenges
+        let friendReq  = social.pendingRequests
+
+        // Critical tier — someone is waiting for a response RIGHT NOW.
+        if unreadMsg > 0 || challenges > 0 {
+            let total = unreadMsg + challenges
+            return .critical("\(total)", severity: 55 + total * 3)
+        }
+
+        // Info tier — passive social state, no response deadline.
+        if friendReq > 0 {
+            return .info("\(friendReq)", severity: 15 + friendReq)
+        }
+
+        return .none
+    }
+}
+
+// MARK: - Signs over the city
+
+/// One place's sign, as the city shows it.
+struct CitySign: Identifiable, Equatable {
+    let id: String
+    let label: String
+    /// City units: where the chains hang from, and the painted building.
+    let hook: CGPoint
+    let body: CGRect
+    let badge: BuildingBadge
+    /// What opens it; nil = open.
+    let lockedLine: String?
+    let hasQuest: Bool
+}
+
+/// The hanging signs, laid out once over the painting; the scroll view moves
+/// them. One tap area for the whole city: `CityStage.hit` knows who stands
+/// where, a walker in front of a building included.
+private struct CitySigns: View {
+    let stage: CityStage
+    let signs: [CitySign]
+    let pressed: String?
+    let onTap: (CGPoint) -> Void
+    let onOpen: (String) -> Void
+
+    /// Room for a sign with everything that can hang off it.
+    private static let box = CGSize(width: 220, height: 130)
+
+    var body: some View {
+        let unit = stage.unit
+        ZStack(alignment: .topLeading) {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture(coordinateSpace: .local, perform: onTap)
+                .accessibilityHidden(true)
+
+            ForEach(signs) { sign in
+                // For VoiceOver the painted building itself is the button.
+                Color.clear
+                    .frame(width: sign.body.width * unit, height: sign.body.height * unit)
+                    .accessibilityElement()
+                    .accessibilityLabel(label(of: sign))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { onOpen(sign.id) }
+                    .position(x: sign.body.midX * unit, y: sign.body.midY * unit)
+                    .allowsHitTesting(false)
+
+                CityBuildingLabel(text: sign.label, visible: true, badge: sign.badge, isLocked: sign.lockedLine != nil,
+                                  hasQuest: sign.hasQuest, requirement: sign.lockedLine)
+                    .brightness(pressed == sign.id ? 0.18 : 0)
+                    .frame(width: Self.box.width, height: Self.box.height, alignment: .top)
+                    .scaleEffect(scale, anchor: .top)
+                    .position(x: sign.hook.x * unit, y: (sign.hook.y - 16) * unit + Self.box.height / 2)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(width: CityMap.size.width * unit, height: CityMap.size.height * unit)
+    }
+
+    /// Undoes most of the zoom: a sign grows a little, not with the city.
+    private var scale: CGFloat {
+        let zoom = max(stage.zoom, 0.01)
+        return min(1.12, zoom) / zoom
+    }
+
+    private func label(of sign: CitySign) -> String {
+        var parts = [sign.label]
+        if let line = sign.lockedLine {
+            parts.append(line == "Soon" ? "not open yet" : "opens at level \(line.dropFirst(3))")
+        }
+        if sign.hasQuest { parts.append("quest here") }
+        if sign.badge.shouldShow {
+            if let free = HubSignTag.freeCount(sign.badge.text) {
+                parts.append("\(free) free \(free == 1 ? "fight" : "fights")")
+            } else {
+                parts.append(sign.badge.text == "READY" ? "ready to collect" : "\(sign.badge.text) waiting")
+            }
+        }
+        return parts.joined(separator: ", ")
+    }
+}

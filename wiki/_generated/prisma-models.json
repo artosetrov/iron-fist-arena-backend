@@ -3,9 +3,9 @@
   "$generatedFrom": "backend/prisma/schema.prisma",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-prisma-models.mjs",
   "counts": {
-    "models": 65,
+    "models": 68,
     "enums": 19,
-    "totalFields": 830
+    "totalFields": 883
   },
   "enums": {
     "CharacterClass": [
@@ -89,7 +89,8 @@
       "frame",
       "title",
       "effect",
-      "skin"
+      "skin",
+      "hall"
     ],
     "EventType": [
       "boss_rush",
@@ -129,7 +130,11 @@
       "heal_self",
       "shield_self",
       "stun_enemy",
-      "execute"
+      "execute",
+      "stealth",
+      "aoe_damage",
+      "cooldown_reset",
+      "aoe_stun"
     ],
     "PassiveBonusType": [
       "flat_stat",
@@ -172,7 +177,7 @@
           "optional": false,
           "array": false,
           "isId": true,
-          "default": "uuid("
+          "default": "dbgenerated(\"(gen_random_uuid("
         },
         {
           "name": "title",
@@ -278,12 +283,19 @@
           "optional": false,
           "array": false,
           "isId": true,
-          "default": "uuid("
+          "default": "dbgenerated(\"(gen_random_uuid("
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "user_id"
         },
         {
           "name": "characterId",
           "type": "String",
-          "optional": false,
+          "optional": true,
           "array": false,
           "dbColumn": "character_id"
         },
@@ -303,9 +315,16 @@
           "default": "now("
         },
         {
+          "name": "user",
+          "type": "User",
+          "optional": false,
+          "array": false,
+          "relation": true
+        },
+        {
           "name": "character",
           "type": "Character",
-          "optional": false,
+          "optional": true,
           "array": false,
           "relation": true
         }
@@ -317,7 +336,7 @@
       ],
       "uniques": [
         [
-          "characterId",
+          "userId",
           "milestoneLevel"
         ]
       ]
@@ -552,6 +571,21 @@
           "dbColumn": "premium_gem_claim_date"
         },
         {
+          "name": "gemPackPurchasesToday",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "gem_pack_purchases_today",
+          "default": "0"
+        },
+        {
+          "name": "gemPackPurchaseDate",
+          "type": "DateTime",
+          "optional": true,
+          "array": false,
+          "dbColumn": "gem_pack_purchase_date"
+        },
+        {
           "name": "role",
           "type": "String",
           "optional": false,
@@ -572,7 +606,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         },
         {
           "name": "lastLogin",
@@ -643,6 +678,13 @@
           "type": "PremiumSubscription",
           "optional": true,
           "array": false,
+          "modelRef": true
+        },
+        {
+          "name": "milestoneClaims",
+          "type": "MilestoneClaim",
+          "optional": false,
+          "array": true,
           "modelRef": true
         }
       ],
@@ -735,6 +777,13 @@
           "dbColumn": "latest_receipt"
         },
         {
+          "name": "renewalGemsTxId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "renewal_gems_tx_id"
+        },
+        {
           "name": "createdAt",
           "type": "DateTime",
           "optional": false,
@@ -748,8 +797,7 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true,
-          "default": "now("
+          "isUpdatedAt": true
         },
         {
           "name": "user",
@@ -826,6 +874,20 @@
           "default": "\"warlord\""
         },
         {
+          "name": "portraitFrame",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "portrait_frame"
+        },
+        {
+          "name": "heroHall",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "hero_hall"
+        },
+        {
           "name": "level",
           "type": "Int",
           "optional": false,
@@ -855,6 +917,14 @@
           "array": false,
           "dbColumn": "stat_points_available",
           "default": "0"
+        },
+        {
+          "name": "classBonusApplied",
+          "type": "Boolean",
+          "optional": false,
+          "array": false,
+          "dbColumn": "class_bonus_applied",
+          "default": "false"
         },
         {
           "name": "passivePointsAvailable",
@@ -967,6 +1037,13 @@
           "dbColumn": "combat_stance"
         },
         {
+          "name": "zoneProfile",
+          "type": "Json",
+          "optional": true,
+          "array": false,
+          "dbColumn": "zone_profile"
+        },
+        {
           "name": "currentStamina",
           "type": "Int",
           "optional": false,
@@ -1071,6 +1148,21 @@
           "optional": true,
           "array": false,
           "dbColumn": "stamina_refills_date"
+        },
+        {
+          "name": "staminaPotionsToday",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "stamina_potions_today",
+          "default": "0"
+        },
+        {
+          "name": "staminaPotionsDate",
+          "type": "DateTime",
+          "optional": true,
+          "array": false,
+          "dbColumn": "stamina_potions_date"
         },
         {
           "name": "trashLootStreak",
@@ -1215,6 +1307,14 @@
           "default": "1"
         },
         {
+          "name": "activeSlotCount",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "active_slot_count",
+          "default": "3"
+        },
+        {
           "name": "inventorySlots",
           "type": "Int",
           "optional": false,
@@ -1228,6 +1328,13 @@
           "optional": true,
           "array": false,
           "dbColumn": "daily_bonus_date"
+        },
+        {
+          "name": "lastFreeRespecAt",
+          "type": "DateTime",
+          "optional": true,
+          "array": false,
+          "dbColumn": "last_free_respec_at"
         },
         {
           "name": "activeShaftKey",
@@ -1266,7 +1373,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         },
         {
           "name": "lastPlayed",
@@ -1446,6 +1554,13 @@
         {
           "name": "characterActiveSlots",
           "type": "CharacterActiveSlot",
+          "optional": false,
+          "array": true,
+          "modelRef": true
+        },
+        {
+          "name": "dieRunes",
+          "type": "CharacterDieRune",
           "optional": false,
           "array": true,
           "modelRef": true
@@ -1791,7 +1906,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         },
         {
           "name": "equipment",
@@ -2158,7 +2274,7 @@
         {
           "name": "player2Id",
           "type": "String",
-          "optional": false,
+          "optional": true,
           "array": false,
           "dbColumn": "player2_id"
         },
@@ -2280,7 +2396,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         },
         {
           "name": "status",
@@ -2319,6 +2436,42 @@
           "dbColumn": "interactive_actives"
         },
         {
+          "name": "opponentType",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "opponent_type",
+          "default": "\"pvp\""
+        },
+        {
+          "name": "opponentSnapshot",
+          "type": "Json",
+          "optional": true,
+          "array": false,
+          "dbColumn": "opponent_snapshot"
+        },
+        {
+          "name": "dungeonRunId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "dungeon_run_id"
+        },
+        {
+          "name": "bossKey",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "boss_key"
+        },
+        {
+          "name": "botKey",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "bot_key"
+        },
+        {
           "name": "player1",
           "type": "Character",
           "optional": false,
@@ -2328,7 +2481,7 @@
         {
           "name": "player2",
           "type": "Character",
-          "optional": false,
+          "optional": true,
           "array": false,
           "relation": true
         },
@@ -2381,6 +2534,13 @@
         ],
         [
           "playedAt(sort: Desc)"
+        ],
+        [
+          "status"
+        ],
+        [
+          "opponentType",
+          "status"
         ]
       ],
       "uniques": []
@@ -2988,7 +3148,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         },
         {
           "name": "battlePasses",
@@ -3104,7 +3265,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         },
         {
           "name": "character",
@@ -3915,6 +4077,13 @@
           "optional": false,
           "array": false,
           "dbColumn": "battle_seed"
+        },
+        {
+          "name": "attackerStance",
+          "type": "Json",
+          "optional": true,
+          "array": false,
+          "dbColumn": "attacker_stance"
         },
         {
           "name": "expiresAt",
@@ -4819,7 +4988,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         }
       ],
       "indexes": [],
@@ -4923,7 +5093,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         }
       ],
       "indexes": [],
@@ -5024,7 +5195,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         }
       ],
       "indexes": [
@@ -5643,6 +5815,12 @@
           "array": false
         },
         {
+          "name": "flavor",
+          "type": "String",
+          "optional": true,
+          "array": false
+        },
+        {
           "name": "bonusType",
           "type": "PassiveBonusType",
           "optional": false,
@@ -5878,6 +6056,14 @@
           "default": "now("
         },
         {
+          "name": "currentRank",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "current_rank",
+          "default": "1"
+        },
+        {
           "name": "character",
           "type": "Character",
           "optional": false,
@@ -5901,6 +6087,75 @@
         [
           "characterId",
           "nodeId"
+        ]
+      ]
+    },
+    "CharacterDieRune": {
+      "name": "CharacterDieRune",
+      "tableName": "character_die_runes",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "isId": true,
+          "default": "uuid("
+        },
+        {
+          "name": "characterId",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "character_id"
+        },
+        {
+          "name": "die",
+          "type": "String",
+          "optional": false,
+          "array": false
+        },
+        {
+          "name": "faceIndex",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "face_index"
+        },
+        {
+          "name": "runeKey",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "rune_key"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "optional": false,
+          "array": false,
+          "dbColumn": "updated_at",
+          "isUpdatedAt": true,
+          "default": "now("
+        },
+        {
+          "name": "character",
+          "type": "Character",
+          "optional": false,
+          "array": false,
+          "relation": true
+        }
+      ],
+      "indexes": [],
+      "uniques": [
+        [
+          "characterId",
+          "die",
+          "faceIndex"
+        ],
+        [
+          "characterId",
+          "runeKey"
         ]
       ]
     },
@@ -6223,6 +6478,12 @@
           "array": false,
           "dbColumn": "crit_chance",
           "default": "0"
+        },
+        {
+          "name": "tagline",
+          "type": "String",
+          "optional": true,
+          "array": false
         },
         {
           "name": "description",
@@ -6722,7 +6983,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         },
         {
           "name": "purchases",
@@ -7031,7 +7293,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         },
         {
           "name": "expiresAt",
@@ -7140,7 +7403,8 @@
           "optional": false,
           "array": false,
           "dbColumn": "updated_at",
-          "isUpdatedAt": true
+          "isUpdatedAt": true,
+          "default": "now("
         },
         {
           "name": "expiresAt",
@@ -7196,6 +7460,199 @@
         ],
         [
           "expiresAt"
+        ]
+      ],
+      "uniques": []
+    },
+    "AnalyticsEvent": {
+      "name": "AnalyticsEvent",
+      "tableName": "analytics_events",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "isId": true,
+          "default": "uuid("
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "optional": false,
+          "array": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "user_id"
+        },
+        {
+          "name": "characterId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "character_id"
+        },
+        {
+          "name": "source",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "default": "\"server\""
+        },
+        {
+          "name": "props",
+          "type": "Json",
+          "optional": true,
+          "array": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "optional": false,
+          "array": false,
+          "dbColumn": "created_at",
+          "default": "now("
+        }
+      ],
+      "indexes": [
+        [
+          "name",
+          "createdAt"
+        ],
+        [
+          "userId",
+          "createdAt"
+        ],
+        [
+          "createdAt"
+        ]
+      ],
+      "uniques": []
+    },
+    "UserReport": {
+      "name": "UserReport",
+      "tableName": "user_reports",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "isId": true,
+          "default": "uuid("
+        },
+        {
+          "name": "reporterUserId",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "reporter_user_id"
+        },
+        {
+          "name": "reporterCharacterId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "reporter_character_id"
+        },
+        {
+          "name": "targetUserId",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "target_user_id"
+        },
+        {
+          "name": "targetCharacterId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "target_character_id"
+        },
+        {
+          "name": "category",
+          "type": "String",
+          "optional": false,
+          "array": false
+        },
+        {
+          "name": "reason",
+          "type": "String",
+          "optional": true,
+          "array": false
+        },
+        {
+          "name": "contextType",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "context_type",
+          "default": "\"profile\""
+        },
+        {
+          "name": "contextId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "context_id"
+        },
+        {
+          "name": "snapshot",
+          "type": "String",
+          "optional": true,
+          "array": false
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "default": "\"open\""
+        },
+        {
+          "name": "resolution",
+          "type": "String",
+          "optional": true,
+          "array": false
+        },
+        {
+          "name": "resolvedBy",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "resolved_by"
+        },
+        {
+          "name": "resolvedAt",
+          "type": "DateTime",
+          "optional": true,
+          "array": false,
+          "dbColumn": "resolved_at"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "optional": false,
+          "array": false,
+          "dbColumn": "created_at",
+          "default": "now("
+        }
+      ],
+      "indexes": [
+        [
+          "status",
+          "createdAt"
+        ],
+        [
+          "targetUserId"
+        ],
+        [
+          "reporterUserId",
+          "createdAt"
         ]
       ],
       "uniques": []

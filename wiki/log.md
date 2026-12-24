@@ -7,6 +7,21 @@ Art: "зачем тут 2 тела, 2 ноги и 2 головы … ты выб
 - **Backend:** `preview.o2`, `face_preview.d2` (the enraged boss's second strike). No rule or price changed.
 - **Not seen on a device** at the time of writing: built by CI only.
 
+## [2026-12-23] feature | The hub is a living city
+
+Art on the prototype: "очень круто делай". `HubView` now stands over `LivingCityView` (`Views/Hub/City/`): one painted city in the open world's style, full screen, with relief, five weathers, seven people to tap and five things with a story. Closed places stand in mist; doors lean the camera in.
+- **New:** `LivingCityView`, `CityStage`, `CityRenderer`, `CityLife`, `CityWeather`, `CityMap`, `City.metal`; data sets `Assets.xcassets/LivingCity`; `scripts/city_assets.py`.
+- **Removed:** `CityMapView`, `CityBuildingView`, `CityMapEffects`, `SkyObjectConfig`, `HubEditorDetailView` (route `hubEditor`), `HubArt`; `bg-hub`, `moon`, `cloud-1`, `cloud-2`. The server still sends `hub_layout` for older builds.
+- **Not yet:** rewards for the people in the city: gold needs a server route with a daily limit.
+- **Docs:** `Hexbound/CLAUDE.md` (The Living City), `docs/08_prompts/LIVING_CITY_PROMPTS.md`, `SCREEN_INVENTORY.md`.
+
+## [2026-12-23] feature | The open world replaces the dungeon shaft
+
+Art: "просто скролл от подземелья к подземелью скучно", he asked for a map of several screens that drags in every direction. `AppRoute.dungeonMap` now opens `OpenWorldView` (`Views/Dungeon/OpenWorld/`): one painted land with every dungeon on it, the dragon's cave in the corner, 23 spots kept for events, a City button.
+- **New:** `OpenWorldView`, `WorldMap`, `WorldStage`, `WorldPins`, `WorldRenderer`, `OpenWorld.metal`; data sets `open-world-map`, `-mask`, `-relief`; `icon-city`.
+- **Removed:** `DungeonShaftView` / `Pieces` / `Scene`, the medallion entry of the dragon's lair, `Assets.xcassets/DungeonShaft` (13 MB).
+- **Docs:** `Hexbound/CLAUDE.md` (The Open World), `docs/08_prompts/OPEN_WORLD_PROMPTS.md`, `SCREEN_INVENTORY.md`, `wiki/features/dungeons.md`.
+
 ## [2026-12-20] feature | Revenge and challenges on the dice board
 
 Art (screenshots of the arena's Revenge tab and the old DEFEAT log): "если отсюда заходить открывается старый бой везде должен быть новый бой с 3d кубиками". Revenge and guild-hall / hub challenge accepts opened the old auto-combat screen; now they open the dice duel.
