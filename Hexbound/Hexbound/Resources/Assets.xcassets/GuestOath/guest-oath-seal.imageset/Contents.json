@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "guest-oath-scroll.png",
+      "filename": "guest-oath-seal.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "guest-oath-scroll@2x.png",
+      "filename": "guest-oath-seal@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "guest-oath-scroll@3x.png",
+      "filename": "guest-oath-seal@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }
