@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { getStaminaConfig } from '@/lib/game/live-config'
+import { dungeonLootTables } from '@/lib/game/dungeon-loot'
 
 /**
  * GET /api/dungeons/list
@@ -23,7 +24,8 @@ export async function GET(req: NextRequest) {
     // difficulty, so this is what a run really costs. The table's own
     // `energy_cost` (10–30) was shown on the buttons and never charged
     // (audit 2026-12-23, H1).
-    const runCost = (await getStaminaConfig()).DUNGEON_NORMAL
+    const [staminaConfig, lootTables] = await Promise.all([getStaminaConfig(), dungeonLootTables(prisma)])
+    const runCost = staminaConfig.DUNGEON_NORMAL
 
     const dungeons = await prisma.dungeon.findMany({
       where: { isActive: true },
@@ -47,23 +49,6 @@ export async function GET(req: NextRequest) {
             floorNumber: true,
             sortOrder: true,
           },
-        },
-        drops: {
-          include: {
-            item: {
-              select: {
-                id: true,
-                itemName: true,
-                itemType: true,
-                rarity: true,
-                itemLevel: true,
-                imageUrl: true,
-                imageKey: true,
-                description: true,
-              },
-            },
-          },
-          orderBy: { dropChance: 'desc' },
         },
       },
     })
@@ -99,25 +84,26 @@ export async function GET(req: NextRequest) {
         image_url: b.imageUrl,
         floor_number: b.floorNumber,
       })),
-      drops: d.drops.map((dr) => ({
-        id: dr.id,
-        drop_chance: dr.dropChance,
-        min_quantity: dr.minQuantity,
-        max_quantity: dr.maxQuantity,
+      // Kept for apps before `loot_tables`: the same drops, without their boss.
+      drops: (lootTables.find((t) => t.dungeon_id === d.slug)?.drops ?? []).map((dr) => ({
+        id: `${d.slug}-${dr.floor}-${dr.name}`,
+        drop_chance: dr.chance,
+        min_quantity: 1,
+        max_quantity: 1,
         item: {
-          id: dr.item.id,
-          name: dr.item.itemName,
-          type: dr.item.itemType,
-          rarity: dr.item.rarity,
-          level: dr.item.itemLevel,
-          image_url: dr.item.imageUrl,
-          image_key: dr.item.imageKey,
-          description: dr.item.description,
+          id: `${d.slug}-${dr.floor}-${dr.name}`,
+          name: dr.name,
+          type: dr.type,
+          rarity: dr.rarity,
+          level: dr.level,
+          image_url: dr.image_url,
+          image_key: dr.image_key,
+          description: dr.description,
         },
       })),
     }))
 
-    return NextResponse.json({ dungeons: result })
+    return NextResponse.json({ dungeons: result, loot_tables: lootTables })
   } catch (error) {
     console.error('list dungeons error:', error)
     return NextResponse.json(

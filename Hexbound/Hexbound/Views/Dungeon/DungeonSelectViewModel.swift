@@ -107,8 +107,7 @@ final class DungeonSelectViewModel {
 
         // Process dungeon list
         if let serverDungeonList = await serverDungeons, !serverDungeonList.isEmpty {
-                // Server list + the code-only starters (see `DungeonInfo.merged`).
-                dungeons = WorldMap.sorted(DungeonInfo.merged(withServer: serverDungeonList))
+                dungeons = WorldMap.sorted(serverDungeonList)
                 cache.cacheDungeonList(dungeons)
         }
 

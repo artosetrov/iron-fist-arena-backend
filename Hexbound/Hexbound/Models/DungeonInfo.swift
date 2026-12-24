@@ -10,7 +10,10 @@ struct BossInfo: Identifiable, Hashable {
     let description: String
     let portraitImage: String   // Asset name for portrait (head & shoulders)
     let fullImage: String       // Asset name for full body (combat pose)
-    let loot: [LootPreview]
+    /// Gold, this boss's own items, the random gear, XP. The built-in list holds
+    /// only the pay: items come from the server (`DungeonInfo.withLoot`), so a
+    /// card never names one the server does not drop.
+    var loot: [LootPreview]
     /// Bug #14: Training Camp floors 1–9 are practice enemies, not real bosses.
     /// Only the floor-10 culmination (Arena Warden) should wear the BOSS label.
     /// Defaults to true so every other dungeon keeps existing behaviour.
@@ -86,12 +89,26 @@ struct LootPreview: Identifiable, Hashable {
     let id = UUID()
     let icon: String
     let name: String
-    let detail: String    // "120–180" or "Rare (15%)"
+    let detail: String    // "120+" or "Rare · 15%"
     var imageUrl: String? = nil
     var imageKey: String? = nil
     var rarity: ItemRarity = .common
     /// Raw item type string from server (e.g. "weapon", "boots", "helmet")
     var itemTypeRaw: String = "weapon"
+    /// How often it drops, in percent, the number the server rolls against.
+    /// nil for gold and XP: they always come.
+    var chance: Int? = nil
+    var level: Int? = nil
+    var stats: [String: Int] = [:]
+    var classRestriction: String? = nil
+    var blurb: String? = nil
+    /// Any gear for the hero's level instead of a named item.
+    var isRandomGear: Bool = false
+
+    /// One of this boss's own items.
+    var isTrophy: Bool { chance != nil && !isRandomGear }
+    /// "15%"; luck adds to the random gear, so its number is a floor.
+    var chanceText: String? { chance.map { isRandomGear ? "\($0)%+" : "\($0)%" } }
 
     /// What the server pays for the boss on `floor` in every dungeon
     /// (`floorGoldReward`, /api/dungeons/run/[id]/fight), before the Charisma
@@ -100,6 +117,20 @@ struct LootPreview: Identifiable, Hashable {
     static func bossGold(floor: Int) -> String { "\(30 + floor * 10)+" }
     /// The same for XP (`floorXpReward`). Bosses pay no gems.
     static func bossXP(floor: Int) -> String { "\(20 + floor * 8)+" }
+
+    static func pay(floor: Int) -> [LootPreview] {
+        [
+            LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold",
+                        detail: bossGold(floor: floor), imageKey: "loot-gold"),
+            LootPreview(icon: "star.fill", name: "XP", detail: bossXP(floor: floor), imageKey: "loot-xp"),
+        ]
+    }
+
+    /// The second roll of every boss: gear for the hero's level and class.
+    static func randomGear(chance: Int) -> LootPreview {
+        LootPreview(icon: "shippingbox.fill", name: "Random Gear", detail: "\(chance)%+",
+                    imageKey: "rush2-chest-iron-closed", chance: chance, isRandomGear: true)
+    }
 
     /// Fallback image asset key by item type — picks a real asset that exists in the catalog.
     /// Used when the server doesn't provide a specific imageKey for the item.
@@ -131,7 +162,6 @@ struct LootPreview: Identifiable, Hashable {
             case "loot-gold":  return "icon-gold"
             case "loot-xp":    return "icon-xp"
             case "loot-gems":  return "icon-gems"
-            case "loot-rusty-blade": return "wpn_rusty_sword"
             default:
                 // 2026-10-14: named dungeon loot now ships its own art
                 // (Assets.xcassets/Items/loot-*.imageset); use it when bundled.
@@ -151,7 +181,8 @@ struct LootPreview: Identifiable, Hashable {
             itemName: name,
             itemType: ItemType(rawValue: itemTypeRaw) ?? .weapon,
             rarity: rarity,
-            itemLevel: 1,
+            itemLevel: level ?? 1,
+            baseStats: stats,
             imageUrl: imageUrl,
             imageKey: resolvedImageKey
         )
@@ -188,7 +219,7 @@ struct DungeonInfo: Identifiable {
     let energyCost: Int
     /// `STAMINA.DUNGEON_NORMAL` in backend/src/lib/game/balance.ts.
     static let defaultRunCost = 20
-    let bosses: [BossInfo]
+    var bosses: [BossInfo]
     let themeColor: Color
     let rewardIcons: [String]    // Quick preview icons for dungeon card
 
@@ -225,92 +256,61 @@ struct DungeonInfo: Identifiable {
                      description: "A lifeless training target. It barely swings back — a safe place to learn the dice.",  // B36 (QA 2026-12-20): the dice duel does show its strikes
                      portraitImage: "boss-straw-dummy-portrait",
                      fullImage: "boss-straw-dummy-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 1), imageKey: "loot-gold"),
-                        LootPreview(icon: "star.fill", name: "XP", detail: LootPreview.bossXP(floor: 1), imageKey: "loot-xp"),
-                     ],
+                     loot: LootPreview.pay(floor: 1),
                      isRealBoss: false),
             BossInfo(id: 2, name: "Rusty Golem", level: 2, hp: 187,
                      description: "Gears grind. Rust crumbles. It still hits hard.",
                      portraitImage: "boss-rusty-golem-portrait",
                      fullImage: "boss-rusty-golem-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 2), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Rusty Blade", detail: "Common", imageKey: "loot-rusty-blade", rarity: .common),
-                     ],
+                     loot: LootPreview.pay(floor: 2),
                      isRealBoss: false),
             BossInfo(id: 3, name: "Cave Spider", level: 3, hp: 222,
                      description: "Eight legs, venomous fangs, zero mercy.",
                      portraitImage: "boss-cave-spider-portrait",
                      fullImage: "boss-cave-spider-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 3), imageKey: "loot-gold"),
-                        LootPreview(icon: "flask.fill", name: "Venom Vial", detail: "15%", imageKey: "loot-venom-vial", rarity: .uncommon, itemTypeRaw: "consumable"),
-                     ],
+                     loot: LootPreview.pay(floor: 3),
                      isRealBoss: false),
             BossInfo(id: 4, name: "Bone Warrior", level: 4, hp: 262,
                      description: "Reassembled from fallen fighters. Sworn to guard.",
                      portraitImage: "boss-bone-warrior-portrait",
                      fullImage: "boss-bone-warrior-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 4), imageKey: "loot-gold"),
-                        LootPreview(icon: "shield.fill", name: "Bone Shield", detail: "Uncommon (20%)", imageKey: "loot-bone-shield", rarity: .uncommon, itemTypeRaw: "chest"),
-                     ],
+                     loot: LootPreview.pay(floor: 4),
                      isRealBoss: false),
             BossInfo(id: 5, name: "Fire Imp", level: 5, hp: 292,
                      description: "Small, fast, and loves setting things on fire.",
                      portraitImage: "boss-fire-imp-portrait",
                      fullImage: "boss-fire-imp-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 5), imageKey: "loot-gold"),
-                        LootPreview(icon: "scroll.fill", name: "Fire Scroll", detail: "10%", imageKey: "loot-fire-scroll", rarity: .uncommon, itemTypeRaw: "consumable"),
-                     ],
+                     loot: LootPreview.pay(floor: 5),
                      isRealBoss: false),
             BossInfo(id: 6, name: "Scarecrow Mage", level: 6, hp: 338,
                      description: "Waves a stick. Sparks occasionally fly.",
                      portraitImage: "boss-scarecrow-mage-portrait",
                      fullImage: "boss-scarecrow-mage-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 6), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Mage Wand", detail: "Rare (15%)", imageKey: "loot-mage-wand", rarity: .rare),
-                        LootPreview(icon: "scroll.fill", name: "Arcane Scroll", detail: "5%", imageKey: "loot-arcane-scroll", rarity: .rare, itemTypeRaw: "consumable"),
-                     ],
+                     loot: LootPreview.pay(floor: 6),
                      isRealBoss: false),
             BossInfo(id: 7, name: "Shadow Stalker", level: 7, hp: 379,
                      description: "You won't see it coming. Literally.",
                      portraitImage: "boss-shadow-stalker-portrait",
                      fullImage: "boss-shadow-stalker-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 7), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Shadow Dagger", detail: "Rare (12%)", imageKey: "loot-shadow-dagger", rarity: .rare),
-                     ],
+                     loot: LootPreview.pay(floor: 7),
                      isRealBoss: false),
             BossInfo(id: 8, name: "Iron Guardian", level: 8, hp: 438,
                      description: "Built to protect. Refuses to fall.",
                      portraitImage: "boss-iron-guardian-portrait",
                      fullImage: "boss-iron-guardian-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 8), imageKey: "loot-gold"),
-                        LootPreview(icon: "shield.fill", name: "Iron Plate", detail: "Rare (10%)", imageKey: "loot-iron-plate", rarity: .rare, itemTypeRaw: "chest"),
-                     ],
+                     loot: LootPreview.pay(floor: 8),
                      isRealBoss: false),
             BossInfo(id: 9, name: "Plague Bearer", level: 9, hp: 496,
                      description: "Its breath alone can fell a kingdom.",
                      portraitImage: "boss-plague-bearer-portrait",
                      fullImage: "boss-plague-bearer-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 9), imageKey: "loot-gold"),
-                        LootPreview(icon: "flask.fill", name: "Plague Elixir", detail: "Epic (5%)", imageKey: "loot-plague-elixir", rarity: .epic, itemTypeRaw: "consumable"),
-                     ],
+                     loot: LootPreview.pay(floor: 9),
                      isRealBoss: false),
             BossInfo(id: 10, name: "Arena Warden", level: 10, hp: 583,
                      description: "The final test. Only the worthy may pass.",
                      portraitImage: "boss-arena-warden-portrait",
                      fullImage: "boss-arena-warden-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 10), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Warden's Blade", detail: "Epic (8%)", imageKey: "loot-wardens-blade", rarity: .epic),
-                     ]),
+                     loot: LootPreview.pay(floor: 10)),
         ],
         themeColor: DarkFantasyTheme.glowArena,
         rewardIcons: ["coloncurrencysign.circle.fill", "sword", "scroll.fill", "diamond.fill"]
@@ -329,82 +329,52 @@ struct DungeonInfo: Identifiable {
                      description: "Leads a swarm of diseased vermin.",
                      portraitImage: "boss-tomb-rat-king-portrait",
                      fullImage: "boss-tomb-rat-king-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 1), imageKey: "loot-gold"),
-                        LootPreview(icon: "star.fill", name: "XP", detail: LootPreview.bossXP(floor: 1), imageKey: "loot-xp"),
-                     ]),
+                     loot: LootPreview.pay(floor: 1)),
             BossInfo(id: 2, name: "Crypt Walker", level: 11, hp: 408,
                      description: "Shambles endlessly through the dark corridors.",
                      portraitImage: "boss-crypt-walker-portrait",
                      fullImage: "boss-crypt-walker-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 2), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Crypt Sword", detail: "Uncommon", imageKey: "loot-crypt-sword", rarity: .uncommon),
-                     ]),
+                     loot: LootPreview.pay(floor: 2)),
             BossInfo(id: 3, name: "Ghoul Brute", level: 12, hp: 467,
                      description: "Feeds on the fallen. Grows stronger each bite.",
                      portraitImage: "boss-ghoul-brute-portrait",
                      fullImage: "boss-ghoul-brute-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 3), imageKey: "loot-gold"),
-                        LootPreview(icon: "shield.fill", name: "Ghoul Hide", detail: "Rare (15%)", imageKey: "loot-ghoul-hide", rarity: .rare, itemTypeRaw: "chest"),
-                     ]),
+                     loot: LootPreview.pay(floor: 3)),
             BossInfo(id: 4, name: "Banshee", level: 13, hp: 513,
                      description: "Her wail pierces flesh and soul alike.",
                      portraitImage: "boss-banshee-portrait",
                      fullImage: "boss-banshee-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 4), imageKey: "loot-gold"),
-                        LootPreview(icon: "scroll.fill", name: "Wail Scroll", detail: "10%", imageKey: "loot-wail-scroll", rarity: .uncommon, itemTypeRaw: "consumable"),
-                     ]),
+                     loot: LootPreview.pay(floor: 4)),
             BossInfo(id: 5, name: "Skeleton Knight", level: 14, hp: 554,
                      description: "Once a king's champion. Now a hollow guard.",
                      portraitImage: "boss-skeleton-knight-portrait",
                      fullImage: "boss-skeleton-knight-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 5), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Knight's Edge", detail: "Rare (12%)", imageKey: "loot-knights-edge", rarity: .rare),
-                     ]),
+                     loot: LootPreview.pay(floor: 5)),
             BossInfo(id: 6, name: "Corpse Weaver", level: 15, hp: 612,
                      description: "Stitches the dead into abominations.",
                      portraitImage: "boss-corpse-weaver-portrait",
                      fullImage: "boss-corpse-weaver-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 6), imageKey: "loot-gold"),
-                        LootPreview(icon: "flask.fill", name: "Death Thread", detail: "Rare (8%)", imageKey: "loot-death-thread", rarity: .rare, itemTypeRaw: "consumable"),
-                     ]),
+                     loot: LootPreview.pay(floor: 6)),
             BossInfo(id: 7, name: "Wraith Assassin", level: 16, hp: 671,
                      description: "Phases through walls. Strikes from nowhere.",
                      portraitImage: "boss-wraith-assassin-portrait",
                      fullImage: "boss-wraith-assassin-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 7), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Wraith Blade", detail: "Epic (5%)", imageKey: "loot-wraith-blade", rarity: .epic),
-                     ]),
+                     loot: LootPreview.pay(floor: 7)),
             BossInfo(id: 8, name: "Bone Colossus", level: 17, hp: 758,
                      description: "A tower of fused skeletons. Unstoppable.",
                      portraitImage: "boss-bone-colossus-portrait",
                      fullImage: "boss-bone-colossus-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 8), imageKey: "loot-gold"),
-                        LootPreview(icon: "shield.fill", name: "Bone Armor", detail: "Epic (5%)", imageKey: "loot-bone-armor", rarity: .epic, itemTypeRaw: "chest"),
-                     ]),
+                     loot: LootPreview.pay(floor: 8)),
             BossInfo(id: 9, name: "Necro Priest", level: 18, hp: 846,
                      description: "Commands the dead with whispered curses.",
                      portraitImage: "boss-necro-priest-portrait",
                      fullImage: "boss-necro-priest-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 9), imageKey: "loot-gold"),
-                        LootPreview(icon: "scroll.fill", name: "Necrotic Tome", detail: "Epic (4%)", imageKey: "loot-necrotic-tome", rarity: .epic, itemTypeRaw: "consumable"),
-                     ]),
+                     loot: LootPreview.pay(floor: 9)),
             BossInfo(id: 10, name: "Lich King Verath", level: 20, hp: 1050,
                      description: "Death incarnate. The catacombs are his domain.",
                      portraitImage: "boss-lich-king-portrait",
                      fullImage: "boss-lich-king-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 10), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Lich Scythe", detail: "Legendary (3%)", imageKey: "loot-lich-scythe", rarity: .legendary),
-                     ]),
+                     loot: LootPreview.pay(floor: 10)),
         ],
         themeColor: DarkFantasyTheme.glowMystic,
         rewardIcons: ["coloncurrencysign.circle.fill", "sword", "shield.fill", "diamond.fill"]
@@ -423,93 +393,133 @@ struct DungeonInfo: Identifiable {
                      description: "Slithers through magma like water.",
                      portraitImage: "boss-lava-crawler-portrait",
                      fullImage: "boss-lava-crawler-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 1), imageKey: "loot-gold"),
-                        LootPreview(icon: "star.fill", name: "XP", detail: LootPreview.bossXP(floor: 1), imageKey: "loot-xp"),
-                     ]),
+                     loot: LootPreview.pay(floor: 1)),
             BossInfo(id: 2, name: "Ember Sprite", level: 21, hp: 642,
                      description: "A dancing flame with a violent temper.",
                      portraitImage: "boss-ember-sprite-portrait",
                      fullImage: "boss-ember-sprite-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 2), imageKey: "loot-gold"),
-                        LootPreview(icon: "scroll.fill", name: "Ember Rune", detail: "Uncommon", imageKey: "loot-ember-rune", rarity: .uncommon, itemTypeRaw: "consumable"),
-                     ]),
+                     loot: LootPreview.pay(floor: 2)),
             BossInfo(id: 3, name: "Slag Brute", level: 22, hp: 729,
                      description: "Forged from cooling lava. Nearly indestructible.",
                      portraitImage: "boss-slag-brute-portrait",
                      fullImage: "boss-slag-brute-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 3), imageKey: "loot-gold"),
-                        LootPreview(icon: "shield.fill", name: "Slag Plate", detail: "Rare (15%)", imageKey: "loot-slag-plate", rarity: .rare, itemTypeRaw: "chest"),
-                     ]),
+                     loot: LootPreview.pay(floor: 3)),
             BossInfo(id: 4, name: "Flame Hound", level: 23, hp: 788,
                      description: "Hunts by heat signature. Never loses prey.",
                      portraitImage: "boss-flame-hound-portrait",
                      fullImage: "boss-flame-hound-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 4), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Hound Fang", detail: "Rare (12%)", imageKey: "loot-hound-fang", rarity: .rare),
-                     ]),
+                     loot: LootPreview.pay(floor: 4)),
             BossInfo(id: 5, name: "Molten Shaman", level: 24, hp: 875,
                      description: "Channels the mountain's fury into deadly spells.",
                      portraitImage: "boss-molten-shaman-portrait",
                      fullImage: "boss-molten-shaman-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 5), imageKey: "loot-gold"),
-                        LootPreview(icon: "scroll.fill", name: "Lava Burst Scroll", detail: "10%", imageKey: "loot-lava-scroll", rarity: .uncommon, itemTypeRaw: "consumable"),
-                     ]),
+                     loot: LootPreview.pay(floor: 5)),
             BossInfo(id: 6, name: "Obsidian Knight", level: 25, hp: 962,
                      description: "Glass-like armor that shatters and reforms.",
                      portraitImage: "boss-obsidian-knight-portrait",
                      fullImage: "boss-obsidian-knight-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 6), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Obsidian Blade", detail: "Epic (5%)", imageKey: "loot-obsidian-blade", rarity: .epic),
-                     ]),
+                     loot: LootPreview.pay(floor: 6)),
             BossInfo(id: 7, name: "Furnace Worm", level: 26, hp: 1050,
                      description: "Burrows through solid rock. Leaves trails of fire.",
                      portraitImage: "boss-furnace-worm-portrait",
                      fullImage: "boss-furnace-worm-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 7), imageKey: "loot-gold"),
-                        LootPreview(icon: "flask.fill", name: "Magma Core", detail: "Epic (5%)", imageKey: "loot-magma-core", rarity: .epic, itemTypeRaw: "consumable"),
-                     ]),
+                     loot: LootPreview.pay(floor: 7)),
             BossInfo(id: 8, name: "Cinderlord", level: 27, hp: 1167,
                      description: "A walking inferno. Turns air to ash.",
                      portraitImage: "boss-cinderlord-portrait",
                      fullImage: "boss-cinderlord-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 8), imageKey: "loot-gold"),
-                        LootPreview(icon: "shield.fill", name: "Cinder Mail", detail: "Epic (4%)", imageKey: "loot-cinder-mail", rarity: .epic, itemTypeRaw: "chest"),
-                     ]),
+                     loot: LootPreview.pay(floor: 8)),
             BossInfo(id: 9, name: "Magma Titan", level: 28, hp: 1342,
                      description: "The forge's greatest creation. Or its greatest mistake.",
                      portraitImage: "boss-magma-titan-portrait",
                      fullImage: "boss-magma-titan-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 9), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Titan Hammer", detail: "Epic (3%)", imageKey: "loot-titan-hammer", rarity: .epic),
-                     ]),
+                     loot: LootPreview.pay(floor: 9)),
             BossInfo(id: 10, name: "Pyrox the Eternal", level: 30, hp: 1750,
                      description: "Born when the world was fire. Will burn until it ends.",
                      portraitImage: "boss-pyrox-portrait",
                      fullImage: "boss-pyrox-full",
-                     loot: [
-                        LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: LootPreview.bossGold(floor: 10), imageKey: "loot-gold"),
-                        LootPreview(icon: "sword", name: "Pyrox Greatsword", detail: "Legendary (2%)", imageKey: "loot-pyrox-greatsword", rarity: .legendary),
-                     ]),
+                     loot: LootPreview.pay(floor: 10)),
         ],
         themeColor: DarkFantasyTheme.glowForge,
         rewardIcons: ["coloncurrencysign.circle.fill", "sword", "shield.fill", "diamond.fill"]
     )
 }
 
+// MARK: - Loot from the server
+
+/// One dungeon's drops as `/api/dungeons/list` sends them: the same table the
+/// server rolls when a boss falls (backend/src/lib/game/dungeon-loot.ts).
+struct DungeonLootTable: Decodable {
+    struct Drop: Decodable {
+        let floor: Int
+        let chance: Int
+        let name: String
+        let type: String
+        let rarity: String
+        let level: Int
+        let baseStats: [String: Int]?
+        let classRestriction: String?
+        let imageUrl: String?
+        let imageKey: String?
+        let description: String?
+    }
+
+    let dungeonId: String
+    let gearChance: Int
+    let finalGearChance: Int
+    let drops: [Drop]
+}
+
+extension LootPreview {
+    init(_ drop: DungeonLootTable.Drop) {
+        let rarity = ItemRarity(rawValue: drop.rarity) ?? .common
+        self.init(
+            icon: "shippingbox.fill",
+            name: drop.name,
+            detail: "\(rarity.rawValue.capitalized) · \(drop.chance)%",
+            imageUrl: drop.imageUrl,
+            imageKey: drop.imageKey,
+            rarity: rarity,
+            itemTypeRaw: drop.type,
+            chance: drop.chance,
+            level: drop.level,
+            stats: drop.baseStats ?? [:],
+            classRestriction: drop.classRestriction,
+            blurb: drop.description
+        )
+    }
+}
+
+extension BossInfo {
+    /// This boss's own items.
+    var trophies: [LootPreview] { loot.filter(\.isTrophy) }
+    var randomGear: LootPreview? { loot.first(where: \.isRandomGear) }
+}
+
+extension DungeonInfo {
+    /// Puts the server's drops on the bosses that hold them.
+    func withLoot(_ table: DungeonLootTable?) -> DungeonInfo {
+        guard let table else { return self }
+        var copy = self
+        copy.bosses = bosses.map { boss in
+            var boss = boss
+            let pay = LootPreview.pay(floor: boss.id)
+            let gear = boss.id == totalBosses ? table.finalGearChance : table.gearChance
+            var loot = [pay[0]]
+            loot += table.drops.filter { $0.floor == boss.id }.map { LootPreview($0) }
+            loot += [LootPreview.randomGear(chance: gear), pay[1]]
+            boss.loot = loot
+            return boss
+        }
+        return copy
+    }
+}
+
 // MARK: - Server list merge
 
 extension DungeonInfo {
     /// The server's dungeon list merged with the hand-written ones: known
-    /// dungeons keep their richer client data (loot, portraits), and the
+    /// dungeons keep their richer client data (portraits, lore), and the
     /// three starters (levels 1–29, code-only on the backend) are always
     /// present — replacing the list wholesale made a fresh DB show zero
     /// low-level dungeons (AUDIT-2026-10-13 H11).

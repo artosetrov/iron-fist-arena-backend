@@ -379,6 +379,58 @@ struct WorldBossRow: View {
     }
 }
 
+/// What the shown boss drops, with the server's chances. A tap opens the whole
+/// dungeon's list.
+struct WorldDropRow: View {
+    let boss: BossInfo
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                ForEach(boss.trophies) { loot in
+                    LootSlot(loot: loot, side: 38)
+                }
+                if boss.trophies.isEmpty, let gear = boss.randomGear {
+                    LootSlot(loot: gear, side: 38)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .font(DarkFantasyTheme.worldLevel)
+                        .foregroundStyle(boss.trophies.count == 1 ? boss.trophies[0].rarity.color : DarkFantasyTheme.worldInk)
+                    Text(line)
+                        .font(DarkFantasyTheme.worldPinLine)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+                Text("All loot")
+                    .font(DarkFantasyTheme.worldPinLine)
+                    .foregroundStyle(DarkFantasyTheme.gold)
+                    .fixedSize()
+            }
+            .frame(minHeight: LayoutConstants.touchMin)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Drops: \(title), \(line)"))
+        .accessibilityHint("Shows everything this dungeon drops")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var title: String {
+        let names = boss.trophies.map { "\($0.name) \($0.chanceText ?? "")" }
+        return names.isEmpty ? "Random gear \(boss.randomGear?.chanceText ?? "")" : names.joined(separator: ", ")
+    }
+
+    private var line: String {
+        boss.trophies.isEmpty ? "This boss holds no item of his own"
+                              : "and random gear \(boss.randomGear?.chanceText ?? "")"
+    }
+}
+
 private struct SlainCross: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
