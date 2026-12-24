@@ -9,7 +9,8 @@ Idle gold-generation minigame — player owns mining shafts that accumulate gold
 ## Status
 
 - **Phase:** In production
-- **Last major change:** 2026-10-16 — screen rework (surface + foreman, expedition chest track, tunnel levels with a cart on rails, tunnel sheet); bonus round optional; expedition chest (5 carts); no shaft picker; `economy` block on `/status`
+- **Last major change:** 2026-12-24 — the bonus round is the Runaway Cart, a balance game in a 3D tunnel with secret chests (`Views/Minigames/CartRide/`, `runaway-cart.ts`, `/ride/start`, `/ride/finish`); the falling coins stay on the server for older app versions
+- **Before it:** 2026-10-16 — screen rework (surface + foreman, expedition chest track, tunnel levels with a cart on rails, tunnel sheet); bonus round optional; expedition chest (5 carts); no shaft picker; `economy` block on `/status`
 - **Earlier:** 2026-04-11 — Gold Mine schema migration incident (fields added without migration file → prod 500s; fixed via Supabase MCP)
 - **Owner / last hands:** Artem
 
@@ -29,6 +30,7 @@ Idle gold-generation minigame — player owns mining shafts that accumulate gold
 - `POST /collect-all` — `backend/src/app/api/minigames/gold-mine/collect-all/route.ts`
 - `POST /minigame-bonus` — `backend/src/app/api/minigames/gold-mine/minigame-bonus/route.ts`
 - `POST /slot-minigame` — `backend/src/app/api/minigames/gold-mine/slot-minigame/route.ts`
+- `POST /ride/start`, `POST /ride/finish` — the Runaway Cart: `backend/src/app/api/minigames/gold-mine/ride/`
 - `POST /start` — `backend/src/app/api/minigames/gold-mine/start/route.ts`
 - `GET  /status` — `backend/src/app/api/minigames/gold-mine/status/route.ts`
 
@@ -36,6 +38,7 @@ Idle gold-generation minigame — player owns mining shafts that accumulate gold
 
 - `backend/src/lib/game/gold-mine.ts` — shaft accrual, slot cost/yield, minigame reward calc
 - `backend/src/lib/game/gold-mine-expedition.ts` — expedition track: one haul per collected cart, chest at 5 (`EXPEDITION_CHEST_GOLD/GEMS`), next expedition auto-starts
+- `backend/src/lib/game/runaway-cart.ts` (rules, odds, caps) and `runaway-cart-store.ts` (chest history, payout)
 - `backend/src/lib/game/shaft-catalog.ts` — shaft tiers (bonus-round backdrops), bonus-round cap/gem terms
 - `backend/src/lib/game/balance.ts` — GOLD_MINE_* constants (rates, caps, cooldowns)
 

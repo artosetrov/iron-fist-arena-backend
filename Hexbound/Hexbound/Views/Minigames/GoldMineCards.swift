@@ -5,7 +5,7 @@ import SwiftUI
 // Each mine slot is a tunnel level down a ladder. Its state reads from the
 // art, not from labels: an empty cart parked at the start of the rails =
 // send one, a full cart riding them = on its way up, a full cart at the end
-// = collect. Tap a tunnel for the optional bonus run and the double haul
+// = collect. Tap a tunnel for the optional ride and the double haul
 // (`MineTunnelSheet`).
 //
 // Art pass 2 (2026-10-17): side-view carts standing on a tiled iron track
@@ -164,7 +164,7 @@ struct MineTunnelLevel: View {
         return HStack(spacing: LayoutConstants.spaceSM) {
             MineChip(
                 icon: "icon-mine-bonus",
-                text: slot.hasPlayedMinigame ? "Bonus played" : "Bonus run",
+                text: slot.hasPlayedMinigame ? "Ride done" : "Ride the cart",
                 color: slot.hasPlayedMinigame ? DarkFantasyTheme.success : DarkFantasyTheme.goldBright,
                 action: onOpen
             )
@@ -424,7 +424,7 @@ struct MineStatePill: View {
     }
 }
 
-/// Small tappable tag on a mining tunnel (bonus run, double haul).
+/// Small tappable tag on a mining tunnel (the ride, double haul).
 struct MineChip: View {
     let icon: String
     let text: String

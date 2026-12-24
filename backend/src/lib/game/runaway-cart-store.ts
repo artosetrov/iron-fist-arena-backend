@@ -1,0 +1,91 @@
+/**
+ * What the Runaway Cart reads and writes: chest history and gear.
+ * Rules and numbers live in runaway-cart.ts.
+ */
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { grantRewardEntries } from './reward-grants'
+import { grantChestGear, type LootResponseItem } from './loot'
+import type { ItemPowerContext } from './item-balance'
+import {
+  isGearTier,
+  RIDE_GAME_TYPE,
+  SECRET_CHEST_PITY,
+  SECRET_CHEST_POTION,
+  tierWithPity,
+  type ChestTier,
+  type RideSecret,
+} from './runaway-cart'
+
+type Reader = PrismaClient | Prisma.TransactionClient
+
+export interface RideHistory {
+  found: number
+  sinceGear: number
+  best: number
+}
+
+/**
+ * Chests found, chests since the last gear, best ride. Kept in the session
+ * rows themselves (`result.chest`), so the guarantee needs no counter that
+ * could drift from what was actually paid.
+ */
+export async function loadRideHistory(db: Reader, characterId: string): Promise<RideHistory> {
+  const [row] = await db.$queryRawUnsafe<
+    Array<{ found: bigint | number; since_gear: bigint | number; best: number | null }>
+  >(
+    `WITH rides AS (
+       SELECT claimed_at, claimed_gold, result->>'chest' AS chest
+         FROM minigame_sessions
+        WHERE character_id = $1 AND game_type = $2 AND status = 'claimed'
+     ), last_gear AS (
+       SELECT MAX(claimed_at) AS at FROM rides WHERE chest IN ('rare', 'epic', 'legendary')
+     )
+     SELECT COUNT(chest) AS found,
+            COUNT(chest) FILTER (WHERE last_gear.at IS NULL OR rides.claimed_at > last_gear.at) AS since_gear,
+            MAX(claimed_gold) AS best
+       FROM rides CROSS JOIN last_gear`,
+    characterId,
+    RIDE_GAME_TYPE
+  )
+  return {
+    found: Number(row?.found ?? 0),
+    sinceGear: Math.min(SECRET_CHEST_PITY - 1, Number(row?.since_gear ?? 0)),
+    best: Number(row?.best ?? 0),
+  }
+}
+
+export interface SecretChest {
+  tier: ChestTier
+  gold: number
+  consumable: string | null
+  item: LootResponseItem | null
+}
+
+/** Pays the chest inside the caller's transaction. */
+export async function openSecretChest(
+  tx: Prisma.TransactionClient,
+  args: { userId: string; characterId: string; secret: RideSecret; powerCtx: ItemPowerContext }
+): Promise<SecretChest> {
+  const { userId, characterId, secret, powerCtx } = args
+  const history = await loadRideHistory(tx, characterId)
+  const tier = tierWithPity(secret.tier, history.sinceGear)
+
+  if (isGearTier(tier)) {
+    const item = await grantChestGear(tx, characterId, tier, powerCtx)
+    if (item) {
+      return { tier: item.rarity as ChestTier, gold: 0, consumable: null, item }
+    }
+    // Only an empty catalog gets here; the chest still pays.
+    console.error('runaway cart: no gear in the catalog for tier', tier)
+  }
+  if (tier === 'potion') {
+    await grantRewardEntries(tx, {
+      userId,
+      characterId,
+      rewards: [{ type: 'consumable', id: SECRET_CHEST_POTION, quantity: 1 }],
+    })
+    return { tier, gold: 0, consumable: SECRET_CHEST_POTION, item: null }
+  }
+  await tx.user.update({ where: { id: userId }, data: { gold: { increment: secret.gold } } })
+  return { tier: 'gold', gold: secret.gold, consumable: null, item: null }
+}

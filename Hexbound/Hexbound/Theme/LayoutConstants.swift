@@ -256,11 +256,6 @@ enum LayoutConstants {
     static let mineShaftThumbLG: CGFloat = 140              // Shaft cleared celebration thumb
     static let mineProgressHeight: CGFloat = 10             // Mining / shaft progress bar height (matches XPBarView.compact) — used for both collapsed and expanded mine cards
     static let mineCapBarHeight: CGFloat = 8                // Mini-game cap meter bar height
-    static let mineDropCoinSize: CGFloat = 42                // Falling single coin (value 1-2)
-    static let mineDropBagSmSize: CGFloat = 48              // Falling small bag (value 3)
-    static let mineDropBagMdSize: CGFloat = 54              // Falling medium bag (value 5)
-    static let mineDropBagLgSize: CGFloat = 62              // Falling large bag (value 10)
-    static let mineDropGemSize: CGFloat = 58                // Falling gem drop
     static let mineResultIconSize: CGFloat = iconMD         // 20 — result row icon
     static let mineLoaderHeight: CGFloat = 34               // Spinner height in action slot
 

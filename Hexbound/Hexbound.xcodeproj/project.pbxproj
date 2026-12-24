@@ -7,6 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		940E5DE36C10EC46FEC06A43 /* CartRideFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */; };
+		CA0EFBD166AF4DAC07F06763 /* cart_coin_6.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2EB76276637E11A30F8A3389 /* cart_coin_6.caf */; };
+		8214402CC37FF4858FAC16B0 /* cart_coin_5.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1F01AB1411505E58C88B716C /* cart_coin_5.caf */; };
+		BE3AED0E633E75ED8A3FAC70 /* cart_coin_4.caf in Resources */ = {isa = PBXBuildFile; fileRef = F599DA8A7EB44EC9BB13F0EE /* cart_coin_4.caf */; };
+		A89B5514C71A3B8272DB65F9 /* cart_coin_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = F45EB300CAB297D2AC0B57FF /* cart_coin_3.caf */; };
+		6C42169E10F83CC6BB6558C8 /* cart_coin_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 4D129DAEA3732F2E27138705 /* cart_coin_2.caf */; };
+		436AC2948C430A032A9549C4 /* cart_coin_1.caf in Resources */ = {isa = PBXBuildFile; fileRef = 40D97D49D4DE314B97E87C59 /* cart_coin_1.caf */; };
+		3048D9F2DE7BC03182B755C6 /* BlackMarketStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF64224C1CB08092595DE71C /* BlackMarketStage.swift */; };
+		ACE0E4097C9E05AA62F7ADEA /* CartRide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181D95CFDD845AFD8339BABB /* CartRide.swift */; };
+		EFFD303DA1359252571B9E67 /* CartRide.metal in Sources */ = {isa = PBXBuildFile; fileRef = 250759D981C612E867FDC516 /* CartRide.metal */; };
+		020780E3CF03668214EF4C11 /* SecretChestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB713AFDDA005A45AFB8ED01 /* SecretChestView.swift */; };
+		613497CEC7707CED80DC4D27 /* CartRideResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EA9AB658BBAAC009BF4AC31 /* CartRideResultView.swift */; };
+		925EAA74DBA5C8AEE380F5ED /* CartRideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA53D42E6420C177ACD44669 /* CartRideView.swift */; };
+		3FD581020CDDB2C14F99A44C /* CartRideStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190306381C1E684C6D48DCA9 /* CartRideStage.swift */; };
+		67DE536AD17A6BAB080C5385 /* CartRideScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C119DDAC36F3676E46314E1 /* CartRideScene.swift */; };
+		89D079E91899B27A4067B21F /* CartRideRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E38AFE708938A2E965EE0E58 /* CartRideRenderer.swift */; };
+		5E829C40927FD499F1160618 /* CartRideEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8947BECEF4D021F07E17C76E /* CartRideEngine.swift */; };
+		31ED4A0EA098A0A6678703DE /* CartAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12ECDA72ABC067A8F85BBB70 /* CartAtlas.swift */; };
 		9568D3B1F8CA3239041F76DC /* City.metal in Sources */ = {isa = PBXBuildFile; fileRef = 9C8AF130424E2FF3FFDC9655 /* City.metal */; };
 		DF55826721ECDCFF186E78C8 /* CityLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B33E73EE915D5838FA38E8 /* CityLife.swift */; };
 		B57A91428D7DA0672C992E99 /* CityMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48768CE3CE71029D578DDDED /* CityMap.swift */; };
@@ -317,7 +335,6 @@
 		78A8F4968E6F8D3680AD9FA0 /* CombatFXAssetMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78ED467E046B62579892C18A /* CombatFXAssetMap.swift */; };
 		78F2091270FF395CE68903A7 /* ui_sell.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0119FF7351B52985539E24A3 /* ui_sell.caf */; };
 		79CC5A92255C2C59D091645E /* combat_poison_5.caf in Resources */ = {isa = PBXBuildFile; fileRef = B278F06EE7C96EFFC5FD8D3F /* combat_poison_5.caf */; };
-		79EA9F1ECA2690A1911B93D9 /* MinigameCatchEffect.swift in Sources */ = {isa = PBXBuildFile; fileRef = D43759730CC2C390E6A007B5 /* MinigameCatchEffect.swift */; };
 		79FBF4FB6F8D83F37182A20F /* hit_physical_4.caf in Resources */ = {isa = PBXBuildFile; fileRef = BCDBBF3509176ACAC513D82A /* hit_physical_4.caf */; };
 		7A3B9C4E5D6F7A8B9C0D1E2F /* ShimmerModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B4C0D5E6F7A8B9C0D1E2F3A /* ShimmerModifier.swift */; };
 		7A638F9F02B2EE21F9C95645 /* ContrabandState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8DE5AEE459AFEA552A47EA /* ContrabandState.swift */; };
@@ -671,7 +688,6 @@
 		e44a8653832909c9ce18e3c6 /* CardLevelBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = f76f0260c391916a42554dca /* CardLevelBadge.swift */; };
 		ecb76fff116c31069db97bc0 /* VictoryOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5d7dc54a8da39178bc96ab6d /* VictoryOverlayView.swift */; };
 		eebe985551426add73641947 /* PortraitStatRings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83a34fb364f863267172b919 /* PortraitStatRings.swift */; };
-		eedd3759c99c584098dc0e6c /* GoldMineMiniGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = aeced6bc077e1b4a8c7f0418 /* GoldMineMiniGameView.swift */; };
 		B205EFB4937847D63AD75AD7 /* PassiveTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AF032F325DD5BAD86985581 /* PassiveTree.swift */; };
 		EF33C189043393E8EA95C523 /* PassiveTreeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38BADB894AC16B02E43FE218 /* PassiveTreeService.swift */; };
 		E22B445096765D33E70B9D8D /* PassiveTreeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184C00B6D8CC428DEE63E9F4 /* PassiveTreeViewModel.swift */; };
@@ -691,6 +707,24 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideFrame.swift; sourceTree = "<group>"; };
+		2EB76276637E11A30F8A3389 /* cart_coin_6.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_6.caf; sourceTree = "<group>"; };
+		1F01AB1411505E58C88B716C /* cart_coin_5.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_5.caf; sourceTree = "<group>"; };
+		F599DA8A7EB44EC9BB13F0EE /* cart_coin_4.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_4.caf; sourceTree = "<group>"; };
+		F45EB300CAB297D2AC0B57FF /* cart_coin_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_3.caf; sourceTree = "<group>"; };
+		4D129DAEA3732F2E27138705 /* cart_coin_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_2.caf; sourceTree = "<group>"; };
+		40D97D49D4DE314B97E87C59 /* cart_coin_1.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_1.caf; sourceTree = "<group>"; };
+		BF64224C1CB08092595DE71C /* BlackMarketStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlackMarketStage.swift; sourceTree = "<group>"; };
+		181D95CFDD845AFD8339BABB /* CartRide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide.swift; sourceTree = "<group>"; };
+		250759D981C612E867FDC516 /* CartRide.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = CartRide/CartRide.metal; sourceTree = "<group>"; };
+		CB713AFDDA005A45AFB8ED01 /* SecretChestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/SecretChestView.swift; sourceTree = "<group>"; };
+		8EA9AB658BBAAC009BF4AC31 /* CartRideResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideResultView.swift; sourceTree = "<group>"; };
+		CA53D42E6420C177ACD44669 /* CartRideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideView.swift; sourceTree = "<group>"; };
+		190306381C1E684C6D48DCA9 /* CartRideStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideStage.swift; sourceTree = "<group>"; };
+		5C119DDAC36F3676E46314E1 /* CartRideScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideScene.swift; sourceTree = "<group>"; };
+		E38AFE708938A2E965EE0E58 /* CartRideRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideRenderer.swift; sourceTree = "<group>"; };
+		8947BECEF4D021F07E17C76E /* CartRideEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideEngine.swift; sourceTree = "<group>"; };
+		12ECDA72ABC067A8F85BBB70 /* CartAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartAtlas.swift; sourceTree = "<group>"; };
 		9C8AF130424E2FF3FFDC9655 /* City.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = City/City.metal; sourceTree = "<group>"; };
 		F9B33E73EE915D5838FA38E8 /* CityLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityLife.swift; sourceTree = "<group>"; };
 		48768CE3CE71029D578DDDED /* CityMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityMap.swift; sourceTree = "<group>"; };
@@ -1213,7 +1247,6 @@
 		D1F6C9A51B569CEB01D7CC90 /* ShopItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopItem.swift; sourceTree = "<group>"; };
 		D269D22916F1CEDA9ED0476F /* merchant_greet.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = merchant_greet.caf; sourceTree = "<group>"; };
 		D3EF70965657F120803C752C /* CachedAssetImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedAssetImage.swift; sourceTree = "<group>"; };
-		D43759730CC2C390E6A007B5 /* MinigameCatchEffect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinigameCatchEffect.swift; sourceTree = "<group>"; };
 		D4557A9628595902AF088B03 /* footstep_wood.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = footstep_wood.caf; sourceTree = "<group>"; };
 		D474790CD942D9A40B17EF7A /* dungeon_door_open.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_door_open.caf; sourceTree = "<group>"; };
 		D4B954EEABC37CF12297EF9F /* amb_forge_fire.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_forge_fire.caf; sourceTree = "<group>"; };
@@ -1354,7 +1387,6 @@
 		VFX00001REF00007 /* StatusVFXEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusVFXEffects.swift; sourceTree = "<group>"; };
 		a094119bdc4ac5d80724a699 /* BuildingBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildingBadge.swift; sourceTree = "<group>"; };
 		a88ef9c1968c5343e8193155 /* TutorialFightViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialFightViewModel.swift; sourceTree = "<group>"; };
-		aeced6bc077e1b4a8c7f0418 /* GoldMineMiniGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldMineMiniGameView.swift; sourceTree = "<group>"; };
 		b3dbf063205e999acde9526d /* NPCGuideWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCGuideWidget.swift; sourceTree = "<group>"; };
 		bd20a992a694f67ff80a485d /* TutorialService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialService.swift; sourceTree = "<group>"; };
 		d60c75bd38e27a687e9b77fb /* CombatColdOpenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombatColdOpenView.swift; sourceTree = "<group>"; };
@@ -1448,6 +1480,7 @@
 				OFFER001REF00002 /* ShopOfferBannerView.swift */,
 				A3B3FD0A4C0013A14D91E308 /* ShopViewModel.swift */,
 				689FE0803428A471C164EA44 /* BlackMarketDetailView.swift */,
+				BF64224C1CB08092595DE71C /* BlackMarketStage.swift */,
 				2EA6D3FCF9BFC7C3CDE8385A /* BlackMarketViewModel.swift */,
 			);
 			path = Shop;
@@ -1524,6 +1557,12 @@
 				533606A46A6E5464E2DEB2A1 /* chest_open.caf */,
 				3A8B754E0EA032863283E957 /* chest_open_2.caf */,
 				3F0687CEF0F7469DB974B7DB /* coin_drop.caf */,
+				2EB76276637E11A30F8A3389 /* cart_coin_6.caf */,
+				1F01AB1411505E58C88B716C /* cart_coin_5.caf */,
+				F599DA8A7EB44EC9BB13F0EE /* cart_coin_4.caf */,
+				F45EB300CAB297D2AC0B57FF /* cart_coin_3.caf */,
+				4D129DAEA3732F2E27138705 /* cart_coin_2.caf */,
+				40D97D49D4DE314B97E87C59 /* cart_coin_1.caf */,
 				EF46CED9AC0AB712DD3031D8 /* dungeon_boss_appear.caf */,
 				A2A65156A9CB496EB72EA12A /* dungeon_enter.caf */,
 				EEF98F81E4A72C89FBFD2A56 /* dungeon_floor_complete.caf */,
@@ -2136,8 +2175,16 @@
 				CC1C2DB737B3282B60F1AA06 /* FortuneTableViewModel.swift */,
 				9D3616ED882512BF3531BF8A /* GoldMineCards.swift */,
 				9D3616ED882512BF3531BF89 /* GoldMineDetailView.swift */,
-				aeced6bc077e1b4a8c7f0418 /* GoldMineMiniGameView.swift */,
-				D43759730CC2C390E6A007B5 /* MinigameCatchEffect.swift */,
+				250759D981C612E867FDC516 /* CartRide.metal */,
+				CB713AFDDA005A45AFB8ED01 /* SecretChestView.swift */,
+				8EA9AB658BBAAC009BF4AC31 /* CartRideResultView.swift */,
+				CA53D42E6420C177ACD44669 /* CartRideView.swift */,
+				190306381C1E684C6D48DCA9 /* CartRideStage.swift */,
+				5C119DDAC36F3676E46314E1 /* CartRideScene.swift */,
+				E38AFE708938A2E965EE0E58 /* CartRideRenderer.swift */,
+				CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */,
+				8947BECEF4D021F07E17C76E /* CartRideEngine.swift */,
+				12ECDA72ABC067A8F85BBB70 /* CartAtlas.swift */,
 				E1204A650345772AEB4026F5 /* MineClaimRewardView.swift */,
 				7fef1d006041a00fbf98fdc7 /* GoldMineTunnelSheet.swift */,
 				A92A3B2116D22AE3448A30D8 /* GoldMineViewModel.swift */,
@@ -2280,6 +2327,7 @@
 				D1F6C9A51B569CEB01D7CC90 /* ShopItem.swift */,
 				776542cff60cc81ecdff074b /* StatPurchase.swift */,
 				5D8DE5AEE459AFEA552A47EA /* ContrabandState.swift */,
+				181D95CFDD845AFD8339BABB /* CartRide.swift */,
 				5D8DE5AFC2D3E4F5A6B7C8D9 /* CurrencyPackage.swift */,
 				6F575E3688D8763D1E3795B8 /* LoadOutcome.swift */,
 				9648584F4965D49D8C35F96A /* PvPLadder.swift */,
@@ -2642,6 +2690,12 @@
 				4236971B4E0C682A88FE6540 /* chest_open.caf in Resources */,
 				D5FCCD5B068D7267F747AA45 /* chest_open_2.caf in Resources */,
 				449F6660EAE40F96859F9FE0 /* coin_drop.caf in Resources */,
+				CA0EFBD166AF4DAC07F06763 /* cart_coin_6.caf in Resources */,
+				8214402CC37FF4858FAC16B0 /* cart_coin_5.caf in Resources */,
+				BE3AED0E633E75ED8A3FAC70 /* cart_coin_4.caf in Resources */,
+				A89B5514C71A3B8272DB65F9 /* cart_coin_3.caf in Resources */,
+				6C42169E10F83CC6BB6558C8 /* cart_coin_2.caf in Resources */,
+				436AC2948C430A032A9549C4 /* cart_coin_1.caf in Resources */,
 				9073E2149518F60F9A4B7F42 /* defeat-sting.mp3 in Resources */,
 				050F43172483AA6F76D928A3 /* dungeon_boss_appear.caf in Resources */,
 				78820607E271DE13F9744DC5 /* dungeon_enter.caf in Resources */,
@@ -3034,8 +3088,16 @@
 				16d6f9f14664ce442317ef3e /* StatPurchase.swift in Sources */,
 				B294310206ED6C9AB5A5DEB3 /* GoldMineCards.swift in Sources */,
 				B294310206ED6C9AB5A5DEB2 /* GoldMineDetailView.swift in Sources */,
-				eedd3759c99c584098dc0e6c /* GoldMineMiniGameView.swift in Sources */,
-				79EA9F1ECA2690A1911B93D9 /* MinigameCatchEffect.swift in Sources */,
+				EFFD303DA1359252571B9E67 /* CartRide.metal in Sources */,
+				020780E3CF03668214EF4C11 /* SecretChestView.swift in Sources */,
+				613497CEC7707CED80DC4D27 /* CartRideResultView.swift in Sources */,
+				925EAA74DBA5C8AEE380F5ED /* CartRideView.swift in Sources */,
+				3FD581020CDDB2C14F99A44C /* CartRideStage.swift in Sources */,
+				67DE536AD17A6BAB080C5385 /* CartRideScene.swift in Sources */,
+				89D079E91899B27A4067B21F /* CartRideRenderer.swift in Sources */,
+				940E5DE36C10EC46FEC06A43 /* CartRideFrame.swift in Sources */,
+				5E829C40927FD499F1160618 /* CartRideEngine.swift in Sources */,
+				31ED4A0EA098A0A6678703DE /* CartAtlas.swift in Sources */,
 				3E60956EDA12F1B8ED3966F6 /* MineClaimRewardView.swift in Sources */,
 				619857d0b35ae05c7bb458d4 /* GoldMineTunnelSheet.swift in Sources */,
 				470F5BEDF3805578CF1EE29A /* GoldMineViewModel.swift in Sources */,
@@ -3188,6 +3250,7 @@
 				B48178011544C313F250402F /* ShopDetailView.swift in Sources */,
 				319EBA8EDCD2DAD9FF12F314 /* ShopItem.swift in Sources */,
 				7A638F9F02B2EE21F9C95645 /* ContrabandState.swift in Sources */,
+				ACE0E4097C9E05AA62F7ADEA /* CartRide.swift in Sources */,
 				7A638FA0C2D3E4F5A6B7C8D9 /* CurrencyPackage.swift in Sources */,
 				07C779CE0DD60E548BAB6E9A /* LoadOutcome.swift in Sources */,
 				321B27F3C40A3730316A4B4E /* PvPLadder.swift in Sources */,
@@ -3198,6 +3261,7 @@
 				4442F83247EBA7804A2839E5 /* ShopService.swift in Sources */,
 				E470471DEBA32722051221AF /* ShopViewModel.swift in Sources */,
 				DF499C837E739AAFBA93F076 /* BlackMarketDetailView.swift in Sources */,
+				3048D9F2DE7BC03182B755C6 /* BlackMarketStage.swift in Sources */,
 				64C83E733EA0004D2C5E63E1 /* BlackMarketViewModel.swift in Sources */,
 				PP0001BUILD00001 /* PremiumPurchaseView.swift in Sources */,
 				SK0001BUILD00001 /* StoreKitService.swift in Sources */,

@@ -323,6 +323,8 @@ boost is **15 gems for ×2 haul** (not a skip), yield does not scale with level.
 The bullets below are the spec this was written against; the gold mine is
 mid-rewrite (GOLD_MINE_REDESIGN_2026-10-16), so retarget them there.
 
+**Shipped (2026-12-24, `runaway-cart.ts`):** the bonus round became the Runaway Cart: up to 150 gold per cart (was up to 19.5 % of the cart), a secret chest in 35 % of rides with 5 % gear and a guarantee at 20. Numbers: BALANCE_CONSTANTS, *Runaway Cart*.
+
 - Base session: **4 hours**, **40–100 gold reward** (`Gold Mine Yield`).
 - 10% chance of 1–3 gem drop per session.
 - Slots: 1 base + 2 unlockable (50 gems each) = 3 max for F2P. Premium Pass unlocks a 4th at +50% yield.
