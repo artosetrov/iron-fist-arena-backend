@@ -328,7 +328,7 @@ struct MineTunnelSheet: View {
     // MARK: History
 
     private func statsLine(_ stats: GoldMineSlotStatsResponse) -> some View {
-        Text("From this tunnel so far: \(compact(stats.totalGoldMined)) gold in \(stats.sessionsCompleted) carts, best cart \(stats.bestHaul).")
+        Text("From this tunnel so far: \(compact(stats.totalGoldMined)) gold in \(stats.sessionsCompleted) \(stats.sessionsCompleted == 1 ? "cart" : "carts"), best cart \(stats.bestHaul).")
             .font(DarkFantasyTheme.body)
             .foregroundStyle(DarkFantasyTheme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)

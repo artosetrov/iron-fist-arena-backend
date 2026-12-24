@@ -191,6 +191,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
             frameKey: display.portraitFrameKey,
             isLowHp: display.hpPercentage < 0.25,
             prestige: display.prestigeLevel,
+            seed: display.id,
             size: CGSize(width: width, height: height),
             info: portraitInfo
         )

@@ -157,10 +157,13 @@ struct LeaderboardRowView: View {
     let valueKind: LadderValueKind
     let isSelf: Bool
     let onTap: (() -> Void)?
+    /// The hero's id, so a bot without a skin has one face on every screen.
+    private var seed: String?
 
     init(entry: LeaderboardEntry, isSelf: Bool, valueKind: LadderValueKind, onTap: (() -> Void)?) {
         self.place = entry.rank
         self.name = entry.characterName
+        self.seed = entry.characterId
         self.characterClass = CharacterClass(rawValue: entry.characterClass) ?? .warrior
         self.avatar = entry.avatar
         self.level = entry.level
@@ -201,7 +204,7 @@ struct LeaderboardRowView: View {
                         .frame(width: (place ?? 0) > 99 ? 38 : 28)
                 }
 
-                ArchPortrait(avatar: avatar, characterClass: characterClass, seed: name)
+                ArchPortrait(avatar: avatar, characterClass: characterClass, seed: seed ?? name)
 
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
@@ -307,7 +310,7 @@ struct LeaderboardPodium: View {
                         skinKey: entry.avatar,
                         characterClass: CharacterClass(rawValue: entry.characterClass) ?? .warrior,
                         size: window,
-                        deterministicSeed: entry.characterName,
+                        deterministicSeed: entry.characterId,
                         standsInFrame: true
                     )
                     .frame(width: tile.width, height: tile.height)

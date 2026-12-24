@@ -334,7 +334,8 @@ extension GuildHallDetailView {
                         level: warrior.level,
                         avatar: warrior.avatar,
                         characterClass: warrior.characterClass,
-                        showsLevel: false
+                        showsLevel: false,
+                        seed: warrior.id
                     )
                     .frame(width: 42)
 
