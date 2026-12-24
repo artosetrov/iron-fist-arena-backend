@@ -138,7 +138,7 @@ enum WorldMap {
     }
 
     private static let nodes: [String: CGPoint] = [
-        "gate": CGPoint(x: 745, y: 288), "camp": CGPoint(x: 448, y: 512), "f1": CGPoint(x: 906, y: 545),
+        "gate": CGPoint(x: 745, y: 288), "camp": CGPoint(x: 424, y: 504), "f1": CGPoint(x: 906, y: 545),
         "catacombs": CGPoint(x: 1052, y: 522), "f2": CGPoint(x: 868, y: 672), "frozen": CGPoint(x: 742, y: 838),
         "f3": CGPoint(x: 902, y: 832), "mines": CGPoint(x: 1172, y: 908), "f4": CGPoint(x: 992, y: 962),
         "f5": CGPoint(x: 1050, y: 1040), "f7": CGPoint(x: 1058, y: 1240), "shadow": CGPoint(x: 1186, y: 1275),
@@ -148,7 +148,7 @@ enum WorldMap {
     ]
 
     private static let roads: [Road] = [
-        road("gate", "camp", [(690, 340), (610, 402), (545, 468)]), road("gate", "f1", [(778, 346), (842, 412), (888, 478)]),
+        road("gate", "camp", [(690, 340), (590, 408), (545, 430), (500, 417), (468, 430), (444, 470)]), road("gate", "f1", [(778, 346), (842, 412), (888, 478)]),
         road("f1", "catacombs", [(990, 540)]), road("f1", "f2", [(886, 610)]), road("f2", "frozen", [(812, 768)]),
         road("f2", "f3", [(880, 750)]), road("f3", "mines", [(1000, 850), (1085, 866)]), road("f3", "f4", [(942, 895)]),
         road("f4", "f5", [(1032, 1010)]), road("f5", "f7", [(1052, 1140)]), road("f7", "shadow", [(1120, 1260)]),
