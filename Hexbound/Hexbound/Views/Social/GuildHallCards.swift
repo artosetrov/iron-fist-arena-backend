@@ -32,6 +32,7 @@ struct HeroFramedPortrait: View {
             let socket = max(24, g.socketR * 2 * w + 6)
 
             ZStack(alignment: .topLeading) {
+                HeroCardWell(tier: tier, width: w, height: h)
                 // Card body under the window, a little larger so no seam shows.
                 Rectangle()
                     .fill(DarkFantasyTheme.bgSecondary)

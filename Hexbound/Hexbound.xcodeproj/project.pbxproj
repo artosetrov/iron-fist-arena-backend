@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D5E1B1A5700000000000005F /* crowd_boo.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005E /* crowd_boo.caf */; };
+		D5E1B1A5700000000000005D /* crowd_cheer.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005C /* crowd_cheer.caf */; };
+		D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005A /* DuelCrowd.swift */; };
+		D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000004E /* DuelExplosion.metal */; };
 		3128BEFDF1C8153BD901654A /* AppearanceStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */; };
 		36AFEEB0B982A038614BB993 /* HeroHalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37908CEADCF9D62D07055FEB /* HeroHalls.swift */; };
 		874BFED47DB0897668DF2763 /* PortraitFramesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */; };
@@ -676,6 +680,10 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		D5E1B1A5700000000000005E /* crowd_boo.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_boo.caf; sourceTree = "<group>"; };
+		D5E1B1A5700000000000005C /* crowd_cheer.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_cheer.caf; sourceTree = "<group>"; };
+		D5E1B1A5700000000000005A /* DuelCrowd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelCrowd.swift; sourceTree = "<group>"; };
+		D5E1B1A5700000000000004E /* DuelExplosion.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DuelExplosion.metal; sourceTree = "<group>"; };
 		4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceStage.swift; sourceTree = "<group>"; };
 		37908CEADCF9D62D07055FEB /* HeroHalls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroHalls.swift; sourceTree = "<group>"; };
 		29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitFramesViewModel.swift; sourceTree = "<group>"; };
@@ -1619,6 +1627,8 @@
 				B0EDA33A522BF69DE508020E /* creature_growl_2.caf */,
 				9285B369E46D58F89E9DE826 /* creature_growl_3.caf */,
 				D8AE825199A7B4BC8DAACDA3 /* crowd_roar.caf */,
+				D5E1B1A5700000000000005E /* crowd_boo.caf */,
+				D5E1B1A5700000000000005C /* crowd_cheer.caf */,
 				FC15BB8FDFD7CC2BEE0A2F98 /* crowd_roar_2.caf */,
 				B698D5CED6FEC43EB2AD372F /* door_creak.caf */,
 				2030DE65D1FAA604E54302E1 /* door_creak_2.caf */,
@@ -1871,6 +1881,8 @@
 				15C7339CA1727D7D010FB64B /* DiceVersusSlam.swift */,
 				36DD0E574F37D136BC5FFC90 /* DuelStage.swift */,
 				15D69446FE29AD74F5AFB88E /* DuelShatter3D.swift */,
+				D5E1B1A5700000000000005A /* DuelCrowd.swift */,
+				D5E1B1A5700000000000004E /* DuelExplosion.metal */,
 				350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */,
 				5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */,
 				D1CE100C0DE0000000000B02 /* DicePanelArt.swift */,
@@ -2538,6 +2550,8 @@
 				19839571EA02350D49353660 /* creature_growl_2.caf in Resources */,
 				F645E3687408379B353A6571 /* creature_growl_3.caf in Resources */,
 				4962363834D5C46D9009E323 /* crowd_roar.caf in Resources */,
+				D5E1B1A5700000000000005F /* crowd_boo.caf in Resources */,
+				D5E1B1A5700000000000005D /* crowd_cheer.caf in Resources */,
 				9B07E5487D407789565B29C8 /* crowd_roar_2.caf in Resources */,
 				9F6F7144900A120991842BF7 /* door_creak.caf in Resources */,
 				AFFACC4C6E727EEE5445B08C /* door_creak_2.caf in Resources */,
@@ -2864,6 +2878,8 @@
 				5D1A21D991F148D9167033CE /* DiceVersusSlam.swift in Sources */,
 				06D6DB805B6FEA5C1F04C596 /* DuelStage.swift in Sources */,
 				24C4A717838FD9999F9078AC /* DuelShatter3D.swift in Sources */,
+				D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */,
+				D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */,
 				D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */,
 				51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */,
 				D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */,

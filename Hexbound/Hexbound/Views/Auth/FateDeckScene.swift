@@ -680,6 +680,7 @@ struct FateCardView: View {
         let socket = g.socketR * 2 * w
 
         ZStack(alignment: .topLeading) {
+            HeroCardWell(tier: card.tier, width: w, height: h)
             HeroCardFace(name: card.name, characterClass: card.characterClass, skinKey: card.skinKey,
                          seed: card.seed, window: window.size, bleed: bleed)
                 .offset(x: window.minX - bleed, y: window.minY - bleed)
@@ -719,6 +720,7 @@ struct FateCardBack: View {
         let socket = g.socketR * 2 * w
 
         ZStack(alignment: .topLeading) {
+            HeroCardWell(tier: tier, width: w, height: h, mirrored: true)
             Image(decorative: "fate-back-\(tier.rawValue)")
                 .resizable()
                 .interpolation(.high)

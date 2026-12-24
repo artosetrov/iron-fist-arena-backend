@@ -666,6 +666,7 @@ struct GateHeroCard: View {
             let nameTop = win.maxY - win.height * 0.3
 
             ZStack(alignment: .topLeading) {
+                HeroCardWell(tier: tier, width: w, height: h)
                 // 1. Card body under the frame (a little larger than the window so no seam shows).
                 RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
                     .fill(DarkFantasyTheme.bgSecondary)
@@ -879,11 +880,46 @@ enum HeroCardTier: Int {
     var geometry: Geometry {
         switch self {
         case .iron:   Geometry(windowL: 0.194, windowR: 0.804, windowT: 0.159, windowB: 0.842, socketX: 0.169, socketY: 0.134, socketR: 0.069)
-        case .bronze: Geometry(windowL: 0.167, windowR: 0.832, windowT: 0.157, windowB: 0.877, socketX: 0.165, socketY: 0.121, socketR: 0.059)
-        case .silver: Geometry(windowL: 0.137, windowR: 0.864, windowT: 0.127, windowB: 0.876, socketX: 0.165, socketY: 0.125, socketR: 0.061)
-        case .gold:   Geometry(windowL: 0.116, windowR: 0.883, windowT: 0.140, windowB: 0.885, socketX: 0.148, socketY: 0.114, socketR: 0.066)
-        case .mythic: Geometry(windowL: 0.163, windowR: 0.836, windowT: 0.190, windowB: 0.833, socketX: 0.171, socketY: 0.166, socketR: 0.053)
+        case .bronze: Geometry(windowL: 0.167, windowR: 0.832, windowT: 0.129, windowB: 0.877, socketX: 0.165, socketY: 0.121, socketR: 0.059)
+        case .silver: Geometry(windowL: 0.137, windowR: 0.864, windowT: 0.101, windowB: 0.876, socketX: 0.165, socketY: 0.125, socketR: 0.061)
+        case .gold:   Geometry(windowL: 0.116, windowR: 0.883, windowT: 0.100, windowB: 0.885, socketX: 0.148, socketY: 0.114, socketR: 0.066)
+        case .mythic: Geometry(windowL: 0.163, windowR: 0.836, windowT: 0.167, windowB: 0.833, socketX: 0.171, socketY: 0.166, socketR: 0.053)
         }
+    }
+}
+
+/// The dark behind a card's face, over the whole opening of its frame. The face
+/// stops at `windowB` so that the name clears the lower ornament, but from
+/// bronze up the frame's opening runs on below it: without this the screen
+/// showed through a slit there (2026-12-23).
+struct HeroCardWell: View {
+    let tier: HeroCardTier
+    let width: CGFloat
+    let height: CGFloat
+    /// The card's back is the frame turned over.
+    var mirrored = false
+
+    /// Where the opening ends (measured on the @3x art, fraction of the height).
+    private var bottom: CGFloat {
+        switch tier {
+        case .iron: 0.844
+        case .bronze: 0.879
+        case .silver: 0.906
+        case .gold: 0.910
+        case .mythic: 0.876
+        }
+    }
+
+    var body: some View {
+        let g = tier.geometry
+        let left = mirrored ? 1 - g.windowR : g.windowL
+        let bleed = width * 0.012
+        Rectangle()
+            .fill(DarkFantasyTheme.bgAbyss)
+            .frame(width: (g.windowR - g.windowL) * width + bleed * 2,
+                   height: (bottom - g.windowT) * height + bleed * 2)
+            .offset(x: left * width - bleed, y: g.windowT * height - bleed)
+            .accessibilityHidden(true)
     }
 }
 

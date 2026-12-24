@@ -141,6 +141,8 @@ enum SFX: String, CaseIterable {
     // Duel finale — the loser's card (`DuelFinaleOverlay`, scripts/sfx/finale_shatter.py)
     case finaleCrack = "finale_crack"      // Its seams open, up to the burst
     case finaleBurst = "finale_burst"      // It bursts and the pieces come down
+    case crowdCheer = "crowd_cheer"        // The stands after a won duel
+    case crowdBoo = "crowd_boo"            // …and after a lost one
 
     var filename: String { rawValue + ".caf" }
 
@@ -390,7 +392,7 @@ enum SFX: String, CaseIterable {
         // Duel table layers — the hit sound under them already carries the haptic
         case .swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
              .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
-             .finaleCrack, .finaleBurst:
+             .finaleCrack, .finaleBurst, .crowdCheer, .crowdBoo:
             return nil
         }
     }

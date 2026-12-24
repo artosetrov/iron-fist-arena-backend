@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "crowd-splat.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "crowd-splat@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "crowd-splat@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
