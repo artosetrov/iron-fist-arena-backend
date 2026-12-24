@@ -4,6 +4,8 @@ import SwiftUI
 
 // MARK: - Dungeon Map Editor Detail View (admin tool: drag dungeon nodes, save to server)
 
+typealias AdminLayoutSnapshot = [String: [String: CGFloat]]
+
 struct AdminLayoutSaveRequest: Encodable {
     let layout: AdminLayoutSnapshot
 }
