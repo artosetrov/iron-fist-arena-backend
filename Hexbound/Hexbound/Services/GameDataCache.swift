@@ -134,59 +134,12 @@ final class GameDataCache {
         gameConfig?.interactiveCombatEnabled ?? true
     }
 
-    // MARK: - Hub Layout (admin-defined building positions + sizes)
+    // MARK: - Map layouts (admin-defined positions + sizes)
 
     struct BuildingOverride {
         let x: CGFloat
         let y: CGFloat
         let size: CGFloat? // nil = use default
-    }
-
-    private static let hubLayoutKey = "hub_layout_cache"
-
-    private(set) var hubLayout: [String: BuildingOverride] = GameDataCache.loadFromDisk() {
-        didSet { persistHubLayout() }
-    }
-
-    private static func loadFromDisk() -> [String: BuildingOverride] {
-        guard let dict = UserDefaults.standard.dictionary(forKey: hubLayoutKey) as? [String: [String: Double]] else {
-            return [:]
-        }
-        var result: [String: BuildingOverride] = [:]
-        for (id, coords) in dict {
-            if let x = coords["x"], let y = coords["y"] {
-                result[id] = BuildingOverride(x: CGFloat(x), y: CGFloat(y), size: coords["size"].map { CGFloat($0) })
-            }
-        }
-        return result
-    }
-
-    func cacheHubLayout(_ layout: [String: BuildingOverride]) {
-        hubLayout = layout
-    }
-
-    func loadHubLayoutFromDisk() {
-        guard hubLayout.isEmpty,
-              let dict = UserDefaults.standard.dictionary(forKey: Self.hubLayoutKey) as? [String: [String: Double]]
-        else { return }
-        var result: [String: BuildingOverride] = [:]
-        for (id, coords) in dict {
-            if let x = coords["x"], let y = coords["y"] {
-                result[id] = BuildingOverride(x: CGFloat(x), y: CGFloat(y), size: coords["size"].map { CGFloat($0) })
-            }
-        }
-        hubLayout = result
-    }
-
-    private func persistHubLayout() {
-        guard !hubLayout.isEmpty else { return }
-        var dict: [String: [String: Double]] = [:]
-        for (id, o) in hubLayout {
-            var entry: [String: Double] = ["x": Double(o.x), "y": Double(o.y)]
-            if let s = o.size { entry["size"] = Double(s) }
-            dict[id] = entry
-        }
-        UserDefaults.standard.set(dict, forKey: Self.hubLayoutKey)
     }
 
     // MARK: - Dungeon Map Layout (admin-defined dungeon node positions + sizes)

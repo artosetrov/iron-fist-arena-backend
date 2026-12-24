@@ -32,10 +32,8 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | Hub | `HubView.swift` | default, loading | Main home: stamina bar, character card, city map, floating buttons |
 | Hero Detail | `HeroDetailView.swift` | INVENTORY tab, STATUS tab, TALENTS tab, DICE tab, stat points banner | Character equipment (INVENTORY tab via `IntegratedCharacterCard`), Repair Equipment widget (mass repair all damaged equipped items), stats & stat allocation (STATUS tab), stance display |
 | Talents tab | `TalentsTabView.swift` | tree, node card (talent / locked + path / rune / keystone / ultimate), staged dock, TALENTS FORGED toast, BUILD sheet, ? sheet, loading, load failed | Forged talent tree (2026-12-18): LEARN stages, APPLY forges; the tab owns the space under the tabs so the card and APPLY stay on screen |
-| City Map | `CityMapView.swift` | default | Interactive hub map with buildings |
+| Living City | `City/LivingCityView.swift` | default, note, locked place, Reduce Motion | The hub's painted city: buildings, people, five weathers (2026-12-23) |
 | City Building | `CityBuildingView.swift` | default | Individual building on city map (with `CityBuildingConfig`, `CityBuildingLabel`) |
-| City Map Effects | `CityMapEffects.swift` | — | Ambient particle/glow effects on city map |
-| Hub Editor | `HubEditorDetailView.swift` | default | Hub layout customization |
 | Stance Selector | `StanceSelectorDetailView.swift` | default | Combat stance (attack/defense zone) selection |
 
 ## Arena / PvP
@@ -236,6 +234,6 @@ The lists below are useful as a design-gap working snapshot, but they should be 
 | P1 | Premium Purchase | `PremiumPurchaseView.swift` | IAP cosmetics store |
 | P1 | Boss Detail | `BossDetailSheet.swift` | Boss info sheet |
 | P1 | Loot Preview | `LootPreviewSheet.swift` | Pre-battle loot preview |
-| P2 | City Map | `CityMapView.swift` | Hub building map (interactive) |
+| P2 | Living City | `City/LivingCityView.swift` | The hub's painted city (interactive) |
 | P2 | Daily Login Popup | `DailyLoginPopupView.swift` | Auto-popup variant |
 | P2 | Season Summary | `SeasonSummaryModalView.swift` | End-of-season modal |

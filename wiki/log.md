@@ -1,5 +1,13 @@
 # Hexbound Wiki — Log
 
+## [2026-12-23] feature | The hub is a living city
+
+Art on the prototype: "очень круто делай". `HubView` now stands over `LivingCityView` (`Views/Hub/City/`): one painted city in the open world's style, full screen, with relief, five weathers, seven people to tap and five things with a story. Closed places stand in mist; doors lean the camera in.
+- **New:** `LivingCityView`, `CityStage`, `CityRenderer`, `CityLife`, `CityWeather`, `CityMap`, `City.metal`; data sets `Assets.xcassets/LivingCity`; `scripts/city_assets.py`.
+- **Removed:** `CityMapView`, `CityBuildingView`, `CityMapEffects`, `SkyObjectConfig`, `HubEditorDetailView` (route `hubEditor`), `HubArt`; `bg-hub`, `moon`, `cloud-1`, `cloud-2`. The server still sends `hub_layout` for older builds.
+- **Not yet:** rewards for the people in the city: gold needs a server route with a daily limit.
+- **Docs:** `Hexbound/CLAUDE.md` (The Living City), `docs/08_prompts/LIVING_CITY_PROMPTS.md`, `SCREEN_INVENTORY.md`.
+
 ## [2026-12-23] feature | The open world replaces the dungeon shaft
 
 Art: "просто скролл от подземелья к подземелью скучно", he asked for a map of several screens that drags in every direction. `AppRoute.dungeonMap` now opens `OpenWorldView` (`Views/Dungeon/OpenWorld/`): one painted land with every dungeon on it, the dragon's cave in the corner, 23 spots kept for events, a City button.

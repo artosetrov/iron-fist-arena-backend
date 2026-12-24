@@ -268,10 +268,6 @@ struct SettingsDetailView: View {
                 appState.mainPath.append(AppRoute.screenCatalog)
             }
             EtchedGroove()
-            SettingsLinkRow(icon: "icon-map", title: "Hub Map Editor") {
-                appState.mainPath.append(AppRoute.hubEditor)
-            }
-            EtchedGroove()
             SettingsLinkRow(icon: "icon-dungeons", title: "Dungeon Map Editor") {
                 appState.mainPath.append(AppRoute.dungeonMapEditor)
             }

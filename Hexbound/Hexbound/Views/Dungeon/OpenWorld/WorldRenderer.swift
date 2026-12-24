@@ -96,7 +96,7 @@ final class WorldRenderer {
         self.grain = grain
     }
 
-    private static func pipeline(_ device: MTLDevice, _ library: MTLLibrary,
+    static func pipeline(_ device: MTLDevice, _ library: MTLLibrary,
                                  _ vertex: String, _ fragment: String, blends: Bool) -> MTLRenderPipelineState? {
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: vertex)
@@ -115,7 +115,7 @@ final class WorldRenderer {
 
     /// Straight from the catalog's data, not through `UIImage`: its cache would
     /// keep a second decoded copy of the largest picture in the app.
-    private static func texture(_ device: MTLDevice, _ name: String, mipmapped: Bool) -> MTLTexture? {
+    static func texture(_ device: MTLDevice, _ name: String, mipmapped: Bool) -> MTLTexture? {
         guard let data = NSDataAsset(name: name)?.data else { return nil }
         return try? MTKTextureLoader(device: device).newTexture(data: data, options: [
             .SRGB: false,
@@ -125,7 +125,7 @@ final class WorldRenderer {
         ])
     }
 
-    private static func grainTexture(_ device: MTLDevice) -> MTLTexture? {
+    static func grainTexture(_ device: MTLDevice) -> MTLTexture? {
         let side = 256
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: .r8Unorm, width: side, height: side, mipmapped: false

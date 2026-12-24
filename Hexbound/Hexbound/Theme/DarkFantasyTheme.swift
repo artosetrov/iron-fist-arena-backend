@@ -687,17 +687,6 @@ enum DarkFantasyTheme {
 
     static let upgradeBlue = Color(hex: 0x60A5FA)
 
-    // MARK: - City Map Sky & Atmosphere
-
-    static let skyNight = Color(hex: 0x0A0A12)
-    static let moonGlowOuter1 = Color(hex: 0xE8E0D0)
-    static let moonGlowOuter2 = Color(hex: 0xCCBBAA)
-    static let moonGlowOuter3 = Color(hex: 0x8888AA)
-    static let moonGlowInner1 = Color(hex: 0xFFF8E8)
-    static let moonGlowInner2 = Color(hex: 0xDDCCAA)
-    static let fogLight = Color(hex: 0x2A2A3A)
-    static let fogMid = Color(hex: 0x1A1A2A)
-    static let fogDark = Color(hex: 0x0A0A15)
 
     // MARK: - City Map Glow Effects
 

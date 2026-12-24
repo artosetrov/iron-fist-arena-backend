@@ -46,10 +46,10 @@ The pure-SwiftUI ornamental system (primitives in `OrnamentalStyles.swift`) draw
 ## GPU Performance (CRITICAL)
 
 - **`.compositingGroup()`** MANDATORY after 2+ ornamental overlays. `CardStyles` and `ornamentalFrame()`/`premiumFrame()` include it. Custom stacks — add it yourself.
-- **`.drawingGroup()`** for heavy Path/Canvas views (CityMapView, FortuneWheelView).
+- **`.drawingGroup()`** for heavy Path/Canvas views (FortuneWheelView).
 - **`.repeatForever` animations** MUST stop on `.onDisappear` — NavigationStack keeps views in memory.
 - **Damage popups** capped at 5 concurrent.
-- **Hub paintings go through `HubArt`** (`HubArt.image(name)`), not `Image("name")`: they are unpacked in the background while a ceremony plays (`HubArt.prewarmCity(level:)`). New way into the hub = call it there too. A new hub building painting: at most 900 / 600 / 300 px for @3x / @2x / @1x — run `python3 scripts/hub_building_sizes.py` (2026-12-22).
+- **The city is unpacked by `CityArt.prewarm()`** (textures and pipelines, off the main thread) while a ceremony or the splash plays. New way into the hub = call it there too. The buildings' portraits (`building-*`, for the locked card, the unlock ceremony and the level-up window): at most 900 / 600 / 300 px for @3x / @2x / @1x — run `python3 scripts/hub_building_sizes.py` (2026-12-22).
 - **Waits are measured by `PerfTrace`** (launch, openForge, forge, forgeToHub, gateToHub, fightOpen): `begin` at the tap, `arrive` when the screen is there. Console line `[perf] …` gives the time and the longest frame.
 - **Cache-first pattern:** Show cached data → loading only if empty → fetch background → update UI. TTLs: quests 60s, achievements/battlepass 120s, shop 300s, opponents 30s.
 
@@ -385,8 +385,20 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 - **A conversation is the raven post** (2026-12-19, canvas boards С1 / С2): `ScreenBackdrop(image: "bg-raven-post", scrim: .text)`, no bars of its own. Header: back, the name in gold + class, the rival in `ArchPortrait` (opens the profile). Status row: `ForgedTag`s (friendship, head-to-head W – L) and a DUEL plate (`.compactFight`, `vm.challengeThreadPartner()`, SENT while a duel to them is pending). Their letters on `ForgedPanel(small:)`, yours on the painted parchment (`scroll-parchment`, 9-slice, 14 pt caps) with the red wax stud (`fk-stud`) once delivered; the time under each in Oswald. A duel they sent you is a card at the end of the thread (ACCEPT / DECLINE). Quick replies `.compactOutline`, the field on the smoke plate, send `.forgedIcon(.gold)`. Empty: `empty-scrolls`.
 
 ### Hub Building System
-Config: `CityBuildingConfig.swift` → `defaultCityBuildings`. Set `route: nil` only for route-less editor/config placeholders that should stay hidden from the normal player-facing hub path until a real runtime route exists.
+Config: `CityBuildingConfig.swift` → `defaultCityBuildings` (name, route, portrait). `route: nil` = no screen yet, the hub leaves it out. Where a place stands on the painting: `CityMap`.
 - Badges come from `badgeFor()` — arena (FREE N), achievements (N), battlepass (N), gold-mine (READY), guild-hall (N) — and are painted things on the hanging sign (2026-12-23, `CityBuildingLabel`, `Assets.xcassets/HubBadges`): `.info` = a red pennant swaying on its rod under the plank ("2" over "free", or the bare count; Art's pick of eight), `.critical` = a red wax seal on the plank's corner (the count; a coin for READY), a quest = a brass medal with "!". No capsules. Art: `hub-badge-*` cut from Higgsfield `e5bc0dda-897f-481f-80e9-efb4fdcc0a2c` (seal, medal) and `16a44d52-5c82-44dc-9706-653687081a6a` (pennant), magenta key, same references as the «Плита» kit.
+
+### The Living City (the hub)
+`LivingCityView` (`Views/Hub/City/`, 2026-12-23, Art: "the hub in the same style, animated, with relief; the mine is a quarry, the market is a square with a fountain; keep the castle wall, the moon and the clouds in parallax; different weather; dark, nasty, cool"; canvas "Hexbound — живой город"). One painting over the whole screen, HUD on top. It replaced `CityMapView` (a flat ground with ten sprites, their positions from the server) and the Hub Map Editor. Do not bring them back: the server's `hub_layout` is read only by older builds.
+- **What stands where**: `CityMap`, in city units (2000 × 857, y down): signs, buildings, spots, fires, chimneys, the gate. The signs are the game's `CityBuildingLabel`; badges as before.
+- **Drawing**: `CityRenderer` + `City.metal`, back to front: sky, what floats in it, the city, what lives in it. Data sets in `Assets.xcassets/LivingCity`, packed by `scripts/city_assets.py`: `city-map`, `city-mask` (R water, G fire, B toxic), `city-relief` (R height, G opaque, B waterfalls), `city-atlas` (moon, clouds, people), `city-horizon`. **A new painting needs all of them and the numbers in `CityMap`.**
+- **Weather**: `CityWeather`, five skies, three minutes each by the clock, the same for everybody, every second one clear. A tap on the moon turns to the next.
+- **People and spots**: seven walkers (`CityLife`) and five painted things (`CityMap.spots`); a tap tells a line. **No rewards and no promise of one**: gold for them has to come from the server with a daily limit.
+- **Closed places** stand in mist with a dark sign and their level; a tap opens the locked card. After the unlock ceremony the mist blows away.
+- **Doors**: a tap leans the camera in, the screen goes dark and the next one is simply there (0.25 s, no slide). Reduce Motion: the plain push, still city, no lightning.
+- **Tutorial**: the arena's frame comes from `CityStage.arenaFrame` while `GuideManager.hubFocus` is set.
+- 60 fps under a finger or in flight, 30 at rest, nothing while another screen lies over the hub.
+- Prompts and job ids: `docs/08_prompts/LIVING_CITY_PROMPTS.md`.
 
 ### The Open World (the way into every dungeon)
 `OpenWorldView` (`Views/Dungeon/OpenWorld/`, 2026-12-23, Art on the shaft: "scrolling from dungeon to dungeon is boring", he asked for a real map of several screens; canvas "Hexbound — открытый мир") is the one dungeon list: a painted land you drag in every direction, the second half of the hub. It replaced `DungeonShaftView`; before that came the card list, the overland `DungeonMapView` inside the hub and `DungeonUnlockCeremony`. Do not bring them back.

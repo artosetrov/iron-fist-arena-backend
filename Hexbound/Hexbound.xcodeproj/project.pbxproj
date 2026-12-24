@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9568D3B1F8CA3239041F76DC /* City.metal in Sources */ = {isa = PBXBuildFile; fileRef = 9C8AF130424E2FF3FFDC9655 /* City.metal */; };
+		DF55826721ECDCFF186E78C8 /* CityLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B33E73EE915D5838FA38E8 /* CityLife.swift */; };
+		B57A91428D7DA0672C992E99 /* CityMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48768CE3CE71029D578DDDED /* CityMap.swift */; };
+		80A845A10A0CF4EC6D74185A /* CityRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA15B0A583BAE919582A19C /* CityRenderer.swift */; };
+		0EF5E74F8515FC35952E3BEA /* CityStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89B8EA4C4E62EC1812D3ED51 /* CityStage.swift */; };
+		C82AAC209166260102B1687B /* CityWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A537532C2A25003CCFEC750 /* CityWeather.swift */; };
+		26C378688A99585188758159 /* LivingCityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 856E7A78889F34AC701C87F8 /* LivingCityView.swift */; };
 		3128BEFDF1C8153BD901654A /* AppearanceStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */; };
 		36AFEEB0B982A038614BB993 /* HeroHalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37908CEADCF9D62D07055FEB /* HeroHalls.swift */; };
 		874BFED47DB0897668DF2763 /* PortraitFramesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */; };
@@ -52,7 +59,6 @@
 		078686F8B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E2A337B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift */; };
 		078686F8C1D2E3F4A5B6C7D8 /* HubInfoCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E2A337C1D2E3F4A5B6C7D8 /* HubInfoCards.swift */; };
 		A1B2C3D4E5F60718293A4B5C /* ConsumableCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* ConsumableCatalog.swift */; };
-		07A1B2C3D4E5F6A7B8C9D0E1 /* HubEditorDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B2C3D4E5F6A7B8C9D0E1F2 /* HubEditorDetailView.swift */; };
 		0B58867E1D94FBCA4EEB8006 /* DailyLoginPopupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E971F241AD9E751E06B942 /* DailyLoginPopupViewModel.swift */; };
 		0B58867E1D94FBCA4EEB8007 /* DailyLoginDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC84A62ED896D7BFE13A0592 /* DailyLoginDetailView.swift */; };
 		3694FAE3556A027C48582C6D /* DailyTributeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 797A2107EBBC9858EF3F5A54 /* DailyTributeViews.swift */; };
@@ -521,10 +527,6 @@
 		BF8B5691ACE23B193D4EB076 /* LeaderboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B93532AFD12F5E4A34B4A8 /* LeaderboardViewModel.swift */; };
 		C1A00001CITY00000001 /* CityBuildingConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A00001CITY00000005 /* CityBuildingConfig.swift */; };
 		C1A00001CITY00000002 /* CityBuildingLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A00001CITY00000006 /* CityBuildingLabel.swift */; };
-		C1A00001CITY00000003 /* CityBuildingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A00001CITY00000007 /* CityBuildingView.swift */; };
-		C1A00001CITY00000004 /* CityMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A00001CITY00000008 /* CityMapView.swift */; };
-		C1A00001SKYC00000009 /* SkyObjectConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A00001SKYC00000010 /* SkyObjectConfig.swift */; };
-		C1A00002EFCT00000001 /* CityMapEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A00002EFCT00000002 /* CityMapEffects.swift */; };
 		C2D8A185C69A9A57989B92B1 /* ui_error.caf in Resources */ = {isa = PBXBuildFile; fileRef = E94AAD3333B30614AADD92BE /* ui_error.caf */; };
 		C39EC318C0414DF5891D5444 /* victory-fanfare.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 31EE7709FEE6A29F15A412EE /* victory-fanfare.mp3 */; };
 		C3D4E5F60718A9B0C1D2E3F4 /* HPBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D4E5F60718A9B0C1D2E3F5 /* HPBarView.swift */; };
@@ -580,7 +582,6 @@
 		AA0417A1E85C4C0099D00001 /* AnalyticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0417A1E85C4C0099D00002 /* AnalyticsService.swift */; };
 		A338221018B2F3C9C790EF22 /* ObservabilityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B2009850BA9E002B9BE948 /* ObservabilityService.swift */; };
 		7E1F0A5C22DE4B0C9A6D1102 /* PerfTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1F0A5C22DE4B0C9A6D1101 /* PerfTrace.swift */; };
-		7E1F0A5C22DE4B0C9A6D1202 /* HubArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1F0A5C22DE4B0C9A6D1201 /* HubArt.swift */; };
 		E55080DD83E15810D7C63678 /* SegmentedProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB613DE56FBC3B40EBE42011 /* SegmentedProgressBar.swift */; };
 		E5AB8CE71D5D326878C5CD99 /* Character.swift in Sources */ = {isa = PBXBuildFile; fileRef = E47BF69C872101A05B35E80C /* Character.swift */; };
 		E769609CAAA4399CC60C2540 /* SFXManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D739E061B444DC46FF0A6D /* SFXManager.swift */; };
@@ -677,6 +678,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		9C8AF130424E2FF3FFDC9655 /* City.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = City/City.metal; sourceTree = "<group>"; };
+		F9B33E73EE915D5838FA38E8 /* CityLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityLife.swift; sourceTree = "<group>"; };
+		48768CE3CE71029D578DDDED /* CityMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityMap.swift; sourceTree = "<group>"; };
+		2DA15B0A583BAE919582A19C /* CityRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityRenderer.swift; sourceTree = "<group>"; };
+		89B8EA4C4E62EC1812D3ED51 /* CityStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityStage.swift; sourceTree = "<group>"; };
+		3A537532C2A25003CCFEC750 /* CityWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityWeather.swift; sourceTree = "<group>"; };
+		856E7A78889F34AC701C87F8 /* LivingCityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/LivingCityView.swift; sourceTree = "<group>"; };
 		4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceStage.swift; sourceTree = "<group>"; };
 		37908CEADCF9D62D07055FEB /* HeroHalls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroHalls.swift; sourceTree = "<group>"; };
 		29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitFramesViewModel.swift; sourceTree = "<group>"; };
@@ -741,7 +749,6 @@
 		05DE5020E58145ECF366FFFC /* NPCCompactHintView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCCompactHintView.swift; sourceTree = "<group>"; };
 		05F010E8E77B4EDA2AE47724 /* NPCGuideOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCGuideOverlay.swift; sourceTree = "<group>"; };
 		06A16C8B1A93252E8331B6E3 /* combat_block_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = combat_block_2.caf; sourceTree = "<group>"; };
-		07B2C3D4E5F6A7B8C9D0E1F2 /* HubEditorDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubEditorDetailView.swift; sourceTree = "<group>"; };
 		0B345D7D42DE0A06C6689238 /* gold_mine_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gold_mine_3.caf; sourceTree = "<group>"; };
 		0BB05E1367953E51C8696212 /* dungeon_door_close.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_door_close.caf; sourceTree = "<group>"; };
 		0CCDA9FFE0140112EA65EE15 /* combat_block.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = combat_block.caf; sourceTree = "<group>"; };
@@ -1131,10 +1138,6 @@
 		C19E58EABF5212122B0E5E5A /* SessionSummaryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionSummaryViewModel.swift; sourceTree = "<group>"; };
 		C1A00001CITY00000005 /* CityBuildingConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityBuildingConfig.swift; sourceTree = "<group>"; };
 		C1A00001CITY00000006 /* CityBuildingLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityBuildingLabel.swift; sourceTree = "<group>"; };
-		C1A00001CITY00000007 /* CityBuildingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityBuildingView.swift; sourceTree = "<group>"; };
-		C1A00001CITY00000008 /* CityMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityMapView.swift; sourceTree = "<group>"; };
-		C1A00001SKYC00000010 /* SkyObjectConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyObjectConfig.swift; sourceTree = "<group>"; };
-		C1A00002EFCT00000002 /* CityMapEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityMapEffects.swift; sourceTree = "<group>"; };
 		C21E72CB6CF2297ABFC419EE /* amb_fire_distant.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_fire_distant.caf; sourceTree = "<group>"; };
 		C268D3E4D32E3822E9F6013B /* ArenaViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaViewModel.swift; sourceTree = "<group>"; };
 		C32683B6C1D60C1F89BF7977 /* StashService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StashService.swift; sourceTree = "<group>"; };
@@ -1214,7 +1217,6 @@
 		AA0417A1E85C4C0099D00002 /* AnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsService.swift; sourceTree = "<group>"; };
 		73B2009850BA9E002B9BE948 /* ObservabilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObservabilityService.swift; sourceTree = "<group>"; };
 		7E1F0A5C22DE4B0C9A6D1101 /* PerfTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerfTrace.swift; sourceTree = "<group>"; };
-		7E1F0A5C22DE4B0C9A6D1201 /* HubArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubArt.swift; sourceTree = "<group>"; };
 		DC2799E960A250F50D77C492 /* AssetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetManager.swift; sourceTree = "<group>"; };
 		DC4628892EFBC5C9180FF9D6 /* amb_wind_heavy.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_wind_heavy.caf; sourceTree = "<group>"; };
 		DCB2332630298DD6B6B56CA4 /* LeaderboardRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardRowView.swift; sourceTree = "<group>"; };
@@ -1937,7 +1939,6 @@
 				AA0417A1E85C4C0099D00002 /* AnalyticsService.swift */,
 				73B2009850BA9E002B9BE948 /* ObservabilityService.swift */,
 				7E1F0A5C22DE4B0C9A6D1101 /* PerfTrace.swift */,
-				7E1F0A5C22DE4B0C9A6D1201 /* HubArt.swift */,
 				18860E524F76C28304AB39AF /* AuthService.swift */,
 				39859708651A5AACC1204865 /* BattlePassService.swift */,
 				D9E867F52B861525354D0709 /* BattlePreloader.swift */,
@@ -2167,17 +2168,19 @@
 				6DA3F171A26F726A5603682D /* CharacterViewModel.swift */,
 				C1A00001CITY00000005 /* CityBuildingConfig.swift */,
 				C1A00001CITY00000006 /* CityBuildingLabel.swift */,
-				C1A00001CITY00000007 /* CityBuildingView.swift */,
-				C1A00002EFCT00000002 /* CityMapEffects.swift */,
-				C1A00001CITY00000008 /* CityMapView.swift */,
+				9C8AF130424E2FF3FFDC9655 /* City.metal */,
+				F9B33E73EE915D5838FA38E8 /* CityLife.swift */,
+				48768CE3CE71029D578DDDED /* CityMap.swift */,
+				2DA15B0A583BAE919582A19C /* CityRenderer.swift */,
+				89B8EA4C4E62EC1812D3ED51 /* CityStage.swift */,
+				3A537532C2A25003CCFEC750 /* CityWeather.swift */,
+				856E7A78889F34AC701C87F8 /* LivingCityView.swift */,
 				81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */,
-				07B2C3D4E5F6A7B8C9D0E1F2 /* HubEditorDetailView.swift */,
 				81E2A337B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift */,
 				81E2A337C1D2E3F4A5B6C7D8 /* HubInfoCards.swift */,
 				81E2A337BA5EDD13AC2FF2F3 /* HubView.swift */,
 				D8E46B20C184654286C13C40 /* StanceSelectorDetailView.swift */,
 				ED9C9599BC7FEA09D41E975A /* StanceSelectorViewModel.swift */,
-				C1A00001SKYC00000010 /* SkyObjectConfig.swift */,
 			);
 			path = Hub;
 			sourceTree = "<group>";
@@ -2776,7 +2779,6 @@
 				AA0417A1E85C4C0099D00001 /* AnalyticsService.swift in Sources */,
 				A338221018B2F3C9C790EF22 /* ObservabilityService.swift in Sources */,
 				7E1F0A5C22DE4B0C9A6D1102 /* PerfTrace.swift in Sources */,
-				7E1F0A5C22DE4B0C9A6D1202 /* HubArt.swift in Sources */,
 				542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,
@@ -3006,13 +3008,16 @@
 				E33F5024DE17C6563145B8DF /* HexboundApp.swift in Sources */,
 				C1A00001CITY00000001 /* CityBuildingConfig.swift in Sources */,
 				C1A00001CITY00000002 /* CityBuildingLabel.swift in Sources */,
+				9568D3B1F8CA3239041F76DC /* City.metal in Sources */,
+				DF55826721ECDCFF186E78C8 /* CityLife.swift in Sources */,
+				B57A91428D7DA0672C992E99 /* CityMap.swift in Sources */,
+				80A845A10A0CF4EC6D74185A /* CityRenderer.swift in Sources */,
+				0EF5E74F8515FC35952E3BEA /* CityStage.swift in Sources */,
+				C82AAC209166260102B1687B /* CityWeather.swift in Sources */,
+				26C378688A99585188758159 /* LivingCityView.swift in Sources */,
 				850b12f3254266fef3d33289 /* BuildingBadge.swift in Sources */,
 				e2214c5621af0460d2b7f457 /* BuildingUnlockCatalog.swift in Sources */,
 				8e785342b263d673c6feaef8 /* BuildingUnlockCeremony.swift in Sources */,
-				C1A00001CITY00000003 /* CityBuildingView.swift in Sources */,
-				C1A00002EFCT00000001 /* CityMapEffects.swift in Sources */,
-				C1A00001CITY00000004 /* CityMapView.swift in Sources */,
-				07A1B2C3D4E5F6A7B8C9D0E1 /* HubEditorDetailView.swift in Sources */,
 				078686F8A1B2C3D4E5F6A7B8 /* HubBannerCards.swift in Sources */,
 				078686F8B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift in Sources */,
 				078686F8C1D2E3F4A5B6C7D8 /* HubInfoCards.swift in Sources */,
@@ -3151,7 +3156,6 @@
 				238EDD0CB8CF0B8924DB7ED9 /* StanceSelectorDetailView.swift in Sources */,
 				87FA8B563EB81FEDE4364E89 /* StanceSelectorViewModel.swift in Sources */,
 				B2C3D4E5F6A7B8C9D0E1F2A5 /* StatPointsBadge.swift in Sources */,
-				C1A00001SKYC00000009 /* SkyObjectConfig.swift in Sources */,
 				5E0792ED9E01A0821542FF0D /* SupabaseAuthClient.swift in Sources */,
 				38CBB3719646591CA3E97AFE /* TabSwitcher.swift in Sources */,
 				91C56FAA9A154EDC06C60989 /* PortraitFrameArt.swift in Sources */,

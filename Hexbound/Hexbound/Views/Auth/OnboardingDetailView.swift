@@ -141,7 +141,7 @@ struct OnboardingDetailView: View {
         SFXManager.shared.play(.uiConfirm)
         PerfTrace.shared.begin(.forge)
         // The city is unpacked while the ceremony plays.
-        HubArt.prewarmCity(level: 1)
+        CityArt.prewarm()
         Task { await vm.forge() }
     }
 
