@@ -19,7 +19,7 @@ struct HeroDollPortrait<Info: View>: View {
     let frameKey: String?
     var isLowHp: Bool = false
     var prestige: Int? = nil
-    /// Picks a stable pool portrait when the skin can't be resolved (bots).
+    /// The hero's id: a bot without a skin keeps the face it has in the arena.
     var seed: String? = nil
     /// The portrait cell this view fills.
     let size: CGSize

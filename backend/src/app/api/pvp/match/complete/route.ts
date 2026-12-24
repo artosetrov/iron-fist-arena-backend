@@ -7,6 +7,7 @@ import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { getKFactor } from '@/lib/game/elo'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
+import { rollBossTrophy } from '@/lib/game/dungeon-loot'
 import {
   getGoldRewardsConfig,
   getXpRewardsConfig,
@@ -777,10 +778,14 @@ export async function POST(req: NextRequest) {
 
     // The response carries the attacker's level-up, the loot and the
     // durability changes, so only those hold it.
-    const [levelUpResult, lootItem, durabilityResult] = await Promise.all([
+    const [levelUpResult, lootItem, trophy, durabilityResult] = await Promise.all([
       afterCommit('level-up', applyLevelUp(prisma, attacker.id), null),
       lootKey
         ? afterCommit('loot', rollAndPersistLoot(prisma, attacker.id, attacker.level, lootKey, attacker.luk), null)
+        : Promise.resolve(null),
+      // The boss's own trophy, a separate roll at the chance its card shows.
+      attackerWon && isDungeonBoss && dungeonRun
+        ? afterCommit('trophy', rollBossTrophy(prisma, attacker.id, dungeonRun.dungeonId, dungeonRun.currentFloor), null)
         : Promise.resolve(null),
       afterCommit('durability', degradeEquipment(prisma, attacker.id), { degraded: [], anyBroken: false }),
     ])
@@ -894,6 +899,7 @@ export async function POST(req: NextRequest) {
     ]))
 
     const loot: LootResponseItem[] = []
+    if (trophy) loot.push(trophy)
     if (lootItem) loot.push(lootItem)
 
     const ratingChange = attackerNewRating - attacker.pvpRating

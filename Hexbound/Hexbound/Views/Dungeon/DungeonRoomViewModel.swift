@@ -59,10 +59,9 @@ final class DungeonRoomViewModel {
 
     /// Resolve dungeon list: cached server data → fallback hardcoded
     private var allDungeons: [DungeonInfo] {
-        guard let cached = cache.cachedDungeonList(), !cached.isEmpty else {
-            return DungeonInfo.fallback
-        }
-        return cached
+        // A list past its five minutes still beats the built-in one: that has
+        // no drops, and no dungeon after the third.
+        cache.dungeonList.isEmpty ? DungeonInfo.fallback : cache.dungeonList
     }
 
     // MARK: - Computed
@@ -135,9 +134,8 @@ final class DungeonRoomViewModel {
             if dungeon == nil {
                 isLoading = true
                 if let serverList = await service.listDungeons(), !serverList.isEmpty {
-                    let merged = DungeonInfo.merged(withServer: serverList)
-                    cache.cacheDungeonList(merged)
-                    dungeon = merged.first { $0.id == selectedId }
+                    cache.cacheDungeonList(serverList)
+                    dungeon = serverList.first { $0.id == selectedId }
                 }
                 isLoading = false
                 guard dungeon != nil else {

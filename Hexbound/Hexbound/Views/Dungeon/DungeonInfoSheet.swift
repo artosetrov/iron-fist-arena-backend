@@ -18,8 +18,8 @@ struct DungeonInfoSheet: View {
     private var currentStamina: Int { appState.currentCharacter?.currentStamina ?? 0 }
     private var themeColor: Color { dungeon.themeColor }
     private var totalBosses: Int { dungeon.totalBosses }
-    /// Loot previews shared by all bosses in this dungeon.
-    private var dungeonLoot: [LootPreview] { dungeon.bosses.first?.loot ?? [] }
+    /// The item whose card is open.
+    @State private var openLoot: LootPreview?
 
     // MARK: - Body
 
@@ -33,9 +33,7 @@ struct DungeonInfoSheet: View {
                     header
                     tagsRow
                     pathSection
-                    if !dungeonLoot.isEmpty {
-                        rewardsSection
-                    }
+                    lootSection
                     loreSection
                     Spacer(minLength: onEnter != nil ? 120 : LayoutConstants.spaceLG)
                 }
@@ -47,6 +45,14 @@ struct DungeonInfoSheet: View {
         .presentationDragIndicator(.visible)
         .safeAreaInset(edge: .bottom) {
             if onEnter != nil { enterCTA }
+        }
+        .overlay {
+            if let openLoot {
+                LootPreviewSheet(loot: openLoot) {
+                    withAnimation(MotionConstants.snappy) { self.openLoot = nil }
+                }
+                .transition(.opacity)
+            }
         }
     }
 
@@ -139,56 +145,57 @@ struct DungeonInfoSheet: View {
         }
     }
 
-    // MARK: - Rewards
+    // MARK: - Loot
 
-    private var rewardsSection: some View {
+    /// Every item of the dungeon with the boss that holds it and the chance the
+    /// server rolls (Art, 2026-12-24: "show what drops in the dungeon").
+    private var lootSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            StatGroupHeader("Rewards")
-            HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
-                ForEach(dungeonLoot.prefix(4)) { loot in
-                    rewardSlot(loot)
+            StatGroupHeader("Loot")
+            ForEach(dungeon.bosses) { boss in
+                ForEach(boss.trophies) { loot in
+                    lootRow(loot, from: "Boss \(boss.id) · \(boss.name)")
                 }
             }
-            .frame(maxWidth: .infinity)
+            if let gear = dungeon.bosses.first?.randomGear, let last = dungeon.bosses.last?.randomGear {
+                lootRow(gear, from: "Any boss · \(last.chanceText ?? "") from the last")
+            }
         }
     }
 
-    /// A reward on the painted item slot: leather bed lit in its rarity, the
-    /// common frame, its name under it.
-    private func rewardSlot(_ loot: LootPreview) -> some View {
-        VStack(spacing: LayoutConstants.spaceXS) {
-            ZStack {
-                Image("slot-bed")
-                    .resizable()
-                    .interpolation(.high)
-                if let key = loot.resolvedImageKey, UIImage(named: key) != nil {
-                    Image(key)
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .padding(10)
-                } else {
-                    GameGlyph(loot.icon)
-                        .font(DarkFantasyTheme.iconMedium)
-                        .foregroundStyle(loot.rarity.color)
+    private func lootRow(_ loot: LootPreview, from boss: String) -> some View {
+        Button {
+            HapticManager.light()
+            withAnimation(MotionConstants.snappy) { openLoot = loot }
+        } label: {
+            HStack(spacing: LayoutConstants.spaceMS) {
+                LootSlot(loot: loot, side: 52)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(loot.name)
+                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .foregroundStyle(loot.isRandomGear ? DarkFantasyTheme.textPrimary : loot.rarity.color)
+                    Text(boss)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
-                Image("slot-frame-common")
-                    .resizable()
-                    .interpolation(.high)
-            }
-            .frame(width: 64, height: 64)
-            .shadow(color: loot.rarity == .common ? .clear : loot.rarity.color.opacity(0.45), radius: 8)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 2)
-
-            Text(loot.name)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+                Text(loot.chanceText ?? "")
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .fixedSize()
+            }
+            .padding(.leading, LayoutConstants.spaceSM)
+            .padding(.trailing, LayoutConstants.spaceMD)
+            .padding(.vertical, LayoutConstants.spaceXS + 2)
+            .background(ForgedPanel(small: true))
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(loot.name), \(loot.detail)"))
+        .accessibilityLabel(Text("\(loot.name), \(loot.chanceText ?? ""), \(boss)"))
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: - Lore
@@ -267,5 +274,39 @@ struct DungeonInfoSheet: View {
         default:
             return "A dangerous place filled with powerful enemies and valuable treasure."
         }
+    }
+}
+
+// MARK: - Loot slot
+
+/// A drop on the painted item slot: leather bed, its rarity's frame.
+struct LootSlot: View {
+    let loot: LootPreview
+    let side: CGFloat
+
+    var body: some View {
+        ZStack {
+            Image("slot-bed")
+                .resizable()
+                .interpolation(.high)
+            if let key = loot.resolvedImageKey, UIImage(named: key) != nil {
+                Image(key)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .padding(side * 0.15)
+            } else {
+                GameGlyph(loot.icon)
+                    .font(DarkFantasyTheme.iconMedium)
+                    .foregroundStyle(loot.rarity.color)
+            }
+            Image("slot-frame-\(loot.rarity.rawValue)")
+                .resizable()
+                .interpolation(.high)
+        }
+        .frame(width: side, height: side)
+        .shadow(color: loot.rarity == .common ? .clear : loot.rarity.color.opacity(0.45), radius: side / 8)
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 2)
+        .accessibilityHidden(true)
     }
 }

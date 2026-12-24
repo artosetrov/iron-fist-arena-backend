@@ -12,6 +12,8 @@ struct HeroFramedPortrait: View {
     let characterClass: CharacterClass
     var showsLevel: Bool = true
     var statusColor: Color? = nil
+    /// The hero's id: a bot without a skin keeps the face it has in the arena.
+    var seed: String? = nil
 
     /// Width / height of the frame art (300 × 402 pt).
     static let aspect: CGFloat = 300.0 / 402.0
@@ -39,7 +41,7 @@ struct HeroFramedPortrait: View {
                     .frame(width: win.width + w * 0.04, height: win.height + w * 0.04)
                     .offset(x: win.minX - w * 0.02, y: win.minY - w * 0.02)
 
-                AvatarImageView(skinKey: avatar, characterClass: characterClass, size: win.height)
+                AvatarImageView(skinKey: avatar, characterClass: characterClass, size: win.height, deterministicSeed: seed)
                     .frame(width: win.width, height: win.height)
                     .clipped()
                     .background(
@@ -114,7 +116,8 @@ struct AllyHeroCard: View {
                 level: friend.level,
                 avatar: friend.avatar,
                 characterClass: friend.classEnum,
-                statusColor: statusColor
+                statusColor: statusColor,
+                seed: friend.id
             )
             .overlay(alignment: .bottom) {
                 Image(friend.classEnum.iconAsset)

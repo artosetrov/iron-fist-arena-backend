@@ -10,6 +10,7 @@ import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { applyLevelUp } from '@/lib/game/progression'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
+import { rollBossTrophy } from '@/lib/game/dungeon-loot'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
 import { chaGoldBonus } from '@/lib/game/balance'
 import { getBattlePassConfig } from '@/lib/game/live-config'
@@ -303,7 +304,7 @@ export async function POST(req: NextRequest) {
     })
 
     // Non-critical post-combat work in parallel (level-up, quests, BP, loot, durability)
-    const [levelUpResult, , , , , lootItem, winDurabilityResult] = await Promise.all([
+    const [levelUpResult, , , , , lootItem, trophy, winDurabilityResult] = await Promise.all([
       applyLevelUp(prisma, character_id),
       updateDailyQuestProgress(prisma, character_id, 'dungeons_complete'),
       // W3.D5 — Weekly BP challenges
@@ -311,6 +312,7 @@ export async function POST(req: NextRequest) {
       updateTutorialQuestProgress(prisma, character_id, 'first_dungeon'),
       awardBattlePassXp(prisma, character_id, BATTLE_PASS.BP_XP_PER_DUNGEON_FLOOR),
       rollAndPersistLoot(prisma, character_id, character.level, 'boss', character.luk),
+      rollBossTrophy(prisma, character_id, dungeonId, bossIndex),
       degradeEquipment(prisma, character_id),
     ])
 
@@ -322,6 +324,7 @@ export async function POST(req: NextRequest) {
     }
 
     const loot: LootResponseItem[] = []
+    if (trophy) loot.push(trophy)
     if (lootItem) loot.push(lootItem)
 
     // Invalidate combat caches if level changed

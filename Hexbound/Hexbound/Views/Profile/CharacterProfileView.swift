@@ -154,7 +154,6 @@ struct CharacterProfileView: View {
                 HapticManager.light()
                 inspectedItem = item
             },
-            portraitSeed: profile.id,
             portraitInfo: {
                 CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
             },

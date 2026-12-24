@@ -127,6 +127,8 @@ Anything with < 5% drop rate must also have an alternate **deterministic acquisi
 - Legendary items: 1% RNG drop **OR** craft from 5 legendary shards.
 - Specific set pieces: random loot **OR** boss-specific guaranteed drop on first weekly clear.
 
+**Shipped (2026-12-24):** dungeon bosses drop their own items at the chance the app shows, 5–25% per kill; 5% is the floor, so none needs a second path. The table is `backend/src/lib/game/dungeon-loot.ts`: the server rolls it and `/api/dungeons/list` sends it to the app. It is a separate roll next to the random gear (`drop_chances.*`). The 28 trophy items are never sold in the shop and never in the random pool. The `dungeon_drops` table (admin, Dungeons → drops) is not read by the game.
+
 If a player cannot point to a deterministic ladder for any "rare" reward, the rare reward does not exist for them emotionally and they will churn.
 
 ### R6.5 — A daily quest only where the hero can do it

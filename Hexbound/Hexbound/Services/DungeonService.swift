@@ -284,6 +284,7 @@ private struct DungeonRushAbandonResponse: Decodable {
 
 private struct DungeonListResponse: Decodable {
     let dungeons: [DungeonCatalogEntry]
+    let lootTables: [DungeonLootTable]?
 }
 
 private struct DungeonCatalogEntry: Decodable {
@@ -294,7 +295,6 @@ private struct DungeonCatalogEntry: Decodable {
     let energyCost: Int
     let sortOrder: Int
     let bosses: [DungeonCatalogBoss]
-    let drops: [DungeonCatalogDrop]
 }
 
 private struct DungeonCatalogBoss: Decodable {
@@ -306,44 +306,8 @@ private struct DungeonCatalogBoss: Decodable {
     let imageUrl: String?
 }
 
-private struct DungeonCatalogDrop: Decodable {
-    let dropChance: Double
-    let item: DungeonCatalogDropItem
-}
-
-private struct DungeonCatalogDropItem: Decodable {
-    let name: String
-    let type: String
-    let rarity: String
-    let imageUrl: String?
-    let imageKey: String?
-}
-
 private extension DungeonCatalogEntry {
     func toDungeonInfo() -> DungeonInfo {
-        let dungeonLoot: [LootPreview] = drops.map { drop in
-            let rarity = ItemRarity(rawValue: drop.item.rarity) ?? .common
-            return LootPreview(
-                icon: iconForItemType(drop.item.type),
-                name: drop.item.name,
-                detail: "\(rarity.displayName) (\(Int(drop.dropChance))%)",
-                imageUrl: drop.item.imageUrl,
-                imageKey: drop.item.imageKey,
-                rarity: rarity,
-                itemTypeRaw: drop.item.type
-            )
-        }
-
-        /// Gold and XP grow with the floor (`LootPreview.bossGold`).
-        func pay(floor: Int) -> [LootPreview] {
-            [
-                LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold",
-                            detail: LootPreview.bossGold(floor: floor), imageKey: "loot-gold"),
-                LootPreview(icon: "star.fill", name: "XP",
-                            detail: LootPreview.bossXP(floor: floor), imageKey: "loot-xp"),
-            ]
-        }
-
         let parsedBosses: [BossInfo] = bosses.enumerated().map { idx, boss in
             // `image_url` holds the xcassets name of the portrait
             // (e.g. "boss-ice-lich-portrait"); the full-body sprite follows the
@@ -367,7 +331,7 @@ private extension DungeonCatalogEntry {
                 description: boss.description,
                 portraitImage: portrait,
                 fullImage: full,
-                loot: pay(floor: idx + 1) + dungeonLoot,
+                loot: LootPreview.pay(floor: idx + 1),
                 // Training Camp floors 1–9 are sparring partners; only the
                 // last one is a boss. The bundled list already says so —
                 // the server catalog didn't, so a warm cache made every
@@ -376,14 +340,6 @@ private extension DungeonCatalogEntry {
                 tagline: boss.tagline
             )
         }
-
-        let rewardIcons: [String] = {
-            var icons = ["coloncurrencysign.circle.fill"]
-            let uniqueIcons = Array(Set(dungeonLoot.map(\.icon))).prefix(3)
-            icons.append(contentsOf: uniqueIcons)
-            if icons.count < 4 { icons.append("scroll.fill") }
-            return Array(icons.prefix(4))
-        }()
 
         let icon: String = {
             if slug.contains("training") { return GameIcon.battle }
@@ -426,27 +382,8 @@ private extension DungeonCatalogEntry {
             energyCost: energyCost,
             bosses: parsedBosses,
             themeColor: themeColor,
-            rewardIcons: rewardIcons
+            rewardIcons: ["coloncurrencysign.circle.fill", "sword", "shield.fill", "diamond.fill"]
         )
-    }
-
-    private func iconForItemType(_ type: String) -> String {
-        switch type {
-        case "weapon": return "sword"
-        case "helmet": return "shield.checkered"
-        case "chest": return "shield.fill"
-        case "gloves": return "hand.raised.fill"
-        case "legs": return "figure.walk"
-        case "boots": return "shoe.fill"
-        case "accessory": return "ring.circle.fill"
-        case "amulet": return "seal.fill"
-        case "belt": return "circle.grid.cross.fill"
-        case "relic": return "sparkles"
-        case "necklace": return "seal.fill"
-        case "ring": return "diamond.fill"
-        case "consumable": return "flask.fill"
-        default: return "shippingbox.fill"
-        }
     }
 }
 
@@ -460,12 +397,15 @@ final class DungeonService {
 
     // MARK: - List Dungeons (Dynamic)
 
-    /// Fetches all active dungeons from the server as typed models.
+    /// Every dungeon the player can see, the built-in starters included, with
+    /// the drops the server rolls.
     func listDungeons() async -> [DungeonInfo]? {
         guard let result: DungeonListResponse = try? await APIClient.shared.get(
             APIEndpoints.dungeonsList
-        ) else { return nil }
-        return result.dungeons.map { $0.toDungeonInfo() }
+        ), !result.dungeons.isEmpty else { return nil }
+        let tables = result.lootTables ?? []
+        return DungeonInfo.merged(withServer: result.dungeons.map { $0.toDungeonInfo() })
+            .map { dungeon in dungeon.withLoot(tables.first { $0.dungeonId == dungeon.id }) }
     }
 
     // MARK: - Dungeon Progress

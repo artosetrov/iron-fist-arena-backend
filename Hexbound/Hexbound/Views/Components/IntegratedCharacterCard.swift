@@ -45,9 +45,6 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
     /// Overrides the room the hero stands in (a try-on). Nil = his own hall
     /// (`display.heroHallKey`: by level, or the one he wears).
     var backdrop: String? = nil
-    /// Another player's id: picks a stable stand-in portrait when his skin has no
-    /// art in the game (seeded bots), the same face as on the arena.
-    var portraitSeed: String? = nil
 
     @ViewBuilder var portraitInfo: () -> PortraitInfo
     @ViewBuilder var footer: () -> Footer
@@ -194,7 +191,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
             frameKey: display.portraitFrameKey,
             isLowHp: display.hpPercentage < 0.25,
             prestige: display.prestigeLevel,
-            seed: portraitSeed,
+            seed: display.id,
             size: CGSize(width: width, height: height),
             info: portraitInfo
         )
