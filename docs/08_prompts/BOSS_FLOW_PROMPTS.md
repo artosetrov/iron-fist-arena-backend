@@ -97,9 +97,30 @@ Subjects (each ends with its palette and accents, then the tail):
 
 > Pen and ink illustration of the Abyssal Depths boss pit, a drowned temple on the ocean floor beneath the world, seen from the sunken floor, a round arena of cracked flagstones crusted with barnacles and patches of coral with a low ring of sea-worn stones, a sunken temple wall with a heavy barnacled iron gate hung with rusted anchor chains in the back, two tall coral-crusted iron braziers at the left and right edges with flat pale teal flames, the broken hull of a sunken ship and a toppled figurehead at the far side, giant clam shells, kelp, old anchors and a rusted treasure chest near the walls, the flagstone floor in the middle wide, empty and flat with faint cracks and a little sand so a large creature can stand there, a dark deep-water gloom with long hanging kelp and the shadowed keel of a sunken ship overhead in the upper third, bold black ink outlines on every element, colored with muted deep teal, slate blue, charcoal and bone white with sea green and pale coral accents, …
 
+## The awakening (2026-12-24)
+
+Art's pick: the short cut of the prototype "Rusty Golem: пробуждение" (project doc
+`claude/BOSS_AWAKENING_HORROR_PROTOTYPE_2026-12-24.md`). `nano_banana_3`, 2k. The first job's reference is
+`boss-rusty-golem-full@3x`; the other two were anchored to that job.
+
+| Asset | Job | What |
+|---|---|---|
+| `fx-boss-eyes` | `4c732163-d055-4c67-bd59-1e7515d7f247` | the eyes out of a close-up of the Rusty Golem's roaring head, used for every boss |
+| `fx-boss-gore` | `0fe632ca-1467-491e-890a-71adea8b9f6c` | oil, molten wax and fire bursting at the viewer, hollow core |
+| `fx-boss-crater` | `6782010f-6f02-44ff-b6e3-9bdab77a9881` | the ground broken under the boss, fire in the fissures |
+| `fx-boss-seal`, `fx-boss-seal-broken` | upscale `84bcbc97-4e35-462c-a3fe-cc7ee90ba8ca` | `rush2-map-seal` and `gate-seal-broken`, 95 pt and soft at this size |
+| `fx-boss-link` | — | one link of `crest-chain` |
+
+Exceptions to ART_STYLE_GUIDE: keyed out of green (magenta would eat the reds), the prompts did not carry the style
+bible verbatim, and the fire inside the burst and the fissures is painted. Glow, shake and motion are code.
+
+    python3 scripts/boss_awakening_cut.py <masters> <pieces>
+    python3 scripts/fx_assets.py <pieces> --only awakening
+
+The same day `gate-seal-broken` lost the magenta left in its middle (re-exported from the upscale).
+
 ## Sprites the cinematics reuse (no new art)
 
-`rush2-map-seal` (the seal a boss sleeps under), `gate-seal-broken` (cracked, then burst into quarters), `crest-chain`
-(the four chains, tiled), `fx-slash`, `fx-crack-great` (cut to the boss's own outline in code), `fx-chip-1…4`,
+`fx-slash`, `fx-crack-great` (cut to the boss's own outline in code), `fx-chip-1…4`,
 `fx-dust-1…3`, `fx-ring`, `fx-sparks`, `rush2-stamp-slain` (the Descent's approved worded stamp), `card-frame-1`
 (the dossier's card), `hero-level-seal`.
