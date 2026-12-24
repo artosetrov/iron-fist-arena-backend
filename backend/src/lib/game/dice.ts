@@ -44,6 +44,7 @@ export interface DiceConfig {
   WINDOW_MS: number
   BOSS_PHASE2_HP: number
   BOSS_SECOND_DIE_MULT: number
+  FOCUS_POTION_WINS: number
 }
 export const DEFAULT_DICE_CONFIG: DiceConfig = { ...DICE }
 
@@ -97,6 +98,8 @@ export interface DiceState {
   /** Boss telegraph: the face its attack die will show next round. */
   bossNext: number | null
   cfg: DiceConfig
+  /** Dungeon boss fights only: one potion a fight, the price fixed at the start. */
+  focusPotion?: { price: number; used: boolean } | null
 }
 
 export interface SideInit {
@@ -221,6 +224,24 @@ export function validateAction(s: DiceState, side: SideId, a: DiceAction): Actio
     if (s.roll[side][a.die] === a.face) return 'same_face'
   }
   return null
+}
+
+export type PotionError = 'finished' | 'potion_unavailable' | 'potion_used' | 'focus_full'
+
+/** May the player drink the Focus potion now? */
+export function validateFocusPotion(s: DiceState): PotionError | null {
+  if (s.finished) return 'finished'
+  if (!s.focusPotion) return 'potion_unavailable'
+  if (s.focusPotion.used) return 'potion_used'
+  if (s.p.focus >= s.cfg.FOCUS_MAX) return 'focus_full'
+  return null
+}
+
+/** Fills the player's Focus. Not a die change: the round's one action stays. */
+export function drinkFocusPotion(s: DiceState): void {
+  if (!s.focusPotion) return
+  s.focusPotion.used = true
+  s.p.focus = s.cfg.FOCUS_MAX
 }
 
 /** Apply one Focus action. Returns the face the die now shows. */
@@ -736,6 +757,7 @@ export function publicView(s: DiceState) {
     },
     acted: s.acted.p,
     boss_next: s.bossNext,
+    focus_potion: s.focusPotion ? { price: s.focusPotion.price, used: s.focusPotion.used } : null,
     p: side(s.p),
     o: side(s.o),
     // o2: the enraged boss's second strike (null while it has one die).

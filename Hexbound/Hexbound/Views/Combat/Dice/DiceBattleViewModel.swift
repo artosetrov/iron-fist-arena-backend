@@ -179,6 +179,12 @@ final class DiceBattleViewModel {
     private(set) var focusRefusal: FocusRefusal?
     /// Refusals so far: each one shakes the crystals again.
     private(set) var focusRefusals = 0
+    /// "Drink it for N gold?" is up.
+    var confirmsPotion = false
+    /// Taps on the potion the hero couldn't pay for: each one shakes its price.
+    private(set) var potionRefusals = 0
+    /// Drunk this fight (also when the server's answer to it was lost).
+    private var potionDrunk = false
     var endWon: Bool?
 
     /// The dice wait in the tray for the player's throw (3D table only).
@@ -461,7 +467,7 @@ final class DiceBattleViewModel {
         SFXManager.shared.preloadData([.swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
                                        .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
                                        .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss,
-                                       .focusEmpty])
+                                       .focusEmpty, .potionUse])
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
@@ -758,6 +764,67 @@ final class DiceBattleViewModel {
         pick = nil
         submit(DiceActionDTO(type: "reroll", die: kind.combatKey, face: nil))
         GuideManager.shared.fire(.rerolled)
+    }
+
+    // MARK: - The Focus potion (dungeon bosses, 2026-12-24)
+
+    /// The potion on offer: a dungeon boss fight, not drunk yet.
+    var focusPotion: DiceFocusPotion? {
+        guard !potionDrunk, let potion = match?.focusPotion, !potion.used else { return nil }
+        return potion
+    }
+    var canPayPotion: Bool { (appState.currentCharacter?.gold ?? 0) >= (focusPotion?.price ?? 0) }
+    var potionMessage: String {
+        "Fills your Focus to \(focusMax). Once a fight. You have \((appState.currentCharacter?.gold ?? 0).formatted()) gold."
+    }
+
+    /// A tap on the potion. It is dear, so it always asks first.
+    func askPotion() {
+        guard phase.isDeciding, choosing, focusPotion != nil, playerFocus < focusMax else { return }
+        guard canPayPotion else {
+            potionRefusals += 1
+            SFXManager.shared.play(.uiError)
+            return
+        }
+        confirmsPotion = true
+    }
+
+    func drinkPotion() {
+        guard phase.isDeciding, choosing, !matchId.isEmpty, let potion = focusPotion, canPayPotion else { return }
+        choiceNote = nil
+        focusRefusal = nil
+        phase = .busy
+        // On screen at once; the server's word follows.
+        let before = playerFocus
+        let paid = appState.applyOptimisticCurrencyDelta(gold: -potion.price, gems: 0)
+        potionDrunk = true
+        playerFocus = focusMax
+        SFXManager.shared.play(.potionUse)
+        flowTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let res: DicePotionResponse = try await APIClient.shared.post(
+                    APIEndpoints.pvpDiceFocusPotion,
+                    body: DicePotionRequest(matchId: self.matchId, round: self.round)
+                )
+                self.apply(res.dice, syncHp: false)
+            } catch {
+                // "potion_used": an earlier try got through and only its answer was lost.
+                if Self.errorCode(error) != "potion_used" {
+                    self.appState.revertRewardCredit(paid)
+                    self.potionDrunk = false
+                    self.playerFocus = before
+                    self.choiceNote = "The potion didn’t open. Your gold is back."
+                    HapticManager.error()
+                }
+            }
+            self.phase = .decide
+        }
+    }
+
+    private static func errorCode(_ error: Error) -> String? {
+        guard case APIError.clientError(_, let message, let body) = error else { return nil }
+        return body?["error"] as? String ?? message
     }
 
     /// Not enough Focus: the crystals say it (sound, shake, the empty sockets
