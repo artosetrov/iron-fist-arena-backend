@@ -212,7 +212,7 @@ private struct CartRideOverlay: View {
             Button { stage.goDeeper() } label: { Text("Go Deeper").frame(maxWidth: .infinity) }
                 .buttonStyle(.primary)
             Button { stage.haulUp() } label: {
-                Text("Haul Up \(min(stage.gold, maxGold))").frame(maxWidth: .infinity)
+                Text(stage.gold > 0 ? "Haul Up \(min(stage.gold, maxGold))" : "Haul Up").frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)
         }

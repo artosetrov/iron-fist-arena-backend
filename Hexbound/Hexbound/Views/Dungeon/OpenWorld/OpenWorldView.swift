@@ -37,6 +37,8 @@ struct OpenWorldView: View {
     /// Into a gate or the dragon's mouth: the colour the screen goes dark in.
     @State private var darkness: Color?
     @State private var dungeonHint: NPCHint?
+    /// The dungeon whose loot list is open.
+    @State private var lootOf: DungeonInfo?
 
     private enum Selection: Equatable {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
@@ -105,6 +107,9 @@ struct OpenWorldView: View {
                 appState.mainPath.append(AppRoute.hero)
             }
         }, bottomInset: measured?.cardHeight(.boss) ?? 0)
+        .sheet(item: $lootOf) { dungeon in
+            DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount(for: dungeon) ?? 0)
+        }
         .task { await open() }
         .onAppear { AmbientManager.shared.setZone(.dungeon) }
         .onDisappear {
@@ -605,6 +610,13 @@ struct OpenWorldView: View {
                     .padding(.horizontal, -LayoutConstants.spaceXS)
                     .padding(.vertical, LayoutConstants.spaceXS)
                 }
+                if let boss, boss.randomGear != nil {
+                    WorldDropRow(boss: boss) {
+                        tapSound()
+                        lootOf = dungeon
+                    }
+                    .padding(.bottom, LayoutConstants.spaceSM)
+                }
                 dungeonButton(dungeon, isClosed: isClosed, isCleared: isCleared, vm: vm)
             }
         }
@@ -941,7 +953,7 @@ private struct WorldLayout: Equatable {
     /// card go by it, the card itself is as tall as its text.
     func cardHeight(_ shape: WorldFigureShape) -> CGFloat {
         switch shape {
-        case .boss: return metrics.sill + 238
+        case .boss: return metrics.sill + 290
         case .object: return metrics.sill + 118
         case .dragon: return metrics.sill + 184
         }

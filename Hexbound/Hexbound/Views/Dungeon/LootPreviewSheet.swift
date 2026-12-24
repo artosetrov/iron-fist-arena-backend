@@ -31,7 +31,7 @@ struct LootPreviewSheet: View {
                             .lineLimit(2)
 
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Text(loot.rarity.rawValue)
+                            Text(loot.rarity.rawValue.capitalized)
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                                 .foregroundStyle(rarityColor)
                                 .padding(.horizontal, LayoutConstants.spaceXS)
@@ -44,9 +44,11 @@ struct LootPreviewSheet: View {
                                 )
                         }
 
-                        Text(loot.detail)
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        if let kind = kindLine {
+                            Text(kind)
+                                .font(DarkFantasyTheme.body)
+                                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        }
                     }
 
                     Spacer(minLength: 0)
@@ -79,26 +81,37 @@ struct LootPreviewSheet: View {
                     }
 
                     HStack {
-                        Text("Amount / Chance")
+                        Text(loot.chance == nil ? "Amount" : "Drop chance")
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                         Spacer()
-                        Text(loot.detail)
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(rarityColor)
+                        Text(loot.chanceText ?? loot.detail)
+                            .font(DarkFantasyTheme.body.weight(.semibold))
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                    }
+
+                    ForEach(statLines, id: \.name) { stat in
+                        HStack {
+                            Text(stat.name)
+                                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                            Spacer()
+                            Text("+\(stat.value)")
+                                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        }
+                        .font(DarkFantasyTheme.body)
                     }
                 }
                 .padding(LayoutConstants.cardPadding)
 
                 // Description
-                if loot.rarity != .common {
+                if let blurb {
                     Rectangle()
                         .fill(DarkFantasyTheme.borderSubtle)
                         .frame(height: 1)
 
-                    Text(lootFlavorText(for: loot))
+                    Text(blurb)
                         .font(DarkFantasyTheme.body.italic())
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(LayoutConstants.cardPadding)
                 }
@@ -127,19 +140,24 @@ struct LootPreviewSheet: View {
         }
     }
 
-    private func lootFlavorText(for loot: LootPreview) -> String {
-        // Generic flavor text based on rarity
-        switch loot.rarity {
-        case .legendary:
-            return "A weapon of legend. Few have seen it, fewer have wielded it."
-        case .epic:
-            return "Forged in battle and tempered by blood. A prize worthy of champions."
-        case .rare:
-            return "Not easily found. This item holds power beyond the ordinary."
-        case .uncommon:
-            return "A step above the mundane. Useful for those who seek an edge."
-        default:
-            return ""
-        }
+    /// "Weapon · Level 6 · Rogue only"
+    private var kindLine: String? {
+        guard loot.isTrophy else { return nil }
+        var parts = [loot.itemTypeRaw.capitalized]
+        if let level = loot.level { parts.append("Level \(level)") }
+        if let owner = loot.classRestriction { parts.append("\(owner.capitalized) only") }
+        return parts.joined(separator: " · ")
+    }
+
+    private var statLines: [(name: String, value: Int)] {
+        loot.stats
+            .sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
+            .map { (Item.statLabels[$0.key] ?? $0.key.capitalized, $0.value) }
+    }
+
+    private var blurb: String? {
+        loot.isRandomGear
+            ? "Gear for your level and class. Luck raises the chance. When nothing suits you, a shard drops instead."
+            : loot.blurb
     }
 }

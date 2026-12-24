@@ -10,6 +10,7 @@ import {
   isDirectPurchaseConsumableType,
 } from '@/lib/game/consumable-pricing'
 import { wearableRestrictions } from '@/lib/game/class-compat'
+import { TROPHY_CATALOG_IDS } from '@/lib/game/dungeon-loot'
 import { effectiveGearLevel } from '@/lib/game/gear-level'
 
 // Gem pack required levels and fallback prices are now the single source of truth
@@ -64,9 +65,11 @@ export async function GET(req: NextRequest) {
       rarity?: Rarity
       itemLevel?: { lte: number }
       equipment?: { none: { characterId: string } }
+      catalogId: { notIn: string[] }
       OR?: Array<{ classRestriction: null } | { classRestriction: { in: string[] } }>
     } = {
       itemType: { not: ItemType.consumable },
+      catalogId: { notIn: TROPHY_CATALOG_IDS }, // won from bosses, never sold
       OR: [
         { classRestriction: null },                                        // universal items
         { classRestriction: { in: wearableRestrictions(character.class) } }, // same matrix as loot + equip

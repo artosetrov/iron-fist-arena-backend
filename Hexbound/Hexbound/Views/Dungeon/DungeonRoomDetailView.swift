@@ -435,15 +435,14 @@ struct DungeonRoomDetailView: View {
     // MARK: Stat chips
 
     private func statChips(boss: BossInfo) -> some View {
-        let drops = boss.loot
-            .filter { $0.resolvedImageKey.map { UIImage(named: $0) != nil } ?? false }
-            .prefix(2)
+        // The gold, then the boss's own item; a boss without one shows the gear.
+        let drops = Array(boss.loot.prefix(1)) + [boss.trophies.first ?? boss.randomGear].compactMap { $0 }
 
         return HStack(spacing: LayoutConstants.spaceSM) {
             ForgedTag(text: "\(boss.hp) HP", ink: DarkFantasyTheme.diceSheetHitText, height: 30)
                 .accessibilityLabel(Text("\(boss.hp) HP"))
-            ForEach(Array(drops)) { loot in
-                ForgedTag(text: loot.rarity == .common ? loot.detail : loot.rarity.displayName,
+            ForEach(drops) { loot in
+                ForgedTag(text: loot.chanceText ?? loot.detail,
                           icon: loot.resolvedImageKey,
                           ink: loot.rarity == .common ? DarkFantasyTheme.goldBright : DarkFantasyTheme.rarityColor(for: loot.rarity),
                           height: 30)
