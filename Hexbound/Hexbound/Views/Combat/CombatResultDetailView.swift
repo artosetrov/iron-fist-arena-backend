@@ -539,14 +539,13 @@ struct CombatResultDetailView: View {
                                 .lineLimit(2)
                         }
 
-                        ForgedTag(text: rarity.displayName, ink: rarityColor)
+                        ForgedTag(text: rarity.rawValue.capitalized, ink: rarityColor)
 
                         Text(isGold ? typeLabel : "\(typeLabel) · Level \(level)")
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
-
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
