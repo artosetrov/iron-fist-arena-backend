@@ -11,10 +11,10 @@ const ALLOWED_ORIGINS = process.env.CORS_ORIGINS
 const RATE_LIMIT_WINDOW_MS = 60_000 // 1 minute
 const RATE_LIMIT_MAX = 120 // requests per window
 
-function applyCorsHeaders(res: NextResponse, origin: string | null): NextResponse {
+function applyCorsHeaders(res: NextResponse, origin: string | null, pathname: string): NextResponse {
   // If CORS_ORIGINS is configured, only allow listed origins.
   // Otherwise fall back to '*' (safe for mobile-only API in dev).
-  if (ALLOWED_ORIGINS) {
+  if (ALLOWED_ORIGINS && !PUBLIC_READ_PATHS.has(pathname)) {
     if (origin && ALLOWED_ORIGINS.includes(origin)) {
       res.headers.set('Access-Control-Allow-Origin', origin)
       res.headers.set('Vary', 'Origin')
@@ -28,6 +28,12 @@ function applyCorsHeaders(res: NextResponse, origin: string | null): NextRespons
   res.headers.set('Access-Control-Max-Age', '86400')
   return res
 }
+
+// ── Public reads ──
+// What the landing page (hexboundapp.com/duel/<code>) asks from the browser.
+// No cookies, no token, nothing private: any site may read it, whatever
+// CORS_ORIGINS says.
+const PUBLIC_READ_PATHS = new Set(['/api/social/duel-link'])
 
 function getClientIp(request: NextRequest): string {
   const forwardedFor = request.headers.get('x-forwarded-for')
@@ -50,13 +56,13 @@ export async function middleware(request: NextRequest) {
   // ── Preflight ──
   if (request.method === 'OPTIONS') {
     const res = new NextResponse(null, { status: 204 })
-    return applyCorsHeaders(res, origin)
+    return applyCorsHeaders(res, origin, pathname)
   }
 
   // ── Dev routes hidden in production ──
   if (!DEV_ROUTES_ENABLED && pathname.startsWith('/api/dev/') && pathname !== '/api/dev/health') {
     const res = NextResponse.json({ error: 'Not found' }, { status: 404 })
-    return applyCorsHeaders(res, origin)
+    return applyCorsHeaders(res, origin, pathname)
   }
 
   // ── Rate limiting ──
@@ -70,7 +76,7 @@ export async function middleware(request: NextRequest) {
     res.headers.set('X-RateLimit-Limit', String(result.limit))
     res.headers.set('X-RateLimit-Remaining', '0')
     res.headers.set('X-RateLimit-Reset', String(Math.ceil(result.resetAt / 1000)))
-    return applyCorsHeaders(res, origin)
+    return applyCorsHeaders(res, origin, pathname)
   }
 
   // ── Pass through ──
@@ -79,7 +85,7 @@ export async function middleware(request: NextRequest) {
   response.headers.set('X-RateLimit-Remaining', String(result.remaining))
   response.headers.set('X-RateLimit-Reset', String(Math.ceil(result.resetAt / 1000)))
 
-  return applyCorsHeaders(response, origin)
+  return applyCorsHeaders(response, origin, pathname)
 }
 
 export const config = {

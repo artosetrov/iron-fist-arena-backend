@@ -175,13 +175,21 @@ extension View {
 
 // MARK: - Guild Hall card
 
-/// Arena → Friends and the top of Guild Hall → Duels: send my link, or type a friend's code.
+/// Arena → Friends and the top of Guild Hall → Duels: my code to copy, my link to send,
+/// or a friend's code to type.
 struct DuelFriendCard: View {
     @Environment(AppState.self) private var appState
 
     let onEnterCode: () -> Void
 
     @State private var isLoadingCode = false
+    /// My code and whose it is: the card outlives a hero switch.
+    @State private var myCode: (heroId: String, code: String)?
+
+    private var shownCode: String? {
+        guard let myCode, myCode.heroId == appState.currentCharacter?.id else { return nil }
+        return myCode.code
+    }
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
@@ -195,6 +203,8 @@ struct DuelFriendCard: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
+            codeRow
+
             Button { shareLink() } label: { Text("Send Duel Link") }
                 .buttonStyle(.primary)
                 .disabled(isLoadingCode)
@@ -203,16 +213,50 @@ struct DuelFriendCard: View {
         }
         .padding(LayoutConstants.spaceMD)
         .frame(maxWidth: .infinity)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.gold.opacity(0.08),
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.3), length: 14, thickness: 1.5)
+        .forgedPanel()
+        .task(id: appState.currentCharacter?.id) { await loadCode() }
+    }
+
+    private var codeRow: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                Text("Your duel code")
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                Text(shownCode ?? "········")
+                    .font(DarkFantasyTheme.numeralLarge)
+                    .tracking(2)
+                    .foregroundStyle(shownCode == nil ? DarkFantasyTheme.textTertiary : DarkFantasyTheme.goldBright)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Your duel code")
+            .accessibilityValue(shownCode.map { $0.map(String.init).joined(separator: " ") } ?? "Loading")
+
+            Spacer(minLength: LayoutConstants.spaceXS)
+
+            Button { copyCode() } label: { Text("Copy") }
+                .buttonStyle(.compactPrimary)
+                .disabled(shownCode == nil)
+                .accessibilityLabel("Copy duel code")
+        }
+        .padding(LayoutConstants.spaceSM)
+        .forgedWell()
+    }
+
+    private func loadCode() async {
+        guard shownCode == nil, let hero = appState.currentCharacter else { return }
+        // Offline the row stays empty; Send Duel Link says what is wrong.
+        guard let code = try? await DuelLinkService.myCode(characterId: hero.id) else { return }
+        myCode = (hero.id, code)
+    }
+
+    private func copyCode() {
+        guard let code = shownCode else { return }
+        UIPasteboard.general.string = code
+        HapticManager.success()
+        appState.showToast("Code copied", subtitle: "Send it to your friend", type: .success)
     }
 
     private func shareLink() {
@@ -222,7 +266,14 @@ struct DuelFriendCard: View {
         Task {
             defer { isLoadingCode = false }
             do {
-                DuelLinkService.share(code: try await DuelLinkService.myCode(characterId: hero.id))
+                let code: String
+                if let shownCode {
+                    code = shownCode
+                } else {
+                    code = try await DuelLinkService.myCode(characterId: hero.id)
+                }
+                myCode = (hero.id, code)
+                DuelLinkService.share(code: code)
             } catch {
                 appState.showToast("Couldn't make the link", subtitle: "Check your connection", type: .error)
             }
