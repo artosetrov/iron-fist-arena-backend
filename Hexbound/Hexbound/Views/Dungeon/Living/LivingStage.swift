@@ -8,13 +8,13 @@ import UIKit
 /// owns the words, the buttons and everything that counts.
 @MainActor @Observable
 final class LivingStage {
-    /// Which screen it is. A number is a place, 1…10.
+    /// Which screen it is. A number is a place, 1…10, unless said otherwise.
     enum Screen: Equatable {
         /// The art is still being unpacked.
         case loading
         /// A scene plays; a tap skips it.
         case film
-        /// The map: the hero stands at the next boss.
+        /// The map: the hero stands at the next boss. The number is how many are slain.
         case map(Int)
         /// A slain or a closed place up close.
         case card(Int)

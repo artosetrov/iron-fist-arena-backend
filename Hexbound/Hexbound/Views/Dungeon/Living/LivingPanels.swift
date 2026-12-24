@@ -50,11 +50,7 @@ struct LivingPanels: View {
 
     // MARK: Loading
 
-    private var loading: some View {
-        VStack(spacing: LayoutConstants.spaceMD) {
-            HexPulseLoader(.compact)
-        }
-    }
+    private var loading: some View { LivingWait() }
 
     // MARK: Map
 
@@ -446,9 +442,24 @@ private struct LivingLineView: View {
         .task(id: line?.id) {
             guard let line else { return }
             shown = line
+            AccessibilityNotification.Announcement(line.text).post()
             try? await Task.sleep(for: .seconds(line.seconds))
             if !Task.isCancelled { shown = nil }
         }
+    }
+}
+
+/// Unpacking takes a blink on most phones: the loader comes only when it does not.
+private struct LivingWait: View {
+    @State private var isShown = false
+
+    var body: some View {
+        HexPulseLoader(.compact)
+            .opacity(isShown ? 1 : 0)
+            .task {
+                try? await Task.sleep(for: .milliseconds(900))
+                if !Task.isCancelled { withAnimation(.easeOut(duration: MotionConstants.normal)) { isShown = true } }
+            }
     }
 }
 

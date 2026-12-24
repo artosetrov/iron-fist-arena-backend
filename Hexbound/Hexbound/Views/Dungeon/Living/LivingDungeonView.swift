@@ -44,73 +44,75 @@ struct LivingDungeonView: View {
         _stage = State(initialValue: LivingStage(dungeonId: dungeonId))
     }
 
-    private var settings: SettingsManager { SettingsManager.shared }
+    /// Music and effects as the player has set them; zero when muted.
+    private var sliders: [Float] {
+        let settings = SettingsManager.shared
+        return settings.isMuted ? [0, 0] : [settings.bgmVolume, settings.sfxVolume]
+    }
 
+    // Cut into steps: as one expression the wiring was too much for the type
+    // checker (CI, 2026-12-24).
     var body: some View {
+        pages
+            .task { await open() }
+            .onAppear { appeared() }
+            .onDisappear { disappeared() }
+            // `onAppear` is not certain when a pushed screen is popped without a slide.
+            .onChange(of: appState.mainPath.count) { old, new in
+                if new < old, new == depth { appeared() }
+            }
+            .onChange(of: scenePhase) { _, phase in stage.isAwake = phase == .active && !isCovered }
+            .onChange(of: stage.screen) { _, screen in entered(screen) }
+            .onChange(of: stage.isBroken) { _, isBroken in if isBroken { brokeDown() } }
+            .onChange(of: vm?.defeatedCount) { catchUp() }
+            .onChange(of: vm?.showDefeat) { _, isShown in if isShown == false { tryAgain() } }
+            .onChange(of: sliders) { applyVolumes() }
+    }
+
+    /// The other screens this one opens.
+    private var pages: some View {
+        picture
+            .background(DarkFantasyTheme.livingDark.ignoresSafeArea())
+            .navigationBarBackButtonHidden(true)
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showsPage) {
+                if let dungeon = vm?.dungeon {
+                    DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount ?? 0)
+                }
+            }
+            .navigationDestination(item: $dossier) { boss in
+                if let vm { dossierPage(boss, vm: vm) }
+            }
+    }
+
+    private var picture: some View {
         GeometryReader { outer in
             let insets = outer.safeAreaInsets
             ZStack {
                 DarkFantasyTheme.livingDark
                 LivingStageView(stage: stage)
                     .accessibilityHidden(true)
-                if let vm, let dungeon = vm.dungeon, let story = stage.story {
-                    LivingPanels(
-                        stage: stage, vm: vm, dungeon: dungeon, story: story, top: insets.top, bottom: insets.bottom,
-                        showsWait: showsWait,
-                        onLeave: leave,
-                        onFight: { fight(vm) },
-                        onPage: { showsPage = true },
-                        onDossier: { dossier = $0 }
-                    )
-                }
+                panels(insets: insets)
                 reward
             }
             .frame(width: outer.size.width, height: outer.size.height + insets.top + insets.bottom)
             .clipped()
             .ignoresSafeArea()
         }
-        .background(DarkFantasyTheme.livingDark.ignoresSafeArea())
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showsPage) {
-            if let dungeon = vm?.dungeon {
-                DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount ?? 0)
-            }
+    }
+
+    @ViewBuilder
+    private func panels(insets: EdgeInsets) -> some View {
+        if let vm, let dungeon = vm.dungeon, let story = stage.story {
+            LivingPanels(
+                stage: stage, vm: vm, dungeon: dungeon, story: story, top: insets.top, bottom: insets.bottom,
+                showsWait: showsWait,
+                onLeave: leave,
+                onFight: { fight(vm) },
+                onPage: { showsPage = true },
+                onDossier: { dossier = $0 }
+            )
         }
-        .navigationDestination(item: $dossier) { boss in
-            if let vm { dossierPage(boss, vm: vm) }
-        }
-        .task { await open() }
-        .onAppear { appeared() }
-        .onDisappear { disappeared() }
-        // `onAppear` is not certain when a pushed screen is popped without a slide.
-        .onChange(of: appState.mainPath.count) { old, new in
-            if new < old, new == depth { appeared() }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            stage.isAwake = phase == .active && !isCovered
-        }
-        .onChange(of: stage.isBroken) { _, isBroken in
-            guard isBroken else { return }
-            stopSound()
-            onBroken()
-        }
-        .onChange(of: vm?.defeatedCount) { _, slain in
-            // Another phone has gone further. A win of this screen walks on by itself.
-            guard let slain, let vm, !vm.showVictory, case .map = stage.screen else { return }
-            stage.jump(to: slain)
-        }
-        .onChange(of: stage.screen) { _, screen in entered(screen) }
-        .onChange(of: vm?.showDefeat) { _, isShown in
-            // TRY AGAIN: he stands there still.
-            if isShown == false, showsDefeat {
-                showsDefeat = false
-                stage.stay()
-            }
-        }
-        .onChange(of: settings.sfxVolume) { applyVolumes() }
-        .onChange(of: settings.bgmVolume) { applyVolumes() }
-        .onChange(of: settings.isMuted) { applyVolumes() }
     }
 
     // MARK: - Opening and leaving
@@ -165,8 +167,11 @@ struct LivingDungeonView: View {
 
     private func stopSound() { AudioManager.shared.restoreBGM(for: .world) }
 
-    private func applyVolumes() {
-        stage.setVolumes(music: settings.isMuted ? 0 : settings.bgmVolume, effects: settings.isMuted ? 0 : settings.sfxVolume)
+    private func applyVolumes() { stage.setVolumes(music: sliders[0], effects: sliders[1]) }
+
+    private func brokeDown() {
+        stopSound()
+        onBroken()
     }
 
     private func leave() {
@@ -176,11 +181,21 @@ struct LivingDungeonView: View {
 
     private func entered(_ screen: LivingStage.Screen) {
         switch screen {
-        case .map: LivingWorlds.setFilmSeen(dungeonId)
+        case .map:
+            LivingWorlds.setFilmSeen(dungeonId)
+            catchUp()
         case .meet: HapticManager.heavy()
         case .won: HapticManager.victory()
         default: break
         }
+    }
+
+    /// The server's answer came later than the picture, and another phone has gone
+    /// further. A win of this screen walks on by itself.
+    private func catchUp() {
+        guard let vm, !vm.showVictory, case .map(let slain) = stage.screen else { return }
+        let known = min(vm.defeatedCount, vm.dungeon?.totalBosses ?? 10)
+        if known != slain { stage.jump(to: known) }
     }
 
     // MARK: - The fight
@@ -237,6 +252,13 @@ struct LivingDungeonView: View {
         } else {
             stage.stay()
         }
+    }
+
+    /// The defeat card is closed: he stands there still.
+    private func tryAgain() {
+        guard showsDefeat else { return }
+        showsDefeat = false
+        stage.stay()
     }
 
     // MARK: - After it
