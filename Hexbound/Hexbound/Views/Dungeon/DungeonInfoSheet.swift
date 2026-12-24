@@ -215,7 +215,7 @@ struct DungeonInfoSheet: View {
                 .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 Text(loot.chanceText ?? "")
-                    .font(DarkFantasyTheme.cardTitle)
+                    .font(DarkFantasyTheme.dungeonChance)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .fixedSize()
             }

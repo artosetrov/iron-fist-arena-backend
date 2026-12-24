@@ -281,13 +281,28 @@ struct LootJudge {
         if !Character.canWear(characterClass: hero.characterClass.rawValue, restriction: loot.classRestriction) {
             return .foreign("\((loot.classRestriction ?? "").capitalized) only")
         }
-        // Its biggest number is another class's damage stat.
-        if let top = loot.stats.max(by: { $0.value < $1.value })?.key, idleStats.contains(top) {
-            return .foreign(top == "int" ? "Made for a mage" : "Made for a warrior or a tank")
+        // Its biggest number does nothing for him; a weapon has to hit with his stat.
+        if let top = loot.stats.max(by: { $0.value < $1.value })?.key,
+           idleStats.contains(top) || (loot.itemTypeRaw == "weapon" && Self.damageStats.contains(top) && top != damageStat) {
+            switch top {
+            case "int": return .foreign("Made for a mage")
+            case "agi": return .foreign("Made for a rogue")
+            default: return .foreign("Made for a warrior or a tank")
+            }
         }
         let isUpgrade = power(loot.stats) > power(worn(for: loot)?.effectiveStats ?? [:])
         if let level = loot.level, hero.gearLevel < level { return .later(level: level, isUpgrade: isUpgrade) }
         return isUpgrade ? .upgrade : .weaker
+    }
+
+    private static let damageStats: Set<String> = ["str", "agi", "int"]
+
+    private var damageStat: String {
+        switch hero.characterClass {
+        case .warrior, .tank: return "str"
+        case .rogue: return "agi"
+        case .mage: return "int"
+        }
     }
 
     /// Damage stats of other classes (backend combat.ts: warrior and tank hit

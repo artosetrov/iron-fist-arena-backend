@@ -1232,6 +1232,8 @@ extension DarkFantasyTheme {
 
     static let worldName = Font.custom(displayFace, size: 36)
     static let worldLevel = Font.custom("Oswald-Regular", size: 17)
+    /// A drop chance on the dungeon's page: the display face's digits blur into each other.
+    static let dungeonChance = Font.custom("Oswald-Regular", size: 22)
     static let worldPinLine = Font.custom("Oswald-Regular", size: 15)
     /// A dungeon's name on its plate, a thing's name under its marker, the
     /// boss's name in the card's window.
