@@ -309,6 +309,10 @@ struct LeaderboardPodium: View {
                         standsInFrame: true
                     )
                     .frame(width: tile.width, height: tile.height)
+                    .background(HeroClassScene(
+                        characterClass: CharacterClass(rawValue: entry.characterClass) ?? .warrior,
+                        size: tile
+                    ))
                     .clipped()
                     .portraitFrame(.standard, tile: tile)
                     .overlay(alignment: .top) {

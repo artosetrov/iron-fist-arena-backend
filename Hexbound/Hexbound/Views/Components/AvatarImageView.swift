@@ -20,9 +20,10 @@ struct AvatarImageView: View {
     /// painted scene (a reward card's illustration) the plate reads as a pasted
     /// square, so the scene passes false and gets the emblem cut out.
     var showsFallbackPlate: Bool = true
-    /// In a portrait frame's window: fill the given space, the whole portrait
-    /// standing on the bottom edge (`HeadroomPortrait`) instead of a cropped
-    /// `size`×`size` square.
+    /// In a portrait frame's window: fill the given space, the figure standing
+    /// large on the bottom edge (`HeadroomPortrait`) instead of a cropped
+    /// `size`×`size` square. A cutout paints nothing behind itself: the caller
+    /// puts the room there.
     var standsInFrame: Bool = false
 
     @State private var resolvedImage: UIImage?
@@ -54,7 +55,7 @@ struct AvatarImageView: View {
 
     @ViewBuilder
     private func renderedImage(_ image: UIImage, key: String?) -> some View {
-        if key != nil, LargeHeroPortrait.isNeeded(points: size, displayScale: displayScale) {
+        if key != nil, LargeHeroPortrait.isNeeded(points: standsInFrame ? size * HeadroomPortrait.maxScale : size, displayScale: displayScale) {
             SharpHeroPortrait(key: key, small: image) { picture($0) }
         } else {
             picture(image)
