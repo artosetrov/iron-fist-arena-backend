@@ -35,6 +35,7 @@ import { createBattleResultMail } from '@/lib/game/battle-mail'
 import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
 import { freePvpPerDay, goldBonusMultiplier, xpBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
+import { claimRevenge, REVENGE_USED } from '@/lib/game/revenge-claim'
 import { BOT_TICKET_SECRET_MISSING, createBotBattleTicketId } from '@/lib/game/bot-ticket'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { afterResponse } from '@/lib/after-response'
@@ -434,10 +435,7 @@ export async function POST(req: NextRequest) {
       })
 
       if (revenge_id) {
-        await tx.revengeQueue.update({
-          where: { id: revenge_id },
-          data: { isUsed: true },
-        })
+        await claimRevenge(tx, revenge_id, character_id, now)
       }
 
       await tx.pvpBattleTicket.update({
@@ -618,6 +616,9 @@ export async function POST(req: NextRequest) {
       }
       if (error.message === 'NOT_ENOUGH_STAMINA') {
         return NextResponse.json({ error: 'Not enough stamina', required: 0 }, { status: 400 })
+      }
+      if (error.message === REVENGE_USED) {
+        return NextResponse.json({ error: 'Revenge has already been used' }, { status: 409 })
       }
       if (error.message === 'BOT_TICKET_USED') {
         return NextResponse.json({ error: 'Invalid or already used bot battle ticket.' }, { status: 400 })

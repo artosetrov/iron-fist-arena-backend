@@ -7,6 +7,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { CharacterOrigin } from '@prisma/client'
 import { baseStatsFor, STAT_KEYS } from '@/lib/game/creation-stats'
 import { withFreshDailyPvp } from '@/lib/game/daily-counter'
+import { lockCharacterRow, lockUserRow } from '@/lib/row-locks'
 
 
 
@@ -28,6 +29,9 @@ export async function POST(
     const { id } = await params
 
     await prisma.$transaction(async (tx) => {
+      // Hero first, then the wallet: a double tap used to pass both checks and
+      // charge the gems twice (or below zero) for one reset.
+      await lockCharacterRow(tx, id)
       const character = await tx.character.findUnique({
         where: { id },
         select: {
@@ -41,10 +45,7 @@ export async function POST(
       if (character.userId !== user.id) throw new Error('FORBIDDEN')
 
       // Check gems on user
-      const dbUser = await tx.user.findUnique({
-        where: { id: user.id },
-        select: { gems: true },
-      })
+      const dbUser = await lockUserRow(tx, user.id)
       if (!dbUser || dbUser.gems < RESPEC_GEM_COST) {
         throw new Error('NOT_ENOUGH_GEMS')
       }
