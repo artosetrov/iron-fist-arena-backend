@@ -516,6 +516,12 @@ private struct DescentRunView: View {
                     }
                     .background(DarkFantasyTheme.bgPrimary.ignoresSafeArea(edges: .bottom))
                 }
+                // Exactly the screen, never the stack's own height: over a short
+                // panel (one line and one button) the room's painting is taller
+                // than the screen, stretched this column, moved its own bottom
+                // edge down with it, and grew forever — a frozen app, again on
+                // every return to the run (QA 2026-12-24).
+                .frame(width: geo.size.width, height: geo.size.height)
             }
             .coordinateSpace(.named("descentRun"))
         }
