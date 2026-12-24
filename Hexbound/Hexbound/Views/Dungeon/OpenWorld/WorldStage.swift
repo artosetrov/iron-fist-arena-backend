@@ -156,6 +156,8 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         let duration: Double
     }
     private var trip: Trip?
+    /// The card is gone, the room it had under the land isn't yet.
+    private var sparesFoot = false
 
     init(stage: WorldStage, pins: AnyView) {
         self.stage = stage
@@ -286,7 +288,9 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
 
     func start(_ flight: WorldStage.Flight) {
         isFollowing = false
+        sparesFoot = false
         scroll.setContentOffset(scroll.contentOffset, animated: false)
+        let from = camera
         scroll.maximumZoomScale = flight.isDive ? Self.diveZoom : Self.maxZoom
         // The last row of the world can still climb over the card.
         scroll.contentInset.bottom = flight.cardHeight
@@ -304,7 +308,9 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
             set(target)
             return
         }
-        trip = Trip(from: camera, to: target, start: CACurrentMediaTime(), duration: flight.duration)
+        // A smaller inset has just pushed the land down: put it back.
+        set(from)
+        trip = Trip(from: from, to: target, start: CACurrentMediaTime(), duration: flight.duration)
     }
 
     private func advanceTrip(now: CFTimeInterval) {
@@ -362,7 +368,14 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
 
     func viewForZooming(in scrollView: UIScrollView) -> UIView? { ground }
 
-    func scrollViewDidScroll(_ scrollView: UIScrollView) { canvas.setNeedsLayout() }
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        canvas.setNeedsLayout()
+        // Dropped only once it's out of sight, or the land would jump.
+        if sparesFoot, scroll.contentOffset.y <= scroll.contentSize.height - scroll.bounds.height {
+            sparesFoot = false
+            scroll.contentInset.bottom = 0
+        }
+    }
 
     func scrollViewDidZoom(_ scrollView: UIScrollView) {
         canvas.setNeedsLayout()
@@ -379,8 +392,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         isFollowing = false
         lastTouch = CACurrentMediaTime()
         stage.onTouch()
-        // The card is going away: the room it had goes with the next bounce.
-        scroll.contentInset.bottom = 0
+        sparesFoot = scroll.contentInset.bottom > 0
     }
 }
 
