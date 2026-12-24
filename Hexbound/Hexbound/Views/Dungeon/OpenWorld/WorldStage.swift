@@ -394,8 +394,9 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
             if !area.insetBy(dx: -20, dy: -20).contains(point) {
                 let (dx, dy) = (point.x - area.midX, point.y - area.midY)
                 let scale = min(area.width / 2 / max(abs(dx), 0.01), area.height / 2 / max(abs(dy), 0.01))
+                let turn = atan2(Double(dx), -Double(dy))
                 next = .init(position: CGPoint(x: (area.midX + dx * scale).rounded(), y: (area.midY + dy * scale).rounded()),
-                             angle: (atan2(dx, -dy) * 60).rounded() / 60)
+                             angle: (turn * 60).rounded() / 60)
             }
         }
         if stage.signpost != next { stage.signpost = next }
