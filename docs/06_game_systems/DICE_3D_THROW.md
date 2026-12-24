@@ -62,7 +62,7 @@ cd scripts/dice-throws && npm install && npm run generate
 | `DiceBattleView.swift` | 3D vs 2D, layout (table ≈ width × 1.3, portraits take the rest), `DiceEndCard` |
 | `Views/Combat/Dice/DiceStrikeFX.swift` | duel: arched portrait shape, shield over a portrait, the overlay over a portrait, throw cue, AUTO icon (§9) |
 | `Views/Combat/Dice/DiceImpactFX.swift` | what a blow looks like when it lands: `DiceStrikeElement`, `DiceImpactView`, the marks that stay, the light of a status (§9, *Painted impact*) |
-| `Persistence/SFXCatalog.swift` + `Audio/SFX/dice_hit*.wav`, `dice_shake*.wav` | synthesised dice sounds (pass `check_audio_levels.py`) |
+| `Persistence/SFXCatalog.swift` + `Audio/SFX/dice_hit*.wav`, `dice_shake*.wav` | dice sounds cut from generated foley by `scripts/sfx/dice_foley.py` (2026-12-24; the synthesised set sounded like corks) |
 | backend `lib/game/dice-tables.ts` | `dice_table` in `/pvp/match/start` |
 
 iOS 17 target → `ARView(cameraMode: .nonAR)`; move to `RealityView` when the target is 18+. SceneKit was soft-deprecated at WWDC25, so it isn't used.

@@ -30,7 +30,7 @@ final class DiceBattleViewModel {
 
     enum Phase: Equatable {
         case intro                          // waiting for /match/start
-        case decide                         // timer running, player may act
+        case decide                         // player may act; no clock (see startTimer)
         case busy                           // act / resolve in flight or animating
         case ending                         // KO landed — VICTORY / DEFEAT card
         case completing                     // /match/complete in flight
@@ -167,8 +167,18 @@ final class DiceBattleViewModel {
     private(set) var pick: FacePick?
     /// One line in the modal that outranks its own hint: what was refused and why.
     private(set) var choiceNote: String?
-    /// The player changed something in the modal: the round stops counting down.
-    private(set) var choiceTouched = false
+    /// The Focus the player just tried to spend and doesn't have. Shown in
+    /// crystals, not in words (`DiceChoiceModal`); clears itself.
+    struct FocusRefusal: Equatable {
+        let id: Int
+        let kind: DiceKind
+        /// The body part they tapped; nil = Reroll.
+        let face: Int?
+        let cost: Int
+    }
+    private(set) var focusRefusal: FocusRefusal?
+    /// Refusals so far: each one shakes the crystals again.
+    private(set) var focusRefusals = 0
     var endWon: Bool?
 
     /// The dice wait in the tray for the player's throw (3D table only).
@@ -450,7 +460,8 @@ final class DiceBattleViewModel {
         // hit). Data only: this is 44 takes, too many to hold as prepared players.
         SFXManager.shared.preloadData([.swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
                                        .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
-                                       .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss])
+                                       .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss,
+                                       .focusEmpty])
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
@@ -656,7 +667,7 @@ final class DiceBattleViewModel {
         refreshChips()
         pick = nil
         choiceNote = nil
-        choiceTouched = false
+        focusRefusal = nil
         hint = ""
         timeRemaining = windowSeconds
         phase = .decide
@@ -666,8 +677,7 @@ final class DiceBattleViewModel {
             runAuto()
             return
         }
-        // A beat to see the dice at rest, then the modal opens over them. The
-        // clock starts with it.
+        // A beat to see the dice at rest, then the modal opens over them.
         let landed = round
         let beat = table == nil ? 0.05 : MotionConstants.choiceBeat
         Task { @MainActor [weak self] in
@@ -686,23 +696,16 @@ final class DiceBattleViewModel {
         startTimer()
     }
 
-    /// A new hero's first round waits for the player. Round 1 used to fight
-    /// itself a few seconds after the throw, before the player had read the
-    /// omen or found FIGHT — the game seemed to play alone (QA 2026-12-16).
-    /// The server doesn't enforce the window (rules.windowMs is a client hint).
-    private var isLearningRound: Bool {
-        guard round == 1, let hero = appState.currentCharacter else { return false }
-        return hero.pvpWins + hero.pvpLosses < 3
-    }
-
+    /// The round never counts down on a player who is choosing (Art, 2026-12-24:
+    /// "sometimes the timer runs, sometimes it doesn't"). It used to run until the
+    /// first tap and not at all in a new hero's first round. Only AUTO keeps the
+    /// clock, as its safety net when a server answer fails. The server doesn't
+    /// enforce the window (rules.windowMs is a client hint).
     private func startTimer() {
         timerTask?.cancel()
+        timerTask = nil
         timeRemaining = windowSeconds
-        // A new hero reads first; anyone who started changing dice decides in peace.
-        if !autoMode && (isLearningRound || choiceTouched) {
-            timerTask = nil
-            return
-        }
+        guard autoMode else { return }
         timerTask = Task { [weak self] in
             while let self, self.timeRemaining > 0 {
                 try? await Task.sleep(for: .milliseconds(100))
@@ -724,16 +727,15 @@ final class DiceBattleViewModel {
             HapticManager.warning()
             return
         }
-        touchChoice()
         choiceNote = nil
+        focusRefusal = nil
         if isRolled(kind, face: face) {
             HapticManager.selection()
             if pick?.kind == kind { pick = nil }
             return
         }
         guard playerFocus >= setFaceCost else {
-            choiceNote = "Another zone takes \(setFaceCost) Focus. You have \(playerFocus)."
-            HapticManager.warning()
+            refuseFocus(kind, face: face, cost: setFaceCost)
             return
         }
         if let old = pick, old.kind != kind {
@@ -748,22 +750,30 @@ final class DiceBattleViewModel {
     func reroll(_ kind: DiceKind) {
         guard phase.isDeciding, choiceLock(kind) == nil else { return }
         guard playerFocus >= rerollCost else {
-            choiceNote = "A reroll takes \(rerollCost) Focus. You have \(playerFocus)."
-            HapticManager.warning()
+            refuseFocus(kind, face: nil, cost: rerollCost)
             return
         }
-        touchChoice()
         choiceNote = nil
+        focusRefusal = nil
         pick = nil
         submit(DiceActionDTO(type: "reroll", die: kind.combatKey, face: nil))
         GuideManager.shared.fire(.rerolled)
     }
 
-    private func touchChoice() {
-        guard !choiceTouched else { return }
-        choiceTouched = true
-        timerTask?.cancel()
-        timerTask = nil
+    /// Not enough Focus: the crystals say it (sound, shake, the empty sockets
+    /// burn), then it clears.
+    private func refuseFocus(_ kind: DiceKind, face: Int?, cost: Int) {
+        choiceNote = nil
+        focusRefusals += 1
+        let refusal = FocusRefusal(id: focusRefusals, kind: kind, face: face, cost: cost)
+        focusRefusal = refusal
+        SFXManager.shared.play(.focusEmpty)
+        AccessibilityNotification.Announcement("Not enough Focus. It takes \(cost), you have \(playerFocus).").post()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(MotionConstants.focusRefusalHold))
+            guard let self, self.focusRefusal?.id == refusal.id else { return }
+            self.focusRefusal = nil
+        }
     }
 
     func toggleAuto() {

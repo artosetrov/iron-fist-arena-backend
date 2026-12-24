@@ -20,6 +20,8 @@ struct OnboardingDetailView: View {
     @State private var panelHeight: CGFloat = 320
     /// The card on screen (global), for the class layer of the backdrop.
     @State private var cardFrame: CGRect = .zero
+    /// A swipe on the card that is changing the race (Origin step, one free look).
+    @GestureState private var raceDrag: CGFloat = 0
     @State private var filmOver = IntroFilm.isSeen
 
     /// The opening film runs over the forge before the first hero, so the
@@ -32,7 +34,10 @@ struct OnboardingDetailView: View {
                 ForgeBackdropView(
                     origin: vm.selectedOrigin ?? .human,
                     heroClass: vm.step >= 1 || vm.phase != .editing ? vm.selectedClass : nil,
-                    cardFrame: vm.phase == .editing ? cardFrame : .zero
+                    cardFrame: vm.phase == .editing ? cardFrame : .zero,
+                    showsCrowd: vm.phase == .editing && vm.step == 0,
+                    gender: vm.selectedGender,
+                    raceDrag: raceDrag
                 )
 
                 switch vm.phase {
@@ -209,6 +214,22 @@ struct OnboardingDetailView: View {
         vm.step == 0 && vm.availableSkins.count > 1 && !nameFocused
     }
 
+    /// With a single free look there is nothing to leaf through on the card, so a
+    /// swipe changes the race.
+    private var swipesRace: Bool {
+        vm.step == 0 && !showsLookPicker
+    }
+
+    private func endRaceSwipe(_ value: DragGesture.Value) {
+        let width = value.translation.width
+        guard abs(width) > abs(value.translation.height) else { return }
+        let flung = abs(value.predictedEndTranslation.width) > 180 && value.predictedEndTranslation.width * width > 0
+        guard abs(width) > 66 || flung else { return }
+        SFXManager.shared.play(.uiSlide)
+        let next = ForgeRaceMove.neighbour(of: vm.selectedOrigin ?? .human, drag: width)
+        withAnimation(MotionConstants.smooth) { vm.selectOrigin(next) }
+    }
+
     private func lookArrow(left: Bool) -> some View {
         Button {
             SFXManager.shared.play(.uiSlide)
@@ -274,13 +295,23 @@ struct OnboardingDetailView: View {
                             removal: .opacity.combined(with: .offset(x: -36))
                         ))
                 }
+                // The card gives a little under the finger; its frame, which the
+                // backdrop reads, stays put.
+                .offset(x: raceDrag * 0.28)
+                .animation(MotionConstants.spring, value: raceDrag)
                 .frame(width: cardWidth, height: (cardWidth * ForgeHeroCard.aspect).rounded())
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { cardFrame = $0 }
                 .onDisappear { cardFrame = .zero }
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 24)
+                        .updating($raceDrag) { value, drag, _ in
+                            let move = value.translation
+                            guard swipesRace, drag != 0 || abs(move.width) > abs(move.height) else { return }
+                            drag = move.width
+                        }
                         .onEnded { value in
+                            if swipesRace { return endRaceSwipe(value) }
                             guard showsLookPicker, abs(value.translation.width) > 40 else { return }
                             SFXManager.shared.play(.uiSlide)
                             withAnimation(MotionConstants.smooth) {

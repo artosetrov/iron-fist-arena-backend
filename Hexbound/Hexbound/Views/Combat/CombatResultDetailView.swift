@@ -374,9 +374,9 @@ struct CombatResultDetailView: View {
 
     // MARK: - Reward card
 
-    /// Where the fight was, what it was worth, who it was against.
+    /// Where the fight was, what it was worth, who won it.
     /// Arena / PvP / challenge: the arena frame in the player's ladder tier, the
-    /// rival painted big. Dungeon fights (boss and rush fights show their own
+    /// winner painted big: your hero on a victory (Art, 2026-12-24), the rival on a defeat. Dungeon fights (boss and rush fights show their own
     /// result screens now; kept for any that still land here): the dungeon frame
     /// at the enemy's level, the boss on its lair.
     /// Anything else (training, bots): the arena frame, the gold and XP set the tier.
@@ -387,12 +387,16 @@ struct CombatResultDetailView: View {
         // The seed: a skinless bot shows the same pool portrait as in the arena
         // deck and the fight (was the class icon on a navy plate — Art, 2026-12-17).
         let rival = RewardCardArt.hero(skinKey: enemy.avatar, characterClass: enemy.characterClass, mirrored: true, seed: enemy.id)
+        let you = data.player
+        let winner = isWin
+            ? RewardCardArt.hero(skinKey: you.avatar ?? appState.currentCharacter?.avatar, characterClass: you.characterClass, seed: you.id)
+            : rival
 
         switch source {
         case "arena", "pvp", "challenge":
             let rating: Int? = res.ratingAfter ?? appState.currentCharacter?.pvpRating
             let tier: RewardCardTier? = rating.map { RewardCardTier(rankKey: PvPLadder.current.rank(for: $0).key) }
-            return (.arena, tier, rival)
+            return (.arena, tier, winner)
         case "dungeon", "dungeon_rush":
             let boss: BossInfo? = EnemyPortraitResolver.bossInfo(forOpponentId: enemy.id, cache: cache)
                 ?? EnemyPortraitResolver.bossInfo(for: enemy.characterName, cache: cache)
@@ -401,7 +405,7 @@ struct CombatResultDetailView: View {
             let art: RewardCardArt = RewardCardArt.dungeonBoss(boss, dungeonId: data.dungeon?.dungeonId) ?? rushArt ?? rival
             return (.dungeon, RewardCardTier(level: boss?.level ?? enemy.level), art)
         default:
-            return (.arena, nil, rival)
+            return (.arena, nil, winner)
         }
     }
 
