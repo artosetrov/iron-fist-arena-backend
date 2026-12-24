@@ -41,9 +41,7 @@ enum AmbientZone: String, CaseIterable {
     /// Ambience has had a zone model since the start; music never did. It was
     /// set ad hoc from five screens with hardcoded filenames, which is why
     /// nine of the thirteen zones below played whatever the last screen
-    /// happened to leave running, and why `battle-combat.mp3` — written for
-    /// the fight and shipped in the bundle — was referenced by nothing at
-    /// all. One `setZone` now answers both questions: what it sounds like
+    /// happened to leave running. One `setZone` now answers both questions: what it sounds like
     /// here, and what plays here.
     ///
     /// `nil` means "keep whatever is playing" rather than "silence" — the
@@ -55,7 +53,9 @@ enum AmbientZone: String, CaseIterable {
         switch self {
         case .hub, .hubRain:    "stray-city.mp3"      // M2
         case .arena:            "arena-pvp.mp3"       // M6
-        case .arenaFight:       "battle-combat.mp3"   // M3
+        // The fight keeps the arena's track. M3 (`battle-combat.mp3`) was a
+        // byte-for-byte copy of it: 6 MB in the app for the same music.
+        case .arenaFight:       "arena-pvp.mp3"       // M6
         case .cinematic:        nil  // brings its own
         case .dungeon, .dungeonDeep: "music-dungeon.mp3"       // M7
         case .dungeonBoss:      "music-boss.mp3"               // M8
