@@ -16,12 +16,16 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
     let turn: String
     /// Up on screen: nothing moves while the card is down.
     let isUp: Bool
+    let onClose: () -> Void
     var isChained = false
     @ViewBuilder let figure: Figure
     @ViewBuilder let window: Window
     /// Over the window, on the left: who the figure is.
     @ViewBuilder let aside: Aside
     @ViewBuilder let content: Content
+
+    /// How far the finger has pulled the card down.
+    @GestureState(resetTransaction: Transaction(animation: MotionConstants.sheetSpring)) private var pull: CGFloat = 0
 
     var body: some View {
         content
@@ -31,6 +35,29 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
             .padding(.bottom, WorldCardMetrics.sidePadding)
             .background(alignment: .top) { stageBack }
             .overlay(alignment: .top) { stageFront }
+            .overlay(alignment: .topTrailing) { closeButton }
+            .contentShape(Rectangle())
+            .offset(y: pull)
+            .gesture(
+                DragGesture(minimumDistance: 12, coordinateSpace: .global)
+                    .updating($pull) { drag, pull, _ in pull = max(0, drag.translation.height) }
+                    .onEnded { drag in
+                        if max(drag.translation.height, drag.predictedEndTranslation.height / 2) > 70 { onClose() }
+                    }
+            )
+            .accessibilityAction(.escape, onClose)
+    }
+
+    /// On the frame's corner, over the figure.
+    private var closeButton: some View {
+        Button(action: onClose) {
+            Image(systemName: "xmark")
+                .font(.system(size: 16, weight: .heavy))
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+        }
+        .buttonStyle(.forgedIcon(.round, size: 44))
+        .offset(x: 2, y: -16)
+        .accessibilityLabel("Close")
     }
 
     /// Under the text: the panel, the window, the sill.
@@ -41,6 +68,7 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
                                      center: .center, startRadius: 0, endRadius: 170))
                 .frame(width: 340, height: 260)
                 .offset(x: shape == .boss ? 40 : 0, y: -110)
+                .allowsHitTesting(false)
             ForgedPanel()
             window
                 .frame(maxWidth: .infinity)
@@ -48,6 +76,9 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
                 .clipShape(WindowShape())
                 .padding(.horizontal, WorldCardMetrics.rim)
                 .padding(.top, WorldCardMetrics.rim)
+                // Clipping hides the picture's overflow but still lets it take
+                // taps: the blurred land covered the whole map.
+                .allowsHitTesting(false)
             Sill()
                 .frame(height: WorldCardMetrics.sillHeight)
                 .padding(.horizontal, WorldCardMetrics.rim - 1)

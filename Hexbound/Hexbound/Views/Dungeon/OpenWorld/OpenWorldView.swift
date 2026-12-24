@@ -338,7 +338,7 @@ struct OpenWorldView: View {
             onPickSpot: { spot in
                 guard opening == nil else { return finishCeremony() }
                 tapSound()
-                select(.spot(spot))
+                if selection == .spot(spot) { closeCard() } else { select(.spot(spot)) }
             },
             onGround: { opening == nil ? closeCard() : finishCeremony() }
         ))
@@ -474,7 +474,7 @@ struct OpenWorldView: View {
             landmarkCard(id, metrics: metrics)
         case .spot(let spot):
             WorldPointCard(metrics: metrics, shape: .object, tint: DarkFantasyTheme.worldLine,
-                           turn: turnKey(card), isUp: selection != nil) {
+                           turn: turnKey(card), isUp: selection != nil, onClose: dismissCard) {
                 Image(spot.figureAsset).resizable().interpolation(.high).scaledToFit()
             } window: {
                 WorldLandWindow(point: spot.point)
@@ -485,7 +485,7 @@ struct OpenWorldView: View {
             }
         case .dragon:
             WorldPointCard(metrics: metrics, shape: .dragon, tint: DarkFantasyTheme.worldTint(WorldMap.dragonId),
-                           turn: turnKey(card), isUp: selection != nil) {
+                           turn: turnKey(card), isUp: selection != nil, onClose: dismissCard) {
                 Image("world-dragon").resizable().interpolation(.high).scaledToFit()
             } window: {
                 WorldHallWindow(asset: WorldMap.windowAsset(for: "shadow_realm"))
@@ -567,7 +567,7 @@ struct OpenWorldView: View {
         let lore = WorldMap.lore[dungeon.id] ?? dungeon.description
 
         return WorldPointCard(metrics: metrics, shape: .boss, tint: tint,
-                              turn: turnKey(.dungeon(dungeon.id)), isUp: selection != nil,
+                              turn: turnKey(.dungeon(dungeon.id)), isUp: selection != nil, onClose: dismissCard,
                               isChained: isClosed) {
             if let boss {
                 if isClosed {
@@ -646,7 +646,7 @@ struct OpenWorldView: View {
         let boss = WorldMap.landmarkBosses[id]
         let tint = DarkFantasyTheme.worldTint(id)
         return WorldPointCard(metrics: metrics, shape: .boss, tint: tint, turn: turnKey(.landmark(id)),
-                              isUp: selection != nil, isChained: true) {
+                              isUp: selection != nil, onClose: dismissCard, isChained: true) {
             if let boss {
                 Image(boss.asset).resizable().interpolation(.high).scaledToFit()
                     .colorMultiply(DarkFantasyTheme.worldChained)
@@ -732,6 +732,8 @@ struct OpenWorldView: View {
             arrival?.cancel()
             hasArrived = true
         }
+        // The place whose card is up: the second tap puts it down.
+        if selection?.key == pin.id { return closeCard() }
         switch pin.state {
         case .dragon:
             select(.dragon)
@@ -755,6 +757,11 @@ struct OpenWorldView: View {
         cardTurn += 1
         withAnimation(MotionConstants.sheetSpring) { selection = next }
         if flies { look(at: next, seconds: WorldStage.seconds.glance) }
+    }
+
+    private func dismissCard() {
+        tapSound()
+        closeCard()
     }
 
     private func closeCard() {
