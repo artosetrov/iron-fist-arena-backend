@@ -602,6 +602,7 @@ struct OpenWorldView: View {
 
     private func closeCard() {
         guard selection != nil else { return }
+        stage.cardClosed()
         withAnimation(.easeOut(duration: MotionConstants.fast)) { selection = nil }
     }
 

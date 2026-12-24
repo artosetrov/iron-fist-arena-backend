@@ -80,6 +80,9 @@ final class WorldStage {
                    zoom: 0, duration: duration, cardHeight: 0))
     }
 
+    /// The card went down: its room under the land goes too.
+    func cardClosed() { driver?.dropFoot() }
+
     /// Puts the hero down at a place.
     func stand(at place: WorldPlace) {
         walk = nil
@@ -156,8 +159,9 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         let duration: Double
     }
     private var trip: Trip?
-    /// The card is gone, the room it had under the land isn't yet.
-    private var sparesFoot = false
+    /// The room under the land the card on screen needs. A bigger one shrinks
+    /// to it little by little (`settleFoot`), or the land would jump.
+    private var footGoal: CGFloat = 0
 
     init(stage: WorldStage, pins: AnyView) {
         self.stage = stage
@@ -190,6 +194,9 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         scroll.showsVerticalScrollIndicator = false
         scroll.showsHorizontalScrollIndicator = false
         scroll.scrollsToTop = false
+        // The land ends at the edge of the screen: nothing behind it to see.
+        scroll.bounces = false
+        scroll.bouncesZoom = false
         scroll.maximumZoomScale = Self.maxZoom
         view.addSubview(scroll)
 
@@ -216,8 +223,10 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
     private static let maxZoom: CGFloat = 1.7
     private static let diveZoom: CGFloat = 4
 
-    /// The whole height of the world fits.
-    private var minZoom: CGFloat { view.bounds.height / groundSize.height }
+    /// The whole height of the world fits, and the land still fills the screen.
+    private var minZoom: CGFloat {
+        max(view.bounds.height / groundSize.height, view.bounds.width / groundSize.width)
+    }
 
     var isReady: Bool { view.bounds.height > 0 && scroll.bounds.height > 0 }
 
@@ -258,6 +267,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         frameStep += step
         advanceTrip(now: now)
         followHero()
+        settleFoot(step: step)
         updateSignpost()
         // Water runs well at 30; the finger and the flight get 60.
         let isBusy = trip != nil || scroll.isTracking || scroll.isDecelerating || scroll.isZooming || now - lastTouch < 1
@@ -282,18 +292,43 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
 
     private func set(_ camera: WorldCamera) {
         scroll.zoomScale = camera.zoom / WorldStage.unit
-        scroll.contentOffset = CGPoint(x: camera.center.x * camera.zoom - scroll.bounds.width / 2,
-                                       y: camera.center.y * camera.zoom - scroll.bounds.height / 2)
+        scroll.contentOffset = inside(CGPoint(x: camera.center.x * camera.zoom - scroll.bounds.width / 2,
+                                              y: camera.center.y * camera.zoom - scroll.bounds.height / 2))
+    }
+
+    /// The nearest place where the land covers the whole screen.
+    private func inside(_ offset: CGPoint) -> CGPoint {
+        let zoom = scroll.zoomScale
+        let right = max(0, groundSize.width * zoom - scroll.bounds.width)
+        let bottom = max(0, groundSize.height * zoom - scroll.bounds.height + scroll.contentInset.bottom)
+        return CGPoint(x: min(max(offset.x, 0), right), y: min(max(offset.y, 0), bottom))
+    }
+
+    /// A pinch at the edge can still push past it.
+    private func keepInside() {
+        let offset = inside(scroll.contentOffset)
+        if abs(offset.x - scroll.contentOffset.x) > 0.5 || abs(offset.y - scroll.contentOffset.y) > 0.5 {
+            scroll.contentOffset = offset
+        }
+    }
+
+    /// The card is gone: the land slides back down over the room it had.
+    func dropFoot() { footGoal = 0 }
+
+    private func settleFoot(step: Double) {
+        let foot = scroll.contentInset.bottom
+        guard trip == nil, foot > footGoal else { return }
+        scroll.contentInset.bottom = stage.isStill ? footGoal : max(footGoal, foot - max(foot * 9, 160) * step)
+        keepInside()
     }
 
     func start(_ flight: WorldStage.Flight) {
         isFollowing = false
-        sparesFoot = false
         scroll.setContentOffset(scroll.contentOffset, animated: false)
-        let from = camera
         scroll.maximumZoomScale = flight.isDive ? Self.diveZoom : Self.maxZoom
         // The last row of the world can still climb over the card.
-        scroll.contentInset.bottom = flight.cardHeight
+        footGoal = flight.cardHeight
+        scroll.contentInset.bottom = max(scroll.contentInset.bottom, footGoal)
         let zoom = (flight.isDive ? Self.diveZoom : max(minZoom, min(Self.maxZoom, flight.zoom))) * WorldStage.unit
         let half = CGSize(width: scroll.bounds.width / 2 / zoom, height: scroll.bounds.height / 2 / zoom)
         let foot = flight.cardHeight / zoom
@@ -308,9 +343,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
             set(target)
             return
         }
-        // A smaller inset has just pushed the land down: put it back.
-        set(from)
-        trip = Trip(from: from, to: target, start: CACurrentMediaTime(), duration: flight.duration)
+        trip = Trip(from: camera, to: target, start: CACurrentMediaTime(), duration: flight.duration)
     }
 
     private func advanceTrip(now: CFTimeInterval) {
@@ -370,11 +403,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         canvas.setNeedsLayout()
-        // Dropped only once it's out of sight, or the land would jump.
-        if sparesFoot, scroll.contentOffset.y <= scroll.contentSize.height - scroll.bounds.height {
-            sparesFoot = false
-            scroll.contentInset.bottom = 0
-        }
+        if scroll.isTracking || scroll.isZooming { keepInside() }
     }
 
     func scrollViewDidZoom(_ scrollView: UIScrollView) {
@@ -392,7 +421,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         isFollowing = false
         lastTouch = CACurrentMediaTime()
         stage.onTouch()
-        sparesFoot = scroll.contentInset.bottom > 0
+        dropFoot()
     }
 }
 

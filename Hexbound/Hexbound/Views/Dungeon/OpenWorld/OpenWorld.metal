@@ -123,12 +123,10 @@ fragment float4 worldGroundFragment(GroundVertex in [[stage_in]],
     float cloud = smoothstep(0.56, 0.86, clouds(grain, high * float2(0.0036, 0.0058) + float2(t * 0.018, t * 0.007) + 31));
     color = mix(color, float3(0.34, 0.38, 0.43), cloud * mix(0.46, 0.2, smoothstep(0.5, 1.0, frame.zoom)));
 
-    // The edges of the known world drown in the dark. The top is the city wall.
-    float edge = min(p.x, worldSize.x - p.x);
-    if (p.y > worldSize.y * 0.5) { edge = min(edge, worldSize.y - p.y); }
-    else { edge = min(edge, p.y + 300); }
-    float dark = 1 - smoothstep(0.0, 110.0, edge + (clouds(grain, p * 0.012 + float2(t * 0.05, 0)) - 0.5) * 110);
-    color = mix(color, float3(0.045, 0.06, 0.075), dark * 0.92);
+    // A soft shade at the very edge. The camera never goes past it.
+    float2 rim = min(p, worldSize - p);
+    float dark = 1 - smoothstep(0.0, 46.0, min(rim.x, rim.y) + (clouds(grain, p * 0.012 + float2(t * 0.05, 0)) - 0.5) * 24);
+    color = mix(color, float3(0.045, 0.06, 0.075), dark * 0.6);
     return float4(color, 1);
 }
 
