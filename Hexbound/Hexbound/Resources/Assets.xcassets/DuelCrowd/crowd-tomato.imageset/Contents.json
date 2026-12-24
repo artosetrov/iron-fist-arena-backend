@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "crowd-tomato.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "crowd-tomato@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "crowd-tomato@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

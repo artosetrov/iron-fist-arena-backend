@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "crowd-imp-boo.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "crowd-imp-boo@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "crowd-imp-boo@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -1291,7 +1291,7 @@ final class DiceBattleViewModel {
     var settlesInBackground: Bool { opponentType == .pvp || opponentType == .bot }
 
     /// How long the finale holds the screen before the result opens.
-    static let finaleDuration: Duration = .seconds(3.9)
+    static let finaleDuration: Duration = .seconds(4.4)
 
     /// Leaving is offered only in arena duels while the fight runs.
     var canForfeit: Bool {
