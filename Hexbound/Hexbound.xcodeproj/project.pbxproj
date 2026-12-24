@@ -710,6 +710,12 @@
 		CCD713BAE17E41C85E5C6301 /* HoardShelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */; };
 		C51D64B1336866963B1ACE52 /* HoardAltar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */; };
 		4D355B6093D09525E0E77D87 /* StorePricesNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */; };
+		1A1B0E57D1CE000000000002 /* DiceStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000001 /* DiceStage.swift */; };
+		1A1B0E57D1CE000000000004 /* LairMaggot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000003 /* LairMaggot.swift */; };
+		1A1B0E57D1CE000000000006 /* LairEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000005 /* LairEngine.swift */; };
+		1A1B0E57D1CE000000000008 /* LairScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000007 /* LairScene.swift */; };
+		1A1B0E57D1CE00000000000A /* LairDuelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE000000000009 /* LairDuelView.swift */; };
+		1A1B0E57D1CE00000000000C /* Lair.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B0E57D1CE00000000000B /* Lair.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -1424,6 +1430,12 @@
 		8899944F4AEB3DE31E749FD0 /* HoardShelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardShelves.swift; sourceTree = "<group>"; };
 		14F3ECF9838C5EF79F5AD1C0 /* HoardAltar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hoard/HoardAltar.swift; sourceTree = "<group>"; };
 		FA49170C7F7D2E12CB0F1640 /* StorePricesNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePricesNotice.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000001 /* DiceStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceStage.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000003 /* LairMaggot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LairMaggot.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000005 /* LairEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LairEngine.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000007 /* LairScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LairScene.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE000000000009 /* LairDuelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LairDuelView.swift; sourceTree = "<group>"; };
+		1A1B0E57D1CE00000000000B /* Lair.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Lair.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1936,6 +1948,19 @@
 			path = Leaderboard;
 			sourceTree = "<group>";
 		};
+		1A1B0E57D1CE000000000100 /* Lair */ = {
+			isa = PBXGroup;
+			children = (
+				1A1B0E57D1CE000000000001 /* DiceStage.swift */,
+				1A1B0E57D1CE000000000003 /* LairMaggot.swift */,
+				1A1B0E57D1CE000000000005 /* LairEngine.swift */,
+				1A1B0E57D1CE000000000007 /* LairScene.swift */,
+				1A1B0E57D1CE000000000009 /* LairDuelView.swift */,
+				1A1B0E57D1CE00000000000B /* Lair.metal */,
+			);
+			path = Lair;
+			sourceTree = "<group>";
+		};
 		161A8D0D1DB08F319A815E36 /* Table3D */ = {
 			isa = PBXGroup;
 			children = (
@@ -1967,6 +1992,7 @@
 				D1CE100C0DE0000000000B02 /* DicePanelArt.swift */,
 				8618CAA2253A835C52D80CB6 /* DiceBattleViewModel.swift */,
 				53FD6B4B6E7031B6B2A02939 /* DiceBattleView.swift */,
+				1A1B0E57D1CE000000000100 /* Lair */,
 				161A8D0D1DB08F319A815E36 /* Table3D */,
 			);
 			path = Dice;
@@ -2995,6 +3021,12 @@
 				24C4A717838FD9999F9078AC /* DuelShatter3D.swift in Sources */,
 				D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */,
 				D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */,
+				1A1B0E57D1CE000000000002 /* DiceStage.swift in Sources */,
+				1A1B0E57D1CE000000000004 /* LairMaggot.swift in Sources */,
+				1A1B0E57D1CE000000000006 /* LairEngine.swift in Sources */,
+				1A1B0E57D1CE000000000008 /* LairScene.swift in Sources */,
+				1A1B0E57D1CE00000000000A /* LairDuelView.swift in Sources */,
+				1A1B0E57D1CE00000000000C /* Lair.metal in Sources */,
 				D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */,
 				51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */,
 				D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */,
