@@ -1,57 +1,48 @@
 import SwiftUI
 
-/// Victory over a dungeon boss (classic or dice fight), on a painted reward
-/// card over the dungeon: the fallen boss standing on its lair, the stars,
-/// rewards (gold and XP cells — the XP cell carries the level bar —, loot,
-/// never PvP rating), the dungeon's progress, and the next boss still under
-/// its seal: CONTINUE closes the card and it awakens (`BossAwakeningOverlay`,
-/// canvas board Б5, 2026-12-20), with FIGHT NOW there.
+/// Victory over a dungeon boss, on a painted reward card over the dungeon.
+///
+/// The drop is the hero of the card (Art, 2026-12-24: "it isn't clear what
+/// matters; it should be the thing you got"): the item big on rays of its
+/// rarity, its name, what it changes against the worn piece, and EQUIP. A tap
+/// on it opens the item's own card (`ItemDetailSheet`). Gold and XP are one slim
+/// line under it. No drop: the title and the gold take the item's place.
+///
+/// The dungeon's progress and the sealed next boss are not here: CONTINUE closes
+/// the card and that boss awakens (`BossAwakeningOverlay`), over the dungeon's
+/// own path. Everything fits without scrolling; on a short phone the item shrinks
+/// with the stage's illustration ratio.
 ///
 /// The card is the dungeon family; its tier is the boss's level, lifted by
-/// the best drop (`RewardCardTier`). The stage shrinks the illustration, then
-/// scrolls, when the card does not fit.
-///
-/// Defers the level-up modal until the reward has played out, as the arena
-/// result screen does (`runXpBarAnimation()`, which also drives the fallback
-/// XP row when the XP cell has no level bar). Keep the two in sync.
+/// the best drop (`RewardCardTier`). The level-up modal waits until the XP line
+/// has played out.
 struct DungeonVictoryView: View {
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     let vm: DungeonRoomViewModel
 
-    // XP bar animation state — mirrors CombatResultDetailView.
-    @State private var xpBarProgress: CGFloat = 0
-    @State private var showLevelUpFlash = false
-    @State private var displayLevel: Int = 0
-    @State private var xpSnapshotCaptured = false
-    @State private var oldXpFraction: CGFloat = 0
-    @State private var newXpFraction: CGFloat = 0
-    @State private var didLevelUp = false
+    /// The hero's bag: the drop is already in it, and what is worn is compared
+    /// and swapped there. The same view model as the Hero screen.
+    @State private var bag: InventoryViewModel?
+    /// Drops the bag has shown: missing from it later, they were sold or stored.
+    @State private var seenInBag: Set<String> = []
+    /// EQUIP is on its way to the server.
+    @State private var equipSent = false
     @State private var hasPlayedSting = false
     @State private var contentShown = false
     @State private var levelUpDelivered = false
-    /// Where the reward went, for the reward cells: the gold balance and the
-    /// level bar (the pre-fight snapshot → the hero as `applyVictory` left
-    /// them). Read once on appear, so the background reload cannot move them.
-    @State private var cellGoldTotal: Int?
-    @State private var cellXpLevel: RewardCellLevel?
-
-    /// The next boss teaser: its height and the width of the boss standing in it.
-    private static let nextBossHeight: CGFloat = 96
-    private static let nextBossArtWidth: CGFloat = 88
+    /// The pre-fight snapshot → the hero as `applyVictory` left them. Read once
+    /// on appear, so the background reload cannot move it.
+    @State private var xpLevel: RewardCellLevel?
 
     // MARK: Derived
 
     private var bosses: [BossInfo] { vm.dungeon?.bosses ?? [] }
-    private var total: Int { vm.dungeon?.totalBosses ?? bosses.count }
 
     /// The boss that just fell — fights only ever go against the current
     /// boss, so it is the last one counted as defeated.
     private var defeatedBoss: BossInfo? {
         bosses[safe: vm.defeatedCount - 1] ?? vm.selectedBoss
-    }
-
-    private var nextBoss: BossInfo? {
-        vm.isDungeonComplete ? nil : vm.currentBoss
     }
 
     private var isTraining: Bool {
@@ -69,6 +60,69 @@ struct DungeonVictoryView: View {
         ]
     }
 
+    // MARK: The drop
+
+    /// The best drop first; the rest go in a row of small tiles.
+    private var drops: [CombatLootItem] {
+        vm.victoryItems.sorted { rarity(of: $0).tier > rarity(of: $1).tier }
+    }
+
+    private func rarity(of drop: CombatLootItem) -> ItemRarity {
+        drop.rarity.flatMap(ItemRarity.init(rawValue:)) ?? .common
+    }
+
+    /// The drop as it lies in the bag (its real stats, durability, whether it is
+    /// worn); before the bag loads, as the fight reported it. nil for a shard.
+    private func item(of drop: CombatLootItem) -> Item? {
+        bagItem(of: drop) ?? drop.asItem
+    }
+
+    private func bagItem(of drop: CombatLootItem) -> Item? {
+        guard let id = drop.id else { return nil }
+        return bag?.items.first { $0.id == id }
+    }
+
+    /// Sold or stored from the item's card: still shown as won, but not to act on.
+    private func isGone(_ drop: CombatLootItem) -> Bool {
+        guard let id = drop.id else { return false }
+        return seenInBag.contains(id) && bagItem(of: drop) == nil
+    }
+
+    /// What the hero wears in the drop's slot; nil for an empty slot.
+    private func worn(against item: Item) -> Item? {
+        bag?.equippedItemInSlot(for: item)
+    }
+
+    /// EQUIP is offered for a piece the hero can wear that beats the worn one.
+    private var equipOffer: Item? {
+        guard let drop = drops.first, !isGone(drop), let item = item(of: drop),
+              let bag, item.itemType != .consumable, item.isEquipped != true, !equipSent else { return nil }
+        return bag.canEquip(item) && isBetter(item) ? item : nil
+    }
+
+    private func isBetter(_ item: Item) -> Bool {
+        guard bag != nil, item.itemType != .consumable, item.isEquipped != true else { return false }
+        return item.totalPower > (worn(against: item)?.totalPower ?? 0)
+    }
+
+    private func equip(_ item: Item) {
+        guard let bag else { return }
+        HapticManager.medium()
+        SFXManager.shared.play(.armorClink)
+        equipSent = true
+        Task {
+            await bag.equip(item)
+            // Refused: the service said why, the button comes back.
+            equipSent = false
+        }
+    }
+
+    private func open(_ drop: CombatLootItem) {
+        guard !isGone(drop), let item = item(of: drop) else { return }
+        HapticManager.light()
+        bag?.selectItem(item)
+    }
+
     // MARK: Card
 
     /// The frame's metal: the fallen boss's level (the gold and XP when the boss
@@ -78,26 +132,15 @@ struct DungeonVictoryView: View {
             defeatedBoss.map { RewardCardTier(level: $0.level) }
                 ?? RewardCardTier(gold: vm.victoryGold, xp: vm.victoryXP)
         ]
-        for item in lootDisplays {
-            readings.append(RewardCardTier(rarity: item.rarity))
+        for drop in drops {
+            readings.append(RewardCardTier(rarity: rarity(of: drop)))
         }
         return RewardCardTier.best(readings)
     }
 
-    /// SLAIN over the boss's pit: the boss broke apart a moment ago
-    /// (`BossShatterOverlay`), so the card shows the stamp, not the boss
-    /// standing (2026-12-20). The best reward when no boss is known.
+    /// The boss's pit, empty: the drop stands in it (`header`).
     private var cardArt: RewardCardArt {
-        guard defeatedBoss != nil else {
-            return .headline(
-                gold: vm.victoryGold,
-                gems: 0,
-                xp: vm.victoryXP,
-                items: lootDisplays.map { (imageKey: $0.imageKey, rarity: $0.rarity) },
-                hasConsumables: lootDisplays.contains { $0.fallbackIcon == ItemType.consumable.icon }
-            )
-        }
-        var art = RewardCardArt.object("rush2-stamp-slain", fill: 0.46)
+        var art = RewardCardArt(subject: .none)
         if let pit = BossPit.asset(for: vm.dungeon?.id) {
             art.backdrop = pit
         } else if let trail = DungeonTrailConfig.config(for: vm.dungeon?.id)?.background, UIImage(named: trail) != nil {
@@ -119,343 +162,265 @@ struct DungeonVictoryView: View {
                     art: cardArt,
                     width: width,
                     artRatio: artRatio,
-                    header: { titleBlock },
+                    header: {
+                        header(artRatio: artRatio)
+                            .padding(.top, -lift(width: width, artRatio: artRatio))
+                    },
                     content: { cardContent },
                     actions: { buttons }
                 )
             }
             .opacity(contentShown ? 1 : 0)
+            .accessibilityHidden(bag?.showItemDetail == true)
+
+            if let bag, bag.showItemDetail, let item = bag.selectedItem {
+                itemSheet(item, bag: bag)
+            }
         }
         .onAppear {
-            captureXpSnapshot()
-            captureRewardCells()
+            captureXpLevel()
             if !hasPlayedSting {
                 hasPlayedSting = true
                 AudioManager.shared.playSting("victory-fanfare.mp3")
             }
             withAnimation(.easeOut(duration: MotionConstants.fast)) { contentShown = true }
-            runXpBarAnimation()
+            deferLevelUp()
+        }
+        .task {
+            guard bag == nil, !vm.victoryItems.isEmpty else { return }
+            let loading = InventoryViewModel(appState: appState)
+            loading.items = appState.cachedInventory ?? []
+            bag = loading
+            await loading.loadInventory()
+            let won = Set(vm.victoryItems.compactMap(\.id))
+            seenInBag = won.intersection(loading.items.map(\.id))
         }
     }
 
-    private var cardContent: some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            starsRow
-            rewardsList
-            if !lootDisplays.isEmpty {
-                lootGrid
-            }
-            // The XP cell carries the level bar; this row is its fallback.
-            if cellXpLevel == nil {
-                xpRow
-            }
-            progressBlock
-            if let next = nextBoss {
-                nextBossCard(next)
-            }
-        }
+    /// How far the header climbs over the illustration: up to just under the crest.
+    private func lift(width: CGFloat, artRatio: CGFloat) -> CGFloat {
+        let m = RewardCardFrameMetrics.of(.dungeon, cardTier)
+        let art = width * (1 - m.insetL - m.insetR) * artRatio
+        let crest = max(0, m.crestBottom - m.windowTop) * width
+        return max(0, art - RewardCardLayout.titleOverlap - crest - LayoutConstants.spaceSM)
     }
 
-    // MARK: Title + stars
+    // MARK: Header: who fell, and what he dropped
 
-    private var titleBlock: some View {
-        RewardCardTitle(
-            title: vm.isDungeonComplete
-                ? (isTraining ? "TRAINING COMPLETE!" : "DUNGEON CLEARED!")
-                : "Victory!",
-            subtitle: defeatedBoss.map { "\($0.name) · Stage \($0.id)" }
-        )
-    }
-
-    /// One row, a short label each — the same stars as the arena card.
-    private var starsRow: some View {
-        RewardCardStars(stars: stars)
-    }
-
-    // MARK: Rewards
-
-    private var lootDisplays: [LootItemDisplay] {
-        vm.victoryItems.map { item in
-            let rarity = ItemRarity(rawValue: item.rarity ?? "common") ?? .common
-            let rawType = item.itemType ?? "weapon"
-            let upgrade = item.upgradeLevel ?? 0
-            return LootItemDisplay(
-                name: upgrade > 0 ? "\(item.displayName) +\(upgrade)" : item.displayName,
-                rarityName: rarity.displayName,
-                rarityColor: DarkFantasyTheme.rarityColor(for: rarity),
-                imageKey: item.imageKey,
-                imageUrl: item.imageUrl,
-                sfIcon: LootDetailView.consumableSFIcon(for: nil, type: rawType),
-                sfColor: LootDetailView.consumableSFColor(for: nil, type: rawType),
-                fallbackIcon: ItemType(rawValue: rawType)?.icon ?? "shippingbox",
-                rarityTier: rarity.tier
-            )
-        }
-    }
-
-    /// Gold and XP as reward cells, counting up once the card shows.
-    @ViewBuilder
-    private var rewardsList: some View {
-        if vm.victoryGold > 0 || vm.victoryXP > 0 {
-            RewardCells(items: [
-                RewardCell.Item(kind: .gold, amount: vm.victoryGold, total: cellGoldTotal),
-                RewardCell.Item(kind: .xp, amount: vm.victoryXP, level: cellXpLevel),
-            ], isActive: contentShown)
-        }
-    }
-
-    /// The drops, three to a row, each named under its tile. (Plain stacks, not a
-    /// lazy grid: the stage measures the card's ideal height.)
-    private var lootGrid: some View {
-        let items = lootDisplays
-        let perRow = RewardCardLayout.lootPerRow
-        let rows: [[LootItemDisplay]] = stride(from: 0, to: items.count, by: perRow).map { start in
-            Array(items[start..<min(start + perRow, items.count)])
-        }
-
-        return VStack(spacing: LayoutConstants.spaceSM) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
-                    ForEach(Array(row.enumerated()), id: \.offset) { _, item in
-                        VStack(spacing: LayoutConstants.spaceXS) {
-                            ItemCardView(
-                                rarity: item.rarity,
-                                imageKey: item.imageKey,
-                                imageUrl: item.imageUrl,
-                                fallbackIcon: item.fallbackIcon,
-                                systemIcon: item.sfIcon,
-                                systemIconColor: item.sfColor,
-                                context: .loot
-                            ) {}
-                            .frame(width: RewardCardLayout.lootTile, height: RewardCardLayout.lootTile)
-                            RewardCardLootName(name: item.name, color: item.rarityColor)
-                        }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Text("\(item.name), \(item.rarityName)"))
-                    }
-                }
+    private func header(artRatio: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            slainLine
+            if let drop = drops.first {
+                DropStage(
+                    drop: drop,
+                    item: item(of: drop),
+                    better: !isGone(drop) && (item(of: drop).map(isBetter) ?? false),
+                    neededLevel: neededLevel(for: item(of: drop)),
+                    side: Self.itemSide(artRatio: artRatio),
+                    onTap: { open(drop) }
+                )
+                .padding(.top, LayoutConstants.spaceMD)
+                dropWords(drop)
+                    .padding(.top, LayoutConstants.spaceSM)
+            } else {
+                noDrop
             }
         }
         .frame(maxWidth: .infinity)
     }
 
-    // MARK: XP
-
-    private var xpRow: some View {
-        let level = appState.currentCharacter?.level ?? displayLevel
-        let xp = appState.currentCharacter?.experience ?? 0
-        let needed = DungeonRoomViewModel.xpNeededForLevel(level)
-        let isMax = level >= Character.maxLevel
-        let fraction = isMax ? 1 : min(max(xpBarProgress, 0), 1)
-
-        return HStack(spacing: LayoutConstants.spaceSM) {
-            Text(showLevelUpFlash ? "LEVEL UP!" : "LV \(displayLevel)")
-                .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(0.5)
-                .foregroundStyle(showLevelUpFlash ? DarkFantasyTheme.goldBright : DarkFantasyTheme.xpRing)
-                .padding(.horizontal, LayoutConstants.spaceSM)
-                .padding(.vertical, LayoutConstants.space2XS)
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .stroke(showLevelUpFlash ? DarkFantasyTheme.goldBright : DarkFantasyTheme.xpRing, lineWidth: 1)
-                )
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(DarkFantasyTheme.xpRing)
-                        .frame(width: geo.size.width * fraction)
-                        .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
-                }
-            }
-            .frame(height: 10)
-
-            // No next level at the cap (QA 2026-12-20, B47).
-            Text(isMax ? "MAX" : "\(xp) / \(needed)")
-                .font(DarkFantasyTheme.body.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .monospacedDigit()
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(isMax ? "Level \(level), maximum level" : "Level \(level), \(xp) of \(needed) XP"))
+    /// The item's size follows the illustration steps of `RewardCardStage`.
+    private static func itemSide(artRatio: CGFloat) -> CGFloat {
+        if artRatio >= RewardCardLayout.artRatio { return 184 }
+        return artRatio >= RewardCardLayout.compactArtRatio ? 148 : 112
     }
 
-    // MARK: Progress
-
-    private var progressBlock: some View {
-        let defeated = min(vm.defeatedCount, total)
-
-        return VStack(spacing: LayoutConstants.spaceSM) {
-            HStack {
-                Text(vm.dungeon?.name ?? (isTraining ? "Training Camp" : "Dungeon"))
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Spacer()
-                Text("\(defeated) / \(total)")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .monospacedDigit()
-            }
-
-            HStack(spacing: 0) {
-                ForEach(0..<max(total, 1), id: \.self) { index in
-                    progressDot(index: index, defeated: defeated)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .background(alignment: .center) {
-                GeometryReader { geo in
-                    let step = geo.size.width / CGFloat(max(total, 1))
-                    ZStack(alignment: .leading) {
-                        Rectangle()
-                            .fill(DarkFantasyTheme.borderMedium)
-                            .frame(height: 2)
-                        Rectangle()
-                            .fill(DarkFantasyTheme.gold)
-                            .frame(width: step * CGFloat(min(defeated, max(total - 1, 0))), height: 2)
-                    }
-                    .padding(.horizontal, step / 2)
-                    .frame(maxHeight: .infinity)
-                }
-            }
-            .frame(height: 24)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(defeated) of \(total) stages cleared"))
+    private func neededLevel(for item: Item?) -> Int? {
+        guard let item, let level = appState.currentCharacter?.gearLevel, item.itemLevel > level else { return nil }
+        return item.itemLevel
     }
 
-    @ViewBuilder
-    private func progressDot(index: Int, defeated: Int) -> some View {
-        if index < defeated {
-            Circle()
-                .fill(DarkFantasyTheme.success)
-                .frame(width: 16, height: 16)
-        } else if index == defeated {
-            Circle()
-                .fill(DarkFantasyTheme.bgPrimary)
-                .frame(width: 22, height: 22)
-                .overlay(Circle().stroke(DarkFantasyTheme.goldBright, lineWidth: 3))
-        } else {
-            Circle()
-                .fill(DarkFantasyTheme.bgPrimary)
-                .frame(width: 12, height: 12)
-                .overlay(Circle().stroke(DarkFantasyTheme.borderMedium, lineWidth: 1.5))
-        }
-    }
-
-    // MARK: Next boss
-
-    private func nextBossCard(_ next: BossInfo) -> some View {
+    private var slainLine: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("NEXT · STAGE \(next.id)")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(0.5)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Text("Something stirs behind the seal…")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
+            Text(verdict)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            HStack(spacing: LayoutConstants.spaceXS) {
+                ForEach(Array(stars.enumerated()), id: \.offset) { _, star in
+                    Image(systemName: star.earned ? "star.fill" : "star")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(star.earned ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiaryAA)
+                }
             }
-            .padding(.leading, LayoutConstants.spaceMS)
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            // Still asleep: its shape in the dark, the seal over it.
-            ZStack {
-                BossStageArt(boss: next, style: .silhouette, mirrored: true, light: DarkFantasyTheme.danger)
-                Image("rush2-map-seal")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 40, height: 40)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
-            }
-            .frame(width: Self.nextBossArtWidth, height: Self.nextBossHeight)
         }
-        .frame(height: Self.nextBossHeight)
-        .background(ForgedPanel(small: true))
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Next, stage \(next.id): still sealed"))
+        .accessibilityLabel(Text("\(verdict). \(stars.map { $0.spoken ?? $0.label }.joined(separator: ". "))"))
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var verdict: String {
+        if vm.isDungeonComplete { return isTraining ? "Training complete!" : "Dungeon cleared!" }
+        return defeatedBoss.map { "\($0.name) slain" } ?? "Victory!"
+    }
+
+    /// Name, kind, and what the piece changes.
+    private func dropWords(_ drop: CombatLootItem) -> some View {
+        let rarity = rarity(of: drop)
+        let item = item(of: drop)
+        let worn = item.flatMap { worn(against: $0) }
+        return VStack(spacing: LayoutConstants.space2XS) {
+            Text(item?.displayName ?? drop.displayName)
+                .font(DarkFantasyTheme.title)
+                .foregroundStyle(rarity == .common ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.rarityColor(for: rarity))
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            Text(isGone(drop) ? "No longer in your bag" : kindLine(rarity: rarity, item: item, worn: worn))
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            if let item {
+                DropStats(changes: DropStats.changes(of: item, over: worn))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func kindLine(rarity: ItemRarity, item: Item?, worn: Item?) -> String {
+        guard let item else { return "Added to your shards" }
+        let kind = "\(rarity.displayName) \(item.itemType.displayName.lowercased())"
+        if item.isEquipped == true { return "\(kind) · equipped" }
+        return worn.map { "\(kind) · vs \($0.displayName)" } ?? kind
+    }
+
+    /// Nothing fell: the win itself and the gold.
+    private var noDrop: some View {
+        VStack(spacing: LayoutConstants.spaceMD) {
+            Text("Victory!")
+                .font(DarkFantasyTheme.cinematicTitle)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 2)
+            if vm.victoryGold > 0 {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Image("reward-gold")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 64, height: 64)
+                    Text("+\(vm.victoryGold)")
+                        .font(DarkFantasyTheme.numeralHuge)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .monospacedDigit()
+                }
+                .background { DropRays(color: DarkFantasyTheme.goldBright).frame(width: 300, height: 300) }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("\(vm.victoryGold) gold"))
+            }
+        }
+        .padding(.top, LayoutConstants.spaceSM)
+        .padding(.bottom, LayoutConstants.spaceMD)
+    }
+
+    // MARK: Content: the other drops, gold and XP
+
+    private var cardContent: some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            if drops.count > 1 {
+                otherDrops
+            }
+            ForgedDivider(showsBoss: false, railHeight: 5)
+                .frame(height: 8)
+            SpoilsLine(
+                gold: drops.isEmpty ? 0 : vm.victoryGold,
+                xp: vm.victoryXP,
+                level: xpLevel
+            )
+        }
+    }
+
+    private var otherDrops: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            ForEach(Array(drops.dropFirst().prefix(RewardCardLayout.lootPerRow).enumerated()), id: \.offset) { _, drop in
+                DropTile(drop: drop, item: item(of: drop), side: 60) { open(drop) }
+            }
+        }
     }
 
     // MARK: Buttons
 
-    @ViewBuilder
+    /// One gold button, the next thing to do: EQUIP while the drop beats what is
+    /// worn, then CONTINUE.
     private var buttons: some View {
-        VStack(spacing: LayoutConstants.spaceXS) {
-            if vm.isDungeonComplete {
-                Button {
-                    deliverLevelUpIfPending()
-                    vm.dismissVictory()
-                } label: {
-                    Text("Claim & Exit")
-                }
-                .buttonStyle(.primary)
+        VStack(spacing: LayoutConstants.spaceSM) {
+            if let better = equipOffer {
+                Button { equip(better) } label: { Text("Equip") }
+                    .buttonStyle(.primary)
+                    .accessibilityLabel(Text("Equip \(better.displayName)"))
+                Button(action: leave) { Text(leaveLabel) }
+                    .buttonStyle(.ghost)
             } else {
-                // The next boss awakens when the card closes; its FIGHT NOW
-                // goes straight into the intro.
-                Button {
-                    deliverLevelUpIfPending()
-                    vm.proceedToNextBoss()
-                } label: {
-                    Text("Continue")
-                }
-                .buttonStyle(.primary)
+                Button(action: leave) { Text(leaveLabel) }
+                    .buttonStyle(.primary)
             }
         }
     }
 
-    // MARK: - XP Snapshot & Animation (mirrors CombatResultDetailView)
+    private var leaveLabel: String { vm.isDungeonComplete ? "Claim & Exit" : "Continue" }
 
-    private func captureXpSnapshot() {
-        guard !xpSnapshotCaptured else { return }
-        xpSnapshotCaptured = true
-
-        let xpReward = vm.victoryXP
-        let leveledUp = vm.victoryLeveledUp
-        let newLevel = vm.victoryNewLevel
-        self.didLevelUp = leveledUp
-
-        if leveledUp, let newLvl = newLevel {
-            // Start at the pre-level-up bar state so the fill animation
-            // shows the overflow transition. `appState.currentCharacter`
-            // has already been optimistically bumped in the VM — use its
-            // post-fight values for the end fraction.
-            let previousLevel = newLvl - 1
-            displayLevel = previousLevel
-            let prevXpNeeded = DungeonRoomViewModel.xpNeededForLevel(previousLevel)
-            oldXpFraction = CGFloat(max(0, vm.preFightXP)) / CGFloat(max(1, prevXpNeeded))
-
-            let overflowXp = appState.currentCharacter?.experience ?? 0
-            let newXpNeeded = DungeonRoomViewModel.xpNeededForLevel(newLvl)
-            newXpFraction = CGFloat(max(0, overflowXp)) / CGFloat(max(1, newXpNeeded))
+    private func leave() {
+        deliverLevelUpIfPending()
+        if vm.isDungeonComplete {
+            vm.dismissVictory()
         } else {
-            let charLevel = appState.currentCharacter?.level ?? vm.preFightLevel
-            displayLevel = charLevel
-            let xpNeeded = DungeonRoomViewModel.xpNeededForLevel(charLevel)
-            // Use pre-fight snapshot directly to avoid drift from background loadCharacter()
-            let oldXp = max(0, vm.preFightXP)
-            let newXp = oldXp + xpReward
-            oldXpFraction = CGFloat(oldXp) / CGFloat(max(1, xpNeeded))
-            newXpFraction = CGFloat(min(newXp, xpNeeded)) / CGFloat(max(1, xpNeeded))
+            // The next boss awakens when the card closes; its FIGHT NOW
+            // goes straight into the intro.
+            vm.proceedToNextBoss()
         }
-
-        xpBarProgress = oldXpFraction
     }
 
-    /// The reward cells' balance and level bar. `applyVictory` credited the
-    /// gold and XP (one level wrapped) before this card opened.
-    private func captureRewardCells() {
-        guard let char = appState.currentCharacter else { return }
-        if vm.victoryGold > 0 {
-            cellGoldTotal = char.gold
-        }
-        guard vm.victoryXP > 0, vm.preFightLevel >= 1, char.level < Character.maxLevel else { return }
-        cellXpLevel = RewardCellLevel(
+    // MARK: The item's own card
+
+    /// The Hero screen's item card with all its actions; view only until the bag
+    /// has the drop (there is nothing to act on yet).
+    private func itemSheet(_ item: Item, bag: InventoryViewModel) -> some View {
+        let char = appState.currentCharacter
+        let inBag = bag.items.contains { $0.id == item.id }
+        return ItemDetailSheet(
+            item: item,
+            comparedItem: bag.equippedItemInSlot(for: item),
+            playerGems: char?.gems ?? 0,
+            upgradeChances: cache.gameConfig?.upgradeChances ?? [100, 100, 100, 100, 100, 80, 60, 40, 25, 15],
+            onEquip: { let _ = Task { await bag.equip(item) } },
+            onUnequip: { let _ = Task { await bag.unequip(item) } },
+            onSell: { let _ = Task { await bag.sell(item) } },
+            onUse: {},
+            onUpgrade: { protected in let _ = Task { await bag.upgrade(item, useProtection: protected) } },
+            onRepair: { bag.repair(item) },
+            onClose: {
+                bag.showItemDetail = false
+                bag.upgradeOutcome = nil
+            },
+            playerLevel: char?.gearLevel ?? 1,
+            playerClass: char?.characterClass,
+            viewMode: !inBag,
+            onDeposit: item.isEquipped != true ? { let _ = Task { await bag.depositToStash(item) } } : nil,
+            currentMaxHp: char?.maxHp,
+            upgradeOutcome: bag.upgradeOutcome,
+            isUpgrading: bag.isUpgrading,
+            onUpgradeOutcomeSeen: { bag.upgradeOutcome = nil }
+        )
+    }
+
+    // MARK: - XP and level up
+
+    /// `applyVictory` credited the XP (one level wrapped) before this card opened.
+    private func captureXpLevel() {
+        guard xpLevel == nil, let char = appState.currentCharacter,
+              vm.victoryXP > 0, vm.preFightLevel >= 1, char.level < Character.maxLevel else { return }
+        xpLevel = RewardCellLevel(
             before: .init(level: vm.preFightLevel, xp: max(0, vm.preFightXP),
                           needed: Character.xpToNextLevel(vm.preFightLevel)),
             after: .init(level: char.level, xp: max(0, char.experience ?? 0),
@@ -463,54 +428,257 @@ struct DungeonVictoryView: View {
         )
     }
 
-    /// Show the level-up modal once. Returns true when it was shown now.
-    @discardableResult
-    private func deliverLevelUpIfPending() -> Bool {
-        guard didLevelUp, !levelUpDelivered, let newLvl = vm.victoryNewLevel else { return false }
+    /// Show the level-up modal once.
+    private func deliverLevelUpIfPending() {
+        guard vm.victoryLeveledUp, !levelUpDelivered, let newLevel = vm.victoryNewLevel else { return }
         levelUpDelivered = true
-        let statPoints = vm.victoryStatPointsAwarded > 0 ? vm.victoryStatPointsAwarded : 3
         appState.triggerLevelUpModal(
-            newLevel: newLvl,
-            statPoints: statPoints,
+            newLevel: newLevel,
+            statPoints: vm.victoryStatPointsAwarded > 0 ? vm.victoryStatPointsAwarded : 3,
             passivePoints: vm.victoryPassivePointsAwarded
         )
-        return true
     }
 
-    private func runXpBarAnimation() {
-        if didLevelUp {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                withAnimation(.easeInOut(duration: MotionConstants.tickUpLong)) {
-                    xpBarProgress = 1.0
-                }
+    /// After the XP line has played out, so the modal does not cover it (the same
+    /// timing as the arena). A button tap before then delivers it early.
+    private func deferLevelUp() {
+        guard vm.victoryLeveledUp else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { deliverLevelUpIfPending() }
+    }
+}
+
+// MARK: - The drop
+
+/// The item large in its painted slot, on rays of its rarity.
+private struct DropStage: View {
+    let drop: CombatLootItem
+    let item: Item?
+    let better: Bool
+    let neededLevel: Int?
+    let side: CGFloat
+    let onTap: () -> Void
+
+    private var color: Color {
+        let rarity = item?.rarity ?? drop.rarity.flatMap(ItemRarity.init(rawValue:)) ?? .common
+        return rarity == .common ? DarkFantasyTheme.goldBright : DarkFantasyTheme.rarityColor(for: rarity)
+    }
+
+    var body: some View {
+        DropTile(drop: drop, item: item, better: better, neededLevel: neededLevel, side: side, onTap: onTap)
+            .background {
+                DropRays(color: color)
+                    .frame(width: side * 1.75, height: side * 1.75)
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.9) {
-                withAnimation(.easeOut(duration: MotionConstants.fast)) {
-                    showLevelUpFlash = true
-                }
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                xpBarProgress = 0
-                if let newLvl = vm.victoryNewLevel {
-                    displayLevel = newLvl
-                }
-                withAnimation(.easeOut(duration: MotionConstants.reward)) {
-                    xpBarProgress = newXpFraction
-                    showLevelUpFlash = false
-                }
-            }
-            // Defer level-up modal until the bar finishes filling so it
-            // doesn't cover the reward animation (same timing as arena).
-            // A button tap before then delivers it early (see `buttons`).
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
-                deliverLevelUpIfPending()
-            }
+    }
+}
+
+/// A drop in an item slot; a tap opens the item. A shard has nothing to open.
+private struct DropTile: View {
+    let drop: CombatLootItem
+    let item: Item?
+    var better = false
+    var neededLevel: Int? = nil
+    let side: CGFloat
+    let onTap: () -> Void
+
+    var body: some View {
+        tile
+            .frame(width: side, height: side)
+            .allowsHitTesting(item != nil)
+            .accessibilityLabel(Text(item?.displayName ?? drop.displayName))
+            .accessibilityHint(Text(item == nil ? "" : "Opens the item"))
+    }
+
+    @ViewBuilder
+    private var tile: some View {
+        if let item {
+            ItemCardView(item: item, context: .loot, onTap: onTap)
+                .betterMark(better)
+                .needsLevel(neededLevel)
         } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                withAnimation(.easeInOut(duration: MotionConstants.tickUpLong)) {
-                    xpBarProgress = newXpFraction
+            let type = drop.itemType ?? "shard"
+            ItemCardView(
+                rarity: drop.rarity.flatMap(ItemRarity.init(rawValue:)) ?? .common,
+                imageKey: drop.imageKey,
+                imageUrl: drop.imageUrl,
+                fallbackIcon: "shippingbox",
+                systemIcon: LootDetailView.consumableSFIcon(for: nil, type: type),
+                systemIconColor: LootDetailView.consumableSFColor(for: nil, type: type),
+                context: .loot,
+                onTap: onTap
+            )
+        }
+    }
+}
+
+/// Still light behind a drop: twelve rays and a soft glow, fading outward.
+private struct DropRays: View {
+    let color: Color
+
+    var body: some View {
+        Canvas { ctx, size in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let radius = min(size.width, size.height) / 2
+            var rays = Path()
+            for i in 0..<12 {
+                let angle = Double(i) / 12 * 2 * Double.pi
+                let half = 0.1
+                rays.move(to: centre)
+                for a in [angle - half, angle + half] {
+                    rays.addLine(to: CGPoint(x: centre.x + CGFloat(cos(a)) * radius,
+                                             y: centre.y + CGFloat(sin(a)) * radius))
+                }
+                rays.closeSubpath()
+            }
+            let light = GraphicsContext.Shading.radialGradient(
+                Gradient(colors: [color.opacity(0.6), color.opacity(0)]),
+                center: centre, startRadius: 0, endRadius: radius
+            )
+            ctx.fill(rays, with: light)
+            ctx.fill(Path(ellipseIn: CGRect(origin: .zero, size: size)), with: light)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// What the drop changes: "+13 VIT  +8 END  −1 WIS", the biggest three.
+private struct DropStats: View {
+    struct Change: Identifiable {
+        let id: String
+        let amount: Int
+    }
+
+    let changes: [Change]
+
+    /// Against the worn piece; on its own over an empty slot or once it is worn.
+    static func changes(of item: Item, over worn: Item?) -> [Change] {
+        let new = item.effectiveStats
+        let old = worn?.effectiveStats ?? [:]
+        let all = Set(new.keys).union(old.keys).map { Change(id: $0, amount: (new[$0] ?? 0) - (old[$0] ?? 0)) }
+        let changed = all.filter { $0.amount != 0 }
+            .sorted { abs($0.amount) != abs($1.amount) ? abs($0.amount) > abs($1.amount) : $0.id < $1.id }
+        return Array(changed.prefix(3))
+    }
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceMD) {
+            ForEach(changes) { change in
+                Text("\(change.amount > 0 ? "+" : "−")\(abs(change.amount)) \(label(change.id))")
+                    .font(DarkFantasyTheme.numeral)
+                    .foregroundStyle(change.amount > 0 ? DarkFantasyTheme.success : DarkFantasyTheme.danger)
+                    .monospacedDigit()
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    private func label(_ key: String) -> String {
+        key.count <= 3 ? key.uppercased() : (Item.statLabels[key] ?? key.capitalized)
+    }
+}
+
+// MARK: - Gold and XP
+
+/// Gold and XP on one quiet line, the level bar filling as the XP counts up.
+private struct SpoilsLine: View {
+    /// 0 hides it (it is already shown large).
+    let gold: Int
+    let xp: Int
+    let level: RewardCellLevel?
+
+    /// How much has counted up, 0…1.
+    @State private var progress: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            if gold > 0 {
+                amount(gold, icon: "reward-gold", color: DarkFantasyTheme.goldBright)
+                    .fixedSize()
+                if xp > 0 { Spacer(minLength: 0) }
+            }
+            if xp > 0 {
+                amount(xp, icon: "reward-xp", color: DarkFantasyTheme.xpRing)
+                    .fixedSize()
+                if let bar = level?.bar(at: progress) {
+                    levelBar(bar)
                 }
             }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: LayoutConstants.iconXL)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(spoken))
+        .task { await count() }
+    }
+
+    private func amount(_ value: Int, icon: String, color: Color) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+            Text("+\(Int((Double(value) * progress).rounded()))")
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(color)
+                .monospacedDigit()
+        }
+    }
+
+    private func levelBar(_ bar: RewardCellLevel.Bar) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Text("\(bar.level)")
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+            GeometryReader { geo in
+                let had = geo.size.width * bar.fraction(of: bar.from)
+                let now = geo.size.width * bar.fraction(of: bar.xp)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(DarkFantasyTheme.xpRingTrack)
+                    Rectangle()
+                        .fill(DarkFantasyTheme.xpRing.opacity(0.45))
+                        .frame(width: had)
+                    Rectangle()
+                        .fill(DarkFantasyTheme.xpGradient)
+                        .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
+                        .frame(width: max(0, now - had))
+                        .offset(x: had)
+                }
+                .clipShape(Capsule())
+                .frame(height: 6)
+                .frame(maxHeight: .infinity)
+            }
+            .frame(minWidth: 32)
+            Text(bar.spilled ? "LEVEL UP" : "\(bar.level + 1)")
+                .foregroundStyle(bar.spilled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+                .fixedSize()
+        }
+        .font(DarkFantasyTheme.body)
+        .monospacedDigit()
+    }
+
+    private var spoken: String {
+        var parts: [String] = []
+        if gold > 0 { parts.append("\(gold) gold") }
+        if xp > 0 { parts.append("\(xp) XP") }
+        if let level {
+            parts.append(level.levelsUp ? "level up to \(level.after.level)"
+                                        : "level \(level.after.level), \(level.after.xp) of \(level.after.needed)")
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    /// Counted in steps: the dungeon screen runs without implicit animations.
+    private func count() async {
+        guard progress == 0 else { return }
+        if reduceMotion { progress = 1; return }
+        try? await Task.sleep(for: .seconds(0.5))
+        let steps = 30
+        for step in 1...steps {
+            guard !Task.isCancelled else { return }
+            progress = 1 - pow(1 - Double(step) / Double(steps), 3)
+            try? await Task.sleep(for: .seconds(MotionConstants.tickUpDuration / Double(steps)))
         }
     }
 }
