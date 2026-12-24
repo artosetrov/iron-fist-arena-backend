@@ -3,7 +3,14 @@ import SwiftUI
 /// Modal sheet showing loot item details when tapped from boss card
 struct LootPreviewSheet: View {
     let loot: LootPreview
+    /// The boss that holds it.
+    var boss: BossInfo? = nil
     let onClose: () -> Void
+
+    @Environment(AppState.self) private var appState
+
+    private var fit: LootFit? { loot.isTrophy ? LootJudge(appState)?.fit(of: loot) : nil }
+    private var worn: Item? { loot.isTrophy ? LootJudge(appState)?.worn(for: loot) : nil }
 
     private var rarityColor: Color {
         DarkFantasyTheme.rarityColor(for: loot.rarity)
@@ -44,7 +51,7 @@ struct LootPreviewSheet: View {
                                 )
                         }
 
-                        if let kind = kindLine {
+                        if let kind = loot.kindLine {
                             Text(kind)
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -90,18 +97,54 @@ struct LootPreviewSheet: View {
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                     }
 
+                    if let boss {
+                        HStack {
+                            Text("Dropped by")
+                                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                            Spacer()
+                            Text("\(boss.id). \(boss.name)")
+                                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        }
+                        .font(DarkFantasyTheme.body)
+                    }
+
                     ForEach(statLines, id: \.name) { stat in
                         HStack {
                             Text(stat.name)
                                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                             Spacer()
-                            Text("+\(stat.value)")
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                            if stat.value > 0 {
+                                Text("+\(stat.value)")
+                                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                            }
+                            // Against the piece in that slot now.
+                            if worn != nil, stat.change != 0 {
+                                Text(stat.change > 0 ? "(+\(stat.change))" : "(\(stat.change))")
+                                    .foregroundStyle(stat.change > 0 ? DarkFantasyTheme.textStatusGood : DarkFantasyTheme.textDanger)
+                            }
                         }
                         .font(DarkFantasyTheme.body)
                     }
                 }
                 .padding(LayoutConstants.cardPadding)
+
+                // Does it suit the hero
+                if let fit {
+                    Rectangle()
+                        .fill(DarkFantasyTheme.borderSubtle)
+                        .frame(height: 1)
+
+                    VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                        Text(fit.short)
+                            .font(DarkFantasyTheme.body.weight(.semibold))
+                            .foregroundStyle(fit.ink)
+                        Text(worn.map { "Worn now: \($0.displayName)" } ?? "Nothing worn in this slot")
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(LayoutConstants.cardPadding)
+                }
 
                 // Description
                 if let blurb {
@@ -140,24 +183,120 @@ struct LootPreviewSheet: View {
         }
     }
 
-    /// "Weapon · Level 6 · Rogue only"
-    private var kindLine: String? {
-        guard loot.isTrophy else { return nil }
-        var parts = [loot.itemTypeRaw.capitalized]
-        if let level = loot.level { parts.append("Level \(level)") }
-        if let owner = loot.classRestriction { parts.append("\(owner.capitalized) only") }
-        return parts.joined(separator: " · ")
-    }
-
-    private var statLines: [(name: String, value: Int)] {
-        loot.stats
-            .sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
-            .map { (Item.statLabels[$0.key] ?? $0.key.capitalized, $0.value) }
+    /// Its stats, then the ones the worn piece has and it lacks.
+    private var statLines: [(name: String, value: Int, change: Int)] {
+        let old = worn?.effectiveStats ?? [:]
+        return Set(loot.stats.keys).union(old.filter { $0.value != 0 }.keys)
+            .map { key in (key, loot.stats[key] ?? 0, old[key] ?? 0) }
+            .sorted { $0.1 == $1.1 ? $0.0 < $1.0 : $0.1 > $1.1 }
+            .map { (Item.statLabels[$0.0] ?? $0.0.capitalized, $0.1, $0.1 - $0.2) }
     }
 
     private var blurb: String? {
         loot.isRandomGear
             ? "Gear for your level and class. Luck raises the chance. When nothing suits you, a shard drops instead."
             : loot.blurb
+    }
+}
+
+// MARK: - Does it suit the hero
+
+/// The answer to "is it any good to me" for a drop.
+enum LootFit: Equatable {
+    /// Another class's gear, by its lock or by its stats.
+    case foreign(String)
+    /// The hero is below its level.
+    case later(level: Int, isUpgrade: Bool)
+    case upgrade
+    case weaker
+
+    /// Wearable now or later, and better than what is worn.
+    var isUpgrade: Bool {
+        switch self {
+        case .upgrade: return true
+        case .later(_, let isUpgrade): return isUpgrade
+        case .foreign, .weaker: return false
+        }
+    }
+
+    var short: String {
+        switch self {
+        case .foreign(let why): return why
+        case .later(let level, let isUpgrade): return "\(isUpgrade ? "Suits you" : "Wearable") from level \(level)"
+        case .upgrade: return "Better than yours"
+        case .weaker: return "Weaker than yours"
+        }
+    }
+
+    var ink: Color {
+        switch self {
+        case .foreign: return DarkFantasyTheme.textDanger
+        case .later: return DarkFantasyTheme.textWarning
+        case .upgrade: return DarkFantasyTheme.textStatusGood
+        case .weaker: return DarkFantasyTheme.textSecondary
+        }
+    }
+}
+
+/// Weighs a drop for the hero on screen. Same class matrix and level rule as
+/// the server's equip; a stat that does nothing for the class counts for
+/// nothing, so a wand is no upgrade for a warrior however big its numbers.
+@MainActor
+struct LootJudge {
+    private let hero: Character
+    private let inventory: [Item]
+
+    /// nil until the hero and his bag are loaded.
+    init?(_ appState: AppState) {
+        guard let hero = appState.currentCharacter, let inventory = appState.cachedInventory else { return nil }
+        self.hero = hero
+        self.inventory = inventory
+    }
+
+    func worn(for loot: LootPreview) -> Item? {
+        inventory.first { $0.isEquipped == true && $0.itemType.rawValue == loot.itemTypeRaw }
+    }
+
+    func fit(of loot: LootPreview) -> LootFit {
+        if !Character.canWear(characterClass: hero.characterClass.rawValue, restriction: loot.classRestriction) {
+            return .foreign("\((loot.classRestriction ?? "").capitalized) only")
+        }
+        // Its biggest number is another class's damage stat.
+        if let top = loot.stats.max(by: { $0.value < $1.value })?.key, idleStats.contains(top) {
+            return .foreign(top == "int" ? "Made for a mage" : "Made for a warrior or a tank")
+        }
+        let isUpgrade = power(loot.stats) > power(worn(for: loot)?.effectiveStats ?? [:])
+        if let level = loot.level, hero.gearLevel < level { return .later(level: level, isUpgrade: isUpgrade) }
+        return isUpgrade ? .upgrade : .weaker
+    }
+
+    /// Damage stats of other classes (backend combat.ts: warrior and tank hit
+    /// with STR, rogue with AGI, mage with INT). AGI also dodges and crits, so
+    /// it is never idle.
+    private var idleStats: Set<String> {
+        switch hero.characterClass {
+        case .warrior, .tank: return ["int"]
+        case .rogue: return ["str", "int"]
+        case .mage: return ["str"]
+        }
+    }
+
+    /// The server's weights (item-balance.ts, DEFAULT_POWER_STAT_WEIGHTS).
+    private static let weights: [String: Double] = [
+        "str": 1, "agi": 1, "int": 1, "vit": 0.8, "end": 0.7, "wis": 0.7, "luk": 0.5, "cha": 0.3,
+    ]
+
+    private func power(_ stats: [String: Int]) -> Double {
+        stats.reduce(0) { sum, stat in
+            idleStats.contains(stat.key) ? sum : sum + Double(stat.value) * (Self.weights[stat.key] ?? 0)
+        }
+    }
+}
+
+extension LootPreview {
+    /// "Weapon · Level 6"
+    var kindLine: String? {
+        guard isTrophy else { return nil }
+        return [itemTypeRaw.capitalized, level.map { "Level \($0)" }].compactMap { $0 }.joined(separator: " · ")
     }
 }
