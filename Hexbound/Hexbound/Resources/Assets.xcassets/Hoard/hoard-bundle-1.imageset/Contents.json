@@ -1,6 +1,11 @@
 {
   "images": [
     {
+      "filename": "hoard-bundle-1.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
       "filename": "hoard-bundle-1@2x.png",
       "idiom": "universal",
       "scale": "2x"

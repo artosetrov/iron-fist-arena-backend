@@ -1,6 +1,11 @@
 {
   "images": [
     {
+      "filename": "hoard-gem-card.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
       "filename": "hoard-gem-card@2x.png",
       "idiom": "universal",
       "scale": "2x"

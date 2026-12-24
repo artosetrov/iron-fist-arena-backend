@@ -1,6 +1,11 @@
 {
   "images": [
     {
+      "filename": "hoard-goblin.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
       "filename": "hoard-goblin@2x.png",
       "idiom": "universal",
       "scale": "2x"

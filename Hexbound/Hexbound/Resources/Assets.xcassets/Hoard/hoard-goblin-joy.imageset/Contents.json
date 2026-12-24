@@ -1,6 +1,11 @@
 {
   "images": [
     {
+      "filename": "hoard-goblin-joy.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
       "filename": "hoard-goblin-joy@2x.png",
       "idiom": "universal",
       "scale": "2x"

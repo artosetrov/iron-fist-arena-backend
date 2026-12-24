@@ -5,7 +5,7 @@ Assets.xcassets/Hoard.
 
 Masters are the raw Higgsfield PNGs, named as in PIECES below (job ids:
 docs/08_prompts/GOBLIN_SHOP_PROMPTS.md). Pieces are keyed (green, or magenta
-for the goblin), cropped to the paint and written @2x / @3x.
+for the goblin), cropped to the paint and written @1x / @2x / @3x.
 
     pip install opencv-python-headless numpy pillow imagequant
     python3 scripts/hoard_assets.py <masters dir>
@@ -68,7 +68,8 @@ def write_set(name, files):
     os.makedirs(folder, exist_ok=True)
     images = []
     for scale, ext, save in files:
-        filename = f"{name}@{scale}x.{ext}"
+        suffix = "" if scale == 1 else f"@{scale}x"
+        filename = f"{name}{suffix}.{ext}"
         save(os.path.join(folder, filename))
         images.append({"filename": filename, "idiom": "universal", "scale": f"{scale}x"})
     with open(os.path.join(folder, "Contents.json"), "w") as fh:
@@ -92,14 +93,14 @@ def main(masters):
             image = Image.fromarray(np.clip(small, 0, 255).astype(np.uint8), "RGBA")
             return lambda path: imagequant.quantize_pil_image(image, dithering_level=1.0, max_colors=256,
                                                               min_quality=0, max_quality=95).save(path)
-        write_set(name, [(s, "png", saver(s)) for s in (2, 3)])
+        write_set(name, [(s, "png", saver(s)) for s in (1, 2, 3)])
 
     cab = Image.open(os.path.join(masters, CABINET + ".png")).convert("RGB")
     cab = cab.crop((0, round(cab.height * CABINET_CUT), cab.width, cab.height))
     print(f"hoard-cabinet: height / width = {cab.height / cab.width:.4f}")
     write_set("hoard-cabinet", [
         (s, "jpg", lambda path, s=s: cab.resize((CABINET_WIDTH * s, round(CABINET_WIDTH * s * cab.height / cab.width)),
-                                                Image.LANCZOS).save(path, quality=84)) for s in (2, 3)])
+                                                Image.LANCZOS).save(path, quality=84)) for s in (1, 2, 3)])
 
 
 if __name__ == "__main__":
