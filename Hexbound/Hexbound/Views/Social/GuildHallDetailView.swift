@@ -6,6 +6,9 @@ struct GuildHallDetailView: View {
     var messageName: String?
     var messageAvatar: String?
     var messageCharacterClass: String?
+    /// The rival's profile lies right under this conversation: his portrait goes
+    /// back to it instead of pushing a second one.
+    var openedFromProfile = false
 
     @Environment(AppState.self) var appState
     @Environment(GameDataCache.self) var cache

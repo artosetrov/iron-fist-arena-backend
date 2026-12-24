@@ -63,11 +63,11 @@ extension HeroDetailView {
             respecStatsCard(vm: vm)
 
             statusSection("Arena") {
-                arenaPanel(char)
+                PvPStatsWidget(.full, data: char)
             }
 
             statusSection("Derived") {
-                derivedLedger([
+                ForgedLedger(rows: [
                     ("Attack power", "\(char.attackPower) \(char.damageTypeName)"),
                     ("Armor", "\(char.armor ?? 0)"),
                     ("Magic resist", "\(char.magicResist ?? 0)"),
@@ -254,161 +254,6 @@ extension HeroDetailView {
         if gear != 0 { parts.append("\(gear > 0 ? "+" : "−") \(abs(gear)) gear") }
         if new > 0 { parts.append("+ \(new) new") }
         return parts.joined(separator: " ")
-    }
-
-    // MARK: - Arena
-
-    /// Where the hero stands in the arena: the tier's crest, the tier and any
-    /// streak, the rating, the bar to the next tier, wins / losses / win rate.
-    @ViewBuilder
-    func arenaPanel(_ char: Character) -> some View {
-        let rank = char.pvpRank
-        let progress = char.pvpRankProgress
-        let streak = char.pvpCurrentStreak
-        let tier = rank.division.map { "\(rank.displayName) \($0)" } ?? rank.displayName
-
-        VStack(spacing: 14) {
-            HStack(spacing: LayoutConstants.spaceMD) {
-                if let crest = ArenaRankMedallion.crestAsset(forTierKey: rank.key) {
-                    Image(decorative: crest)
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(width: 84, height: 90)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Text(tier)
-                            .font(DarkFantasyTheme.statArenaTier)
-                            .tracking(0.5)
-                            .foregroundStyle(DarkFantasyTheme.statTierInk)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        if streak != 0 {
-                            ForgedTag(
-                                text: streak > 0 ? "↑\(streak) STREAK" : "↓\(-streak) STREAK",
-                                ink: streak > 0 ? DarkFantasyTheme.statWinInk : DarkFantasyTheme.statLossInk,
-                                height: 24
-                            )
-                        }
-                    }
-                    Text(char.pvpRating.formatted())
-                        .font(DarkFantasyTheme.statArenaRating)
-                        .foregroundStyle(DarkFantasyTheme.ladderName)
-                        .monospacedDigit()
-                    Text("rating")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.ladderSub)
-                }
-                Spacer(minLength: 0)
-            }
-            .accessibilityElement(children: .combine)
-
-            if let progress {
-                VStack(spacing: 4) {
-                    ForgedProgressBar(fraction: progress.fraction, height: 26)
-                    HStack(spacing: 6) {
-                        Text(tier)
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.statTierInk)
-                        Spacer(minLength: 0)
-                        if let next = ArenaRankMedallion.crestAsset(forTierKey: progress.next.key) {
-                            Image(decorative: next)
-                                .resizable()
-                                .interpolation(.high)
-                                .scaledToFit()
-                                .frame(width: 22, height: 23)
-                        }
-                        Text(nextTierLine(progress))
-                            .font(DarkFantasyTheme.statPlateEffect)
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-                    }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("\(progress.ratingToNext) rating to \(nextTierName(progress))"))
-            }
-
-            HStack(spacing: LayoutConstants.spaceSM) {
-                arenaPlaque(icon: "icon-wins", value: "\(char.pvpWins)", word: "wins", ink: DarkFantasyTheme.statWinInk)
-                arenaPlaque(icon: "icon-losses", value: "\(char.pvpLosses)", word: "losses", ink: DarkFantasyTheme.statLossInk)
-                arenaPlaque(icon: "icon-fights", value: "\(char.pvpWinRate)%", word: "win rate", ink: DarkFantasyTheme.goldBright)
-            }
-        }
-        .padding(18)
-        .forgedPanel()
-    }
-
-    func nextTierName(_ progress: PvPRankProgress) -> String {
-        progress.next.division.map { "\(progress.next.displayName) \($0)" } ?? progress.next.displayName
-    }
-
-    func nextTierLine(_ progress: PvPRankProgress) -> String {
-        "\(nextTierName(progress)) · \(progress.ratingToNext) to go"
-    }
-
-    func arenaPlaque(icon: String, value: String, word: String, ink: Color) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Image(decorative: icon)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: 24, height: 24)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(value)
-                    .font(DarkFantasyTheme.statPlaqueValue)
-                    .foregroundStyle(ink)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Text(word)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.ladderSub)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            Spacer(minLength: 0)
-        }
-        // Clear of the panel's rim and rivets (the words sat on the bottom rim).
-        // 10 / 24 / 4: at 14 / 30 / 8 a third of a 402 pt screen read
-        // "los…" and "win…" (audit 2026-12-22).
-        .padding(.horizontal, 10)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 72)
-        .forgedPanel(small: true)
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: - Derived
-
-    /// The numbers the stats add up to, as one ledger on a forged panel.
-    func derivedLedger(_ rows: [(String, String)]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                HStack {
-                    Text(row.0)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.ladderName.opacity(0.85))
-                    Spacer()
-                    Text(row.1)
-                        .font(DarkFantasyTheme.statLedgerValue)
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .animation(.easeOut(duration: MotionConstants.tickUpShort), value: row.1)
-                }
-                .frame(height: 40)
-                .accessibilityElement(children: .combine)
-
-                if index < rows.count - 1 {
-                    ForgedDivider(showsBoss: false, railHeight: 5)
-                        .opacity(0.5)
-                }
-            }
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .forgedPanel()
     }
 
     // MARK: - Gear bonuses
@@ -614,5 +459,39 @@ extension HeroDetailView {
             }
         }
         .padding(.horizontal, LayoutConstants.spaceMS)
+    }
+}
+
+/// The numbers the stats add up to, as one ledger on a forged panel.
+struct ForgedLedger: View {
+    let rows: [(String, String)]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                HStack {
+                    Text(row.0)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.ladderName.opacity(0.85))
+                    Spacer()
+                    Text(row.1)
+                        .font(DarkFantasyTheme.statLedgerValue)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .animation(.easeOut(duration: MotionConstants.tickUpShort), value: row.1)
+                }
+                .frame(height: 40)
+                .accessibilityElement(children: .combine)
+
+                if index < rows.count - 1 {
+                    ForgedDivider(showsBoss: false, railHeight: 5)
+                        .opacity(0.5)
+                }
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .forgedPanel()
     }
 }

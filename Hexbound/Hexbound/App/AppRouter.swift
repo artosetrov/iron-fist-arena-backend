@@ -76,8 +76,12 @@ enum AppRoute: Hashable, Codable {
 
     // Social
     case guildHall
-    case guildHallMessage(characterId: String, characterName: String, avatar: String? = nil, characterClass: String? = nil)
-    case characterProfile(characterId: String, characterName: String)
+    /// `fromProfile` / `fromThread`: the profile and the conversation link to each
+    /// other. When the screen underneath already is the other one, its button goes
+    /// back to it instead of pushing a new copy: Back used to walk message, profile,
+    /// message, profile through every copy (Art, 2026-12-24).
+    case guildHallMessage(characterId: String, characterName: String, avatar: String? = nil, characterClass: String? = nil, fromProfile: Bool = false)
+    case characterProfile(characterId: String, characterName: String, fromThread: Bool = false)
 
     // Minigames
     case tavern
@@ -253,10 +257,10 @@ struct MainRouterView: View {
         
         // Social
         case .guildHall: GuildHallDetailView()
-        case .guildHallMessage(let characterId, let characterName, let avatar, let characterClass):
-            GuildHallDetailView(openMessageTo: characterId, messageName: characterName, messageAvatar: avatar, messageCharacterClass: characterClass)
-        case .characterProfile(let characterId, let characterName):
-            CharacterProfileView(characterId: characterId, characterName: characterName)
+        case .guildHallMessage(let characterId, let characterName, let avatar, let characterClass, let fromProfile):
+            GuildHallDetailView(openMessageTo: characterId, messageName: characterName, messageAvatar: avatar, messageCharacterClass: characterClass, openedFromProfile: fromProfile)
+        case .characterProfile(let characterId, let characterName, let fromThread):
+            CharacterProfileView(characterId: characterId, characterName: characterName, openedFromThread: fromThread)
 
         // Minigames
         case .tavern: TavernDetailView()

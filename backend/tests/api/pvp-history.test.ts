@@ -107,4 +107,42 @@ describe('GET /api/pvp/history', () => {
       ],
     })
   })
+
+  it('lists starter bots from the match snapshot when the client asks for them', async () => {
+    prismaMock.pvpMatch.findMany.mockResolvedValue([
+      {
+        id: 'match-bot',
+        player1Id: 'char-1',
+        player2Id: null,
+        player1RatingBefore: 1000,
+        player1RatingAfter: 1014,
+        player2RatingBefore: 1000,
+        player2RatingAfter: 1000,
+        winnerId: 'char-1',
+        goldReward: 10,
+        xpReward: 20,
+        turnsTaken: 5,
+        matchType: 'bot',
+        opponentType: 'bot',
+        opponentSnapshot: { kind: 'bot', id: 'npc_mage_0_1_3', character_name: 'Grim', class: 'mage', level: 2, avatar: 'orc_m_shaman' },
+        isRevenge: false,
+        playedAt: new Date('2026-12-24T18:00:00.000Z'),
+        player1: { id: 'char-1', characterName: 'Hero', class: 'warrior', level: 2 },
+        player2: null,
+      },
+    ])
+
+    const asked = await GET(
+      makeNextRequest('http://localhost/api/pvp/history?character_id=char-1&include_bots=1'),
+    )
+    await expect(asked.json()).resolves.toMatchObject({
+      total: 1,
+      history: [{ matchId: 'match-bot', won: true, ratingChange: 14, opponent: { id: 'npc_mage_0_1_3', name: 'Grim', level: 2 } }],
+    })
+
+    const older = await GET(
+      makeNextRequest('http://localhost/api/pvp/history?character_id=char-1'),
+    )
+    await expect(older.json()).resolves.toMatchObject({ total: 0, history: [] })
+  })
 })

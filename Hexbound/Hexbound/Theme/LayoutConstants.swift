@@ -326,4 +326,9 @@ extension LayoutConstants {
     /// How far the next look slides in, and the swipe that calls it.
     static let appearanceSlide: CGFloat = 60
     static let appearanceSwipe: CGFloat = 40
+
+    // MARK: You against a rival (`VersusBar`): number, bar, name, bar, number
+    static let versusBarHeight: CGFloat = 18
+    static let versusLabelWidth: CGFloat = 112
+    static let versusNumberWidth: CGFloat = 38
 }
