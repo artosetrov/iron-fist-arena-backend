@@ -42,7 +42,7 @@ Image 1 is an unfinished illustration. The character is already drawn at the rig
 
 **Без рун и букв.** Руны, которые читаются как латиница, — это текст в PNG. Перерисованы: lich_queen (парящие руны), hellfire_empress (огненное кольцо с рунами), stone_mother (зелёные руны на камне), crypt_warden (руны на щите).
 
-**Что перерисовано.** Все 80 премиум-скинов 2026-10-14 перерисованы в v2 и стоят на сетке (Image 3 = старый арт; у персонажей с дырами от ключа — без старого арта). 40 исходных скинов с CDN (sort 1–4: дефолт, uncommon, rare, epic) пока не на сетке: домен `gqnyozmqbhgzprsftdzp.supabase.co` закрыт для облачной среды, скачать их не удалось.
+**Что перерисовано.** Все 80 премиум-скинов 2026-10-14 перерисованы в v2 и стоят на сетке (Image 3 = старый арт; у персонажей с дырами от ключа — без старого арта). 30 исходных скинов с CDN (sort 2–4: uncommon, rare, epic) пока не на сетке: домен `gqnyozmqbhgzprsftdzp.supabase.co` закрыт для облачной среды, скачать их не удалось.
 
 ### Beastfolk: собаки → звери
 
@@ -110,7 +110,25 @@ Image 1 is an unfinished illustration. The character is already drawn at the rig
 
 ### Стартовый Knight (2026-12-22)
 
-`human_m_knight` — бесплатный скин по умолчанию для всех людей-мужчин. На CDN под этим ключом с 2026-03-21 лежал остроносый старик в шляпе с посохом (тот же, что `hero_portrait_14`). Теперь портрет в бандле: клиент берёт бандл раньше CDN, база и CDN не менялись. Job `1f73c649-ca4f-451a-92c9-23396c74e23d`, шаблон v2, референсы sellsword и gate_warden. Описание: a sturdy household knight with a strong square jaw, short stubble, thick dark eyebrows and one small scar through the eyebrow, an open-faced steel bascinet helmet with the visor pushed up, plain battered steel plate armour with visible rivets and a mail collar, a faded blue cloth surcoat, both gauntlets resting on the pommel of a simple longsword; a plain common look, no gold, no ornaments. Остальные 9 скинов по умолчанию всё ещё только на CDN.
+`human_m_knight` — бесплатный скин по умолчанию для всех людей-мужчин. На CDN под этим ключом с 2026-03-21 лежал остроносый старик в шляпе с посохом (тот же, что `hero_portrait_14`). Теперь портрет в бандле: клиент берёт бандл раньше CDN, база и CDN не менялись. Job `1f73c649-ca4f-451a-92c9-23396c74e23d`, шаблон v2, референсы sellsword и gate_warden. Описание: a sturdy household knight with a strong square jaw, short stubble, thick dark eyebrows and one small scar through the eyebrow, an open-faced steel bascinet helmet with the visor pushed up, plain battered steel plate armour with visible rivets and a mail collar, a faded blue cloth surcoat, both gauntlets resting on the pommel of a simple longsword; a plain common look, no gold, no ornaments. Остальные 9 — ниже.
+
+### Остальные стартовые скины (2026-12-24)
+
+Art: «первые аватарки разных размеров, у одного просто голова, у другого маленький со всем туловищем». 9 бесплатных скинов по умолчанию перерисованы по шаблону v2 (Image 3 = старый арт) и стоят на сетке в бандле, клиент берёт бандл раньше CDN; база и CDN не менялись. Job id и замеры — `scripts/avatar_grid.json`.
+
+| skin_key | Исходник (Image 3) |
+|---|---|
+| `human_f_archer` | `User/Hero/image 218.png` (совпал с CDN по md5) |
+| `orc_m_berserker` | `User/Hero/image 220.png` — файл с CDN в репо не нашёлся, взят близкий орк |
+| `orc_f_huntress` | `User/Hero/image 224.png` — то же |
+| `skeleton_m_bone_warrior` | `User/Hero/image 280.png` (md5), зелёный ключ |
+| `skeleton_f_banshee` | `User/Hero/image 253.png` (md5) |
+| `demon_m_fiend` | скриншот экрана создания героя: файла в репо нет |
+| `demon_f_demoness` | `User/Hero/image 239.png` (md5) |
+| `dogfolk_m_alpha` | `User/Hero/image 247.png` (md5) |
+| `dogfolk_f_feral` | `User/Hero/image 248.png` (md5) |
+
+Все, кроме `skeleton_m_bone_warrior`, прошли «дорисовку» (лицо 0.135, глаза 0.34). Подбородок у пса и лисы замерен по низу открытой пасти, у демона чуть выше настоящего: по строгому правилу звери выходили заметно крупнее людей, а Fiend мельче. На CDN остались 30 платных скинов sort 2–4; исходники большинства тоже лежат в `User/Hero` (сверять md5 с `storage.objects`).
 
 ### Боты
 
