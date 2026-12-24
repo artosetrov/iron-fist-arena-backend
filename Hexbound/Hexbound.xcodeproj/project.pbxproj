@@ -14,6 +14,7 @@
 		0EF5E74F8515FC35952E3BEA /* CityStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89B8EA4C4E62EC1812D3ED51 /* CityStage.swift */; };
 		C82AAC209166260102B1687B /* CityWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A537532C2A25003CCFEC750 /* CityWeather.swift */; };
 		26C378688A99585188758159 /* LivingCityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 856E7A78889F34AC701C87F8 /* LivingCityView.swift */; };
+		D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000004E /* DuelExplosion.metal */; };
 		3128BEFDF1C8153BD901654A /* AppearanceStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */; };
 		36AFEEB0B982A038614BB993 /* HeroHalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37908CEADCF9D62D07055FEB /* HeroHalls.swift */; };
 		874BFED47DB0897668DF2763 /* PortraitFramesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */; };
@@ -687,6 +688,7 @@
 		89B8EA4C4E62EC1812D3ED51 /* CityStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityStage.swift; sourceTree = "<group>"; };
 		3A537532C2A25003CCFEC750 /* CityWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityWeather.swift; sourceTree = "<group>"; };
 		856E7A78889F34AC701C87F8 /* LivingCityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/LivingCityView.swift; sourceTree = "<group>"; };
+		D5E1B1A5700000000000004E /* DuelExplosion.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DuelExplosion.metal; sourceTree = "<group>"; };
 		4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceStage.swift; sourceTree = "<group>"; };
 		37908CEADCF9D62D07055FEB /* HeroHalls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroHalls.swift; sourceTree = "<group>"; };
 		29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitFramesViewModel.swift; sourceTree = "<group>"; };
@@ -1879,6 +1881,7 @@
 				15C7339CA1727D7D010FB64B /* DiceVersusSlam.swift */,
 				36DD0E574F37D136BC5FFC90 /* DuelStage.swift */,
 				15D69446FE29AD74F5AFB88E /* DuelShatter3D.swift */,
+				D5E1B1A5700000000000004E /* DuelExplosion.metal */,
 				350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */,
 				5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */,
 				D1CE100C0DE0000000000B02 /* DicePanelArt.swift */,
@@ -2875,6 +2878,7 @@
 				5D1A21D991F148D9167033CE /* DiceVersusSlam.swift in Sources */,
 				06D6DB805B6FEA5C1F04C596 /* DuelStage.swift in Sources */,
 				24C4A717838FD9999F9078AC /* DuelShatter3D.swift in Sources */,
+				D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */,
 				D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */,
 				51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */,
 				D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */,

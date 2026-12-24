@@ -210,6 +210,7 @@ struct ArenaDeckCard: View {
             let ring = max(LayoutConstants.heroFaceOddsMin, w * LayoutConstants.heroFaceOddsShare)
 
             ZStack(alignment: .topLeading) {
+                HeroCardWell(tier: tier, width: w, height: h)
                 // 1. The face: his class's room (or the hall he wears), portrait, name and class. Runs a
                 //    little under the frame so no seam shows at the window's edge.
                 HeroCardFace(

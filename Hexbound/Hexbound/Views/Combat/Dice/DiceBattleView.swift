@@ -180,6 +180,7 @@ struct DiceBattleView: View {
                     DuelFinaleOverlay(
                         finale: finale,
                         loser: finale.loser == .player ? vm.attackerProfile : vm.defenderProfile,
+                        winner: finale.loser == .player ? vm.defenderProfile : vm.attackerProfile,
                         startFrame: vm.portraitFrames[finale.loser]
                     )
                     .transition(.opacity)
