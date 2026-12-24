@@ -5,6 +5,7 @@
  * while the cart is mining or ready, once per cart. A ride in flight comes
  * back as it is. What the tunnel hides is rolled once per cart: a ride that
  * was dropped and opened again finds the same wall and the same chest.
+ * An account has a few rides a day; carts past that are only collected.
  *
  * Body:     { character_id, slot_index }
  * Response: { slots, ride: { id, slot_index, secret_wall, max_gold, expires_at } }
@@ -15,6 +16,8 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { buildSlotsArray } from '@/lib/game/gold-mine'
 import { effectiveGearLevel } from '@/lib/game/gear-level'
+import { getGoldMineConfig } from '@/lib/game/live-config'
+import { countRidesToday } from '@/lib/game/runaway-cart-store'
 import {
   parseRideSecret,
   RIDE_GAME_TYPE,
@@ -28,6 +31,7 @@ const ERRORS: Record<string, [number, string]> = {
   FORBIDDEN: [403, 'Forbidden'],
   NO_SESSION: [404, 'No active mining session for this slot'],
   ALREADY_PLAYED: [409, 'This cart has already had its ride'],
+  NO_RIDES_LEFT: [409, 'No rides left today'],
 }
 
 export async function POST(req: NextRequest) {
@@ -42,6 +46,9 @@ export async function POST(req: NextRequest) {
     if (!character_id || !Number.isInteger(slot_index)) {
       return NextResponse.json({ error: 'character_id and slot_index are required' }, { status: 400 })
     }
+
+    // Config first: nothing below may read through the global client.
+    const { RIDES_PER_DAY: ridesPerDay } = await getGoldMineConfig()
 
     const result = await prisma.$transaction(async (tx) => {
       const character = await tx.character.findUnique({
@@ -73,6 +80,12 @@ export async function POST(req: NextRequest) {
       if (last && lastSecret && last.status === 'pending' && last.expiresAt && last.expiresAt.getTime() > now) {
         return { slots: character.goldMineSlots, id: last.id, wall: lastSecret.wall, expiresAt: last.expiresAt }
       }
+      // The wallet's row is the lock: two heroes cannot both take the last ride.
+      await tx.$queryRawUnsafe(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, user.id)
+      if ((await countRidesToday(tx, user.id, new Date(now), { open: true })) >= ridesPerDay) {
+        throw new Error('NO_RIDES_LEFT')
+      }
+
       if (last?.status === 'pending') {
         await tx.minigameSession.update({ where: { id: last.id }, data: { status: 'expired' } })
       }

@@ -31,6 +31,7 @@ Passive income system. No stamina cost. Timer-based slots.
 
 ## The ride (optional, 2026-12-24)
 
+- Three rides per account a UTC day (`gold_mine.rides_per_day`); carts past that are only collected
 - Runaway Cart, one per cart: gold tapped on the left loads the left side, on the right the right one; a cart that leans too far tips and keeps half
 - Kegs are not to be touched, boulders are smashed, bats swatted, a tap on the cart's side throws a piece out
 - Three depths of 20 s with a lift after each: haul up or go deeper; at most 150 gold and 1 gem

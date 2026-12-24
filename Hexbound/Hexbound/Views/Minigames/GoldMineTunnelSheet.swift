@@ -27,7 +27,7 @@ struct MineTunnelSheet: View {
                     artPanel(phase: phase, now: now)
                     haulRow(phase: phase, slot: slot)
                     if phase != .idle {
-                        rideRows(slot: slot)
+                        rideRows(slot: slot, now: now)
                         boostRow(slot: slot)
                     }
                     primaryAction(phase: phase, slot: slot)
@@ -208,16 +208,19 @@ struct MineTunnelSheet: View {
     // MARK: The ride (optional)
 
     @ViewBuilder
-    private func rideRows(slot: GoldMineSlotResponse) -> some View {
+    private func rideRows(slot: GoldMineSlotResponse, now: Date) -> some View {
+        let left = vm.economy?.ride?.ridesLeft(now: now)
         optionRow(
             icon: "icon-mine-bonus",
             title: "Runaway Cart",
-            tag: nil,
-            text: rideText,
+            tag: left.map { "\($0) left today" },
+            text: rideText(now: now),
             accent: DarkFantasyTheme.gold
         ) {
             if slot.hasPlayedMinigame {
                 doneLabel("Done", color: DarkFantasyTheme.success)
+            } else if left == 0 {
+                doneLabel("Tomorrow", color: DarkFantasyTheme.textSecondary)
             } else {
                 Button {
                     onRide()
@@ -246,8 +249,11 @@ struct MineTunnelSheet: View {
         }
     }
 
-    private var rideText: String {
+    private func rideText(now: Date) -> String {
         guard let terms = vm.economy?.ride else { return "Load gold on both sides and keep the cart level." }
+        if terms.ridesLeft(now: now) == 0, let reset = terms.resetDate {
+            return "Today's rides are done. New ones in \(GoldMineViewModel.clock(reset.timeIntervalSince(now)))."
+        }
         let best = terms.bestGold > 0 ? " Your best: \(terms.bestGold)." : ""
         return "Load gold on both sides and keep her level: up to \(terms.maxGold) gold on top." + best
     }

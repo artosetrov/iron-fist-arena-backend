@@ -3,7 +3,7 @@ import { makeNextRequest } from '../helpers/next-request'
 
 const { auth, store, slots, prismaMock } = vi.hoisted(() => ({
   auth: vi.fn(),
-  store: { loadRideHistory: vi.fn(), openSecretChest: vi.fn() },
+  store: { loadRideHistory: vi.fn(), openSecretChest: vi.fn(), countRidesToday: vi.fn() },
   slots: vi.fn(),
   prismaMock: { $transaction: vi.fn() },
 }))
@@ -11,6 +11,7 @@ vi.mock('@/lib/auth', () => ({ getAuthUser: auth }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 vi.mock('@/lib/game/gold-mine', () => ({ buildSlotsArray: slots }))
 vi.mock('@/lib/game/item-balance', () => ({ loadItemPowerContext: vi.fn(async () => ({})) }))
+vi.mock('@/lib/game/live-config', () => ({ getGoldMineConfig: vi.fn(async () => ({ RIDES_PER_DAY: 3 })) }))
 vi.mock('@/lib/game/runaway-cart-store', () => store)
 
 import { POST as start } from '@/app/api/minigames/gold-mine/ride/start/route'
@@ -61,6 +62,7 @@ beforeEach(() => {
   slots.mockResolvedValue([])
   store.loadRideHistory.mockResolvedValue({ found: 3, sinceGear: 3, best: 120 })
   store.openSecretChest.mockResolvedValue(CHEST)
+  store.countRidesToday.mockResolvedValue(0)
 })
 
 describe('ride/start', () => {
@@ -82,6 +84,24 @@ describe('ride/start', () => {
     }))
     await post(start, { character_id: 'hero', slot_index: 0 })
     expect(tx.minigameSession.create.mock.calls[0][0].data.secretData).toEqual(secret)
+  })
+
+  it('refuses the fourth ride of the day, counting the ones still open', async () => {
+    const tx = use(makeTx())
+    store.countRidesToday.mockResolvedValue(3)
+    const response = await post(start, { character_id: 'hero', slot_index: 0 })
+    expect(response.status).toBe(409)
+    expect((await response.json()).error).toBe('No rides left today')
+    expect(store.countRidesToday).toHaveBeenCalledWith(tx, 'me', expect.any(Date), { open: true })
+    expect(tx.minigameSession.create).not.toHaveBeenCalled()
+  })
+
+  it('lets a player back into a running ride when the day is used up', async () => {
+    use(makeTx({ cart: { id: 'cart', reward: 70, minigame_played_at: null, minigame_session_id: 'ride' } }))
+    store.countRidesToday.mockResolvedValue(3)
+    const response = await post(start, { character_id: 'hero', slot_index: 0 })
+    expect(response.status).toBe(200)
+    expect((await response.json()).ride.id).toBe('ride')
   })
 
   it('refuses a second ride on one cart', async () => {

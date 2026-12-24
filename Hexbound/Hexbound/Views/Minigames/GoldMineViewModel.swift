@@ -173,7 +173,7 @@ final class GoldMineViewModel {
             lines.append("Every \(total) carts open the chest: \(economy.chestGold) gold, \(economy.chestGems) gems.")
         }
         if let ride = economy?.ride {
-            lines.append("Ride a cart down yourself: up to \(ride.maxGold) gold more.")
+            lines.append("\(ride.ridesPerDay) rides a day, up to \(ride.maxGold) gold each.")
             lines.append("Load her even, or she tips. And hands off the kegs!")
         }
         if let cost = boostCost, let times = boostMultiplier {

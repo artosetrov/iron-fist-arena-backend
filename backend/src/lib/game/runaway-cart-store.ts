@@ -8,6 +8,7 @@ import { grantChestGear, type LootResponseItem } from './loot'
 import type { ItemPowerContext } from './item-balance'
 import {
   isGearTier,
+  rideDay,
   RIDE_GAME_TYPE,
   SECRET_CHEST_PITY,
   SECRET_CHEST_POTION,
@@ -52,6 +53,27 @@ export async function loadRideHistory(db: Reader, characterId: string): Promise<
     sinceGear: Math.min(SECRET_CHEST_PITY - 1, Number(row?.since_gear ?? 0)),
     best: Number(row?.best ?? 0),
   }
+}
+
+/**
+ * Rides the account has used today, all its heroes together: they share one
+ * wallet. With `open`, rides still running count too, so several tunnels
+ * cannot be opened at once to get past the limit. A dropped ride costs nothing.
+ */
+export async function countRidesToday(
+  db: Reader,
+  userId: string,
+  now: Date,
+  options: { open: boolean }
+): Promise<number> {
+  const paid: Prisma.MinigameSessionWhereInput = { status: 'claimed', claimedAt: { gte: rideDay(now).start } }
+  return db.minigameSession.count({
+    where: {
+      gameType: RIDE_GAME_TYPE,
+      character: { userId },
+      OR: options.open ? [paid, { status: 'pending', expiresAt: { gt: now } }] : [paid],
+    },
+  })
 }
 
 export interface SecretChest {
