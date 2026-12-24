@@ -468,7 +468,7 @@ extension View {
     /// drop's card in a dungeon or after a fight): the same frame wherever an
     /// item opens (2026-12-24).
     func itemRarityFrame(_ rarity: ItemRarity) -> some View {
-        padding(.horizontal, LayoutConstants.itemCardFaceInset)
+        padding(.horizontal, LayoutConstants.itemCardFaceInset + LayoutConstants.spaceMS)
             .padding(.top, LayoutConstants.itemCardFaceInset + LayoutConstants.spaceSM)
             .padding(.bottom, min(ItemModalCardStyle.bottomClearance(rarity), 44))
             .background {
