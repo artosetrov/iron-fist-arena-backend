@@ -130,12 +130,15 @@ enum EnemyPortraitResolver {
 // MARK: - Boss art packs (On-Demand Resources)
 
 /// Art for the level-30+ dungeons (80 bosses, portrait + full) is not in the
-/// app download: each dungeon's imagesets in `Assets.xcassets/Bosses` carry an
+/// app download, except the full art of each dungeon's last boss: the world
+/// map shows it in chains to every hero from level 1. The rest of each
+/// dungeon's imagesets in `Assets.xcassets/Bosses` carry an
 /// On-Demand Resources tag (`boss-art-<dungeon>`), and the App Store serves
 /// them separately. This class asks the system for those packs — ahead of
 /// time for dungeons the hero is about to reach, and on demand whenever a view
 /// finds boss art missing — and bumps `revision` when one lands so views that
-/// read it re-resolve. Until then views show their usual placeholder.
+/// read it re-resolve. Until then views show a dark silhouette. Debug builds
+/// embed the packs, so a phone unplugged from Xcode has them too.
 @MainActor
 @Observable
 final class BossArtPacks {
@@ -166,7 +169,8 @@ final class BossArtPacks {
         var tag: String { "boss-art-" + dungeon.replacingOccurrences(of: "_", with: "-") }
     }
 
-    /// Must match the `on-demand-resource-tags` set on the boss imagesets.
+    /// Must match the `on-demand-resource-tags` set on the boss imagesets
+    /// (the last boss's `-full` has none).
     private static let packs: [Pack] = [
         Pack(dungeon: "fungal_grotto", minLevel: 30, prefetch: true, bosses: [
             "spore-sprite", "mushroom-brute", "vine-strangler", "poison-toad", "mycelium-golem",
