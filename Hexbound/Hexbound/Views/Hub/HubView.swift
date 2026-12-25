@@ -208,10 +208,10 @@ struct HubView: View {
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
         ZStack(alignment: .top) {
-            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty) { building in
+            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty, onOpen: { building in
                 guard let route = building.route, let sign = CityMap.sign(of: building.id) else { return }
                 enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
-            }
+            }, onGate: leaveCity)
             .tutorialAnchor(.hubCityMap)
             .ignoresSafeArea()
 
@@ -317,12 +317,9 @@ struct HubView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .modifier(GivesWayToGuide(away: guideLightsCity))
 
-            // The way out: through the city gate into the open world.
-            Button {
-                HapticManager.medium()
-                SFXManager.shared.play(.dungeonDoorOpen)
-                enter(.dungeonMap, through: CityMap.gate)
-            } label: {
+            // The way out: through the city gate into the open world. A tap on
+            // the painted gate does the same.
+            Button(action: leaveCity) {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Image("ui-arrow-down")
                         .resizable()
@@ -506,6 +503,13 @@ struct HubView: View {
 
     /// The camera leans into the door while the screen goes dark, and the next
     /// screen is simply there: no longer than the system's slide would take.
+    private func leaveCity() {
+        guard !isEntering else { return }
+        HapticManager.medium()
+        SFXManager.shared.play(.dungeonDoorOpen)
+        enter(.dungeonMap, through: CityMap.gate)
+    }
+
     private func enter(_ route: AppRoute, through door: CGPoint) {
         guard !isEntering else { return }
         guard !reduceMotion else {

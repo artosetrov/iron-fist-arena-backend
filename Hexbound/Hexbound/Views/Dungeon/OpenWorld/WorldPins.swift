@@ -43,12 +43,22 @@ struct WorldPins: View {
     let onPick: (WorldPin) -> Void
     let onPickSpot: (WorldSpot) -> Void
     let onGround: () -> Void
+    /// Back into the city through the painted gate.
+    let onGate: () -> Void
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onGround)
+                .accessibilityHidden(true)
+
+            Color.clear
+                .frame(width: WorldMap.gateBody.width * WorldStage.unit, height: WorldMap.gateBody.height * WorldStage.unit)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onGate)
+                .position(ground(CGPoint(x: WorldMap.gateBody.midX, y: WorldMap.gateBody.midY)))
+                // VoiceOver has the "To the city" button.
                 .accessibilityHidden(true)
 
             ForEach(WorldMap.spots) { spot in
