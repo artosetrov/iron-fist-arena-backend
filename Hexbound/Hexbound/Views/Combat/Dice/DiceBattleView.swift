@@ -275,10 +275,12 @@ struct DiceBattleView: View {
     static let portraitAspect: CGFloat = 1.14
     /// The mat's far border slides this far under their column (its last thing there is
     /// the round's ribbon): the strip past their waiting dice is bare felt.
-    private static let matUnderColumn: CGFloat = 24
+    private static let matUnderColumn: CGFloat = 50
+    /// …and the near border this far under yours: more room for the dice (Art, 2026-12-25).
+    private static let matUnderMine: CGFloat = 25
     /// Bare table left on each side of the mat (Art, 2026-12-25: "the board a bit bigger,
     /// closer to the edges"). The stands cover it and the mat's very rim.
-    private static let matSide: CGFloat = 22
+    private static let matSide: CGFloat = 14
     /// How far a portrait may reach over the mat, as a share of the mat's height (Art,
     /// 2026-12-19: "mine should climb onto the table like the opponent's"): theirs down
     /// to your target, their guard die in its slot; yours up to the word under your die.
@@ -324,15 +326,16 @@ struct DiceBattleView: View {
     private var matTop: CGFloat {
         LayoutConstants.spaceSM + Self.theirColumnHeight(boss: boss != nil) - Self.matUnderColumn
     }
-    private static var matBottom: CGFloat { LayoutConstants.spaceSM + controlsBlock + columnHeight(.hero) }
+    private static var matBottom: CGFloat { LayoutConstants.spaceSM + controlsBlock + columnHeight(.hero) - matUnderMine }
 
     /// Portrait edge for the duel: as tall as the mat lets them reach over it, between
-    /// 84 and min(150, 36 % of the width).
+    /// 84 and min(112, 28 % of the width): 150 crowded the dice (Art, 2026-12-25: "the
+    /// avatars are too big in the fight").
     private func duelPortraitSize(_ size: CGSize) -> CGFloat {
         let mat = size.height - matTop - Self.matBottom
         let theirs = matTop - LayoutConstants.spaceSM - Self.frameOverhang + mat * Self.reachOverFar
-        let mine = Self.columnHeight(.hero) + mat * Self.reachOverNear
-        return max(84, min(150, size.width * 0.36, (min(theirs, mine) / Self.portraitAspect).rounded(.down)))
+        let mine = Self.columnHeight(.hero) - Self.matUnderMine + mat * Self.reachOverNear
+        return max(84, min(112, size.width * 0.28, (min(theirs, mine) / Self.portraitAspect).rounded(.down)))
     }
 
     /// The duel: the 3D table fills the screen; their portrait and the round sit
@@ -363,7 +366,7 @@ struct DiceBattleView: View {
         VStack(spacing: 0) {
             topShade(height: boss != nil
                      ? safe.top + LayoutConstants.spaceSM + max(tall, Self.theirColumnHeight(boss: true)) + 26
-                     : insets.top + 40)
+                     : insets.top + 66)
             Spacer(minLength: 0)
             // The near end of the mat, mirrored: darkest under the controls.
             LinearGradient(
@@ -374,7 +377,7 @@ struct DiceBattleView: View {
                 ],
                 startPoint: .top, endPoint: .bottom
             )
-            .frame(height: insets.bottom + 40)
+            .frame(height: insets.bottom + 65)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
@@ -430,7 +433,7 @@ struct DiceBattleView: View {
     /// is the throw's then.
     private func standsLayer(_ stands: DuelStands, insets: EdgeInsets) -> some View {
         GeometryReader { full in
-            let top = insets.top - 30, bottom = full.size.height - insets.bottom + 50
+            let top = insets.top - 4, bottom = full.size.height - insets.bottom + 25
             ZStack {
                 // The finale draws them itself, over its own dark.
                 if vm.finale == nil { DuelStandsView(stands: stands, paused: vm.choosing) }
