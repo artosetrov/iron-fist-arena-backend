@@ -17,7 +17,7 @@ on:
 jobs:
   pictures:
     name: The living rooms on the simulator
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       SIMCTL_CHILD_DESCENT_PREVIEW: ${{ github.workspace }}/Hexbound/scripts/descent_preview.json
