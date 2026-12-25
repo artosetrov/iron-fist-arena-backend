@@ -26,7 +26,8 @@ function missing(world, kind, name) {
   return wanted.filter((n) => !isArt(world, n));
 }
 
-async function play(id) {
+const nothingFails = () => false;
+async function play(id, fails = nothingFails) {
   const faults = [], told = [], lost = new Set(), world = id.replaceAll('_', '-');
   let handle = 10;
   const heights = new Uint8Array(96 * 96).fill(128), alpha = new Uint8Array(64 * 64);
@@ -34,7 +35,7 @@ async function play(id) {
   const NATIVE = {
     load(n, kind, name) {
       missing(world, kind, name).forEach((file) => lost.add(file));
-      setImmediate(() => run(`answer(${n}, __give())`));
+      setImmediate(() => run(fails(name) ? `answer(${n}, null, 'no picture ${name}')` : `answer(${n}, __give())`));
     },
     play(name) {
       if (!effects.has(name) && !isArt(world, `a-${name}`)) lost.add(`sound ${name}`);
@@ -71,6 +72,19 @@ async function play(id) {
   };
   const wait = (seconds) => { const end = run('T') + seconds; return until(`T >= ${end}`, 'time', seconds * 2 + 5); };
 
+  // A picture that will not load must never leave the player on a screen without a way out.
+  if (fails !== nothingFails) {
+    context.__open = { id, won: 0, still: false, film: false, line: '', data: read(`worlds/${id}.json`), common: read('shared.json') };
+    run('resize(402, 874); start(__open)');
+    const pass = async (seconds) => { for (let i = 0; i < seconds * 30; i++) { run('frame(1 / 30)'); await settle(); } };
+    await pass(12);
+    if (told.some((e) => e[0] === 'broken')) return;
+    run('go()');
+    await pass(12);
+    if (!['map', 'meet'].includes(run('screen')) || run('blackout') > 0.01) throw new Error(`stuck on the screen "${run('screen')}"`);
+    return;
+  }
+
   context.__open = { id, won: 0, still: false, film: true, line: 'line', data: read(`worlds/${id}.json`), common: read('shared.json') };
   run('resize(402, 874); start(__open)');
   for (let i = 0; i < 400 && !run('ready'); i++) await settle();
@@ -99,6 +113,7 @@ let failed = 0;
 for (const id of worlds) {
   try {
     await play(id);
+    for (const lost of ['life', 'abyss', 'c0', 'r1']) await play(id, (name) => name === lost);
     console.log(`ok      ${id}`);
   } catch (error) {
     failed++;

@@ -21,7 +21,16 @@ const say = (t, ms = 3600) => {
 const powerOf = (n) => 0.3 + n * 0.075;
 
 // ---------- app: a dungeon opens. o: {id, won, still, film, quick, line, data, common}
+// Without a picture it cannot open: the app has to hear of it, or the player stands before a black screen for good.
 async function start(o) {
+  try {
+    await begin(o);
+  } catch (e) {
+    console.error(e);
+    if (!ready) tell('broken');
+  }
+}
+async function begin(o) {
   const id = (WID = o.id),
     w = WORLDS[id],
     D = JSON.parse(o.data),
@@ -348,7 +357,12 @@ function meet(i, mode = 'meet') {
     SND.place(OMEN[i].amb, 0.3);
     need('r' + Math.min(10, i + 1));
   }).then((ok) => {
-    if (ok) busy = false;
+    if (!ok) return;
+    busy = false;
+    if (screen !== 'film') return;
+    // the room did not open: back to the map, the way in is still there
+    blackout = 0;
+    settle();
   });
 }
 // app: back from a room to the map
@@ -485,7 +499,10 @@ function fell() {
     SND.breath(0.3, 0.8); // the fanfare of the reward is heard over it
     ui('won', i);
   }).then((ok) => {
-    if (ok) busy = false;
+    if (!ok) return;
+    busy = false;
+    // whatever happened to his fall, the reward is due
+    if (screen === 'fall') ui('won', i);
   });
 }
 

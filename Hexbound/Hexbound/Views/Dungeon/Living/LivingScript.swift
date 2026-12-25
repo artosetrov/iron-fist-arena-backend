@@ -222,7 +222,7 @@ final class LivingScript {
                                                                 { bytes, _ in bytes?.deallocate() }, nil, nil),
               let value = JSValue(jsValueRef: array, in: context)
         else {
-            memory.deallocate()
+            // The bytes are freed by now: the block above is called on an error too.
             return list.map { NSNumber(value: $0) }
         }
         return value
