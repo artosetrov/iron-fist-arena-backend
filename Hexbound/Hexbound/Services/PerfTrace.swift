@@ -112,6 +112,21 @@ final class PerfTrace: NSObject {
         for span in Array(runs.keys) { drop(span) }
     }
 
+    // MARK: - Waiting for a free thread
+
+    /// Returns once three ticks in a row land on time: the main thread is free, and
+    /// an animation started now will not freeze half-way.
+    static func waitForCalmMainThread(maxWait: Double) async {
+        let clock = ContinuousClock()
+        let start = clock.now
+        var calm = 0
+        while calm < 3, clock.now - start < .seconds(maxWait), !Task.isCancelled {
+            let t0 = clock.now
+            try? await Task.sleep(for: .milliseconds(16))
+            calm = clock.now - t0 < .milliseconds(34) ? calm + 1 : 0
+        }
+    }
+
     // MARK: - Frames
 
     private func startLink() {

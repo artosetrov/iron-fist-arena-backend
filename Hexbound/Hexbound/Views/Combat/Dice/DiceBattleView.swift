@@ -593,6 +593,7 @@ struct DiceBattleView: View {
         // Hidden until the curtain's card lands on it (it stays laid out, so
         // the card knows where to fly).
         .opacity(vm.portraitsLanded ? 1 : 0)
+        .animation(nil, value: vm.portraitsLanded)
         // A blow's number may spill past the tile's leading edge only as far as the
         // screen allows (the portraits sit at its edge); wider, it grows inward.
         .overlay { DiceStrikeFXOverlay(vm: vm, side: side, width: edge, leadingRoom: Self.duelEdge - 4) }
