@@ -151,6 +151,7 @@ struct OpenWorldView: View {
         let next = model.nextDungeonId
         await model.loadProgress()
         guard !Task.isCancelled else { return }
+        LivingPacks.shared.fetchAhead(model.dungeons, progress: model.dungeonProgress)
         refreshMist(model)
         if !startCeremony(model), opening == nil, model.nextDungeonId != next, let id = model.nextDungeonId {
             // Fresher progress has opened more: that is where the hero stands.

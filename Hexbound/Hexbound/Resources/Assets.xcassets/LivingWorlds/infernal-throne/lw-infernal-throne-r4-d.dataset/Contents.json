@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "filename": "lw-infernal-throne-r4-d.jpg",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "on-demand-resource-tags": [
+      "world-infernal-throne"
+    ]
+  }
+}

@@ -7,6 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		02381E21E2BA23037466A409 /* LivingPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BA09FDE67A13887790CB4D /* LivingPreviewView.swift */; };
+		0FEA5B19AD6F361F754C222F /* LivingWorld.metal in Sources */ = {isa = PBXBuildFile; fileRef = CCA31C273EF5F60D14151D76 /* LivingWorld.metal */; };
+		B60A9563483642F07042F47C /* LivingArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D2FA8DBE0C4EA4C98278DD /* LivingArt.swift */; };
+		FB0B89AF00E6B5ED0584764A /* LivingDungeonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61803CC6BDFEDB9A27A21727 /* LivingDungeonView.swift */; };
+		892AA47FD5A58CF7E587DE57 /* LivingPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA2C59B89013BA597F99357 /* LivingPanels.swift */; };
+		6540BB8258B4C9222D85FE50 /* LivingRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A6659D182F5A058388F824F /* LivingRenderer.swift */; };
+		43AA962A37B6EF48A6155A3D /* LivingScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3066437937C2960BB94E5D8 /* LivingScript.swift */; };
+		5F1982DB76131913EF9C1A3A /* LivingSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E8A447226112F573BF810F /* LivingSound.swift */; };
+		AECF2CD6366D83DC1B6D163C /* LivingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8C64C06D1C1D9E521E411E /* LivingStage.swift */; };
+		32C5438250AF4041A56DDC9B /* LivingPacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8914983DB17F4219A24FE10C /* LivingPacks.swift */; };
+		9EA74DEE377470A6F458CAC7 /* LivingWorlds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */; };
+		85994389B468E19A955060BE /* LivingWorlds in Resources */ = {isa = PBXBuildFile; fileRef = E414D292A1F428053E90D29B /* LivingWorlds */; };
 		940E5DE36C10EC46FEC06A43 /* CartRideFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */; };
 		CA0EFBD166AF4DAC07F06763 /* cart_coin_6.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2EB76276637E11A30F8A3389 /* cart_coin_6.caf */; };
 		8214402CC37FF4858FAC16B0 /* cart_coin_5.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1F01AB1411505E58C88B716C /* cart_coin_5.caf */; };
@@ -719,6 +731,18 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A1BA09FDE67A13887790CB4D /* LivingPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivingPreviewView.swift; sourceTree = "<group>"; };
+		CCA31C273EF5F60D14151D76 /* LivingWorld.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Living/LivingWorld.metal; sourceTree = "<group>"; };
+		D0D2FA8DBE0C4EA4C98278DD /* LivingArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingArt.swift; sourceTree = "<group>"; };
+		61803CC6BDFEDB9A27A21727 /* LivingDungeonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingDungeonView.swift; sourceTree = "<group>"; };
+		3BA2C59B89013BA597F99357 /* LivingPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingPanels.swift; sourceTree = "<group>"; };
+		9A6659D182F5A058388F824F /* LivingRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingRenderer.swift; sourceTree = "<group>"; };
+		A3066437937C2960BB94E5D8 /* LivingScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingScript.swift; sourceTree = "<group>"; };
+		06E8A447226112F573BF810F /* LivingSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingSound.swift; sourceTree = "<group>"; };
+		AD8C64C06D1C1D9E521E411E /* LivingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingStage.swift; sourceTree = "<group>"; };
+		8914983DB17F4219A24FE10C /* LivingPacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingPacks.swift; sourceTree = "<group>"; };
+		2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingWorlds.swift; sourceTree = "<group>"; };
+		E414D292A1F428053E90D29B /* LivingWorlds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = LivingWorlds; sourceTree = "<group>"; };
 		CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideFrame.swift; sourceTree = "<group>"; };
 		2EB76276637E11A30F8A3389 /* cart_coin_6.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_6.caf; sourceTree = "<group>"; };
 		1F01AB1411505E58C88B716C /* cart_coin_5.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_5.caf; sourceTree = "<group>"; };
@@ -1800,6 +1824,7 @@
 				A1B2C3D4E5F6A7B8C9D0E4F1 /* ModalsCatalogView.swift */,
 				A1B2C3D4E5F6A7B8C9D0E5F1 /* ProgressBarsCatalogView.swift */,
 				B643E1918F3F45F276FA817C /* ScreenCatalogView.swift */,
+				A1BA09FDE67A13887790CB4D /* LivingPreviewView.swift */,
 			);
 			path = Dev;
 			sourceTree = "<group>";
@@ -2416,6 +2441,16 @@
 				693F3154F2CD3D94E9950232 /* DragonLairParty.swift */,
 				12AB49431626F4C3415433F8 /* DragonLairScript.swift */,
 				8374939A5ABC0CC001C0D355 /* OpenWorldView.swift */,
+				CCA31C273EF5F60D14151D76 /* LivingWorld.metal */,
+				D0D2FA8DBE0C4EA4C98278DD /* LivingArt.swift */,
+				61803CC6BDFEDB9A27A21727 /* LivingDungeonView.swift */,
+				3BA2C59B89013BA597F99357 /* LivingPanels.swift */,
+				9A6659D182F5A058388F824F /* LivingRenderer.swift */,
+				A3066437937C2960BB94E5D8 /* LivingScript.swift */,
+				06E8A447226112F573BF810F /* LivingSound.swift */,
+				AD8C64C06D1C1D9E521E411E /* LivingStage.swift */,
+				8914983DB17F4219A24FE10C /* LivingPacks.swift */,
+				2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */,
 				C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */,
 				B5B9D87EF09A44C7431947A2 /* WorldStage.swift */,
 				B94155929F5A6B6784683D4F /* WorldPins.swift */,
@@ -2513,6 +2548,7 @@
 			children = (
 				877EA698C6CB6187721D94A8 /* Applogo.png */,
 				5E9F432E444EE871124DC12E /* Assets.xcassets */,
+				E414D292A1F428053E90D29B /* LivingWorlds */,
 				7A5996A3C80D4FFB97C3B531 /* Audio */,
 				5034CCCB6705B69EBA9EE717 /* Fonts */,
 			);
@@ -2643,6 +2679,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				85994389B468E19A955060BE /* LivingWorlds in Resources */,
 				7F2B29DE95EE00C146B1F70E /* amb_anvil_ambient.mp3 in Resources */,
 				BA5CFA1B83EA38F2EDB81532 /* amb_bone_rattle.mp3 in Resources */,
 				B6409E22684C75EBCEB5ADB0 /* amb_cave_drip.caf in Resources */,
@@ -2907,6 +2944,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0FEA5B19AD6F361F754C222F /* LivingWorld.metal in Sources */,
+				B60A9563483642F07042F47C /* LivingArt.swift in Sources */,
+				FB0B89AF00E6B5ED0584764A /* LivingDungeonView.swift in Sources */,
+				892AA47FD5A58CF7E587DE57 /* LivingPanels.swift in Sources */,
+				6540BB8258B4C9222D85FE50 /* LivingRenderer.swift in Sources */,
+				43AA962A37B6EF48A6155A3D /* LivingScript.swift in Sources */,
+				5F1982DB76131913EF9C1A3A /* LivingSound.swift in Sources */,
+				AECF2CD6366D83DC1B6D163C /* LivingStage.swift in Sources */,
+				32C5438250AF4041A56DDC9B /* LivingPacks.swift in Sources */,
+				9EA74DEE377470A6F458CAC7 /* LivingWorlds.swift in Sources */,
 				GSIG00001BLD00001 /* GoogleSignInHelper.swift in Sources */,
 				MAIL0001BLD00001 /* MailMessage.swift in Sources */,
 				MAIL0001BLD00002 /* InboxViewModel.swift in Sources */,
@@ -3281,6 +3328,7 @@
 				4DAF59473C0FDF7E526B4BF4 /* RegisterViewModel.swift in Sources */,
 				B1FD7C06AD25A6CD94815611 /* RevengeEntry.swift in Sources */,
 				FD62818BA32BB2B9EF44DCFE /* ScreenCatalogView.swift in Sources */,
+				02381E21E2BA23037466A409 /* LivingPreviewView.swift in Sources */,
 				FDC084356F65FE817387BB67 /* HeroForgeOverlayView.swift in Sources */,
 				50EE3B465FD846F749B06FBC /* ScreenLayout.swift in Sources */,
 				7B9C1D3E5F7A9B1C3D5E7F8A /* SessionExpiredModalView.swift in Sources */,

@@ -1264,6 +1264,16 @@ extension DarkFantasyTheme {
     ]
 }
 
+// MARK: - Living dungeons (2026-12-24)
+//
+// `LivingDungeonView`: the shade behind the words. The worlds' own colours are in
+// their scripts (Resources/LivingWorlds).
+
+extension DarkFantasyTheme {
+    static let livingDark = Color(hex: 0x050403)
+    static let livingBlood = Color(hex: 0xE0573F)
+}
+
 // MARK: - The dragon's lair (2026-12-23)
 //
 // `DragonLairView`: his own violet, the light of each class's dice, the board.
