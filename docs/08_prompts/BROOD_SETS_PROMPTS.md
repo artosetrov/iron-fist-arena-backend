@@ -26,3 +26,7 @@ Beasts: boss family (ink + watercolour caricature), anchor the boss sheet `46031
 ## Rogue weapons (2026-12-25)
 
 Same anchor and template, one 2 × 2 sheet on green: `eecd53a0-3a2f-42e6-84d4-be2c7da94059` → `wpn_gutter_kisses`, `wpn_widowmakers`, `wpn_nightreapers`, `wpn_quiet_pair`.
+
+## Mage and rogue gear (2026-12-25)
+
+Same anchor, `nano_banana_3`, green key. 2 x 2 sheet `c60d28cf-dedd-4aef-a046-9493cb0b8168` → `legs_rooftop`, `chest_hedge_robe`, `glove_cinderhand` (its fourth cell had fingers in the gloves, redrawn alone: `b2c8ac78-7a44-47b3-908e-973fdce32f76` → `glove_cutpurse`). `fc054e35-2389-4bd6-9a9c-e4b09dfc3bc9` → `glove_inkstained`, `chest_battle_robe`. `9bba8b79-f223-4921-8f53-6813093e80b8` → `wpn_captive_comet`.

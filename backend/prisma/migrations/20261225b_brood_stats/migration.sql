@@ -1,6 +1,6 @@
 -- 20261225b_brood_stats
--- Stats of the tank sets and of the two lower rogue sets, retuned with the new
--- rogue weapons (docs/06_game_systems/ROGUE_BALANCE_2026-12-25.md). Nobody owned
+-- Stats of the tank sets, the two lower rogue sets and the lowest mage set, retuned
+-- with the new gear (docs/06_game_systems/ROGUE_BALANCE_2026-12-25.md). Nobody owned
 -- a set piece yet. 20261225_brood_sets already carries these numbers for a new
 -- database, so there this changes nothing.
 UPDATE "items" AS i SET "base_stats" = v.s::jsonb, "updated_at" = NOW()
@@ -34,6 +34,12 @@ FROM (VALUES
   ('brood_last_wall_gloves', '{"vit":26,"end":23,"str":14}'),
   ('brood_last_wall_belt', '{"vit":26,"end":22,"str":13}'),
   ('brood_last_wall_boots', '{"vit":25,"end":21,"str":13}'),
-  ('brood_last_wall_weapon', '{"str":45,"vit":28,"end":20,"luk":7}')
+  ('brood_last_wall_weapon', '{"str":45,"vit":28,"end":20,"luk":7}'),
+  ('brood_spore_whisper_helmet', '{"vit":18,"end":12,"int":8,"wis":5,"luk":5}'),
+  ('brood_spore_whisper_chest', '{"vit":20,"end":14,"int":8,"wis":5,"luk":5}'),
+  ('brood_spore_whisper_gloves', '{"vit":15,"end":10,"int":6,"wis":4,"luk":4}'),
+  ('brood_spore_whisper_belt', '{"vit":15,"end":11,"int":6,"wis":4,"luk":4}'),
+  ('brood_spore_whisper_boots', '{"vit":15,"end":10,"int":6,"wis":4,"luk":4}'),
+  ('brood_spore_whisper_weapon', '{"int":32,"wis":15,"luk":8,"cha":5}')
 ) AS v(id, s)
 WHERE i."catalog_id" = v.id;

@@ -234,7 +234,7 @@ const BUDGET: Record<BroodSlot, readonly [base: number, perLevel: number]> = {
  * its level, same class, should win 60-70%, bonuses included.
  */
 export const STAT_SHARE: Record<BroodEffect, number> = {
-  seven_scars: 0.84, living_palisade: 0.9, spore_whisper: 0.67, rotshade: 0.79,
+  seven_scars: 0.84, living_palisade: 0.9, spore_whisper: 0.76, rotshade: 0.79,
   frozen_wrath: 0.82, permafrost: 0.9, stopped_hour: 0.8, silent_snow: 0.77,
   black_sun: 0.78, last_wall: 0.88, forgotten_name: 0.8, nobody: 0.78,
   skargaths_hide: 0.9,
