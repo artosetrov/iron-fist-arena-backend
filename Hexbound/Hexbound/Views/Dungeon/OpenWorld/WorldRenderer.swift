@@ -24,47 +24,29 @@ final class WorldCanvas: UIView {
     /// Asked right before each frame.
     var frameState: (() -> (camera: WorldCamera, time: Double, veils: [SIMD4<Float>]))?
 
-    /// The first picture of this map is on the canvas.
-    var onFirstPainting: (() -> Void)?
-
-    /// Arrives a moment after the screen (`WorldArt`). Without one the layer
-    /// keeps its last frame, or the dark ground before the first.
-    private var renderer: WorldRenderer? {
-        didSet {
-            if let renderer { metalLayer.device = renderer.device }
-            setNeedsLayout()
-        }
-    }
-    private var unpacking: Task<Void, Never>?
-    private var isWanted = false
-    private var hasPainted = false
+    private var renderer: WorldRenderer?
+    private let device: MTLDevice?
 
     /// Gives the painting back (94 MB) while another screen covers the map. The
     /// layer keeps showing its last frame.
-    func rest() {
-        isWanted = false
-        renderer = nil
-    }
+    func rest() { renderer = nil }
 
-    /// Unpacks the painting, off the main thread: the screen does not wait.
+    /// Unpacks the painting again, as `init` does when the map opens.
     func wake() {
-        isWanted = true
-        guard renderer == nil, unpacking == nil else { return }
-        unpacking = Task { [weak self] in
-            let made = await WorldArt.unpack()
-            guard let self else { return }
-            self.unpacking = nil
-            // Rested while it was being unpacked: the next `wake` starts over.
-            if self.isWanted { self.renderer = made }
-        }
+        guard renderer == nil else { return }
+        renderer = device.flatMap(WorldRenderer.init(device:))
+        setNeedsLayout()
     }
 
     override init(frame: CGRect) {
+        let device = MTLCreateSystemDefaultDevice()
+        self.device = device
+        renderer = device.flatMap(WorldRenderer.init(device:))
         super.init(frame: frame)
         isUserInteractionEnabled = false
         isAccessibilityElement = false
         backgroundColor = UIColor(DarkFantasyTheme.worldDark)
-        metalLayer.device = MTLCreateSystemDefaultDevice()
+        metalLayer.device = device
         metalLayer.pixelFormat = .bgra8Unorm
         metalLayer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         metalLayer.framebufferOnly = true
@@ -72,7 +54,6 @@ final class WorldCanvas: UIView {
         metalLayer.isOpaque = true
         // The painting holds about 2.2 px per point; 3x would only cost battery.
         metalLayer.contentsScale = WorldRenderer.pixelsPerPoint
-        wake()
     }
 
     @available(*, unavailable)
@@ -85,29 +66,10 @@ final class WorldCanvas: UIView {
         let size = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
         if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
         renderer.draw(in: metalLayer, view: bounds.size, camera: state.camera, time: state.time, veils: state.veils)
-        if !hasPainted {
-            hasPainted = true
-            onFirstPainting?()
-        }
     }
 }
 
-// MARK: - Loading
-
-/// The world's painting is the largest picture in the app: sixteen million
-/// pixels and their small copies take a while to unpack. Done off the main
-/// thread, as the city's is (`CityArt`), so the map's screen opens at once and
-/// the land comes up a moment later.
-enum WorldArt {
-    static func unpack() async -> WorldRenderer? {
-        await Task.detached(priority: .userInitiated) {
-            MTLCreateSystemDefaultDevice().flatMap(WorldRenderer.init(device:))
-        }.value
-    }
-}
-
-/// Made off the main thread (`WorldArt`), then used on it alone.
-final class WorldRenderer: @unchecked Sendable {
+final class WorldRenderer {
     static let pixelsPerPoint: CGFloat = 2
 
     // Mirrors the structs in OpenWorld.metal.
@@ -129,8 +91,6 @@ final class WorldRenderer: @unchecked Sendable {
     private let grain: MTLTexture
     private var life = WorldLife()
     private var lastTime: Double?
-
-    var device: MTLDevice { queue.device }
 
     init?(device: MTLDevice) {
         guard let queue = device.makeCommandQueue(),

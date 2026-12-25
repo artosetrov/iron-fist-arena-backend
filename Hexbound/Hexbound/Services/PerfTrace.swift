@@ -34,8 +34,6 @@ final class PerfTrace: NSObject {
         case fightOpen
         /// A living dungeon is pushed → its first picture.
         case livingDungeon
-        /// The world map is pushed → its painting is on the screen.
-        case worldMap
 
         var signpostName: StaticString {
             switch self {
@@ -46,7 +44,6 @@ final class PerfTrace: NSObject {
             case .gateToHub: "gateToHub"
             case .fightOpen: "fightOpen"
             case .livingDungeon: "livingDungeon"
-            case .worldMap: "worldMap"
             }
         }
     }

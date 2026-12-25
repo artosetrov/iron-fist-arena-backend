@@ -170,7 +170,6 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         self.stage = stage
         host = UIHostingController(rootView: pins)
         super.init(nibName: nil, bundle: nil)
-        PerfTrace.shared.begin(.worldMap)
     }
 
     @available(*, unavailable)
@@ -193,13 +192,6 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         super.viewDidLoad()
         view.backgroundColor = UIColor(DarkFantasyTheme.worldDark)
         view.clipsToBounds = true
-        // The land comes up out of the dark when its painting is unpacked.
-        canvas.alpha = 0
-        canvas.onFirstPainting = { [weak self] in
-            guard let self else { return }
-            PerfTrace.shared.arrive(.worldMap)
-            UIView.animate(withDuration: self.stage.isStill ? 0 : MotionConstants.fast) { self.canvas.alpha = 1 }
-        }
         view.addSubview(canvas)
 
         scroll.delegate = self
