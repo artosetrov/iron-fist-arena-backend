@@ -75,6 +75,8 @@ struct DiceSideView: Decodable, Sendable, Equatable {
     let frozen: Bool
     let dots: [DiceDot]
     let boss: Bool
+    /// What a mage's Arcane Ward still absorbs (server since 2026-12-25); nil on older servers.
+    let ward: Int?
 }
 
 struct DiceRollSide: Decodable, Sendable, Equatable {

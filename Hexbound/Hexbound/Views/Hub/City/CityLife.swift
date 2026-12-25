@@ -45,6 +45,288 @@ private enum CityAtlas {
     static let cage = SIMD4<Float>(614, 1173, 90, 230)
 }
 
+// MARK: - Talk
+
+/// What a resident answers when asked. Up to three questions each; a rumour heard from
+/// one resident opens a question at another. Text is the canon of 2026-12-25: the god's
+/// blood is in the wells and in everyone, and the city bleeds it out in the arena.
+struct CityTalk {
+    struct Topic: Identifiable {
+        let id: String
+        let question: String
+        /// More than one: one is picked each time.
+        let answers: [String]
+        /// The rumour that must be heard before this question shows.
+        var needs: String?
+        /// The rumour this answer gives.
+        var gives: String?
+        /// A piece of the world's story, told a line at a time after the answer.
+        var tale: [String] = []
+        /// The Book's entry this tale is about: heard once, it is written down.
+        var book: String?
+    }
+
+    /// Rumours heard on this device.
+    private static let heardKey = "city.talk.heard"
+
+    static var heard: Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: heardKey) ?? [])
+    }
+
+    static func hear(_ rumour: String) {
+        var all = heard
+        guard all.insert(rumour).inserted else { return }
+        UserDefaults.standard.set(all.sorted(), forKey: heardKey)
+    }
+
+    /// The questions this resident can be asked now.
+    static func topics(for walker: String) -> [Topic] {
+        let known = heard
+        return (all[walker] ?? []).filter { $0.needs.map(known.contains) ?? true }
+    }
+
+    /// The questions the keeper of a building can be asked.
+    static func topics(forKeeper id: String) -> [Topic] { keeperTopics[id] ?? [] }
+
+    // MARK: Keepers of the buildings
+
+    /// Whoever keeps a building: asked from that building's screen.
+    struct Keeper {
+        let id: String
+        let name: String
+        /// What the Book says of them, shown before anything is asked.
+        let line: String
+    }
+
+    static func keeper(_ id: String) -> Keeper? { keepers[id] }
+
+    private static let keepers: [String: Keeper] = [
+        "arena": Keeper(id: "arena", name: "Kazzar", line: "He reads the list. He does not write it."),
+        "shop": Keeper(id: "shop", name: "Snirk", line: "Everything here belonged to somebody. No complaints so far."),
+        "market": Keeper(id: "market", name: "Rix", line: "Shh. Fell off a cart. Do not ask which."),
+        "tavern": Keeper(id: "tavern", name: "Grotmund", line: "He pours exactly and counts in his head."),
+        "mine": Keeper(id: "mine", name: "Thorgul", line: "He talks about the quota. Only the quota."),
+        "chronicle": Keeper(id: "chronicle", name: "Velmor", line: "Ink under his claws. One year missing."),
+        "herald": Keeper(id: "herald", name: "The Herald", line: "He can say it in a cheerful voice."),
+        "finch": Keeper(id: "finch", name: "Finch", line: "Three shells, one bone. Watch closely."),
+        "fortuna": Keeper(id: "fortuna", name: "Fortuna", line: "She wishes you luck. Check your pockets."),
+        "umber": Keeper(id: "umber", name: "Old Umber", line: "He reads the board as if it were a will."),
+    ]
+
+    private static let keeperTopics: [String: [Topic]] = [
+        "arena": [
+            Topic(id: "arena.enough", question: "Was it enough today?",
+                  answers: ["We find out tonight. If you wake up, it was enough."]),
+            Topic(id: "arena.self", question: "Did you fight yourself?",
+                  answers: ["Thirty years. Look at my hands: still blue. Nobody walks out of here. They are carried."]),
+            Topic(id: "arena.tale", question: "Where did the arena come from?",
+                  answers: ["The first night this was a square. They were killing each other on it over his hand."],
+                  tale: ["The dragon had drunk five cities by then. He was coming for the sixth. And he lay down by the wall.",
+                         "In the morning the king understood why. By noon he had a platform up. I was the third man onto it.",
+                         "The first two I knew. Ask Mort where they are. He knew them too."],
+                  book: "arena"),
+        ],
+        "shop": [
+            Topic(id: "shop.whose", question: "Whose blood is in the vials?",
+                  answers: ["Fresh. That is all you need to know, and all I need you to know."]),
+            Topic(id: "shop.two", question: "Why only two a day?",
+                  answers: ["The third comes back up. With the first two. I tested it. Not on myself."]),
+            Topic(id: "shop.tale", question: "Why can I not buy a set?",
+                  answers: ["Because it dies on my counter in a day. I tried. It smelled for a month."],
+                  tale: ["The hide comes off his children. The hydra, the wyvern, the shadow one. It holds his blood.",
+                         "Wear enough of it and you can carry more of him than a body should.",
+                         "Why you would want to is not my business. I only regret that I cannot sell it."],
+                  book: "the-brood-sets"),
+        ],
+        "market": [
+            Topic(id: "market.water", question: "How much for water?",
+                  answers: ["A mouthful costs a knife. A cup costs a hand. Whose hand, we can discuss."]),
+            Topic(id: "market.finger", question: "Sell me the finger.",
+                  answers: ["It is not for sale. It is for rent. Three have taken it. One brought it back."]),
+            Topic(id: "market.tale", question: "Whose finger is it?",
+                  answers: ["Not ours. That is the joke."],
+                  tale: ["Five peoples, five fingers. One each. Fair.",
+                         "By morning every one of them had swapped his for a neighbour's. Each thought he was getting the better one.",
+                         "So nobody holds his own. And nobody can say so without admitting he stole."],
+                  book: "everybody-stole"),
+        ],
+        "tavern": [
+            Topic(id: "tavern.served", question: "Did you really serve him?",
+                  answers: ["Forty Harvests I washed his fists. The water in the basin was red every time. Not his."]),
+            Topic(id: "tavern.back", question: "Will he come back?",
+                  answers: ["He never left, lad. You drank him this morning."]),
+            Topic(id: "tavern.tale", question: "Tell me about that night.",
+                  answers: ["On the forty-first, five walked out together. He laughed. He did not care how many."],
+                  tale: ["He held out his palm for his bone. I put it in another. The one that was closer.",
+                         "It took a long time. He screamed once. There has been no shore there since.",
+                         "That is all. I am not topping you up."],
+                  book: "the-night-of-the-short-hand"),
+        ],
+        "mine": [
+            Topic(id: "mine.cart", question: "Who loads the cart?",
+                  answers: ["I do not ask. It is full. That is enough."]),
+            Topic(id: "mine.shift", question: "What happened to the night shift?",
+                  answers: ["Locked themselves in. Politely, with a note. Still making quota."]),
+            Topic(id: "mine.tale", question: "What were you digging for?",
+                  answers: ["Water. Water with no blue in it."],
+                  tale: ["Nine years down. In the tenth the lower shift broke into something that was there before us.",
+                         "The foreman stepped into the melt to plug it. He did not plug it. He is still down there, counting heads.",
+                         "We found fire. And gold. The king likes gold: it buys his water."],
+                  book: "orcs"),
+        ],
+        "chronicle": [
+            Topic(id: "chronicle.second", question: "What is in the second book?",
+                  answers: ["How much ran out of you. Not deeds, lad. Buckets."]),
+            Topic(id: "chronicle.pages", question: "Where are the pages for that year?",
+                  answers: ["Torn out. Neatly. By somebody who can read and would rather others could not."]),
+            Topic(id: "chronicle.tale", question: "What was the Harvest?",
+                  answers: ["Once in a generation he came to the stones for the best."],
+                  tale: ["Five peoples led their champions out. Whoever did not, he took a whole city instead.",
+                         "He broke them one at a time. Slowly. In front of their own.",
+                         "And from the people that lost he took what makes a people. Names. Rest. Death. The sky. A forest."],
+                  book: "the-harvest"),
+        ],
+        "herald": [
+            Topic(id: "herald.quota", question: "Why is the quota up again?",
+                  answers: ["He is stirring. Go and ask him yourself, if you like. I will wait."]),
+            Topic(id: "herald.soot", question: "Is that soot on your sleeve?",
+                  answers: ["Somebody has to go and look whether he is asleep. It pays badly."]),
+            Topic(id: "herald.tale", question: "What is he?",
+                  answers: ["Older than the city. He slept under it and bothered nobody."],
+                  tale: ["Then it ran down to him. Now he is blue, and there is a hole in him that meat will not fill.",
+                         "He drank five cities in one night. The walls are still standing. So are the people. Dry.",
+                         "While you fight, he dozes. So fight."],
+                  book: "skargath-the-blue-hunger"),
+        ],
+        "finch": [
+            Topic(id: "finch.where", question: "Where is the bone?",
+                  answers: ["Under the middle one. No? Then under the one you were not watching."]),
+            Topic(id: "finch.honest", question: "Ever lost honestly?",
+                  answers: ["Once. He came back the next day. Since then that is the only way I lose."]),
+            Topic(id: "finch.tale", question: "What did your grandfather do?",
+                  answers: ["They came to him that night with a hand and one question: where do we put this."],
+                  tale: ["He showed them on three shells. Five fingers, five champions, and everybody watching closely.",
+                         "One went to sea. One into a mine. One to market. One into a belly. One onto a throne.",
+                         "We have shown it for money ever since. Nobody has noticed that it is a map."],
+                  book: "the-right-hand"),
+        ],
+        "fortuna": [
+            Topic(id: "fortuna.honest", question: "Is the wheel honest?",
+                  answers: ["More honest than the Great one. On mine, people sometimes win."]),
+            Topic(id: "fortuna.stubborn", question: "Why is it stubborn today?",
+                  answers: ["There is a lot of him in the air. On days like this I would not breathe through my mouth."]),
+            Topic(id: "fortuna.tale", question: "Why did you leave the Reckoners?",
+                  answers: ["They were counting when it would all end. I counted what could be made from it."],
+                  tale: ["They built a machine to add up every blow of his in four hundred years.",
+                         "It added them up. It did not like the answer. It locked the doors.",
+                         "The answer was sent to the city in a letter. The letter lies in a field, inside a fallen giant."],
+                  book: "the-reckoners"),
+        ],
+        "umber": [
+            Topic(id: "umber.long", question: "How long will this last?",
+                  answers: ["Gyrrax worked it out. Then he locked himself in. I would not repeat the question."]),
+            Topic(id: "umber.drink", question: "And if I do not drink?",
+                  answers: ["You can. Four days. On the fifth everybody drinks, and drinks greedily."]),
+            Topic(id: "umber.tale", question: "Who was he?",
+                  answers: ["There were six. They were called the First. The names of the others are gone."],
+                  tale: ["He was not the strongest. He did not forget. Every blow he carved into his own bone.",
+                         "Then he turned to us. Four hundred years of breaking the best. Everyone thought it was boredom.",
+                         "So did I. Then I read what Gyrrax added up. I no longer think so."],
+                  book: "he-who-remembers"),
+        ],
+    ]
+
+    private static let all: [String: [Topic]] = [
+        "digger": [
+            Topic(id: "digger.knock", question: "Who is knocking down there?",
+                  answers: ["Sir Osric's leg. He paid for a priest and a very short coffin."], gives: "leg"),
+            Topic(id: "digger.deep", question: "Why so deep?",
+                  answers: ["Shallow, it is back up by morning. Deep, by spring. I am buying time."]),
+            Topic(id: "digger.busy", question: "Busy?",
+                  answers: ["This city has been dying for forty years. Mine is the one trade looking up."]),
+            Topic(id: "digger.tale", question: "Why does nothing stay buried here?",
+                  answers: ["It is in the water. It has been in the water for forty years. You drank it this morning."],
+                  tale: ["His blood. It ran into the wells the night they tore his hand off. Nobody looked where.",
+                         "Now it is in everyone. And what has a lot of him in it does not like to lie still.",
+                         "That is why you fight. It runs out of you on the sand, and the thing in the cave stays asleep."],
+                  book: "the-blood-in-the-wells"),
+        ],
+        "knight": [
+            Topic(id: "knight.leg", question: "How did you lose the leg?",
+                  answers: ["I did not fight for a year. So it fought for me. At night. With me."]),
+            Topic(id: "knight.knock", question: "Your leg is knocking.",
+                  answers: ["Tell it I am not waiting. It will hate that."], needs: "leg"),
+            Topic(id: "knight.refuse", question: "Why did you refuse to fight?",
+                  answers: ["I thought I could sit it out. Ask the ones in robes what comes of sitting longer."], gives: "finger"),
+            Topic(id: "knight.tale", question: "What happens if you just refuse?",
+                  answers: ["I refused. A whole year. I thought it would fade."],
+                  tale: ["It does not fade. It gathers. In me it gathered in the leg.",
+                         "The leg went blue. Then it started making its own decisions.",
+                         "The king keeps the others who refused on ice. I was lucky. I only lost a leg."],
+                  book: "sir-osric-the-legless"),
+        ],
+        "cultist": [
+            Topic(id: "cultist.feed", question: "What do you feed it?",
+                  answers: ["Volunteers. We ask twice. Nobody has refused the second time."]),
+            Topic(id: "cultist.like", question: "Does it like the food?",
+                  answers: ["It has no mouth. Forty years on, nobody wants to be the one who says so."]),
+            Topic(id: "cultist.finger", question: "Why did it close a finger?",
+                  answers: ["It is counting the knuckles it is missing. You throw them every evening."], needs: "finger"),
+            Topic(id: "cultist.tale", question: "Whose hand is it?",
+                  answers: ["His right hand was cut into five fingers. Each people took one."],
+                  tale: ["Ours is whole. Ours is a left hand.",
+                         "We found it under the city. It was already there. It was already waiting.",
+                         "We do not ask whose. We feed it. Recently it closed a finger."],
+                  book: "the-night-feeders"),
+        ],
+        "butcher": [
+            Topic(id: "butcher.sausage", question: "What is in the sausage?",
+                  answers: ["Do you want the recipe or an alibi?"]),
+            Topic(id: "butcher.fresh", question: "Is it fresh?",
+                  answers: ["Today, yes. I did not ask what it was yesterday. Neither should you."]),
+            Topic(id: "butcher.blue", question: "Why does the meat turn blue?",
+                  answers: ["Everything here turns blue. Except the king. Think about which of us to fear."]),
+            Topic(id: "butcher.tale", question: "Why is the king not blue?",
+                  answers: ["Because he does not drink what you drink."],
+                  tale: ["Barrels come over the pass once a week. Under guard. Straight up to the castle.",
+                         "Forty years he has decided who bleeds today. Not once has it been him."],
+                  book: "rothgars-castle"),
+        ],
+        "doctor": [
+            Topic(id: "doctor.where", question: "Where do they go?",
+                  answers: ["Light ones to the pit. Heavy ones to Snirk. The heavy ones still have some in them."]),
+            Topic(id: "doctor.chains", question: "Why is that one in chains?",
+                  answers: ["Missed his trial by dying. We held it anyway. He offered no defence."]),
+            Topic(id: "doctor.fingers", question: "Why are you counting my fingers?",
+                  answers: ["Habit. I am paid by the piece."]),
+            Topic(id: "doctor.tale", question: "What is in the vials?",
+                  answers: ["Somebody who did not make it. The heavy ones still have plenty in them."],
+                  tale: ["I bring them to Snirk. He drains them. You buy it back by the vial.",
+                         "Two a day, no more. The body knows it is not yours."],
+                  book: "shop"),
+        ],
+        "thief": [
+            Topic(id: "thief.bag", question: "What is in the bag?",
+                  answers: ["Buttons, teeth and your glove. Found it. I swear on something of somebody else's."]),
+            Topic(id: "thief.worth", question: "What is worth most here?",
+                  answers: ["Water. A cup from the king's barrel costs what your helmet does. Head included."]),
+            Topic(id: "thief.castle", question: "Ever robbed the castle?",
+                  answers: ["Once. They drink there and do not glow. It scared me so much I put the spoon back."]),
+            Topic(id: "thief.tale", question: "What is out past the wall?",
+                  answers: ["Five cities, to the west. Gates open. Tables laid."],
+                  tale: ["Everybody is still sitting there. Dry. Light as wasp nests.",
+                         "The dragon did not burn them. He drank them. In one night.",
+                         "I took a spoon from one. I put it back. I do not put things back."],
+                  book: "the-dry-cities"),
+        ],
+        "rat": [
+            Topic(id: "rat.know", question: "What do you know?",
+                  answers: ["Squeak.", "Squeak.", "Squeak.", "Squeak.", "Squeak.",
+                            "I drink from the puddle under the castle. Look at me. I am grey."]),
+        ],
+    ]
+}
+
 // MARK: - People
 
 /// Somebody with business in the city. Walks a path there and back.

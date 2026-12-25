@@ -451,8 +451,11 @@ export const COMBAT = {
   POISON_MAX_RESIST_REDUCTION: 0.52,
   // The same for magic. Universal legendaries from L35 on are full of WIS, so a
   // warrior goes from 41 magic resist to 177 and a mage did less damage in
-  // legendaries than in epics. Bites from ~92 magic resist, i.e. there only.
-  MAGIC_MAX_RESIST_REDUCTION: 0.48,
+  // legendaries than in epics. Bites from ~117 magic resist, i.e. there only.
+  MAGIC_MAX_RESIST_REDUCTION: 0.54,
+  // Dice fights: the part of a dodge chance that works against magic. A rogue's
+  // dodge alone cost a mage a quarter of his damage (WEAPON_TRAITS.md).
+  MAGIC_DODGE_SHARE: 0.8,
   // Crit/dodge formula coefficients (W3.D2 partial restore to ease AGI/Rogue pressure)
   CRIT_PER_LUK: 0.6,            // W3.D2 was 0.7 — minor LUK concession to AGI
   CRIT_PER_AGI: 0.2,            // W3.D2 was 0.15 — partial restore toward original 0.3
@@ -580,6 +583,11 @@ export const DICE = {
    * Never in PvP (R17).
    */
   FOCUS_POTION_WINS: 10,
+  /**
+   * Arcane Ward: a mage meets a monster (dungeon boss, world beast, rush) with a
+   * shield of this share of his full health. Not in PvP (MAGE_WARD_2026-12-25.md).
+   */
+  MAGE_WARD: 0.2,
 } as const;
 
 // --- Prestige ---

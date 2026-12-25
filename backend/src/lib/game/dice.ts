@@ -17,6 +17,8 @@
 // rune keys (null = bare face).
 
 import { DICE } from './balance'
+import { TRAITS, TRAIT_ROUNDS, type TraitKey, type WeaponTrait } from './weapon-traits'
+import type { GearPower, GearSlot } from './gear-effects'
 import { broodSet, NOBODY_DAMAGE, ROT_ROUNDS, type BroodEffect, type SetPower } from './brood-sets'
 import type { SeededRng } from './combat'
 import { RUNE_PARAMS as RP, runeSlug } from './runes'
@@ -81,13 +83,22 @@ export interface DiceSide {
   /** Brood set worn at match start (brood-sets.ts); absent without one. */
   set?: SetPower | null
   setState?: SetState
+  /** The weapon's trait at match start (weapon-traits.ts); absent without one. */
+  trait?: WeaponTrait | null
+  /** Armour and jewel effects at match start (gear-effects.ts). */
+  gear?: GearPower | null
+  /** Arcane Ward: health points the shield still absorbs from strikes; absent without one. */
+  ward?: number
 }
+
+/** What the fight log calls a mage's shield. */
+export const WARD_NAME = 'Ward'
 
 /** What a set effect remembers between strikes. */
 export interface SetState {
   /** Seven Scars: a hit was taken, the next strike is harder. */
   scarred?: boolean
-  /** Permafrost, on its victim: the next strike is this much weaker. */
+  /** Permafrost or a numbing weapon, on the victim: the next strike is this much weaker. */
   chilled?: number
   /** Frozen Wrath: where the last strike landed (null after a block or a miss). */
   lastZone?: Zone | null
@@ -97,6 +108,8 @@ export interface SetState {
   opened?: boolean
   /** Last Wall: already used. */
   stood?: boolean
+  /** The amulet has had its one try. */
+  saved?: boolean
 }
 
 export interface DiceRoll { a: number; d: number; a2?: number | null }
@@ -134,6 +147,9 @@ export interface SideInit {
   grd?: (string | null)[]
   boss?: boolean
   set?: SetPower | null
+  trait?: WeaponTrait | null
+  gear?: GearPower | null
+  ward?: number
 }
 
 // --- events (what the client animates, in order) ------------------------------
@@ -154,6 +170,14 @@ export type DiceEvent =
 
 export type RuneFx = 'focus' | 'heal' | 'counter' | 'reflect' | 'bleed' | 'poison' | 'burn' | 'stun' | 'freeze' | 'taunt'
 export interface HpSnap { p: number; o: number }
+
+/**
+ * A mage's Arcane Ward against a monster: `share` of his full health, once a
+ * fight. Never against a hero: there it would win a mage up to 76% of duels.
+ */
+export function mageWard(heroClass: string, maxHp: number, share: number): number {
+  return heroClass === 'mage' ? Math.round(maxHp * Math.max(0, share)) : 0
+}
 
 // --- setup ---------------------------------------------------------------------
 
@@ -183,6 +207,9 @@ function makeSide(init: SideInit, cfg: DiceConfig): DiceSide {
     nextFrozen: false,
     nextTaunt: null,
     ...(init.set ? { set: init.set, setState: {} } : {}),
+    ...(init.trait ? { trait: init.trait } : {}),
+    ...(init.gear ? { gear: init.gear } : {}),
+    ...(init.ward && init.ward > 0 ? { ward: Math.round(init.ward) } : {}),
   }
 }
 
@@ -203,6 +230,13 @@ export function createDiceState(p: SideInit, o: SideInit, cfg: DiceConfig = DEFA
 
 /** The side's set effect strength, or 0 when it does not wear that set. */
 const setFx = (side: DiceSide, key: BroodEffect): number => (side.set?.effect === key ? side.set.power : 0)
+/** The weapon trait's strength, or 0 when the weapon has another one. */
+const traitFx = (side: DiceSide, key: TraitKey): number => (side.trait?.key === key ? side.trait.power : 0)
+/** The strength of the effect worn in this slot. */
+const gearFx = (side: DiceSide, slot: GearSlot): number => side.gear?.[slot] ?? 0
+/** Which pieces soften and sharpen a hit in each zone. */
+const ZONE_ARMOUR: Record<Zone, GearSlot> = { head: 'helmet', chest: 'chest', legs: 'legs' }
+const ZONE_EDGE: Record<Zone, GearSlot> = { head: 'ring', chest: 'gloves', legs: 'boots' }
 const memo = (side: DiceSide): SetState => (side.setState ??= {})
 
 const d6 = (rng: SeededRng) => Math.min(5, Math.floor(rng() * 6))
@@ -425,8 +459,8 @@ function guardRune(s: DiceState, side: SideId): string | null {
   return runeSlug(s[side].grd[s.roll[side].d])
 }
 
-/** Every set multiplier known before the strike lands (preview and resolve). */
-function setStrike(s: DiceState, from: SideId): { mult: number; fired: string[] } {
+/** Every set and weapon multiplier known before the strike lands (preview and resolve). */
+function setStrike(s: DiceState, from: SideId, atkFace: number): { mult: number; fired: string[] } {
   const me = s[from]
   const foe = s[other(from)]
   let mult = (me.set?.strike ?? 1) * (foe.set?.take ?? 1)
@@ -439,6 +473,11 @@ function setStrike(s: DiceState, from: SideId): { mult: number; fired: string[] 
   const sun = setFx(me, 'black_sun') * (1 - me.hp / me.maxHp)
   if (sun > 0) { mult *= 1 + sun; if (sun >= 0.05) fired.push(broodSet('black_sun').name) }
   if (me.setState?.chilled) mult *= 1 - me.setState.chilled
+  const keen = traitFx(me, 'keen')
+  if (keen > 0 && zoneOf(atkFace) === 'head') { mult *= 1 + keen; fired.push(TRAITS.keen.name) }
+  // Armour and jewels are always on, so they shape the number and stay out of the log.
+  const zone = zoneOf(atkFace)
+  mult *= (1 + gearFx(me, ZONE_EDGE[zone])) * (1 - gearFx(foe, ZONE_ARMOUR[zone]))
   return { mult, fired }
 }
 
@@ -495,8 +534,9 @@ function previewFace(s: DiceState, from: SideId, atkFace: number, scale: number)
   const omen = isOmen(s)
   const calc = strikeCalc(ctxFor(s, from, atkFace, omen), s.cfg)
   const stunned = s[from].stunned
-  const unit = s[from].hit * s.cfg.DAMAGE_SCALE * fatigueMult(s) * scale * beastVuln(s, other(from)) * setStrike(s, from).mult
-  const expected = stunned ? 0 : Math.round(unit * calc.mult * (1 - calc.missChance))
+  const unit = s[from].hit * s.cfg.DAMAGE_SCALE * fatigueMult(s) * scale * beastVuln(s, other(from)) * setStrike(s, from, atkFace).mult
+  const landed = Math.max(0, unit * calc.mult - (s[other(from)].ward ?? 0))
+  const expected = stunned ? 0 : Math.round(landed * (1 - calc.missChance))
   return { ...calc, expected }
 }
 
@@ -647,7 +687,7 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
     }
 
     let c = strikeCalc(ctxFor(s, from, atkFace, omen), cfg)
-    const sets = setStrike(s, from)
+    const sets = setStrike(s, from, atkFace)
     // One strike spends them, whatever becomes of it.
     if (A.setState) { A.setState.scarred = false; A.setState.chilled = 0; A.setState.opened = true }
     // Nobody: now and then a block turns out to have caught nothing.
@@ -699,6 +739,8 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       if (A.setState) A.setState.lastZone = null
       const palisade = setFx(D, 'living_palisade')
       if (palisade > 0) heal(broodSet('living_palisade').name, palisade)
+      const mend = gearFx(D, 'belt')
+      if (mend > 0 && D.hp < D.maxHp) heal('Belt', mend)
       const chill = setFx(D, 'permafrost')
       if (chill > 0) memo(A).chilled = chill
       if (gr === 'frost') freeze(gr)
@@ -712,7 +754,17 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
         case 'bastion': hurtAttacker(gr, 'reflect', unit * c.rawMult * RP.bastion.reflect); break
         default: break
       }
+      const back = gearFx(D, 'accessory')
+      if (back > 0 && A.hp > 0) hurtAttacker('Shield', 'reflect', unit * c.rawMult * sets.mult * back)
       if (A.hp <= 0) { finish(s, to); break }
+      // Crush: the block holds, its answer lands, and some of the blow comes through.
+      const crush = traitFx(A, 'crush')
+      if (crush > 0) {
+        const d = Math.max(1, Math.round(unit * c.rawMult * vuln * sets.mult * crush))
+        D.hp = Math.max(0, D.hp - d)
+        ev.push({ t: 'rune', side: from, die: 'a', rune: TRAITS.crush.name, fx: 'counter', value: d, focus: A.focus, hp: hp() })
+        if (D.hp <= 0) { finish(s, from); break }
+      }
       continue
     }
 
@@ -723,6 +775,19 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       if (dmg > cap) { dmg = cap; runes.push('unbreakable') }
     }
     runes.push(...sets.fired)
+    // Arcane Ward: the shield takes the strike before the body does. A strike it
+    // swallows whole is a block to everyone: no wound, no sweep, nothing set off.
+    if (D.ward && dmg > 0) {
+      const soaked = Math.min(D.ward, dmg)
+      D.ward -= soaked
+      dmg -= soaked
+      runes.push(WARD_NAME)
+      if (dmg === 0) {
+        if (A.setState) A.setState.lastZone = null
+        ev.push({ t: 'strike', ...base, out: 'blocked', dmg: 0, opens: false, runes, hp: hp() })
+        continue
+      }
+    }
     // Last Wall: once a fight a killing strike may not kill.
     const wall = setFx(D, 'last_wall')
     if (dmg >= D.hp && D.hp > 1 && wall > 0 && !D.setState?.stood && rng() < wall) {
@@ -730,10 +795,15 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       dmg = D.hp - 1
       runes.push(broodSet('last_wall').name)
     }
+    const charm = gearFx(D, 'amulet')
+    if (dmg >= D.hp && D.hp > 1 && charm > 0 && !D.setState?.saved) {
+      memo(D).saved = true
+      if (rng() < charm) { dmg = D.hp - 1; runes.push('Amulet') }
+    }
     D.hp = Math.max(0, D.hp - dmg)
     if (setFx(D, 'seven_scars') > 0) memo(D).scarred = true
     let healed = 0
-    const steal = A.lifesteal + setFx(A, 'skargaths_hide') * 100
+    const steal = A.lifesteal + (setFx(A, 'skargaths_hide') + traitFx(A, 'leech') + gearFx(A, 'necklace')) * 100
     if (steal > 0) {
       healed = Math.floor((dmg * steal) / 100)
       if (healed > 0) A.hp = Math.min(A.maxHp, A.hp + healed)
@@ -748,6 +818,8 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
         memo(A).lastZone = null
       } else memo(A).lastZone = zoneOf(atkFace)
     }
+    const numb = traitFx(A, 'chill')
+    if (numb > 0) { memo(D).chilled = Math.max(memo(D).chilled ?? 0, numb); runes.push(TRAITS.chill.name) }
     const opens = openRounds > 0 && D.hp > 0
     if (opens) D.nextOpened = Math.max(D.nextOpened, openRounds)
     ev.push({ t: 'strike', ...base, out: c.out, dmg, opens, halved: c.halved, runes, heal: healed, hp: hp() })
@@ -786,6 +858,22 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
     }
     rot('spore_whisper', 'head', 'poison')
     rot('rotshade', 'legs', 'poison')
+    // The weapon's own trait.
+    const wound = (key: 'poison' | 'bleed' | 'burn') => {
+      const power = traitFx(A, key)
+      if (power <= 0 || (key === 'burn' && zoneOf(atkFace) !== 'head')) return
+      const tick = Math.max(1, Math.round(dmg * power))
+      D.dots.push({ kind: key, dmg: tick, rounds: TRAIT_ROUNDS[key] })
+      ev.push({ t: 'rune', side: from, die: 'a', rune: TRAITS[key].name, fx: key, value: tick, focus: A.focus, hp: hp() })
+    }
+    wound('poison')
+    wound('bleed')
+    wound('burn')
+    const clear = traitFx(A, 'focus')
+    if (clear > 0 && rng() < clear) {
+      gainFocus(from, 1)
+      ev.push({ t: 'rune', side: from, die: 'a', rune: TRAITS.focus.name, fx: 'focus', value: 1, focus: A.focus, hp: hp() })
+    }
     switch (ar) {
       case 'wrath':
         gainFocus(from, RP.wrath.focus)
@@ -820,6 +908,10 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
   if (!s.finished) {
     gainFocus('p', cfg.FOCUS_PER_ROUND)
     gainFocus('o', cfg.FOCUS_PER_ROUND)
+    for (const id of ['p', 'o'] as SideId[]) {
+      const relic = gearFx(s[id], 'relic')
+      if (relic > 0 && rng() < relic) gainFocus(id, 1)
+    }
     s.round += 1
     if (s.round > cfg.MAX_ROUNDS) {
       finish(s, s.p.hp / s.p.maxHp >= s.o.hp / s.o.maxHp ? 'p' : 'o')
@@ -846,6 +938,8 @@ export function publicView(s: DiceState) {
     frozen: x.frozen,
     dots: x.dots.map((d) => ({ kind: d.kind, dmg: d.dmg, rounds: d.rounds })),
     boss: x.boss,
+    ward: x.ward ?? 0,
+    trait: x.trait ? { key: x.trait.key, name: TRAITS[x.trait.key].name } : null,
     set: x.set?.effect ? { key: x.set.effect, name: broodSet(x.set.effect).name } : null,
   })
   const pPrev = s.finished ? null : previewStrike(s, 'p')

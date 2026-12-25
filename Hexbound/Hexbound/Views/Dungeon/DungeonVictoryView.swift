@@ -3,10 +3,11 @@ import SwiftUI
 /// Victory over a dungeon boss, on a painted reward card over the dungeon.
 ///
 /// The drop is the hero of the card (Art, 2026-12-24: "it isn't clear what
-/// matters; it should be the thing you got"): the item big on rays of its
-/// rarity, its name, what it changes against the worn piece, and EQUIP. A tap
-/// on it opens the item's own card (`ItemDetailSheet`). Gold and XP are one slim
-/// line under it. No drop: the title and the gold take the item's place.
+/// matters; it should be the thing you got"): the item big, its name,
+/// what it changes against the worn piece, and EQUIP. A tap on it opens the item's own card (`ItemDetailSheet`). Gold and XP are one slim
+/// line under it. No drop: the title and the gold take the item's place. The rays
+/// (the drop's rarity, or gold) turn behind the card, never under its words and
+/// numbers (Art, 2026-12-25: "you can't see how much gold you got").
 ///
 /// The dungeon's progress and the sealed next boss are not here: CONTINUE closes
 /// the card and that boss awakens (`BossAwakeningOverlay`), over the dungeon's
@@ -147,6 +148,13 @@ struct DungeonVictoryView: View {
         return RewardCardTier.best(readings)
     }
 
+    /// The light behind the card: the best drop's rarity, gold without one.
+    private var raysColor: Color {
+        guard let drop = drops.first else { return DarkFantasyTheme.goldBright }
+        let rarity = item(of: drop)?.rarity ?? self.rarity(of: drop)
+        return rarity == .common ? DarkFantasyTheme.goldBright : DarkFantasyTheme.rarityColor(for: rarity)
+    }
+
     /// The boss's pit, empty: the drop stands in it (`header`).
     private var cardArt: RewardCardArt {
         var art = RewardCardArt(subject: .none)
@@ -165,6 +173,12 @@ struct DungeonVictoryView: View {
             DarkFantasyTheme.bgPrimary
                 .opacity(onward == nil ? 1 : 0.5)
                 .ignoresSafeArea()
+
+            SpinningRaysView(color: raysColor)
+                .ignoresSafeArea()
+                .opacity(contentShown ? 0.7 : 0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
 
             RewardCardStage { width, artRatio in
                 RewardCard(
@@ -222,7 +236,7 @@ struct DungeonVictoryView: View {
         VStack(spacing: 0) {
             slainLine
             if let drop = drops.first {
-                DropStage(
+                DropTile(
                     drop: drop,
                     item: item(of: drop),
                     better: !isGone(drop) && (item(of: drop).map(isBetter) ?? false),
@@ -325,8 +339,8 @@ struct DungeonVictoryView: View {
                         .font(DarkFantasyTheme.numeralHuge)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .monospacedDigit()
+                        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 2)
                 }
-                .background { DropRays(color: DarkFantasyTheme.goldBright).frame(width: 300, height: 300) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("\(vm.victoryGold) gold"))
             }
@@ -463,29 +477,6 @@ struct DungeonVictoryView: View {
 
 // MARK: - The drop
 
-/// The item large in its painted slot, on rays of its rarity.
-private struct DropStage: View {
-    let drop: CombatLootItem
-    let item: Item?
-    let better: Bool
-    let neededLevel: Int?
-    let side: CGFloat
-    let onTap: () -> Void
-
-    private var color: Color {
-        let rarity = item?.rarity ?? drop.rarity.flatMap(ItemRarity.init(rawValue:)) ?? .common
-        return rarity == .common ? DarkFantasyTheme.goldBright : DarkFantasyTheme.rarityColor(for: rarity)
-    }
-
-    var body: some View {
-        DropTile(drop: drop, item: item, better: better, neededLevel: neededLevel, side: side, onTap: onTap)
-            .background {
-                DropRays(color: color)
-                    .frame(width: side * 1.75, height: side * 1.75)
-            }
-    }
-}
-
 /// A drop in an item slot; a tap opens the item. A shard has nothing to open.
 private struct DropTile: View {
     let drop: CombatLootItem
@@ -522,37 +513,6 @@ private struct DropTile: View {
                 onTap: onTap
             )
         }
-    }
-}
-
-/// Still light behind a drop: twelve rays and a soft glow, fading outward.
-private struct DropRays: View {
-    let color: Color
-
-    var body: some View {
-        Canvas { ctx, size in
-            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
-            let radius = min(size.width, size.height) / 2
-            var rays = Path()
-            for i in 0..<12 {
-                let angle = Double(i) / 12 * 2 * Double.pi
-                let half = 0.1
-                rays.move(to: centre)
-                for a in [angle - half, angle + half] {
-                    rays.addLine(to: CGPoint(x: centre.x + CGFloat(cos(a)) * radius,
-                                             y: centre.y + CGFloat(sin(a)) * radius))
-                }
-                rays.closeSubpath()
-            }
-            let light = GraphicsContext.Shading.radialGradient(
-                Gradient(colors: [color.opacity(0.6), color.opacity(0)]),
-                center: centre, startRadius: 0, endRadius: radius
-            )
-            ctx.fill(rays, with: light)
-            ctx.fill(Path(ellipseIn: CGRect(origin: .zero, size: size)), with: light)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 

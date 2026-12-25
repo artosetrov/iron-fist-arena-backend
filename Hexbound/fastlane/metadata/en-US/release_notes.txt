@@ -5,7 +5,7 @@
 • The Book: read the lore of Hexbound inside the game, with new pages as you level
 • Your hero walks the maps as a carved figurine of his race and class
 • An open world: every dungeon stands on its own land, on one big painted map you drag in every direction, with a dragon's lair in the far corner
-• The city is alive: one painted panorama with changing weather, people to talk to and places with a story
+• The city is alive: one painted panorama, changing weather, and people who answer your questions
 • Choose where to strike and what to guard right on the fighter's body
 • The winner's class tears the loser's card apart, while the crowd cheers or throws tomatoes
 • The Arena stands over a living pit, and new bosses break out of their seals
@@ -24,23 +24,24 @@
 • Tap a dungeon on the map for its own page: bosses, trophies and your progress
 • Rival profiles: their hall, gear and stats, compared with yours line by line
 • Talents rebuilt in forged pieces, and item cards tell you when a find is better, worse or a sidegrade
-• The Mage is now the Warlock
+• The Mage is now the Warlock, with a shield against monsters
 • A guided first chapter: your first fight, first gear and first dungeon, step by step
 • Gate of Trials: break three seals, now voiced by Grothmund the tavern keeper
 • Descent: each depth now draws its guardian from a pool of ten, with a cinematic entrance before the fight
 • Descent rooms repainted, the merchant at a lantern-lit counter
 • Boss fights: every boss now shatters, gets its SLAIN stamp, and the next one rises from its pit
-• Dungeons rebalanced: bosses match your level, and the deeper floors are a fair fight
+• Dungeon bosses rebalanced: an even climb from first to last
 • Hall of Champions leaderboard, hero halls you can show off, and 40 new hero looks
 • Arena: 80 named rival fighters and a clearer side-by-side comparison
 • Revenge and challenges are now fought on the dice board
-• Classes rebalanced: warriors hit harder, and the quicker fighter no longer strikes first every round
+• Every rare or better item now has a real effect in battle: poison, burns, blocks that bite back
+• New weapons and armour, and all four classes rebalanced
 • The raven post: letters, tags and duel cards in your inbox
 • Sign in with Apple or Google right from sign-up
 • Fixed: signing in with Apple or Google, the next Arena fight after a win, the dungeon trail after a fight, round ribbons over the dice, the stat screen, reward cards on small screens
 • Your hero now arrives at a freshly painted gate, with real fire in the braziers
 • Every class has its own painted scene behind the hero: a war forge, a night alley, a warlock's sanctum, a gatehouse
 • Duels have their own battle music, heavier blows, and boards that keep the scars: scorch marks, frost, chips and teeth
-• Every hero look redrawn or refitted: one style, one size, sharp on the full-screen stage
+• Every hero look redrawn, sharp on the full-screen stage
 • Better VoiceOver in the Arena, on the hero screen and on pop-ups
 • Many smaller layout, sound and VoiceOver fixes

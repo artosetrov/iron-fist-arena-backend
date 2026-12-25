@@ -78,7 +78,7 @@ hero had ("49% HP"). VoiceOver reads the full condition (`StarCondition.spoken`)
 
 ## Boss victory: the drop first (2026-12-24)
 
-`DungeonVictoryView` does not use `RewardCells` or the loot row. Order: who fell and the stars (one line) · the item, 184 pt (148 / 112 on shorter phones), on rays of its rarity · name · kind and the worn piece it is compared with · the three biggest stat changes · gold and XP on one line · EQUIP (only for a wearable piece with a higher stat total), then CONTINUE. A tap on the item opens `ItemDetailSheet`, view only until the bag has loaded. No drop: "Victory!" and the gold take the item's place. Canvas: "Hexbound: карта победы над боссом".
+`DungeonVictoryView` does not use `RewardCells` or the loot row. Order: who fell and the stars (one line) · the item, 184 pt (148 / 112 on shorter phones) · name · kind and the worn piece it is compared with · the three biggest stat changes · gold and XP on one line · EQUIP (only for a wearable piece with a higher stat total), then CONTINUE. A tap on the item opens `ItemDetailSheet`, view only until the bag has loaded. No drop: "Victory!" and the gold take the item's place. The rays (`SpinningRaysView(color:)`, the drop's rarity or gold) turn behind the card. **No reward card has rays inside it**: gold amounts drown in gold light (Art, 2026-12-25). Canvas: "Hexbound: карта победы над боссом".
 
 ## Families — where the reward came from
 

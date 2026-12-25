@@ -30,3 +30,7 @@ Same anchor and template, one 2 × 2 sheet on green: `eecd53a0-3a2f-42e6-84d4-be
 ## Mage and rogue gear (2026-12-25)
 
 Same anchor, `nano_banana_3`, green key. 2 x 2 sheet `c60d28cf-dedd-4aef-a046-9493cb0b8168` → `legs_rooftop`, `chest_hedge_robe`, `glove_cinderhand` (its fourth cell had fingers in the gloves, redrawn alone: `b2c8ac78-7a44-47b3-908e-973fdce32f76` → `glove_cutpurse`). `fc054e35-2389-4bd6-9a9c-e4b09dfc3bc9` → `glove_inkstained`, `chest_battle_robe`. `9bba8b79-f223-4921-8f53-6813093e80b8` → `wpn_captive_comet`.
+
+## Weapon traits (2026-12-25)
+
+Same anchor and template, green key. `cf781a8e-2eb0-4156-870c-5139d51efb32` (2 x 2) → `wpn_ember_wand`, `wpn_bell_ringer`, `wpn_gravemaker`, `wpn_last_argument`; `102eb8b0-50e1-45c0-acf6-68ad488ae406` → `ring_blind_witness`.

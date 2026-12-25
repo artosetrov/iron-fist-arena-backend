@@ -227,21 +227,26 @@ struct AnyButtonStyle: ButtonStyle {
 // MARK: - Spinning Rays Background
 
 /// Animated spinning rays (spokes) like a light wheel — gold radial beams rotating continuously
-/// with pulsing brightness. Uses TimelineView for real per-frame animation (Canvas ignores
+/// with pulsing brightness. Always behind a reward card, never inside it: gold amounts
+/// drown in gold light (Art, 2026-12-25). Uses TimelineView for real per-frame animation (Canvas ignores
 /// SwiftUI animation interpolation, so withAnimation on rotation doesn't work).
 struct SpinningRaysView: View {
-    @State private var pulsePhase: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let spokeCount: Int = 14
-    let color: Color = DarkFantasyTheme.goldBright
+    let color: Color
     /// Full rotation period in seconds
     let rotationDuration: Double = 20
     /// Pulse cycle period in seconds
     let pulseDuration: Double = 3
 
+    init(color: Color = DarkFantasyTheme.goldBright) {
+        self.color = color
+    }
+
     var body: some View {
         // 30 fps: a 20 s rotation moves ~0.6° per frame, indistinguishable from
         // 60 fps, and halves the Canvas redraws behind every reward modal.
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
             let elapsed: Double = timeline.date.timeIntervalSinceReferenceDate
             let rotationRad: Double = (elapsed / rotationDuration).truncatingRemainder(dividingBy: 1.0) * .pi * 2
             let pulse: Double = 0.75 + 0.25 * sin(elapsed / pulseDuration * .pi * 2)

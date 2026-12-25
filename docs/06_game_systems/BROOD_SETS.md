@@ -28,13 +28,13 @@ Effect strengths are in `EFFECT_POWER`, tuned on 20,000 mirror duels each (equal
 
 The Eclipse 2 + 4 steps alone give 61%, Rot's 57%.
 
-**The stats of the items** are set so that the bonuses do not come on top of a full budget (`STAT_SHARE`). Measured 2026-12-25 on the real pipeline: stat points 50/40/10, 12 slots of catalog gear, 40 bot rune draws a side, no talents, 1,000 duels a cell. A hero in a full set against the same class in the best catalog gear of that level (with the gear and ceilings of `ROGUE_BALANCE_2026-12-25.md`; a two-handed weapon takes the relic slot):
+**The stats of the items** are set so that the bonuses do not come on top of a full budget (`STAT_SHARE`). Measured 2026-12-25 on the real pipeline: stat points 50/40/10, 12 slots of catalog gear, 40 bot rune draws a side, no talents, 1,000 duels a cell. A hero in a full set against the same class in the best catalog gear of that level (with the gear and ceilings of `ROGUE_BALANCE_2026-12-25.md`; a two-handed weapon takes the relic slot; weapon traits and slot effects on, `GEAR_EFFECTS.md`):
 
 | | Warrior | Tank | Mage | Rogue |
 |---|---|---|---|---|
-| Rot, L30 | 60% | 66% | 60% | 65% |
-| Frost, L40 | 64% | 67% | 69% | 65% |
-| Eclipse, L50 | 61% | 70% | 65% | 64% |
+| Rot, L30 | 56% | 61% | 57% | 63% |
+| Frost, L40 | 63% | 62% | 67% | 61% |
+| Eclipse, L50 | 63% | 66% | 71% | 64% |
 
 One stray piece is about as good as a catalog legendary or a little worse, the set is what wins. Before the tuning full Frost and Eclipse sets won 69-91%.
 
@@ -42,10 +42,10 @@ Class against class, both in their sets (row's win %):
 
 | | vs warrior | vs tank | vs mage | vs rogue |
 |---|---|---|---|---|
-| warrior, L30 / 40 / 50 | – | 53 / 50 / 44 | 41 / 47 / 40 | 52 / 51 / 52 |
-| tank | 47 / 50 / 56 | – | 41 / 52 / 50 | 50 / 54 / 56 |
-| mage | 59 / 53 / 60 | 59 / 48 / 50 | – | 44 / 51 / 62 |
-| rogue | 48 / 49 / 48 | 50 / 46 / 44 | 56 / 49 / 38 | – |
+| warrior, L30 / 40 / 50 | – | 54 / 55 / 51 | 40 / 41 / 44 | 50 / 46 / 47 |
+| tank | 46 / 45 / 49 | – | 37 / 47 / 48 | 43 / 44 / 46 |
+| mage | 60 / 59 / 56 | 63 / 53 / 52 | – | 50 / 44 / 53 |
+| rogue | 50 / 54 / 53 | 57 / 56 / 54 | 50 / 56 / 47 | – |
 
 
 Beasts against heroes in rare gear of the tier's level: 48-92% wins; in epic gear and up 100%. The sets are aimed at the first group.
