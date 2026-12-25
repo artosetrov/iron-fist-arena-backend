@@ -35,7 +35,8 @@ struct LivingPanels: View {
             case .fall, .won, .lost: EmptyView()
             }
             LivingLineView(line: stage.line)
-                .padding(.horizontal, LayoutConstants.spaceLG)
+                // Clear of the round buttons on both sides.
+                .padding(.horizontal, LayoutConstants.screenPadding + Self.buttonSide + LayoutConstants.spaceSM)
                 .frame(maxHeight: .infinity, alignment: .top)
                 .padding(.top, top + 150)
                 .allowsHitTesting(false)
@@ -406,8 +407,8 @@ private struct LivingMarks: View {
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(width: 18, height: 28)
-                    .shadow(color: index == slain ? DarkFantasyTheme.goldBright : .clear, radius: 3)
-                    .shadow(color: index == slain ? DarkFantasyTheme.goldBright.opacity(0.7) : .clear, radius: 1.5)
+                    .shadow(color: index == slain ? DarkFantasyTheme.worldLine : .clear, radius: 2)
+                    .shadow(color: index == slain ? DarkFantasyTheme.worldLine : .clear, radius: 4)
             }
         }
         .accessibilityHidden(true)
@@ -449,10 +450,9 @@ private struct LivingLineView: View {
     var body: some View {
         ZStack {
             if let shown {
-                Text(shown.text)
+                LivingBalance { Text(shown.text).multilineTextAlignment(.center) }
                     .font(DarkFantasyTheme.diceSheetTitle)
                     .foregroundStyle(DarkFantasyTheme.worldInk)
-                    .multilineTextAlignment(.center)
                     .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
                     .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
                     .id(shown.id)
