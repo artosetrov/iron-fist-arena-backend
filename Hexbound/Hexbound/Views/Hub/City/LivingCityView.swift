@@ -19,6 +19,8 @@ struct LivingCityView: View {
     /// Off while another screen lies over the hub.
     let isActive: Bool
     let onOpen: (CityBuilding) -> Void
+    /// Out through the painted gate.
+    let onGate: () -> Void
 
     @State private var note: Note?
     /// The last note shown, so it doesn't go blank on its way out.
@@ -149,6 +151,9 @@ struct LivingCityView: View {
             tell(walker.name, walker.line)
         case .spot(let spot):
             tell(spot.name, spot.line)
+        case .gate:
+            hideNote()
+            onGate()
         case .moon:
             stage.turnWeather()
             tell(stage.weather.name, stage.weather.line)

@@ -48,6 +48,9 @@ struct SocialSignInButtons: View {
     var body: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             AppleIDButton(type: purpose.appleType, action: onApple)
+                // Apple's button can't change its title once made: without a new
+                // identity the Log in tab kept saying "Sign up with Apple".
+                .id(purpose)
                 .frame(maxWidth: .infinity)
                 .frame(height: LayoutConstants.touchMin)
             GoogleBrandButton(title: purpose.googleTitle, action: onGoogle)

@@ -283,12 +283,14 @@ struct ForgeChroniclerDesk: View {
         case .approves:
             guard !reduceMotion else { ink = 1; sealed = true; return }
             hop += 1
+            SFXManager.shared.play(.quillScratch)
             withAnimation(.easeOut(duration: 0.9)) { ink = 1 }
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(850))
                 guard token == reaction else { return }
                 withAnimation(MotionConstants.springBouncy) { sealed = true }
-                SFXManager.shared.play(.sealStamp)
+                // Not `sealStamp`: that is the achievements' brass fanfare.
+                SFXManager.shared.play(.waxStamp)
             }
         case .refuses:
             guard !reduceMotion else { struck = 1; return }

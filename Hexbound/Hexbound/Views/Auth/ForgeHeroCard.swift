@@ -31,8 +31,6 @@ struct ForgeHeroCard: View {
     let status: String
     let statusColor: Color
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shine: CGFloat = -0.6
 
     /// Card art is 300 × 402 pt, like the gate deck.
     static let aspect: CGFloat = 402.0 / 300.0
@@ -81,16 +79,6 @@ struct ForgeHeroCard: View {
                         .padding(.bottom, compact ? 0 : 18)
                 }
                 .frame(width: artRect.width, height: artRect.height)
-                .overlay {
-                    if !reduceMotion {
-                        LinearGradient(
-                            colors: [.clear, DarkFantasyTheme.goldBright.opacity(0.16), .clear],
-                            startPoint: UnitPoint(x: shine, y: 0.2),
-                            endPoint: UnitPoint(x: shine + 0.4, y: 0.8)
-                        )
-                        .allowsHitTesting(false)
-                    }
-                }
                 .clipped()
                 .offset(x: artRect.minX, y: artRect.minY)
 
@@ -160,18 +148,14 @@ struct ForgeHeroCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: false)) { shine = 1.3 }
-        }
     }
 
     // MARK: - Pieces
 
     private func portrait(size: CGSize) -> some View {
         ZStack {
-            RadialGradient(colors: [accent.opacity(0.45), DarkFantasyTheme.bgAbyss],
-                           center: .center, startRadius: 0, endRadius: max(1, size.width))
+            room(size: size)
+            CardBackLight(size: size)
             if let skin {
                 CachedAssetImage(
                     key: skin.resolvedImageKey,
@@ -189,6 +173,30 @@ struct ForgeHeroCard: View {
         }
         .frame(width: size.width, height: size.height)
         .animation(MotionConstants.smooth, value: skin?.skinKey)
+    }
+
+    /// Where he stands: his people's land until he has a class, then the class's
+    /// room, as on his finished card (Art, 2026-12-25: a plain colour before).
+    private func room(size: CGSize) -> some View {
+        ZStack {
+            if let heroClass {
+                HeroClassScene(characterClass: heroClass, size: size)
+                    .id(heroClass)
+                    .transition(.opacity)
+            } else {
+                Image(decorative: "forge-scene-\(origin.rawValue)")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size.width, height: size.height, alignment: .top)
+                    .clipped()
+                    .id(origin)
+                    .transition(.opacity)
+            }
+            // The face stays the brightest thing on the card.
+            DarkFantasyTheme.bgAbyss.opacity(0.28)
+        }
+        .frame(width: size.width, height: size.height)
+        .animation(MotionConstants.smooth, value: origin)
     }
 
     private func namePlate(compact: Bool) -> some View {

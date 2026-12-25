@@ -66,23 +66,7 @@ final class AuthService {
                 body: body
             )
 
-            // Save tokens
-            KeychainManager.shared.saveAccessToken(result.accessToken)
-            KeychainManager.shared.saveRefreshToken(result.refreshToken)
-            KeychainManager.shared.saveIsGuest(false)
-            await APIClient.shared.setAuthToken(result.accessToken)
-
-            // Not a guest
-            appState.isGuest = false
-
-            // Setup 401 handler
-            setupUnauthorizedHandler()
-
-            // Load characters and route appropriately
-            // Fresh login always goes to character selection
-            // (auto-login on app restart handles the "skip to hub" path)
-            _ = await loadCharacters()
-            appState.currentScreen = .characterSelect
+            await enterAccount(with: result)
 
             return .success(())
         } catch let error as APIError {
@@ -90,6 +74,50 @@ final class AuthService {
         } catch {
             return .failure(.networkError(error))
         }
+    }
+
+    /// Every sign-in to a real account (email, Apple, Google) ends here, so none
+    /// can forget the guest flag. Apple and Google did: the account kept the
+    /// "Save your progress" banner, and the first 401 would have signed the
+    /// player back in as the guest.
+    /// Fresh login always goes to character selection
+    /// (auto-login on app restart handles the "skip to hub" path).
+    func enterAccount(with session: AuthSessionEnvelope) async {
+        await adoptAccountTokens(session)
+
+        // Nothing of the guest who was here may reach the account. The purchase
+        // token most of all: the server refuses a stranger's after Apple charges.
+        appState.userCharacters = []
+        appState.currentUser = nil
+        StoreKitService.shared.appAccountToken = nil
+        StoreKitService.shared.onCredited = nil
+
+        _ = await loadCharacters()
+        appState.enterGateAfterSignIn()
+    }
+
+    private func adoptAccountTokens(_ session: AuthSessionEnvelope) async {
+        KeychainManager.shared.saveAccessToken(session.accessToken)
+        KeychainManager.shared.saveRefreshToken(session.refreshToken)
+        KeychainManager.shared.saveIsGuest(false)
+        // The next launch must not fall back to the guest. PLAY still finds the
+        // guest's heroes by deviceId.
+        KeychainManager.shared.setGuestOnDevice(false)
+        await APIClient.shared.setAuthToken(session.accessToken)
+        appState.isGuest = false
+        setupUnauthorizedHandler()
+    }
+
+    /// Builds before 2026-12-25 left the guest flag on after an Apple or Google
+    /// sign-in. The session knows whose it is: the server gives every guest an
+    /// address on its own domain (`/api/auth/guest-login`).
+    private func clearStaleGuestFlag(sessionEmail: String?) {
+        guard appState.isGuest,
+              let email = sessionEmail, !email.isEmpty,
+              !email.lowercased().hasSuffix("@guest.ironfist.local") else { return }
+        appState.isGuest = false
+        KeychainManager.shared.saveIsGuest(false)
+        KeychainManager.shared.setGuestOnDevice(false)
     }
 
     // MARK: - Register
@@ -106,12 +134,7 @@ final class AuthService {
 
             if !needsConfirmation {
                 // Auto-login after register
-                KeychainManager.shared.saveAccessToken(result.accessToken)
-                KeychainManager.shared.saveRefreshToken(result.refreshToken)
-                await APIClient.shared.setAuthToken(result.accessToken)
-
-                // Setup 401 handler
-                setupUnauthorizedHandler()
+                await adoptAccountTokens(result)
 
                 // Do NOT set isAuthenticated here — new account has no character.
                 // RegisterViewModel will append .onboarding, and OnboardingViewModel
@@ -220,6 +243,8 @@ final class AuthService {
         do {
             let result = try await SupabaseAuthClient.shared.refreshToken(refreshToken)
 
+            clearStaleGuestFlag(sessionEmail: result.email)
+
             // Save new tokens
             KeychainManager.shared.saveAccessToken(result.accessToken)
             KeychainManager.shared.saveRefreshToken(result.refreshToken)
@@ -241,7 +266,8 @@ final class AuthService {
             // Try validating existing access token
             if let accessToken = KeychainManager.shared.accessToken {
                 do {
-                    _ = try await SupabaseAuthClient.shared.getUser(accessToken: accessToken)
+                    let user = try await SupabaseAuthClient.shared.getUser(accessToken: accessToken)
+                    clearStaleGuestFlag(sessionEmail: user.email)
                     await APIClient.shared.setAuthToken(accessToken)
 
                     // Setup 401 handler on fallback path too
@@ -280,13 +306,7 @@ final class AuthService {
         }
     }
 
-    // MARK: - Load Characters (public accessor for Apple/Google Sign In)
-
-    /// Returns the auto-login result for use by external callers (LoginViewModel).
-    func loadCharactersPublic() async -> AutoLoginResult {
-        setupUnauthorizedHandler()
-        return await loadCharacters()
-    }
+    // MARK: - Load Characters
 
     /// Legacy accessor — returns true if single character was auto-selected.
     func loadCharacterPublic() async -> Bool {

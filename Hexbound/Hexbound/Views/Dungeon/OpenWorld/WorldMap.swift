@@ -46,6 +46,10 @@ enum WorldMap {
     static let dragonId = "dragon"
     /// The road's end at the city wall.
     static let gate = CGPoint(x: 752, y: 288)
+    /// The painted gate, its towers and the bridge: a tap leads into the city.
+    static let gateBody = CGRect(x: 625, y: 0, width: 250, height: 252)
+    /// Under the arch, where the camera goes in.
+    static let gateArch = CGPoint(x: 750, y: 120)
 
     /// In the order they open.
     static let dungeons: [WorldPlace] = [
