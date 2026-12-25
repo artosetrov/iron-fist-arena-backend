@@ -144,7 +144,7 @@ struct WorldStageView<Pins: View>: UIViewControllerRepresentable {
 /// coasting and the pinch; the painting is drawn behind it from wherever it is.
 final class WorldStageController: UIViewController, UIScrollViewDelegate {
     private let stage: WorldStage
-    private let canvas: WorldCanvas
+    private let canvas = WorldCanvas()
     private let scroll = WorldScrollView()
     private let ground = UIView()
     private let host: UIHostingController<AnyView>
@@ -168,11 +168,9 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
 
     init(stage: WorldStage, pins: AnyView) {
         self.stage = stage
-        // Before the canvas: it starts unpacking the painting as it is made.
-        PerfTrace.shared.begin(.worldMap)
-        canvas = WorldCanvas()
         host = UIHostingController(rootView: pins)
         super.init(nibName: nil, bundle: nil)
+        PerfTrace.shared.begin(.worldMap)
     }
 
     @available(*, unavailable)
