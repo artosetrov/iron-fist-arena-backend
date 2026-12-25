@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "filename": "lw-volcanic-forge-a-theme.mp3",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "on-demand-resource-tags": [
+      "world-volcanic-forge"
+    ]
+  }
+}

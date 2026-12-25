@@ -1,0 +1,311 @@
+#if DEBUG
+import Metal
+import os
+import SwiftUI
+
+// MARK: - A living dungeon without a server
+
+/// Opens a living dungeon straight from the launch, with a mock hero, and walks
+/// through it by itself: map, whole world, the boss's entrance, the table (dark
+/// here), his fall, the reward, the next way. For the pictures of
+/// `.github/workflows/living-worlds.yml` and for a look on a simulator:
+///
+///     LIVING_PREVIEW=training_camp LIVING_SLAIN=3 LIVING_FILM=1
+///
+/// `LIVING_HAND=1` leaves the walk to a finger: FIGHT lays an empty table, the
+/// buttons on the left edge end that fight, "next" opens the next dungeon,
+/// "slain" the same one after so many bosses, "film" with its first arrival.
+///
+/// `LIVING_PREVIEW=all` runs through every world for a quarter of a minute each
+/// and prints what this phone makes of them: opening time, frames, memory.
+///
+/// Every stop is printed as `[tour] <name>`; the script that watches the
+/// console takes a screenshot there.
+struct LivingPreviewView: View {
+    static var dungeonId: String? { ProcessInfo.processInfo.environment["LIVING_PREVIEW"] }
+
+    /// The stage on screen, set by `LivingStage.open`.
+    static weak var stage: LivingStage?
+    /// The button of the reward card, set by `LivingDungeonView`.
+    static var onward: (() -> Void)?
+    /// What the meter read since it was last asked (`LivingStage.read`).
+    static var readings: [LivingStage.Reading] = []
+
+    @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
+    @State private var isReady = false
+    @State private var isBroken = false
+    /// Another dungeon than the one asked for, by hand.
+    @State private var other: String?
+    @State private var slainByHand: Int?
+    /// Goes up when the same dungeon is opened anew.
+    @State private var visit = 0
+    @State private var report = ""
+
+    private var environment: [String: String] { ProcessInfo.processInfo.environment }
+    private var slain: Int { slainByHand ?? Int(environment["LIVING_SLAIN"] ?? "") ?? 3 }
+    private var id: String { other ?? (isMeasuring ? nil : Self.dungeonId) ?? "training_camp" }
+    private var isMeasuring: Bool { Self.dungeonId == "all" }
+    private var isByHand: Bool { environment["LIVING_HAND"] == "1" }
+
+    var body: some View {
+        NavigationStack {
+            if isBroken {
+                Text("The world broke down").foregroundStyle(DarkFantasyTheme.textPrimary)
+            } else if isReady {
+                Group {
+                    if LivingPacks.shared.state(of: id) == .here {
+                        LivingDungeonView(dungeonId: id) { isBroken = true }
+                    } else {
+                        LivingDoorView(dungeonId: id) { isBroken = true }
+                    }
+                }
+                .id("\(id)-\(visit)")
+                .overlay(alignment: .leading) { if isByHand { hand } }
+            }
+        }
+        .overlay {
+            if !report.isEmpty {
+                Text(report)
+                    .font(DarkFantasyTheme.worldPinLine.monospacedDigit())
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .padding(LayoutConstants.spaceMD)
+                    .background(DarkFantasyTheme.livingDark)
+            }
+        }
+        .task {
+            MockData.injectIntoAppState(appState)
+            cache.cacheDungeonList(DungeonInfo.fallback + Self.laterDungeons)
+            appState.selectedDungeonId = id
+            cache.cacheDungeonProgress([id: slain])
+            DungeonRoomViewModel.standInRun = "preview"
+            LivingWorlds.setFilmSeen(id, environment["LIVING_FILM"] != "1")
+            stop("launch, world ready: \(LivingWorlds.isReady(id))")
+            isReady = true
+            if isMeasuring { await measure() } else if !isByHand { await tour() }
+        }
+    }
+
+    // MARK: By hand
+
+    private var hand: some View {
+        VStack(spacing: LayoutConstants.spaceXS) {
+            Button("win") { settle(won: true) }
+            Button("lose") { settle(won: false) }
+            Button("fps") { Self.stage?.toggleMeter() }
+            Button("next") { openNext() }
+            Button("slain \(slain)") {
+                slainByHand = [0: 3, 3: 9][slain] ?? 0
+                open(id)
+            }
+            Button("film") { open(id, withFilm: true) }
+        }
+        .font(DarkFantasyTheme.worldPinLine)
+        .foregroundStyle(DarkFantasyTheme.worldInk)
+        .buttonStyle(.bordered)
+        .controlSize(.mini)
+    }
+
+    private func openNext() {
+        let all = cache.dungeonList.map(\.id)
+        open(all[((all.firstIndex(of: id) ?? 0) + 1) % all.count])
+    }
+
+    private func open(_ dungeonId: String, withFilm: Bool = false) {
+        appState.mainPath = NavigationPath()
+        appState.selectedDungeonId = dungeonId
+        cache.cacheDungeonProgress([dungeonId: slain])
+        LivingWorlds.setFilmSeen(dungeonId, !withFilm)
+        Self.stage = nil
+        other = dungeonId
+        visit += 1
+    }
+
+    /// The table closes with this result.
+    private func settle(won: Bool) {
+        guard !appState.mainPath.isEmpty else { return }
+        let mock = MockData.combatData
+        appState.pendingDungeonBossResult = CombatData(
+            player: mock.player, enemy: mock.enemy, combatLog: [],
+            result: CombatResultInfo(
+                isWin: won, winnerId: won ? MockData.playerId : MockData.enemyId, goldReward: won ? 120 : 0, xpReward: won ? 90 : 0,
+                turnsTaken: 5, ratingChange: nil, ratingBefore: nil, ratingAfter: nil, tierChange: nil, firstWinBonus: nil,
+                leveledUp: false, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil
+            ),
+            rewards: CombatRewards(gold: won ? 120 : 0, xp: won ? 90 : 0)
+        )
+        appState.mainPath.removeLast()
+    }
+
+    // MARK: What this phone makes of them
+
+    private func measure() async {
+        UIApplication.shared.isIdleTimerDisabled = true
+        var lines: [String] = []
+        for _ in cache.dungeonList.indices {
+            let name = id
+            // Its paintings may still be on the way.
+            let door = Date()
+            while LivingPacks.shared.state(of: name) != .here, LivingPacks.shared.state(of: name) != .failed { await wait(0.1) }
+            let start = Date()
+            await reach("open") { $0 != .loading }
+            let opened = Date().timeIntervalSince(start), waited = start.timeIntervalSince(door)
+            await reach("map") { if case .map = $0 { true } else { false } }
+            Self.stage?.toggleMeter()
+            let rest = await read(seconds: 3)
+            Self.stage?.world()
+            let flight = await read(seconds: 4)
+            Self.stage?.go()
+            let entrance = await read(seconds: 7)
+            lines.append(String(format: "%@ door %.1fs, open %.1fs | rest %@ | flight %@ | boss %@ | %@",
+                                name, waited, opened, rest, flight, entrance, Self.memory))
+            // Between two worlds nothing of the last one may stay.
+            isReady = false
+            await wait(1)
+            lines[lines.count - 1] += " | left behind \(LivingCensus.words)"
+            stop(lines.last ?? "")
+            openNext()
+            isReady = true
+            await wait(0.5)
+        }
+        lines.append("heat \(ProcessInfo.processInfo.thermalState.rawValue) of 3")
+        // Nothing runs behind the report: the console stays at its last lines.
+        isReady = false
+        report = lines.joined(separator: "\n")
+        for line in lines { print("[worlds] \(line)") }
+        await wait(1)
+        // The player of this phone has not seen the films yet.
+        for dungeon in cache.dungeonList { LivingWorlds.setFilmSeen(dungeon.id, false) }
+        stop("end")
+    }
+
+    /// Lowest and highest frame rate (30 at rest, 60 when something flies), slowest
+    /// frame, script and GPU time over some seconds.
+    private func read(seconds: Double) async -> String {
+        Self.readings = []
+        await wait(seconds)
+        let all = Self.readings
+        guard !all.isEmpty else { return "?" }
+        func mean(_ part: (LivingStage.Reading) -> Double) -> Double { all.map(part).reduce(0, +) / Double(all.count) }
+        let rates = all.map(\.fps)
+        return String(format: "%.0f-%.0f fps, %.0f ms, js %.1f, gpu %.1f, %.0f%%",
+                      rates.min() ?? 0, rates.max() ?? 0, (all.map(\.slowest).max() ?? 0) * 1000,
+                      mean(\.script) * 1000, mean(\.gpu) * 1000, (all.map(\.sharpness).min() ?? 0) * 100)
+    }
+
+    /// What iOS counts against the app, the paintings now alive, what Metal holds
+    /// in all, and how much more the app may take (the last two on a phone only).
+    private static var memory: String {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        let app = result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : 0
+        let pictures = (MTLCreateSystemDefaultDevice()?.currentAllocatedSize ?? 0) / 1_048_576
+        return "\(app) MB, \(LivingCensus.words), GPU \(pictures) MB, \(os_proc_available_memory() / 1_048_576) MB left"
+    }
+
+    // MARK: By itself
+
+    private func stop(_ name: String) {
+        // Unbuffered: the watcher reads line by line.
+        FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
+    }
+
+    private func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+
+    /// Waits for a screen, or gives up and says so.
+    private func reach(_ name: String, within seconds: Double = 30, _ test: (LivingStage.Screen) -> Bool) async {
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end {
+            if let stage = Self.stage, test(stage.screen) { return stop(name) }
+            if isBroken { return stop("broken") }
+            await wait(0.1)
+        }
+        stop("never reached \(name), still \(String(describing: Self.stage?.screen))")
+    }
+
+    private func tour() async {
+        await reach("opened", within: 60) { $0 != .loading }
+        for moment in 1...4 where environment["LIVING_FILM"] == "1" {
+            await wait(1.7)
+            stop("film \(moment)")
+        }
+        await reach("map") { if case .map = $0 { true } else { false } }
+        await wait(2.5)
+        stop("map settled")
+        await wait(1.5)
+        Self.stage?.world()
+        await wait(2.2)
+        stop("whole world")
+        await wait(1.5)
+        Self.stage?.world()
+        await wait(2)
+        Self.stage?.go()
+        for moment in 1...5 {
+            await wait(1.3)
+            stop("entrance \(moment)")
+        }
+        await reach("meet") { if case .meet = $0 { true } else { false } }
+        await wait(1.5)
+        stop("meet settled")
+        await wait(1.5)
+        Self.stage?.strike()
+        await wait(0.5)
+        stop("he comes")
+        await wait(1.4)
+        stop("only his eyes")
+        await wait(1)
+        settle(won: true)
+        await wait(1)
+        stop("he burns")
+        await reach("won") { if case .won = $0 { true } else { false } }
+        await wait(2.5)
+        stop("reward")
+        await wait(1.5)
+        Self.onward?()
+        for moment in 1...6 {
+            await wait(1.5)
+            stop("way \(moment)")
+        }
+        await reach("next place") { if case .map = $0 { true } else { false } }
+        await wait(2)
+        stop("next place settled")
+        await wait(2)
+        stop("end")
+    }
+}
+
+// MARK: - Dungeons only the server knows
+
+private extension LivingPreviewView {
+    /// Their names as they were on 2026-12-24; health and lines are made up.
+    static let laterDungeons: [DungeonInfo] = [
+        dungeon("fungal_grotto", "Fungal Grotto", 30, "Spore Sprite|Mushroom Brute|Vine Strangler|Poison Toad|Mycelium Golem|Rot Witch|Fungal Hydra|Sporeling Hive Mind|Blight Treant|The Overgrowth"),
+        dungeon("scorched_mines", "Scorched Mines", 35, "Ember Rat|Magma Slime|Mine Foreman|Lava Beetle|Cinder Elemental|Soot Dragon Whelp|Obsidian Guardian|Flame Witch|Infernal Siege Engine|Pyrax the Molten King"),
+        dungeon("frozen_abyss", "Frozen Abyss", 40, "Frost Wisp|Ice Wolf|Glacier Troll|Frozen Sentinel|Blizzard Harpy|Crystal Golem|Frost Wyvern|Ice Lich|Permafrost Colossus|Glacius the Eternal"),
+        dungeon("realm_of_light", "Realm of Light", 45, "Light Sprite|Radiant Archer|Crystal Beast|Solar Monk|Golden Golem|Seraph Guardian|Prism Dragon|Light Weaver|Solar Colossus|The Heart of the Ray"),
+        dungeon("shadow_realm", "Shadow Realm", 50, "Shadow Wisp|Dark Stalker|Void Spider|Shade Knight|Eclipse Wolf|Nightborne Mage|Abyss Hydra|Shadow Dragon|Void Colossus|The Whispering Dark"),
+        dungeon("clockwork_citadel", "Clockwork Citadel", 42, "Gear Sprite|Clockwork Hound|Piston Golem|Sawblade Dancer|Tesla Turret|Steam Knight|Gear Dragon|Grand Mechanist|Siege Automaton|The Grand Engine"),
+        dungeon("infernal_throne", "Infernal Throne", 50, "Imp Swarm|Hellhound Alpha|Flame Demoness|Iron Demon|Pit Fiend|Soul Reaver|Infernal Dragon|Dark Seraph|The Throne Guardian|Archfiend Malachar"),
+    ]
+
+    private static func dungeon(_ id: String, _ name: String, _ level: Int, _ names: String) -> DungeonInfo {
+        var bosses: [BossInfo] = []
+        for name in names.split(separator: "|") {
+            let place = bosses.count + 1
+            let slug = name.lowercased().replacingOccurrences(of: " ", with: "-")
+            bosses.append(BossInfo(
+                id: place, name: String(name), level: level + place - 1, hp: 560 + 40 * place,
+                description: "It has waited here longer than you have lived. It is not in a hurry.",
+                portraitImage: "boss-\(slug)-portrait", fullImage: "boss-\(slug)-full", loot: LootPreview.pay(floor: place)
+            ))
+        }
+        return DungeonInfo(
+            id: id, name: name, icon: "", description: "", minLevel: level, maxLevel: level + 10,
+            energyCost: DungeonInfo.defaultRunCost, bosses: bosses, themeColor: DarkFantasyTheme.goldBright, rewardIcons: []
+        )
+    }
+}
+#endif

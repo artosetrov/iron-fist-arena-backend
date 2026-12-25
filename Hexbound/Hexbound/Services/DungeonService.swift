@@ -408,6 +408,18 @@ final class DungeonService {
             .map { dungeon in dungeon.withLoot(tables.first { $0.dungeonId == dungeon.id }) }
     }
 
+    // MARK: - World Beasts
+
+    /// Who hides at the points of the open world. Empty on an older server.
+    func worldBeasts() async -> [WorldBeast] {
+        guard let charId = appState.currentCharacter?.id else { return [] }
+        let result: WorldBeastsResponse? = try? await APIClient.shared.get(
+            APIEndpoints.worldBeasts,
+            params: ["character_id": charId]
+        )
+        return result?.beasts ?? []
+    }
+
     // MARK: - Dungeon Progress
 
     func getProgress() async -> DungeonProgressSnapshot? {

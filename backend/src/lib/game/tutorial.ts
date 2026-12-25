@@ -296,7 +296,7 @@ export function tutorialQuestsToUnlock(
  * whether the opponent was a bot or a player: a new hero meets bots first.
  */
 export function tutorialQuestForWin(opponentType: string): 'win_3_pvp' | 'first_dungeon' {
-  return opponentType === 'dungeon_boss' ? 'first_dungeon' : 'win_3_pvp'
+  return opponentType === 'dungeon_boss' || opponentType === 'world_beast' ? 'first_dungeon' : 'win_3_pvp'
 }
 
 // ── Helper: update tutorial quest progress (fire-and-forget) ─────────

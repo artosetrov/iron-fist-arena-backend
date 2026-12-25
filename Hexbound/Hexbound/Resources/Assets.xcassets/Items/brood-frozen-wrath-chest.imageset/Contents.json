@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "brood-frozen-wrath-chest.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "brood-frozen-wrath-chest@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "brood-frozen-wrath-chest@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -61,7 +61,7 @@ final class CityStage {
     // MARK: Touch
 
     enum Hit {
-        case walker(CityWalker), building(String), spot(CitySpot), moon
+        case walker(CityWalker), building(String), spot(CitySpot), gate, moon
     }
 
     /// What lies under a tap; `point` in the signs' own space.
@@ -71,6 +71,7 @@ final class CityStage {
         if let walker = driver.walker(at: place) { return .walker(walker) }
         if let id = CityMap.building(at: place) { return .building(id) }
         if let spot = CityMap.spots.first(where: { hypot($0.point.x - place.x, $0.point.y - place.y) < $0.radius }) { return .spot(spot) }
+        if CityMap.gateBody.contains(place) { return .gate }
         return driver.isMoon(at: place) ? .moon : nil
     }
 

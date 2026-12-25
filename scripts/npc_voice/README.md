@@ -16,13 +16,15 @@ changes its key, so **re-voice any NPC line you edit** (or it goes silent — no
 4. Save the mp3s as `<id>.mp3` in a folder, then `python3 scripts/npc_voice/process_audio.py <folder>`.
 
 ## Cast (Higgsfield preset voices)
+**One voice, one character** (Art, 2026-12-25): never give a voice below to anyone else. Vlad is the intro film's narrator.
+
 Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256 pt) and `npc-<speaker>-face` (round avatars). `NPCVoice.speaker(for:)` reads the speaker from the recording name, so any recorded line shows the portrait of whoever voices it — a new speaker needs both a voice and a portrait (`docs/08_prompts/NPC_PORTRAITS_PROMPTS.md`).
 
 | speaker | NPC | voice |
 |---|---|---|
-| tavern | Tavern Keeper Grothmund, tutorial guide | Bram |
+| tavern | Tavern Keeper Grothmund, tutorial guide | Caspian (Art's pick 2026-12-25, raw pitch; Bram was too cheerful) |
 | arena | Arena Master | Gideon |
-| merchant | Merchant | Sterling |
+| merchant | Merchant | Knox (Art's pick 2026-12-25) |
 | sage | Sage | Alistair |
 | healer | Healer | Imogen |
 | medic | Field Medic | Tamsin |
@@ -30,7 +32,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | dungeon | Dungeon Guide / Keeper | Grady (no pitch-down, since 2026-12-21) |
 | mine | Mine Foreman | Barrett |
 | herald | Herald | Harrison |
-| chronicler | Chronicler | Caspian |
+| chronicler | Chronicler | Fraser |
 | finch | Finch (Shell game) | Callum |
 | fortuna | Lady Fortuna | Vesper |
-| scavenger | The Scavenger (Black Market keeper) | Knox |
+| scavenger | The Scavenger (Black Market keeper) | Archie |

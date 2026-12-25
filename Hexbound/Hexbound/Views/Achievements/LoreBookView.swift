@@ -1,0 +1,417 @@
+import SwiftUI
+
+// MARK: - The Book (lore)
+//
+// The same book the site shows at hexboundapp.com/wiki, read inside the game.
+// It loads the site's `book-full.json`, which carries the text of every entry with
+// the level that opens it. The gate is here: an entry opens when the hero's level
+// reaches the entry's level. Pictures come from the site too, and only the entries
+// marked `pic` have one.
+//
+// Opened from the Achievements screen (the chronicler's hall). The text of sealed
+// entries does reach the device, so this gate hides, it does not protect. When the
+// game server starts serving the book per hero, only `LoreBookSource` changes.
+
+struct LoreBook: Decodable {
+    let cats: [LoreCategory]
+    let entries: [LoreEntry]
+}
+
+struct LoreCategory: Decodable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let intro: String
+}
+
+struct LoreEntry: Decodable, Hashable {
+    let id: String?
+    let cat: String
+    let level: Int
+    let title: String?
+    let lead: String?
+    let text: [String]?
+    let quote: [String]?
+    /// Whether the site has a picture for this entry. The older file had no such field and a picture for every entry.
+    let pic: Bool?
+
+    /// An entry whose text was sent.
+    var isWritten: Bool { id != nil && title != nil }
+    var hasPicture: Bool { pic ?? true }
+
+    /// The reader may open it: the text is there and the hero has reached the entry's level.
+    func isOpen(atLevel heroLevel: Int) -> Bool { isWritten && heroLevel >= level }
+}
+
+enum LoreBookSource {
+    private static let base = "https://www.hexboundapp.com/assets/v3/wiki"
+
+    static func pictureURL(_ id: String) -> URL? {
+        URL(string: "\(base)/e/\(id).webp")
+    }
+
+    /// The full book; the first-level file is the fallback while the full one is not on the site.
+    static func load() async throws -> LoreBook {
+        do {
+            return try await load(file: "book-full.json")
+        } catch {
+            return try await load(file: "book.json")
+        }
+    }
+
+    private static func load(file: String) async throws -> LoreBook {
+        guard let url = URL(string: "\(base)/\(file)") else { throw URLError(.badURL) }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 15
+        // The site caches /assets for a year; the book changes, so always ask the server.
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+            throw URLError(.badServerResponse)
+        }
+        return try JSONDecoder().decode(LoreBook.self, from: data)
+    }
+
+    /// Text links are written `[[entry-id|words]]`. The words stay in the sentence.
+    static func plain(_ text: String) -> String {
+        guard let regex = try? NSRegularExpression(pattern: "\\[\\[[^|\\]]+\\|([^\\]]+)\\]\\]") else { return text }
+        let range = NSRange(text.startIndex..., in: text)
+        return regex.stringByReplacingMatches(in: text, range: range, withTemplate: "$1")
+    }
+
+    /// The ids of the entries a text points at, in order, without repeats.
+    static func linkedIds(_ texts: [String]) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: "\\[\\[([^|\\]]+)\\|") else { return [] }
+        var ids: [String] = []
+        for text in texts {
+            let range = NSRange(text.startIndex..., in: text)
+            for match in regex.matches(in: text, range: range) {
+                guard let r = Range(match.range(at: 1), in: text) else { continue }
+                let id = String(text[r])
+                if !ids.contains(id) { ids.append(id) }
+            }
+        }
+        return ids
+    }
+}
+
+// MARK: - The book: sections and their entries
+
+struct LoreBookView: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.dismiss) private var dismiss
+    @State private var book: LoreBook?
+    @State private var failed = false
+    @State private var selectedCategory = 0
+
+    private var heroLevel: Int { appState.currentCharacter?.level ?? 1 }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                ScreenBackdrop(image: "bg-hall-of-champions", scrim: .text)
+                content
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(DarkFantasyTheme.body.bold())
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Close the book")
+                }
+                ToolbarItem(placement: .principal) {
+                    Text("The Book")
+                        .font(DarkFantasyTheme.section)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                }
+            }
+            .navigationDestination(for: LoreEntry.self) { entry in
+                if let book {
+                    LoreEntryView(entry: entry, book: book, heroLevel: heroLevel)
+                }
+            }
+        }
+        .tint(DarkFantasyTheme.goldBright)
+        .task { await load() }
+    }
+
+    private func load() async {
+        failed = false
+        do {
+            book = try await LoreBookSource.load()
+        } catch {
+            failed = true
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let book, !book.cats.isEmpty {
+            let category = book.cats[min(selectedCategory, book.cats.count - 1)]
+            let entries = book.entries
+                .filter { $0.cat == category.id }
+                .sorted { $0.level < $1.level }
+            let open = entries.filter { $0.isOpen(atLevel: heroLevel) }.count
+
+            VStack(spacing: 0) {
+                sectionChips(book)
+
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                        Text("\(open) of \(entries.count) open")
+                            .font(DarkFantasyTheme.caption)
+                            .foregroundStyle(DarkFantasyTheme.textTertiary)
+                        Text(category.intro)
+                            .font(DarkFantasyTheme.tale)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.bottom, LayoutConstants.spaceXS)
+
+                        ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
+                            if entry.isOpen(atLevel: heroLevel) {
+                                NavigationLink(value: entry) { writtenRow(entry) }
+                                    .buttonStyle(.plain)
+                            } else {
+                                sealedRow(entry)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, LayoutConstants.screenPadding)
+                    .padding(.top, LayoutConstants.spaceSM)
+                    .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
+                }
+            }
+        } else if failed {
+            VStack(spacing: LayoutConstants.spaceMD) {
+                Text("The book would not open.")
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                Text("Check the connection and try again.")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                Button {
+                    Task { await load() }
+                } label: {
+                    Text("Try Again")
+                        .font(DarkFantasyTheme.body.bold())
+                        .foregroundStyle(DarkFantasyTheme.textOnGold)
+                        .padding(.horizontal, LayoutConstants.spaceLG)
+                        .frame(minHeight: 44)
+                        .background(DarkFantasyTheme.gold, in: RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
+                }
+            }
+            .padding(LayoutConstants.screenPadding)
+        } else {
+            ProgressView()
+                .tint(DarkFantasyTheme.goldBright)
+        }
+    }
+
+    private func sectionChips(_ book: LoreBook) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                ForEach(Array(book.cats.enumerated()), id: \.element.id) { index, category in
+                    let isSelected = index == selectedCategory
+                    Button {
+                        selectedCategory = index
+                    } label: {
+                        Text(category.name)
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(isSelected ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textSecondary)
+                            .padding(.horizontal, LayoutConstants.spaceMD)
+                            .frame(minHeight: 44)
+                            .background(
+                                isSelected ? DarkFantasyTheme.gold : DarkFantasyTheme.bgSecondary,
+                                in: RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, LayoutConstants.screenPadding)
+            .padding(.vertical, LayoutConstants.spaceSM)
+        }
+    }
+
+    private func writtenRow(_ entry: LoreEntry) -> some View {
+        HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
+            if entry.hasPicture {
+                LorePicture(id: entry.id ?? "")
+                    .frame(width: 72, height: 72)
+                    .background(DarkFantasyTheme.parchmentPaper, in: RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+            }
+
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                Text(entry.title ?? "")
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .multilineTextAlignment(.leading)
+                Text(entry.lead ?? "")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(LayoutConstants.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DarkFantasyTheme.bgSecondary.opacity(0.94), in: RoundedRectangle(cornerRadius: LayoutConstants.panelRadius))
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
+                .stroke(DarkFantasyTheme.borderOrnament.opacity(0.5), lineWidth: 1)
+        )
+        .contentShape(Rectangle())
+    }
+
+    private func sealedRow(_ entry: LoreEntry) -> some View {
+        // Reached but not open: the level is there and the text is not.
+        let reached = heroLevel >= entry.level
+        return HStack(spacing: LayoutConstants.spaceMD) {
+            Image("icon-padlock")
+                .resizable().scaledToFit()
+                .frame(width: 40, height: 40)
+                .opacity(reached ? 0.5 : 1)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                Text(reached ? "Opened" : "Sealed")
+                    .font(DarkFantasyTheme.body.bold())
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                Text(reached ? "This page is still being written." : "Opens at level \(entry.level).")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textTertiary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(LayoutConstants.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DarkFantasyTheme.bgAbyss.opacity(0.8), in: RoundedRectangle(cornerRadius: LayoutConstants.panelRadius))
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
+                .stroke(DarkFantasyTheme.borderSubtle, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - A picture from the site
+
+private struct LorePicture: View {
+    let id: String
+
+    var body: some View {
+        AsyncImage(url: LoreBookSource.pictureURL(id)) { phase in
+            if let image = phase.image {
+                image.resizable().scaledToFit()
+            } else {
+                Color.clear
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - One page
+
+struct LoreEntryView: View {
+    let entry: LoreEntry
+    let book: LoreBook
+    let heroLevel: Int
+
+    /// Linked entries the hero may already read; sealed ones are left out, title and all.
+    private var related: [LoreEntry] {
+        let ids = LoreBookSource.linkedIds(entry.text ?? [])
+        return ids.compactMap { id in book.entries.first { $0.id == id && $0.isOpen(atLevel: heroLevel) } }
+    }
+
+    var body: some View {
+        ZStack {
+            ScreenBackdrop(image: "bg-hall-of-champions", scrim: .text)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
+                    Text(entry.title ?? "")
+                        .font(DarkFantasyTheme.title)
+                        .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if entry.hasPicture {
+                        LorePicture(id: entry.id ?? "")
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 260)
+                    }
+
+                    Text(entry.lead ?? "")
+                        .font(DarkFantasyTheme.tale)
+                        .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    ForEach(Array((entry.text ?? []).enumerated()), id: \.offset) { _, paragraph in
+                        Text(LoreBookSource.plain(paragraph))
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                            .lineSpacing(4)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if let quote = entry.quote, quote.count == 2 {
+                        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                            Text("“\(quote[0])”")
+                                .font(DarkFantasyTheme.tale)
+                                .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(quote[1].uppercased())
+                                .font(DarkFantasyTheme.caption)
+                                .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+                        }
+                        .padding(LayoutConstants.spaceMD)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(DarkFantasyTheme.parchmentInkSoft.opacity(0.12), in: RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+                    }
+
+                    if !related.isEmpty {
+                        Text("See also")
+                            .font(DarkFantasyTheme.caption)
+                            .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+                            .padding(.top, LayoutConstants.spaceSM)
+                        ForEach(Array(related.enumerated()), id: \.offset) { _, other in
+                            NavigationLink(value: other) {
+                                HStack {
+                                    Text(other.title ?? "")
+                                        .font(DarkFantasyTheme.body.bold())
+                                        .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "chevron.right")
+                                        .font(DarkFantasyTheme.caption)
+                                        .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+                                }
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(LayoutConstants.spaceLG)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(DarkFantasyTheme.parchmentPaper, in: RoundedRectangle(cornerRadius: LayoutConstants.panelRadius))
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.top, LayoutConstants.spaceSM)
+                .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
+    }
+}

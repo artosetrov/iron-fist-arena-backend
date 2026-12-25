@@ -149,8 +149,11 @@ struct OpenWorldView: View {
         }
 
         let next = model.nextDungeonId
+        async let beasts: Void = model.loadBeasts()
         await model.loadProgress()
+        await beasts
         guard !Task.isCancelled else { return }
+        LivingPacks.shared.fetchAhead(model.dungeons, progress: model.dungeonProgress)
         refreshMist(model)
         if !startCeremony(model), opening == nil, model.nextDungeonId != next, let id = model.nextDungeonId {
             // Fresher progress has opened more: that is where the hero stands.
@@ -333,11 +336,14 @@ struct OpenWorldView: View {
 
     // MARK: - World
 
+    private var figurine: String { appState.currentCharacter?.figurineAsset ?? Character.plainFigurine }
+
     @ViewBuilder
     private func world(vm: DungeonSelectViewModel, layout: WorldLayout) -> some View {
         WorldStageView(stage: stage, pins: WorldPins(
             stage: stage,
             pins: pins(vm),
+            figurine: figurine,
             selectedId: selection?.key,
             onPick: { pick($0, vm: vm) },
             onPickSpot: { spot in
@@ -345,7 +351,8 @@ struct OpenWorldView: View {
                 tapSound()
                 if selection == .spot(spot) { closeCard() } else { select(.spot(spot)) }
             },
-            onGround: { opening == nil ? closeCard() : finishCeremony() }
+            onGround: { opening == nil ? closeCard() : finishCeremony() },
+            onGate: enterCity
         ))
         .frame(width: layout.size.width, height: layout.size.height)
 
@@ -387,7 +394,7 @@ struct OpenWorldView: View {
                 .init(color: DarkFantasyTheme.worldDock.opacity(0.82), location: 0.3),
                 .init(color: DarkFantasyTheme.worldDock, location: 0.56),
             ], startPoint: .top, endPoint: .bottom)
-            .frame(height: layout.cardHeight(shownCard?.shape ?? .boss) + layout.cardBottom + 120)
+            .frame(height: layout.cardHeight(shownCard.map(shape) ?? .boss) + layout.cardBottom + 120)
             .opacity(selection == nil ? 0 : 1)
         }
         .frame(height: layout.size.height)
@@ -404,6 +411,8 @@ struct OpenWorldView: View {
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .subtleShadow()
                 .accessibilityAddTraits(.isHeader)
+                // It hangs over the painted gate, which is a button.
+                .allowsHitTesting(false)
             HStack {
                 Button { leave() } label: {
                     Image("ui-back-gold")
@@ -451,7 +460,7 @@ struct OpenWorldView: View {
         VStack(spacing: LayoutConstants.spaceSM) {
             Button { leave(toCity: true) } label: { sideIcon("icon-city") }
                 .accessibilityLabel("To the city")
-            Button { toggleWorld(vm) } label: { sideIcon(stage.isFar ? "rush2-map-hero" : "icon-map") }
+            Button { toggleWorld(vm) } label: { sideIcon(stage.isFar ? figurine : "icon-map") }
                 .accessibilityLabel(stage.isFar ? "Back to your hero" : "See the whole world")
         }
         .buttonStyle(.forgedIcon(.round, size: WorldLayout.buttonSide))
@@ -478,31 +487,101 @@ struct OpenWorldView: View {
         case .landmark(let id):
             landmarkCard(id, metrics: metrics)
         case .spot(let spot):
-            WorldPointCard(metrics: metrics, shape: .object, tint: DarkFantasyTheme.worldLine,
-                           turn: turnKey(card), isUp: selection != nil, onClose: dismissCard) {
-                Image(spot.figureAsset).resizable().interpolation(.high).scaledToFit()
-            } window: {
-                WorldLandWindow(point: spot.point)
-            } aside: {
-                EmptyView()
-            } content: {
-                cardText(spot.name, spot.line)
+            if let beast = vm.beasts[spot.name], beast.unlocked {
+                beastCard(beast, spot: spot, vm: vm, metrics: metrics)
+            } else {
+                spotCard(spot, beast: vm.beasts[spot.name], metrics: metrics)
             }
         case .dragon:
-            WorldPointCard(metrics: metrics, shape: .dragon, tint: DarkFantasyTheme.worldTint(WorldMap.dragonId),
-                           turn: turnKey(card), isUp: selection != nil, onClose: dismissCard) {
-                Image("world-dragon").resizable().interpolation(.high).scaledToFit()
-            } window: {
-                WorldHallWindow(asset: WorldMap.windowAsset(for: "shadow_realm"))
-            } aside: {
-                EmptyView()
-            } content: {
-                VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                    cardText(WorldMap.dragon.name, "He has never lost a throw. Four heroes, one of each class.",
-                             ink: DarkFantasyTheme.lairSpark)
-                    Button("Look inside") { enterLair() }
-                        .buttonStyle(.secondary)
+            dragonCard(metrics: metrics)
+        }
+    }
+
+    /// A thing with a story; a beast too strong for the hero only stirs.
+    private func spotCard(_ spot: WorldSpot, beast: WorldBeast?, metrics: WorldCardMetrics) -> some View {
+        WorldPointCard(metrics: metrics, shape: .object, tint: DarkFantasyTheme.worldLine,
+                       turn: turnKey(.spot(spot)), isUp: selection != nil, onClose: dismissCard) {
+            Image(spot.figureAsset).resizable().interpolation(.high).scaledToFit()
+        } window: {
+            WorldLandWindow(point: spot.point)
+        } aside: {
+            EmptyView()
+        } content: {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+                cardText(spot.name, spot.line)
+                if let beast {
+                    Text("Something hides here. It shows itself at level \(beast.unlockLevel)")
+                        .font(DarkFantasyTheme.worldLevel)
+                        .foregroundStyle(DarkFantasyTheme.worldLine)
                 }
+            }
+        }
+    }
+
+    /// The point's beast, out of hiding.
+    private func beastCard(_ beast: WorldBeast, spot: WorldSpot, vm: DungeonSelectViewModel,
+                           metrics: WorldCardMetrics) -> some View {
+        WorldPointCard(metrics: metrics, shape: .boss, tint: DarkFantasyTheme.worldLine,
+                       turn: turnKey(.spot(spot)), isUp: selection != nil, onClose: dismissCard) {
+            if let boss = WorldBeast.bosses[beast.id] {
+                BossArtImage(boss: boss, style: beast.beatenToday ? .defeated : .lit)
+            }
+        } window: {
+            WorldLandWindow(point: spot.point)
+        } aside: {
+            bossPlate("Hides here", beast.name, beast.beatenToday ? "Beaten today" : "Waits for you")
+        } content: {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+                cardText(spot.name, beast.line, level: "Lv. \(beast.level)")
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    ForEach(beast.loot) { LootSlot(loot: $0, side: 38) }
+                }
+                .accessibilityHidden(true)
+                Text(beast.dropTitle)
+                    .font(DarkFantasyTheme.worldLevel)
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .accessibilityLabel("Drops: \(beast.dropTitle)")
+                if beast.beatenToday {
+                    Text("It crawls back tomorrow")
+                        .font(DarkFantasyTheme.worldLevel)
+                        .foregroundStyle(DarkFantasyTheme.worldLine)
+                } else {
+                    Button {
+                        tapSound()
+                        vm.hunt(beast)
+                    } label: {
+                        HStack(spacing: LayoutConstants.spaceSM) {
+                            Text("Hunt")
+                            HStack(spacing: LayoutConstants.space2XS) {
+                                Image("icon-stamina")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 26, height: 26)
+                                Text("\(beast.staminaCost)")
+                            }
+                        }
+                    }
+                    .buttonStyle(.fight)
+                    .accessibilityLabel("Hunt \(beast.name), \(beast.staminaCost) stamina")
+                }
+            }
+        }
+    }
+
+    private func dragonCard(metrics: WorldCardMetrics) -> some View {
+        WorldPointCard(metrics: metrics, shape: .dragon, tint: DarkFantasyTheme.worldTint(WorldMap.dragonId),
+                       turn: turnKey(.dragon), isUp: selection != nil, onClose: dismissCard) {
+            Image("world-dragon").resizable().interpolation(.high).scaledToFit()
+        } window: {
+            WorldHallWindow(asset: WorldMap.windowAsset(for: "shadow_realm"))
+        } aside: {
+            EmptyView()
+        } content: {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+                cardText(WorldMap.dragon.name, "He has never lost a throw. Four heroes, one of each class.",
+                         ink: DarkFantasyTheme.lairSpark)
+                Button("Look inside") { enterLair() }
+                    .buttonStyle(.secondary)
             }
         }
     }
@@ -788,6 +867,12 @@ struct OpenWorldView: View {
         withAnimation(.easeOut(duration: MotionConstants.fast)) { selection = nil }
     }
 
+    /// A point whose beast is out stands like a boss, on a boss's card.
+    private func shape(of card: Selection) -> WorldFigureShape {
+        if case .spot(let spot) = card, vm?.beasts[spot.name]?.unlocked == true { return .boss }
+        return card.shape
+    }
+
     private func look(at selection: Selection, seconds: Double) {
         switch selection {
         case .dungeon(let id):
@@ -797,7 +882,7 @@ struct OpenWorldView: View {
         case .dragon:
             look(at: WorldMap.dragon, seconds: seconds, over: .dragon)
         case .spot(let spot):
-            look(at: spot.point, below: 52, seconds: seconds, over: .object)
+            look(at: spot.point, below: 52, seconds: seconds, over: shape(of: selection))
         }
     }
 
@@ -851,10 +936,14 @@ struct OpenWorldView: View {
     /// The camera goes in while the screen goes dark, then the screen changes
     /// in the dark. A camera move, not a press effect.
     private func dive(into place: WorldPlace, shade: Color, seconds: Double, then go: @escaping () -> Void) {
+        dive(to: CGPoint(x: place.foot.x, y: place.foot.y - 75), shade: shade, seconds: seconds, then: go)
+    }
+
+    private func dive(to center: CGPoint, shade: Color, seconds: Double, then go: @escaping () -> Void) {
         guard darkness == nil else { return }
         HapticManager.medium()
         if !reduceMotion {
-            stage.fly(.init(center: CGPoint(x: place.foot.x, y: place.foot.y - 75), zoom: 0,
+            stage.fly(.init(center: center, zoom: 0,
                             duration: seconds * 1.5, cardHeight: 0, isDive: true))
         }
         withAnimation(.easeIn(duration: reduceMotion ? MotionConstants.fast : seconds)) { darkness = shade }
@@ -873,6 +962,17 @@ struct OpenWorldView: View {
         SFXManager.shared.play(.dungeonDoorOpen)
         dive(into: place, shade: DarkFantasyTheme.bgAbyss, seconds: MotionConstants.normal) {
             vm.enterDungeon(dungeon)
+        }
+    }
+
+    /// A tap on the city gate: in under the arch.
+    private func enterCity() {
+        guard opening == nil else { return finishCeremony() }
+        guard darkness == nil else { return }
+        arrival?.cancel()
+        SFXManager.shared.play(.dungeonDoorOpen)
+        dive(to: WorldMap.gateArch, shade: DarkFantasyTheme.bgAbyss, seconds: MotionConstants.normal) {
+            appState.mainPath = NavigationPath()
         }
     }
 

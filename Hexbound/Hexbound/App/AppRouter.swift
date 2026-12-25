@@ -11,6 +11,11 @@ enum InteractiveOpponentType: String, Hashable, Codable, Sendable {
     case dungeonRush = "dungeon_rush"
     /// Dice combat in a Descent fight — taken back by /dungeon-rush/v2/act settle_fight.
     case descent
+    /// A beast hiding at a point of the open world.
+    case worldBeast = "world_beast"
+
+    /// One monster on a stage, not a rival in the duel header.
+    var isBoss: Bool { self == .dungeonBoss || self == .worldBeast }
 }
 
 enum AppRoute: Hashable, Codable {
@@ -251,7 +256,7 @@ struct MainRouterView: View {
         
         // Dungeon
         case .dungeonMap: OpenWorldView()
-        case .dungeonTrail: DungeonTrailView()
+        case .dungeonTrail: DungeonEntranceView()
         case .dungeonRoom: DungeonRoomDetailView()
         case .dragonLair: DragonLairView()
         

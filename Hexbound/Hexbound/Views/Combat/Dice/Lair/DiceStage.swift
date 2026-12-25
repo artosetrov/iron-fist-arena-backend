@@ -35,6 +35,10 @@ protocol DiceStage: AnyObject {
     func reroll(_ slot: Slot, face: Int) async
     func setFace(_ slot: Slot, face: Int) async
 
+    /// Where a die lies on screen, in window coordinates: the choice window's dice
+    /// start their flight there. nil = nothing to fly from.
+    func dieFrame(_ slot: Slot) -> CGRect?
+
     // The clash. Points are in window coordinates.
     /// Where a strike from `slot` lands; `fallback` is the defender's portrait.
     func aim(_ slot: Slot, fallback: CGPoint) -> CGPoint
@@ -53,6 +57,7 @@ protocol DiceStage: AnyObject {
 
 extension DiceStage {
     var fliesSecondDie: Bool { false }
+    func dieFrame(_ slot: Slot) -> CGRect? { nil }
     func aim(_ slot: Slot, fallback: CGPoint) -> CGPoint { fallback }
     func strikeStopped(at target: CGPoint) {}
 }

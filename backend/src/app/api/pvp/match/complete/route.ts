@@ -1,3 +1,4 @@
+import { rollBeastDrop } from '@/lib/game/world-beasts'
 import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame, grantRankFrames } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
@@ -179,6 +180,9 @@ export async function POST(req: NextRequest) {
     }
     const isBot = opponentType === 'bot'
     const isDungeonBoss = opponentType === 'dungeon_boss'
+    const isBeast = opponentType === 'world_beast'
+    // Fights against a monster: no rating, no arena record.
+    const isPve = isDungeonBoss || isBeast
     const isPvp = opponentType === 'pvp'
     // Arena revenge and guild-hall challenges are player duels with their own
     // pay (lib/game/pvp-match-kind.ts); /match/start stored the kind.
@@ -198,7 +202,7 @@ export async function POST(req: NextRequest) {
     // are loaded from the characters table and receive side-effects (gold,
     // ELO, loss streak, revenge queue entry).
     interface BotSnapshot {
-      kind: 'bot' | 'dungeon_boss'
+      kind: 'bot' | 'dungeon_boss' | 'world_beast'
       id: string
       character_name: string
       class: string
@@ -206,10 +210,10 @@ export async function POST(req: NextRequest) {
       avatar: string | null
       max_hp: number
     }
-    const botSnapshot = isBot || isDungeonBoss
+    const botSnapshot = isBot || isPve
       ? (match.opponentSnapshot as unknown as BotSnapshot | null)
       : null
-    if ((isBot || isDungeonBoss) && !botSnapshot) {
+    if ((isBot || isPve) && !botSnapshot) {
       return NextResponse.json(
         { error: 'Opponent snapshot missing on non-PvP match' },
         { status: 500 },
@@ -401,7 +405,7 @@ export async function POST(req: NextRequest) {
     // original /pvp/resolve bot path: +30%k on win, -10%k on loss).
     let newWinnerRating: number
     let newLoserRating: number
-    if (isDungeonBoss) {
+    if (isPve) {
       // PvE: a boss fight is not a duel, so the rating stays where it was.
       // It used to fall through to the symmetric ELO below against a proxy
       // sitting at the player's own rating — +16 for every training dummy.
@@ -475,6 +479,13 @@ export async function POST(req: NextRequest) {
         goldReward = 0
         xpReward = 0
       }
+    } else if (isBeast) {
+      // A hunt pays like the last floor of a dungeon, once a day per beast
+      // (start refuses the second). Its real prize is the drop.
+      goldReward = attackerWon
+        ? Math.floor(chaGoldBonus(dungeonFloorGoldReward(10, 'normal'), attacker.cha) * goldBonusMultiplier(attacker.user))
+        : 0
+      xpReward = attackerWon ? dungeonFloorXpReward(10, 'normal') : 0
     } else if (isChallengeMatch && defender) {
       // A challenge pays both sides the way the old accept did: no streak,
       // first-win or event bonuses; the winner's gold ×1.2.
@@ -519,7 +530,7 @@ export async function POST(req: NextRequest) {
     // firstWin logic applies to the PvP/bot path only; dungeons don't
     // participate in the per-day PvP win bonus. eventMultipliers is loaded
     // here (once) for the response payload and loot/achievement side-effects.
-    const firstWin = !isDungeonBoss && !isChallengeMatch && attackerWon && isNewUtcDay(attacker.firstWinDate)
+    const firstWin = !isPve && !isChallengeMatch && attackerWon && isNewUtcDay(attacker.firstWinDate)
     const eventMultipliers = await getActiveEventMultipliers()
 
     const now = new Date()
@@ -553,11 +564,11 @@ export async function POST(req: NextRequest) {
     }
     // Dungeon bosses leave the PvP record alone: rating, calibration, wins,
     // losses, streaks and best rank are arena numbers.
-    if (!isDungeonBoss) {
+    if (!isPve) {
       baseAttackerUpdate.pvpRating = attackerNewRating
       baseAttackerUpdate.pvpCalibrationGames = { increment: 1 }
     }
-    if (isDungeonBoss) {
+    if (isPve) {
       // nothing — see above
     } else if (attackerWon) {
       baseAttackerUpdate.pvpWins = { increment: 1 }
@@ -756,13 +767,13 @@ export async function POST(req: NextRequest) {
     //   - bot : same as PvP minus defender level-up (no DB row)
     //   - dungeon_boss : dungeons_complete quest, dungeon_<diff> loot, skip pvp achievements
     const isFinalDungeonBoss = isDungeonBoss && dungeonIsComplete
-    const lootKey: string | null = !attackerWon || isChallengeMatch
+    const lootKey: string | null = !attackerWon || isChallengeMatch || isBeast // a beast drops only its own
       ? null
       : isDungeonBoss
         ? (isFinalDungeonBoss ? 'boss' : `dungeon_${dungeonRun?.difficulty ?? 'normal'}`)
         : 'pvp'
-    const questKey = isDungeonBoss ? 'dungeons_complete' : 'pvp_wins'
-    const bpXpGrant = isDungeonBoss
+    const questKey = isPve ? 'dungeons_complete' : 'pvp_wins'
+    const bpXpGrant = isPve
       ? BATTLE_PASS.BP_XP_PER_DUNGEON_FLOOR
       : BATTLE_PASS.BP_XP_PER_PVP
 
@@ -786,7 +797,9 @@ export async function POST(req: NextRequest) {
       // The boss's own trophy, a separate roll at the chance its card shows.
       attackerWon && isDungeonBoss && dungeonRun
         ? afterCommit('trophy', rollBossTrophy(prisma, attacker.id, dungeonRun.dungeonId, dungeonRun.currentFloor), null)
-        : Promise.resolve(null),
+        : attackerWon && isBeast
+          ? afterCommit('beast drop', rollBeastDrop(prisma, attacker, match), null)
+          : Promise.resolve(null),
       afterCommit('durability', degradeEquipment(prisma, attacker.id), { degraded: [], anyBroken: false }),
     ])
 
@@ -794,7 +807,7 @@ export async function POST(req: NextRequest) {
     // their own achievement set which lives in /api/dungeons/*; skip
     // pvp_* here to avoid mis-attributing floor clears as PvP wins.
     const achievementUpdates: { key: string; increment: number; absolute?: boolean }[] = []
-    if (!isDungeonBoss && !isChallengeMatch) {
+    if (!isPve && !isChallengeMatch) {
       if (attackerWon) {
         const newStreak = attacker.pvpWinStreak + 1
         achievementUpdates.push(
@@ -848,7 +861,7 @@ export async function POST(req: NextRequest) {
         ? afterCommit('tutorial quest', updateTutorialQuestProgress(prisma, attacker.id, tutorialQuestForWin(opponentType)), undefined)
         : Promise.resolve(),
       attackerWon
-        ? afterCommit('weekly challenge', updateWeeklyChallengeProgress(prisma, attacker.id, isDungeonBoss ? 'dungeons_complete' : 'pvp_wins'), undefined)
+        ? afterCommit('weekly challenge', updateWeeklyChallengeProgress(prisma, attacker.id, questKey), undefined)
         : Promise.resolve(),
       isChallengeMatch
         ? Promise.resolve()
@@ -904,7 +917,7 @@ export async function POST(req: NextRequest) {
 
     const ratingChange = attackerNewRating - attacker.pvpRating
 
-    if (isAttackerFirstMatch && !isDungeonBoss) {
+    if (isAttackerFirstMatch && !isPve) {
       trackAnalytics({
         name: 'first_pvp',
         userId: attacker.userId,
@@ -949,7 +962,7 @@ export async function POST(req: NextRequest) {
       rewards: { gold: goldReward, xp: xpReward },
       activeEvents: eventMultipliers.activeEvents,
       loot,
-      source: isBot ? 'bot' : isDungeonBoss ? 'dungeon' : isChallengeMatch ? 'challenge' : 'pvp',
+      source: isBot ? 'bot' : isPve ? 'dungeon' : isChallengeMatch ? 'challenge' : 'pvp',
       match_kind: isPvp ? matchKind : null,
       opponent_type: opponentType,
       // Dungeon-only block — mirrors /api/dungeons/run/[id]/fight response

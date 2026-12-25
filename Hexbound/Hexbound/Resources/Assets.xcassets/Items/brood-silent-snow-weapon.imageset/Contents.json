@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "brood-silent-snow-weapon.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "brood-silent-snow-weapon@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "brood-silent-snow-weapon@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

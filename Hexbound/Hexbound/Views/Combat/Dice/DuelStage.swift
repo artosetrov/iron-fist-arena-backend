@@ -362,7 +362,7 @@ struct DuelFinaleOverlay: View {
                 if !reduceMotion {
                     var sounds: [SFX] = [.finaleCrack, .finaleBurst, finale.won ? .crowdCheer : .crowdBoo]
                     if let own = element.sound { sounds.append(own) }
-                    if boss != nil { sounds.append(.sealStamp) }
+                    if boss != nil { sounds.append(.stampSlam) }
                     SFXManager.shared.preload(sounds)
                     AudioManager.shared.duckBGM(for: .finale)
                     shatter = makeShatter(card: card, size: geo.size)
@@ -389,7 +389,7 @@ struct DuelFinaleOverlay: View {
                     try? await Task.sleep(for: .seconds(max(0, Self.stamp - Date().timeIntervalSince(start))))
                     guard !Task.isCancelled else { return }
                     HapticManager.stamp()
-                    SFXManager.shared.play(.sealStamp)
+                    SFXManager.shared.play(.stampSlam)
                 }
             }
             .onDisappear {

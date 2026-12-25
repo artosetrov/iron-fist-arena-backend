@@ -15,9 +15,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../Hexbound/Hexbound/Resources/Audio/NPC")
 # semitones; 0 = untouched. Dungeon Guide (Grady, 2026-12-21) ships raw: the
 # pitch-down made his old take sound synthetic (Art: "слишком ai"). Female voices and Finch (a quick trickster) stay lighter.
-PITCH = {"tavern": -1.5, "arena": -2, "merchant": -1, "sage": -1, "smith": -2.5, "dungeon": 0,
-         "mine": -2, "herald": -1, "chronicler": -1, "finch": -0.5,
-         "healer": 0, "medic": 0, "fortuna": 0, "scavenger": -1.5}
+PITCH = {"tavern": 0, "arena": -2, "merchant": 0, "sage": -1, "smith": -2.5, "dungeon": 0,
+         "mine": -2, "herald": -1, "chronicler": 0, "finch": -0.5,
+         "healer": 0, "medic": 0, "fortuna": 0, "scavenger": 0}
+# Grothmund (Caspian, 2026-12-25): already low, so no pitch-down; more chest, less
+# sparkle and a short cellar echo.
+CELLAR = ("equalizer=f=120:t=q:w=1.1:g=3,equalizer=f=3400:t=q:w=1.4:g=-3,lowpass=f=9000,"
+          "aecho=0.9:0.6:31|53:0.12|0.07")
 WARM = "equalizer=f=140:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.5:g=-2,lowpass=f=10000"
 
 def main(src):
@@ -38,6 +42,8 @@ def main(src):
             if st:
                 chain.append(f"rubberband=pitch={2 ** (st / 12):.5f}:formant=preserved")
                 chain.append(WARM)
+            if catalog[lid]["speaker"] == "tavern":
+                chain.append(CELLAR)
             chain.append("loudnorm=I=-16:TP=-1.5:LRA=11")
             chain.append("silenceremove=start_periods=1:start_threshold=-50dB")
             # AAC overshoots the loudnorm ceiling: keep under check_audio_levels' -1 dBFS.

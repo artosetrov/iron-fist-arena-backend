@@ -202,13 +202,16 @@ struct HubView: View {
         return messages[questId]
     }
 
+    /// The guide lights a building: what floats over it would be cut by the light.
+    private var guideLightsCity: Bool { GuideManager.shared.hubFocus != nil }
+
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
         ZStack(alignment: .top) {
-            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty) { building in
+            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty, onOpen: { building in
                 guard let route = building.route, let sign = CityMap.sign(of: building.id) else { return }
                 enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
-            }
+            }, onGate: leaveCity)
             .tutorialAnchor(.hubCityMap)
             .ignoresSafeArea()
 
@@ -246,6 +249,7 @@ struct HubView: View {
                     }
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding)
+                .modifier(GivesWayToGuide(away: guideLightsCity))
 
                 // The NPC quest moved from a full-width banner here to the
                 // right-rail medallion (2026-12-17: it covered the city).
@@ -311,13 +315,11 @@ struct HubView: View {
             .padding(.top, hudHeight + LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.screenPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .modifier(GivesWayToGuide(away: guideLightsCity))
 
-            // The way out: through the city gate into the open world.
-            Button {
-                HapticManager.medium()
-                SFXManager.shared.play(.dungeonDoorOpen)
-                enter(.dungeonMap, through: CityMap.gate)
-            } label: {
+            // The way out: through the city gate into the open world. A tap on
+            // the painted gate does the same.
+            Button(action: leaveCity) {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Image("ui-arrow-down")
                         .resizable()
@@ -391,7 +393,8 @@ struct HubView: View {
                         characterLevel: appState.currentCharacter?.level ?? 1
                     ) {
                         appState.selectedDungeonId = nextId
-                        appState.mainPath.append(AppRoute.dungeonRoom)
+                        // A living world is the boss list and the bosses in one.
+                        appState.mainPath.append(LivingWorlds.isReady(nextId) ? AppRoute.dungeonTrail : AppRoute.dungeonRoom)
                     } else {
                         appState.mainPath.append(AppRoute.dungeonMap)
                     }
@@ -419,6 +422,8 @@ struct HubView: View {
             updateHubHint()
             // Music and atmosphere both come from the zone.
             AmbientManager.shared.setZone(.hub)
+            // A link can pop everything while the dice table lies over a dungeon.
+            appState.isLivingDungeonOpen = false
             // Background prefetches — deferred until the transition settles.
             scheduleHubPrefetch()
         }
@@ -453,6 +458,8 @@ struct HubView: View {
             if cache.cachedDungeonProgress() == nil {
                 Task { await prefetchDungeons() }
             }
+            // The paintings of the dungeon the hero is in, if they are not in the app
+            LivingPacks.shared.fetchAhead(WorldMap.sorted(cache.dungeonList), progress: cache.dungeonProgress)
             // Background-prefetch battle pass for badge + instant screen open
             if cache.cachedBattlePass() == nil {
                 Task { await prefetchBattlePass() }
@@ -501,6 +508,13 @@ struct HubView: View {
 
     /// The camera leans into the door while the screen goes dark, and the next
     /// screen is simply there: no longer than the system's slide would take.
+    private func leaveCity() {
+        guard !isEntering else { return }
+        HapticManager.medium()
+        SFXManager.shared.play(.dungeonDoorOpen)
+        enter(.dungeonMap, through: CityMap.gate)
+    }
+
     private func enter(_ route: AppRoute, through door: CGPoint) {
         guard !isEntering else { return }
         guard !reduceMotion else {
@@ -867,5 +881,18 @@ struct HubView: View {
                 }
             }
         }
+    }
+}
+
+/// Steps aside, keeping its place, while the guide lights a building under it.
+private struct GivesWayToGuide: ViewModifier {
+    let away: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(away ? 0 : 1)
+            .allowsHitTesting(!away)
+            .accessibilityHidden(away)
+            .animation(.easeInOut(duration: MotionConstants.normal), value: away)
     }
 }

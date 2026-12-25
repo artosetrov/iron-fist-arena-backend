@@ -794,6 +794,8 @@ enum DarkFantasyTheme {
     static let diceVerdictValue = Font.custom("Oswald-Regular", size: 26)
     static let diceVerdictWord = Font.custom("Oswald-Regular", size: 20)
     static let diceLaneLabel = Font.custom("Oswald-Regular", size: 17)
+    /// The last three seconds of a turn: a painted digit, so Pirata like the words.
+    static let roundCountdown = Font.custom(displayFace, size: 124)
     static let diceOrderCoin = Font.custom("Oswald-Regular", size: 18)
     // Die sheet (2026-12-18)
     static let diceSheetTitle = Font.custom(displayFace, size: 28)
@@ -1262,6 +1264,16 @@ extension DarkFantasyTheme {
         "infernal_throne": Color(hex: 0xFF4A3A),
         "dragon": Color(hex: 0xB45CFF),
     ]
+}
+
+// MARK: - Living dungeons (2026-12-24)
+//
+// `LivingDungeonView`: the shade behind the words. The worlds' own colours are in
+// their scripts (Resources/LivingWorlds).
+
+extension DarkFantasyTheme {
+    static let livingDark = Color(hex: 0x050403)
+    static let livingBlood = Color(hex: 0xE0573F)
 }
 
 // MARK: - The dragon's lair (2026-12-23)

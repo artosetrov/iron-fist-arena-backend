@@ -24,7 +24,7 @@ actor SupabaseAuthClient {
 
     // MARK: - Token Refresh
 
-    func refreshToken(_ refreshToken: String) async throws -> (accessToken: String, refreshToken: String, expiresIn: Int) {
+    func refreshToken(_ refreshToken: String) async throws -> (accessToken: String, refreshToken: String, expiresIn: Int, email: String?) {
         guard let url = URL(string: "\(authURL)/token?grant_type=refresh_token") else {
             throw APIError.clientError(statusCode: 0, message: "Invalid auth URL", body: nil)
         }
@@ -47,7 +47,7 @@ actor SupabaseAuthClient {
         }
 
         let expiresIn = payload.expiresIn ?? 3600
-        return (accessToken, newRefreshToken, expiresIn)
+        return (accessToken, newRefreshToken, expiresIn, payload.user?.email)
     }
 
     // MARK: - Token Validation

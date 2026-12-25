@@ -169,6 +169,10 @@ final class AppState {
     /// switching to the hub's.
     var dungeonTrailDepth: Int?
 
+    /// `LivingDungeonView` is on the stack. The dice table over it closes
+    /// without a slide: it is dark on both sides.
+    var isLivingDungeonOpen = false
+
     // MARK: - Shop
     var shopInitialTab: Int = 0
 
@@ -862,6 +866,17 @@ final class AppState {
         cachedBonusClaimedToday = false
         mainPath = NavigationPath()
         currentScreen = .characterSelect
+    }
+
+    /// A real account has just signed in: show its heroes at the gate.
+    /// A guest signs in from the gate itself, so `currentScreen` doesn't change
+    /// and its `didSet` never drops the login screen: it stayed up over the
+    /// account's heroes (Art, 2026-12-25).
+    func enterGateAfterSignIn() {
+        let alreadyAtGate = currentScreen == .characterSelect
+        switchToCharacterSelect()
+        // Only here: from the title the pop would show under the cross-fade.
+        if alreadyAtGate { authPath = NavigationPath() }
     }
 
     func logout() {
