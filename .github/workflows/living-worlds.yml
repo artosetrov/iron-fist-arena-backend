@@ -15,6 +15,9 @@ on:
       film:
         description: Play the first flight (1 or 0)
         default: '1'
+      configuration:
+        description: Debug walks through the world; Release only builds, as for the App Store
+        default: Debug
   push:
     branches: ['feat/living-*']
     paths:
@@ -44,12 +47,14 @@ jobs:
             Config/Local.secrets.example.xcconfig > Config/Local.secrets.xcconfig
 
       - name: Build
+        env:
+          BUILD_KIND: ${{ inputs.configuration || 'Debug' }}
         run: |
           set -o pipefail
           xcodebuild build \
             -project Hexbound.xcodeproj \
             -scheme Hexbound \
-            -configuration Debug \
+            -configuration "$BUILD_KIND" \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/build" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
@@ -62,6 +67,8 @@ jobs:
         run: grep -n -A12 -E "error:|Stack dump|While |Please submit a bug report" "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160 || true
 
       - name: Walk
+        # The preview exists in a Debug build only.
+        if: inputs.configuration != 'Release'
         env:
           SIMCTL_CHILD_LIVING_PREVIEW: ${{ inputs.world || 'training_camp' }}
           SIMCTL_CHILD_LIVING_SLAIN: ${{ inputs.slain || '3' }}
@@ -69,7 +76,7 @@ jobs:
         run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour"
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && inputs.configuration != 'Release'
         with:
           name: tour
           path: ${{ runner.temp }}/tour

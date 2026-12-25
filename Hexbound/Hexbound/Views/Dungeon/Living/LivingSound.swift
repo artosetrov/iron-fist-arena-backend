@@ -152,6 +152,13 @@ final class LivingSound: @unchecked Sendable {
                 return
             }
         }
+        // `play()` on an engine that has just stopped itself (a call, headphones out) brings
+        // the app down. So the voices run all the time and an effect only lays its sound down;
+        // `play()` is called here, a moment after the engine has started, and not per effect.
+        for voice in voices where !voice.node.isPlaying {
+            voice.node.stop()
+            voice.node.play()
+        }
         for loop in loops.values where loop.isRunning && !loop.node.isPlaying { loop.node.play() }
     }
 
@@ -277,12 +284,12 @@ final class LivingSound: @unchecked Sendable {
     private func sing(_ buffer: AVAudioPCMBuffer, volume: Float, pan: Float) {
         let now = CACurrentMediaTime()
         // The one that has been free the longest; if all are busy, the one that ends first.
-        guard let voice = voices.min(by: { $0.busyUntil < $1.busyUntil }) else { return }
+        // None of them runs when the engine has stopped: `start()` brings them back.
+        guard let voice = voices.filter(\.node.isPlaying).min(by: { $0.busyUntil < $1.busyUntil }) else { return }
         voice.busyUntil = now + Double(buffer.frameLength) / format.sampleRate
         voice.node.volume = min(1, max(0, volume))
         voice.node.pan = min(1, max(-1, pan))
         voice.node.scheduleBuffer(buffer, at: nil, options: .interrupts)
-        voice.node.play()
     }
 
     /// Unpacked, two channels, 44.1 kHz, at the pitch asked for.
