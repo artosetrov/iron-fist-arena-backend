@@ -8,11 +8,11 @@
 // =============================================================================
 
 import {
-  CHESTS, CUE_DARK, CUE_FLED, DEPTHS, DEPTH_OPENINGS, DESCENT, FORK_LINES, MOBS, RELICS, TRAITS, TRAIT_SHORT, TYPE_NAME,
-  type NodeType, type RelicKey, type TraitKey,
+  CHESTS, CUE_DARK, LIVING, CUE_FLED, DEPTHS, DEPTH_OPENINGS, DESCENT, FORK_LINES, MOBS, RELICS, TRAITS, TRAIT_SHORT, TYPE_NAME,
+  type EventId, type NodeType, type RelicKey, type TraitKey,
 } from './content'
 import {
-  EVENTS, currentRow, eventScene, findNode, guardianOf, has, nextIds, potionHeal,
+  currentRow, eventDef, eventScene, findNode, goldFor, guardianOf, has, hungerOf, isLivingDepth, nextIds, potionHeal,
   type BagEntry, type DescentState, type EventRoom, type Fx, type Line, type LootEntry, type MapNode, type RoundResult,
 } from './engine'
 
@@ -47,6 +47,16 @@ export interface ForkOptionView {
   cue: string
   fled: boolean
   revealed: boolean
+  /** Living depths: what is behind the door, its price and what it pays. Null when dark or on an old depth. */
+  door: DoorView | null
+}
+
+export interface DoorView {
+  name: string
+  cost: string
+  gain: string
+  /** iOS asset of the figure in the doorway. */
+  art: string | null
 }
 
 export interface MapNodeView {
@@ -110,6 +120,8 @@ export interface DescentView {
     dmgBonusPct: number
     cursedFights: number
   }
+  /** Living rooms: how well the guardian is fed. Null on every other depth and run. */
+  living: { hunger: number; maxHunger: number; twoRelicsAt: number } | null
   relics: RelicView[]
   bag: { gold: number; items: BagItemView[] }
   safe: { gold: number; items: BagItemView[] }
@@ -120,7 +132,7 @@ export interface DescentView {
   fork: { lead: string; isBossGate: boolean; options: ForkOptionView[] } | null
   combat: CombatView | null
   spoils: { bg: string; loot: LootView[] } | null
-  chest: { tier: string; name: string; inspected: boolean; opened: boolean; loot: LootView[] } | null
+  chest: { tier: string; name: string; inspected: boolean; opened: boolean; loot: LootView[]; breathing: boolean | null; hit: 'mimic' | 'box' | null } | null
   event: {
     id: string
     scene: string
@@ -131,12 +143,14 @@ export interface DescentView {
     then: 'take_loot' | 'fight_now' | 'continue' | null
     choices: EventChoiceView[]
     runes: Array<{ i: number; state: 'unknown' | 'safe' | 'trap' }> | null
+    /** A living room: choice 0 is one more step, 1 leaves with the pile, 2 (troll) holds still. */
+    dare: { step: number; steps: number; pile: number; stir: boolean; costs: number[] } | null
   } | null
   camp: { done: boolean; choice: string | null; canStash: boolean; stashGold: number; stashItems: number } | null
   merchant: {
     wares: Array<{ i: number; kind: 'potion' | 'torch' | 'relic'; name: string; desc: string; icon: string; price: number; sold: boolean; available: boolean }>
   } | null
-  relicChoice: { loot: LootView[]; choices: RelicView[] } | null
+  relicChoice: { loot: LootView[]; choices: RelicView[]; picks: number } | null
   depthClear: {
     nextDepthName: string
     nextDepthKey: string
@@ -207,6 +221,39 @@ function nodeKnownOnMap(s: DescentState, n: MapNode, reachable: Set<string>, cur
   return n.r <= curR + 1
 }
 
+const EVENT_DOORS: Record<EventId, Pick<DoorView, 'name' | 'cost' | 'gain'>> = {
+  altar: { name: 'A thirsty altar', cost: 'Your blood', gain: 'Up to a relic' },
+  cache: { name: 'A hole in the wall', cost: 'Maybe a finger', gain: 'The deeper, the more' },
+  troll: { name: 'A sleeping troll', cost: '', gain: 'As much as you dare' },
+  explorer: { name: 'A voice in the dark', cost: 'A potion, or a curse', gain: 'Gold, or his map' },
+  fountain: { name: 'Running water', cost: 'Nothing', gain: 'Health or a flask' },
+  bridge: { name: 'A rotten bridge', cost: 'A fall', gain: 'A lost satchel' },
+  angel: { name: 'A weeping angel', cost: 'A prayer', gain: 'Strength or vigor' },
+  runes: { name: 'Three runes', cost: 'One is a trap', gain: 'One is a vault' },
+}
+
+/** The price and the prize are on the door itself. Never says whether a chest breathes. */
+function doorView(s: DescentState, n: MapNode): DoorView | null {
+  if (!isLivingDepth(s) || n.dark) return null
+  const D = DEPTHS[s.depth]
+  switch (n.type) {
+    case 'combat': {
+      const m = MOBS[n.mob ?? D.mobs[0]]
+      return { name: n.mob ? m.name : 'Something feeds', cost: 'A fight', gain: `About ${goldFor(s, D.gold)} gold`, art: n.mob ? m.art : null }
+    }
+    case 'elite': return { name: MOBS[D.elite].name, cost: 'A hard fight', gain: `About ${goldFor(s, D.gold * 1.8)} gold`, art: MOBS[D.elite].art }
+    case 'boss': return { name: MOBS[guardianOf(s, s.depth)].name, cost: 'The guardian', gain: 'A relic, and the way down', art: null }
+    case 'treasure': return { name: 'A chest', cost: 'Is it breathing?', gain: `Gold ×${LIVING.HIT_RIGHT} if you guess`, art: 'rush2-chest-iron-closed' }
+    case 'camp': return { name: 'A campfire', cost: 'Nothing', gain: 'Rest, sharpen or stash', art: null }
+    case 'merchant': return { name: 'A merchant', cost: 'Your gold', gain: 'Potions and relics', art: null }
+    case 'event': {
+      if (!n.event) return { name: 'Something waits', cost: 'Who knows', gain: 'Who knows', art: null }
+      const d = EVENT_DOORS[n.event]
+      return { ...d, cost: n.event === 'troll' ? `−${Math.round(s.maxHp * LIVING.TROLL_HIT)} HP if he wakes` : d.cost, art: null }
+    }
+  }
+}
+
 function forkView(s: DescentState): DescentView['fork'] {
   const opts = nextIds(s)
     .map((id) => findNode(s, id))
@@ -231,13 +278,14 @@ function forkView(s: DescentState): DescentView['fork'] {
         cue: n.fled ? CUE_FLED : known ? n.cue : CUE_DARK,
         fled: n.fled,
         revealed: s.revealed === n.id,
+        door: doorView(s, n),
       }
     }),
   }
 }
 
 function eventView(s: DescentState, r: EventRoom): NonNullable<DescentView['event']> {
-  const def = EVENTS[r.id]
+  const def = eventDef(r)
   return {
     id: r.id,
     scene: eventScene(r.id),
@@ -256,6 +304,11 @@ function eventView(s: DescentState, r: EventRoom): NonNullable<DescentView['even
     runes: r.id === 'runes' && !r.done
       ? [0, 1, 2].map((i) => ({ i, state: !r.studied ? 'unknown' as const : i === r.trap ? 'trap' as const : 'safe' as const }))
       : null,
+    dare: r.dare && !r.done ? {
+      ...r.dare,
+      steps: r.id === 'altar' ? LIVING.ALTAR_COST.length : r.id === 'cache' ? LIVING.HOLE.length : LIVING.TROLL_MAX,
+      costs: r.id === 'altar' ? LIVING.ALTAR_COST.map((x) => Math.round(s.maxHp * x)) : [],
+    } : null,
   }
 }
 
@@ -277,11 +330,14 @@ function taleFor(s: DescentState, fork: DescentView['fork']): string | null {
     case 'chest': {
       if (s.room?.t !== 'chest') return null
       const r = s.room
+      if (r.hit === 'mimic') return 'Triple. It had been eating well.'
+      if (r.hit === 'box') return 'Just a box. Half of it rolled into the cracks.'
       if (r.opened) {
         return r.tier === 'gold' ? 'The lid swings up and gold light floods the room.'
           : r.tier === 'iron' ? 'The lock gives with a clank. The box is full.'
             : 'The lid falls open. Gold spills over the edge.'
       }
+      if (r.inspected && r.mimic) return 'Spit runs down the lock. Iron does not drool.'
       if (r.inspected) return 'The light shows plain wood and iron. No teeth. It is just a chest.'
       return r.tier === 'gold' ? 'A gilded coffer, far too fine for a place like this. Lions glare from the lock.'
         : r.tier === 'iron' ? 'An iron-bound strongbox, wrapped in chains. Someone wanted this kept shut.'
@@ -289,7 +345,7 @@ function taleFor(s: DescentState, fork: DescentView['fork']): string | null {
     }
     case 'event': {
       if (s.room?.t !== 'event') return null
-      return s.room.done ? s.room.text : EVENTS[s.room.id].text
+      return s.room.done ? s.room.text : eventDef(s.room).text
     }
     case 'camp': {
       if (s.room?.t !== 'camp') return null
@@ -357,6 +413,7 @@ export function buildDescentView(runId: string, s: DescentState, fx: Fx[] = []):
       dmgBonusPct: Math.round((s.dmgMult - 1) * 100),
       cursedFights: s.curse,
     },
+    living: isLivingDepth(s) ? { hunger: hungerOf(s), maxHunger: LIVING.MAX_HUNGER, twoRelicsAt: LIVING.HUNGER_TWO_RELICS } : null,
     relics: s.relics.map(relicView),
     bag: { gold: s.bag.gold, items: s.bag.items.map(bagItemView) },
     safe: { gold: s.safe.gold, items: s.safe.items.map(bagItemView) },
@@ -370,6 +427,9 @@ export function buildDescentView(runId: string, s: DescentState, fx: Fx[] = []):
     chest: r?.t === 'chest' ? {
       tier: r.tier, name: CHESTS[r.tier].name, inspected: r.inspected, opened: r.opened,
       loot: r.opened ? lootView(r.loot) : [],
+      // Only the light tells: until then the client knows no more than the player.
+      breathing: r.inspected && isLivingDepth(s) ? r.mimic : null,
+      hit: r.hit ?? null,
     } : null,
     event: r?.t === 'event' ? eventView(s, r) : null,
     camp: r?.t === 'camp' ? {
@@ -401,7 +461,7 @@ export function buildDescentView(runId: string, s: DescentState, fx: Fx[] = []):
         }
       }),
     } : null,
-    relicChoice: r?.t === 'relic' ? { loot: lootView(r.loot), choices: r.choices.map(relicView) } : null,
+    relicChoice: r?.t === 'relic' ? { loot: lootView(r.loot), choices: r.choices.map(relicView), picks: r.picks ?? 1 } : null,
     depthClear: s.screen === 'depthClear' && next ? {
       nextDepthName: next.name,
       nextDepthKey: next.key,

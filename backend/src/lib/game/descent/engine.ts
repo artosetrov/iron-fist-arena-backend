@@ -15,9 +15,9 @@
 // =============================================================================
 
 import {
-  BOSS_CUE, CHESTS, CUES, DEPTHS, DESCENT, EVENT_IDS, EVENT_SCENE, MOBS, RELICS, RELIC_KEYS,
+  BOSS_CUE, CHESTS, CUES, DEPTHS, DESCENT, EVENT_IDS, EVENT_SCENE, LIVING, LIVING_EVENTS, MOBS, RELICS, RELIC_KEYS,
   TYPE_NAME, ZONES, ZONE_MULT,
-  type ChestTier, type EventId, type MobKey, type NodeType, type RelicKey, type Zone,
+  type ChestTier, type EventId, type LivingEventId, type MobKey, type NodeType, type RelicKey, type Zone,
 } from './content'
 
 export type Rng = () => number
@@ -44,6 +44,9 @@ export interface MapNode {
   cleared: boolean
   fled: boolean
   cue: string
+  /** Living depths only: who or what is behind the door, drawn with the map so the door can show it. */
+  mob?: MobKey
+  event?: EventId
 }
 
 export interface DescentMap {
@@ -144,15 +147,18 @@ export type EventThen = 'take_loot' | 'fight_now' | 'continue'
 
 export type Room =
   | { t: 'spoils'; bg: string; loot: LootEntry[]; text: string }
-  | { t: 'chest'; tier: ChestTier; mimic: boolean; inspected: boolean; opened: boolean; loot: LootEntry[] }
+  | { t: 'chest'; tier: ChestTier; mimic: boolean; inspected: boolean; opened: boolean; loot: LootEntry[]; hit?: 'mimic' | 'box' }
   | {
       t: 'event'; id: EventId | 'mimic'; done: boolean; text: string | null; loot: LootEntry[]
       then: EventThen | null; fight: FightSpec | null
       studied: boolean; trap: number; vault: number
+      /** A living room (altar, cache, troll): steps taken, gold in hand, and whether the troll has stopped snoring. */
+      dare?: { step: number; pile: number; stir: boolean }
     }
   | { t: 'camp'; done: boolean; text: string | null; k: CampChoice | null }
   | { t: 'merchant'; wares: Ware[] }
-  | { t: 'relic'; loot: LootEntry[]; choices: RelicKey[]; text: string }
+  /** `picks`: relics still to choose; missing = 1. */
+  | { t: 'relic'; loot: LootEntry[]; choices: RelicKey[]; text: string; picks?: number }
 
 export interface RunScale {
   /** Multiplier from prototype gold to real gold for loot (level × CHA × premium × GOLD_SCALE). */
@@ -171,6 +177,10 @@ export interface DescentState {
   map: DescentMap
   /** Each depth's guardian, drawn from its pool when the run starts. Older runs have none. */
   guardians?: MobKey[]
+  /** Started by a client that draws the living rooms of the first depth. */
+  living?: boolean
+  /** How well this depth's guardian has been fed by the hero's greed (0 to LIVING.MAX_HUNGER). */
+  hunger?: number
   at: string
   prev: string | null
   hp: number
@@ -207,6 +217,7 @@ export type Action =
   | { type: 'take_loot' }
   | { type: 'inspect' }
   | { type: 'open_chest' }
+  | { type: 'hit_chest' }
   | { type: 'leave' }
   | { type: 'choose'; i: number }
   | { type: 'continue' }
@@ -220,12 +231,12 @@ export type Action =
 
 export const ACTION_TYPES: ReadonlyArray<Action['type']> = [
   'begin_depth', 'torch', 'move', 'strike', 'brace', 'potion', 'flee', 'drink', 'take_loot', 'inspect',
-  'open_chest', 'leave', 'choose', 'continue', 'fight_now', 'camp', 'buy', 'take_relic', 'descend', 'escape', 'abandon',
+  'open_chest', 'hit_chest', 'leave', 'choose', 'continue', 'fight_now', 'camp', 'buy', 'take_relic', 'descend', 'escape', 'abandon',
 ]
 
 export interface Fx {
   target: 'hero' | 'enemy' | 'scene'
-  kind: 'dmg' | 'crit' | 'hurt' | 'heal' | 'info' | 'reveal' | 'chest_open' | 'mimic' | 'slain' | 'coins'
+  kind: 'dmg' | 'crit' | 'hurt' | 'heal' | 'info' | 'reveal' | 'chest_open' | 'mimic' | 'slain' | 'coins' | 'feed' | 'bite' | 'wake'
   value?: number
   text?: string
 }
@@ -280,7 +291,43 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
 // --- Map generation ------------------------------------------------------------
 
-export function genDepth(d: number, rng: Rng): DescentMap {
+/** Living rooms: this run has them, and this depth is one of theirs. */
+export function isLivingDepth(s: Pick<DescentState, 'living' | 'depth'>): boolean {
+  return s.living === true && s.depth < LIVING.DEPTHS
+}
+
+export function hungerOf(s: Pick<DescentState, 'hunger'>): number {
+  return s.hunger ?? 0
+}
+
+/**
+ * A door is a choice only if the doors differ: no two rooms of a row are alike,
+ * and what waits behind each is drawn now, so the door can show it.
+ */
+function makeLiving(d: number, rows: MapNode[][], rng: Rng): void {
+  const D = DEPTHS[d]
+  rows.forEach((row, r) => {
+    const taken = new Set<NodeType>()
+    for (const n of row) {
+      if (taken.has(n.type)) {
+        const others = (['combat', 'event', 'treasure', ...(r >= 2 ? ['elite' as const] : [])] as NodeType[]).filter((t) => !taken.has(t))
+        n.type = pick(rng, others)
+      }
+      taken.add(n.type)
+    }
+  })
+  // The three living events come first; the painted ones fill the rest.
+  const events: EventId[] = [
+    ...shuffle(rng, LIVING_EVENTS),
+    ...shuffle(rng, EVENT_IDS.filter((e) => !(LIVING_EVENTS as readonly string[]).includes(e))),
+  ]
+  for (const n of rows.flat()) {
+    if (n.type === 'event') n.event = events.shift()
+    if (n.type === 'combat') n.mob = pick(rng, D.mobs)
+  }
+}
+
+export function genDepth(d: number, rng: Rng, living = false): DescentMap {
   const D = DEPTHS[d]
   const R = D.rows
   const rows: MapNode[][] = []
@@ -315,6 +362,7 @@ export function genDepth(d: number, rng: Rng): DescentMap {
     const combats = mid.filter((n) => n.type === 'combat')
     pick(rng, combats.length ? combats : mid).type = 'elite'
   }
+  if (living) makeLiving(d, rows, rng)
   for (let r = 0; r < R - 1; r++) {
     const nxt = rows[r + 1]
     for (const n of rows[r]) {
@@ -340,7 +388,7 @@ export function genDepth(d: number, rng: Rng): DescentMap {
     if (n.type === 'boss') continue
     n.cue = pick(rng, CUES[n.type][d])
     if (n.type !== 'camp' && n.type !== 'merchant') n.dark = chance(rng, D.dark)
-    if (n.type === 'treasure') n.mimic = chance(rng, 0.16 + 0.07 * d)
+    if (n.type === 'treasure') n.mimic = chance(rng, living ? LIVING.MIMIC : 0.16 + 0.07 * d)
   }
   return { rows, startNext: rows[0].map((n) => n.id) }
 }
@@ -352,8 +400,8 @@ export function guardianOf(s: Pick<DescentState, 'guardians'>, d: number): MobKe
 
 // --- Run creation ----------------------------------------------------------------
 
-export function createRun(scale: RunScale, rng: Rng): DescentState {
-  const map = genDepth(0, rng)
+export function createRun(scale: RunScale, rng: Rng, living = false): DescentState {
+  const map = genDepth(0, rng, living)
   const guardians = DEPTHS.map((D) => pick(rng, D.guardians))
   return {
     v: 2,
@@ -362,6 +410,7 @@ export function createRun(scale: RunScale, rng: Rng): DescentState {
     depth: 0,
     map,
     guardians,
+    ...(living ? { living: true, hunger: 0 } : {}),
     at: 'S',
     prev: null,
     hp: DESCENT.HERO_HP,
@@ -427,7 +476,7 @@ class Ctx {
   constructor(public s: DescentState, public rng: Rng) {}
 
   goldN(base: number): number {
-    return Math.max(1, Math.round(base * this.s.scale.gold * (has(this.s, 'goldweave') ? 1.5 : 1)))
+    return goldFor(this.s, base)
   }
   xpN(base: number): number {
     return Math.max(1, Math.round(base * this.s.scale.xp))
@@ -449,6 +498,13 @@ class Ctx {
     this.s.hp = clamp(this.s.hp - a, 0, this.s.maxHp)
     this.fx.push({ target: 'hero', kind: 'hurt', value: a })
     return a
+  }
+
+  /** Greed: this depth's guardian hears it and grows. */
+  feed(): void {
+    if (!isLivingDepth(this.s)) return
+    this.s.hunger = Math.min(LIVING.MAX_HUNGER, hungerOf(this.s) + 1)
+    this.fx.push({ target: 'scene', kind: 'feed', value: this.s.hunger })
   }
 
   addRelic(k?: RelicKey): RelicKey | null {
@@ -501,7 +557,7 @@ function makeEnemy(c: Ctx, key: MobKey, kind: FightKind): CombatState {
   let hp: number
   let dmg: number
   if (kind === 'boss') {
-    hp = D.bossHp
+    hp = Math.round(D.bossHp * (1 + (isLivingDepth(c.s) ? hungerOf(c.s) : 0) * LIVING.HUNGER_HP))
     dmg = D.bossDmg
   } else {
     hp = Math.round(D.hp * (0.88 + c.rng() * 0.24))
@@ -547,13 +603,13 @@ function enterNode(c: Ctx, n: MapNode): void {
   const D = DEPTHS[c.s.depth]
   const d = c.s.depth
   switch (n.type) {
-    case 'combat': return startFight(c, { key: pick(c.rng, D.mobs), kind: 'combat' })
+    case 'combat': return startFight(c, { key: n.mob ?? pick(c.rng, D.mobs), kind: 'combat' })
     case 'elite': return startFight(c, { key: D.elite, kind: 'elite' })
     case 'boss': return startFight(c, { key: guardianOf(c.s, d), kind: 'boss' })
     case 'treasure': {
       const tier = weighted<ChestTier>(c.rng, D.chests)
       const T = CHESTS[tier]
-      const loot: LootEntry[] = [{ kind: 'gold', n: c.goldN((70 + 45 * d) * T.goldMult * (0.9 + c.rng() * 0.3)) }]
+      const loot: LootEntry[] = [{ kind: 'gold', n: c.goldN((70 + 45 * d) * (isLivingDepth(c.s) ? LIVING.CHEST_GOLD : 1) * T.goldMult * (0.9 + c.rng() * 0.3)) }]
       if (chance(c.rng, 0.5)) loot.push({ kind: 'potion', n: 1 })
       if (chance(c.rng, 0.35)) loot.push({ kind: 'torch', n: 1 })
       if (chance(c.rng, 0.45 + T.itemBoost)) loot.push(rollPendingItem('chest'))
@@ -567,12 +623,13 @@ function enterNode(c: Ctx, n: MapNode): void {
     }
     case 'event': {
       const pool = EVENT_IDS.filter((k) => !c.s.usedEvents.includes(k))
-      const id = pick(c.rng, pool.length ? pool : EVENT_IDS)
+      const id = n.event ?? pick(c.rng, pool.length ? pool : EVENT_IDS)
       c.s.usedEvents.push(id)
       const order = shuffle(c.rng, [0, 1, 2])
       c.s.room = {
         t: 'event', id, done: false, text: null, loot: [], then: null, fight: null,
         studied: false, trap: order[0], vault: order[1],
+        ...(isLivingDepth(c.s) && isLivingEvent(id) ? { dare: { step: 0, pile: 0, stir: false } } : {}),
       }
       c.s.screen = 'event'
       return
@@ -742,7 +799,8 @@ function winFight(c: Ctx): void {
   if (e.kind === 'boss') {
     loot.push(rollPendingItem('boss'))
     const choices = shuffle(c.rng, RELIC_KEYS.filter((k) => !has(c.s, k))).slice(0, 3)
-    c.s.room = { t: 'relic', loot, choices, text: `${e.name} falls, and the gate behind it groans open.` }
+    const picks = isLivingDepth(c.s) && hungerOf(c.s) >= LIVING.HUNGER_TWO_RELICS ? 2 : 1
+    c.s.room = { t: 'relic', loot, choices, picks, text: `${e.name} falls, and the gate behind it groans open.` }
     c.s.combat = null
     c.s.screen = 'relic'
     return
@@ -988,6 +1046,135 @@ export const EVENTS: Record<EventId | 'mimic', EventDef> = {
   },
 }
 
+// --- Living rooms --------------------------------------------------------------------
+
+function isLivingEvent(id: string): id is LivingEventId {
+  return (LIVING_EVENTS as readonly string[]).includes(id)
+}
+
+const hp = (s: DescentState, share: number) => Math.round(s.maxHp * share)
+
+/** Taking one more step, and leaving with what is in hand. Both are plain choices, so any client can play them. */
+const stopChoice = (label: string): EventChoiceDef => ({
+  label, icon: null,
+  hint: (_s, r) => (r.dare && r.dare.step > 0 ? 'Keep what you have.' : 'Not this time.'),
+  run: (c, r) => stopDaring(c, r),
+})
+
+function stopDaring(c: Ctx, r: EventRoom, text?: string): EventOutcome {
+  const dare = r.dare
+  const loot: LootEntry[] = [...r.loot]
+  if (dare && dare.pile > 0) loot.unshift({ kind: 'gold', n: dare.pile })
+  const lines: Record<LivingEventId, [string, string]> = {
+    altar: ['Behind you, stone teeth grind.', 'It lets go of your wrist. Reluctantly.'],
+    cache: ['Something in the wall sighs.', 'All five fingers. You count them twice.'],
+    troll: ['Some beds are best left made.', 'Light feet, heavy pockets.'],
+  }
+  return { text: text ?? lines[r.id as LivingEventId][dare && dare.step > 0 ? 1 : 0], loot }
+}
+
+const LIVING_ROOMS: Record<LivingEventId, EventDef> = {
+  altar: {
+    text: 'Hold to bleed. It keeps what you give. It pays for what it keeps.',
+    choices: [
+      {
+        label: 'Bleed', icon: ICON.relic,
+        hint: (s, r) => {
+          const i = r.dare?.step ?? 0
+          const gain = [`${goldFor(s, LIVING.ALTAR_GOLD)} gold`, 'a potion', 'a relic'][i]
+          return `{-−${hp(s, LIVING.ALTAR_COST[i] ?? 0)} HP-} for {+${gain}+}`
+        },
+        req: (s, r) => (s.hp > hp(s, LIVING.ALTAR_COST[r.dare?.step ?? 0] ?? 0) + 1 ? null : 'Too weak to bleed.'),
+        run: (c, r) => {
+          const dare = r.dare!
+          // The blade is the hero's own: no armour helps, and it never kills.
+          const cost = hp(c.s, LIVING.ALTAR_COST[dare.step])
+          c.s.hp -= cost
+          c.fx.push({ target: 'hero', kind: 'hurt', value: cost })
+          dare.step++
+          if (dare.step === 1) dare.pile += c.goldN(LIVING.ALTAR_GOLD)
+          if (dare.step === 2) r.loot.push({ kind: 'potion', n: 1 })
+          if (dare.step < LIVING.ALTAR_COST.length) return { stay: true }
+          const pool = RELIC_KEYS.filter((k) => !has(c.s, k))
+          if (pool.length) r.loot.push({ kind: 'relic', k: pick(c.rng, pool) })
+          c.feed()
+          return stopDaring(c, r, 'It is full. Far below, something licked its teeth.')
+        },
+      },
+      stopChoice('Walk away'),
+    ],
+  },
+  cache: {
+    text: 'Someone hid a stash here. Someone else found the hole first.',
+    choices: [
+      {
+        label: 'Reach in', icon: ICON.gold,
+        hint: (s, r) => {
+          const step = LIVING.HOLE[r.dare?.step ?? 0]
+          return step ? `{++${goldFor(s, step.gold)} gold+} · ${step.bite ? `{-${Math.round(step.bite * 100)}% it bites-}` : 'safe'}` : ''
+        },
+        run: (c, r) => {
+          const dare = r.dare!
+          const step = LIVING.HOLE[dare.step]
+          if (chance(c.rng, step.bite)) {
+            c.fx.push({ target: 'scene', kind: 'bite' })
+            c.hurt(c.s.maxHp * LIVING.HOLE_BITE)
+            dare.pile = 0
+            return { text: 'It took the coins. And a bit of you.' }
+          }
+          dare.pile += c.goldN(step.gold)
+          dare.step++
+          if (dare.step < LIVING.HOLE.length) return { stay: true }
+          c.feed()
+          return stopDaring(c, r, 'Your whole arm, and it came back. Something below heard the coins.')
+        },
+      },
+      stopChoice('Pull out'),
+    ],
+  },
+  troll: {
+    text: 'Grab while he snores. Freeze when he stops.',
+    choices: [
+      {
+        label: 'Grab a handful', icon: ICON.gold,
+        hint: (s, r) => (r.dare?.stir ? '{-He has stopped snoring.-}' : `{++${goldFor(s, LIVING.TROLL_GOLD)} gold+}`),
+        run: (c, r) => {
+          const dare = r.dare!
+          if (dare.stir) {
+            c.fx.push({ target: 'scene', kind: 'wake' })
+            c.hurt(c.s.maxHp * LIVING.TROLL_HIT)
+            dare.pile = Math.floor(dare.pile / 2)
+            return stopDaring(c, r, 'He wakes. You run, and half of it spills behind you.')
+          }
+          dare.pile += c.goldN(LIVING.TROLL_GOLD)
+          dare.step++
+          if (dare.step % LIVING.TROLL_HUNGER_EVERY === 0) c.feed()
+          if (dare.step === LIVING.TROLL_ITEM_AT) r.loot.push(rollPendingItem('troll'))
+          if (dare.step >= LIVING.TROLL_MAX) return stopDaring(c, r, 'Your arms are full. He will wake up poor.')
+          dare.stir = chance(c.rng, LIVING.TROLL_STIR)
+          return { stay: true }
+        },
+      },
+      stopChoice('Slip away'),
+      {
+        label: 'Hold still', icon: null, hint: fixed('Wait for the snoring.'),
+        req: (_s, r) => (r.dare?.stir ? null : 'He is fast asleep.'),
+        run: (_c, r) => { r.dare!.stir = false; return { stay: true } },
+      },
+    ],
+  },
+}
+
+/** What a piece of loot is worth to this hero, for the hints (the same sum as Ctx.goldN). */
+export function goldFor(s: DescentState, base: number): number {
+  return Math.max(1, Math.round(base * s.scale.gold * (has(s, 'goldweave') ? 1.5 : 1)))
+}
+
+/** The rules of an event room: the living version when the room is one. */
+export function eventDef(r: EventRoom): EventDef {
+  return r.dare && isLivingEvent(r.id) ? LIVING_ROOMS[r.id] : EVENTS[r.id]
+}
+
 export function eventScene(id: EventId | 'mimic'): string {
   return EVENT_SCENE[id]
 }
@@ -1100,7 +1287,8 @@ export function applyAction(input: DescentState, action: Action, rng: Rng): Appl
       expect(s.torches > 0, 'You have no torches.')
       s.torches--
       r.inspected = true
-      if (r.mimic) {
+      // In a living room the light only shows what it is; opening or hitting it is still to choose.
+      if (r.mimic && !isLivingDepth(s)) {
         s.room = { t: 'event', id: 'mimic', done: false, text: null, loot: [], then: null, fight: null, studied: false, trap: -1, vault: -1 }
         s.screen = 'event'
         c.fx.push({ target: 'scene', kind: 'mimic' })
@@ -1111,7 +1299,7 @@ export function applyAction(input: DescentState, action: Action, rng: Rng): Appl
       expect(s.screen === 'chest', 'No chest here.')
       const r = room(c, 'chest')
       expect(!r.opened, 'It is already open.')
-      if (r.mimic && !r.inspected) {
+      if (r.mimic) {
         c.fx.push({ target: 'scene', kind: 'mimic' })
         c.hurt(s.maxHp * DESCENT.MIMIC_BITE)
         if (s.hp <= 0) {
@@ -1123,6 +1311,21 @@ export function applyAction(input: DescentState, action: Action, rng: Rng): Appl
       }
       r.opened = true
       c.fx.push({ target: 'scene', kind: 'chest_open', text: r.tier })
+      c.feed()
+      break
+    }
+    case 'hit_chest': {
+      expect(s.screen === 'chest' && isLivingDepth(s), 'No chest here.')
+      const r = room(c, 'chest')
+      expect(!r.opened, 'It is already open.')
+      const mult = r.mimic ? LIVING.HIT_RIGHT : LIVING.HIT_WRONG
+      const gold = r.loot.reduce((n, l) => n + (l.kind === 'gold' ? l.n : 0), 0)
+      // A box that only was a box: what was not gold is under the splinters.
+      r.loot = [{ kind: 'gold', n: Math.max(1, Math.round(gold * mult)) }]
+      if (r.mimic) r.loot.push(rollPendingItem('mimic'))
+      r.hit = r.mimic ? 'mimic' : 'box'
+      r.opened = true
+      c.fx.push(r.mimic ? { target: 'enemy', kind: 'slain' } : { target: 'scene', kind: 'chest_open', text: r.tier })
       break
     }
     case 'leave': {
@@ -1136,7 +1339,7 @@ export function applyAction(input: DescentState, action: Action, rng: Rng): Appl
       expect(s.screen === 'event', 'Nothing to choose.')
       const r = room(c, 'event')
       expect(!r.done, 'You already chose.')
-      const def = EVENTS[r.id]
+      const def = eventDef(r)
       const ch = def.choices[action.i]
       expect(ch, 'No such choice.')
       const why = ch.req ? ch.req(s, r) : null
@@ -1228,6 +1431,12 @@ export function applyAction(input: DescentState, action: Action, rng: Rng): Appl
       const r = room(c, 'relic')
       if (r.choices.length) expect(action.k && r.choices.includes(action.k), 'Pick one of the relics.')
       if (action.k && r.choices.includes(action.k)) c.addRelic(action.k)
+      const left = r.choices.filter((k) => k !== action.k)
+      if ((r.picks ?? 1) > 1 && left.length) {
+        r.picks = (r.picks ?? 1) - 1
+        r.choices = left
+        break
+      }
       c.grantLoot(r.loot)
       s.dmgMult += DESCENT.GUARDIAN_DMG_BONUS
       c.heal(s.maxHp * DESCENT.GUARDIAN_HEAL)
@@ -1245,7 +1454,8 @@ export function applyAction(input: DescentState, action: Action, rng: Rng): Appl
     case 'descend': {
       expect(s.screen === 'depthClear', 'The way down is not open.')
       s.depth++
-      s.map = genDepth(s.depth, rng)
+      if (s.living) s.hunger = 0
+      s.map = genDepth(s.depth, rng, isLivingDepth(s))
       s.at = 'S'
       s.prev = null
       s.revealed = null
