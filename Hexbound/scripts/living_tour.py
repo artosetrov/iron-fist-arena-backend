@@ -55,7 +55,7 @@ console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--ter
                             # Asked three times already: "Want a Heads-Up?" must not lie over the pictures.
                             "-push_soft_prompt_ask_count", "3"],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1)
-start, number = time.time(), 0
+start, number, first = time.time(), 0, None
 with open(OUT / "console.txt", "w") as log:
     for line in console.stdout:
         log.write(f"{time.time() - start:7.2f} {line}")
@@ -66,9 +66,11 @@ with open(OUT / "console.txt", "w") as log:
         name = stop[1].strip()
         print(f"{time.time() - start:7.2f} {name}", flush=True)
         number += 1
+        # A cold simulator can take minutes to open the app: the walk is timed from its first stop.
+        first = first or time.time()
         slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40]
         run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(OUT / f"{number:02d}-{slug}.jpg"), check=False)
-        if name == "end" or name == "broken" or time.time() - start > 600:
+        if name == "end" or name == "broken" or time.time() - first > 600:
             break
 film.send_signal(2)
 film.wait(timeout=60)
