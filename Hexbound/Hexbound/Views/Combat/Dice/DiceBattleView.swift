@@ -211,6 +211,7 @@ struct DiceBattleView: View {
             // The whole screen kicks with a blow that goes through.
             .modifier(DuelScreenShake(impact: vm.impact))
             .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
+            .onChange(of: confirmLeave) { _, asking in vm.clockPaused = asking }
         }
         .overlayPreferenceValue(FighterAnchorKey.self) { entries in
             GeometryReader { proxy in
@@ -420,7 +421,8 @@ struct DiceBattleView: View {
                 .padding(.top, choiceTop)
                 .padding(.horizontal, LayoutConstants.spaceMS)
                 .padding(.bottom, LayoutConstants.buttonHeightLG + 2 * LayoutConstants.spaceSM)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                // Stays put while it fades in: the dice fly to where it is.
+                .transition(.opacity)
         }
     }
 
@@ -554,6 +556,9 @@ struct DiceBattleView: View {
                 enabled: vm.phase.isDeciding,
                 action: { vm.fight() }
             )
+            // The round's one change is made: this is what is left to press.
+            .shadow(color: DarkFantasyTheme.goldBright.opacity(vm.choosing && vm.hasActed && vm.phase.isDeciding ? 0.8 : 0), radius: 10)
+            .animation(.easeOut(duration: MotionConstants.fast), value: vm.hasActed)
         }
     }
 

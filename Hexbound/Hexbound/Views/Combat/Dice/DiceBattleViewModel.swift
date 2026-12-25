@@ -165,6 +165,10 @@ final class DiceBattleViewModel {
     /// The other face the player picked for one of their dice. Shown as if it
     /// had happened; the Focus is spent on FIGHT.
     private(set) var pick: FacePick?
+    /// The turn's last seconds, 3…1, while its clock runs (`runsClock`); else nil.
+    private(set) var countdown: Int?
+    /// "Leave the fight?" is up: the clock waits.
+    @ObservationIgnored var clockPaused = false
     /// One line in the modal that outranks its own hint: what was refused and why.
     private(set) var choiceNote: String?
     /// The Focus the player just tried to spend and doesn't have. Shown in
@@ -259,6 +263,8 @@ final class DiceBattleViewModel {
 
     private var runeInfo: [String: DiceRuneInfo] = [:]
     private var matchId: String = ""
+    /// Debug builds: the fight opens on this roll, no server asked (`DuelPreviewView`).
+    @ObservationIgnored var previewMatch: DiceMatchView?
     private let appState: AppState
     private let attackerCharacterId: String
     private let defenderCharacterId: String
@@ -332,6 +338,24 @@ final class DiceBattleViewModel {
     }
 
     // MARK: - The round's choice
+
+    /// Something in the choice window can be pressed and paid for. If not, it stays
+    /// closed and the round is fought as rolled (Art, 2026-12-25: "if I can't press
+    /// anything, don't open it at all").
+    var offersChoice: Bool {
+        if focusPotion != nil, canPayPotion, playerFocus < focusMax { return true }
+        return playerFocus >= min(rerollCost, setFaceCost)
+            && (choiceLock(.attack) == nil || choiceLock(.guardDie) == nil)
+    }
+
+    /// The rival is no hero: a boss, a beast, a creature of the Descent.
+    var fightsMonster: Bool { opponentType != .pvp && opponentType != .bot }
+
+    /// A turn against another player's hero is timed. Never in a lesson, and never
+    /// with VoiceOver: the window can't be read out in fifteen seconds.
+    private var runsClock: Bool {
+        opponentType == .pvp && choosing && !GuideManager.shared.isRunning && !UIAccessibility.isVoiceOverRunning
+    }
 
     func choiceLock(_ kind: DiceKind) -> ChoiceLock? {
         if kind == .attack {
@@ -476,7 +500,7 @@ final class DiceBattleViewModel {
         SFXManager.shared.preloadData([.swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
                                        .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
                                        .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss,
-                                       .focusEmpty, .potionUse])
+                                       .focusEmpty, .potionUse, .countDrum, .turnOver, .goblinSnort])
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
@@ -527,6 +551,18 @@ final class DiceBattleViewModel {
     }
 
     private func performStart() async {
+        #if DEBUG
+        if let previewMatch {
+            matchId = "preview"
+            apply(previewMatch, syncHp: true)
+            await waitForTable()
+            await table?.prepareFaces({ faceRunes($0) }, look: { diceLook($0) })
+            table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
+            await rollIn(previewMatch.roll)
+            beginDecide()
+            return
+        }
+        #endif
         let body = InteractiveMatchStartRequest(
             characterId: attackerCharacterId,
             opponentId: defenderCharacterId,
@@ -695,42 +731,70 @@ final class DiceBattleViewModel {
         }
         // A beat to see the dice at rest, then the modal opens over them.
         let landed = round
-        let beat = table == nil ? 0.05 : MotionConstants.choiceBeat
+        var beat = table == nil ? 0.05 : MotionConstants.choiceBeat
+        if table != nil, !lairDuel, m.p.opened || m.o.opened { beat += MotionConstants.choiceGoblinBeat }
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(beat))
             guard let self, self.round == landed else { return }
-            self.openChoice()
+            if self.lairDuel || self.offersChoice || GuideManager.shared.isRunning {
+                self.openChoice()
+                return
+            }
+            // Nothing to press: no window, the dice are read and the blows go.
+            AccessibilityNotification.Announcement("Nothing to change this round").post()
+            try? await Task.sleep(for: .seconds(MotionConstants.choiceSkipped))
+            guard self.round == landed, !self.autoMode, !self.forfeiting, !self.clockPaused else { return }
+            self.fight()
         }
     }
 
     /// Opens the round's choice modal: where you strike, what you guard.
     func openChoice() {
-        guard phase.isDeciding, !choosing, !autoMode, !forfeiting else { return }
+        guard phase.isDeciding, !choosing, !autoMode, !forfeiting,
+              lairDuel || offersChoice || GuideManager.shared.isRunning else { return }
         HapticManager.light()
         SFXManager.shared.play(.uiSlide)
         choosing = true
         startTimer()
     }
 
-    /// The round never counts down on a player who is choosing (Art, 2026-12-24:
-    /// "sometimes the timer runs, sometimes it doesn't"). It used to run until the
-    /// first tap and not at all in a new hero's first round. Only AUTO keeps the
-    /// clock, as its safety net when a server answer fails. The server doesn't
-    /// enforce the window (rules.windowMs is a client hint).
+    /// A turn against another player's hero lasts `choiceClock` seconds and shows its
+    /// last three (Art, 2026-12-25); then the round is fought with what stands. Bosses,
+    /// monsters and training bots wait for as long as the player likes. AUTO keeps its
+    /// own short clock as a safety net when a server answer fails. The server doesn't
+    /// enforce either (rules.windowMs is a client hint).
     private func startTimer() {
         timerTask?.cancel()
         timerTask = nil
-        timeRemaining = windowSeconds
-        guard autoMode else { return }
+        countdown = nil
+        timeRemaining = autoMode ? windowSeconds : MotionConstants.choiceClock
+        guard autoMode || runsClock else { return }
         timerTask = Task { [weak self] in
             while let self, self.timeRemaining > 0 {
                 try? await Task.sleep(for: .milliseconds(100))
                 if Task.isCancelled { return }
+                if self.clockPaused { continue }
                 self.timeRemaining = max(0, self.timeRemaining - 0.1)
+                self.tickCountdown()
             }
-            if Task.isCancelled { return }
-            self?.fight()
+            guard let self, !Task.isCancelled else { return }
+            if !self.autoMode { SFXManager.shared.play(.turnOver) }
+            self.fight()
         }
+    }
+
+    /// The digit changes once a second, with a drum; the window redraws only then.
+    private func tickCountdown() {
+        let left = Int(timeRemaining.rounded(.up))
+        guard !autoMode, left > 0, left <= MotionConstants.choiceCountdown, left != countdown else { return }
+        countdown = left
+        SFXManager.shared.play(.countDrum)
+    }
+
+    private func stopTimer() {
+        timerTask?.cancel()
+        timerTask = nil
+        countdown = nil
     }
 
     // MARK: - Player input
@@ -859,6 +923,7 @@ final class DiceBattleViewModel {
         if autoMode, awaitingThrow { table?.throwNow() }
         if autoMode, phase.isDeciding {
             // AUTO decides for itself: the modal goes, an unpaid pick with it.
+            stopTimer()
             choosing = false
             pick = nil
             choiceNote = nil
@@ -885,7 +950,7 @@ final class DiceBattleViewModel {
     private func submit(_ action: DiceActionDTO, thenFight: Bool = false) {
         guard phase.isDeciding, !matchId.isEmpty else { return }
         phase = .busy
-        timerTask?.cancel()
+        stopTimer()
         let slot: Slot = action.die == "a" ? .pa : .pd
         let kind: DiceKind = action.die == "a" ? .attack : .guardDie
         flowTask = Task { [weak self] in
@@ -934,10 +999,10 @@ final class DiceBattleViewModel {
                 }
                 self.tumbling.remove(slot)
                 self.phase = .decide
-                self.resumeTimer()
                 // FIGHT closed the modal on the way: back to it, the pick undone.
                 self.choiceNote = Self.message(for: error, kind: kind)
                 if !self.autoMode { self.choosing = true }
+                self.resumeTimer()
                 HapticManager.error()
             }
         }
@@ -962,7 +1027,7 @@ final class DiceBattleViewModel {
             submit(DiceActionDTO(type: "set", die: pick.kind.combatKey, face: pick.face), thenFight: true)
             return
         }
-        timerTask?.cancel()
+        stopTimer()
         timeRemaining = 0
         phase = .busy
         hint = ""
@@ -1543,7 +1608,7 @@ final class DiceBattleViewModel {
     func forfeit() {
         guard canForfeit else { return }
         forfeiting = true
-        timerTask?.cancel()
+        stopTimer()
         choosing = false
         pick = nil
         Task { @MainActor [weak self] in

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Runs the app on a simulator and photographs every stop of `LivingPreviewView`.
+"""Runs the app on a simulator and photographs every stop of `LivingPreviewView`
+or `DuelPreviewView`.
 
 usage: living_tour.py <derived data> <folder for the pictures>
+       TOUR_MODEL="iPhone SE" picks another phone, if this Mac has it
 """
 import json
+import os
 import plistlib
 import re
 import subprocess
@@ -26,13 +29,14 @@ def phone() -> str:
     for runtime, list_ in devices.items():
         version = re.search(r"iOS-(\d+)-(\d+)", runtime)
         for device in list_:
-            model = re.fullmatch(r"iPhone (\d+) Pro", device["name"])
+            wanted = os.environ.get("TOUR_MODEL")
+            model = device["name"].startswith(wanted) if wanted else re.fullmatch(r"iPhone (\d+) Pro", device["name"])
             if version and model:
-                key = (int(version[1]), int(version[2]), int(model[1]))
+                key = (int(version[1]), int(version[2]), 0 if wanted else int(model[1]))
                 if best is None or key > best[0]:
                     best = (key, device["udid"], device["name"])
     if best is None:
-        sys.exit("no iPhone Pro simulator")
+        sys.exit("no such simulator: " + ", ".join(sorted({d["name"] for l in devices.values() for d in l})))
     print("on", best[2], "iOS", ".".join(map(str, best[0][:2])), flush=True)
     return best[1]
 

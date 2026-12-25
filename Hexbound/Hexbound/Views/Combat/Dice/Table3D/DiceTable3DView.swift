@@ -24,6 +24,8 @@ struct DiceTable3DView: View {
 
     @State private var scene = DiceTableScene()
     @State private var touching = false
+    /// The round whose goblin has already dropped in; back from the choice window he just hangs.
+    @State private var goblinRound = 0
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(vm: DiceBattleViewModel, hideEndCard: Bool = false,
@@ -53,6 +55,8 @@ struct DiceTable3DView: View {
 
             labels(overlay)
                 .allowsHitTesting(false)
+
+            goblins(overlay)
 
             if GuideManager.shared.isRunning {
                 guideMarkers(overlay)
@@ -231,6 +235,22 @@ struct DiceTable3DView: View {
         .animation(.easeOut(duration: 0.2), value: visible)
     }
 
+    /// A broken guard: the goblin drops onto that die and hangs there. With the
+    /// choice window up he is on the window's own die.
+    @ViewBuilder
+    private func goblins(_ overlay: DiceTableOverlay) -> some View {
+        if overlay.labelsVisible && overlay.ready && !vm.choosing {
+            ForEach([DiceBattleViewModel.Slot.pd, .od], id: \.self) { slot in
+                let opened = (slot == .pd ? vm.match?.p.opened : vm.match?.o.opened) ?? false
+                if opened, let p = overlay.slotPoints[slot] {
+                    RoundGoblinDie(size: overlay.dieSize, mirrored: slot == .od, leaps: goblinRound != vm.round) { Color.clear }
+                        .position(p)
+                        .onAppear { goblinRound = vm.round }
+                }
+            }
+        }
+    }
+
     private func bossDieGlow(_ color: Color, icon: String, size: CGFloat, ring: CGFloat = 1.22) -> some View {
         ZStack {
             DiceTapReticle(size: size * ring / 1.22, tint: color, strong: true, pulses: false)
@@ -280,8 +300,7 @@ struct DiceTable3DView: View {
         else if m.p.stunned { tags.append(StatusTag(slot: .pa, text: "Stunned", color: DarkFantasyTheme.gold)) }
         if m.o.frozen { tags.append(StatusTag(slot: .oa, text: "Frozen", color: DarkFantasyTheme.cyan)) }
         else if m.o.stunned { tags.append(StatusTag(slot: .oa, text: "Stunned", color: DarkFantasyTheme.gold)) }
-        if m.p.opened { tags.append(StatusTag(slot: .pd, text: "Open", color: DarkFantasyTheme.danger)) }
-        if m.o.opened { tags.append(StatusTag(slot: .od, text: "Open", color: DarkFantasyTheme.danger)) }
+        // A broken guard needs no tag: the goblin hangs on that die.
         return tags
     }
 

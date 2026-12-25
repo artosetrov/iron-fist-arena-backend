@@ -245,6 +245,16 @@ extension MotionConstants {
 extension MotionConstants {
     /// The dice lie still this long before the choice modal opens over them.
     static let choiceBeat: Double = 0.35
+    /// …and this much longer when a guard is broken: the goblin drops onto the die.
+    static let choiceGoblinBeat: Double = 0.7
+    /// The dice fly from the table into the window, the lower lane's a little later.
+    static let choiceFlight: Double = 0.52
+    static let choiceFlightStagger: Double = 0.18
+    /// Nothing to press: the dice are read this long, then the round is fought.
+    static let choiceSkipped: Double = 0.9
+    /// A turn against another player's hero, seconds, and when the digits come out.
+    static let choiceClock: Double = 15
+    static let choiceCountdown = 3
     /// Not enough Focus: the price hangs on the zone, the empty sockets burn.
     static let focusRefusalHold: Double = 2.4
     /// The blow lands and everything holds: this is where its weight comes from.
