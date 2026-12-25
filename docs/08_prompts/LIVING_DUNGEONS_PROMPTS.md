@@ -177,3 +177,12 @@ In every row the order is the order of the numbers.
 | sound `hound` | `14f961f0-d611-4231-ba63-aaf5b0a88b37` |
 | imps | `286b7bc5-9eda-45ce-ad1f-73d062bf4b76` |
 | first sketch | `32217850-4130-431f-b8bf-7ba4b5830a2e` |
+
+## The torch and the hidden things (2026-12-25)
+
+`lw-shared-light`, cut by `scripts/living_light_sheet.py` from two Higgsfield sheets (nano_banana_3, 16:9, 2k):
+
+- `a5038693-984b-4b6c-8f3a-ef1db8c43bcc`, magenta key: an unlit iron-basket torch and four flames painted in pale grey ink, so that the code can give them each dungeon's own colour.
+- `3ec53900-0094-4182-833f-97119221d919`, green key: scattered coins, a torn purse, an amethyst, a note with a broken seal, a tied journal.
+
+Where a thing lies (`finds` in `worlds/<id>.json`, `[u, v]` in the place's painting) was read off the data sheets (flat, dry, a few steps from the boss) and checked by eye on all hundred paintings.

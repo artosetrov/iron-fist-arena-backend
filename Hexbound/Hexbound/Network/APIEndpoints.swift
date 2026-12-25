@@ -99,6 +99,10 @@ enum APIEndpoints {
     static let dungeonsStart = "/api/dungeons/start"
     static let dungeonsFight = "/api/dungeons/fight"
     static let dungeonsAbandon = "/api/dungeons/abandon"
+    /// GET: what waking a cleared dungeon costs; POST: wake it.
+    static let dungeonsWake = "/api/dungeons/wake"
+    /// POST: pick up the small thing hidden at a place.
+    static let dungeonsFind = "/api/dungeons/find"
 
     // MARK: - Push Notifications
     static let pushRegister = "/api/push/register"

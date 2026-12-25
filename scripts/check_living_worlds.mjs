@@ -22,10 +22,12 @@ const isArt = (home, name) => existsSync(new URL(`Resources/Assets.xcassets/Livi
 
 function missing(world, kind, name) {
   if (kind === 'shared') return isArt('shared', name) ? [] : [`shared ${name}`];
+  if (/^g\d+$/.test(name)) return isArt(world, name) ? [] : [name];
   const wanted = kind === 'boss' ? [name, 'bm'] : kind === 'picture' ? [name] : [name, `${name}-d`];
   return wanted.filter((n) => !isArt(world, n));
 }
 
+const FINDS = ['coins', 'note', 'coins', 'purse', 'coins', 'gem', 'coins', 'purse', 'coins', 'journal'];
 const nothingFails = () => false;
 async function play(id, fails = nothingFails) {
   const faults = [], told = [], lost = new Set(), world = id.replaceAll('_', '-');
@@ -74,7 +76,7 @@ async function play(id, fails = nothingFails) {
 
   // A picture that will not load must never leave the player on a screen without a way out.
   if (fails !== nothingFails) {
-    context.__open = { id, won: 0, still: false, film: false, line: '', data: read(`worlds/${id}.json`), common: read('shared.json') };
+    context.__open = { id, won: 0, still: false, film: false, line: '', data: read(`worlds/${id}.json`), common: read('shared.json'), finds: FINDS };
     run('resize(402, 874); start(__open)');
     const pass = async (seconds) => { for (let i = 0; i < seconds * 30; i++) { run('frame(1 / 30)'); await settle(); } };
     await pass(12);
@@ -85,11 +87,28 @@ async function play(id, fails = nothingFails) {
     return;
   }
 
-  context.__open = { id, won: 0, still: false, film: true, line: 'line', data: read(`worlds/${id}.json`), common: read('shared.json') };
+  context.__open = { id, won: 0, still: false, film: true, line: 'line', data: read(`worlds/${id}.json`), common: read('shared.json'), finds: FINDS };
   run('resize(402, 874); start(__open)');
   for (let i = 0; i < 400 && !run('ready'); i++) await settle();
   await until("screen === 'map'", 'the map after the first flight', 90);
   // A closed place, then its dark room.
+  // The torch shows what lies hidden at the first place, not before; a tap takes it; behind the next boss nothing is shown.
+  run('fly(home(1), 100)'); await wait(0.5);
+  if (run('findUnder(FINDS[1].x, FINDS[1].y)') !== 0) throw new Error('a hidden thing is seen without the torch');
+  for (const place of [1, 2]) {
+    run(`fly(home(${place}), 100)`); await wait(0.5);
+    const [x, y] = run(`(() => { const s = inPlace(${place}, SPOTS[${place}]), p = proj(s[0], s[1], heightIn(${place}, ...SPOTS[${place}])); return [p[0], p[1] - 12]; })()`);
+    run(`touch(0, 9, ${x}, ${y + 96}, 0)`); await wait(0.8); run(`touch(3, 9, ${x}, ${y + 96}, 800)`);
+    const before = told.length;
+    if (place === 1) {
+      if (x < 0 || x > 402 || y < 90 || y > 780) throw new Error(`the hidden thing lies off the screen: ${x}, ${y}`);
+      run(`touch(0, 9, ${x}, ${y}, 1000); touch(2, 9, ${x}, ${y}, 1060)`); await wait(0.8);
+    }
+    const found = told.slice(before).some((e) => e[0] === 'find' && e[2] === place);
+    if (found !== (place === 1)) throw new Error(`place ${place}: ${found ? 'found too early' : 'not found'}`);
+  }
+  run('holdTorch(1)'); await wait(0.3); run('holdTorch(0)');
+  run("hide([null, 'coins'])"); if (run('FINDS[1]')) throw new Error('taken, and still there');
   run('fly(home(5), 100)'); await wait(0.5);
   run('choose(5)'); await wait(0.5); run('visit()'); await until("screen === 'dark'", 'a dark room'); await wait(1);
   run('back()'); await until("screen === 'map'", 'back on the map');
@@ -97,7 +116,28 @@ async function play(id, fails = nothingFails) {
     run('go()'); await until("screen === 'meet'", `boss ${boss} stands`); await wait(1.5);
     if (boss === 2) { run('strike()'); await wait(1.2); run('lost()'); await wait(0.6); run('stay()'); await wait(0.6); }
     run('strike()'); await wait(1.4);
-    run('fell()'); await until("screen === 'won'", `boss ${boss} falls`);
+    if (boss === 3) {
+      // An older server says nothing about the room.
+      run('fell()'); await until("screen === 'won'", `boss ${boss} falls`);
+    } else {
+      const things = boss === 6 ? ['grave', 'chest', 'sack', 'gem'] : boss % 2 ? ['grave', 'chest', 'sack'] : ['grave', 'chest'];
+      run(`fell(${JSON.stringify(things)})`); await until("screen === 'loot'", `boss ${boss} falls`); await wait(0.3);
+      for (const [width, height] of [[375, 667], [440, 956], [402, 874]]) {
+        run(`resize(${width}, ${height})`); await wait(0.2);
+        // Every thing lies on the screen, clear of the title and of the words below, and a finger on its middle means it.
+        for (const thing of things) {
+          const [x, y, w, h, meant] = run(`(() => { const e = RM.loot.find((l) => l.k === '${thing}'), m = lootAt(e.x, e.y); return [e.x, e.y, e.w, e.h, m && m.k]; })()`);
+          if (x - w * 0.35 < 0 || x + w * 0.35 > width || y - h / 2 < height * 0.12 || y > height * 0.86) throw new Error(`room ${boss}, ${width}x${height}: ${thing} at ${Math.round(x)}, ${Math.round(y)} is off the screen`);
+          if (meant !== thing) throw new Error(`room ${boss}, ${width}x${height}: a finger on ${thing} takes ${meant}`);
+        }
+      }
+      for (const thing of things) {
+        const at = run(`(() => { const e = RM.loot.find((l) => l.k === '${thing}'); return [e.x, e.y]; })()`), before = told.length;
+        run(`touch(0, 1, ${at}, 0); touch(2, 1, ${at}, 60)`);
+        await wait(0.8);
+        if (!told.slice(before).some((e) => e[0] === 'loot' && e[1] === thing)) throw new Error(`room ${boss}: ${thing} does not open`);
+      }
+    }
     run('deeper()'); await until("screen === 'map'", `the way on from boss ${boss}`, 90);
     if (run('won') !== boss) throw new Error(`slain ${run('won')} after boss ${boss}`);
   }
@@ -105,6 +145,11 @@ async function play(id, fails = nothingFails) {
   await wait(2);
   run('choose(3)'); await wait(0.5); run('visit()'); await until("screen === 'calm'", 'the room of a slain one'); await wait(1);
   run('back()'); await until("screen === 'map'", 'back on the map'); run('world()'); await wait(2);
+  // It wakes: everyone stands again, and the second lap begins with the first boss.
+  run('fly(home(5), 100)'); await wait(0.5);
+  run('wake()'); await until("screen === 'map' && won === 0", 'the dungeon awake', 60); await wait(1);
+  run('go()'); await until("screen === 'meet'", 'the first boss again'); run('back()'); await until("screen === 'map'", 'back on the map');
+  run('jump(10)'); await wait(1); run('wake(); skip()'); await until("screen === 'map' && won === 0", 'awake, skipped', 30);
   run('jump(4)'); await wait(2);
   if (lost.size) throw new Error(`not in the app: ${[...lost].join(', ')}`);
 }
@@ -113,7 +158,7 @@ let failed = 0;
 for (const id of worlds) {
   try {
     await play(id);
-    for (const lost of ['life', 'abyss', 'c0', 'r1']) await play(id, (name) => name === lost);
+    for (const lost of ['life', 'abyss', 'c0', 'r1', 'loot', 'light', 'g1']) await play(id, (name) => name === lost);
     console.log(`ok      ${id}`);
   } catch (error) {
     failed++;

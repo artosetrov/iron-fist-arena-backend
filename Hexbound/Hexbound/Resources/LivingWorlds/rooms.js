@@ -434,6 +434,7 @@ function openRoom(i, mode) {
     burn: 0,
     gone: false,
     ash: 0,
+    loot: null,
     rush: 0,
     wait: 0,
     red: 0,
@@ -444,6 +445,101 @@ function openRoom(i, mode) {
   });
   RM.at = [VW / 2, VH * 0.66, 380];
   sparks.length = 0;
+}
+// ---------- what is left after him: his own grave, a chest, a sack of gold, a crystal. The app says which of them lie here (fell)
+// and what is inside; here is where they stand, how they open, and which one the finger meant.
+const LOOT = { grave: 0.45, chest: 0.145, sack: 0.115, gem: 0.07 }; // how wide, in parts of the painting
+const GRAVE_DEEP = 0.86; // a grave taller than this for its width is drawn smaller
+function spotOf(i, k) {
+  const R = ROOMS[i],
+    [u, v] = R.foot;
+  if (R.loot && R.loot[k]) return R.loot[k];
+  if (k === 'chest') return [u - 0.225, v - 0.072];
+  if (k === 'sack') return [u + 0.225, v - 0.076];
+  if (k === 'gem') return [u - 0.275, v - 0.004];
+  return [u, v + 0.035];
+}
+const EMPTY = [
+  { k: 'chest', open: -9 },
+  { k: 'grave', open: -9 }
+];
+function drawLoot(a, dt) {
+  const i = RM.i,
+    grave = S['g' + i],
+    day = ROOMS[i].day,
+    tint = mixc([1, 0.97, 0.93], mul(day, 1 / Math.max(...day)), 0.35),
+    things = RM.loot || EMPTY;
+  for (const e of things) {
+    const at = spotOf(i, e.k),
+      p = rp(at[0], at[1]),
+      isGrave = e.k === 'grave',
+      isOpen = e.open !== undefined,
+      t = isOpen ? T - e.open : 0, // seconds since it was touched
+      goes = !isGrave && e.k !== 'chest', // taken away whole
+      k = goes && isOpen ? clamp(t / 0.5, 0, 1) : 0;
+    if (k >= 1) continue;
+    const deep = isGrave && grave ? grave.h / (grave.w / 2) : 1,
+      s = isGrave ? null : loots.map[e.k === 'chest' && isOpen ? 'chestOpen' : e.k],
+      w = LOOT[e.k] * (isGrave ? Math.min(1, Math.sqrt(GRAVE_DEEP / deep)) : 1) * RM.q.b[2] * p[2],
+      h = isGrave ? w * deep : s ? (w * s[3]) / s[2] : w,
+      jolt = isOpen && !goes ? Math.sin(Math.min(1, t / 0.22) * Math.PI) * 7 * RM.q.k : 0,
+      x = p[0],
+      y = p[1] - jolt - k * 60 * RM.q.k;
+    Object.assign(e, { x, y: y - h / 2, w, h });
+    shadowAt(x, p[1], w * (isGrave ? 0.95 : 1.15), 0.6 * a * (1 - k));
+    // it waits for a finger
+    const calls = RM.loot && !isOpen && screen === 'loot';
+    if (calls) glow(x, y - h * 0.45, w * (isGrave ? 0.62 : 0.95), [1, 0.68, 0.28], 0.2 + 0.1 * Math.sin(T * 3.2 + at[0] * 9));
+    if (isGrave && grave) quad(grave.C, 0, x, y - h / 2, w, h, 0, isOpen ? 0.502 : 0.001, 0, isOpen ? 0.999 : 0.498, 1, ...tint, a);
+    else if (isGrave) spr(life, 'ash', x, y, 168 * RM.q.k, { a, c: [1, 0.92, 0.85] });
+    else if (s) spr(loots, e.k === 'chest' && isOpen ? 'chestOpen' : e.k, x, y, h, { a: a * (1 - k), c: tint });
+    if (isOpen && t < 0.7) glow(x, y - h * 0.5, w * 0.9, [1, 0.8, 0.45], 0.75 * (1 - t / 0.7));
+    if (calls && Math.random() < dt * 3)
+      ember(x + rnd(-0.4, 0.4) * w, y - h * rnd(0.3, 0.9), 0, [1, 0.8, 0.4], { scr: 1, vy: rnd(-30, -10), l: rnd(0.5, 1) });
+  }
+}
+// the thing under the finger, or null; a small one is met with a margin
+function lootAt(x, y) {
+  let best = null,
+    bd = 1;
+  for (const e of RM.loot || []) {
+    if (e.open !== undefined || e.x === undefined) continue;
+    const d = Math.max(Math.abs(x - e.x) / Math.max(34, e.w * 0.56), Math.abs(y - e.y) / Math.max(34, e.h * 0.56));
+    // the small ones lie before the grave
+    const n = e.k === 'grave' ? d : d * 0.7;
+    if (d < 1 && n < bd) {
+      bd = n;
+      best = e;
+    }
+  }
+  return best;
+}
+const LOOT_SOUND = {
+  grave: [
+    ['rock_crumble', 0.9],
+    ['chest_open_2', 0.8, 0, 0.8, 0.12]
+  ],
+  chest: [['chest_open', 1]],
+  sack: [
+    ['pouch_drop', 0.9],
+    ['coins_jingle', 0.9, 0, 1, 0.1]
+  ],
+  gem: [['magic_shimmer', 0.9]]
+};
+function openLoot(e) {
+  e.open = T;
+  LOOT_SOUND[e.k].forEach((s) => SND.play(...s));
+  const c = e.k === 'gem' ? [0.75, 0.5, 1] : [1, 0.75, 0.35];
+  for (let j = 0; j < (e.k === 'grave' ? 34 : 18); j++)
+    ember(e.x + rnd(-0.4, 0.4) * e.w, e.y + rnd(-0.2, 0.3) * e.h, 0, c, {
+      scr: 1,
+      vx: rnd(-90, 90),
+      vy: rnd(-260, -60),
+      g: 420,
+      l: rnd(0.5, 1.1),
+      s: rnd(1, 2.6)
+    });
+  tell('loot', e.k);
 }
 function drawRoom(dt) {
   const i = RM.i,
@@ -566,7 +662,7 @@ function drawRoom(dt) {
     })
   );
   r.more.forEach((l) => L.push(l));
-  const w = [mix(Math.sin(T * 0.5) * 26, ptr.x - VW / 2 + RM.cx, ptr.k), mix(B[3] * 0.2, ptr.y - VH / 2 + RM.cy, ptr.k)],
+  const w = [mix(Math.sin(T * 0.5) * 26, ptr.x - VW / 2 + RM.cx, ptr.k), mix(B[3] * 0.2, ptr.y - FLAME - VH / 2 + RM.cy, ptr.k)],
     fl = 0.88 + 0.2 * nz(T * 9),
     tl = mixc(R.torch, W.touchIn || R.torch, ptr.k);
   torch = { x: w[0], y: w[1], h: mix(170, 120, ptr.k) * q.k, r: mix(620, 520, ptr.k) * q.k, c: mul(tl, r.torch * fl * mix(0.72, 1.05, ptr.k)) };
@@ -615,10 +711,7 @@ function drawRoom(dt) {
   r.back.forEach((e) => e());
   if (RM.mode === 'calm' || RM.ash) {
     const a = RM.mode === 'calm' ? 1 : RM.ash;
-    shadowAt(f[0], f[1], 190 * q.k, 0.6 * a);
-    spr(life, 'ash', f[0], f[1] + 16 * q.k, 168 * q.k, { a, c: [1, 0.92, 0.85] });
-    glow(f[0], f[1] - 8, 64 * q.k, [1, 0.42, 0.12], 0.2 * a);
-    if (Math.random() < dt * 5) ember(f[0] + rnd(-40, 40), f[1] - 10, 0, [1, 0.5, 0.18], { scr: 1 });
+    drawLoot(a, dt);
   }
   if (r.a > 0.01 && b.C) {
     flush();
@@ -656,9 +749,10 @@ function drawRoom(dt) {
     glow(x[0], x[1], l.r * (l.fire ? 0.5 : 0.62), l.c, l.i * (l.fire ? 0.24 : 0.12));
     if (l.fire && Math.random() < dt * 0.9) ember(x[0], x[1], 0, l.c, { scr: 1 });
   }
-  if (ptr.k > 0.05 && tc.halo) glow(ptr.x, ptr.y, 96 * ptr.k, tc.halo, 0.2 * ptr.k * fl);
+  if (ptr.k > 0.05 && tc.halo) glow(ptr.x, ptr.y - FLAME, 96 * ptr.k, tc.halo, 0.2 * ptr.k * fl);
   sparksDraw(true);
   if (R.air || W.airIn) weather(R.air || W.airIn, RM.cx, RM.cy, (0.4 + r.amb) * r.weather);
+  drawTorch(dt);
   const G = W.lookIn || W.look,
     D = RM.mode === 'dark';
   post({

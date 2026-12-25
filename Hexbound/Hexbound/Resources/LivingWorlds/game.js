@@ -2,7 +2,7 @@
 // the app: LivingDungeonView.swift shows them when this file tells it which screen it is, and calls the functions marked "app:" below.
 //
 // Screens: film (a scene, a tap skips it) · map <how many are slain> · card <place> (a slain or a closed place) · meet <n> (he stands before you, FIGHT)
-//          calm <n> (the room of a slain one) · dark <n> (a look into a closed room) · clash (FIGHT pressed) · fall (he burns) · won · lost
+//          loot <n> (he is dead: his grave and what lies behind it wait for a finger) · calm <n> (the room of a slain one) · dark <n> (a look into a closed room) · clash (FIGHT pressed) · fall (he burns) · won · lost
 'use strict';
 let firstWin = true,
   screen = '',
@@ -20,7 +20,7 @@ const say = (t, ms = 3600) => {
 };
 const powerOf = (n) => 0.3 + n * 0.075;
 
-// ---------- app: a dungeon opens. o: {id, won, still, film, quick, line, data, common}
+// ---------- app: a dungeon opens. o: {id, won, still, film, quick, line, data, common, finds}
 // Without a picture it cannot open: the app has to hear of it, or the player stands before a black screen for good.
 async function start(o) {
   try {
@@ -50,6 +50,12 @@ async function begin(o) {
   [life.w, life.h] = C.life._;
   own.map = D.life || {};
   [own.w, own.h] = D.life ? D.life._ : [1, 1];
+  loots.map = C.loot;
+  [loots.w, loots.h] = C.loot._;
+  light.map = C.light;
+  [light.w, light.h] = C.light._;
+  SPOTS = D.finds;
+  hide(o.finds);
   fgs.map = D.fg || {};
   [fgs.w, fgs.h] = D.fg ? D.fg._ : [1, 1];
   won = clamp(o.won || 0, 0, 10);
@@ -93,6 +99,8 @@ async function begin(o) {
     };
   const got = await Promise.all([
     sheet(life, 'shared', 'life'),
+    sheet(loots, 'shared', 'loot'),
+    sheet(light, 'shared', 'light'),
     sheet(heroS, 'shared', 'hero').then(() => {
       heroS.map.hero = [0, 0, heroS.w, heroS.h];
     }),
@@ -330,11 +338,12 @@ function meet(i, mode = 'meet') {
     tween(900, (k) => {
       blackout = k * k * k;
     });
-    const both = Promise.all([need('r' + i), need('b' + i)]);
+    const grave = need('g' + i),
+      both = Promise.all([need('r' + i), need('b' + i), mode === 'calm' ? grave : 1]);
     await w(down);
     await w(both);
     if (!S['r' + i]) throw new Error('room');
-    dropRooms(['r' + i, 'r' + Math.min(10, i + 1)]);
+    dropRooms(['r' + i, 'g' + i, 'r' + Math.min(10, i + 1)]);
     openRoom(i, mode);
     view = 'room';
     blackout = 0;
@@ -452,10 +461,13 @@ function lost() {
   SND.mood(0.6, 1.2);
   ui('lost', RM.i);
 }
-// app: the fight is over and he is dead: he falls to ash in his own room, then the app shows what he left
-function fell() {
+// app: the fight is over and he is dead: he burns down in his own room to his grave. things: what waits there for a finger,
+// of grave, chest, sack, gem; without them the app shows the reward at once
+function fell(things) {
   if (view !== 'room') return;
   const i = RM.i,
+    list = ['chest', 'sack', 'grave', 'gem'].filter((k) => things && things.includes(k)),
+    after = list.length ? 'loot' : 'won',
     ash = ROOMS[i].burnC || [1, 0.5, 0.16],
     top = Math.max(...ash);
   busy = true;
@@ -464,6 +476,7 @@ function fell() {
   RM.burn = 0;
   RM.ash = 0;
   RM.gone = false;
+  RM.loot = list.length ? list.map((k) => ({ k })) : null;
   ui('fall', i);
   scene(async (w) => {
     blackout = 1;
@@ -499,12 +512,12 @@ function fell() {
     RM.burn = 0;
     SND.hush(OMEN[i].amb, 0.6);
     SND.breath(0.3, 0.8); // the fanfare of the reward is heard over it
-    ui('won', i);
+    ui(after, i);
   }).then((ok) => {
     if (!ok) return;
     busy = false;
     // whatever happened to his fall, the reward is due
-    if (screen === 'fall') ui('won', i);
+    if (screen === 'fall') ui(after, i);
   });
 }
 
@@ -662,6 +675,7 @@ function deeper() {
     view = 'map';
     RM.ash = 0;
     RM.gone = false;
+    RM.loot = null;
     won = Math.max(won, i);
     woken = Math.max(woken, i);
     standHero(i);
@@ -722,17 +736,80 @@ function jump(n) {
   if (won < 10) fly(home(cur()), 900);
 }
 
+// app: a thing in the room by its name (VoiceOver has no finger on the picture)
+function take(k) {
+  const e = screen === 'loot' && RM.loot && RM.loot.find((l) => l.k === k && l.open === undefined);
+  if (e) openLoot(e);
+}
+// app: a cleared dungeon wakes. The camera runs back from the last place to the first and everyone stands up behind it
+function wake() {
+  if (busy || !ready || view !== 'map' || won < 10) return;
+  closeCard();
+  busy = true;
+  sel = focus = 0;
+  ui('film');
+  for (let i = 1; i <= 10; i++) need('b' + i);
+  SND.play('gong_hit', 1);
+  scene(async (w) => {
+    await w(fly(whole(), 900));
+    standHero(1);
+    power = 2.2;
+    powerT = 1.5;
+    SND.mood(1, 0.8);
+    SND.play('thunder_rumble_2', 1);
+    SND.heart(0.9);
+    tween(900, (k) => {
+      shake = 0.6 * (1 - k);
+    });
+    await w(pause(700));
+    for (let i = 10; i >= 1; i--) {
+      const h = home(i),
+        f = footOf(i),
+        c = eyeCol(i);
+      await w(fly({ ...h, z: h.z * 0.8 }, i === 10 ? 800 : 380));
+      await w(need('b' + i));
+      won = i - 1;
+      openW = woken = i;
+      wk[i] = 1;
+      if (i < 10) wk[i + 1] = 0;
+      SND.play(i % 3 ? 'creature_growl' + ['', '_2'][i % 2] : 'dungeon_boss_appear', 0.55, 0, 0.75 + i * 0.03);
+      SND.play('rock_crumble', 0.4);
+      for (let j = 0; j < 26; j++)
+        ember(f[0] + rnd(-60, 60), f[1] - rnd(0, 90), heightIn(i, ...PLACES[i].foot), c, {
+          vx: rnd(-20, 20),
+          vy: rnd(-140, -40),
+          l: rnd(0.6, 1.4),
+          s: rnd(1, 2.6)
+        });
+      await w(pause(i === 1 ? 700 : 170));
+    }
+    await w(fly(home(1), 600));
+  }).then((ok) => {
+    if (!ok || !W) return;
+    won = 0;
+    openW = woken = cur();
+    for (let i = 0; i < 11; i++) wk[i] = i <= cur() ? 1 : 0;
+    shake = 0;
+    blackout = 0;
+    powerT = powerOf(0);
+    if (W.jumped) W.jumped(cur());
+    settle();
+  });
+}
+
 // ---------- touch. app: kind 0 down, 1 move, 2 up, 3 taken away; t in ms
 const pts = new Map();
 let moved = 0,
   pinch = 0,
-  lastMove = 0;
+  lastMove = 0,
+  downT = 0;
 function touch(kind, id, x, y, t) {
   const n = { x, y, t };
   if (kind === 0) {
     pts.set(id, n);
     if (pts.size === 1) {
       moved = 0;
+      downT = t;
       vel.x = vel.y = 0;
       ptr.on = true;
       ptr.x = x;
@@ -794,7 +871,21 @@ function tap(p) {
     if (screen === 'film') hurry = true;
     return;
   }
+  if (screen === 'loot') {
+    const e = lootAt(p.x, p.y);
+    if (e) openLoot(e);
+    return;
+  }
   if (view !== 'map') return;
+  if (cam.z >= ZH() * 0.5) {
+    const lost = findUnder(p.x, p.y);
+    if (lost) {
+      find(lost);
+      return;
+    }
+    // held long: the torch was wanted, not the place under it
+    if (p.t - downT > 420) return;
+  }
   const i = placeAt(p.x, p.y);
   if (cam.z < ZH() * 0.5) {
     if (i >= 0) {
@@ -804,9 +895,41 @@ function tap(p) {
   } else choose(i);
 }
 
+// the pictures of the preview: a finger just below the hidden thing of the hero's place
+function holdTorch(on) {
+  const i = cur(),
+    f = inPlace(i, SPOTS[i]),
+    p = proj(f[0], f[1], heightIn(i, ...SPOTS[i]));
+  touch(on ? 0 : 3, 99, p[0] + 24, p[1] + FLAME, T * 1000);
+}
+
 // app: a scene is long: straight to its end
 function skip() {
   if (busy && screen === 'film') hurry = true;
+}
+
+// app: what still lies hidden at places 1…10, null where nothing does. What is known already keeps its place in the light
+function hide(things) {
+  FINDS = [null, ...(things || [])].map((k, i) => {
+    const old = FINDS[i];
+    return old && old.open !== undefined && T - old.open < 0.7 ? old : k ? (old && old.k === k ? old : { k }) : null;
+  });
+}
+// app: a hidden thing by its place (VoiceOver); the finger comes here too
+function find(i) {
+  if (busy || view !== 'map' || !findIsOut(i)) return;
+  const e = FINDS[i],
+    f = inPlace(i, SPOTS[i]);
+  e.open = T;
+  SND.play(...({ coins: ['coins_jingle', 0.9], purse: ['pouch_drop', 0.9], gem: ['magic_shimmer', 0.8] }[e.k] || ['cloth_rustle', 0.9]));
+  for (let j = 0; j < 14; j++)
+    ember(f[0] + rnd(-10, 10), f[1] - rnd(0, 20), heightIn(i, ...SPOTS[i]), e.k === 'gem' ? [0.75, 0.5, 1] : [1, 0.8, 0.45], {
+      vx: rnd(-40, 40),
+      vy: rnd(-120, -30),
+      l: rnd(0.4, 0.9),
+      s: rnd(1, 2.2)
+    });
+  tell('find', e.k, i);
 }
 
 // ---------- app: one frame; the answer is how many numbers were written
@@ -851,7 +974,16 @@ function frame(dt) {
   return endFrame();
 }
 // app: does anything move fast enough to need sixty frames a second?
-const lively = () => (busy || flight || tw.length || pts.size || vel.x || vel.y || (view === 'room' && (RM.t < 3 || RM.burn > 0)) ? 1 : 0);
+const lively = () =>
+  busy ||
+  flight ||
+  tw.length ||
+  pts.size ||
+  vel.x ||
+  vel.y ||
+  (view === 'room' && (RM.t < 3 || RM.burn > 0 || (RM.loot && RM.loot.some((e) => T - e.open < 1))))
+    ? 1
+    : 0;
 function resize(w, h) {
   VW = w;
   VH = h;

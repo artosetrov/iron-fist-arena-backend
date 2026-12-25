@@ -123,6 +123,8 @@ const S = {},
 const life = { map: {}, w: 1, h: 1, t: null },
   own = { map: {}, w: 1, h: 1, t: null },
   fgs = { map: {}, w: 1, h: 1, t: null },
+  loots = { map: {}, w: 1, h: 1, t: null }, // chest, sack and crystal of a slain one's room
+  light = { map: {}, w: 1, h: 1, t: null }, // the torch, its flame and the small things hidden on the way
   heroS = { map: {}, w: 0, h: 0, t: null }; // the piece of his race and class: its size comes with the picture
 const sheetOf = (n) => (n === 'life' ? life : own);
 
@@ -189,6 +191,12 @@ function need(k) {
   if ((t === 'w' || t === 's') && !GEO[k]) return Promise.resolve(null);
   if (jobs[k]) return jobs[k];
   return (jobs[k] = (async () => {
+    if (t === 'g') {
+      // what is left of a boss: shut on the left half, open on the right
+      const o = await ask('picture', k);
+      if (id !== WID) return null;
+      return (S[k] = o);
+    }
     if (t === 'b') {
       const c = await ask('boss', k, [n]);
       if (id !== WID) return null;
@@ -279,7 +287,7 @@ function streamer() {
 }
 function dropRooms(keep) {
   Object.keys(S)
-    .filter((k) => k[0] === 'r' && !keep.includes(k))
+    .filter((k) => (k[0] === 'r' || k[0] === 'g') && !keep.includes(k))
     .forEach((k) => {
       drop(S[k]);
       delete S[k];
@@ -823,6 +831,102 @@ function weather(L, cx, cy, k) {
   });
 }
 
+// ---------- the torch in the player's hand: it burns with the dungeon's own colour, and in the Realm of Light with a black fire
+const FLAME = 96; // how high above the finger the fire is, in pt: a hand must not cover what it lights
+let lean = 0,
+  leanX = 0;
+function drawTorch(dt) {
+  const d = ptr.x - leanX;
+  leanX = ptr.x;
+  lean += (clamp(ptr.on && ptr.k > 0.2 ? d * 0.03 : 0, -0.3, 0.3) - lean) * Math.min(1, dt * 7);
+  const a = ss(0.3, 0.85, ptr.k);
+  if (a < 0.02 || !light.t) return;
+  const halo = W.touch.halo,
+    h = 116,
+    r = lean + Math.sin(T * 1.7) * 0.025,
+    x = ptr.x + Math.sin(r) * (h / 2 - 22),
+    y = ptr.y - Math.cos(r) * (h / 2 - 22),
+    hx = ptr.x + Math.sin(r) * (h - 42), // the basket
+    hy = ptr.y - Math.cos(r) * (h - 42),
+    n = Math.floor(T * 11),
+    f = Math.floor(hash(n * 3.7) * 4),
+    top = halo ? 1.35 / Math.max(...halo) : 0,
+    c = halo ? halo.map((v) => 0.16 + v * top) : [0.13, 0.1, 0.17],
+    tall = 66 * (0.94 + 0.12 * nz(T * 8)) * (0.7 + 0.3 * a);
+  if (halo) glow(hx, hy - 22, 62, halo, 0.5 * a);
+  spr(light, 'torch', x, y, h, { mid: 1, r, a, c: halo ? mixc([0.95, 0.9, 0.86], c, 0.25) : [0.8, 0.78, 0.76] });
+  // the fire hangs back behind a moving hand
+  spr(light, 'flame' + f, hx - Math.sin(lean * 1.6) * 30, hy - tall / 2 + 10, tall, {
+    mid: 1,
+    r: -lean * 1.6,
+    a: a * 0.96,
+    c,
+    flip: hash(n * 7.1) < 0.5
+  });
+  if (halo) dot(hx, hy - 12, 17, [1, 0.96, 0.86], 0.55 * a);
+}
+
+// ---------- small things hidden on the way, one at a place. The app says what still lies there (coins, purse, gem, note, journal);
+// here is where, and that only the torch shows it. FINDS[place] = { k, seen, open }
+let FINDS = [],
+  SPOTS = [];
+const FIND_TALL = { coins: 25, purse: 38, gem: 30, note: 36, journal: 36 };
+const findIsOut = (i) => FINDS[i] && FINDS[i].open === undefined && i <= Math.min(10, won + 1) && vis(i, 1);
+function drawFinds(dt) {
+  if (near < 0.3 || !light.t) return;
+  for (let i = 1; i <= 10; i++) {
+    const e = FINDS[i],
+      t = e && e.open !== undefined ? T - e.open : 0;
+    if (!e) continue;
+    e.x = undefined;
+    if (t > 0.6 || (e.open === undefined && !findIsOut(i))) continue;
+    const at = SPOTS[i],
+      w = inPlace(i, at),
+      h = heightIn(i, at[0], at[1]),
+      p = proj(w[0], w[1], h);
+    if (p[0] < -40 || p[0] > VW + 40 || p[1] < -40 || p[1] > VH + 40) continue;
+    const by = ptr.k > 0.3 && torch ? (1 - ss(95, 175, Math.hypot(torch.x - w[0], torch.y - w[1]))) * ptr.k : 0,
+      size = FIND_TALL[e.k] * p[2],
+      gone = clamp(t / 0.6, 0, 1);
+    if (by > 0.35 && !e.seen) {
+      e.seen = true;
+      SND.play('magic_spark', 0.3, clamp((p[0] / VW - 0.5) * 1.4, -1, 1));
+    }
+    e.a = e.a === undefined ? 0 : e.a + ((e.seen ? Math.max(0.55, by) : by) - e.a) * Math.min(1, dt * 6);
+    Object.assign(e, { x: p[0], y: p[1] - size / 2 });
+    const y = p[1] - gone * 70,
+      a = (t ? 1 : e.a) * (1 - gone * gone),
+      c = litAt(w[0], w[1], h + 20, lit(i)).map((v) => clamp(v, 0.55, 1.2));
+    if (a > 0.02) {
+      if (!t) shadowAt(p[0], p[1], size * 1.3, 0.5 * a);
+      spr(light, e.k, p[0], y, size, { a, c });
+    }
+    // one short glint now and then: something lies there, look closer
+    const q = (T * 0.21 + i * 0.37) % 1;
+    if (!t && q < 0.09) {
+      const g = Math.sin((q / 0.09) * Math.PI);
+      dot(p[0] + size * 0.15, p[1] - size * 0.6, 2.4 + g, [1, 0.95, 0.8], g * 0.9);
+      glow(p[0] + size * 0.15, p[1] - size * 0.6, 13, [1, 0.85, 0.5], g * 0.4);
+    }
+    if (t) glow(p[0], y - size / 2, size * 1.4, [1, 0.8, 0.45], 0.6 * (1 - gone));
+  }
+}
+// the seen thing under the finger, or 0
+function findUnder(x, y) {
+  let best = 0,
+    bd = 32;
+  for (let i = 1; i <= 10; i++) {
+    const e = FINDS[i];
+    if (!findIsOut(i) || !e.seen || e.x === undefined) continue;
+    const d = Math.hypot(x - e.x, y - e.y);
+    if (d < bd) {
+      bd = d;
+      best = i;
+    }
+  }
+  return best;
+}
+
 // ---------- map
 const seen = (b, m = 60, h = 0) => {
   const a = proj(b[0], b[1], h + 60),
@@ -857,7 +961,7 @@ function drawMap(dt) {
   for (const l of lamps) l.i = lampPower(l) * dim;
   // torch: under the finger, otherwise in the hero's hand
   ptr.k += ((ptr.on ? 1 : 0) - ptr.k) * Math.min(1, dt * 7);
-  const w = unproj(ptr.x, ptr.y),
+  const w = unproj(ptr.x, ptr.y - FLAME),
     hh = [hero.x + hero.dir * 9, hero.y - 40],
     tx = mix(hh[0], w[0], ptr.k),
     ty = mix(hh[1], w[1], ptr.k),
@@ -1000,6 +1104,7 @@ function drawMap(dt) {
         pieces: { seeds: s, at: (j) => ((j === 0 || j === s.length - 1) && i <= cw + 1 ? { x: 0, y: 3, r: j ? 0.05 : -0.05, a: 1 } : null) }
       });
   }
+  drawFinds(dt);
   drawPeople(dt);
   if (soul && soul.h >= planeAt(soul.x, soul.y) - 60) drawSoul();
   // halos of real fire
@@ -1011,13 +1116,14 @@ function drawMap(dt) {
     if (!l.big && Math.random() < dt * 0.55 * near) ember(l.x + rnd(-5, 5), l.y - 4, l.h, l.c);
   }
   if (ptr.k > 0.05) {
-    if (tc.halo) glow(ptr.x, ptr.y, 86 * ptr.k, tc.halo, 0.2 * ptr.k * fl);
+    if (tc.halo) glow(ptr.x, ptr.y - FLAME, 86 * ptr.k, tc.halo, 0.2 * ptr.k * fl);
     if (tc.ember && Math.random() < dt * 16 * ptr.k) ember(torch.x + rnd(-6, 6), torch.y, torch.h, tc.ember, { l: rnd(0.4, 1) });
     if (W.finger) W.finger(dt);
   }
   sparksDraw(false);
   if (view === 'map') tremor(dt);
   if (W.over) W.over(dt);
+  drawTorch(dt);
   weather(W.air, cam.x * cam.z, cam.y * cam.z, near);
   if (fgs.t && near > 0.02)
     for (const f of W.front) {

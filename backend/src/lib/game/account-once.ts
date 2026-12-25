@@ -38,6 +38,25 @@ export function questAccountOnceKey(questId: string): AccountOnceKey | null {
 }
 
 /**
+ * The crystal in a boss's room, once per account. -2000 - dungeon * 100 - floor;
+ * the numbers of the dungeons never change.
+ */
+const GEM_DUNGEONS: Record<string, number> = {
+  training_camp: 0, desecrated_catacombs: 1, volcanic_forge: 2, fungal_grotto: 3, scorched_mines: 4, frozen_abyss: 5,
+  realm_of_light: 6, shadow_realm: 7, clockwork_citadel: 8, abyssal_depths: 9, infernal_throne: 10,
+}
+export function crystalMark(dungeonId: string, floor: number): number | null {
+  const dungeon = GEM_DUNGEONS[dungeonId]
+  return dungeon === undefined ? null : -2000 - dungeon * 100 - floor
+}
+
+/** The crystal hidden on the way (dungeon-finds.ts), once per account. */
+export function findMark(dungeonId: string, place: number): number | null {
+  const dungeon = GEM_DUNGEONS[dungeonId]
+  return dungeon === undefined ? null : -4000 - dungeon * 100 - place
+}
+
+/**
  * Records that this account received `key`. Returns true the first time,
  * false on every later call. ON CONFLICT DO NOTHING keeps the caller's
  * transaction usable, unlike catching a P2002.
@@ -45,11 +64,11 @@ export function questAccountOnceKey(questId: string): AccountOnceKey | null {
 export async function claimAccountOnce(
   tx: Prisma.TransactionClient,
   userId: string,
-  key: AccountOnceKey,
+  key: AccountOnceKey | number,
   characterId?: string,
 ): Promise<boolean> {
   const { count } = await tx.milestoneClaim.createMany({
-    data: [{ userId, characterId: characterId ?? null, milestoneLevel: ACCOUNT_ONCE[key] }],
+    data: [{ userId, characterId: characterId ?? null, milestoneLevel: typeof key === 'number' ? key : ACCOUNT_ONCE[key] }],
     skipDuplicates: true,
   })
   return count === 1

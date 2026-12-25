@@ -1152,7 +1152,7 @@
     go: 'Step through',
     deeper: 'Go on',
     last: 'Look up',
-    hello: 'Drag to look around. Do not hold your finger still.',
+    hello: 'Drag to look around. Do not hold your torch still.',
     quiet: 'The strings are still',
     listen: 'Somebody up there holds his breath.',
     firstLine: 'The soul climbs the string. A finger lets go.',

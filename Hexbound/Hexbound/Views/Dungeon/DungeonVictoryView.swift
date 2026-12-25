@@ -478,7 +478,7 @@ struct DungeonVictoryView: View {
 // MARK: - The drop
 
 /// A drop in an item slot; a tap opens the item. A shard has nothing to open.
-private struct DropTile: View {
+struct DropTile: View {
     let drop: CombatLootItem
     let item: Item?
     var better = false
@@ -517,7 +517,7 @@ private struct DropTile: View {
 }
 
 /// What the drop changes: "+13 VIT  +8 END  −1 WIS", the biggest three.
-private struct DropStats: View {
+struct DropStats: View {
     struct Change: Identifiable {
         let id: String
         let amount: Int

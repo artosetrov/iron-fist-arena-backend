@@ -65,6 +65,10 @@ final class GameDataCache {
 
     private(set) var dungeonProgress: [String: Int] = [:]
     private var dungeonProgressFetchedAt: Date?
+    /// This time through each dungeon. Missing for one never entered.
+    private(set) var dungeonLaps: [String: DungeonLap] = [:]
+    /// Hidden things still lying at the ten places of each dungeon.
+    private(set) var dungeonFinds: [String: [String?]] = [:]
 
     private(set) var dungeonList: [DungeonInfo] = []
     private var dungeonListFetchedAt: Date?
@@ -388,7 +392,24 @@ final class GameDataCache {
     /// Patch one dungeon's defeated count (a win just landed) without marking
     /// the whole map fresh, so the next scheduled refetch still runs.
     func updateDungeonProgress(_ dungeonId: String, defeated: Int) {
-        dungeonProgress[dungeonId] = defeated
+        // On a second lap fewer are slain than ever were: the furthest boss stays.
+        dungeonProgress[dungeonId] = max(dungeonProgress[dungeonId] ?? 0, defeated)
+    }
+
+    func cacheDungeonLaps(_ laps: [DungeonLap]) {
+        dungeonLaps = Dictionary(laps.map { ($0.dungeonId, $0) }, uniquingKeysWith: { _, last in last })
+    }
+
+    func cacheDungeonFinds(_ finds: [DungeonFinds]) {
+        dungeonFinds = Dictionary(finds.map { ($0.dungeonId, $0.things) }, uniquingKeysWith: { _, last in last })
+    }
+
+    func updateDungeonFinds(_ dungeonId: String, _ things: [String?]) {
+        dungeonFinds[dungeonId] = things
+    }
+
+    func updateDungeonLap(_ lap: DungeonLap) {
+        dungeonLaps[lap.dungeonId] = lap
     }
 
     // MARK: - Dungeon List Cache
@@ -590,6 +611,8 @@ final class GameDataCache {
         battlePassFetchedAt = nil
         dungeonProgress = [:]
         dungeonProgressFetchedAt = nil
+        dungeonLaps = [:]
+        dungeonFinds = [:]
         goldMineSlots = []
         goldMineFetchedAt = nil
         goldMineEconomy = nil
@@ -626,6 +649,8 @@ final class GameDataCache {
         battlePassFetchedAt = nil
         dungeonProgress = [:]
         dungeonProgressFetchedAt = nil
+        dungeonLaps = [:]
+        dungeonFinds = [:]
         dungeonList = []
         dungeonListFetchedAt = nil
         goldMineSlots = []
