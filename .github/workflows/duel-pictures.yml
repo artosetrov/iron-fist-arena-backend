@@ -16,6 +16,9 @@ on:
       - 'Hexbound/Hexbound/Views/Dev/DuelPreviewView.swift'
       - '.github/workflows/duel-pictures.yml'
 
+permissions:
+  contents: write
+
 jobs:
   pictures:
     name: The choice window on the simulator
@@ -72,3 +75,12 @@ jobs:
         with:
           name: duel
           path: ${{ runner.temp }}/tour
+
+      - name: Temporary, the pictures on a branch of their own
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP" && mkdir shots && cp -r tour/* shots/ && find shots -name '*.mp4' -delete
+          cd shots && for f in $(find . -name '*.jpg'); do sips -Z 1300 "$f" >/dev/null; done
+          git init -q -b look/round-choice-shots && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Pictures of the round's choice window"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" look/round-choice-shots
