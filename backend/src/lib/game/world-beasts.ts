@@ -36,26 +36,27 @@ export interface WorldBeast {
 export const ARMOUR_CHANCE = 40
 export const WEAPON_CHANCE = 20
 
-// A step above the last floor of the dungeon of that level
-// (20261220b_rebalance_dungeon_bosses_v2: 673/30, 853/35, 961/38).
+// 1.7 of the health and damage of the last dungeon floor at that level. Dungeon
+// bosses are tuned for a hero without gear; these are for a dressed one. In a
+// simulation a naked hero of the tier's level wins about one hunt in five.
 export const WORLD_BEASTS: readonly WorldBeast[] = [
   { id: 'beast_rootmother', name: 'The Rootmother', spot: 'Root Burrow', tier: 'rot', holds: 'armour',
-    level: 30, hp: 710, damage: 31, defense: 38, speed: 34, dropChance: ARMOUR_CHANCE,
+    level: 30, hp: 1210, damage: 53, defense: 57, speed: 34, dropChance: ARMOUR_CHANCE,
     line: 'The roots are not hers. She is theirs.' },
   { id: 'beast_pool_keeper', name: 'The Pool Keeper', spot: 'Glow Pool', tier: 'rot', holds: 'weapon',
-    level: 32, hp: 750, damage: 32, defense: 39, speed: 37, dropChance: WEAPON_CHANCE,
+    level: 32, hp: 1280, damage: 54, defense: 58, speed: 37, dropChance: WEAPON_CHANCE,
     line: 'Everyone who drank left something at the bottom. He keeps it sharp.' },
   { id: 'beast_face_in_the_ice', name: 'The Face in the Ice', spot: 'Glacier Edge', tier: 'frost', holds: 'armour',
-    level: 40, hp: 895, damage: 36, defense: 45, speed: 40, dropChance: ARMOUR_CHANCE,
+    level: 40, hp: 1520, damage: 61, defense: 68, speed: 40, dropChance: ARMOUR_CHANCE,
     line: 'It has been waiting for somebody to look back.' },
   { id: 'beast_rime_scavenger', name: 'The Rime Scavenger', spot: 'Beast Bones', tier: 'frost', holds: 'weapon',
-    level: 42, hp: 935, damage: 37, defense: 46, speed: 44, dropChance: WEAPON_CHANCE,
+    level: 42, hp: 1590, damage: 63, defense: 69, speed: 44, dropChance: WEAPON_CHANCE,
     line: 'It eats the hunters and collects what they dropped.' },
   { id: 'beast_snuffer', name: 'The Snuffer', spot: 'The Hanged Lantern', tier: 'eclipse', holds: 'armour',
-    level: 50, hp: 1010, damage: 39, defense: 50, speed: 44, dropChance: ARMOUR_CHANCE,
+    level: 50, hp: 1720, damage: 66, defense: 75, speed: 44, dropChance: ARMOUR_CHANCE,
     line: 'The lantern is not a light. It is bait.' },
   { id: 'beast_nameless_drowned', name: 'The Nameless Drowned', spot: 'The Drowned Yard', tier: 'eclipse', holds: 'weapon',
-    level: 50, hp: 1050, damage: 40, defense: 51, speed: 47, dropChance: WEAPON_CHANCE,
+    level: 50, hp: 1780, damage: 68, defense: 76, speed: 47, dropChance: WEAPON_CHANCE,
     line: 'It wants a name back. Yours will do.' },
 ]
 

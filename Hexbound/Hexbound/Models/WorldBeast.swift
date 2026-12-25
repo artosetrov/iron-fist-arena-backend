@@ -56,12 +56,12 @@ extension WorldBeast {
     /// before the server answers. Numbers mirror `world-beasts.ts`; the fight
     /// itself always runs on the server's.
     static let bosses: [String: BossInfo] = [
-        "beast_rootmother": boss(1, "The Rootmother", 30, 710, "rootmother"),
-        "beast_pool_keeper": boss(2, "The Pool Keeper", 32, 750, "pool-keeper"),
-        "beast_face_in_the_ice": boss(3, "The Face in the Ice", 40, 895, "face-in-the-ice"),
-        "beast_rime_scavenger": boss(4, "The Rime Scavenger", 42, 935, "rime-scavenger"),
-        "beast_snuffer": boss(5, "The Snuffer", 50, 1010, "snuffer"),
-        "beast_nameless_drowned": boss(6, "The Nameless Drowned", 50, 1050, "nameless-drowned"),
+        "beast_rootmother": boss(1, "The Rootmother", 30, 1210, "rootmother"),
+        "beast_pool_keeper": boss(2, "The Pool Keeper", 32, 1280, "pool-keeper"),
+        "beast_face_in_the_ice": boss(3, "The Face in the Ice", 40, 1520, "face-in-the-ice"),
+        "beast_rime_scavenger": boss(4, "The Rime Scavenger", 42, 1590, "rime-scavenger"),
+        "beast_snuffer": boss(5, "The Snuffer", 50, 1720, "snuffer"),
+        "beast_nameless_drowned": boss(6, "The Nameless Drowned", 50, 1780, "nameless-drowned"),
     ]
 
     static func boss(named name: String) -> BossInfo? {

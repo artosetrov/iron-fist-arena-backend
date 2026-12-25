@@ -28,6 +28,6 @@ Effect strengths are in `EFFECT_POWER`, tuned on 20,000 mirror duels each (equal
 
 The Eclipse 2 + 4 steps alone give 61%, Rot's 57%. These are equal-stat numbers: the stats of the items come on top.
 
-**Hunts:** `/pvp/match/start` with `opponent_type: world_beast`, `opponent_id` = the beast's id. No rating, no arena record.
+**Hunts:** `/pvp/match/start` with `opponent_type: world_beast`, `opponent_id` = the beast's id. No rating, no arena record. A beast has 1.7 of the health and damage of the last dungeon floor at its level: a naked hero of that level wins roughly one hunt in five or fewer, a geared one still wins most. Watch the real win rate and move `WORLD_BEASTS`.
 
 **Migration:** `20261225_brood_sets` inserts the catalog rows. Generated: `cd backend && npx tsx scripts/generate-brood-migration.ts`. Run it after the backend is live. Until then a won roll finds no row and gives nothing.
