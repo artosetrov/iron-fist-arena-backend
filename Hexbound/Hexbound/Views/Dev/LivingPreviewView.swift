@@ -10,8 +10,8 @@ import SwiftUI
 ///
 ///     LIVING_PREVIEW=training_camp LIVING_SLAIN=3 LIVING_FILM=1
 ///
-/// `LIVING_HAND=1` leaves the walk to a finger: FIGHT lays an empty table, and
-/// the buttons on the left edge end that fight.
+/// `LIVING_HAND=1` leaves the walk to a finger: FIGHT lays an empty table, the
+/// buttons on the left edge end that fight, and "next" opens the next dungeon.
 ///
 /// Every stop is printed as `[tour] <name>`; the script that watches the
 /// console takes a screenshot there.
@@ -27,10 +27,12 @@ struct LivingPreviewView: View {
     @Environment(GameDataCache.self) private var cache
     @State private var isReady = false
     @State private var isBroken = false
+    /// Another dungeon than the one asked for, by hand.
+    @State private var other: String?
 
     private var environment: [String: String] { ProcessInfo.processInfo.environment }
     private var slain: Int { Int(environment["LIVING_SLAIN"] ?? "") ?? 3 }
-    private var id: String { Self.dungeonId ?? "training_camp" }
+    private var id: String { other ?? Self.dungeonId ?? "training_camp" }
     private var isByHand: Bool { environment["LIVING_HAND"] == "1" }
 
     var body: some View {
@@ -38,12 +40,20 @@ struct LivingPreviewView: View {
             if isBroken {
                 Text("The world broke down").foregroundStyle(DarkFantasyTheme.textPrimary)
             } else if isReady {
-                LivingDungeonView(dungeonId: id) { isBroken = true }
-                    .overlay(alignment: .leading) { if isByHand { hand } }
+                Group {
+                    if LivingPacks.shared.state(of: id) == .here {
+                        LivingDungeonView(dungeonId: id) { isBroken = true }
+                    } else {
+                        LivingDoorView(dungeonId: id) { isBroken = true }
+                    }
+                }
+                .id(id)
+                .overlay(alignment: .leading) { if isByHand { hand } }
             }
         }
         .task {
             MockData.injectIntoAppState(appState)
+            cache.cacheDungeonList(DungeonInfo.fallback + Self.laterDungeons)
             appState.selectedDungeonId = id
             cache.cacheDungeonProgress([id: slain])
             DungeonRoomViewModel.standInRun = "preview"
@@ -61,11 +71,22 @@ struct LivingPreviewView: View {
             Button("win") { settle(won: true) }
             Button("lose") { settle(won: false) }
             Button("fps") { Self.stage?.toggleMeter() }
+            Button("next") { openNext() }
         }
         .font(DarkFantasyTheme.worldPinLine)
         .foregroundStyle(DarkFantasyTheme.worldInk)
         .buttonStyle(.bordered)
         .controlSize(.mini)
+    }
+
+    private func openNext() {
+        let all = cache.dungeonList.map(\.id)
+        let next = all[((all.firstIndex(of: id) ?? 0) + 1) % all.count]
+        appState.mainPath = NavigationPath()
+        appState.selectedDungeonId = next
+        cache.cacheDungeonProgress([next: slain])
+        LivingWorlds.setFilmSeen(next)
+        other = next
     }
 
     /// The table closes with this result.
@@ -152,6 +173,34 @@ struct LivingPreviewView: View {
         stop("next place settled")
         await wait(2)
         stop("end")
+    }
+}
+
+// MARK: - Dungeons only the server knows
+
+private extension LivingPreviewView {
+    /// Their names as they were on 2026-12-24; health and lines are made up.
+    static let laterDungeons: [DungeonInfo] = [
+        ("fungal_grotto", "Fungal Grotto", 30, "Spore Sprite|Mushroom Brute|Vine Strangler|Poison Toad|Mycelium Golem|Rot Witch|Fungal Hydra|Sporeling Hive Mind|Blight Treant|The Overgrowth"),
+        ("scorched_mines", "Scorched Mines", 35, "Ember Rat|Magma Slime|Mine Foreman|Lava Beetle|Cinder Elemental|Soot Dragon Whelp|Obsidian Guardian|Flame Witch|Infernal Siege Engine|Pyrax the Molten King"),
+        ("frozen_abyss", "Frozen Abyss", 40, "Frost Wisp|Ice Wolf|Glacier Troll|Frozen Sentinel|Blizzard Harpy|Crystal Golem|Frost Wyvern|Ice Lich|Permafrost Colossus|Glacius the Eternal"),
+        ("realm_of_light", "Realm of Light", 45, "Light Sprite|Radiant Archer|Crystal Beast|Solar Monk|Golden Golem|Seraph Guardian|Prism Dragon|Light Weaver|Solar Colossus|The Heart of the Ray"),
+        ("shadow_realm", "Shadow Realm", 50, "Shadow Wisp|Dark Stalker|Void Spider|Shade Knight|Eclipse Wolf|Nightborne Mage|Abyss Hydra|Shadow Dragon|Void Colossus|The Whispering Dark"),
+        ("clockwork_citadel", "Clockwork Citadel", 42, "Gear Sprite|Clockwork Hound|Piston Golem|Sawblade Dancer|Tesla Turret|Steam Knight|Gear Dragon|Grand Mechanist|Siege Automaton|The Grand Engine"),
+        ("infernal_throne", "Infernal Throne", 50, "Imp Swarm|Hellhound Alpha|Flame Demoness|Iron Demon|Pit Fiend|Soul Reaver|Infernal Dragon|Dark Seraph|The Throne Guardian|Archfiend Malachar"),
+    ].map { id, name, level, bosses in
+        DungeonInfo(
+            id: id, name: name, icon: "", description: "", minLevel: level, maxLevel: level + 10, energyCost: DungeonInfo.defaultRunCost,
+            bosses: bosses.split(separator: "|").enumerated().map { index, boss in
+                let slug = boss.lowercased().replacingOccurrences(of: " ", with: "-")
+                return BossInfo(
+                    id: index + 1, name: String(boss), level: level + index, hp: 600 + 40 * index,
+                    description: "It has waited here longer than you have lived. It is not in a hurry.",
+                    portraitImage: "boss-\(slug)-portrait", fullImage: "boss-\(slug)-full", loot: LootPreview.pay(floor: index + 1)
+                )
+            },
+            themeColor: DarkFantasyTheme.goldBright, rewardIcons: []
+        )
     }
 }
 #endif

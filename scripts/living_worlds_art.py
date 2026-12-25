@@ -3,16 +3,18 @@
 
 usage: living_worlds_art.py <prototype folder> <dungeon_id> [<dungeon_id> ...]
 
-In:  <prototype>/w/<dungeon_id>/{geo.json,i/*,a/*} and <prototype>/common/{life.webp,life.json,hero.webp}
+In:  <prototype>/w/<dungeon_id>/{geo.json,i/*,a/*} and <prototype>/common/{life.webp,life.json,hero.webp,pick-*.webp}
      (what the art pipeline writes: docs/08_prompts/LIVING_DUNGEONS_PROMPTS.md)
 Out: Assets.xcassets/LivingWorlds/<dungeon-id>/lw-<dungeon-id>-*.dataset  pictures and sounds, byte for byte
      Assets.xcassets/LivingWorlds/<dungeon-id>/lw-<dungeon-id>-pip-{lit,dark}.imageset
+     Assets.xcassets/LivingWorlds/<dungeon-id>/lw-<dungeon-id>-door.dataset  its picture while it is downloaded
      Assets.xcassets/LivingWorlds/shared/lw-shared-{life,hero}.dataset
      Resources/LivingWorlds/worlds/<dungeon_id>.json, Resources/LivingWorlds/shared.json
 
 Training Camp is in the app: every hero goes there first. The art of every other
-world carries the On-Demand Resources tag `world-<dungeon-id>`; its two marks of
-progress stay in the app, they tell `LivingWorlds.isReady` that the world exists.
+world carries the On-Demand Resources tag `world-<dungeon-id>` (`LivingPacks`). Its
+two marks of progress stay in the app, they tell `LivingWorlds.isReady` that the
+world exists, and so does the picture on its door.
 
 Not copied: `loot-*` and `hosts.json`. Names, health and loot come from the server.
 """
@@ -63,6 +65,15 @@ def marks(home: Path, name: str, source: Path) -> None:
         write(place / "Contents.json", {"images": [{"filename": file.name, "idiom": "universal"}], "info": INFO})
 
 
+def door(home: Path, name: str, source: Path) -> None:
+    place = home / f"{name}.dataset"
+    place.mkdir(parents=True, exist_ok=True)
+    file = place / f"{name}.webp"
+    picture = Image.open(source).convert("RGB")
+    picture.resize((720, round(720 * picture.height / picture.width)), Image.LANCZOS).save(file, quality=80, method=6)
+    write(place / "Contents.json", {"data": [{"filename": file.name, "idiom": "universal"}], "info": INFO})
+
+
 def main() -> None:
     source, worlds = Path(sys.argv[1]), sys.argv[2:]
     if not worlds:
@@ -86,6 +97,8 @@ def main() -> None:
                 marks(home, f"lw-{slug}-pip", file)
             elif not file.name.startswith("loot-"):
                 total += data_set(home, f"lw-{slug}-{file.stem}", file, tag)
+        if tag:
+            door(home, f"lw-{slug}-door", source / f"common/pick-{world}.webp")
         for file in sorted((source / "w" / world / "a").iterdir()):
             total += data_set(home, f"lw-{slug}-a-{file.stem}", file, tag)
         write_numbers(NUMBERS / f"worlds/{world}.json", json.loads((source / "w" / world / "geo.json").read_text()))

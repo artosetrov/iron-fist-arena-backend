@@ -340,13 +340,32 @@ private extension View {
     }
 
     func livingWords() -> some View {
-        self
-            .multilineTextAlignment(.center)
-            .lineLimit(4)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: 330)
-            .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
-            .shadow(color: DarkFantasyTheme.livingDark, radius: 6)
+        LivingBalance {
+            multilineTextAlignment(.center).lineLimit(4)
+        }
+        .frame(maxWidth: 330)
+        .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
+        .shadow(color: DarkFantasyTheme.livingDark, radius: 6)
+    }
+}
+
+/// Lines of about the same length: the narrowest width that needs no more lines
+/// than the widest one. A single word on the last line looks like a mistake.
+private struct LivingBalance: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        guard let text = subviews.first else { return .zero }
+        let widest = text.sizeThatFits(proposal)
+        guard let width = proposal.width, width.isFinite, widest.width > 40 else { return widest }
+        var tooNarrow = widest.width / 2, enough = widest.width
+        while enough - tooNarrow > 4 {
+            let middle = (enough + tooNarrow) / 2
+            if text.sizeThatFits(.init(width: middle, height: nil)).height > widest.height { tooNarrow = middle } else { enough = middle }
+        }
+        return CGSize(width: enough, height: widest.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        subviews.first?.place(at: bounds.origin, proposal: .init(bounds.size))
     }
 }
 
@@ -424,6 +443,8 @@ private struct LivingVitals: View {
 private struct LivingLineView: View {
     let line: LivingStage.Line?
     @State private var shown: LivingStage.Line?
+    /// Said already: coming back from another screen starts the task again.
+    @State private var said: UUID?
 
     var body: some View {
         ZStack {
@@ -440,7 +461,8 @@ private struct LivingLineView: View {
         }
         .animation(.easeInOut(duration: 0.6), value: shown)
         .task(id: line?.id) {
-            guard let line else { return }
+            guard let line, line.id != said else { return shown = nil }
+            said = line.id
             shown = line
             AccessibilityNotification.Announcement(line.text).post()
             try? await Task.sleep(for: .seconds(line.seconds))

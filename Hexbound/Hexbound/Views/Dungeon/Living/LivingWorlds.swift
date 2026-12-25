@@ -12,7 +12,7 @@ import SwiftUI
 /// and `.json`) and its art (`Assets.xcassets/LivingWorlds/<id>`,
 /// `scripts/living_worlds_art.py`). All others keep the painted trail and the
 /// boss screen: those stay in the app on purpose, and they are also what the
-/// player gets when a world cannot run.
+/// player gets when a world cannot run or cannot be downloaded (`LivingPacks`).
 @MainActor
 enum LivingWorlds {
     /// The folder and prefix of a dungeon's art: "training-camp".
@@ -52,11 +52,20 @@ enum LivingWorlds {
 /// the painted trail while it has none (or its world broke down on this phone).
 struct DungeonEntranceView: View {
     @Environment(AppState.self) private var appState
-    @State private var hasBrokenDown = false
+    /// Stays so until the player leaves: no world appears under his fingers.
+    @State private var takesOldWay = false
 
     var body: some View {
-        if let id = appState.selectedDungeonId, !hasBrokenDown, LivingWorlds.isReady(id) {
-            LivingDungeonView(dungeonId: id) { hasBrokenDown = true }
+        if let id = appState.selectedDungeonId, !takesOldWay, LivingWorlds.isReady(id) {
+            let art = LivingPacks.shared.state(of: id)
+            Group {
+                if art == .here {
+                    LivingDungeonView(dungeonId: id) { takesOldWay = true }
+                } else {
+                    LivingDoorView(dungeonId: id) { takesOldWay = true }
+                }
+            }
+            .onChange(of: art) { _, art in if art == .failed { takesOldWay = true } }
         } else {
             DungeonTrailView()
         }

@@ -46,7 +46,10 @@ struct LivingAnswer {
 /// The CPU writes every pixel, the small copies too, for the reason given at
 /// `WorldRenderer.texture`: a texture filled by a GPU command can stay empty
 /// without an error.
-final class LivingArt {
+///
+/// Everything here is touched on the main thread, except that it is built on
+/// another one; the loader has locks of its own.
+final class LivingArt: @unchecked Sendable {
     let white: MTLTexture
     let grain: MTLTexture
     private var textures: [Int: MTLTexture]

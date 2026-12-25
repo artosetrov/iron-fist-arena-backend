@@ -456,6 +456,8 @@ struct HubView: View {
             if cache.cachedDungeonProgress() == nil {
                 Task { await prefetchDungeons() }
             }
+            // The paintings of the dungeon the hero is in, if they are not in the app
+            LivingPacks.shared.fetchAhead(WorldMap.sorted(cache.dungeonList), progress: cache.dungeonProgress)
             // Background-prefetch battle pass for badge + instant screen open
             if cache.cachedBattlePass() == nil {
                 Task { await prefetchBattlePass() }

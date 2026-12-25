@@ -1,28 +1,51 @@
 #!/usr/bin/env node
 // Plays every living dungeon from the first boss to the last without a screen: all ten entrances, the
 // lunge into the fight, the fall, the way on, the last scene, and the rooms of slain and unmet bosses.
-// Fails when a script throws, writes a number that is not one, or never reaches the next step.
+// Fails when a script throws, writes a number that is not one, never reaches the next step, or asks for a
+// picture or a sound the app does not have.
 //
 //   node scripts/check_living_worlds.mjs [dungeon_id ...]
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const HOME = new URL('../Hexbound/Hexbound/Resources/LivingWorlds/', import.meta.url);
+const APP = new URL('../Hexbound/Hexbound/', import.meta.url);
+const HOME = new URL('Resources/LivingWorlds/', APP);
 const read = (name) => readFileSync(new URL(name, HOME), 'utf8');
 const asked = process.argv.slice(2);
 const worlds = asked.length ? asked : readdirSync(new URL('worlds/', HOME)).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
 const settle = () => new Promise((done) => setImmediate(done));
 
+// The files behind the names, as LivingArt and LivingSound look for them.
+const effects = new Set(readdirSync(new URL('Resources/Audio/SFX/', APP)).map((f) => f.replace(/\.\w+$/, '')));
+const shared = new Set([...readFileSync(new URL('Views/Dungeon/Living/LivingSound.swift', APP), 'utf8').matchAll(/"(\w+)": \("amb_/g)].map((m) => m[1]));
+const isArt = (home, name) => existsSync(new URL(`Resources/Assets.xcassets/LivingWorlds/${home}/lw-${home}-${name}.dataset/Contents.json`, APP));
+
+function missing(world, kind, name) {
+  if (kind === 'shared') return isArt('shared', name) ? [] : [`shared ${name}`];
+  const wanted = kind === 'boss' ? [name, 'bm'] : kind === 'picture' ? [name] : [name, `${name}-d`];
+  return wanted.filter((n) => !isArt(world, n));
+}
+
 async function play(id) {
-  const faults = [], told = [];
+  const faults = [], told = [], lost = new Set(), world = id.replaceAll('_', '-');
   let handle = 10;
   const heights = new Uint8Array(96 * 96).fill(128), alpha = new Uint8Array(64 * 64);
   for (let y = 6; y < 62; y++) for (let x = 10; x < 54; x++) alpha[y * 64 + x] = 255;
   const NATIVE = {
-    load(n) {
+    load(n, kind, name) {
+      missing(world, kind, name).forEach((file) => lost.add(file));
       setImmediate(() => run(`answer(${n}, __give())`));
     },
-    drop() {}, tidy() {}, warm() {}, play() {}, loop() {}, thud() {},
+    play(name) {
+      if (!effects.has(name) && !isArt(world, `a-${name}`)) lost.add(`sound ${name}`);
+    },
+    loop(name) {
+      if (!shared.has(name) && !isArt(world, `a-${name}`)) lost.add(`loop ${name}`);
+    },
+    warm(names) {
+      for (const name of names) this.play(name);
+    },
+    drop() {}, tidy() {}, thud() {},
     tell(name, text, number) {
       if (name === 'error' || name === 'broken') faults.push(`${name}: ${text}`);
       told.push([name, text, number]);
@@ -69,6 +92,7 @@ async function play(id) {
   run('choose(3)'); await wait(0.5); run('visit()'); await until("screen === 'calm'", 'the room of a slain one'); await wait(1);
   run('back()'); await until("screen === 'map'", 'back on the map'); run('world()'); await wait(2);
   run('jump(4)'); await wait(2);
+  if (lost.size) throw new Error(`not in the app: ${[...lost].join(', ')}`);
 }
 
 let failed = 0;

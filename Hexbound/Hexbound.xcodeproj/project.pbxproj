@@ -16,6 +16,7 @@
 		43AA962A37B6EF48A6155A3D /* LivingScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3066437937C2960BB94E5D8 /* LivingScript.swift */; };
 		5F1982DB76131913EF9C1A3A /* LivingSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E8A447226112F573BF810F /* LivingSound.swift */; };
 		AECF2CD6366D83DC1B6D163C /* LivingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8C64C06D1C1D9E521E411E /* LivingStage.swift */; };
+		32C5438250AF4041A56DDC9B /* LivingPacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8914983DB17F4219A24FE10C /* LivingPacks.swift */; };
 		9EA74DEE377470A6F458CAC7 /* LivingWorlds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */; };
 		85994389B468E19A955060BE /* LivingWorlds in Resources */ = {isa = PBXBuildFile; fileRef = E414D292A1F428053E90D29B /* LivingWorlds */; };
 		940E5DE36C10EC46FEC06A43 /* CartRideFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */; };
@@ -738,6 +739,7 @@
 		A3066437937C2960BB94E5D8 /* LivingScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingScript.swift; sourceTree = "<group>"; };
 		06E8A447226112F573BF810F /* LivingSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingSound.swift; sourceTree = "<group>"; };
 		AD8C64C06D1C1D9E521E411E /* LivingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingStage.swift; sourceTree = "<group>"; };
+		8914983DB17F4219A24FE10C /* LivingPacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingPacks.swift; sourceTree = "<group>"; };
 		2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingWorlds.swift; sourceTree = "<group>"; };
 		E414D292A1F428053E90D29B /* LivingWorlds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = LivingWorlds; sourceTree = "<group>"; };
 		CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideFrame.swift; sourceTree = "<group>"; };
@@ -2444,6 +2446,7 @@
 				A3066437937C2960BB94E5D8 /* LivingScript.swift */,
 				06E8A447226112F573BF810F /* LivingSound.swift */,
 				AD8C64C06D1C1D9E521E411E /* LivingStage.swift */,
+				8914983DB17F4219A24FE10C /* LivingPacks.swift */,
 				2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */,
 				C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */,
 				B5B9D87EF09A44C7431947A2 /* WorldStage.swift */,
@@ -2946,6 +2949,7 @@
 				43AA962A37B6EF48A6155A3D /* LivingScript.swift in Sources */,
 				5F1982DB76131913EF9C1A3A /* LivingSound.swift in Sources */,
 				AECF2CD6366D83DC1B6D163C /* LivingStage.swift in Sources */,
+				32C5438250AF4041A56DDC9B /* LivingPacks.swift in Sources */,
 				9EA74DEE377470A6F458CAC7 /* LivingWorlds.swift in Sources */,
 				GSIG00001BLD00001 /* GoogleSignInHelper.swift in Sources */,
 				MAIL0001BLD00001 /* MailMessage.swift in Sources */,

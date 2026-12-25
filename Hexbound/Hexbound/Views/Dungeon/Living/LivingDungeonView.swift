@@ -193,6 +193,7 @@ struct LivingDungeonView: View {
         switch screen {
         case .map:
             LivingWorlds.setFilmSeen(dungeonId)
+            LivingPacks.shared.fetchAhead(WorldMap.sorted(cache.dungeonList), progress: cache.dungeonProgress)
             catchUp()
         case .meet: HapticManager.heavy()
         case .won:
