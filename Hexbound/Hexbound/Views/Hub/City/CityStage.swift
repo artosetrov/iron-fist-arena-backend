@@ -164,6 +164,7 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
     private var lastTouch: CFTimeInterval = 0
     private var surfacePoint: WorldCamera?
     private var pausing: DispatchWorkItem?
+    private var watches: [NSObjectProtocol] = []
 
     private struct Trip {
         let from: WorldCamera
@@ -183,7 +184,10 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    deinit { link?.invalidate() }
+    deinit {
+        link?.invalidate()
+        for watch in watches { NotificationCenter.default.removeObserver(watch) }
+    }
 
     func setSigns(_ signs: AnyView) { host.rootView = signs }
 
@@ -224,6 +228,7 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
             let renderer = await CityArt.renderer()
             guard let self, let renderer else { return }
             canvas.renderer = renderer
+            hasShownCity = true
             UIView.animate(withDuration: stage.isStill ? 0 : MotionConstants.normal) { self.canvas.alpha = 1 }
         }
     }
@@ -258,6 +263,14 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        watchMemory()
+        if isViewLoaded, canvas.renderer == nil, hasShownCity {
+            // The painting was given back while the city was covered (`ArtMemory`).
+            Task { [weak self] in
+                let renderer = await CityArt.renderer()
+                if let self, let renderer, self.canvas.renderer == nil { self.canvas.renderer = renderer }
+            }
+        }
         guard link == nil else { return }
         lastTick = nil
         let link = CADisplayLink(target: CityTicker { [weak self] in self?.tick($0) }, selector: #selector(CityTicker.tick))
@@ -270,6 +283,29 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
         super.viewDidDisappear(animated)
         link?.invalidate()
         link = nil
+    }
+
+    // MARK: Memory
+
+    private var hasShownCity = false
+
+    /// Lets go of the painting while nobody sees the city: when a dungeon's own
+    /// world opens over it on a phone with little memory, and on any phone when
+    /// iOS warns. It comes back in `viewWillAppear`.
+    private func watchMemory() {
+        guard watches.isEmpty else { return }
+        let rest: @Sendable (Notification) -> Void = { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.link == nil else { return }
+                self.canvas.renderer = nil
+                CityArt.rest()
+            }
+        }
+        let center = NotificationCenter.default
+        watches = [
+            center.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main, using: rest),
+            center.addObserver(forName: ArtMemory.dungeonOpened, object: nil, queue: .main, using: rest),
+        ]
     }
 
     /// The city still moves while the next screen slides over it.
