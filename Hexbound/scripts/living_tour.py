@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Runs the app on a simulator and photographs every stop of `LivingPreviewView`.
+
+usage: living_tour.py <derived data> <folder for the pictures>
+"""
+import json
+import plistlib
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+BUILD, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def run(*args: str, check: bool = True) -> str:
+    return subprocess.run(args, check=check, capture_output=True, text=True).stdout
+
+
+def phone() -> str:
+    """The newest iPhone Pro this Mac has a simulator for."""
+    devices = json.loads(run("xcrun", "simctl", "list", "devices", "available", "-j"))["devices"]
+    best = None
+    for runtime, list_ in devices.items():
+        version = re.search(r"iOS-(\d+)-(\d+)", runtime)
+        for device in list_:
+            model = re.fullmatch(r"iPhone (\d+) Pro", device["name"])
+            if version and model:
+                key = (int(version[1]), int(version[2]), int(model[1]))
+                if best is None or key > best[0]:
+                    best = (key, device["udid"], device["name"])
+    if best is None:
+        sys.exit("no iPhone Pro simulator")
+    print("on", best[2], "iOS", ".".join(map(str, best[0][:2])), flush=True)
+    return best[1]
+
+
+app = next(BUILD.glob("Build/Products/Debug-iphonesimulator/*.app"))
+bundle = plistlib.loads((app / "Info.plist").read_bytes())["CFBundleIdentifier"]
+udid = phone()
+run("xcrun", "simctl", "boot", udid, check=False)
+run("xcrun", "simctl", "bootstatus", udid, "-b")
+run("xcrun", "simctl", "install", udid, str(app))
+film = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", "--force", str(OUT / "walk.mp4")])
+time.sleep(3)
+console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1)
+start, number = time.time(), 0
+with open(OUT / "console.txt", "w") as log:
+    for line in console.stdout:
+        log.write(f"{time.time() - start:7.2f} {line}")
+        log.flush()
+        stop = re.search(r"\[tour\] (.*)", line)
+        if not stop:
+            continue
+        name = stop[1].strip()
+        print(f"{time.time() - start:7.2f} {name}", flush=True)
+        number += 1
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40]
+        run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(OUT / f"{number:02d}-{slug}.jpg"), check=False)
+        if name == "end" or name == "broken" or time.time() - start > 600:
+            break
+film.send_signal(2)
+film.wait(timeout=60)
+console.terminate()

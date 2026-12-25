@@ -545,30 +545,7 @@ struct DungeonRoomDetailView: View {
     /// The intro's end calls `vm.fight()`.
     private func startFight(vm: DungeonRoomViewModel, boss: BossInfo) {
         guard introBoss == nil, !vm.isFighting else { return }
-        // The server refuses a fight under 30% HP. Soft client check (HP may
-        // lag a regen tick) so the player gets a potion, not a dead intro.
-        if let char = appState.currentCharacter,
-           char.currentHp < Int((Double(char.maxHp) * 0.3).rounded(.up)) {
-            HapticManager.error()
-            appState.showToast(
-                "Not enough health",
-                subtitle: "Heal to 30% HP to fight",
-                type: .error,
-                actionLabel: "Use potion"
-            ) {
-                Task { await useHealthPotion() }
-            }
-            return
-        }
-        let cost = vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost
-        guard vm.hasActiveRun || vm.stamina >= cost else {
-            HapticManager.error()
-            CharacterService.showOutOfStamina(
-                appState: appState,
-                refillGemCost: cache.gameConfig?.staminaRefillGems
-            )
-            return
-        }
+        guard vm.isFit() else { return }
         if let index = vm.dungeon?.bosses.firstIndex(where: { $0.id == boss.id }) {
             vm.selectBoss(at: index)
         }
@@ -583,61 +560,6 @@ struct DungeonRoomDetailView: View {
     }
 
     // MARK: - Potion Usage
-
-    private func useHealthPotion() async {
-        // Straight from the tutorial into a dungeon the bag isn't loaded yet;
-        // "Use potion" silently did nothing (QA 2026-12-16). Load it first.
-        if appState.cachedInventory == nil {
-            _ = await InventoryService(appState: appState).loadInventory()
-        }
-        guard var items = appState.cachedInventory else {
-            appState.showToast("Couldn't open your bag", subtitle: "Check connection and try again", type: .error)
-            return
-        }
-        guard let potion = items.first(where: { $0.consumableType?.contains("health_potion") == true }) else {
-            appState.showToast("No health potions available", type: .error)
-            return
-        }
-
-        // Optimistic UI — update cache + HP immediately
-        let previousItems = items
-        let previousHp = appState.currentCharacter?.currentHp ?? 0
-        let maxHp = appState.currentCharacter?.maxHp ?? 1
-
-        if let qty = potion.quantity, qty > 1 {
-            items = items.map { existing in
-                guard existing.id == potion.id else { return existing }
-                var updated = existing
-                updated.quantity = qty - 1
-                return updated
-            }
-        } else {
-            items.removeAll { $0.id == potion.id }
-        }
-        appState.cachedInventory = items
-
-        let estimatedHeal = max(Int(Double(maxHp) * 0.3), 50)
-        let newHp = min(previousHp + estimatedHeal, maxHp)
-        appState.currentCharacter?.currentHp = newHp
-
-        HapticManager.success()
-        // No success toast — haptic provides feedback
-
-        // Fire API in background
-        let potionId = potion.id
-        let consumableType = potion.consumableType
-        let service = InventoryService(appState: appState)
-        Task {
-            let success = await service.useItem(inventoryId: potionId, consumableType: consumableType)
-            if !success {
-                await MainActor.run {
-                    appState.cachedInventory = previousItems
-                    appState.currentCharacter?.currentHp = previousHp
-                    appState.showToast("Failed to use potion", type: .error)
-                }
-            }
-        }
-    }
 
     private func useStaminaPotion() async {
         // Straight from the tutorial into a dungeon the bag isn't loaded yet;

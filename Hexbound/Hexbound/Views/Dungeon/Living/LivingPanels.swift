@@ -1,0 +1,515 @@
+import SwiftUI
+
+// MARK: - Words and buttons over a living world
+
+/// What lies over the picture: one set for each screen of `LivingStage`. No
+/// boxes: a shade at the top and the bottom carries the words, so the world
+/// stays the whole screen.
+struct LivingPanels: View {
+    let stage: LivingStage
+    let vm: DungeonRoomViewModel
+    let dungeon: DungeonInfo
+    let story: LivingStage.Story
+    let top: CGFloat
+    let bottom: CGFloat
+    let showsWait: Bool
+    let onLeave: () -> Void
+    let onFight: () -> Void
+    let onPage: () -> Void
+    let onDossier: (BossInfo) -> Void
+
+    @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            switch stage.screen {
+            case .loading: loading
+            case .film: LivingSkip(bottom: bottom) { stage.skip() }
+            case .map: map
+            case .card(let place): card(place)
+            case .meet(let place): meet(place)
+            case .calm(let place): calm(place)
+            case .dark(let place): dark(place)
+            case .clash: clash
+            case .fall, .won, .lost: EmptyView()
+            }
+            LivingLineView(line: stage.line)
+                // Clear of the round buttons on both sides.
+                .padding(.horizontal, LayoutConstants.screenPadding + Self.buttonSide + LayoutConstants.spaceSM)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .padding(.top, top + 150)
+                .allowsHitTesting(false)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(.easeOut(duration: reduceMotion ? 0 : MotionConstants.normal), value: stage.screen)
+    }
+
+    private func boss(_ place: Int) -> BossInfo? { dungeon.bosses[safe: place - 1] }
+    private func home(_ place: Int) -> LivingStage.Story.Place? { story.places[safe: place - 1] }
+    private var total: Int { dungeon.totalBosses }
+
+    // MARK: Loading
+
+    private var loading: some View { LivingWait() }
+
+    // MARK: Map
+
+    private var map: some View {
+        VStack(spacing: 0) {
+            header(title: dungeon.name, isWorld: true, onBack: onLeave)
+            sideButton
+            Spacer(minLength: 0)
+            VStack(spacing: LayoutConstants.spaceMS) {
+                LivingVitals(vm: vm)
+                if let boss = vm.currentBoss, !vm.isDungeonComplete {
+                    Button { stage.go() } label: {
+                        Text("Face \(boss.name)")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                    .buttonStyle(.primary)
+                    .accessibilityLabel("Face \(boss.name), boss \(vm.currentBossIndex + 1) of \(total)")
+                } else {
+                    Button("Back to the map", action: onLeave)
+                        .buttonStyle(.primary)
+                }
+            }
+            .livingFoot(bottom: bottom, shade: 150)
+        }
+        .transition(.opacity)
+    }
+
+    /// The whole dungeon, and back to the hero.
+    private var sideButton: some View {
+        Button { stage.world() } label: {
+            Image("icon-map").resizable().interpolation(.high).scaledToFit().frame(width: 30, height: 30)
+        }
+        .buttonStyle(.forgedIcon(.round, size: Self.buttonSide))
+        .accessibilityLabel("See the whole dungeon, or go back to your hero")
+        .padding(.top, LayoutConstants.spaceXS)
+        .padding(.trailing, LayoutConstants.screenPadding)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    private static let buttonSide: CGFloat = 48
+
+    private func header(title: String, line: String? = nil, isWorld: Bool, onBack: @escaping () -> Void) -> some View {
+        HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
+            Button(action: onBack) {
+                Image("ui-back-gold").resizable().scaledToFit().frame(width: 24, height: 21)
+            }
+            .buttonStyle(.forgedIcon(.round, size: Self.buttonSide))
+            .accessibilityLabel(isWorld ? "Leave the dungeon" : "Back to the map")
+
+            VStack(spacing: LayoutConstants.space2XS) {
+                Text(title)
+                    .font(DarkFantasyTheme.title)
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
+                    #if DEBUG
+                    .onTapGesture(count: 3) { stage.toggleMeter() }
+                    #endif
+                if isWorld {
+                    LivingMarks(art: LivingWorlds.art(of: dungeon.id), slain: vm.defeatedCount, total: total)
+                }
+                Text(line ?? (vm.isDungeonComplete ? story.quiet : "\(vm.defeatedCount) of \(total) slain"))
+                    .font(DarkFantasyTheme.worldPinLine)
+                    .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                #if DEBUG
+                if let meter = stage.meter {
+                    Text(meter)
+                        .font(DarkFantasyTheme.worldPinLine)
+                        .foregroundStyle(DarkFantasyTheme.worldInk)
+                        .multilineTextAlignment(.center)
+                }
+                #endif
+            }
+            .subtleShadow()
+            .frame(maxWidth: .infinity)
+
+            Button(action: onPage) {
+                Image("hud-quests").resizable().interpolation(.high).scaledToFit().frame(width: 28, height: 28)
+            }
+            .buttonStyle(.forgedIcon(.round, size: Self.buttonSide))
+            .accessibilityLabel("Loot and lore of the dungeon")
+        }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.top, max(top, LayoutConstants.spaceMD))
+        .padding(.bottom, LayoutConstants.spaceLG)
+        .background(alignment: .top) {
+            LinearGradient(stops: [
+                .init(color: DarkFantasyTheme.livingDark.opacity(0.86), location: 0),
+                .init(color: DarkFantasyTheme.livingDark.opacity(0.55), location: 0.55),
+                .init(color: DarkFantasyTheme.livingDark.opacity(0), location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+            .allowsHitTesting(false)
+        }
+    }
+
+    // MARK: A place up close
+
+    private func card(_ place: Int) -> some View {
+        let isSlain = place <= vm.defeatedCount
+        let isNext = place == vm.defeatedCount + 2
+        return VStack(spacing: 0) {
+            header(title: dungeon.name, isWorld: true, onBack: onLeave)
+            Spacer(minLength: 0)
+            VStack(spacing: LayoutConstants.spaceXS) {
+                Text(home(place)?.name ?? "")
+                    .font(DarkFantasyTheme.worldName)
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .multilineTextAlignment(.center)
+                Text(isSlain ? "\(boss(place)?.name ?? "The boss"), slain" : isNext ? "Someone is waiting there" : "Closed")
+                    .font(DarkFantasyTheme.worldLevel)
+                    .foregroundStyle(isSlain ? DarkFantasyTheme.worldLine : DarkFantasyTheme.livingBlood)
+                Text(home(place)?.lore ?? "")
+                    .font(DarkFantasyTheme.body.italic())
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .livingWords()
+                    .padding(.top, LayoutConstants.spaceXS)
+                Text(isSlain ? story.rest : openingLine(place))
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                    .livingWords()
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Button("Leave it") { stage.closeCard() }
+                        .buttonStyle(.secondary)
+                    Button(isSlain ? "Visit the room" : "Peek inside") { stage.visit() }
+                        .buttonStyle(.fight)
+                }
+                .padding(.top, LayoutConstants.spaceMS)
+            }
+            .livingFoot(bottom: bottom, shade: 190)
+        }
+        .transition(.opacity)
+    }
+
+    /// "The crow bridge is laid when the Fire Imp falls."
+    private func openingLine(_ place: Int) -> String {
+        guard let bridge = story.bridges[safe: place - 1], let guardian = boss(place - 1) else { return "" }
+        let name = guardian.name.hasPrefix("The ") ? guardian.name.dropFirst(4).description : guardian.name
+        return "\(bridge) \(story.rises) when the \(name) falls."
+    }
+
+    // MARK: He stands before you
+
+    @ViewBuilder
+    private func meet(_ place: Int) -> some View {
+        if let boss = boss(place) {
+            VStack(spacing: 0) {
+                roomHeader(place)
+                Spacer(minLength: 0)
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    LivingName(text: boss.name)
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        ForgedTag(text: "Level \(boss.level)", ink: DarkFantasyTheme.goldBright, height: 30)
+                        ForgedTag(text: "\(boss.hp) HP", ink: DarkFantasyTheme.diceSheetHitText, height: 30)
+                    }
+                    if !boss.hookLine.isEmpty {
+                        Text(boss.hookLine)
+                            .font(DarkFantasyTheme.body.italic())
+                            .foregroundStyle(DarkFantasyTheme.worldInk)
+                            .livingWords()
+                    }
+                    if boss.randomGear != nil {
+                        WorldDropRow(boss: boss, onTap: onPage)
+                    }
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        Button { onDossier(boss) } label: {
+                            Image("hud-quests").resizable().scaledToFit()
+                                .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+                        }
+                        .buttonStyle(.secondary)
+                        .frame(width: LayoutConstants.buttonHeightLG)
+                        .accessibilityLabel("\(boss.name) dossier")
+                        fightButton(boss)
+                    }
+                    .padding(.top, LayoutConstants.spaceXS)
+                }
+                .livingFoot(bottom: bottom, shade: 200)
+            }
+            .transition(.opacity)
+        }
+    }
+
+    /// Energy is paid once, when a run opens; inside a run the next fight is free.
+    private func fightButton(_ boss: BossInfo) -> some View {
+        let cost = dungeon.energyCost
+        return Button(action: onFight) {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Text("Fight")
+                if !vm.hasActiveRun {
+                    HStack(spacing: LayoutConstants.space2XS) {
+                        Image("icon-stamina").resizable().scaledToFit().frame(width: 26, height: 26)
+                        Text("\(cost)")
+                    }
+                    .opacity(vm.stamina >= cost ? 1 : 0.6)
+                }
+            }
+        }
+        .buttonStyle(.fight)
+        .accessibilityLabel(vm.hasActiveRun ? "Fight \(boss.name)" : "Fight \(boss.name), costs \(cost) stamina")
+    }
+
+    private func roomHeader(_ place: Int) -> some View {
+        header(title: "Boss \(place) of \(total)", line: home(place)?.name ?? "", isWorld: false) { stage.back() }
+    }
+
+    // MARK: Rooms without a fight
+
+    private func calm(_ place: Int) -> some View {
+        VStack(spacing: 0) {
+            roomHeader(place)
+            Spacer(minLength: 0)
+            VStack(spacing: LayoutConstants.spaceSM) {
+                LivingName(text: boss(place)?.name ?? "")
+                Text("Slain")
+                    .font(DarkFantasyTheme.worldLevel)
+                    .foregroundStyle(DarkFantasyTheme.worldLine)
+                Text(home(place)?.lore ?? "")
+                    .font(DarkFantasyTheme.body.italic())
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .livingWords()
+                if let boss = boss(place) {
+                    Button("Open dossier") { onDossier(boss) }
+                        .buttonStyle(.secondary)
+                        .padding(.top, LayoutConstants.spaceXS)
+                }
+            }
+            .livingFoot(bottom: bottom, shade: 160)
+        }
+        .transition(.opacity)
+    }
+
+    private func dark(_ place: Int) -> some View {
+        VStack(spacing: 0) {
+            roomHeader(place)
+            Spacer(minLength: 0)
+            VStack(spacing: LayoutConstants.spaceSM) {
+                LivingName(text: "???")
+                if let guardian = boss(place - 1) {
+                    Text("Beat \(guardian.name) to see who lives here.")
+                        .font(DarkFantasyTheme.body.italic())
+                        .foregroundStyle(DarkFantasyTheme.worldInk)
+                        .livingWords()
+                }
+            }
+            .livingFoot(bottom: bottom, shade: 130)
+        }
+        .transition(.opacity)
+    }
+
+    // MARK: The table is being laid
+
+    private var clash: some View {
+        VStack {
+            Spacer()
+            if showsWait {
+                HexPulseLoader(.compact)
+                    .padding(.bottom, bottom + LayoutConstants.space2XL)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: - Parts
+
+private extension View {
+    /// The words at the bottom, over a shade that starts a little above them.
+    func livingFoot(bottom: CGFloat, shade: CGFloat) -> some View {
+        self
+            .padding(.horizontal, LayoutConstants.screenPadding)
+            .padding(.bottom, max(bottom, LayoutConstants.spaceMD))
+            .frame(maxWidth: .infinity)
+            .background(alignment: .bottom) {
+                GeometryReader { box in
+                    LinearGradient(stops: [
+                        .init(color: DarkFantasyTheme.livingDark.opacity(0), location: 0),
+                        .init(color: DarkFantasyTheme.livingDark.opacity(0.6), location: 0.42),
+                        .init(color: DarkFantasyTheme.livingDark.opacity(0.9), location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
+                    .frame(height: box.size.height + shade)
+                    .offset(y: -shade)
+                }
+                .allowsHitTesting(false)
+            }
+    }
+
+    func livingWords() -> some View {
+        LivingBalance {
+            multilineTextAlignment(.center).lineLimit(4)
+        }
+        .frame(maxWidth: 330)
+        .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
+        .shadow(color: DarkFantasyTheme.livingDark, radius: 6)
+    }
+}
+
+/// Lines of about the same length: the narrowest width that needs no more lines
+/// than the widest one. A single word on the last line looks like a mistake.
+private struct LivingBalance: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        guard let text = subviews.first else { return .zero }
+        let widest = text.sizeThatFits(proposal)
+        guard let width = proposal.width, width.isFinite, widest.width > 40 else { return widest }
+        var tooNarrow = widest.width / 2, enough = widest.width
+        while enough - tooNarrow > 4 {
+            let middle = (enough + tooNarrow) / 2
+            if text.sizeThatFits(.init(width: middle, height: nil)).height > widest.height { tooNarrow = middle } else { enough = middle }
+        }
+        return CGSize(width: enough, height: widest.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        subviews.first?.place(at: bounds.origin, proposal: .init(bounds.size))
+    }
+}
+
+/// His name falls onto the screen: the slam of the old intro, kept to the word.
+private struct LivingName: View {
+    let text: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isDown = false
+
+    var body: some View {
+        Text(text)
+            .font(DarkFantasyTheme.bossNameHero)
+            .foregroundStyle(DarkFantasyTheme.worldInk)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .shadow(color: DarkFantasyTheme.livingDark, radius: 0, y: 2)
+            .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
+            .scaleEffect(isDown || reduceMotion ? 1 : 1.9, anchor: UnitPoint(x: 0.5, y: 0.8))
+            .opacity(isDown ? 1 : 0)
+            .accessibilityAddTraits(.isHeader)
+            .onAppear {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.68)) { isDown = true }
+            }
+    }
+}
+
+/// Ten lights, one for every boss: burning for a slain one.
+private struct LivingMarks: View {
+    let art: String
+    let slain: Int
+    let total: Int
+
+    var body: some View {
+        HStack(spacing: 1) {
+            ForEach(0..<total, id: \.self) { index in
+                Image(index < slain ? "lw-\(art)-pip-lit" : "lw-\(art)-pip-dark")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 18, height: 28)
+                    .shadow(color: index == slain ? DarkFantasyTheme.worldLine : .clear, radius: 2)
+                    .shadow(color: index == slain ? DarkFantasyTheme.worldLine : .clear, radius: 4)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Health and stamina: what a fight asks for.
+private struct LivingVitals: View {
+    let vm: DungeonRoomViewModel
+    @Environment(AppState.self) private var appState
+
+    var body: some View {
+        if let hero = appState.currentCharacter {
+            HStack(spacing: LayoutConstants.spaceMD) {
+                HPBarView(currentHp: hero.currentHp, maxHp: hero.maxHp, size: .widget)
+                    .frame(width: 210)
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    Image("icon-stamina").resizable().scaledToFit().frame(width: 28, height: 28)
+                    Text("\(vm.stamina)")
+                        .font(DarkFantasyTheme.numeral)
+                        .foregroundStyle(DarkFantasyTheme.worldInk)
+                        .monospacedDigit()
+                }
+                .subtleShadow()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Stamina, \(vm.stamina) of \(vm.maxStamina)")
+            }
+        }
+    }
+}
+
+/// What the place says. It comes, stays as long as the script wants and goes.
+private struct LivingLineView: View {
+    let line: LivingStage.Line?
+    @State private var shown: LivingStage.Line?
+    /// Said already: coming back from another screen starts the task again.
+    @State private var said: UUID?
+
+    var body: some View {
+        ZStack {
+            if let shown {
+                LivingBalance { Text(shown.text).multilineTextAlignment(.center) }
+                    .font(DarkFantasyTheme.diceSheetTitle)
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
+                    .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
+                    .id(shown.id)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.6), value: shown)
+        .task(id: line?.id) {
+            guard let line, line.id != said else { return shown = nil }
+            said = line.id
+            shown = line
+            AccessibilityNotification.Announcement(line.text).post()
+            try? await Task.sleep(for: .seconds(line.seconds))
+            if !Task.isCancelled { shown = nil }
+        }
+    }
+}
+
+/// Unpacking takes a blink on most phones: the loader comes only when it does not.
+private struct LivingWait: View {
+    @State private var isShown = false
+
+    var body: some View {
+        HexPulseLoader(.compact)
+            .opacity(isShown ? 1 : 0)
+            .task {
+                try? await Task.sleep(for: .milliseconds(900))
+                if !Task.isCancelled { withAnimation(.easeOut(duration: MotionConstants.normal)) { isShown = true } }
+            }
+    }
+}
+
+/// A scene plays: the hint comes only when it turns out to be a long one.
+private struct LivingSkip: View {
+    let bottom: CGFloat
+    let action: () -> Void
+    @State private var isShown = false
+
+    var body: some View {
+        VStack {
+            Spacer()
+            Button(action: action) {
+                Text("Tap to skip")
+                    .font(DarkFantasyTheme.worldPinLine)
+                    .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                    .subtleShadow()
+                    .frame(minWidth: 140, minHeight: LayoutConstants.touchMin)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .opacity(isShown ? 1 : 0)
+            .padding(.bottom, max(bottom, LayoutConstants.spaceMD))
+        }
+        .frame(maxWidth: .infinity)
+        .task {
+            try? await Task.sleep(for: .milliseconds(1600))
+            if !Task.isCancelled { withAnimation(.easeOut(duration: MotionConstants.normal)) { isShown = true } }
+        }
+    }
+}

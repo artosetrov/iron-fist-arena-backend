@@ -93,6 +93,17 @@ jobs:
       - name: Check tier.ts, PvPLadder.fallback and the admin panel agree
         run: python3 scripts/check_ladder_parity.py --verbose
 
+  living-worlds:
+    name: Living Dungeons Play Through
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Every world from the first boss to the last, without a screen
+        run: node scripts/check_living_worlds.mjs
+
   ios-release-config:
     name: iOS Release Config Preflight
     runs-on: ubuntu-latest

@@ -20,6 +20,15 @@ struct DungeonVictoryView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     let vm: DungeonRoomViewModel
+    /// Over a living world: his room shows behind the card, and the button goes
+    /// on there instead of closing the screen.
+    var onward: Onward? = nil
+
+    struct Onward {
+        /// "Move on"
+        let title: String
+        let action: () -> Void
+    }
 
     /// The hero's bag: the drop is already in it, and what is worn is compared
     /// and swapped there. The same view model as the Hero screen.
@@ -153,7 +162,9 @@ struct DungeonVictoryView: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            DarkFantasyTheme.bgPrimary
+                .opacity(onward == nil ? 1 : 0.5)
+                .ignoresSafeArea()
 
             RewardCardStage { width, artRatio in
                 RewardCard(
@@ -369,11 +380,13 @@ struct DungeonVictoryView: View {
         }
     }
 
-    private var leaveLabel: String { vm.isDungeonComplete ? "Claim & Exit" : "Continue" }
+    private var leaveLabel: String { onward?.title ?? (vm.isDungeonComplete ? "Claim & Exit" : "Continue") }
 
     private func leave() {
         deliverLevelUpIfPending()
-        if vm.isDungeonComplete {
+        if let onward {
+            onward.action()
+        } else if vm.isDungeonComplete {
             vm.dismissVictory()
         } else {
             // The next boss awakens when the card closes; its FIGHT NOW
