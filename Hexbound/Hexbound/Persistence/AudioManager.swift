@@ -352,6 +352,66 @@ final class AudioManager {
         }
     }
 
+    // MARK: - Narration (a downloaded recording: a page of the Book)
+
+    /// The narration on the voice player, and whether its listener paused it.
+    private var narration: UUID?
+    private var isNarrationPaused = false
+
+    /// Play a sound file from disk as a voice, with pause. Takes the voice over from
+    /// whoever is talking, and any later voice takes it over in turn; `onEnd` is called
+    /// once in every case. The player asked for it, so the NPC switch does not apply.
+    /// Returns false when the file cannot be played; `onEnd` is not called then.
+    func playNarration(_ file: URL, id: UUID, onEnd: @escaping @MainActor @Sendable () -> Void) -> Bool {
+        guard let player = try? AVAudioPlayer(contentsOf: file) else { return false }
+        stopVoice(fadeOut: false)
+        if !isSessionActive {
+            isSessionActive = true
+            AudioLoadQueue.shared.sync {
+                try? AVAudioSession.sharedInstance().setActive(true)
+            }
+        }
+        player.volume = settings.voiceVolume
+        guard player.play() else { return false }
+        voicePlayer = player
+        currentVoice = id.uuidString
+        narration = id
+        isNarrationPaused = false
+        duckBGM(for: .voice)
+
+        // Asked, not timed: a pause moves the end. A call or an alarm stops the
+        // player as well, and that ends the narration too.
+        Task { @MainActor in
+            while self.voicePlayer === player, player.isPlaying || self.isNarrationPaused {
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            if self.voicePlayer === player { self.stopVoice() }
+            if self.narration == id { self.narration = nil }
+            onEnd()
+        }
+        return true
+    }
+
+    func pauseNarration(_ id: UUID) {
+        guard narration == id, currentVoice == id.uuidString else { return }
+        isNarrationPaused = true
+        voicePlayer?.pause()
+        restoreBGM(for: .voice)
+    }
+
+    func resumeNarration(_ id: UUID) {
+        guard narration == id, currentVoice == id.uuidString else { return }
+        duckBGM(for: .voice)
+        voicePlayer?.play()
+        isNarrationPaused = false
+    }
+
+    /// Stops this narration only: a page that closes must not cut off the next voice.
+    func stopNarration(_ id: UUID) {
+        guard narration == id, currentVoice == id.uuidString else { return }
+        stopVoice(fadeOut: true)
+    }
+
     // MARK: - Stings (one-shot music over the track)
 
     private var stingPlayer: AVAudioPlayer?
