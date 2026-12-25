@@ -83,4 +83,36 @@ struct DungeonWakeResponse: Decodable {
     let spent: DungeonWakeOffer.Price
     let gold: Int
     let gems: Int
+    /// What lies hidden on the new lap.
+    var things: [String?]?
+}
+
+// MARK: - Small things hidden on the way
+
+/// What still lies at the ten places of a dungeon, seen only by torchlight
+/// (2026-12-25, Art: "hide small things, so that it is interesting to explore").
+/// The server decides and gives: `dungeon-finds.ts`.
+struct DungeonFinds: Decodable, Equatable {
+    let dungeonId: String
+    /// coins, purse, gem, note, journal; nil where nothing lies.
+    var things: [String?]
+}
+
+struct DungeonFindRequest: Encodable {
+    let characterId: String
+    let dungeonId: String
+    let place: Int
+}
+
+struct DungeonFindResponse: Decodable {
+    struct Page: Decodable, Equatable {
+        let title: String
+        let text: String
+    }
+    let kind: String
+    let found: DungeonWakeOffer.Price
+    /// Words of the people who died here.
+    let page: Page?
+    let gold: Int
+    let gems: Int
 }

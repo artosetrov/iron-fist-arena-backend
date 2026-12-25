@@ -610,6 +610,11 @@ export const DUNGEON_LAPS = {
   CHEST_TWO_FINAL: 0.1,
   /** A chest without an item: this part of the boss's gold instead. */
   CHEST_GOLD: 0.2,
+  /** Hidden things (dungeon-finds.ts): gold in arena wins, halved by REPEAT_GOLD from the second lap on. */
+  FIND_COINS: 0.1,
+  FIND_PURSE: 0.3,
+  /** The hidden crystal, once per account and dungeon. */
+  FIND_GEMS: 2,
 } as const;
 
 // --- Prestige ---

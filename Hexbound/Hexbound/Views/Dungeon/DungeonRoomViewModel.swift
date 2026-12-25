@@ -197,6 +197,7 @@ final class DungeonRoomViewModel {
         }
 
         if let laps = snapshot?.laps { cache.cacheDungeonLaps(laps) }
+        if let finds = snapshot?.finds { cache.cacheDungeonFinds(finds) }
 
         // Load saved progress for our dungeon
         if let d = dungeon, let lap = cache.dungeonLaps[d.id], snapshot?.laps != nil {
@@ -258,6 +259,7 @@ final class DungeonRoomViewModel {
                 appState.currentCharacter = hero
             }
             cache.updateDungeonLap(answer.lap)
+            if let things = answer.things { cache.updateDungeonFinds(id, things) }
             runId = ""
             defeatedCount = answer.lap.slain
             selectedBossIndex = currentBossIndex
@@ -275,6 +277,47 @@ final class DungeonRoomViewModel {
             }
             return false
         }
+    }
+
+    // MARK: - Hidden things
+
+    /// What still lies at the ten places; empty from an older server.
+    var finds: [String?] { dungeon.flatMap { cache.dungeonFinds[$0.id] } ?? [] }
+
+    /// Picks up the thing hidden at a place. nil when it could not be taken: it
+    /// lies there again.
+    func pickUp(at place: Int) async -> DungeonFindResponse? {
+        guard let id = dungeon?.id, let kind = finds[safe: place - 1] ?? nil else { return nil }
+        // Gone at the tap. Only this place is written back, others may be on their way.
+        mark(nil, at: place, in: id)
+        do {
+            #if DEBUG
+            let isStandIn = Self.standInRun != nil
+            let answer = isStandIn ? LivingPreviewView.found(kind) : try await service.find(dungeonId: id, place: place)
+            #else
+            let answer = try await service.find(dungeonId: id, place: place)
+            #endif
+            if var hero = appState.currentCharacter {
+                hero.gold = answer.gold
+                hero.gems = answer.gems
+                appState.currentCharacter = hero
+            }
+            return answer
+        } catch let error as APIError {
+            // Taken already on another phone: nothing to put back, nothing to say.
+            if case .clientError(409, _, _) = error { return nil }
+            mark(kind, at: place, in: id)
+        } catch {
+            mark(kind, at: place, in: id)
+        }
+        appState.showToast("It slipped out of your fingers", subtitle: "Check the connection and try again", type: .error)
+        return nil
+    }
+
+    private func mark(_ kind: String?, at place: Int, in id: String) {
+        guard var things = cache.dungeonFinds[id], things.indices.contains(place - 1) else { return }
+        things[place - 1] = kind
+        cache.updateDungeonFinds(id, things)
     }
 
     /// Put the requested boss on the stage when it is open to the player,

@@ -998,7 +998,7 @@
     go: 'Step into the light',
     deeper: 'Go higher',
     last: 'Look up',
-    hello: 'Drag to look around. Your finger casts a shade here.',
+    hello: 'Drag to look around. Your torch burns black here.',
     quiet: 'The light is still',
     listen: 'It has never blinked.',
     firstLine: 'The soul flies into the crack. The crack grows.',

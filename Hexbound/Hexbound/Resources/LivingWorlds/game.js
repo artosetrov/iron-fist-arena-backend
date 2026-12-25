@@ -20,7 +20,7 @@ const say = (t, ms = 3600) => {
 };
 const powerOf = (n) => 0.3 + n * 0.075;
 
-// ---------- app: a dungeon opens. o: {id, won, still, film, quick, line, data, common}
+// ---------- app: a dungeon opens. o: {id, won, still, film, quick, line, data, common, finds}
 // Without a picture it cannot open: the app has to hear of it, or the player stands before a black screen for good.
 async function start(o) {
   try {
@@ -52,6 +52,10 @@ async function begin(o) {
   [own.w, own.h] = D.life ? D.life._ : [1, 1];
   loots.map = C.loot;
   [loots.w, loots.h] = C.loot._;
+  light.map = C.light;
+  [light.w, light.h] = C.light._;
+  SPOTS = D.finds;
+  hide(o.finds);
   fgs.map = D.fg || {};
   [fgs.w, fgs.h] = D.fg ? D.fg._ : [1, 1];
   won = clamp(o.won || 0, 0, 10);
@@ -96,6 +100,7 @@ async function begin(o) {
   const got = await Promise.all([
     sheet(life, 'shared', 'life'),
     sheet(loots, 'shared', 'loot'),
+    sheet(light, 'shared', 'light'),
     sheet(heroS, 'shared', 'hero').then(() => {
       heroS.map.hero = [0, 0, heroS.w, heroS.h];
     }),
@@ -796,13 +801,15 @@ function wake() {
 const pts = new Map();
 let moved = 0,
   pinch = 0,
-  lastMove = 0;
+  lastMove = 0,
+  downT = 0;
 function touch(kind, id, x, y, t) {
   const n = { x, y, t };
   if (kind === 0) {
     pts.set(id, n);
     if (pts.size === 1) {
       moved = 0;
+      downT = t;
       vel.x = vel.y = 0;
       ptr.on = true;
       ptr.x = x;
@@ -870,6 +877,15 @@ function tap(p) {
     return;
   }
   if (view !== 'map') return;
+  if (cam.z >= ZH() * 0.5) {
+    const lost = findUnder(p.x, p.y);
+    if (lost) {
+      find(lost);
+      return;
+    }
+    // held long: the torch was wanted, not the place under it
+    if (p.t - downT > 420) return;
+  }
   const i = placeAt(p.x, p.y);
   if (cam.z < ZH() * 0.5) {
     if (i >= 0) {
@@ -879,9 +895,41 @@ function tap(p) {
   } else choose(i);
 }
 
+// the pictures of the preview: a finger just below the hidden thing of the hero's place
+function holdTorch(on) {
+  const i = cur(),
+    f = inPlace(i, SPOTS[i]),
+    p = proj(f[0], f[1], heightIn(i, ...SPOTS[i]));
+  touch(on ? 0 : 3, 99, p[0] + 24, p[1] + FLAME, T * 1000);
+}
+
 // app: a scene is long: straight to its end
 function skip() {
   if (busy && screen === 'film') hurry = true;
+}
+
+// app: what still lies hidden at places 1…10, null where nothing does. What is known already keeps its place in the light
+function hide(things) {
+  FINDS = [null, ...(things || [])].map((k, i) => {
+    const old = FINDS[i];
+    return old && old.open !== undefined && T - old.open < 0.7 ? old : k ? (old && old.k === k ? old : { k }) : null;
+  });
+}
+// app: a hidden thing by its place (VoiceOver); the finger comes here too
+function find(i) {
+  if (busy || view !== 'map' || !findIsOut(i)) return;
+  const e = FINDS[i],
+    f = inPlace(i, SPOTS[i]);
+  e.open = T;
+  SND.play(...({ coins: ['coins_jingle', 0.9], purse: ['pouch_drop', 0.9], gem: ['magic_shimmer', 0.8] }[e.k] || ['cloth_rustle', 0.9]));
+  for (let j = 0; j < 14; j++)
+    ember(f[0] + rnd(-10, 10), f[1] - rnd(0, 20), heightIn(i, ...SPOTS[i]), e.k === 'gem' ? [0.75, 0.5, 1] : [1, 0.8, 0.45], {
+      vx: rnd(-40, 40),
+      vy: rnd(-120, -30),
+      l: rnd(0.4, 0.9),
+      s: rnd(1, 2.2)
+    });
+  tell('find', e.k, i);
 }
 
 // ---------- app: one frame; the answer is how many numbers were written

@@ -50,6 +50,12 @@ export function crystalMark(dungeonId: string, floor: number): number | null {
   return dungeon === undefined ? null : -2000 - dungeon * 100 - floor
 }
 
+/** The crystal hidden on the way (dungeon-finds.ts), once per account. */
+export function findMark(dungeonId: string, place: number): number | null {
+  const dungeon = GEM_DUNGEONS[dungeonId]
+  return dungeon === undefined ? null : -4000 - dungeon * 100 - place
+}
+
 /**
  * Records that this account received `key`. Returns true the first time,
  * false on every later call. ON CONFLICT DO NOTHING keeps the caller's

@@ -14,6 +14,7 @@
 		FB0B89AF00E6B5ED0584764A /* LivingDungeonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61803CC6BDFEDB9A27A21727 /* LivingDungeonView.swift */; };
 		892AA47FD5A58CF7E587DE57 /* LivingPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA2C59B89013BA597F99357 /* LivingPanels.swift */; };
 		A1C0DE0000000000000B0553 /* LivingWakeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0000000000000B0554 /* LivingWakeSheet.swift */; };
+		A1C0DE0000000000000B0560 /* LivingPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0000000000000B0561 /* LivingPage.swift */; };
 		A1C0DE0000000000000B0551 /* LivingLoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0000000000000B0552 /* LivingLoot.swift */; };
 		6540BB8258B4C9222D85FE50 /* LivingRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A6659D182F5A058388F824F /* LivingRenderer.swift */; };
 		43AA962A37B6EF48A6155A3D /* LivingScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3066437937C2960BB94E5D8 /* LivingScript.swift */; };
@@ -760,6 +761,7 @@
 		61803CC6BDFEDB9A27A21727 /* LivingDungeonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingDungeonView.swift; sourceTree = "<group>"; };
 		3BA2C59B89013BA597F99357 /* LivingPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingPanels.swift; sourceTree = "<group>"; };
 		A1C0DE0000000000000B0554 /* LivingWakeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingWakeSheet.swift; sourceTree = "<group>"; };
+		A1C0DE0000000000000B0561 /* LivingPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingPage.swift; sourceTree = "<group>"; };
 		A1C0DE0000000000000B0552 /* LivingLoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingLoot.swift; sourceTree = "<group>"; };
 		9A6659D182F5A058388F824F /* LivingRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingRenderer.swift; sourceTree = "<group>"; };
 		A3066437937C2960BB94E5D8 /* LivingScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingScript.swift; sourceTree = "<group>"; };
@@ -2510,6 +2512,7 @@
 				61803CC6BDFEDB9A27A21727 /* LivingDungeonView.swift */,
 				3BA2C59B89013BA597F99357 /* LivingPanels.swift */,
 				A1C0DE0000000000000B0554 /* LivingWakeSheet.swift */,
+				A1C0DE0000000000000B0561 /* LivingPage.swift */,
 				A1C0DE0000000000000B0552 /* LivingLoot.swift */,
 				9A6659D182F5A058388F824F /* LivingRenderer.swift */,
 				A3066437937C2960BB94E5D8 /* LivingScript.swift */,
@@ -3029,6 +3032,7 @@
 				FB0B89AF00E6B5ED0584764A /* LivingDungeonView.swift in Sources */,
 				892AA47FD5A58CF7E587DE57 /* LivingPanels.swift in Sources */,
 				A1C0DE0000000000000B0553 /* LivingWakeSheet.swift in Sources */,
+				A1C0DE0000000000000B0560 /* LivingPage.swift in Sources */,
 				A1C0DE0000000000000B0551 /* LivingLoot.swift in Sources */,
 				6540BB8258B4C9222D85FE50 /* LivingRenderer.swift in Sources */,
 				43AA962A37B6EF48A6155A3D /* LivingScript.swift in Sources */,

@@ -106,6 +106,12 @@ final class LivingStage {
     private(set) var endings = 0
     /// What has been opened in this room, in order.
     private(set) var opened: [Thing] = []
+    /// A hidden thing has just been picked up at this place.
+    private(set) var pick: Pick?
+    struct Pick: Equatable {
+        let id = UUID()
+        let place: Int
+    }
 
     // MARK: Not drawn
 
@@ -194,6 +200,7 @@ final class LivingStage {
         case "ready": PerfTrace.shared.arrive(.livingDungeon)
         case "struck": strikes += 1
         case "loot": if let thing = Thing(rawValue: text) { opened.append(thing) }
+        case "find": pick = Pick(place: Int(number))
         case "cleared": endings += 1
         case "broken": isBroken = true
         default: break
@@ -225,6 +232,10 @@ final class LivingStage {
     }
     /// Opens a thing without a finger on the picture (VoiceOver).
     func take(_ thing: Thing) { script?.call("take", thing.rawValue) }
+    /// What still lies hidden at the ten places.
+    func hide(_ things: [String?]) { script?.call("hide", LivingScript.list(things)) }
+    /// Picks a hidden thing up without a finger on the picture (VoiceOver).
+    func find(at place: Int) { script?.call("find", place) }
     /// Everybody in a cleared dungeon stands up again.
     func wake() { script?.call("wake") }
     func lost() { script?.call("lost") }
@@ -241,6 +252,8 @@ final class LivingStage {
     }
 
     #if DEBUG
+    /// The pictures of the preview: a finger below the thing hidden where the hero stands.
+    func holdTorch(_ isHeld: Bool) { script?.call("holdTorch", isHeld ? 1 : 0) }
     func toggleMeter() {
         meter = meter == nil ? "Measuring" : nil
         canvas?.isMeasuring = meter != nil
