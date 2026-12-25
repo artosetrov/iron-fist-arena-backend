@@ -9,7 +9,10 @@ struct DungeonActiveRunSnapshot: Decodable {
 }
 
 struct DungeonProgressSnapshot: Decodable {
+    /// The furthest boss ever beaten: what opens the next dungeon.
     let progress: [String: Int]
+    /// This time through each dungeon; nil from a server before 2026-12-25.
+    let laps: [DungeonLap]?
     let activeRun: DungeonActiveRunSnapshot?
 }
 
@@ -427,6 +430,22 @@ final class DungeonService {
         return try? await APIClient.shared.get(
             APIEndpoints.dungeons,
             params: ["character_id": charId]
+        )
+    }
+
+    // MARK: - Wake a cleared dungeon
+
+    func wakeOffer(dungeonId: String) async -> DungeonWakeOffer? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        return try? await APIClient.shared.get(APIEndpoints.dungeonsWake, params: ["character_id": charId, "dungeon_id": dungeonId])
+    }
+
+    /// Everyone stands up again. Throws the server's refusal.
+    func wake(dungeonId: String, pay: DungeonWakePay) async throws -> DungeonWakeResponse {
+        guard let charId = appState.currentCharacter?.id else { throw APIError.unauthorized }
+        return try await APIClient.shared.post(
+            APIEndpoints.dungeonsWake,
+            body: DungeonWakeRequest(characterId: charId, dungeonId: dungeonId, pay: pay.rawValue)
         )
     }
 

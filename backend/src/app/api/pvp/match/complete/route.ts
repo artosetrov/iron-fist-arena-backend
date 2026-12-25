@@ -761,7 +761,7 @@ export async function POST(req: NextRequest) {
           const mark = CRYSTAL_FLOORS.includes(dungeonRun.currentFloor)
             ? crystalMark(dungeonRun.dungeonId, dungeonRun.currentFloor)
             : null
-          if (bossWin.isFirst && mark !== null && (await claimAccountOnce(tx, attacker.userId, mark, attacker.id))) {
+          if (mark !== null && (await claimAccountOnce(tx, attacker.userId, mark, attacker.id))) {
             crystals = 1
             await tx.user.update({ where: { id: attacker.userId }, data: { gems: { increment: 1 } } })
           }

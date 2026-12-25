@@ -28,7 +28,9 @@ final class LivingStage {
         case clash
         /// Back from the table, he burns down.
         case fall(Int)
-        /// Only ash is left: time for the reward.
+        /// His grave, and what lies behind it, wait for a finger.
+        case loot(Int)
+        /// Only his grave is left: time for the reward card.
         case won(Int)
         /// Back from the table, he still stands.
         case lost(Int)
@@ -43,11 +45,17 @@ final class LivingStage {
             case "dark": self = .dark(place)
             case "clash": self = .clash
             case "fall": self = .fall(place)
+            case "loot": self = .loot(place)
             case "won": self = .won(place)
             case "lost": self = .lost(place)
             default: return nil
             }
         }
+    }
+
+    /// A thing in a slain one's room that a finger can open.
+    enum Thing: String, CaseIterable {
+        case grave, chest, sack, gem
     }
 
     /// The words of the world, for the app's own cards.
@@ -96,6 +104,8 @@ final class LivingStage {
     private(set) var strikes = 0
     /// Goes up when the last boss's scene has played out.
     private(set) var endings = 0
+    /// What has been opened in this room, in order.
+    private(set) var opened: [Thing] = []
 
     // MARK: Not drawn
 
@@ -183,6 +193,7 @@ final class LivingStage {
         case "world": story = try? JSONDecoder().decode(Story.self, from: Data(text.utf8))
         case "ready": PerfTrace.shared.arrive(.livingDungeon)
         case "struck": strikes += 1
+        case "loot": if let thing = Thing(rawValue: text) { opened.append(thing) }
         case "cleared": endings += 1
         case "broken": isBroken = true
         default: break
@@ -207,7 +218,15 @@ final class LivingStage {
     /// No fight after all: he steps back into his room.
     func stay() { script?.call("stay") }
     /// Back from the table: won, or lost.
-    func fell() { script?.call("fell") }
+    /// `things`: what waits in the room; none, and the reward card comes at once.
+    func fell(_ things: [Thing]) {
+        opened = []
+        script?.call("fell", things.map(\.rawValue))
+    }
+    /// Opens a thing without a finger on the picture (VoiceOver).
+    func take(_ thing: Thing) { script?.call("take", thing.rawValue) }
+    /// Everybody in a cleared dungeon stands up again.
+    func wake() { script?.call("wake") }
     func lost() { script?.call("lost") }
     /// The reward is taken: the next way is born and the hero walks on.
     func deeper() { script?.call("deeper") }

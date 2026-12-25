@@ -354,8 +354,12 @@
 | id | String (UUID) | Primary key |
 | characterId | String (UUID) | Player |
 | dungeonId | String (UUID) | Dungeon identifier |
-| bossIndex | Int | Current boss cursor inside the dungeon (default 0) |
-| completed | Boolean | Whether the whole dungeon has been cleared |
+| bossIndex | Int | The furthest boss ever beaten; never goes back |
+| completed | Boolean | Cleared at least once |
+| lap / lapIndex | Int | Which time through the dungeon this is, and how many are slain on it |
+| clearedAt | DateTime? | When the last boss of this lap fell; it wakes on the next UTC day |
+| paidWakeAt | DateTime? | Last woken for gold or gems (once a UTC day) |
+| trophyMisses | Json | { catalogId: laps without it }, -1 once the hero has had it |
 | createdAt / updatedAt | DateTime |
 
 **Unique constraints:** (characterId, dungeonId)

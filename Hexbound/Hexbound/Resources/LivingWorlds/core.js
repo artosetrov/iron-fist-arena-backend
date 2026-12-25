@@ -123,6 +123,7 @@ const S = {},
 const life = { map: {}, w: 1, h: 1, t: null },
   own = { map: {}, w: 1, h: 1, t: null },
   fgs = { map: {}, w: 1, h: 1, t: null },
+  loots = { map: {}, w: 1, h: 1, t: null }, // chest, sack and crystal of a slain one's room
   heroS = { map: {}, w: 0, h: 0, t: null }; // the piece of his race and class: its size comes with the picture
 const sheetOf = (n) => (n === 'life' ? life : own);
 
@@ -189,6 +190,12 @@ function need(k) {
   if ((t === 'w' || t === 's') && !GEO[k]) return Promise.resolve(null);
   if (jobs[k]) return jobs[k];
   return (jobs[k] = (async () => {
+    if (t === 'g') {
+      // what is left of a boss: shut on the left half, open on the right
+      const o = await ask('picture', k);
+      if (id !== WID) return null;
+      return (S[k] = o);
+    }
     if (t === 'b') {
       const c = await ask('boss', k, [n]);
       if (id !== WID) return null;
@@ -279,7 +286,7 @@ function streamer() {
 }
 function dropRooms(keep) {
   Object.keys(S)
-    .filter((k) => k[0] === 'r' && !keep.includes(k))
+    .filter((k) => (k[0] === 'r' || k[0] === 'g') && !keep.includes(k))
     .forEach((k) => {
       drop(S[k]);
       delete S[k];

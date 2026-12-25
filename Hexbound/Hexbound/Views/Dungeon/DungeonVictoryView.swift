@@ -464,7 +464,7 @@ struct DungeonVictoryView: View {
 // MARK: - The drop
 
 /// The item large in its painted slot, on rays of its rarity.
-private struct DropStage: View {
+struct DropStage: View {
     let drop: CombatLootItem
     let item: Item?
     let better: Bool
@@ -487,7 +487,7 @@ private struct DropStage: View {
 }
 
 /// A drop in an item slot; a tap opens the item. A shard has nothing to open.
-private struct DropTile: View {
+struct DropTile: View {
     let drop: CombatLootItem
     let item: Item?
     var better = false
@@ -526,7 +526,7 @@ private struct DropTile: View {
 }
 
 /// Still light behind a drop: twelve rays and a soft glow, fading outward.
-private struct DropRays: View {
+struct DropRays: View {
     let color: Color
 
     var body: some View {
@@ -557,7 +557,7 @@ private struct DropRays: View {
 }
 
 /// What the drop changes: "+13 VIT  +8 END  −1 WIS", the biggest three.
-private struct DropStats: View {
+struct DropStats: View {
     struct Change: Identifiable {
         let id: String
         let amount: Int

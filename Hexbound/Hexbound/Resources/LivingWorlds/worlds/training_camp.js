@@ -147,6 +147,7 @@
     { foot: [0.45, 0.58], size: 214, day: [1.04, 0.88, 0.7], flow: CALM },
     {
       foot: [0.44, 0.53],
+      loot: { gem: [0.72, 0.62] }, // a fence stands where it would lie
       size: 226,
       day: [0.94, 0.82, 1.06],
       flow: CALM,

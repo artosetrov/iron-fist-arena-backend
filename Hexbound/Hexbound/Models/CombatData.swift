@@ -373,4 +373,24 @@ struct CombatDungeonResult: Codable {
     let floorCleared: Int?
     let isFinalBoss: Bool?
     let dungeonComplete: Bool?
+    /// Where the rewards lie in his room; nil from a server before 2026-12-25.
+    var room: DungeonRoomLoot? = nil
+}
+
+/// What a slain boss left, by the thing it lies in. All of it is already in the
+/// bag and counted in `rewards` and `loot`: the living dungeon only shows it.
+struct DungeonRoomLoot: Codable {
+    struct Pile: Codable {
+        let gold: Int
+        var items: [CombatLootItem]? = nil
+    }
+
+    /// Which time through the dungeon this is, from 1.
+    let lap: Int
+    let grave: Pile
+    let chest: Pile
+    /// The hero's first win over him only.
+    let sack: Pile?
+    /// One at three bosses of a dungeon, once per account.
+    let gems: Int
 }
