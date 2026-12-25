@@ -38,8 +38,41 @@ struct LoreEntry: Decodable, Hashable {
     var isWritten: Bool { id != nil && title != nil }
     var hasPicture: Bool { pic ?? true }
 
-    /// The reader may open it: the text is there and the hero has reached the entry's level.
-    func isOpen(atLevel heroLevel: Int) -> Bool { isWritten && heroLevel >= level }
+    /// The reader may open it: the text is there, and the hero has reached the entry's level
+    /// or has come by it in the world (stood at the place, heard it from a resident).
+    func isOpen(atLevel heroLevel: Int) -> Bool {
+        guard isWritten, let id else { return false }
+        return heroLevel >= level || LoreKnown.all.contains(id)
+    }
+}
+
+/// Entries the hero came by in the world. Kept on the device.
+enum LoreKnown {
+    private static let key = "lore.known"
+
+    static var all: Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    static func learn(_ id: String) {
+        var known = all
+        guard known.insert(id).inserted else { return }
+        UserDefaults.standard.set(known.sorted(), forKey: key)
+    }
+
+    /// The Book's id of the entry with this English title: "The Giant's Sword" is `the-giants-sword`.
+    static func entryId(title: String) -> String {
+        let plain = title.lowercased()
+            .replacingOccurrences(of: "'", with: "")
+            .replacingOccurrences(of: "\u{2019}", with: "")
+        let parts = plain.split(whereSeparator: { !($0.isASCII && ($0.isLetter || $0.isNumber)) })
+        return parts.joined(separator: "-")
+    }
+}
+
+/// A place in the Book to open it at.
+struct LoreLink: Identifiable {
+    let id: String
 }
 
 enum LoreBookSource {
@@ -102,11 +135,18 @@ struct LoreBookView: View {
     @State private var book: LoreBook?
     @State private var failed = false
     @State private var selectedCategory = 0
+    @State private var path: [LoreEntry] = []
+    /// The entry to open at, by its id; the sections otherwise.
+    private let opening: String?
+
+    init(opening: String? = nil) {
+        self.opening = opening
+    }
 
     private var heroLevel: Int { appState.currentCharacter?.level ?? 1 }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ZStack {
                 ScreenBackdrop(image: "bg-hall-of-champions", scrim: .text)
                 content
@@ -144,7 +184,14 @@ struct LoreBookView: View {
     private func load() async {
         failed = false
         do {
-            book = try await LoreBookSource.load()
+            let loaded = try await LoreBookSource.load()
+            book = loaded
+            // Asked to open at an entry: show its section and the entry, if the hero may read it.
+            if let opening, path.isEmpty,
+               let entry = loaded.entries.first(where: { $0.id == opening }) {
+                if let index = loaded.cats.firstIndex(where: { $0.id == entry.cat }) { selectedCategory = index }
+                if entry.isOpen(atLevel: heroLevel) { path = [entry] }
+            }
         } catch {
             failed = true
         }
