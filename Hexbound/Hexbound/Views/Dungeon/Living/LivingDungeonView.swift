@@ -37,6 +37,8 @@ struct LivingDungeonView: View {
     @State private var showsDefeat = false
     @State private var showsPage = false
     @State private var showsWake = false
+    /// A page just picked up, being read.
+    @State private var page: DungeonFindResponse.Page?
     @State private var dossier: BossInfo?
     /// The dungeon is waking: the count goes back to nothing, and the scene shows it.
     @State private var isRising = false
@@ -58,6 +60,8 @@ struct LivingDungeonView: View {
     var body: some View {
         listening
             .onChange(of: vm?.defeatedCount) { _, _ in catchUp() }
+            .onChange(of: vm?.finds) { _, finds in if let finds { stage.hide(finds) } }
+            .onChange(of: stage.pick) { _, pick in if let pick { pickUp(pick.place) } }
             .onChange(of: vm?.showDefeat) { _, isShown in if isShown == false { tryAgain() } }
             .onChange(of: sliders) { _, _ in applyVolumes() }
     }
@@ -110,6 +114,11 @@ struct LivingDungeonView: View {
                 panels(insets: insets)
                 reward
                 wakeSheet(insets: insets)
+                if let page {
+                    LivingPage(page: page) { withAnimation(.easeOut(duration: MotionConstants.normal)) { self.page = nil } }
+                        .transition(.opacity)
+                        .zIndex(ZLayer.modal)
+                }
             }
             .frame(width: outer.size.width, height: outer.size.height + insets.top + insets.bottom)
             .clipped()
@@ -155,7 +164,8 @@ struct LivingDungeonView: View {
         await stage.open(.init(
             dungeonId: dungeonId, slain: min(model.defeatedCount, dungeon.totalBosses), isStill: reduceMotion,
             showsFilm: isFirst, line: WorldMap.lore[dungeonId] ?? dungeon.description,
-            figurine: appState.currentCharacter?.figurineAsset ?? Character.plainFigurine
+            figurine: appState.currentCharacter?.figurineAsset ?? Character.plainFigurine,
+            finds: model.finds
         ))
         await fresh
         wakeByItself()
@@ -209,6 +219,8 @@ struct LivingDungeonView: View {
         case .map:
             LivingWorlds.setFilmSeen(dungeonId)
             LivingPacks.shared.fetchAhead(WorldMap.sorted(cache.dungeonList), progress: cache.dungeonProgress)
+            // The answer may have come while the art was still being unpacked.
+            if let vm { stage.hide(vm.finds) }
             catchUp()
             wakeByItself()
             #if DEBUG
@@ -273,6 +285,23 @@ struct LivingDungeonView: View {
             .background(DarkFantasyTheme.livingDark.opacity(DarkFantasyTheme.opacityDense))
             .transition(.opacity)
             .zIndex(ZLayer.modal)
+        }
+    }
+
+    // MARK: - Hidden things
+
+    private func pickUp(_ place: Int) {
+        guard let vm else { return }
+        HapticManager.light()
+        Task { @MainActor in
+            guard let found = await vm.pickUp(at: place) else { return }
+            if let words = found.page {
+                withAnimation(.easeOut(duration: MotionConstants.normal)) { page = words }
+            } else if found.found.gems > 0 {
+                appState.showToast("+\(found.found.gems) gems", subtitle: "A crystal. It did not grow here.", type: .reward)
+            } else if found.found.gold > 0 {
+                appState.showToast("+\(found.found.gold) gold", subtitle: found.kind == "coins" ? "Somebody left in a hurry." : "Its owner will not come back for it.", type: .reward)
+            }
         }
     }
 

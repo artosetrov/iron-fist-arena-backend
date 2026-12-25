@@ -150,6 +150,16 @@ What lies in a slain boss's room (`lib/game/dungeon-room.ts`):
 | Sack | The other half of his gold | the hero's first time only |
 | Crystal (bosses 3, 6, 10) | 1 gem | once per account |
 
+Hidden on the way (`lib/game/dungeon-finds.ts`), one thing at each place, seen only by torchlight, taken with `POST /dungeons/find`:
+
+| Thing | Holds | Again? |
+|---|---|---|
+| Coins (5), purse (2) | 0.1 and 0.3 arena wins of gold at the hero's level, 1.1 wins for all; half of it from the second lap on | every lap |
+| Crystal (1) | 2 gems; for the account's other heroes a purse's gold | once per account |
+| Note, journal (1 each) | A page of the party that died here | once per hero |
+
+A repeated lap's finds are 7% of what waking the dungeon costs.
+
 A lap without a trophy the hero has never had adds 5 points to its chance on the next lap. The sheet that wakes a dungeon shows the chance as it is now.
 
 ---

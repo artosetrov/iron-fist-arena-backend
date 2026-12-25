@@ -1065,7 +1065,7 @@
     go: 'Step onto the ice',
     deeper: 'Go on',
     last: 'Look under the ice',
-    hello: 'Drag to look around. Your finger melts the ice.',
+    hello: 'Drag to look around. Your torch melts the ice.',
     quiet: 'The ice is quiet',
     listen: 'It knocks once, from below.',
     firstLine: 'The soul goes through the ice. A shadow turns to follow it.',

@@ -26,6 +26,8 @@ final class LivingScript {
         let line: String
         /// The hero's wooden figure (`Character.figurineAsset`).
         let figurine: String
+        /// What lies hidden at the ten places, nil where nothing does.
+        var finds: [String?] = []
     }
 
     /// Fingers, as `touch` in game.js counts them.
@@ -96,8 +98,12 @@ final class LivingScript {
         call("start", [
             "id": opening.dungeonId, "won": opening.slain, "still": opening.isStill, "film": opening.showsFilm,
             "line": opening.line, "data": data, "common": common,
+            "finds": Self.list(opening.finds),
         ] as [String: Any])
     }
+
+    /// Empty places as the scripts read them.
+    static func list(_ things: [String?]) -> [Any] { things.map { $0 ?? NSNull() } }
 
     @discardableResult
     func call(_ name: String, _ arguments: Any...) -> JSValue? {

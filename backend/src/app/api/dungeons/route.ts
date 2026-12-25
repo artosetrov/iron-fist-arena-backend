@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { LAP_SELECT, lapView } from '@/lib/game/dungeon-laps'
+import { FIND_DUNGEONS, FIND_SELECT, findsLeft } from '@/lib/game/dungeon-finds'
 import { getDungeonBossCount } from '@/lib/game/dungeon'
 
 export async function GET(req: NextRequest) {
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest) {
       }),
       prisma.dungeonProgress.findMany({
         where: { characterId },
-        select: { dungeonId: true, ...LAP_SELECT },
+        select: { dungeonId: true, ...LAP_SELECT, ...FIND_SELECT },
         orderBy: { dungeonId: 'asc' },
       }),
       prisma.dungeonRun.findFirst({
@@ -62,6 +63,11 @@ export async function GET(req: NextRequest) {
       // read only this.
       progress,
       laps: progressRecords.map((p) => lapView(p.dungeonId, p, getDungeonBossCount(p.dungeonId), now)),
+      // Small things still hidden at the ten places, also where he has never been.
+      finds: FIND_DUNGEONS.map((id) => ({
+        dungeon_id: id,
+        things: findsLeft(id, progressRecords.find((p) => p.dungeonId === id) ?? null),
+      })),
       activeRun: activeRun
         ? {
             id: activeRun.id,

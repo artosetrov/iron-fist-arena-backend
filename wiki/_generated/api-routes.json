@@ -3,11 +3,11 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 217,
-    "withAuth": 156,
+    "total": 218,
+    "withAuth": 157,
     "admin": 34,
-    "rateLimited": 104,
-    "transactional": 87,
+    "rateLimited": 105,
+    "transactional": 88,
     "namespaces": 42
   },
   "routes": {
@@ -1244,6 +1244,18 @@
       {
         "url": "/api/dungeons/fight",
         "file": "backend/src/app/api/dungeons/fight/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/dungeons/find",
+        "file": "backend/src/app/api/dungeons/find/route.ts",
         "methods": [
           "POST"
         ],

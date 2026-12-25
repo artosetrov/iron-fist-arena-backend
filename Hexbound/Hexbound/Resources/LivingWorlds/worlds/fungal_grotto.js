@@ -1167,7 +1167,7 @@
     go: 'Climb in',
     deeper: 'Go deeper',
     last: 'Look at the heart',
-    hello: 'Drag to look around. Things grow under your finger.',
+    hello: 'Drag to look around. Things grow under your torch.',
     quiet: 'The heart is quiet',
     listen: 'It is counting your steps.',
     firstLine: 'The soul falls into the heart. It skips a beat.',

@@ -1079,7 +1079,7 @@
     go: 'Go in',
     deeper: 'Move on',
     last: 'Look up',
-    hello: 'Drag to look around. The torch follows your finger.',
+    hello: 'Drag to look around. Your torch shows what others dropped.',
     quiet: 'The camp is empty',
     listen: 'It breathes in.',
     firstLine: 'The soul runs up the spine. Far ahead something breathes in.',

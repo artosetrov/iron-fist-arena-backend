@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { getDungeonLapsConfig, getGoldRewardsConfig } from '@/lib/game/live-config'
 import { getDungeonBossCountFromDB } from '@/lib/game/dungeon'
+import { FIND_SELECT, findsLeft } from '@/lib/game/dungeon-finds'
 import { DUNGEON_LOOT, HAD, loadTrophyMisses, trophyChance } from '@/lib/game/dungeon-loot'
 import { LAP_SELECT, isAsleep, lapView, paidWakeUsed, wakePrice, wakesFree } from '@/lib/game/dungeon-laps'
 
@@ -138,8 +139,8 @@ export async function POST(req: NextRequest) {
 
       const next = await tx.dungeonProgress.update({
         where,
-        data: { lap: { increment: 1 }, lapIndex: 0, clearedAt: null, ...(isFree ? {} : { paidWakeAt: now }) },
-        select: LAP_SELECT,
+        data: { lap: { increment: 1 }, lapIndex: 0, clearedAt: null, findsLap: 0, ...(isFree ? {} : { paidWakeAt: now }) },
+        select: { ...LAP_SELECT, ...FIND_SELECT },
       })
       return { next, cost, gold: account.gold - cost.gold, gems: account.gems - cost.gems, now }
     })
@@ -149,6 +150,7 @@ export async function POST(req: NextRequest) {
       spent: result.cost,
       gold: result.gold,
       gems: result.gems,
+      things: findsLeft(dungeon_id, result.next),
     })
   } catch (error) {
     const refusal = error instanceof Error ? REFUSALS[error.message] : undefined

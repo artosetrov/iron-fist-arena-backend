@@ -673,6 +673,9 @@ model DungeonProgress {
   paidWakeAt  DateTime? @map("paid_wake_at")
   /// { catalogId: laps without it }, -1 once the hero has had it (dungeon-loot.ts).
   trophyMisses Json     @default("{}") @map("trophy_misses")
+  /// Hidden things taken, one bit per place: on this lap, and for good (dungeon-finds.ts).
+  findsLap    Int       @default(0) @map("finds_lap")
+  findsEver   Int       @default(0) @map("finds_ever")
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
 
