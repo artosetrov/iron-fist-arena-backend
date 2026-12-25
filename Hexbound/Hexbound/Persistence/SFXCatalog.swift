@@ -329,6 +329,12 @@ enum SFX: String, CaseIterable {
             return { HapticManager.success() }
 
         // Ambient — weather
+        // The stands of a duel: the blow and the jolt of the portrait are felt already
+        case .standsCheer, .standsBoo, .vegToss, .vegBone:
+            return nil
+        case .vegSplat, .vegThud:
+            return { HapticManager.light() }
+
         case .thunderRumble:
             return nil  // No haptic (ambient rumble)
         case .rainAmbient:
