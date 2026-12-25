@@ -87,6 +87,7 @@ const ROWS: Row[] = [
   ['stats', 'combat.max_resist_reduction', 'Предел брони', 'сколько урона гасит максимум', 'доля', 0, 0.95, 0.05],
   ['stats', 'combat.poison_max_resist_reduction', 'Предел брони против яда', 'то же для удара разбойника', 'доля', 0, 0.95, 0.01],
   ['stats', 'combat.magic_max_resist_reduction', 'Предел защиты от магии', 'то же для удара мага', 'доля', 0, 0.95, 0.01],
+  ['stats', 'combat.magic_dodge_share', 'Уклонение от магии', 'какая часть уклонения работает против мага', 'доля', 0, 1, 0.05],
   ['stats', 'item_balance.hp_base', 'Здоровье: база', '', '', 1, 500, 5],
   ['stats', 'item_balance.hp_per_vit', 'Здоровье за живучесть', '', '', 0, 30, 1],
   ['stats', 'item_balance.hp_per_end', 'Здоровье за выносливость', '', '', 0, 30, 1],

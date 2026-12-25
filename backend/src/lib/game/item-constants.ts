@@ -10,6 +10,8 @@ export const TWO_HANDED_CATALOG_IDS = new Set([
   'wpn_excalibur',
   'wpn_worldbreaker',
   'wpn_soulreaver',
+  'wpn_gravemaker',
+  'wpn_last_argument',
   // Staves (mage two-handers)
   'wpn_wooden_staff',
   'wpn_frostbite_staff',
