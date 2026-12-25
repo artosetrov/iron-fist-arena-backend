@@ -990,7 +990,7 @@
             SND.play('dungeon_boss_appear', 1, 0, 0.8);
           }
         ],
-        [5.2, 'epic_horn_fanfare', 0.7]
+        [5.2, 'crowd_roar_2', 0.8]
       ],
       run(r, p) {
         const b = at(p, 0.3, 0.5) + at(p, 1.5, 0.5) + at(p, 2.7, 0.6);
