@@ -21,7 +21,8 @@ const rows = NEW.map(([id, name, text, standIn]) => {
   if (!i) throw new Error(id)
   return `  (gen_random_uuid(), ${q(id)}, ${q(name)}, ${q(i.type)}, ${q(i.rarity)}, ${i.level}, ${i.cls ? q(i.cls) : 'NULL'}, ${q(JSON.stringify(i.stats))}::jsonb, ${i.buy}, ${i.sell}, ${q(text)}, ${i.drop}, ${q(id)}, 'https://gqnyozmqbhgzprsftdzp.supabase.co/storage/v1/object/public/assets/items/${standIn}.png', NOW(), NOW())`
 })
-const traits = TRAIT_WEAPON_IDS.map((id) => `  (${q(id)}, ${q(traitText(id) as string)})`)
+// Trophies got their traits later: 20261225e_gear_effects.
+const traits = TRAIT_WEAPON_IDS.filter((id) => !id.startsWith('trophy_')).map((id) => `  (${q(id)}, ${q(traitText(id) as string)})`)
 const hour = BROOD_ITEMS.filter((i) => i.set === 'stopped_hour').map((i) => `  (${q(i.catalogId)}, ${q(JSON.stringify(i.stats))})`)
 
 const dir = join(__dirname, '../prisma/migrations/20261225d_weapon_traits')

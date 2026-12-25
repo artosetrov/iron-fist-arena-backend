@@ -92,7 +92,7 @@ describe('weapon traits in the catalog', () => {
   })
   it('the migration writes the text of the numbers in force and the new items', () => {
     const texts = Object.fromEntries([...sql.matchAll(/^  \('(\w+)', '((?:[^']|'')+)'\)/gm)].filter((m) => !m[2].startsWith('{')).map((m) => [m[1], m[2].replace(/''/g, "'")]))
-    expect(texts).toEqual(Object.fromEntries(TRAIT_WEAPON_IDS.map((id) => [id, traitText(id)])))
+    expect(texts).toEqual(Object.fromEntries(TRAIT_WEAPON_IDS.filter((id) => !id.startsWith('trophy_')).map((id) => [id, traitText(id)])))
     expect(texts.brood_rotshade_weapon).toContain(broodItem('brood_rotshade_weapon')!.effect)
     const rows = [...sql.matchAll(/uuid\(\), '(\w+)', '[^']+', '\w+', '\w+', (\d+), (?:'\w+'|NULL), '(\{.*?\})'::jsonb, (\d+), (\d+), '[^']+', ([\d.]+)/g)]
     expect(rows).toHaveLength(5)
