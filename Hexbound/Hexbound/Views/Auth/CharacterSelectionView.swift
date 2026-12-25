@@ -154,6 +154,9 @@ struct CharacterSelectionView: View {
             async let charsTask: Void = vm.loadCharacters(appState: appState)
             _ = await (skinsTask, charsTask)
             deckPosition = vm.selectedCharacterId
+            #if DEBUG
+            DuelPreviewView.enterGate { primaryAction() }
+            #endif
 
             // Guest with no heroes → skip empty state, go straight to hero creation
             if appState.isGuest && vm.characters.isEmpty && appState.authPath.isEmpty {
