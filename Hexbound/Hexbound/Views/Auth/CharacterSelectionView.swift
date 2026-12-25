@@ -15,6 +15,7 @@ struct CharacterSelectionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var vm = CharacterSelectionViewModel()
     @State private var heroToDelete: Character?
+    @State private var showExitConfirm = false
     @State private var deckPosition: String?
     @State private var entering = false
     /// When ENTER was pressed: drives the rift (`GateRift`).
@@ -63,12 +64,17 @@ struct CharacterSelectionView: View {
                 }
             }
             .toolbar {
-                // Back button — only when no heroes (prevents dead-end).
-                if !vm.isLoading && vm.characters.isEmpty {
+                // Back to the title screen, with or without heroes (Art,
+                // 2026-12-25). It signs out, so with heroes it asks first.
+                if !entering && !(vm.isLoading && vm.characters.isEmpty) {
                     ToolbarItem(placement: .navigationBarLeading) {
                         HubLogoButton {
                             HapticManager.light()
-                            appState.logout()
+                            if vm.characters.isEmpty {
+                                appState.logout()
+                            } else {
+                                showExitConfirm = true
+                            }
                         }
                     }
                     .noGlassPlatter()
@@ -96,6 +102,18 @@ struct CharacterSelectionView: View {
                 default: UnavailableRouteView()
                 }
             }
+            .forgedDialog(
+                "Leave the Gate?",
+                isPresented: $showExitConfirm,
+                medal: .key,
+                message: appState.isGuest
+                    ? "Back to the title screen. Your guest heroes stay on this device: press PLAY to return to them."
+                    : "Back to the title screen. You will need to sign in again to return to your heroes.",
+                actions: [
+                    ForgedDialogAction(title: "Leave") { appState.logout() },
+                    .cancel("Stay"),
+                ]
+            )
             .forgedDialog(
                 "Delete Hero?",
                 isPresented: Binding(
@@ -146,6 +164,9 @@ struct CharacterSelectionView: View {
             // Refresh character list when returning from onboarding (new hero created)
             if newCount == 0 && oldCount > 0 {
                 vm.selectedCharacterId = nil
+                // A guest who has just signed in to an account must not see (or
+                // enter as) the guest's hero while the list reloads.
+                vm.characters = appState.userCharacters
                 Task {
                     await vm.loadCharacters(appState: appState)
                     deckPosition = vm.selectedCharacterId
