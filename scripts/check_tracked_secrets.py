@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import re
 import subprocess
 import sys
@@ -53,8 +54,34 @@ TEXT_FILE_SUFFIXES = {
 CONTENT_PATTERNS = (
     (re.compile(rb"-----BEGIN (?:EC |RSA )?PRIVATE KEY-----"), "contains a private key block"),
     (re.compile(rb"\bghp_[A-Za-z0-9]{20,}\b"), "contains a GitHub token-like value"),
-    (re.compile(rb"\bvcp_[A-Za-z0-9]{20,}\b"), "contains a Vercel token-like value")
+    (re.compile(rb"\bvcp_[A-Za-z0-9]{20,}\b"), "contains a Vercel token-like value"),
+    (re.compile(rb"\bsb_secret_[A-Za-z0-9_-]{16,}"), "contains a Supabase secret key"),
+    (re.compile(rb"\bsbp_[a-f0-9]{30,}\b"), "contains a Supabase access token"),
+    (
+        # user:password@host of a real server. Documentation placeholders pass.
+        re.compile(
+            rb"(?i)\bpostgres(?:ql)?://[^\s:/@\"'`]+:"
+            rb"(?!password@|pass@|postgres@|user@|\*|\[|<|\$|\{|your|xxx|secret@|\.\.\.)"
+            rb"[^\s:/@\"'`]{6,}@(?!localhost|127\.0\.0\.1)"
+        ),
+        "contains a database URL with a password",
+    ),
 )
+
+# The anon JWT ships inside the app; a service_role one must never be tracked.
+JWT = re.compile(rb"eyJ[A-Za-z0-9_-]{8,}\.(eyJ[A-Za-z0-9_-]{8,})\.[A-Za-z0-9_-]{16,}")
+
+
+def has_service_role_jwt(data: bytes) -> bool:
+    for match in JWT.finditer(data):
+        body = match.group(1)
+        try:
+            payload = base64.urlsafe_b64decode(body + b"=" * (-len(body) % 4))
+        except ValueError:
+            continue
+        if b"service_role" in payload:
+            return True
+    return False
 
 # Config files declare values; source files mostly reference variables named
 # `password`. Scanning only config files for literal credentials keeps this
@@ -133,6 +160,9 @@ def scan_file_contents(path: Path) -> list[str]:
     for pattern, reason in CONTENT_PATTERNS:
         if pattern.search(data):
             findings.append(reason)
+
+    if has_service_role_jwt(data):
+        findings.append("contains a Supabase service_role key")
 
     if path.suffix.lower() in CONFIG_FILE_SUFFIXES:
         for pattern, reason in CONFIG_CONTENT_PATTERNS:

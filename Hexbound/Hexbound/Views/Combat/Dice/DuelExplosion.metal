@@ -104,7 +104,7 @@ static float blastSq(float x){return x*x;}
    for(int i=0;i<6;i++){float fi=float(i); float a0=(fi+blastH31(float3(fi,floor(tick*0.5),1.0))*0.9)*1.0472;
     float off=(blastVn(float3(d*5.0,fi*7.0,tick*1.7))-0.5)*0.62+(blastVn(float3(d*17.0,fi*3.0,tick*2.3))-0.5)*0.20;
     float da=ang-a0-off; da=abs(atan2(sin(da), cos(da)))*max(d,0.05); float len1=1.0+1.3*blastH31(float3(fi,tick,4.0));
-    float fork=da; float gl=0.017/(da+0.006)+0.16*exp(-da*13.0);
+    float gl=0.017/(da+0.006)+0.16*exp(-da*13.0);
     rgb+=mix(tint,float3(1.0),0.45)*gl*pow1*(1.0-smoothstep(len1*0.7,len1,d))*smoothstep(0.02,0.12,d);}
    float w3=2.2*(1.0-exp(-2.2*max(0.0,t-0.09))); float e3=(d-w3)/(0.02+0.06*t); rgb+=tint*exp(-e3*e3)*exp(-t*3.6)*tear*step(0.09,t);
   }

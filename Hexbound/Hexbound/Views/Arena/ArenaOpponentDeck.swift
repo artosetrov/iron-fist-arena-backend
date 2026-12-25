@@ -13,13 +13,33 @@ import SwiftUI
 // the name is shown as typed, the win chance is a ring on the frame's corner
 // opposite the level. Rating and win rate moved to the STATS drawer.
 
+/// Whoever can stand on the other side of the comparison: a card of the deck
+/// (`Opponent`) or a player whose profile is open (`OpponentProfile`).
+protocol ArenaRival {
+    var id: String { get }
+    var characterName: String { get }
+    var characterClass: CharacterClass { get }
+    var avatar: String? { get }
+    var level: Int { get }
+    var maxHp: Int { get }
+    var attackPower: Int { get }
+    var armor: Int? { get }
+    var agility: Int? { get }
+    var pvpRating: Int { get }
+    var pvpWins: Int { get }
+    var pvpLosses: Int { get }
+}
+
+extension Opponent: ArenaRival {}
+extension OpponentProfile: ArenaRival {}
+
 // MARK: - Odds
 
 enum ArenaOdds {
     /// A display-only estimate from the stats both sides already show. The
     /// server decides the fight. (Moved from the old `ArenaComparisonSheet`,
     /// same formula.)
-    static func winChance(char: Character, opponent: Opponent) -> Int {
+    static func winChance(char: Character, opponent: any ArenaRival) -> Int {
         let myPower = Double(char.attackPower) + Double(char.armor ?? 0)
             + Double(char.maxHp) / 2.0 + Double(char.agility ?? 0) * 2.0
         let theirPower = Double(opponent.attackPower) + Double(opponent.armor ?? 0)
@@ -313,29 +333,24 @@ struct ArenaDeckCard: View {
 /// The comparison, opened on demand from the deck (STATS or a tap on the middle
 /// card). Variant B "tug of war" (2026-12-19, Art: "все ползунки и элементы
 /// кастомными, может упростить и сделать понятнее"): only the three numbers a
-/// dice fight is decided by — attack, defense, HP — each one forged bar where the
-/// two sides push against each other (gold = you, crimson = them). The win
+/// dice fight is decided by — attack, defense, HP — two forged bars from
+/// the middle (gold = you, crimson = them, see `VersusBar`). The win
 /// chance is the ring between the two portraits; level, rating and win rate sit
 /// under each name.
 struct ArenaVersusPanel: View {
     let character: Character
-    let opponent: Opponent
+    let opponent: any ArenaRival
     let winChance: Int
-    let onClose: () -> Void
+    /// Nil where the comparison is part of the page (a profile): no close stud.
+    var onClose: (() -> Void)? = nil
+    /// Further numbers under the verdict (a profile lists every stat).
+    var details: [VersusRow] = []
 
-    private struct Row: Identifiable {
-        let label: String
-        let icon: String
-        let mine: Int
-        let theirs: Int
-        var id: String { label }
-    }
-
-    private var rows: [Row] {
+    private var rows: [VersusRow] {
         [
-            Row(label: "Attack", icon: "icon-sword", mine: character.attackPower, theirs: opponent.attackPower),
-            Row(label: "Defense", icon: "icon-shield", mine: character.armor ?? 0, theirs: opponent.armor ?? 0),
-            Row(label: "HP", icon: "icon-vitality", mine: character.maxHp, theirs: opponent.maxHp)
+            VersusRow(label: "Attack", icon: "icon-sword", mine: character.attackPower, theirs: opponent.attackPower),
+            VersusRow(label: "Defense", icon: "icon-shield", mine: character.armor ?? 0, theirs: opponent.armor ?? 0),
+            VersusRow(label: "HP", icon: "icon-vitality", mine: character.maxHp, theirs: opponent.maxHp)
         ]
     }
 
@@ -345,27 +360,36 @@ struct ArenaVersusPanel: View {
         VStack(spacing: LayoutConstants.spaceMD) {
             header
             ForgedDivider()
-            VStack(spacing: LayoutConstants.spaceMS) {
-                ForEach(rows) { row($0) }
-            }
+            bars(rows)
             Text(verdict)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, LayoutConstants.spaceMD + 4)
-        .padding(.vertical, LayoutConstants.spaceMD + 4)
-        .overlay(alignment: .topTrailing) {
-            Button(action: onClose) {
-                Image(systemName: "xmark")
+            if !details.isEmpty {
+                ForgedDivider()
+                bars(details)
             }
-            .buttonStyle(.closeButton)
-            .accessibilityLabel("Close comparison")
-            // Inside the panel's corner, not hanging off it.
-            .padding(LayoutConstants.spaceSM)
+        }
+        .padding(LayoutConstants.spaceMD + 2)
+        .overlay(alignment: .topTrailing) {
+            if let onClose {
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                }
+                .buttonStyle(.closeButton)
+                .accessibilityLabel("Close comparison")
+                // Inside the panel's corner, not hanging off it.
+                .padding(LayoutConstants.spaceSM)
+            }
         }
         .forgedPanel(glow: difficulty.color.opacity(0.22))
+    }
+
+    private func bars(_ rows: [VersusRow]) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            ForEach(rows) { VersusBar(row: $0, rivalName: opponent.characterName) }
+        }
     }
 
     /// One line in words: how many of the three fights you win.
@@ -426,39 +450,60 @@ struct ArenaVersusPanel: View {
         }
         .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .trailing)
     }
+}
 
-    // MARK: Rows: one forged bar, two sides pushing
+/// One number of both fighters.
+struct VersusRow: Identifiable {
+    let label: String
+    let icon: String
+    let mine: Int
+    let theirs: Int
+    /// A percentage gets its sign.
+    var suffix = ""
+    var id: String { label }
+}
 
-    private func row(_ r: Row) -> some View {
-        let total = max(1, r.mine + r.theirs)
-        let share = Double(r.mine) / Double(total)
-        return VStack(spacing: LayoutConstants.space2XS) {
-            HStack {
-                Text("\(r.mine)")
-                    .font(DarkFantasyTheme.numeral)
-                    .foregroundStyle(r.mine >= r.theirs ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
-                    .monospacedDigit()
-                Spacer()
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(r.icon)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                    Text(r.label)
-                        .font(DarkFantasyTheme.heroRibbonName)
-                        .tracking(0.5)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                }
-                Spacer()
-                Text("\(r.theirs)")
-                    .font(DarkFantasyTheme.numeral)
-                    .foregroundStyle(r.theirs >= r.mine ? DarkFantasyTheme.danger : DarkFantasyTheme.textTertiary)
-                    .monospacedDigit()
+/// One number of yours against his on one line: two bars from the name in the
+/// middle, yours to the left in gold, his to the right in crimson; the longer one
+/// is full (2026-12-24, Art: "show both scales at once, yours and his, and more
+/// compact"; one shared tug-of-war bar before). The arena's drawer and a profile.
+struct VersusBar: View {
+    let row: VersusRow
+    let rivalName: String
+
+    var body: some View {
+        let top = Double(max(1, row.mine, row.theirs))
+        HStack(spacing: LayoutConstants.spaceXS) {
+            number(row.mine, leads: row.mine >= row.theirs, ink: DarkFantasyTheme.goldBright, side: .leading)
+            ForgedProgressBar(fraction: Double(row.mine) / top, height: LayoutConstants.versusBarHeight)
+                .scaleEffect(x: -1, y: 1)
+            HStack(spacing: LayoutConstants.spaceXS) {
+                Image(decorative: row.icon)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                Text(row.label)
+                    .font(DarkFantasyTheme.heroRibbonName)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.9)
             }
-            ForgedProgressBar(fraction: share, height: 22, restTint: DarkFantasyTheme.danger)
-                .animation(MotionConstants.smooth, value: share)
+            .frame(width: LayoutConstants.versusLabelWidth)
+            ForgedProgressBar(fraction: Double(row.theirs) / top, height: LayoutConstants.versusBarHeight, tint: DarkFantasyTheme.danger)
+            number(row.theirs, leads: row.theirs >= row.mine, ink: DarkFantasyTheme.danger, side: .trailing)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(r.label): you \(r.mine), \(opponent.characterName) \(r.theirs)")
+        .accessibilityLabel("\(row.label): you \(row.mine)\(row.suffix), \(rivalName) \(row.theirs)\(row.suffix)")
+    }
+
+    private func number(_ value: Int, leads: Bool, ink: Color, side: Alignment) -> some View {
+        Text("\(value)\(row.suffix)")
+            .font(DarkFantasyTheme.numeral)
+            .monospacedDigit()
+            .foregroundStyle(leads ? ink : DarkFantasyTheme.textTertiaryAA)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(width: LayoutConstants.versusNumberWidth, alignment: side)
     }
 }

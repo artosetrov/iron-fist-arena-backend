@@ -45,6 +45,8 @@ struct MatchHistory: Codable, Identifiable {
     var opponentClass: CharacterClass { opponent.characterClass }
     var opponentLevel: Int { opponent.level }
     var isWin: Bool { won }
+    /// A starter bot (`npc_…`): it has no hero behind it, so no profile, letters or duels.
+    var isBotOpponent: Bool { opponent.id.hasPrefix("npc_") }
     var createdAt: String { playedAt }
 
     var timeAgo: String {

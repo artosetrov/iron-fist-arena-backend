@@ -1,4 +1,4 @@
-import AVFoundation
+@preconcurrency import AVFoundation
 
 /// Where a finished one-shot `AVAudioPlayer` goes instead of being dropped.
 ///

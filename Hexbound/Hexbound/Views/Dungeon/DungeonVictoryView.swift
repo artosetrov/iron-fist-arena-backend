@@ -331,14 +331,14 @@ struct DungeonVictoryView: View {
             if drops.count > 1 {
                 otherDrops
             }
-            ForgedDivider(showsBoss: false, railHeight: 5)
-                .frame(height: 8)
-            SpoilsLine(
-                gold: drops.isEmpty ? 0 : vm.victoryGold,
-                // At the level cap XP goes nowhere: only the gold, unless the line would be empty.
-                xp: vm.preFightLevel >= Character.maxLevel && !drops.isEmpty ? 0 : vm.victoryXP,
-                level: xpLevel
-            )
+            // At the level cap XP goes nowhere; with the gold shown large the line is empty then.
+            let gold = drops.isEmpty ? 0 : vm.victoryGold
+            let xp = vm.preFightLevel >= Character.maxLevel ? 0 : vm.victoryXP
+            if gold > 0 || xp > 0 {
+                ForgedDivider(showsBoss: false, railHeight: 5)
+                    .frame(height: 8)
+                SpoilsLine(gold: gold, xp: xp, level: xpLevel)
+            }
         }
     }
 

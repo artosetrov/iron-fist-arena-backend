@@ -31,6 +31,7 @@ import { incrementGuildChallenge } from '@/lib/game/guild-challenge'
 import { goldBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { grantRewardEntries } from '@/lib/game/reward-grants'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
+import { afterResponse } from '@/lib/after-response'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -484,17 +485,17 @@ export async function POST(req: NextRequest) {
       }
     })
 
-    // Guild challenge increments (fire-and-forget)
-    incrementGuildChallenge(prisma, 'dungeons_cleared', 1).catch(() => {})
-    incrementGuildChallenge(prisma, 'gold_earned', goldReward).catch(() => {})
+    // Guild challenge increments (after the response)
+    afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'dungeons_cleared', 1))
+    afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'gold_earned', goldReward))
     if (currentRoom.type === 'miniboss') {
-      incrementGuildChallenge(prisma, 'bosses_killed', 1).catch(() => {})
+      afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'bosses_killed', 1))
     }
 
     // W3.D5 — Weekly BP challenges: count miniboss kills as 'dungeons_complete'
     // (matches Dungeon Rush's "room cleared" cadence for the challenge UX).
     if (currentRoom.type === 'miniboss') {
-      updateWeeklyChallengeProgress(prisma, character_id, 'dungeons_complete').catch(() => {})
+      afterResponse('weekly challenge', () => updateWeeklyChallengeProgress(prisma, character_id, 'dungeons_complete'))
     }
 
     // Invalidate caches if character leveled up

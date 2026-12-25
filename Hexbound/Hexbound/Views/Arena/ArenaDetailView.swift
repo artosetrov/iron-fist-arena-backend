@@ -227,7 +227,11 @@ struct ArenaDetailView: View {
         // confirmation dialog removed — revenge triggers directly from button
         .onAppear {
             // The zone carries its own track now — see AmbientZone.bgmTrack.
-            stackDepth = appState.mainPath.count
+            // Once: this screen never changes its place in the stack. After a
+            // duel it appears while the result card is being pushed over it, and
+            // reading the depth again then made every next FIGHT think the
+            // player had left the arena (QA 2026-12-24).
+            if stackDepth == nil { stackDepth = appState.mainPath.count }
             AmbientManager.shared.setZone(.arena)
             SFXManager.shared.play(.crowdRoar)
             // Back from a duel: a revenge may have been spent (or not, if the
@@ -848,7 +852,16 @@ struct ArenaDetailView: View {
                         .padding(.horizontal, LayoutConstants.screenPadding)
                 }
             } else if vm.history.isEmpty {
-                emptyState(icon: "doc.text", message: "No match history yet.\nFight to see your results!")
+                EmptyStateScene(
+                    art: "empty-battles",
+                    title: "No fights yet",
+                    message: "Every arena fight is written down here: who you met, how it ended, what it paid.",
+                    actionLabel: "Find Opponents",
+                    action: {
+                        vm.selectedTab = 0
+                        vm.loadTabData()
+                    }
+                )
             } else {
                 ForEach(vm.history) { match in
                     historyRow(match)

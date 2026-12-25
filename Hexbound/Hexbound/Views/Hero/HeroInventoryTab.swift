@@ -97,24 +97,7 @@ extension HeroDetailView {
             .buttonStyle(.secondary)
         }
         .padding(LayoutConstants.cardPadding)
-        .background(
-            RadialGlowBackground(
-                baseColor: accentColor.opacity(0.08),
-                glowColor: accentColor.opacity(0.04),
-                glowIntensity: 0.3,
-                cornerRadius: LayoutConstants.panelRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.panelRadius, topHighlight: 0.06, bottomShadow: 0.10)
-        .innerBorder(cornerRadius: LayoutConstants.panelRadius - 2, inset: 2, color: accentColor.opacity(0.10))
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                .stroke(accentColor.opacity(0.3), lineWidth: 1.5)
-        )
-        .cornerBrackets(color: accentColor.opacity(0.4), length: 12, thickness: 1.5)
-        .compositingGroup()
-        .shadow(color: accentColor.opacity(0.1), radius: 4, y: 1)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 2, y: 1)
+        .forgedWell(tint: accentColor)
         .padding(.horizontal, LayoutConstants.screenPadding)
     }
 
@@ -148,7 +131,7 @@ extension HeroDetailView {
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
-                    Text(canAfford ? "Fix before the next fight" : "Not enough gold")
+                    Text(canAfford ? "Fix before a fight" : "Not enough gold")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(canAfford ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textDanger)
                         .lineLimit(1)

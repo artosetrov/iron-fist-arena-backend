@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 import argparse
+import os
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -107,6 +109,33 @@ def validate_required_key(name: str, values: dict[str, str], *, allow_placeholde
     return value
 
 
+def validate_supabase_key_live(project_url: str, key: str) -> None:
+    """Asks Supabase whether the key opens this project.
+
+    Every build up to 1.0.6 (17) carried a key that looked right (an anon JWT
+    with this project's ref) and that Supabase refused: no session could be
+    refreshed, so signed-in players were logged out on every launch. The shape
+    of a key proves nothing; only the project's own answer does.
+    """
+    try:
+        result = subprocess.run(
+            ["curl", "-sS", "-o", os.devnull, "-w", "%{http_code}", "-m", "15",
+             "-H", f"apikey: {key}", f"{project_url}/auth/v1/settings"],
+            capture_output=True, text=True, check=False,
+        )
+    except OSError as error:
+        fail(f"could not run curl to check HEXBOUND_SUPABASE_ANON_KEY: {error}")
+    status = result.stdout.strip()
+    if status == "200":
+        return
+    if status in ("401", "403"):
+        fail(
+            "Supabase refuses HEXBOUND_SUPABASE_ANON_KEY (HTTP " + status + "). "
+            "Copy the publishable key from Supabase > Settings > API Keys into Local.secrets.xcconfig."
+        )
+    fail(f"could not check HEXBOUND_SUPABASE_ANON_KEY (HTTP {status or 'none'}): {result.stderr.strip()}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate Hexbound iOS release config.")
     parser.add_argument(
@@ -160,6 +189,10 @@ def main() -> int:
             fail("HEXBOUND_API_BASE_URL for Release is missing a host")
         if not supabase_host:
             fail("HEXBOUND_SUPABASE_PROJECT_URL is missing a host")
+        validate_supabase_key_live(
+            resolve_value("HEXBOUND_SUPABASE_PROJECT_URL", release_values).rstrip("/"),
+            resolve_value("HEXBOUND_SUPABASE_ANON_KEY", release_values),
+        )
     if debug_api == release_api:
         warn(
             "Debug and Release API hosts are the same. This keeps local builds working, "

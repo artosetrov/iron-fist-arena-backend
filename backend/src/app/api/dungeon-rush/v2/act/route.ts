@@ -15,6 +15,7 @@ import { applyDescentEffects, previewBagEntry, serializeState, type AppliedEffec
 import { loadLootRollContext } from '@/lib/game/loot'
 import { buildDescentView } from '@/lib/game/descent/view'
 import type { DiceState } from '@/lib/game/dice'
+import { afterResponse } from '@/lib/after-response'
 
 class StaleRunError extends Error {
   constructor(public readonly state: DescentState) {
@@ -174,13 +175,13 @@ export async function POST(req: NextRequest) {
 
 function fireAndForgetProgress(characterId: string, applied: AppliedEffects): void {
   for (const k of applied.kills) {
-    incrementGuildChallenge(prisma, 'dungeons_cleared', 1).catch(() => {})
+    afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'dungeons_cleared', 1))
     if (k.kind === 'boss') {
-      incrementGuildChallenge(prisma, 'bosses_killed', 1).catch(() => {})
-      updateWeeklyChallengeProgress(prisma, characterId, 'dungeons_complete').catch(() => {})
+      afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'bosses_killed', 1))
+      afterResponse('weekly challenge', () => updateWeeklyChallengeProgress(prisma, characterId, 'dungeons_complete'))
     }
   }
   if (applied.goldClaimed > 0) {
-    incrementGuildChallenge(prisma, 'gold_earned', Math.floor(applied.goldClaimed)).catch(() => {})
+    afterResponse('guild challenge', () => incrementGuildChallenge(prisma, 'gold_earned', Math.floor(applied.goldClaimed)))
   }
 }

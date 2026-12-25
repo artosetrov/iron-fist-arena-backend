@@ -809,7 +809,7 @@ class GuildHallViewModel {
         var seen = Set<String>()
         return history.compactMap { match in
             let opponent = match.opponent
-            guard opponent.id != selfId, seen.insert(opponent.id).inserted else { return nil }
+            guard !match.isBotOpponent, opponent.id != selfId, seen.insert(opponent.id).inserted else { return nil }
             let ago = match.timeAgo
             let outcome = match.won ? "you won" : "beat you"
             return MetWarrior(

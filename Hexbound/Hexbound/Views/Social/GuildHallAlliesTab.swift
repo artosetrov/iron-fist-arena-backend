@@ -208,17 +208,7 @@ extension GuildHallDetailView {
             }
         }
         .padding(LayoutConstants.spaceSM)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.gold.opacity(0.08))
-        .cardShadow()
+        .forgedWell()
     }
 
     // MARK: - Outgoing Requests
@@ -250,17 +240,7 @@ extension GuildHallDetailView {
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                 }
                 .padding(LayoutConstants.spaceSM)
-                .background(
-                    RadialGlowBackground(
-                        baseColor: DarkFantasyTheme.bgSecondary,
-                        glowColor: DarkFantasyTheme.bgTertiary,
-                        glowIntensity: 0.3,
-                        cornerRadius: LayoutConstants.cardRadius
-                    )
-                )
-                .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-                .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.1))
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.3), radius: 4, y: 2)
+                .forgedWell()
             }
         }
     }
@@ -372,19 +352,7 @@ extension GuildHallDetailView {
             .accessibilityLabel(isSent ? "\(actionLabel) sent to \(warrior.name)" : "\(actionLabel) \(warrior.name)")
         }
         .padding(LayoutConstants.spaceSM)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.borderMedium.opacity(0.15))
-        .cornerBrackets(color: DarkFantasyTheme.borderMedium.opacity(0.3), length: 10, thickness: 1)
-        .compositingGroup()
-        .cardShadow()
+        .forgedWell()
     }
 
     func errorPanel(_ vm: GuildHallViewModel, message: String = "Failed to load allies") -> some View {
@@ -407,17 +375,7 @@ extension GuildHallDetailView {
             .padding(.horizontal, LayoutConstants.spaceLG)
         }
         .padding(.vertical, LayoutConstants.spaceLG)
-        .background(
-            RadialGlowBackground(
-                baseColor: DarkFantasyTheme.bgSecondary,
-                glowColor: DarkFantasyTheme.bgTertiary,
-                glowIntensity: 0.4,
-                cornerRadius: LayoutConstants.cardRadius
-            )
-        )
-        .surfaceLighting(cornerRadius: LayoutConstants.cardRadius)
-        .innerBorder(cornerRadius: LayoutConstants.cardRadius - 2, inset: 2, color: DarkFantasyTheme.danger.opacity(0.08))
-        .cardShadow()
+        .forgedWell(tint: DarkFantasyTheme.danger)
     }
 
     // MARK: - Skeletons

@@ -99,21 +99,7 @@ struct BossDetailSheet: View {
                         HexPulseLoader(.standard, message: "PREPARING FOR BATTLE")
                     }
                     .padding(LayoutConstants.spaceLG)
-                    .background(
-                        RadialGlowBackground(
-                            baseColor: DarkFantasyTheme.bgSecondary,
-                            glowColor: DarkFantasyTheme.gold.opacity(0.08),
-                            glowIntensity: 0.4,
-                            cornerRadius: LayoutConstants.modalRadius
-                        )
-                    )
-                    .surfaceLighting(cornerRadius: LayoutConstants.modalRadius, topHighlight: 0.10, bottomShadow: 0.16)
-                    .innerBorder(cornerRadius: LayoutConstants.modalRadius - 3, inset: 3, color: DarkFantasyTheme.gold.opacity(0.1))
-                    .cornerBrackets(color: DarkFantasyTheme.gold.opacity(0.5), length: 18, thickness: 2.0)
-                    .cornerDiamonds(color: DarkFantasyTheme.gold.opacity(0.4), size: 6)
-                    .compositingGroup()
-                    .shadow(color: DarkFantasyTheme.gold.opacity(0.18), radius: 10)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 32, y: 8)
+                    .forgedPanel(glow: DarkFantasyTheme.gold.opacity(0.18))
                 }
                 .transition(.opacity)
             }
@@ -121,7 +107,7 @@ struct BossDetailSheet: View {
         // Loot detail modal — renders ON TOP of boss detail (FIX #4)
         .overlay {
             if showLootModal, let loot = selectedLootForModal {
-                LootPreviewSheet(loot: loot, onClose: {
+                LootPreviewSheet(loot: loot, boss: loot.isTrophy ? boss : nil, onClose: {
                     withAnimation(MotionConstants.snappy) {
                         showLootModal = false
                     }

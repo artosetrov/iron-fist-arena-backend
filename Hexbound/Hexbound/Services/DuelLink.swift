@@ -241,7 +241,8 @@ struct DuelFriendCard: View {
                 .disabled(shownCode == nil)
                 .accessibilityLabel("Copy duel code")
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedWell()
     }
 

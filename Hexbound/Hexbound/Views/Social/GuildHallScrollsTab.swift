@@ -213,16 +213,6 @@ extension GuildHallDetailView {
                         .padding(.bottom, LayoutConstants.spaceSM)
                     }
                     .defaultScrollAnchor(.bottom)
-                    .reportPlayerDialog(
-                        isPresented: Binding(
-                            get: { reportedMessage != nil },
-                            set: { if !$0 { reportedMessage = nil } }
-                        ),
-                        targetId: reportedMessage?.senderId ?? "",
-                        targetName: vm.activeThreadCharacterName ?? "player",
-                        context: .message,
-                        contextId: reportedMessage?.id
-                    )
                     .onChange(of: vm.activeThread.count) { _, _ in
                         // Auto-scroll to newest message
                         if let lastId = vm.activeThread.last?.id {
@@ -236,6 +226,18 @@ extension GuildHallDetailView {
 
             threadComposer(vm)
         }
+        // On the whole screen, not on the letters: an overlay covers only the
+        // view it hangs on, and the header and the field lay over the dialog.
+        .reportPlayerDialog(
+            isPresented: Binding(
+                get: { reportedMessage != nil },
+                set: { if !$0 { reportedMessage = nil } }
+            ),
+            targetId: reportedMessage?.senderId ?? "",
+            targetName: vm.activeThreadCharacterName ?? "player",
+            context: .message,
+            contextId: reportedMessage?.id
+        )
         .onAppear {
             // Auto-focus compose field with short delay for keyboard animation
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -291,15 +293,21 @@ extension GuildHallDetailView {
             Button {
                 guard let charId = vm.activeThreadCharacterId else { return }
                 HapticManager.light()
-                appState.mainPath.append(AppRoute.characterProfile(
-                    characterId: charId,
-                    characterName: name
-                ))
+                if openedFromProfile, charId == openMessageTo, !appState.mainPath.isEmpty {
+                    appState.mainPath.removeLast()
+                } else {
+                    appState.mainPath.append(AppRoute.characterProfile(
+                        characterId: charId,
+                        characterName: name,
+                        fromThread: true
+                    ))
+                }
             } label: {
                 ArchPortrait(
                     avatar: vm.activeThreadCharacterAvatar,
                     characterClass: cls ?? .warrior,
-                    size: CGSize(width: 46, height: 54)
+                    size: CGSize(width: 46, height: 54),
+                    seed: vm.activeThreadCharacterId
                 )
                 .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
                 .contentShape(Rectangle())
