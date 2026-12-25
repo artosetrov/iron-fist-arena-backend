@@ -1259,6 +1259,15 @@ final class DiceTableScene {
         overlay.labelPoints = labels
     }
 
+    /// A die resting in its slot, in window coordinates.
+    func dieFrame(_ slot: Slot) -> CGRect? {
+        guard overlay.labelsVisible, let view = arView, view.window != nil,
+              let point = overlay.slotPoints[slot] else { return nil }
+        let centre = view.convert(point, to: nil)
+        let edge = overlay.dieSize * (slot == .oa2 ? CGFloat(Self.oa2Scale) : 1)
+        return CGRect(x: centre.x - edge / 2, y: centre.y - edge / 2, width: edge, height: edge)
+    }
+
     // MARK: - Tweens
 
     private struct Tween {

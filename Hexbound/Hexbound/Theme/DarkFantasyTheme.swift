@@ -794,6 +794,8 @@ enum DarkFantasyTheme {
     static let diceVerdictValue = Font.custom("Oswald-Regular", size: 26)
     static let diceVerdictWord = Font.custom("Oswald-Regular", size: 20)
     static let diceLaneLabel = Font.custom("Oswald-Regular", size: 17)
+    /// The last three seconds of a turn: a painted digit, so Pirata like the words.
+    static let roundCountdown = Font.custom(displayFace, size: 124)
     static let diceOrderCoin = Font.custom("Oswald-Regular", size: 18)
     // Die sheet (2026-12-18)
     static let diceSheetTitle = Font.custom(displayFace, size: 28)

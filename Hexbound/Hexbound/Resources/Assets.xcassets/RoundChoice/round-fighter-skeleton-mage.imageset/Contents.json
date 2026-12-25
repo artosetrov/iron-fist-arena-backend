@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "dice-zone-figure.png",
+      "filename": "round-fighter-skeleton-mage.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "dice-zone-figure@2x.png",
+      "filename": "round-fighter-skeleton-mage@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "dice-zone-figure@3x.png",
+      "filename": "round-fighter-skeleton-mage@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }
