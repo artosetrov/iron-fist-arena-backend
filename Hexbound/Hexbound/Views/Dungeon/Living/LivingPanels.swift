@@ -253,13 +253,13 @@ struct LivingPanels: View {
         }
     }
 
-    /// Energy is paid once, when a run opens; inside a run the next fight is free.
+    /// Inside a run of the first lap the next fight is free; later laps ask for every boss.
     private func fightButton(_ boss: BossInfo) -> some View {
-        let cost = dungeon.energyCost
+        let cost = vm.fightCost
         return Button(action: onFight) {
             HStack(spacing: LayoutConstants.spaceSM) {
                 Text("Fight")
-                if !vm.hasActiveRun {
+                if cost > 0 {
                     HStack(spacing: LayoutConstants.space2XS) {
                         Image("icon-stamina").resizable().scaledToFit().frame(width: 26, height: 26)
                         Text("\(cost)")
@@ -269,7 +269,7 @@ struct LivingPanels: View {
             }
         }
         .buttonStyle(.fight)
-        .accessibilityLabel(vm.hasActiveRun ? "Fight \(boss.name)" : "Fight \(boss.name), costs \(cost) stamina")
+        .accessibilityLabel(cost == 0 ? "Fight \(boss.name)" : "Fight \(boss.name), costs \(cost) stamina")
     }
 
     private func roomHeader(_ place: Int) -> some View {

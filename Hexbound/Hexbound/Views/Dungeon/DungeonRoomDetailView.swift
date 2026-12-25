@@ -105,7 +105,7 @@ struct DungeonRoomDetailView: View {
                             boss: boss,
                             dungeonId: vm.dungeon?.id,
                             dungeonName: vm.dungeon?.name ?? "Dungeon",
-                            energyCost: vm.hasActiveRun ? nil : (vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost),
+                            energyCost: vm.fightCost > 0 ? vm.fightCost : nil,
                             onFight: {
                                 vm.dismissBossUnlock()
                                 startFight(vm: vm, boss: boss)
@@ -231,7 +231,7 @@ struct DungeonRoomDetailView: View {
                     state: vm.bossState(at: bossIdx),
                     bossIndex: bossIdx,
                     stamina: vm.stamina,
-                    energyCost: vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost,
+                    energyCost: vm.fightCost > 0 ? vm.fightCost : (vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost),
                     isFighting: vm.isFighting,
                     onFight: {
                         // Latency pass (2026-10-15): the intro starts on the
@@ -242,7 +242,7 @@ struct DungeonRoomDetailView: View {
                     },
                     onLootTap: { _ in },
                     totalStages: vm.dungeon?.totalBosses ?? 10,
-                    runActive: vm.hasActiveRun
+                    runActive: vm.fightCost == 0
                 )
             }
         }
@@ -443,7 +443,7 @@ struct DungeonRoomDetailView: View {
 
     @ViewBuilder
     private func actionRow(vm: DungeonRoomViewModel, boss: BossInfo, state: BossState) -> some View {
-        let cost = vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost
+        let cost = vm.fightCost
         switch state {
         case .current:
             HStack(spacing: LayoutConstants.spaceSM) {
@@ -452,9 +452,9 @@ struct DungeonRoomDetailView: View {
                 } label: {
                     HStack(spacing: LayoutConstants.spaceSM) {
                         Text(boss.isRealBoss ? "FIGHT BOSS" : "FIGHT")
-                        // Energy is paid when a run opens; inside a run the
-                        // next fight is free, so the cost only shows when due.
-                        if !vm.hasActiveRun {
+                        // Inside a run of the first lap the next fight is free,
+                        // so the cost only shows when due.
+                        if cost > 0 {
                             HStack(spacing: LayoutConstants.space2XS) {
                                 Image("icon-stamina")
                                     .resizable()
@@ -468,7 +468,7 @@ struct DungeonRoomDetailView: View {
                 }
                 .buttonStyle(.primary)
                 .disabled(vm.isFighting || introBoss != nil)
-                .accessibilityLabel(Text(vm.hasActiveRun
+                .accessibilityLabel(Text(cost == 0
                                          ? "Fight \(boss.name)"
                                          : "Fight \(boss.name), costs \(cost) energy"))
 

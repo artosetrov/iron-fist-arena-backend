@@ -223,7 +223,7 @@ struct DescentRunPanel: View {
             } else if chest.inspected {
                 DescentChoiceRow(
                     title: "Open the chest",
-                    subtitle: "{+It is a real chest.+}",
+                    subtitle: chest.breathing == true ? "{-It is breathing.-}" : "{+It is a real chest.+}",
                     disabled: vm.isBusy,
                     accent: DarkFantasyTheme.glowTreasure,
                     action: { vm.perform(.openChest) }
@@ -250,6 +250,17 @@ struct DescentRunPanel: View {
                     ) {
                         DescentRowIcon(asset: "rush2-icon-torch", size: 50)
                     }
+                }
+            }
+            if s.living != nil, !chest.opened {
+                DescentChoiceRow(
+                    title: "Hit it first",
+                    subtitle: "Gold {+×3+} if it breathes, {-half-} if it is only a box.",
+                    disabled: vm.isBusy,
+                    accent: DarkFantasyTheme.danger,
+                    action: { vm.perform(.hitChest) }
+                ) {
+                    DescentRowIcon(asset: "rush2-node-combat")
                 }
             }
         }
@@ -434,7 +445,7 @@ struct DescentRunPanel: View {
             if !pick.choices.isEmpty {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForgedDivider(showsBoss: false, railHeight: 5).frame(height: 8)
-                    Text("Choose One Relic")
+                    Text((pick.picks ?? 1) > 1 ? "Choose Two Relics" : "Choose One Relic")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .fixedSize()

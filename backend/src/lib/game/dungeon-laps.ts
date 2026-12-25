@@ -87,12 +87,14 @@ export async function recordBossWin(
 }
 
 /** What the app shows of a dungeon's lap. */
-export function lapView(dungeonId: string, state: LapState, bosses: number, now: Date) {
+export function lapView(dungeonId: string, state: LapState, bosses: number, now: Date, repeatStamina: number) {
   const asleep = isAsleep(state, bosses)
   return {
     dungeon_id: dungeonId,
     lap: state.lap,
     slain: Math.min(slainOnLap(state), bosses),
+    /** Stamina each boss of this lap costs, on top of opening a run. */
+    boss_stamina: state.lap > 1 ? repeatStamina : 0,
     is_asleep: asleep,
     wakes_free: asleep && wakesFree(state, now),
     wakes_at: asleep ? wakesAt(state).toISOString() : null,
