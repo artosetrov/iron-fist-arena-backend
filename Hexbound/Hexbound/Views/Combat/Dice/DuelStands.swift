@@ -366,6 +366,7 @@ struct DuelStandsView: View {
         TimelineView(.animation(minimumInterval: stands.lively ? 1.0 / 60 : 1.0 / 24, paused: paused || !ready)) { timeline in
             Canvas { ctx, size in
                 for right in [false, true] { stand(right, ctx, size, timeline.date) }
+                fadeEnds(ctx, size)
             }
         }
         .allowsHitTesting(false)
@@ -409,10 +410,25 @@ struct DuelStandsView: View {
             let glow = min(1, age / 0.15) * min(1, max(0, 1.05 - age) / 0.25)
             let c = CGPoint(x: seat.x + 60, y: seat.y + 40)
             ctx.fill(Path(ellipseIn: CGRect(x: c.x - 56, y: c.y - 56, width: 112, height: 112)),
-                     with: .radialGradient(Gradient(colors: [DarkFantasyTheme.goldBright.opacity(0.75 * glow), .clear]),
-                                           center: c, startRadius: 8, endRadius: 56))
+                     with: .radialGradient(Gradient(colors: [DarkFantasyTheme.glowEmber.opacity(0.6 * glow), DarkFantasyTheme.glowEmber.opacity(0.22 * glow),
+                                                             DarkFantasyTheme.glowEmber.opacity(0)]),
+                                           center: c, startRadius: 0, endRadius: 56))
             person(i, age, ctx, now)
         }
+    }
+
+    /// The block has no ends: it melts into the dark above and below.
+    private func fadeEnds(_ context: GraphicsContext, _ size: CGSize) {
+        var ctx = context
+        ctx.blendMode = .destinationOut
+        let top = stands.span.lowerBound, bottom = stands.span.upperBound
+        let solid = DarkFantasyTheme.bgAbyss
+        ctx.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: top + 45)),
+                 with: .linearGradient(Gradient(colors: [solid, solid.opacity(0)]),
+                                       startPoint: CGPoint(x: 0, y: top - 10), endPoint: CGPoint(x: 0, y: top + 45)))
+        ctx.fill(Path(CGRect(x: 0, y: bottom - 70, width: size.width, height: max(0, size.height - bottom + 70))),
+                 with: .linearGradient(Gradient(colors: [solid.opacity(0), solid]),
+                                       startPoint: CGPoint(x: 0, y: bottom - 70), endPoint: CGPoint(x: 0, y: bottom)))
     }
 
     private func person(_ i: Int, _ throwing: Double?, _ context: GraphicsContext, _ now: Date) {
@@ -498,7 +514,7 @@ struct DuelStandsShots: View {
         if shot.thing == .tomato {
             guard let splat = ctx.resolveSymbol(id: "splat") else { return }
             let pop = q < 0.08 ? 0.4 + 0.85 * q / 0.08 : max(1, 1.25 - 0.25 * (q - 0.08) / 0.08)
-            put(splat, ctx, at: CGPoint(x: end.x, y: end.y + min(5, q * 12)), width: card.width * 0.45 * pop, angle: shot.turn)
+            put(splat, ctx, at: CGPoint(x: end.x, y: end.y + min(5, q * 12)), width: card.width * 0.36 * pop, angle: shot.turn)
         } else if q < 0.7 {
             // Bounces off and drops.
             var c = ctx

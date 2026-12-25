@@ -54,7 +54,13 @@ struct DuelPreviewView: View {
         vm = model
         await wait(4.5)
         // Waiting for the throw: the ribbon in the middle, the dice in their trays.
-        if name == "open" { stop("open throw"); await wait(1.5) }
+        if name == "open" {
+            var curtain = 0.0
+            while model.versusBeat, curtain < 20 { await wait(0.1); curtain += 0.1 }
+            await wait(1)
+            stop("open throw")
+            await wait(2.5)
+        }
         model.table?.throwNow()
         var waited = 0.0
         while !model.choosing, !model.phase.isDeciding, waited < 12 { await wait(0.05); waited += 0.05 }
