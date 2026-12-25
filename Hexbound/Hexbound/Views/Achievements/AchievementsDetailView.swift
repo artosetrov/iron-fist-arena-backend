@@ -5,6 +5,8 @@ struct AchievementsDetailView: View {
     @Environment(GameDataCache.self) private var cache
     @State private var vm: AchievementsViewModel?
     @State private var achievementHint: NPCHint?
+    /// The Book (lore) opens over this screen: the chronicler keeps both.
+    @State private var showBook = false
 
     var body: some View {
         ZStack {
@@ -107,6 +109,20 @@ struct AchievementsDetailView: View {
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    showBook = true
+                } label: {
+                    ForgedTag(text: "The Book", ink: DarkFantasyTheme.goldBright, height: 28)
+                        .frame(minHeight: 44)
+                }
+                .accessibilityLabel("Open the Book of Hexbound")
+            }
+            .noGlassPlatter()
+        }
+        .fullScreenCover(isPresented: $showBook) {
+            LoreBookView()
+                .environment(appState)
         }
         .contextualHint(achievementHint)
         .task {
