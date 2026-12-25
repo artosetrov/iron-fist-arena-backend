@@ -11,7 +11,7 @@ import SwiftUI
 /// The chest is opened by a tap and plays a short scene (approved exception
 /// to the opacity-only motion rule, like the Dungeon Rush treasure chest):
 /// it rattles, the lock gives and light leaks from the crack, the lid flies
-/// open over spinning rays with a particle burst, coins and gems spout out
+/// open with a particle burst, rays turn behind the card, coins and gems spout out
 /// and fly into the reward counters, which tick up as they land.
 /// Reduce Motion keeps only the cross-fades and the count.
 struct MineClaimRewardView: View {
@@ -77,6 +77,15 @@ struct MineClaimRewardView: View {
             DarkFantasyTheme.bgModal
                 .ignoresSafeArea()
                 .onTapGesture { primaryAction() }
+
+            // The opened chest's light, behind the card: inside it the gold
+            // amounts under the chest drowned in it (Art, 2026-12-25).
+            SpinningRaysView()
+                .ignoresSafeArea()
+                .opacity(stage == .open && cardVisible ? 0.7 : 0)
+                .animation(.easeOut(duration: 0.3), value: stage)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
 
             RewardCardStage { width, artRatio in
                 RewardCard(
@@ -391,7 +400,7 @@ enum MineChestStage: Int, Comparable {
 }
 
 /// The chest itself: three painted frames (closed / lid ajar / open) swapped
-/// by stage, light from the crack, rays and a burst behind the open lid,
+/// by stage, light from the crack, a burst behind the open lid,
 /// a rattle and a hop driven by the triggers.
 private struct MineChestScene: View {
     let stage: MineChestStage
@@ -467,22 +476,6 @@ private struct MineChestScene: View {
                 CubicKeyframe(-16, duration: 0.1)
                 SpringKeyframe(0, duration: 0.4, spring: .bouncy)
             }
-        }
-        .background {
-            SpinningRaysView()
-                .frame(width: 360, height: 360)
-                .offset(y: 30)
-                .mask(
-                    RadialGradient(
-                        colors: [Color.black, Color.black.opacity(0.5), Color.clear],
-                        center: .center,
-                        startRadius: 30,
-                        endRadius: 170
-                    )
-                )
-                .opacity(stage == .open ? 1 : 0)
-                .animation(.easeOut(duration: 0.3), value: stage)
-                .allowsHitTesting(false)
         }
         .accessibilityHidden(true)
     }
