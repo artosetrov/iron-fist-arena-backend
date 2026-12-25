@@ -51,7 +51,7 @@ Fights last 3-5.5 rounds, none reach the 15-round limit.
 - Migration `20261225f_boss_curve`: HP and damage of the 80 database bosses x1.8-2.6, three closed dungeons included. Level, defense and speed stay. Factors and the values before: `backend/scripts/data/boss-curve-2026-12-25.json`; regenerate with `npx tsx scripts/generate-boss-curve-migration.ts`.
 
 ## Left as it is
-- A mage is 20-40 points behind the others from L35 on: he has the least health.
+- A mage was 20-40 points behind the others from L35 on: fixed by the Arcane Ward, `MAGE_WARD_2026-12-25.md`.
 - Full epics still win 95-100% everywhere. The step from rare to epic is that large because the best rare armour is L20.
 - Hard difficulty exists on the server, the app only starts normal.
 - A run already open keeps the boss it was created with until its next floor.
