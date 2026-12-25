@@ -181,25 +181,29 @@ struct LivingPreviewView: View {
 private extension LivingPreviewView {
     /// Their names as they were on 2026-12-24; health and lines are made up.
     static let laterDungeons: [DungeonInfo] = [
-        ("fungal_grotto", "Fungal Grotto", 30, "Spore Sprite|Mushroom Brute|Vine Strangler|Poison Toad|Mycelium Golem|Rot Witch|Fungal Hydra|Sporeling Hive Mind|Blight Treant|The Overgrowth"),
-        ("scorched_mines", "Scorched Mines", 35, "Ember Rat|Magma Slime|Mine Foreman|Lava Beetle|Cinder Elemental|Soot Dragon Whelp|Obsidian Guardian|Flame Witch|Infernal Siege Engine|Pyrax the Molten King"),
-        ("frozen_abyss", "Frozen Abyss", 40, "Frost Wisp|Ice Wolf|Glacier Troll|Frozen Sentinel|Blizzard Harpy|Crystal Golem|Frost Wyvern|Ice Lich|Permafrost Colossus|Glacius the Eternal"),
-        ("realm_of_light", "Realm of Light", 45, "Light Sprite|Radiant Archer|Crystal Beast|Solar Monk|Golden Golem|Seraph Guardian|Prism Dragon|Light Weaver|Solar Colossus|The Heart of the Ray"),
-        ("shadow_realm", "Shadow Realm", 50, "Shadow Wisp|Dark Stalker|Void Spider|Shade Knight|Eclipse Wolf|Nightborne Mage|Abyss Hydra|Shadow Dragon|Void Colossus|The Whispering Dark"),
-        ("clockwork_citadel", "Clockwork Citadel", 42, "Gear Sprite|Clockwork Hound|Piston Golem|Sawblade Dancer|Tesla Turret|Steam Knight|Gear Dragon|Grand Mechanist|Siege Automaton|The Grand Engine"),
-        ("infernal_throne", "Infernal Throne", 50, "Imp Swarm|Hellhound Alpha|Flame Demoness|Iron Demon|Pit Fiend|Soul Reaver|Infernal Dragon|Dark Seraph|The Throne Guardian|Archfiend Malachar"),
-    ].map { id, name, level, bosses in
-        DungeonInfo(
-            id: id, name: name, icon: "", description: "", minLevel: level, maxLevel: level + 10, energyCost: DungeonInfo.defaultRunCost,
-            bosses: bosses.split(separator: "|").enumerated().map { index, boss in
-                let slug = boss.lowercased().replacingOccurrences(of: " ", with: "-")
-                return BossInfo(
-                    id: index + 1, name: String(boss), level: level + index, hp: 600 + 40 * index,
-                    description: "It has waited here longer than you have lived. It is not in a hurry.",
-                    portraitImage: "boss-\(slug)-portrait", fullImage: "boss-\(slug)-full", loot: LootPreview.pay(floor: index + 1)
-                )
-            },
-            themeColor: DarkFantasyTheme.goldBright, rewardIcons: []
+        dungeon("fungal_grotto", "Fungal Grotto", 30, "Spore Sprite|Mushroom Brute|Vine Strangler|Poison Toad|Mycelium Golem|Rot Witch|Fungal Hydra|Sporeling Hive Mind|Blight Treant|The Overgrowth"),
+        dungeon("scorched_mines", "Scorched Mines", 35, "Ember Rat|Magma Slime|Mine Foreman|Lava Beetle|Cinder Elemental|Soot Dragon Whelp|Obsidian Guardian|Flame Witch|Infernal Siege Engine|Pyrax the Molten King"),
+        dungeon("frozen_abyss", "Frozen Abyss", 40, "Frost Wisp|Ice Wolf|Glacier Troll|Frozen Sentinel|Blizzard Harpy|Crystal Golem|Frost Wyvern|Ice Lich|Permafrost Colossus|Glacius the Eternal"),
+        dungeon("realm_of_light", "Realm of Light", 45, "Light Sprite|Radiant Archer|Crystal Beast|Solar Monk|Golden Golem|Seraph Guardian|Prism Dragon|Light Weaver|Solar Colossus|The Heart of the Ray"),
+        dungeon("shadow_realm", "Shadow Realm", 50, "Shadow Wisp|Dark Stalker|Void Spider|Shade Knight|Eclipse Wolf|Nightborne Mage|Abyss Hydra|Shadow Dragon|Void Colossus|The Whispering Dark"),
+        dungeon("clockwork_citadel", "Clockwork Citadel", 42, "Gear Sprite|Clockwork Hound|Piston Golem|Sawblade Dancer|Tesla Turret|Steam Knight|Gear Dragon|Grand Mechanist|Siege Automaton|The Grand Engine"),
+        dungeon("infernal_throne", "Infernal Throne", 50, "Imp Swarm|Hellhound Alpha|Flame Demoness|Iron Demon|Pit Fiend|Soul Reaver|Infernal Dragon|Dark Seraph|The Throne Guardian|Archfiend Malachar"),
+    ]
+
+    private static func dungeon(_ id: String, _ name: String, _ level: Int, _ names: String) -> DungeonInfo {
+        var bosses: [BossInfo] = []
+        for name in names.split(separator: "|") {
+            let place = bosses.count + 1
+            let slug = name.lowercased().replacingOccurrences(of: " ", with: "-")
+            bosses.append(BossInfo(
+                id: place, name: String(name), level: level + place - 1, hp: 560 + 40 * place,
+                description: "It has waited here longer than you have lived. It is not in a hurry.",
+                portraitImage: "boss-\(slug)-portrait", fullImage: "boss-\(slug)-full", loot: LootPreview.pay(floor: place)
+            ))
+        }
+        return DungeonInfo(
+            id: id, name: name, icon: "", description: "", minLevel: level, maxLevel: level + 10,
+            energyCost: DungeonInfo.defaultRunCost, bosses: bosses, themeColor: DarkFantasyTheme.goldBright, rewardIcons: []
         )
     }
 }
