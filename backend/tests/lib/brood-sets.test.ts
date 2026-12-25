@@ -37,28 +37,27 @@ describe('the catalog', () => {
 
 describe('worn pieces', () => {
   it('step at 2, 4 and 5, and the weapon doubles the effect', () => {
-    expect(setPowerFor(ids('black_sun', ['helmet']), false)).toBeNull()
-    expect(setPowerFor(ids('black_sun', ['helmet', 'chest']), false)).toMatchObject({ strike: 1.05, take: 1, effect: null })
-    expect(setPowerFor(ids('black_sun', ['helmet', 'chest', 'belt', 'boots']), false)).toMatchObject({ take: 0.95, effect: null })
-    expect(setPowerFor(ids('black_sun', ARMOUR_SLOTS), false)).toMatchObject({ effect: 'black_sun', power: EFFECT_POWER.black_sun[0] })
-    expect(setPowerFor(full('black_sun'), false)).toMatchObject({ effect: 'black_sun', power: EFFECT_POWER.black_sun[1] })
+    expect(setPowerFor(ids('black_sun', ['helmet']))).toBeNull()
+    expect(setPowerFor(ids('black_sun', ['helmet', 'chest']))).toMatchObject({ strike: 1.05, take: 1, effect: null })
+    expect(setPowerFor(ids('black_sun', ['helmet', 'chest', 'belt', 'boots']))).toMatchObject({ take: 0.95, effect: null })
+    expect(setPowerFor(ids('black_sun', ARMOUR_SLOTS))).toMatchObject({ effect: 'black_sun', power: EFFECT_POWER.black_sun[0] })
+    expect(setPowerFor(full('black_sun'))).toMatchObject({ effect: 'black_sun', power: EFFECT_POWER.black_sun[1] })
   })
   it('the weapon never stands in for the fifth armour piece', () => {
-    expect(setPowerFor(ids('nobody', ['helmet', 'chest', 'belt', 'boots', 'weapon']), false)?.effect).toBeNull()
+    expect(setPowerFor(ids('nobody', ['helmet', 'chest', 'belt', 'boots', 'weapon']))?.effect).toBeNull()
   })
-  it("Skargath's Hide sleeps against players", () => {
+  it("Skargath's Hide works with the weapon of any class", () => {
     const hide = [...ids('skargaths_hide', ARMOUR_SLOTS), 'brood_skargaths_hide_weapon_mage']
-    expect(setPowerFor(hide, false)).toBeNull()
-    expect(setPowerFor(hide, true)).toMatchObject({ effect: 'skargaths_hide', power: EFFECT_POWER.skargaths_hide[1] })
+    expect(setPowerFor(hide)).toMatchObject({ effect: 'skargaths_hide', power: EFFECT_POWER.skargaths_hide[1] })
   })
-  it('ignores everything else', () => expect(setPowerFor(['wpn_excalibur', 'nope'], true)).toBeNull())
+  it('ignores everything else', () => expect(setPowerFor(['wpn_excalibur', 'nope'])).toBeNull())
 })
 
 // Faces: 0 head, 2 chest, 4 legs. rng 0.5 = no variance, no slip under 50%.
 const mid = () => 0.5
 function duel(p?: BroodEffect, o?: BroodEffect, roll = { p: { a: 2, d: 0 }, o: { a: 2, d: 0 } }): DiceState {
   const side = (id: string, set: BroodEffect | undefined, agi: number) =>
-    ({ id, name: id, maxHp: 1000, hit: 100, agi, set: set ? setPowerFor(full(set), true) : null })
+    ({ id, name: id, maxHp: 1000, hit: 100, agi, set: set ? setPowerFor(full(set)) : null })
   const s = createDiceState(side('p', p, 20), side('o', o, 10))
   rollRound(s, mid)
   s.roll = JSON.parse(JSON.stringify(roll)); s.acted = { p: null, o: null }

@@ -161,10 +161,10 @@ export function beastTable(cls: string, level: number, beatenToday: ReadonlySet<
 }
 
 /** The Brood set a hero walks into a fight with. Broken pieces do not count. */
-export async function loadSetPower(db: PrismaClient, characterId: string, versusBeast: boolean): Promise<SetPower | null> {
+export async function loadSetPower(db: PrismaClient, characterId: string): Promise<SetPower | null> {
   const worn = await db.equipmentInventory.findMany({
     where: { characterId, isEquipped: true, durability: { gt: 0 }, item: { catalogId: { startsWith: 'brood_' } } },
     select: { item: { select: { catalogId: true } } },
   })
-  return setPowerFor(worn.map((w) => w.item.catalogId), versusBeast)
+  return setPowerFor(worn.map((w) => w.item.catalogId))
 }

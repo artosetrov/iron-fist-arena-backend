@@ -89,7 +89,7 @@ export const BROOD_SETS: readonly BroodSet[] = [
   { key: 'nobody', name: 'Nobody', tier: 'eclipse', cls: 'rogue', level: 50,
     five: `a blocked strike slips through at half force ${pct(P.nobody[0])} of the time`, kindred: pct(P.nobody[1]) },
   { key: 'skargaths_hide', name: "Skargath's Hide", tier: 'skargath', cls: null, level: 50,
-    five: `your strikes feed you ${pct(P.skargaths_hide[0])} of their damage. Bosses and beasts only`, kindred: pct(P.skargaths_hide[1]) },
+    five: `your strikes feed you ${pct(P.skargaths_hide[0])} of their damage`, kindred: pct(P.skargaths_hide[1]) },
 ]
 
 export interface BroodItem {
@@ -223,12 +223,24 @@ const HIDE_WEAPONS: Record<BroodClass, Line> = {
 }
 
 // Points an item of this slot and level holds: a line through the catalog's
-// own legendaries. Epics (Rot) hold 0.85 of it.
+// own legendaries, times the set's share (STAT_SHARE).
 const BUDGET: Record<BroodSlot, readonly [base: number, perLevel: number]> = {
   weapon: [25, 1.78], helmet: [37, 0.83], chest: [27.6, 1.36],
   gloves: [25.5, 0.92], belt: [29.5, 0.79], boots: [29, 0.77],
 }
-const EPIC_SHARE = 0.85
+/**
+ * How much of the slot's budget a set holds. Set by simulation, see
+ * docs/06_game_systems/BROOD_SETS.md: a full set against the best catalog gear of
+ * its level, same class, should win 60-70%, bonuses included.
+ */
+export const STAT_SHARE: Record<BroodEffect, number> = {
+  seven_scars: 0.84, living_palisade: 0.96, spore_whisper: 0.67, rotshade: 0.74,
+  frozen_wrath: 0.82, permafrost: 0.97, stopped_hour: 0.8, silent_snow: 0.67,
+  black_sun: 0.78, last_wall: 0.93, forgotten_name: 0.8, nobody: 0.78,
+  skargaths_hide: 0.9,
+}
+/** The Hide is one for all classes, so its weapons carry the difference. */
+const HIDE_WEAPON_SHARE: Record<BroodClass, number> = { warrior: 1.2, tank: 1.08, mage: 0.68, rogue: 1.06 }
 type Spread = Readonly<Record<string, number>>
 const WEAPON_SPREAD: Record<BroodClass, Spread> = {
   warrior: { str: 0.54, agi: 0.22, vit: 0.14, luk: 0.1 },
@@ -237,19 +249,20 @@ const WEAPON_SPREAD: Record<BroodClass, Spread> = {
   rogue: { agi: 0.54, luk: 0.25, str: 0.12, vit: 0.09 },
 }
 const ARMOUR_SPREAD: Record<BroodClass | 'any', Spread> = {
-  warrior: { vit: 0.4, str: 0.28, end: 0.2, agi: 0.12 },
+  warrior: { vit: 0.42, str: 0.24, end: 0.22, agi: 0.12 },
   tank: { vit: 0.42, end: 0.33, str: 0.17, wis: 0.08 },
-  mage: { vit: 0.34, int: 0.28, wis: 0.24, luk: 0.14 },
-  rogue: { vit: 0.32, agi: 0.3, luk: 0.2, end: 0.18 },
+  mage: { vit: 0.38, end: 0.26, int: 0.16, wis: 0.1, luk: 0.1 },
+  rogue: { vit: 0.38, agi: 0.24, end: 0.2, luk: 0.18 },
   // Every class wears the Hide: the class numbers come from its weapon.
   any: { vit: 0.5, end: 0.3, luk: 0.2 },
 }
 
-function statsFor(slot: BroodSlot, level: number, cls: BroodClass | null, rarity: 'epic' | 'legendary') {
+function statsFor(s: BroodSet, slot: BroodSlot, cls: BroodClass | null) {
   const [base, per] = BUDGET[slot]
-  const total = (base + per * level) * (rarity === 'epic' ? EPIC_SHARE : 1)
+  const share = slot === 'weapon' && s.cls === null ? HIDE_WEAPON_SHARE[cls as BroodClass] : STAT_SHARE[s.key]
+  const total = (base + per * s.level) * share
   const spread = slot === 'weapon' ? WEAPON_SPREAD[cls as BroodClass] : ARMOUR_SPREAD[cls ?? 'any']
-  return Object.fromEntries(Object.entries(spread).map(([k, share]) => [k, Math.round(total * share)]))
+  return Object.fromEntries(Object.entries(spread).map(([k, part]) => [k, Math.round(total * part)]))
 }
 
 const SELL: Record<BroodTier, number> = { rot: 1200, frost: 2000, eclipse: 2800, skargath: 3500 }
@@ -267,7 +280,7 @@ function build(s: BroodSet, slot: BroodSlot, line: Line, cls: BroodClass | null)
   return {
     catalogId: `brood_${s.key}_${tail}`,
     set: s.key, slot, name: line[0], cls, rarity, level: s.level,
-    stats: statsFor(slot, s.level, cls, rarity),
+    stats: statsFor(s, slot, cls),
     sellPrice: SELL[s.tier],
     imageKey: `brood-${slug}-${tail.replace('_', '-')}`,
     description: line[1],
@@ -305,15 +318,11 @@ export interface SetPower {
   power: number
 }
 
-/**
- * `versusBeast`: a dungeon boss or a world beast. Skargath's Hide sleeps
- * everywhere else, so the last set of the game never decides an arena duel.
- */
-export function setPowerFor(wornCatalogIds: readonly string[], versusBeast: boolean): SetPower | null {
+/** Works everywhere a hero fights in his own gear: he won it, he wears it (Art, 2026-12-25). */
+export function setPowerFor(wornCatalogIds: readonly string[]): SetPower | null {
   const worn = [...new Set(wornCatalogIds)].map(broodItem).filter((i): i is BroodItem => !!i)
   const out: SetPower = { strike: 1, take: 1, effect: null, power: 0 }
   for (const s of BROOD_SETS) {
-    if (s.tier === 'skargath' && !versusBeast) continue
     const mine = worn.filter((i) => i.set === s.key)
     const armour = mine.filter((i) => i.slot !== 'weapon').length
     // The weapon is a sixth piece: it counts for 2 and 4, never stands in for the fifth.

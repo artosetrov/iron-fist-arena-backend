@@ -439,9 +439,9 @@ export async function POST(req: NextRequest) {
       // (its numbers come from the run).
       isFriendly || isDescent
         ? Promise.resolve(null)
-        : loadSetPower(prisma, attacker.id, opponentType === 'dungeon_boss' || isBeast),
+        : loadSetPower(prisma, attacker.id),
       opponentType === 'pvp' && defender && !isFriendly
-        ? loadSetPower(prisma, defender.id, false)
+        ? loadSetPower(prisma, defender.id)
         : Promise.resolve(null),
     ])
     let attackerStats = loadedAttackerStats
