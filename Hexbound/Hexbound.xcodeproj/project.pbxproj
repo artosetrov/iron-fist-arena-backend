@@ -51,6 +51,7 @@
 		D5E1B1A5700000000000005F /* crowd_boo.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005E /* crowd_boo.caf */; };
 		D5E1B1A5700000000000005D /* crowd_cheer.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005C /* crowd_cheer.caf */; };
 		D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005A /* DuelCrowd.swift */; };
+		7EE2388FF330185A382D4572 /* DuelStands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E13A5F21003693406B79FF /* DuelStands.swift */; };
 		D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000004E /* DuelExplosion.metal */; };
 		3128BEFDF1C8153BD901654A /* AppearanceStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */; };
 		36AFEEB0B982A038614BB993 /* HeroHalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37908CEADCF9D62D07055FEB /* HeroHalls.swift */; };
@@ -539,6 +540,13 @@
 		1D650B3D1EABE0AEB3D4911C /* focus_empty.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2F82C05A9E4905E2195AB5BC /* focus_empty.caf */; };
 		6921F19C6638610E41396E05 /* goblin_snort_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7F3C99C2B24C34E3A1E43BED /* goblin_snort_2.caf */; };
 		4C1FA97C6F77587A7A2670E5 /* goblin_snort.caf in Resources */ = {isa = PBXBuildFile; fileRef = 30D8E8883F10C913A7132E52 /* goblin_snort.caf */; };
+		F1B6238DF726A1CCB08413A9 /* veg_bone.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1FD78ED2F82B77F40CA0684E /* veg_bone.caf */; };
+		19E9BBD488E9C6EE07DB13B5 /* veg_thud.caf in Resources */ = {isa = PBXBuildFile; fileRef = 506BD4E6E2C43C9382600CF2 /* veg_thud.caf */; };
+		8BD61032C4C519735535DF50 /* veg_splat_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9F479757A60DEC0CAEA73BBA /* veg_splat_2.caf */; };
+		1ADA6DDC1E08F694CC49B3D0 /* veg_splat.caf in Resources */ = {isa = PBXBuildFile; fileRef = 780F5BDE8290665E6E8D2FC7 /* veg_splat.caf */; };
+		9E49C3FA805BB5E064995CD1 /* veg_toss.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7272F57F4D9073272958D114 /* veg_toss.caf */; };
+		6D688EA91BC9748EC7BE222A /* stands_boo.caf in Resources */ = {isa = PBXBuildFile; fileRef = 4E8BB93E256219990A4B9932 /* stands_boo.caf */; };
+		49CB171BDA1D003D97CD4A13 /* stands_cheer.caf in Resources */ = {isa = PBXBuildFile; fileRef = AB3A0377C8DA5C1B3E415EA2 /* stands_cheer.caf */; };
 		33756B2C6D4597AEBE53454C /* turn_over.caf in Resources */ = {isa = PBXBuildFile; fileRef = 52BA7E180CF132E93E017986 /* turn_over.caf */; };
 		2B36BA32D92D2B5D2D160040 /* count_drum.caf in Resources */ = {isa = PBXBuildFile; fileRef = BF053043B719DDD6469E8958 /* count_drum.caf */; };
 		D011A4086D652CF31F8A09C9 /* debris_settle.caf in Resources */ = {isa = PBXBuildFile; fileRef = 595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */; };
@@ -790,6 +798,7 @@
 		D5E1B1A5700000000000005E /* crowd_boo.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_boo.caf; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005C /* crowd_cheer.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_cheer.caf; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005A /* DuelCrowd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelCrowd.swift; sourceTree = "<group>"; };
+		F4E13A5F21003693406B79FF /* DuelStands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelStands.swift; sourceTree = "<group>"; };
 		D5E1B1A5700000000000004E /* DuelExplosion.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DuelExplosion.metal; sourceTree = "<group>"; };
 		4B1A652EDE5BEF316B35A9D4 /* AppearanceStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceStage.swift; sourceTree = "<group>"; };
 		37908CEADCF9D62D07055FEB /* HeroHalls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroHalls.swift; sourceTree = "<group>"; };
@@ -1406,6 +1415,13 @@
 		2F82C05A9E4905E2195AB5BC /* focus_empty.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = focus_empty.caf; sourceTree = "<group>"; };
 		7F3C99C2B24C34E3A1E43BED /* goblin_snort_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = goblin_snort_2.caf; sourceTree = "<group>"; };
 		30D8E8883F10C913A7132E52 /* goblin_snort.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = goblin_snort.caf; sourceTree = "<group>"; };
+		1FD78ED2F82B77F40CA0684E /* veg_bone.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = veg_bone.caf; sourceTree = "<group>"; };
+		506BD4E6E2C43C9382600CF2 /* veg_thud.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = veg_thud.caf; sourceTree = "<group>"; };
+		9F479757A60DEC0CAEA73BBA /* veg_splat_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = veg_splat_2.caf; sourceTree = "<group>"; };
+		780F5BDE8290665E6E8D2FC7 /* veg_splat.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = veg_splat.caf; sourceTree = "<group>"; };
+		7272F57F4D9073272958D114 /* veg_toss.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = veg_toss.caf; sourceTree = "<group>"; };
+		4E8BB93E256219990A4B9932 /* stands_boo.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = stands_boo.caf; sourceTree = "<group>"; };
+		AB3A0377C8DA5C1B3E415EA2 /* stands_cheer.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = stands_cheer.caf; sourceTree = "<group>"; };
 		52BA7E180CF132E93E017986 /* turn_over.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = turn_over.caf; sourceTree = "<group>"; };
 		BF053043B719DDD6469E8958 /* count_drum.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = count_drum.caf; sourceTree = "<group>"; };
 		595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = debris_settle.caf; sourceTree = "<group>"; };
@@ -1708,6 +1724,13 @@
 				2F82C05A9E4905E2195AB5BC /* focus_empty.caf */,
 				7F3C99C2B24C34E3A1E43BED /* goblin_snort_2.caf */,
 				30D8E8883F10C913A7132E52 /* goblin_snort.caf */,
+				1FD78ED2F82B77F40CA0684E /* veg_bone.caf */,
+				506BD4E6E2C43C9382600CF2 /* veg_thud.caf */,
+				9F479757A60DEC0CAEA73BBA /* veg_splat_2.caf */,
+				780F5BDE8290665E6E8D2FC7 /* veg_splat.caf */,
+				7272F57F4D9073272958D114 /* veg_toss.caf */,
+				4E8BB93E256219990A4B9932 /* stands_boo.caf */,
+				AB3A0377C8DA5C1B3E415EA2 /* stands_cheer.caf */,
 				52BA7E180CF132E93E017986 /* turn_over.caf */,
 				BF053043B719DDD6469E8958 /* count_drum.caf */,
 				595B0D09E8D53AEFD3FC6C3F /* debris_settle.caf */,
@@ -2050,6 +2073,7 @@
 				36DD0E574F37D136BC5FFC90 /* DuelStage.swift */,
 				15D69446FE29AD74F5AFB88E /* DuelShatter3D.swift */,
 				D5E1B1A5700000000000005A /* DuelCrowd.swift */,
+				F4E13A5F21003693406B79FF /* DuelStands.swift */,
 				D5E1B1A5700000000000004E /* DuelExplosion.metal */,
 				350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */,
 				5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */,
@@ -2869,6 +2893,13 @@
 				1D650B3D1EABE0AEB3D4911C /* focus_empty.caf in Resources */,
 				6921F19C6638610E41396E05 /* goblin_snort_2.caf in Resources */,
 				4C1FA97C6F77587A7A2670E5 /* goblin_snort.caf in Resources */,
+				F1B6238DF726A1CCB08413A9 /* veg_bone.caf in Resources */,
+				19E9BBD488E9C6EE07DB13B5 /* veg_thud.caf in Resources */,
+				8BD61032C4C519735535DF50 /* veg_splat_2.caf in Resources */,
+				1ADA6DDC1E08F694CC49B3D0 /* veg_splat.caf in Resources */,
+				9E49C3FA805BB5E064995CD1 /* veg_toss.caf in Resources */,
+				6D688EA91BC9748EC7BE222A /* stands_boo.caf in Resources */,
+				49CB171BDA1D003D97CD4A13 /* stands_cheer.caf in Resources */,
 				33756B2C6D4597AEBE53454C /* turn_over.caf in Resources */,
 				2B36BA32D92D2B5D2D160040 /* count_drum.caf in Resources */,
 				D011A4086D652CF31F8A09C9 /* debris_settle.caf in Resources */,
@@ -3124,6 +3155,7 @@
 				06D6DB805B6FEA5C1F04C596 /* DuelStage.swift in Sources */,
 				24C4A717838FD9999F9078AC /* DuelShatter3D.swift in Sources */,
 				D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */,
+				7EE2388FF330185A382D4572 /* DuelStands.swift in Sources */,
 				D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */,
 				1A1B0E57D1CE000000000002 /* DiceStage.swift in Sources */,
 				1A1B0E57D1CE000000000004 /* LairMaggot.swift in Sources */,

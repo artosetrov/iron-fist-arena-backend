@@ -224,6 +224,8 @@ final class DiceBattleViewModel {
     let prefers3DTable: Bool
     /// The stage while it is on screen, the 3D table or a guardian's lair; nil = 2D lanes.
     @ObservationIgnored weak var table: (any DiceStage)?
+    /// The townsfolk at the sides of an arena table; nil in a dungeon and with Reduce Motion.
+    let stands: DuelStands?
     /// Off since 2026-12-25 (Art: "the boss fight must be on dice, like the arena"): every
     /// guardian is fought on the arena's table. The lair stays in the code for later.
     private static let fightsInLairs = false
@@ -315,6 +317,8 @@ final class DiceBattleViewModel {
         self.tableMat = DiceTableMat.resolve(serverKey: nil, opponentType: opponentType,
                                              defenderClass: defenderProfile?.characterClass)
         self.tableScenery = DiceTableScenery.resolve(opponentType: opponentType)
+        self.stands = (opponentType == .pvp || opponentType == .bot) && !UIAccessibility.isReduceMotionEnabled
+            ? DuelStands(mine: attackerProfile?.race, theirs: defenderProfile?.race) : nil
         self.lairDuel = Self.fightsInLairs && opponentType == .descent && defenderCharacterId == "descent_maggots"
             && !UIAccessibility.isReduceMotionEnabled
     }
@@ -504,6 +508,9 @@ final class DiceBattleViewModel {
                                        .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
                                        .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss,
                                        .focusEmpty, .potionUse, .countDrum, .turnOver, .goblinSnort])
+        if stands != nil {
+            SFXManager.shared.preloadData([.standsCheer, .standsBoo, .vegToss, .vegSplat, .vegThud, .vegBone])
+        }
         // The fight opens at once (latency pass 2026-12-17): VS slams in, the
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
@@ -551,6 +558,7 @@ final class DiceBattleViewModel {
         timerTask?.cancel()
         flowTask?.cancel()
         completeTask?.cancel()
+        stands?.clear()
     }
 
     private func performStart() async {
@@ -678,8 +686,10 @@ final class DiceBattleViewModel {
         // The wait ends here: the rest is the player's own throw (up to 7 s).
         PerfTrace.shared.arrive(.fightOpen)
         hint = autoMode ? "" : Self.throwHint
+        stands?.leanIn(true)
         await table.throwRound(roll: roll, auto: autoMode, idle: idleBeforeThrow)
         awaitingThrow = false
+        stands?.leanIn(false)
         if hint == Self.throwHint { hint = "" }
         GuideManager.shared.fire(.diceLanded)
         if Task.isCancelled { return }
@@ -689,7 +699,7 @@ final class DiceBattleViewModel {
         }
     }
 
-    static let throwHint = "Hold your dice, shake them and flick them up the table."
+    static let throwHint = "Hold, shake, flick up"
 
     func attachTable(_ scene: any DiceStage) {
         table = scene
@@ -713,6 +723,12 @@ final class DiceBattleViewModel {
                 hint = "Their rune \(r.name): \(r.desc)."
             } else {
                 hint = "Their \(slot == .od ? "guard" : "attack") die shows \(DiceZone.of(face: f).label.lowercased())."
+            }
+            // It lies over the middle of the table: read, then out of the way.
+            let shown = hint
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(3))
+                if let self, self.hint == shown { self.hint = "" }
             }
         }
     }
@@ -1365,6 +1381,7 @@ final class DiceBattleViewModel {
         // 2. Strike die across the board — the swing cuts the air as it leaves.
         SFXManager.shared.play(.swingWhoosh)
         await table.throwStrike(from: slot, to: target)
+        stands?.react(from: mine ? .player : .enemy, landed: out != "miss" && out != "blocked", crit: out == "crit")
 
         switch out {
         case "miss":
@@ -1430,6 +1447,17 @@ final class DiceBattleViewModel {
         if strikeShield?.side == defender { strikeShield = nil }
         lunging = nil
         try? await Task.sleep(for: .seconds((out == "crit" ? 0.4 : 0.26) * sm))
+        // Only a crit earns the rotten greens (Art, 2026-12-25), the last one too:
+        // the finale waits for them.
+        if out == "crit" { await pelt(defender) }
+    }
+
+    /// The stands throw at whoever let the crit through; every hit jolts his portrait.
+    func pelt(_ side: DuelSide) async {
+        guard let stands, let theirs = portraitFrames[.enemy], let mine = portraitFrames[.player] else { return }
+        await stands.pelt(side, theirCard: theirs, myCard: mine) { [weak self] in
+            self?.portraitShakes[side, default: 0] += 1
+        }
     }
 
     /// The layers under the hit sound (Art, 2026-12-21: "few sound effects in the
@@ -1514,6 +1542,7 @@ final class DiceBattleViewModel {
         // 2026-12-20: "so the win or the loss is really felt"). A boss falls the
         // same way, in his pit and under SLAIN (Art, 2026-12-24).
         finale = Finale(won: won, loser: won ? .enemy : .player)
+        stands?.celebrate(won ? .player : .enemy)
         let endingCard: Duration = Self.finaleDuration
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
@@ -1642,6 +1671,7 @@ final class DiceBattleViewModel {
             self.endWon = false
             self.phase = .ending
             self.finale = Finale(won: false, loser: .player, forfeited: true)
+            self.stands?.celebrate(.enemy)
             HapticManager.defeat()
             SFXManager.shared.play(.battleDefeat)
 

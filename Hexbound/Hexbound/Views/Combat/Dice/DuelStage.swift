@@ -339,6 +339,8 @@ struct DuelFinaleOverlay: View {
     /// A dungeon boss fell (`BossShatterOverlay.swift`): his own card over his pit,
     /// and SLAIN with the fight's numbers in the banner's place.
     var boss: BossFinale? = nil
+    /// The townsfolk at the sides of an arena table: they see it out over the dark.
+    var stands: DuelStands? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date()
@@ -445,9 +447,14 @@ struct DuelFinaleOverlay: View {
                 // The table darkens under the verdict.
                 DarkFantasyTheme.bgAbyss.opacity(0.72 * StageEase.phase(t, 0, 0.45))
             }
-            // The stands, behind everything.
+            // The stands, behind everything. The monsters at the lower edge come only for a
+            // boss since the arena has its own people at the sides (Art, 2026-12-25).
             if !reduceMotion {
-                DuelCrowd(won: finale.won, t: t, r: t - Self.burst)
+                if let stands {
+                    DuelStandsView(stands: stands)
+                } else if boss != nil {
+                    DuelCrowd(won: finale.won, t: t, r: t - Self.burst)
+                }
             }
             // Under the card: light from its seams, then the fire that tears it apart.
             if !reduceMotion, t >= Self.crack, t < Self.burst + 2.2 {
@@ -480,7 +487,7 @@ struct DuelFinaleOverlay: View {
                 DuelBlastSparks(center: center, cardWidth: cw, element: element, remains: DuelRemains(avatar: loser?.avatar),
                                 t: t - Self.burst, crack: cracked)
             }
-            if !reduceMotion, t >= Self.burst {
+            if !reduceMotion, boss != nil, t >= Self.burst {
                 DuelCrowdToss(won: finale.won, r: t - Self.burst)
             }
 
