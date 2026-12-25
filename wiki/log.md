@@ -1,5 +1,11 @@
 # Hexbound Wiki — Log
 
+## [2026-12-25] feature | A figurine for every race and class
+
+Art: "Хочу статуэтку под каждый класс и расу свою". The pawn on the open world map, on the Descent's map and on the "back to your hero" button is now a wooden figurine of the player's own race and class; before, everyone was the same red hood.
+- **New:** `Assets.xcassets/Figurines` (20), `Character.figurineAsset`, `scripts/figurine_assets.py`, `docs/08_prompts/FIGURINES_PROMPTS.md`.
+- **Not seen on a device** at the time of writing: built by CI only.
+
 ## [2026-12-23] feature | The round's choice on the body, a new duel HUD
 
 Art: "зачем тут 2 тела, 2 ноги и 2 головы … ты выбираешь прям на теле". Canvas "Hexbound: выбор зоны на теле", boards 5–9.
