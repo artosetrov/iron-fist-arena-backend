@@ -23,7 +23,7 @@ The last column: points of win rate against one's own copy without the effect, a
 - A Brood piece has its slot's effect next to the set's.
 - Trophy weapons from dungeon bosses got weapon traits.
 - `combat.magic_max_resist_reduction` 0.52 → 0.54: in full L50 legendaries the mage had pulled ahead.
-- Beasts: a hero in rares wins 3-8 points more often. Dungeon bosses were not measured.
+- Beasts: a hero in rares wins 3-8 points more often. Dungeon bosses: `DUNGEON_BOSS_CURVE_2026-12-25.md`.
 
 ## Class against class now
 Win % of the first, method of `ROGUE_BALANCE_2026-12-25.md`, traits and slot effects on:

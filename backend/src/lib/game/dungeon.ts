@@ -71,7 +71,7 @@ const DIFFICULTY_MULTIPLIERS: Record<string, number> = {
 // HP takes a smaller step than the stats: ×1.4 on HP *and* defense pushed
 // every hard-mode boss past the 15-turn cap for a level-appropriate hero
 // (2026-10-16 balance audit §5). Hard now hits harder but dies on time.
-/** Boss magic resist as a share of its defense (DB bosses). */
+/** Boss magic resist as a share of its defense. */
 export const BOSS_MAGIC_RESIST_FACTOR = 0.3;
 
 const DIFFICULTY_HP_MULTIPLIERS: Record<string, number> = {
@@ -85,7 +85,10 @@ const DIFFICULTY_HP_MULTIPLIERS: Record<string, number> = {
 // BUG-44/45/46 (QA 2026-04-10): `isPassive` marks tutorial targets that never
 // fight back. Straw Dummy is a lifeless training mannequin — the player should
 // be able to practice auto-attacks + skills on it without dying.
-const DUNGEON_BOSSES: Record<string, Array<{ name: string; level: number; hp: number; isPassive?: boolean }>> = {
+// `dmg` scales the damage formula of generateBossForDungeon (2026-12-25): the end
+// of the Forge was a wall, 6% wins in rare gear, right before a much easier L30
+// dungeon. HP is also shown by the iOS client (DungeonInfo.swift): change both.
+const DUNGEON_BOSSES: Record<string, Array<{ name: string; level: number; hp: number; dmg?: number; isPassive?: boolean }>> = {
   training_camp: [
     // Straw Dummy: passive mannequin. 120 HP lets a fresh Lv.1-2 warrior clear
     // it in 4-8 turns without risk (old 250 HP + active attacks killed Lv.2).
@@ -107,22 +110,22 @@ const DUNGEON_BOSSES: Record<string, Array<{ name: string; level: number; hp: nu
     { name: 'Banshee', level: 13, hp: 513 },
     { name: 'Skeleton Knight', level: 14, hp: 554 },
     { name: 'Corpse Weaver', level: 15, hp: 612 },
-    { name: 'Wraith Assassin', level: 16, hp: 671 },
-    { name: 'Bone Colossus', level: 17, hp: 758 },
-    { name: 'Necro Priest', level: 18, hp: 846 },
-    { name: 'Lich King Verath', level: 20, hp: 1050 },
+    { name: 'Wraith Assassin', level: 16, hp: 671, dmg: 0.97 },
+    { name: 'Bone Colossus', level: 17, hp: 758, dmg: 0.94 },
+    { name: 'Necro Priest', level: 18, hp: 846, dmg: 0.91 },
+    { name: 'Lich King Verath', level: 20, hp: 1050, dmg: 0.86 },
   ],
   volcanic_forge: [
-    { name: 'Lava Crawler', level: 20, hp: 583 },
-    { name: 'Ember Sprite', level: 21, hp: 642 },
-    { name: 'Slag Brute', level: 22, hp: 729 },
-    { name: 'Flame Hound', level: 23, hp: 788 },
-    { name: 'Molten Shaman', level: 24, hp: 875 },
-    { name: 'Obsidian Knight', level: 25, hp: 962 },
-    { name: 'Furnace Worm', level: 26, hp: 1050 },
-    { name: 'Cinderlord', level: 27, hp: 1167 },
-    { name: 'Magma Titan', level: 28, hp: 1342 },
-    { name: 'Pyrox the Eternal', level: 30, hp: 1750 },
+    { name: 'Lava Crawler', level: 20, hp: 583, dmg: 0.88 },
+    { name: 'Ember Sprite', level: 21, hp: 642, dmg: 0.84 },
+    { name: 'Slag Brute', level: 22, hp: 729, dmg: 0.8 },
+    { name: 'Flame Hound', level: 23, hp: 788, dmg: 0.75 },
+    { name: 'Molten Shaman', level: 24, hp: 875, dmg: 0.7 },
+    { name: 'Obsidian Knight', level: 25, hp: 962, dmg: 0.68 },
+    { name: 'Furnace Worm', level: 26, hp: 1050, dmg: 0.66 },
+    { name: 'Cinderlord', level: 27, hp: 1167, dmg: 0.64 },
+    { name: 'Magma Titan', level: 28, hp: 1200, dmg: 0.62 },
+    { name: 'Pyrox the Eternal', level: 30, hp: 1250, dmg: 0.6 },
   ],
 };
 
@@ -240,10 +243,10 @@ function generateBossForDungeon(
       name: boss.name,
       level: boss.level,
       maxHp: Math.round(boss.hp * hpMult),
-      str: isPassive ? 0 : Math.round((10 + boss.level * 2.5) * difficultyMult),
+      str: isPassive ? 0 : Math.round((10 + boss.level * 2.5) * (boss.dmg ?? 1) * difficultyMult),
       agi: isPassive ? 0 : Math.round((8 + boss.level * 1.8) * difficultyMult),
       armor: Math.round((6 + boss.level * 2) * difficultyMult),
-      magicResist: Math.round((5 + boss.level * 1.5) * difficultyMult),
+      magicResist: Math.round((6 + boss.level * 2) * BOSS_MAGIC_RESIST_FACTOR * difficultyMult),
       isBoss: true,
       abilities: abilities.length > 0 ? abilities : undefined,
       isPassive: isPassive || undefined,
