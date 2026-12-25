@@ -17,13 +17,6 @@
 import SwiftUI
 import UIKit
 
-extension FighterProfile {
-    /// His race; a bot has none on file, but his skin is named `<origin>_<m|f>_<look>`.
-    var race: CharacterOrigin? {
-        origin ?? avatar?.split(separator: "_").first.flatMap { CharacterOrigin(rawValue: String($0)) }
-    }
-}
-
 private extension DuelSide {
     var other: DuelSide { self == .player ? .enemy : .player }
 }
