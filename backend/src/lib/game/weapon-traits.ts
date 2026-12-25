@@ -53,6 +53,11 @@ export const WEAPON_TRAITS: Readonly<Record<string, readonly [TraitKey, TraitRar
   wpn_frostbite_staff: ['chill', 'rare'], wpn_void_scepter: ['focus', 'epic'], wpn_nightmare_staff: ['chill', 'epic'],
   wpn_ember_wand: ['burn', 'rare'], wpn_crystalcore_staff: ['focus', 'epic'], wpn_captive_comet: ['chill', 'legendary'],
   wpn_astral_codex: ['focus', 'legendary'], wpn_starfall_codex: ['burn', 'legendary'], wpn_ascendant_staff: ['burn', 'legendary'],
+  // dungeon trophies
+  trophy_mage_wand: ['focus', 'rare'], trophy_shadow_dagger: ['poison', 'rare'], trophy_wardens_blade: ['keen', 'epic'],
+  trophy_knights_edge: ['keen', 'rare'], trophy_wraith_blade: ['chill', 'epic'], trophy_lich_scythe: ['leech', 'legendary'],
+  trophy_hound_fang: ['bleed', 'rare'], trophy_obsidian_blade: ['bleed', 'epic'], trophy_titan_hammer: ['crush', 'epic'],
+  trophy_pyrox_greatsword: ['burn', 'legendary'],
 }
 
 /** A Brood weapon keeps its class's own trait next to the set's effects. */

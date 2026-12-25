@@ -317,3 +317,59 @@ private struct LivingFind: View {
         .accessibilityAction(named: "Take it", onTake)
     }
 }
+
+// MARK: - Its light
+
+/// The item large in its painted slot, on rays of its rarity.
+private struct DropStage: View {
+    let drop: CombatLootItem
+    let item: Item?
+    let better: Bool
+    let neededLevel: Int?
+    let side: CGFloat
+    let onTap: () -> Void
+
+    private var color: Color {
+        let rarity = item?.rarity ?? drop.rarity.flatMap(ItemRarity.init(rawValue:)) ?? .common
+        return rarity == .common ? DarkFantasyTheme.goldBright : DarkFantasyTheme.rarityColor(for: rarity)
+    }
+
+    var body: some View {
+        DropTile(drop: drop, item: item, better: better, neededLevel: neededLevel, side: side, onTap: onTap)
+            .background {
+                DropRays(color: color)
+                    .frame(width: side * 1.75, height: side * 1.75)
+            }
+    }
+}
+
+/// Still light behind a drop: twelve rays and a soft glow, fading outward.
+private struct DropRays: View {
+    let color: Color
+
+    var body: some View {
+        Canvas { ctx, size in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let radius = min(size.width, size.height) / 2
+            var rays = Path()
+            for i in 0..<12 {
+                let angle = Double(i) / 12 * 2 * Double.pi
+                let half = 0.1
+                rays.move(to: centre)
+                for a in [angle - half, angle + half] {
+                    rays.addLine(to: CGPoint(x: centre.x + CGFloat(cos(a)) * radius,
+                                             y: centre.y + CGFloat(sin(a)) * radius))
+                }
+                rays.closeSubpath()
+            }
+            let light = GraphicsContext.Shading.radialGradient(
+                Gradient(colors: [color.opacity(0.6), color.opacity(0)]),
+                center: centre, startRadius: 0, endRadius: radius
+            )
+            ctx.fill(rays, with: light)
+            ctx.fill(Path(ellipseIn: CGRect(origin: .zero, size: size)), with: light)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
