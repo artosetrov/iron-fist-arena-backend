@@ -1,4 +1,6 @@
 #if DEBUG
+import Metal
+import os
 import SwiftUI
 
 // MARK: - A living dungeon without a server
@@ -155,8 +157,8 @@ struct LivingPreviewView: View {
             let flight = await read(seconds: 4)
             Self.stage?.go()
             let entrance = await read(seconds: 7)
-            lines.append(String(format: "%@ door %.1fs, open %.1fs | rest %@ | flight %@ | boss %@ | %d MB",
-                                name, waited, opened, rest, flight, entrance, Self.megabytes))
+            lines.append(String(format: "%@ door %.1fs, open %.1fs | rest %@ | flight %@ | boss %@ | %@",
+                                name, waited, opened, rest, flight, entrance, Self.memory))
             stop(lines.last ?? "")
             openNext()
             await wait(0.5)
@@ -169,6 +171,7 @@ struct LivingPreviewView: View {
         await wait(1)
         // The player of this phone has not seen the films yet.
         for dungeon in cache.dungeonList { LivingWorlds.setFilmSeen(dungeon.id, false) }
+        stop("end")
     }
 
     /// Lowest and highest frame rate (30 at rest, 60 when something flies), slowest
@@ -185,14 +188,17 @@ struct LivingPreviewView: View {
                       mean(\.script) * 1000, mean(\.gpu) * 1000, (all.map(\.sharpness).min() ?? 0) * 100)
     }
 
-    /// The memory iOS counts against the app.
-    private static var megabytes: Int {
+    /// What iOS counts against the app, the paintings' part of it (the simulator
+    /// keeps them elsewhere), and how much more it may take on this phone.
+    private static var memory: String {
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
         let result = withUnsafeMutablePointer(to: &info) {
             $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
         }
-        return result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : 0
+        let app = result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : 0
+        let pictures = (MTLCreateSystemDefaultDevice()?.currentAllocatedSize ?? 0) / 1_048_576
+        return "\(app) MB, pictures \(pictures) MB, \(os_proc_available_memory() / 1_048_576) MB left"
     }
 
     // MARK: By itself

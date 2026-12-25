@@ -60,7 +60,7 @@ with open(OUT / "console.txt", "w") as log:
         number += 1
         slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40]
         run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(OUT / f"{number:02d}-{slug}.jpg"), check=False)
-        if name == "end" or name == "broken" or time.time() - start > 300:
+        if name == "end" or name == "broken" or time.time() - start > 600:
             break
 film.send_signal(2)
 film.wait(timeout=60)

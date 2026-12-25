@@ -161,11 +161,12 @@ final class LivingStage {
     }
 
     func close() {
-        canvas?.setRunning(false)
+        canvas?.close()
         sound?.close()
         renderer?.art.close()
         script = nil
         renderer = nil
+        sound = nil
     }
 
     func setVolumes(music: Float, effects: Float) {
@@ -298,6 +299,13 @@ final class LivingCanvas: UIView {
         self.renderer = renderer
         self.script = script
         updateLink()
+    }
+
+    /// Nothing of the world stays with a view that SwiftUI may keep for a while.
+    func close() {
+        setRunning(false)
+        renderer = nil
+        script = nil
     }
 
     override func layoutSubviews() {

@@ -88,9 +88,13 @@ final class LivingArt: @unchecked Sendable {
     /// The atlases have been cut up: let them go.
     func tidy() { loader.forgetAtlases() }
 
+    /// The screen is gone, and with it a quarter of a gigabyte of paintings: at
+    /// once, whoever still holds the stage, the canvas or the renderer.
     func close() {
         isClosed = true
         work.cancelAllOperations()
+        textures = [:]
+        loader.forgetAtlases()
     }
 
     @MainActor
