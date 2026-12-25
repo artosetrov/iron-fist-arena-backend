@@ -152,6 +152,11 @@ struct RoundStroke: View {
             .interpolation(.high)
             .scaleEffect(x: fromLeft ? 1 : -1)
             .frame(width: size.width, height: size.height)
+            // The painting is cut straight on its owner's side: that edge dissolves.
+            .mask {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.14)],
+                               startPoint: fromLeft ? .leading : .trailing, endPoint: fromLeft ? .trailing : .leading)
+            }
             .mask(alignment: edge) {
                 Rectangle().frame(width: drawn ? size.width * (half ? 0.5 : 1) : 0)
             }

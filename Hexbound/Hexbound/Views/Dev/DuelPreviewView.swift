@@ -56,30 +56,36 @@ struct DuelPreviewView: View {
         var waited = 0.0
         while !model.choosing, !model.phase.isDeciding, waited < 12 { await wait(0.05); waited += 0.05 }
         if name == "empty" {
-            await wait(0.75)
-            stop("empty table")
+            await wait(0.6)
+            await hold("empty table", model)
             await wait(2)
         } else {
             while !model.choosing, waited < 15 { await wait(0.02); waited += 0.02 }
-            await wait(0.2)
-            stop("\(name) dice in flight")
             await wait(2)
-            stop("\(name) window")
+            await hold("\(name) window", model)
             if name == "open" {
                 model.choose(.attack, face: 0)
                 await wait(0.8)
-                stop("open head picked")
+                await hold("open head picked", model)
             }
             if name == "broken" {
                 while model.countdown == nil, model.choosing { await wait(0.05) }
                 await wait(0.3)
-                stop("broken countdown")
+                await hold("broken countdown", model)
                 await wait(4)
             }
         }
         model.cancel()
         vm = nil
         await wait(0.6)
+    }
+
+    /// The clock stands still until the slow camera has taken its picture.
+    private func hold(_ name: String, _ model: DiceBattleViewModel) async {
+        model.clockPaused = true
+        stop(name)
+        await wait(9)
+        model.clockPaused = false
     }
 
     private func stop(_ name: String) {
