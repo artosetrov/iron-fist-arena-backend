@@ -1136,7 +1136,7 @@
         [
           2.8,
           () => {
-            SND.play('seal_stamp', 1);
+            SND.play('stamp_slam', 1);
             SND.play('tock', 1, 0, 0.8);
             SND.hush('hall', 0.05);
           }
