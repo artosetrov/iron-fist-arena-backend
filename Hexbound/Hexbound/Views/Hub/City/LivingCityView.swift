@@ -27,6 +27,15 @@ struct LivingCityView: View {
     @State private var shownNote: Note?
     @State private var noteTimer: Task<Void, Never>?
     @State private var pressed: String?
+    /// The resident being talked to, with what was asked so far.
+    @State private var talk: Talk?
+
+    private struct Talk: Equatable {
+        let walker: String
+        let name: String
+        var line: String
+        var asked: Set<String> = []
+    }
 
     private struct Note: Equatable {
         let title: String
@@ -53,12 +62,13 @@ struct LivingCityView: View {
                     .accessibilityHidden(true)
             }
             noteView
+            if let talk { talkView(talk) }
         }
         .onAppear { appeared() }
         .onDisappear { noteTimer?.cancel() }
         .onChange(of: isActive) { _, active in
             stage.isPaused = !active
-            if !active { hideNote() }
+            if !active { hideNote(); endTalk() }
         }
         .onChange(of: reduceMotion) { _, still in stage.isStill = still }
         .onChange(of: heroLevel) { refreshMist(lifts: true) }
@@ -143,12 +153,22 @@ struct LivingCityView: View {
     // MARK: - Taps
 
     private func tapped(at point: CGPoint) {
-        switch stage.hit(at: point) {
+        // A tap anywhere on the city ends a talk; a tap on a resident starts the next one.
+        let hit = stage.hit(at: point)
+        if talk != nil {
+            endTalk()
+            guard case .some(.walker) = hit else { return }
+        }
+        switch hit {
         case .building(let id):
             open(id)
         case .walker(let walker):
             stage.startle(walker)
-            tell(walker.name, walker.line)
+            if CityTalk.topics(for: walker.id).isEmpty {
+                tell(walker.name, walker.line)
+            } else {
+                begin(walker)
+            }
         case .spot(let spot):
             tell(spot.name, spot.line)
         case .gate:
@@ -165,6 +185,7 @@ struct LivingCityView: View {
     private func open(_ id: String) {
         guard let building = cityBuildings.first(where: { $0.id == id }) else { return }
         hideNote()
+        endTalk()
         guard !isLocked(building) else {
             HapticManager.light()
             let level = BuildingUnlockConfig.requiredLevel(for: id)
@@ -242,6 +263,86 @@ struct LivingCityView: View {
         .offset(y: note == nil && !reduceMotion ? 20 : 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    // MARK: - Talk
+
+    private func begin(_ walker: CityWalker) {
+        hideNote()
+        HapticManager.light()
+        SFXManager.shared.play(.uiTap)
+        withAnimation(.easeOut(duration: MotionConstants.fast)) {
+            talk = Talk(walker: walker.id, name: walker.name, line: walker.line)
+        }
+        AccessibilityNotification.Announcement("\(walker.name). \(walker.line)").post()
+    }
+
+    private func ask(_ topic: CityTalk.Topic) {
+        guard var current = talk, let answer = topic.answers.randomElement() else { return }
+        HapticManager.light()
+        SFXManager.shared.play(.uiTap)
+        if let rumour = topic.gives { CityTalk.hear(rumour) }
+        current.line = answer
+        current.asked.insert(topic.id)
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { talk = current }
+        AccessibilityNotification.Announcement(answer).post()
+    }
+
+    private func endTalk() {
+        guard talk != nil else { return }
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { talk = nil }
+    }
+
+    /// A resident's answer and what else can be asked, over the wall.
+    private func talkView(_ talk: Talk) -> some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            Text(talk.name)
+                .font(DarkFantasyTheme.worldName)
+                .foregroundStyle(DarkFantasyTheme.worldInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .subtleShadow()
+            Text(talk.line)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.worldInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, LayoutConstants.spaceXS)
+            ForEach(CityTalk.topics(for: talk.walker)) { topic in
+                let asked = talk.asked.contains(topic.id)
+                Button {
+                    ask(topic)
+                } label: {
+                    Text(topic.question)
+                        .font(DarkFantasyTheme.worldLevel)
+                        .foregroundStyle(asked ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldLine)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
+                        .padding(.horizontal, LayoutConstants.spaceMS)
+                        .background(DarkFantasyTheme.worldSocket.opacity(0.9), in: RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                                .stroke(DarkFantasyTheme.worldSocketRim, lineWidth: 1)
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(asked ? "Asked already" : "Ask")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.top, 70)
+        // Clear of the Adventures button.
+        .padding(.bottom, LayoutConstants.safeAreaBottom + 84)
+        .background {
+            LinearGradient(stops: [
+                .init(color: DarkFantasyTheme.worldDock.opacity(0), location: 0),
+                .init(color: DarkFantasyTheme.worldDock.opacity(0.9), location: 0.22),
+                .init(color: DarkFantasyTheme.worldDock.opacity(0.96), location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+            .allowsHitTesting(false)
+        }
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
     }
 
     // MARK: - Signs

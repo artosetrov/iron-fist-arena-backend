@@ -45,6 +45,99 @@ private enum CityAtlas {
     static let cage = SIMD4<Float>(614, 1173, 90, 230)
 }
 
+// MARK: - Talk
+
+/// What a resident answers when asked. Up to three questions each; a rumour heard from
+/// one resident opens a question at another. Text is the canon of 2026-12-25: the god's
+/// blood is in the wells and in everyone, and the city bleeds it out in the arena.
+struct CityTalk {
+    struct Topic: Identifiable {
+        let id: String
+        let question: String
+        /// More than one: one is picked each time.
+        let answers: [String]
+        /// The rumour that must be heard before this question shows.
+        var needs: String?
+        /// The rumour this answer gives.
+        var gives: String?
+    }
+
+    /// Rumours heard on this device.
+    private static let heardKey = "city.talk.heard"
+
+    static var heard: Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: heardKey) ?? [])
+    }
+
+    static func hear(_ rumour: String) {
+        var all = heard
+        guard all.insert(rumour).inserted else { return }
+        UserDefaults.standard.set(all.sorted(), forKey: heardKey)
+    }
+
+    /// The questions this resident can be asked now.
+    static func topics(for walker: String) -> [Topic] {
+        let known = heard
+        return (all[walker] ?? []).filter { $0.needs.map(known.contains) ?? true }
+    }
+
+    private static let all: [String: [Topic]] = [
+        "digger": [
+            Topic(id: "digger.knock", question: "Who is knocking down there?",
+                  answers: ["Sir Osric's leg. He paid for a priest and a very short coffin."], gives: "leg"),
+            Topic(id: "digger.deep", question: "Why so deep?",
+                  answers: ["Shallow, it is back up by morning. Deep, by spring. I am buying time."]),
+            Topic(id: "digger.busy", question: "Busy?",
+                  answers: ["This city has been dying for forty years. Mine is the one trade looking up."]),
+        ],
+        "knight": [
+            Topic(id: "knight.leg", question: "How did you lose the leg?",
+                  answers: ["I did not fight for a year. So it fought for me. At night. With me."]),
+            Topic(id: "knight.knock", question: "Your leg is knocking.",
+                  answers: ["Tell it I am not waiting. It will hate that."], needs: "leg"),
+            Topic(id: "knight.refuse", question: "Why did you refuse to fight?",
+                  answers: ["I thought I could sit it out. Ask the ones in robes what comes of sitting longer."], gives: "finger"),
+        ],
+        "cultist": [
+            Topic(id: "cultist.feed", question: "What do you feed it?",
+                  answers: ["Volunteers. We ask twice. Nobody has refused the second time."]),
+            Topic(id: "cultist.like", question: "Does it like the food?",
+                  answers: ["It has no mouth. Forty years on, nobody wants to be the one who says so."]),
+            Topic(id: "cultist.finger", question: "Why did it close a finger?",
+                  answers: ["It is counting the knuckles it is missing. You throw them every evening."], needs: "finger"),
+        ],
+        "butcher": [
+            Topic(id: "butcher.sausage", question: "What is in the sausage?",
+                  answers: ["Do you want the recipe or an alibi?"]),
+            Topic(id: "butcher.fresh", question: "Is it fresh?",
+                  answers: ["Today, yes. I did not ask what it was yesterday. Neither should you."]),
+            Topic(id: "butcher.blue", question: "Why does the meat turn blue?",
+                  answers: ["Everything here turns blue. Except the king. Think about which of us to fear."]),
+        ],
+        "doctor": [
+            Topic(id: "doctor.where", question: "Where do they go?",
+                  answers: ["Light ones to the pit. Heavy ones to Snirk. The heavy ones still have some in them."]),
+            Topic(id: "doctor.chains", question: "Why is that one in chains?",
+                  answers: ["Missed his trial by dying. We held it anyway. He offered no defence."]),
+            Topic(id: "doctor.fingers", question: "Why are you counting my fingers?",
+                  answers: ["Habit. I am paid by the piece."]),
+        ],
+        "thief": [
+            Topic(id: "thief.bag", question: "What is in the bag?",
+                  answers: ["Buttons, teeth and your glove. Found it. I swear on something of somebody else's."]),
+            Topic(id: "thief.worth", question: "What is worth most here?",
+                  answers: ["Water. A cup from the king's barrel costs what your helmet does. Head included."]),
+            Topic(id: "thief.castle", question: "Ever robbed the castle?",
+                  answers: ["Once. They drink there and do not glow. It scared me so much I put the spoon back."]),
+        ],
+        "rat": [
+            Topic(id: "rat.know", question: "What do you know?",
+                  answers: ["Squeak.", "Squeak.", "Squeak.", "Squeak.", "Squeak.",
+                            "I drink from the puddle under the castle. Look at me. I am grey."]),
+        ],
+    ]
+}
+
 // MARK: - People
 
 /// Somebody with business in the city. Walks a path there and back.

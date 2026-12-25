@@ -103,7 +103,7 @@ Hexbound is **not a story-driven game**. It's a systems-driven PvP RPG with lore
 - No cutscenes, with one exception: the 55-second opening film "The Throw" before the first hero (2026-12-23), always skippable
 - No dialogue trees
 - No quest storylines (quests are system-driven: "Win 3 PvP matches," not "Save the princess")
-- No NPC conversations
+- No NPC conversations, with one exception: residents walking the city hub answer up to three short questions each (2026-12-25, `CityTalk` in `Views/Hub/City/CityLife.swift`). One answer is one or two sentences, 110 characters at most. No branching: a question is asked, an answer is given, and a rumour heard from one resident may open one question at another.
 - No journal/codex system (unless added later)
 
 This is intentional. Lore adds atmosphere without consuming development time or player session time (remember: 2-5 minute sessions).
@@ -117,7 +117,7 @@ When writing any in-game text (item descriptions, dungeon intros, achievement na
 - **Short.** 1-2 sentences max. Players don't read long text on mobile.
 - **Bleak but not edgy.** "The blade weeps rust" not "The blade DRIPS WITH THE BLOOD OF INNOCENT SOULS."
 - **Concrete, not abstract.** "Forged in a dead city's last furnace" not "Imbued with the essence of darkness."
-- **No humor.** The world is dying. Irony is okay, jokes are not.
+- **No humor in the narrator's voice.** The world is dying. Irony is okay, jokes are not. City residents may be dry and cruel when they answer (2026-12-25): the joke rests on a fact of the world and is never explained.
 - **Consistent vocabulary:** hex, hexbound, cursed, corroded, ancient, forgotten, shattered, crumbling, rotting, rusted.
 
 ### Examples
