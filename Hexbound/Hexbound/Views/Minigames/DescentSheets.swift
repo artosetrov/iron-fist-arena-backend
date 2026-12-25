@@ -98,6 +98,8 @@ struct DescentMapBoard: View {
     /// The room just reached: a warm glow under its token.
     var arrivedAt: String?
 
+    @Environment(AppState.self) private var appState
+
     private static let gridWidth: CGFloat = 320
     private static let rowHeight: CGFloat = 62
 
@@ -176,7 +178,7 @@ struct DescentMapBoard: View {
         let pace = phase * Double(DescentWalk.steps)
         let hop = sin(.pi * (pace - pace.rounded(.down)))
         let size = 46 * s
-        return Image("rush2-map-hero")
+        return Image(appState.currentCharacter?.figurineAsset ?? Character.plainFigurine)
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)
