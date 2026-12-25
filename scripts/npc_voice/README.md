@@ -20,9 +20,9 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 
 | speaker | NPC | voice |
 |---|---|---|
-| tavern | Tavern Keeper Grothmund, tutorial guide | Holden (raw pitch, since 2026-12-25; Bram was too cheerful) |
+| tavern | Tavern Keeper Grothmund, tutorial guide | Caspian (Art's pick 2026-12-25, raw pitch; Bram was too cheerful) |
 | arena | Arena Master | Gideon |
-| merchant | Merchant | Sterling |
+| merchant | Merchant | Knox (Art's pick 2026-12-25) |
 | sage | Sage | Alistair |
 | healer | Healer | Imogen |
 | medic | Field Medic | Tamsin |

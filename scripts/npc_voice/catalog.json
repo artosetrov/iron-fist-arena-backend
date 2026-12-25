@@ -6,7 +6,7 @@
   "key": "welcomeadventurertapanybuildingonthemaptoexplorestartwiththearenatoearngoldandclimbtheranks",
   "source": "hint:hub_welcome",
   "tts": "Welcome, adventurer. Tap any building on the map to explore. Start with the Arena to earn gold and climb the ranks.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_arena_f48b628d",
@@ -33,7 +33,7 @@
   "key": "browsemywareshealthpotionsrestorehpstaminapotionsletyoufightmoreupgradeyourgearforbetterstats",
   "source": "hint:shop_intro",
   "tts": "Browse my wares! Health potions restore health, stamina potions let you fight more. Upgrade your gear for better stats.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_dungeon_e0f799bb",
@@ -177,7 +177,7 @@
   "key": "exhaustedalreadyevenmycathasmorestaminawaitforittorecoverorthrowsomegemsattheproblemintheshop",
   "source": "hint:hub_no_stamina",
   "tts": "Exhausted already? Even my cat has more stamina. Wait for it to recover, or throw some gems at the problem in the Shop.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_arena_d44efe70",
@@ -285,7 +285,7 @@
   "key": "ahthehealersentyousmarthealthpotionsareinthepotionstabbuytwoonefornowoneforwhenyouinevitablygethitagain",
   "source": "hint:shop_redirect_potions",
   "tts": "Ah, the Healer sent you? Smart. Health potions are in the Potions tab. Buy two — one for now, one for when you inevitably get hit again.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_fc967e3f",
@@ -294,7 +294,7 @@
   "key": "lookingforupgradematerialchecktheequipmenttabanythingyoubuycanbeupgradedlatertheblacksmithlovesfreshvictimsimeancustomers",
   "source": "hint:shop_redirect_gear",
   "tts": "Looking for upgrade material? Check the Equipment tab! Anything you buy can be upgraded later. The Blacksmith loves fresh victims... I mean, customers.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_be2f9c03",
@@ -303,7 +303,7 @@
   "key": "emptypocketshuhcanthelpyoutheregowinsomearenafightsordigupgoldintheminecomebackwhenyoucanactuallyaffordsomething",
   "source": "hint:shop_broke",
   "tts": "Empty pockets, huh? Can't help you there. Go win some Arena fights or dig up gold in the Mine. Come back when you can actually afford something.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_9125d7ca",
@@ -312,7 +312,7 @@
   "key": "aquesttospendgoldfinallyaquesticangetbehindbuyanythinggearpotionsanicehatitallcounts",
   "source": "hint:shop_gold_quest",
   "tts": "A quest to spend gold? Finally, a quest I can get behind! Buy anything — gear, potions, a nice hat. It all counts!",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_dungeon_95125581",
@@ -402,7 +402,7 @@
   "key": "welcomeadventurerheadtothearenaandproveyourmettleincombatevenalossteachesyousomething",
   "source": "ftue",
   "tts": "Welcome, adventurer. Head to the Arena and prove your mettle in combat. Even a loss teaches you something.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_a1a52759",
@@ -411,7 +411,7 @@
   "key": "welldonenowvisittheshopandequipsomethingusefuleventhesimplestarmorisbetterthanbareskin",
   "source": "ftue",
   "tts": "Well done. Now visit the Shop and equip something useful. Even the simplest armor is better than bare skin.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_40384a66",
@@ -420,7 +420,7 @@
   "key": "youregettingstrongerthedungeonsholdraretreasuresandpowerfulfoescompletefloor1toearngems",
   "source": "ftue",
   "tts": "You're getting stronger. The Dungeons hold rare treasures and powerful foes. Complete Floor 1 to earn Gems.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_57d8344b",
@@ -429,7 +429,7 @@
   "key": "tapyourherocardtoseestatsequipmentandinventory",
   "source": "tooltip:hubCharacterCard",
   "tts": "Tap your hero card to see stats, equipment, and inventory.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_97710cfb",
@@ -438,7 +438,7 @@
   "key": "tapbuildingstovisitthearenashopdungeonsandmore",
   "source": "tooltip:hubCityMap",
   "tts": "Tap buildings to visit the Arena, Shop, Dungeons, and more.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_5b1d4462",
@@ -447,7 +447,7 @@
   "key": "claimfreerewardseverydaystreaksgivebonusloot",
   "source": "tooltip:hubDailyLogin",
   "tts": "Claim free rewards every day — streaks give bonus loot.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_94903792",
@@ -456,7 +456,7 @@
   "key": "staminarefillsovertimetapheretobuypotionswhenyourunlow",
   "source": "tooltip:hubStamina",
   "tts": "Stamina refills over time. Tap here to buy potions when you run low.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_arena_fa4ea013",
@@ -483,7 +483,7 @@
   "key": "goldbuysgearandpotionstapanitemtoseewhatitaddstoyourherobeforeyoubuy",
   "source": "tooltip:shopGems",
   "tts": "Gold buys gear and potions. Tap an item to see what it adds to your hero before you buy.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_dungeon_be569b43",
@@ -762,7 +762,7 @@
   "key": "thisisyourhubthecenterofyourjourney",
   "source": "hub_onboarding",
   "tts": "This is your Hub — the center of your journey.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_12259865",
@@ -771,7 +771,7 @@
   "key": "visittheshoptogearupthearenatofightotherplayersorthedungeontoexplore",
   "source": "hub_onboarding",
   "tts": "Visit the Shop to gear up, the Arena to fight other players, or the Dungeon to explore.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_4110bb0d",
@@ -780,7 +780,7 @@
   "key": "checkthegoldminetoearngoldanddontforgetyourdailyloginrewards",
   "source": "hub_onboarding",
   "tts": "Check the Gold Mine to earn gold, and don't forget your Daily Login rewards.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_191f9e38",
@@ -789,7 +789,7 @@
   "key": "youhaveaweaponbutnoarmorbuyapieceintheshopandputiton",
   "source": "quest:equip_gear",
   "tts": "You have a weapon, but no armor. Buy a piece in the Shop and put it on.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_a3f33e55",
@@ -798,7 +798,7 @@
   "key": "win3morearenafightstogainexperience",
   "source": "quest:win_3_pvp",
   "tts": "Win 3 more arena fights to gain experience.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_598b9905",
@@ -807,7 +807,7 @@
   "key": "dungeonslurkbeneaththecitydefeatthefirstfloorboss",
   "source": "quest:first_dungeon",
   "tts": "Dungeons lurk beneath the city. Defeat the first floor boss.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_a96f2f81",
@@ -816,7 +816,7 @@
   "key": "themineearnsgoldwhileyousleepstartmining",
   "source": "quest:start_mining",
   "tts": "The mine earns gold while you sleep. Start mining.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_22dc9164",
@@ -825,7 +825,7 @@
   "key": "theygambleforgoldatthetaverngiveitatry",
   "source": "quest:try_tavern",
   "tts": "They gamble for gold at the tavern. Give it a try.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_19fbe93e",
@@ -834,7 +834,7 @@
   "key": "thebattlepassholdstreasurestheleaderboardshowswhatyouremadeof",
   "source": "quest:explore_endgame",
   "tts": "The battle pass holds treasures. The leaderboard shows what you're made of.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_ff388e1f",
@@ -843,7 +843,7 @@
   "key": "alonewolfwontmakeitfarjoinaguild",
   "source": "quest:join_guild",
   "tts": "A lone wolf won't make it far. Join a guild.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_merchant_d327ab22",
@@ -852,7 +852,7 @@
   "key": "welcomeadventurer",
   "source": "merchant_tip",
   "tts": "Welcome, adventurer!",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_196d0d67",
@@ -861,7 +861,7 @@
   "key": "yourquestwantsanyarmoronyoutapapiecethenbuyequip",
   "source": "merchant_tip",
   "tts": "Your quest wants any armor on you. Tap a piece, then Buy & Equip.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_630d8912",
@@ -870,7 +870,7 @@
   "key": "notenoughgemstapgetmoreaboveillholdyouritems",
   "source": "merchant_tip",
   "tts": "Not enough gems? Tap Get More above — I'll hold your items!",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_e8211f2b",
@@ -879,7 +879,7 @@
   "key": "notenoughgoldtapgetmoreaboveillholdyouritems",
   "source": "merchant_tip",
   "tts": "Not enough gold? Tap Get More above — I'll hold your items!",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_b5f999d7",
@@ -888,7 +888,7 @@
   "key": "tapanyitemillshowyouwhatitaddstoyourherobeforeyoubuy",
   "source": "merchant_tip",
   "tts": "Tap any item — I'll show you what it adds to your hero before you buy.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_c086d14f",
@@ -897,7 +897,7 @@
   "key": "shortongemstapgetmoreabove",
   "source": "merchant_tip",
   "tts": "Short on gems? Tap Get More above!",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_a142215a",
@@ -906,7 +906,7 @@
   "key": "emptyslotsfirstanyarmorbeatsbareskininthearena",
   "source": "merchant_tip",
   "tts": "Empty slots first: any armor beats bare skin in the Arena.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_2c7def13",
@@ -915,7 +915,7 @@
   "key": "dontforgetpotionsbeforeheadingintothearena",
   "source": "merchant_tip",
   "tts": "Don't forget potions before heading into the arena!",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_ba3c47a5",
@@ -924,7 +924,7 @@
   "key": "afinewarriorneedsafinebladethesearemysharpest",
   "source": "merchant_tip",
   "tts": "A fine warrior needs a fine blade. These are my sharpest.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_b9eadb95",
@@ -933,7 +933,7 @@
   "key": "lookforyourclasstagclassweaponshitharderinyourhands",
   "source": "merchant_tip",
   "tts": "Look for your class tag — class weapons hit harder in your hands.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_0a18f64d",
@@ -942,7 +942,7 @@
   "key": "legendaryweaponsdealmassivedamageworththeinvestment",
   "source": "merchant_tip",
   "tts": "Legendary weapons deal massive damage — worth the investment.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_6e157395",
@@ -951,7 +951,7 @@
   "key": "goodarmorsavesliveschestpiecesgivethemostdefense",
   "source": "merchant_tip",
   "tts": "Good armor saves lives. Chest pieces give the most defense.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_dc4395f4",
@@ -960,7 +960,7 @@
   "key": "dontoverlookbootsspeedwinsfightsinthearena",
   "source": "merchant_tip",
   "tts": "Don't overlook boots — speed wins fights in the arena.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_0398651c",
@@ -969,7 +969,7 @@
   "key": "matchyourarmortoyourclassforhiddenbonuses",
   "source": "merchant_tip",
   "tts": "Match your armor to your class for hidden bonuses!",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_569cdddf",
@@ -978,7 +978,7 @@
   "key": "stockuponhealthpotionsbeforedungeonruns",
   "source": "merchant_tip",
   "tts": "Stock up on health potions before dungeon runs!",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_1806c481",
@@ -987,7 +987,7 @@
   "key": "thexpboostpotion30minutesofdoubleexperience",
   "source": "merchant_tip",
   "tts": "The X P boost potion? 30 minutes of double experience.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_92ceaa45",
@@ -996,7 +996,7 @@
   "key": "goldboostpotionspayforthemselvesin23battles",
   "source": "merchant_tip",
   "tts": "Gold boost potions pay for themselves in two or three battles.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_arena_0078cbab",
@@ -1014,7 +1014,7 @@
   "key": "steelleatherpotionsallhonestmostly",
   "source": "keeper:merchant",
   "tts": "Steel, leather, potions — all honest. Mostly.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_33a79639",
@@ -1023,7 +1023,7 @@
   "key": "goldfirstthenwetalk",
   "source": "keeper:merchant",
   "tts": "Gold first. Then we talk.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_68799652",
@@ -1032,7 +1032,7 @@
   "key": "touchityouveboughtit",
   "source": "keeper:merchant",
   "tts": "Touch it, you've bought it.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_1d1c6cd7",
@@ -1041,7 +1041,7 @@
   "key": "freshstockeverydawn",
   "source": "keeper:merchant",
   "tts": "Fresh stock every dawn.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_scavenger_0b7ad864",
@@ -1086,7 +1086,7 @@
   "key": "threesealsholdthisgatebreakthefirstinthearenawinorloseitcracks",
   "source": "gate",
   "tts": "Three seals hold this gate. Break the first in the Arena — win or lose, it cracks.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_bfacf2e9",
@@ -1095,7 +1095,7 @@
   "key": "hathegatefeltthatonenowdresslikeafighteranyarmorwilldo",
   "source": "gate",
   "tts": "Ha. The gate felt that one. Now dress like a fighter — any armor will do.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_ff3de793",
@@ -1104,7 +1104,7 @@
   "key": "onesealleftgodownintothedungeonandclearthefirstfloor",
   "source": "gate",
   "tts": "One seal left. Go down into the dungeon and clear the first floor.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_85820478",
@@ -1113,7 +1113,7 @@
   "key": "threesealsthreescarshexboundisyoursnowgatebreaker",
   "source": "gate:finale",
   "tts": "Three seals, three scars. Hexbound is yours now, Gatebreaker.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_7e6657d5",
@@ -1122,7 +1122,7 @@
   "key": "welcometohexboundstrangernamesgrothmundstickcloseillshowyouhownottodie",
   "source": "guide:chapter1",
   "tts": "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_1ff94dd7",
@@ -1131,7 +1131,7 @@
   "key": "thatsyouwinfightsfilltheringwithxplevelupnewplacesinthecityopenasyougrow",
   "source": "guide:chapter1",
   "tts": "That’s you. Win fights, fill the ring with X P, level up. New places in the city open as you grow.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_0c6f0921",
@@ -1140,7 +1140,7 @@
   "key": "thearenaeveryfightpaysgoldandxpgoontapit",
   "source": "guide:chapter1",
   "tts": "The Arena. Every fight pays gold and X P. Go on — tap it.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_arena_21df4c21",
@@ -1167,7 +1167,7 @@
   "key": "yourdiceredstrikesblueguardsholdthemshakeandflickthemupthetable",
   "source": "guide:chapter1",
   "tts": "Your dice. Red strikes, Blue guards. Hold them, shake, and flick them up the table.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_ab734ed6",
@@ -1176,7 +1176,7 @@
   "key": "yourblowathimthearrowiswhereyoustriketheshieldiswhatheguardssameheightheblocksit",
   "source": "guide:chapter1",
   "tts": "Your blow at him. The arrow is where you strike, the shield is what he guards. Same height — he blocks it.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_05b14159",
@@ -1185,7 +1185,7 @@
   "key": "donttakethatrerollthrowsyourbluedieagainforalittlefocuslucksonyoursidetoday",
   "source": "guide:chapter1",
   "tts": "Don’t take that. Reroll throws your Blue die again, for a little Focus. Luck’s on your side today.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_bbb28d77",
@@ -1194,7 +1194,7 @@
   "key": "happywithitfightbothblowslandinthatorder",
   "source": "guide:chapter1",
   "tts": "Happy with it? Fight — both blows land, in that order.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_merchant_5516e92c",
@@ -1203,7 +1203,7 @@
   "key": "anewfaceeverythingheremakesyouhardertokillletmeshowyouwhatfitsyourpurse",
   "source": "guide:chapter1",
   "tts": "A new face! Everything here makes you harder to kill. Let me show you what fits your purse.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_0e5454ba",
@@ -1212,7 +1212,7 @@
   "key": "thisonebeatswhatyouwearandyoucanpayforittapit",
   "source": "guide:chapter1",
   "tts": "This one beats what you wear, and you can pay for it. Tap it.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_7750c961",
@@ -1221,7 +1221,7 @@
   "key": "greennumbersmeanyougetstrongeronetapbuysitandputsiton",
   "source": "guide:chapter1",
   "tts": "Green numbers mean you get stronger. One tap buys it and puts it on.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_tavern_452a92fd",
@@ -1230,7 +1230,7 @@
   "key": "hayourblowisacriticalhit",
   "source": "guide:verdict",
   "tts": "Ha. Your blow is a critical hit.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_996b105a",
@@ -1239,7 +1239,7 @@
   "key": "goodyourblowlands",
   "source": "guide:verdict",
   "tts": "Good. Your blow lands.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_c1b60633",
@@ -1248,7 +1248,7 @@
   "key": "heblocksyourblow",
   "source": "guide:verdict",
   "tts": "He blocks your blow.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_644a5c4b",
@@ -1257,7 +1257,7 @@
   "key": "yourblowmisses",
   "source": "guide:verdict",
   "tts": "Your blow misses.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_577fb3b0",
@@ -1266,7 +1266,7 @@
   "key": "andyoublockhissamespotasyourbluedie",
   "source": "guide:verdict",
   "tts": "And you block his — same spot as your blue die.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_4960e898",
@@ -1275,7 +1275,7 @@
   "key": "andhisswingmissesyou",
   "source": "guide:verdict",
   "tts": "And his swing misses you.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_ab02153d",
@@ -1284,7 +1284,7 @@
   "key": "buthishitsyouhardacritical",
   "source": "guide:verdict",
   "tts": "But his hits you hard. A critical.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_3e7b3803",
@@ -1293,7 +1293,7 @@
   "key": "buthisgetsthroughtoyou",
   "source": "guide:verdict",
   "tts": "But his gets through to you.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_merchant_176c8a0a",
@@ -1302,7 +1302,7 @@
   "key": "lookallyouliketouchingcostsextra",
   "source": "hoard:chatter",
   "tts": "Look all you like. Touching costs extra.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_41fe0640",
@@ -1311,7 +1311,7 @@
   "key": "tapathingilltakeitofftheshelfforyou",
   "source": "hoard:chatter",
   "tts": "Tap a thing. I'll take it off the shelf for you.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_ffc4903c",
@@ -1320,7 +1320,7 @@
   "key": "everypriceisonitstagnotrickstoday",
   "source": "hoard:chatter",
   "tts": "Every price is on its tag. No tricks. Today.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_289c455c",
@@ -1329,7 +1329,7 @@
   "key": "thecrownyourentitbythemonth",
   "source": "hoard:chatter",
   "tts": "The crown? You rent it by the month.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_14a5c824",
@@ -1338,7 +1338,7 @@
   "key": "thatbigchestbitacustomeronce",
   "source": "hoard:chatter",
   "tts": "That big chest bit a customer once.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_4f6e35db",
@@ -1347,7 +1347,7 @@
   "key": "nocointodaythelocksjammedcomebacksoon",
   "source": "hoard:chatter",
   "tts": "No coin today. The lock's jammed. Come back soon.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_b5ce91ef",
@@ -1356,7 +1356,7 @@
   "key": "pleasurecomebackricher",
   "source": "hoard:chatter",
   "tts": "Pleasure. Come back richer.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_f0e4f7d3",
@@ -1365,7 +1365,7 @@
   "key": "newbloodfullbaggomakeamess",
   "source": "hoard:thanks",
   "tts": "New blood, full bag. Go make a mess.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_603ad8d5",
@@ -1374,7 +1374,7 @@
   "key": "comebacktomorrowillhavemoreforyou",
   "source": "hoard:thanks",
   "tts": "Come back tomorrow. I'll have more for you.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_01f337b1",
@@ -1383,7 +1383,7 @@
   "key": "youpaidimcryingbothtrue",
   "source": "hoard:thanks",
   "tts": "You paid. I'm crying. Both true.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_7445c70c",
@@ -1392,7 +1392,7 @@
   "key": "samepriceastheplaingemsyougetmoreofthemandeverythingelseinthebox",
   "source": "hoard:pitch",
   "tts": "Same price as the plain gems. You get more of them, and everything else in the box.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_3d07aad0",
@@ -1401,7 +1401,7 @@
   "key": "anotherstretchontopthedaysyouhaveleftarekept",
   "source": "hoard:pitch",
   "tts": "Another stretch on top. The days you have left are kept.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_351e142d",
@@ -1410,7 +1410,7 @@
   "key": "gemsnowthenmoreeachdayyouloginmissadayandthatdaysgemsaregone",
   "source": "hoard:pitch",
   "tts": "Gems now, then more each day you log in. Miss a day, and that day's gems are gone.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_fc33b7c4",
@@ -1419,7 +1419,7 @@
   "key": "packeditfornewbloodlikeyouionlysellittoyouonce",
   "source": "hoard:pitch",
   "tts": "Packed it for new blood like you. I only sell it to you once.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_f737face",
@@ -1428,7 +1428,7 @@
   "key": "gemsgoldandascrollforwhentheanvilturnsonyou",
   "source": "hoard:pitch",
   "tts": "Gems, gold, and a scroll for when the anvil turns on you.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_58cb4187",
@@ -1437,7 +1437,7 @@
   "key": "thelidstoppedclosingawhileagoyourproblemnow",
   "source": "hoard:pitch",
   "tts": "The lid stopped closing a while ago. Your problem now.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_dfcdf842",
@@ -1446,7 +1446,7 @@
   "key": "thebigoneitbitacustomeronce",
   "source": "hoard:pitch",
   "tts": "The big one. It bit a customer once.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_1ebca741",
@@ -1455,7 +1455,7 @@
   "key": "oneshardsmallsharphonestunlikeme",
   "source": "hoard:pitch",
   "tts": "One shard. Small, sharp, honest. Unlike me.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_7c905fb1",
@@ -1464,7 +1464,7 @@
   "key": "whateverlaidtheseisnotcomingbackforthemichecked",
   "source": "hoard:pitch",
   "tts": "Whatever laid these is not coming back for them. I checked.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_e11f3e0a",
@@ -1473,7 +1473,7 @@
   "key": "theskullsaredecorativemostly",
   "source": "hoard:pitch",
   "tts": "The skulls are decorative. Mostly.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_3cfefbde",
@@ -1482,7 +1482,7 @@
   "key": "itweepsgemsineveraskedwhy",
   "source": "hoard:pitch",
   "tts": "It weeps gems. I never asked why.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_4134da6b",
@@ -1491,7 +1491,7 @@
   "key": "thebiggestpileofgemsihavemindthecrownhemaywantitback",
   "source": "hoard:pitch",
   "tts": "The biggest pile of gems I have. Mind the crown, he may want it back.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_merchant_e25a2eb8",
@@ -1500,7 +1500,7 @@
   "key": "fightasyoualwaysdothepursefillsfaster",
   "source": "hoard:pitch",
   "tts": "Fight as you always do. The purse fills faster.",
-  "voice": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
  },
  {
   "id": "npc_tavern_82e99a0f",
@@ -1509,7 +1509,7 @@
   "key": "anotherbladeforthearenamakethemrememberthename",
   "source": "forge:greeting",
   "tts": "Another blade for the Arena. Make them remember the name.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_c570e529",
@@ -1518,7 +1518,7 @@
   "key": "quietfeetgoodthearenalovesaknifeitneversawcoming",
   "source": "forge:greeting",
   "tts": "Quiet feet. Good. The Arena loves a knife it never saw coming.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_edf75d28",
@@ -1527,7 +1527,7 @@
   "key": "mindthecurtainswiththatfirethearenawillnot",
   "source": "forge:greeting",
   "tts": "Mind the curtains with that fire. The Arena will not.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  },
  {
   "id": "npc_tavern_cfddc610",
@@ -1536,6 +1536,6 @@
   "key": "awallwithlegsthearenabreaksmostthingsnotyouiwager",
   "source": "forge:greeting",
   "tts": "A wall with legs. The Arena breaks most things — not you, I wager.",
-  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
  }
 ]
