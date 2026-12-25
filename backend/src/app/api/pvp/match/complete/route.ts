@@ -9,12 +9,16 @@ import { rateLimit } from '@/lib/rate-limit'
 import { getKFactor } from '@/lib/game/elo'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
+import { recordBossWin } from '@/lib/game/dungeon-laps'
+import { CRYSTAL_FLOORS, openChest, splitGold } from '@/lib/game/dungeon-room'
+import { claimAccountOnce, crystalMark } from '@/lib/game/account-once'
 import {
   getGoldRewardsConfig,
   getXpRewardsConfig,
   getFirstWinBonusConfig,
   getBattlePassConfig,
   getTrainingXpDRConfig,
+  getDungeonLapsConfig,
   getPvpLadderRanges,
 } from '@/lib/game/live-config'
 import {
@@ -51,6 +55,24 @@ interface DungeonRunFightState {
   floorsCleared: number
   totalGoldEarned: number
   totalXpEarned: number
+}
+
+function roomView(
+  win: { isFirst: boolean; lap: number },
+  gold: number,
+  trophy: LootResponseItem | null,
+  chest: LootResponseItem[],
+  chestGold: number,
+  crystals: number,
+) {
+  const parts = splitGold(gold, win.isFirst)
+  return {
+    lap: win.lap,
+    grave: { gold: parts.grave, items: trophy ? [trophy] : [] },
+    chest: { gold: chestGold, items: chest },
+    sack: parts.sack > 0 ? { gold: parts.sack } : null,
+    gems: crystals,
+  }
 }
 
 // Mirrors floorGoldReward / floorXpReward in /api/dungeons/run/[id]/fight.
@@ -445,6 +467,20 @@ export async function POST(req: NextRequest) {
       isDungeonBoss && match.dungeonRunId
         ? await prisma.dungeonRun.findFirst({ where: { id: match.dungeonRunId } })
         : null
+    // The lap cannot change while a run is open: only a cleared dungeon wakes.
+    const [LAPS, lapBefore] = dungeonRun
+      ? await Promise.all([
+          getDungeonLapsConfig(),
+          prisma.dungeonProgress.findUnique({
+            where: { characterId_dungeonId: { characterId: attacker.id, dungeonId: dungeonRun.dungeonId } },
+            select: { lap: true },
+          }),
+        ])
+      : [null, null]
+    // An empty chest holds a handful of the boss's gold (paid after the commit).
+    let chestGold = 0
+    let crystals = 0
+    let bossWin: Awaited<ReturnType<typeof recordBossWin>> | null = null
     if (isDungeonBoss && !dungeonRun) {
       return NextResponse.json(
         { error: 'Dungeon run disappeared mid-match.' },
@@ -465,13 +501,14 @@ export async function POST(req: NextRequest) {
       dungeonClearsAfter = clearsUsedToday + 1
       dungeonXpMultiplier = trainingXpMultiplier(clearsUsedToday, await getTrainingXpDRConfig())
 
-      const baseGold = dungeonFloorGoldReward(currentFloor, dungeonRun.difficulty)
+      const floorGold = dungeonFloorGoldReward(currentFloor, dungeonRun.difficulty)
+      const baseGold = floorGold * ((lapBefore?.lap ?? 1) > 1 ? LAPS!.REPEAT_GOLD : 1)
+      const paid = (gold: number) => Math.floor(chaGoldBonus(gold, attacker.cha) * goldBonusMultiplier(attacker.user))
       rawXpReward = dungeonFloorXpReward(currentFloor, dungeonRun.difficulty)
 
       if (attackerWon) {
-        goldReward = Math.floor(
-          chaGoldBonus(baseGold, attacker.cha) * goldBonusMultiplier(attacker.user),
-        )
+        goldReward = paid(baseGold)
+        chestGold = paid(floorGold * LAPS!.CHEST_GOLD)
         xpReward = Math.round(rawXpReward * dungeonXpMultiplier)
       } else {
         // Loss forfeits current-floor rewards — matches dungeon-run semantics
@@ -713,25 +750,21 @@ export async function POST(req: NextRequest) {
               dungeonClearsDate: now,
             },
           })
-          // DungeonProgress upsert for the dungeon completion tracker.
-          await tx.dungeonProgress.upsert({
-            where: {
-              characterId_dungeonId: {
-                characterId: attacker.id,
-                dungeonId: dungeonRun.dungeonId,
-              },
-            },
-            create: {
-              characterId: attacker.id,
-              dungeonId: dungeonRun.dungeonId,
-              bossIndex: dungeonRun.currentFloor,
-              completed: dungeonIsComplete,
-            },
-            update: {
-              bossIndex: { set: dungeonRun.currentFloor },
-              completed: dungeonIsComplete,
-            },
+          bossWin = await recordBossWin(tx, {
+            characterId: attacker.id,
+            dungeonId: dungeonRun.dungeonId,
+            floor: dungeonRun.currentFloor,
+            isComplete: dungeonIsComplete,
+            now,
           })
+          // The crystal in his room: once per account, whichever hero comes first.
+          const mark = CRYSTAL_FLOORS.includes(dungeonRun.currentFloor)
+            ? crystalMark(dungeonRun.dungeonId, dungeonRun.currentFloor)
+            : null
+          if (bossWin.isFirst && mark !== null && (await claimAccountOnce(tx, attacker.userId, mark, attacker.id))) {
+            crystals = 1
+            await tx.user.update({ where: { id: attacker.userId }, data: { gems: { increment: 1 } } })
+          }
           if (dungeonIsComplete) {
             // A full clear pays the dungeon's portrait frame (once per account).
             await grantDungeonClearFrame(tx, attacker.userId, dungeonRun.dungeonId)
@@ -789,10 +822,14 @@ export async function POST(req: NextRequest) {
 
     // The response carries the attacker's level-up, the loot and the
     // durability changes, so only those hold it.
-    const [levelUpResult, lootItem, trophy, durabilityResult] = await Promise.all([
+    const [levelUpResult, lootItem, chest, trophy, durabilityResult] = await Promise.all([
       afterCommit('level-up', applyLevelUp(prisma, attacker.id), null),
-      lootKey
+      lootKey && !isDungeonBoss
         ? afterCommit('loot', rollAndPersistLoot(prisma, attacker.id, attacker.level, lootKey, attacker.luk), null)
+        : Promise.resolve(null),
+      // The chest in the boss's room; null when it could not be opened.
+      attackerWon && isDungeonBoss && dungeonRun
+        ? afterCommit('chest', openChest(prisma, attacker, { difficulty: dungeonRun.difficulty, isFinal: isFinalDungeonBoss }, LAPS!), null)
         : Promise.resolve(null),
       // The boss's own trophy, a separate roll at the chance its card shows.
       attackerWon && isDungeonBoss && dungeonRun
@@ -802,6 +839,18 @@ export async function POST(req: NextRequest) {
           : Promise.resolve(null),
       afterCommit('durability', degradeEquipment(prisma, attacker.id), { degraded: [], anyBroken: false }),
     ])
+
+    // Nothing in the chest: gold instead. If it cannot be paid, it is not shown.
+    if (chest?.length === 0 && chestGold > 0) {
+      chestGold = await afterCommit(
+        'chest gold',
+        prisma.user.update({ where: { id: attacker.userId }, data: { gold: { increment: chestGold } } }).then(() => chestGold),
+        0,
+      )
+    } else {
+      chestGold = 0
+    }
+    const goldTotal = goldReward + chestGold
 
     // PvP / bot achievements track pvp_wins + rank tiers. Dungeons have
     // their own achievement set which lives in /api/dungeons/*; skip
@@ -875,7 +924,7 @@ export async function POST(req: NextRequest) {
         ? afterCommit('guild pvp_wins', incrementGuildChallenge(prisma, 'pvp_wins', 1), undefined)
         : Promise.resolve(),
       goldReward > 0 && !isChallengeMatch
-        ? afterCommit('guild gold_earned', incrementGuildChallenge(prisma, 'gold_earned', goldReward), undefined)
+        ? afterCommit('guild gold_earned', incrementGuildChallenge(prisma, 'gold_earned', goldTotal), undefined)
         : Promise.resolve(),
       // The challenger learns how their challenge went (the old accept wrote
       // the same mail).
@@ -914,6 +963,7 @@ export async function POST(req: NextRequest) {
     const loot: LootResponseItem[] = []
     if (trophy) loot.push(trophy)
     if (lootItem) loot.push(lootItem)
+    if (chest) loot.push(...chest)
 
     const ratingChange = attackerNewRating - attacker.pvpRating
 
@@ -942,7 +992,7 @@ export async function POST(req: NextRequest) {
       combat_log,
       result: {
         is_win: attackerWon, winner_id: winnerId,
-        gold_reward: goldReward, xp_reward: xpReward,
+        gold_reward: goldTotal, xp_reward: xpReward,
         turns_taken: combat_log.length, rating_change: ratingChange,
         // Combat V2 D-1 (2026-04-29): expose absolute rating bounds so the
         // RewardsBlock can render delta + new total ("+24 / 1248") instead
@@ -959,7 +1009,7 @@ export async function POST(req: NextRequest) {
       // The app copies `player` into the hero and checks the next boss fight
       // against it, so it is the saved value, not the fight's last number.
       post_combat_hp: { player: attackerRestHp, enemy: defenderFinalHp },
-      rewards: { gold: goldReward, xp: xpReward },
+      rewards: { gold: goldTotal, xp: xpReward },
       activeEvents: eventMultipliers.activeEvents,
       loot,
       source: isBot ? 'bot' : isPve ? 'dungeon' : isChallengeMatch ? 'challenge' : 'pvp',
@@ -983,6 +1033,9 @@ export async function POST(req: NextRequest) {
                   }
                 : null,
             dungeon_complete: dungeonIsComplete,
+            // Where the rewards above lie in his room. Already paid: the app
+            // opens it by hand, older ones show the sum.
+            room: attackerWon && bossWin ? roomView(bossWin, goldReward, trophy, chest ?? [], chestGold, crystals) : null,
             training_dr: {
               clears_today: dungeonClearsAfter,
               current_multiplier: dungeonXpMultiplier,
