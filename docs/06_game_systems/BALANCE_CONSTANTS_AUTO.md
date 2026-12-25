@@ -283,6 +283,8 @@ Formula: `xpForLevel(level) = 100 * level + 20 * level²`
 | `DAMAGE_VARIANCE` | `0.1` |
 | `POISON_ARMOR_PENETRATION` | `0.3` |
 | `MAX_RESIST_REDUCTION` | `0.6` |
+| `POISON_MAX_RESIST_REDUCTION` | `0.52` |
+| `MAGIC_MAX_RESIST_REDUCTION` | `0.48` |
 | `CRIT_PER_LUK` | `0.6` |
 | `CRIT_PER_AGI` | `0.2` |
 | `DODGE_PER_AGI` | `0.2` |

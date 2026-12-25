@@ -254,6 +254,10 @@ interface CombatConfigData {
   DODGE_PER_LUK: number;
   /** Ceiling on the fraction of a hit that armor/MR can absorb (0.75 = 75%). */
   MAX_RESIST_REDUCTION: number;
+  /** The same ceiling for a rogue's strike in a dice fight (diceHitProfile). */
+  POISON_MAX_RESIST_REDUCTION?: number;
+  /** The same for a mage's strike in a dice fight. */
+  MAGIC_MAX_RESIST_REDUCTION?: number;
   // W3.D1 — CHA miss chance (replaces legacy intimidation damage reduction)
   CHA_MISS_PER_POINT: number;
   CHA_MISS_CAP: number;
@@ -460,7 +464,14 @@ export async function diceHitProfile(
   const crit = Math.min(critChance(attacker, NEUTRAL_STANCE, config) + pa.flatCritChance, config.MAX_CRIT_CHANCE);
   raw *= 1 + Math.max(0, crit) / 100 * (config.CRIT_MULTIPLIER - 1);
 
-  let dmg = reduceDamageByType(raw, defender, getAutoAttackDamageType(attacker.class), config);
+  // Dice only: the old auto-resolve is replayed on the phone from its own copy
+  // of the formula, which knows one ceiling.
+  const damageType = getAutoAttackDamageType(attacker.class);
+  const ownCeiling = damageType === 'poison' ? config.POISON_MAX_RESIST_REDUCTION
+    : damageType === 'magical' ? config.MAGIC_MAX_RESIST_REDUCTION
+    : undefined;
+  let dmg = reduceDamageByType(raw, defender, damageType,
+    { ...config, MAX_RESIST_REDUCTION: ownCeiling ?? config.MAX_RESIST_REDUCTION });
 
   // Dodge and CHA miss as expectation — a whiff is a 0, so p whiffs = ×(1−p).
   const dodge = Math.min(dodgeChance(defender, NEUTRAL_STANCE, config) + pd.flatDodgeChance, config.MAX_DODGE_CHANCE);
