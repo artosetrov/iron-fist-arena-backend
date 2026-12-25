@@ -47,6 +47,8 @@ udid = phone()
 run("xcrun", "simctl", "boot", udid, check=False)
 run("xcrun", "simctl", "bootstatus", udid, "-b")
 run("xcrun", "simctl", "install", udid, str(app))
+# The first picture of a fresh simulator takes many seconds.
+run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(OUT / "00-warm-up.jpg"), check=False)
 film = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", "--force", str(OUT / "walk.mp4")])
 time.sleep(3)
 console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle,
