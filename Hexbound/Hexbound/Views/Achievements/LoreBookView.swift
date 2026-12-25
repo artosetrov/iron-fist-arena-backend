@@ -62,6 +62,8 @@ enum LoreBookSource {
         guard let url = URL(string: "\(base)/\(file)") else { throw URLError(.badURL) }
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
+        // The site caches /assets for a year; the book changes, so always ask the server.
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             throw URLError(.badServerResponse)
