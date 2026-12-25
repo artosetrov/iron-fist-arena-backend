@@ -202,6 +202,9 @@ struct HubView: View {
         return messages[questId]
     }
 
+    /// The guide lights a building: what floats over it would be cut by the light.
+    private var guideLightsCity: Bool { GuideManager.shared.hubFocus != nil }
+
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
         ZStack(alignment: .top) {
@@ -246,6 +249,7 @@ struct HubView: View {
                     }
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding)
+                .modifier(GivesWayToGuide(away: guideLightsCity))
 
                 // The NPC quest moved from a full-width banner here to the
                 // right-rail medallion (2026-12-17: it covered the city).
@@ -311,6 +315,7 @@ struct HubView: View {
             .padding(.top, hudHeight + LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.screenPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .modifier(GivesWayToGuide(away: guideLightsCity))
 
             // The way out: through the city gate into the open world.
             Button {
@@ -867,5 +872,18 @@ struct HubView: View {
                 }
             }
         }
+    }
+}
+
+/// Steps aside, keeping its place, while the guide lights a building under it.
+private struct GivesWayToGuide: ViewModifier {
+    let away: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(away ? 0 : 1)
+            .allowsHitTesting(!away)
+            .accessibilityHidden(away)
+            .animation(.easeInOut(duration: MotionConstants.normal), value: away)
     }
 }

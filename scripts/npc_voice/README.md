@@ -20,7 +20,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 
 | speaker | NPC | voice |
 |---|---|---|
-| tavern | Tavern Keeper Grothmund, tutorial guide | Bram |
+| tavern | Tavern Keeper Grothmund, tutorial guide | Holden (raw pitch, since 2026-12-25; Bram was too cheerful) |
 | arena | Arena Master | Gideon |
 | merchant | Merchant | Sterling |
 | sage | Sage | Alistair |

@@ -80,6 +80,8 @@ struct ForgeCeremonyView: View {
                         idle: reduceMotion ? 0 : timeline.date.timeIntervalSince(born),
                         size: geo.size,
                         hero: card,
+                        origin: hero?.origin ?? vm.selectedOrigin ?? .human,
+                        heroClass: hero?.characterClass ?? vm.selectedClass ?? .warrior,
                         accent: accent,
                         slot: slot,
                         tilt: tilt,
@@ -179,12 +181,14 @@ struct ForgeCeremonyView: View {
             (2.27, { SFXManager.shared.play(.thunderRumble) }),
             (2.28, { SFXManager.shared.play(.rockCrumble); HapticManager.heavy() }),
             (2.65, { SFXManager.shared.play(.shellShuffle); HapticManager.medium() }),
-            (4.0, { SFXManager.shared.play(.scrollUnfurl) }),
+            (FateDeck.originTurns, { SFXManager.shared.play(.scrollUnfurl) }),
+            (FateDeck.classTurns, { SFXManager.shared.play(.scrollUnfurl) }),
             // No hero yet: he waits where he stands. Once there is one the clock
             // jumps to `hold` and the film with it, under a lightning strike.
             (FateDragonFilm.rests, { if hero == nil { film?.idle() } }),
-            (5.0, { SFXManager.shared.play(.scrollUnfurl) }),
-            (5.7, { SFXManager.shared.play(.torchIgnite) }),
+            // Race and class fly into the middle card.
+            (FateDeck.joinStarts, { SFXManager.shared.play(.torchIgnite) }),
+            (FateDeck.joined, { SFXManager.shared.play(.anvilStrike); HapticManager.heavy() }),
             (7.03, { SFXManager.shared.play(.thunderRumble) }),
             (Score.triumphAt, { AudioManager.shared.playSting(Score.triumph) }),
             (7.15, { SFXManager.shared.play(.dragonBreath); HapticManager.heavy() }),

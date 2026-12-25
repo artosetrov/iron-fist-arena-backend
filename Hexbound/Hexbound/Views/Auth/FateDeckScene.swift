@@ -5,9 +5,10 @@ import SwiftUI
 /// gold hexagon).
 ///
 /// The Fate Dragon drops out of the dark and throws a fan of hero cards, face
-/// down, each tier with its own back. It turns two strangers over and burns
-/// them: not you. Then it breathes on the middle card; the back burns away and
-/// the new hero is under it. The dragon leaves, the card comes to the player.
+/// down, each tier with its own back. It turns two of them over: the race and
+/// the class the player chose. They fly together into the middle card (Art,
+/// 2026-12-25: two strangers there read as somebody else's heroes). Then it
+/// breathes on that card; the back burns away and the new hero is under it. The dragon leaves, the card comes to the player.
 ///
 /// He rises behind Hexbound itself: far spires, near roofs, mist rolling between
 /// them, crows he scares off when he lands (Art, 2026-12-22: "под драконом
@@ -26,6 +27,9 @@ struct FateDeckScene: View {
     let size: CGSize
     /// The new hero; nil until the server answers.
     let hero: FateCard?
+    /// What the player chose: the two cards the dragon joins into him.
+    let origin: CharacterOrigin
+    let heroClass: CharacterClass
     let accent: Color
     /// Where the card rests at the end (global = this view's space).
     let slot: CGRect
@@ -49,6 +53,7 @@ struct FateDeckScene: View {
                 cardLayer(i, cam: cam, dragon: dragon)
             }
 
+            joinFlash(cam: cam)
             breath(cam: cam)
             air(cam: cam, storm: storm)
         }
@@ -363,10 +368,15 @@ struct FateDeckScene: View {
             Group {
                 if own {
                     ownCard(burnSize: burnSize)
-                } else if pose.faceUp {
-                    FateCardView(card: FateDeck.strangers[i] ?? FateDeck.fallback)
+                } else if pose.faceUp, i == FateDeck.originCard {
+                    FateTraitCard(title: origin.displayName, scene: "forge-scene-\(origin.rawValue)",
+                                  icon: origin.iconAsset, ink: DarkFantasyTheme.goldBright)
+                } else if pose.faceUp, i == FateDeck.classCard {
+                    FateTraitCard(title: heroClass.displayName, scene: HeroClassScene.asset(for: heroClass),
+                                  icon: heroClass.iconAsset, ink: DarkFantasyTheme.classColor(for: heroClass))
                 } else {
-                    FateCardBack(tier: (FateDeck.strangers[i] ?? FateDeck.fallback).tier)
+                    // The rest never show a face, not even spinning in the air.
+                    FateCardBack(tier: FateDeck.tiers[i] ?? .iron)
                 }
             }
             .frame(width: burnSize.width, height: burnSize.height)
@@ -389,7 +399,9 @@ struct FateDeckScene: View {
     /// Yours: the face lies under the back until the fire opens it.
     private func ownCard(burnSize: CGSize) -> some View {
         let open = FateDeck.easeOut(ramp(8.2, 9.8))
-        let heat = ramp(7.4, 8.2) * (1 - ramp(9.0, 9.8))
+        // It glows from the moment the two are in it, also while the server is slow.
+        let taken: Double = 0.4 * ramp(FateDeck.joined - 0.1, FateDeck.joined + 0.1)
+        let heat: Double = max(taken, ramp(7.4, 8.2)) * (1 - ramp(9.0, 9.8))
         let shine = CGFloat((idle * 0.32).truncatingRemainder(dividingBy: 1)) * 2.4 - 0.7
         return ZStack {
             if let hero, open > 0 {
@@ -412,6 +424,24 @@ struct FateDeckScene: View {
                         isEnabled: open > 0 || heat > 0
                     )
             }
+        }
+    }
+
+    /// The two meet in the middle card. Dark again by `hold`, where the story may stand.
+    @ViewBuilder
+    private func joinFlash(cam: Camera) -> some View {
+        let rise: Double = ramp(FateDeck.joined - 0.15, FateDeck.joined)
+        let light: Double = rise * (1 - ramp(FateDeck.joined, FateDeck.hold))
+        if light > 0 {
+            let fan = FateDeck.fan(FateDeck.chosen)
+            let side: CGFloat = size.width * CGFloat(0.7 + 0.5 * rise)
+            RadialGradient(
+                colors: [DarkFantasyTheme.gateSealLight.opacity(0.9 * light), accent.opacity(0.55 * light), .clear],
+                center: .center, startRadius: 0, endRadius: side / 2
+            )
+            .frame(width: side, height: side)
+            .position(cam.point(fan.x, fan.y, fan.z))
+            .blendMode(.plusLighter)
         }
     }
 
@@ -453,14 +483,15 @@ struct FateDeckScene: View {
             spark(&ctx, cam: cam, x: x, y: y, z: z, radius: 0.018 + 0.02 * h1, heat: 0.35,
                   alpha: sin(k * Double.pi) * brightness)
         }
-        // Ash and coals off the burnt cards.
+        // Ash and coals off the burnt cards, and off the two as they join.
         for i in 0..<150 {
             let card = FateDeck.burnt[i % FateDeck.burnt.count]
             let h1 = GateRift.hash(i, 5), h2 = GateRift.hash(i, 6), h3 = GateRift.hash(i, 7), h4 = GateRift.hash(i, 8)
-            let start: Double = (card == 2 || card == 4 ? 5.9 : 8.4) + h1 * 1.2
+            let joins = card == FateDeck.originCard || card == FateDeck.classCard
+            let start: Double = joins ? FateDeck.joined - 0.3 + h1 * 0.5 : 8.4 + h1 * 1.2
             let k = (t - start) / 3.2
             guard k > 0, k < 1 else { continue }
-            let f = FateDeck.fan(card)
+            let f = FateDeck.fan(joins ? FateDeck.chosen : card)
             let sway: Double = sin(t * 2 + Double(i)) * 0.2 * k
             let x: Double = f.x + (h2 - 0.5) * FateDeck.cardUnitsD + sway
             let from: Double = (h3 - 0.5) * FateDeck.cardUnitsD * 1.34
@@ -511,21 +542,22 @@ enum FateDeck {
     static let order = [0, 6, 1, 5, 2, 4, 3]
     static let burnt = [0, 1, 5, 6, 2, 4]
 
+    /// Turned over left and right of the middle one, then joined into it.
+    static let originCard = 2
+    static let classCard = 4
+    static let originTurns: Double = 4.0
+    static let classTurns: Double = 4.6
+    static let joinStarts: Double = 6.0
+    /// Before `hold`: if the server is slow, the dragon waits over the joined card.
+    static let joined: Double = 6.75
+
     /// The card is laid out at this width and scaled to its place, so it stays sharp.
     static let cardWidth: CGFloat = 250
     static let cardUnits: CGFloat = 1.25
     static let cardUnitsD: Double = 1.25
 
-    static let fallback = FateCard(tier: .iron, characterClass: .warrior, name: "", level: 1, skinKey: nil, seed: nil)
-    /// Other heroes' fates around yours.
-    static let strangers: [Int: FateCard] = [
-        0: FateCard(tier: .silver, characterClass: .rogue, name: "Sera Vane", level: 24, skinKey: "human_f_duelist", seed: nil),
-        1: FateCard(tier: .gold, characterClass: .warrior, name: "Malzara", level: 33, skinKey: "demon_f_hellblade_queen", seed: nil),
-        2: FateCard(tier: .bronze, characterClass: .tank, name: "Ossigar", level: 15, skinKey: "skeleton_m_dread_bulwark", seed: nil),
-        4: FateCard(tier: .mythic, characterClass: .warrior, name: "Grimfang", level: 47, skinKey: "dogfolk_m_wolf_lord", seed: nil),
-        5: FateCard(tier: .bronze, characterClass: .mage, name: "Vespera", level: 12, skinKey: "skeleton_f_crypt_warden", seed: nil),
-        6: FateCard(tier: .silver, characterClass: .mage, name: "Illiane", level: 26, skinKey: "human_f_star_oracle", seed: nil),
-    ]
+    /// The backs in the fan; the two that open are iron, like the hero.
+    static let tiers: [Int: HeroCardTier] = [0: .silver, 1: .gold, 5: .bronze, 6: .silver]
 
     static func fan(_ i: Int) -> (x: Double, y: Double, z: Double, roll: Double) {
         let a = Double(i - 3) * 0.13
@@ -619,19 +651,27 @@ private struct CardPose {
         present = 0
 
         let own = i == FateDeck.chosen
-        // Two strangers are turned over, and burnt.
-        if i == 2 || i == 4 {
-            let late = i == 4
-            let flip = FateDeck.easeOut(ramp(late ? 5.0 : 4.0, late ? 5.55 : 4.55))
+        // Race and class are turned over, and fly together into the middle card.
+        if i == FateDeck.originCard || i == FateDeck.classCard {
+            let right = i == FateDeck.classCard
+            let turns: Double = right ? FateDeck.classTurns : FateDeck.originTurns
+            let flip = FateDeck.easeOut(ramp(turns, turns + 0.55))
             spin += flip
             z += sin(flip * .pi) * 0.9 + flip * 0.25
             // Up and out of the fan, in front of yours, so the face can be read.
             let hop: Double = sin(flip * Double.pi)
             y += hop * 0.3 + flip * 0.55
-            x += flip * (late ? 0.16 : -0.16)
-            let wait: Double = late ? 0.25 : 0
-            burn = ramp(5.7 + wait, 6.9 + wait)
-            heat = ramp(5.3, 5.9)
+            x += flip * (right ? 0.26 : -0.26)
+            let join: Double = FateDeck.easeIn(ramp(FateDeck.joinStarts, FateDeck.joined))
+            let middle = FateDeck.fan(FateDeck.chosen)
+            x += (middle.x - x) * join
+            y += (middle.y - y) * join
+            z += (middle.z + 0.1 - z) * join
+            roll *= 1 - join
+            scale *= CGFloat(1 - 0.15 * join)
+            heat = ramp(FateDeck.joinStarts, FateDeck.joined)
+            // Gone in the flash.
+            burn = ramp(FateDeck.joined - 0.1, FateDeck.joined + 0.15)
         } else if !own {
             burn = ramp(8.1 + off * 0.12, 9.3 + off * 0.12)
             heat = ramp(7.6, 8.4)
@@ -701,6 +741,71 @@ struct FateCardView: View {
                 .offset(x: g.socketX * w - socket / 2, y: g.socketY * h - socket / 2)
         }
         .frame(width: w, height: h, alignment: .topLeading)
+    }
+}
+
+/// One thing the player chose, race or class: its painted place, its emblem, its
+/// name. An iron card like the hero's own, with no level.
+struct FateTraitCard: View {
+    let title: String
+    let scene: String
+    let icon: String
+    let ink: Color
+
+    var body: some View {
+        let tier = HeroCardTier.iron
+        let w = FateDeck.cardWidth
+        let h = w * FateCardView.aspect
+        let g = tier.geometry
+        let bleed = w * LayoutConstants.heroFaceBleed
+        let width = (g.windowR - g.windowL) * w + bleed * 2
+        let height = (g.windowB - g.windowT) * h + bleed * 2
+        let socket = g.socketR * 2 * w
+
+        ZStack(alignment: .topLeading) {
+            HeroCardWell(tier: tier, width: w, height: h)
+            face(width: width, height: height)
+                .offset(x: g.windowL * w - bleed, y: g.windowT * h - bleed)
+            Circle()
+                .fill(DarkFantasyTheme.bgAbyss)
+                .frame(width: socket * 0.95, height: socket * 0.95)
+                .offset(x: g.socketX * w - socket * 0.475, y: g.socketY * h - socket * 0.475)
+            Image(decorative: tier.asset)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: w, height: h)
+        }
+        .frame(width: w, height: h, alignment: .topLeading)
+    }
+
+    private func face(width: CGFloat, height: CGFloat) -> some View {
+        ZStack {
+            Image(decorative: scene)
+                .resizable()
+                .scaledToFill()
+                .frame(width: width, height: height, alignment: .top)
+                .clipped()
+            LinearGradient(
+                colors: [DarkFantasyTheme.bgAbyss.opacity(0.35), DarkFantasyTheme.bgAbyss.opacity(0.9)],
+                startPoint: .top, endPoint: .bottom
+            )
+            VStack(spacing: LayoutConstants.spaceSM) {
+                Image(decorative: icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: width * 0.68, height: width * 0.68)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 8, y: 4)
+                Text(title)
+                    .font(DarkFantasyTheme.gateTitle)
+                    .foregroundStyle(ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                    .padding(.horizontal, LayoutConstants.spaceMD)
+            }
+        }
+        .frame(width: width, height: height)
+        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
     }
 }
 

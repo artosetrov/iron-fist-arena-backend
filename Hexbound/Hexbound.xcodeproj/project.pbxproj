@@ -583,6 +583,8 @@
 		D2321BA4174E2A68B355A73F /* dungeon_gate_close.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9171E28D5FA79E7BD45DB94E /* dungeon_gate_close.caf */; };
 		D2E4F6A8B0C2D4E6F8A0B2C4 /* ActiveQuestBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3F5A7B9C1D3E5F7A9B1C3D5 /* ActiveQuestBanner.swift */; };
 		D38BBCAA8FD2BB0E5C7C13EF /* seal_stamp.caf in Resources */ = {isa = PBXBuildFile; fileRef = 904DC67AA32D06A067C8D60D /* seal_stamp.caf */; };
+		F532B9AB7DAB31069DF3B4BA /* wax_stamp.caf in Resources */ = {isa = PBXBuildFile; fileRef = B01DA88A22520560E41DBB0C /* wax_stamp.caf */; };
+		DCA7A34FF62A7ED0E98CB28E /* quill_scratch.caf in Resources */ = {isa = PBXBuildFile; fileRef = 48196D94B61D4A054CD37304 /* quill_scratch.caf */; };
 		D4E5F6A70819BAC1D2E3F4A5 /* TutorialManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F6A70819BAC1D2E3F4A6 /* TutorialManager.swift */; };
 		D4E5F6A70819BAC1D2E3F4A7 /* TutorialTooltipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F6A70819BAC1D2E3F4A8 /* TutorialTooltipView.swift */; };
 		7C0CB8244C4F165DC21823B7 /* GuideOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87ED6D356573F8512CD4230 /* GuideOverlayView.swift */; };
@@ -1069,6 +1071,8 @@
 		8EF87EF6BC5CC46BDC1C4C18 /* scroll_unfurl.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = scroll_unfurl.caf; sourceTree = "<group>"; };
 		903A21125F97518656FFCDB6 /* DailyQuestsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyQuestsDetailView.swift; sourceTree = "<group>"; };
 		904DC67AA32D06A067C8D60D /* seal_stamp.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = seal_stamp.caf; sourceTree = "<group>"; };
+		B01DA88A22520560E41DBB0C /* wax_stamp.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wax_stamp.caf; sourceTree = "<group>"; };
+		48196D94B61D4A054CD37304 /* quill_scratch.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = quill_scratch.caf; sourceTree = "<group>"; };
 		905D68B4D4A3598717E969FB /* DailyLoginRewardDef.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyLoginRewardDef.swift; sourceTree = "<group>"; };
 		910F65D9F5A816029B1BB05C /* ArenaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaDetailView.swift; sourceTree = "<group>"; };
 		91161420701530C8315BA1F3 /* pickaxe_hit.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = pickaxe_hit.caf; sourceTree = "<group>"; };
@@ -1743,6 +1747,8 @@
 				0D5FAFFDB3438183EA7C1957 /* rock_crumble_2.caf */,
 				8EF87EF6BC5CC46BDC1C4C18 /* scroll_unfurl.caf */,
 				904DC67AA32D06A067C8D60D /* seal_stamp.caf */,
+				B01DA88A22520560E41DBB0C /* wax_stamp.caf */,
+				48196D94B61D4A054CD37304 /* quill_scratch.caf */,
 				029AA9A175D862EBED174221 /* shell_shuffle.caf */,
 				3C9D6BD0038D1CB7CE959C81 /* torch_ignite.caf */,
 				A9A1090A17C031D04345FBF9 /* war_drums.caf */,
@@ -2701,6 +2707,8 @@
 				9239CB217DC8B4A252236500 /* rock_crumble_2.caf in Resources */,
 				2AE128C15635F40A7E2C67D6 /* scroll_unfurl.caf in Resources */,
 				D38BBCAA8FD2BB0E5C7C13EF /* seal_stamp.caf in Resources */,
+				F532B9AB7DAB31069DF3B4BA /* wax_stamp.caf in Resources */,
+				DCA7A34FF62A7ED0E98CB28E /* quill_scratch.caf in Resources */,
 				E7A0397200D276BA4EC1669F /* shell_shuffle.caf in Resources */,
 				BDD8F81548BE5D0FB56E6B47 /* torch_ignite.caf in Resources */,
 				BAEDA442A41F63D12DF42973 /* war_drums.caf in Resources */,

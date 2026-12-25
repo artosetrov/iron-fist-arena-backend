@@ -96,6 +96,8 @@ enum SFX: String, CaseIterable {
     // Atmospheric — Rewards & Ceremonies
     case epicHornFanfare = "epic_horn_fanfare"  // Level up / rank up
     case sealStamp = "seal_stamp"              // Achievement unlocked
+    case quillScratch = "quill_scratch"        // The Chronicler writes the name down
+    case waxStamp = "wax_stamp"                // …and seals it
     case scrollUnfurl = "scroll_unfurl"        // Quest list open
     case chainBreak = "chain_break"            // Battle pass tier unlock
     case magicSpark = "magic_spark"            // Reward claim sparkle
@@ -357,8 +359,10 @@ enum SFX: String, CaseIterable {
         // Atmospheric — Rewards & Ceremonies
         case .epicHornFanfare:
             return { HapticManager.victory() }
-        case .sealStamp:
+        case .sealStamp, .waxStamp:
             return { HapticManager.stamp() }
+        case .quillScratch:
+            return nil
         case .scrollUnfurl:
             return { HapticManager.light() }
         case .chainBreak:
