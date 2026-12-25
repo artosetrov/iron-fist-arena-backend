@@ -1501,7 +1501,7 @@
     go: 'Wind it up',
     deeper: 'Next hour',
     last: 'Let it strike',
-    hello: 'Drag to look around. Your finger carries a charge.',
+    hello: 'Drag to look around. Your torch carries a charge.',
     quiet: 'It runs backwards now',
     listen: 'He is counting back.',
     firstLine: 'The soul drops into the works. Somewhere a gear begins to turn.',

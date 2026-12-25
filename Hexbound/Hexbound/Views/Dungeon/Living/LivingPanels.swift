@@ -99,6 +99,12 @@ struct LivingPanels: View {
         }
         .buttonStyle(.forgedIcon(.round, size: Self.buttonSide))
         .accessibilityLabel("See the whole dungeon, or go back to your hero")
+        // Hidden things are found by torchlight; without eyes, by name of the place.
+        .accessibilityActions {
+            ForEach(Array(vm.finds.prefix(min(total, vm.defeatedCount + 1)).enumerated()), id: \.offset) { index, thing in
+                if thing != nil { Button("Search \(home(index + 1)?.name ?? "place \(index + 1)")") { stage.find(at: index + 1) } }
+            }
+        }
         .padding(.top, LayoutConstants.spaceXS)
         .padding(.trailing, LayoutConstants.screenPadding)
         .frame(maxWidth: .infinity, alignment: .trailing)

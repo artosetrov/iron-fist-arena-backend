@@ -1,4 +1,4 @@
--- 20261225d_dungeon_laps
+-- 20261225f_dungeon_laps
 -- A cleared dungeon can be walked again. boss_index stays the furthest boss ever
 -- (it opens the next dungeon); the lap has a counter of its own.
 -- Additive: the server before this change ignores the new columns, so this runs

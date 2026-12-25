@@ -27,6 +27,7 @@ function missing(world, kind, name) {
   return wanted.filter((n) => !isArt(world, n));
 }
 
+const FINDS = ['coins', 'note', 'coins', 'purse', 'coins', 'gem', 'coins', 'purse', 'coins', 'journal'];
 const nothingFails = () => false;
 async function play(id, fails = nothingFails) {
   const faults = [], told = [], lost = new Set(), world = id.replaceAll('_', '-');
@@ -75,7 +76,7 @@ async function play(id, fails = nothingFails) {
 
   // A picture that will not load must never leave the player on a screen without a way out.
   if (fails !== nothingFails) {
-    context.__open = { id, won: 0, still: false, film: false, line: '', data: read(`worlds/${id}.json`), common: read('shared.json') };
+    context.__open = { id, won: 0, still: false, film: false, line: '', data: read(`worlds/${id}.json`), common: read('shared.json'), finds: FINDS };
     run('resize(402, 874); start(__open)');
     const pass = async (seconds) => { for (let i = 0; i < seconds * 30; i++) { run('frame(1 / 30)'); await settle(); } };
     await pass(12);
@@ -86,11 +87,28 @@ async function play(id, fails = nothingFails) {
     return;
   }
 
-  context.__open = { id, won: 0, still: false, film: true, line: 'line', data: read(`worlds/${id}.json`), common: read('shared.json') };
+  context.__open = { id, won: 0, still: false, film: true, line: 'line', data: read(`worlds/${id}.json`), common: read('shared.json'), finds: FINDS };
   run('resize(402, 874); start(__open)');
   for (let i = 0; i < 400 && !run('ready'); i++) await settle();
   await until("screen === 'map'", 'the map after the first flight', 90);
   // A closed place, then its dark room.
+  // The torch shows what lies hidden at the first place, not before; a tap takes it; behind the next boss nothing is shown.
+  run('fly(home(1), 100)'); await wait(0.5);
+  if (run('findUnder(FINDS[1].x, FINDS[1].y)') !== 0) throw new Error('a hidden thing is seen without the torch');
+  for (const place of [1, 2]) {
+    run(`fly(home(${place}), 100)`); await wait(0.5);
+    const [x, y] = run(`(() => { const s = inPlace(${place}, SPOTS[${place}]), p = proj(s[0], s[1], heightIn(${place}, ...SPOTS[${place}])); return [p[0], p[1] - 12]; })()`);
+    run(`touch(0, 9, ${x}, ${y + 96}, 0)`); await wait(0.8); run(`touch(3, 9, ${x}, ${y + 96}, 800)`);
+    const before = told.length;
+    if (place === 1) {
+      if (x < 0 || x > 402 || y < 90 || y > 780) throw new Error(`the hidden thing lies off the screen: ${x}, ${y}`);
+      run(`touch(0, 9, ${x}, ${y}, 1000); touch(2, 9, ${x}, ${y}, 1060)`); await wait(0.8);
+    }
+    const found = told.slice(before).some((e) => e[0] === 'find' && e[2] === place);
+    if (found !== (place === 1)) throw new Error(`place ${place}: ${found ? 'found too early' : 'not found'}`);
+  }
+  run('holdTorch(1)'); await wait(0.3); run('holdTorch(0)');
+  run("hide([null, 'coins'])"); if (run('FINDS[1]')) throw new Error('taken, and still there');
   run('fly(home(5), 100)'); await wait(0.5);
   run('choose(5)'); await wait(0.5); run('visit()'); await until("screen === 'dark'", 'a dark room'); await wait(1);
   run('back()'); await until("screen === 'map'", 'back on the map');
@@ -140,7 +158,7 @@ let failed = 0;
 for (const id of worlds) {
   try {
     await play(id);
-    for (const lost of ['life', 'abyss', 'c0', 'r1', 'loot', 'g1']) await play(id, (name) => name === lost);
+    for (const lost of ['life', 'abyss', 'c0', 'r1', 'loot', 'light', 'g1']) await play(id, (name) => name === lost);
     console.log(`ok      ${id}`);
   } catch (error) {
     failed++;

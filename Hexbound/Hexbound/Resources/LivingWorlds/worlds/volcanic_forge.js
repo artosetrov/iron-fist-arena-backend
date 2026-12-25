@@ -1022,7 +1022,7 @@
     go: 'Go in',
     deeper: 'Go on',
     last: 'Look at him',
-    hello: 'Drag to look around. The embers flare under your finger.',
+    hello: 'Drag to look around. The embers flare under your torch.',
     quiet: 'The hammer is still',
     listen: 'He is listening for the hammer.',
     firstLine: 'The soul falls into the fire in his chest. A chain snaps.',

@@ -1198,7 +1198,7 @@
     go: 'Get in the cart',
     deeper: 'Ride deeper',
     last: 'Look down',
-    hello: 'Drag up to sink deeper. The eye follows your finger.',
+    hello: 'Drag up to sink deeper. The eye follows your torch.',
     quiet: 'The shift is over',
     listen: 'It is looking at you.',
     firstLine: 'The soul falls for a long time. Then something opens.',

@@ -83,6 +83,7 @@ struct LivingPreviewView: View {
             cache.cacheDungeonList(DungeonInfo.fallback + Self.laterDungeons)
             appState.selectedDungeonId = id
             cache.cacheDungeonProgress([id: slain])
+            hideThings(in: id)
             DungeonRoomViewModel.standInRun = "preview"
             LivingWorlds.setFilmSeen(id, environment["LIVING_FILM"] != "1")
             stop("launch, world ready: \(LivingWorlds.isReady(id))")
@@ -120,6 +121,7 @@ struct LivingPreviewView: View {
         appState.mainPath = NavigationPath()
         appState.selectedDungeonId = dungeonId
         cache.cacheDungeonProgress([dungeonId: slain])
+        hideThings(in: dungeonId)
         LivingWorlds.setFilmSeen(dungeonId, !withFilm)
         Self.stage = nil
         other = dungeonId
@@ -152,6 +154,19 @@ struct LivingPreviewView: View {
     private static func find(_ name: String, _ type: String, _ rarity: String) -> CombatLootItem {
         CombatLootItem(id: name, itemName: name, name: name, itemType: type, rarity: rarity, itemLevel: 5, upgradeLevel: 0,
                        baseStats: ["str": 6, "vit": 4], rolledStats: nil, sellPrice: 40, imageKey: nil, imageUrl: nil)
+    }
+
+    private func hideThings(in dungeonId: String) {
+        cache.updateDungeonFinds(dungeonId, ["coins", "note", "coins", "purse", "coins", "gem", "coins", "purse", "coins", "journal"])
+    }
+
+    static func found(_ kind: String) -> DungeonFindResponse {
+        let isPage = kind == "note" || kind == "journal"
+        return DungeonFindResponse(
+            kind: kind, found: .init(gold: isPage || kind == "gem" ? 0 : 35, gems: kind == "gem" ? 2 : 0),
+            page: isPage ? .init(title: "A recruit’s letter", text: "Mother, the food is good and the straw dummy is easy. They say I may fight a real one next week. Do not sell my bed yet.") : nil,
+            gold: 1000, gems: 100
+        )
     }
 
     static func offer(of dungeonId: String) -> DungeonWakeOffer {
@@ -270,6 +285,22 @@ struct LivingPreviewView: View {
         stop("never reached \(name), still \(String(describing: Self.stage?.screen))")
     }
 
+    /// A finger held on the place where something is hidden, then the thing itself.
+    private func torchlight() async {
+        guard let stage = Self.stage else { return }
+        stage.holdTorch(true)
+        await wait(1.2)
+        stop("torch")
+        await wait(1)
+        stop("torch burns")
+        stage.holdTorch(false)
+        await wait(0.6)
+        stage.find(at: slain + 1)
+        await wait(1.5)
+        stop("found")
+        await wait(2.5)
+    }
+
     private func tour() async {
         await reach("opened", within: 60) { $0 != .loading }
         for moment in 1...4 where environment["LIVING_FILM"] == "1" {
@@ -280,6 +311,7 @@ struct LivingPreviewView: View {
         await wait(2.5)
         stop("map settled")
         await wait(1.5)
+        await torchlight()
         Self.stage?.world()
         await wait(2.2)
         stop("whole world")

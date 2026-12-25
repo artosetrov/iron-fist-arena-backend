@@ -662,7 +662,7 @@ function drawRoom(dt) {
     })
   );
   r.more.forEach((l) => L.push(l));
-  const w = [mix(Math.sin(T * 0.5) * 26, ptr.x - VW / 2 + RM.cx, ptr.k), mix(B[3] * 0.2, ptr.y - VH / 2 + RM.cy, ptr.k)],
+  const w = [mix(Math.sin(T * 0.5) * 26, ptr.x - VW / 2 + RM.cx, ptr.k), mix(B[3] * 0.2, ptr.y - FLAME - VH / 2 + RM.cy, ptr.k)],
     fl = 0.88 + 0.2 * nz(T * 9),
     tl = mixc(R.torch, W.touchIn || R.torch, ptr.k);
   torch = { x: w[0], y: w[1], h: mix(170, 120, ptr.k) * q.k, r: mix(620, 520, ptr.k) * q.k, c: mul(tl, r.torch * fl * mix(0.72, 1.05, ptr.k)) };
@@ -749,9 +749,10 @@ function drawRoom(dt) {
     glow(x[0], x[1], l.r * (l.fire ? 0.5 : 0.62), l.c, l.i * (l.fire ? 0.24 : 0.12));
     if (l.fire && Math.random() < dt * 0.9) ember(x[0], x[1], 0, l.c, { scr: 1 });
   }
-  if (ptr.k > 0.05 && tc.halo) glow(ptr.x, ptr.y, 96 * ptr.k, tc.halo, 0.2 * ptr.k * fl);
+  if (ptr.k > 0.05 && tc.halo) glow(ptr.x, ptr.y - FLAME, 96 * ptr.k, tc.halo, 0.2 * ptr.k * fl);
   sparksDraw(true);
   if (R.air || W.airIn) weather(R.air || W.airIn, RM.cx, RM.cy, (0.4 + r.amb) * r.weather);
+  drawTorch(dt);
   const G = W.lookIn || W.look,
     D = RM.mode === 'dark';
   post({

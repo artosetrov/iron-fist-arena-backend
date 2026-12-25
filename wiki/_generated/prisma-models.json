@@ -5,7 +5,7 @@
   "counts": {
     "models": 68,
     "enums": 19,
-    "totalFields": 888
+    "totalFields": 890
   },
   "enums": {
     "CharacterClass": [
@@ -2622,6 +2622,22 @@
           "array": false,
           "dbColumn": "trophy_misses",
           "default": "\"{}\""
+        },
+        {
+          "name": "findsLap",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "finds_lap",
+          "default": "0"
+        },
+        {
+          "name": "findsEver",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "finds_ever",
+          "default": "0"
         },
         {
           "name": "createdAt",

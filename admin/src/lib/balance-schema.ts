@@ -126,6 +126,9 @@ const ROWS: Row[] = [
   ['rewards', 'dungeon_laps.repeat_gold', 'Золото босса со второго круга', '', 'доля', 0, 1, 0.05],
   ['rewards', 'dungeon_laps.pity_points', 'Трофей: прибавка за круг без него', '', '%', 0, 50, 1],
   ['rewards', 'dungeon_laps.chest_gold', 'Сундук без вещи: золото', 'от золота босса', 'доля', 0, 1, 0.05],
+  ['rewards', 'dungeon_laps.find_coins', 'Спрятанные монеты', 'в победах на арене', 'побед', 0, 10, 0.05],
+  ['rewards', 'dungeon_laps.find_purse', 'Спрятанный кошель', 'в победах на арене', 'побед', 0, 10, 0.05],
+  ['rewards', 'dungeon_laps.find_gems', 'Спрятанный кристалл', 'один раз на аккаунт в каждом подземелье', 'гемов', 0, 100, 1],
   ['rewards', 'dungeon_laps.chest_two', 'Две вещи в сундуке', '', 'доля', 0, 1, 0.01],
   ['rewards', 'dungeon_laps.chest_two_final', 'Две вещи у последнего босса', '', 'доля', 0, 1, 0.01],
 
