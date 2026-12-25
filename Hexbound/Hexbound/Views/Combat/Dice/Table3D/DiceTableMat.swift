@@ -34,7 +34,7 @@ enum DiceTableMat: String, CaseIterable, Sendable {
                         defenderClass: CharacterClass?) -> DiceTableMat {
         if let serverKey, let mat = DiceTableMat(rawValue: serverKey) { return mat }
         switch opponentType {
-        case .dungeonBoss: return .dragon
+        case .dungeonBoss, .worldBeast: return .dragon
         case .dungeonRush, .descent: return .dungeon
         case .pvp, .bot:
             switch defenderClass {
@@ -63,7 +63,7 @@ enum DiceTableScenery: String, CaseIterable, Sendable {
         case .pvp: return .arena
         case .bot: return .tavern
         case .dungeonRush, .descent: return .dungeon
-        case .dungeonBoss: return .lair
+        case .dungeonBoss, .worldBeast: return .lair
         }
     }
 }

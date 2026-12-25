@@ -29,14 +29,15 @@ import { afterResponse } from '@/lib/after-response'
 import { createDiceState, publicView, rollRound } from '@/lib/game/dice'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
+import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadSetPower, worldBeast } from '@/lib/game/world-beasts'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 import {
   applyArtifactStatBoosts, applyRushBuffs, effectiveHp, generateRushEnemy, isCombatRoom,
   RUSH_ARTIFACTS, type RushArtifact, type RushState,
 } from '@/lib/game/dungeon-rush'
 
-type OpponentType = 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush' | 'descent'
-const VALID_OPPONENT_TYPES: readonly OpponentType[] = ['pvp', 'bot', 'dungeon_boss', 'dungeon_rush', 'descent']
+type OpponentType = 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush' | 'descent' | 'world_beast'
+const VALID_OPPONENT_TYPES: readonly OpponentType[] = ['pvp', 'bot', 'dungeon_boss', 'dungeon_rush', 'descent', 'world_beast']
 function isOpponentType(v: unknown): v is OpponentType {
   return typeof v === 'string' && (VALID_OPPONENT_TYPES as readonly string[]).includes(v)
 }
@@ -374,6 +375,20 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // World beast (2026-12-25): it hides at a point of the open world, shows
+    // itself from its tier's level, and falls once a day.
+    const isBeast = opponentType === 'world_beast'
+    const beast = isBeast ? worldBeast(opponent_id) : undefined
+    if (isBeast) {
+      if (!beast) return NextResponse.json({ error: 'Nothing hides there' }, { status: 404 })
+      if (attacker.level < beastUnlockLevel(beast)) {
+        return NextResponse.json({ error: `${beast.name} shows itself at level ${beastUnlockLevel(beast)}` }, { status: 403 })
+      }
+      if ((await beastsBeatenToday(prisma, attacker.id)).has(beast.id)) {
+        return NextResponse.json({ error: 'You beat it today. It crawls back tomorrow.' }, { status: 409 })
+      }
+    }
+
     // Pre-check HP + stamina (authoritative re-check happens inside transaction).
     // Dungeon boss fights skip the PvP stamina gate — dungeon entry already
     // consumed its own resource (staminaless per-floor fights preserve parity
@@ -399,17 +414,19 @@ export async function POST(req: NextRequest) {
     const preFreeUsed = isNewUtcDay(attacker.freePvpDate) ? 0 : attacker.freePvpToday
     // Revenge costs stamina like any fight and never uses a free one
     // (the same rule as /pvp/resolve).
-    const preHasFree = !isRevenge && preFreeUsed < freePvpAllowance
-    if (!skipStaminaGate && !preHasFree && preStamina.stamina < STAMINA.PVP_COST) {
+    // A hunt costs what a dungeon run costs, and never a free arena fight.
+    const fightCost = isBeast ? STAMINA.DUNGEON_NORMAL : STAMINA.PVP_COST
+    const preHasFree = !isRevenge && !isBeast && preFreeUsed < freePvpAllowance
+    if (!skipStaminaGate && !preHasFree && preStamina.stamina < fightCost) {
       return NextResponse.json(
-        { error: 'Not enough stamina', currentStamina: preStamina.stamina, required: STAMINA.PVP_COST },
+        { error: 'Not enough stamina', currentStamina: preStamina.stamina, required: fightCost },
         { status: 400 }
       )
     }
 
     // Combat config, both fighters' stats, the dice config and the players'
     // dice loadouts are independent of each other.
-    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO] = await Promise.all([
+    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, setP, setO] = await Promise.all([
       initCombatConfig(),
       loadCombatCharacter(attacker.id),
       opponentType === 'pvp' && defender ? loadCombatCharacter(defender.id) : Promise.resolve(null),
@@ -417,6 +434,14 @@ export async function POST(req: NextRequest) {
       isFriendly ? Promise.resolve(emptyLoadout()) : loadDiceLoadout(attacker.id, attacker.class, attacker.level),
       opponentType === 'pvp' && defender
         ? loadDiceLoadout(defender.id, defender.class, defender.level)
+        : Promise.resolve(null),
+      // Brood sets: not in a friendly duel (even sides) nor in the Descent
+      // (its numbers come from the run).
+      isFriendly || isDescent
+        ? Promise.resolve(null)
+        : loadSetPower(prisma, attacker.id),
+      opponentType === 'pvp' && defender && !isFriendly
+        ? loadSetPower(prisma, defender.id)
         : Promise.resolve(null),
     ])
     let attackerStats = loadedAttackerStats
@@ -453,6 +478,8 @@ export async function POST(req: NextRequest) {
         ? loadedDefenderStats
         : opponentType === 'dungeon_boss' && dungeonBoss
           ? dungeonEnemyToCharacterStats(dungeonBoss)
+          : beast
+          ? dungeonEnemyToCharacterStats(beastEnemy(beast))
           : isRush && rushEnemy
             ? dungeonEnemyToCharacterStats(rushEnemy)
             : generateBotCombatStats(opponent_id, attackerStats, attacker.pvpWins + attacker.pvpLosses)
@@ -493,14 +520,14 @@ export async function POST(req: NextRequest) {
       {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,
         hit: hitP.hit, lifesteal: hitP.lifesteal, agi: descentSides ? descentSides.hero.agi : attackerStats.agi,
-        atk: loadoutP.atk, grd: loadoutP.grd,
+        atk: loadoutP.atk, grd: loadoutP.grd, set: setP,
       },
       {
         id: defenderStats.id, name: defenderStats.name, maxHp: defenderStats.maxHp,
         hp: descentFoe ? (descentResume ? Math.max(1, descentResume.o.hp) : descentFoe.hp) : undefined,
         hit: hitO.hit, lifesteal: hitO.lifesteal, agi: descentFoe ? descentFoe.agi : defenderStats.agi,
-        atk: loadoutO.atk, grd: loadoutO.grd,
-        boss: opponentType === 'dungeon_boss' || (isRush && rushRoom?.type === 'miniboss') || (descentFoe?.boss ?? false),
+        atk: loadoutO.atk, grd: loadoutO.grd, set: setO,
+        boss: opponentType === 'dungeon_boss' || isBeast || (isRush && rushRoom?.type === 'miniboss') || (descentFoe?.boss ?? false),
       },
       DICE_CFG,
     )
@@ -536,10 +563,10 @@ export async function POST(req: NextRequest) {
         locked.last_stamina_update ?? new Date()
       )
       const lockedFreeUsed = isNewUtcDay(locked.free_pvp_date) ? 0 : locked.free_pvp_today
-      const lockedHasFree = !isRevenge && lockedFreeUsed < freePvpAllowance
+      const lockedHasFree = !isRevenge && !isBeast && lockedFreeUsed < freePvpAllowance
       // Dungeon boss fights don't consume PvP stamina / free-fight slot.
-      const cost = skipStaminaGate ? 0 : lockedHasFree ? 0 : STAMINA.PVP_COST
-      if (!skipStaminaGate && !lockedHasFree && lockedSt.stamina < STAMINA.PVP_COST) {
+      const cost = skipStaminaGate ? 0 : lockedHasFree ? 0 : fightCost
+      if (!skipStaminaGate && !lockedHasFree && lockedSt.stamina < fightCost) {
         throw new Error('NOT_ENOUGH_STAMINA')
       }
       const staminaAfter = lockedSt.stamina - cost
@@ -601,7 +628,7 @@ export async function POST(req: NextRequest) {
       const matchTypeForDb =
         opponentType === 'bot'
           ? 'bot'
-          : opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent'
+          : opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent' || isBeast
             ? opponentType
             : matchKind
 
@@ -631,7 +658,7 @@ export async function POST(req: NextRequest) {
           opponentSnapshot: opponentSnapshot as unknown as Prisma.InputJsonValue,
           botKey: opponentType === 'bot' ? opponent_id : null,
           dungeonRunId: opponentType === 'dungeon_boss' || isRush || isDescent ? (dungeon_run_id as string) : null,
-          bossKey: opponentType === 'dungeon_boss' ? defenderStats.id : null,
+          bossKey: opponentType === 'dungeon_boss' || isBeast ? defenderStats.id : null,
         },
       })
 

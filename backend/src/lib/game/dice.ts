@@ -17,6 +17,7 @@
 // rune keys (null = bare face).
 
 import { DICE } from './balance'
+import { broodSet, NOBODY_DAMAGE, ROT_ROUNDS, type BroodEffect, type SetPower } from './brood-sets'
 import type { SeededRng } from './combat'
 import { RUNE_PARAMS as RP, runeSlug } from './runes'
 
@@ -77,6 +78,25 @@ export interface DiceSide {
   nextStunned: boolean
   nextFrozen: boolean
   nextTaunt: Zone | null
+  /** Brood set worn at match start (brood-sets.ts); absent without one. */
+  set?: SetPower | null
+  setState?: SetState
+}
+
+/** What a set effect remembers between strikes. */
+export interface SetState {
+  /** Seven Scars: a hit was taken, the next strike is harder. */
+  scarred?: boolean
+  /** Permafrost, on its victim: the next strike is this much weaker. */
+  chilled?: number
+  /** Frozen Wrath: where the last strike landed (null after a block or a miss). */
+  lastZone?: Zone | null
+  /** Stopped Hour: the reroll is already refunded. */
+  refunded?: boolean
+  /** Silent Snow: the opening strike is spent. */
+  opened?: boolean
+  /** Last Wall: already used. */
+  stood?: boolean
 }
 
 export interface DiceRoll { a: number; d: number; a2?: number | null }
@@ -113,6 +133,7 @@ export interface SideInit {
   atk?: (string | null)[]
   grd?: (string | null)[]
   boss?: boolean
+  set?: SetPower | null
 }
 
 // --- events (what the client animates, in order) ------------------------------
@@ -161,6 +182,7 @@ function makeSide(init: SideInit, cfg: DiceConfig): DiceSide {
     nextStunned: false,
     nextFrozen: false,
     nextTaunt: null,
+    ...(init.set ? { set: init.set, setState: {} } : {}),
   }
 }
 
@@ -178,6 +200,10 @@ export function createDiceState(p: SideInit, o: SideInit, cfg: DiceConfig = DEFA
     cfg,
   }
 }
+
+/** The side's set effect strength, or 0 when it does not wear that set. */
+const setFx = (side: DiceSide, key: BroodEffect): number => (side.set?.effect === key ? side.set.power : 0)
+const memo = (side: DiceSide): SetState => (side.setState ??= {})
 
 const d6 = (rng: SeededRng) => Math.min(5, Math.floor(rng() * 6))
 
@@ -250,6 +276,14 @@ export function applyAction(s: DiceState, side: SideId, a: DiceAction, rng: Seed
   const cost = actionCost(s, a)
   me.focus -= cost
   me.spent += cost
+  // Stopped Hour: the first reroll of the fight gives its Focus back, half or all.
+  const hour = setFx(me, 'stopped_hour')
+  if (hour > 0 && a.type === 'reroll' && !me.setState?.refunded) {
+    memo(me).refunded = true
+    const back = Math.round(cost * hour)
+    me.focus += back
+    me.spent -= back
+  }
   const face = a.type === 'reroll' ? d6(rng) : a.face
   s.roll[side][a.die] = face
   if (side === 'p') s.acted.p = a
@@ -370,6 +404,11 @@ const other = (side: SideId): SideId => (side === 'p' ? 'o' : 'p')
  * engine. See docs: CLASS_BALANCE_DICE_2026-12-20.
  */
 export function playerStrikesFirst(s: DiceState): boolean {
+  // Silent Snow opens the fight; two of them cancel out.
+  if (s.round === 1) {
+    const [p, o] = [setFx(s.p, 'silent_snow') > 0, setFx(s.o, 'silent_snow') > 0]
+    if (p !== o) return p
+  }
   const pQuicker = s.p.agi >= s.o.agi
   return s.round % 2 === 1 ? pQuicker : !pQuicker
 }
@@ -377,6 +416,30 @@ export function playerStrikesFirst(s: DiceState): boolean {
 export function isOmen(s: DiceState): boolean {
   const z = [s.roll.p.a, s.roll.p.d, s.roll.o.a, s.roll.o.d].map(zoneOf)
   return z.every((x) => x === z[0])
+}
+
+/** The rune on the guard face showing now; silent under the foe's Forgotten Name. */
+function guardRune(s: DiceState, side: SideId): string | null {
+  const every = setFx(s[other(side)], 'forgotten_name')
+  if (every > 0 && s.round % every === 0) return null
+  return runeSlug(s[side].grd[s.roll[side].d])
+}
+
+/** Every set multiplier known before the strike lands (preview and resolve). */
+function setStrike(s: DiceState, from: SideId): { mult: number; fired: string[] } {
+  const me = s[from]
+  const foe = s[other(from)]
+  let mult = (me.set?.strike ?? 1) * (foe.set?.take ?? 1)
+  const fired: string[] = []
+  const add = (key: BroodEffect, by: number) => { mult *= 1 + by; fired.push(broodSet(key).name) }
+  const scars = setFx(me, 'seven_scars')
+  if (scars > 0 && me.setState?.scarred) add('seven_scars', scars)
+  const snow = setFx(me, 'silent_snow')
+  if (snow > 0 && !me.setState?.opened) add('silent_snow', snow)
+  const sun = setFx(me, 'black_sun') * (1 - me.hp / me.maxHp)
+  if (sun > 0) { mult *= 1 + sun; if (sun >= 0.05) fired.push(broodSet('black_sun').name) }
+  if (me.setState?.chilled) mult *= 1 - me.setState.chilled
+  return { mult, fired }
 }
 
 function ctxFor(s: DiceState, from: SideId, atkFace: number, omen: boolean): StrikeCtx {
@@ -387,8 +450,8 @@ function ctxFor(s: DiceState, from: SideId, atkFace: number, omen: boolean): Str
     atkFace,
     atkRune: runeSlug(me.atk[atkFace]),
     grdFace,
-    grdRune: runeSlug(foe.grd[grdFace]),
-    ownGuardRune: runeSlug(me.grd[s.roll[from].d]),
+    grdRune: guardRune(s, other(from)),
+    ownGuardRune: guardRune(s, from),
     defOpened: foe.opened > 0,
     omen,
     attackerFirst: (from === 'p') === playerStrikesFirst(s),
@@ -432,7 +495,7 @@ function previewFace(s: DiceState, from: SideId, atkFace: number, scale: number)
   const omen = isOmen(s)
   const calc = strikeCalc(ctxFor(s, from, atkFace, omen), s.cfg)
   const stunned = s[from].stunned
-  const unit = s[from].hit * s.cfg.DAMAGE_SCALE * fatigueMult(s) * scale * beastVuln(s, other(from))
+  const unit = s[from].hit * s.cfg.DAMAGE_SCALE * fatigueMult(s) * scale * beastVuln(s, other(from)) * setStrike(s, from).mult
   const expected = stunned ? 0 : Math.round(unit * calc.mult * (1 - calc.missChance))
   return { ...calc, expected }
 }
@@ -547,7 +610,7 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       ev.push({ t: 'stance', side: id, focus: s[id].focus, hp: hp() })
     }
     const ar = runeSlug(s[id].atk[r.a])
-    const gr = runeSlug(s[id].grd[r.d])
+    const gr = guardRune(s, id)
     if (ar === 'mana') { gainFocus(id, RP.mana.focus); ev.push({ t: 'rune', side: id, die: 'a', rune: ar, fx: 'focus', value: RP.mana.focus, focus: s[id].focus, hp: hp() }) }
     if (gr === 'flow') { gainFocus(id, RP.flow.focus); ev.push({ t: 'rune', side: id, die: 'd', rune: gr, fx: 'focus', value: RP.flow.focus, focus: s[id].focus, hp: hp() }) }
     if (gr === 'time') {
@@ -583,12 +646,22 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       continue
     }
 
-    const c = strikeCalc(ctxFor(s, from, atkFace, omen), cfg)
+    let c = strikeCalc(ctxFor(s, from, atkFace, omen), cfg)
+    const sets = setStrike(s, from)
+    // One strike spends them, whatever becomes of it.
+    if (A.setState) { A.setState.scarred = false; A.setState.chilled = 0; A.setState.opened = true }
+    // Nobody: now and then a block turns out to have caught nothing.
+    const slip = setFx(A, 'nobody')
+    if (slip > 0 && c.out === 'blocked' && rng() < slip) {
+      c = { ...c, out: 'pierce', mult: c.rawMult * NOBODY_DAMAGE }
+      sets.fired.push(broodSet('nobody').name)
+    }
     const runes = [c.firedA, c.firedD].filter((x): x is string => !!x)
     const missed = c.out === 'miss' || (c.missChance > 0 && rng() < c.missChance)
     if (missed) {
+      if (A.setState) A.setState.lastZone = null
       ev.push({ t: 'strike', ...base, out: 'miss', dmg: 0, opens: false, runes, hp: hp() })
-      const gr = runeSlug(D.grd[guardFace])
+      const gr = guardRune(s, to)
       if (gr === 'vanish') {
         gainFocus(to, RP.vanish.focus)
         ev.push({ t: 'rune', side: to, die: 'd', rune: gr, fx: 'focus', value: RP.vanish.focus, focus: D.focus, hp: hp() })
@@ -596,7 +669,7 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       continue
     }
 
-    const gr = D.opened > 0 ? null : runeSlug(D.grd[guardFace])
+    const gr = D.opened > 0 ? null : guardRune(s, to)
     const scale = step.die === 'a2' ? cfg.BOSS_SECOND_DIE_MULT : 1
     const vuln = beastVuln(s, to)
     const variance = 1 - cfg.DAMAGE_VARIANCE + rng() * cfg.DAMAGE_VARIANCE * 2
@@ -623,6 +696,11 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
         A.hp = Math.max(0, A.hp - d)
         ev.push({ t: 'rune', side: to, die: 'd', rune, fx, value: d, focus: D.focus, hp: hp() })
       }
+      if (A.setState) A.setState.lastZone = null
+      const palisade = setFx(D, 'living_palisade')
+      if (palisade > 0) heal(broodSet('living_palisade').name, palisade)
+      const chill = setFx(D, 'permafrost')
+      if (chill > 0) memo(A).chilled = chill
       if (gr === 'frost') freeze(gr)
       switch (gr) {
         case 'endurance': heal(gr, RP.endurance.healPct); break
@@ -639,19 +717,39 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
     }
 
     // a hit (or a Dagger pierce)
-    let dmg = Math.max(1, Math.round(unit * c.mult * vuln * variance))
+    let dmg = Math.max(1, Math.round(unit * c.mult * vuln * variance * sets.mult))
     if (gr === 'unbreakable' && D.hp < D.maxHp * RP.unbreakable.hpBelow) {
       const cap = Math.max(1, Math.round(D.maxHp * RP.unbreakable.capPct))
       if (dmg > cap) { dmg = cap; runes.push('unbreakable') }
     }
+    runes.push(...sets.fired)
+    // Last Wall: once a fight a killing strike may not kill.
+    const wall = setFx(D, 'last_wall')
+    if (dmg >= D.hp && D.hp > 1 && wall > 0 && !D.setState?.stood && rng() < wall) {
+      memo(D).stood = true
+      dmg = D.hp - 1
+      runes.push(broodSet('last_wall').name)
+    }
     D.hp = Math.max(0, D.hp - dmg)
+    if (setFx(D, 'seven_scars') > 0) memo(D).scarred = true
     let healed = 0
-    if (A.lifesteal > 0) {
-      healed = Math.floor((dmg * A.lifesteal) / 100)
+    const steal = A.lifesteal + setFx(A, 'skargaths_hide') * 100
+    if (steal > 0) {
+      healed = Math.floor((dmg * steal) / 100)
       if (healed > 0) A.hp = Math.min(A.maxHp, A.hp + healed)
     }
-    const opens = c.opens > 0 && D.hp > 0
-    if (opens) D.nextOpened = Math.max(D.nextOpened, c.opens)
+    // Frozen Wrath: the second hit in a row in one place cracks the guard.
+    let openRounds = c.opens
+    const wrath = setFx(A, 'frozen_wrath')
+    if (wrath > 0) {
+      if (memo(A).lastZone === zoneOf(atkFace)) {
+        openRounds = Math.max(openRounds, wrath)
+        runes.push(broodSet('frozen_wrath').name)
+        memo(A).lastZone = null
+      } else memo(A).lastZone = zoneOf(atkFace)
+    }
+    const opens = openRounds > 0 && D.hp > 0
+    if (opens) D.nextOpened = Math.max(D.nextOpened, openRounds)
     ev.push({ t: 'strike', ...base, out: c.out, dmg, opens, halved: c.halved, runes, heal: healed, hp: hp() })
     if (D.hp <= 0) { finish(s, from); break }
 
@@ -678,6 +776,16 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       D.dots.push({ kind, dmg: tick, rounds: p.rounds })
       ev.push({ t: 'rune', side: from, die: 'a', rune, fx: kind, value: tick, focus: A.focus, hp: hp() })
     }
+    // Spore Whisper and Rotshade: the wound keeps eating.
+    const rot = (key: 'spore_whisper' | 'rotshade', zone: Zone, kind: Dot['kind']) => {
+      const power = setFx(A, key)
+      if (power <= 0 || zoneOf(atkFace) !== zone || dmg <= 0) return
+      const tick = Math.max(1, Math.round(dmg * power))
+      D.dots.push({ kind, dmg: tick, rounds: ROT_ROUNDS })
+      ev.push({ t: 'rune', side: from, die: 'a', rune: broodSet(key).name, fx: kind, value: tick, focus: A.focus, hp: hp() })
+    }
+    rot('spore_whisper', 'head', 'poison')
+    rot('rotshade', 'legs', 'poison')
     switch (ar) {
       case 'wrath':
         gainFocus(from, RP.wrath.focus)
@@ -738,6 +846,7 @@ export function publicView(s: DiceState) {
     frozen: x.frozen,
     dots: x.dots.map((d) => ({ kind: d.kind, dmg: d.dmg, rounds: d.rounds })),
     boss: x.boss,
+    set: x.set?.effect ? { key: x.set.effect, name: broodSet(x.set.effect).name } : null,
   })
   const pPrev = s.finished ? null : previewStrike(s, 'p')
   const oPrev = s.finished ? null : previewStrike(s, 'o')

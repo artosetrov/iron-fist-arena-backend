@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "brood-seven-scars-gloves.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "brood-seven-scars-gloves@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "brood-seven-scars-gloves@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

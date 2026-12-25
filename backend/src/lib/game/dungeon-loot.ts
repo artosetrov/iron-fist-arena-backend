@@ -193,11 +193,21 @@ export async function rollBossTrophy(
   rng: () => number = Math.random,
 ): Promise<LootResponseItem | null> {
   const won = pickBossTrophy(dungeonId, floor, rng)
-  if (!won) return null
+  return won ? grantCatalogItem(prisma, characterId, won.catalogId) : null
+}
 
-  const item = await prisma.item.findUnique({ where: { catalogId: won.catalogId } })
+/**
+ * Put one catalog item in the bag, with rolled stats. A full bag turns it into
+ * a shard of its rarity. Shared by boss trophies and world beasts.
+ */
+export async function grantCatalogItem(
+  prisma: PrismaClient,
+  characterId: string,
+  catalogId: string,
+): Promise<LootResponseItem | null> {
+  const item = await prisma.item.findUnique({ where: { catalogId } })
   if (!item) {
-    console.error(`dungeon trophy ${won.catalogId} is not in the catalog`)
+    console.error(`drop ${catalogId} is not in the catalog`)
     return null
   }
   const rolledStats = rollItemStats(item.baseStats, item.rarity)

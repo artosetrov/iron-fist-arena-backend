@@ -1239,7 +1239,7 @@ struct InteractiveBattleRouteView: View {
         // Dungeon boss: the boss list is bundled, so the boss can stand on
         // the stage from the first frame. Class is a placeholder — the boss
         // stage never shows it.
-        if opponentType == .dungeonBoss,
+        if opponentType.isBoss,
            let boss = EnemyPortraitResolver.bossInfo(forOpponentId: opponentId, cache: cache) {
             return FighterProfile(id: opponentId, name: boss.name, level: boss.level,
                                   characterClass: .warrior, avatar: nil)

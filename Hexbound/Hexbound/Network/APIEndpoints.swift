@@ -95,6 +95,7 @@ enum APIEndpoints {
     // MARK: - Dungeons
     static let dungeons = "/api/dungeons"
     static let dungeonsList = "/api/dungeons/list"
+    static let worldBeasts = "/api/world/beasts"
     static let dungeonsStart = "/api/dungeons/start"
     static let dungeonsFight = "/api/dungeons/fight"
     static let dungeonsAbandon = "/api/dungeons/abandon"

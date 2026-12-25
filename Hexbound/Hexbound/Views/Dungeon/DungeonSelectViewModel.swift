@@ -25,12 +25,32 @@ final class DungeonSelectViewModel {
     // Active run (if any)
     var currentRun: DungeonActiveRunSnapshot?
 
+    /// Beasts hiding at the map's points, by point name.
+    var beasts: [String: WorldBeast] = [:]
+
     private let cache: GameDataCache
 
     init(appState: AppState, cache: GameDataCache) {
         self.appState = appState
         self.cache = cache
         self.service = DungeonService(appState: appState)
+    }
+
+    func loadBeasts() async {
+        let list = await service.worldBeasts()
+        guard !list.isEmpty else { return }
+        beasts = Dictionary(list.map { ($0.spot, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func hunt(_ beast: WorldBeast) {
+        guard let hero = appState.currentCharacter else { return }
+        appState.mainPath.append(AppRoute.interactiveBattle(
+            characterId: hero.id,
+            opponentId: beast.id,
+            attackerMaxHp: hero.maxHp,
+            defenderMaxHp: beast.hp,
+            opponentType: .worldBeast
+        ))
     }
 
     var playerLevel: Int { appState.currentCharacter?.level ?? 1 }
