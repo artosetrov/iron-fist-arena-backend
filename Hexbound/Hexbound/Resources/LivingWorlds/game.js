@@ -355,7 +355,7 @@ function meet(i, mode = 'meet') {
       })
     );
     ui('meet', i);
-    SND.play('seal_stamp', 0.8);
+    SND.play('stamp_slam', 0.8);
     SND.place(OMEN[i].amb, 0.3);
     need('r' + Math.min(10, i + 1));
   }).then((ok) => {

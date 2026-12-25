@@ -66,8 +66,9 @@ describe('item catalog — Tier 6 and class loot', () => {
     const inserted = [...migration.matchAll(/\(gen_random_uuid\(\), '([^']+)'/g)].map((m) => m[1]).sort()
     expect(inserted).toEqual(tier6Ids)
 
-    // Added later, already restricted: 20261225_rogue_weapons, 20261225c_mage_rogue_gear.
-    const later = ['wpn_gutter_kisses', 'wpn_widowmakers', 'wpn_nightreapers', 'wpn_quiet_pair', 'wpn_captive_comet']
+    // Added later, already restricted: 20261225_rogue_weapons, 20261225c_mage_rogue_gear, 20261225d_weapon_traits.
+    const later = ['wpn_gutter_kisses', 'wpn_widowmakers', 'wpn_nightreapers', 'wpn_quiet_pair', 'wpn_captive_comet',
+      'wpn_ember_wand', 'wpn_bell_ringer', 'wpn_gravemaker', 'wpn_last_argument']
     const seedRestrictions = Object.fromEntries(
       items.filter((i) => i.itemType === 'weapon' && i.itemLevel < 41 && !later.includes(i.catalogId)).map((i) => [i.catalogId, i.classRestriction]),
     )

@@ -29,6 +29,8 @@ struct WorldSpot: Identifiable {
     let line: String
 
     var id: String { name }
+    /// Its entry in the Book: the Book's ids are made from the same English names.
+    var bookEntry: String { LoreKnown.entryId(title: name) }
     var iconAsset: String { "spot-icon-" + art }
     /// The wreck's chest is the one from the Descent.
     var figureAsset: String { art == "chest" ? "rush-ui-treasure-chest" : "spot-" + art }
@@ -99,7 +101,7 @@ enum WorldMap {
     ]
 
     static let spots: [WorldSpot] = [
-        WorldSpot("Standing Stones", "stones", 525, 325, "Five stones, one for each people. They have not faced each other since the god died."),
+        WorldSpot("Standing Stones", "stones", 525, 325, "Five stones, one for each people, and a sixth, fallen. He came here for the best."),
         WorldSpot("The Giant's Sword", "sword", 918, 312, "Nobody has pulled it out. Nobody has found the hand it fell from."),
         WorldSpot("The Fallen Colossus", "colossus", 742, 486, "It walked for nine days to reach the wall. It fell on the tenth."),
         WorldSpot("Beast Bones", "bones", 1000, 662, "Hunters camp inside the ribs. Nothing that is still alive comes near them."),
@@ -119,7 +121,7 @@ enum WorldMap {
         WorldSpot("Glow Pool", "pool", 398, 1034, "Drink, and you will see in the dark. You will not want to."),
         WorldSpot("The Hanged Lantern", "lantern", 72, 846, "Whoever lit it never came back for it."),
         WorldSpot("The Crossroads", "dice", 1062, 1128, "Debts are settled here. Look at the ground before you sit down."),
-        WorldSpot("Cracked Shore", "shore", 1172, 1420, "The land broke off here the night the god died."),
+        WorldSpot("Cracked Shore", "shore", 1172, 1420, "The land broke off here when he screamed."),
         WorldSpot("The Old Gallery", "gallery", 1152, 778, "The first miners sealed it from the inside."),
         WorldSpot("Root Burrow", "burrow", 292, 1112, "The roots grow toward footsteps."),
     ]

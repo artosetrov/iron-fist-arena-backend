@@ -12,6 +12,8 @@ import type { PrismaClient } from '@prisma/client'
 import {
   BROOD_ITEMS, broodSet, setPowerFor, type BroodClass, type BroodItem, type BroodTier, type SetPower,
 } from './brood-sets'
+import { gearPowerFor, type GearPower } from './gear-effects'
+import { weaponTrait, type WeaponTrait } from './weapon-traits'
 import type { Enemy } from './dungeon'
 import { grantCatalogItem } from './dungeon-loot'
 import type { LootResponseItem } from './loot'
@@ -160,11 +162,18 @@ export function beastTable(cls: string, level: number, beatenToday: ReadonlySet<
   }))
 }
 
-/** The Brood set a hero walks into a fight with. Broken pieces do not count. */
-export async function loadSetPower(db: PrismaClient, characterId: string): Promise<SetPower | null> {
-  const worn = await db.equipmentInventory.findMany({
-    where: { characterId, isEquipped: true, durability: { gt: 0 }, item: { catalogId: { startsWith: 'brood_' } } },
-    select: { item: { select: { catalogId: true } } },
+export interface FightGear { set: SetPower | null; trait: WeaponTrait | null; gear: GearPower | null }
+
+/** What the hero's worn gear does in a fight besides stats: set, weapon trait, slot effects. Broken pieces do not count. */
+export async function loadFightGear(db: PrismaClient, characterId: string): Promise<FightGear> {
+  const worn: Array<{ item: { catalogId: string; itemType: string; rarity: string } }> = await db.equipmentInventory.findMany({
+    where: { characterId, isEquipped: true, durability: { gt: 0 } },
+    select: { item: { select: { catalogId: true, itemType: true, rarity: true } } },
   })
-  return setPowerFor(worn.map((w) => w.item.catalogId))
+  const items = worn.map((w) => w.item)
+  return {
+    set: setPowerFor(items.map((i) => i.catalogId)),
+    trait: weaponTrait(items.find((i) => i.itemType === 'weapon')?.catalogId),
+    gear: gearPowerFor(items),
+  }
 }

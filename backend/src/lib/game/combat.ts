@@ -258,6 +258,8 @@ interface CombatConfigData {
   POISON_MAX_RESIST_REDUCTION?: number;
   /** The same for a mage's strike in a dice fight. */
   MAGIC_MAX_RESIST_REDUCTION?: number;
+  /** The part of a dodge chance that works against magic in a dice fight. */
+  MAGIC_DODGE_SHARE?: number;
   // W3.D1 — CHA miss chance (replaces legacy intimidation damage reduction)
   CHA_MISS_PER_POINT: number;
   CHA_MISS_CAP: number;
@@ -475,7 +477,8 @@ export async function diceHitProfile(
 
   // Dodge and CHA miss as expectation — a whiff is a 0, so p whiffs = ×(1−p).
   const dodge = Math.min(dodgeChance(defender, NEUTRAL_STANCE, config) + pd.flatDodgeChance, config.MAX_DODGE_CHANCE);
-  dmg *= 1 - Math.max(0, dodge) / 100;
+  const dodgeShare = damageType === 'magical' ? config.MAGIC_DODGE_SHARE ?? 1 : 1;
+  dmg *= 1 - Math.max(0, dodge) * dodgeShare / 100;
   dmg *= 1 - chaMissChance(defender.cha, config) / 100;
 
   // Tank class reduction and passive DR share one cap.

@@ -29,7 +29,8 @@ import { afterResponse } from '@/lib/after-response'
 import { createDiceState, publicView, rollRound } from '@/lib/game/dice'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
-import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadSetPower, worldBeast } from '@/lib/game/world-beasts'
+import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadFightGear, worldBeast } from '@/lib/game/world-beasts'
+import { botTrait } from '@/lib/game/weapon-traits'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 import {
   applyArtifactStatBoosts, applyRushBuffs, effectiveHp, generateRushEnemy, isCombatRoom,
@@ -426,7 +427,7 @@ export async function POST(req: NextRequest) {
 
     // Combat config, both fighters' stats, the dice config and the players'
     // dice loadouts are independent of each other.
-    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, setP, setO] = await Promise.all([
+    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, gearP, playerGearO] = await Promise.all([
       initCombatConfig(),
       loadCombatCharacter(attacker.id),
       opponentType === 'pvp' && defender ? loadCombatCharacter(defender.id) : Promise.resolve(null),
@@ -435,13 +436,13 @@ export async function POST(req: NextRequest) {
       opponentType === 'pvp' && defender
         ? loadDiceLoadout(defender.id, defender.class, defender.level)
         : Promise.resolve(null),
-      // Brood sets: not in a friendly duel (even sides) nor in the Descent
-      // (its numbers come from the run).
+      // Sets, weapon traits and slot effects: not in a friendly duel (even
+      // sides) nor in the Descent (its numbers come from the run).
       isFriendly || isDescent
         ? Promise.resolve(null)
-        : loadSetPower(prisma, attacker.id),
+        : loadFightGear(prisma, attacker.id),
       opponentType === 'pvp' && defender && !isFriendly
-        ? loadSetPower(prisma, defender.id)
+        ? loadFightGear(prisma, defender.id)
         : Promise.resolve(null),
     ])
     let attackerStats = loadedAttackerStats
@@ -520,13 +521,17 @@ export async function POST(req: NextRequest) {
       {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,
         hit: hitP.hit, lifesteal: hitP.lifesteal, agi: descentSides ? descentSides.hero.agi : attackerStats.agi,
-        atk: loadoutP.atk, grd: loadoutP.grd, set: setP,
+        atk: loadoutP.atk, grd: loadoutP.grd, set: gearP?.set, trait: gearP?.trait, gear: gearP?.gear,
       },
       {
         id: defenderStats.id, name: defenderStats.name, maxHp: defenderStats.maxHp,
         hp: descentFoe ? (descentResume ? Math.max(1, descentResume.o.hp) : descentFoe.hp) : undefined,
         hit: hitO.hit, lifesteal: hitO.lifesteal, agi: descentFoe ? descentFoe.agi : defenderStats.agi,
-        atk: loadoutO.atk, grd: loadoutO.grd, set: setO,
+        atk: loadoutO.atk, grd: loadoutO.grd, set: playerGearO?.set,
+        // An arena bot is built from the hero's stats and has no gear: it gets
+        // its class's trait and the hero's own slot effects.
+        trait: opponentType === 'bot' ? botTrait(defenderStats.class, gearP?.trait ?? null) : playerGearO?.trait,
+        gear: opponentType === 'bot' ? gearP?.gear : playerGearO?.gear,
         boss: opponentType === 'dungeon_boss' || isBeast || (isRush && rushRoom?.type === 'miniboss') || (descentFoe?.boss ?? false),
       },
       DICE_CFG,

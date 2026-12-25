@@ -39,6 +39,8 @@ struct OpenWorldView: View {
     @State private var dungeonHint: NPCHint?
     /// The dungeon whose loot list is open.
     @State private var lootOf: DungeonInfo?
+    /// The Book, opened at the entry of the spot on the card.
+    @State private var bookLink: LoreLink?
 
     private enum Selection: Equatable {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
@@ -109,6 +111,9 @@ struct OpenWorldView: View {
         }, bottomInset: measured?.cardHeight(.boss) ?? 0)
         .sheet(item: $lootOf) { dungeon in
             DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount(for: dungeon) ?? 0)
+        }
+        .fullScreenCover(item: $bookLink) { link in
+            LoreBookView(opening: link.id).environment(appState)
         }
         .task { await open() }
         .onAppear { AmbientManager.shared.setZone(.dungeon) }
@@ -514,6 +519,7 @@ struct OpenWorldView: View {
                         .font(DarkFantasyTheme.worldLevel)
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                 }
+                bookButton(spot)
             }
         }
     }
@@ -533,6 +539,7 @@ struct OpenWorldView: View {
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 cardText(spot.name, beast.line, level: "Lv. \(beast.level)")
+                bookButton(spot)
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(beast.loot) { LootSlot(loot: $0, side: 38) }
                 }
@@ -822,6 +829,26 @@ struct OpenWorldView: View {
         HapticManager.selection()
     }
 
+    /// The spot's page in the Book. Standing at a place is enough to have it written down.
+    private func bookButton(_ spot: WorldSpot) -> some View {
+        Button {
+            tapSound()
+            bookLink = LoreLink(id: spot.bookEntry)
+        } label: {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Image(systemName: "book.closed")
+                Text("In the Book")
+            }
+            .font(DarkFantasyTheme.worldLevel)
+            .foregroundStyle(DarkFantasyTheme.worldLine)
+            .frame(minHeight: LayoutConstants.touchMin, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens this place in the Book")
+        .onAppear { LoreKnown.learn(spot.bookEntry) }
+    }
+
     private func pick(_ pin: WorldPin, vm: DungeonSelectViewModel) {
         guard opening == nil else { return finishCeremony() }
         tapSound()
@@ -1054,7 +1081,7 @@ private struct WorldLayout: Equatable {
     func cardHeight(_ shape: WorldFigureShape) -> CGFloat {
         switch shape {
         case .boss: return metrics.sill + 290
-        case .object: return metrics.sill + 118
+        case .object: return metrics.sill + 118 + LayoutConstants.touchMin
         case .dragon: return metrics.sill + 184
         }
     }
