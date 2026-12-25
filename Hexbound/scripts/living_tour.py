@@ -60,6 +60,8 @@ with open(OUT / "console.txt", "w") as log:
     for line in console.stdout:
         log.write(f"{time.time() - start:7.2f} {line}")
         log.flush()
+        if "[gap]" in line:
+            print(line.strip(), flush=True)
         stop = re.search(r"\[tour\] (.*)", line)
         if not stop:
             continue
@@ -73,5 +75,10 @@ with open(OUT / "console.txt", "w") as log:
         if name == "end" or name == "broken" or time.time() - first > 600:
             break
 film.send_signal(2)
-film.wait(timeout=60)
+try:
+    # A slow runner needs minutes to write the film down.
+    film.wait(timeout=240)
+except subprocess.TimeoutExpired:
+    film.kill()
+    print("the film was not finished", flush=True)
 console.terminate()
