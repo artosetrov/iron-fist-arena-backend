@@ -70,7 +70,7 @@ struct RewardCard<Header: View, Content: View, Actions: View>: View {
                         LinearGradient(
                             stops: [
                                 .init(color: .black, location: 0),
-                                .init(color: .black, location: 0.9),
+                                .init(color: .black, location: 0.96),
                                 .init(color: .clear, location: 1),
                             ],
                             startPoint: .top,
@@ -477,7 +477,7 @@ struct RewardCardStage<Card: View>: View {
                 card(width, RewardCardLayout.artRatio)
                 card(width, RewardCardLayout.compactArtRatio)
                 card(width, RewardCardLayout.minimalArtRatio)
-                card(width, RewardCardLayout.minimalArtRatio)
+                card(width, RewardCardLayout.scrollingArtRatio)
                     .environment(\.rewardCardScrollsContent, true)
                     .frame(maxHeight: geo.size.height)
             }

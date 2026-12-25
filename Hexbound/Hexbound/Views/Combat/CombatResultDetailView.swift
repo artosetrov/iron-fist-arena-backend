@@ -514,21 +514,17 @@ struct CombatResultDetailView: View {
             VStack(spacing: 0) {
                 // Header
                 HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                            .fill(DarkFantasyTheme.bgTertiary)
-                        RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                            .stroke(rarityColor.opacity(0.6), lineWidth: 2)
-
-                        ItemImageView(
-                            imageKey: lootImageKey,
-                            imageUrl: lootImageUrl,
-                            systemIcon: sfIcon,
-                            systemIconColor: sfColor,
-                            placeholderIcon: type?.icon ?? (item.isShard ? GameIcon.shard : "shippingbox")
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius - 2))
-                    }
+                    ItemCardView(
+                        rarity: rarity,
+                        imageKey: lootImageKey,
+                        imageUrl: lootImageUrl,
+                        fallbackIcon: type?.icon ?? (item.isShard ? GameIcon.shard : "shippingbox"),
+                        systemIcon: sfIcon,
+                        systemIconColor: sfColor,
+                        context: .preview
+                    ) { }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                     .frame(width: 72, height: 72)
 
                     VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
@@ -543,32 +539,13 @@ struct CombatResultDetailView: View {
                                 .lineLimit(2)
                         }
 
-                        HStack(spacing: LayoutConstants.spaceXS) {
-                            Text(typeLabel.lowercased())
-                                .font(DarkFantasyTheme.body.weight(.semibold))
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                                .padding(.horizontal, LayoutConstants.spaceXS)
-                                .padding(.vertical, LayoutConstants.space2XS)
-                                .background(Capsule().fill(DarkFantasyTheme.bgTertiary))
-                                .overlay(Capsule().stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1))
+                        ForgedTag(text: rarity.rawValue.capitalized, ink: rarityColor)
 
-                            Text(rarity.rawValue)
-                                .font(DarkFantasyTheme.body.weight(.semibold))
-                                .foregroundStyle(rarityColor)
-                                .padding(.horizontal, LayoutConstants.spaceXS)
-                                .padding(.vertical, LayoutConstants.space2XS)
-                                .background(Capsule().fill(rarityColor.opacity(0.15)))
-                                .overlay(Capsule().stroke(rarityColor.opacity(0.4), lineWidth: 1))
-                        }
-
-                        if !isGold {
-                            Text("Level \(level)")
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        }
+                        Text(isGold ? typeLabel : "\(typeLabel) · Level \(level)")
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
-
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
@@ -650,13 +627,14 @@ struct CombatResultDetailView: View {
                         return delta != 0 ? (key, delta) : nil
                     }.sorted(by: { $0.0 < $1.0 })
 
-                    if !deltas.isEmpty {
+                    // With nothing worn the difference is the stats all over again
+                    if equipped != nil, !deltas.isEmpty {
                         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                             HStack(spacing: LayoutConstants.spaceXS) {
                                 Image(systemName: "arrow.left.arrow.right")
                                     .font(DarkFantasyTheme.body)
                                     .foregroundStyle(DarkFantasyTheme.textTertiary)
-                                Text(equipped != nil ? "VS. EQUIPPED" : "STAT BONUS")
+                                Text("Against What You Wear")
                                     .font(DarkFantasyTheme.body.weight(.semibold))
                                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                                     .tracking(1.2)

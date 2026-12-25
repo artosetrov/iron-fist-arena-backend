@@ -271,6 +271,9 @@ private struct CartCalloutView: View {
             .font(DarkFantasyTheme.gateTitle)
             .foregroundStyle(callout.color)
             .multilineTextAlignment(.center)
+            // "Bends Throw the Load Outwards" is wider than the line
+            .lineLimit(2)
+            .minimumScaleFactor(0.6)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 8)
             .opacity(isShown ? 1 : 0)
