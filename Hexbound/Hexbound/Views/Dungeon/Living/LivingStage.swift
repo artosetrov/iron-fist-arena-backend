@@ -225,7 +225,17 @@ final class LivingStage {
         meter = meter == nil ? "Measuring" : nil
         canvas?.isMeasuring = meter != nil
     }
-    fileprivate func setMeter(_ text: String) { if meter != nil { meter = text } }
+    /// One second of drawing.
+    struct Reading {
+        var fps, slowest, script, gpu, sharpness: Double
+    }
+
+    fileprivate func read(_ reading: Reading) {
+        guard meter != nil else { return }
+        meter = String(format: "%.0f fps · slowest %.0f ms · script %.1f ms · gpu %.1f ms · sharpness %.0f%%",
+                       reading.fps, reading.slowest * 1000, reading.script * 1000, reading.gpu * 1000, reading.sharpness * 100)
+        if LivingPreviewView.dungeonId != nil { LivingPreviewView.readings.append(reading) }
+    }
     #endif
 }
 
@@ -398,9 +408,8 @@ final class LivingCanvas: UIView {
         elapsed += gap
         worst = max(worst, gap)
         guard elapsed >= 1, let cost = renderer?.cost else { return }
-        stage?.setMeter(String(format: "%.0f fps · slowest %.0f ms · script %.1f ms · gpu %.1f ms · sharpness %.0f%%",
-                               Double(gaps) / elapsed, worst * 1000, scriptTime / Double(gaps) * 1000,
-                               cost.gpu * 1000, cost.sharpness * 100))
+        stage?.read(.init(fps: Double(gaps) / elapsed, slowest: worst, script: scriptTime / Double(gaps),
+                          gpu: cost.gpu, sharpness: Double(cost.sharpness)))
         (gaps, worst, elapsed, scriptTime) = (0, 0, 0, 0)
     }
     #endif

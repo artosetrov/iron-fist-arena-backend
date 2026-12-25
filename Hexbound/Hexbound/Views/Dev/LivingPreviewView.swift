@@ -13,6 +13,9 @@ import SwiftUI
 /// `LIVING_HAND=1` leaves the walk to a finger: FIGHT lays an empty table, the
 /// buttons on the left edge end that fight, and "next" opens the next dungeon.
 ///
+/// `LIVING_PREVIEW=all` runs through every world for a quarter of a minute each
+/// and prints what this phone makes of them: opening time, frames, memory.
+///
 /// Every stop is printed as `[tour] <name>`; the script that watches the
 /// console takes a screenshot there.
 struct LivingPreviewView: View {
@@ -22,6 +25,8 @@ struct LivingPreviewView: View {
     static weak var stage: LivingStage?
     /// The button of the reward card, set by `LivingDungeonView`.
     static var onward: (() -> Void)?
+    /// What the meter read since it was last asked (`LivingStage.read`).
+    static var readings: [LivingStage.Reading] = []
 
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
@@ -29,10 +34,12 @@ struct LivingPreviewView: View {
     @State private var isBroken = false
     /// Another dungeon than the one asked for, by hand.
     @State private var other: String?
+    @State private var report = ""
 
     private var environment: [String: String] { ProcessInfo.processInfo.environment }
     private var slain: Int { Int(environment["LIVING_SLAIN"] ?? "") ?? 3 }
-    private var id: String { other ?? Self.dungeonId ?? "training_camp" }
+    private var id: String { other ?? (isMeasuring ? nil : Self.dungeonId) ?? "training_camp" }
+    private var isMeasuring: Bool { Self.dungeonId == "all" }
     private var isByHand: Bool { environment["LIVING_HAND"] == "1" }
 
     var body: some View {
@@ -51,6 +58,15 @@ struct LivingPreviewView: View {
                 .overlay(alignment: .leading) { if isByHand { hand } }
             }
         }
+        .overlay {
+            if !report.isEmpty {
+                Text(report)
+                    .font(DarkFantasyTheme.worldPinLine.monospacedDigit())
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .padding(LayoutConstants.spaceMD)
+                    .background(DarkFantasyTheme.livingDark)
+            }
+        }
         .task {
             MockData.injectIntoAppState(appState)
             cache.cacheDungeonList(DungeonInfo.fallback + Self.laterDungeons)
@@ -60,7 +76,7 @@ struct LivingPreviewView: View {
             LivingWorlds.setFilmSeen(id, environment["LIVING_FILM"] != "1")
             stop("launch, world ready: \(LivingWorlds.isReady(id))")
             isReady = true
-            if !isByHand { await tour() }
+            if isMeasuring { await measure() } else if !isByHand { await tour() }
         }
     }
 
@@ -86,6 +102,7 @@ struct LivingPreviewView: View {
         appState.selectedDungeonId = next
         cache.cacheDungeonProgress([next: slain])
         LivingWorlds.setFilmSeen(next)
+        Self.stage = nil
         other = next
     }
 
@@ -103,6 +120,56 @@ struct LivingPreviewView: View {
             rewards: CombatRewards(gold: won ? 120 : 0, xp: won ? 90 : 0)
         )
         appState.mainPath.removeLast()
+    }
+
+    // MARK: What this phone makes of them
+
+    private func measure() async {
+        UIApplication.shared.isIdleTimerDisabled = true
+        var lines: [String] = []
+        for _ in cache.dungeonList.indices {
+            let name = id
+            // Its paintings may still be on the way: that is not the opening time.
+            while LivingPacks.shared.state(of: name) != .here, LivingPacks.shared.state(of: name) != .failed { await wait(0.1) }
+            let start = Date()
+            await reach("open") { $0 != .loading }
+            let opened = Date().timeIntervalSince(start)
+            await reach("map") { if case .map = $0 { true } else { false } }
+            Self.stage?.toggleMeter()
+            let rest = await read(seconds: 3)
+            Self.stage?.world()
+            let flight = await read(seconds: 4)
+            Self.stage?.go()
+            let entrance = await read(seconds: 7)
+            lines.append(String(format: "%@ open %.1fs | rest %@ | flight %@ | boss %@ | %d MB", name, opened, rest, flight, entrance, Self.megabytes))
+            stop(lines.last ?? "")
+            openNext()
+            await wait(0.5)
+        }
+        report = lines.joined(separator: "\n")
+        for line in lines { print("[worlds] \(line)") }
+        print("[worlds] heat \(ProcessInfo.processInfo.thermalState.rawValue) of 3")
+    }
+
+    /// Lowest frame rate, slowest frame, script and GPU time over some seconds.
+    private func read(seconds: Double) async -> String {
+        Self.readings = []
+        await wait(seconds)
+        let all = Self.readings
+        guard !all.isEmpty else { return "?" }
+        func mean(_ part: (LivingStage.Reading) -> Double) -> Double { all.map(part).reduce(0, +) / Double(all.count) }
+        return String(format: "%.0f fps, %.0f ms, js %.1f, gpu %.1f, %.0f%%", all.map(\.fps).min() ?? 0, (all.map(\.slowest).max() ?? 0) * 1000,
+                      mean(\.script) * 1000, mean(\.gpu) * 1000, (all.map(\.sharpness).min() ?? 0) * 100)
+    }
+
+    /// The memory iOS counts against the app.
+    private static var megabytes: Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : 0
     }
 
     // MARK: By itself
