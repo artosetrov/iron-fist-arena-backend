@@ -17,7 +17,12 @@ on:
 jobs:
   pictures:
     name: The living rooms on the simulator
-    runs-on: macos-26
+    # Free Macs are scarce: whichever pool answers first takes the pictures.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     env:
       SIMCTL_CHILD_DESCENT_PREVIEW: ${{ github.workspace }}/Hexbound/scripts/descent_preview.json
@@ -68,5 +73,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: descent
+          name: descent-${{ matrix.mac }}
           path: ${{ runner.temp }}/tour
