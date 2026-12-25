@@ -583,6 +583,11 @@ export const DICE = {
    * Never in PvP (R17).
    */
   FOCUS_POTION_WINS: 10,
+  /**
+   * Arcane Ward: a mage meets a monster (dungeon boss, world beast, rush) with a
+   * shield of this share of his full health. Not in PvP (MAGE_WARD_2026-12-25.md).
+   */
+  MAGE_WARD: 0.2,
 } as const;
 
 // --- Dungeon laps (2026-12-25) ---

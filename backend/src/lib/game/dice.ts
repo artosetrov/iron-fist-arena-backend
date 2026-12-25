@@ -87,7 +87,12 @@ export interface DiceSide {
   trait?: WeaponTrait | null
   /** Armour and jewel effects at match start (gear-effects.ts). */
   gear?: GearPower | null
+  /** Arcane Ward: health points the shield still absorbs from strikes; absent without one. */
+  ward?: number
 }
+
+/** What the fight log calls a mage's shield. */
+export const WARD_NAME = 'Ward'
 
 /** What a set effect remembers between strikes. */
 export interface SetState {
@@ -144,6 +149,7 @@ export interface SideInit {
   set?: SetPower | null
   trait?: WeaponTrait | null
   gear?: GearPower | null
+  ward?: number
 }
 
 // --- events (what the client animates, in order) ------------------------------
@@ -164,6 +170,14 @@ export type DiceEvent =
 
 export type RuneFx = 'focus' | 'heal' | 'counter' | 'reflect' | 'bleed' | 'poison' | 'burn' | 'stun' | 'freeze' | 'taunt'
 export interface HpSnap { p: number; o: number }
+
+/**
+ * A mage's Arcane Ward against a monster: `share` of his full health, once a
+ * fight. Never against a hero: there it would win a mage up to 76% of duels.
+ */
+export function mageWard(heroClass: string, maxHp: number, share: number): number {
+  return heroClass === 'mage' ? Math.round(maxHp * Math.max(0, share)) : 0
+}
 
 // --- setup ---------------------------------------------------------------------
 
@@ -195,6 +209,7 @@ function makeSide(init: SideInit, cfg: DiceConfig): DiceSide {
     ...(init.set ? { set: init.set, setState: {} } : {}),
     ...(init.trait ? { trait: init.trait } : {}),
     ...(init.gear ? { gear: init.gear } : {}),
+    ...(init.ward && init.ward > 0 ? { ward: Math.round(init.ward) } : {}),
   }
 }
 
@@ -520,7 +535,8 @@ function previewFace(s: DiceState, from: SideId, atkFace: number, scale: number)
   const calc = strikeCalc(ctxFor(s, from, atkFace, omen), s.cfg)
   const stunned = s[from].stunned
   const unit = s[from].hit * s.cfg.DAMAGE_SCALE * fatigueMult(s) * scale * beastVuln(s, other(from)) * setStrike(s, from, atkFace).mult
-  const expected = stunned ? 0 : Math.round(unit * calc.mult * (1 - calc.missChance))
+  const landed = Math.max(0, unit * calc.mult - (s[other(from)].ward ?? 0))
+  const expected = stunned ? 0 : Math.round(landed * (1 - calc.missChance))
   return { ...calc, expected }
 }
 
@@ -759,6 +775,19 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       if (dmg > cap) { dmg = cap; runes.push('unbreakable') }
     }
     runes.push(...sets.fired)
+    // Arcane Ward: the shield takes the strike before the body does. A strike it
+    // swallows whole is a block to everyone: no wound, no sweep, nothing set off.
+    if (D.ward && dmg > 0) {
+      const soaked = Math.min(D.ward, dmg)
+      D.ward -= soaked
+      dmg -= soaked
+      runes.push(WARD_NAME)
+      if (dmg === 0) {
+        if (A.setState) A.setState.lastZone = null
+        ev.push({ t: 'strike', ...base, out: 'blocked', dmg: 0, opens: false, runes, hp: hp() })
+        continue
+      }
+    }
     // Last Wall: once a fight a killing strike may not kill.
     const wall = setFx(D, 'last_wall')
     if (dmg >= D.hp && D.hp > 1 && wall > 0 && !D.setState?.stood && rng() < wall) {
@@ -909,6 +938,7 @@ export function publicView(s: DiceState) {
     frozen: x.frozen,
     dots: x.dots.map((d) => ({ kind: d.kind, dmg: d.dmg, rounds: d.rounds })),
     boss: x.boss,
+    ward: x.ward ?? 0,
     trait: x.trait ? { key: x.trait.key, name: TRAITS[x.trait.key].name } : null,
     set: x.set?.effect ? { key: x.set.effect, name: broodSet(x.set.effect).name } : null,
   })

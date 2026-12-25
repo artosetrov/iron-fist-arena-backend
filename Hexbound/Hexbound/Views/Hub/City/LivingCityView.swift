@@ -618,3 +618,138 @@ private struct CitySigns: View {
         return parts.joined(separator: ", ")
     }
 }
+
+// MARK: - Talk with the keeper of a building
+
+extension View {
+    /// Adds a way to ask the building's keeper to the screen's navigation bar.
+    func keeperTalk(_ id: String) -> some View {
+        modifier(KeeperTalkModifier(keeperId: id))
+    }
+}
+
+private struct KeeperTalkModifier: ViewModifier {
+    @Environment(AppState.self) private var appState
+    let keeperId: String
+    @State private var isAsking = false
+
+    func body(content: Content) -> some View {
+        if let keeper = CityTalk.keeper(keeperId) {
+            content
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button {
+                            HapticManager.light()
+                            SFXManager.shared.play(.uiTap)
+                            isAsking = true
+                        } label: {
+                            Image(systemName: "bubble.left.fill")
+                                .font(DarkFantasyTheme.body)
+                                .foregroundStyle(DarkFantasyTheme.goldBright)
+                                .frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel("Ask \(keeper.name)")
+                    }
+                }
+                .sheet(isPresented: $isAsking) {
+                    KeeperTalkSheet(keeper: keeper).environment(appState)
+                }
+        } else {
+            content
+        }
+    }
+}
+
+/// The keeper's answers, a question at a time; a tale ends with its page in the Book.
+private struct KeeperTalkSheet: View {
+    @Environment(AppState.self) private var appState
+    let keeper: CityTalk.Keeper
+
+    @State private var line = ""
+    @State private var asked: Set<String> = []
+    @State private var tale: [String] = []
+    @State private var book: String?
+    @State private var bookLink: LoreLink?
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            DarkFantasyTheme.worldDock.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                    Text(keeper.name)
+                        .font(DarkFantasyTheme.worldName)
+                        .foregroundStyle(DarkFantasyTheme.worldInk)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(line.isEmpty ? keeper.line : line)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.worldInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, LayoutConstants.spaceXS)
+                    if !tale.isEmpty {
+                        plate("Go on", ink: DarkFantasyTheme.worldLine, hint: "The next line") { goOn() }
+                    } else {
+                        if let book {
+                            plate("In the Book", ink: DarkFantasyTheme.worldInk, hint: "Opens what was told in the Book") {
+                                bookLink = LoreLink(id: book)
+                            }
+                        }
+                        ForEach(CityTalk.topics(forKeeper: keeper.id)) { topic in
+                            let wasAsked = asked.contains(topic.id)
+                            plate(topic.question,
+                                  ink: wasAsked ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldLine,
+                                  hint: wasAsked ? "Asked already" : "Ask") { ask(topic) }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(LayoutConstants.screenPadding)
+                .padding(.top, LayoutConstants.spaceMD)
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .fullScreenCover(item: $bookLink) { link in
+            LoreBookView(opening: link.id).environment(appState)
+        }
+    }
+
+    private func ask(_ topic: CityTalk.Topic) {
+        guard let answer = topic.answers.randomElement() else { return }
+        HapticManager.light()
+        SFXManager.shared.play(.uiTap)
+        asked.insert(topic.id)
+        line = answer
+        tale = topic.tale
+        book = topic.book
+        if topic.tale.isEmpty, let entry = topic.book { LoreKnown.learn(entry) }
+        AccessibilityNotification.Announcement(answer).post()
+    }
+
+    private func goOn() {
+        guard !tale.isEmpty else { return }
+        HapticManager.light()
+        SFXManager.shared.play(.uiTap)
+        line = tale.removeFirst()
+        if tale.isEmpty, let entry = book { LoreKnown.learn(entry) }
+        AccessibilityNotification.Announcement(line).post()
+    }
+
+    private func plate(_ title: String, ink: Color, hint: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(DarkFantasyTheme.worldLevel)
+                .foregroundStyle(ink)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
+                .padding(.horizontal, LayoutConstants.spaceMS)
+                .background(DarkFantasyTheme.worldSocket.opacity(0.9), in: RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
+                .overlay {
+                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                        .stroke(DarkFantasyTheme.worldSocketRim, lineWidth: 1)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(hint)
+    }
+}

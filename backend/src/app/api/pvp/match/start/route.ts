@@ -26,7 +26,7 @@ import { befriendFromLink, evenSides, friendlyDuelsToday, FRIENDLY_DUELS_PER_DAY
 import { normalizeReferralCode } from '@/lib/game/tutorial'
 import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
 import { afterResponse } from '@/lib/after-response'
-import { createDiceState, publicView, rollRound } from '@/lib/game/dice'
+import { createDiceState, mageWard, publicView, rollRound } from '@/lib/game/dice'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
 import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadFightGear, worldBeast } from '@/lib/game/world-beasts'
@@ -522,6 +522,7 @@ export async function POST(req: NextRequest) {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,
         hit: hitP.hit, lifesteal: hitP.lifesteal, agi: descentSides ? descentSides.hero.agi : attackerStats.agi,
         atk: loadoutP.atk, grd: loadoutP.grd, set: gearP?.set, trait: gearP?.trait, gear: gearP?.gear,
+        ward: opponentType === 'dungeon_boss' || isBeast || isRush ? mageWard(attacker.class, attackerMaxHp, DICE_CFG.MAGE_WARD) : 0,
       },
       {
         id: defenderStats.id, name: defenderStats.name, maxHp: defenderStats.maxHp,
