@@ -3,13 +3,14 @@ import SwiftUI
 // MARK: - The Book (lore)
 //
 // The same book the site shows at hexboundapp.com/wiki, read inside the game.
-// It loads the site's `book.json`: entries open from level one carry their text;
-// sealed entries carry only a section and the level that opens them, so their
-// titles and text never reach the device. Pictures come from the site too.
+// It loads the site's `book-full.json`, which carries the text of every entry with
+// the level that opens it. The gate is here: an entry opens when the hero's level
+// reaches the entry's level. Pictures come from the site too, and only the entries
+// marked `pic` have one.
 //
-// First version (2026-12-25): opened from the Achievements screen (the chronicler's
-// hall). The gate is the hero's level against the level in the file. When the game
-// server starts serving the book per hero, only `LoreBookSource` changes.
+// Opened from the Achievements screen (the chronicler's hall). The text of sealed
+// entries does reach the device, so this gate hides, it does not protect. When the
+// game server starts serving the book per hero, only `LoreBookSource` changes.
 
 struct LoreBook: Decodable {
     let cats: [LoreCategory]
@@ -30,9 +31,15 @@ struct LoreEntry: Decodable, Hashable {
     let lead: String?
     let text: [String]?
     let quote: [String]?
+    /// Whether the site has a picture for this entry. The older file had no such field and a picture for every entry.
+    let pic: Bool?
 
-    /// An entry whose text was sent: the reader may open it.
+    /// An entry whose text was sent.
     var isWritten: Bool { id != nil && title != nil }
+    var hasPicture: Bool { pic ?? true }
+
+    /// The reader may open it: the text is there and the hero has reached the entry's level.
+    func isOpen(atLevel heroLevel: Int) -> Bool { isWritten && heroLevel >= level }
 }
 
 enum LoreBookSource {
@@ -42,8 +49,17 @@ enum LoreBookSource {
         URL(string: "\(base)/e/\(id).webp")
     }
 
+    /// The full book; the first-level file is the fallback while the full one is not on the site.
     static func load() async throws -> LoreBook {
-        guard let url = URL(string: "\(base)/book.json") else { throw URLError(.badURL) }
+        do {
+            return try await load(file: "book-full.json")
+        } catch {
+            return try await load(file: "book.json")
+        }
+    }
+
+    private static func load(file: String) async throws -> LoreBook {
+        guard let url = URL(string: "\(base)/\(file)") else { throw URLError(.badURL) }
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
         let (data, response) = try await URLSession.shared.data(for: request)
@@ -115,7 +131,7 @@ struct LoreBookView: View {
             }
             .navigationDestination(for: LoreEntry.self) { entry in
                 if let book {
-                    LoreEntryView(entry: entry, book: book)
+                    LoreEntryView(entry: entry, book: book, heroLevel: heroLevel)
                 }
             }
         }
@@ -139,14 +155,14 @@ struct LoreBookView: View {
             let entries = book.entries
                 .filter { $0.cat == category.id }
                 .sorted { $0.level < $1.level }
-            let written = entries.filter(\.isWritten).count
+            let open = entries.filter { $0.isOpen(atLevel: heroLevel) }.count
 
             VStack(spacing: 0) {
                 sectionChips(book)
 
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                        Text("\(written) of \(entries.count) open")
+                        Text("\(open) of \(entries.count) open")
                             .font(DarkFantasyTheme.caption)
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
                         Text(category.intro)
@@ -156,7 +172,7 @@ struct LoreBookView: View {
                             .padding(.bottom, LayoutConstants.spaceXS)
 
                         ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
-                            if entry.isWritten {
+                            if entry.isOpen(atLevel: heroLevel) {
                                 NavigationLink(value: entry) { writtenRow(entry) }
                                     .buttonStyle(.plain)
                             } else {
@@ -228,9 +244,11 @@ struct LoreBookView: View {
 
     private func writtenRow(_ entry: LoreEntry) -> some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
-            LorePicture(id: entry.id ?? "")
-                .frame(width: 72, height: 72)
-                .background(DarkFantasyTheme.parchmentPaper, in: RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+            if entry.hasPicture {
+                LorePicture(id: entry.id ?? "")
+                    .frame(width: 72, height: 72)
+                    .background(DarkFantasyTheme.parchmentPaper, in: RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+            }
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                 Text(entry.title ?? "")
@@ -256,6 +274,7 @@ struct LoreBookView: View {
     }
 
     private func sealedRow(_ entry: LoreEntry) -> some View {
+        // Reached but not open: the level is there and the text is not.
         let reached = heroLevel >= entry.level
         return HStack(spacing: LayoutConstants.spaceMD) {
             Image("icon-padlock")
@@ -306,10 +325,12 @@ private struct LorePicture: View {
 struct LoreEntryView: View {
     let entry: LoreEntry
     let book: LoreBook
+    let heroLevel: Int
 
+    /// Linked entries the hero may already read; sealed ones are left out, title and all.
     private var related: [LoreEntry] {
         let ids = LoreBookSource.linkedIds(entry.text ?? [])
-        return ids.compactMap { id in book.entries.first { $0.id == id && $0.isWritten } }
+        return ids.compactMap { id in book.entries.first { $0.id == id && $0.isOpen(atLevel: heroLevel) } }
     }
 
     var body: some View {
@@ -323,9 +344,11 @@ struct LoreEntryView: View {
                         .foregroundStyle(DarkFantasyTheme.parchmentInk)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    LorePicture(id: entry.id ?? "")
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 260)
+                    if entry.hasPicture {
+                        LorePicture(id: entry.id ?? "")
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 260)
+                    }
 
                     Text(entry.lead ?? "")
                         .font(DarkFantasyTheme.tale)
