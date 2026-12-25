@@ -24,3 +24,15 @@ Art: monsters and spectators pop up behind the finale, rejoice at a win, go "ugh
 | Tomato, splat, bone, cabbage | `cc6fa300-a0ca-4a74-aa47-0938e1aef907` | |
 
 Cut: `python3 scripts/duel_crowd_assets.py cheer.png boo.png toss.png` → `Assets.xcassets/DuelCrowd`. Sounds: Mirelo SFX 2, `crowd_boo` job `0c36a6f3-3b36-4b24-8172-8cbdbbfd5f5a`, `crowd_cheer` job `ca19b284-04ae-4cc2-a1c1-dbc647e70840`.
+
+## The filthy curtain (2026-12-25)
+
+Art: the curtain is "brand new, fresh"; it has to be old, burnt, stained, nasty. Edits of the first curtain (`a3100b80…`) and valance (`d39c302b…`), nano_banana_3, 2k, magenta key, "keep EXACTLY the same framing, silhouette, folds … change ONLY its condition".
+
+| Asset (`DuelStage/`) | Job | Notes |
+|---|---|---|
+| `duel-curtain` | `da17680f-9db1-4ea2-b6d9-bfaceb28cf69` | left drape: two burnt holes, claw rips, sackcloth patches, bloody hands |
+| `duel-curtain-right` | `dee217ea-cbe4-46dc-8844-53e03706846b` | painted as a left one, mirrored in code, so the damage doesn't repeat |
+| `duel-valance` | `43b03968-3d93-4e73-95f2-1ba75a9a603a` | spare: `6d047036-24a0-4284-8a6e-44ea9e56ac6c` |
+
+Cut and grade (less red, less light): `python3 scripts/duel_curtain_assets.py <left> <right> <valance>`. The holes are real holes: the backing behind the closed drapes is solid.

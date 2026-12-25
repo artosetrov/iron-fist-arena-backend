@@ -14,7 +14,7 @@
 //  way over his own pit, under SLAIN (2026-12-24). Leaving an arena duel loses
 //  it — the same defeat plays.
 //
-//  Art: `DuelStage/duel-curtain`, `duel-valance`, `duel-banner-victory`,
+//  Art: `DuelStage/duel-curtain`, `duel-curtain-right`, `duel-valance`, `duel-banner-victory`,
 //  `duel-banner-defeat` (docs/08_prompts/DUEL_STAGE_PROMPTS.md). The words are
 //  typeset in code on the banners' blank band.
 //
@@ -129,7 +129,7 @@ struct DuelCurtainIntro: View {
     @State private var enemyIn = false
     @State private var open = false
     @State private var fly = false
-    @State private var vanish = false
+    @State private var landed = false
     @State private var targets: [DuelSide: CGRect] = [:]
     @State private var cardImages: [DuelSide: UIImage] = [:]
     @State private var vsImage: UIImage?
@@ -144,7 +144,9 @@ struct DuelCurtainIntro: View {
         GeometryReader { geo in
             let size = geo.size
             ZStack {
-                DarkFantasyTheme.bgAbyss.opacity(open ? 0 : 0.92)
+                // Solid: the drapes are burnt through, and the holes must not
+                // show the duel being built behind them.
+                DarkFantasyTheme.bgAbyss.opacity(open ? 0 : 1)
                 drapes(size)
                 Image("duel-valance").resizable()
                     .scaledToFit()
@@ -175,19 +177,17 @@ struct DuelCurtainIntro: View {
 
     private func drapes(_ size: CGSize) -> some View {
         let half = size.width / 2
-        // A dark fold where the drapes meet, instead of a live shadow.
-        let seam = LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.7)],
-                                  startPoint: .leading, endPoint: .trailing)
-        return HStack(spacing: 0) {
+        // Old, burnt and filthy (Art, 2026-12-25). Two paintings, so the holes and
+        // the bloody hands don't mirror each other. The ragged edges overlap by
+        // 40 pt, or the closed curtain gapes in the middle.
+        return HStack(spacing: -40) {
             Image("duel-curtain").resizable()
-                .frame(width: half + 18, height: size.height + 40)
-                .overlay(alignment: .trailing) { seam.frame(width: 26) }
-                .offset(x: open ? -(half + 30) : 0)
-            Image("duel-curtain").resizable()
+                .frame(width: half + 38, height: size.height + 40)
+                .offset(x: open ? -(half + 50) : 0)
+            Image("duel-curtain-right").resizable()
                 .scaleEffect(x: -1, y: 1)
-                .frame(width: half + 18, height: size.height + 40)
-                .overlay(alignment: .leading) { seam.frame(width: 26).scaleEffect(x: -1, y: 1) }
-                .offset(x: open ? half + 30 : 0)
+                .frame(width: half + 38, height: size.height + 40)
+                .offset(x: open ? half + 50 : 0)
         }
         .frame(width: size.width + 36)
     }
@@ -214,7 +214,7 @@ struct DuelCurtainIntro: View {
                     .rotationEffect(.degrees(fly ? 0 : tilt))
                     .scaleEffect(fly ? endScale : 1)
                     .position(at)
-                    .opacity(vanish ? 0 : 1)
+                    .opacity(landed ? 0 : 1)
             }
         }
     }
@@ -256,19 +256,6 @@ struct DuelCurtainIntro: View {
         vsImage = vs.uiImage
     }
 
-    /// Returns once three ticks in a row land on time (the main thread is free).
-    @MainActor
-    private static func waitForIdleMainThread(maxWait: Double) async {
-        let clock = ContinuousClock()
-        let start = clock.now
-        var calm = 0
-        while calm < 3, clock.now - start < .seconds(maxWait) {
-            let t0 = clock.now
-            try? await Task.sleep(for: .milliseconds(16))
-            calm = clock.now - t0 < .milliseconds(34) ? calm + 1 : 0
-        }
-    }
-
     private func play() async {
         if reduceMotion {
             try? await Task.sleep(for: .seconds(0.4))
@@ -287,7 +274,7 @@ struct DuelCurtainIntro: View {
             try? await Task.sleep(for: .milliseconds(30))
             held += 1
         }
-        await Self.waitForIdleMainThread(maxWait: 1.5)
+        await PerfTrace.waitForCalmMainThread(maxWait: 1.5)
         SFXManager.shared.play(.battleStart)
         try? await Task.sleep(for: .seconds(0.1))
         withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) { cardsIn = true }
@@ -306,14 +293,37 @@ struct DuelCurtainIntro: View {
         }
         targets[.player] = portraitFrame(.player)
         targets[.enemy] = portraitFrame(.enemy)
-        withAnimation(.easeOut(duration: 0.55)) { fly = true }
-        // The card lands, the real portrait shows under it, then the card fades:
-        // what flew in is what stays.
-        try? await Task.sleep(for: .seconds(0.5))
-        onLand()
-        withAnimation(.easeIn(duration: 0.2)) { vanish = true }
-        try? await Task.sleep(for: .seconds(max(0.2, Self.done - Self.flyAt - 0.5)))
+        // One portrait at a time (Art, 2026-12-25: "you can see an avatar was already
+        // under them"). The real ones used to come on by a timer of their own: when a
+        // busy frame held the flight back, they stood in the corners before the cards
+        // got there, and the cards then faded over them. Now the end of the flight
+        // itself swaps the two, in one frame, with no fade.
+        withAnimation(.easeOut(duration: 0.55), completionCriteria: .logicallyComplete) {
+            fly = true
+        } completion: {
+            land()
+        }
+        try? await Task.sleep(for: .seconds(Self.done - Self.flyAt))
+        // A flight held back by a busy frame ends late: wait for it, but never
+        // leave the corners empty.
+        var late = 0
+        while !landed, late < 40 {
+            try? await Task.sleep(for: .milliseconds(25))
+            late += 1
+        }
+        land()
         onDone()
+    }
+
+    /// The flown card goes and the real portrait comes, in the same frame.
+    private func land() {
+        guard !landed else { return }
+        var swap = Transaction(animation: nil)
+        swap.disablesAnimations = true
+        withTransaction(swap) {
+            onLand()
+            landed = true
+        }
     }
 }
 

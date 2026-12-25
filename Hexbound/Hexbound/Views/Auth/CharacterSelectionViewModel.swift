@@ -21,6 +21,15 @@ final class CharacterSelectionViewModel {
         isLoading = true
         error = nil
 
+        #if DEBUG
+        if let hero = DuelPreviewView.gateHero {
+            characters = [hero]
+            selectedCharacterId = hero.id
+            isLoading = false
+            return
+        }
+        #endif
+
         do {
             let result: CharactersListResponse = try await APIClient.shared.get(APIEndpoints.characters)
             let decoded = result.characters

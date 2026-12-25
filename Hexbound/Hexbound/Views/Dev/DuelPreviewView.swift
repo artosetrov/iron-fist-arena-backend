@@ -8,6 +8,8 @@ import SwiftUI
 ///
 ///     DUEL_PREVIEW=open,broken,empty,boss
 ///
+/// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
+/// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; boss = two blows and a potion.
 /// FIGHT and Reroll need the server and fail here. `[tour] <name>` marks a picture.
@@ -29,8 +31,63 @@ struct DuelPreviewView: View {
         }
         .task {
             MockData.injectIntoAppState(appState)
-            for name in Self.scenes { await play(name) }
-            stop("end")
+            for name in Self.scenes where name != "gate" { await play(name) }
+            guard Self.scenes.contains("gate") else { return stop("end") }
+            Self.gateHero = MockData.character
+            appState.currentScreen = .characterSelect
+        }
+    }
+
+    /// Who stands at the gate in the `gate` scene; nil everywhere else.
+    private(set) static var gateHero: Character?
+
+    /// Called by the gate once its hero is on screen: presses ENTER and watches the frames.
+    static func enterGate(_ press: @escaping () -> Void) {
+        guard gateHero != nil else { return }
+        // Its own task: the gate screen goes away half-way.
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4))
+            write("[tour] gate")
+            try? await Task.sleep(for: .seconds(6))
+            let watch = FrameWatch()
+            press()
+            try? await Task.sleep(for: .seconds(6))
+            for gap in watch.stop() { write(String(format: "[gap] %.2f %d", gap.at, Int(gap.length * 1000))) }
+            write("[tour] hub")
+            try? await Task.sleep(for: .seconds(3))
+            write("[tour] end")
+        }
+    }
+
+    private static func write(_ line: String) {
+        // Unbuffered: the watcher reads line by line.
+        FileHandle.standardOutput.write(Data((line + "\n").utf8))
+    }
+
+    /// Frames that came more than two ticks late.
+    @MainActor
+    private final class FrameWatch: NSObject {
+        private let start = CACurrentMediaTime()
+        private var last = CACurrentMediaTime()
+        private var gaps: [(at: Double, length: Double)] = []
+        private var link: CADisplayLink?
+
+        override init() {
+            super.init()
+            let link = CADisplayLink(target: self, selector: #selector(tick))
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+
+        @objc private func tick() {
+            let now = CACurrentMediaTime()
+            if now - last > 0.05 { gaps.append((last - start, now - last)) }
+            last = now
+        }
+
+        func stop() -> [(at: Double, length: Double)] {
+            link?.invalidate()
+            return gaps
         }
     }
 
@@ -89,8 +146,7 @@ struct DuelPreviewView: View {
     }
 
     private func stop(_ name: String) {
-        // Unbuffered: the watcher reads line by line.
-        FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
+        Self.write("[tour] \(name)")
     }
 
     private func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
