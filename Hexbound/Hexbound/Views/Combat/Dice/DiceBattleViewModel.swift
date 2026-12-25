@@ -226,6 +226,9 @@ final class DiceBattleViewModel {
     @ObservationIgnored weak var table: (any DiceStage)?
     /// The townsfolk at the sides of an arena table; nil in a dungeon and with Reduce Motion.
     let stands: DuelStands?
+    /// Off since 2026-12-25 (Art: "the boss fight must be on dice, like the arena"): every
+    /// guardian is fought on the arena's table. The lair stays in the code for later.
+    private static let fightsInLairs = false
     /// This guardian is fought in her own room, not on the table (`LairDuelView`).
     /// Falls back to the table when Metal can't draw it.
     var lairDuel: Bool
@@ -316,7 +319,7 @@ final class DiceBattleViewModel {
         self.tableScenery = DiceTableScenery.resolve(opponentType: opponentType)
         self.stands = (opponentType == .pvp || opponentType == .bot) && !UIAccessibility.isReduceMotionEnabled
             ? DuelStands(mine: attackerProfile?.race, theirs: defenderProfile?.race) : nil
-        self.lairDuel = opponentType == .descent && defenderCharacterId == "descent_maggots"
+        self.lairDuel = Self.fightsInLairs && opponentType == .descent && defenderCharacterId == "descent_maggots"
             && !UIAccessibility.isReduceMotionEnabled
     }
 

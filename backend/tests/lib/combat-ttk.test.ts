@@ -52,7 +52,7 @@ async function turnCapRate(level: 25 | 50, fights: number): Promise<{ cap: numbe
   return { cap: capped / fights, rounds: rounds / fights }
 }
 
-function useResistCap(value: number) {
+function withResistCap(value: number) {
   configMock.getGameConfigs.mockImplementation(async (defaults: Record<string, unknown>) => ({
     ...defaults,
     'combat.max_resist_reduction': value,
@@ -67,14 +67,14 @@ describe('mirror-match time to kill', () => {
   })
 
   it('documents the uncapped baseline the audit measured', async () => {
-    useResistCap(1)
+    withResistCap(1)
     const l50 = await turnCapRate(50, 120)
     // Uncapped, essentially every L50 mirror runs out the clock.
     expect(l50.cap).toBeGreaterThan(0.9)
   })
 
   it('with the shipped cap, mirrors end in a kill in roughly ten rounds', async () => {
-    useResistCap(COMBAT.MAX_RESIST_REDUCTION)
+    withResistCap(COMBAT.MAX_RESIST_REDUCTION)
     const l50 = await turnCapRate(50, 150)
     const l25 = await turnCapRate(25, 150)
     // Both bounds matter: too many timeouts is the mush this fixes, and a
@@ -92,7 +92,7 @@ describe.skip('sweep (run manually: npx vitest run tests/lib/combat-ttk.test.ts 
   it('sweep', async () => {
     configMock.getGameConfig.mockImplementation(async (_k: string, fallback: unknown) => fallback)
     for (const cap of [1, 0.75, 0.65, 0.6, 0.55, 0.5]) {
-      useResistCap(cap)
+      withResistCap(cap)
       const l25 = await turnCapRate(25, 150)
       const l50 = await turnCapRate(50, 150)
       // eslint-disable-next-line no-console
