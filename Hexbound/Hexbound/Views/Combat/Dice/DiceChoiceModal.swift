@@ -37,12 +37,15 @@ struct DiceChoiceModal: View {
 
     var body: some View {
         GeometryReader { geo in
-            let room = (geo.size.height - Self.namesHeight - Self.footerHeight - 3 * Self.gap) / 2
+            let bare = geo.size.height - Self.footerHeight - 2 * Self.gap
+            // A small phone gives the names' row to the lanes.
+            let isNamed = (bare - Self.namesHeight - Self.gap) / 2 >= ChoiceLane.namedHeight
+            let room = (isNamed ? bare - Self.namesHeight - Self.gap : bare) / 2
             let lane = max(ChoiceLane.minHeight, min(ChoiceLane.maxHeight, room))
             let width = min(Self.maxWidth, geo.size.width)
             ScrollView(showsIndicators: false) {
                 VStack(spacing: Self.gap) {
-                    names
+                    if isNamed { names }
                     ChoiceLane(vm: vm, kind: .attack, size: CGSize(width: width, height: lane), landed: landed)
                         .guideAnchor(GuideAnchorID.battleStrikeLane)
                     ChoiceLane(vm: vm, kind: .guardDie, size: CGSize(width: width, height: lane), landed: landed)
@@ -64,7 +67,7 @@ struct DiceChoiceModal: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             // The dice fly in from under the window's edge.
-            .scrollClipDisabled()
+            .scrollClipDisabled(room >= ChoiceLane.minHeight)
             .overlay {
                 if let seconds = vm.countdown { RoundCountdown(seconds: seconds) }
             }
@@ -97,7 +100,8 @@ struct DiceChoiceModal: View {
             Text("You")
                 .foregroundStyle(DarkFantasyTheme.diceSheetSafeText)
             Spacer(minLength: LayoutConstants.spaceLG)
-            Text(vm.enemyName)
+            // Their name is over their bar; here the round's ribbon leaves room for a word.
+            Text("Enemy")
                 .foregroundStyle(DarkFantasyTheme.diceSheetHitText)
         }
         .font(DarkFantasyTheme.cardTitle)
@@ -334,7 +338,9 @@ private struct ChoiceLane: View {
     let size: CGSize
     let landed: Bool
 
-    static let minHeight: CGFloat = 191
+    static let minHeight: CGFloat = 164
+    /// Shorter than this, the lanes take the names' row too.
+    static let namedHeight: CGFloat = 191
     static let maxHeight: CGFloat = 252
     private static let pad: CGFloat = 8
     private static let plateHeight: CGFloat = 40
@@ -771,6 +777,7 @@ private struct ChoiceBody: View {
                     .resizable().scaledToFit()
                     .frame(width: edge, height: edge)
                     .scaleEffect(x: way)
+                    .brightness(0.22)
                     .shadow(color: DarkFantasyTheme.diceSheetAttack, radius: 5)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 2)
                     .position(x: seam - way * 23 * k, y: size.height * RoundZone.mid(blow.zone) + stagger(blow))
