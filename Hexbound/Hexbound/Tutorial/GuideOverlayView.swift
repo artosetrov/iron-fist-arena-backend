@@ -25,7 +25,7 @@ struct GuideOverlayView: View {
                 let origin = geo.frame(in: .global).origin
                 let hole = step.anchor
                     .flatMap { guide.frames[$0] }
-                    .map { $0.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: -GuideStage.holePad, dy: -GuideStage.holePad) }
+                    .map { $0.offsetBy(dx: -origin.x, dy: -origin.y).padded(step.holePad) }
                 GuideStage(
                     step: step,
                     line: step.line(guide.battle),
@@ -95,8 +95,6 @@ private struct GuideVoice: ViewModifier {
 // MARK: - Stage
 
 private struct GuideStage: View {
-    static let holePad: CGFloat = 8
-
     let step: GuideStep
     let line: String
     let hole: CGRect?
@@ -245,6 +243,13 @@ private struct GuideStage: View {
         Button("SKIP TIPS") { GuideManager.shared.skipTips() }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
             .position(x: size.width - 80, y: safeTop + 28)
+    }
+}
+
+private extension CGRect {
+    func padded(_ pad: EdgeInsets) -> CGRect {
+        CGRect(x: minX - pad.leading, y: minY - pad.top,
+               width: width + pad.leading + pad.trailing, height: height + pad.top + pad.bottom)
     }
 }
 

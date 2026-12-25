@@ -72,21 +72,8 @@ final class LoginViewModel {
                     body: body
                 )
 
-                KeychainManager.shared.saveAccessToken(data.accessToken)
-                KeychainManager.shared.saveRefreshToken(data.refreshToken)
-                await APIClient.shared.setAuthToken(data.accessToken)
-
-                let charResult = await authService?.loadCharactersPublic() ?? .noCharacter
-
+                await authService?.enterAccount(with: data)
                 isLoading = false
-                // Fresh login always goes to character selection
-            // (auto-login on app restart handles the "skip to hub" path)
-            switch charResult {
-                case .hasCharacter, .multipleCharacters, .noCharacter:
-                    appState.currentScreen = .characterSelect
-                case .noTokens:
-                    break
-                }
             } catch {
                 isLoading = false
                 errorMessage = "Apple Sign In failed: \(error.localizedDescription)"
@@ -118,21 +105,8 @@ final class LoginViewModel {
                 body: body
             )
 
-            KeychainManager.shared.saveAccessToken(data.accessToken)
-            KeychainManager.shared.saveRefreshToken(data.refreshToken)
-            await APIClient.shared.setAuthToken(data.accessToken)
-
-            let charResult = await authService?.loadCharactersPublic() ?? .noCharacter
-
+            await authService?.enterAccount(with: data)
             isLoading = false
-            // Fresh login always goes to character selection
-            // (auto-login on app restart handles the "skip to hub" path)
-            switch charResult {
-            case .hasCharacter, .multipleCharacters, .noCharacter:
-                appState.currentScreen = .characterSelect
-            case .noTokens:
-                break
-            }
         } catch {
             isLoading = false
             // Don't show error if user cancelled

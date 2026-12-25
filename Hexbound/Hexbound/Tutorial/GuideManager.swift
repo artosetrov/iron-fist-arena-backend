@@ -69,6 +69,8 @@ struct GuideStep {
     var screen: String
     /// Lit inside the brackets; nil = no hole.
     var anchor: String?
+    /// Air between the lit thing and the brackets.
+    var holePad = EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
     /// Painted scene behind the speech (an introduction).
     var scene: String?
     var mode: GuideMode = .hard
@@ -342,6 +344,9 @@ enum GuideScript {
         ),
         GuideStep(
             id: toArena, screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubArena,
+            // Its sign and the free-fights flag hang under it (Art, 2026-12-25:
+            // the arena was squeezed into its square).
+            holePad: EdgeInsets(top: 8, leading: 24, bottom: 96, trailing: 24),
             advance: .appears(GuideAnchorID.arenaFight),
             line: { _ in "The Arena. Every fight pays gold and XP. Go on — tap it." }
         ),

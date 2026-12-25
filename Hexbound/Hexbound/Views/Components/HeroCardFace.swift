@@ -77,6 +77,33 @@ struct HeroClassScene: View {
     }
 }
 
+/// A band of light swaying across the room behind the hero, never over his face.
+/// It reads the clock: a repeating animation jumped back at the end of each run
+/// (Art, 2026-12-25). Slowest where it turns, so there is no seam.
+struct CardBackLight: View {
+    let size: CGSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let period: Double = 9
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+            let now: Double = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            let turn: Double = now / Self.period * 2 * Double.pi
+            let x = CGFloat(0.25 + 0.45 * sin(turn))
+            LinearGradient(
+                colors: [.clear, DarkFantasyTheme.goldBright.opacity(0.2), .clear],
+                startPoint: UnitPoint(x: x, y: 0.2),
+                endPoint: UnitPoint(x: x + 0.5, y: 0.8)
+            )
+        }
+        .frame(width: size.width, height: size.height)
+        .blendMode(.plusLighter)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The mat's inside, filling the given box (cropped like `scaledToFill`).
 struct HeroCardMat: View {
     let characterClass: CharacterClass

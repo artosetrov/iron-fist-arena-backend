@@ -350,7 +350,7 @@ struct BossAwakeningOverlay: View {
             return
         }
         // Decoded before the first blow, so it lands with the picture.
-        SFXManager.shared.preloadData([.bossSealHit, .bossSealBurst, .bossLand, .creatureGrowl, .sealStamp])
+        SFXManager.shared.preloadData([.bossSealHit, .bossSealBurst, .bossLand, .creatureGrowl, .stampSlam])
         cues = Task { @MainActor in
             for (index, hit) in Self.hits.enumerated() {
                 await cue(at: hit) {
@@ -369,7 +369,7 @@ struct BossAwakeningOverlay: View {
             }
             await cue(at: Self.slamAt) {
                 HapticManager.heavy()
-                SFXManager.shared.play(.sealStamp)
+                SFXManager.shared.play(.stampSlam)
             }
         }
     }
@@ -388,7 +388,7 @@ struct BossAwakeningOverlay: View {
         cues?.cancel()
         start = Date().addingTimeInterval(-(Self.buttonsAt - 0.15))
         HapticManager.medium()
-        SFXManager.shared.play(.sealStamp)
+        SFXManager.shared.play(.stampSlam)
     }
 }
 

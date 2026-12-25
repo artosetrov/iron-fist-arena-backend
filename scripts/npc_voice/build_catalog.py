@@ -75,6 +75,10 @@ for x in re.findall(r': "([^"]+)"', block(hv, "static let thanks", "\n    ]")): 
 for x in re.findall(r'[?:] "([^"]+)"', block(hv, "func pitchVoice", "\n    }\n")): add("Merchant", x, "hoard:pitch")
 for x in re.findall(r'pitch: "([^"]+)"', open(f"{SRC}/Views/Shop/Hoard/HoardOffer.swift").read()): add("Merchant", x, "hoard:pitch")
 
+# 11. Grothmund meets the new hero (the Deck of Fate's finale), one line per class
+hf = open(f"{SRC}/Views/Auth/HeroForgeOverlayView.swift").read()
+for x in re.findall(r'case \.\w+: "([^"]+)"', block(hf, "var greeting: String", "\n    }\n")): add("Tavern Keeper", x, "forge:greeting")
+
 SPEAKER = {"Tavern Keeper":"tavern","Guide":"tavern","Arena Master":"arena","Merchant":"merchant","Sage":"sage","Healer":"healer",
   "Field Medic":"medic","Blacksmith":"smith","Dungeon Guide":"dungeon","Dungeon Keeper":"dungeon","Mine Foreman":"mine",
   "Herald":"herald","Chronicler":"chronicler","Trickster":"finch","Finch":"finch","Lady Fortuna":"fortuna",

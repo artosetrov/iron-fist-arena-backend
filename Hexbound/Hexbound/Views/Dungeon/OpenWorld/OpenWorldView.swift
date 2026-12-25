@@ -351,7 +351,8 @@ struct OpenWorldView: View {
                 tapSound()
                 if selection == .spot(spot) { closeCard() } else { select(.spot(spot)) }
             },
-            onGround: { opening == nil ? closeCard() : finishCeremony() }
+            onGround: { opening == nil ? closeCard() : finishCeremony() },
+            onGate: enterCity
         ))
         .frame(width: layout.size.width, height: layout.size.height)
 
@@ -410,6 +411,8 @@ struct OpenWorldView: View {
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .subtleShadow()
                 .accessibilityAddTraits(.isHeader)
+                // It hangs over the painted gate, which is a button.
+                .allowsHitTesting(false)
             HStack {
                 Button { leave() } label: {
                     Image("ui-back-gold")
@@ -933,10 +936,14 @@ struct OpenWorldView: View {
     /// The camera goes in while the screen goes dark, then the screen changes
     /// in the dark. A camera move, not a press effect.
     private func dive(into place: WorldPlace, shade: Color, seconds: Double, then go: @escaping () -> Void) {
+        dive(to: CGPoint(x: place.foot.x, y: place.foot.y - 75), shade: shade, seconds: seconds, then: go)
+    }
+
+    private func dive(to center: CGPoint, shade: Color, seconds: Double, then go: @escaping () -> Void) {
         guard darkness == nil else { return }
         HapticManager.medium()
         if !reduceMotion {
-            stage.fly(.init(center: CGPoint(x: place.foot.x, y: place.foot.y - 75), zoom: 0,
+            stage.fly(.init(center: center, zoom: 0,
                             duration: seconds * 1.5, cardHeight: 0, isDive: true))
         }
         withAnimation(.easeIn(duration: reduceMotion ? MotionConstants.fast : seconds)) { darkness = shade }
@@ -955,6 +962,17 @@ struct OpenWorldView: View {
         SFXManager.shared.play(.dungeonDoorOpen)
         dive(into: place, shade: DarkFantasyTheme.bgAbyss, seconds: MotionConstants.normal) {
             vm.enterDungeon(dungeon)
+        }
+    }
+
+    /// A tap on the city gate: in under the arch.
+    private func enterCity() {
+        guard opening == nil else { return finishCeremony() }
+        guard darkness == nil else { return }
+        arrival?.cancel()
+        SFXManager.shared.play(.dungeonDoorOpen)
+        dive(to: WorldMap.gateArch, shade: DarkFantasyTheme.bgAbyss, seconds: MotionConstants.normal) {
+            appState.mainPath = NavigationPath()
         }
     }
 

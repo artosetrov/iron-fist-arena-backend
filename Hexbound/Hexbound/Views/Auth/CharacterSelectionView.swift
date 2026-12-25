@@ -15,6 +15,7 @@ struct CharacterSelectionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var vm = CharacterSelectionViewModel()
     @State private var heroToDelete: Character?
+    @State private var showExitConfirm = false
     @State private var deckPosition: String?
     @State private var entering = false
     /// When ENTER was pressed: drives the rift (`GateRift`).
@@ -63,12 +64,17 @@ struct CharacterSelectionView: View {
                 }
             }
             .toolbar {
-                // Back button — only when no heroes (prevents dead-end).
-                if !vm.isLoading && vm.characters.isEmpty {
+                // Back to the title screen, with or without heroes (Art,
+                // 2026-12-25). It signs out, so with heroes it asks first.
+                if !entering && !(vm.isLoading && vm.characters.isEmpty) {
                     ToolbarItem(placement: .navigationBarLeading) {
                         HubLogoButton {
                             HapticManager.light()
-                            appState.logout()
+                            if vm.characters.isEmpty {
+                                appState.logout()
+                            } else {
+                                showExitConfirm = true
+                            }
                         }
                     }
                     .noGlassPlatter()
@@ -96,6 +102,18 @@ struct CharacterSelectionView: View {
                 default: UnavailableRouteView()
                 }
             }
+            .forgedDialog(
+                "Leave the Gate?",
+                isPresented: $showExitConfirm,
+                medal: .key,
+                message: appState.isGuest
+                    ? "Back to the title screen. Your guest heroes stay on this device: press PLAY to return to them."
+                    : "Back to the title screen. You will need to sign in again to return to your heroes.",
+                actions: [
+                    ForgedDialogAction(title: "Leave") { appState.logout() },
+                    .cancel("Stay"),
+                ]
+            )
             .forgedDialog(
                 "Delete Hero?",
                 isPresented: Binding(
@@ -146,6 +164,9 @@ struct CharacterSelectionView: View {
             // Refresh character list when returning from onboarding (new hero created)
             if newCount == 0 && oldCount > 0 {
                 vm.selectedCharacterId = nil
+                // A guest who has just signed in to an account must not see (or
+                // enter as) the guest's hero while the list reloads.
+                vm.characters = appState.userCharacters
                 Task {
                     await vm.loadCharacters(appState: appState)
                     deckPosition = vm.selectedCharacterId
@@ -344,7 +365,9 @@ struct CharacterSelectionView: View {
                             .frame(width: cardWidth, height: cardHeight)
                             .opacity(entering ? 0 : 1)
                             .id(Self.forgeCardID)
-                            .onTapGesture { select(Self.forgeCardID) }
+                            // One tap, no gold button in between (Art, 2026-12-25).
+                            .onTapGesture { openForge() }
+                            .accessibilityAddTraits(.isButton)
                             .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                                 content
                                     .scaleEffect(phase.isIdentity ? 1 : 0.84)
@@ -473,12 +496,18 @@ struct CharacterSelectionView: View {
         return "SELECT A HERO"
     }
 
+    private func openForge() {
+        // A second tap during the push must not open it twice.
+        guard !entering, appState.authPath.isEmpty else { return }
+        HapticManager.medium()
+        SFXManager.shared.play(.uiTap)
+        PerfTrace.shared.begin(.openForge)
+        appState.authPath.append(AppRoute.onboarding)
+    }
+
     private func primaryAction() {
         if isForgeCardSelected {
-            HapticManager.medium()
-            SFXManager.shared.play(.uiTap)
-            PerfTrace.shared.begin(.openForge)
-            appState.authPath.append(AppRoute.onboarding)
+            openForge()
             return
         }
         guard let charId = vm.selectedCharacterId else { return }
@@ -642,9 +671,6 @@ struct GateHeroCard: View {
     let isSelected: Bool
     var isEntering: Bool = false
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shine: CGFloat = -0.6
-
     /// Card art is 300×402 pt (generated frames, `CardFrames/card-frame-N`).
     static let aspect: CGFloat = 402.0 / 300.0
     static func height(forWidth w: CGFloat) -> CGFloat { (w * aspect).rounded() }
@@ -679,6 +705,7 @@ struct GateHeroCard: View {
                     // "скучное свечение… сделай круто"); a hall he wears wins.
                     HeroClassScene(characterClass: character.characterClass, size: artRect.size,
                                    hall: HeroHall.worn(character.heroHall, level: character.level))
+                    if isSelected { CardBackLight(size: artRect.size) }
                     AvatarImageView(skinKey: character.avatar, characterClass: character.characterClass,
                                     size: artRect.width * 1.12)
                         .frame(width: artRect.width, height: artRect.height, alignment: .top)
@@ -698,16 +725,6 @@ struct GateHeroCard: View {
                     )
                 }
                 .frame(width: artRect.width, height: artRect.height)
-                .overlay {
-                    if isSelected && !reduceMotion {
-                        LinearGradient(
-                            colors: [.clear, DarkFantasyTheme.goldBright.opacity(0.16), .clear],
-                            startPoint: UnitPoint(x: shine, y: 0.2),
-                            endPoint: UnitPoint(x: shine + 0.4, y: 0.8)
-                        )
-                        .allowsHitTesting(false)
-                    }
-                }
                 .clipped()
                 .offset(x: artRect.minX, y: artRect.minY)
 
@@ -788,10 +805,6 @@ struct GateHeroCard: View {
             "\(character.characterName), level \(character.level) \(character.origin.displayName) \(character.characterClass.displayName), \(tier.name) card. \(status.text)"
         )
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: false)) { shine = 1.3 }
-        }
     }
 
     private func statTile(_ value: String, _ label: String, _ color: Color) -> some View {
@@ -1585,7 +1598,7 @@ struct GateArrivalOverlay: View {
 
         await wait(until: T.land)
         guard !Task.isCancelled else { return }
-        SFXManager.shared.play(.sealStamp)
+        SFXManager.shared.play(.stampSlam)
         HapticManager.heavy()
 
         await wait(until: T.hold)

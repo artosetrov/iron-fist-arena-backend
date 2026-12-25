@@ -18,6 +18,9 @@ enum CityMap {
     static let size = CGSize(width: 2000, height: 857)
     /// The way out, under the wall.
     static let gate = CGPoint(x: 1000, y: 640)
+    /// The painted gate, its towers and the bridge: a tap leads out (Art,
+    /// 2026-12-25). Starts below the Battle Pass sign.
+    static let gateBody = CGRect(x: 838, y: 556, width: 324, height: 301)
     /// Where the camera stands when the hub opens: the arena, a little left of
     /// the hub's icons.
     static let home: CGFloat = 1222
