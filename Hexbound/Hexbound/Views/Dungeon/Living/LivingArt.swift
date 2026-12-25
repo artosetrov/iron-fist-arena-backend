@@ -58,8 +58,8 @@ final class LivingArt: @unchecked Sendable {
     private let work: OperationQueue
     private var isClosed = false
 
-    /// `world` is the folder of its art: "training-camp".
-    init?(device: MTLDevice, world: String) {
+    /// `world` is the folder of its art: "training-camp"; `figurine` is the hero's piece, an image set.
+    init?(device: MTLDevice, world: String, figurine: String) {
         guard let white = LivingPixels.white(device), let grain = LivingPixels.grain(device), let glow = LivingPixels.glow(device)
         else { return nil }
         self.white = white
@@ -67,7 +67,7 @@ final class LivingArt: @unchecked Sendable {
         // The numbers host.js knows: white, noise, glow.
         textures = [1: white, 2: grain, 3: glow]
         next = 4
-        loader = LivingLoader(device: device, world: world)
+        loader = LivingLoader(device: device, world: world, figurine: figurine)
         work = OperationQueue()
         work.name = "app.hexbound.living.art"
         work.qualityOfService = .userInitiated
@@ -139,6 +139,7 @@ private final class LivingLoader: @unchecked Sendable {
 
     private let device: MTLDevice
     private let world: String
+    private let figurine: String
     private let lock = NSLock()
     /// Unpacked atlases, while pieces are still being cut from them. A lock per
     /// atlas: the second one to ask waits for the first instead of unpacking it again.
@@ -149,9 +150,10 @@ private final class LivingLoader: @unchecked Sendable {
         var pixels: LivingPixels?
     }
 
-    init(device: MTLDevice, world: String) {
+    init(device: MTLDevice, world: String, figurine: String) {
         self.device = device
         self.world = world
+        self.figurine = figurine
     }
 
     func forgetAtlases() {
@@ -166,7 +168,7 @@ private final class LivingLoader: @unchecked Sendable {
         case .slice: return slice(request.name, request.numbers)
         case .boss: return boss(request.name, number: request.numbers.first ?? 1)
         case .picture: return picture("lw-\(world)-\(request.name)")
-        case .shared: return picture("lw-shared-\(request.name)")
+        case .shared: return (request.name == "hero" ? hero() : nil) ?? picture("lw-shared-\(request.name)")
         }
     }
 
@@ -205,8 +207,18 @@ private final class LivingLoader: @unchecked Sendable {
         return found.picture == nil || found.mask == nil ? nil : found
     }
 
+    /// The player's own piece; without one the plain hood from the data sets stands in.
+    private func hero() -> Found? {
+        guard let image = UIImage(named: figurine)?.cgImage, let pixels = LivingPixels(image: image, .colour) else { return nil }
+        return picture(pixels)
+    }
+
     private func picture(_ asset: String) -> Found? {
         guard let pixels = LivingPixels(asset: asset, .colour) else { return nil }
+        return picture(pixels)
+    }
+
+    private func picture(_ pixels: LivingPixels) -> Found? {
         var found = Found()
         found.picture = pixels.texture(device, isMipmapped: true)
         found.answer.size = CGSize(width: pixels.width, height: pixels.height)
@@ -300,6 +312,10 @@ final class LivingPixels: @unchecked Sendable {
             #endif
             return nil
         }
+        self.init(image: image, kind)
+    }
+
+    convenience init?(image: CGImage, _ kind: Kind) {
         self.init(width: image.width, height: image.height, kind)
         // The picture's own colour space: its numbers arrive as they are.
         let own = image.colorSpace

@@ -148,7 +148,8 @@ struct LivingDungeonView: View {
         let isFirst = !LivingWorlds.hasSeenFilm(dungeonId)
         await stage.open(.init(
             dungeonId: dungeonId, slain: min(model.defeatedCount, dungeon.totalBosses), isStill: reduceMotion,
-            showsFilm: isFirst, line: WorldMap.lore[dungeonId] ?? dungeon.description
+            showsFilm: isFirst, line: WorldMap.lore[dungeonId] ?? dungeon.description,
+            figurine: appState.currentCharacter?.figurineAsset ?? Character.plainFigurine
         ))
         await fresh
     }

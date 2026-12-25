@@ -93,7 +93,9 @@ async function begin(o) {
     };
   const got = await Promise.all([
     sheet(life, 'shared', 'life'),
-    sheet(heroS, 'shared', 'hero'),
+    sheet(heroS, 'shared', 'hero').then(() => {
+      heroS.map.hero = [0, 0, heroS.w, heroS.h];
+    }),
     D.life ? sheet(own, 'picture', 'life') : 1,
     D.fg ? sheet(fgs, 'picture', 'fg') : 1,
     ...list.map(need),
