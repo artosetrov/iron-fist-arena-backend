@@ -252,11 +252,43 @@ extension BattleResultCardView {
 
     // MARK: - Loot Section
 
-    /// Loot tile side and tiles per row (`RewardCardLayout`).
-    static var lootTile: CGFloat { RewardCardLayout.lootTile }
+    /// Tiles per row (`RewardCardLayout`).
     static var lootPerRow: Int { RewardCardLayout.lootPerRow }
 
+    @ViewBuilder
     var lootSection: some View {
+        if config.lootItems.count == 1 {
+            singleLootRow(config.lootItems[0])
+        } else {
+            lootGrid
+        }
+    }
+
+    /// One drop lies on its side, tile and name in a row: half the height of
+    /// the grid, so it stays above the buttons on a full duel card (QA
+    /// 2026-12-24: the drop hid under "Back to Arena").
+    private func singleLootRow(_ item: LootItemDisplay) -> some View {
+        let isRevealed = revealedLootIndices.contains(0)
+        return HStack(spacing: LayoutConstants.spaceMS) {
+            lootTileFace(item, index: 0, isRevealed: isRevealed, side: RewardCardLayout.lootTileRow)
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                Text("Loot")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+                    .accessibilityAddTraits(.isHeader)
+                Text(item.name)
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .foregroundStyle(item.rarityColor)
+                    .lineLimit(2)
+                    .opacity(isRevealed ? 1 : 0)
+                    .animation(.easeOut(duration: MotionConstants.fast), value: isRevealed)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var lootGrid: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             Text("Loot")
                 .font(DarkFantasyTheme.body)
@@ -302,7 +334,7 @@ extension BattleResultCardView {
     }
 
     @ViewBuilder
-    func lootTileFace(_ item: LootItemDisplay, index: Int, isRevealed: Bool) -> some View {
+    func lootTileFace(_ item: LootItemDisplay, index: Int, isRevealed: Bool, side: CGFloat = RewardCardLayout.lootTile) -> some View {
         let rarityColor = item.rarityColor
 
         ZStack {
@@ -325,7 +357,7 @@ extension BattleResultCardView {
                             .font(DarkFantasyTheme.cardTitle)
                             .foregroundStyle(DarkFantasyTheme.borderStrong)
                     )
-                    .frame(width: Self.lootTile, height: Self.lootTile)
+                    .frame(width: side, height: side)
                     .rotation3DEffect(
                         .degrees(isRevealed ? -90 : 0),
                         axis: (x: 0, y: 1, z: 0)
@@ -346,7 +378,7 @@ extension BattleResultCardView {
                 ) {
                     config.onLootTap?(index)
                 }
-                .frame(width: Self.lootTile, height: Self.lootTile)
+                .frame(width: side, height: side)
                 .rotation3DEffect(
                     .degrees(isRevealed ? 0 : 90),
                     axis: (x: 0, y: 1, z: 0)
@@ -354,7 +386,7 @@ extension BattleResultCardView {
                 .accessibilityLabel(Text("\(item.name), \(item.rarityName)"))
             }
         }
-        .frame(width: Self.lootTile, height: Self.lootTile)
+        .frame(width: side, height: side)
         .animation(.spring(response: 0.4, dampingFraction: 0.7), value: isRevealed)
         // Epic+ items get ambient glow pulse after reveal
         .glowPulse(color: rarityColor, intensity: item.rarityTier >= 3 ? 0.5 : 0, isActive: isRevealed && item.rarityTier >= 3)

@@ -212,11 +212,16 @@ enum RewardCardLayout {
     /// (rating, gold, XP and its level bar) ran under the fade above the buttons on
     /// a 6.3" phone (QA 2026-12-21, B53).
     static let minimalArtRatio: CGFloat = 0.36
+    /// Once the card scrolls anyway, the rewards matter more than the scene: a
+    /// won duel with a drop must show the drop (QA 2026-12-24).
+    static let scrollingArtRatio: CGFloat = 0.30
 
     /// Loot: 72 pt tiles, three to a row, each in an 80 pt column with its name
     /// under it — three columns fit the narrowest card's content (about 259 pt).
     static let lootTile: CGFloat = 72
     static let lootCellWidth: CGFloat = 80
+    /// A single drop's tile, beside its name.
+    static let lootTileRow: CGFloat = 54
     static let lootPerRow = 3
 
     /// How far the title climbs onto the illustration's fade.
