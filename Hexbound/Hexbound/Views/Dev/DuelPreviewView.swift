@@ -8,6 +8,7 @@ import SwiftUI
 ///
 ///     DUEL_PREVIEW=open,broken,empty,boss
 ///
+/// `curtains`: every race's curtain, closed, one after another.
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -21,12 +22,16 @@ struct DuelPreviewView: View {
     @Environment(AppState.self) private var appState
     @State private var vm: DiceBattleViewModel?
     @State private var scene = ""
+    @State private var curtain: CharacterOrigin?
 
     var body: some View {
         ZStack {
             DarkFantasyTheme.bgAbyss.ignoresSafeArea()
             if let vm {
                 DiceBattleView(vm: vm).id(scene)
+            }
+            if let curtain {
+                DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
         }
         .task {
@@ -92,6 +97,16 @@ struct DuelPreviewView: View {
     }
 
     private func play(_ name: String) async {
+        if name == "curtains" {
+            for race in CharacterOrigin.allCases {
+                curtain = race
+                await wait(1.5)
+                stop("curtain \(race.rawValue)")
+                await wait(6)
+            }
+            curtain = nil
+            return
+        }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)

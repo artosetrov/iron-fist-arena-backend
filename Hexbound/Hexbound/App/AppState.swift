@@ -271,6 +271,10 @@ final class AppState {
     // `CharacterSelectionView.primaryAction`, cleared by the overlay (or by
     // the hero select screen when entering fails).
     var gateArrival: GateArrival?
+    /// The arena has shut the curtain on its cards: the duel being pushed opens on
+    /// it closed. Whose curtain it was; nil = no curtain hangs yet. Taken (and
+    /// cleared) by `InteractiveBattleRouteView`.
+    @ObservationIgnored var shutDuelCurtain: CharacterOrigin?
     /// The hub medallion's frame in window space, reported by
     /// `UnifiedHeroWidget` (hub): where the arriving hero flies to. Not
     /// observed — the arrival reads it on every frame anyway.

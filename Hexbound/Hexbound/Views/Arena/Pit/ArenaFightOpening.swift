@@ -3,9 +3,9 @@ import SwiftUI
 
 // The way into a fight (2026-12-24, prototype "Живая арена"): the interface
 // leaves, the rival's card slams onto the sand, yours after it, VS on a splash
-// of blood, they collide, and blood runs down the glass. Under it the duel is
-// pushed. The first fight of the day plays in full; after it only the collision
-// is left. A tap goes straight to the blood. Reduce Motion: none of it.
+// of blood, they collide, and the duel's curtain falls shut on them. Behind it the
+// duel is pushed, and the same curtain parts there. The first fight of the day plays in full; after it only the collision
+// is left. A tap goes straight to the curtain. Reduce Motion: none of it.
 
 /// Remembers the day of the hero's last full opening.
 enum ArenaOpeningLog {
@@ -106,75 +106,70 @@ struct ArenaFightCards: View {
     }
 }
 
-// MARK: - Blood on the glass
+// MARK: - The curtain
 
-/// Over everything: runs down from 3.05, covers by 3.72, then drains.
-struct ArenaBloodCurtain: View {
+/// Over everything: the collision throws painted blood at the glass, then the duel's
+/// own curtain, the rival's race's, falls shut over it, and the duel opens on it
+/// (Art, 2026-12-25: there were two curtains in a row, blood drawn in code and then
+/// the painted one: "leave one, so that it all makes sense"; the blood "more real").
+struct ArenaCurtain: View {
     let clock: ArenaFightClock
+    /// The rival's: his race's curtain.
+    let race: CharacterOrigin
+    /// The duel did not open: the curtain gives the arena back.
+    let isGivenBack: Bool
 
-    private struct Drip {
-        let x, width, reach, pace: Double
-    }
-    private static let drips: [Drip] = {
-        var random = ShatterRNG(seed: "arena-blood")
-        return (0..<24).map { i in
-            Drip(x: (Double(i) + 0.2 + 0.4 * random.next()) / 24, width: 22 + 16 * random.next(),
-                 reach: 60 + 143 * random.next(), pace: 0.75 + 0.5 * random.next())
-        }
-    }()
+    @State private var isShut = false
+    @State private var splash = Splash.none
+    /// Unpacked while the cards are still in the air: the hit must not stutter.
+    @State private var blood: UIImage?
+
+    private enum Splash { case none, hit, running }
 
     var body: some View {
-        TimelineView(.animation) { _ in
-            let beat = clock.beat(at: CACurrentMediaTime())
-            Canvas { context, size in
-                if beat > ArenaFightClock.blood { pour(beat, context, size) }
+        ZStack {
+            GeometryReader { geo in
+                if splash != .none, let blood {
+                    // Thrown at the glass by the collision, then it sags.
+                    Image(uiImage: blood)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .scaleEffect(splash == .running ? 1.04 : 0.55)
+                        .offset(y: splash == .running ? 10 : 0)
+                        .opacity(isGivenBack ? 0 : 1)
+                        .clipped()
+                }
             }
+            DuelDrapes(race: race, isOpen: !isShut)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private func pour(_ beat: Double, _ context: GraphicsContext, _ size: CGSize) {
-        let height = Double(size.height), width = Double(size.width)
-        let k = (beat - ArenaFightClock.blood) / 0.56
-        let sheet = -150 + (height + 340) * k * k
-        let gone = beat - ArenaFightClock.covered - 0.04
-        let top = gone > 0 ? pow(gone / 0.66, 2) * height * 1.57 - 120 : -300
-
-        func tail(_ x: Double) -> Double { top + sin(x * 0.03) * 40 + sin(x * 0.083 + 2) * 22 }
-        func edge(_ x: Double) -> Double {
-            let wave = sin(x * 0.021 + 1) * 26 + sin(x * 0.057) * 12
-            var y = sheet + wave
-            for drip in Self.drips {
-                let away = abs(x - drip.x * width) / (drip.width * 0.62)
-                guard away < 1 else { continue }
-                let round = (1 - away * away * away).squareRoot()
-                y = max(y, sheet + drip.reach * drip.pace * min(1, k * 2.2) * round)
+        .task { blood = await UIImage(named: "arena-blood-splash")?.byPreparingForDisplay() }
+        // A tap moves the clock: start waiting anew.
+        .task(id: clock) {
+            while !isShut, clock.beat(at: CACurrentMediaTime()) < ArenaFightClock.curtain {
+                if splash == .none, clock.beat(at: CACurrentMediaTime()) >= ArenaFightClock.clash {
+                    splash = .hit
+                    // The small size reaches the screen first, then it grows.
+                    try? await Task.sleep(for: .milliseconds(8))
+                    withAnimation(.easeOut(duration: 0.16)) { splash = .running }
+                }
+                try? await Task.sleep(for: .milliseconds(8))
+                if Task.isCancelled { return }
             }
-            return y
+            guard !isShut, !isGivenBack else { return }
+            SFXManager.shared.play(.swingWhoosh)
+            withAnimation(.timingCurve(0.5, 0, 0.85, 0.6, duration: 0.5)) { isShut = true }
+            try? await Task.sleep(for: .seconds(0.46))
+            guard !Task.isCancelled else { return }
+            SFXManager.shared.play(.bodyThud)
+            HapticManager.heavy()
         }
-
-        var path = Path()
-        path.move(to: CGPoint(x: -6, y: tail(-6)))
-        for x in stride(from: 0.0, through: width + 6, by: 5) { path.addLine(to: CGPoint(x: x, y: tail(x))) }
-        for x in stride(from: width + 6, through: -6, by: -2) { path.addLine(to: CGPoint(x: x, y: max(tail(x), edge(x)))) }
-        path.closeSubpath()
-        context.stroke(path, with: .color(DarkFantasyTheme.pitBloodInk), style: StrokeStyle(lineWidth: 9, lineJoin: .round))
-        context.fill(path, with: .linearGradient(
-            Gradient(colors: [DarkFantasyTheme.pitBloodDeep, DarkFantasyTheme.pitBlood, DarkFantasyTheme.pitBloodWet]),
-            startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-
-        var shine = Path()
-        for drip in Self.drips {
-            let x = drip.x * width - drip.width * 0.18
-            let y = edge(drip.x * width) - 22
-            guard y - 80 > tail(x), y > 0 else { continue }
-            shine.move(to: CGPoint(x: x, y: y - 16 - 60 * drip.pace))
-            shine.addLine(to: CGPoint(x: x, y: y - 14))
-            shine.move(to: CGPoint(x: x + 1, y: y))
-            shine.addLine(to: CGPoint(x: x + 2, y: y + 3))
+        .onChange(of: isGivenBack) { _, back in
+            guard back else { return }
+            withAnimation(.easeInOut(duration: 0.6)) { isShut = false }
         }
-        context.stroke(shine, with: .color(DarkFantasyTheme.pitBloodShine), style: StrokeStyle(lineWidth: 3.2, lineCap: .round))
     }
 }

@@ -1202,6 +1202,8 @@ struct InteractiveBattleRouteView: View {
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
+                model.shutCurtain = appState.shutDuelCurtain
+                appState.shutDuelCurtain = nil
                 if let attackerHp { model.playerHp = min(attackerHp, attackerMaxHp) }
                 if let defenderHp { model.enemyHp = min(defenderHp, defenderMaxHp) }
                 vm = model

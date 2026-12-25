@@ -196,6 +196,12 @@ final class DiceBattleViewModel {
     /// The curtain opening over the table (arena fights): both hero cards, then
     /// the curtain parts and they fly into the portraits.
     var versusBeat = false
+    /// The arena has shown the cards and shut the curtain on them: here it only
+    /// parts, and both fighters already stand in their corners.
+    var shutCurtain: CharacterOrigin?
+    /// The rival's race as the fight opened: the server's answer must not change a
+    /// curtain that already hangs.
+    private(set) var curtainRace = CharacterOrigin.human
     /// Off while the curtain's cards are still flying: the field portraits
     /// show only once the cards land on them.
     var portraitsLanded = true
@@ -508,8 +514,9 @@ final class DiceBattleViewModel {
         // dice can be picked up, and /match/start runs underneath. The pill
         // only shows if the server is still silent after a beat.
         if opensOnStage {
+            curtainRace = shutCurtain ?? defenderProfile?.race ?? .human
             versusBeat = true
-            if prefers3DTable { portraitsLanded = false }
+            if prefers3DTable, shutCurtain == nil { portraitsLanded = false }
         }
         SFXManager.shared.play(.battleStart)
         armTableEarly()
