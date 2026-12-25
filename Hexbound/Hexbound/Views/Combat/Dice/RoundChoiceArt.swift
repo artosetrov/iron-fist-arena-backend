@@ -91,7 +91,7 @@ struct RoundFighterHalf: View {
     private var figure: some View {
         let art = Image(decorative: look.asset).resizable().interpolation(.high)
         if look.isShade {
-            art.saturation(0).colorMultiply(DarkFantasyTheme.diceSheetFaceDim)
+            art.saturation(0).brightness(0.22).colorMultiply(DarkFantasyTheme.diceSheetFaceDim)
         } else {
             art
         }
@@ -227,9 +227,16 @@ struct RoundCountdown: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: LayoutConstants.modalRadius)
+            // Past the window's own edges, so it reads as the screen going red.
+            Rectangle()
                 .fill(RadialGradient(colors: [.clear, DarkFantasyTheme.danger.opacity(0.42)],
                                      center: .center, startRadius: 150, endRadius: 420))
+                .mask {
+                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.18)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+                .padding(.horizontal, -40)
+                .padding(.bottom, -160)
             RoundCountdownDigit(seconds: seconds)
                 .id(seconds)
         }
