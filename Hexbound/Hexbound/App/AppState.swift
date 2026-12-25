@@ -169,6 +169,10 @@ final class AppState {
     /// switching to the hub's.
     var dungeonTrailDepth: Int?
 
+    /// `LivingDungeonView` is on the stack. The dice table over it closes
+    /// without a slide: it is dark on both sides.
+    var isLivingDungeonOpen = false
+
     // MARK: - Shop
     var shopInitialTab: Int = 0
 

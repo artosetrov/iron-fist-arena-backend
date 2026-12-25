@@ -40,10 +40,12 @@ Master index of all AI image generation prompt collections for the Hexbound proj
 | Screen Backdrops + Back Arrow | Painted rooms behind whole screens — `bg-hall-of-champions` (leaderboard), `bg-raven-post` (a conversation), `bg-armory` (hero), `bg-wardrobe` (appearance) — and the painted gold back arrow `ui-back-gold` | `docs/08_prompts/SCREEN_BACKDROPS_PROMPTS.md` | Active | 5 |
 | The Hoard (goblin shop) | Cabinet, bundles, gem card, crown, price tag and two goblin poses for GET CURRENCY | `docs/08_prompts/GOBLIN_SHOP_PROMPTS.md` | Active | 10 |
 | Boss Flow + Quest Board | A boss pit for each of the eleven dungeons, `bg-pit-<dungeon>`, behind the dungeon screen, the dossier and the boss cinematics (intro, shatter, awakening), and the daily quests room `bg-quest-board` (2026-12-20) | `docs/08_prompts/BOSS_FLOW_PROMPTS.md` | Active | 12 |
+| Hero Figurines | `figurine-<origin>-<class>` — the hero's wooden pawn on the maps, one per race and class | `docs/08_prompts/FIGURINES_PROMPTS.md` | Active | 20 |
 | Empty-State Illustrations | `empty-allies`, `empty-scrolls`, `empty-duels`, `empty-shop`, `empty-revenge` — pen-and-ink spot art for empty screens (replaces SF Symbols) | `docs/08_prompts/EMPTY_STATE_ICONS_PROMPTS.md` | Active | 5 |
 | NPC Portraits | `npc-<speaker>` + `npc-<speaker>-face` for all 13 voiced NPCs (tavern, arena, merchant, sage, healer, medic, smith, dungeon, mine, herald, chronicler, finch, fortuna) — one face per voice, ink + watercolour NPC family | `docs/08_prompts/NPC_PORTRAITS_PROMPTS.md` | Active | 13 portraits + 13 head crops |
 | Daily Quest Banners | `quest-banner-pvp/-dungeon/-shop/-upgrade/-alchemy/-shell/-mine` — painted 4:1 scene behind each quest card title, subject right, left dark for text | `docs/08_prompts/QUEST_BANNERS_PROMPTS.md` | Active | 7 |
 | Gold Mine Screen | `mine-cart-side-empty/-full`, `mine-rail-tile`, `mine-ladder-tile`, `mine-level-plate`, `bg-gold-mine`, `mine-chest-closed/-ajar/-open`, `icon-hourglass`, `icon-mine-bonus`, `icon-mine-boost`, `icon-mine-lock` — side-view carts on tiled rails, shaft ladder and level plates, mine backdrop, expedition chest, mine UI icons | `docs/08_prompts/GOLD_MINE_ASSETS_PROMPTS.md` | Active | 14 |
+| Living Dungeons | Ten dungeons as living worlds: places, rooms, the land beneath, ways, masks, creatures, music (`Assets.xcassets/LivingWorlds`) | `docs/08_prompts/LIVING_DUNGEONS_PROMPTS.md` | Active | ~330 |
 
 ---
 

@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// Plays every living dungeon from the first boss to the last without a screen: all ten entrances, the
+// lunge into the fight, the fall, the way on, the last scene, and the rooms of slain and unmet bosses.
+// Fails when a script throws, writes a number that is not one, never reaches the next step, or asks for a
+// picture or a sound the app does not have.
+//
+//   node scripts/check_living_worlds.mjs [dungeon_id ...]
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const APP = new URL('../Hexbound/Hexbound/', import.meta.url);
+const HOME = new URL('Resources/LivingWorlds/', APP);
+const read = (name) => readFileSync(new URL(name, HOME), 'utf8');
+const asked = process.argv.slice(2);
+const worlds = asked.length ? asked : readdirSync(new URL('worlds/', HOME)).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
+const settle = () => new Promise((done) => setImmediate(done));
+
+// The files behind the names, as LivingArt and LivingSound look for them.
+const effects = new Set(readdirSync(new URL('Resources/Audio/SFX/', APP)).map((f) => f.replace(/\.\w+$/, '')));
+const shared = new Set([...readFileSync(new URL('Views/Dungeon/Living/LivingSound.swift', APP), 'utf8').matchAll(/"(\w+)": \("amb_/g)].map((m) => m[1]));
+const isArt = (home, name) => existsSync(new URL(`Resources/Assets.xcassets/LivingWorlds/${home}/lw-${home}-${name}.dataset/Contents.json`, APP));
+
+function missing(world, kind, name) {
+  if (kind === 'shared') return isArt('shared', name) ? [] : [`shared ${name}`];
+  const wanted = kind === 'boss' ? [name, 'bm'] : kind === 'picture' ? [name] : [name, `${name}-d`];
+  return wanted.filter((n) => !isArt(world, n));
+}
+
+const nothingFails = () => false;
+async function play(id, fails = nothingFails) {
+  const faults = [], told = [], lost = new Set(), world = id.replaceAll('_', '-');
+  let handle = 10;
+  const heights = new Uint8Array(96 * 96).fill(128), alpha = new Uint8Array(64 * 64);
+  for (let y = 6; y < 62; y++) for (let x = 10; x < 54; x++) alpha[y * 64 + x] = 255;
+  const NATIVE = {
+    load(n, kind, name) {
+      missing(world, kind, name).forEach((file) => lost.add(file));
+      setImmediate(() => run(fails(name) ? `answer(${n}, null, 'no picture ${name}')` : `answer(${n}, __give())`));
+    },
+    play(name) {
+      if (!effects.has(name) && !isArt(world, `a-${name}`)) lost.add(`sound ${name}`);
+    },
+    loop(name) {
+      if (!shared.has(name) && !isArt(world, `a-${name}`)) lost.add(`loop ${name}`);
+    },
+    warm(names) {
+      for (const name of names) this.play(name);
+    },
+    drop() {}, tidy() {}, thud() {},
+    tell(name, text, number) {
+      if (name === 'error' || name === 'broken') faults.push(`${name}: ${text}`);
+      told.push([name, text, number]);
+    }
+  };
+  const context = vm.createContext({ NATIVE, __give: () => ({ C: handle++, D: handle++, M: handle++, dep: heights, n: 96, m: 96, w: 1024, h: 512, alpha }) });
+  const run = (code) => vm.runInContext(code, context);
+  for (const name of ['host.js', 'core.js', 'rooms.js', 'game.js', `worlds/${id}.js`]) vm.runInContext(read(name), context, { filename: name });
+
+  const frame = () => {
+    run('frame(1 / 30)');
+    const bad = run('(() => { for (let i = 0; i < cn; i++) if (!Number.isFinite(CMD[i])) return i; for (let i = 0; i < qn * 16; i++) if (!Number.isFinite(SPR[i])) return -1 - i; return null; })()');
+    if (bad !== null) throw new Error(`not a number at ${bad} on the screen ${run('screen')}`);
+  };
+  const until = async (test, what, seconds = 60) => {
+    for (let i = 0; i < seconds * 30; i++) {
+      frame();
+      await settle();
+      if (faults.length) throw new Error(faults.join('\n'));
+      if (run(test)) return;
+    }
+    throw new Error(`never came to: ${what} (screen ${run('screen')}, slain ${run('won')})`);
+  };
+  const wait = (seconds) => { const end = run('T') + seconds; return until(`T >= ${end}`, 'time', seconds * 2 + 5); };
+
+  // A picture that will not load must never leave the player on a screen without a way out.
+  if (fails !== nothingFails) {
+    context.__open = { id, won: 0, still: false, film: false, line: '', data: read(`worlds/${id}.json`), common: read('shared.json') };
+    run('resize(402, 874); start(__open)');
+    const pass = async (seconds) => { for (let i = 0; i < seconds * 30; i++) { run('frame(1 / 30)'); await settle(); } };
+    await pass(12);
+    if (told.some((e) => e[0] === 'broken')) return;
+    run('go()');
+    await pass(12);
+    if (!['map', 'meet'].includes(run('screen')) || run('blackout') > 0.01) throw new Error(`stuck on the screen "${run('screen')}"`);
+    return;
+  }
+
+  context.__open = { id, won: 0, still: false, film: true, line: 'line', data: read(`worlds/${id}.json`), common: read('shared.json') };
+  run('resize(402, 874); start(__open)');
+  for (let i = 0; i < 400 && !run('ready'); i++) await settle();
+  await until("screen === 'map'", 'the map after the first flight', 90);
+  // A closed place, then its dark room.
+  run('fly(home(5), 100)'); await wait(0.5);
+  run('choose(5)'); await wait(0.5); run('visit()'); await until("screen === 'dark'", 'a dark room'); await wait(1);
+  run('back()'); await until("screen === 'map'", 'back on the map');
+  for (let boss = 1; boss <= 10; boss++) {
+    run('go()'); await until("screen === 'meet'", `boss ${boss} stands`); await wait(1.5);
+    if (boss === 2) { run('strike()'); await wait(1.2); run('lost()'); await wait(0.6); run('stay()'); await wait(0.6); }
+    run('strike()'); await wait(1.4);
+    run('fell()'); await until("screen === 'won'", `boss ${boss} falls`);
+    run('deeper()'); await until("screen === 'map'", `the way on from boss ${boss}`, 90);
+    if (run('won') !== boss) throw new Error(`slain ${run('won')} after boss ${boss}`);
+  }
+  if (!told.some((e) => e[0] === 'cleared')) throw new Error('the last scene never ended');
+  await wait(2);
+  run('choose(3)'); await wait(0.5); run('visit()'); await until("screen === 'calm'", 'the room of a slain one'); await wait(1);
+  run('back()'); await until("screen === 'map'", 'back on the map'); run('world()'); await wait(2);
+  run('jump(4)'); await wait(2);
+  if (lost.size) throw new Error(`not in the app: ${[...lost].join(', ')}`);
+}
+
+let failed = 0;
+for (const id of worlds) {
+  try {
+    await play(id);
+    for (const lost of ['life', 'abyss', 'c0', 'r1']) await play(id, (name) => name === lost);
+    console.log(`ok      ${id}`);
+  } catch (error) {
+    failed++;
+    console.log(`FAILED  ${id}: ${error.stack || error}`);
+  }
+}
+process.exit(failed ? 1 : 0);

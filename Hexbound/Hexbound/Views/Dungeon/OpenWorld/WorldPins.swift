@@ -38,6 +38,8 @@ struct WorldPin: Identifiable, Equatable {
 struct WorldPins: View {
     let stage: WorldStage
     let pins: [WorldPin]
+    /// His wooden figure (`Character.figurineAsset`).
+    let figurine: String
     /// Its card is up: the plate would only repeat the name.
     let selectedId: String?
     let onPick: (WorldPin) -> Void
@@ -91,7 +93,7 @@ struct WorldPins: View {
                 }
             }
 
-            WorldHero(stage: stage, scale: scale(floor: 0.6))
+            WorldHero(stage: stage, figurine: figurine, scale: scale(floor: 0.6))
         }
         .frame(width: WorldMap.size.width * WorldStage.unit, height: WorldMap.size.height * WorldStage.unit)
         .opacity(stage.showsPins ? 1 : 0)
@@ -248,9 +250,10 @@ private struct NextArrow: View {
 
 // MARK: - Hero
 
-/// The painted figure from the Descent's map, on its feet along the road.
+/// The hero's wooden figure, on its feet along the road.
 private struct WorldHero: View {
     let stage: WorldStage
+    let figurine: String
     let scale: CGFloat
 
     var body: some View {
@@ -270,7 +273,7 @@ private struct WorldHero: View {
     private static let height: CGFloat = 68
 
     private func figure(isLeftward: Bool, hop: Double) -> some View {
-        Image("rush2-map-hero")
+        Image(figurine)
             .resizable()
             .interpolation(.high)
             .scaledToFit()

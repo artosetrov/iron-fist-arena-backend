@@ -5,6 +5,7 @@ import SwiftUI
 
 struct ScreenCatalogView: View {
     @Environment(AppState.self) private var appState
+    @State private var usesLivingWorlds = !LivingWorlds.isSwitchedOff
 
     var body: some View {
         ZStack {
@@ -12,6 +13,13 @@ struct ScreenCatalogView: View {
 
             ScrollView {
                 VStack(spacing: LayoutConstants.spaceLG) {
+                    Toggle(isOn: $usesLivingWorlds) {
+                        Text("Living dungeons (off = the old screens)")
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    }
+                    .toggleStyle(.forged)
+                    .onChange(of: usesLivingWorlds) { LivingWorlds.isSwitchedOff = !usesLivingWorlds }
                     ForEach(CatalogSection.allCases) { section in
                         catalogCard(section)
                     }
@@ -92,6 +100,7 @@ struct ScreenCatalogView: View {
 
     private func navigate(to item: CatalogItem) {
         MockData.injectIntoAppState(appState)
+        if item.id == "living-dungeon" { appState.selectedDungeonId = "training_camp" }
 
         if let route = item.route {
             appState.mainPath.append(route)
@@ -182,6 +191,7 @@ private enum CatalogSection: String, CaseIterable, Identifiable {
             return [
                 CatalogItem(id: "open-world", name: "Adventures (the open world)", icon: "map.fill", route: .dungeonMap),
                 CatalogItem(id: "dragon-lair", name: "The Dragon's Lair", icon: "flame.fill", route: .dragonLair),
+                CatalogItem(id: "living-dungeon", name: "Training Camp (a living dungeon)", icon: "leaf.fill", route: .dungeonTrail),
                 CatalogItem(id: "dungeon-room", name: "Dungeon Room", icon: "door.left.hand.closed", route: .dungeonRoom),
             ]
         case .minigames:
