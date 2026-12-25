@@ -130,13 +130,13 @@ final class LivingStage {
         LivingPreviewView.stage = self
         #endif
         PerfTrace.shared.begin(.livingDungeon)
-        let world = LivingWorlds.art(of: dungeonId)
+        let world = LivingWorlds.art(of: dungeonId), figurine = opening.figurine
         let sound = LivingSound(world: world)
         sound.setVolumes(music: volumes.music, effects: volumes.effects)
         self.sound = sound
         // Pipelines and the noise: off the main thread, the screen is still dark.
         let made = await Task.detached(priority: .userInitiated) { () -> LivingRendererBox in
-            guard let device = MTLCreateSystemDefaultDevice(), let art = LivingArt(device: device, world: world) else { return .init(renderer: nil) }
+            guard let device = MTLCreateSystemDefaultDevice(), let art = LivingArt(device: device, world: world, figurine: figurine) else { return .init(renderer: nil) }
             return .init(renderer: LivingRenderer(device: device, art: art))
         }.value
         guard !Task.isCancelled else { return }
