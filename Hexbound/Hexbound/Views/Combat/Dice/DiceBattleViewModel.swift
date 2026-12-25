@@ -224,6 +224,9 @@ final class DiceBattleViewModel {
     let prefers3DTable: Bool
     /// The stage while it is on screen, the 3D table or a guardian's lair; nil = 2D lanes.
     @ObservationIgnored weak var table: (any DiceStage)?
+    /// Off since 2026-12-25 (Art: "the boss fight must be on dice, like the arena"): every
+    /// guardian is fought on the arena's table. The lair stays in the code for later.
+    private static let fightsInLairs = false
     /// This guardian is fought in her own room, not on the table (`LairDuelView`).
     /// Falls back to the table when Metal can't draw it.
     var lairDuel: Bool
@@ -312,7 +315,7 @@ final class DiceBattleViewModel {
         self.tableMat = DiceTableMat.resolve(serverKey: nil, opponentType: opponentType,
                                              defenderClass: defenderProfile?.characterClass)
         self.tableScenery = DiceTableScenery.resolve(opponentType: opponentType)
-        self.lairDuel = opponentType == .descent && defenderCharacterId == "descent_maggots"
+        self.lairDuel = Self.fightsInLairs && opponentType == .descent && defenderCharacterId == "descent_maggots"
             && !UIAccessibility.isReduceMotionEnabled
     }
 
