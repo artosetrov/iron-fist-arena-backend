@@ -375,6 +375,7 @@ struct LoreEntryView: View {
     let entry: LoreEntry
     let book: LoreBook
     let heroLevel: Int
+    @State private var voice = LoreVoice()
 
     /// Linked entries the hero may already read; sealed ones are left out, title and all.
     private var related: [LoreEntry] {
@@ -392,6 +393,10 @@ struct LoreEntryView: View {
                         .font(DarkFantasyTheme.title)
                         .foregroundStyle(DarkFantasyTheme.parchmentInk)
                         .fixedSize(horizontal: false, vertical: true)
+
+                    if let recording = voice.recording {
+                        listenButton(recording)
+                    }
 
                     if entry.hasPicture {
                         LorePicture(id: entry.id ?? "")
@@ -460,5 +465,33 @@ struct LoreEntryView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .task { await voice.find(for: entry) }
+        .onDisappear { voice.stop() }
+    }
+
+    /// The page read aloud: start, pause, go on. Only pages that have a recording show it.
+    private func listenButton(_ recording: LoreVoice.Recording) -> some View {
+        let caption = switch voice.state {
+        case .idle, .loading: "Listen"
+        case .playing: "Pause"
+        case .paused: "Continue"
+        case .failed: "Try Again"
+        }
+        return HStack(spacing: LayoutConstants.spaceSM) {
+            Button {
+                voice.toggle()
+            } label: {
+                Text(caption)
+            }
+            .buttonStyle(.compactPrimary)
+            .buttonLoading(voice.state == .loading)
+            .accessibilityHint("Reads this page aloud")
+
+            Text(voice.state == .failed
+                 ? "The voice did not come through."
+                 : String(format: "%d:%02d", recording.seconds / 60, recording.seconds % 60))
+                .font(DarkFantasyTheme.caption)
+                .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+        }
     }
 }
