@@ -9,6 +9,12 @@ enum CharacterOrigin: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Training bots come without a race; their skin's key starts with it ("orc_m_…").
+    init?(inSkin key: String?) {
+        guard let key, let race = Self.allCases.first(where: { key.contains($0.rawValue) }) else { return nil }
+        self = race
+    }
+
     /// The `dogfolk` case keeps its raw value (database enum, saved heroes, asset names),
     /// but the race is shown as Beastfolk: since 2026-12-19 its skins are bears, crocodiles,
     /// boars, owls and other beasts, not only dogs.

@@ -35,7 +35,20 @@ Art: the curtain is "brand new, fresh"; it has to be old, burnt, stained, nasty.
 | `duel-curtain-right` | `dee217ea-cbe4-46dc-8844-53e03706846b` | painted as a left one, mirrored in code, so the damage doesn't repeat |
 | `duel-valance` | `43b03968-3d93-4e73-95f2-1ba75a9a603a` | spare: `6d047036-24a0-4284-8a6e-44ea9e56ac6c` |
 
-Cut and grade (less red, less light): `python3 scripts/duel_curtain_assets.py <left> <right> <valance>`. The holes are real holes: the backing behind the closed drapes is solid.
+Cut and grade (less red, less light): `python3 scripts/duel_curtain_assets.py <folder>` (names in the script). The holes are real holes: the backing behind the closed drapes is solid.
+
+## A curtain for every race (2026-12-25)
+
+Art: "every race has its own curtain: whom you fight, that curtain hangs". Edits of the filthy velvet above (`da17680f…`, `dee217ea…`, `43b03968…`), same model, frame and key; only the material and the trim change. The velvet stays the humans'.
+
+| Race | Left | Right | Valance | What it is |
+|---|---|---|---|---|
+| orc | `277af827-7f14-414b-9dcf-0dc2479ea325` | `345acb19-bdf5-4535-b0ac-7a9c9a324a5c` | `5fb1aa4c-d7b5-4646-8cd0-b6aa72a4e627` | stitched hides, war paint, tusks |
+| skeleton | `9eb81a09-18dc-4e64-9166-2d4354ebbda6` | `7b9c18f4-a147-4781-a574-f7ad3827a11a` | `262dba5d-47a0-4fc0-9d65-c0540984ebdc` | burial shrouds, a skull pressing through |
+| demon | `285a38b0-49e7-4eb2-b3e8-f1791595e6bf` | `a98105a3-4019-4bbc-8633-57aad730dbfe` | `683ad203-a8d2-4633-86bc-cd53730bc38c` | wing membrane, eyes in the folds, chains |
+| dogfolk | `3ec7c93e-f56d-464f-9221-a30052cfb4eb` | `8961e211-fc5d-4672-aada-0c3eaef7443e` | `42e5ec22-7943-446f-bccf-bc6dd32adbf7` | pelts, a flayed wolf, fangs and feathers |
+
+`ArenaPit/arena-blood-splash`: `fc3f99fe-d1d6-49cb-bb00-2a130de0a135` (green key; spare `c6745524-e16a-4d8e-8527-8d6bd8c97c23`), what the collision throws at the glass before the curtain falls.
 
 ## The townsfolk beside the table (2026-12-25)
 

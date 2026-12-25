@@ -103,11 +103,68 @@ private struct StageSpace {
     func local(_ r: CGRect?) -> CGRect? { r.map { $0.offsetBy(dx: -origin.x, dy: -origin.y) } }
 }
 
+// MARK: - The curtain itself
+
+/// The two drapes, the valance and the dark behind them, over the whole space given.
+/// One view for the arena, where it falls shut, and for the duel, where it parts:
+/// the cut between the two screens must not show. Change `isOpen` in `withAnimation`.
+///
+/// Whom you fight, that curtain hangs (Art, 2026-12-25): `race` is the rival's.
+/// Every race's art shares one frame, so nothing here depends on it.
+struct DuelDrapes: View {
+    let race: CharacterOrigin
+    let isOpen: Bool
+
+    /// The left drape, the right one (painted as a left one) and the valance.
+    private static func art(_ race: CharacterOrigin) -> (left: String, right: String, valance: String) {
+        // The bloody velvet is the humans'.
+        let tail = race == .human ? "" : "-\(race.rawValue)"
+        return ("duel-curtain\(tail)", "duel-curtain-right\(tail)", "duel-valance\(tail)")
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            let half = size.width / 2
+            let art = Self.art(race)
+            ZStack {
+                // Solid: the drapes are burnt through, and the holes must not
+                // show the duel being built behind them.
+                DarkFantasyTheme.bgAbyss.opacity(isOpen ? 0 : 1)
+                // Old, burnt and filthy (Art, 2026-12-25). Two paintings, so the holes and
+                // the bloody hands don't mirror each other. The ragged edges overlap by
+                // 40 pt, or the closed curtain gapes in the middle.
+                HStack(spacing: -40) {
+                    Image(art.left).resizable()
+                        .frame(width: half + 38, height: size.height + 40)
+                        .offset(x: isOpen ? -(half + 50) : 0)
+                    Image(art.right).resizable()
+                        .scaleEffect(x: -1, y: 1)
+                        .frame(width: half + 38, height: size.height + 40)
+                        .offset(x: isOpen ? half + 50 : 0)
+                }
+                .frame(width: size.width + 36)
+                Image(art.valance).resizable()
+                    .scaledToFit()
+                    .frame(width: size.width + 24)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .offset(y: isOpen ? -size.width * 0.45 : 0)
+            }
+            .frame(width: size.width, height: size.height)
+        }
+    }
+}
+
 // MARK: - Opening: the curtain
 
 struct DuelCurtainIntro: View {
     let player: FighterProfile?
     let enemy: FighterProfile?
+    /// Whose curtain it is.
+    let race: CharacterOrigin
+    /// The arena shut this curtain on the two cards a moment ago: no cards and no VS
+    /// again, it just parts.
+    var isShut = false
     /// The 3D table is on the stage behind the curtain.
     var stageReady: () -> Bool = { true }
     /// Where each portrait sits, in window coordinates (read once the curtain parts).
@@ -144,15 +201,7 @@ struct DuelCurtainIntro: View {
         GeometryReader { geo in
             let size = geo.size
             ZStack {
-                // Solid: the drapes are burnt through, and the holes must not
-                // show the duel being built behind them.
-                DarkFantasyTheme.bgAbyss.opacity(open ? 0 : 1)
-                drapes(size)
-                Image("duel-valance").resizable()
-                    .scaledToFit()
-                    .frame(width: size.width + 24)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .offset(y: open ? -size.width * 0.45 : 0)
+                DuelDrapes(race: race, isOpen: open)
                 cards(size)
                 if let vsImage {
                     Image(uiImage: vsImage)
@@ -174,23 +223,6 @@ struct DuelCurtainIntro: View {
     }
 
     private static func cardWidth(_ size: CGSize) -> CGFloat { min(size.width * 0.44, 190) }
-
-    private func drapes(_ size: CGSize) -> some View {
-        let half = size.width / 2
-        // Old, burnt and filthy (Art, 2026-12-25). Two paintings, so the holes and
-        // the bloody hands don't mirror each other. The ragged edges overlap by
-        // 40 pt, or the closed curtain gapes in the middle.
-        return HStack(spacing: -40) {
-            Image("duel-curtain").resizable()
-                .frame(width: half + 38, height: size.height + 40)
-                .offset(x: open ? -(half + 50) : 0)
-            Image("duel-curtain-right").resizable()
-                .scaleEffect(x: -1, y: 1)
-                .frame(width: half + 38, height: size.height + 40)
-                .offset(x: open ? half + 50 : 0)
-        }
-        .frame(width: size.width + 36)
-    }
 
     @ViewBuilder
     private func cards(_ size: CGSize) -> some View {
@@ -222,7 +254,7 @@ struct DuelCurtainIntro: View {
     /// Cards and VS drawn once, with their shadows baked in.
     @MainActor
     private func prepare(cardWidth cw: CGFloat) {
-        guard !reduceMotion else { return }
+        guard !reduceMotion, !isShut else { return }
         // The fighters come on as the arched, framed portraits they'll be in
         // the fight, not as gate cards: what lands is what stays (Art, 2026-12-21).
         for side in [DuelSide.player, .enemy] {
@@ -276,6 +308,12 @@ struct DuelCurtainIntro: View {
         }
         await PerfTrace.waitForCalmMainThread(maxWait: 1.5)
         SFXManager.shared.play(.battleStart)
+        if isShut {
+            withAnimation(.easeInOut(duration: 0.85)) { open = true }
+            try? await Task.sleep(for: .seconds(0.85))
+            onDone()
+            return
+        }
         try? await Task.sleep(for: .seconds(0.1))
         withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) { cardsIn = true }
         try? await Task.sleep(for: .seconds(0.12))

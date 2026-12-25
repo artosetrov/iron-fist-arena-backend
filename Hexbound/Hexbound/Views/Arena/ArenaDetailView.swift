@@ -33,10 +33,10 @@ struct ArenaDetailView: View {
         let hero: FighterProfile
         let rival: FighterProfile
         let card: CGRect
-        /// Blood covers the glass: the interface is back under it.
-        var isCovered = false
+        /// The duel did not open: the curtain parts and the interface is back.
+        var isGivenBack = false
     }
-    private var isGlassTaken: Bool { opening.map { !$0.isCovered } ?? false }
+    private var isGlassTaken: Bool { opening.map { !$0.isGivenBack } ?? false }
 
     var body: some View {
         ZStack {
@@ -175,8 +175,8 @@ struct ArenaDetailView: View {
             .transaction { $0.animation = nil }
 
             if let opening {
-                ArenaBloodCurtain(clock: opening.clock)
-                if !opening.isCovered {
+                ArenaCurtain(clock: opening.clock, race: opening.rival.race, isGivenBack: opening.isGivenBack)
+                if !opening.isGivenBack {
                     Button(action: skipOpening) {
                         DarkFantasyTheme.bgAbyss.opacity(0.001).ignoresSafeArea()
                     }
@@ -601,12 +601,12 @@ struct ArenaDetailView: View {
         while beat() < ArenaFightClock.covered - 0.02 {
             try? await Task.sleep(for: .milliseconds(12))
         }
-        opening?.isCovered = true
         // Gone from the arena meanwhile: no fight out of nowhere.
         if appState.mainPath.count == stackDepth {
             await vm.fight(opponentId: id, isCut: true)
         }
-        // If the duel could not open, the blood drains off the arena.
+        // If the duel could not open, the curtain gives the arena back.
+        if appState.mainPath.count == stackDepth { opening?.isGivenBack = true }
         while beat() < ArenaFightClock.over {
             try? await Task.sleep(for: .milliseconds(30))
         }

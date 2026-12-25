@@ -45,15 +45,9 @@ struct RoundFighterLook: Equatable {
 
     init(profile: FighterProfile?, isMonster: Bool) {
         let kind = profile?.characterClass ?? .warrior
-        let origin = profile?.origin ?? Self.origin(inSkin: profile?.avatar) ?? .human
+        let origin = profile?.race ?? .human
         asset = "round-fighter-\((isMonster ? .human : origin).rawValue)-\(kind.rawValue)"
         isShade = isMonster
-    }
-
-    /// Training bots come without a race; their skin's key starts with it ("orc_m_…").
-    private static func origin(inSkin key: String?) -> CharacterOrigin? {
-        guard let key else { return nil }
-        return CharacterOrigin.allCases.first { key.contains($0.rawValue) }
     }
 }
 

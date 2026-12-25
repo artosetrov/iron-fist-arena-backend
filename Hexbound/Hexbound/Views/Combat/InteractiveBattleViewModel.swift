@@ -1183,6 +1183,8 @@ struct FighterProfile: Equatable, Sendable {
     var hall: String? = nil
     /// His race; nil for bots and monsters.
     var origin: CharacterOrigin? = nil
+    /// His race, read off his skin when nobody sent it; a stranger counts as human.
+    var race: CharacterOrigin { origin ?? CharacterOrigin(inSkin: avatar) ?? .human }
 
     init(id: String,
          name: String,
