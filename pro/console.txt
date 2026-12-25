@@ -1,0 +1,10 @@
+   7.38 [observability] No Sentry DSN configured — crash reporting disabled
+   8.27 IOSurfaceClientSetSurfaceNotify failed e00002c7
+  25.19 ⚠️ Asset manifest sync failed: A server with the specified hostname could not be found.
+  47.55 [tour] open window
+  64.16 [tour] open head picked
+  83.42 [tour] broken window
+ 136.80 [tour] broken countdown
+ 159.13 [tour] empty table
+ 187.82 [tour] boss window
+ 197.88 [tour] end
