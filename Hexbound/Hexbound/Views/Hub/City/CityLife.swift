@@ -60,6 +60,10 @@ struct CityTalk {
         var needs: String?
         /// The rumour this answer gives.
         var gives: String?
+        /// A piece of the world's story, told a line at a time after the answer.
+        var tale: [String] = []
+        /// The Book's entry this tale is about: heard once, it is written down.
+        var book: String?
     }
 
     /// Rumours heard on this device.
@@ -89,6 +93,12 @@ struct CityTalk {
                   answers: ["Shallow, it is back up by morning. Deep, by spring. I am buying time."]),
             Topic(id: "digger.busy", question: "Busy?",
                   answers: ["This city has been dying for forty years. Mine is the one trade looking up."]),
+            Topic(id: "digger.tale", question: "Why does nothing stay buried here?",
+                  answers: ["It is in the water. It has been in the water for forty years. You drank it this morning."],
+                  tale: ["His blood. It ran into the wells the night they tore his hand off. Nobody looked where.",
+                         "Now it is in everyone. And what has a lot of him in it does not like to lie still.",
+                         "That is why you fight. It runs out of you on the sand, and the thing in the cave stays asleep."],
+                  book: "the-blood-in-the-wells"),
         ],
         "knight": [
             Topic(id: "knight.leg", question: "How did you lose the leg?",
@@ -97,6 +107,12 @@ struct CityTalk {
                   answers: ["Tell it I am not waiting. It will hate that."], needs: "leg"),
             Topic(id: "knight.refuse", question: "Why did you refuse to fight?",
                   answers: ["I thought I could sit it out. Ask the ones in robes what comes of sitting longer."], gives: "finger"),
+            Topic(id: "knight.tale", question: "What happens if you just refuse?",
+                  answers: ["I refused. A whole year. I thought it would fade."],
+                  tale: ["It does not fade. It gathers. In me it gathered in the leg.",
+                         "The leg went blue. Then it started making its own decisions.",
+                         "The king keeps the others who refused on ice. I was lucky. I only lost a leg."],
+                  book: "sir-osric-the-legless"),
         ],
         "cultist": [
             Topic(id: "cultist.feed", question: "What do you feed it?",
@@ -105,6 +121,12 @@ struct CityTalk {
                   answers: ["It has no mouth. Forty years on, nobody wants to be the one who says so."]),
             Topic(id: "cultist.finger", question: "Why did it close a finger?",
                   answers: ["It is counting the knuckles it is missing. You throw them every evening."], needs: "finger"),
+            Topic(id: "cultist.tale", question: "Whose hand is it?",
+                  answers: ["His right hand was cut into five fingers. Each people took one."],
+                  tale: ["Ours is whole. Ours is a left hand.",
+                         "We found it under the city. It was already there. It was already waiting.",
+                         "We do not ask whose. We feed it. Recently it closed a finger."],
+                  book: "the-night-feeders"),
         ],
         "butcher": [
             Topic(id: "butcher.sausage", question: "What is in the sausage?",
@@ -113,6 +135,11 @@ struct CityTalk {
                   answers: ["Today, yes. I did not ask what it was yesterday. Neither should you."]),
             Topic(id: "butcher.blue", question: "Why does the meat turn blue?",
                   answers: ["Everything here turns blue. Except the king. Think about which of us to fear."]),
+            Topic(id: "butcher.tale", question: "Why is the king not blue?",
+                  answers: ["Because he does not drink what you drink."],
+                  tale: ["Barrels come over the pass once a week. Under guard. Straight up to the castle.",
+                         "Forty years he has decided who bleeds today. Not once has it been him."],
+                  book: "rothgars-castle"),
         ],
         "doctor": [
             Topic(id: "doctor.where", question: "Where do they go?",
@@ -121,6 +148,11 @@ struct CityTalk {
                   answers: ["Missed his trial by dying. We held it anyway. He offered no defence."]),
             Topic(id: "doctor.fingers", question: "Why are you counting my fingers?",
                   answers: ["Habit. I am paid by the piece."]),
+            Topic(id: "doctor.tale", question: "What is in the vials?",
+                  answers: ["Somebody who did not make it. The heavy ones still have plenty in them."],
+                  tale: ["I bring them to Snirk. He drains them. You buy it back by the vial.",
+                         "Two a day, no more. The body knows it is not yours."],
+                  book: "shop"),
         ],
         "thief": [
             Topic(id: "thief.bag", question: "What is in the bag?",
@@ -129,6 +161,12 @@ struct CityTalk {
                   answers: ["Water. A cup from the king's barrel costs what your helmet does. Head included."]),
             Topic(id: "thief.castle", question: "Ever robbed the castle?",
                   answers: ["Once. They drink there and do not glow. It scared me so much I put the spoon back."]),
+            Topic(id: "thief.tale", question: "What is out past the wall?",
+                  answers: ["Five cities, to the west. Gates open. Tables laid."],
+                  tale: ["Everybody is still sitting there. Dry. Light as wasp nests.",
+                         "The dragon did not burn them. He drank them. In one night.",
+                         "I took a spoon from one. I put it back. I do not put things back."],
+                  book: "the-dry-cities"),
         ],
         "rat": [
             Topic(id: "rat.know", question: "What do you know?",

@@ -35,7 +35,14 @@ struct LivingCityView: View {
         let name: String
         var line: String
         var asked: Set<String> = []
+        /// What is left of the tale being told.
+        var tale: [String] = []
+        /// The Book's entry of the tale just told.
+        var book: String?
     }
+
+    /// The Book, opened at the entry a resident spoke of.
+    @State private var bookLink: LoreLink?
 
     private struct Note: Equatable {
         let title: String
@@ -66,6 +73,9 @@ struct LivingCityView: View {
         }
         .onAppear { appeared() }
         .onDisappear { noteTimer?.cancel() }
+        .fullScreenCover(item: $bookLink) { link in
+            LoreBookView(opening: link.id).environment(appState)
+        }
         .onChange(of: isActive) { _, active in
             stage.isPaused = !active
             if !active { hideNote(); endTalk() }
@@ -284,8 +294,46 @@ struct LivingCityView: View {
         if let rumour = topic.gives { CityTalk.hear(rumour) }
         current.line = answer
         current.asked.insert(topic.id)
+        current.tale = topic.tale
+        current.book = nil
+        // A short answer with a page in the Book is written down at once; a tale, when it is told.
+        if topic.tale.isEmpty, let book = topic.book {
+            LoreKnown.learn(book)
+            current.book = book
+        } else if !topic.tale.isEmpty {
+            current.book = topic.book
+        }
         withAnimation(.easeOut(duration: MotionConstants.fast)) { talk = current }
         AccessibilityNotification.Announcement(answer).post()
+    }
+
+    /// The next line of the tale; after the last one it is in the Book.
+    private func goOn() {
+        guard var current = talk, !current.tale.isEmpty else { return }
+        HapticManager.light()
+        SFXManager.shared.play(.uiTap)
+        current.line = current.tale.removeFirst()
+        if current.tale.isEmpty, let book = current.book { LoreKnown.learn(book) }
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { talk = current }
+        AccessibilityNotification.Announcement(current.line).post()
+    }
+
+    private func talkButton(_ title: String, ink: Color, hint: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(DarkFantasyTheme.worldLevel)
+                .foregroundStyle(ink)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
+                .padding(.horizontal, LayoutConstants.spaceMS)
+                .background(DarkFantasyTheme.worldSocket.opacity(0.9), in: RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
+                .overlay {
+                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                        .stroke(DarkFantasyTheme.worldSocketRim, lineWidth: 1)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(hint)
     }
 
     private func endTalk() {
@@ -307,25 +355,21 @@ struct LivingCityView: View {
                 .foregroundStyle(DarkFantasyTheme.worldInk)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, LayoutConstants.spaceXS)
-            ForEach(CityTalk.topics(for: talk.walker)) { topic in
-                let asked = talk.asked.contains(topic.id)
-                Button {
-                    ask(topic)
-                } label: {
-                    Text(topic.question)
-                        .font(DarkFantasyTheme.worldLevel)
-                        .foregroundStyle(asked ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldLine)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
-                        .padding(.horizontal, LayoutConstants.spaceMS)
-                        .background(DarkFantasyTheme.worldSocket.opacity(0.9), in: RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                .stroke(DarkFantasyTheme.worldSocketRim, lineWidth: 1)
-                        }
+            if !talk.tale.isEmpty {
+                // In the middle of a tale: only the way on.
+                talkButton("Go on", ink: DarkFantasyTheme.worldLine, hint: "The next line") { goOn() }
+            } else {
+                if let book = talk.book {
+                    talkButton("In the Book", ink: DarkFantasyTheme.worldInk, hint: "Opens what was told in the Book") {
+                        bookLink = LoreLink(id: book)
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(asked ? "Asked already" : "Ask")
+                ForEach(CityTalk.topics(for: talk.walker)) { topic in
+                    let asked = talk.asked.contains(topic.id)
+                    talkButton(topic.question,
+                               ink: asked ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldLine,
+                               hint: asked ? "Asked already" : "Ask") { ask(topic) }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
