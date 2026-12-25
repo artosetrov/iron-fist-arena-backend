@@ -451,8 +451,8 @@ export const COMBAT = {
   POISON_MAX_RESIST_REDUCTION: 0.52,
   // The same for magic. Universal legendaries from L35 on are full of WIS, so a
   // warrior goes from 41 magic resist to 177 and a mage did less damage in
-  // legendaries than in epics. Bites from ~108 magic resist, i.e. there only.
-  MAGIC_MAX_RESIST_REDUCTION: 0.52,
+  // legendaries than in epics. Bites from ~117 magic resist, i.e. there only.
+  MAGIC_MAX_RESIST_REDUCTION: 0.54,
   // Dice fights: the part of a dodge chance that works against magic. A rogue's
   // dodge alone cost a mage a quarter of his damage (WEAPON_TRAITS.md).
   MAGIC_DODGE_SHARE: 0.8,

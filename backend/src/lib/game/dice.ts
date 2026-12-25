@@ -18,6 +18,7 @@
 
 import { DICE } from './balance'
 import { TRAITS, TRAIT_ROUNDS, type TraitKey, type WeaponTrait } from './weapon-traits'
+import type { GearPower, GearSlot } from './gear-effects'
 import { broodSet, NOBODY_DAMAGE, ROT_ROUNDS, type BroodEffect, type SetPower } from './brood-sets'
 import type { SeededRng } from './combat'
 import { RUNE_PARAMS as RP, runeSlug } from './runes'
@@ -84,6 +85,8 @@ export interface DiceSide {
   setState?: SetState
   /** The weapon's trait at match start (weapon-traits.ts); absent without one. */
   trait?: WeaponTrait | null
+  /** Armour and jewel effects at match start (gear-effects.ts). */
+  gear?: GearPower | null
 }
 
 /** What a set effect remembers between strikes. */
@@ -100,6 +103,8 @@ export interface SetState {
   opened?: boolean
   /** Last Wall: already used. */
   stood?: boolean
+  /** The amulet has had its one try. */
+  saved?: boolean
 }
 
 export interface DiceRoll { a: number; d: number; a2?: number | null }
@@ -138,6 +143,7 @@ export interface SideInit {
   boss?: boolean
   set?: SetPower | null
   trait?: WeaponTrait | null
+  gear?: GearPower | null
 }
 
 // --- events (what the client animates, in order) ------------------------------
@@ -188,6 +194,7 @@ function makeSide(init: SideInit, cfg: DiceConfig): DiceSide {
     nextTaunt: null,
     ...(init.set ? { set: init.set, setState: {} } : {}),
     ...(init.trait ? { trait: init.trait } : {}),
+    ...(init.gear ? { gear: init.gear } : {}),
   }
 }
 
@@ -210,6 +217,11 @@ export function createDiceState(p: SideInit, o: SideInit, cfg: DiceConfig = DEFA
 const setFx = (side: DiceSide, key: BroodEffect): number => (side.set?.effect === key ? side.set.power : 0)
 /** The weapon trait's strength, or 0 when the weapon has another one. */
 const traitFx = (side: DiceSide, key: TraitKey): number => (side.trait?.key === key ? side.trait.power : 0)
+/** The strength of the effect worn in this slot. */
+const gearFx = (side: DiceSide, slot: GearSlot): number => side.gear?.[slot] ?? 0
+/** Which pieces soften and sharpen a hit in each zone. */
+const ZONE_ARMOUR: Record<Zone, GearSlot> = { head: 'helmet', chest: 'chest', legs: 'legs' }
+const ZONE_EDGE: Record<Zone, GearSlot> = { head: 'ring', chest: 'gloves', legs: 'boots' }
 const memo = (side: DiceSide): SetState => (side.setState ??= {})
 
 const d6 = (rng: SeededRng) => Math.min(5, Math.floor(rng() * 6))
@@ -448,6 +460,9 @@ function setStrike(s: DiceState, from: SideId, atkFace: number): { mult: number;
   if (me.setState?.chilled) mult *= 1 - me.setState.chilled
   const keen = traitFx(me, 'keen')
   if (keen > 0 && zoneOf(atkFace) === 'head') { mult *= 1 + keen; fired.push(TRAITS.keen.name) }
+  // Armour and jewels are always on, so they shape the number and stay out of the log.
+  const zone = zoneOf(atkFace)
+  mult *= (1 + gearFx(me, ZONE_EDGE[zone])) * (1 - gearFx(foe, ZONE_ARMOUR[zone]))
   return { mult, fired }
 }
 
@@ -708,6 +723,8 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       if (A.setState) A.setState.lastZone = null
       const palisade = setFx(D, 'living_palisade')
       if (palisade > 0) heal(broodSet('living_palisade').name, palisade)
+      const mend = gearFx(D, 'belt')
+      if (mend > 0 && D.hp < D.maxHp) heal('Belt', mend)
       const chill = setFx(D, 'permafrost')
       if (chill > 0) memo(A).chilled = chill
       if (gr === 'frost') freeze(gr)
@@ -721,6 +738,8 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
         case 'bastion': hurtAttacker(gr, 'reflect', unit * c.rawMult * RP.bastion.reflect); break
         default: break
       }
+      const back = gearFx(D, 'accessory')
+      if (back > 0 && A.hp > 0) hurtAttacker('Shield', 'reflect', unit * c.rawMult * sets.mult * back)
       if (A.hp <= 0) { finish(s, to); break }
       // Crush: the block holds, its answer lands, and some of the blow comes through.
       const crush = traitFx(A, 'crush')
@@ -747,10 +766,15 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       dmg = D.hp - 1
       runes.push(broodSet('last_wall').name)
     }
+    const charm = gearFx(D, 'amulet')
+    if (dmg >= D.hp && D.hp > 1 && charm > 0 && !D.setState?.saved) {
+      memo(D).saved = true
+      if (rng() < charm) { dmg = D.hp - 1; runes.push('Amulet') }
+    }
     D.hp = Math.max(0, D.hp - dmg)
     if (setFx(D, 'seven_scars') > 0) memo(D).scarred = true
     let healed = 0
-    const steal = A.lifesteal + (setFx(A, 'skargaths_hide') + traitFx(A, 'leech')) * 100
+    const steal = A.lifesteal + (setFx(A, 'skargaths_hide') + traitFx(A, 'leech') + gearFx(A, 'necklace')) * 100
     if (steal > 0) {
       healed = Math.floor((dmg * steal) / 100)
       if (healed > 0) A.hp = Math.min(A.maxHp, A.hp + healed)
@@ -855,6 +879,10 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
   if (!s.finished) {
     gainFocus('p', cfg.FOCUS_PER_ROUND)
     gainFocus('o', cfg.FOCUS_PER_ROUND)
+    for (const id of ['p', 'o'] as SideId[]) {
+      const relic = gearFx(s[id], 'relic')
+      if (relic > 0 && rng() < relic) gainFocus(id, 1)
+    }
     s.round += 1
     if (s.round > cfg.MAX_ROUNDS) {
       finish(s, s.p.hp / s.p.maxHp >= s.o.hp / s.o.maxHp ? 'p' : 'o')
