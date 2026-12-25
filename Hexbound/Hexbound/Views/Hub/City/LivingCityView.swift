@@ -344,6 +344,9 @@ struct LivingCityView: View {
     /// A resident's answer and what else can be asked, over the wall.
     private func talkView(_ talk: Talk) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            TalkPortrait(asset: CityTalk.portrait(ofWalker: talk.walker), beat: talk.line, height: 176)
+                .id(talk.walker)
+                .padding(.bottom, -LayoutConstants.spaceSM)
             Text(talk.name)
                 .font(DarkFantasyTheme.worldName)
                 .foregroundStyle(DarkFantasyTheme.worldInk)
@@ -676,6 +679,8 @@ private struct KeeperTalkSheet: View {
             DarkFantasyTheme.worldDock.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                    TalkPortrait(asset: keeper.portrait, beat: line, height: 200)
+                        .frame(maxWidth: .infinity)
                     Text(keeper.name)
                         .font(DarkFantasyTheme.worldName)
                         .foregroundStyle(DarkFantasyTheme.worldInk)
@@ -751,5 +756,50 @@ private struct KeeperTalkSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(hint)
+    }
+}
+
+// MARK: - The one being talked to
+
+/// A half-length picture of whoever is talking. It rises into place, breathes while it waits,
+/// and gives a small nod each time a new line is said. With Reduce Motion it only appears.
+struct TalkPortrait: View {
+    let asset: String
+    /// Changes when a new line is said.
+    let beat: String
+    let height: CGFloat
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasRisen = false
+    @State private var isBreathingIn = false
+    @State private var isNodding = false
+
+    var body: some View {
+        Image(asset)
+            .resizable()
+            .scaledToFit()
+            .frame(height: height)
+            .scaleEffect(x: 1, y: isBreathingIn ? 1.022 : 1, anchor: .bottom)
+            .rotationEffect(.degrees(isNodding ? -2.5 : 0), anchor: .bottom)
+            .offset(y: (hasRisen ? 0 : height * 0.35) + (isNodding ? -5 : 0))
+            .opacity(hasRisen ? 1 : 0)
+            .shadow(color: .black.opacity(0.55), radius: 10, y: 6)
+            .accessibilityHidden(true)
+            .onAppear {
+                guard !reduceMotion else {
+                    hasRisen = true
+                    return
+                }
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { hasRisen = true }
+                withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { isBreathingIn = true }
+            }
+            .onChange(of: beat) {
+                guard !reduceMotion else { return }
+                withAnimation(.easeOut(duration: 0.12)) { isNodding = true }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(130))
+                    withAnimation(.spring(response: 0.36, dampingFraction: 0.5)) { isNodding = false }
+                }
+            }
     }
 }

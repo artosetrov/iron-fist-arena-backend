@@ -85,6 +85,9 @@ struct CityTalk {
         return (all[walker] ?? []).filter { $0.needs.map(known.contains) ?? true }
     }
 
+    /// The half-length picture of a resident walking the city.
+    static func portrait(ofWalker id: String) -> String { "npc-city-\(id)" }
+
     /// The questions the keeper of a building can be asked.
     static func topics(forKeeper id: String) -> [Topic] { keeperTopics[id] ?? [] }
 
@@ -93,6 +96,8 @@ struct CityTalk {
     /// Whoever keeps a building: asked from that building's screen.
     struct Keeper {
         let id: String
+        /// Their half-length picture in the asset catalog.
+        let portrait: String
         let name: String
         /// What the Book says of them, shown before anything is asked.
         let line: String
@@ -101,16 +106,16 @@ struct CityTalk {
     static func keeper(_ id: String) -> Keeper? { keepers[id] }
 
     private static let keepers: [String: Keeper] = [
-        "arena": Keeper(id: "arena", name: "Kazzar", line: "He reads the list. He does not write it."),
-        "shop": Keeper(id: "shop", name: "Snirk", line: "Everything here belonged to somebody. No complaints so far."),
-        "market": Keeper(id: "market", name: "Rix", line: "Shh. Fell off a cart. Do not ask which."),
-        "tavern": Keeper(id: "tavern", name: "Grotmund", line: "He pours exactly and counts in his head."),
-        "mine": Keeper(id: "mine", name: "Thorgul", line: "He talks about the quota. Only the quota."),
-        "chronicle": Keeper(id: "chronicle", name: "Velmor", line: "Ink under his claws. One year missing."),
-        "herald": Keeper(id: "herald", name: "The Herald", line: "He can say it in a cheerful voice."),
-        "finch": Keeper(id: "finch", name: "Finch", line: "Three shells, one bone. Watch closely."),
-        "fortuna": Keeper(id: "fortuna", name: "Fortuna", line: "She wishes you luck. Check your pockets."),
-        "umber": Keeper(id: "umber", name: "Old Umber", line: "He reads the board as if it were a will."),
+        "arena": Keeper(id: "arena", portrait: "npc-arena", name: "Kazzar", line: "He reads the list. He does not write it."),
+        "shop": Keeper(id: "shop", portrait: "npc-merchant", name: "Snirk", line: "Everything here belonged to somebody. No complaints so far."),
+        "market": Keeper(id: "market", portrait: "npc-scavenger", name: "Rix", line: "Shh. Fell off a cart. Do not ask which."),
+        "tavern": Keeper(id: "tavern", portrait: "npc-tavern", name: "Grotmund", line: "He pours exactly and counts in his head."),
+        "mine": Keeper(id: "mine", portrait: "npc-mine", name: "Thorgul", line: "He talks about the quota. Only the quota."),
+        "chronicle": Keeper(id: "chronicle", portrait: "npc-chronicler", name: "Velmor", line: "Ink under his claws. One year missing."),
+        "herald": Keeper(id: "herald", portrait: "npc-herald", name: "The Herald", line: "He can say it in a cheerful voice."),
+        "finch": Keeper(id: "finch", portrait: "npc-finch", name: "Finch", line: "Three shells, one bone. Watch closely."),
+        "fortuna": Keeper(id: "fortuna", portrait: "npc-fortuna", name: "Fortuna", line: "She wishes you luck. Check your pockets."),
+        "umber": Keeper(id: "umber", portrait: "npc-sage", name: "Old Umber", line: "He reads the board as if it were a will."),
     ]
 
     private static let keeperTopics: [String: [Topic]] = [
@@ -417,7 +422,7 @@ struct CityWalker {
         rat.isShy = true
         rat.walked = 600
         var knight = CityWalker("knight", CityAtlas.knight, name: "Sir Osric the Legless",
-            line: "He bets his other leg that you cannot beat a six.", height: 52, speed: 9,
+            line: "He refused to bleed for a year. It cost him a leg.", height: 52, speed: 9,
             path: [SIMD2(1168, 520), SIMD2(1226, 548), SIMD2(1296, 552), SIMD2(1240, 540)])
         knight.isDrunk = true
         knight.walked = 60
