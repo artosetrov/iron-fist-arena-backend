@@ -2,17 +2,20 @@
 //  DiceChoiceModal.swift
 //  Hexbound
 //
-//  The round's choice (2026-12-23, Art's canvas "Hexbound: выбор зоны на теле",
-//  board Round): once the dice lie on the table this opens over them, one lane
-//  per blow. In each lane the attack die stands left, the guard die right and
-//  the body that is struck between them, with the arrow and the shield at the
-//  height of their zones: same height = blocked. The verdict is under it.
+//  The round's choice: once the dice lie on the table this opens over them, one
+//  lane per blow. Rebuilt 2026-12-25 (Art: "my dice always on one side, the
+//  enemy's on the other"; canvas "Твоё слева, его справа"): YOUR die is always on
+//  the left, THEIRS on the right, on top your strike, below your guard. Between
+//  them one fighter in two halves, yours and theirs. Swords or a shield behind a
+//  die say what it does, paint shows where it goes (red strikes, blue guards, a
+//  zone in two colours is a block), chalk rings what can be tapped.
 //  A tap on a body part moves your die there (4 Focus, paid on FIGHT); Reroll
 //  throws it again (2 Focus, at once). One change a round, the server's rule.
-//  It replaced the die sheet of 2026-12-18 with its six faces.
+//  What can't be pressed isn't shown; with nothing to press at all the window
+//  stays closed (`vm.offersChoice`).
 //
 //  Every number is the server's (`preview`, `face_preview`): the client never
-//  re-derives the rules. Art: Assets.xcassets/DiceSheet, `duel-shield`, the kit.
+//  re-derives the rules. Pieces: `RoundChoiceArt.swift`, `RoundGoblin.swift`.
 //
 
 import SwiftUI
@@ -20,74 +23,159 @@ import SwiftUI
 struct DiceChoiceModal: View {
     @Bindable var vm: DiceBattleViewModel
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The dice have flown in from the table: the signs, the paint and the chalk come out.
+    @State private var landed = false
+
+    // Explicit init — the `@State private` var would make the memberwise one private.
+    init(vm: DiceBattleViewModel) { _vm = Bindable(wrappedValue: vm) }
+
     private static let gap: CGFloat = 6
-    private static let footerHeight: CGFloat = 70
+    private static let namesHeight: CGFloat = 26
+    private static let footerHeight: CGFloat = 44
+    private static let maxWidth: CGFloat = 440
 
     var body: some View {
         GeometryReader { geo in
-            let room = (geo.size.height - Self.footerHeight - 2 * Self.gap) / 2
+            let bare = geo.size.height - Self.footerHeight - 2 * Self.gap
+            // A small phone gives the names' row to the lanes.
+            let isNamed = (bare - Self.namesHeight - Self.gap) / 2 >= ChoiceLane.namedHeight
+            let room = (isNamed ? bare - Self.namesHeight - Self.gap : bare) / 2
             let lane = max(ChoiceLane.minHeight, min(ChoiceLane.maxHeight, room))
+            let width = min(Self.maxWidth, geo.size.width)
             ScrollView(showsIndicators: false) {
                 VStack(spacing: Self.gap) {
-                    ChoiceLane(vm: vm, kind: .attack, height: lane)
+                    if isNamed { names }
+                    ChoiceLane(vm: vm, kind: .attack, size: CGSize(width: width, height: lane), landed: landed)
                         .guideAnchor(GuideAnchorID.battleStrikeLane)
-                    ChoiceLane(vm: vm, kind: .guardDie, height: lane)
+                    ChoiceLane(vm: vm, kind: .guardDie, size: CGSize(width: width, height: lane), landed: landed)
                         .guideAnchor(GuideAnchorID.battleGuardLane)
                     footer
                 }
-                .frame(maxWidth: 440)
+                .frame(width: width)
+                .overlayPreferenceValue(ChoiceDieKey.self) { places in
+                    GeometryReader { proxy in
+                        ForEach(places.keys.sorted { $0.order < $1.order }, id: \.self) { slot in
+                            if let place = places[slot] {
+                                ChoiceDie(vm: vm, slot: slot, target: proxy[place],
+                                          from: start(of: slot, in: proxy))
+                            }
+                        }
+                    }
+                }
                 .frame(maxWidth: .infinity, minHeight: geo.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // The dice fly in from under the window's edge.
+            .scrollClipDisabled(room >= ChoiceLane.minHeight)
+            .overlay {
+                if let seconds = vm.countdown { RoundCountdown(seconds: seconds) }
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Choose where you strike and what you guard"))
+        .task { await land() }
     }
 
-    // MARK: - Focus, your HP, one line of advice
+    /// Where the die lies on the table now, in the dice layer's own coordinates.
+    private func start(of slot: DiceBattleViewModel.Slot, in proxy: GeometryProxy) -> CGRect? {
+        guard !reduceMotion, let frame = vm.table?.dieFrame(slot) else { return nil }
+        let origin = proxy.frame(in: .global).origin
+        return frame.offsetBy(dx: -origin.x, dy: -origin.y)
+    }
+
+    private func land() async {
+        if !reduceMotion, vm.table?.dieFrame(.pa) != nil {
+            try? await Task.sleep(for: .seconds(MotionConstants.choiceFlight + MotionConstants.choiceFlightStagger))
+            if Task.isCancelled { return }
+            SFXManager.shared.play(.diceHit, level: 0.6)
+        }
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { landed = true }
+    }
+
+    // MARK: - Whose side is whose
+
+    private var names: some View {
+        HStack {
+            Text("You")
+                .foregroundStyle(DarkFantasyTheme.diceSheetSafeText)
+            Spacer(minLength: LayoutConstants.spaceLG)
+            // Their name is over their bar; here the round's ribbon leaves room for a word.
+            Text("Enemy")
+                .foregroundStyle(DarkFantasyTheme.diceSheetHitText)
+        }
+        .font(DarkFantasyTheme.cardTitle)
+        .lineLimit(1)
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .frame(height: Self.namesHeight)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: - Focus, the potion, your HP
 
     private var spending: Int { vm.pick == nil ? 0 : vm.setFaceCost }
 
     private var footer: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Focus")
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Text("Focus")
+                .font(DarkFantasyTheme.diceRibbon)
+                .foregroundStyle(DarkFantasyTheme.gold)
+                .accessibilityHidden(true)
+            FocusPipsView(focus: vm.playerFocus, max: vm.focusMax, spending: spending,
+                          refusedCost: vm.focusRefusal?.cost ?? 0, refusals: vm.focusRefusals)
+            Spacer(minLength: 0)
+            if vm.focusRefusal != nil, vm.focusPotion == nil {
+                FocusWaysOut(rerollCost: vm.focusRefusal?.face != nil && vm.playerFocus >= vm.rerollCost ? vm.rerollCost : nil)
+                    .transition(.opacity)
+            } else if let news {
+                Text(news)
                     .font(DarkFantasyTheme.diceRibbon)
-                    .tracking(1)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                    .accessibilityHidden(true)
-                FocusPipsView(focus: vm.playerFocus, max: vm.focusMax, spending: spending,
-                              refusedCost: vm.focusRefusal?.cost ?? 0, refusals: vm.focusRefusals)
-                Spacer(minLength: LayoutConstants.spaceSM)
+                    .foregroundStyle(vm.choiceNote != nil ? DarkFantasyTheme.diceSheetNeed : DarkFantasyTheme.goldBright)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.trailing)
+                    .transition(.opacity)
+            } else {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    if let potion = vm.focusPotion { potionButton(potion) }
+                    health
+                }
+                .transition(.opacity)
+            }
+        }
+        .padding(.horizontal, LayoutConstants.spaceXS)
+        .frame(height: Self.footerHeight)
+        .animation(.easeOut(duration: MotionConstants.instant), value: vm.focusRefusal != nil)
+        .animation(.easeOut(duration: MotionConstants.instant), value: news)
+    }
+
+    private var health: some View {
+        HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
+            if vm.focusPotion == nil {
                 Text("Your HP")
                     .font(DarkFantasyTheme.diceRibbon)
-                    .tracking(1)
                     .foregroundStyle(DarkFantasyTheme.gold)
-                Text("\(vm.playerHp) / \(vm.playerMaxHp)")
-                    .font(DarkFantasyTheme.numeral)
-                    .monospacedDigit()
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
             }
-            .lineLimit(1)
-            .frame(height: 28)
-            HStack(alignment: .center, spacing: LayoutConstants.spaceSM) {
-                ZStack(alignment: .topLeading) {
-                    if let refusal = vm.focusRefusal {
-                        // Beside the potion there is no room for Reroll: its plate glows anyway.
-                        FocusWaysOut(rerollCost: vm.focusPotion == nil && refusal.face != nil && vm.playerFocus >= vm.rerollCost
-                                     ? vm.rerollCost : nil)
-                            .transition(.opacity)
-                    } else {
-                        hintLine.transition(.opacity)
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40, alignment: .topLeading)
-                if let potion = vm.focusPotion { potionButton(potion) }
-            }
-            .animation(.easeOut(duration: MotionConstants.instant), value: vm.focusRefusal != nil)
+            Text("\(vm.playerHp) / \(vm.playerMaxHp)")
+                .font(DarkFantasyTheme.numeral)
+                .monospacedDigit()
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .frame(height: Self.footerHeight, alignment: .top)
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Your health \(vm.playerHp) of \(vm.playerMaxHp)"))
+    }
+
+    /// The few things the picture can't say: a refusal, the omen, what the rune on
+    /// the picked face does. It takes the health's place while it is up.
+    private var news: String? {
+        if let note = vm.choiceNote { return note }
+        if let pick = vm.pick, let rune = vm.rune(vm.playerRuneKey(pick.kind, face: pick.face)) {
+            return "\(rune.name): \(rune.desc)"
+        }
+        if vm.match?.omen == true { return "Omen: every strike crits, nothing blocks." }
+        return nil
     }
 
     /// The Focus potion of a dungeon boss fight, its price on the plate. It lights
@@ -115,31 +203,128 @@ struct DiceChoiceModal: View {
         .focusShake(vm.potionRefusals)
         .accessibilityLabel(Text("Focus potion, fills your Focus, \(potion.price) gold" + (vm.canPayPotion ? "" : ", not enough gold")))
     }
+}
 
-    private var hintLine: some View {
-        Text(hint)
-            .font(DarkFantasyTheme.body)
-            .foregroundStyle(vm.choiceNote != nil ? DarkFantasyTheme.diceSheetNeed
-                             : vm.pick != nil ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
-            .lineLimit(2)
-            .minimumScaleFactor(0.875)
-            .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40, alignment: .topLeading)
-            .animation(.easeInOut(duration: MotionConstants.instant), value: hint)
+// MARK: - The dice of the window
+
+/// Where each die of the window goes. The lanes leave the room, the dice are drawn
+/// over both of them, so they can cross the window on their way in.
+private struct ChoiceDieKey: PreferenceKey {
+    static let defaultValue: [DiceBattleViewModel.Slot: Anchor<CGRect>] = [:]
+    static func reduce(value: inout [DiceBattleViewModel.Slot: Anchor<CGRect>],
+                       nextValue: () -> [DiceBattleViewModel.Slot: Anchor<CGRect>]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+private extension DiceBattleViewModel.Slot {
+    /// Drawing order; the lower lane's dice fly over the upper one's.
+    var order: Int {
+        switch self {
+        case .od: return 0
+        case .pa: return 1
+        case .oa2: return 2
+        case .oa: return 3
+        case .pd: return 4
+        }
+    }
+    var isYours: Bool { self == .pa || self == .pd }
+    var isGuard: Bool { self == .pd || self == .od }
+    /// The upper lane's dice leave the table first.
+    var isUpperLane: Bool { self == .pa || self == .od }
+}
+
+/// One die: flies from the table to its place, turning once; a broken guard die
+/// comes with the goblin on it and does not turn.
+private struct ChoiceDie: View {
+    @Bindable var vm: DiceBattleViewModel
+    let slot: DiceBattleViewModel.Slot
+    let target: CGRect
+
+    /// Where it lay when the window opened (the table hides its dice later on);
+    /// nil = nothing to fly from: the 2D lanes, Reduce Motion.
+    @State private var from: CGRect?
+    @State private var across: CGFloat = 0
+    @State private var down: CGFloat = 0
+    @State private var isFlying = true
+
+    init(vm: DiceBattleViewModel, slot: DiceBattleViewModel.Slot, target: CGRect, from: CGRect?) {
+        _vm = Bindable(wrappedValue: vm)
+        self.slot = slot
+        self.target = target
+        _from = State(initialValue: from)
     }
 
-    private var hint: String {
-        if let note = vm.choiceNote { return note }
-        if vm.hasActed { return "One change a round, and it’s made. Fight." }
-        if let pick = vm.pick {
-            let cost = "Costs \(vm.setFaceCost) Focus on Fight."
-            guard let rune = vm.rune(vm.playerRuneKey(pick.kind, face: pick.face)) else { return cost }
-            return "\(cost) \(rune.name): \(rune.desc)"
+    private var isBroken: Bool { slot == .pd ? vm.match?.p.opened == true : slot == .od && vm.match?.o.opened == true }
+    private var isDead: Bool {
+        if isBroken { return true }
+        guard !slot.isGuard else { return false }
+        return (slot.isYours ? vm.match?.p.stunned : vm.match?.o.stunned) ?? false
+    }
+
+    private var face: Int {
+        switch slot {
+        case .pa: return vm.chosenFace(.attack)
+        case .pd: return vm.chosenFace(.guardDie)
+        default: return vm.face(slot) ?? 0
         }
-        if vm.match?.omen == true { return "Omen: every strike crits, nothing blocks." }
-        if vm.choiceLock(.guardDie) == .guardBroken { return "Your guard is broken this round: keep your Focus or spend it on the strike." }
-        if vm.playerFocus < vm.rerollCost { return "A reroll takes \(vm.rerollCost) Focus. +1 every round." }
-        if vm.playerFocus < vm.setFaceCost { return "Reroll one die, or Fight. Another zone takes \(vm.setFaceCost) Focus." }
-        return "Tap a body part to move your die there: \(vm.setFaceCost) Focus. One change a round."
+    }
+
+    var body: some View {
+        let start = from ?? target
+        let size = target.width
+        Group {
+            if isBroken {
+                RoundGoblinDie(size: size, mirrored: !slot.isYours, kicking: isFlying && from != nil) { die(size) }
+            } else {
+                die(size)
+                    .rotationEffect(.degrees(from == nil ? 0 : 360 * Double(down)))
+                    .allowsHitTesting(false)
+            }
+        }
+        .scaleEffect(size > 0 ? start.width / size + (1 - start.width / size) * down : 1)
+        .position(x: start.midX + (target.midX - start.midX) * across,
+                  y: start.midY + (target.midY - start.midY) * down)
+        .onAppear(perform: fly)
+        .task {
+            guard from != nil else { return }
+            try? await Task.sleep(for: .seconds(MotionConstants.choiceFlight + delay))
+            if !Task.isCancelled { isFlying = false }
+        }
+    }
+
+    private var delay: Double { slot.isUpperLane ? 0 : MotionConstants.choiceFlightStagger }
+
+    /// Two curves, one per axis: the path bends.
+    private func fly() {
+        guard from != nil else {
+            across = 1
+            down = 1
+            isFlying = false
+            return
+        }
+        withAnimation(.timingCurve(0.3, 0, 0.4, 1, duration: MotionConstants.choiceFlight).delay(delay)) { across = 1 }
+        withAnimation(.timingCurve(0.6, 0, 0.2, 1, duration: MotionConstants.choiceFlight).delay(delay)) { down = 1 }
+    }
+
+    private func die(_ size: CGFloat) -> some View {
+        DiceDieView(kind: slot.isGuard ? .guardDie : .attack, face: face,
+                    runeAsset: vm.faceRunes(slot)[safe: face] ?? nil,
+                    size: size, tumbling: vm.tumbling.contains(slot),
+                    faceRunes: vm.faceRunes(slot), look: vm.diceLook(slot))
+            .saturation(isDead ? 0 : 1)
+            .brightness(isDead ? -0.18 : 0)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 2)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(spoken))
+    }
+
+    private var spoken: String {
+        let zone = DiceZone.of(face: face).label.lowercased()
+        if isBroken { return slot.isYours ? "Your guard is broken" : "Their guard is broken" }
+        if slot.isGuard { return (slot.isYours ? "You guard " : "They guard ") + zone }
+        if isDead { return slot.isYours ? "You are stunned" : "They are stunned" }
+        return (slot.isYours ? "You strike " : "They strike ") + zone
     }
 }
 
@@ -150,14 +335,16 @@ private struct ChoiceLane: View {
     /// Which of your dice this lane is about: the attack die strikes them, the
     /// guard die takes their blow.
     let kind: DiceKind
-    let height: CGFloat
+    let size: CGSize
+    let landed: Bool
 
-    static let minHeight: CGFloat = 191
+    static let minHeight: CGFloat = 164
+    /// Shorter than this, the lanes take the names' row too.
+    static let namedHeight: CGFloat = 191
     static let maxHeight: CGFloat = 252
     private static let pad: CGFloat = 8
     private static let plateHeight: CGFloat = 40
     private static let buttonHeight: CGFloat = LayoutConstants.buttonHeightSM
-    private static let captionHeight: CGFloat = 42
     private static let gap: CGFloat = 4
 
     private var mine: Bool { kind == .attack }
@@ -168,14 +355,20 @@ private struct ChoiceLane: View {
         vm.focusRefusal?.kind == kind ? vm.focusRefusal : nil
     }
 
-    /// Room over the verdict: the dice, the body.
-    private var stage: CGFloat { height - 2 * Self.pad - Self.plateHeight - Self.gap }
-    private var dieSize: CGFloat { max(44, min(74, stage - Self.captionHeight - Self.buttonHeight - 2 * Self.gap)) }
+    // MARK: Measures
+
+    /// Room over the verdict, and its scale against the canvas (190 pt).
+    private var stage: CGFloat { size.height - 2 * Self.pad - Self.plateHeight - Self.gap }
+    private var k: CGFloat { stage / 190 }
+    private var inner: CGFloat { size.width - 2 * Self.pad }
+    /// The dice's distance from the seam between the two halves.
+    private var side: CGFloat { min(134, max(108, inner / 2 - 52)) }
+    private var yourX: CGFloat { inner / 2 - side }
+    private var theirX: CGFloat { inner / 2 + side }
+    private var dieY: CGFloat { 68 * k }
 
     // MARK: What lands where
 
-    private var strikeSlot: DiceBattleViewModel.Slot { mine ? .pa : .oa }
-    private var guardSlot: DiceBattleViewModel.Slot { mine ? .od : .pd }
     private var strikeFace: Int { mine ? vm.chosenFace(.attack) : vm.face(.oa) ?? 0 }
     private var guardFace: Int { mine ? vm.face(.od) ?? 0 : vm.chosenFace(.guardDie) }
     private var secondFace: Int? { mine ? nil : vm.face(.oa2) }
@@ -192,62 +385,70 @@ private struct ChoiceLane: View {
     }
 
     /// The blows of this lane, on the body.
-    private var blows: [BodyFigure.Blow] {
+    private var blows: [ChoiceBody.Blow] {
         guard !strikerStunned else { return [] }
-        var list = [BodyFigure.Blow(id: 0, zone: DiceZone.of(face: strikeFace), stopped: verdict.isStopped, crit: verdict.isCrit)]
+        var list = [ChoiceBody.Blow(id: 0, zone: DiceZone.of(face: strikeFace), stopped: verdict.isStopped, crit: verdict.isCrit)]
         if let secondFace, let second = secondVerdict {
-            list.append(BodyFigure.Blow(id: 1, zone: DiceZone.of(face: secondFace), stopped: second.isStopped, crit: second.isCrit))
+            list.append(ChoiceBody.Blow(id: 1, zone: DiceZone.of(face: secondFace), stopped: second.isStopped, crit: second.isCrit))
         }
         return list
     }
 
     var body: some View {
         VStack(spacing: Self.gap) {
-            HStack(alignment: .top, spacing: 0) {
-                strikeColumn.frame(maxWidth: .infinity)
-                figure(height: stage)
-                guardColumn.frame(maxWidth: .infinity)
+            ZStack {
+                signs
+                ChoiceBody(
+                    size: CGSize(width: inner, height: stage),
+                    yours: RoundFighterLook(profile: vm.attackerProfile, isMonster: false),
+                    theirs: RoundFighterLook(profile: vm.defenderProfile, isMonster: vm.fightsMonster),
+                    youStrike: mine,
+                    blows: blows,
+                    guardZone: guardUp ? DiceZone.of(face: guardFace) : nil,
+                    cells: cells,
+                    landed: landed,
+                    locked: lock != nil,
+                    refusal: refusal,
+                    focus: vm.playerFocus,
+                    onTap: { vm.choose(kind, face: $0) }
+                )
+                dice
+                action
+                    .position(x: yourX, y: stage - Self.buttonHeight / 2)
+                    .opacity(landed ? 1 : 0)
             }
-            .frame(height: stage)
+            .frame(width: inner, height: stage)
             verdicts
+                .opacity(landed ? 1 : 0)
         }
         .padding(Self.pad)
-        .frame(height: height)
+        .frame(width: size.width, height: size.height)
         .background(ForgedPanel(small: true))
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 6, y: 3)
-    }
-
-    private func figure(height: CGFloat) -> some View {
-        BodyFigure(
-            height: height,
-            blows: blows,
-            guardZone: guardUp ? DiceZone.of(face: guardFace) : nil,
-            cells: cells,
-            locked: lock != nil,
-            refusal: refusal,
-            focus: vm.playerFocus,
-            onTap: { vm.choose(kind, face: $0) }
-        )
     }
 
     // MARK: The body's tappable parts
 
     /// One cell per zone; two when the zone's two faces carry different runes.
-    private var cells: [BodyFigure.Cell] {
+    private var cells: [ChoiceBody.Cell] {
         let slot: DiceBattleViewModel.Slot = mine ? .pa : .pd
         let rolled = vm.face(slot) ?? 0
         let chosen = vm.chosenFace(kind)
         let runes = vm.faceRunes(slot)
-        return DiceZone.allCases.enumerated().flatMap { index, zone -> [BodyFigure.Cell] in
+        return DiceZone.allCases.enumerated().flatMap { index, zone -> [ChoiceBody.Cell] in
             let pair = [index * 2, index * 2 + 1]
             let same = vm.playerRuneKey(kind, face: pair[0]) == vm.playerRuneKey(kind, face: pair[1])
             let faces = same ? [pair.contains(rolled) ? rolled : pair[0]] : pair
             return faces.enumerated().map { place, face in
                 let twin = same && DiceZone.of(face: chosen) == zone
-                return BodyFigure.Cell(
+                let isChosen = twin || chosen == face
+                let isFree = vm.isRolled(kind, face: face)
+                return ChoiceBody.Cell(
                     face: face, zone: zone, place: place, count: faces.count,
                     rune: runes[safe: face] ?? nil,
-                    isChosen: twin || chosen == face,
+                    isChosen: isChosen,
+                    price: isFree ? 0 : vm.setFaceCost,
+                    isOpen: lock == nil && !isChosen && (isFree || vm.playerFocus >= vm.setFaceCost),
                     label: spoken(face, zone: zone)
                 )
             }
@@ -260,105 +461,69 @@ private struct ChoiceLane: View {
         return line + (vm.isRolled(kind, face: face) ? ", rolled, free" : ", \(vm.setFaceCost) Focus")
     }
 
-    // MARK: The dice
+    // MARK: The dice and what lies behind them
 
-    private var strikeColumn: some View {
-        VStack(spacing: Self.gap) {
-            caption(mine ? "You strike" : "They strike", yours: mine, word: strikeWord)
-            HStack(alignment: .bottom, spacing: 2) {
-                die(strikeSlot, .attack, face: strikeFace, yours: mine, size: secondFace == nil ? dieSize : dieSize * 0.76)
-                if let secondFace {
-                    die(.oa2, .attack, face: secondFace, yours: false, size: dieSize * 0.56)
-                }
-            }
-            .frame(height: dieSize, alignment: .bottom)
-            if mine { action }
+    /// The dice themselves are drawn over both lanes (`ChoiceDie`); this is their room.
+    @ViewBuilder
+    private var dice: some View {
+        let yours: CGFloat = 84 * k, theirs: CGFloat = 64 * k
+        place(mine ? .pa : .pd, yours)
+            .position(x: yourX, y: dieY)
+        if secondFace == nil {
+            place(mine ? .od : .oa, theirs)
+                .position(x: theirX, y: dieY)
+        } else {
+            place(.oa, theirs * 0.86)
+                .position(x: theirX - 14 * k, y: dieY - 10 * k)
+            place(.oa2, theirs * 0.66)
+                .position(x: theirX + 27 * k, y: dieY + 34 * k)
         }
     }
 
-    private var guardColumn: some View {
-        VStack(spacing: Self.gap) {
-            caption(mine ? "They guard" : "You guard", yours: !mine,
-                    word: guardUp ? DiceZone.of(face: guardFace).label : "Broken")
-            die(guardSlot, .guardDie, face: guardFace, yours: !mine, size: dieSize)
-            if !mine { action }
-        }
+    private func place(_ slot: DiceBattleViewModel.Slot, _ edge: CGFloat) -> some View {
+        Color.clear
+            .frame(width: edge, height: edge)
+            .anchorPreference(key: ChoiceDieKey.self, value: .bounds) { [slot: $0] }
+            .allowsHitTesting(false)
     }
 
-    private var strikeWord: String {
-        if strikerStunned { return "Stunned" }
-        let first = DiceZone.of(face: strikeFace).label
-        guard let secondFace else { return first }
-        let second = DiceZone.of(face: secondFace).label
-        return first == second ? "\(first) ×2" : "\(first) + \(second)"
+    @ViewBuilder
+    private var signs: some View {
+        let yours: RoundSign.Kind = mine ? .strike : guardUp ? .guardUp : .guardBroken
+        let theirs: RoundSign.Kind = !mine ? .strike : guardUp ? .guardUp : .guardBroken
+        sign(yours, height: 140, dead: mine && strikerStunned)
+            .position(x: yourX, y: dieY + (yours == .strike ? 0 : 4 * k))
+        sign(theirs, height: 109, dead: !mine && strikerStunned)
+            .position(x: theirX, y: dieY + (theirs == .strike ? 0 : 3 * k))
     }
 
-    private func caption(_ who: String, yours: Bool, word: String) -> some View {
-        VStack(spacing: 0) {
-            Text(who.uppercased())
-                .font(DarkFantasyTheme.diceRibbon)
-                .tracking(0.6)
-                .foregroundStyle(yours ? DarkFantasyTheme.diceSheetSafeText : DarkFantasyTheme.diceSheetHitText)
-            Text(word.uppercased())
-                .font(DarkFantasyTheme.numeral)
-                .tracking(0.6)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
-        .frame(height: Self.captionHeight)
-        .accessibilityElement(children: .combine)
+    private func sign(_ kind: RoundSign.Kind, height: CGFloat, dead: Bool) -> some View {
+        RoundSign(kind: kind, height: height * k, dead: dead)
+            .offset(y: landed ? 0 : -10)
+            .opacity(landed ? 1 : 0)
     }
 
-    private func die(_ slot: DiceBattleViewModel.Slot, _ dieKind: DiceKind, face: Int, yours: Bool, size: CGFloat) -> some View {
-        let dead = dieKind == .attack ? strikerStunned : !guardUp
-        return DiceDieView(kind: dieKind, face: face, runeAsset: vm.faceRunes(slot)[safe: face] ?? nil,
-                           size: size, tumbling: vm.tumbling.contains(slot),
-                           faceRunes: vm.faceRunes(slot), look: vm.diceLook(slot))
-            .overlay {
-                if yours {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                        .stroke(DarkFantasyTheme.goldBright, lineWidth: 2)
-                        .padding(-2)
-                }
-            }
-            .saturation(dead ? 0 : 1)
-            .brightness(dead ? -0.18 : 0)
-            .shadow(color: yours && !dead ? DarkFantasyTheme.gold.opacity(0.45) : .clear, radius: 7)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 2)
-            .accessibilityHidden(true)
-    }
-
-    /// Reroll with its price in crystals, or the reason there is nothing to press.
+    /// Reroll with its price in crystals. Nothing to press: nothing here, except
+    /// a word where the picture alone would not say why.
     @ViewBuilder
     private var action: some View {
-        if let lock {
-            Text(Self.reason(lock))
-                .font(DarkFantasyTheme.diceRibbon)
-                .foregroundStyle(lock == .acted ? DarkFantasyTheme.gold : DarkFantasyTheme.diceSheetNeed)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-                .frame(height: Self.buttonHeight)
-        } else {
-            let short = vm.playerFocus < vm.rerollCost
+        if let word = lock.flatMap(Self.reason) {
+            ForgedTag(text: word, ink: DarkFantasyTheme.diceSheetNeed)
+        } else if lock == nil, vm.playerFocus >= vm.rerollCost {
             // Refused another zone: this is what the Focus still buys, so it lights up.
-            let offered = refusal?.face != nil && !short
+            let offered = refusal?.face != nil
             Button { vm.reroll(kind) } label: {
                 HStack(spacing: 3) {
                     Text("Reroll")
-                    ForEach(0..<max(0, vm.rerollCost), id: \.self) { i in
-                        FocusCrystal(lit: i < vm.playerFocus, width: 8)
+                    ForEach(0..<max(0, vm.rerollCost), id: \.self) { _ in
+                        FocusCrystal(lit: true, width: 8)
                     }
                 }
             }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
             .fixedSize()
-            .opacity(short && refusal == nil ? 0.55 : 1)
             .shadow(color: DarkFantasyTheme.goldBright.opacity(offered ? 0.9 : 0), radius: 9)
-            .shadow(color: DarkFantasyTheme.danger.opacity(short && refusal != nil ? 0.8 : 0), radius: 7)
             .animation(.easeOut(duration: MotionConstants.fast), value: refusal)
-            .focusShake(refusal?.face == nil ? refusal?.id ?? 0 : 0)
             // The plate stays 36 pt; the tap area reaches the 48 pt floor.
             .contentShape(Rectangle().inset(by: -6))
             .accessibilityLabel(Text("Reroll your \(mine ? "attack" : "guard") die, \(vm.rerollCost) Focus"))
@@ -366,13 +531,14 @@ private struct ChoiceLane: View {
         }
     }
 
-    private static func reason(_ lock: DiceBattleViewModel.ChoiceLock) -> String {
+    /// A broken guard has its split shield and its goblin, a made change is on the
+    /// die: they need no word.
+    private static func reason(_ lock: DiceBattleViewModel.ChoiceLock) -> String? {
         switch lock {
         case .frozen: return "Frozen"
         case .stunned: return "You’re stunned"
-        case .guardBroken: return "Nothing to block"
         case .noStrike: return "They’re stunned"
-        case .acted: return "Locked in"
+        case .guardBroken, .acted: return nil
         }
     }
 
@@ -381,9 +547,9 @@ private struct ChoiceLane: View {
     private var verdicts: some View {
         HStack(spacing: Self.gap) {
             LaneVerdictPlate(verdict: verdict, zone: secondVerdict == nil ? nil : DiceZone.of(face: strikeFace),
-                              order: vm.match == nil ? nil : (vm.playerStrikesFirst == mine ? 1 : 2))
+                             isFirst: vm.match != nil && vm.playerStrikesFirst == mine)
             if let secondFace, let second = secondVerdict {
-                LaneVerdictPlate(verdict: second, zone: DiceZone.of(face: secondFace), order: nil)
+                LaneVerdictPlate(verdict: second, zone: DiceZone.of(face: secondFace), isFirst: false)
             }
         }
         .frame(height: Self.plateHeight)
@@ -393,11 +559,10 @@ private struct ChoiceLane: View {
 
 // MARK: - The body
 
-/// The painted figure of whoever this lane's blow is aimed at. A struck zone is
-/// washed red under a slash, the guarded one blue; the arrow comes in from the
-/// striker's side at the height it aims at, the shield stands at the height it
-/// covers and closes on the arrow when it stops the blow.
-private struct BodyFigure: View {
+/// The fighter in two halves, yours on the left. A blow crosses the seam from the
+/// striker's half into the other one, where the wound or the shield is. The paint
+/// lies under the figure, the chalk round what can be tapped.
+private struct ChoiceBody: View {
     struct Blow: Identifiable, Equatable {
         let id: Int
         let zone: DiceZone
@@ -414,15 +579,24 @@ private struct BodyFigure: View {
         let count: Int
         let rune: String?
         let isChosen: Bool
+        /// Focus; 0 = the rolled zone, free to go back to.
+        let price: Int
+        /// It can be tapped and paid for.
+        let isOpen: Bool
         let label: String
         var id: Int { face }
     }
 
-    let height: CGFloat
+    let size: CGSize
+    let yours: RoundFighterLook
+    let theirs: RoundFighterLook
+    /// The blow goes left to right; otherwise it comes at you.
+    let youStrike: Bool
     let blows: [Blow]
     /// nil = the guard is broken.
     let guardZone: DiceZone?
     let cells: [Cell]
+    let landed: Bool
     let locked: Bool
     let refusal: DiceBattleViewModel.FocusRefusal?
     let focus: Int
@@ -430,100 +604,102 @@ private struct BodyFigure: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let aspect: CGFloat = 169.0 / 360.0
-    /// The figure and room for the arrow and the shield beside it.
-    private var width: CGFloat { max(124, height * 0.72) }
-    private var figure: CGSize { CGSize(width: height * Self.aspect, height: height) }
-
-    /// Painted zone bands down the figure (helmet / torso to the tunic hem / legs).
-    private static func band(_ z: DiceZone) -> (top: CGFloat, height: CGFloat) {
-        switch z {
-        case .head: return (0, 0.161)
-        case .chest: return (0.161, 0.474)
-        case .legs: return (0.635, 0.365)
-        }
-    }
-
-    /// The part a finger gets: the head's reaches down to the shoulders.
-    private static func touch(_ z: DiceZone) -> (top: CGFloat, height: CGFloat) {
-        switch z {
-        case .head: return (0, 0.245)
-        case .chest: return (0.255, 0.365)
-        case .legs: return (0.63, 0.37)
-        }
-    }
-
-    /// Where a mark sits on a zone, as a share of the figure's height.
-    private static func mid(_ z: DiceZone) -> CGFloat {
-        switch z {
-        case .head: return 0.105
-        case .chest: return 0.41
-        case .legs: return 0.81
-        }
-    }
+    private var k: CGFloat { size.height / 190 }
+    private var seam: CGFloat { size.width / 2 }
+    /// +1: towards the one who is struck.
+    private var way: CGFloat { youStrike ? 1 : -1 }
+    /// Half the width a finger and a chalk ring get.
+    private var reach: CGFloat { 68 * k }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            ForEach(cells) { cell in cellPlate(cell) }
-            painted
-                .frame(width: figure.width, height: figure.height)
-                .position(x: width / 2, y: height / 2)
-                .allowsHitTesting(false)
-            marks
-                .allowsHitTesting(false)
+            if landed {
+                paint
+                ForEach(cells.filter { $0.isOpen || $0.face == refusal?.face }) { cell in
+                    let box = frame(cell)
+                    RoundChalk(burning: refusal?.face == cell.face)
+                        .frame(width: box.width, height: box.height + 2)
+                        .position(x: box.midX, y: box.midY)
+                }
+            }
+            figure.allowsHitTesting(false)
+            if landed { marks.allowsHitTesting(false) }
             ForEach(cells) { cell in cellButton(cell) }
-            if let refusal, let cell = cells.first(where: { $0.face == refusal.face }) {
-                price(refusal, on: cell)
+            if let refusal, cells.contains(where: { $0.face == refusal.face }) {
+                price(refusal)
             }
         }
+        .frame(width: size.width, height: size.height)
         .animation(reduceMotion ? nil : .easeOut(duration: MotionConstants.instant), value: refusal)
-        .frame(width: width, height: height)
         .animation(reduceMotion ? nil : .easeOut(duration: MotionConstants.instant), value: blows)
         .animation(reduceMotion ? nil : .easeOut(duration: MotionConstants.instant), value: guardZone)
+    }
+
+    // MARK: Paint
+
+    private var strikeZones: Set<DiceZone> { Set(blows.map(\.zone)) }
+
+    private var paint: some View {
+        ForEach(DiceZone.allCases, id: \.self) { zone in
+            let struck = strikeZones.contains(zone), covered = guardZone == zone
+            if struck { stroke(zone, strikes: true, fromLeft: youStrike, half: covered) }
+            if covered { stroke(zone, strikes: false, fromLeft: !youStrike, half: struck) }
+        }
+    }
+
+    private func stroke(_ zone: DiceZone, strikes: Bool, fromLeft: Bool, half: Bool) -> some View {
+        let band = RoundZone.band(zone)
+        let height = size.height * band.height + 10 * k
+        return RoundStroke(strikes: strikes, fromLeft: fromLeft, half: half,
+                           size: CGSize(width: 194 * k, height: height))
+            .position(x: seam, y: size.height * (band.top + band.height / 2))
+    }
+
+    // MARK: The two halves
+
+    private var figure: some View {
+        HStack(spacing: 0) {
+            half(yours, left: true)
+            half(theirs, left: false)
+        }
+        .overlay {
+            Rectangle()
+                .fill(DarkFantasyTheme.gold.opacity(0.5))
+                .frame(width: 1.5)
+        }
+        .position(x: seam, y: size.height / 2)
+        .accessibilityHidden(true)
+    }
+
+    private func half(_ look: RoundFighterLook, left: Bool) -> some View {
+        let isTarget = left != youStrike
+        return RoundFighterHalf(
+            look: look, left: left, height: size.height, lit: isTarget,
+            struck: isTarget && landed ? Set(blows.filter { !$0.stopped }.map(\.zone)) : [],
+            guarded: isTarget && landed ? guardZone : nil
+        )
     }
 
     // MARK: Cells
 
     private func frame(_ cell: Cell) -> CGRect {
-        let t = Self.touch(cell.zone)
-        let w = width / CGFloat(max(1, cell.count))
-        return CGRect(x: w * CGFloat(cell.place), y: height * t.top, width: w, height: height * t.height)
-            .insetBy(dx: 1.5, dy: 0)
+        let band = RoundZone.band(cell.zone)
+        let width = 2 * reach / CGFloat(max(1, cell.count))
+        return CGRect(x: seam - reach + width * CGFloat(cell.place), y: size.height * band.top,
+                      width: width, height: size.height * band.height)
     }
 
-    private func cellPlate(_ cell: Cell) -> some View {
-        let box = frame(cell)
-        let shape = RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-        return shape
-            .fill(cell.isChosen ? DarkFantasyTheme.gold.opacity(0.2) : DarkFantasyTheme.diceLetterBone.opacity(locked ? 0.03 : 0.07))
-            .overlay {
-                shape.stroke(cell.isChosen ? DarkFantasyTheme.goldBright : DarkFantasyTheme.gold.opacity(locked ? 0.12 : 0.35),
-                             lineWidth: cell.isChosen ? 2 : 1)
-            }
-            .shadow(color: cell.isChosen ? DarkFantasyTheme.gold.opacity(0.4) : .clear, radius: 6)
-            .frame(width: box.width, height: box.height)
-            .position(x: box.midX, y: box.midY)
+    /// Not enough Focus: the price hangs on the zone, the crystals you have lit,
+    /// the ones you lack burning in their sockets.
+    private func price(_ refusal: DiceBattleViewModel.FocusRefusal) -> some View {
+        let zone = DiceZone.of(face: refusal.face ?? 0)
+        let band = RoundZone.band(zone)
+        return FocusPriceTag(cost: refusal.cost, focus: focus, refusals: refusal.id)
+            .focusShake(refusal.id)
+            .position(x: seam, y: max(FocusPriceTag.height / 2, size.height * (band.top + band.height / 2)))
+            .allowsHitTesting(false)
             .accessibilityHidden(true)
-    }
-
-    /// Refused: the zone goes red and its price hangs on it, the crystals you
-    /// have lit, the ones you lack burning in their sockets.
-    private func price(_ refusal: DiceBattleViewModel.FocusRefusal, on cell: Cell) -> some View {
-        let box = frame(cell)
-        let shape = RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-        return ZStack {
-            shape.fill(DarkFantasyTheme.danger.opacity(0.22))
-                .overlay { shape.stroke(DarkFantasyTheme.danger, lineWidth: 2) }
-                .shadow(color: DarkFantasyTheme.danger.opacity(0.6), radius: 7)
-                .frame(width: box.width, height: box.height)
-                .position(x: box.midX, y: box.midY)
-            FocusPriceTag(cost: refusal.cost, focus: focus, refusals: refusal.id)
-                .focusShake(refusal.id)
-                .position(x: width / 2, y: max(FocusPriceTag.height / 2, box.midY))
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .transition(.opacity)
+            .transition(.opacity)
     }
 
     private func cellButton(_ cell: Cell) -> some View {
@@ -531,10 +707,13 @@ private struct BodyFigure: View {
         return Button { onTap(cell.face) } label: {
             Color.clear
                 .contentShape(Rectangle())
+                .overlay(alignment: youStrike ? .topLeading : .topTrailing) {
+                    if landed, cell.isOpen, refusal == nil { tag(cell) }
+                }
                 // The rune this choice would show, on the cell's outer foot.
                 .overlay(alignment: cell.count == 2 && cell.place == 0 ? .bottomLeading : .bottomTrailing) {
                     if let rune = cell.rune {
-                        Image(rune)
+                        Image(decorative: rune)
                             .resizable()
                             .scaledToFit()
                             .frame(width: 20, height: 23)
@@ -552,47 +731,19 @@ private struct BodyFigure: View {
         .accessibilityAddTraits(cell.isChosen ? .isSelected : [])
     }
 
-    // MARK: The painted figure and its washes
-
-    private var painted: some View {
-        ZStack(alignment: .topLeading) {
-            Image("dice-zone-figure").resizable().interpolation(.high)
-            // Zone washes, clipped to the figure: hue from the wash, shading from the art.
-            bands { wash($0) }.blendMode(.color)
-            bands { glow($0) }.blendMode(.overlay)
-            bands { isQuiet($0) ? DarkFantasyTheme.bgAbyss.opacity(0.42) : Color.clear }
+    @ViewBuilder
+    private func tag(_ cell: Cell) -> some View {
+        HStack(spacing: 3) {
+            Text(cell.price == 0 ? "Free" : "\(cell.price)")
+                .font(DarkFantasyTheme.diceRibbon)
+                .foregroundStyle(DarkFantasyTheme.diceLetterBone)
+            if cell.price > 0 { FocusCrystal(lit: true, width: 8) }
         }
-        .compositingGroup()
-        .accessibilityHidden(true)
-    }
-
-    /// One colour per zone band, cut to the figure's silhouette.
-    private func bands(_ fill: @escaping (DiceZone) -> Color) -> some View {
-        let w = figure.width, h = figure.height
-        return ZStack(alignment: .topLeading) {
-            ForEach(DiceZone.allCases, id: \.self) { z in
-                fill(z)
-                    .frame(width: w, height: h * Self.band(z).height)
-                    .offset(y: h * Self.band(z).top)
-            }
-        }
-        .frame(width: w, height: h, alignment: .topLeading)
-        .mask(Image("dice-zone-figure").resizable())
-    }
-
-    private func isStruck(_ z: DiceZone) -> Bool { blows.contains { $0.zone == z && !$0.stopped } }
-    private func isQuiet(_ z: DiceZone) -> Bool { !isStruck(z) && z != guardZone }
-
-    private func wash(_ z: DiceZone) -> Color {
-        if isStruck(z) { return DarkFantasyTheme.diceSheetHitTint.opacity(0.85) }
-        if z == guardZone { return DarkFantasyTheme.diceSheetGuardTint.opacity(0.65) }
-        return .clear
-    }
-
-    private func glow(_ z: DiceZone) -> Color {
-        if isStruck(z) { return DarkFantasyTheme.diceSplatHot.opacity(0.3) }
-        if z == guardZone { return DarkFantasyTheme.diceSheetGuardGlow.opacity(0.18) }
-        return .clear
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2)
+        .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
+        .padding(.horizontal, 7)
+        .padding(.top, 3)
+        .fixedSize()
     }
 
     // MARK: Slash, arrow, shield
@@ -604,46 +755,42 @@ private struct BodyFigure: View {
         ZStack(alignment: .topLeading) {
             ForEach(blows) { blow in
                 if !blow.stopped {
-                    Image("dice-zone-slash")
+                    Image(decorative: "dice-zone-slash")
                         .resizable().scaledToFit()
-                        .frame(width: height * (blow.crit ? 0.36 : 0.3))
+                        .frame(width: (blow.crit ? 68 : 56) * k)
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 2)
-                        .position(x: width / 2, y: height * Self.mid(blow.zone))
+                        .position(x: seam + way * 28 * k, y: size.height * RoundZone.mid(blow.zone))
                 }
             }
             if let guardZone {
-                let size = height * (shieldHolds ? 0.27 : 0.2)
-                Image("duel-shield")
+                let edge = (shieldHolds ? 52 : 36) * k
+                Image(decorative: "duel-shield")
                     .resizable().scaledToFit()
-                    .frame(width: size, height: size)
+                    .frame(width: edge, height: edge)
                     .shadow(color: DarkFantasyTheme.diceSheetGuardGlow.opacity(0.85), radius: 6)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 2)
-                    .position(x: shieldHolds ? width / 2 : width - size / 2 + 2,
-                              y: markY(guardZone, size: size))
+                    .position(x: seam + way * (shieldHolds ? 26 : 55) * k, y: size.height * RoundZone.mid(guardZone))
             }
             ForEach(blows) { blow in
-                let size = height * (blow.id == 0 ? 0.24 : 0.19)
-                Image("ui-arrow-right")
+                let edge = (blow.id == 0 ? 46 : 38) * k
+                Image(decorative: "ui-arrow-right")
                     .resizable().scaledToFit()
-                    .frame(width: size, height: size)
+                    .frame(width: edge, height: edge)
+                    .scaleEffect(x: way)
+                    .brightness(0.22)
                     .shadow(color: DarkFantasyTheme.diceSheetAttack, radius: 5)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 2)
-                    .position(x: size / 2 - 4, y: markY(blow.zone, size: size) + stagger(blow))
+                    .position(x: seam - way * 23 * k, y: size.height * RoundZone.mid(blow.zone) + stagger(blow))
             }
         }
-        .frame(width: width, height: height, alignment: .topLeading)
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
         .accessibilityHidden(true)
-    }
-
-    /// A mark at a zone's height, kept inside the lane.
-    private func markY(_ zone: DiceZone, size: CGFloat) -> CGFloat {
-        max(size / 2, min(height - size / 2, height * Self.mid(zone)))
     }
 
     /// Two blows at one zone come in one under the other.
     private func stagger(_ blow: Blow) -> CGFloat {
         guard blows.count == 2, blows[0].zone == blows[1].zone else { return 0 }
-        return (blow.id == 0 ? -1 : 1) * height * 0.09 + (blow.zone == .head ? height * 0.05 : 0)
+        return (blow.id == 0 ? -1 : 1) * size.height * 0.09 + (blow.zone == .head ? size.height * 0.05 : 0)
     }
 }
 
@@ -657,7 +804,7 @@ private struct LaneVerdict: Equatable {
     let label: String
     /// The number, "about": the blow still rolls its spread.
     var value: String? = nil
-    /// "40% miss", "guard breaks".
+    /// "40% miss", "breaks guard".
     var detail: String? = nil
     /// Blocked, missed or never struck.
     var isStopped = false
@@ -682,11 +829,11 @@ private struct LaneVerdict: Equatable {
         } else if crit {
             label = "Crit"
         } else {
-            label = p.out == "pierce" ? "Pierce" : p.opens ? "Sweep" : "Hit"
+            label = p.out == "pierce" ? "Pierce" : "You hit"
         }
         var notes: [String] = []
         if p.missChance > 0 { notes.append("\(Int((p.missChance * 100).rounded()))% miss") }
-        if p.opens { notes.append("guard breaks") }
+        if p.opens { notes.append("breaks guard") }
         return LaneVerdict(family: mine ? (crit ? .ember : .gold) : .crimson, label: label, value: "~\(p.expected)",
                             detail: notes.isEmpty ? nil : notes.joined(separator: " · "), isCrit: crit)
     }
@@ -696,8 +843,8 @@ private struct LaneVerdictPlate: View {
     let verdict: LaneVerdict
     /// Named when the lane holds two blows: which one this plate is about.
     let zone: DiceZone?
-    /// 1 or 2: which blow of the round lands first.
-    let order: Int?
+    /// This blow of the round lands first.
+    let isFirst: Bool
 
     private var tight: Bool { zone != nil }
 
@@ -726,12 +873,12 @@ private struct LaneVerdictPlate: View {
         .shadow(color: verdict.family.inkShadow, radius: 0, y: 1)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .padding(.leading, order == nil ? 14 : 34)
-        .padding(.trailing, order == nil ? 14 : 18)
+        .padding(.leading, isFirst && !tight ? 62 : 14)
+        .padding(.trailing, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ForgedPlate(family: verdict.family))
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 2)
-        .overlay(alignment: .leading) { coin }
+        .overlay(alignment: .leading) { first }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(spoken))
     }
@@ -742,23 +889,22 @@ private struct LaneVerdictPlate: View {
         return verdict.value != nil ? "TAKE" : verdict.isStopped ? "BLOCKED" : verdict.label.uppercased()
     }
 
+    /// Said on the first blow only; the other is second without a word.
     @ViewBuilder
-    private var coin: some View {
-        if let order {
-            Text("\(order)")
-                .font(DarkFantasyTheme.diceOrderCoin)
-                .foregroundStyle(order == 1 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.diceLetterBone.opacity(0.8))
-                .frame(width: 28, height: 28)
-                .background(ForgedIconPlate(kind: .round))
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
-                .padding(.leading, 3)
-                .accessibilityHidden(true)
+    private var first: some View {
+        if isFirst, !tight {
+            Text("FIRST")
+                .font(DarkFantasyTheme.diceRibbon)
+                .tracking(0.4)
+                .foregroundStyle(verdict.family.ink)
+                .shadow(color: verdict.family.inkShadow, radius: 0, y: 1)
+                .padding(.leading, 14)
         }
     }
 
     private var spoken: String {
         [zone?.label, verdict.label, verdict.value?.replacingOccurrences(of: "~", with: "about "), verdict.detail,
-         order == 1 ? "lands first" : order == 2 ? "lands second" : nil]
+         isFirst ? "lands first" : "lands second"]
             .compactMap { $0 }.joined(separator: ", ")
     }
 }

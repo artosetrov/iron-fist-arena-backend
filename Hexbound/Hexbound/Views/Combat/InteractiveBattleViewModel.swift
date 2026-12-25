@@ -1181,6 +1181,8 @@ struct FighterProfile: Equatable, Sendable {
     let frame: String?
     /// A hall he wears (`HeroHall` key); nil = his class's room.
     var hall: String? = nil
+    /// His race; nil for bots and monsters.
+    var origin: CharacterOrigin? = nil
 
     init(id: String,
          name: String,
@@ -1208,6 +1210,7 @@ struct FighterProfile: Equatable, Sendable {
         self.avatar = snapshot.avatar
         self.frame = snapshot.frame
         self.hall = HeroHall.worn(snapshot.heroHall, level: self.level)
+        self.origin = snapshot.origin.flatMap { CharacterOrigin(rawValue: $0.lowercased()) }
     }
 
     /// Optimistic factory — build from the player's cached `Character` so the
@@ -1220,6 +1223,7 @@ struct FighterProfile: Equatable, Sendable {
         self.avatar = character.avatar
         self.frame = character.portraitFrame
         self.hall = HeroHall.worn(character.heroHall, level: character.level)
+        self.origin = character.origin
     }
 
     /// Optimistic factory — build from a cached `Opponent` row (e.g. the one
@@ -1232,6 +1236,7 @@ struct FighterProfile: Equatable, Sendable {
         self.avatar = opponent.avatar
         self.frame = opponent.portraitFrame
         self.hall = HeroHall.worn(opponent.heroHall, level: opponent.level)
+        self.origin = opponent.origin
     }
 }
 

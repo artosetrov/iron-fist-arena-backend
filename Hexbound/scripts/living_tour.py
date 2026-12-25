@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Runs the app on a simulator and photographs every stop of `LivingPreviewView`.
+"""Runs the app on a simulator and photographs every stop of `LivingPreviewView`
+or `DuelPreviewView`.
 
 usage: living_tour.py <derived data> <folder for the pictures>
+       TOUR_MODEL="iPhone SE" picks another phone, if this Mac has it
 """
 import json
+import os
 import plistlib
 import re
 import subprocess
@@ -26,13 +29,14 @@ def phone() -> str:
     for runtime, list_ in devices.items():
         version = re.search(r"iOS-(\d+)-(\d+)", runtime)
         for device in list_:
-            model = re.fullmatch(r"iPhone (\d+) Pro", device["name"])
+            wanted = os.environ.get("TOUR_MODEL")
+            model = device["name"].startswith(wanted) if wanted else re.fullmatch(r"iPhone (\d+) Pro", device["name"])
             if version and model:
-                key = (int(version[1]), int(version[2]), int(model[1]))
+                key = (int(version[1]), int(version[2]), 0 if wanted else int(model[1]))
                 if best is None or key > best[0]:
                     best = (key, device["udid"], device["name"])
     if best is None:
-        sys.exit("no iPhone Pro simulator")
+        sys.exit("no such simulator: " + ", ".join(sorted({d["name"] for l in devices.values() for d in l})))
     print("on", best[2], "iOS", ".".join(map(str, best[0][:2])), flush=True)
     return best[1]
 
@@ -43,11 +47,15 @@ udid = phone()
 run("xcrun", "simctl", "boot", udid, check=False)
 run("xcrun", "simctl", "bootstatus", udid, "-b")
 run("xcrun", "simctl", "install", udid, str(app))
+# The first picture of a fresh simulator takes many seconds.
+run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(OUT / "00-warm-up.jpg"), check=False)
 film = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", "--force", str(OUT / "walk.mp4")])
 time.sleep(3)
-console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle],
+console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle,
+                            # Asked three times already: "Want a Heads-Up?" must not lie over the pictures.
+                            "-push_soft_prompt_ask_count", "3"],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1)
-start, number = time.time(), 0
+start, number, first = time.time(), 0, None
 with open(OUT / "console.txt", "w") as log:
     for line in console.stdout:
         log.write(f"{time.time() - start:7.2f} {line}")
@@ -58,9 +66,11 @@ with open(OUT / "console.txt", "w") as log:
         name = stop[1].strip()
         print(f"{time.time() - start:7.2f} {name}", flush=True)
         number += 1
+        # A cold simulator can take minutes to open the app: the walk is timed from its first stop.
+        first = first or time.time()
         slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40]
         run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(OUT / f"{number:02d}-{slug}.jpg"), check=False)
-        if name == "end" or name == "broken" or time.time() - start > 600:
+        if name == "end" or name == "broken" or time.time() - first > 600:
             break
 film.send_signal(2)
 film.wait(timeout=60)

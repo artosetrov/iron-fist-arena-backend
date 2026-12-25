@@ -1,0 +1,143 @@
+#if DEBUG
+import SwiftUI
+
+// MARK: - The dice duel without a server
+
+/// Opens the dice duel straight from the launch on a roll made up here and stops at
+/// the round's choice window, for the pictures of `.github/workflows/duel-pictures.yml`:
+///
+///     DUEL_PREVIEW=open,broken,empty,boss
+///
+/// open = everything can be pressed; broken = both guards broken, then the clock's
+/// last seconds; empty = no Focus, so no window; boss = two blows and a potion.
+/// FIGHT and Reroll need the server and fail here. `[tour] <name>` marks a picture.
+struct DuelPreviewView: View {
+    static var scenes: [String] {
+        (ProcessInfo.processInfo.environment["DUEL_PREVIEW"] ?? "").split(separator: ",").map(String.init)
+    }
+
+    @Environment(AppState.self) private var appState
+    @State private var vm: DiceBattleViewModel?
+    @State private var scene = ""
+
+    var body: some View {
+        ZStack {
+            DarkFantasyTheme.bgAbyss.ignoresSafeArea()
+            if let vm {
+                DiceBattleView(vm: vm).id(scene)
+            }
+        }
+        .task {
+            MockData.injectIntoAppState(appState)
+            for name in Self.scenes { await play(name) }
+            stop("end")
+        }
+    }
+
+    private func play(_ name: String) async {
+        guard let match = Self.match(name) else { return stop("broken") }
+        let isBoss = name == "boss"
+        var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
+        hero.origin = .orc
+        var rival = FighterProfile(id: "o", name: isBoss ? "Cave Spider" : "Vexara", level: 18,
+                                   characterClass: name == "broken" ? .tank : .mage, avatar: nil)
+        rival.origin = isBoss ? nil : .demon
+        let model = DiceBattleViewModel(
+            appState: appState, attackerCharacterId: "p", defenderCharacterId: "o",
+            attackerMaxHp: 220, defenderMaxHp: 210,
+            opponentType: isBoss ? .dungeonBoss : .pvp, dungeonRunId: nil,
+            attackerProfile: hero, defenderProfile: rival
+        )
+        model.previewMatch = match
+        scene = name
+        vm = model
+        await wait(4.5)
+        model.table?.throwNow()
+        var waited = 0.0
+        while !model.choosing, !model.phase.isDeciding, waited < 12 { await wait(0.05); waited += 0.05 }
+        if name == "empty" {
+            await wait(0.6)
+            await hold("empty table", model)
+            await wait(2)
+        } else {
+            while !model.choosing, waited < 15 { await wait(0.02); waited += 0.02 }
+            await wait(2)
+            await hold("\(name) window", model)
+            if name == "open" {
+                model.choose(.attack, face: 0)
+                await wait(0.8)
+                await hold("open head picked", model)
+            }
+            if name == "broken" {
+                while model.countdown == nil, model.choosing { await wait(0.05) }
+                await wait(0.3)
+                await hold("broken countdown", model)
+                await wait(4)
+            }
+        }
+        model.cancel()
+        vm = nil
+        await wait(0.6)
+    }
+
+    /// The clock stands still until the slow camera has taken its picture.
+    private func hold(_ name: String, _ model: DiceBattleViewModel) async {
+        model.clockPaused = true
+        stop(name)
+        await wait(9)
+        model.clockPaused = false
+    }
+
+    private func stop(_ name: String) {
+        // Unbuffered: the watcher reads line by line.
+        FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
+    }
+
+    private func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+
+    // MARK: The rolls
+
+    private static func strike(_ out: String, _ expected: Int, opens: Bool = false) -> String {
+        #"{"out":"\#(out)","expected":\#(expected),"miss_chance":0,"opens":\#(opens),"halved":false}"#
+    }
+
+    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, opened: Bool, boss: Bool = false) -> String {
+        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":[null,null,null,null,null,null],"opened":\#(opened),"stunned":false,"frozen":false,"dots":[],"boss":\#(boss)}"#
+    }
+
+    private static func match(_ name: String) -> DiceMatchView? {
+        let bare = "[null,null,null,null,null,null]"
+        let isBoss = name == "boss", isOpen = name == "open", isBroken = name == "broken"
+        let focus = isOpen ? 5 : isBoss ? 4 : isBroken ? 3 : 1
+        // Faces: 0-1 head, 2-3 body, 4-5 legs.
+        let roll = isOpen ? #"{"p":{"a":2,"d":0},"o":{"a":4,"d":3,"a2":null}}"#
+            : isBoss ? #"{"p":{"a":0,"d":2},"o":{"a":2,"d":4,"a2":4}}"#
+            : #"{"p":{"a":4,"d":4},"o":{"a":4,"d":2,"a2":null}}"#
+        let mine = isOpen ? strike("blocked", 0) : isBoss ? strike("crit", 84) : strike("hit", 46, opens: true)
+        let theirs = isBoss ? strike("blocked", 0) : strike("hit", 40, opens: true)
+        let second = isBoss ? strike("hit", 31, opens: true) : "null"
+        let a = [strike("crit", 84), strike("crit", 84), strike("blocked", 0), strike("blocked", 0),
+                 strike("hit", 46, opens: true), strike("hit", 46, opens: true)].joined(separator: ",")
+        let d = [strike("hit", 40, opens: true), strike("hit", 40, opens: true), strike("hit", 40, opens: true),
+                 strike("hit", 40, opens: true), strike("blocked", 0), strike("blocked", 0)].joined(separator: ",")
+        let json = """
+        {"round":\(isOpen ? 1 : 2),"max_rounds":15,"finished":false,"winner":null,"player_first":\(!isBroken),"omen":false,
+         "roll":\(roll),"acted":null,"boss_next":\(isBoss ? "0" : "null"),
+         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : bare, opened: isBroken || name == "empty")),
+         "o":\(side("o", hp: 190, max: 210, focus: 3, atk: bare, opened: isBroken, boss: isBoss)),
+         "preview":{"p":\(mine),"o":\(theirs),"o2":\(second)},
+         "face_preview":{"a":[\(a)],"d":[\(d)],"d2":null},
+         "focus_potion":\(isBoss ? #"{"price":4440,"used":false}"# : "null"),
+         "rules":{"reroll_cost":2,"set_face_cost":4,"focus_max":5,"window_ms":8000,"boss_phase2_hp":0.5}}
+        """
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        do {
+            return try decoder.decode(DiceMatchView.self, from: Data(json.utf8))
+        } catch {
+            print("[duel] \(error)")
+            return nil
+        }
+    }
+}
+#endif
