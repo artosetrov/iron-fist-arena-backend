@@ -500,7 +500,8 @@ fragment float4 livingGlassFragment(LivingGlassPoint in [[stage_in]],
             needles = max(needles, ramp(0.62, 0.98, 1 - abs(2 * q - 1)) * (0.3 + 0.7 * shade));
             plates += shade * (0.5 - 0.13 * k);
         }
-        float f = ramp(reach, reach * 0.62, e + 0.07 * min(frost, 1.0) * (plates - 0.55));
+        // A thin rim is a breath on the glass; only deep frost has an edge.
+        float f = ramp(reach, reach - max(reach * 0.38, 0.035), e + 0.07 * min(frost, 1.0) * (plates - 0.55));
         c = mix(c, mix(float3(0.30, 0.47, 0.66), float3(0.9, 0.97, 1), saturate(plates * 0.62 - 0.12 + needles * 0.55)),
                 f * clamp(0.3 + 0.42 * plates + 0.4 * needles, 0.0, 0.94) * min(1.0, frost * 7));
     }
