@@ -84,6 +84,9 @@ struct LairDuelView: View {
             default: model.tapTableDie(slot)
             }
         }
+        // Greed fed her: every 10% of health over her own 640 shows on her.
+        let fed = min(max(Float(vm.enemyMaxHp) / 640 - 1, 0), 0.5)
+        new.engine.figure.height *= 1 + fed * 0.35
         scene = new
         new.refreshFaces({ vm.faceRunes($0) }, look: { vm.diceLook($0) })
         Task {

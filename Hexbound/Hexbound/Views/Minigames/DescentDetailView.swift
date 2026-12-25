@@ -422,7 +422,7 @@ private struct DescentRulesSheet: View {
 
 // MARK: - A run in progress
 
-private struct DescentRunView: View {
+struct DescentRunView: View {
     @Bindable var vm: DescentViewModel
     let snapshot: DescentSnapshot
     let isActive: Bool
@@ -449,9 +449,43 @@ private struct DescentRunView: View {
 
     /// Where the scene's visible part ends (the panel's top), in the run's space.
     @State private var sceneBottom: CGFloat = 0
+    /// The living rooms' stage, kept from room to room; nil until the first one, or without Metal.
+    @State private var scene: DescentScene?
+    @State private var isFalling = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     private static let sceneFade: CGFloat = 72
 
+    /// Hold, look and grab need eyes and a steady hand: with Reduce Motion or
+    /// VoiceOver the same rooms are played on the plain panel.
+    private var livesHere: Bool {
+        !reduceMotion && !voiceOver && DescentScene.kind(of: snapshot) != nil
+    }
+
     private var runScreen: some View {
+        Group {
+            if livesHere, let scene {
+                DescentLivingRun(vm: vm, scene: scene, snapshot: snapshot, isActive: isActive)
+            } else {
+                paintedScreen
+            }
+        }
+        .onAppear { if scene == nil, livesHere { scene = DescentScene() } }
+        .onChange(of: livesHere) { _, lives in
+            if lives, scene == nil { scene = DescentScene() }
+            if !lives { scene?.rest() }
+        }
+        .onDisappear { scene?.rest() }
+        .overlay {
+            if isFalling { DescentFall { isFalling = false }.transition(.opacity) }
+        }
+        .onChange(of: snapshot.depth) { old, new in
+            if new > old, old == 0, !reduceMotion, snapshot.screenKind == .depthCard { isFalling = true }
+        }
+        .modifier(DescentRunSheets(vm: vm, snapshot: snapshot))
+    }
+
+    private var paintedScreen: some View {
         GeometryReader { geo in
             ZStack(alignment: .top) {
                 // The room runs edge to edge — up under the HUD and down past
@@ -525,49 +559,6 @@ private struct DescentRunView: View {
             }
             .coordinateSpace(.named("descentRun"))
         }
-        .overlay {
-            if vm.showMap {
-                DescentMapSheet(snapshot: snapshot) { vm.showMap = false }
-            }
-        }
-        .overlay {
-            if vm.showBag {
-                DescentBagSheet(snapshot: snapshot, onClose: { vm.showBag = false }) {
-                    vm.showAbandonConfirm = true
-                }
-            }
-        }
-        // A guardian fight opens on its entrance; then the duel.
-        .overlay {
-            if let intro = vm.guardianIntro {
-                DescentGuardianIntro(
-                    guardianKey: intro.key,
-                    guardianName: intro.name,
-                    depthKey: intro.depthKey,
-                    depthName: intro.depthName,
-                    isActive: vm.walk == nil
-                ) { vm.finishGuardianIntro() }
-                .transition(.opacity)
-            }
-        }
-        // "Take this path": the map, the hero walking there; the room shows once he arrives.
-        .overlay {
-            if let walk = vm.walk {
-                DescentWalkOverlay(walk: walk, snapshot: snapshot) { vm.skipWalk() }
-                    .transition(.opacity)
-            }
-        }
-        .animation(.easeInOut(duration: DescentWalk.lead), value: vm.walk == nil)
-        .forgedDialog(
-            "Abandon the Descent?",
-            isPresented: $vm.showAbandonConfirm,
-            medal: .skull,
-            message: "You climb out, but half of your bag stays in the dark. Stashed loot and experience are safe.",
-            actions: [
-                ForgedDialogAction(title: "Abandon", role: .destructive) { vm.confirmAbandon() },
-                .cancel("Keep Going"),
-            ]
-        )
     }
 
     @ViewBuilder
@@ -637,5 +628,59 @@ private struct DescentRunView: View {
         case .unknown:
             DescentBackdrop(asset: "rush2-bg-\(s.depthKey)-hall")
         }
+    }
+}
+
+/// What opens over a run, whichever way its room is drawn: the map, the bag, the
+/// guardian's entrance, the walk and the abandon question.
+private struct DescentRunSheets: ViewModifier {
+    @Bindable var vm: DescentViewModel
+    let snapshot: DescentSnapshot
+
+    func body(content: Content) -> some View {
+        content
+        .overlay {
+            if vm.showMap {
+                DescentMapSheet(snapshot: snapshot) { vm.showMap = false }
+            }
+        }
+        .overlay {
+            if vm.showBag {
+                DescentBagSheet(snapshot: snapshot, onClose: { vm.showBag = false }) {
+                    vm.showAbandonConfirm = true
+                }
+            }
+        }
+        // A guardian fight opens on its entrance; then the duel.
+        .overlay {
+            if let intro = vm.guardianIntro {
+                DescentGuardianIntro(
+                    guardianKey: intro.key,
+                    guardianName: intro.name,
+                    depthKey: intro.depthKey,
+                    depthName: intro.depthName,
+                    isActive: vm.walk == nil
+                ) { vm.finishGuardianIntro() }
+                .transition(.opacity)
+            }
+        }
+        // "Take this path": the map, the hero walking there; the room shows once he arrives.
+        .overlay {
+            if let walk = vm.walk {
+                DescentWalkOverlay(walk: walk, snapshot: snapshot) { vm.skipWalk() }
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: DescentWalk.lead), value: vm.walk == nil)
+        .forgedDialog(
+            "Abandon the Descent?",
+            isPresented: $vm.showAbandonConfirm,
+            medal: .skull,
+            message: "You climb out, but half of your bag stays in the dark. Stashed loot and experience are safe.",
+            actions: [
+                ForgedDialogAction(title: "Abandon", role: .destructive) { vm.confirmAbandon() },
+                .cancel("Keep Going"),
+            ]
+        )
     }
 }
