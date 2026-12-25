@@ -61,8 +61,8 @@ describe('pickBossTrophy', () => {
     }
   })
 
-  it('gives nothing for a boss without a trophy or an unknown dungeon', () => {
-    expect(pickBossTrophy('training_camp', 1, () => 0)).toBeNull()
+  it('gives nothing for a boss past the tenth or an unknown dungeon', () => {
+    expect(pickBossTrophy('training_camp', 11, () => 0)).toBeNull()
     expect(pickBossTrophy('nowhere', 5, () => 0)).toBeNull()
   })
 })

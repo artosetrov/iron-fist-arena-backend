@@ -1,0 +1,39 @@
+#seven_scars|Radek of the Seven Scars|Радек Семь Шрамов|rot|guild,the-rot-sets|frozen_wrath
+E: First of the first four. They cut the hydra, Hargrim dressed them, and they went to Root Burrow to try the new clothes. Radek never blocked: he said a blow is a loan. Rootmother let him collect all seven debts and then asked for the interest.
+Р: Первый из первой четвёрки. Они разделали гидру, Харгрим их одел, и они пошли к Корневой норе проверить обновку. Радек никогда не ставил блок: говорил, что удар это заём. Корневая мать дала ему вернуть все семь долгов и попросила проценты.
+#living_palisade|Odda Hedge|Одда Изгородь|rot|guild,tank|last_wall
+E: She stood in the mouth of the burrow so that the other three could leave. They did not leave. Neither did she: she took root on the second day, and the beast hung the rest of the wardrobe on her to dry.
+Р: Она встала в горле норы, чтобы трое успели уйти. Они не ушли. Она тоже: на второй день пустила корни, и тварь развесила на ней сушиться остальной гардероб.
+#spore_whisper|Quill, the mage who took notes|Квилл, маг с тетрадью|rot|mage,glow-pool|stopped_hour
+E: Quill wrote everything down, including the advice of his own hat. The last page says that the pool is quite safe to drink. The handwriting is excellent, and it is not his.
+Р: Квилл записывал всё, включая советы собственной шляпы. На последней странице сказано, что воду из озерца пить можно. Почерк отличный и не его.
+#rotshade|Fenn, who got out|Фенн, который выбрался|rot|rogue,guild|nobody
+E: He got out. He ran all the way to the guild hall, sat down under his own banner and asked for a drink. The smell had been there for two days when he arrived. They hung the banner higher while he was still finishing the cup.
+Р: Он выбрался. Добежал до зала гильдии, сел под своим знаменем и попросил выпить. Запах к его приходу стоял уже два дня. Знамя подняли выше, пока он допивал.
+#frozen_wrath|Thyra, Radek's widow|Тюра, вдова Радека|frost|warrior,the-frost-sets|seven_scars
+E: She was second of the four who went to look for the first four. She was angry for the whole of the road, and it kept them warm. At Glacier Edge a face in the ice looked exactly like his. She calmed down. That was all it had been waiting for.
+Р: Вторая четвёрка пошла искать первую, и она шла с ними. Злилась всю дорогу, и от этого всем было тепло. У края ледника лицо во льду оказалось точь-в-точь его. Она успокоилась. Только этого оно и ждало.
+#permafrost|Anselm the Slow|Ансельм Медленный|frost|tank,glacier-edge|living_palisade
+E: Anselm held a crack in the glacier open with his back while the others climbed through. Nobody told him that they were through. There was nobody left to tell him. The ice there has been a hand wider than it ought to be ever since.
+Р: Ансельм держал спиной трещину в леднике, пока остальные лезли. Ему не сказали, что все прошли. Говорить было уже некому. Трещина там до сих пор на ладонь шире, чем положено.
+#stopped_hour|Maud, never late|Мод, которая не опаздывала|frost|mage,frozen-abyss|spore_whisper
+E: Maud stopped the clock to save Thyra, and then stopped it again to think, and then a third time, because it was so quiet. From outside it took one moment. She was found to have written four hundred letters, all of them to the same address, about how nice it was there.
+Р: Мод остановила часы, чтобы спасти Тюру, потом ещё раз, чтобы подумать, и третий, потому что так тихо. Снаружи прошло мгновение. При ней нашли четыреста писем по одному адресу о том, как там хорошо.
+#silent_snow|Isolde, one print|Изольда, один след|frost|rogue,beast-bones|rotshade
+E: She walked past the Face in the Ice, past the bones, and past the Scavenger, and none of them heard. Then she turned back for the others. There is one line of footprints going in. The scavenger followed that line, because it was the only one that came out.
+Р: Она прошла мимо Лица во льду, мимо костей, мимо падальщика, и никто не услышал. А потом вернулась за остальными. Туда ведёт одна цепочка следов. По ней падальщик и пришёл: обратно вела тоже одна.
+#black_sun|Dominik, captain of the third|Доминик, капитан третьей|eclipse|warrior,the-hanged-lantern|frozen_wrath
+E: The third four went to find the first two. Dominik fought better the less there was of him, and there was a moment under the Hanged Lantern when he was the best fighter who has ever lived. It was not a long moment, and there was nobody to hold a light to it.
+Р: Третья четвёрка пошла искать первые две. Чем меньше оставалось от Доминика, тем лучше он дрался, и под Повешенным фонарём была минута, когда он был лучшим бойцом на свете. Минута вышла короткая, и посветить было некому.
+#last_wall|Bastian, last to stand|Бастиан, последний|eclipse|tank,the-hanged-lantern|living_palisade
+E: Twelve people had gone out by then and he was the twelfth. He was hit by a blow after which one lies down, and he did not. He is known to have said “There”, and sat, by himself, with his back against nothing. Whatever he was leaning on has not fallen yet.
+Р: К тому времени ушли двенадцать, он был двенадцатый. Получил удар, после которого ложатся, и не лёг. Сказал: «Вот», и сел сам, спиной ни к чему. То, на что он опёрся, до сих пор не упало.
+#forgotten_name|The mage of the third four|Маг третьей четвёрки|eclipse|guild,the-drowned-yard|spore_whisper
+E: There was one. There must have been: nobody is let through without a mage. On the guild's board there is a notice, “Mage wanted, not superstitious”. It has been up for four years. The party left four years ago. Nobody in the hall has put the two things together, and it gives them a headache when you try to explain.
+Р: Маг был. Не мог не быть: без мага никого не пускают. На доске гильдии висит объявление «Нужен маг, не суеверный». Висит четыре года. Четвёрка ушла четыре года назад. В зале эти две вещи никто не сопоставил, а если объяснять, у них начинает болеть голова.
+#nobody|No record|Записи нет|eclipse|rogue,the-watchtower|rotshade
+E: The guild book lists three for the third party. The page has four lines. The watchman on the tower counted four going out and says that one of them waved. He would like to know who came back, since somebody signed for the gate key in the morning.
+Р: В книге гильдии третьей четвёркой записаны трое. Строк на странице четыре. Дозорный на башне насчитал четверых и говорит, что один помахал. Ему хотелось бы знать, кто вернулся: утром за ключ от ворот кто-то расписался.
+#skargaths_hide|Nobody yet|Пока никого|skargath|skargaths-hide,hargrim-the-smith|last_wall
+E: Hargrim cuts it to one pattern in four sizes. The pattern was drawn from four people he once let go without it: Halvard, Brenn, Sil and Odile. They killed Skargath, came home on foot, and by morning there were buttons. The city was told that it was a plague. He keeps the buttons in a jar, and they are on your coat.
+Р: Харгрим кроит её по одной выкройке, на четыре размера. Снята выкройка с четверых, кого он однажды отпустил без неё: Хальвард, Бренн, Сил и Одиль. Они убили Скаргата, пришли домой своими ногами, а к утру остались пуговицы. Городу сказали, что это мор. Пуговицы он держит в банке, и они пришиты к твоей куртке.

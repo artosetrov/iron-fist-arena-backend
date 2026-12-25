@@ -58,6 +58,16 @@ export const WEAPON_TRAITS: Readonly<Record<string, readonly [TraitKey, TraitRar
   trophy_knights_edge: ['keen', 'rare'], trophy_wraith_blade: ['chill', 'epic'], trophy_lich_scythe: ['leech', 'legendary'],
   trophy_hound_fang: ['bleed', 'rare'], trophy_obsidian_blade: ['bleed', 'epic'], trophy_titan_hammer: ['crush', 'epic'],
   trophy_pyrox_greatsword: ['burn', 'legendary'],
+  // the fallen hundred
+  fallen_capsplitter: ['crush', 'rare'],
+  fallen_stewmasters_ladle: ['poison', 'epic'],
+  fallen_glassbreaker: ['crush', 'epic'],
+  fallen_tuskbreaker: ['chill', 'epic'],
+  fallen_clockwork_wingblade: ['bleed', 'epic'],
+  fallen_returned_arrow: ['keen', 'rare'],
+  fallen_noonhammer: ['burn', 'epic'],
+  fallen_sunless_fang: ['poison', 'epic'],
+  fallen_traitors_banner_spear: ['bleed', 'epic'],
 }
 
 /** A Brood weapon keeps its class's own trait next to the set's effects. */

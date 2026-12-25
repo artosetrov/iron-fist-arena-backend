@@ -1,0 +1,181 @@
+@wpn_rusty_sword|city|forty|417|the-dark-horse,snirk-the-merchant|trophy_rusty_blade,relic_heart_of_the_void
+L: A worn blade with a number scratched under the guard: 417.
+E: Snirk sells it to everyone on their first day and buys it back from most of them on the second. The number is older than his shop. Humans carry one until they earn a name. Whoever 417 was, he stopped needing the number.
+Л: Изношенный клинок. Под гардой нацарапан номер: 417.
+Р: Шнырк продаёт его всем в первый день и у большинства выкупает на второй. Номер старше лавки. Человек носит номер, пока не заработает имя. Кем бы ни был 417-й, номер ему больше не понадобился.
+@wpn_wooden_staff|city|forty|417|mage,snirk-the-merchant|wpn_rusty_sword,wpn_iron_dagger
+L: An ash staff, burned at one end by somebody in a hurry. 417.
+E: He tried magic for two days. The burn is from the first, the bite marks are from the second. On the shaft, below the number, a short note to himself: not this.
+Л: Ясеневый посох, обугленный с одного конца в спешке. 417.
+Р: Магию он пробовал два дня. Ожог с первого, следы зубов со второго. На древке под номером короткая записка себе: не моё.
+@wpn_iron_dagger|city|forty|417|rogue,finch|wpn_wooden_staff,ring_copper
+L: Plain iron. The tip is bent from opening something. 417.
+E: The something was a door behind the tavern. Finch caught him, taught him three things for the price of the dagger, and let him keep it bent so he would remember who was the better thief.
+Л: Простое железо. Кончик погнут: им что-то вскрывали. 417.
+Р: Вскрывали дверь за таверной. Финч его поймал, научил трём вещам по цене кинжала и оставил кончик гнутым, чтобы тот помнил, кто из них вор получше.
+@wpn_training_mace|city|forty|417|tank,training-camp|acc_wooden_shield,trophy_wardens_blade
+L: Yard issue, dented on the wrong side. 417.
+E: The dent is on the handle side: for a week he blocked with the mace and hit with the shield. Bragg says it was the only week in thirty years he laughed. Bragg does not say what happened to the lad.
+Л: Дворовая, вмятина не с той стороны. 417.
+Р: Вмятина со стороны рукояти: неделю он закрывался булавой и бил щитом. Брагг говорит, что за тридцать лет смеялся только в ту неделю. Что стало с парнем, Брагг не говорит.
+@helm_leather_cap|city|forty|417|leaderboard,humans|wpn_rusty_sword,chest_cloth_robe
+L: Sweat, leather and a number inside the brim. 417.
+E: Under the number there is another hand, small and careful, a chronicler's: “Fourth fight. Won. Asked what the board is for.” Velmor does not remember writing it. His ink does.
+Л: Пот, кожа и номер на изнанке. 417.
+Р: Под номером другой почерк, мелкий и аккуратный, летописца: «Четвёртый бой. Победил. Спросил, зачем нужна доска». Велмор не помнит, что писал это. Чернила помнят.
+@chest_cloth_robe|city|forty|417|the-wells,healer-and-medic|glove_cloth_wraps,legs_cloth_pants
+L: Washed so often it has no colour, except the blue. 417.
+E: Blood washes out in cold water. The other thing does not. The healer kept this one to show beginners where theirs would settle: a hand below the heart, on the left. Everyone checks. Everyone finds it.
+Л: Застирана до потери цвета. Кроме синего. 417.
+Р: Кровь отходит в холодной воде. Другое не отходит. Лекарь держал эту робу, чтобы показывать новичкам, где у них осядет: на ладонь ниже сердца, слева. Все проверяют. Все находят.
+@glove_cloth_wraps|city|forty|417|arena,healer-and-medic|glv_practice_wraps,chest_cloth_robe
+L: Two strips of a bed sheet. One still has a hem. 417.
+E: The healer tears them off the beds of those who did not need the bed any more. She numbers the strips so that she can count how many came back for a second pair. It is not a long list.
+Л: Две полосы простыни. На одной остался подгиб. 417.
+Р: Лекарь рвёт их с коек, которые больше никому не нужны. Полосы нумерует, чтобы знать, сколько вернулось за второй парой. Список короткий.
+@legs_cloth_pants|city|forty|417|the-crossroads,king-rothgar|boot_sandals,belt_rope
+L: Patched at both knees. He fell often and got up as often. 417.
+E: The left patch is from the arena. The right one is from the Crossroads, where the king hangs people for fighting. The magistrate asked for his name. He had none, and there is no hanging a number: the rope is entered by name.
+Л: Латки на обоих коленях. Падал часто, вставал столько же. 417.
+Р: Левая латка с арены. Правая с Перекрёстка, где король вешает за драку. Судья спросил имя. Имени не было, а номер не повесишь: верёвку записывают на имя.
+@boot_sandals|city|forty|417|gretta-the-gate-guard,dungeons|legs_cloth_pants,boot_eternaltread
+L: Good for a road nobody comes back along. Resoled twice. 417.
+E: Gretta remembers sandals, not faces. These went out through the gate nineteen times and came back nineteen times. The twentieth time they went out in better boots. She was sorry. Sandals she would have known.
+Л: Годятся для дороги, по которой не возвращаются. Дважды подбиты. 417.
+Р: Гретта запоминает обувь, а не лица. Эти выходили в ворота девятнадцать раз и девятнадцать раз вернулись. На двадцатый он вышел в сапогах получше. Ей было жаль. Сандалии она бы узнала.
+@acc_wooden_shield|city|forty|417|training-camp,the-hanged-lantern|wpn_training_mace,trophy_iron_plate
+L: Barrel lids hold better than they look. 417.
+E: One side has the arrow holes. On the other he drew the coast, the pine trail and a small light at the end of it, years before anybody hung a lantern there. Or it is a stain. Umber once offered a lot of money for it.
+Л: Крышка от бочки держит лучше, чем выглядит. 417.
+Р: С одной стороны дыры от стрел. На другой он нарисовал берег, сосновую тропу и огонёк в конце, за годы до того, как там повесили фонарь. Или это пятно. Умбер однажды давал за него большие деньги.
+@amu_copper_chain|city|forty|417|grotmund,tavern|relic_old_coin,ring_copper
+L: Copper. It bought him a seat, not a drink. 417.
+E: He left it at the tavern as a pledge on the evening nobody would bet on him. Grotmund did not take the pledge. Grotmund opened the ledger. That was the last name he wrote down for himself.
+Л: Медь. За неё дали место, но не налили. 417.
+Р: Он оставил её в таверне в залог в тот вечер, когда на него никто не ставил. Гротмунд залог не взял. Гротмунд открыл книгу. Больше он ни одного имени не вписал от себя.
+@belt_rope|city|forty|417|mort-the-gravedigger,the-watchtower|legs_cloth_pants,bel_twin_knot
+L: Rope. It holds up trousers, and once held up a man. 417.
+E: Mort sells him the ends that are too short for his work. This one had been cut above a knot, in one stroke, by somebody who arrived in time. Mort does not ask which side of the rope a customer comes from.
+Л: Верёвка. Держит штаны, а однажды держала человека. 417.
+Р: Морт продаёт концы, которые коротки для его работы. Эту срезали над узлом, одним движением, кто-то успел. С какой стороны верёвки пришёл покупатель, Морт не спрашивает.
+@neck_bone_charm|fourth|forty|417|skeletons,mort-the-gravedigger|relic_skull,ring_gnawed_signet
+L: A finger bone on a thread. The owner has asked for it back. 417.
+E: The fourth people cannot lose a bone: they only mislay it. Its owner drinks in the tavern on Thursdays and will tell you, politely, that it is his, that he lent it to a number for luck, and that the number was as good as his word until the end.
+Л: Косточка пальца на нитке. Хозяин просил вернуть. 417.
+Р: Четвёртый народ не теряет костей, только забывает, где положил. Хозяин по четвергам пьёт в таверне и вежливо объяснит, что косточка его, что он одолжил её одному номеру на удачу и что номер держал слово до конца.
+@ring_copper|city|forty|417|leaderboard,humans|amu_copper_chain,relic_heart_of_the_void
+L: The number is filed off. A letter stands in its place: R.
+E: A human pays the scraper at the board three coppers to have his number taken off. This one had two and a ring. The scraper filed the ring instead and cut one letter. He says it was the cleanest name he ever made and that he has scraped it off himself since.
+Л: Номер спилен. На его месте буква: Р.
+Р: За снятие номера скребущий у доски берёт три медяка. У этого было два и кольцо. Скребущий спилил номер на кольце и вырезал одну букву. Говорит, чище имени не делал. И что сам же потом его с доски соскоблил.
+
+@wpn_steel_longsword|city|forty|hargrim|hargrim-the-smith,shop|helm_iron_helm,chest_plate_armor
+L: Straightened four times. Hargrim knows each bend by name.
+E: The first bend is Aldo, the second is Aldo's brother, the third asked for a discount. Hargrim makes no new swords for beginners. He says steel that has already failed somebody is ashamed, and tries harder.
+Л: Четырежды выправлен. Каждый изгиб Харгрим знает по имени.
+Р: Первый изгиб Альдо, второй его брат, третий просил скидку. Новых мечей для новичков Харгрим не куёт. Говорит, сталь, которая уже кого-то подвела, стыдится и старается больше.
+@wpn_arcane_wand|temple|harvest|witness|realm-of-light,mage|wpn_ember_wand,acc_magic_orb
+L: A temple candle-lighter. It lights other things now.
+E: Before a Harvest the acolytes lit forty lamps with it, one for every place a champion could be hit. It learned the order. In a mage's hand it still points at the first lamp: the head.
+Л: Храмовая зажигалка для ламп. Теперь зажигает другое.
+Р: Перед Жатвой послушники зажигали ею сорок ламп, по одной на каждое место, куда можно ударить бойца. Она выучила порядок. В руке мага она по-прежнему тянется к первой: к голове.
+@wpn_shadow_knife|demons|night|knives|demons,the-cutters-knife|wpn_gutter_kisses,wpn_venom_fang
+L: The demons swear this is the knife that cut the hand off.
+E: Every people keeps one. This was carried by a junior priest who stood beside Malachar and held the bandages. It has a surgeon's edge and has never been washed. The stain is red. That settles it, for anyone who can think.
+Л: Демоны клянутся, что руку отрезали именно им.
+Р: Такой есть у каждого народа. Этот носил младший жрец, который стоял рядом с Малахаром и держал бинты. Заточка лекарская, нож ни разу не мыли. Пятно на нём красное. Кто умеет думать, тому этого хватит.
+@wpn_war_hammer|orcs|forty|nightshift|orcs,scorched-mines|wpn_capsplitter,rel_shift_whistle
+L: A mine hammer. It was never told the war was over.
+E: For nine years it broke rock looking for clean water. In the tenth it broke through. The orc who held it was on the upper ladder and lived, and could not stop his hands. They kept swinging until somebody gave them a fighter.
+Л: Шахтёрский молот. Что война кончилась, ему не сказали.
+Р: Девять лет он бил камень в поисках чистой воды. На десятый пробил. Орк, который его держал, стоял на верхней лестнице и выжил, но рук остановить не смог. Они били, пока им не дали бойца.
+@helm_iron_helm|city|forty|hargrim|helm-of-three-burials,hargrim-the-smith|wpn_steel_longsword,wpn_gravemaker
+L: Mended for the last owner. And for the one before him.
+E: Hargrim sells its brothers. The famous one, buried with three men and dug up three times, hangs behind his counter and is not for sale until Mort has measured the fourth. This is the one he practised the dent on.
+Л: Чинен для прошлого хозяина. И для позапрошлого.
+Р: Харгрим продаёт его братьев. Знаменитый, который трижды хоронили и трижды выкапывали, висит за прилавком и не продаётся, пока Морт не снимет мерку с четвёртого. На этом он учился выправлять вмятину.
+@helm_mystic_hood|quiet|forty|quiet|the-quiet,the-wells|chest_mage_robe,helm_your_own
+L: Pull it low enough and the lean toward the cave gets quieter.
+E: The Quiet sew them for people who cannot sleep on still nights, when everybody in the city feels the same small pull in one direction. Lead in the hem. It does not stop the pull. It gives you something heavier to think about.
+Л: Надвинь пониже, и тяга к пещере станет тише.
+Р: Их шьют Тихие для тех, кто не спит в безветренные ночи, когда весь город чувствует один и тот же лёгкий наклон в одну сторону. В кромке свинец. Тягу он не снимает. Он даёт думать о чём-то потяжелее.
+@chest_chain_mail|city|forty|bridge|the-bridge-camp,snirk-the-merchant|legs_chain_leggings,acc_iron_shield
+L: One ring is missing. You can guess where.
+E: The Bridge takes a stake from those who miss. This was one. The guards wore it in turns for a winter, all of them the same size, none of them the same luck. Snirk bought it with the ring already gone and asks full price for the hole.
+Л: Одного кольца не хватает. Где, догадайся сам.
+Р: Мост берёт заклад с тех, кто промахнулся. Это был заклад. Зиму стражники носили кольчугу по очереди: размер у всех один, удача разная. Шнырк купил её уже без кольца и за дыру берёт полную цену.
+@chest_mage_robe|reckoners|forty|reckoners|the-reckoners,forty-years|glove_inkstained,acc_magic_orb
+L: Protective formulas are stitched inside. One has a mistake.
+E: The order issued these to clerks who worked near the machine. When Gyrrax stopped answering, half the clerks unpicked the seams to check their own sums. Yours has the mistake left in, circled in red thread, with a polite question mark.
+Л: Изнутри вышиты защитные формулы. В одной ошибка.
+Р: Орден выдавал такие писцам, что работали рядом с машиной. Когда Гирракс перестал отвечать, половина писцов распорола швы, чтобы перепроверить свои суммы. В твоей ошибка осталась: обведена красной ниткой, рядом вежливый вопросительный знак.
+@glove_iron_gauntlets|orcs|forty|nightshift|orcs,thorgul-the-mine-foreman|glv_stokers_gauntlets,wpn_war_hammer
+L: They still close when somebody says “shift”.
+E: Thorgul's upper gang wore these on the day the lower gang did not come up. Nobody ordered them to keep working. An orc's hands look for work by themselves, and there was a great deal of rock between them and thirty friends.
+Л: До сих пор сжимаются на слово «смена».
+Р: Верхняя бригада Торгула была в них в тот день, когда нижняя не вышла. Работать дальше никто не приказывал. Руки орка ищут дело сами, а между ними и тридцатью друзьями было очень много камня.
+@legs_chain_leggings|city|forty|osric|sir-osric-the-legless,mort-the-gravedigger|boot_eternaltread,chest_chain_mail
+L: Sold as a pair. Worn on one side only.
+E: The right leg is scuffed by forty honest fights. The left is like new, apart from being torn open from the inside. Sir Osric sold them himself. He says a dog did it. In a storm the buried bell says otherwise.
+Л: Продаются парой. Изношена только одна штанина.
+Р: Правая истёрта сорока честными боями. Левая как новая, только разорвана изнутри. Сэр Осрик продал их сам. Говорит, собака. Упавший колокол в грозу говорит другое.
+@boot_iron_treads|city|forty|dry|the-dry-cities,doctor-vran|ring_silver,neck_dreadstone
+L: Heavy enough to stay when the rest of you leaves.
+E: Looters wear them into the Dry Cities: a careless step there makes wind, and wind makes neighbours crumble. This pair came home by cart, standing upright, with nobody in them and a little grey dust in the left one.
+Л: Тяжёлые. Останутся, даже если ты уйдёшь.
+Р: В таких мародёры ходят по Сухим городам: от неосторожного шага там поднимается ветер, а от ветра осыпаются соседи. Эта пара вернулась на телеге, стоя, без хозяина и с щепоткой серой пыли в левом.
+@acc_iron_shield|castle|forty|water|rothgars-castle,the-wells|amu_silver_pendant,acc_aegis
+L: Hammered from a barrel hoop. The barrel was the king's.
+E: Water for the castle comes over the pass once a week, under guard. One week the guard was not enough. The city found the hoops, not the water, and beat them into shields. Drink from the boss of this one and it tastes of nothing. People have wept.
+Л: Выкован из обруча. Бочка была королевская.
+Р: Воду в замок везут через перевал раз в неделю, под охраной. Однажды охраны не хватило. Город нашёл обручи, а воду нет, и перековал их на щиты. Если пить с умбона этого, вода не пахнет ничем. Люди плакали.
+@amu_silver_pendant|castle|forty|water|rothgars-castle,the-thief|acc_iron_shield,ring_silver
+L: From the castle. It has never once turned blue.
+E: A cook wore it for eleven years and drank what the king drinks. The day she was dismissed she came down to the city, held out four days, and drank from a well. The pendant stayed silver. She sold it, because it kept reminding her.
+Л: Из замка. Ни разу не посинел.
+Р: Кухарка носила его одиннадцать лет и пила то же, что король. В день, когда её уволили, она спустилась в город, продержалась четыре дня и напилась из колодца. Кулон остался серебряным. Она его продала: слишком напоминал.
+@belt_leather|city|forty|butcher|the-butcher,shop|trophy_ghoul_hide,belt_rope
+L: The butcher made it. Nobody has asked from what.
+E: He offers a choice of the recipe or an alibi. The leather is good, thick, and turns bluish by evening. On the inside is half of a tattoo. It was a ship, or a woman, or the beginning of a name.
+Л: Работа мясника. Из чего, никто не спрашивал.
+Р: Он предлагает на выбор рецепт или алиби. Кожа хорошая, толстая, к вечеру синеет. С изнанки половина татуировки. Корабль, или женщина, или начало имени.
+@relic_old_coin|harvest|harvest|palm|the-harvest,grotmund|amu_copper_chain,rel_rejection_stamp
+L: Older than the city. Both sides show the same hand: a right one.
+E: The peoples struck them to bet at the Stones. Nobody ever bet on the other side, so nobody cut one. Grotmund has a jar of these on the shelf, forty years of stakes on the only fighter who never lost. He was the one who paid them out.
+Л: Старше города. На обеих сторонах одна и та же рука: правая.
+Р: Их чеканили, чтобы ставить у Камней. На другую сторону никто не ставил, вот её и не вырезали. У Гротмунда на полке банка таких: ставки сорока Жатв на единственного бойца, который не проигрывал. Выплачивал их он.
+@neck_emerald|beastfolk|harvest|forest|beastfolk,the-five-defeats|nec_canary_charm,amu_bandage
+L: The last green thing out of the forest.
+E: It is not an emerald. It is a leaf, from the evening before the beastfolk lost. By morning the forest was standing there dead, and this had gone hard in a child's fist. Jewellers value it as a stone. Beastfolk do not look at it.
+Л: Последнее зелёное, что вынесли из леса.
+Р: Это не изумруд. Это лист, сорванный вечером накануне того дня, когда зверолюды проиграли. К утру лес стоял мёртвый, а лист окаменел в детском кулаке. Ювелиры оценивают его как камень. Зверолюды на него не смотрят.
+@ring_silver|abyss|forty|dawn|frozen-abyss,glacier-edge|amu_silver_pendant,helm_sentinels_visor
+L: Engraved inside: “When the ice goes out. A.”
+E: The king's cold store takes those who refuse to bleed. They are allowed to leave one thing at the edge. There is a box of such rings there, and Snirk has an arrangement about the box. A. came asking for hers a year later. She was sold a copy.
+Л: Внутри гравировка: «Когда сойдёт лёд. А.»
+Р: Королевская кладовая берёт тех, кто отказался течь. На кромке льда разрешают оставить одну вещь. Там стоит ящик таких колец, а у Шнырка насчёт ящика договорённость. А. пришла за своим через год. Ей продали копию.
+
+@stamina_potion_small|vials|now|vials|stamina,shop|stamina_potion_medium
+L: =
+E: Drained from somebody light. Fresh, says Snirk, and does not say who.
+Р: Слито с кого-то лёгкого. Свежее, говорит Шнырк, а с кого, не говорит.
+@stamina_potion_medium|vials|now|vials|doctor-vran,shop|stamina_potion_large
+L: =
+E: Doctor Vran pours, Snirk corks, you drink. Two a day. The third comes back with the first two.
+Р: Доктор Вран сливает, Шнырк закупоривает, ты пьёшь. Две в день. Третья выходит вместе с первыми двумя.
+@stamina_potion_large|vials|now|vials|snirk-the-merchant,skargath-the-blue-hunger|stamina_potion_small
+L: =
+E: One whole fighter, reduced. On the label, where a name should be, there is a price.
+Р: Один боец целиком, уваренный. На этикетке вместо имени цена.
+@health_potion_small|city|now|vials|healer-and-medic,arena|health_potion_medium
+L: =
+E: Vinegar, honey, and something the healer calls encouragement. The wound was going to close anyway. This makes it hurry.
+Р: Уксус, мёд и то, что лекарь называет поддержкой. Рана закрылась бы и сама. Так она торопится.
+@health_potion_medium|city|now|vials|healer-and-medic,the-blood-in-the-wells|health_potion_large
+L: =
+E: The blood in you will not let you die before tomorrow's fight. This tells it that tomorrow is now.
+Р: Кровь в тебе не даст умереть до завтрашнего боя. Это зелье сообщает ей, что завтра уже наступило.
+@health_potion_large|castle|now|water|rothgars-castle,the-wells|health_potion_small
+L: =
+E: Made with a spoonful of water from beyond the pass. For one moment nothing in you leans toward the cave. Then it wears off, and you know what you are missing.
+Р: На ложке воды из-за перевала. На миг в тебе ничто не тянется к пещере. Потом проходит, и ты знаешь, чего лишён.

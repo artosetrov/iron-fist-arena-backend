@@ -1,0 +1,186 @@
+@wpn_flamebrand|forge|forty|carvers|volcanic-forge,hexbones|trophy_ember_rune,wpn_hellfire_blade
+L: One of the irons they cut his bone with. It has not cooled.
+E: His bone gives way only to red heat. The carvers used forty irons a day and threw the spent ones into a trough. The other thirty-nine went cold. This one had been the first to touch the forearm, and it is still in the middle of the cut.
+Л: Один из прутов, которыми пилили его кость. Не остыл.
+Р: Его кость поддаётся только красному жару. Резчики меняли сорок прутов в день и бросали отработанные в корыто. Тридцать девять остыли. Этот первым коснулся предплечья и до сих пор не закончил рез.
+@wpn_frostbite_staff|abyss|forty|dawn|frozen-abyss,iskarn-the-eternal|nec_ninth_candle,wpn_captive_comet
+L: A tally staff from the king's cold store. One notch, one person.
+E: The clerks of the store cut a notch for everyone they stood in the ice. When the staffs were full they were burned, to save space. This one was not full. There are eleven notches and room for you.
+Л: Счётный посох королевской кладовой. Одна зарубка, один человек.
+Р: Писцы кладовой делали зарубку на каждого, кого ставили в лёд. Полные посохи сжигали, чтобы не занимали места. Этот не полон. Одиннадцать зарубок и место для тебя.
+@wpn_venom_fang|beastfolk|night|knives|beastfolk,the-cutters-knife|wpn_shadow_knife,trophy_venom_vial
+L: The beastfolk swear this is the knife that cut the hand off.
+E: Fenrok had no knife that night. He had teeth. Four of them stayed in the wrist, and one was set in a handle by people who loved him. It still sweats what he bit into. Rix will tell you it is the true blade. Rix has sold it six times.
+Л: Зверолюды клянутся, что руку отрезали именно им.
+Р: Ножа у Фенрока в ту ночь не было. Были зубы. Четыре остались в запястье, один оправили в рукоять те, кто его любил. Он до сих пор сочится тем, во что вцепился. Рикс скажет, что клинок настоящий. Рикс продавал его шесть раз.
+@wpn_serrated_cleaver|orcs|night|knives|orcs,the-cutters-knife|wpn_venom_fang,wpn_bonecleaver
+L: The orcs swear this is the knife that cut the hand off.
+E: Gormag held. He could not hold and cut, and he says so in a letter nobody asks to see. The cleaver was next to him. It has thirty teeth, and bone dust in twenty-nine of the gaps. In the thirtieth is a splinter that glows on still nights.
+Л: Орки клянутся, что руку отрезали именно им.
+Р: Гормаг держал. Держать и резать разом он не мог, о чём сам написал в письме, которое никто не просит показать. Тесак лежал рядом. Зубцов тридцать, в двадцати девяти зазорах костяная пыль. В тридцатом осколок, который светится в тихие ночи.
+@wpn_fey_bow|beastfolk|harvest|forest|root-burrow,beastfolk|wpn_returned_arrow,amu_bandage
+L: Cut from the dead forest. It bends toward footsteps.
+E: The forest the beastfolk lost listens to the ground, and so does anything made from it. You do not aim this bow. You hold it loosely and wait until it notices somebody. Archers who gripped it hard found out whose steps were nearest.
+Л: Вырезан из мёртвого леса. Гнётся на звук шагов.
+Р: Лес, который проиграли зверолюды, слушает землю, и всё, что из него сделано, тоже. Из этого лука не целятся. Его держат свободно и ждут, пока он кого-нибудь заметит. Кто сжимал крепко, узнавал, чьи шаги были ближе всех.
+@wpn_ember_wand|temple|night|witness|realm-of-light,the-night-of-the-short-hand|wpn_arcane_wand,hlm_candlecap
+L: Someone put out the fire. It took this personally.
+E: It lit the fortieth lamp on the evening the five went to the Stones. The priests left at midnight and snuffed the lamps behind them, thirty-nine of them. The wand has been carrying the last flame around ever since, looking for whoever owes it an explanation.
+Л: Кто-то погасил огонь. Она приняла это на свой счёт.
+Р: Ею зажгли сороковую лампу в тот вечер, когда пятеро ушли к Камням. Жрецы ушли в полночь и погасили за собой лампы. Тридцать девять. Последний огонь палочка носит с собой и ищет, с кого спросить.
+@helm_dragon_visage|brood|forty|slayer|horned-skull,the-brood|neck_dragon_tooth,chs_scorchscale
+L: Boiled from the scales of the first of the brood.
+E: Somebody killed the first of Skargath's children alone and left the skull in a field. The name was scraped off afterwards. The scales were not, and on the inside of the third one a craftsman wrote for whom he was making the helmet. Then he thought better of it and scratched that out too.
+Л: Сварен из чешуи первого из выводка.
+Р: Кто-то в одиночку убил первого из детей Скаргата и оставил череп в поле. Имя с кости потом соскоблили. С чешуи нет: на изнанке третьей пластины мастер записал, для кого делает шлем. Потом передумал и тоже зачеркнул.
+@helm_moonveil|castle|forty|water|rothgars-castle,the-thief|amu_silver_pendant,boot_windwalkers
+L: A castle maid's hood. In the dark you cannot see her.
+E: In the city everybody glows a little at night. It is how you find the stairs. In the castle nobody does. The thief met this hood in a corridor there: a voice, a candle, and under the hood nothing blue at all. He put the spoon back and ran.
+Л: Капюшон служанки из замка. В темноте её не видно.
+Р: В городе ночью все немного светятся. Так находят лестницу. В замке не светится никто. Вор встретил этот капюшон в коридоре: голос, свеча, а под капюшоном ничего синего. Он вернул ложку на место и убежал.
+@chest_plate_armor|city|forty|hargrim|hargrim-the-smith,gretta-the-gate-guard|wpn_steel_longsword,trophy_iron_plate
+L: Good steel. Six names inside, five crossed out.
+E: Gretta brings in the things of the unidentified, Snirk sells them, Hargrim mends them. The sixth name is not crossed out because its owner is only missing. His wife comes on market days, tries the buckles, and asks the price again.
+Л: Хорошая сталь. Внутри шесть имён, пять зачёркнуты.
+Р: Гретта приносит вещи неопознанных, Шнырк продаёт, Харгрим чинит. Шестое имя не зачёркнуто: хозяин всего лишь пропал. По базарным дням приходит его жена, трогает пряжки и снова спрашивает цену.
+@chest_shadow_vest|city|forty|finch|finch,the-right-hand|glove_cutpurse,ring_blind_witness
+L: Five pockets for fingers. None of them is yours.
+E: It belonged to Finch's grandfather. On that night five champions came to him, one after another, each asking to hide a finger from the other four. The vest has five inner pockets, each sewn so that the hand which puts a thing in cannot find it again.
+Л: Пять карманов под пальцы. Ни один не под твои.
+Р: Жилет деда Финча. В ту ночь к нему по очереди пришли пять чемпионов, и каждый просил спрятать палец от остальных четверых. Внутри пять карманов, сшитых так, что рука, которая положила, обратно уже не найдёт.
+@chest_spiritweave|church|forty|church|church-of-the-last-blow,the-blood-in-the-wells|wpn_dawnbreaker,helm_crown_of_thorns
+L: Communion linen. The Church says the blue is grace.
+E: “Drink, and be grateful,” says the prayer along the hem. The cloth was used to wipe forty years of chins. It holds so much grace that it moves by itself at night, toward the cave. The Church keeps such linen folded, under a stone, and calls that reverence.
+Л: Причастный плат. Церковь зовёт синее благодатью.
+Р: «Пей и благодари», сказано в молитве по краю. Этим полотном сорок лет вытирали подбородки. Благодати в нём столько, что по ночам оно само ползёт к пещере. Церковь держит такие сложенными, под камнем, и называет это почтением.
+@chest_battle_robe|arena|forty|tower|mage,kazzar-the-arena-master|chest_hedge_robe,wpn_bell_ringer
+L: Quilted by someone who expected to be hit.
+E: She was a tank until her knees went. Then she learned spells, out of spite, and sewed forty layers between herself and the audience. Kazzar put her on the list twice a day. Mages complained that she would not fall down in the proper way.
+Л: Простёгана тем, кто ждал удара.
+Р: Она была танком, пока не сдали колени. Потом из вредности выучила заклинания и простегала сорок слоёв между собой и публикой. Каззар ставил её в список дважды в день. Маги жаловались, что она падает не по правилам.
+@glove_assassin|quiet|forty|quiet|the-quiet,rogue|wpn_quiet_pair,bot_softstep
+L: The fingertips are cut away. The Quiet want to be sure.
+E: The Quiet kill only on the sand, only when it is their turn, and always check the pulse. If there is one, they apologise and sit with the man until the healer comes. Assassins buy the gloves for the grip and complain about the manners.
+Л: Кончики пальцев срезаны. Тихие хотят знать наверняка.
+Р: Тихие убивают только на песке, только в свою очередь и всегда проверяют пульс. Если он есть, извиняются и сидят рядом, пока не придёт лекарь. Наёмники берут перчатки за хватку и жалуются на манеры.
+@glove_inkstained|reckoners|forty|reckoners|the-reckoners,velmor-the-chronicler|acc_magic_orb,wpn_void_scepter
+L: The ink is older than the spells.
+E: They were a clerk's, before the order split. He signed nothing, since nobody was allowed to, but he left advice for whoever should come to count the shelf after him: eight things, lightest burden first, and only how each one begins.
+Л: Чернила старше заклинаний.
+Р: Перчатки писца, ещё до раскола ордена. Подписываться запрещали, и он не подписывался, но оставил совет тому, кто придёт считать полку после него: восемь вещей, начиная с посильной и младшему, и у каждой смотри только, с чего она начинается.
+@legs_shadow_pants|city|forty|finch|the-thief,rothgars-castle|legs_rooftop,helm_moonveil
+L: He swears he found them. On something of yours.
+E: The thief wore these into the castle, and out of it rather faster. There is a tear above the knee from the king's own rosebush. Roses grow there on clean water. He says they smelled of nothing he knew, and that it was the worst part.
+Л: Он клянётся, что нашёл. Чем-то твоим клянётся.
+Р: В них вор ходил в замок и довольно быстро оттуда вышел. Над коленом прореха от королевского розового куста. Розы там растут на чистой воде. Говорит, пахли ничем знакомым, и это было хуже всего.
+@boot_windwalkers|castle|forty|water|rothgars-castle,black-market|helm_moonveil,acc_iron_shield
+L: The boots of a water carter. He was paid to be quick.
+E: Barrels go over the pass at night because in daylight the city can see them. A carter walks a hundred miles beside water he may not drink. This one drank. They could tell, because he stopped glowing. He ran very well, for a while.
+Л: Сапоги возчика воды. Ему платили за быстроту.
+Р: Бочки идут через перевал ночью: днём их видит город. Возчик сто миль идёт рядом с водой, которую ему нельзя. Этот выпил. Заметили сразу: он перестал светиться. Бегал он очень хорошо. Какое-то время.
+@acc_magic_orb|reckoners|forty|shelf|the-reckoners,clockwork-citadel|glove_inkstained,wpn_void_scepter
+L: A Reckoner's desk weight. It answers, briefly.
+E: Little enough to hold in one hand, it was the first thing the order built that could remember. They asked it to repeat one blow. It repeated it, on the man who had asked. The minutes of that meeting end in the middle of a word.
+Л: Пресс-папье Счетоводов. Отвечает. Коротко.
+Р: Лёгкий, помещается в ладони: первая вещь ордена, которая умела помнить. Её попросили повторить один удар. Она повторила. На том, кто просил. Протокол собрания обрывается на полуслове.
+@belt_titan|first|fist|first|the-age-of-the-fist,he-who-remembers|chest_titan_cuirass,belt_worldserpent
+L: “Titan” is what careful people call the First.
+E: There were six. One killed the other five. The buckle is a chip of the northern ridge, which used to be a spine, and it does what a spine does: it will not let you fold. Miners who quarried there reported that the hill flinched.
+Л: «Титанами» осторожные люди зовут Первых.
+Р: Их было шестеро. Один убил остальных пятерых. Пряжка сколота с северного хребта, который раньше был позвоночником, и делает то, что положено позвоночнику: не даёт согнуться. Камнетёсы оттуда докладывали, что гора вздрогнула.
+@relic_skull|fourth|harvest|fourth|skeletons,catacombs|neck_bone_charm,helm_warskull
+L: He is not dead. He has nothing further to add.
+E: A scholar of the fourth people, who thought for so long that he went clear all the way through. He was present at eleven Harvests as a witness for the losing side. Ask a yes or a no and the light in him will lean. He finds your questions small.
+Л: Он не мёртв. Ему просто нечего добавить.
+Р: Учёный из четвёртого народа: думал так долго, что стал прозрачным насквозь. Был на одиннадцати Жатвах свидетелем от проигравших. Спроси так, чтобы можно было ответить да или нет, и свет в нём качнётся. Вопросы твои он находит мелкими.
+@neck_dragon_tooth|brood|forty|slayer|horned-skull,archfiend-malachar|helm_dragon_visage,chs_scorchscale
+L: A milk tooth. Think about that for a moment.
+E: It fell out of the Horned Skull by itself, years after the owner was dead. Jan, called the Dragonslayer, bought a sack of them and sold them as his own work. There was an eager market. One evening he was invited to see where the other teeth were.
+Л: Молочный зуб. Подумай об этом минуту.
+Р: Он выпал из Рогатого черепа сам, через годы после смерти хозяина. Ян, по прозвищу Драконобой, купил таких мешок и продавал как свою добычу. Брали охотно. Однажды вечером его пригласили посмотреть, где остальные зубы.
+@ring_blood_ruby|arena|forty|kazzar|arena,stamina|neck_bloodstone,belt_warbrand
+L: Red, for once. The arena master keeps it for comparison.
+E: On the sand the red meets the blue and darkens to violet, and old men judge a fight by the shade. The stone was the measure for red: blood of a child too young to have drunk from a well. Kazzar will tell you it was given freely. He tells everyone.
+Л: Красный, для разнообразия. Распорядитель сверял по нему цвет.
+Р: На песке красное встречается с синим и темнеет до фиолетового, старики судят о бое по оттенку. Камень служил мерой красного: кровь ребёнка, который ещё не пил из колодца. Каззар скажет, что отдали добровольно. Он всем так говорит.
+
+@wpn_stormbringer|temple|night|bell|buried-bell,realm-of-light|wpn_noonhammer,wpn_bell_ringer
+L: Cast from what broke off the bell when it fell.
+E: The temple bell rang when anyone lied to him. On that night the attendant said “I picked the wrong palm”, and the bell rang until it tore loose. The chipped rim became a sword. It thunders at every blow, and loudest when the other man says he is not afraid.
+Л: Отлит из того, что откололось от колокола при падении.
+Р: Храмовый колокол звонил, когда ему лгали. В ту ночь служка сказал: «я ошибся ладонью», и колокол звонил, пока не сорвался. Из отбитого края сделали меч. Он гремит на каждый удар, и громче всего, когда противник говорит, что не боится.
+@wpn_void_scepter|reckoners|forty|shelf|the-reckoners,gyrrax-the-grand-engine|acc_magic_orb,relic_orb_of_ages
+L: Its head is a hole. Reckoners kept the remainder there.
+E: One blow in every ten thousand would not go into the sum. The order was tidy, so it made a place for what was left over. When the machine finished, the hole had grown, and something in it was subtracting on its own account.
+Л: Навершие у него дыра. Счетоводы хранили там остаток.
+Р: Один удар из десяти тысяч не ложился в сумму. Орден любил порядок и сделал для остатка место. К концу счёта дыра выросла, и что-то в ней уже вычитало само по себе.
+@wpn_gutter_kisses|humans|night|knives|humans,the-cutters-knife|wpn_shadow_knife,wpn_widowmakers
+L: Humans swear these two cut the hand off. Both of them.
+E: Two, because the brothers who carry the story could not agree which. One is for the throat and one is for the change. In truth they were a fishmonger's, and that night they gutted a great deal of fish while history was made two streets away.
+Л: Люди клянутся, что руку отрезали этими двумя. Обоими.
+Р: Двумя, потому что братья, которые хранят эту историю, не сошлись, каким именно. Один для горла, другой для сдачи. На самом деле они рыбника и в ту ночь чистили рыбу, пока в двух улицах от них делалась история.
+@wpn_bonecleaver|fourth|night|knives|skeletons,the-cutters-knife|wpn_serrated_cleaver,trophy_lich_scythe
+L: The fourth people swear nothing. They show you the notch.
+E: It is for jointing, and it is worn by use on people who asked. The fourth people cut each other free with it after the Harvest, when they found that lying down no longer worked. The deepest notch is from a wrist much too large. King Verath says: “Ask who held the lamp.”
+Л: Четвёртый народ не клянётся. Он показывает зарубку.
+Р: Им разделывают по суставам, и сточен он о тех, кто сам просил. После Жатвы четвёртый народ освобождал им друг друга, когда понял, что лечь больше не выходит. Самая глубокая зарубка от запястья, слишком большого для человека. Король Верат говорит: «Спроси, кто держал лампу».
+@wpn_nightmare_staff|quiet|night|scream|shadow-realm,cracked-shore|rel_unlit_grimoire,amu_nightlight
+L: A piece of driftwood from under the Cracked Shore.
+E: The scream went through the shore and through every tree on it. The wood floats still, and it hums. Sleep beside it and you will hear the note he screamed on. Mages pay for that. Three choirs have been dismissed for singing it by accident.
+Л: Обломок дерева из-под Обрыва Крика.
+Р: Крик прошёл через берег и через каждое дерево на нём. Дерево плавает до сих пор и гудит. Ляг рядом спать и услышишь ноту, на которой он кричал. Маги за это платят. Три хора распустили за то, что спели её случайно.
+@wpn_hellfire_blade|forge|forty|carvers|volcanic-forge,archfiend-malachar|wpn_flamebrand,wpn_traitors_spear
+L: Forged for Malachar's guard. Rejected: too honest.
+E: The demons ordered a hundred blades from the crater when they settled below. They asked for steel that would never turn on its master. The carvers delivered ninety-nine. The hundredth burned the officer who tested it, and he admitted, before he died, that he had been thinking about it.
+Л: Кован для стражи Малахара. Забракован: слишком честный.
+Р: Когда демоны обжились внизу, они заказали в кратере сто клинков и просили сталь, которая не повернётся против хозяина. Резчики сдали девяносто девять. Сотый сжёг офицера, который его проверял, и тот перед смертью признался, что подумывал об этом.
+@wpn_crystalcore_staff|reckoners|forty|shelf|clockwork-citadel,the-fallen-colossus|relic_orb_of_ages,wpn_captive_comet
+L: The lens from a colossus. The walking part was optional.
+E: Kept in the head of a messenger the order built to walk to the city. It fell one day short, with a letter behind its rivets. The lens had seen the letter being written. It shows you the desk, the lamp and the pen, and a sleeve that always covers the line you want.
+Л: Линза из головы колосса. Ноги прилагались.
+Р: Стояла в голове гонца, которого орден послал в город пешком. Он упал в одном дне пути, с письмом за заклёпками. Линза видела, как письмо писали. Она показывает стол, лампу, перо и рукав, который всегда закрывает нужную строку.
+@wpn_widowmakers|city|forty|widows|mort-the-gravedigger,arena|wpn_gutter_kisses,trophy_death_thread
+L: A matched pair. The marriages were not.
+E: Two sisters, two husbands on the same list for the same morning. The daggers were the wedding present. Kazzar drew the pair; he says he did not know. The sisters fought each other for the right to bury first. Mort gave them one grave and no opinion.
+Л: Подобраны в пару. Браки такими не были.
+Р: Две сестры, два мужа в одном списке на одно утро. Кинжалы были свадебным подарком. Пару вытянул Каззар, говорит, не знал. Сёстры дрались между собой за право хоронить первой. Морт дал им одну могилу и воздержался от мнения.
+@wpn_bell_ringer|arena|forty|bell|the-watchtower,arena|wpn_stormbringer,wpn_noonhammer
+L: One note. Everyone hears it once.
+E: The clapper from the bell on the Watchtower. The watchman has not rung for forty years, because he has no clapper. He knows. He has not told the king. The woman who bought it from him asked whether that frightened him. He said it was the only thing that let him sleep.
+Л: Одна нота. Каждый слышит её один раз.
+Р: Язык колокола со сторожевой башни. Сторож не звонил сорок лет, потому что языка нет. Он знает. Королю не докладывал. Женщина, которая его купила, спросила, не страшно ли. Он ответил, что только поэтому и спит.
+@helm_crown_of_thorns|church|forty|church|church-of-the-last-blow,the-cutters|chest_spiritweave,relic_crown_of_ashes
+L: Church work. The thorns point inward. That is the doctrine.
+E: Worn by a bishop who preached that the god had died for us. A child asked: “If he is dead, why does it still hurt?” The bishop gave her a honey cake. Then he put this on and wore it for a year, to be certain. The verdict is not in the records.
+Л: Церковная работа. Шипы внутрь. Это и есть учение.
+Р: Его носил епископ, который проповедовал, что бог умер за нас. Девочка спросила: «Если он умер, почему до сих пор больно?» Епископ дал ей пряник. Потом надел этот венец и носил год, чтобы проверить. Вывода в записях нет.
+@helm_dread_visor|throne|forty|court|infernal-throne,demons|hlm_fallen_halo,wpn_hellfire_blade
+L: A demon court mask. Underneath they are smiling.
+E: Malachar never raises his voice, so his court has to look frightening for him. The masks are issued with the post. This one was returned with a note: the wearer had forgotten how to take it off, and asked whether it would affect his pension.
+Л: Придворная маска демонов. Под ней улыбаются.
+Р: Малахар никогда не повышает голоса, и страшным за него приходится выглядеть двору. Маски выдают вместе с должностью. Эту вернули с запиской: хозяин забыл, как она снимается, и спрашивает, повлияет ли это на пенсию.
+@helm_warskull|fourth|harvest|fourth|skeletons,standing-stones|relic_skull,relic_warhorn
+L: The champion inside it would like to be told the score.
+E: The Stones will not take the dead: what is buried there lies on top by morning. Families came for the bones. Nobody came for him, because he had lost, and his name was gone the same day. He does not mind being worn. He minds not knowing how it ended.
+Л: Боец внутри хотел бы знать, чем кончилось.
+Р: Камни не принимают мёртвых: закопанное там к утру лежит сверху. За костями приходили родные. За этим не пришёл никто: он проиграл, и имя пропало в тот же день. Что его носят, он не против. Он против того, что ему не говорят счёт.
+@chest_titan_cuirass|first|fist|first|beast-bones,the-age-of-the-fist|belt_titan,legs_titan_greaves
+L: Hammered over a rib. The rib is still in the field.
+E: Armourers went out to the Ribs and used one of the First as an anvil, since nothing on it leaves a mark. The plate took the curve. On cold mornings it draws a breath you did not take, and holds it.
+Л: Выбит на ребре. Ребро до сих пор в поле.
+Р: Бронники ходили к Рёбрам и ковали на одном из Первых, как на наковальне: на нём ничто не оставляет следа. Пластина приняла изгиб. Холодным утром она делает вдох, которого ты не делал, и задерживает дыхание.
+@chest_hedge_robe|city|forty|tower|mage,old-umber|chest_battle_robe,rel_unlit_grimoire
+L: Patched by nine owners. Eight of them learned something.
+E: Each patch is a spell that worked once. The ninth is a plain square of sacking with a word on it, and the word is “Wait”. Umber says he knew the ninth. He says that she waited, and that it was the right advice, and the wrong day.
+Л: Её латали девять хозяев. Восемь чему-то научились.
+Р: Каждая латка это заклинание, которое один раз сработало. Девятая просто кусок мешковины со словом «Подожди». Умбер говорит, что знал девятую. Что она подождала, что совет был верный, а день нет.
+@chest_bloodweave|city|forty|butcher|the-night-feeders,the-butcher|glove_plaguegrip,belt_leather
+L: The Feeders' apron. Volunteers were asked twice.
+E: They feed a hand in a cellar. It has no mouth, so the food has to be brought very close. The apron is woven from sinew because cloth did not last. On the bib someone embroidered the second question, in case a volunteer should be too polite to remember it.
+Л: Фартук Кормильцев. Добровольцев спрашивали дважды.
+Р: В подвале кормят руку. Рта у неё нет, и еду приходится подносить вплотную. Фартук сплетён из жил: ткань не выдерживала. На груди вышит второй вопрос, на случай, если доброволец из вежливости о нём не напомнит.
+@chest_dragonhide|brood|forty|slayer|the-brood,scorched-mines|chs_whelphide,helm_dragon_visage
+L: Off a dragon the city does not count among the brood.
+E: She lived in the hills before the wells turned blue, ate sheep, and harmed nobody who left the sheep alone. When Skargath woke she came down to see. He did not drink her. He did not need to. The hide was found folded, as if she had taken it off to be polite.
+Л: С дракона, которого город к выводку не относит.
+Р: Она жила в холмах ещё до синих колодцев, ела овец и не трогала тех, кто не спорил из-за овец. Когда Скаргат проснулся, пришла посмотреть. Он её не выпил. Ему было незачем. Шкуру нашли сложенной, словно она сняла её из вежливости.

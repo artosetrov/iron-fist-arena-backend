@@ -3,12 +3,12 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 218,
-    "withAuth": 157,
+    "total": 219,
+    "withAuth": 158,
     "admin": 34,
-    "rateLimited": 105,
+    "rateLimited": 106,
     "transactional": 88,
-    "namespaces": 42
+    "namespaces": 43
   },
   "routes": {
     "achievements": [
@@ -1539,6 +1539,20 @@
         "rateLimited": true,
         "idempotencyKey": false,
         "hasTransaction": true
+      }
+    ],
+    "items": [
+      {
+        "url": "/api/items/lore",
+        "file": "backend/src/app/api/items/lore/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
       }
     ],
     "leaderboard": [

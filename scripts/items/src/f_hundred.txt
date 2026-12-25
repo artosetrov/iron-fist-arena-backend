@@ -1,0 +1,137 @@
+@fallen_canary_charm|mines|forty|hundred|scorched-mines,orcs|neck_emerald,relic_warhorn
+L: The rat started with the canary. He went closer to look.
+E: Grib carried the bird for the relief party. The night shift had not come up, and orcs do not leave a shift unrelieved. He took it for a warning, which it was, and leaned in to hear it better. The charm still sings, very softly, when there is still time.
+Л: Крыса начала с канарейки. Он подошёл посмотреть.
+Р: Гриб нёс птицу для спасательной партии. Ночная смена не вышла, а орки смену без замены не бросают. Он решил, что это предупреждение, и не ошибся, и наклонился послушать. Подвеска до сих пор тихонько поёт, пока ещё есть время.
+@fallen_slagproof_boots|mines|forty|hundred|scorched-mines,thorgul-the-mine-foreman|trophy_slag_plate,boot_iron_treads
+L: The boots are standing where he stood.
+E: Urg, a timberman, was testing a new pair for Thorgul. The report came up in the morning cart: “Boots satisfactory.” It was in his own hand. Thorgul ordered forty pairs and has not been able to look at them since.
+Л: Сапоги стоят там, где стоял он.
+Р: Ург, крепильщик, испытывал новую пару для Торгула. Отчёт пришёл с утренней вагонеткой: «Сапоги годные». Его рукой. Торгул заказал сорок пар и с тех пор на них не смотрит.
+@fallen_shift_whistle|mines|forty|hundred|magroth-the-molten-king,scorched-mines|relic_warhorn,chest_godplate
+L: He blew the end of the shift. The foreman did not agree.
+E: Torm, a ganger. Thirty orcs had been working below for nine years without rest, and when the whistle went they all put down their picks at once. Then the foreman looked up. The picks have been going ever since. It is a very good whistle. Do not blow it underground.
+Л: Он свистнул конец смены. Бригадир не согласился.
+Р: Торм, десятник. Тридцать орков девять лет работали внизу без отдыха, и по свистку все разом опустили кирки. Потом бригадир поднял голову. С тех пор кирки не умолкают. Свисток отличный. Под землёй не свистеть.
+@fallen_carapace_buckler|mines|forty|hundred|scorched-mines,tank|acc_tower_shield,trophy_bone_shield
+L: She found a shield in the rubble. The shield was its back.
+E: Rurga Shieldbearer had held a tunnel mouth for two days with a door. She was delighted. She had it strapped on before it woke, and they fought for an hour, back to back, against the same enemies and each other.
+Л: Она нашла в завале щит. Щит был спиной жука.
+Р: Рурга Щитоноска два дня держала штрек дверью и находке обрадовалась. Пристегнуть успела раньше, чем он проснулся, и час они дрались спина к спине: с общими врагами и друг с другом.
+@fallen_stokers_gauntlets|mines|forty|hundred|scorched-mines,gold-mine|glove_iron_gauntlets,trophy_ember_rune
+L: Forty years he fed the furnace. It paid him back in one evening.
+E: Mazga, a stoker. He had always said that it was only a furnace. It had been keeping an account: so many shovels, so much heat. The Cinder Elemental returned every one of them, politely, in the order in which they had been given.
+Л: Сорок лет он кормил печь. Она вернула всё за вечер.
+Р: Мазга, кочегар. Всегда говорил, что это просто печь. Печь вела счёт: сколько лопат, сколько жара. Пепельный элементаль вернул всё до последней, вежливо и в том же порядке, в каком давали.
+@fallen_whelphide_jerkin|mines|forty|hundred|scorched-mines,the-brood|chest_dragonhide,neck_dragon_tooth
+L: She came for a whelp's hide. It was not alone, nor a whelp.
+E: Varka, a huntress, tracked it by its size: small prints, short steps. She did not ask herself why a whelp should walk so carefully. It was walking in its father's footprints, and trying to fill them.
+Л: Она шла за шкурой детёныша. Он был не один и не детёныш.
+Р: Варка, охотница, нашла его по следу: лапа маленькая, шаг короткий. Почему детёныш так осторожно ступает, она себя не спросила. Он шёл по отцовским следам и старался попасть.
+@fallen_glassbreaker|mines|forty|hundred|scorched-mines,orcs|trophy_obsidian_blade,acc_tower_shield
+L: Nine days he struck the guardian. On the tenth it struck once.
+E: Krom, a hewer. He was in no hurry: orcs cannot tire of a thing, they can only finish it. On the ninth evening the guardian had one crack in it, as long as a finger. It showed him that it had noticed. The crack is still there. So is the place where Krom stood.
+Л: Девять дней он бил стража. На десятый страж ударил раз.
+Р: Кром, забойщик. Он не торопился: орку дело надоесть не может, его можно только закончить. К девятому вечеру на страже была одна трещина, длиной в палец. Страж дал понять, что заметил. Трещина там до сих пор. И место, где стоял Кром.
+@fallen_last_waltz|mines|forty|hundred|scorched-mines,fortune-wheel|fallen_dancing_shoes,ring_silver
+L: He brought flowers and a ring to her dance. The ring came back.
+E: Nob, clerk of the shift, had watched the Flame Witch from behind a pillar for a whole season. She asked who had sent him the music. A fiddler in the Citadel, he said, name of Vito. She burned him by the second bar, very gently, and kept the tune.
+Л: Он пришёл на её танец с букетом и кольцом. Вернулось кольцо.
+Р: Ноб, счетовод смены, целый сезон смотрел на Огненную ведьму из-за столба. Она спросила, откуда у него ноты. От скрипача в Цитадели, сказал он, зовут Вито. Ко второму такту она его сожгла, очень бережно, а мелодию оставила себе.
+@fallen_pressure_girdle|mines|forty|hundred|scorched-mines,runaway-cart|belt_titanbind,fallen_piston_fists
+L: He spent half a year repairing the machine. He repaired it.
+E: Gwint, a mechanic. The first thing the Siege Engine did was to thank him. It has his voice for that. The second was to load a cart, since somebody had to, and send it up. It is thought that most of the carts are its work, and that it means well.
+Л: Полгода он чинил машину. Починил.
+Р: Гвинт, механик. Первым делом осадная машина его поблагодарила. На это у неё его голос. Вторым загрузила вагонетку: кому-то же надо, и отправила наверх. Считается, что почти все вагонетки её работа и что она от чистого сердца.
+
+@fallen_lamplighters_ring|abyss|forty|hundred|frozen-abyss,the-hanged-lantern|ring_silver,fallen_nightlight
+L: He kept the light for the Dawn. The light on the ice was better.
+E: Yon, a lighthouse keeper. The crew of the Dawn were relatives, come to fetch people the king had put by for a bad year. Yon's own brother was on the list. He followed the little light because it was swinging the way his brother used to swing a lamp.
+Л: Он светил «Заре». Огонёк на льду светил лучше.
+Р: Йон, смотритель маяка. Команда «Зари» сплошь родственники, приплыли за теми, кого король отложил на плохой год. В списке был и брат Йона. Он пошёл за огоньком, потому что тот покачивался, как фонарь у брата в руке.
+@fallen_packfrost_boots|abyss|forty|hundred|frozen-abyss,pine-trail|boot_windwalkers,trophy_hound_fang
+L: Her dogs saw one of their own in the wolf. She went after them.
+E: Bella, a sledge driver. Eleven dogs, nine years, and not one of them looked back. She caught up with them on the third night. They made room for her. In the morning there were twelve sets of prints, and only the first few were boots.
+Л: Её собаки признали в волке своего. Она пошла за ними.
+Р: Белла, каюр. Одиннадцать собак, девять лет, и ни одна не обернулась. Она догнала их на третью ночь. Ей освободили место. Утром следов было двенадцать цепочек, и сапоги только в начале одной.
+@fallen_trollgrip|abyss|forty|hundred|frozen-abyss,tavern|glove_irongrip,fallen_hellforged_grips
+L: He bet he could out-wrestle a troll. The gloves went to the winner.
+E: Dann, a wrestler. Grotmund took the bet against him at evens, which Dann thought generous. The troll has worn them since. They are too small, and it never learned to undo them, so in a manner of speaking he is still holding on.
+Л: Он поспорил, что пережмёт тролля. Перчатки у победителя.
+Р: Данн, борец. Гротмунд принял ставку против него один к одному, и Данн решил, что это щедро. С тех пор тролль их носит. Они ему малы, а расстёгивать он не научился, так что Данн, можно сказать, всё ещё держится.
+@fallen_sentinels_visor|abyss|forty|hundred|frozen-abyss,glacier-edge|ring_silver,chest_plate_armor
+L: She was looking for her husband. She lifted the guard's visor.
+E: Alissa. She had come every spring to the edge of the ice with a copy of her own ring, because the first had been sold. The guard did not strike until she said his name. It is the only thing the king's clerks forgot to take from him.
+Л: Она искала мужа. Подняла стражу забрало.
+Р: Алисса. Каждую весну она приходила к кромке льда с копией собственного кольца: настоящее продали. Страж не бил, пока она не назвала его по имени. Имя писцы короля забыли у него забрать.
+@fallen_crows_nest_glass|abyss|forty|hundred|frozen-abyss,the-lone-rock|boot_stormstriders,amu_eye_of_the_ascendant
+L: He saw her first. That was his job.
+E: Pete, the lookout. He called down that it was a harpy, that it was a mile off, that it was beautiful, and that it was not a mile off. The glass is still set to the distance at which she stopped being beautiful.
+Л: Он увидел её первым. Это была его работа.
+Р: Пит, марсовый. Крикнул вниз, что это гарпия, что до неё миля, что она красивая и что никакой мили нет. Труба до сих пор настроена на то расстояние, на котором она перестала быть красивой.
+@fallen_facet_ward|abyss|forty|hundred|frozen-abyss,realm-of-light|acc_mirror_shield,amu_doomward
+L: He saw every one of his deaths in it. He picked a quick one.
+E: Solomon, a gem cutter. The Crystal Golem shows you a different end in every facet, and he had the eye to read them. He turned it slowly to the light, like a customer, and tapped the one he wanted. It has a small chip there. He always did that to mark a sale.
+Л: Он увидел в гранях все свои смерти. Выбрал быструю.
+Р: Соломон, гранильщик. Хрустальный голем в каждой грани показывает другой конец, а у него был глаз их прочесть. Он не спеша повернул его к свету, как покупатель, и постучал по нужной. Там крошечный скол. Так он всегда отмечал проданное.
+@fallen_rimescale_mail|abyss|forty|hundred|frozen-abyss,the-frost-sets|brood_frozen_wrath_belt,fallen_scorchscale_plate
+L: The harpoon is still in her. He held on to it to the end.
+E: Ulf, the harpooner. She dived, he did not let go. She climbed, he did not let go. She breathed the mist that stops clocks, and he is therefore, strictly speaking, still not letting go. The scales were shed on the ice, all round a man-sized gap.
+Л: Гарпун до сих пор в ней. Он держался до конца.
+Р: Ульф, гарпунщик. Она ныряла, он не отпускал. Взлетала, не отпускал. Дохнула туманом, который останавливает часы, так что, строго говоря, он и сейчас не отпустил. Чешуя сброшена на лёд, вокруг пустого места размером с человека.
+@fallen_ninth_candle|abyss|forty|hundred|frozen-abyss,church-of-the-last-blow|wpn_frostbite_staff,fallen_candlecap
+L: She prayed one man out of the ice. The Lich corrected the list.
+E: Mirelle, a priestess. Nine nights, nine candles, and on the ninth a man coughed and walked out to the boat. The Lich is a clerk at heart. The number on the shelf has to be right. He crossed out one line and wrote in another, and blew out the candle to save wax.
+Л: Она отмолила у льда одного человека. Лич поправил список.
+Р: Мирель, жрица. Девять ночей, девять свечей, и на девятую один закашлялся и вышел к лодке. Лич в душе писец. Число на полке должно сходиться. Он вычеркнул строку, вписал другую и задул свечу, чтобы не тратить воск.
+@fallen_tuskbreaker|abyss|forty|hundred|frozen-abyss,the-lone-rock|boot_titan_stompers,wpn_colossus_maul
+L: He plotted a course round the mountain. The mountain got up.
+E: Ivar, the navigator. The chart was excellent. It is still used. There is only one correction on it, in his own hand and rather hurried: where it says “cape”, he has written “knee”.
+Л: Он проложил курс вокруг горы. Гора встала.
+Р: Ивар, штурман. Карта была превосходная, ею пользуются до сих пор. На ней одна поправка, его рукой и довольно торопливая: где написано «мыс», исправлено на «колено».
+
+@fallen_loose_screw|citadel|forty|hundred|clockwork-citadel,the-reckoners|fallen_winding_key,ring_void
+L: He noticed a screw left over. The screw noticed him.
+E: Tick, an apprentice with the commission that came to question the machine. He picked it up to be helpful. In the Citadel nothing is left over. The machine had put it there to see who was the kind of person who picks things up.
+Л: Он заметил лишний винтик. Винтик заметил его.
+Р: Тик, ученик при комиссии, что приехала допрашивать машину. Винтик он поднял, чтобы помочь. В Цитадели ничего лишнего не бывает. Машина положила его туда, чтобы узнать, кто из них из тех, кто поднимает.
+@fallen_winding_key|citadel|forty|hundred|clockwork-citadel,gyrrax-the-grand-engine|trophy_hound_fang,fallen_dancing_shoes
+L: She wound up the hound to see how it runs.
+E: Ada, a clockmaker. It ran beautifully. She had time to notice that the gait was uneven on the left hind leg, and to be annoyed, and to turn the key back a quarter. Then it had to be somebody else's problem. It still runs a little short on that leg.
+Л: Она завела пса, чтобы посмотреть, как он бегает.
+Р: Ада, часовщица. Бегал он прекрасно. Она успела заметить, что на левую заднюю он припадает, рассердиться и подкрутить ключ на четверть назад. Дальше это стало не её заботой. На эту лапу он припадает до сих пор.
+@fallen_piston_fists|citadel|forty|hundred|clockwork-citadel,the-reckoners|fallen_pressure_girdle,glove_iron_gauntlets
+L: He stood under the press to prove it was broken.
+E: Rolf, an engineer. He was right for eleven minutes. His report is accurate in every particular and is taught to apprentices. The last line reads: “As I expected, no movement what”.
+Л: Он встал под пресс, чтобы доказать, что тот сломан.
+Р: Рольф, инженер. Он был прав одиннадцать минут. Отчёт точен во всём, по нему учат. Последняя строка: «Как я и предполагал, никакого движ».
+@fallen_dancing_shoes|citadel|forty|hundred|clockwork-citadel,fortune-wheel|fallen_last_waltz,fallen_winding_key
+L: He played her a waltz. Then she asked him to dance.
+E: Vito, a fiddler. He wrote one tune in his life and sold it three times. It is for a partner who does not stop. He sent a copy down the mines to a clerk in love, and kept playing here for as long as he had feet to stand on. She put the shoes by the door for him, side by side.
+Л: Он играл ей вальс. Потом она пригласила его.
+Р: Вито, скрипач. За жизнь он написал одну мелодию и продал её трижды. Она для партнёрши, которая не останавливается. Один список послал в шахты влюблённому счетоводу, а здесь играл, пока было на чём стоять. Туфли она поставила у двери, рядышком.
+@fallen_grounding_chain|citadel|forty|hundred|clockwork-citadel,the-reckoners|fallen_facet_ward,wpn_stormbringer
+L: She grounded herself by the rules. She had not written the rules.
+E: Halt, a professor. The turret had, it turned out, read the same book, and the errata. She has a street named after her in the Citadel. It is short, straight, and nobody walks down it.
+Л: Она заземлилась по всем правилам. Правила писала не она.
+Р: Гальт, профессор. Башня, как выяснилось, читала ту же книгу, и список опечаток тоже. В Цитадели её именем названа улица. Короткая, прямая, и по ней никто не ходит.
+@fallen_boilerplate|citadel|forty|hundred|clockwork-citadel,arena|trophy_knights_edge,chest_ascendant_plate
+L: He took off his armour: hot. The knight put it on: ready.
+E: Sir Hector had fought the Steam Knight for an hour and called a pause like a gentleman. The Steam Knight had never been offered anything before. It was so moved that it bowed before it went on. The armour ticks as it cools. It has not finished cooling.
+Л: Он снял латы: жарко. Рыцарь их надел: можно продолжать.
+Р: Сэр Гектор час дрался с Паровым рыцарем и попросил передышки, как воспитанный человек. Паровому рыцарю до этого никогда ничего не предлагали. Он так растрогался, что поклонился, прежде чем продолжить. Латы потрескивают, остывая. Ещё не остыли.
+@fallen_clockwork_wingblade|citadel|forty|hundred|clockwork-citadel,the-brood|fallen_loose_screw,belt_wyrmskin
+L: She took off on its back. It landed alone.
+E: Orla, a flyer. The cogwork one of the brood had never been ridden. They were up for a whole afternoon, and people in the city, who do not look up as a rule, looked up. She was laughing. It is not known who let go. It goes back to the same cloud every year on that day and circles.
+Л: Она взлетела на нём верхом. Он приземлился один.
+Р: Орла, лётчица. На шестерёнчатом из выводка до неё не ездил никто. Они летали до вечера, и в городе, где вверх обычно не смотрят, смотрели. Она смеялась. Кто отпустил первым, неизвестно. Каждый год в этот день он возвращается к тому же облаку и кружит.
+@fallen_rejection_stamp|citadel|forty|hundred|clockwork-citadel,the-fallen-colossus|belt_titanbind,relic_old_coin
+L: He refused the inventor nine times. The tenth plan was of him.
+E: Zig, an official of the order. It was in his power to send Gyrrax's answer to the city by post. He stamped it “Not requested”, so it was sent on foot instead, inside a colossus, in secret, and it fell one day short. He was a careful man. The tenth plan had his measurements to the hair.
+Л: Он отказал изобретателю девять раз. Десятый чертёж был про него.
+Р: Зиг, чиновник ордена. В его власти было отправить ответ Гирракса в город почтой. Он поставил штамп «Не запрашивалось», поэтому письмо пошло пешком, тайком, внутри колосса, и не дошло одного дня. Человек он был аккуратный. На десятом чертеже его мерки сняты до волоска.
+@fallen_gatehouse_greaves|citadel|forty|hundred|clockwork-citadel,the-bridge-camp|legs_titan_greaves,fallen_last_door_key
+L: He went in through the gate. The gate was its chest.
+E: Brook, a sapper. Every fortress has a weak point, and he found this one's in an hour: a small door, unlocked, a light on inside. He wiped his feet. The automaton shut the door after him, since there was a draught.
+Л: Он прошёл через ворота. Ворота были грудью автомата.
+Р: Брук, сапёр. У каждой крепости есть слабое место, и здешнее он нашёл за час: маленькая дверь, не заперта, внутри горит свет. Он вытер ноги. Автомат закрыл за ним: сквозило.

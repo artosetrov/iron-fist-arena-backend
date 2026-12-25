@@ -1,0 +1,135 @@
+@glove_berserker|orcs|harvest|orcrest|orcs,the-five-defeats|glove_irongrip,glv_hellforged
+L: Worn by the last orc who ever slept.
+E: He lost the Harvest that cost his people their rest. He closed his eyes that evening out of habit, and they opened again by themselves, and have not shut since. He tore the palms out of these the same night. He was looking for something for his hands to do.
+Л: Их носил последний орк, который спал.
+Р: Он проиграл ту Жатву, что стоила его народу отдыха. Вечером по привычке закрыл глаза, они сами открылись и больше не закрывались. Ладони он порвал в ту же ночь: искал, чем занять руки.
+@glove_cutpurse|city|forty|finch|finch,shell-game|chest_shadow_vest,wpn_iron_dagger
+L: The purse was light. The owner is lighter.
+E: A left and a right, but the left has six fingers. Finch's family has always worn one that way, for the shells. The customer counts to five and relaxes.
+Л: Кошелёк был лёгкий. Хозяин стал ещё легче.
+Р: Левая и правая, но у левой шесть пальцев. В роду Финча одну всегда носят такой, для скорлупок. Клиент досчитает до пяти и успокоится.
+@glove_cinderhand|forge|forty|carvers|hargrim-the-smith,runes|glv_tongmasters_mitts,trophy_ember_rune
+L: Burned once. Burning since.
+E: Hargrim's own, from the crater. He took them off the day he walked out and will not say what they touched last. He drives in runes bare-handed now, with his back turned. If you wear these when he does it, he asks you to stand outside.
+Л: Обожглись один раз. Горят до сих пор.
+Р: Собственные перчатки Харгрима, ещё из кратера. Он снял их в день, когда ушёл, и не говорит, чего они коснулись последним. Руны вбивает голыми руками и отвернувшись. Если ты в них, просит подождать снаружи.
+@glove_plaguegrip|city|forty|butcher|the-night-feeders,the-night-feeder|chest_bloodweave,trophy_plague_elixir
+L: The left one is worn through. From being held.
+E: A Night Feeder went down with the lantern every evening for nine years. In the ninth the hand in the cellar closed one finger, gently, around his. He stayed until morning. He says it was not a threat. He says it was counting.
+Л: Левая протёрта насквозь. Её держали.
+Р: Ночной кормилец девять лет каждый вечер спускался с фонарём. На девятый рука в подвале осторожно согнула палец вокруг его пальца. Он просидел до утра. Говорит, это была не угроза. Говорит, она считала.
+@glove_irongrip|orcs|night|hold|orcs,the-old-gallery|glove_berserker,glv_trollgrip
+L: Gormag held. These are what he held with.
+E: Five tore. One held, and the one who holds sees nothing but the elbow. The palms have the print of his skin in them: pores as big as coins. Afterwards Gormag went into the Gallery to watch a finger, and took the gloves off at the door, so as not to touch anything again.
+Л: Гормаг держал. Вот чем.
+Р: Рвали пятеро. Один держал, а кто держит, тот видит только локоть. На ладонях отпечаталась его кожа: поры размером с монету. Потом Гормаг ушёл в Галерею стеречь палец и у двери снял перчатки, чтобы больше ни к чему не прикасаться.
+@legs_titan_greaves|first|fist|first|the-giants-sword,the-age-of-the-fist|chest_titan_cuirass,boot_titan_stompers
+L: They remember standing in one place for a very long time.
+E: The First who dropped the sword in the field did not run. The grass where he stood has two bare patches, a long stride apart. The metal comes from there. In a fight the greaves decide where you are going to stand, and they are usually right.
+Л: Помнят, как очень долго стояли на одном месте.
+Р: Первый, который выронил меч в поле, не побежал. В траве там две голые проплешины, на расстоянии огромного шага. Металл оттуда. В бою поножи сами решают, где тебе стоять, и обычно правы.
+@legs_rooftop|city|forty|finch|the-thief,the-city|legs_shadow_pants,wpn_quiet_pair
+L: The street is for people with nothing to hide.
+E: The roofs were where the stump poured first. The slates have stayed blue, and at night the thieves run across a river of their own light. These are treated with tallow so as not to shine. Whoever designed them was the only one who thought of it, and he retired.
+Л: Улица для тех, кому нечего прятать.
+Р: Из обрубка первым делом залило крыши. Черепица так и осталась синей, и ночью воры бегут по реке собственного света. Эти пропитаны салом, чтобы не светиться. Додумался до этого один человек, и только он дожил до старости.
+@legs_nightstalker|quiet|forty|quiet|the-quiet,shadow-realm|bot_softstep,legs_nothings_stride
+L: Taken off at the last lantern and folded. Then nobody came.
+E: Pilgrims of the Quiet leave their outer clothes at the edge of the Shadow Realm, because cloth rustles. Those who come out do not need them any more: they never fight again. The pile is as high as a man. At the very bottom lies livery from the castle.
+Л: Сняты у последнего фонаря и сложены. Никто не вернулся.
+Р: Паломники Тихих оставляют верхнюю одежду у края Царства теней: ткань шуршит. Тем, кто выходит, она не нужна, они больше не дерутся. Куча в человеческий рост. В самом низу лежат ливреи из замка.
+@legs_boneguard|fourth|forty|fourth|catacombs,lich-king-verath|trophy_bone_armor,helm_warskull
+L: On loan. The shins want them back by spring.
+E: The fourth people lend bones the way others lend sugar. There is a book for it in the Catacombs. The lender signs, the borrower signs, and the bone signs too, with a small cross. Yours were lent for the season in the thirtieth year. They have been very patient.
+Л: Взяты в долг. Голени ждут их к весне.
+Р: Четвёртый народ одалживает кости, как другие соль. На то в Катакомбах есть книга. Расписывается хозяин, расписывается должник, и кость тоже, маленьким крестиком. Твои выданы на сезон в тридцатом году. Они очень терпеливы.
+@boot_titan_stompers|first|fist|first|the-lone-rock,abyssal-depths|legs_titan_greaves,wpn_colossus_maul
+L: Something under the ground still steps in time with you.
+E: He did not quite finish killing the sea. The one who was the sea learned to walk along the bottom instead. The soles are cut from the Lone Rock, which stands at a different shore each winter. Stamp, and wait. It is a long way down, but she keeps time.
+Л: Что-то под землёй шагает с тобой в ногу.
+Р: Море он убил не до конца. Та, что была морем, научилась ходить по дну. Подмётки вырезаны из Одинокой скалы, которая каждую зиму стоит у другого берега. Топни и подожди. Глубоко, но счёт она держит.
+@boot_wraithstep|fourth|forty|fourth|the-drowned-yard,skeletons|trophy_wraith_blade,boot_eternaltread
+L: They leave no prints. The water closes behind them.
+E: When the graveyard flooded, some of the fourth people walked up into the city and some went on walking along the bottom. These came up empty one evening and stood on the steps of the tavern until someone let them in. They still smell of slabs.
+Л: Следов не оставляют. Вода за ними смыкается.
+Р: Когда погост затопило, часть четвёртого народа поднялась в город, а часть так и пошла по дну. Эти сапоги однажды вечером вышли наверх пустыми и стояли на ступенях таверны, пока их не впустили. До сих пор пахнут могильной плитой.
+@boot_stormstriders|sea|forty|ship|the-shallows,the-wreck|amu_heart_of_eternity,rel_crows_nest_glass
+L: Sea boots. Twice a day they try to leave.
+E: The path across the Shallows opens for an hour. The boatswain of the Wreck knew it to the minute, and walked home across it, twenty years late, in good order. He was greeted, he sat down, he was salt by the evening. The boots go to the door at every low tide.
+Л: Морские сапоги. Дважды в день просятся наружу.
+Р: Тропа через отмель открывается на час. Боцман с Затонувшего корабля знал её до минуты и вернулся по ней домой, через двадцать лет, в полном порядке. Его встретили, он сел, к вечеру стал солью. Сапоги с каждым отливом идут к двери.
+@acc_aegis|castle|forty|water|king-rothgar,the-seven-seals|acc_iron_shield,acc_aegis_of_dawn
+L: The king's guard. There is not a scratch on the inside.
+E: The outside has four hundred dents, all from below. The guard stands on the castle rock and looks down at the sand, and sometimes the sand throws something. The motto on the rim says: “He has never walked here.” It was meant as praise.
+Л: Королевская стража. Изнутри ни царапины.
+Р: Снаружи четыреста вмятин, и все снизу. Стража стоит на замковой скале и смотрит на песок, а песок иногда чем-нибудь кидает. По ободу девиз: «Он сюда не ступал». Задумывалось как похвала.
+@acc_tower_shield|orcs|forty|nightshift|scorched-mines,magroth-the-molten-king|wpn_glassbreaker,shd_carapace
+L: The door of the last safe room in the mine. From outside.
+E: When the melt came up, eleven orcs held this from one side and twenty from the other. It is glass because it stopped the fire and became it. There are handprints on both faces. The ones on the outside are lower.
+Л: Дверь последнего убежища в шахте. Снаружи.
+Р: Когда пошёл расплав, с одной стороны её держали одиннадцать орков, с другой двадцать. Стеклом она стала оттого, что остановила огонь. Отпечатки ладоней с обеих сторон. На внешней они ниже.
+@amu_phoenix_heart|church|forty|church|healer-and-medic,church-of-the-last-blow|amu_doomward,amu_sixth_feather
+L: The Church calls it a miracle. It has happened four times.
+E: A saint was killed on the sand and got up. She was killed again next morning, to check, and got up. The third time she asked them to stop. The Church has the amulet because she has no more use for it: the fifth time she stayed down, and smiled about it.
+Л: Церковь зовёт это чудом. Чудо было четыре раза.
+Р: Святую убили на песке, она встала. Наутро убили ещё раз, проверить, встала. На третий попросила перестать. Амулет достался Церкви, потому что святой он больше ни к чему: на пятый раз она осталась лежать и улыбалась.
+@amu_soulchain|fourth|harvest|fourth|the-five-defeats,catacombs|neck_soulbinder,trophy_wail_scroll
+L: One link for each day since he should have died.
+E: The fourth people did not believe it at first. A husband promised his wife he would lie down as soon as he could, and forged a link every evening he failed. She waited in the proper grave beside him, dying normally. She had been born a human. He had forgotten to tell her that they could.
+Л: Звено за каждый день с тех пор, как ему полагалось умереть.
+Р: Четвёртый народ сперва не поверил. Муж обещал жене, что ляжет, как только получится, и каждый вечер, когда не вышло, ковал звено. Она ждала рядом, в правильной могиле, как все нормальные люди: она была из людей. Он забыл, что так ещё можно.
+@amu_doomward|city|forty|feeders|doctor-vran,mort-the-gravedigger|amu_phoenix_heart,wpn_gravemaker
+L: Doctor Vran issues them to those he expects to see again.
+E: It is a tag for the toe. If you come round on the cart, you are asked to return it. Vran is paid by the piece and dislikes disputes. Eleven people have returned theirs. One of them now drives the cart.
+Л: Доктор Вран выдаёт их тем, кого надеется увидеть ещё раз.
+Р: Это бирка на палец ноги. Кто очнётся на телеге, того просят вернуть. Врану платят поштучно, и споров он не любит. Вернули одиннадцать человек. Один из них теперь правит телегой.
+@belt_warbrand|arena|forty|kazzar|arena,forty-years|ring_blood_ruby,trophy_wardens_blade
+L: From the first morning. It was the prize. There were two fighters.
+E: Rothgar built the platform by noon and offered a belt, because nobody knew yet what would make a man walk out. By evening they knew that nothing needed to be offered. Kazzar was the third man onto the boards. He stepped over the belt.
+Л: С первого утра. Это был приз. Бойцов было двое.
+Р: Ротгар к полудню поставил помост и предложил пояс: тогда ещё не знали, ради чего человек выйдет драться. К вечеру поняли, что предлагать ничего не надо. Каззар вышел на доски третьим. Через пояс он перешагнул.
+@belt_wyrmskin|brood|forty|slayer|the-brood,the-wreck|chest_dragonhide,belt_worldserpent
+L: Shed, not cut. It was pleased to be rid of it.
+E: The deep one of the brood lives on the seabed and grows every year. It leaves its old skins on the rocks by the Wreck, neatly, all facing the city. The first is the length of a belt. The last one found was used to roof a church.
+Л: Сброшен, а не снят. Хозяин был только рад.
+Р: Глубинный из выводка живёт на дне и каждый год растёт. Старые шкуры он оставляет на камнях у Затонувшего корабля, аккуратно, все головой к городу. Первая длиной с пояс. Последней из найденных покрыли крышу церкви.
+@relic_warhorn|harvest|harvest|horn|standing-stones,the-harvest|helm_warskull,rel_shift_whistle
+L: Blown forty times to say the next one may come out.
+E: It called the champions into the ring, and it had a second call for taking them away. On the forty-first night nobody blew it: the five walked in together, without waiting. The horn-blower stood there with his cheeks full. He says he is still holding it.
+Л: В него трубили сорок раз: следующий может выходить.
+Р: Рог звал бойцов в круг, и был второй сигнал, чтобы уносить. На сорок первую ночь никто не трубил: пятеро вошли разом и не ждали. Трубач так и стоял с надутыми щеками. Говорит, до сих пор держит.
+@relic_demon_eye|demons|harvest|sky|demons,infernal-throne|hlm_fallen_halo,helm_dread_visor
+L: It looks up. It has not blinked since the sky was lost.
+E: The demons lived above the clouds. One lost Harvest, and they came down all together, in daylight, in full vestments. The one who fell longest kept looking at where they had been. The eye outlived him. Turn it to the ground and by morning it has rolled over.
+Л: Смотрит вверх. С тех пор как потеряли небо, не моргнул.
+Р: Демоны жили выше облаков. Одна проигранная Жатва, и они спустились, все разом, средь бела дня, в полном облачении. Тот, кто падал дольше всех, так и смотрел туда, откуда они. Глаз его пережил. Положи зрачком вниз, к утру перевернётся.
+@neck_dreadstone|dry|night|drink|the-dry-cities,skargath-the-blue-hunger|neck_bloodstone,boot_iron_treads
+L: From the first of the Dry Cities. It is thirsty.
+E: A child had been told to hold it until her mother came back from the window. The looter who took it out of her fingers felt it warm up at once, and thought that was kind. He weighed very little when they found him. The stone had gone a healthier colour.
+Л: Из первого Сухого города. Хочет пить.
+Р: Девочке велели держать его, пока мама не отойдёт от окна. Мародёр, который вынул камень у неё из пальцев, почувствовал, как тот сразу потеплел, и решил, что это мило. Когда его нашли, весил он совсем мало. Камень порозовел.
+@neck_bloodstone|dry|night|drink|the-dry-cities,the-blood-in-the-wells|neck_dreadstone,wpn_nightreapers
+L: From the second Dry City. It learned by watching.
+E: The mayor was wearing it when he read out that there was no cause for alarm. The speech is still in his hand: he had got as far as “cause”. The stone sat over his heart for the whole of it and understood how the thing was done.
+Л: Из второго Сухого города. Научился, пока смотрел.
+Р: Он был на бургомистре, когда тот зачитывал, что причин для тревоги нет. Речь до сих пор у него в руке: он дошёл до слова «причин». Камень всё это время лежал у него на сердце и понял, как это делается.
+@ring_void|reckoners|forty|reckoners|the-reckoners,what-he-was-preparing-for|wpn_void_scepter,ring_singularity
+L: Worn by a Reckoner who read the answer. On the wrong hand.
+E: Those who read what Gyrrax counted were not harmed by it. They finished their soup, went home, and one after another moved their rings from the right hand to the left. Asked why, they said it seemed safer to be on good terms.
+Л: Кольцо Счетовода, который прочёл ответ. Не на той руке.
+Р: Тем, кто прочёл, что насчитал Гирракс, ничего не сделалось. Они доели суп, разошлись по домам и один за другим переодели кольца с правой руки на левую. На вопрос зачем отвечали, что лучше заранее быть в хороших отношениях.
+@ring_blind_witness|harvest|night|palm|the-night-of-the-short-hand,who-stole-the-bone|amu_copper_chain,acc_aegis_of_dawn
+L: It was there. It saw nothing. It will swear to that.
+E: A servant's ring, worn thin by washing somebody else's fists. It was on the hand that held out the bone. It knows left from right. It has been asked by the Church, by the king and by a storm, and each time it has turned a little on the finger, as if to look away.
+Л: Оно там было. Ничего не видело. И поклянётся в этом.
+Р: Кольцо слуги, истончённое мытьём чужих кулаков. Оно было на той руке, что протянула кость. Левую от правой отличает. Его спрашивали Церковь, король и одна гроза, и каждый раз оно чуть поворачивалось на пальце, будто отводило глаза.
+@ring_shadowfang|quiet|forty|scream|shadow-realm,the-hanged-lantern|wpn_sunless_fang,ring_eclipse
+L: The wolf bit through the lantern pole and kept the taste.
+E: Things from beyond the last lantern sometimes come up to the light and test it. This one broke a tooth. In the morning there was a fang, a chewed pole and not one print. The lantern was hung again, higher. That is why you now have to look up to find the end of the world.
+Л: Волк прокусил фонарный столб и запомнил вкус.
+Р: То, что живёт за последним фонарём, иногда подходит к свету и пробует его. Этот сломал зуб. Утром нашли клык, изгрызенный столб и ни одного следа. Фонарь повесили повыше. Потому край света теперь приходится искать, задрав голову.
+@ring_eclipse|quiet|forty|quiet|the-quiet,shadow-realm|ring_shadowfang,ring_oblivion
+L: A wedding ring of the Quiet. The vow is that nothing was said.
+E: They stand facing each other until both have understood. It can take a day. The band is black iron, and on the inside, where others have a name, there is a smooth place rubbed by a thumb. Widows go on rubbing it. The place is nearly through.
+Л: Обручальное кольцо Тихих. Клятва в том, что её не было.
+Р: Они стоят друг напротив друга, пока оба не поймут. Иногда целый день. Обод из чёрного железа, а внутри, где у других имя, гладкое место, вытертое большим пальцем. Вдовы продолжают тереть. Место почти протёрто насквозь.
