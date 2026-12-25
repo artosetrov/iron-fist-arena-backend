@@ -149,6 +149,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
     private let ground = UIView()
     private let host: UIHostingController<AnyView>
     private var link: CADisplayLink?
+    private var memoryWatch: NSObjectProtocol?
     private var clock: Double = 0
     private var lastTick: CFTimeInterval?
     private var frameStep: Double = 0
@@ -174,7 +175,10 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    deinit { link?.invalidate() }
+    deinit {
+        link?.invalidate()
+        if let memoryWatch { NotificationCenter.default.removeObserver(memoryWatch) }
+    }
 
     func setPins(_ pins: AnyView) { host.rootView = pins }
 
@@ -248,6 +252,14 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        canvas.wake()
+        if memoryWatch == nil {
+            memoryWatch = NotificationCenter.default.addObserver(
+                forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { if let self, self.link == nil { self.canvas.rest() } }
+            }
+        }
         guard link == nil else { return }
         lastTick = nil
         let link = CADisplayLink(target: WorldTicker { [weak self] in self?.tick($0) }, selector: #selector(WorldTicker.tick))
@@ -259,6 +271,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         super.viewDidDisappear(animated)
         link?.invalidate()
         link = nil
+        if ArtMemory.givesBackAtOnce { canvas.rest() }
     }
 
     private func tick(_ link: CADisplayLink) {

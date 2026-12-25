@@ -158,6 +158,7 @@ struct LivingDungeonView: View {
         if depth == nil { depth = appState.mainPath.count }
         isCovered = false
         appState.isLivingDungeonOpen = true
+        ArtMemory.dungeonDidOpen()
         AudioManager.shared.duckBGM(for: .world)
         AmbientManager.shared.setZone(nil)
         stage.isAwake = scenePhase != .background
@@ -172,6 +173,7 @@ struct LivingDungeonView: View {
         stopSound()
         guard !isCovered else { return }
         appState.isLivingDungeonOpen = false
+        ArtMemory.dungeonDidClose()
         stage.close()
         AmbientManager.shared.setZone(appState.mainPath.isEmpty ? .hub : .dungeon)
     }

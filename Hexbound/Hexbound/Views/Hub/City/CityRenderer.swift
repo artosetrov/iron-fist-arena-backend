@@ -24,7 +24,8 @@ final class CityCanvas: UIView {
     /// Arrives a moment after the screen, unless `CityArt.prewarm` was called.
     var renderer: CityRenderer? {
         didSet {
-            metalLayer.device = renderer?.device
+            // Without a renderer the layer keeps its device and its last frame.
+            if let renderer { metalLayer.device = renderer.device }
             setNeedsLayout()
         }
     }
@@ -65,6 +66,10 @@ enum CityArt {
 
     /// Call it on every way into the hub.
     static func prewarm() { _ = task() }
+
+    /// Forgets the painting (76 MB once the canvas lets go of it too); the next
+    /// `prewarm` or `renderer` unpacks it again. See `ArtMemory`.
+    static func rest() { loading = nil }
 
     /// A load that failed is not kept, or the city would stay dark until the
     /// next launch: tried once more now, and again on the next way in.

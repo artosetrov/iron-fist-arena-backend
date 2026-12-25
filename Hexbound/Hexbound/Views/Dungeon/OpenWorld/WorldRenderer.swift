@@ -24,10 +24,23 @@ final class WorldCanvas: UIView {
     /// Asked right before each frame.
     var frameState: (() -> (camera: WorldCamera, time: Double, veils: [SIMD4<Float>]))?
 
-    private let renderer: WorldRenderer?
+    private var renderer: WorldRenderer?
+    private let device: MTLDevice?
+
+    /// Gives the painting back (94 MB) while another screen covers the map. The
+    /// layer keeps showing its last frame.
+    func rest() { renderer = nil }
+
+    /// Unpacks the painting again, as `init` does when the map opens.
+    func wake() {
+        guard renderer == nil else { return }
+        renderer = device.flatMap(WorldRenderer.init(device:))
+        setNeedsLayout()
+    }
 
     override init(frame: CGRect) {
         let device = MTLCreateSystemDefaultDevice()
+        self.device = device
         renderer = device.flatMap(WorldRenderer.init(device:))
         super.init(frame: frame)
         isUserInteractionEnabled = false
@@ -426,4 +439,32 @@ struct WorldLife {
         }
         return lights + solids
     }
+}
+
+// MARK: - Paintings nobody sees
+
+/// The map and the city are whole paintings in memory: 94 MB and 76 MB. A phone
+/// with little memory gives them back as soon as another screen covers them and
+/// unpacks them again on the way back; every phone does it when iOS warns that
+/// memory is short (performance audit 2026-12-25).
+enum ArtMemory {
+    /// 4 GB and less: iPhone 11, 12, 13, SE and older.
+    static let isTight = ProcessInfo.processInfo.physicalMemory < 5_000_000_000
+    #if DEBUG
+    /// Set from a debug tool to try the tight path on any phone.
+    nonisolated(unsafe) static var actsTight: Bool?
+    static var givesBackAtOnce: Bool { actsTight ?? isTight }
+    #else
+    static var givesBackAtOnce: Bool { isTight }
+    #endif
+
+    /// A dungeon's own world has opened: the city under the map can rest.
+    static let dungeonOpened = Notification.Name("ArtMemory.dungeonOpened")
+
+    @MainActor static func dungeonDidOpen() {
+        if givesBackAtOnce { NotificationCenter.default.post(name: dungeonOpened, object: nil) }
+    }
+
+    /// The player is on his way back: the city is unpacked ahead of him.
+    @MainActor static func dungeonDidClose() { CityArt.prewarm() }
 }
