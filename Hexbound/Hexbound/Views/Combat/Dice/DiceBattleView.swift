@@ -387,7 +387,10 @@ struct DiceBattleView: View {
         // The choice covers the table and your own corner, never their portrait: you
         // see whom you strike. The controls stay where they always are.
         let choiceTop = LayoutConstants.spaceSM + LayoutConstants.spaceXS
-            + max(tall + Self.frameOverhang, Self.columnHeight(boss != nil ? .boss : .foe) + LayoutConstants.spaceSM)
+            + max(tall + Self.frameOverhang,
+                  Self.columnHeight(boss != nil ? .boss : .foe) + LayoutConstants.spaceSM,
+                  // The round's ribbon stays in sight, but not at the window's cost on the smallest phone.
+                  geo.size.height < 700 ? 0 : Self.theirColumnHeight(boss: boss != nil) + LayoutConstants.spaceSM)
         if vm.choosing {
             VStack(spacing: 0) {
                 LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.94)], startPoint: .top, endPoint: .bottom)
