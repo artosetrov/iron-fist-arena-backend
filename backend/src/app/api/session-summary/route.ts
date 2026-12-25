@@ -8,6 +8,8 @@ import { QUEST_META } from '@/lib/game/daily-quest-meta'
 
 /** Two fights more than this far apart belong to different sessions. */
 const SESSION_GAP_MS = 30 * 60 * 1000
+/** What the Arena card counts: another player's hero or a training bot. */
+const ARENA_OPPONENTS = ['pvp', 'bot'] as const
 /** Never look further back than this for the last session. */
 const LOOKBACK_MS = 12 * 60 * 60 * 1000
 const MAX_MATCHES = 50
@@ -68,6 +70,9 @@ export async function GET(req: NextRequest) {
     const recent = await prisma.pvpMatch.findMany({
       where: {
         player1Id: characterId,
+        // Arena duels only: the card is headed "Arena session" and shows the
+        // rating. Bosses and hunts used to be counted into its record.
+        opponentType: { in: [...ARENA_OPPONENTS] },
         playedAt: { gte: new Date(Date.now() - LOOKBACK_MS) },
         OR: [{ status: 'completed' }, { status: null }],
       },

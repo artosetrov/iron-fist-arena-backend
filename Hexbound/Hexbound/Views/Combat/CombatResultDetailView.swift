@@ -244,7 +244,13 @@ struct CombatResultDetailView: View {
             // Used to push the session summary after EVERY fight — an extra
             // tap in the core loop. Now only after a series (leaveCombatToHub).
             buttons.append(ResultButton(title: "Continue", icon: nil, style: .primary, action: {
-                if appState.currentCharacter != nil {
+                if source == "dungeon" {
+                    // A hunt on the world map (the server files it under "dungeon";
+                    // bosses go back to their own room and never come here): the
+                    // map it started from is still under this screen. It used to
+                    // throw the hunter out to the city (audit 2026-12-25).
+                    backToWhereItStarted()
+                } else if appState.currentCharacter != nil {
                     appState.leaveCombatToHub()
                 } else {
                     goBack()
@@ -881,6 +887,22 @@ struct CombatResultDetailView: View {
     }
 
     // MARK: - Navigation
+
+    /// Takes this screen off the stack and leaves what is under it. The fight is
+    /// cleared only after the slide, as in `AppState.leaveCombatToHub`: cleared
+    /// first, this screen redraws as "Could not start the battle" on its way out.
+    private func backToWhereItStarted() {
+        appState.invalidateCache("quests")
+        guard !appState.mainPath.isEmpty else { goBack(); return }
+        appState.mainPath.removeLast()
+        let depth = appState.mainPath.count
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            // A new fight pushed in the meantime keeps its own data.
+            guard appState.mainPath.count <= depth else { return }
+            appState.combatData = nil
+            appState.combatResult = nil
+        }
+    }
 
     private func goBack() {
         let currentSource = source
