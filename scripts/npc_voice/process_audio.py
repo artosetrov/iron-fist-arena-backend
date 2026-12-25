@@ -16,8 +16,8 @@ OUT = os.path.join(HERE, "../../Hexbound/Hexbound/Resources/Audio/NPC")
 # semitones; 0 = untouched. Dungeon Guide (Grady, 2026-12-21) ships raw: the
 # pitch-down made his old take sound synthetic (Art: "слишком ai"). Female voices and Finch (a quick trickster) stay lighter.
 PITCH = {"tavern": 0, "arena": -2, "merchant": 0, "sage": -1, "smith": -2.5, "dungeon": 0,
-         "mine": -2, "herald": -1, "chronicler": -1, "finch": -0.5,
-         "healer": 0, "medic": 0, "fortuna": 0, "scavenger": -1.5}
+         "mine": -2, "herald": -1, "chronicler": 0, "finch": -0.5,
+         "healer": 0, "medic": 0, "fortuna": 0, "scavenger": 0}
 # Grothmund (Caspian, 2026-12-25): already low, so no pitch-down; more chest, less
 # sparkle and a short cellar echo.
 CELLAR = ("equalizer=f=120:t=q:w=1.1:g=3,equalizer=f=3400:t=q:w=1.4:g=-3,lowpass=f=9000,"

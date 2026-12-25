@@ -69,7 +69,7 @@
   "key": "trackyourprogresshereclaimrewardswhenyoureachmilestonespvpprogressionandrankingachievementsawait",
   "source": "hint:achievements_intro",
   "tts": "Track your progress here! Claim rewards when you reach milestones. PvP, Progression, and Ranking achievements await.",
-  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  },
  {
   "id": "npc_healer_18b8f06c",
@@ -384,7 +384,7 @@
   "key": "youveearnedgloryandyouhaventcollecteditthatslikeslayingadragonandforgettingtolootthehoardtapandclaim",
   "source": "hint:achievement_unclaimed",
   "tts": "You've Earned glory and you haven't Collected it? That's like slaying a dragon and forgetting to loot the hoard. Tap and claim!",
-  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  },
  {
   "id": "npc_finch_1955eadb",
@@ -1050,7 +1050,7 @@
   "key": "psstfelloffawagondontaskwhich",
   "source": "keeper:scavenger",
   "tts": "Psst. Fell off a wagon. Don't ask which.",
-  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
  },
  {
   "id": "npc_scavenger_a1bd1fc6",
@@ -1059,7 +1059,7 @@
   "key": "keepyourvoicedown",
   "source": "keeper:scavenger",
   "tts": "Keep your voice down.",
-  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
  },
  {
   "id": "npc_scavenger_a2df6bce",
@@ -1068,7 +1068,7 @@
   "key": "youdidntseeme",
   "source": "keeper:scavenger",
   "tts": "You didn't see me.",
-  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
  },
  {
   "id": "npc_scavenger_3c612516",
@@ -1077,7 +1077,7 @@
   "key": "everythingsforsaleeventhelamp",
   "source": "keeper:scavenger",
   "tts": "Everything's for sale. Even the lamp.",
-  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
  },
  {
   "id": "npc_tavern_68cdd21c",

@@ -1598,7 +1598,7 @@ struct GateArrivalOverlay: View {
 
         await wait(until: T.land)
         guard !Task.isCancelled else { return }
-        SFXManager.shared.play(.sealStamp)
+        SFXManager.shared.play(.stampSlam)
         HapticManager.heavy()
 
         await wait(until: T.hold)
