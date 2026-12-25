@@ -11,7 +11,7 @@
 import argparse, hashlib, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CAST = json.load(open(os.path.join(HERE, "cast.json")))
+CAST = json.load(open(os.path.join(HERE, "cast.json"), encoding="utf-8"))
 BOOKS = {"en": "book-full.json", "ru": "book-ru.json"}
 CREDITS_PER_CHAR = 2.3 / 455  # elevenlabs_v4, quote of 2026-12-25
 
