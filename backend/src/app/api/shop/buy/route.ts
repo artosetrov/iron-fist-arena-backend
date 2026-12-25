@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { isTrophyItem } from '@/lib/game/dungeon-loot'
+import { isBroodItem } from '@/lib/game/brood-sets'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
       where: { catalogId: item_catalog_id },
     })
 
-    if (!item || isTrophyItem(item.catalogId)) {
+    if (!item || isTrophyItem(item.catalogId) || isBroodItem(item.catalogId)) {
       return NextResponse.json({ error: 'Item not found in catalog' }, { status: 404 })
     }
 

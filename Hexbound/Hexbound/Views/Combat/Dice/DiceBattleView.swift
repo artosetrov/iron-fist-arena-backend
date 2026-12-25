@@ -50,7 +50,7 @@ struct DiceBattleView: View {
     /// Dungeon boss fights put the boss on a stage instead of the duel
     /// header: full-body art, a long HP bar, the player as a slim strip.
     private var boss: BossInfo? {
-        guard vm.opponentType == .dungeonBoss, let name = vm.defenderProfile?.name else { return nil }
+        guard vm.opponentType.isBoss, let name = vm.defenderProfile?.name else { return nil }
         return EnemyPortraitResolver.bossInfo(for: name, cache: cache)
     }
 
@@ -74,7 +74,7 @@ struct DiceBattleView: View {
 
     /// A felled boss's finale: his card, his pit, SLAIN (`BossShatterOverlay.swift`).
     private func bossFinale(_ finale: DiceBattleViewModel.Finale) -> BossFinale? {
-        guard finale.won, vm.opponentType == .dungeonBoss, let boss else { return nil }
+        guard finale.won, vm.opponentType.isBoss, let boss else { return nil }
         return BossFinale(
             boss: boss,
             dungeonId: bossDungeonId,
@@ -1240,7 +1240,7 @@ extension DiceBattleView {
     static func ambientZone(for type: InteractiveOpponentType) -> AmbientZone {
         switch type {
         case .pvp, .bot: return .arenaFight
-        case .dungeonBoss: return .dungeonBoss
+        case .dungeonBoss, .worldBeast: return .dungeonBoss
         case .descent: return .dungeonDeep
         case .dungeonRush: return .dungeon
         }

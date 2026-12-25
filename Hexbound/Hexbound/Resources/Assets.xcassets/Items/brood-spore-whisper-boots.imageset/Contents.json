@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "brood-spore-whisper-boots.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "brood-spore-whisper-boots@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "brood-spore-whisper-boots@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

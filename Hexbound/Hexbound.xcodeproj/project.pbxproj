@@ -148,6 +148,7 @@
 		1DF365585FEF43884C9CDEC0 /* DungeonRushViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84C12D9BFA71769CEBB55D0 /* DungeonRushViewModel.swift */; };
 		1E7F3A8B9C0D1E2F3A4B5C6D /* MerchantStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F8A4B9C0D1E2F3A4B5C6D7E /* MerchantStripView.swift */; };
 		1EFA8D6051AE4260C72EAABA /* DungeonInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */; };
+		B0EA57F0000000000000AA02 /* WorldBeast.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0EA57F0000000000000AA01 /* WorldBeast.swift */; };
 		1F0B4725284403BD3725ECC6 /* ui_close.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0EB45D259067154C4872D952 /* ui_close.caf */; };
 		1F27464EED177725EDC9108F /* RankUpCeremonyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689574F6AED50BD6EB0CD419 /* RankUpCeremonyView.swift */; };
 		21B9E87E71801B52E8D4E699 /* AssetPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660D282C9061E69CDF418A66 /* AssetPlaceholderView.swift */; };
@@ -883,6 +884,7 @@
 		31EE7709FEE6A29F15A412EE /* victory-fanfare.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "victory-fanfare.mp3"; path = "Hexbound/Resources/Audio/BGM/victory-fanfare.mp3"; sourceTree = SOURCE_ROOT; };
 		324BA7E625D6131DED6E99D5 /* CharacterGender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterGender.swift; sourceTree = "<group>"; };
 		3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonInfo.swift; sourceTree = "<group>"; };
+		B0EA57F0000000000000AA01 /* WorldBeast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldBeast.swift; sourceTree = "<group>"; };
 		357E959E53B3572166DC5AD2 /* chest_close.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = chest_close.caf; sourceTree = "<group>"; };
 		36990CC42E8623DE866E325C /* APIEndpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIEndpoints.swift; sourceTree = "<group>"; };
 		3890414A062272EB010CBAE9 /* CombatEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombatEngine.swift; sourceTree = "<group>"; };
@@ -2341,6 +2343,7 @@
 				69C589255AB5D68E6FCFE847 /* DailyLoginData.swift */,
 				905D68B4D4A3598717E969FB /* DailyLoginRewardDef.swift */,
 				3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */,
+				B0EA57F0000000000000AA01 /* WorldBeast.swift */,
 				D35CE70A0000000000000001 /* DescentModels.swift */,
 				00010FCAE2BA5A78E7D1F77F /* InteractiveCombatModels.swift */,
 				791E23AD4C70D6725D134F33 /* DiceCombatModels.swift */,
@@ -3088,6 +3091,7 @@
 				1BDC4E98CDE7ACA78658823C /* DarkFantasyTheme.swift in Sources */,
 				3449F508531BAD61DC33733A /* Difficulty.swift in Sources */,
 				1EFA8D6051AE4260C72EAABA /* DungeonInfo.swift in Sources */,
+				B0EA57F0000000000000AA02 /* WorldBeast.swift in Sources */,
 				A1B2C3D4E5F60001AABB0001 /* DungeonInfoSheet.swift in Sources */,
 				421D36EB28AA6E911F63030B /* DungeonRoomDetailView.swift in Sources */,
 				A1B2C3D4E5F60001AABB0003 /* LootPreviewSheet.swift in Sources */,

@@ -129,6 +129,8 @@ Anything with < 5% drop rate must also have an alternate **deterministic acquisi
 
 **Shipped (2026-12-24):** dungeon bosses drop their own items at the chance the app shows, 5–25% per kill; 5% is the floor, so none needs a second path. The table is `backend/src/lib/game/dungeon-loot.ts`: the server rolls it and `/api/dungeons/list` sends it to the app. It is a separate roll next to the random gear (`drop_chances.*`). The 28 trophy items are never sold in the shop and never in the random pool. The `dungeon_drops` table (admin, Dungeons → drops) is not read by the game.
 
+**World beasts (2026-12-25):** six beasts hide at points of the open world and hold the Brood Sets, 81 items (`backend/src/lib/game/brood-sets.ts`, `world-beasts.ts`). Rot opens at level 30, Frost at 40, Eclipse at 50. One beast of a tier holds the five armour pieces (40%), the other the weapon (20%); a piece the hero lacks comes first. A hunt costs `STAMINA.DUNGEON_NORMAL`; only the first win of the UTC day over a beast pays (gold and XP of a dungeon's tenth floor, and the roll), so an armour set takes about 12–13 days of wins and a weapon about 5. Never sold in the shop, never in the random pool. Skargath's Hide and its four weapons are in the catalog but nothing drops them until his lair opens.
+
 If a player cannot point to a deterministic ladder for any "rare" reward, the rare reward does not exist for them emotionally and they will churn.
 
 ### R6.5 — A daily quest only where the hero can do it
