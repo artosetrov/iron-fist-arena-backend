@@ -42,6 +42,46 @@ export const DESCENT = {
   MIMIC_BITE: 0.08,
 } as const
 
+/**
+ * Living rooms of the first depth (2026-12-25, prototype "Greed feeds the guardian").
+ * Only runs started by a client that can draw them (`living: true`) have them.
+ * An altar, a hole in the wall and a troll's bed ask "one more?" step by step;
+ * greed feeds the guardian (`hunger`). Every step and every roll is the server's.
+ */
+export const LIVING = {
+  /** Depths (0-based) below this one have living rooms. */
+  DEPTHS: 1,
+  MAX_HUNGER: 5,
+  /** Guardian HP per point of hunger. */
+  HUNGER_HP: 0.1,
+  /** From this hunger on, two relics come out of the guardian instead of one. */
+  HUNGER_TWO_RELICS: 3,
+  /** Blood given for each mark, as a share of max HP. */
+  ALTAR_COST: [0.1, 0.1, 0.12],
+  ALTAR_GOLD: 40,
+  /** Gold and bite chance of each reach into the wall. */
+  HOLE: [{ gold: 40, bite: 0 }, { gold: 60, bite: 0.25 }, { gold: 90, bite: 0.45 }],
+  HOLE_BITE: 0.12,
+  /** Gold per handful, how many fit in the arms, and how often he stops snoring after one. */
+  TROLL_GOLD: 25,
+  TROLL_MAX: 8,
+  TROLL_STIR: 0.4,
+  TROLL_HIT: 0.22,
+  /** Every this many handfuls the guardian hears it. */
+  TROLL_HUNGER_EVERY: 3,
+  /** With this many handfuls something better than gold comes along. */
+  TROLL_ITEM_AT: 6,
+  MIMIC: 0.25,
+  /** Hitting a chest first: gold if it was a mimic, gold if it was not. */
+  HIT_RIGHT: 3,
+  /** Chests are twice as common behind living doors, so each holds less. */
+  CHEST_GOLD: 0.75,
+  HIT_WRONG: 0.5,
+} as const
+
+export const LIVING_EVENTS = ['altar', 'cache', 'troll'] as const
+export type LivingEventId = (typeof LIVING_EVENTS)[number]
+
 export type DepthKey = 'ossuary' | 'warrens' | 'molten'
 export type ChestTier = 'wood' | 'iron' | 'gold'
 export type TraitKey = 'regen' | 'dodge' | 'heavy' | 'armor' | 'enrage'
