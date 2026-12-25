@@ -366,6 +366,9 @@ final class LivingPixels: @unchecked Sendable {
         descriptor.usage = .shaderRead
         descriptor.storageMode = .shared
         guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
+        #if DEBUG
+        LivingCensus.count(texture)
+        #endif
         texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0, withBytes: memory, bytesPerRow: rowBytes)
         var large = self
         for level in 1..<levels {
@@ -427,3 +430,47 @@ extension LivingPixels {
         return sheet.texture(device, isMipmapped: false)
     }
 }
+
+#if DEBUG
+// MARK: - Who is still here
+
+/// Every painting that is still alive, whoever forgot to let it go: for the
+/// measuring run of `LivingPreviewView`. The simulator does not count textures,
+/// and a phone counts them together with everything else.
+enum LivingCensus {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var paintings = 0
+    nonisolated(unsafe) private static var bytes = 0
+    nonisolated(unsafe) private static var key: UInt8 = 0
+
+    /// Dies with the texture it is tied to.
+    private final class Tag {
+        let size: Int
+
+        init(_ size: Int) {
+            self.size = size
+            LivingCensus.add(1, size)
+        }
+
+        deinit { LivingCensus.add(-1, -size) }
+    }
+
+    static func count(_ texture: MTLTexture) {
+        let whole = texture.width * texture.height * 4
+        objc_setAssociatedObject(texture, &key, Tag(texture.mipmapLevelCount > 1 ? whole * 4 / 3 : whole), .OBJC_ASSOCIATION_RETAIN)
+    }
+
+    static var words: String {
+        lock.lock()
+        defer { lock.unlock() }
+        return "\(paintings) paintings, \(bytes / 1_048_576) MB"
+    }
+
+    private static func add(_ number: Int, _ size: Int) {
+        lock.lock()
+        defer { lock.unlock() }
+        paintings += number
+        bytes += size
+    }
+}
+#endif

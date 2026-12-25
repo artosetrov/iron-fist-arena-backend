@@ -963,9 +963,26 @@
     blow = 0;
   const HEART = [0.5, 0.458],
     EYES = [
-      [0.421, 0.347],
-      [0.464, 0.352]
+      [0.391, 0.3622],
+      [0.4475, 0.3585]
     ];
+  // where a point of the painted body is now, with everything that breathes and lifts
+  const onBody = (u, v) => {
+    const a = W.abyss,
+      A = a.box[3] / a.box[2];
+    let x = u,
+      y = v,
+      h = a.h0 + (S.abyss ? (depAt(S.abyss, u, v) - 0.5) * a.R : 0);
+    W.deepRig(T).forEach((e) => {
+      const p = u - e[0],
+        q = (v - e[1]) * A,
+        k = Math.exp(-(p * p + q * q) / (e[2] * e[2]));
+      x += k * (e[3] - q * e[5]);
+      y += (k * (e[4] + p * e[5])) / A;
+      h += k * e[6];
+    });
+    return proj(a.box[0] + x * a.box[2], a.box[1] + y * a.box[3], h);
+  };
   const abyss = {
     box: [-900, -900, 4600, 6133],
     h0: -900,
@@ -1104,10 +1121,13 @@
           ember(a[0] + u * a[2], a[1] + v * a[3], abyss.h0 + 60, F2[i], { vy: rnd(-140, -40), l: rnd(1.4, 3), s: rnd(2, 5) });
         }
       if (up > 0.03)
-        EYES.forEach((e) => {
-          const q = deepAt(e[0], e[1] - 0.026 * up, abyss.h0 + 200 + 150 * up);
-          glow(q[0], q[1], 190 * q[2], [1.6, 0.6, 0.12], up);
-          glow(q[0], q[1], 70 * q[2], [1.8, 1.2, 0.6], up * 1.2);
+        EYES.forEach((e, i) => {
+          const q = onBody(e[0], e[1]),
+            k = up * (0.86 + 0.14 * nz(T * 7 + i * 3)),
+            r = i ? 1 : 0.8;
+          glow(q[0], q[1], 210 * r * q[2], [1.6, 0.52, 0.1], k * 0.8);
+          glow(q[0], q[1], 84 * r * q[2], [1.8, 0.95, 0.3], k);
+          glow(q[0], q[1], 34 * r * q[2], [2, 1.7, 1.2], k * 1.3);
         });
     },
     stir() {

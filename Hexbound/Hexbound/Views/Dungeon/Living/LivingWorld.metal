@@ -471,8 +471,10 @@ fragment float4 livingGlassFragment(LivingGlassPoint in [[stage_in]],
     c = c * 1.36 / (1 + c * 0.3);
     if (u.rays.z > 0) {
         float2 e = p - u.rays.xy;
-        float a = atan2(e.x, e.y), q = length(e) / V.y;
-        float b = ramp(0.42, 0.8, noise(grain, float2(a * u.rays.w * 6 + 9, t * 0.1)) * 0.6 + noise(grain, float2(a * u.rays.w * 17 + 3, t * 0.17)) * 0.4);
+        float q = length(e) / V.y;
+        // The noise is read along a circle: by the angle it would tear where the circle closes.
+        float2 a = e / max(length(e), 0.001) * u.rays.w;
+        float b = ramp(0.42, 0.8, noise(grain, a * 6 + float2(9, 9 + t * 0.1)) * 0.6 + noise(grain, a * 17 + float2(3, 3 + t * 0.17)) * 0.4);
         c += u.rayColor.rgb * b * u.rays.z * exp(-q * 1.5) * (0.3 + dot(c, float3(0.33)));
     }
     c = c * u.gain.rgb + u.lift.rgb * max(float3(0), 1 - c);
@@ -480,18 +482,27 @@ fragment float4 livingGlassFragment(LivingGlassPoint in [[stage_in]],
     float vignette = ramp(0.34, 0.92, length((uv - 0.5) * float2(1.12, 1)));
     c *= 1 - vignette * u.gain.w;
     c += float3(0.5, 0.02, 0) * u.tone.y * vignette * 0.8;
-    // Frost grows in needles from the rim of the glass.
+    // Frost grows from the rim of the glass: plates of ice, each with needles of its own direction.
     if (u.tone.w > 0) {
         float frost = u.tone.w;
         float2 z = min(p, V - p);
-        float side = step(z.y, z.x), e = min(z.x, z.y) / V.x;
-        float q = mix(p.y, p.x, side) + 0.35 * e * V.x * (noise(grain, p * 0.05) - 0.5);
-        float reach = frost * 0.42 * (0.1 + 0.75 * pow(noise(grain, float2(q * 0.075, side * 7)), 1.6)
-            + 0.42 * noise(grain, float2(q * 0.24, 3 + side)) + 0.22 * noise(grain, float2(q * 0.8, 9)));
-        float f = ramp(reach, reach * 0.3, e) * min(1.0, frost * 9);
-        float vein = abs(fract(q * 0.12 + noise(grain, p * 0.09) * 1.4) - 0.5) * 2;
-        c = mix(c, float3(0.66, 0.83, 1) * (0.4 + 0.42 * vein * noise(grain, p * 0.1) + 0.3 * noise(grain, float2(q * 0.5, e * V.x * 0.05))),
-                f * (0.5 + 0.4 * noise(grain, p * 0.07 + 2)));
+        float e = min(z.x, z.y) / V.x;
+        float grown = noise(grain, p * 0.017 + 3) * 0.6 + noise(grain, p * 0.049) * 0.4;
+        float reach = frost * (0.05 + 0.66 * grown * grown), needles = 0, plates = 0;
+        float2 bend = float2(noise(grain, p * 0.043), noise(grain, p * 0.043 + 31)) - 0.5;
+        for (int i = 0; i < 3; i++) {
+            float k = float(i), size = 64 / (1 + k * 0.75);
+            float2 plate = floor((p + bend * size * 1.5) / size + k * 0.37) + k * 17;
+            float turn = noise(grain, plate * 1.73 + 0.5) * 9.4;
+            float2 along = float2(cos(turn), sin(turn)), across = float2(-along.y, along.x);
+            float q = noise(grain, float2(dot(p, along) * 0.022, dot(p, across) * (0.2 + 0.07 * k)) + plate * 3.1);
+            float shade = noise(grain, plate * 2.31 + 7);
+            needles = max(needles, ramp(0.62, 0.98, 1 - abs(2 * q - 1)) * (0.3 + 0.7 * shade));
+            plates += shade * (0.5 - 0.13 * k);
+        }
+        float f = ramp(reach, reach * 0.62, e + 0.07 * min(frost, 1.0) * (plates - 0.55));
+        c = mix(c, mix(float3(0.30, 0.47, 0.66), float3(0.9, 0.97, 1), saturate(plates * 0.62 - 0.12 + needles * 0.55)),
+                f * clamp(0.3 + 0.42 * plates + 0.4 * needles, 0.0, 0.94) * min(1.0, frost * 7));
     }
     if (u.tone.z < 1) {
         float lid = u.tone.z;

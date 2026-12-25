@@ -919,7 +919,7 @@
 
   // ---- the thing under the ice: a long body that follows its own head
   const LEN = 1750,
-    NSEG = 26,
+    NSEG = 52,
     lev = { x: 900, y: 1300, a: 0, v: 150, h: -430, tr: [], go: null, sw: 0, lum: 0 };
   let melt = { x: 0, y: 0, k: 0 },
     froz = 0,
@@ -963,22 +963,33 @@
         }
         return [...P[P.length - 1], 0];
       };
+    // a chain of slices laid along the way it takes on the glass, so the body bends without steps
     const s = LEN / NSEG,
-      wide = (LEN * PIC.lev.h) / PIC.lev.w;
-    for (let j = NSEG - 1; j >= 0; j--) {
-      const d = (j + 0.5) * s,
-        q = at0(d),
-        w = Math.sin(d * 0.0062 - lev.sw) * 34 * ss(0.1, 1, d / LEN) * (1 + 0.4 * (lev.go ? 1 : 0)),
-        n = Math.cos(d * 0.0062 - lev.sw) * 0.21 * ss(0.1, 1, d / LEN),
-        x = q[0] - sin(q[2]) * w,
-        y = q[1] + cos(q[2]) * w,
+      wide = (LEN * PIC.lev.h) / PIC.lev.w,
+      E = [];
+    for (let j = 0; j <= NSEG; j++) {
+      const d = j * s,
         h = hAt ? hAt(d) : lev.h;
-      if (h === null) continue;
-      const p = proj(x, y, h);
-      pic('lev', p[0], p[1], s * 1.12 * p[2], wide * p[2], {
-        r: q[2] - n,
+      if (h === null) {
+        E.push(null);
+        continue;
+      }
+      const q = at0(Math.max(0.5, d)),
+        w = Math.sin(d * 0.0062 - lev.sw) * 34 * ss(0.1, 1, d / LEN) * (1 + 0.4 * (lev.go ? 1 : 0));
+      E.push(proj(q[0] - sin(q[2]) * w, q[1] + cos(q[2]) * w, h));
+    }
+    for (let j = NSEG - 1; j >= 0; j--) {
+      const A = E[j + 1],
+        B = E[j];
+      if (!A || !B) continue;
+      const dx = B[0] - A[0],
+        dy = B[1] - A[1],
+        l = Math.hypot(dx, dy),
+        k = (A[2] + B[2]) / 2;
+      pic('lev', (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, l * 1.12 + 1, wide * k, {
+        r: Math.atan2(dy, dx),
         uv: [1 - (j + 1.06) / NSEG, 0, 1 - (j - 0.06) / NSEG, 1],
-        c: typeof c === 'function' ? c(d) : c,
+        c: typeof c === 'function' ? c((j + 0.5) * s) : c,
         a
       });
     }
@@ -1164,9 +1175,10 @@
     deep(dt) {
       levDraw(null, [0.56 + 0.24 * lev.lum, 0.76 + 0.26 * lev.lum, 0.86 + 0.24 * lev.lum], 1);
       const e = [cos(lev.a), sin(lev.a)];
-      [-1, 1].forEach((s) => {
-        const p = proj(lev.x - e[0] * 74 - e[1] * 30 * s, lev.y - e[1] * 74 + e[0] * 30 * s, lev.h + 20);
-        glow(p[0], p[1], 46 * p[2], [0.4, 1.3, 1.2], 0.4 + 0.5 * lev.lum);
+      [-54, 30].forEach((o) => {
+        const p = proj(lev.x - e[0] * 134 - e[1] * o, lev.y - e[1] * 134 + e[0] * o, lev.h + 20);
+        glow(p[0], p[1], 62 * p[2], [0.4, 1.3, 1.2], 0.4 + 0.5 * lev.lum);
+        glow(p[0], p[1], 17 * p[2], [0.9, 1.5, 1.4], 0.5 + 0.6 * lev.lum);
       });
       flush();
       if (S.e1)

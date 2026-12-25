@@ -408,6 +408,23 @@
       }
   }
   const onHand = (h, r = RH) => [CX + r * Math.cos(ang(h)), CY + r * Math.sin(ang(h))];
+  // where a point of the painted body is now, with everything that breathes and lifts
+  const onBody = (u, v) => {
+    const a = W.abyss,
+      A = a.box[3] / a.box[2];
+    let x = u,
+      y = v,
+      h = a.h0 + (S.abyss ? (depAt(S.abyss, u, v) - 0.5) * a.R : 0);
+    W.deepRig(T).forEach((e) => {
+      const p = u - e[0],
+        q = (v - e[1]) * A,
+        k = Math.exp(-(p * p + q * q) / (e[2] * e[2]));
+      x += k * (e[3] - q * e[5]);
+      y += (k * (e[4] + p * e[5])) / A;
+      h += k * e[6];
+    });
+    return proj(a.box[0] + x * a.box[2], a.box[1] + y * a.box[3], h);
+  };
   const hk = (u, v) => (S.abyss ? S.abyss.h0 + (depAt(S.abyss, u, v) - 0.5) * S.abyss.R : -420);
   // arcs jump from the finger to the nearest iron
   function arcs(dt) {
@@ -1634,7 +1651,7 @@
       gz[1] += (clamp((ty - a[1]) / VH, -1, 1) - gz[1]) * 0.06;
       return [
         [0.5, 0.42, 0.17, gz[0] * 0.008, gz[1] * 0.005 - jaw * 0.004, gz[0] * 0.02, 0],
-        [0.5, 0.61, 0.075, 0, jaw * 0.021, 0, 0],
+        [0.5, 0.643, 0.068, 0, jaw * 0.02, 0, 0],
         [0.5, 0.85, 0.2, 0, 0.0012 * Math.sin(T * 0.8), 0, 8 * Math.sin(T * 0.8)]
       ];
     },
@@ -1669,8 +1686,11 @@
           ember(p[0], p[1], 0, E2[1], { scr: 1, vx: rnd(-20, 20), vy: rnd(-60, -10), l: 1, s: rnd(0.8, 2) });
       });
       if (jaw > 0.05) {
-        const p = deepAt(0.5, 0.578, -300);
-        glow(p[0], p[1], 260 * p[2], EL, jaw * 0.8);
+        const p = onBody(0.501, 0.5785),
+          k = p[2],
+          b = 0.85 + 0.15 * nz(T * 11);
+        flare(p[0], p[1], 700 * k, 190 * k, EL, jaw * 0.75 * b);
+        flare(p[0], p[1], 520 * k, (34 + 40 * jaw) * k, [0.9, 1.3, 1.7], jaw * 1.1 * b);
       }
       if (op > 0.3 && nz(T * 3) > 0.74) {
         const a = deepAt(...EYES[0], -260),

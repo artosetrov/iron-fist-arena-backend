@@ -159,8 +159,13 @@ struct LivingPreviewView: View {
             let entrance = await read(seconds: 7)
             lines.append(String(format: "%@ door %.1fs, open %.1fs | rest %@ | flight %@ | boss %@ | %@",
                                 name, waited, opened, rest, flight, entrance, Self.memory))
+            // Between two worlds nothing of the last one may stay.
+            isReady = false
+            await wait(1)
+            lines[lines.count - 1] += " | left behind \(LivingCensus.words)"
             stop(lines.last ?? "")
             openNext()
+            isReady = true
             await wait(0.5)
         }
         lines.append("heat \(ProcessInfo.processInfo.thermalState.rawValue) of 3")
@@ -188,8 +193,8 @@ struct LivingPreviewView: View {
                       mean(\.script) * 1000, mean(\.gpu) * 1000, (all.map(\.sharpness).min() ?? 0) * 100)
     }
 
-    /// What iOS counts against the app, the paintings' part of it (the simulator
-    /// keeps them elsewhere), and how much more it may take on this phone.
+    /// What iOS counts against the app, the paintings now alive, what Metal holds
+    /// in all, and how much more the app may take (the last two on a phone only).
     private static var memory: String {
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
@@ -198,7 +203,7 @@ struct LivingPreviewView: View {
         }
         let app = result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : 0
         let pictures = (MTLCreateSystemDefaultDevice()?.currentAllocatedSize ?? 0) / 1_048_576
-        return "\(app) MB, pictures \(pictures) MB, \(os_proc_available_memory() / 1_048_576) MB left"
+        return "\(app) MB, \(LivingCensus.words), GPU \(pictures) MB, \(os_proc_available_memory() / 1_048_576) MB left"
     }
 
     // MARK: By itself
