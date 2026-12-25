@@ -8,7 +8,7 @@ final class DungeonRoomViewModel {
 
     // Dungeon data
     var dungeon: DungeonInfo?
-    var defeatedCount = 0      // How many bosses beaten (0–10)
+    var defeatedCount = 0      // How many bosses beaten on this lap (0–10)
     var selectedBossIndex = 0  // Which boss detail card is shown
 
     // Run state
@@ -22,6 +22,8 @@ final class DungeonRoomViewModel {
     var victoryGold = 0
     var victoryXP = 0
     var victoryItems: [CombatLootItem] = []
+    /// Where the reward lies in his room: the living world opens it by hand.
+    var victoryRoom: DungeonRoomLoot?
     /// HP fraction after battle (0.0–1.0) for star rating. nil if unknown.
     var hpFractionAfterBattle: Double?
     /// Whether this fight levelled the hero up. Consumed by `DungeonVictoryView`
@@ -150,8 +152,8 @@ final class DungeonRoomViewModel {
         }
         // Cache-first progress too: wins are written to the shared map, so
         // the right boss is up before the server answers.
-        if let id = dungeon?.id, let cached = cache.dungeonProgress[id], cached > defeatedCount {
-            defeatedCount = cached
+        if let id = dungeon?.id, let cached = cache.dungeonLaps[id]?.slain ?? cache.dungeonProgress[id] {
+            defeatedCount = max(defeatedCount, cached)
         }
         snapSelection(requested: requestedIndex) // snap immediately
 
@@ -194,8 +196,13 @@ final class DungeonRoomViewModel {
             }
         }
 
+        if let laps = snapshot?.laps { cache.cacheDungeonLaps(laps) }
+
         // Load saved progress for our dungeon
-        if let progress = snapshot?.progress,
+        if let d = dungeon, let lap = cache.dungeonLaps[d.id], snapshot?.laps != nil {
+            // The server knows this very lap: another phone may have begun a new one.
+            defeatedCount = lap.slain
+        } else if let progress = snapshot?.progress,
            let d = dungeon,
            let defeated = progress[d.id] {
             // Use saved progress if greater than what active run says
@@ -212,6 +219,61 @@ final class DungeonRoomViewModel {
         snapSelection(requested: requestedIndex)
         if let serverProgress = snapshot?.progress {
             storeProgress(serverProgress)
+        }
+        // The living world plays its waking; the old screens are simply awake.
+        if !opensTableInTheDark, lap?.wakesFreely() == true { _ = await wake(.free) }
+    }
+
+    // MARK: - Walking it again
+
+    /// This time through the dungeon. nil: never entered, or an older server.
+    var lap: DungeonLap? { dungeon.flatMap { cache.dungeonLaps[$0.id] } }
+
+    private(set) var isWaking = false
+
+    func wakeOffer() async -> DungeonWakeOffer? {
+        #if DEBUG
+        if Self.standInRun != nil, let id = dungeon?.id { return LivingPreviewView.offer(of: id) }
+        #endif
+        guard let id = dungeon?.id, let offer = await service.wakeOffer(dungeonId: id) else { return nil }
+        cache.updateDungeonLap(offer.lap)
+        return offer
+    }
+
+    /// Everyone in a cleared dungeon stands up again. True when they do.
+    func wake(_ pay: DungeonWakePay) async -> Bool {
+        guard let id = dungeon?.id, !isWaking else { return false }
+        isWaking = true
+        defer { isWaking = false }
+        do {
+            #if DEBUG
+            let isStandIn = Self.standInRun != nil
+            let answer = isStandIn ? LivingPreviewView.answer(of: id) : try await service.wake(dungeonId: id, pay: pay)
+            #else
+            let answer = try await service.wake(dungeonId: id, pay: pay)
+            #endif
+            if var hero = appState.currentCharacter {
+                hero.gold = answer.gold
+                hero.gems = answer.gems
+                appState.currentCharacter = hero
+            }
+            cache.updateDungeonLap(answer.lap)
+            runId = ""
+            defeatedCount = answer.lap.slain
+            selectedBossIndex = currentBossIndex
+            return true
+        } catch {
+            // The free one comes by itself: the player has not asked for anything.
+            guard pay != .free else { return false }
+            HapticManager.error()
+            if error.localizedDescription.lowercased().contains("not enough") {
+                appState.showToast("Not enough \(pay.rawValue)", type: .error, actionLabel: "Get More") { [weak appState] in
+                    appState?.mainPath.append(AppRoute.currencyPurchase(initialTab: pay == .gems ? 1 : 0))
+                }
+            } else {
+                appState.showToast("They would not wake", subtitle: error.localizedDescription, type: .error)
+            }
+            return false
         }
     }
 
@@ -496,7 +558,8 @@ final class DungeonRoomViewModel {
                 hpFraction: hpFraction,
                 postFightHp: postFightHp,
                 serverFloorCleared: data.dungeon?.floorCleared,
-                serverDungeonComplete: data.dungeon?.dungeonComplete ?? false
+                serverDungeonComplete: data.dungeon?.dungeonComplete ?? false,
+                room: data.dungeon?.room
             )
         } else {
             // Defeat — the server deleted the run; saved progress stays.
@@ -527,10 +590,12 @@ final class DungeonRoomViewModel {
                               hpFraction: Double?,
                               postFightHp: Int? = nil,
                               serverFloorCleared: Int? = nil,
-                              serverDungeonComplete: Bool) {
+                              serverDungeonComplete: Bool,
+                              room: DungeonRoomLoot? = nil) {
         victoryGold = gold
         victoryXP = xp
         victoryItems = items
+        victoryRoom = room
 
         // Level-up metadata — consumed by DungeonVictoryView to animate the
         // XP bar and trigger the level-up modal in sync with the bar
@@ -561,6 +626,9 @@ final class DungeonRoomViewModel {
             if victoryGold > 0 {
                 char.gold += victoryGold
             }
+            if let gems = room?.gems, gems > 0 {
+                char.gems = (char.gems ?? 0) + gems
+            }
             if leveledUp, let newLvl = newLevel {
                 let prevXpNeeded = Self.xpNeededForLevel(newLvl - 1)
                 char.level = newLvl
@@ -588,11 +656,18 @@ final class DungeonRoomViewModel {
         // The trail map shows the win the moment the player walks back.
         if let id = dungeon?.id {
             cache.updateDungeonProgress(id, defeated: defeatedCount)
+            let before = lap ?? room.map {
+                DungeonLap(dungeonId: id, lap: $0.lap, slain: 0, isAsleep: false, wakesFree: false, wakesAt: nil, paidWakeUsed: false)
+            }
+            if let before {
+                cache.updateDungeonLap(before.afterWin(slain: defeatedCount, isCleared: isDungeonComplete || serverDungeonComplete))
+            }
         }
         showVictory = true
 
         // Celebrate epic+ drops; common/uncommon show on the victory screen.
-        if let first = victoryItems.first {
+        // In the living world they are still shut in his grave and his chest.
+        if room == nil || !opensTableInTheDark, let first = victoryItems.first {
             let rarity = first.rarity ?? "common"
             let rarityEnum = ItemRarity(rawValue: rarity) ?? .common
             if rarityEnum == .epic || rarityEnum == .legendary {
@@ -702,7 +777,8 @@ final class DungeonRoomViewModel {
     /// Queue the "mist lifts" ceremony when the player clears the current
     /// dungeon and opens the next one. Played by `OpenWorldView`.
     private func queueNextDungeonUnlockIfAny() {
-        guard let currentId = dungeon?.id else { return }
+        // Open since the first lap.
+        guard let currentId = dungeon?.id, (lap?.lap ?? 1) == 1 else { return }
         let all = WorldMap.sorted(cache.dungeonList.isEmpty ? DungeonInfo.fallback : cache.dungeonList)
         guard let idx = all.firstIndex(where: { $0.id == currentId }),
               idx + 1 < all.count else { return }

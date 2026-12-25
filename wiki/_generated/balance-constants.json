@@ -3,7 +3,7 @@
   "$generatedFrom": "backend/src/lib/game/balance.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-balance-constants.mjs",
   "counts": {
-    "constants": 39,
+    "constants": 40,
     "functions": 11,
     "unevaluated": 2
   },
@@ -225,6 +225,9 @@
         "DAMAGE_VARIANCE": 0.1,
         "POISON_ARMOR_PENETRATION": 0.3,
         "MAX_RESIST_REDUCTION": 0.6,
+        "POISON_MAX_RESIST_REDUCTION": 0.52,
+        "MAGIC_MAX_RESIST_REDUCTION": 0.52,
+        "MAGIC_DODGE_SHARE": 0.8,
         "CRIT_PER_LUK": 0.6,
         "CRIT_PER_AGI": 0.2,
         "DODGE_PER_AGI": 0.2,
@@ -324,6 +327,18 @@
         "FOCUS_POTION_WINS": 10
       },
       "doc": "Dice combat (docs/06_game_systems/DICE_RUNES_DESIGN.md). Two d6 per fighter —\nattack + guard, faces head/head/chest/chest/legs/legs. Same zone = block.\nPrototype sims: smart Focus use ≈53% vs smart, ≈16% never spending; ~7 rounds.\nTune live via game_config `dice.*` (see getDiceConfig in live-config.ts)."
+    },
+    "DUNGEON_LAPS": {
+      "value": {
+        "WAKE_WINS": 8,
+        "WAKE_GEMS": 40,
+        "REPEAT_GOLD": 0.5,
+        "PITY_POINTS": 5,
+        "CHEST_TWO": 0.05,
+        "CHEST_TWO_FINAL": 0.1,
+        "CHEST_GOLD": 0.2
+      },
+      "doc": "--- Dungeon laps (2026-12-25) ---\nA cleared dungeon wakes by itself on the next UTC day, or at once for gold or\ngems, once a day per dungeon (ECONOMY_RULES R6.6). What a room holds is in\nlib/game/dungeon-room.ts."
     },
     "PRESTIGE": {
       "value": {

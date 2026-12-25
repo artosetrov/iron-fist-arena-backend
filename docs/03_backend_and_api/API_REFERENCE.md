@@ -137,7 +137,9 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 |--------|------|------|---------|
 | GET | /dungeons/list | Yes | Available dungeons |
 | GET | /dungeons | Yes | Dungeon metadata |
-| POST | /dungeons/start | Yes | Start dungeon run |
+| POST | /dungeons/start | Yes | Start dungeon run (400 while a cleared dungeon sleeps) |
+| GET | /dungeons/wake | Yes | What waking a cleared dungeon costs, and its trophies with their chance now |
+| POST | /dungeons/wake | Yes | Wake it: `pay` = free, gold or gems |
 | POST | /dungeons/fight | Yes | Combat |
 | POST | /dungeons/run/[id]/fight | Yes | Floor fight |
 | POST | /dungeons/abandon | Yes | Abandon run |

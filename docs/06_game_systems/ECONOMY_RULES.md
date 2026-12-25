@@ -138,6 +138,20 @@ The three quests of a day are drawn from the quests whose building the hero has 
 
 **Shipped (2026-12-19).** The draw used to ignore level. With six quest types on offer, four new heroes in five got a dungeon or a mine quest while the hub still showed that building locked, and the daily bonus (500 gold, 300 XP, 3 gems) needs all three quests of the day. In the 60 days before, players completed 12 of 102 daily quests: 6 of 21 PvP quests, 0 of 14 dungeon quests, 1 of 16 mine quests. Targets and rewards did not change; a level 1–3 hero's average quest pays about 163 gold instead of 167.
 
+### R6.6 — A cleared dungeon can be walked again
+A cleared dungeon sleeps. It wakes by itself on the next UTC day, or at once for **8 arena wins of gold at the hero's level or 40 gems**, once a UTC day per dungeon (`DUNGEON_LAPS`, live as `dungeon_laps.*`; `lib/game/dungeon-laps.ts`). Stamina stays the price of every fight, so a lap is never free.
+
+What lies in a slain boss's room (`lib/game/dungeon-room.ts`):
+
+| Thing | Holds | Every lap? |
+|---|---|---|
+| The boss's grave | Half of his gold, and the roll for his trophy | yes |
+| Chest | Random gear at the old `drop_chances.*` average: none, one or two; without any, 1/5 of the floor's gold | yes |
+| Sack | The other half of his gold | the hero's first time only |
+| Crystal (bosses 3, 6, 10) | 1 gem | once per account |
+
+A lap without a trophy the hero has never had adds 5 points to its chance on the next lap. The sheet that wakes a dungeon shows the chance as it is now.
+
 ---
 
 ## R7 — Cost shape rules
@@ -469,6 +483,7 @@ Quick reference for code reviewers:
 | R4 | (enforced by economy-simulator) |
 | R6.2 | `WIN_STREAK_BONUSES` |
 | R6.3 | `LOSS_STREAK_BONUSES` |
+| R6.6 | `DUNGEON_LAPS` |
 | R7.1 | `REPAIR_COSTS`, `repairCost()` |
 | R7.2 | `UPGRADE_COSTS`, `upgradeCost()` |
 | R7.3 | `UPGRADE_CHANCES`, `UPGRADE_FAILURE_MODE` (M-backlog) |

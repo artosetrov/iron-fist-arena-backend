@@ -590,6 +590,28 @@ export const DICE = {
   MAGE_WARD: 0.2,
 } as const;
 
+// --- Dungeon laps (2026-12-25) ---
+/**
+ * A cleared dungeon wakes by itself on the next UTC day, or at once for gold or
+ * gems, once a day per dungeon (ECONOMY_RULES R6.6). What a room holds is in
+ * lib/game/dungeon-room.ts.
+ */
+export const DUNGEON_LAPS = {
+  /** Waking it now, in arena wins at the hero's level. */
+  WAKE_WINS: 8,
+  /** The same for gems. */
+  WAKE_GEMS: 40,
+  /** Boss gold from the second lap on: the sack in the room is taken once. */
+  REPEAT_GOLD: 0.5,
+  /** Added to a trophy's chance for every lap without it, in points of percent. */
+  PITY_POINTS: 5,
+  /** The chance that a chest holds two items. The average stays drop_chances.*. */
+  CHEST_TWO: 0.05,
+  CHEST_TWO_FINAL: 0.1,
+  /** A chest without an item: this part of the boss's gold instead. */
+  CHEST_GOLD: 0.2,
+} as const;
+
 // --- Prestige ---
 export const PRESTIGE = {
   MAX_LEVEL: 50,

@@ -36,7 +36,10 @@ struct LivingDungeonView: View {
     @State private var isAtTable = false
     @State private var showsDefeat = false
     @State private var showsPage = false
+    @State private var showsWake = false
     @State private var dossier: BossInfo?
+    /// The dungeon is waking: the count goes back to nothing, and the scene shows it.
+    @State private var isRising = false
 
     init(dungeonId: String, onBroken: @escaping () -> Void) {
         self.dungeonId = dungeonId
@@ -106,6 +109,7 @@ struct LivingDungeonView: View {
                     .accessibilityHidden(true)
                 panels(insets: insets)
                 reward
+                wakeSheet(insets: insets)
             }
             .frame(width: outer.size.width, height: outer.size.height + insets.top + insets.bottom)
             .clipped()
@@ -122,7 +126,9 @@ struct LivingDungeonView: View {
                 onLeave: leave,
                 onFight: { fight(vm) },
                 onPage: { showsPage = true },
-                onDossier: { dossier = $0 }
+                onDossier: { dossier = $0 },
+                onOnward: { walkOn(vm) },
+                onWake: askToWake
             )
         }
     }
@@ -152,6 +158,7 @@ struct LivingDungeonView: View {
             figurine: appState.currentCharacter?.figurineAsset ?? Character.plainFigurine
         ))
         await fresh
+        wakeByItself()
     }
 
     private func appeared() {
@@ -178,6 +185,13 @@ struct LivingDungeonView: View {
 
     private func stopSound() { AudioManager.shared.restoreBGM(for: .world) }
 
+    #if DEBUG
+    private func giveToPreview() {
+        LivingPreviewView.wakeSheet = { askToWake() }
+        LivingPreviewView.wakeNow = { if let vm { wake(.gems, vm) } }
+    }
+    #endif
+
     private func applyVolumes() { stage.setVolumes(music: sliders[0], effects: sliders[1]) }
 
     private func brokeDown() {
@@ -196,8 +210,12 @@ struct LivingDungeonView: View {
             LivingWorlds.setFilmSeen(dungeonId)
             LivingPacks.shared.fetchAhead(WorldMap.sorted(cache.dungeonList), progress: cache.dungeonProgress)
             catchUp()
+            wakeByItself()
+            #if DEBUG
+            giveToPreview()
+            #endif
         case .meet: HapticManager.heavy()
-        case .won:
+        case .loot, .won:
             HapticManager.victory()
             #if DEBUG
             if let vm, LivingPreviewView.dungeonId != nil { LivingPreviewView.onward = { walkOn(vm) } }
@@ -209,9 +227,53 @@ struct LivingDungeonView: View {
     /// The server's answer came later than the picture, and another phone has gone
     /// further. A win of this screen walks on by itself.
     private func catchUp() {
-        guard let vm, !vm.showVictory, case .map(let slain) = stage.screen else { return }
+        guard let vm, !vm.showVictory, !isRising, case .map(let slain) = stage.screen else { return }
         let known = min(vm.defeatedCount, vm.dungeon?.totalBosses ?? 10)
         if known != slain { stage.jump(to: known) }
+    }
+
+    // MARK: - Walking it again
+
+    /// Slept through midnight: they stand up in front of the player, for nothing.
+    private func wakeByItself() {
+        guard let vm, case .map = stage.screen, vm.isDungeonComplete, vm.lap?.wakesFreely() == true else { return }
+        wake(.free, vm)
+    }
+
+    private func askToWake() {
+        guard let vm else { return }
+        SFXManager.shared.play(.uiTap)
+        if vm.lap?.wakesFreely() == true { return wake(.free, vm) }
+        withAnimation(.easeOut(duration: MotionConstants.normal)) { showsWake = true }
+    }
+
+    private func wake(_ pay: DungeonWakePay, _ vm: DungeonRoomViewModel) {
+        guard !vm.isWaking else { return }
+        // The scene counts them up again; until it starts nothing may jump there.
+        isRising = true
+        Task { @MainActor in
+            if await vm.wake(pay) {
+                if pay != .free { SFXManager.shared.play(.uiPurchase) }
+                showsWake = false
+                HapticManager.heavy()
+                stage.wake()
+            }
+            isRising = false
+        }
+    }
+
+    @ViewBuilder
+    private func wakeSheet(insets: EdgeInsets) -> some View {
+        if showsWake, let vm {
+            LivingWakeSheet(vm: vm, onWake: { wake($0, vm) }) {
+                withAnimation(.easeOut(duration: MotionConstants.normal)) { showsWake = false }
+            }
+            .padding(.top, insets.top)
+            .padding(.bottom, insets.bottom)
+            .background(DarkFantasyTheme.livingDark.opacity(DarkFantasyTheme.opacityDense))
+            .transition(.opacity)
+            .zIndex(ZLayer.modal)
+        }
     }
 
     // MARK: - The fight
@@ -258,7 +320,7 @@ struct LivingDungeonView: View {
         isAtTable = false
         vm.applyPendingResult()
         if vm.showVictory {
-            stage.fell()
+            stage.fell(LivingLoot.things(in: vm.victoryRoom))
         } else if vm.showDefeat {
             stage.lost()
             Task { @MainActor in

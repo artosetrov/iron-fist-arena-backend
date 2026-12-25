@@ -1,0 +1,86 @@
+import Foundation
+
+// MARK: - A dungeon walked again
+
+/// Where the hero is on this time through a dungeon (2026-12-25, Art: "a cleared
+/// dungeon can be walked again"). The rules are the server's: `dungeon-laps.ts`.
+struct DungeonLap: Decodable, Equatable {
+    let dungeonId: String
+    var lap: Int
+    /// Bosses slain on this lap.
+    var slain: Int
+    /// Everybody is slain.
+    var isAsleep: Bool
+    /// The server's word at the time of the answer; `wakesFreely` also watches the clock.
+    var wakesFree: Bool
+    /// ISO 8601, the next UTC midnight; nil while it is awake.
+    var wakesAt: String?
+    /// Gold or gems wake it once a UTC day.
+    var paidWakeUsed: Bool
+
+    var wakeDate: Date? { wakesAt.flatMap(Self.date) }
+
+    /// It has slept long enough: no price any more.
+    func wakesFreely(at now: Date = .now) -> Bool {
+        guard isAsleep else { return false }
+        return wakesFree || (wakeDate.map { $0 <= now } ?? false)
+    }
+
+    /// The lap after a win here, before the server is asked again.
+    func afterWin(slain: Int, isCleared: Bool, now: Date = .now) -> DungeonLap {
+        var next = self
+        next.slain = slain
+        next.isAsleep = isCleared
+        next.wakesFree = false
+        next.wakesAt = isCleared ? Self.nextMidnight(after: now).formatted(.iso8601) : nil
+        return next
+    }
+
+    private static func nextMidnight(after now: Date) -> Date {
+        Date(timeIntervalSince1970: (floor(now.timeIntervalSince1970 / 86_400) + 1) * 86_400)
+    }
+
+    private static func date(_ text: String) -> Date? {
+        (try? Date(text, strategy: .iso8601)) ?? (try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+    }
+}
+
+/// What waking a sleeping dungeon costs, and what it may still give.
+struct DungeonWakeOffer: Decodable {
+    struct Price: Decodable {
+        let gold: Int
+        let gems: Int
+    }
+    struct Trophy: Decodable {
+        let floor: Int
+        let name: String
+        let type: String
+        let rarity: String
+        let imageKey: String?
+        let imageUrl: String?
+        /// The hero has had it already.
+        let isFound: Bool
+        /// Percent, on the next lap.
+        let chance: Double
+    }
+    let lap: DungeonLap
+    let price: Price
+    /// Added to a trophy's chance for every lap without it.
+    let pityPoints: Double
+    let trophies: [Trophy]
+}
+
+enum DungeonWakePay: String { case free, gold, gems }
+
+struct DungeonWakeRequest: Encodable {
+    let characterId: String
+    let dungeonId: String
+    let pay: String
+}
+
+struct DungeonWakeResponse: Decodable {
+    let lap: DungeonLap
+    let spent: DungeonWakeOffer.Price
+    let gold: Int
+    let gems: Int
+}

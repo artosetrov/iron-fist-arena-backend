@@ -16,7 +16,7 @@
 // =============================================================================
 
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { getDropChancesConfig } from './live-config'
+import { getDropChancesConfig, getDungeonLapsConfig } from './live-config'
 import { rollItemStats } from './item-stats'
 import type { LootResponseItem } from './loot'
 
@@ -171,19 +171,60 @@ export function bossDrops(dungeonId: string, floor: number): BossDrop[] {
   return (DUNGEON_LOOT[dungeonId] ?? []).filter((d) => d.floor === floor)
 }
 
-/** One roll for the boss: at most one trophy, each at its printed chance. */
-export function pickBossTrophy(dungeonId: string, floor: number, rng: () => number = Math.random): BossDrop | null {
+/** Laps without each trophy; HAD once the hero has had it. */
+export type TrophyMisses = Record<string, number>
+export const HAD = -1
+
+/** The chance now: the printed one, plus `pity` points for every lap without it. */
+export function trophyChance(drop: BossDrop, misses: TrophyMisses, pity: number): number {
+  return Math.min(100, drop.chance + Math.max(0, misses[drop.catalogId] ?? 0) * pity)
+}
+
+/** One roll for the boss: at most one trophy, each at its chance. */
+export function pickBossTrophy(
+  dungeonId: string,
+  floor: number,
+  rng: () => number = Math.random,
+  chance: (d: BossDrop) => number = (d) => d.chance,
+): BossDrop | null {
   let roll = rng() * 100
   for (const d of bossDrops(dungeonId, floor)) {
-    if (roll < d.chance) return d
-    roll -= d.chance
+    if (roll < chance(d)) return d
+    roll -= chance(d)
   }
   return null
 }
 
 /**
+ * How long the hero has gone without each of these trophies. One lying in the
+ * bag counts as had, whatever the notes say: they began on 2026-12-25.
+ */
+export async function loadTrophyMisses(
+  prisma: PrismaClient,
+  characterId: string,
+  dungeonId: string,
+  catalogIds: string[],
+): Promise<TrophyMisses> {
+  if (catalogIds.length === 0) return {}
+  const [row, held] = await Promise.all([
+    prisma.dungeonProgress.findUnique({
+      where: { characterId_dungeonId: { characterId, dungeonId } },
+      select: { trophyMisses: true },
+    }),
+    prisma.equipmentInventory.findMany({
+      where: { characterId, item: { catalogId: { in: catalogIds } } },
+      select: { item: { select: { catalogId: true } } },
+    }),
+  ])
+  const misses = { ...((row?.trophyMisses as TrophyMisses | null) ?? {}) }
+  for (const h of held) misses[h.item.catalogId] = HAD
+  return misses
+}
+
+/**
  * Roll the boss's trophy and put it in the bag. Null when it did not drop. A
- * full bag turns it into a shard of its rarity, like any other drop.
+ * full bag turns it into a shard of its rarity, like any other drop. A lap
+ * without it raises the chance of the next one, until the hero has had it.
  */
 export async function rollBossTrophy(
   prisma: PrismaClient,
@@ -192,8 +233,24 @@ export async function rollBossTrophy(
   floor: number,
   rng: () => number = Math.random,
 ): Promise<LootResponseItem | null> {
-  const won = pickBossTrophy(dungeonId, floor, rng)
-  return won ? grantCatalogItem(prisma, characterId, won.catalogId) : null
+  const drops = bossDrops(dungeonId, floor)
+  if (drops.length === 0) return null
+  const [misses, laps] = await Promise.all([
+    loadTrophyMisses(prisma, characterId, dungeonId, drops.map((d) => d.catalogId)),
+    getDungeonLapsConfig(),
+  ])
+  const won = pickBossTrophy(dungeonId, floor, rng, (d) => trophyChance(d, misses, laps.PITY_POINTS))
+  const given = won ? await grantCatalogItem(prisma, characterId, won.catalogId) : null
+
+  // A shard from a full bag is not the trophy: the wait goes on.
+  for (const d of drops) {
+    if (given && !given.shard && d.catalogId === won?.catalogId) misses[d.catalogId] = HAD
+    else if (misses[d.catalogId] !== HAD) misses[d.catalogId] = (misses[d.catalogId] ?? 0) + 1
+  }
+  await prisma.dungeonProgress
+    .updateMany({ where: { characterId, dungeonId }, data: { trophyMisses: misses } })
+    .catch((error) => console.error('trophy misses:', error))
+  return given
 }
 
 /**

@@ -11,7 +11,7 @@ import {
   COMBAT, ELO, PRESTIGE, BATTLE_PASS, SKILLS, PASSIVES,
   GEM_COSTS, INVENTORY, EXTRA_PVP, DROP_CHANCES, RARITY_DISTRIBUTION,
   UPGRADE_CHANCES, WIN_STREAK_BONUSES, DAILY_LOGIN_REWARDS, PVP_RANKS,
-  STAMINA_REFILL_DR, TRAINING_XP_DR, MATCHMAKING, ZONE_MATRIX, DICE,
+  STAMINA_REFILL_DR, TRAINING_XP_DR, MATCHMAKING, ZONE_MATRIX, DICE, DUNGEON_LAPS,
   type DailyLoginRewardDef,
 } from './balance'
 
@@ -188,6 +188,18 @@ export async function getDiceConfig(): Promise<{ -readonly [K in keyof typeof DI
   for (const k of keys) {
     const v = Number(configs[`dice.${k.toLowerCase()}`])
     out[k] = Number.isFinite(v) ? v : DICE[k]
+  }
+  return out
+}
+
+// --- Dungeon laps: every number of DUNGEON_LAPS, live as dungeon_laps.* ---
+export async function getDungeonLapsConfig(): Promise<{ -readonly [K in keyof typeof DUNGEON_LAPS]: number }> {
+  const keys = Object.keys(DUNGEON_LAPS) as Array<keyof typeof DUNGEON_LAPS>
+  const configs = await getGameConfigs(Object.fromEntries(keys.map((k) => [`dungeon_laps.${k.toLowerCase()}`, DUNGEON_LAPS[k]])))
+  const out = {} as { -readonly [K in keyof typeof DUNGEON_LAPS]: number }
+  for (const k of keys) {
+    const v = Number(configs[`dungeon_laps.${k.toLowerCase()}`])
+    out[k] = Number.isFinite(v) && v >= 0 ? v : DUNGEON_LAPS[k]
   }
   return out
 }

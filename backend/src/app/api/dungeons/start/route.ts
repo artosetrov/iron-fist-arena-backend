@@ -5,6 +5,7 @@ import { getStaminaConfig } from '@/lib/game/live-config'
 import { generateDungeonFloorFromDB, getDungeonBossCountFromDB } from '@/lib/game/dungeon'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { rateLimit } from '@/lib/rate-limit'
+import { slainOnLap } from '@/lib/game/dungeon-laps'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -49,11 +50,10 @@ export async function POST(req: NextRequest) {
       getDungeonBossCountFromDB(dungeonId),
       prisma.dungeonProgress.findUnique({
         where: { characterId_dungeonId: { characterId: character_id, dungeonId } },
-        select: { bossIndex: true },
+        select: { bossIndex: true, lap: true, lapIndex: true },
       }),
     ])
-    const floorAfter = (progress: { bossIndex: number } | null) =>
-      progress ? Math.min(progress.bossIndex + 1, bossCount) : 1
+    const floorAfter = (progress: Parameters<typeof slainOnLap>[0]) => Math.min(slainOnLap(progress) + 1, bossCount)
     const expectedFloor = floorAfter(progressBefore)
     const preparedFloor = await generateDungeonFloorFromDB(expectedFloor, difficulty, dungeonId)
 
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
         }),
         tx.dungeonProgress.findUnique({
           where: { characterId_dungeonId: { characterId: character_id, dungeonId } },
-          select: { bossIndex: true },
+          select: { bossIndex: true, lap: true, lapIndex: true },
         }),
       ])
 
@@ -89,6 +89,10 @@ export async function POST(req: NextRequest) {
         character.last_stamina_update ?? new Date()
       )
       if (staminaResult.stamina < cost) throw new Error('NOT_ENOUGH_STAMINA')
+
+      // A cleared dungeon sleeps until it is woken (/api/dungeons/wake). It used
+      // to open on its last boss again, which only a hand-made request could ask for.
+      if (slainOnLap(progress) >= bossCount) throw new Error('DUNGEON_ASLEEP')
 
       // The locked read decides; the prepared floor is only a head start.
       const startFloor = floorAfter(progress)
@@ -144,6 +148,7 @@ export async function POST(req: NextRequest) {
       if (error.message === 'NOT_FOUND') return NextResponse.json({ error: 'Character not found' }, { status: 404 })
       if (error.message === 'FORBIDDEN') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
       if (error.message === 'ACTIVE_RUN_EXISTS') return NextResponse.json({ error: 'An active dungeon run already exists. Finish or abandon it first.' }, { status: 409 })
+      if (error.message === 'DUNGEON_ASLEEP') return NextResponse.json({ error: 'Everyone here is slain. The dungeon wakes tomorrow.' }, { status: 400 })
       if (error.message === 'NOT_ENOUGH_STAMINA') return NextResponse.json({ error: 'Not enough stamina' }, { status: 400 })
     }
     console.error('start dungeon error:', error)

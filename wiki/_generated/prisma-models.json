@@ -5,7 +5,7 @@
   "counts": {
     "models": 68,
     "enums": 19,
-    "totalFields": 883
+    "totalFields": 888
   },
   "enums": {
     "CharacterClass": [
@@ -2585,6 +2585,43 @@
           "optional": false,
           "array": false,
           "default": "false"
+        },
+        {
+          "name": "lap",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "default": "1"
+        },
+        {
+          "name": "lapIndex",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "lap_index",
+          "default": "0"
+        },
+        {
+          "name": "clearedAt",
+          "type": "DateTime",
+          "optional": true,
+          "array": false,
+          "dbColumn": "cleared_at"
+        },
+        {
+          "name": "paidWakeAt",
+          "type": "DateTime",
+          "optional": true,
+          "array": false,
+          "dbColumn": "paid_wake_at"
+        },
+        {
+          "name": "trophyMisses",
+          "type": "Json",
+          "optional": false,
+          "array": false,
+          "dbColumn": "trophy_misses",
+          "default": "\"{}\""
         },
         {
           "name": "createdAt",
