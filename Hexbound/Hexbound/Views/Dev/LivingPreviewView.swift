@@ -22,7 +22,7 @@ import SwiftUI
 /// Every stop is printed as `[tour] <name>`; the script that watches the
 /// console takes a screenshot there.
 struct LivingPreviewView: View {
-    static var dungeonId: String? { ProcessInfo.processInfo.environment["LIVING_PREVIEW"] }
+    static var dungeonId: String? { UserDefaults.standard.string(forKey: "LIVING_PREVIEW") }
 
     /// The stage on screen, set by `LivingStage.open`.
     static weak var stage: LivingStage?
@@ -46,7 +46,7 @@ struct LivingPreviewView: View {
     private var slain: Int { slainByHand ?? Int(environment["LIVING_SLAIN"] ?? "") ?? 3 }
     private var id: String { other ?? (isMeasuring ? nil : Self.dungeonId) ?? "training_camp" }
     private var isMeasuring: Bool { Self.dungeonId == "all" }
-    private var isByHand: Bool { environment["LIVING_HAND"] == "1" }
+    private var isByHand: Bool { true }
 
     var body: some View {
         NavigationStack {

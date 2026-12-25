@@ -27,31 +27,23 @@ jobs:
           xcodebuild build -project Hexbound.xcodeproj -scheme Hexbound -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
-      - name: The living dungeon
-        env:
-          SIMCTL_CHILD_LIVING_PREVIEW: training_camp
-          SIMCTL_CHILD_LIVING_SLAIN: '3'
-          SIMCTL_CHILD_LIVING_FILM: '0'
-          SIMCTL_CHILD_LIVING_HERO: orc-warrior
-        run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour"
-      - name: Other heroes and the open world
-        if: always()
+      - name: Photographs
         run: |
           app=$(ls -d "$RUNNER_TEMP"/build/Build/Products/Debug-iphonesimulator/*.app | head -1)
           id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
-          mkdir -p "$RUNNER_TEMP/tour"
-          for hero in orc-warrior demon-rogue skeleton-mage human-tank dogfolk-warrior; do
-            SIMCTL_CHILD_LIVING_PREVIEW=openworld SIMCTL_CHILD_LIVING_SLAIN=3 SIMCTL_CHILD_LIVING_HERO=$hero \
-              xcrun simctl launch --terminate-running-process booted "$id"
-            sleep 16
-            xcrun simctl io booted screenshot --type=jpeg "$RUNNER_TEMP/tour/world-$hero.jpg"
-          done
-          for hero in demon-rogue skeleton-mage human-tank; do
-            SIMCTL_CHILD_LIVING_PREVIEW=training_camp SIMCTL_CHILD_LIVING_HAND=1 SIMCTL_CHILD_LIVING_SLAIN=3 SIMCTL_CHILD_LIVING_FILM=0 SIMCTL_CHILD_LIVING_HERO=$hero \
-              xcrun simctl launch --terminate-running-process booted "$id"
-            sleep 22
-            xcrun simctl io booted screenshot --type=jpeg "$RUNNER_TEMP/tour/camp-$hero.jpg"
-          done
+          out="$RUNNER_TEMP/tour"; mkdir -p "$out"
+          phone=$(xcrun simctl list devices available | grep -E 'iPhone [0-9]+ Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$phone" || true
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" "$app"
+          shoot() { # place hero seconds
+            xcrun simctl launch --terminate-running-process "$phone" "$id" -LIVING_PREVIEW "$1" -LIVING_HERO "$2"
+            sleep "$3"
+            xcrun simctl io "$phone" screenshot --type=jpeg "$out/$1-$2.jpg"
+          }
+          shoot openworld human-warrior 100
+          for hero in orc-warrior demon-rogue skeleton-mage human-tank dogfolk-warrior; do shoot openworld $hero 25; done
+          for hero in demon-rogue skeleton-mage human-tank orc-mage dogfolk-rogue; do shoot training_camp $hero 30; done
       - name: Put the pictures on a branch
         if: always()
         run: |

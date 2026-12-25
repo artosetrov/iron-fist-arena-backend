@@ -132,7 +132,7 @@ enum MockData {
     /// Injects mock data into AppState so screens render with content.
     @MainActor static func injectIntoAppState(_ appState: AppState) {
         var hero = character
-        if let look = ProcessInfo.processInfo.environment["LIVING_HERO"]?.split(separator: "-"), look.count == 2,
+        if let look = UserDefaults.standard.string(forKey: "LIVING_HERO")?.split(separator: "-"), look.count == 2,
            let origin = CharacterOrigin(rawValue: String(look[0])), let kind = CharacterClass(rawValue: String(look[1])) {
             hero.origin = origin
             hero.characterClass = kind
