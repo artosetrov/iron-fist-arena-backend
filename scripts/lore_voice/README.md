@@ -20,6 +20,6 @@ first listener, no bill that grows with traffic.
 4. `… prune ../hexbound-landing` after the book was rewritten.
 
 ## Cast
-`cast.json`. The narrator is the Chronicler's voice (Fraser): it is his book. A quote is read by its
+`cast.json`. The narrator is the Chronicler's voice (Fraser): it is his book, in English and in Russian. A quote is read by its
 owner, with the voice he has in the game (`scripts/npc_voice/README.md`: one voice, one character).
 Owners without a voice yet are read by the narrator; `plan` names them.
