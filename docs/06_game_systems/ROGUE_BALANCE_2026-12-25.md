@@ -1,5 +1,7 @@
 # The rogue and the mage in good gear — 2026-12-25
 
+> Later the same day weapon traits came in and the magic ceiling moved to 52%: current numbers in `WEAPON_TRAITS.md`.
+
 Measured on the dice engine: stat points 50/40/10, the best catalog gear of a rarity up to the hero's level in 12 slots (a two-handed weapon takes the relic slot), 40 bot rune draws a side, no talents, 800 duels a cell.
 
 ## Result
