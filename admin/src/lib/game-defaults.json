@@ -129,6 +129,7 @@
     "dungeon_laps.find_purse": 0.3,
     "dungeon_laps.pity_points": 5,
     "dungeon_laps.repeat_gold": 0.5,
+    "dungeon_laps.repeat_stamina": 10,
     "dungeon_laps.wake_gems": 40,
     "dungeon_laps.wake_wins": 8,
     "elo.calibration_games": 10,

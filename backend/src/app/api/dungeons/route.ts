@@ -5,6 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { LAP_SELECT, lapView } from '@/lib/game/dungeon-laps'
 import { FIND_DUNGEONS, FIND_SELECT, findsLeft } from '@/lib/game/dungeon-finds'
 import { getDungeonBossCount } from '@/lib/game/dungeon'
+import { getDungeonLapsConfig } from '@/lib/game/live-config'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Run all queries in parallel — verify ownership + fetch data simultaneously
-    const [character, progressRecords, activeRun] = await Promise.all([
+    const [character, progressRecords, activeRun, LAPS] = await Promise.all([
       prisma.character.findFirst({
         where: { id: characterId, userId: user.id },
         select: { id: true },
@@ -42,6 +43,7 @@ export async function GET(req: NextRequest) {
         select: { id: true, dungeonId: true, difficulty: true, currentFloor: true },
         orderBy: { createdAt: 'desc' },
       }),
+      getDungeonLapsConfig(),
     ])
 
     if (!character) {
@@ -62,7 +64,7 @@ export async function GET(req: NextRequest) {
       // The furthest boss ever: what opens the next dungeon. Apps before laps
       // read only this.
       progress,
-      laps: progressRecords.map((p) => lapView(p.dungeonId, p, getDungeonBossCount(p.dungeonId), now)),
+      laps: progressRecords.map((p) => lapView(p.dungeonId, p, getDungeonBossCount(p.dungeonId), now, LAPS.REPEAT_STAMINA)),
       // Small things still hidden at the ten places, also where he has never been.
       finds: FIND_DUNGEONS.map((id) => ({
         dungeon_id: id,

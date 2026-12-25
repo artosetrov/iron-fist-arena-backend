@@ -252,7 +252,7 @@ final class ArenaViewModel {
     }
 
     /// `isCut`: the duel is simply there, with no slide (the arena's opening
-    /// has already covered the glass).
+    /// has already drawn the curtain, and the duel opens on it).
     func fight(opponentId: String, forceClassic: Bool = false, isCut: Bool = false) async {
         if refusesFight() { return }
         AnalyticsService.shared.track(.pvpFightStart, ["bot": .bool(opponentId.hasPrefix("npc_"))])
@@ -287,6 +287,7 @@ final class ArenaViewModel {
             }
             var push = Transaction()
             push.disablesAnimations = isCut
+            appState.shutDuelCurtain = isCut ? FighterProfile(opponent: opponent).race : nil
             withTransaction(push) {
                 appState.mainPath.append(AppRoute.interactiveBattle(
                     characterId: char.id,

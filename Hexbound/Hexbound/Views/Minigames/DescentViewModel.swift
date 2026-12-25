@@ -112,6 +112,11 @@ final class DescentViewModel {
     var banner: String?
     var bannerToken = 0
 
+    /// The answer is held back until the scene has played this out (a dive through a door, an arm in a wall).
+    @ObservationIgnored private var landsAt: Date?
+    /// Pictures only (`DescentPreviewView`): nothing is sent.
+    @ObservationIgnored var isPreview = false
+
     @ObservationIgnored private var autoTask: Task<Void, Never>?
     @ObservationIgnored private var duelTask: Task<Void, Never>?
     @ObservationIgnored private var bannerTask: Task<Void, Never>?
@@ -278,11 +283,25 @@ final class DescentViewModel {
     // MARK: - Player actions
 
     func perform(_ action: DescentAction) {
-        guard !isBusy, snapshot != nil else { return }
+        guard !isBusy, snapshot != nil, !isPreview else { return }
         if action != .strike { autoNotice = nil }
         isBusy = true
         pendingAction = action
         Task { await send(action) }
+    }
+
+    /// A living room's action: the result lands when the scene has shown the move.
+    func perform(_ action: DescentAction, landing seconds: TimeInterval) {
+        guard !isBusy else { return }
+        landsAt = .now.addingTimeInterval(seconds)
+        perform(action)
+    }
+
+    private func landed() async {
+        guard let at = landsAt else { return }
+        landsAt = nil
+        let left = at.timeIntervalSinceNow
+        if left > 0 { try? await Task.sleep(for: .seconds(left)) }
     }
 
     func select(_ option: DescentForkOption) {
@@ -346,6 +365,7 @@ final class DescentViewModel {
         switch await service.act(runId: snap.runId, seq: snap.seq, action: action) {
         case .success(let res):
             await finishWalk()
+            await landed()
             apply(res.view, playFx: true)
             applyRewards(res)
             await arrive()
@@ -577,6 +597,14 @@ final class DescentViewModel {
                 chestOpenToken += 1
                 SFXManager.shared.play(.chestOpen)
                 HapticManager.medium()
+            case ("scene", "feed"):
+                addFloater(.scene, "The guardian heard that", .hurt, 0)
+                SFXManager.shared.play(.teethClatter)
+                shakeToken += 1
+                HapticManager.heavy()
+            case ("scene", "bite"), ("scene", "wake"):
+                SFXManager.shared.play(.creatureGrowl)
+                HapticManager.heavy()
             case ("scene", "mimic"):
                 shakeToken += 1
                 hurtFlashToken += 1

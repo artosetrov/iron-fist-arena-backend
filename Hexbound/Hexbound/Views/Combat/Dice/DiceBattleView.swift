@@ -149,6 +149,8 @@ struct DiceBattleView: View {
                         DuelCurtainIntro(
                             player: vm.attackerProfile,
                             enemy: vm.defenderProfile,
+                            race: vm.curtainRace,
+                            isShut: vm.shutCurtain != nil,
                             stageReady: { vm.table?.isStaged == true },
                             portraitFrame: { vm.portraitFrames[$0] },
                             onLand: { vm.portraitsLanded = true },
@@ -160,6 +162,14 @@ struct DiceBattleView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .allowsHitTesting(false)
                     }
+                }
+
+                // The rotten greens fly over the cards; a tomato stays until the next throw.
+                if let stands = vm.stands, !stands.shots.isEmpty {
+                    DuelStandsShots(stands: stands, frame: { vm.portraitFrames[$0] })
+                        .ignoresSafeArea()
+                        .opacity(vm.choosing ? 0 : 1)
+                        .zIndex(13)
                 }
 
                 if let impact = vm.impact, !vm.lairDuel {
@@ -192,7 +202,8 @@ struct DiceBattleView: View {
                         loser: finale.loser == .player ? vm.attackerProfile : vm.defenderProfile,
                         winner: finale.loser == .player ? vm.defenderProfile : vm.attackerProfile,
                         startFrame: vm.portraitFrames[finale.loser],
-                        boss: bossFinale(finale)
+                        boss: bossFinale(finale),
+                        stands: vm.stands
                     )
                     .transition(.opacity)
                     .zIndex(25)
@@ -262,14 +273,21 @@ struct DiceBattleView: View {
 
     // MARK: - 3D table layout
 
-    /// The mat on screen at the duel camera, height ÷ width (DiceTableScene.tilt 0.26).
-    private static let duelMatAspect: CGFloat = 1.28
     /// Duel portraits: height ÷ width of the arched tile.
     static let portraitAspect: CGFloat = 1.14
-    /// Each portrait reaches this far over the mat's border: theirs down over the
-    /// far one, yours up over the near one (Art, 2026-12-19: "mine should climb onto
-    /// the table like the opponent's").
-    private static let portraitOverlap: CGFloat = 22
+    /// The mat's far border slides this far under their column (its last thing there is
+    /// the round's ribbon): the strip past their waiting dice is bare felt.
+    private static let matUnderColumn: CGFloat = 50
+    /// …and the near border this far under yours: more room for the dice (Art, 2026-12-25).
+    private static let matUnderMine: CGFloat = 25
+    /// Bare table left on each side of the mat (Art, 2026-12-25: "the board a bit bigger,
+    /// closer to the edges"). The stands cover it and the mat's very rim.
+    private static let matSide: CGFloat = 14
+    /// How far a portrait may reach over the mat, as a share of the mat's height (Art,
+    /// 2026-12-19: "mine should climb onto the table like the opponent's"): theirs down
+    /// to your target, their guard die in its slot; yours up to the word under your die.
+    private static let reachOverFar: CGFloat = 0.21
+    private static let reachOverNear: CGFloat = 0.18
     /// The portraits' distance from the screen edge. The painted frame hangs
     /// ~13 pt past the tile, so 14 put it on the edge (Art, 2026-12-20: "not
     /// pressed against the left edge").
@@ -281,11 +299,10 @@ struct DiceBattleView: View {
     /// portrait and stop short of the screen's edge (Art, 2026-12-19: "the health
     /// bars a bit shorter, so it doesn't all stick together").
     private static let barShare: CGFloat = 0.86
-    /// The column beside a portrait, top to bottom: the name, the Focus crystals,
-    /// the statuses, the HP bar. Fixed rows, so nothing moves when one fills.
+    /// The column beside a portrait, top to bottom: the name, the Focus crystals with
+    /// the statuses after them, the HP bar (Art, 2026-12-25: "no gap between the energy
+    /// and the health, one whole"). Fixed rows, so nothing moves when one fills.
     private static let nameHeight: CGFloat = 26
-    /// Your status row also carries the fight's one-line news (two lines at most).
-    private static let newsHeight: CGFloat = 40
     /// Over the bar's rails: the ruby, the spearhead or the skull hangs above them.
     private static let barGap: CGFloat = 8
     private static let ribbonHeight: CGFloat = 30
@@ -296,46 +313,31 @@ struct DiceBattleView: View {
     /// nameplate clear of the buttons (Art, 2026-12-20: "it sticks to the buttons").
     private static let controlsGap: CGFloat = LayoutConstants.spaceLG + LayoutConstants.spaceSM
     private static var controlsBlock: CGFloat { LayoutConstants.buttonHeightLG + controlsGap }
-    private static func columnHeight(_ style: ForgedHPBarStyle, statuses: CGFloat) -> CGFloat {
-        nameHeight + LayoutConstants.space2XS + FocusPipsView.height + LayoutConstants.spaceXS
-            + statuses + barGap + style.railBox
+    /// A boss's statuses keep a row of their own: they say where it strikes next.
+    private static func columnHeight(_ style: ForgedHPBarStyle) -> CGFloat {
+        nameHeight + LayoutConstants.space2XS + FocusPipsView.height
+            + (style == .boss ? LayoutConstants.spaceXS + DuelStatusRow.height : 0) + barGap + style.railBox
     }
-    private static var sideColumnHeight: CGFloat { columnHeight(.hero, statuses: newsHeight) }
-    /// Their column carries the round's ribbon under the bar. The mat starts
-    /// `portraitOverlap` above the zone's foot (only the portrait is meant to reach
-    /// over it), so the column claims that too: without it the ribbon lay on their
-    /// resting dice (QA 2026-12-21, B10 and B58).
+    /// Their column carries the round's ribbon under the bar.
     private static func theirColumnHeight(boss: Bool) -> CGFloat {
-        columnHeight(boss ? .boss : .foe, statuses: DuelStatusRow.height)
-            + LayoutConstants.spaceSM + ribbonHeight + portraitOverlap
+        columnHeight(boss ? .boss : .foe) + LayoutConstants.spaceSM + ribbonHeight
     }
 
-    /// The zone at the top of the duel: their portrait, or the column beside it
-    /// when that runs taller.
-    private func topZone(tall: CGFloat) -> CGFloat {
-        max(tall, Self.theirColumnHeight(boss: boss != nil))
+    /// The mat's far and near borders, from the top and the bottom of the safe area. The
+    /// columns set them, not the portraits: those reach over the mat.
+    private var matTop: CGFloat {
+        LayoutConstants.spaceSM + Self.theirColumnHeight(boss: boss != nil) - Self.matUnderColumn
     }
+    private static var matBottom: CGFloat { LayoutConstants.spaceSM + controlsBlock + columnHeight(.hero) - matUnderMine }
 
-    /// Portrait edge for the duel: what the screen-wide mat and the controls under
-    /// it leave above and below, between 84 and min(150, 36 % of the width). Each
-    /// zone is the taller of its portrait and the column beside it (yours always; a
-    /// boss's too); both portraits reach over the mat.
+    /// Portrait edge for the duel: as tall as the mat lets them reach over it, between
+    /// 84 and min(112, 28 % of the width): 150 crowded the dice (Art, 2026-12-25: "the
+    /// avatars are too big in the fight").
     private func duelPortraitSize(_ size: CGSize) -> CGFloat {
-        let mat = (size.width + 4) * Self.duelMatAspect
-        let free = size.height - mat - 2 * LayoutConstants.spaceSM - Self.controlsBlock + 2 * Self.portraitOverlap
-        let top = Self.theirColumnHeight(boss: boss != nil)
-        let bottom = Self.sideColumnHeight
-        let height: CGFloat
-        if free / 2 >= max(top, bottom) {
-            height = free / 2                         // both portraits outgrow their columns
-        } else if top <= bottom, free - bottom >= top {
-            height = min(free - bottom, bottom)       // the column sets the bottom zone
-        } else if bottom <= top, free - top >= bottom {
-            height = min(free - top, top)             // the boss's column sets the top zone
-        } else {
-            height = min(top, bottom)                 // both columns set the zones; the mat gives way
-        }
-        return max(84, min(150, size.width * 0.36, (height / Self.portraitAspect).rounded(.down)))
+        let mat = size.height - matTop - Self.matBottom
+        let theirs = matTop - LayoutConstants.spaceSM - Self.frameOverhang + mat * Self.reachOverFar
+        let mine = Self.columnHeight(.hero) - Self.matUnderMine + mat * Self.reachOverNear
+        return max(84, min(112, size.width * 0.28, (min(theirs, mine) / Self.portraitAspect).rounded(.down)))
     }
 
     /// The duel: the 3D table fills the screen; their portrait and the round sit
@@ -347,13 +349,11 @@ struct DiceBattleView: View {
         let safe = geo.safeAreaInsets
         let edge = duelPortraitSize(geo.size)
         let tall = (edge * Self.portraitAspect).rounded()
-        let upperZone = topZone(tall: tall)
-        let lowerZone = max(tall, Self.sideColumnHeight)
-        let lowerBlock = Self.controlsBlock + lowerZone
+        let lowerZone = max(tall, Self.columnHeight(.hero))
         let column = geo.size.width - Self.duelEdge - edge - Self.sideGap - LayoutConstants.spaceMS
         let barWidth = (column * Self.barShare).rounded()
-        let insets = EdgeInsets(top: safe.top + LayoutConstants.spaceSM + upperZone - Self.portraitOverlap, leading: -2,
-                                bottom: safe.bottom + LayoutConstants.spaceSM + lowerBlock - Self.portraitOverlap, trailing: -2)
+        let insets = EdgeInsets(top: safe.top + matTop, leading: Self.matSide,
+                                bottom: safe.bottom + Self.matBottom, trailing: Self.matSide)
         Group {
             if tableMounted {
                 DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true)
@@ -363,8 +363,12 @@ struct DiceBattleView: View {
         }
         .ignoresSafeArea()
 
+        if let stands = vm.stands { standsLayer(stands, insets: insets) }
+
         VStack(spacing: 0) {
-            topShade(height: safe.top + LayoutConstants.spaceSM + upperZone + 26)
+            topShade(height: boss != nil
+                     ? safe.top + LayoutConstants.spaceSM + max(tall, Self.theirColumnHeight(boss: true)) + 26
+                     : insets.top + 66)
             Spacer(minLength: 0)
             // The near end of the mat, mirrored: darkest under the controls.
             LinearGradient(
@@ -375,7 +379,7 @@ struct DiceBattleView: View {
                 ],
                 startPoint: .top, endPoint: .bottom
             )
-            .frame(height: safe.bottom + LayoutConstants.spaceSM + lowerBlock + 26)
+            .frame(height: insets.bottom + 65)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
@@ -383,7 +387,10 @@ struct DiceBattleView: View {
         // The choice covers the table and your own corner, never their portrait: you
         // see whom you strike. The controls stay where they always are.
         let choiceTop = LayoutConstants.spaceSM + LayoutConstants.spaceXS
-            + max(tall + Self.frameOverhang, Self.columnHeight(boss != nil ? .boss : .foe, statuses: DuelStatusRow.height) + LayoutConstants.spaceSM)
+            + max(tall + Self.frameOverhang,
+                  Self.columnHeight(boss != nil ? .boss : .foe) + LayoutConstants.spaceSM,
+                  // The round's ribbon stays in sight, but not at the window's cost on the smallest phone.
+                  geo.size.height < 700 ? 0 : Self.theirColumnHeight(boss: boss != nil) + LayoutConstants.spaceSM)
         if vm.choosing {
             VStack(spacing: 0) {
                 LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.94)], startPoint: .top, endPoint: .bottom)
@@ -424,6 +431,27 @@ struct DiceBattleView: View {
                 // Stays put while it fades in: the dice fly to where it is.
                 .transition(.opacity)
         }
+    }
+
+    /// The townsfolk on both sides of the mat, from under the top shade down into the
+    /// bottom one. A tap makes somebody jerk, but not while the dice wait: every touch
+    /// is the throw's then.
+    private func standsLayer(_ stands: DuelStands, insets: EdgeInsets) -> some View {
+        GeometryReader { full in
+            let top = insets.top - 4, bottom = full.size.height - insets.bottom + 25
+            ZStack {
+                // The finale draws them itself, over its own dark.
+                if vm.finale == nil { DuelStandsView(stands: stands, paused: vm.choosing) }
+                Color.clear
+                    .contentShape(StandsStrips())
+                    .gesture(SpatialTapGesture().onEnded { stands.poke(at: $0.location, width: full.size.width) })
+                    .allowsHitTesting(!vm.awaitingThrow && !vm.choosing)
+            }
+            .onAppear { stands.lay(top: top, bottom: bottom) }
+            .onChange(of: [top, bottom]) { _, now in stands.lay(top: now[0], bottom: now[1]) }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 
     /// The dark fade over the far end of the mat, behind their portrait. A boss
@@ -477,8 +505,10 @@ struct DiceBattleView: View {
             duelPortrait(.enemy, edge: edge)
             VStack(alignment: .leading, spacing: 0) {
                 nameAndFocus(.enemy)
-                bossStatuses
-                    .padding(.top, LayoutConstants.spaceXS)
+                if boss != nil {
+                    bossStatuses
+                        .padding(.top, LayoutConstants.spaceXS)
+                }
                 Group {
                     if boss != nil { bossHPBar } else { sideHPBar(.enemy) }
                 }
@@ -503,40 +533,24 @@ struct DiceBattleView: View {
         )
     }
 
-    /// Their statuses. A boss's own two come first: where it strikes next round,
-    /// and its second strike once it is enraged.
+    /// A boss's statuses, its own two first: where it strikes next round, and its second
+    /// strike once it is enraged.
     private var bossStatuses: some View {
         DuelStatusRow(
             effects: HPBarEffects(dice: vm.match?.o),
             next: vm.match?.bossNext.map { DiceZone.of(face: $0).label },
-            enraged: boss != nil && bossEnraged
+            enraged: bossEnraged
         )
     }
 
     /// Your portrait, its top over the mat's near border like theirs over the far
-    /// one; beside it, down to its foot, the same column. The fight's news (their
-    /// hidden reroll, a rune you asked about) takes the statuses' row while it is up.
+    /// one; beside it, down to its foot, the same column. The fight's news lies in the
+    /// middle of the table (`DuelNewsRibbon`).
     private func playerRow(edge: CGFloat, zone: CGFloat, barWidth: CGFloat) -> some View {
         HStack(alignment: .top, spacing: Self.sideGap) {
             duelPortrait(.player, edge: edge)
             VStack(alignment: .leading, spacing: 0) {
                 nameAndFocus(.player)
-                ZStack(alignment: .leading) {
-                    if vm.hint.isEmpty {
-                        DuelStatusRow(effects: HPBarEffects(dice: vm.match?.p))
-                    } else {
-                        // 16 pt, our floor; only a rune's long line shrinks, to 14 at most.
-                        Text(vm.hint)
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.875)
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: Self.newsHeight, maxHeight: Self.newsHeight, alignment: .leading)
-                .padding(.top, LayoutConstants.spaceXS)
-                .animation(.easeInOut(duration: 0.2), value: vm.hint)
                 sideHPBar(.player)
                     .frame(width: barWidth)
                     .padding(.top, Self.barGap)
@@ -593,6 +607,7 @@ struct DiceBattleView: View {
         // Hidden until the curtain's card lands on it (it stays laid out, so
         // the card knows where to fly).
         .opacity(vm.portraitsLanded ? 1 : 0)
+        .animation(nil, value: vm.portraitsLanded)
         // A blow's number may spill past the tile's leading edge only as far as the
         // screen allows (the portraits sit at its edge); wider, it grows inward.
         .overlay { DiceStrikeFXOverlay(vm: vm, side: side, width: edge, leadingRoom: Self.duelEdge - 4) }
@@ -632,7 +647,13 @@ struct DiceBattleView: View {
             }
             .frame(height: Self.nameHeight)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
-            FocusPipsView(focus: player ? vm.playerFocus : vm.enemyFocus, max: vm.focusMax)
+            HStack(spacing: LayoutConstants.spaceSM) {
+                FocusPipsView(focus: player ? vm.playerFocus : vm.enemyFocus, max: vm.focusMax)
+                if player || boss == nil {
+                    DuelStatusRow(effects: HPBarEffects(dice: player ? vm.match?.p : vm.match?.o))
+                }
+            }
+            .frame(height: FocusPipsView.height)
         }
     }
 
@@ -1249,5 +1270,15 @@ extension DiceBattleView {
         case .descent: return .dungeonDeep
         case .dungeonRush: return .dungeon
         }
+    }
+}
+
+/// The two strips of the screen the stands take: the only part that answers a tap.
+private struct StandsStrips: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.addRect(CGRect(x: rect.minX, y: rect.minY, width: DuelStands.visible, height: rect.height))
+        p.addRect(CGRect(x: rect.maxX - DuelStands.visible, y: rect.minY, width: DuelStands.visible, height: rect.height))
+        return p
     }
 }

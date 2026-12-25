@@ -14,7 +14,7 @@
 //  way over his own pit, under SLAIN (2026-12-24). Leaving an arena duel loses
 //  it — the same defeat plays.
 //
-//  Art: `DuelStage/duel-curtain`, `duel-valance`, `duel-banner-victory`,
+//  Art: `DuelStage/duel-curtain`, `duel-curtain-right`, `duel-valance`, `duel-banner-victory`,
 //  `duel-banner-defeat` (docs/08_prompts/DUEL_STAGE_PROMPTS.md). The words are
 //  typeset in code on the banners' blank band.
 //
@@ -103,11 +103,68 @@ private struct StageSpace {
     func local(_ r: CGRect?) -> CGRect? { r.map { $0.offsetBy(dx: -origin.x, dy: -origin.y) } }
 }
 
+// MARK: - The curtain itself
+
+/// The two drapes, the valance and the dark behind them, over the whole space given.
+/// One view for the arena, where it falls shut, and for the duel, where it parts:
+/// the cut between the two screens must not show. Change `isOpen` in `withAnimation`.
+///
+/// Whom you fight, that curtain hangs (Art, 2026-12-25): `race` is the rival's.
+/// Every race's art shares one frame, so nothing here depends on it.
+struct DuelDrapes: View {
+    let race: CharacterOrigin
+    let isOpen: Bool
+
+    /// The left drape, the right one (painted as a left one) and the valance.
+    private static func art(_ race: CharacterOrigin) -> (left: String, right: String, valance: String) {
+        // The bloody velvet is the humans'.
+        let tail = race == .human ? "" : "-\(race.rawValue)"
+        return ("duel-curtain\(tail)", "duel-curtain-right\(tail)", "duel-valance\(tail)")
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            let half = size.width / 2
+            let art = Self.art(race)
+            ZStack {
+                // Solid: the drapes are burnt through, and the holes must not
+                // show the duel being built behind them.
+                DarkFantasyTheme.bgAbyss.opacity(isOpen ? 0 : 1)
+                // Old, burnt and filthy (Art, 2026-12-25). Two paintings, so the holes and
+                // the bloody hands don't mirror each other. The ragged edges overlap by
+                // 40 pt, or the closed curtain gapes in the middle.
+                HStack(spacing: -40) {
+                    Image(art.left).resizable()
+                        .frame(width: half + 38, height: size.height + 40)
+                        .offset(x: isOpen ? -(half + 50) : 0)
+                    Image(art.right).resizable()
+                        .scaleEffect(x: -1, y: 1)
+                        .frame(width: half + 38, height: size.height + 40)
+                        .offset(x: isOpen ? half + 50 : 0)
+                }
+                .frame(width: size.width + 36)
+                Image(art.valance).resizable()
+                    .scaledToFit()
+                    .frame(width: size.width + 24)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .offset(y: isOpen ? -size.width * 0.45 : 0)
+            }
+            .frame(width: size.width, height: size.height)
+        }
+    }
+}
+
 // MARK: - Opening: the curtain
 
 struct DuelCurtainIntro: View {
     let player: FighterProfile?
     let enemy: FighterProfile?
+    /// Whose curtain it is.
+    let race: CharacterOrigin
+    /// The arena shut this curtain on the two cards a moment ago: no cards and no VS
+    /// again, it just parts.
+    var isShut = false
     /// The 3D table is on the stage behind the curtain.
     var stageReady: () -> Bool = { true }
     /// Where each portrait sits, in window coordinates (read once the curtain parts).
@@ -129,7 +186,7 @@ struct DuelCurtainIntro: View {
     @State private var enemyIn = false
     @State private var open = false
     @State private var fly = false
-    @State private var vanish = false
+    @State private var landed = false
     @State private var targets: [DuelSide: CGRect] = [:]
     @State private var cardImages: [DuelSide: UIImage] = [:]
     @State private var vsImage: UIImage?
@@ -144,13 +201,7 @@ struct DuelCurtainIntro: View {
         GeometryReader { geo in
             let size = geo.size
             ZStack {
-                DarkFantasyTheme.bgAbyss.opacity(open ? 0 : 0.92)
-                drapes(size)
-                Image("duel-valance").resizable()
-                    .scaledToFit()
-                    .frame(width: size.width + 24)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .offset(y: open ? -size.width * 0.45 : 0)
+                DuelDrapes(race: race, isOpen: open)
                 cards(size)
                 if let vsImage {
                     Image(uiImage: vsImage)
@@ -172,25 +223,6 @@ struct DuelCurtainIntro: View {
     }
 
     private static func cardWidth(_ size: CGSize) -> CGFloat { min(size.width * 0.44, 190) }
-
-    private func drapes(_ size: CGSize) -> some View {
-        let half = size.width / 2
-        // A dark fold where the drapes meet, instead of a live shadow.
-        let seam = LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.7)],
-                                  startPoint: .leading, endPoint: .trailing)
-        return HStack(spacing: 0) {
-            Image("duel-curtain").resizable()
-                .frame(width: half + 18, height: size.height + 40)
-                .overlay(alignment: .trailing) { seam.frame(width: 26) }
-                .offset(x: open ? -(half + 30) : 0)
-            Image("duel-curtain").resizable()
-                .scaleEffect(x: -1, y: 1)
-                .frame(width: half + 18, height: size.height + 40)
-                .overlay(alignment: .leading) { seam.frame(width: 26).scaleEffect(x: -1, y: 1) }
-                .offset(x: open ? half + 30 : 0)
-        }
-        .frame(width: size.width + 36)
-    }
 
     @ViewBuilder
     private func cards(_ size: CGSize) -> some View {
@@ -214,7 +246,7 @@ struct DuelCurtainIntro: View {
                     .rotationEffect(.degrees(fly ? 0 : tilt))
                     .scaleEffect(fly ? endScale : 1)
                     .position(at)
-                    .opacity(vanish ? 0 : 1)
+                    .opacity(landed ? 0 : 1)
             }
         }
     }
@@ -222,7 +254,7 @@ struct DuelCurtainIntro: View {
     /// Cards and VS drawn once, with their shadows baked in.
     @MainActor
     private func prepare(cardWidth cw: CGFloat) {
-        guard !reduceMotion else { return }
+        guard !reduceMotion, !isShut else { return }
         // The fighters come on as the arched, framed portraits they'll be in
         // the fight, not as gate cards: what lands is what stays (Art, 2026-12-21).
         for side in [DuelSide.player, .enemy] {
@@ -256,19 +288,6 @@ struct DuelCurtainIntro: View {
         vsImage = vs.uiImage
     }
 
-    /// Returns once three ticks in a row land on time (the main thread is free).
-    @MainActor
-    private static func waitForIdleMainThread(maxWait: Double) async {
-        let clock = ContinuousClock()
-        let start = clock.now
-        var calm = 0
-        while calm < 3, clock.now - start < .seconds(maxWait) {
-            let t0 = clock.now
-            try? await Task.sleep(for: .milliseconds(16))
-            calm = clock.now - t0 < .milliseconds(34) ? calm + 1 : 0
-        }
-    }
-
     private func play() async {
         if reduceMotion {
             try? await Task.sleep(for: .seconds(0.4))
@@ -287,8 +306,14 @@ struct DuelCurtainIntro: View {
             try? await Task.sleep(for: .milliseconds(30))
             held += 1
         }
-        await Self.waitForIdleMainThread(maxWait: 1.5)
+        await PerfTrace.waitForCalmMainThread(maxWait: 1.5)
         SFXManager.shared.play(.battleStart)
+        if isShut {
+            withAnimation(.easeInOut(duration: 0.85)) { open = true }
+            try? await Task.sleep(for: .seconds(0.85))
+            onDone()
+            return
+        }
         try? await Task.sleep(for: .seconds(0.1))
         withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) { cardsIn = true }
         try? await Task.sleep(for: .seconds(0.12))
@@ -306,14 +331,37 @@ struct DuelCurtainIntro: View {
         }
         targets[.player] = portraitFrame(.player)
         targets[.enemy] = portraitFrame(.enemy)
-        withAnimation(.easeOut(duration: 0.55)) { fly = true }
-        // The card lands, the real portrait shows under it, then the card fades:
-        // what flew in is what stays.
-        try? await Task.sleep(for: .seconds(0.5))
-        onLand()
-        withAnimation(.easeIn(duration: 0.2)) { vanish = true }
-        try? await Task.sleep(for: .seconds(max(0.2, Self.done - Self.flyAt - 0.5)))
+        // One portrait at a time (Art, 2026-12-25: "you can see an avatar was already
+        // under them"). The real ones used to come on by a timer of their own: when a
+        // busy frame held the flight back, they stood in the corners before the cards
+        // got there, and the cards then faded over them. Now the end of the flight
+        // itself swaps the two, in one frame, with no fade.
+        withAnimation(.easeOut(duration: 0.55), completionCriteria: .logicallyComplete) {
+            fly = true
+        } completion: {
+            land()
+        }
+        try? await Task.sleep(for: .seconds(Self.done - Self.flyAt))
+        // A flight held back by a busy frame ends late: wait for it, but never
+        // leave the corners empty.
+        var late = 0
+        while !landed, late < 40 {
+            try? await Task.sleep(for: .milliseconds(25))
+            late += 1
+        }
+        land()
         onDone()
+    }
+
+    /// The flown card goes and the real portrait comes, in the same frame.
+    private func land() {
+        guard !landed else { return }
+        var swap = Transaction(animation: nil)
+        swap.disablesAnimations = true
+        withTransaction(swap) {
+            onLand()
+            landed = true
+        }
     }
 }
 
@@ -329,6 +377,8 @@ struct DuelFinaleOverlay: View {
     /// A dungeon boss fell (`BossShatterOverlay.swift`): his own card over his pit,
     /// and SLAIN with the fight's numbers in the banner's place.
     var boss: BossFinale? = nil
+    /// The townsfolk at the sides of an arena table: they see it out over the dark.
+    var stands: DuelStands? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date()
@@ -435,9 +485,14 @@ struct DuelFinaleOverlay: View {
                 // The table darkens under the verdict.
                 DarkFantasyTheme.bgAbyss.opacity(0.72 * StageEase.phase(t, 0, 0.45))
             }
-            // The stands, behind everything.
+            // The stands, behind everything. The monsters at the lower edge come only for a
+            // boss since the arena has its own people at the sides (Art, 2026-12-25).
             if !reduceMotion {
-                DuelCrowd(won: finale.won, t: t, r: t - Self.burst)
+                if let stands {
+                    DuelStandsView(stands: stands)
+                } else if boss != nil {
+                    DuelCrowd(won: finale.won, t: t, r: t - Self.burst)
+                }
             }
             // Under the card: light from its seams, then the fire that tears it apart.
             if !reduceMotion, t >= Self.crack, t < Self.burst + 2.2 {
@@ -470,7 +525,7 @@ struct DuelFinaleOverlay: View {
                 DuelBlastSparks(center: center, cardWidth: cw, element: element, remains: DuelRemains(avatar: loser?.avatar),
                                 t: t - Self.burst, crack: cracked)
             }
-            if !reduceMotion, t >= Self.burst {
+            if !reduceMotion, boss != nil, t >= Self.burst {
                 DuelCrowdToss(won: finale.won, r: t - Self.burst)
             }
 

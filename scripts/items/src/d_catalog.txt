@@ -1,0 +1,201 @@
+@wpn_excalibur|castle|harvest|crown|king-rothgar,the-age-of-the-fist|wpn_worldbreaker,helm_abyssal_crown
+L: The sword of kings. There used to be six kings.
+E: It passed from hand to hand on a treaty: whoever was last to lose his city would carry it. Five kings signed and laughed. Rothgar has never worn it. He sent it to be sold, by a servant, at night, and the servant was told to say that it had been found.
+Л: Меч королей. Королей раньше было шестеро.
+Р: Он переходил по договору: носить его будет тот, кто последним лишится города. Пятеро королей подписали и посмеялись. Ротгар не надел его ни разу. Продать его он послал слугу, ночью, и велел сказать, что меч нашли.
+@wpn_worldbreaker|first|fist|first|the-giants-sword,the-age-of-the-fist|wpn_excalibur,wpn_colossus_maul
+L: The point of a much larger sword.
+E: The Giant's Sword stands in the field with its tip in the ground, and nobody has asked whether the tip is still there. A family of smiths dug for it for three generations. When it broke off, the sword above did not move. Below, something let go.
+Л: Остриё меча, который был гораздо больше.
+Р: Меч великана стоит в поле, остриём в земле, и никто не спросил, на месте ли остриё. Семья кузнецов копала к нему три поколения. Когда оно откололось, меч наверху не шелохнулся. Внизу что-то разжало руку.
+@wpn_nightreapers|dry|night|drink|the-dry-cities,skargath-the-blue-hunger|neck_bloodstone,neck_soulbinder
+L: From the third Dry City. Two sickles, a harvest left standing.
+E: The whole city had come out to reap by moonlight; that year the grain was good. They are out there still, in a line, bent over, and the grain too. The sickles were the only things in the field with any weight left in them. They have gone on working.
+Л: Из третьего Сухого города. Два серпа и несжатое поле.
+Р: Весь город вышел жать при луне: хлеб в тот год уродился. Они и сейчас там, в ряд, согнувшись, и хлеб тоже. Во всём поле вес остался только у серпов. Они работы не бросили.
+@wpn_captive_comet|reckoners|forty|shelf|the-reckoners,the-age-of-the-fist|wpn_crystalcore_staff,wpn_astral_codex
+L: It fell for a thousand years. Now it waits for the door.
+E: Long before the wells turned blue it was already on its way here. The Reckoners worked out who had thrown it, from where, and at whom, and did not enter the third figure in the minutes. It was not aimed at the Remembering. He had been standing in front.
+Л: Падала тысячу лет. Теперь ждёт, когда откроют дверь.
+Р: Летела она сюда задолго до синих колодцев. Счетоводы вычислили, кто её бросил, откуда и в кого, и третий ответ в протокол не внесли. Целились не в Помнящего. Он просто стоял впереди.
+@wpn_gravemaker|city|forty|spade|mort-the-gravedigger,sir-osric-the-legless|trophy_lich_scythe,helm_iron_helm
+L: Digs the hole and fills it with the same swing.
+E: Mort's, from the years when he still thought depth would help. It has struck something hard under the city four times, at the same depth, in four different places. He put the spade away after the fourth. He says that whatever it is, it is one thing.
+Л: Одним взмахом роет яму и заполняет её.
+Р: Это лопата Морта, с тех лет, когда он ещё верил, что поможет глубина. Четыре раза она упиралась под городом во что-то твёрдое, на одной глубине, в четырёх разных местах. После четвёртого он её убрал. Говорит, что бы это ни было, оно одно.
+@wpn_astral_codex|reckoners|forty|shelf|the-reckoners,gyrrax-the-grand-engine|wpn_captive_comet,wpn_starfall_codex
+L: Four centuries of blows, bound in brass. One page is glued.
+E: Every blow he ever struck, in order, with the weather. Read as a list, it says how he hits. Read as a letter, it says to whom he was writing. The clerk who noticed glued two pages together, washed his hands and applied for a transfer.
+Л: Четыреста лет ударов в латунном переплёте. Одна страница склеена.
+Р: Все его удары по порядку, с погодой. Если читать как список, видно, как он бьёт. Если как письмо, видно, кому он писал. Писец, который это заметил, склеил две страницы, вымыл руки и попросил перевести его в другой отдел.
+@wpn_soulreaver|dry|night|drink|the-dry-cities,killing-it-is-not-enough|neck_soulbinder,neck_dreadstone
+L: From the fifth Dry City. It was the executioner's. He was late.
+E: On the last morning there was one name on his list, and he had overslept. He came running through streets where everyone was already sitting down. The condemned man was the only heavy thing in the square: he had been held in the dark, away from the windows. The sword did its work. It has been thirsty ever since.
+Л: Из пятого Сухого города. Меч палача. Палач опоздал.
+Р: В последнее утро в списке было одно имя, а он проспал. Бежал по улицам, где все уже сидели. Осуждённый оказался единственным тяжёлым на всей площади: его держали в темноте, без окон. Меч своё дело сделал. С тех пор хочет пить.
+@wpn_quiet_pair|quiet|forty|quiet|the-quiet,stamina|glove_assassin,wpn_ascendant_edge
+L: Nobody who heard them has said so.
+E: They belonged to the woman who did the sum: if everyone bleeds in silence and equally, nine hundred years. She checked it by giving her own share every day, exactly, with the left and then with the right. The day she died the total was correct to the drop.
+Л: Кто их слышал, тот об этом не рассказал.
+Р: Они принадлежали женщине, которая посчитала: если все будут течь молча и поровну, хватит девятисот лет. Проверяла она на себе: каждый день отдавала свою долю, точно, сперва левым, потом правым. В день её смерти итог сошёлся до капли.
+@wpn_last_argument|arena|forty|tower|the-bridge-camp,tank|acc_tower_shield,wpn_ascendant_bulwark
+L: Shields are an opinion.
+E: It hangs at the Bridge for people who say that they have already paid. The guard who carried it had been a lawyer. He used to win more often, he said, once he stopped quoting.
+Л: Щит это всего лишь мнение.
+Р: Висит на Мосту для тех, кто говорит, что уже заплатил. Стражник, который его носил, раньше был законником. Говорил, что стал выигрывать чаще, когда перестал цитировать.
+@wpn_dawnbreaker|church|night|church|church-of-the-last-blow,the-giants-sword|chest_godplate,chest_spiritweave
+L: The Church says the god was killed with it. He was not killed.
+E: It was forged in the week after, when people needed something to point at. The bishop blessed it at sunrise and it caught fire, which nobody had arranged. He preached on it for an hour, very fast. It has gone on burning, and the Church would rather you had it.
+Л: Церковь говорит, что им убили бога. Его не убили.
+Р: Меч отковали через неделю после той ночи: людям нужно было на что-то показывать. Епископ освятил его на рассвете, и меч загорелся, чего никто не устраивал. Епископ проповедовал об этом час, очень быстро. Меч горит до сих пор, и Церкви спокойнее, когда он у тебя.
+@wpn_colossus_maul|first|fist|first|the-fallen-colossus,what-he-was-preparing-for|wpn_worldbreaker,boot_titan_stompers
+L: A knuckle. Somebody put a handle on it.
+E: Five of the First were killed, and four left something you can stand on: a ridge, a sea, a sword, some ribs. This is all that anyone admits to having found of the fifth. It is from a right hand. The Reckoners asked, in writing, where the left one was, and the correspondence stops there.
+Л: Костяшка. Кто-то приделал к ней рукоять.
+Р: Первых убито пятеро, и от четверых осталось то, на чём можно стоять: хребет, море, меч, рёбра. А это всё, что кто-либо признаёт найденным от пятого. Костяшка от правой руки. Счетоводы письменно спросили, где левая, и на этом переписка обрывается.
+@wpn_eclipse_fangs|quiet|forty|scream|shadow-realm,the-eclipse-sets|wpn_sunless_fang,ring_oblivion
+L: Twin blades that bite between heartbeats.
+E: The surgeon who made them wanted to operate in the pause, when the body is not looking. He was very good. He practised on himself, until there was one pause he did not come back from. His hands finished the stitch.
+Л: Парные клинки, которые кусают между ударами сердца.
+Р: Их сделал хирург: хотел резать в паузе, пока тело не смотрит. Он был очень хорош. Практиковался на себе, пока из одной паузы не вернулся. Шов руки закончили без него.
+@wpn_starfall_codex|reckoners|forty|shelf|the-reckoners,the-great-wheel|wpn_astral_codex,neck_starbound_chain
+L: Every page is a sky that has already fallen.
+E: Forecasts, one a year, written in the year before. Thirty-nine have come true to the hour. The fortieth is this year's, and it is a drawing: a shore, four small people seen from behind, and the sea going the wrong way.
+Л: Каждая страница это небо, которое уже упало.
+Р: Предсказания, по одному на год, записаны на год вперёд. Тридцать девять сбылись до часа. Сороковое на этот год, и это рисунок: берег, четверо маленьких людей со спины и море, которое идёт не в ту сторону.
+@helm_abyssal_crown|beastfolk|forty|hundred|mycora-the-overgrowth,beastfolk|neck_emerald,trophy_wail_scroll
+L: The roots put it on her. She still calls for her father.
+E: Silva, Fenrok's daughter, led the pack into the grotto to win back the forest. The forest did not know them, and then it did. She stands in the wall now, and Mycora borrows her voice for visitors. Snirk sells crowns cut from the same root. They all turn, a little, when somebody says “Fenrok”.
+Л: Корону ей надели корни. Она до сих пор зовёт отца.
+Р: Сильва, дочь Фенрока, привела стаю в грот отыграть лес. Лес не узнал их. Потом узнал. Теперь она стоит в стене, и Микора берёт её голос, когда приходят гости. Шнырк продаёт короны из того же корня. Все они чуть поворачиваются, если сказать «Фенрок».
+@chest_godplate|orcs|forty|hundred|magroth-the-molten-king,church-of-the-last-blow|rel_shift_whistle,glove_iron_gauntlets
+L: The Church blessed it. He wore it down to relieve the foreman.
+E: Orm the Quiet, relief man. The only orc who ever went down to tell Magroth that the shift was over. The Church lent him holy plate, since it was not using it. Magroth was moved, shook his hand, and entered him for the night shift. The plate was sent back up in a cart with a receipt.
+Л: Церковь её освятила. Он пошёл в ней сменить бригадира.
+Р: Орм Тихий, сменщик. Единственный орк, который спустился сказать Магроту, что смена кончилась. Церковь одолжила ему святые латы: сама ими не пользовалась. Магрот был тронут, пожал руку и записал его в ночную. Латы вернулись наверх в вагонетке, с распиской.
+@glove_demongrasps|demons|night|hold|archfiend-malachar,the-right-hand|hlm_fallen_halo,glove_irongrip
+L: Malachar's. He used to bandage that hand himself.
+E: Before a Harvest the high priest wrapped the right hand, finger by finger, for forty years, and knew every joint in it the way you know a staircase in the dark. On that night he took off these gloves, pointed, and put them on again. He does not like fingerprints.
+Л: Перчатки Малахара. Он сам бинтовал ту руку.
+Р: Перед Жатвой верховный жрец сорок лет бинтовал правую кисть, палец за пальцем, и знал в ней каждый сустав, как знают лестницу в темноте. В ту ночь он снял эти перчатки, показал пальцем и надел обратно. Следов оставлять не любит.
+@legs_voidwalker|quiet|night|scream|cracked-shore,shadow-realm|legs_nothings_stride,wpn_nightmare_staff
+L: They crossed the whole world in one step. He did not.
+E: A messenger was standing on the shore when the scream left it. The scream took the shortest way to the end of the world, and he was in the way. His greaves arrived. There was still a letter tucked in one, for a city that was, by then, dry.
+Л: За один шаг они прошли весь мир. Он нет.
+Р: Когда крик сорвался с берега, на берегу стоял гонец. Крик пошёл к краю света кратчайшим путём, а гонец стоял на пути. Поножи долетели. В одном всё ещё лежало письмо в город, который к тому часу уже высох.
+@boot_eternaltread|city|forty|osric|sir-osric-the-legless,mort-the-gravedigger|legs_chain_leggings,boot_sandals
+L: One of them has never stopped walking.
+E: Mort buried it with the leg. By spring there was a path worn in the churchyard from the grave to Sir Osric's window, and back, and back. Hargrim made a second boot to match, so that it could be sold. The new one follows. It is always half a step behind.
+Л: Один из них так и не остановился.
+Р: Морт закопал его вместе с ногой. К весне по кладбищу протопталась тропа от могилы до окна сэра Осрика, и обратно, и обратно. Харгрим сделал к нему второй сапог, чтобы можно было продать. Новый ходит следом. Всегда отстаёт на полшага.
+@acc_mirror_shield|abyss|forty|hundred|iskarn-the-eternal,frozen-abyss|helm_sentinels_visor,rel_crows_nest_glass
+L: She polished it herself, to see who was behind her.
+E: Astrid, captain of the Dawn. She came for forty people the king had put by in the ice. Iskarn was helpful. He found all forty on the shelf, in order, and asked her to sign for them. In the shield you can see what stood behind her as she looked for the pen: nothing. It had been in front.
+Л: Она полировала его сама, чтобы видеть, кто за спиной.
+Р: Астрид, капитан «Зари». Приплыла за сорока людьми, которых король отложил в лёд. Искарн был любезен. Нашёл всех сорок, на полке, по порядку, и попросил расписаться. В щите видно, кто стоял у неё за спиной, пока она искала перо: никто. Он был спереди.
+@amu_heart_of_eternity|sea|forty|ship|ulghara-the-devourer,the-wreck|boot_stormstriders,rel_crows_nest_glass
+L: It beats twice a day. Sailors set their clocks by it.
+E: The sea kept the crew of the ship and gave back the ship. This was in the captain's cabin, in a jar, where no tide had reached. Edric says it is his. The doctor who examined him says that he does have one, that it is the usual size, and that it is afraid of the jar.
+Л: Бьётся два раза в сутки. Моряки сверяют по нему часы.
+Р: Корабль море вернуло, а команду оставило себе. Это стояло в капитанской каюте, в банке, куда ни один прилив не доставал. Эдрик говорит, что сердце его. Врач, который его осматривал, говорит, что своё у него на месте, обычного размера и что оно боится банки.
+@belt_worldserpent|first|fist|first|the-age-of-the-fist,abyssal-depths|belt_titan,belt_titanbind
+L: It is still being measured. Do not hold the other end.
+E: The northern ridge was the spine of one of the First, and what people took for a serpent wound round it was the nerve. It is quite dead. It tightens when a blow comes, before you have seen the blow, and it once did so an hour early.
+Л: Его всё ещё меряют. За другой конец не берись.
+Р: Северный хребет был позвоночником одного из Первых, а то, что люди приняли за обвившегося змея, было нервом. Он совершенно мёртв. Перед ударом затягивается раньше, чем ты увидишь удар, а однажды затянулся на час раньше.
+@belt_titanbind|reckoners|forty|hundred|gyrrax-the-grand-engine,the-reckoners|rel_rejection_stamp,ring_void
+L: She asked the right question. He answered. She asked to be tied in.
+E: Oria, senior reckoner. The commission came to make the machine repeat an answer it did not like. She was the only one to ask something new: not when, but who. Gyrrax told her. She wound a hoist chain round herself and the chair, drew it tight, and begged them not to let her out. It was not for her safety.
+Л: Она задала верный вопрос. Он ответил. Она попросила её привязать.
+Р: Ория, старший счётчик. Комиссия приехала, чтобы машина повторила неудобный ответ. Она одна спросила новое: не когда, а кто. Гирракс сказал. Она обмотала себя вместе со стулом подъёмной цепью, затянула и умоляла не выпускать. Берегла она не себя.
+@relic_orb_of_ages|reckoners|forty|shelf|the-reckoners,clockwork-citadel|wpn_void_scepter,wpn_crystalcore_staff
+L: It was asked what year it was. It asked: “Whose?”
+E: Of all the order's instruments, this one was built only to keep the date. It keeps two. One is ours, and says the fortieth. The other began long before the First, and has been counting down, evenly, without any hurry.
+Л: Её спросили, какой год. Она спросила: «Чей?»
+Р: Остальные приборы ордена что-то считают, а этот построили только хранить дату. Он хранит две. Одна наша, сороковой год. Другая началась задолго до Первых и всё это время идёт к нулю, ровно и без спешки.
+@relic_crown_of_ashes|church|night|church|church-of-the-last-blow,volcanic-forge|helm_crown_of_thorns,rel_ashen_beads
+L: The Church says these are the god's ashes. It bought them by weight.
+E: No body, no funeral, and the city wanted a funeral. The carvers at the crater had a trough of bone dust and no use for it. The Church paid, pressed it into a crown, and wept over it in public. The dust is really his. It has been trying to be a hand ever since.
+Л: Церковь говорит, это прах бога. Прах брали на вес.
+Р: Тела нет, похорон нет, а город хотел похорон. У резчиков в кратере было корыто костяной пыли, им она ни к чему. Церковь заплатила, спрессовала пыль в корону и прилюдно плакала над ней. Пыль в самом деле его. С тех пор она пытается стать рукой.
+@relic_heart_of_the_void|throne|forty|hundred|who-sent-you,the-hanged-lantern|ring_copper,amu_copper_chain
+L: Rowan's. The last one to get this far. Before that he was 417.
+E: First on the board before you. He carried a lantern that had been burning since that night, and hung it at the mouth of the trail for whoever came next. Then he went in to see Malachar about the thumb. This is what was in his chest when they opened it: a hole, and it was beating. On the rim someone has scratched one letter. R.
+Л: Роуэна. Последнего, кто дошёл. До этого он был 417-м.
+Р: Первый на доске до тебя. Он нёс фонарь, который горел с той самой ночи, и повесил его у начала тропы для следующего. Потом пошёл к Малахару за большим пальцем. Вот что нашли у него в груди: дыру, и она билась. По краю кто-то нацарапал одну букву. Р.
+@neck_soulbinder|dry|night|drink|the-dry-cities,church-of-the-last-blow|wpn_nightreapers,wpn_soulreaver
+L: From the fourth Dry City. A whole choir, on one chain.
+E: They had linked themselves together so that nobody would lose his place in the hymn. He drank them from the left, in order, and the last had time to hear where it was going. Wear it, and in a quiet room there is a breath being taken, all together, before the first word.
+Л: Из четвёртого Сухого города. Целый хор на одной цепи.
+Р: Они сцепились, чтобы никто не сбился с места в гимне. Он пил их слева направо, по порядку, и последний успел услышать, к чему идёт. Надень, и в тихой комнате услышишь вдох. Все разом, перед первым словом.
+@neck_starbound_chain|reckoners|forty|shelf|the-reckoners,forty-years|wpn_starfall_codex,relic_orb_of_ages
+L: Each link is a night you did not give up. It has been counting.
+E: The last thing the order made before it split. Those who had read the answer and those who had forbidden themselves to read it each forged half, and would not say what for. Closed, it is a collar, and much too large for a person. It has been tried on the right hand. It does not fit.
+Л: Каждое звено это ночь, когда ты не сдался. Она вела счёт.
+Р: Последняя вещь, сделанная орденом до раскола. Те, кто прочёл ответ, и те, кто запретил себе читать, выковали каждый по половине и не сказали зачем. Замкнутая, она ошейник, и для человека слишком велика. Её примеряли на правую руку. Не подошла.
+@ring_oblivion|quiet|forty|scream|nyxul-the-whispering-dark,the-quiet|ring_eclipse,ring_singularity
+L: Whose it was is written inside. You will have to take our word.
+E: Everyone who has read the inscription agrees that it is a name, and that they knew it a moment ago. The jeweller has engraved it fresh eleven times. Nyxul is said to whisper one word to all who come in. The jeweller thinks he is short of one, and has been borrowing.
+Л: Чьё оно, написано внутри. Придётся поверить на слово.
+Р: Все, кто читал надпись, согласны: это имя, и секунду назад они его знали. Ювелир гравировал его заново одиннадцать раз. Говорят, Никсул шепчет каждому входящему одно слово. Ювелиру кажется, что своего у того нет и он берёт взаймы.
+@ring_singularity|quiet|forty|hundred|nyxul-the-whispering-dark,the-quiet|ring_oblivion,rel_unlit_grimoire
+L: He whispers one word to everyone. She is the only one who answered.
+E: The Mother of the Quiet had not spoken for thirty years. She went to the very bottom, listened to the word with her head on one side, as one listens to a child, and said something back. The ring was found, still warm. What she said was not. Since then he whispers more slowly.
+Л: Он каждому шепчет одно слово. Она единственная ответила.
+Р: Мать Тихих не говорила тридцать лет. Она дошла до самого дна, выслушала слово, склонив голову, как слушают ребёнка, и что-то сказала в ответ. Кольцо нашли ещё тёплым. Ответа не нашли. С тех пор он шепчет медленнее.
+@acc_aegis_of_dawn|temple|forty|hundred|lumenar-the-heart-of-the-ray,who-stole-the-bone|ring_blind_witness,acc_mirror_shield
+L: He asked the lamp who did it. The lamp showed him.
+E: Mercer, examiner. He questioned forty pilgrims, and then he put the question himself: whose hand laid the bone in the wrong palm? Lumenar does not refuse. He raised the shield before his eyes and has not lowered it. He knew the man. He had been drinking there on Thursdays.
+Л: Он спросил лампу, чья это рука. Лампа показала.
+Р: Мерсер, дознаватель. Допросил сорок паломников, а потом спросил сам: чья рука положила кость не в ту ладонь? Люменар не отказывает. Он закрыл глаза щитом и больше его не опускал. Человека он узнал. По четвергам он у него выпивал.
+
+@wpn_ascendant_blade|door|forty|four|killing-it-is-not-enough,the-four|wpn_ascendant_bulwark,helm_ascendant_crown
+L: It has killed Skargath. Once. Nobody told you, did they?
+E: In the twenty-second year four of them opened the door and came out again. Halvard struck last, and what the dragon had drunk in all that time went into the four who were standing close. He walked home glowing. He asked for water, and laughed when they brought it. By morning there were buttons on the bed, and the sword.
+Л: Он убил Скаргата. Один раз. Тебе ведь не говорили?
+Р: На двадцать второй год четверо открыли дверь и вышли обратно. Последним бил Халвард, и всё, что дракон выпил за эти годы, ушло в тех, кто стоял рядом. Домой он шёл и светился. Попросил воды и засмеялся, когда принесли. Утром на постели лежали пуговицы и меч.
+@wpn_ascendant_bulwark|door|forty|four|killing-it-is-not-enough,skargaths-hide|wpn_ascendant_blade,chest_ascendant_plate
+L: Half hammer, half wall. The wall half is melted from inside.
+E: Brenn the Gate held the dragon's jaw open with it while the others worked. A tank bleeds slowly, and so he burned slowly: he had two days. He spent them going from house to house to say that it was over, that nobody had to fight tomorrow. On the third, people went to thank him.
+Л: Половина молот, половина стена. Стена оплавлена изнутри.
+Р: Этим Бренн Ворота держал дракону пасть, пока остальные работали. Танк течёт медленно, вот и горел он медленно: у него было два дня. Он ходил по домам и говорил, что всё кончено и завтра драться не надо. На третий день к нему пошли с благодарностью.
+@wpn_ascendant_edge|door|forty|four|rogue,the-four|glove_ascendant_grips,wpn_quiet_pair
+L: He never smelled her. That is how it began.
+E: Sil was the one the dragon could not find. She struck first, from under the tongue. She hid what she had taken as well as she hid everything, and lived longest: nine days. On the ninth she wrote on the tavern wall where to look for a hide that would hold it. The wall was painted that week, by order.
+Л: Её он так и не учуял. С этого всё началось.
+Р: Силь была той, кого дракон не мог найти. Она ударила первой, из-под языка. То, что взяла, спрятала так же хорошо, как прятала всё, и прожила дольше всех: девять дней. На девятый написала на стене таверны, где искать шкуру, которая это удержит. Стену покрасили на той же неделе, по приказу.
+@wpn_ascendant_staff|door|forty|four|mage,runes|amu_eye_of_the_ascendant,legs_ascendant_greaves
+L: It has read the whole dragon, from the nose to the tail.
+E: The runes on his scales are the same as on the bones, and Odile read them aloud as the others struck. She came to the end and stopped. There was a line there that was not a blow. She had it by heart when she burned, and people say she was trying to tell them, but it came out as light.
+Л: Он прочёл дракона целиком, от носа до хвоста.
+Р: Руны на его чешуе те же, что на костях, и Одиль читала их вслух, пока остальные били. Дошла до конца и замолчала. Там была строка, которая не удар. Она помнила её наизусть, когда горела, и говорят, пыталась сказать, но выходил только свет.
+@helm_ascendant_crown|door|forty|four|leaderboard,what-the-king-fears|wpn_ascendant_blade,helm_dread_visor
+L: Made for Halvard. The king was meant to put it on him.
+E: The ceremony was set for noon. Rothgar came down as far as the last step of the castle, which nobody had ever seen, and saw a city with nothing in it that needed him. Halvard was already buttons by then. The king is said to have been the only one who cried. It is not said why.
+Л: Делали для Халварда. Надеть его должен был король.
+Р: Церемонию назначили на полдень. Ротгар спустился до последней ступени замка, чего никто никогда не видел, и увидел город, которому он больше не нужен. Халвард к тому часу уже был пуговицами. Говорят, плакал один король. Отчего, не говорят.
+@chest_ascendant_plate|door|forty|four|the-four,skargaths-hide|wpn_ascendant_bulwark,chs_scorchscale
+L: Dented in a hundred places. Pierced in none. Burst from within.
+E: Brenn's. All the damage that matters is on the inside, and it points out. Hargrim has it hanging where he can see it from the anvil. When somebody asks him why it has to be the hide, why good steel will not do, he turns it round and shows them the back.
+Л: Сто вмятин, ни одной пробоины. Разорвана изнутри.
+Р: Бренна. Все повреждения, которые что-то значат, внутри и смотрят наружу. Харгрим держит латы так, чтобы видеть от наковальни. Когда спрашивают, почему именно шкура и чем плоха хорошая сталь, он разворачивает их и показывает спину.
+@glove_ascendant_grips|door|forty|four|rogue,the-dragons-door|wpn_ascendant_edge,amu_last_door_key
+L: They do not let go. She had to be asked twice.
+E: The door opens to a whole hand of five fingers. In the twenty-second year the Four did not have the hand. Sil put her own palm in the print, very small in the middle of it, and held on until the slab gave up. How long she held is worn into the leather.
+Л: Не отпускают. Её пришлось просить дважды.
+Р: Дверь открывается целой рукой, пятью пальцами. На двадцать втором году руки у четверых не было. Силь вложила в отпечаток собственную ладонь, совсем маленькую посередине, и держала, пока плита не сдалась. Сколько держала, видно по коже.
+@legs_ascendant_greaves|door|forty|four|pine-trail,mage|wpn_ascendant_staff,boot_ascendant_treads
+L: Plated for the climb, not the parade. There was no parade.
+E: Odile's. The city shut its gates for a month after they came home. The king let it be known that there was plague. The arena stood empty, nobody bled, nothing came, and people sat on their steps in the evening not knowing what to do with their hands. It is the only month in forty years that the chronicle calls terrible.
+Л: Для подъёма, а не для парада. Парада и не было.
+Р: Одиль. Когда они вернулись, город на месяц закрыл ворота. Король объявил мор. Арена стояла пустой, никто не тёк, никто не приходил, и люди по вечерам сидели на ступенях, не зная, куда деть руки. Это единственный месяц за сорок лет, который летопись называет ужасным.
+@boot_ascendant_treads|door|forty|four|killing-it-is-not-enough,mort-the-gravedigger|glove_ascendant_grips,boot_sandals
+L: Every step lands where the ground is strongest. He taught them.
+E: On the thirtieth day something breathed in the cave again. A smaller something. It had come to the smell and found the bed still warm. Sil's boots were standing at the mouth of the trail that morning with nobody in them, toes toward the door. Mort carried them back. He says they had been running.
+Л: Каждый шаг туда, где земля крепче. Научил их он.
+Р: На тридцатый день в пещере снова задышало. Поменьше. Пришло на запах и нашло постель ещё тёплой. В то утро у начала тропы стояли сапоги Силь, пустые, носками к двери. Морт отнёс их обратно. Говорит, судя по подмёткам, они бежали.
+@amu_eye_of_the_ascendant|door|forty|four|killing-it-is-not-enough,old-umber|wpn_ascendant_staff,relic_demon_eye
+L: It has seen the end of the climb. It is not impressed.
+E: Odile's eyeglass. She wrote one page before the light took her hands, and Umber has it: “It is not a dragon we have to kill. The dragon is only where it has gone to wait.” He reads it once a year, at the lantern. Then he looks for a while at the sea, as if it owed him something.
+Л: Видел конец подъёма. Не впечатлён.
+Р: Монокль Одиль. Она успела написать страницу, пока свет не добрался до рук, и страница у Умбера: «Убивать надо не дракона. Дракон это место, где оно ждёт». Он читает её раз в год, у фонаря. Потом какое-то время смотрит на море, как на должника.

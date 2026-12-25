@@ -36,3 +36,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | finch | Finch (Shell game) | Callum |
 | fortuna | Lady Fortuna | Vesper |
 | scavenger | The Scavenger (Black Market keeper) | Archie |
+
+Taken as well, by residents who so far speak only in the Book (`scripts/lore_voice/cast.json`, picked by Claude
+by measurement, 2026-12-25): King Rothgar = Sterling, Mort the Gravedigger = Alden, Sir Osric = Desmond,
+Doctor Vran = Ian. Give them the same voices when they talk in the city.

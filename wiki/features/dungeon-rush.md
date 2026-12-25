@@ -3,6 +3,22 @@
 > Single-file map of every file that touches Dungeon Rush — roguelite 12-room endless-attack minigame, distinct from classic Dungeons.
 
 
+## Living rooms of the first depth (2026-12-25, for 1.0.7)
+
+Greed feeds the guardian. Prototype: artifact "Descent: жадность кормит стража" (`5a47c80c…`).
+
+- **Who gets them:** a run started with `living: true` in `POST /v2/start` (the app sends it). Older apps get the
+  old runs; an old app that opens a living run plays the same rooms as plain event choices.
+- **Rules** (`LIVING` in `descent/content.ts`): altar (3 marks of blood), hole in the wall (deeper = more, bites),
+  sleeping troll, chest (open it or hit it first), hunger 0–5 (+10% guardian HP each; from 3, two relics).
+  Each step is `choose` 0 = one more, 1 = leave, 2 = hold still (troll). `hit_chest` is the only new action.
+- **The troll is not a client reflex:** after a handful the server says he stopped snoring (`dare.stir`); a grab
+  that arrives before "hold still" wakes him. The phone cannot claim more than a perfect hand would get.
+- **iOS:** `DescentScene` (Metal, on `LairEngine`: `stage`, `props`, `eyes`), `DescentLivingRun` (HUD, gestures, the fall).
+  With Reduce Motion or VoiceOver the same rooms run on the old panel.
+- **Pictures:** `.github/workflows/descent-pictures.yml` + `DescentPreviewView`, on `Hexbound/scripts/descent_preview.json`
+  (made by `backend/tests/lib/descent-preview.test.ts`, `UPDATE_PREVIEW=1` to refresh).
+
 ## v2 — "The Descent" (live since 2026-10-17)
 
 The building's route (`AppRoute.dungeonRush`) now opens **The Descent**: three depths of forking passages

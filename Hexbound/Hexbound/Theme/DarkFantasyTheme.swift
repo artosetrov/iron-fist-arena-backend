@@ -33,12 +33,6 @@ enum DarkFantasyTheme {
 
     static let danger = Color(hex: 0xE63946)          // Danger, defeat, HP critical
     static let dangerGlow = danger.opacity(0.25)
-    /// Blood that runs down the glass as an arena fight opens (2026-12-24).
-    static let pitBloodInk = Color(hex: 0x170203)
-    static let pitBloodDeep = Color(hex: 0x350405)
-    static let pitBlood = Color(hex: 0x5E0908)
-    static let pitBloodWet = Color(hex: 0x84110C)
-    static let pitBloodShine = Color(hex: 0xFF8C6E).opacity(0.34)
     static let success = Color(hex: 0x2ECC71)         // Victory, HP high, heal
     static let successGlow = success.opacity(0.25)
     static let info = Color(hex: 0x3498DB)            // Info, links, mana

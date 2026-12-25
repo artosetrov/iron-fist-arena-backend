@@ -3,6 +3,7 @@ import { grantDungeonClearFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
+import { isRepeatLap } from '@/lib/game/dungeon-laps'
 import { runCombat, type CharacterStats } from '@/lib/game/combat'
 import { loadCombatCharacter, invalidateSkillCache, invalidatePassiveCache } from '@/lib/game/combat-loader'
 import { generateDungeonFloor, getDungeonBossCount, type Enemy } from '@/lib/game/dungeon'
@@ -115,6 +116,10 @@ export async function POST(
     }
     if (!run) {
       return NextResponse.json({ error: 'No active dungeon run found' }, { status: 404 })
+    }
+    // A boss of a repeated lap costs stamina, which only /pvp/match/start takes.
+    if (await isRepeatLap(prisma, character_id, run.dungeonId)) {
+      return NextResponse.json({ error: 'Update the game to walk this dungeon again.', code: 'LAP_NEEDS_DUEL' }, { status: 409 })
     }
 
     const currentFloor = run.currentFloor

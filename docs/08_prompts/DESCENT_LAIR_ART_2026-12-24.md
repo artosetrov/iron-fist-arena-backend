@@ -17,3 +17,13 @@ Model: Higgsfield `nano_banana_3`. Final prompts are kept with the jobs. Assets:
 | `lair-blood-2` | `fa392d18-9297-405d-b81d-db286a867b56` | 600 | cropped |
 
 `Lair.metal` lays the maggots along a bending ribbon and lights everything; no light, shadow or glow is painted in.
+
+## Living rooms (2026-12-25)
+
+| Asset | Higgsfield job |
+|---|---|
+| `lair-arm` | `151ccf87-749a-4783-9b3c-9657d4f522e6` |
+| `lair-room-belly` | `3a4c751d-552a-4885-bbca-4712497c75d4` |
+| `lair-room-shaft` | `9fb417e3-155b-401e-a918-cda5e45772e8` |
+
+Ingested from the prototype at 720 / 1024 px wide (@3x).

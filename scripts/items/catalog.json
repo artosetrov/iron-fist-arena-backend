@@ -1,0 +1,4039 @@
+[
+{
+"catalog_id": "wpn_rusty_sword",
+"item_name": "Rusty Sword",
+"item_type": "weapon",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"agi": 1,
+"str": 3
+},
+"sell_price": 25,
+"buy_price": 100,
+"image_key": "wpn_rusty_sword",
+"description": "A worn blade, still sharp enough."
+},
+{
+"catalog_id": "wpn_wooden_staff",
+"item_name": "Wooden Staff",
+"item_type": "weapon",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"int": 3,
+"wis": 1
+},
+"sell_price": 25,
+"buy_price": 100,
+"image_key": "wpn_wooden_staff",
+"description": "A simple mage staff."
+},
+{
+"catalog_id": "wpn_iron_dagger",
+"item_name": "Iron Dagger",
+"item_type": "weapon",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"agi": 3,
+"luk": 1
+},
+"sell_price": 30,
+"buy_price": 120,
+"image_key": "wpn_iron_dagger",
+"description": "Quick and deadly."
+},
+{
+"catalog_id": "wpn_training_mace",
+"item_name": "Training Mace",
+"item_type": "weapon",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"str": 2,
+"vit": 2
+},
+"sell_price": 28,
+"buy_price": 110,
+"image_key": "wpn_training_mace",
+"description": "Heavy but reliable."
+},
+{
+"catalog_id": "trophy_rusty_blade",
+"item_name": "Rusty Blade",
+"item_type": "weapon",
+"rarity": "common",
+"item_level": 2,
+"base_stats": {
+"agi": 2,
+"str": 3
+},
+"sell_price": 30,
+"buy_price": 0,
+"image_key": "wpn_rusty_sword",
+"description": "The golem wore it as a finger."
+},
+{
+"catalog_id": "wpn_steel_longsword",
+"item_name": "Steel Longsword",
+"item_type": "weapon",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"agi": 2,
+"str": 6
+},
+"sell_price": 88,
+"buy_price": 350,
+"image_key": "wpn_steel_longsword",
+"description": "A well-forged blade."
+},
+{
+"catalog_id": "wpn_arcane_wand",
+"item_name": "Arcane Wand",
+"item_type": "weapon",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"int": 6,
+"wis": 2
+},
+"sell_price": 88,
+"buy_price": 350,
+"image_key": "wpn_arcane_wand",
+"description": "Pulses with arcane energy."
+},
+{
+"catalog_id": "wpn_shadow_knife",
+"item_name": "Shadow Knife",
+"item_type": "weapon",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"agi": 5,
+"luk": 3
+},
+"sell_price": 95,
+"buy_price": 380,
+"image_key": "wpn_shadow_knife",
+"description": "Vanishes into shadow mid-strike."
+},
+{
+"catalog_id": "wpn_war_hammer",
+"item_name": "War Hammer",
+"item_type": "weapon",
+"rarity": "uncommon",
+"item_level": 4,
+"base_stats": {
+"end": 2,
+"str": 7
+},
+"sell_price": 100,
+"buy_price": 400,
+"image_key": "wpn_war_hammer",
+"description": "Crushes armor on impact."
+},
+{
+"catalog_id": "wpn_flamebrand",
+"item_name": "Flamebrand",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 6,
+"base_stats": {
+"agi": 4,
+"str": 10
+},
+"sell_price": 225,
+"buy_price": 900,
+"image_key": "wpn_flamebrand",
+"description": "Burns with eternal flame."
+},
+{
+"catalog_id": "wpn_frostbite_staff",
+"item_name": "Frostbite Staff",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 6,
+"base_stats": {
+"int": 10,
+"wis": 4
+},
+"sell_price": 225,
+"buy_price": 900,
+"image_key": "wpn_frostbite_staff",
+"description": "Chills the air around it."
+},
+{
+"catalog_id": "trophy_mage_wand",
+"item_name": "Mage Wand",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 6,
+"base_stats": {
+"int": 10,
+"wis": 4
+},
+"sell_price": 225,
+"buy_price": 0,
+"image_key": "loot-mage-wand",
+"description": "Pulled out of a scarecrow that had ideas."
+},
+{
+"catalog_id": "wpn_venom_fang",
+"item_name": "Venom Fang",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 7,
+"base_stats": {
+"agi": 8,
+"luk": 5
+},
+"sell_price": 275,
+"buy_price": 1100,
+"image_key": "wpn_venom_fang",
+"description": "Drips with deadly poison."
+},
+{
+"catalog_id": "trophy_shadow_dagger",
+"item_name": "Shadow Dagger",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 7,
+"base_stats": {
+"agi": 9,
+"luk": 5
+},
+"sell_price": 275,
+"buy_price": 0,
+"image_key": "loot-shadow-dagger",
+"description": "It arrives before the hand does."
+},
+{
+"catalog_id": "wpn_stormbringer",
+"item_name": "Stormbringer",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"agi": 8,
+"luk": 4,
+"str": 16
+},
+"sell_price": 625,
+"buy_price": 2500,
+"image_key": "wpn_stormbringer",
+"description": "Thunder follows every strike."
+},
+{
+"catalog_id": "wpn_void_scepter",
+"item_name": "Void Scepter",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"int": 16,
+"luk": 4,
+"wis": 8
+},
+"sell_price": 625,
+"buy_price": 2500,
+"image_key": "wpn_void_scepter",
+"description": "Channels the power of the void."
+},
+{
+"catalog_id": "wpn_gutter_kisses",
+"item_name": "Gutter Kisses",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"agi": 16,
+"luk": 7,
+"str": 3,
+"vit": 2
+},
+"sell_price": 625,
+"buy_price": 2500,
+"image_key": "wpn_gutter_kisses",
+"description": "Two quick ones, and the alley is yours."
+},
+{
+"catalog_id": "trophy_wardens_blade",
+"item_name": "Warden's Blade",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"agi": 8,
+"luk": 4,
+"str": 16
+},
+"sell_price": 625,
+"buy_price": 0,
+"image_key": "loot-wardens-blade",
+"description": "He taught everyone. It taught him."
+},
+{
+"catalog_id": "trophy_crypt_sword",
+"item_name": "Crypt Sword",
+"item_type": "weapon",
+"rarity": "uncommon",
+"item_level": 11,
+"base_stats": {
+"agi": 3,
+"str": 9
+},
+"sell_price": 150,
+"buy_price": 0,
+"image_key": "loot-crypt-sword",
+"description": "Buried with its owner. Twice."
+},
+{
+"catalog_id": "trophy_knights_edge",
+"item_name": "Knight's Edge",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 14,
+"base_stats": {
+"agi": 6,
+"str": 14
+},
+"sell_price": 420,
+"buy_price": 0,
+"image_key": "loot-knights-edge",
+"description": "The knight fell. The edge did not."
+},
+{
+"catalog_id": "wpn_bonecleaver",
+"item_name": "Bonecleaver",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 15,
+"base_stats": {
+"agi": 10,
+"str": 20,
+"vit": 5
+},
+"sell_price": 800,
+"buy_price": 3200,
+"image_key": "wpn_bonecleaver",
+"description": "Cleaves through bone and steel alike."
+},
+{
+"catalog_id": "wpn_excalibur",
+"item_name": "Excalibur",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 15,
+"base_stats": {
+"agi": 12,
+"luk": 5,
+"str": 25,
+"vit": 8
+},
+"sell_price": 2000,
+"buy_price": 24000,
+"image_key": "wpn_excalibur",
+"description": "The legendary sword of kings."
+},
+{
+"catalog_id": "trophy_wraith_blade",
+"item_name": "Wraith Blade",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 16,
+"base_stats": {
+"agi": 19,
+"luk": 9,
+"str": 8
+},
+"sell_price": 840,
+"buy_price": 0,
+"image_key": "loot-wraith-blade",
+"description": "You feel the cold first and the cut later."
+},
+{
+"catalog_id": "wpn_nightmare_staff",
+"item_name": "Nightmare Staff",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 18,
+"base_stats": {
+"int": 22,
+"luk": 6,
+"wis": 12
+},
+"sell_price": 950,
+"buy_price": 3800,
+"image_key": "wpn_nightmare_staff",
+"description": "Channels the terrors of the dreaming."
+},
+{
+"catalog_id": "wpn_serrated_cleaver",
+"item_name": "Serrated Cleaver",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 20,
+"base_stats": {
+"agi": 8,
+"str": 16
+},
+"sell_price": 550,
+"buy_price": 2200,
+"image_key": "wpn_serrated_cleaver",
+"description": "Its teeth never dull."
+},
+{
+"catalog_id": "wpn_fey_bow",
+"item_name": "Feywisp Bow",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 20,
+"base_stats": {
+"agi": 14,
+"int": 4,
+"luk": 8
+},
+"sell_price": 550,
+"buy_price": 2200,
+"image_key": "wpn_fey_bow",
+"description": "Guided by woodland spirits."
+},
+{
+"catalog_id": "wpn_ember_wand",
+"item_name": "Ember Wand",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 20,
+"base_stats": {
+"int": 15,
+"vit": 3,
+"wis": 6
+},
+"sell_price": 550,
+"buy_price": 2200,
+"image_key": "wpn_ember_wand",
+"description": "Someone put out the fire. It took this personally."
+},
+{
+"catalog_id": "trophy_lich_scythe",
+"item_name": "Lich Scythe",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 20,
+"base_stats": {
+"int": 33,
+"luk": 10,
+"wis": 15
+},
+"sell_price": 2500,
+"buy_price": 0,
+"image_key": "loot-lich-scythe",
+"description": "Verath harvested a kingdom with it. The field is yours now."
+},
+{
+"catalog_id": "wpn_hellfire_blade",
+"item_name": "Hellfire Blade",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"agi": 12,
+"luk": 6,
+"str": 28
+},
+"sell_price": 1125,
+"buy_price": 4500,
+"image_key": "wpn_hellfire_blade",
+"description": "Forged in abyssal flames."
+},
+{
+"catalog_id": "wpn_crystalcore_staff",
+"item_name": "Crystalcore Staff",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"int": 28,
+"luk": 5,
+"wis": 14
+},
+"sell_price": 1125,
+"buy_price": 4500,
+"image_key": "wpn_crystalcore_staff",
+"description": "A shard of pure mana crystallised."
+},
+{
+"catalog_id": "wpn_widowmakers",
+"item_name": "Widowmakers",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"agi": 28,
+"luk": 11,
+"str": 4,
+"vit": 3
+},
+"sell_price": 1125,
+"buy_price": 4500,
+"image_key": "wpn_widowmakers",
+"description": "A matched pair. The marriages were not."
+},
+{
+"catalog_id": "wpn_bell_ringer",
+"item_name": "Bell Ringer",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"end": 8,
+"luk": 3,
+"str": 22,
+"vit": 13
+},
+"sell_price": 1125,
+"buy_price": 4500,
+"image_key": "wpn_bell_ringer",
+"description": "One note. Everyone hears it once."
+},
+{
+"catalog_id": "trophy_hound_fang",
+"item_name": "Hound Fang",
+"item_type": "weapon",
+"rarity": "rare",
+"item_level": 23,
+"base_stats": {
+"agi": 17,
+"luk": 8,
+"str": 3
+},
+"sell_price": 620,
+"buy_price": 0,
+"image_key": "loot-hound-fang",
+"description": "It still pulls toward the smell of blood."
+},
+{
+"catalog_id": "trophy_obsidian_blade",
+"item_name": "Obsidian Blade",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 25,
+"base_stats": {
+"agi": 13,
+"luk": 6,
+"str": 30
+},
+"sell_price": 1250,
+"buy_price": 0,
+"image_key": "loot-obsidian-blade",
+"description": "Black glass with a grudge."
+},
+{
+"catalog_id": "trophy_titan_hammer",
+"item_name": "Titan Hammer",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 28,
+"base_stats": {
+"end": 8,
+"str": 34,
+"vit": 12
+},
+"sell_price": 1450,
+"buy_price": 0,
+"image_key": "loot-titan-hammer",
+"description": "The mountain used it to knock."
+},
+{
+"catalog_id": "wpn_worldbreaker",
+"item_name": "Worldbreaker",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 30,
+"base_stats": {
+"agi": 18,
+"luk": 8,
+"str": 40,
+"vit": 12
+},
+"sell_price": 3750,
+"buy_price": 45000,
+"image_key": "wpn_worldbreaker",
+"description": "Shatters the fabric of reality."
+},
+{
+"catalog_id": "wpn_nightreapers",
+"item_name": "Nightreapers",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 30,
+"base_stats": {
+"agi": 41,
+"luk": 20,
+"str": 9,
+"vit": 8
+},
+"sell_price": 3750,
+"buy_price": 45000,
+"image_key": "wpn_nightreapers",
+"description": "They take the harvest while the field sleeps."
+},
+{
+"catalog_id": "wpn_captive_comet",
+"item_name": "Captive Comet",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 30,
+"base_stats": {
+"int": 38,
+"luk": 8,
+"vit": 16,
+"wis": 16
+},
+"sell_price": 3750,
+"buy_price": 45000,
+"image_key": "wpn_captive_comet",
+"description": "It fell for a thousand years. Now it waits for the door."
+},
+{
+"catalog_id": "wpn_gravemaker",
+"item_name": "Gravemaker",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 30,
+"base_stats": {
+"end": 14,
+"luk": 5,
+"str": 37,
+"vit": 22
+},
+"sell_price": 3750,
+"buy_price": 45000,
+"image_key": "wpn_gravemaker",
+"description": "Digs the hole and fills it with the same swing."
+},
+{
+"catalog_id": "brood_seven_scars_weapon",
+"item_name": "Rootcleaver",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 14,
+"luk": 7,
+"str": 36,
+"vit": 9
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-seven-scars-weapon",
+"description": "The blade still puts out buds. Pick them off."
+},
+{
+"catalog_id": "brood_spore_whisper_weapon",
+"item_name": "Bad Adviser",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"cha": 5,
+"int": 32,
+"luk": 8,
+"wis": 15
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-spore-whisper-weapon",
+"description": "It always gives advice. It is always wrong, and loud."
+},
+{
+"catalog_id": "brood_rotshade_weapon",
+"item_name": "The Toadstools",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 33,
+"luk": 15,
+"str": 7,
+"vit": 6
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-rotshade-weapon",
+"description": "A cut is not needed. A scratch will do."
+},
+{
+"catalog_id": "brood_living_palisade_weapon",
+"item_name": "Rotten Stump",
+"item_type": "weapon",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 14,
+"luk": 5,
+"str": 32,
+"vit": 20
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-living-palisade-weapon",
+"description": "Soft to look at. Only to look at."
+},
+{
+"catalog_id": "trophy_pyrox_greatsword",
+"item_name": "Pyrox Greatsword",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 30,
+"base_stats": {
+"agi": 16,
+"luk": 8,
+"str": 42,
+"vit": 12
+},
+"sell_price": 3750,
+"buy_price": 0,
+"image_key": "loot-pyrox-greatsword",
+"description": "The Eternal ended. This did not."
+},
+{
+"catalog_id": "wpn_astral_codex",
+"item_name": "Astral Codex",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 35,
+"base_stats": {
+"cha": 8,
+"int": 45,
+"luk": 12,
+"wis": 25
+},
+"sell_price": 4500,
+"buy_price": 54000,
+"image_key": "wpn_astral_codex",
+"description": "Written by the gods themselves."
+},
+{
+"catalog_id": "wpn_soulreaver",
+"item_name": "Soulreaver",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 22,
+"luk": 15,
+"str": 50,
+"vit": 10
+},
+"sell_price": 5500,
+"buy_price": 66000,
+"image_key": "wpn_soulreaver",
+"description": "Consumes the essence of the fallen."
+},
+{
+"catalog_id": "brood_frozen_wrath_weapon",
+"item_name": "Last Winter",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 17,
+"luk": 8,
+"str": 43,
+"vit": 11
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-frozen-wrath-weapon",
+"description": "The previous owner is still inside. He looks unhappy."
+},
+{
+"catalog_id": "wpn_quiet_pair",
+"item_name": "The Quiet Pair",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 51,
+"luk": 25,
+"str": 12,
+"vit": 9
+},
+"sell_price": 5500,
+"buy_price": 66000,
+"image_key": "wpn_quiet_pair",
+"description": "Nobody who heard them has said so."
+},
+{
+"catalog_id": "wpn_last_argument",
+"item_name": "Last Argument",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 18,
+"luk": 6,
+"str": 46,
+"vit": 27
+},
+"sell_price": 5500,
+"buy_price": 66000,
+"image_key": "wpn_last_argument",
+"description": "Shields are an opinion."
+},
+{
+"catalog_id": "brood_stopped_hour_weapon",
+"item_name": "Voice of the Blizzard",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"cha": 6,
+"int": 39,
+"luk": 10,
+"wis": 19
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-stopped-hour-weapon",
+"description": "It howls. Nod and pretend you understood."
+},
+{
+"catalog_id": "brood_permafrost_weapon",
+"item_name": "Icebreaker",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 17,
+"luk": 6,
+"str": 39,
+"vit": 24
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-permafrost-weapon",
+"description": "It breaks ice. Everything is ice if you wait."
+},
+{
+"catalog_id": "brood_silent_snow_weapon",
+"item_name": "The Icicles",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 40,
+"luk": 19,
+"str": 9,
+"vit": 7
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-silent-snow-weapon",
+"description": "The evidence melts before the guard arrives."
+},
+{
+"catalog_id": "wpn_dawnbreaker",
+"item_name": "Dawnbreaker",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 44,
+"base_stats": {
+"agi": 24,
+"luk": 10,
+"str": 54,
+"vit": 14
+},
+"sell_price": 6250,
+"buy_price": 75000,
+"image_key": "wpn_dawnbreaker",
+"description": "Forged in the first light after the long night. It does not dull."
+},
+{
+"catalog_id": "wpn_colossus_maul",
+"item_name": "Colossus Maul",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 44,
+"base_stats": {
+"end": 18,
+"luk": 6,
+"str": 46,
+"vit": 28
+},
+"sell_price": 6250,
+"buy_price": 75000,
+"image_key": "wpn_colossus_maul",
+"description": "Too heavy for anyone who has not spent a lifetime holding a line."
+},
+{
+"catalog_id": "wpn_eclipse_fangs",
+"item_name": "Eclipse Fangs",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 44,
+"base_stats": {
+"agi": 52,
+"luk": 26,
+"str": 12,
+"vit": 8
+},
+"sell_price": 6250,
+"buy_price": 75000,
+"image_key": "wpn_eclipse_fangs",
+"description": "Twin blades that bite between heartbeats."
+},
+{
+"catalog_id": "wpn_starfall_codex",
+"item_name": "Starfall Codex",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 44,
+"base_stats": {
+"cha": 8,
+"int": 54,
+"luk": 14,
+"wis": 28
+},
+"sell_price": 6250,
+"buy_price": 75000,
+"image_key": "wpn_starfall_codex",
+"description": "Every page is a sky that has already fallen."
+},
+{
+"catalog_id": "wpn_ascendant_blade",
+"item_name": "Ascendant Blade",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 26,
+"luk": 12,
+"str": 62,
+"vit": 16
+},
+"sell_price": 8000,
+"buy_price": 96000,
+"image_key": "wpn_ascendant_blade",
+"description": "Carried by the last fighter to leave the arena standing."
+},
+{
+"catalog_id": "wpn_ascendant_bulwark",
+"item_name": "Ascendant Bulwark",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 22,
+"luk": 8,
+"str": 52,
+"vit": 32
+},
+"sell_price": 8000,
+"buy_price": 96000,
+"image_key": "wpn_ascendant_bulwark",
+"description": "Half hammer, half wall. Both halves win."
+},
+{
+"catalog_id": "wpn_ascendant_edge",
+"item_name": "Ascendant Edge",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 60,
+"luk": 28,
+"str": 14,
+"vit": 10
+},
+"sell_price": 8000,
+"buy_price": 96000,
+"image_key": "wpn_ascendant_edge",
+"description": "You will not see it. That is the point."
+},
+{
+"catalog_id": "wpn_ascendant_staff",
+"item_name": "Ascendant Staff",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"cha": 10,
+"int": 62,
+"luk": 16,
+"wis": 30
+},
+"sell_price": 8000,
+"buy_price": 96000,
+"image_key": "wpn_ascendant_staff",
+"description": "The staff remembers every spell ever cast through it."
+},
+{
+"catalog_id": "brood_black_sun_weapon",
+"item_name": "Midnight",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 20,
+"luk": 9,
+"str": 48,
+"vit": 12
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-black-sun-weapon",
+"description": "It strikes once. Nobody has asked for twelve."
+},
+{
+"catalog_id": "brood_forgotten_name_weapon",
+"item_name": "Someone Else's Whisper",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"cha": 7,
+"int": 48,
+"luk": 12,
+"wis": 24
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-forgotten-name-weapon",
+"description": "It is not talking to you. Listen anyway."
+},
+{
+"catalog_id": "brood_nobody_weapon",
+"item_name": "Never and Nowhere",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 48,
+"luk": 22,
+"str": 11,
+"vit": 8
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-nobody-weapon",
+"description": "When were you there? Where were you? Exactly."
+},
+{
+"catalog_id": "brood_skargaths_hide_weapon_warrior",
+"item_name": "The Fang",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 30,
+"luk": 14,
+"str": 74,
+"vit": 19
+},
+"sell_price": 3500,
+"buy_price": 0,
+"image_key": "brood-skargaths-hide-weapon-warrior",
+"description": "Whole. One tooth. He had more."
+},
+{
+"catalog_id": "brood_skargaths_hide_weapon_tank",
+"item_name": "Fist of Hunger",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 25,
+"luk": 9,
+"str": 55,
+"vit": 34
+},
+"sell_price": 3500,
+"buy_price": 0,
+"image_key": "brood-skargaths-hide-weapon-tank",
+"description": "The claw never opened again."
+},
+{
+"catalog_id": "brood_skargaths_hide_weapon_mage",
+"item_name": "The Blue Flame",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"cha": 6,
+"int": 41,
+"luk": 10,
+"wis": 20
+},
+"sell_price": 3500,
+"buy_price": 0,
+"image_key": "brood-skargaths-hide-weapon-mage",
+"description": "Cut from a horn. It remembers the oath by heart."
+},
+{
+"catalog_id": "brood_skargaths_hide_weapon_rogue",
+"item_name": "The Claws",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 65,
+"luk": 30,
+"str": 15,
+"vit": 11
+},
+"sell_price": 3500,
+"buy_price": 0,
+"image_key": "brood-skargaths-hide-weapon-rogue",
+"description": "A pair. The left one is the polite one."
+},
+{
+"catalog_id": "brood_last_wall_weapon",
+"item_name": "Silence",
+"item_type": "weapon",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 20,
+"luk": 7,
+"str": 45,
+"vit": 28
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-last-wall-weapon",
+"description": "You do not hear the blow. You hear them fall."
+},
+{
+"catalog_id": "helm_leather_cap",
+"item_name": "Leather Cap",
+"item_type": "helmet",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"vit": 2
+},
+"sell_price": 20,
+"buy_price": 80,
+"image_key": "helm_leather_cap",
+"description": "Basic head protection."
+},
+{
+"catalog_id": "helm_iron_helm",
+"item_name": "Iron Helm",
+"item_type": "helmet",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"end": 2,
+"vit": 4
+},
+"sell_price": 70,
+"buy_price": 280,
+"image_key": "helm_iron_helm",
+"description": "Sturdy iron headgear."
+},
+{
+"catalog_id": "helm_mystic_hood",
+"item_name": "Mystic Hood",
+"item_type": "helmet",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"int": 3,
+"wis": 3
+},
+"sell_price": 70,
+"buy_price": 280,
+"image_key": "helm_mystic_hood",
+"description": "Enhances mental focus."
+},
+{
+"catalog_id": "helm_dragon_visage",
+"item_name": "Dragon Visage",
+"item_type": "helmet",
+"rarity": "rare",
+"item_level": 7,
+"base_stats": {
+"end": 3,
+"str": 4,
+"vit": 8
+},
+"sell_price": 213,
+"buy_price": 850,
+"image_key": "helm_dragon_visage",
+"description": "Forged from dragon scales."
+},
+{
+"catalog_id": "helm_crown_of_thorns",
+"item_name": "Crown of Thorns",
+"item_type": "helmet",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"end": 6,
+"str": 6,
+"vit": 12
+},
+"sell_price": 550,
+"buy_price": 2200,
+"image_key": "helm_crown_of_thorns",
+"description": "Pain grants power."
+},
+{
+"catalog_id": "helm_dread_visor",
+"item_name": "Dread Visor",
+"item_type": "helmet",
+"rarity": "epic",
+"item_level": 16,
+"base_stats": {
+"end": 8,
+"str": 6,
+"vit": 16
+},
+"sell_price": 750,
+"buy_price": 3000,
+"image_key": "helm_dread_visor",
+"description": "Inspires fear in all who see it."
+},
+{
+"catalog_id": "helm_moonveil",
+"item_name": "Moonveil Hood",
+"item_type": "helmet",
+"rarity": "rare",
+"item_level": 20,
+"base_stats": {
+"int": 10,
+"vit": 4,
+"wis": 8
+},
+"sell_price": 500,
+"buy_price": 2000,
+"image_key": "helm_moonveil",
+"description": "Woven from moonlight."
+},
+{
+"catalog_id": "helm_warskull",
+"item_name": "Warskull Helm",
+"item_type": "helmet",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"end": 8,
+"str": 10,
+"vit": 20
+},
+"sell_price": 1000,
+"buy_price": 4000,
+"image_key": "helm_warskull",
+"description": "Skull of a defeated champion."
+},
+{
+"catalog_id": "helm_abyssal_crown",
+"item_name": "Abyssal Crown",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 30,
+"base_stats": {
+"end": 12,
+"int": 8,
+"str": 14,
+"vit": 28
+},
+"sell_price": 3000,
+"buy_price": 36000,
+"image_key": "helm_abyssal_crown",
+"description": "Crown of the abyss lords."
+},
+{
+"catalog_id": "brood_seven_scars_helmet",
+"item_name": "Scarjaw Helm",
+"item_type": "helmet",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 6,
+"end": 11,
+"str": 12,
+"vit": 22
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-seven-scars-helmet",
+"description": "The jaw still closes when it smells a fight."
+},
+{
+"catalog_id": "brood_rotshade_helmet",
+"item_name": "Rotshade Hood",
+"item_type": "helmet",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 12,
+"end": 10,
+"luk": 9,
+"vit": 19
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-rotshade-helmet",
+"description": "The smell arrives first. Nobody believes it."
+},
+{
+"catalog_id": "brood_living_palisade_helmet",
+"item_name": "Hedge Helm",
+"item_type": "helmet",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 20,
+"str": 12,
+"vit": 23
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-living-palisade-helmet",
+"description": "Something nests in it. It pays no rent."
+},
+{
+"catalog_id": "brood_spore_whisper_helmet",
+"item_name": "Sporecap Hood",
+"item_type": "helmet",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 12,
+"int": 8,
+"luk": 5,
+"vit": 18,
+"wis": 5
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-spore-whisper-helmet",
+"description": "The mushrooms are the clean part."
+},
+{
+"catalog_id": "brood_frozen_wrath_helmet",
+"item_name": "Rimehorn Helm",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 7,
+"end": 13,
+"str": 14,
+"vit": 24
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-frozen-wrath-helmet",
+"description": "Keeps a hot head at a useful temperature."
+},
+{
+"catalog_id": "brood_stopped_hour_helmet",
+"item_name": "Stillwing Hood",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 14,
+"int": 9,
+"luk": 5,
+"vit": 21,
+"wis": 5
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-stopped-hour-helmet",
+"description": "Made of a wing that never finished its stroke."
+},
+{
+"catalog_id": "brood_permafrost_helmet",
+"item_name": "Glacier Helm",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 23,
+"str": 14,
+"vit": 27
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-permafrost-helmet",
+"description": "Conversations end at the visor."
+},
+{
+"catalog_id": "brood_silent_snow_helmet",
+"item_name": "Snowveil Hood",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 13,
+"end": 11,
+"luk": 10,
+"vit": 21
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-silent-snow-helmet",
+"description": "White fur, white mask, no witnesses."
+},
+{
+"catalog_id": "helm_ascendant_crown",
+"item_name": "Ascendant Crown",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 42,
+"base_stats": {
+"end": 14,
+"int": 10,
+"str": 16,
+"vit": 32
+},
+"sell_price": 5000,
+"buy_price": 60000,
+"image_key": "helm_ascendant_crown",
+"description": "Worn by those who stopped asking permission."
+},
+{
+"catalog_id": "brood_black_sun_helmet",
+"item_name": "Eclipse Helm",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 7,
+"end": 13,
+"str": 15,
+"vit": 26
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-black-sun-helmet",
+"description": "The light goes round it."
+},
+{
+"catalog_id": "brood_forgotten_name_helmet",
+"item_name": "Faceless Hood",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 16,
+"int": 10,
+"luk": 6,
+"vit": 24,
+"wis": 6
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-forgotten-name-helmet",
+"description": "It looked like someone. Nobody recalls who."
+},
+{
+"catalog_id": "brood_nobody_helmet",
+"item_name": "Empty Hood",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 15,
+"end": 12,
+"luk": 11,
+"vit": 23
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-nobody-helmet",
+"description": "There is a face in it. Probably."
+},
+{
+"catalog_id": "brood_skargaths_hide_helmet",
+"item_name": "Skargath's Skull",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 21,
+"luk": 14,
+"vit": 35
+},
+"sell_price": 3500,
+"buy_price": 0,
+"image_key": "brood-skargaths-hide-helmet",
+"description": "It is still hungry. Keep your hair short."
+},
+{
+"catalog_id": "brood_last_wall_helmet",
+"item_name": "Slab Helm",
+"item_type": "helmet",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 25,
+"str": 15,
+"vit": 29
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-last-wall-helmet",
+"description": "One slit. One opinion."
+},
+{
+"catalog_id": "chest_cloth_robe",
+"item_name": "Cloth Robe",
+"item_type": "chest",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"vit": 2,
+"wis": 1
+},
+"sell_price": 30,
+"buy_price": 120,
+"image_key": "chest_cloth_robe",
+"description": "Simple cloth protection."
+},
+{
+"catalog_id": "chest_chain_mail",
+"item_name": "Chain Mail",
+"item_type": "chest",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"end": 3,
+"vit": 5
+},
+"sell_price": 100,
+"buy_price": 400,
+"image_key": "chest_chain_mail",
+"description": "Linked metal rings."
+},
+{
+"catalog_id": "chest_mage_robe",
+"item_name": "Enchanted Robe",
+"item_type": "chest",
+"rarity": "uncommon",
+"item_level": 4,
+"base_stats": {
+"int": 4,
+"wis": 4
+},
+"sell_price": 105,
+"buy_price": 420,
+"image_key": "chest_mage_robe",
+"description": "Woven with protective spells."
+},
+{
+"catalog_id": "chest_plate_armor",
+"item_name": "Plate Armor",
+"item_type": "chest",
+"rarity": "rare",
+"item_level": 6,
+"base_stats": {
+"end": 5,
+"str": 3,
+"vit": 10
+},
+"sell_price": 250,
+"buy_price": 1000,
+"image_key": "chest_plate_armor",
+"description": "Heavy steel plates."
+},
+{
+"catalog_id": "chest_shadow_vest",
+"item_name": "Shadow Vest",
+"item_type": "chest",
+"rarity": "rare",
+"item_level": 7,
+"base_stats": {
+"agi": 8,
+"luk": 4,
+"vit": 4
+},
+"sell_price": 263,
+"buy_price": 1050,
+"image_key": "chest_shadow_vest",
+"description": "Light as a whisper."
+},
+{
+"catalog_id": "trophy_iron_plate",
+"item_name": "Iron Plate",
+"item_type": "chest",
+"rarity": "rare",
+"item_level": 8,
+"base_stats": {
+"end": 6,
+"str": 3,
+"vit": 11
+},
+"sell_price": 290,
+"buy_price": 0,
+"image_key": "loot-iron-plate",
+"description": "The gatekeeper will not be needing it."
+},
+{
+"catalog_id": "chest_titan_cuirass",
+"item_name": "Titan Cuirass",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"end": 8,
+"str": 5,
+"vit": 15
+},
+"sell_price": 700,
+"buy_price": 2800,
+"image_key": "chest_titan_cuirass",
+"description": "Armor of the ancient titans."
+},
+{
+"catalog_id": "chest_hedge_robe",
+"item_name": "Hedge Wizard's Robe",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"end": 7,
+"int": 10,
+"vit": 11
+},
+"sell_price": 700,
+"buy_price": 2800,
+"image_key": "chest_hedge_robe",
+"description": "Patched by nine owners. Eight of them learned something."
+},
+{
+"catalog_id": "trophy_ghoul_hide",
+"item_name": "Ghoul Hide",
+"item_type": "chest",
+"rarity": "rare",
+"item_level": 12,
+"base_stats": {
+"end": 6,
+"str": 4,
+"vit": 12
+},
+"sell_price": 390,
+"buy_price": 0,
+"image_key": "loot-ghoul-hide",
+"description": "Tough, warm and still a little hungry."
+},
+{
+"catalog_id": "chest_bloodweave",
+"item_name": "Bloodweave Armor",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 16,
+"base_stats": {
+"agi": 6,
+"str": 8,
+"vit": 18
+},
+"sell_price": 850,
+"buy_price": 3400,
+"image_key": "chest_bloodweave",
+"description": "Woven from the sinew of fell beasts."
+},
+{
+"catalog_id": "trophy_bone_armor",
+"item_name": "Bone Armor",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 17,
+"base_stats": {
+"end": 9,
+"str": 6,
+"vit": 18
+},
+"sell_price": 890,
+"buy_price": 0,
+"image_key": "loot-bone-armor",
+"description": "One hundred men stand between you and the next blow."
+},
+{
+"catalog_id": "chest_spiritweave",
+"item_name": "Spiritweave Robe",
+"item_type": "chest",
+"rarity": "rare",
+"item_level": 20,
+"base_stats": {
+"int": 12,
+"vit": 5,
+"wis": 10
+},
+"sell_price": 600,
+"buy_price": 2400,
+"image_key": "chest_spiritweave",
+"description": "Ghosts woven into silk."
+},
+{
+"catalog_id": "chest_battle_robe",
+"item_name": "Battle Mage's Robe",
+"item_type": "chest",
+"rarity": "rare",
+"item_level": 20,
+"base_stats": {
+"end": 7,
+"int": 11,
+"vit": 9
+},
+"sell_price": 600,
+"buy_price": 2400,
+"image_key": "chest_battle_robe",
+"description": "Quilted by someone who expected to be hit."
+},
+{
+"catalog_id": "chest_dragonhide",
+"item_name": "Dragonhide Cuirass",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"end": 12,
+"str": 8,
+"vit": 22
+},
+"sell_price": 1200,
+"buy_price": 4800,
+"image_key": "chest_dragonhide",
+"description": "Scales of an elder dragon."
+},
+{
+"catalog_id": "trophy_slag_plate",
+"item_name": "Slag Plate",
+"item_type": "chest",
+"rarity": "rare",
+"item_level": 22,
+"base_stats": {
+"end": 9,
+"str": 4,
+"vit": 15
+},
+"sell_price": 640,
+"buy_price": 0,
+"image_key": "loot-slag-plate",
+"description": "Ugly. Heavy. Works."
+},
+{
+"catalog_id": "trophy_cinder_mail",
+"item_name": "Cinder Mail",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 27,
+"base_stats": {
+"end": 13,
+"str": 8,
+"vit": 25
+},
+"sell_price": 1400,
+"buy_price": 0,
+"image_key": "loot-cinder-mail",
+"description": "Every ring was quenched in someone."
+},
+{
+"catalog_id": "brood_seven_scars_chest",
+"item_name": "Seven Scars Plate",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 7,
+"end": 13,
+"str": 14,
+"vit": 24
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-seven-scars-chest",
+"description": "Six are from beasts. The seventh is from a cook."
+},
+{
+"catalog_id": "brood_rotshade_chest",
+"item_name": "Vinewrap Vest",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 13,
+"end": 11,
+"luk": 10,
+"vit": 21
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-rotshade-chest",
+"description": "It holds on tighter than its last owner did."
+},
+{
+"catalog_id": "brood_living_palisade_chest",
+"item_name": "Palisade Chest",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 22,
+"str": 14,
+"vit": 26
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-living-palisade-chest",
+"description": "A wall that learned to walk, slowly."
+},
+{
+"catalog_id": "brood_spore_whisper_chest",
+"item_name": "Mould Robe",
+"item_type": "chest",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 14,
+"int": 8,
+"luk": 5,
+"vit": 20,
+"wis": 5
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-spore-whisper-chest",
+"description": "Washed once. The river complained."
+},
+{
+"catalog_id": "chest_godplate",
+"item_name": "Godplate Armor",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 35,
+"base_stats": {
+"agi": 8,
+"end": 20,
+"str": 12,
+"vit": 35
+},
+"sell_price": 4500,
+"buy_price": 54000,
+"image_key": "chest_godplate",
+"description": "Worn by the divine sentinels."
+},
+{
+"catalog_id": "brood_frozen_wrath_chest",
+"item_name": "Wrathplate",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 8,
+"end": 15,
+"str": 16,
+"vit": 28
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-frozen-wrath-chest",
+"description": "It cracks every time you calm down."
+},
+{
+"catalog_id": "brood_stopped_hour_chest",
+"item_name": "Robe of the Stopped Clock",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 16,
+"int": 10,
+"luk": 6,
+"vit": 24,
+"wis": 6
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-stopped-hour-chest",
+"description": "It is right twice a day and smug all day."
+},
+{
+"catalog_id": "brood_permafrost_chest",
+"item_name": "Permafrost Plate",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 27,
+"str": 16,
+"vit": 31
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-permafrost-chest",
+"description": "It has not thawed since there was nobody to thaw it."
+},
+{
+"catalog_id": "brood_silent_snow_chest",
+"item_name": "Coat of Fresh Snow",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 15,
+"end": 13,
+"luk": 11,
+"vit": 24
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-silent-snow-chest",
+"description": "It leaves footprints for somebody else."
+},
+{
+"catalog_id": "chest_ascendant_plate",
+"item_name": "Ascendant Plate",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 46,
+"base_stats": {
+"agi": 10,
+"end": 24,
+"str": 14,
+"vit": 42
+},
+"sell_price": 6500,
+"buy_price": 78000,
+"image_key": "chest_ascendant_plate",
+"description": "Dented in a hundred places. Pierced in none."
+},
+{
+"catalog_id": "brood_black_sun_chest",
+"item_name": "Black Sun Plate",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 9,
+"end": 16,
+"str": 18,
+"vit": 31
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-black-sun-chest",
+"description": "The hole in the middle was there before the smith."
+},
+{
+"catalog_id": "brood_forgotten_name_chest",
+"item_name": "Robe of the Blank Page",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 20,
+"int": 12,
+"luk": 8,
+"vit": 29,
+"wis": 8
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-forgotten-name-chest",
+"description": "The hem is torn where the name was."
+},
+{
+"catalog_id": "brood_nobody_chest",
+"item_name": "Vest of No One",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 18,
+"end": 15,
+"luk": 13,
+"vit": 28
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-nobody-chest",
+"description": "The tailor swears he never made it."
+},
+{
+"catalog_id": "brood_skargaths_hide_chest",
+"item_name": "Skargath's Hide",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 26,
+"luk": 17,
+"vit": 43
+},
+"sell_price": 3500,
+"buy_price": 0,
+"image_key": "brood-skargaths-hide-chest",
+"description": "Cut from him while he slept. He noticed."
+},
+{
+"catalog_id": "brood_last_wall_chest",
+"item_name": "Last Wall Plate",
+"item_type": "chest",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 30,
+"str": 19,
+"vit": 35
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-last-wall-chest",
+"description": "There were other walls. This is the one left."
+},
+{
+"catalog_id": "glove_cloth_wraps",
+"item_name": "Cloth Wraps",
+"item_type": "gloves",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"agi": 1,
+"str": 1
+},
+"sell_price": 15,
+"buy_price": 60,
+"image_key": "glove_cloth_wraps",
+"description": "Simple hand protection."
+},
+{
+"catalog_id": "glove_iron_gauntlets",
+"item_name": "Iron Gauntlets",
+"item_type": "gloves",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"str": 3,
+"vit": 2
+},
+"sell_price": 63,
+"buy_price": 250,
+"image_key": "glove_iron_gauntlets",
+"description": "Heavy iron gloves."
+},
+{
+"catalog_id": "glove_assassin",
+"item_name": "Assassin Gloves",
+"item_type": "gloves",
+"rarity": "rare",
+"item_level": 6,
+"base_stats": {
+"agi": 6,
+"luk": 4
+},
+"sell_price": 188,
+"buy_price": 750,
+"image_key": "glove_assassin",
+"description": "Precise and silent."
+},
+{
+"catalog_id": "glove_inkstained",
+"item_name": "Inkstained Gloves",
+"item_type": "gloves",
+"rarity": "rare",
+"item_level": 7,
+"base_stats": {
+"end": 2,
+"int": 5,
+"vit": 3
+},
+"sell_price": 188,
+"buy_price": 750,
+"image_key": "glove_inkstained",
+"description": "The ink is older than the spells."
+},
+{
+"catalog_id": "glove_berserker",
+"item_name": "Berserker Gauntlets",
+"item_type": "gloves",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"agi": 5,
+"luk": 3,
+"str": 10
+},
+"sell_price": 500,
+"buy_price": 2000,
+"image_key": "glove_berserker",
+"description": "Rage-infused."
+},
+{
+"catalog_id": "glove_cutpurse",
+"item_name": "Cutpurse Gloves",
+"item_type": "gloves",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"agi": 10,
+"luk": 5,
+"vit": 3
+},
+"sell_price": 500,
+"buy_price": 2000,
+"image_key": "glove_cutpurse",
+"description": "The purse was light. The owner is lighter."
+},
+{
+"catalog_id": "glove_cinderhand",
+"item_name": "Cinderhand Gloves",
+"item_type": "gloves",
+"rarity": "epic",
+"item_level": 14,
+"base_stats": {
+"end": 5,
+"int": 10,
+"vit": 6
+},
+"sell_price": 700,
+"buy_price": 2800,
+"image_key": "glove_cinderhand",
+"description": "Burned once. Burning since."
+},
+{
+"catalog_id": "glove_plaguegrip",
+"item_name": "Plaguegrip Gloves",
+"item_type": "gloves",
+"rarity": "epic",
+"item_level": 15,
+"base_stats": {
+"agi": 12,
+"int": 4,
+"luk": 6
+},
+"sell_price": 700,
+"buy_price": 2800,
+"image_key": "glove_plaguegrip",
+"description": "Drip with venomous ichor."
+},
+{
+"catalog_id": "glove_irongrip",
+"item_name": "Irongrip Gauntlets",
+"item_type": "gloves",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"agi": 8,
+"end": 6,
+"str": 16
+},
+"sell_price": 900,
+"buy_price": 3600,
+"image_key": "glove_irongrip",
+"description": "Grip that never fails."
+},
+{
+"catalog_id": "glove_demongrasps",
+"item_name": "Demongrasps",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 30,
+"base_stats": {
+"agi": 15,
+"luk": 10,
+"str": 20,
+"vit": 8
+},
+"sell_price": 3000,
+"buy_price": 36000,
+"image_key": "glove_demongrasps",
+"description": "Hands of a demon lord."
+},
+{
+"catalog_id": "brood_seven_scars_gloves",
+"item_name": "Rootfist Gauntlets",
+"item_type": "gloves",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 5,
+"end": 10,
+"str": 11,
+"vit": 19
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-seven-scars-gloves",
+"description": "They grip harder every spring."
+},
+{
+"catalog_id": "brood_rotshade_gloves",
+"item_name": "Thornfinger Gloves",
+"item_type": "gloves",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 10,
+"end": 8,
+"luk": 8,
+"vit": 16
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-rotshade-gloves",
+"description": "Good for locks. Bad for noses."
+},
+{
+"catalog_id": "brood_living_palisade_gloves",
+"item_name": "Log Gauntlets",
+"item_type": "gloves",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 17,
+"str": 11,
+"vit": 20
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-living-palisade-gloves",
+"description": "Shaking hands is not advised."
+},
+{
+"catalog_id": "brood_spore_whisper_gloves",
+"item_name": "Capknuckle Gloves",
+"item_type": "gloves",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 10,
+"int": 6,
+"luk": 4,
+"vit": 15,
+"wis": 4
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-spore-whisper-gloves",
+"description": "Every knuckle has an opinion."
+},
+{
+"catalog_id": "brood_frozen_wrath_gloves",
+"item_name": "Iceclaw Gauntlets",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 6,
+"end": 11,
+"str": 12,
+"vit": 21
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-frozen-wrath-gloves",
+"description": "Do not touch your face."
+},
+{
+"catalog_id": "brood_permafrost_gloves",
+"item_name": "Floe Gauntlets",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 20,
+"str": 12,
+"vit": 24
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-permafrost-gloves",
+"description": "Two small icebergs with fingers."
+},
+{
+"catalog_id": "brood_stopped_hour_gloves",
+"item_name": "Frostthread Gloves",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 12,
+"int": 8,
+"luk": 5,
+"vit": 18,
+"wis": 5
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-stopped-hour-gloves",
+"description": "Every gesture takes as long as you like."
+},
+{
+"catalog_id": "brood_silent_snow_gloves",
+"item_name": "Needle Gloves",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 12,
+"end": 10,
+"luk": 9,
+"vit": 18
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-silent-snow-gloves",
+"description": "Cold hands. Everything else is colder."
+},
+{
+"catalog_id": "glove_ascendant_grips",
+"item_name": "Ascendant Grips",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 42,
+"base_stats": {
+"agi": 18,
+"luk": 12,
+"str": 24,
+"vit": 10
+},
+"sell_price": 5000,
+"buy_price": 60000,
+"image_key": "glove_ascendant_grips",
+"description": "They do not let go."
+},
+{
+"catalog_id": "brood_black_sun_gloves",
+"item_name": "Noonless Gauntlets",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 7,
+"end": 12,
+"str": 13,
+"vit": 23
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-black-sun-gloves",
+"description": "They cast no shadow. They are one."
+},
+{
+"catalog_id": "brood_forgotten_name_gloves",
+"item_name": "Eraser Gloves",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 15,
+"int": 9,
+"luk": 6,
+"vit": 22,
+"wis": 6
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-forgotten-name-gloves",
+"description": "What they touch, people stop mentioning."
+},
+{
+"catalog_id": "brood_nobody_gloves",
+"item_name": "Untouched Gloves",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 13,
+"end": 11,
+"luk": 10,
+"vit": 21
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-nobody-gloves",
+"description": "They were never here."
+},
+{
+"catalog_id": "brood_skargaths_hide_gloves",
+"item_name": "Skargath's Grip",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 19,
+"luk": 13,
+"vit": 32
+},
+"sell_price": 3500,
+"buy_price": 0,
+"image_key": "brood-skargaths-hide-gloves",
+"description": "They do not let go of what is theirs."
+},
+{
+"catalog_id": "brood_last_wall_gloves",
+"item_name": "Lintel Gauntlets",
+"item_type": "gloves",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 23,
+"str": 14,
+"vit": 26
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-last-wall-gloves",
+"description": "They held up a gate. The gate is gone."
+},
+{
+"catalog_id": "legs_cloth_pants",
+"item_name": "Cloth Pants",
+"item_type": "legs",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"end": 1,
+"vit": 2
+},
+"sell_price": 23,
+"buy_price": 90,
+"image_key": "legs_cloth_pants",
+"description": "Basic leg cover."
+},
+{
+"catalog_id": "legs_chain_leggings",
+"item_name": "Chain Leggings",
+"item_type": "legs",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"end": 3,
+"vit": 4
+},
+"sell_price": 80,
+"buy_price": 320,
+"image_key": "legs_chain_leggings",
+"description": "Flexible chain protection."
+},
+{
+"catalog_id": "legs_shadow_pants",
+"item_name": "Shadow Leggings",
+"item_type": "legs",
+"rarity": "rare",
+"item_level": 6,
+"base_stats": {
+"agi": 7,
+"luk": 3,
+"vit": 3
+},
+"sell_price": 200,
+"buy_price": 800,
+"image_key": "legs_shadow_pants",
+"description": "Move without sound."
+},
+{
+"catalog_id": "legs_titan_greaves",
+"item_name": "Titan Greaves",
+"item_type": "legs",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"end": 6,
+"str": 4,
+"vit": 12
+},
+"sell_price": 550,
+"buy_price": 2200,
+"image_key": "legs_titan_greaves",
+"description": "Immovable legs."
+},
+{
+"catalog_id": "legs_rooftop",
+"item_name": "Rooftop Leggings",
+"item_type": "legs",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"agi": 10,
+"end": 4,
+"vit": 8
+},
+"sell_price": 550,
+"buy_price": 2200,
+"image_key": "legs_rooftop",
+"description": "The street is for people with nothing to hide."
+},
+{
+"catalog_id": "legs_nightstalker",
+"item_name": "Nightstalker Leggings",
+"item_type": "legs",
+"rarity": "epic",
+"item_level": 15,
+"base_stats": {
+"agi": 14,
+"luk": 6,
+"vit": 5
+},
+"sell_price": 700,
+"buy_price": 2800,
+"image_key": "legs_nightstalker",
+"description": "Bend light around the wearer."
+},
+{
+"catalog_id": "legs_boneguard",
+"item_name": "Boneguard Greaves",
+"item_type": "legs",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"end": 10,
+"str": 6,
+"vit": 18
+},
+"sell_price": 950,
+"buy_price": 3800,
+"image_key": "legs_boneguard",
+"description": "Reinforced with monster bone."
+},
+{
+"catalog_id": "legs_voidwalker",
+"item_name": "Voidwalker Greaves",
+"item_type": "legs",
+"rarity": "legendary",
+"item_level": 32,
+"base_stats": {
+"agi": 15,
+"end": 12,
+"luk": 8,
+"vit": 25
+},
+"sell_price": 3500,
+"buy_price": 42000,
+"image_key": "legs_voidwalker",
+"description": "Walk between dimensions."
+},
+{
+"catalog_id": "legs_ascendant_greaves",
+"item_name": "Ascendant Greaves",
+"item_type": "legs",
+"rarity": "legendary",
+"item_level": 45,
+"base_stats": {
+"agi": 18,
+"end": 14,
+"luk": 10,
+"vit": 30
+},
+"sell_price": 6000,
+"buy_price": 72000,
+"image_key": "legs_ascendant_greaves",
+"description": "Plated for the climb, not the parade."
+},
+{
+"catalog_id": "boot_sandals",
+"item_name": "Leather Sandals",
+"item_type": "boots",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"agi": 2
+},
+"sell_price": 18,
+"buy_price": 70,
+"image_key": "boot_sandals",
+"description": "Light footwear."
+},
+{
+"catalog_id": "boot_iron_treads",
+"item_name": "Iron Treads",
+"item_type": "boots",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"agi": 3,
+"end": 2
+},
+"sell_price": 65,
+"buy_price": 260,
+"image_key": "boot_iron_treads",
+"description": "Heavy but stable."
+},
+{
+"catalog_id": "boot_windwalkers",
+"item_name": "Windwalker Boots",
+"item_type": "boots",
+"rarity": "rare",
+"item_level": 6,
+"base_stats": {
+"agi": 7,
+"luk": 3
+},
+"sell_price": 195,
+"buy_price": 780,
+"image_key": "boot_windwalkers",
+"description": "Fast as the wind."
+},
+{
+"catalog_id": "boot_titan_stompers",
+"item_name": "Titan Stompers",
+"item_type": "boots",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"agi": 4,
+"end": 6,
+"vit": 8
+},
+"sell_price": 525,
+"buy_price": 2100,
+"image_key": "boot_titan_stompers",
+"description": "Each step shakes the ground."
+},
+{
+"catalog_id": "boot_wraithstep",
+"item_name": "Wraithstep Boots",
+"item_type": "boots",
+"rarity": "epic",
+"item_level": 16,
+"base_stats": {
+"agi": 14,
+"luk": 5,
+"vit": 4
+},
+"sell_price": 725,
+"buy_price": 2900,
+"image_key": "boot_wraithstep",
+"description": "Leave no footprints."
+},
+{
+"catalog_id": "boot_stormstriders",
+"item_name": "Stormstrider Boots",
+"item_type": "boots",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"agi": 18,
+"luk": 8,
+"vit": 5
+},
+"sell_price": 900,
+"buy_price": 3600,
+"image_key": "boot_stormstriders",
+"description": "Ride the lightning."
+},
+{
+"catalog_id": "boot_eternaltread",
+"item_name": "Eternal Treads",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 30,
+"base_stats": {
+"agi": 22,
+"end": 8,
+"luk": 10,
+"vit": 12
+},
+"sell_price": 3000,
+"buy_price": 36000,
+"image_key": "boot_eternaltread",
+"description": "Have walked since the dawn of time."
+},
+{
+"catalog_id": "brood_seven_scars_boots",
+"item_name": "Barkstep Boots",
+"item_type": "boots",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 5,
+"end": 10,
+"str": 11,
+"vit": 18
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-seven-scars-boots",
+"description": "Do not stand still too long."
+},
+{
+"catalog_id": "brood_spore_whisper_boots",
+"item_name": "Moss Slippers",
+"item_type": "boots",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 10,
+"int": 6,
+"luk": 4,
+"vit": 15,
+"wis": 4
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-spore-whisper-boots",
+"description": "Quiet, warm and slightly alive."
+},
+{
+"catalog_id": "brood_rotshade_boots",
+"item_name": "Leafstep Boots",
+"item_type": "boots",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 10,
+"end": 8,
+"luk": 7,
+"vit": 16
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-rotshade-boots",
+"description": "It is always autumn where you walk."
+},
+{
+"catalog_id": "brood_living_palisade_boots",
+"item_name": "Stump Boots",
+"item_type": "boots",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 17,
+"str": 10,
+"vit": 20
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-living-palisade-boots",
+"description": "You do not step back. They will not let you."
+},
+{
+"catalog_id": "brood_frozen_wrath_boots",
+"item_name": "Icefall Boots",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 6,
+"end": 11,
+"str": 12,
+"vit": 21
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-frozen-wrath-boots",
+"description": "You always arrive downhill."
+},
+{
+"catalog_id": "brood_stopped_hour_boots",
+"item_name": "Late Boots",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 12,
+"int": 7,
+"luk": 5,
+"vit": 17,
+"wis": 5
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-stopped-hour-boots",
+"description": "You are never late. Everybody else is early."
+},
+{
+"catalog_id": "brood_permafrost_boots",
+"item_name": "Icebound Boots",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 19,
+"str": 12,
+"vit": 23
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-permafrost-boots",
+"description": "Standing still is what they do best."
+},
+{
+"catalog_id": "brood_silent_snow_boots",
+"item_name": "Hush Boots",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 11,
+"end": 9,
+"luk": 8,
+"vit": 17
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-silent-snow-boots",
+"description": "Snow falls louder."
+},
+{
+"catalog_id": "boot_ascendant_treads",
+"item_name": "Ascendant Treads",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 43,
+"base_stats": {
+"agi": 26,
+"end": 10,
+"luk": 12,
+"vit": 14
+},
+"sell_price": 5250,
+"buy_price": 63000,
+"image_key": "boot_ascendant_treads",
+"description": "Every step lands where the ground is strongest."
+},
+{
+"catalog_id": "brood_black_sun_boots",
+"item_name": "Duskwalker Boots",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 6,
+"end": 12,
+"str": 13,
+"vit": 22
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-black-sun-boots",
+"description": "It gets dark a step before you."
+},
+{
+"catalog_id": "brood_forgotten_name_boots",
+"item_name": "Nobody's Errand Shoes",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 14,
+"int": 9,
+"luk": 5,
+"vit": 21,
+"wis": 5
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-forgotten-name-boots",
+"description": "They know the way. They forgot whose."
+},
+{
+"catalog_id": "brood_nobody_boots",
+"item_name": "Unheard Boots",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 13,
+"end": 11,
+"luk": 9,
+"vit": 20
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-nobody-boots",
+"description": "The floor does not remember them."
+},
+{
+"catalog_id": "brood_skargaths_hide_boots",
+"item_name": "Skargath's Tread",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 18,
+"luk": 12,
+"vit": 30
+},
+"sell_price": 3500,
+"buy_price": 0,
+"image_key": "brood-skargaths-hide-boots",
+"description": "The city knows this step. Doors close."
+},
+{
+"catalog_id": "brood_last_wall_boots",
+"item_name": "Threshold Boots",
+"item_type": "boots",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 21,
+"str": 13,
+"vit": 25
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-last-wall-boots",
+"description": "Nothing has crossed them yet."
+},
+{
+"catalog_id": "acc_wooden_shield",
+"item_name": "Wooden Shield",
+"item_type": "accessory",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"end": 1,
+"vit": 2
+},
+"sell_price": 23,
+"buy_price": 90,
+"image_key": "acc_wooden_shield",
+"description": "Basic shield."
+},
+{
+"catalog_id": "acc_iron_shield",
+"item_name": "Iron Shield",
+"item_type": "accessory",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"end": 3,
+"vit": 4
+},
+"sell_price": 75,
+"buy_price": 300,
+"image_key": "acc_iron_shield",
+"description": "Solid iron defense."
+},
+{
+"catalog_id": "trophy_bone_shield",
+"item_name": "Bone Shield",
+"item_type": "accessory",
+"rarity": "uncommon",
+"item_level": 4,
+"base_stats": {
+"end": 3,
+"vit": 5
+},
+"sell_price": 85,
+"buy_price": 0,
+"image_key": "loot-bone-shield",
+"description": "Ribs, wire and stubbornness."
+},
+{
+"catalog_id": "acc_magic_orb",
+"item_name": "Arcane Orb",
+"item_type": "accessory",
+"rarity": "rare",
+"item_level": 6,
+"base_stats": {
+"int": 6,
+"wis": 4
+},
+"sell_price": 213,
+"buy_price": 850,
+"image_key": "acc_magic_orb",
+"description": "Amplifies magical power."
+},
+{
+"catalog_id": "acc_aegis",
+"item_name": "Aegis Shield",
+"item_type": "accessory",
+"rarity": "epic",
+"item_level": 12,
+"base_stats": {
+"end": 8,
+"str": 4,
+"vit": 10
+},
+"sell_price": 600,
+"buy_price": 2400,
+"image_key": "acc_aegis",
+"description": "Legendary shield of protection."
+},
+{
+"catalog_id": "acc_tower_shield",
+"item_name": "Obsidian Tower Shield",
+"item_type": "accessory",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"end": 12,
+"str": 6,
+"vit": 14
+},
+"sell_price": 1000,
+"buy_price": 4000,
+"image_key": "acc_tower_shield",
+"description": "An immovable wall of volcanic glass."
+},
+{
+"catalog_id": "acc_mirror_shield",
+"item_name": "Mirror Shield",
+"item_type": "accessory",
+"rarity": "legendary",
+"item_level": 35,
+"base_stats": {
+"end": 18,
+"str": 8,
+"vit": 20,
+"wis": 10
+},
+"sell_price": 4000,
+"buy_price": 48000,
+"image_key": "acc_mirror_shield",
+"description": "Reflects spells back at casters."
+},
+{
+"catalog_id": "acc_aegis_of_dawn",
+"item_name": "Aegis of Dawn",
+"item_type": "accessory",
+"rarity": "legendary",
+"item_level": 48,
+"base_stats": {
+"end": 22,
+"str": 10,
+"vit": 24,
+"wis": 12
+},
+"sell_price": 7000,
+"buy_price": 84000,
+"image_key": "acc_aegis_of_dawn",
+"description": "It has never been raised in vain."
+},
+{
+"catalog_id": "amu_copper_chain",
+"item_name": "Copper Chain",
+"item_type": "amulet",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"cha": 2
+},
+"sell_price": 20,
+"buy_price": 80,
+"image_key": "amu_copper_chain",
+"description": "A simple necklace."
+},
+{
+"catalog_id": "amu_silver_pendant",
+"item_name": "Silver Pendant",
+"item_type": "amulet",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"cha": 2,
+"wis": 3
+},
+"sell_price": 75,
+"buy_price": 300,
+"image_key": "amu_silver_pendant",
+"description": "Gleams in moonlight."
+},
+{
+"catalog_id": "amu_phoenix_heart",
+"item_name": "Phoenix Heart Amulet",
+"item_type": "amulet",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"cha": 4,
+"vit": 8,
+"wis": 6
+},
+"sell_price": 600,
+"buy_price": 2400,
+"image_key": "amu_phoenix_heart",
+"description": "Burns with inner fire."
+},
+{
+"catalog_id": "amu_soulchain",
+"item_name": "Soulchain Pendant",
+"item_type": "amulet",
+"rarity": "epic",
+"item_level": 15,
+"base_stats": {
+"cha": 5,
+"int": 10,
+"wis": 8
+},
+"sell_price": 750,
+"buy_price": 3000,
+"image_key": "amu_soulchain",
+"description": "Binds wandering spirits."
+},
+{
+"catalog_id": "trophy_ember_rune",
+"item_name": "Ember Rune",
+"item_type": "amulet",
+"rarity": "uncommon",
+"item_level": 21,
+"base_stats": {
+"str": 5,
+"vit": 6
+},
+"sell_price": 210,
+"buy_price": 0,
+"image_key": "loot-ember-rune",
+"description": "A spark that forgot to go out."
+},
+{
+"catalog_id": "amu_doomward",
+"item_name": "Doomward Amulet",
+"item_type": "amulet",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"cha": 6,
+"vit": 10,
+"wis": 8
+},
+"sell_price": 900,
+"buy_price": 3600,
+"image_key": "amu_doomward",
+"description": "Wards against instant death."
+},
+{
+"catalog_id": "trophy_magma_core",
+"item_name": "Magma Core",
+"item_type": "amulet",
+"rarity": "epic",
+"item_level": 26,
+"base_stats": {
+"cha": 6,
+"str": 8,
+"vit": 13
+},
+"sell_price": 1050,
+"buy_price": 0,
+"image_key": "loot-magma-core",
+"description": "The worm had one heart. It beats at your throat now."
+},
+{
+"catalog_id": "amu_heart_of_eternity",
+"item_name": "Heart of Eternity",
+"item_type": "amulet",
+"rarity": "legendary",
+"item_level": 35,
+"base_stats": {
+"cha": 12,
+"luk": 10,
+"vit": 18,
+"wis": 15
+},
+"sell_price": 4000,
+"buy_price": 48000,
+"image_key": "amu_heart_of_eternity",
+"description": "Beats with the pulse of forever."
+},
+{
+"catalog_id": "amu_eye_of_the_ascendant",
+"item_name": "Eye of the Ascendant",
+"item_type": "amulet",
+"rarity": "legendary",
+"item_level": 48,
+"base_stats": {
+"cha": 14,
+"luk": 12,
+"vit": 22,
+"wis": 18
+},
+"sell_price": 7000,
+"buy_price": 84000,
+"image_key": "amu_eye_of_the_ascendant",
+"description": "It has seen the end of the climb. It is not impressed."
+},
+{
+"catalog_id": "belt_rope",
+"item_name": "Rope Belt",
+"item_type": "belt",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"end": 2
+},
+"sell_price": 13,
+"buy_price": 50,
+"image_key": "belt_rope",
+"description": "Keeps things together."
+},
+{
+"catalog_id": "belt_leather",
+"item_name": "Leather Belt",
+"item_type": "belt",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"end": 3,
+"vit": 2
+},
+"sell_price": 55,
+"buy_price": 220,
+"image_key": "belt_leather",
+"description": "Sturdy waist protection."
+},
+{
+"catalog_id": "belt_titan",
+"item_name": "Titan Belt",
+"item_type": "belt",
+"rarity": "rare",
+"item_level": 7,
+"base_stats": {
+"end": 6,
+"str": 3,
+"vit": 4
+},
+"sell_price": 225,
+"buy_price": 900,
+"image_key": "belt_titan",
+"description": "Girdle of immense power."
+},
+{
+"catalog_id": "belt_warbrand",
+"item_name": "Warbrand Belt",
+"item_type": "belt",
+"rarity": "epic",
+"item_level": 12,
+"base_stats": {
+"end": 10,
+"str": 6,
+"vit": 4
+},
+"sell_price": 550,
+"buy_price": 2200,
+"image_key": "belt_warbrand",
+"description": "Forged in the fires of war."
+},
+{
+"catalog_id": "belt_wyrmskin",
+"item_name": "Wyrmskin Belt",
+"item_type": "belt",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"end": 14,
+"str": 5,
+"vit": 8
+},
+"sell_price": 850,
+"buy_price": 3400,
+"image_key": "belt_wyrmskin",
+"description": "Scaled girdle of protection."
+},
+{
+"catalog_id": "belt_worldserpent",
+"item_name": "Worldserpent Belt",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 30,
+"base_stats": {
+"agi": 8,
+"end": 20,
+"str": 10,
+"vit": 15
+},
+"sell_price": 3000,
+"buy_price": 36000,
+"image_key": "belt_worldserpent",
+"description": "Coiled from the world serpent's scale."
+},
+{
+"catalog_id": "brood_seven_scars_belt",
+"item_name": "Belt of the Eighth Scar",
+"item_type": "belt",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 5,
+"end": 10,
+"str": 11,
+"vit": 19
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-seven-scars-belt",
+"description": "There is room left. Nobody asks what for."
+},
+{
+"catalog_id": "brood_living_palisade_belt",
+"item_name": "Rootbound Girdle",
+"item_type": "belt",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 17,
+"str": 11,
+"vit": 20
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-living-palisade-belt",
+"description": "It tied itself. Untying is your problem."
+},
+{
+"catalog_id": "brood_spore_whisper_belt",
+"item_name": "Sash of Spores",
+"item_type": "belt",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"end": 11,
+"int": 6,
+"luk": 4,
+"vit": 15,
+"wis": 4
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-spore-whisper-belt",
+"description": "Do not open the third pouch. Or the second."
+},
+{
+"catalog_id": "brood_rotshade_belt",
+"item_name": "Belt of Small Mistakes",
+"item_type": "belt",
+"rarity": "epic",
+"item_level": 30,
+"base_stats": {
+"agi": 10,
+"end": 8,
+"luk": 8,
+"vit": 16
+},
+"sell_price": 1200,
+"buy_price": 0,
+"image_key": "brood-rotshade-belt",
+"description": "Three vials. One of them is lunch."
+},
+{
+"catalog_id": "brood_frozen_wrath_belt",
+"item_name": "Wyvern Fang Belt",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 6,
+"end": 11,
+"str": 12,
+"vit": 21
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-frozen-wrath-belt",
+"description": "The fang is from the wyvern. She wants it back."
+},
+{
+"catalog_id": "brood_stopped_hour_belt",
+"item_name": "Hourglass Sash",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 12,
+"int": 8,
+"luk": 5,
+"vit": 18,
+"wis": 5
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-stopped-hour-belt",
+"description": "The sand is frozen. So is the bill."
+},
+{
+"catalog_id": "brood_permafrost_belt",
+"item_name": "Frozen Chain Belt",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"end": 20,
+"str": 12,
+"vit": 23
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-permafrost-belt",
+"description": "It used to hold a ship. The ship left."
+},
+{
+"catalog_id": "brood_silent_snow_belt",
+"item_name": "Icicle Belt",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"agi": 11,
+"end": 9,
+"luk": 8,
+"vit": 18
+},
+"sell_price": 2000,
+"buy_price": 0,
+"image_key": "brood-silent-snow-belt",
+"description": "Eight icicles. Count them again."
+},
+{
+"catalog_id": "belt_titanbind",
+"item_name": "Titanbind",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 44,
+"base_stats": {
+"agi": 10,
+"end": 24,
+"str": 12,
+"vit": 18
+},
+"sell_price": 5500,
+"buy_price": 66000,
+"image_key": "belt_titanbind",
+"description": "Cut from a chain that once held something much larger."
+},
+{
+"catalog_id": "brood_black_sun_belt",
+"item_name": "Corona Belt",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 6,
+"end": 12,
+"str": 13,
+"vit": 23
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-black-sun-belt",
+"description": "It is only gold round the edge of nothing."
+},
+{
+"catalog_id": "brood_forgotten_name_belt",
+"item_name": "Nameless Sash",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 14,
+"int": 9,
+"luk": 6,
+"vit": 21,
+"wis": 6
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-forgotten-name-belt",
+"description": "The plate is empty. It was not always."
+},
+{
+"catalog_id": "brood_nobody_belt",
+"item_name": "Belt with an Empty Sheath",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"agi": 13,
+"end": 11,
+"luk": 10,
+"vit": 20
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-nobody-belt",
+"description": "The knife is already where it should be."
+},
+{
+"catalog_id": "brood_skargaths_hide_belt",
+"item_name": "Skargath's Bite",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 19,
+"luk": 12,
+"vit": 31
+},
+"sell_price": 3500,
+"buy_price": 0,
+"image_key": "brood-skargaths-hide-belt",
+"description": "One fang holds it shut. The others miss it."
+},
+{
+"catalog_id": "brood_last_wall_belt",
+"item_name": "Keystone Girdle",
+"item_type": "belt",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"end": 22,
+"str": 13,
+"vit": 26
+},
+"sell_price": 2800,
+"buy_price": 0,
+"image_key": "brood-last-wall-belt",
+"description": "Take it out and everything falls. So do not."
+},
+{
+"catalog_id": "relic_old_coin",
+"item_name": "Ancient Coin",
+"item_type": "relic",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"luk": 4
+},
+"sell_price": 75,
+"buy_price": 300,
+"image_key": "relic_old_coin",
+"description": "Brings good fortune."
+},
+{
+"catalog_id": "trophy_venom_vial",
+"item_name": "Venom Vial",
+"item_type": "relic",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"agi": 2,
+"luk": 2
+},
+"sell_price": 75,
+"buy_price": 0,
+"image_key": "loot-venom-vial",
+"description": "Still warm. Keep the cork in."
+},
+{
+"catalog_id": "trophy_fire_scroll",
+"item_name": "Fire Scroll",
+"item_type": "relic",
+"rarity": "uncommon",
+"item_level": 5,
+"base_stats": {
+"int": 3,
+"wis": 2
+},
+"sell_price": 95,
+"buy_price": 0,
+"image_key": "loot-fire-scroll",
+"description": "The imp signed it. The signature is still burning."
+},
+{
+"catalog_id": "trophy_arcane_scroll",
+"item_name": "Arcane Scroll",
+"item_type": "relic",
+"rarity": "rare",
+"item_level": 6,
+"base_stats": {
+"int": 5,
+"luk": 1,
+"wis": 4
+},
+"sell_price": 240,
+"buy_price": 0,
+"image_key": "loot-arcane-scroll",
+"description": "Nobody taught the scarecrow to read. It read anyway."
+},
+{
+"catalog_id": "relic_skull",
+"item_name": "Crystal Skull",
+"item_type": "relic",
+"rarity": "rare",
+"item_level": 7,
+"base_stats": {
+"int": 6,
+"wis": 4
+},
+"sell_price": 250,
+"buy_price": 1000,
+"image_key": "relic_skull",
+"description": "Whispers forgotten knowledge."
+},
+{
+"catalog_id": "trophy_plague_elixir",
+"item_name": "Plague Elixir",
+"item_type": "relic",
+"rarity": "epic",
+"item_level": 9,
+"base_stats": {
+"agi": 7,
+"luk": 6,
+"vit": 4
+},
+"sell_price": 560,
+"buy_price": 0,
+"image_key": "loot-plague-elixir",
+"description": "Do not drink. Do not smell. Do not lose."
+},
+{
+"catalog_id": "relic_warhorn",
+"item_name": "Warhorn of the Fallen",
+"item_type": "relic",
+"rarity": "epic",
+"item_level": 12,
+"base_stats": {
+"cha": 6,
+"end": 5,
+"str": 8
+},
+"sell_price": 650,
+"buy_price": 2600,
+"image_key": "relic_warhorn",
+"description": "Echoes with battle cries of the dead."
+},
+{
+"catalog_id": "trophy_wail_scroll",
+"item_name": "Wail Scroll",
+"item_type": "relic",
+"rarity": "uncommon",
+"item_level": 13,
+"base_stats": {
+"int": 5,
+"wis": 3
+},
+"sell_price": 165,
+"buy_price": 0,
+"image_key": "loot-wail-scroll",
+"description": "Read it quietly. It will not return the favour."
+},
+{
+"catalog_id": "relic_orb_of_ages",
+"item_name": "Orb of Ages",
+"item_type": "relic",
+"rarity": "legendary",
+"item_level": 15,
+"base_stats": {
+"int": 15,
+"luk": 8,
+"wis": 12
+},
+"sell_price": 1875,
+"buy_price": 22500,
+"image_key": "relic_orb_of_ages",
+"description": "Contains the wisdom of millennia."
+},
+{
+"catalog_id": "trophy_necrotic_tome",
+"item_name": "Necrotic Tome",
+"item_type": "relic",
+"rarity": "epic",
+"item_level": 18,
+"base_stats": {
+"int": 12,
+"luk": 3,
+"wis": 8
+},
+"sell_price": 820,
+"buy_price": 0,
+"image_key": "loot-necrotic-tome",
+"description": "The pages turn when the room is empty."
+},
+{
+"catalog_id": "relic_demon_eye",
+"item_name": "Demon Eye",
+"item_type": "relic",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"int": 12,
+"luk": 8,
+"wis": 5
+},
+"sell_price": 950,
+"buy_price": 3800,
+"image_key": "relic_demon_eye",
+"description": "Sees through all deception."
+},
+{
+"catalog_id": "trophy_lava_scroll",
+"item_name": "Lava Burst Scroll",
+"item_type": "relic",
+"rarity": "uncommon",
+"item_level": 24,
+"base_stats": {
+"int": 7,
+"wis": 4
+},
+"sell_price": 230,
+"buy_price": 0,
+"image_key": "loot-lava-scroll",
+"description": "Written on stone. Paper kept leaving."
+},
+{
+"catalog_id": "relic_crown_of_ashes",
+"item_name": "Crown of Ashes",
+"item_type": "relic",
+"rarity": "legendary",
+"item_level": 40,
+"base_stats": {
+"cha": 10,
+"int": 20,
+"luk": 12,
+"wis": 18
+},
+"sell_price": 5000,
+"buy_price": 60000,
+"image_key": "relic_crown_of_ashes",
+"description": "Remains of a burnt god."
+},
+{
+"catalog_id": "relic_heart_of_the_void",
+"item_name": "Heart of the Void",
+"item_type": "relic",
+"rarity": "legendary",
+"item_level": 50,
+"base_stats": {
+"cha": 12,
+"int": 24,
+"luk": 15,
+"wis": 22
+},
+"sell_price": 8000,
+"buy_price": 96000,
+"image_key": "relic_heart_of_the_void",
+"description": "Still beating. Nobody knows for whom."
+},
+{
+"catalog_id": "neck_bone_charm",
+"item_name": "Bone Charm",
+"item_type": "necklace",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"wis": 2
+},
+"sell_price": 18,
+"buy_price": 70,
+"image_key": "neck_bone_charm",
+"description": "Crude but effective."
+},
+{
+"catalog_id": "neck_emerald",
+"item_name": "Emerald Necklace",
+"item_type": "necklace",
+"rarity": "uncommon",
+"item_level": 4,
+"base_stats": {
+"vit": 2,
+"wis": 3
+},
+"sell_price": 80,
+"buy_price": 320,
+"image_key": "neck_emerald",
+"description": "Green gem radiates life."
+},
+{
+"catalog_id": "neck_dragon_tooth",
+"item_name": "Dragon Tooth Necklace",
+"item_type": "necklace",
+"rarity": "rare",
+"item_level": 7,
+"base_stats": {
+"cha": 3,
+"str": 5,
+"vit": 4
+},
+"sell_price": 225,
+"buy_price": 900,
+"image_key": "neck_dragon_tooth",
+"description": "Taken from a slain dragon."
+},
+{
+"catalog_id": "neck_dreadstone",
+"item_name": "Dreadstone Collar",
+"item_type": "necklace",
+"rarity": "epic",
+"item_level": 12,
+"base_stats": {
+"end": 5,
+"vit": 8,
+"wis": 6
+},
+"sell_price": 625,
+"buy_price": 2500,
+"image_key": "neck_dreadstone",
+"description": "Cold to the touch."
+},
+{
+"catalog_id": "trophy_death_thread",
+"item_name": "Death Thread",
+"item_type": "necklace",
+"rarity": "rare",
+"item_level": 15,
+"base_stats": {
+"int": 5,
+"vit": 5,
+"wis": 6
+},
+"sell_price": 430,
+"buy_price": 0,
+"image_key": "loot-death-thread",
+"description": "The Weaver sews with nothing else."
+},
+{
+"catalog_id": "neck_bloodstone",
+"item_name": "Bloodstone Pendant",
+"item_type": "necklace",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"luk": 6,
+"str": 10,
+"vit": 8
+},
+"sell_price": 900,
+"buy_price": 3600,
+"image_key": "neck_bloodstone",
+"description": "Pulses with stolen vitality."
+},
+{
+"catalog_id": "neck_soulbinder",
+"item_name": "Soulbinder Chain",
+"item_type": "necklace",
+"rarity": "legendary",
+"item_level": 32,
+"base_stats": {
+"cha": 8,
+"int": 12,
+"vit": 10,
+"wis": 18
+},
+"sell_price": 3500,
+"buy_price": 42000,
+"image_key": "neck_soulbinder",
+"description": "Chains that bind the spirit world."
+},
+{
+"catalog_id": "neck_starbound_chain",
+"item_name": "Starbound Chain",
+"item_type": "necklace",
+"rarity": "legendary",
+"item_level": 46,
+"base_stats": {
+"cha": 10,
+"int": 14,
+"vit": 12,
+"wis": 22
+},
+"sell_price": 6250,
+"buy_price": 75000,
+"image_key": "neck_starbound_chain",
+"description": "Each link is a night you did not give up."
+},
+{
+"catalog_id": "ring_copper",
+"item_name": "Copper Ring",
+"item_type": "ring",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {
+"luk": 2
+},
+"sell_price": 15,
+"buy_price": 60,
+"image_key": "ring_copper",
+"description": "A plain copper band."
+},
+{
+"catalog_id": "ring_silver",
+"item_name": "Silver Ring",
+"item_type": "ring",
+"rarity": "uncommon",
+"item_level": 3,
+"base_stats": {
+"agi": 2,
+"luk": 3
+},
+"sell_price": 63,
+"buy_price": 250,
+"image_key": "ring_silver",
+"description": "Polished silver."
+},
+{
+"catalog_id": "ring_blood_ruby",
+"item_name": "Blood Ruby Ring",
+"item_type": "ring",
+"rarity": "rare",
+"item_level": 7,
+"base_stats": {
+"luk": 4,
+"str": 5,
+"vit": 3
+},
+"sell_price": 238,
+"buy_price": 950,
+"image_key": "ring_blood_ruby",
+"description": "Pulses with crimson light."
+},
+{
+"catalog_id": "ring_void",
+"item_name": "Void Ring",
+"item_type": "ring",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"int": 8,
+"luk": 6,
+"wis": 4
+},
+"sell_price": 575,
+"buy_price": 2300,
+"image_key": "ring_void",
+"description": "Bends reality around the wearer."
+},
+{
+"catalog_id": "ring_blind_witness",
+"item_name": "Blind Witness",
+"item_type": "ring",
+"rarity": "epic",
+"item_level": 10,
+"base_stats": {
+"agi": 10,
+"luk": 8
+},
+"sell_price": 575,
+"buy_price": 2300,
+"image_key": "ring_blind_witness",
+"description": "It was there. It saw nothing. It will swear to that."
+},
+{
+"catalog_id": "ring_shadowfang",
+"item_name": "Shadowfang Ring",
+"item_type": "ring",
+"rarity": "epic",
+"item_level": 15,
+"base_stats": {
+"agi": 10,
+"luk": 8,
+"str": 4
+},
+"sell_price": 700,
+"buy_price": 2800,
+"image_key": "ring_shadowfang",
+"description": "Cut from the fang of a shadow wolf."
+},
+{
+"catalog_id": "ring_eclipse",
+"item_name": "Eclipse Band",
+"item_type": "ring",
+"rarity": "epic",
+"item_level": 22,
+"base_stats": {
+"int": 12,
+"luk": 10,
+"wis": 6
+},
+"sell_price": 900,
+"buy_price": 3600,
+"image_key": "ring_eclipse",
+"description": "Darkens the light around it."
+},
+{
+"catalog_id": "ring_oblivion",
+"item_name": "Ring of Oblivion",
+"item_type": "ring",
+"rarity": "legendary",
+"item_level": 35,
+"base_stats": {
+"agi": 10,
+"int": 18,
+"luk": 15,
+"wis": 8
+},
+"sell_price": 3750,
+"buy_price": 45000,
+"image_key": "ring_oblivion",
+"description": "Erases existence itself."
+},
+{
+"catalog_id": "ring_singularity",
+"item_name": "Ring of Singularity",
+"item_type": "ring",
+"rarity": "legendary",
+"item_level": 48,
+"base_stats": {
+"agi": 12,
+"int": 22,
+"luk": 18,
+"wis": 10
+},
+"sell_price": 6750,
+"buy_price": 81000,
+"image_key": "ring_singularity",
+"description": "Everything bends toward it, eventually."
+},
+{
+"catalog_id": "stamina_potion_small",
+"item_name": "Small Stamina Potion",
+"item_type": "consumable",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {},
+"sell_price": 25,
+"buy_price": 100,
+"image_key": "pot_stamina_small",
+"description": "Restores 30 stamina."
+},
+{
+"catalog_id": "stamina_potion_medium",
+"item_name": "Medium Stamina Potion",
+"item_type": "consumable",
+"rarity": "uncommon",
+"item_level": 1,
+"base_stats": {},
+"sell_price": 63,
+"buy_price": 250,
+"image_key": "pot_stamina_medium",
+"description": "Restores 60 stamina."
+},
+{
+"catalog_id": "stamina_potion_large",
+"item_name": "Large Stamina Potion",
+"item_type": "consumable",
+"rarity": "rare",
+"item_level": 1,
+"base_stats": {},
+"sell_price": 125,
+"buy_price": 2000,
+"image_key": "pot_stamina_large",
+"description": "Fully restores stamina to maximum."
+},
+{
+"catalog_id": "health_potion_small",
+"item_name": "Small Health Potion",
+"item_type": "consumable",
+"rarity": "common",
+"item_level": 1,
+"base_stats": {},
+"sell_price": 38,
+"buy_price": 150,
+"image_key": "health_potion_small",
+"description": "Restores 25% of max HP."
+},
+{
+"catalog_id": "health_potion_medium",
+"item_name": "Medium Health Potion",
+"item_type": "consumable",
+"rarity": "uncommon",
+"item_level": 1,
+"base_stats": {},
+"sell_price": 88,
+"buy_price": 350,
+"image_key": "health_potion_medium",
+"description": "Restores 50% of max HP."
+},
+{
+"catalog_id": "health_potion_large",
+"item_name": "Large Health Potion",
+"item_type": "consumable",
+"rarity": "rare",
+"item_level": 1,
+"base_stats": {},
+"sell_price": 175,
+"buy_price": 700,
+"image_key": "health_potion_large",
+"description": "Fully restores HP."
+}
+]

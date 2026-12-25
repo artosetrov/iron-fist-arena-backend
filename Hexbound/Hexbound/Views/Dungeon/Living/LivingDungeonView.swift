@@ -175,6 +175,7 @@ struct LivingDungeonView: View {
         if depth == nil { depth = appState.mainPath.count }
         isCovered = false
         appState.isLivingDungeonOpen = true
+        ArtMemory.dungeonDidOpen()
         AudioManager.shared.duckBGM(for: .world)
         AmbientManager.shared.setZone(nil)
         stage.isAwake = scenePhase != .background
@@ -189,6 +190,7 @@ struct LivingDungeonView: View {
         stopSound()
         guard !isCovered else { return }
         appState.isLivingDungeonOpen = false
+        ArtMemory.dungeonDidClose()
         stage.close()
         AmbientManager.shared.setZone(appState.mainPath.isEmpty ? .hub : .dungeon)
     }
@@ -404,7 +406,7 @@ struct LivingDungeonView: View {
             state: vm.bossState(at: index),
             bossIndex: index,
             stamina: vm.stamina,
-            energyCost: vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost,
+            energyCost: vm.fightCost > 0 ? vm.fightCost : (vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost),
             isFighting: vm.isFighting,
             onFight: {
                 dossier = nil
@@ -416,7 +418,7 @@ struct LivingDungeonView: View {
             },
             onLootTap: { _ in },
             totalStages: vm.dungeon?.totalBosses ?? 10,
-            runActive: vm.hasActiveRun
+            runActive: vm.fightCost == 0
         )
     }
 }

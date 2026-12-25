@@ -143,6 +143,8 @@ struct CharacterSelectionView: View {
             AudioManager.shared.playBGM("main-theme.mp3")
             if !reduceMotion { gatePulse = true }
         }
+        // Left for the title screen, not through the gate.
+        .onDisappear { if appState.gateArrival == nil { GateArt.release() } }
         .task {
             async let skinsTask: Void = {
                 if await cache.skins.isEmpty {
@@ -154,6 +156,10 @@ struct CharacterSelectionView: View {
             async let charsTask: Void = vm.loadCharacters(appState: appState)
             _ = await (skinsTask, charsTask)
             deckPosition = vm.selectedCharacterId
+            prepareEntrance()
+            #if DEBUG
+            DuelPreviewView.enterGate { primaryAction() }
+            #endif
 
             // Guest with no heroes → skip empty state, go straight to hero creation
             if appState.isGuest && vm.characters.isEmpty && appState.authPath.isEmpty {
@@ -170,9 +176,18 @@ struct CharacterSelectionView: View {
                 Task {
                     await vm.loadCharacters(appState: appState)
                     deckPosition = vm.selectedCharacterId
+                    prepareEntrance()
                 }
             }
         }
+    }
+
+    /// Behind ENTER wait the city gate and the city itself: unpacked in the
+    /// background while the player chooses, not while the rift plays.
+    private func prepareEntrance() {
+        guard !vm.characters.isEmpty else { return }
+        if !reduceMotion { GateArt.prewarm() }
+        CityArt.prewarm()
     }
 
     // MARK: - Derived
@@ -238,7 +253,7 @@ struct CharacterSelectionView: View {
                     .float2(GateRift.shake(at: s))
                 ),
                 maxSampleOffset: CGSize(width: geo.size.width, height: geo.size.height),
-                isEnabled: enterStart != nil && !reduceMotion
+                isEnabled: enterStart != nil && s < GateRift.through && !reduceMotion
             )
           }
         }
@@ -511,7 +526,7 @@ struct CharacterSelectionView: View {
             return
         }
         guard let charId = vm.selectedCharacterId else { return }
-        CityArt.prewarm()
+        prepareEntrance()
         HapticManager.heavy()
         if reduceMotion {
             SFXManager.shared.play(.uiConfirm)
@@ -1169,11 +1184,16 @@ private struct GateEmbers: View {
 ///  0.12  the rift tears open in the arch, the painting starts to twist
 ///  0.00–1.0  the card spins into the rift
 ///  1.10  dive: the rift grows past the screen, we fall through it
-///  1.42  flash; the hero comes back out of the light (`GateArrivalOverlay`),
-///        the hub loads at 1.6 under its veil
+///  1.42  flash, and the picture is held on it: the hub is built now, behind the
+///        light, where a busy main thread has nothing to freeze. Then the hero
+///        comes back out of it (`GateArrivalOverlay`)
 enum GateRift {
     static let cardFlight: Double = 1.0
-    static let holdMs = 1600
+    static let flash: Double = 1.42
+    /// A few frames past the flash: the light is on the screen before the hub loads.
+    static let holdMs = 1470
+    /// The veil is closed: the rift behind it stops drawing.
+    static let through: Double = 1.5
 
     /// The arch's centre in the title painting, as a fraction of the screen.
     static func center(in size: CGSize) -> CGPoint {
@@ -1221,48 +1241,52 @@ private struct GatePortalOverlay: View {
         GeometryReader { geo in
             TimelineView(.animation) { timeline in
                 let s = timeline.date.timeIntervalSince(start)
-                let size = geo.size
-                let c = GateRift.center(in: size)
-                let r = GateRift.radius(at: s, size: size)
-                let dive = GateRift.clamp01((s - 1.1) / 0.45)
-                let flash = exp(-pow((s - 1.42) / 0.09, 2))
-
-                ZStack {
-                    // The world darkens around the rift.
-                    RadialGradient(
-                        colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.92)],
-                        center: UnitPoint(x: c.x / size.width, y: c.y / size.height),
-                        startRadius: r * 1.1,
-                        endRadius: max(size.height * 0.75, r * 1.6)
-                    )
-                    .opacity(0.9 * GateRift.clamp01(s / 0.8))
-
-                    Canvas { ctx, _ in
-                        drawChainShards(&ctx, s: s, center: c, size: size)
-                        drawSparks(&ctx, s: s, center: c, radius: r, size: size, fade: 1 - dive)
-                        drawRuneRing(&ctx, s: s, center: c, radius: r, fade: 1 - dive)
-                    }
-
-                    Rectangle()
-                        .colorEffect(
-                            ShaderLibrary.gatePortal(
-                                .float2(c),
-                                .float(Float(r)),
-                                .float(Float(s)),
-                                .color(accent)
-                            )
-                        )
-
-                    // Through the rift.
-                    Color.white.opacity(0.85 * flash)
-                    accent.opacity(0.35 * flash).blendMode(.screen)
-                }
+                if s < GateRift.through { rift(s: s, size: geo.size) }
             }
         }
         .ignoresSafeArea()
+        .contentShape(Rectangle())
         .allowsHitTesting(true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("The gate opens.")
+    }
+
+    private func rift(s: Double, size: CGSize) -> some View {
+        let c = GateRift.center(in: size)
+        let r = GateRift.radius(at: s, size: size)
+        let dive = GateRift.clamp01((s - 1.1) / 0.45)
+        let flash = exp(-pow((s - GateRift.flash) / 0.09, 2))
+
+        return ZStack {
+            // The world darkens around the rift.
+            RadialGradient(
+                colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.92)],
+                center: UnitPoint(x: c.x / size.width, y: c.y / size.height),
+                startRadius: r * 1.1,
+                endRadius: max(size.height * 0.75, r * 1.6)
+            )
+            .opacity(0.9 * GateRift.clamp01(s / 0.8))
+
+            Canvas { ctx, _ in
+                drawChainShards(&ctx, s: s, center: c, size: size)
+                drawSparks(&ctx, s: s, center: c, radius: r, size: size, fade: 1 - dive)
+                drawRuneRing(&ctx, s: s, center: c, radius: r, fade: 1 - dive)
+            }
+
+            Rectangle()
+                .colorEffect(
+                    ShaderLibrary.gatePortal(
+                        .float2(c),
+                        .float(Float(r)),
+                        .float(Float(s)),
+                        .color(accent)
+                    )
+                )
+
+            // Through the rift.
+            Color.white.opacity(0.85 * flash)
+            accent.opacity(0.35 * flash).blendMode(.screen)
+        }
     }
 
     /// Links of the gate's chains, burst outward by the snap and falling.
@@ -1388,21 +1412,29 @@ struct GateArrival: Equatable {
 ///  1.32  the veil closes under the rift's flash (1.42 peak, same curve): the
 ///        camera walks through the city gate (`GateArrivalBackdrop`)
 ///  1.42–2.02  the card spins out of the light: −540° → 0°, ×0.08 → ×1.1
+///  1.42  the clock stops on the flash until the hub is mounted and the main
+///        thread is free again; every beat below is counted from there
 ///  2.02  it lands — settles ×1.1 → ×0.97 → ×1 (the slam pattern), ring,
 ///        dust, sparks, a kick
-///  ≥2.9  once the hub is mounted: a 0.6 s flight into the medallion, the
-///        veil lifts over its first 0.5 s, a ring flashes on arrival
+///  2.6   a 0.6 s flight into the medallion, the veil lifts over its first
+///        0.5 s, a ring flashes on arrival
 struct GateArrivalOverlay: View {
     let arrival: GateArrival
 
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @State private var flightStart: Date?
+    /// When the hero stepped out of the flash; nil = the clock stands on it.
+    @State private var emergedAt: Date?
+    /// The hero in his frame drawn once, shadow baked in: it spins, grows and
+    /// flies as a picture, not as a dozen live layers with a blur under them.
+    @State private var heroImage: UIImage?
 
     private enum T {
         static let veil = 1.32
-        static let emerge = 1.42
+        static let emerge = GateRift.flash
         static let land = 2.02
-        static let hold = 2.9
+        static let hold = 2.6
         static let flight = 0.6
         static let lift = 0.5
         static let linger = 0.35
@@ -1413,7 +1445,7 @@ struct GateArrivalOverlay: View {
             TimelineView(.animation) { timeline in
                 let now = timeline.date
                 scene(
-                    s: now.timeIntervalSince(arrival.start),
+                    s: clock(now),
                     f: flightStart.map { now.timeIntervalSince($0) },
                     size: geo.size,
                     origin: geo.frame(in: .global).origin
@@ -1427,6 +1459,13 @@ struct GateArrivalOverlay: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(arrival.name) steps into Hexbound"))
         .task { await run() }
+        .onDisappear { GateArt.release() }
+    }
+
+    /// Seconds on the rift's clock, which waits on the flash for the hub.
+    private func clock(_ now: Date) -> Double {
+        if let emergedAt { return T.emerge + now.timeIntervalSince(emergedAt) }
+        return min(now.timeIntervalSince(arrival.start), T.emerge)
     }
 
     // MARK: Scene
@@ -1444,7 +1483,7 @@ struct GateArrivalOverlay: View {
         let e = GateRift.easeOutCubic(GateRift.clamp01((s - T.emerge) / (T.land - T.emerge)))
         let k = GateRift.clamp01((s - T.land) / 0.2)
         let landed = k < 0.5 ? 1.1 - 0.13 * (k / 0.5) : 0.97 + 0.03 * ((k - 0.5) / 0.5)
-        let flash = exp(-pow((s - 1.42) / 0.09, 2))
+        let flash = exp(-pow((s - GateRift.flash) / 0.09, 2))
 
         // Into the medallion: the frame's window comes to rest on it.
         let p: Double = f.map { GateRift.easeInOut(GateRift.clamp01($0 / T.flight)) } ?? 0
@@ -1470,31 +1509,32 @@ struct GateArrivalOverlay: View {
         ZStack {
             // The veil: the hub switches in behind it while the hero stands
             // on the dais in front of the coliseum.
-            ZStack {
-                GateArrivalBackdrop(s: s, veilStart: T.veil, land: T.land, size: size, accent: arrival.accent)
-                RadialGradient(
-                    colors: [arrival.accent.opacity(0.34), arrival.accent.opacity(0.08), .clear],
-                    center: UnitPoint(x: landing.x / size.width, y: landing.y / size.height),
-                    startRadius: 0,
-                    endRadius: size.width * 0.62
-                )
-                .blendMode(.plusLighter)
+            if f == nil || veil > 0 {
+                ZStack {
+                    GateArrivalBackdrop(s: max(s, T.veil), veilStart: T.veil, land: T.land, size: size, accent: arrival.accent)
+                        .equatable()
+                    RadialGradient(
+                        colors: [arrival.accent.opacity(0.34), arrival.accent.opacity(0.08), .clear],
+                        center: UnitPoint(x: landing.x / size.width, y: landing.y / size.height),
+                        startRadius: 0,
+                        endRadius: size.width * 0.62
+                    )
+                    .blendMode(.plusLighter)
+                }
+                .opacity(veil)
             }
-            .opacity(veil)
 
             if f == nil {
                 landingFX(t: s - T.land, at: landing, card: card)
             }
 
-            HeroDollPortrait(
-                name: arrival.name,
-                characterClass: arrival.characterClass,
-                avatar: arrival.avatar,
-                level: arrival.level,
-                frameKey: arrival.frameKey,
-                size: card
-            ) { EmptyView() }
-            .dualShadow(glowColor: arrival.accent.opacity(0.55 * (1 - p)), glowRadius: 26, depth: .elevated)
+            Group {
+                if let heroImage {
+                    Image(uiImage: heroImage)
+                } else if emergedAt != nil {
+                    heroCard(card)
+                }
+            }
             .scaleEffect(scale)
             .rotationEffect(.degrees(spin))
             .opacity(cardOpacity)
@@ -1508,6 +1548,26 @@ struct GateArrivalOverlay: View {
             arrival.accent.opacity(0.35 * flash).blendMode(.screen)
         }
         .frame(width: size.width, height: size.height)
+    }
+
+    private func heroCard(_ size: CGSize) -> some View {
+        HeroDollPortrait(
+            name: arrival.name,
+            characterClass: arrival.characterClass,
+            avatar: arrival.avatar,
+            level: arrival.level,
+            frameKey: arrival.frameKey,
+            size: size
+        ) { EmptyView() }
+        .dualShadow(glowColor: arrival.accent.opacity(0.55), glowRadius: 26, depth: .elevated)
+    }
+
+    /// Called on the flash, while the picture stands still.
+    private func drawHero(_ size: CGSize) {
+        // Room for the glow, or its edge shows as a square.
+        let renderer = ImageRenderer(content: heroCard(size).padding(70).environment(cache).environment(appState))
+        renderer.scale = UIScreen.main.scale
+        heroImage = renderer.uiImage
     }
 
     /// The hub medallion's centre in this overlay's space; a header-ish guess
@@ -1538,7 +1598,7 @@ struct GateArrivalOverlay: View {
             let spread = card.width * 0.35 + 50 * CGFloat(GateRift.easeOutCubic(dust))
             let rise = 6 + 14 * CGFloat(dust)
 
-            Image(decorative: "fx-ring")
+            GateArt.image("fx-ring")
                 .resizable()
                 .scaledToFit()
                 .frame(width: card.width * 1.6)
@@ -1546,7 +1606,7 @@ struct GateArrivalOverlay: View {
                 .opacity(1 - ring)
                 .position(foot)
 
-            Image(decorative: "fx-dust-1")
+            GateArt.image("fx-dust-1")
                 .resizable()
                 .scaledToFit()
                 .frame(width: card.width * 0.7)
@@ -1554,7 +1614,7 @@ struct GateArrivalOverlay: View {
                 .opacity(0.9 * (1 - dust))
                 .position(x: foot.x - spread, y: foot.y - rise)
 
-            Image(decorative: "fx-dust-2")
+            GateArt.image("fx-dust-2")
                 .resizable()
                 .scaledToFit()
                 .frame(width: card.width * 0.7)
@@ -1562,7 +1622,7 @@ struct GateArrivalOverlay: View {
                 .opacity(0.9 * (1 - dust))
                 .position(x: foot.x + spread, y: foot.y - rise)
 
-            Image(decorative: "fx-sparks")
+            GateArt.image("fx-sparks")
                 .resizable()
                 .scaledToFit()
                 .frame(width: card.width * 1.2)
@@ -1577,7 +1637,7 @@ struct GateArrivalOverlay: View {
     private func arrivalFlash(t: Double, at point: CGPoint) -> some View {
         if t >= 0 && t < 0.5 {
             let r = GateRift.clamp01(t / 0.5)
-            Image(decorative: "fx-ring")
+            GateArt.image("fx-ring")
                 .resizable()
                 .scaledToFit()
                 .frame(width: LayoutConstants.medallionSize * 1.5)
@@ -1592,9 +1652,23 @@ struct GateArrivalOverlay: View {
 
     private func run() async {
         func wait(until t: Double) async {
-            let delay = t - Date.now.timeIntervalSince(arrival.start)
+            let delay = t - Date.now.timeIntervalSince(emergedAt ?? arrival.start)
+                - (emergedAt == nil ? 0 : T.emerge)
             if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
         }
+
+        // The light holds while the hub is built (`selectAndEnter`). It used to be
+        // built at 1.6 s, with the hero spinning in the air: the main thread was
+        // gone for a third of a second and he hung there.
+        await wait(until: T.emerge)
+        while appState.currentScreen != .game, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+        guard !Task.isCancelled else { return }
+        drawHero(GateArrival.cardSize(forWidth: min(UIScreen.main.bounds.width * 0.46, 190)))
+        await PerfTrace.waitForCalmMainThread(maxWait: 0.8)
+        guard !Task.isCancelled else { return }
+        emergedAt = .now
 
         await wait(until: T.land)
         guard !Task.isCancelled else { return }
@@ -1602,16 +1676,14 @@ struct GateArrivalOverlay: View {
         HapticManager.heavy()
 
         await wait(until: T.hold)
-        // The hub mounts under the veil at 1.6 s (`selectAndEnter`); give its
-        // medallion a few frames to report where it is.
-        while appState.currentScreen != .game, !Task.isCancelled {
-            try? await Task.sleep(for: .milliseconds(100))
-        }
+        // The hub's medallion may need a few frames to report where it is.
         var frames = 0
         while appState.heroMedallionFrame == nil, frames < 10, !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(50))
             frames += 1
         }
+        // The server's answers land in the hub about now: don't take off into one.
+        await PerfTrace.waitForCalmMainThread(maxWait: 0.4)
         guard !Task.isCancelled else { return }
 
         SFXManager.shared.play(.magicSpark)

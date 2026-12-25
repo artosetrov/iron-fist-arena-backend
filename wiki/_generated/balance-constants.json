@@ -3,8 +3,8 @@
   "$generatedFrom": "backend/src/lib/game/balance.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-balance-constants.mjs",
   "counts": {
-    "constants": 40,
-    "functions": 11,
+    "constants": 41,
+    "functions": 12,
     "unevaluated": 2
   },
   "constants": {
@@ -324,7 +324,8 @@
         "WINDOW_MS": 8000,
         "BOSS_PHASE2_HP": 0.5,
         "BOSS_SECOND_DIE_MULT": 0.6,
-        "FOCUS_POTION_WINS": 10
+        "FOCUS_POTION_WINS": 10,
+        "MAGE_WARD": 0.2
       },
       "doc": "Dice combat (docs/06_game_systems/DICE_RUNES_DESIGN.md). Two d6 per fighter —\nattack + guard, faces head/head/chest/chest/legs/legs. Same zone = block.\nPrototype sims: smart Focus use ≈53% vs smart, ≈16% never spending; ~7 rounds.\nTune live via game_config `dice.*` (see getDiceConfig in live-config.ts)."
     },
@@ -333,6 +334,7 @@
         "WAKE_WINS": 8,
         "WAKE_GEMS": 40,
         "REPEAT_GOLD": 0.5,
+        "REPEAT_STAMINA": 10,
         "PITY_POINTS": 5,
         "CHEST_TWO": 0.05,
         "CHEST_TWO_FINAL": 0.1,
@@ -421,6 +423,10 @@
         "EXPONENT": 1.4
       },
       "doc": "--- Equipment Upgrade Costs (Economy v2 — power-law endgame gold sink) ---\n\nMirrors the LIVE route formula in item-balance.ts `getUpgradeCost`\n('exponential' mode): cost to reach +N = BASE × N^EXPONENT. This file used\nto say 150 × 1.4^N (a true exponential, ~10.5k for +1..+10) while the route\ncharged 150 × N^1.4 (~17.6k) — and the economy simulator imports THIS one,\nso it under-estimated the sink by ~40% (2026-10-14 balance audit). Same\nnumbers as the admin seed; if you change one, change all three."
+    },
+    "UPGRADE_RESALE_SHARE": {
+      "value": 0.5,
+      "doc": "The part of the gold put into upgrades that a sale gives back at most."
     },
     "SKILLS": {
       "value": {
@@ -546,6 +552,11 @@
       "signature": "export function repairCost(itemLevel: number, rarity: string): number",
       "body": "const mult = (REPAIR_COSTS.RARITY_MULTIPLIERS as Record<string, number>)[rarity] ?? 1.0;\n  return Math.floor((REPAIR_COSTS.BASE_COST + itemLevel * REPAIR_COSTS.PER_LEVEL) * mult);",
       "doc": "Calculate repair cost for a single item."
+    },
+    "salePrice": {
+      "signature": "export function salePrice(base: number, upgradeLevel: number): number",
+      "body": "let spent = 0;\n  for (let i = 1; i <= upgradeLevel; i++) spent += upgradeCost(i);\n  return Math.floor(base + Math.min(base * 0.1 * upgradeLevel, spent * UPGRADE_RESALE_SHARE));",
+      "doc": "What an item sells for: +10% of its price per upgrade, but never more than\nhalf of what those upgrades cost. Without the second half a dear item was\nworth upgrading only to sell it (+1,156 gold on an 8,000 one at +3)."
     },
     "upgradeCost": {
       "signature": "export function upgradeCost(plusLevel: number): number",

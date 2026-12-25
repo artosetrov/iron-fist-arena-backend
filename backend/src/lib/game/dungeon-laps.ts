@@ -32,6 +32,16 @@ export function isAsleep(state: Pick<LapState, 'bossIndex' | 'lap' | 'lapIndex'>
   return !!state && slainOnLap(state) >= bosses
 }
 
+/** From the second time through on, every boss costs stamina (DUNGEON_LAPS.REPEAT_STAMINA). */
+export async function isRepeatLap(
+  db: Pick<Prisma.TransactionClient, 'dungeonProgress'>, characterId: string, dungeonId: string,
+): Promise<boolean> {
+  const row = await db.dungeonProgress.findUnique({
+    where: { characterId_dungeonId: { characterId, dungeonId } }, select: { lap: true },
+  })
+  return (row?.lap ?? 1) > 1
+}
+
 /** The next UTC midnight after the last boss fell. */
 export function wakesAt(state: LapState): Date {
   return new Date((utcDay(state.clearedAt ?? new Date(0)) + 1) * 86_400_000)
@@ -77,12 +87,14 @@ export async function recordBossWin(
 }
 
 /** What the app shows of a dungeon's lap. */
-export function lapView(dungeonId: string, state: LapState, bosses: number, now: Date) {
+export function lapView(dungeonId: string, state: LapState, bosses: number, now: Date, repeatStamina: number) {
   const asleep = isAsleep(state, bosses)
   return {
     dungeon_id: dungeonId,
     lap: state.lap,
     slain: Math.min(slainOnLap(state), bosses),
+    /** Stamina each boss of this lap costs, on top of opening a run. */
+    boss_stamina: state.lap > 1 ? repeatStamina : 0,
     is_asleep: asleep,
     wakes_free: asleep && wakesFree(state, now),
     wakes_at: asleep ? wakesAt(state).toISOString() : null,

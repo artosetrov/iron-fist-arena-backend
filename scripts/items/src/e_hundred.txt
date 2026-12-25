@@ -1,0 +1,175 @@
+@fallen_practice_wraps|camp|now|hundred|training-camp,arena|glove_cloth_wraps,trophy_rusty_blade
+L: He hit the dummy for a week. On the eighth day it hit first.
+E: Pip, a baker's apprentice. The dummy is only straw round a post, but the post was once part of the first platform. It has been hit so many times that it has begun to feel it is owed something. The wraps still smell of bread.
+Л: Он бил чучело неделю. На восьмой день оно ударило первым.
+Р: Пип, ученик пекаря. Чучело всего лишь солома вокруг столба, но столб когда-то стоял в первом помосте. Били его столько, что он решил: ему должны. Бинты до сих пор пахнут хлебом.
+@trophy_rusty_blade|camp|now|hundred|training-camp,the-old-mill|wpn_rusty_sword,fallen_practice_wraps
+L: =
+E: Derek, the miller's son, came with his father's sword. The golem had broken a finger on him and needed another. His father still runs the mill. He asked for nothing back, only what the boy's bones had been stamped with.
+Р: Дерек, сын мельника, пришёл с отцовским мечом. Голем сломал о него палец, и ему нужен был другой. Отец так и держит мельницу. Обратно ничего не просил, только узнать, какое клеймо поставили на кости сына.
+@trophy_venom_vial|camp|now|hundred|training-camp,healer-and-medic|trophy_plague_elixir,wpn_venom_fang
+L: =
+E: Lowe, an apothecary, milked a live spider for the market price. He got the cork in. His partner Soren found the vial, wrote “worth it?” on the label, and went on with the business alone, four doors further into the yard.
+Р: Лоу, аптекарь, доил живого паука ради рыночной цены. Пробку заткнуть успел. Его компаньон Сорен нашёл склянку, написал на ярлыке «оно того стоило?» и продолжил дело один, четырьмя дверями дальше по двору.
+@trophy_bone_shield|camp|now|hundred|training-camp,orcs|legs_boneguard,trophy_bone_armor
+L: =
+E: Hurg, an orc, made it from the ribs of a man he had beaten fairly. The man was of the fourth people, and came round in the evening for his ribs. They talked it over. One of them walked home with a full set.
+Р: Хург, орк, собрал его из рёбер того, кого честно победил. Тот был из четвёртого народа и вечером зашёл за рёбрами. Поговорили. Домой с полным набором ушёл только один.
+@trophy_fire_scroll|camp|now|hundred|training-camp,mage|trophy_lava_scroll,trophy_wail_scroll
+L: =
+E: Enna, a novice, stole it to pass her examination and read it aloud in the kitchen, where the light was good. The examiners gave her a pass. It was the first time the spell had worked for anybody.
+Р: Энна, послушница, украла свиток, чтобы сдать испытание, и прочла его вслух на кухне: там светлее. Экзаменаторы поставили зачёт. До неё это заклинание не выходило ни у кого.
+@trophy_mage_wand|camp|now|hundred|training-camp,mage|trophy_arcane_scroll,wpn_wooden_staff
+L: =
+E: Orwin and Tess read to the scarecrow on wet afternoons, turn and turn about. It was a good listener. When they had finished the primer it held out a sleeve for the wand, and Orwin, who was polite, gave it.
+Р: Орвин и Тесс в дождливые дни по очереди читали чучелу. Слушало оно хорошо. Когда букварь кончился, оно протянуло рукав за палочкой, и Орвин, человек вежливый, отдал.
+@trophy_arcane_scroll|camp|now|hundred|training-camp,mage|trophy_mage_wand,fallen_unlit_grimoire
+L: =
+E: The last page of the primer, in Tess's hand, with the scarecrow's corrections. It had two spelling mistakes to her nine. Under them it has written, in straw-coloured ink: “Again tomorrow?”
+Р: Последняя страница букваря рукой Тесс, с правкой чучела. Ошибок у него две, у неё девять. Ниже соломенными чернилами приписано: «Завтра ещё?»
+@trophy_shadow_dagger|camp|now|hundred|training-camp,shadow-realm|wpn_shadow_knife,fallen_softstep_boots
+L: =
+E: Kayla Softfoot hid in a shadow. It was taken. The two of them stood there very quietly for some time, each hoping the other had not noticed. She was the better thief. It had more practice at waiting.
+Р: Кайла Тихая Нога спряталась в тени. Тень была занята. Какое-то время обе стояли очень тихо, и каждая надеялась, что другая не заметила. Воровка из Кайлы была лучше. Зато у тени больше опыта в ожидании.
+@trophy_iron_plate|camp|now|hundred|training-camp,gretta-the-gate-guard|acc_wooden_shield,chest_plate_armor
+L: =
+E: Hull, sergeant of the gate, let nobody through for thirty years, including his replacement. The new guardian took the post anyway, and Hull's plate with it. Gretta was his corporal. She lets everybody through. She says that she has thought about it.
+Р: Халл, сержант ворот, тридцать лет никого не пропускал, включая сменщика. Новый привратник пост всё равно принял, и латы Халла вместе с постом. Гретта была у него капралом. Она пропускает всех. Говорит, подумала и решила.
+@trophy_plague_elixir|camp|now|hundred|healer-and-medic,training-camp|trophy_venom_vial,glove_plaguegrip
+L: =
+E: Soren, a physician, sipped first to show the patients that it was safe. Everybody relaxed. They have been relaxed ever since. The Plague Bearer was the only one who asked for the recipe.
+Р: Сорен, лекарь, отпил первым, чтобы показать больным, что это не опасно. Все успокоились. И так до сих пор и спокойны. Рецепт попросил один только Чумной.
+@trophy_wardens_blade|camp|forty|hundred|bragg-bonebreaker,training-camp|wpn_training_mace,fallen_hellforged_grips
+L: =
+E: Marta Two-Strikes is the only pupil who ever put Bragg on one knee. He got up. He keeps her sword by the bed and says it is out of respect. Her sister Agatha once came to collect it, looked at the size of the bed and of the sword, and left it there.
+Р: Марта Два Удара единственная из учеников поставила Брагга на колено. Он встал. Меч её держит у кровати и говорит, что из уважения. Её сестра Агата однажды пришла его забрать, посмотрела на кровать, на меч и оставила как есть.
+
+@fallen_gnawed_signet|catacombs|forty|hundred|catacombs,church-of-the-last-blow|trophy_necrotic_tome,ring_silver
+L: Found on the tail of the Rat King. The finger was not.
+E: Brother Osmund, treasurer of the burial service. The Church had sent ten people to lay the dead back down. He went ahead to count the candles. The signet seals receipts, and the rats have learned this: there is a pile of small, neat accounts down there, all of them correct.
+Л: Найден на хвосте Крысиного короля. Палец не найден.
+Р: Брат Осмунд, казначей отпевальной службы. Церковь послала десять человек уложить мёртвых обратно. Он ушёл вперёд пересчитать свечи. Печаткой заверяют расписки, и крысы это усвоили: внизу лежит стопка маленьких аккуратных счетов, и все сходятся.
+@trophy_crypt_sword|catacombs|forty|hundred|catacombs,skeletons|trophy_knights_edge,wpn_excalibur
+L: =
+E: Leofric, a knight, was buried with his sword. He got up, killed the priest who had come to ask him to lie down, apologised, and was buried again. The sword was put in with the priest that time, to be fair to both.
+Р: Леофрик, рыцарь, похоронен с мечом. Встал, убил священника, который пришёл просить его лечь, извинился и похоронен снова. Меч на этот раз положили к священнику, чтобы никому не было обидно.
+@trophy_ghoul_hide|catacombs|forty|hundred|catacombs,the-butcher|belt_leather,chest_bloodweave
+L: =
+E: Bart, a hunter, skinned a ghoul and put the hide on, because it was cold down there. By morning it would not come off, and by evening he had stopped trying. The butcher sent a boy to ask whether there was more where that came from. There was. The boy too.
+Р: Барт, охотник, снял с упыря шкуру и надел: внизу холодно. К утру она не снималась, к вечеру он перестал пробовать. Мясник прислал мальчишку спросить, нет ли там ещё. Было. Мальчишка тоже.
+@trophy_wail_scroll|catacombs|forty|hundred|catacombs,realm-of-light|amu_soulchain,neck_soulbinder
+L: =
+E: Toby, a chorister, wrote down her weeping in proper notation. He sang as far as the third line. It is a love song, as it turns out. She has been looking for somebody who will sing the fourth.
+Р: Тоби, певчий, записал её плач нотами, по всем правилам. Спел до третьей строки. Оказалось, это песня о любви. Она ищет того, кто споёт четвёртую.
+@trophy_knights_edge|catacombs|forty|hundred|catacombs,arena|trophy_crypt_sword,fallen_boilerplate
+L: =
+E: Sir Alric challenged a dead man to a fair fight. It was entirely fair, and it took one blow. He is still down there, practising. In the evenings he and the other knight go over what went wrong.
+Р: Сэр Алрик вызвал мертвеца на честный бой. Бой был совершенно честный и длился один удар. Алрик до сих пор внизу, тренируется. По вечерам они со вторым рыцарем разбирают, где он ошибся.
+@trophy_death_thread|catacombs|forty|hundred|catacombs,mort-the-gravedigger|wpn_widowmakers,fallen_shroud_of_thin_light
+L: =
+E: Ingrid, a widow, came for her husband's body. The Weaver was sorry, he had used most of it. He offered to sew the two of them together from what was left. She thought about it and asked him to use a strong thread.
+Р: Ингрид, вдова, пришла за телом мужа. Ткач извинился: почти всё ушло в дело. Он предложил сшить их вместе из того, что осталось. Она подумала и попросила нитку покрепче.
+@trophy_wraith_blade|catacombs|forty|hundred|catacombs,the-quiet|boot_wraithstep,fallen_your_own_helm
+L: =
+E: Sister Vale struck at the mirror. The blade came out of her back. The Quiet tell the story to novices without words: one of them holds up a glass and the rest bow to it. The glass, they say, was the first to bow.
+Р: Сестра Вейл ударила в зеркало. Клинок вышел у неё из спины. Тихие рассказывают это новичкам без слов: один держит зеркало, остальные ему кланяются. Говорят, зеркало поклонилось первым.
+@trophy_bone_armor|catacombs|forty|hundred|catacombs,lich-king-verath|legs_boneguard,trophy_bone_shield
+L: =
+E: The hundred spearmen of Captain Ruud marched in, in good order. They are standing in good order now, inside the Colossus, and when it takes a step you can hear the captain call the pace. Verath admits that he has never commanded anything so well drilled.
+Р: Сто копейщиков капитана Рууда вошли строем. Строем и стоят, внутри Колосса, и когда он шагает, слышно, как капитан считает шаг. Верат признаёт, что таким вышколенным войском не командовал никогда.
+@trophy_necrotic_tome|catacombs|forty|hundred|catacombs,church-of-the-last-blow|fallen_gnawed_signet,fallen_unlit_grimoire
+L: =
+E: Father Benedict read the office for each of his people as he lost them. Further down, somebody was reading the same office from the end. They met on the middle page. It is stuck together, and the book falls open there.
+Р: Отец Бенедикт читал отходную над каждым из своих, кого терял. Внизу кто-то читал ту же отходную, с конца. Они встретились на средней странице. Она слиплась, и книга открывается на ней сама.
+@trophy_lich_scythe|catacombs|forty|hundred|lich-king-verath,mort-the-gravedigger|wpn_gravemaker,wpn_bonecleaver
+L: =
+E: Holm taught Mort the trade. He went down to bury the king properly. Verath heard him out, took the scythe from him, and said: “Now you try.” Mort still sends a sandwich down on the day. It comes back with the crusts cut off.
+Р: Хольм учил Морта ремеслу. Он спустился закопать короля как следует. Верат выслушал, забрал у него косу и сказал: «Теперь ты попробуй». В этот день Морт каждый год спускает вниз бутерброд. Возвращается он с обрезанной коркой.
+
+@fallen_tongmasters_mitts|forge|forty|hundred|volcanic-forge,hexbones|glove_cinderhand,wpn_flamebrand
+L: They kept the heat out. Everything else got in.
+E: Brom held the tongs. Eleven carvers left the crater when the work was done, and the book says they left. It does not say how far. The serpent took his tongs for a challenge. Hargrim was walking right behind him, and is the reason anybody knows.
+Л: Жара они не пропустили. Остальное пропустили.
+Р: Бром держал клещи. Когда работа кончилась, из кратера ушли одиннадцать резчиков, и в книге сказано, что ушли. Как далеко, не сказано. Змея приняла клещи за вызов. Харгрим шёл сразу за ним, потому об этом кто-то и знает.
+@trophy_ember_rune|forge|forty|hundred|runes,volcanic-forge|wpn_flamebrand,glove_cinderhand
+L: =
+E: Ilse cut the trial runes and wore one round her neck. Runes are blows he remembers. She fell asleep by the fire on the way home, and it dreamed.
+Р: Ильза вырезала пробные руны и одну носила на шее. Руна это удар, который он запомнил. По дороге домой Ильза уснула у костра, и руне приснился сон.
+@trophy_slag_plate|forge|forty|hundred|volcanic-forge,hargrim-the-smith|trophy_cinder_mail,fallen_slagproof_boots
+L: =
+E: Dor poured slag for a living and one evening it poured him. The plate was made from the inside, in one casting. Hargrim calls it the only perfect fit he has ever seen and will not work on it.
+Р: Дор всю жизнь лил шлак, а однажды вечером шлак вылился на него. Пластину сняли изнутри, это одна отливка. Харгрим говорит, что точнее посадки не видел, и чинить её отказывается.
+@trophy_hound_fang|forge|forty|hundred|volcanic-forge,infernal-throne|fallen_two_lead_leash,fallen_winding_key
+L: =
+E: Mick kept the crater's dogs and fed this one from his hand, every day, the same hand. The fang is set in a handle made of it. She lets nobody else hold the knife without a growl.
+Р: Мик держал псов кратера и эту кормил с руки, каждый день, с одной и той же. Из неё и сделана рукоять. Чужому хозяину нож сперва рычит.
+@trophy_lava_scroll|forge|forty|hundred|volcanic-forge,scrolls|trophy_fire_scroll,wpn_hellfire_blade
+L: =
+E: Velda kept the recipes. She wrote down how to make fire hot enough for his bone. The shaman read it over and changed one letter. In the crater it is thought of as an improvement, and by the city as the reason the road is gone.
+Р: Вельда хранила рецепты. Она записала, как получить жар, который берёт его кость. Шаман прочёл и поправил одну букву. В кратере это считают улучшением, а в городе причиной, по которой больше нет дороги.
+@trophy_obsidian_blade|forge|forty|hundred|volcanic-forge,arena|fallen_glassbreaker,acc_tower_shield
+L: =
+E: Caspar, a grinder, announced that he had made an edge that would never go dull. The Obsidian Knight was interested and asked if he might test it. It has not gone dull.
+Р: Каспар, точильщик, объявил, что сделал лезвие, которое не тупится. Обсидиановый рыцарь заинтересовался и попросил проверить. Не затупилось.
+@trophy_magma_core|forge|forty|hundred|volcanic-forge,humans|relic_heart_of_the_void,trophy_ember_rune
+L: =
+E: Yuna, the youngest carver, had no name yet, only a number, and she wanted a good one. She jumped down the worm's throat with a crowbar and got as far as the heart. She had her name for as long as that took. It is written here so that somebody has it.
+Р: Юна, самая молодая из резчиков, имени ещё не имела, только номер, и хотела хорошее. Прыгнула червю в глотку с ломом и дошла до сердца. Имя у неё было ровно столько, сколько это заняло. Здесь оно записано, чтобы осталось хоть у кого-то.
+@trophy_cinder_mail|forge|forty|hundred|volcanic-forge,hargrim-the-smith|trophy_slag_plate,chest_chain_mail
+L: =
+E: Thorn made mail, and he was wearing his best when the Ash Lord breathed on him. The mail is perfect. So is Thorn, as long as nobody shakes it. Please carry it level.
+Р: Торн вязал кольчуги, и когда Пепельный лорд на него дохнул, был в лучшей. Кольчуга цела. Торн тоже, если не трясти. Носить просьба ровно.
+@trophy_titan_hammer|forge|forty|hundred|volcanic-forge,the-age-of-the-fist|belt_titan,wpn_war_hammer
+L: =
+E: Big Gerda was casting a mould for a giant, to see whether it could be done. He came out of it before she could step back. He carries her hammer because it was the first thing he was ever given.
+Р: Большая Герда отливала форму для великана, проверить, получится ли. Он вышел раньше, чем она отошла. Молот её он носит при себе: это первое, что ему в жизни дали.
+@trophy_pyrox_greatsword|forge|forty|hundred|pyrox-the-eternal,the-hexbone|wpn_flamebrand,glove_cinderhand
+L: =
+E: Aden asked his brother to leave with the rest of them. Pyrox said: “One more face.” That was forty years ago. Aden is on the bench, under the unfinished bones, where the light is best. “Poor grain,” says Pyrox, and turns him over now and then, in case it has improved.
+Р: Аден просил брата уйти вместе со всеми. Пирокс сказал: «Ещё одну грань». Сорок лет назад. Аден лежит на верстаке, под недоделанными костями, где свет лучше. «Плохое волокно», говорит Пирокс и время от времени переворачивает его: вдруг стало получше.
+
+@fallen_sporeproof_mask|grotto|forty|hundred|fungal-grotto,beastfolk|helm_abyssal_crown,fallen_bandage_of_the_grove
+L: It keeps spores out perfectly. He took it off to sneeze.
+E: Rill, the youngest of Fenrok's pack. They came to take back the forest their people had lost, ten of them, singing. He is said to have been the only one who heard the grotto join in. It has a pleasant voice. It is his.
+Л: Споры не пропускает. Он снял её, чтобы чихнуть.
+Р: Рилл, самый младший в стае Фенрока. Они пришли вдесятером и с песней забрать лес, который проиграл их народ. Говорят, он один услышал, как грот стал подпевать. Голос у грота приятный. Это голос Рилла.
+@fallen_capsplitter|grotto|forty|hundred|fungal-grotto,root-burrow|wpn_war_hammer,fallen_barkhide_mantle
+L: He was clearing a road. The road got up and cleared him.
+E: Garron, a woodcutter. He had cut mushrooms for a day and a half before one of them turned round. The axe-hammer grew a cap of its own later. Knock it off and it is back by evening, a little lower on the handle.
+Л: Он расчищал дорогу. Дорога встала и расчистила его.
+Р: Гаррон, дровосек. Полтора дня рубил грибы, пока один не обернулся. Потом на топоре выросла своя шляпка. Сбей, и к вечеру вырастет снова, чуть ниже по рукояти.
+@fallen_twin_knot|grotto|forty|hundred|fungal-grotto,beastfolk|belt_rope,fallen_fallen_halo
+L: Two sisters tied themselves together so as not to get lost.
+E: Iva and Via. The vines liked the idea and finished it. They were not lost: they are at the third turning, on the left, and very hard to tell apart. Their mother prays to a Saint Iva, a different one, and gets answers.
+Л: Две сестры связались верёвкой, чтобы не потеряться.
+Р: Ива и Вия. Лозе идея понравилась, и она довязала. Сёстры не потерялись: они у третьего поворота слева, только их теперь трудно различить. Мать молится святой Иве, другой, и та отвечает.
+@fallen_toadproof_greaves|grotto|forty|hundred|fungal-grotto,glow-pool|legs_nightstalker,boot_iron_treads
+L: The toad held him by the legs for three days. These held.
+E: Morrick, a marsh guide. For three days he explained to the toad, in a reasonable tone, that the greaves would not come off. On the fourth it understood, and began from the other end.
+Л: Жаба держала его за ноги три дня. Поножи выдержали.
+Р: Моррик, болотный проводник. Три дня он рассудительно объяснял жабе, что поножи не снимаются. На четвёртый она поняла и начала с другого конца.
+@fallen_bandage_of_the_grove|grotto|forty|hundred|fungal-grotto,healer-and-medic|neck_emerald,fallen_sporeproof_mask
+L: She took a golem for a wounded man and bandaged it.
+E: Loya, a herbalist. It grew into the bandage and then into her, and both of them have been much better since. It follows travellers at a distance, limping, holding out a clean strip of linen.
+Л: Она приняла голема за раненого и перевязала.
+Р: Лоя, травница. Он прирос к повязке, потом к ней, и обоим с тех пор гораздо лучше. Он ходит за путниками поодаль, прихрамывает и протягивает чистый бинт.
+@fallen_stewmasters_ladle|grotto|forty|hundred|fungal-grotto,the-butcher|brood_seven_scars_chest,belt_leather
+L: The witch asked for the recipe. The recipe began with him.
+E: Buben cooked for the pack. The Rot Witch ate three bowls, wept, and wrote everything down. He was flattered until the word “first”. The ladle stirs by itself when somebody is hungry, always the same way, always counting to nine. There were nine of the pack left to feed.
+Л: Ведьма попросила рецепт. Рецепт начинался с него.
+Р: Бубен, повар стаи. Гнилая ведьма съела три миски, прослезилась и всё записала. Он был польщён до слова «сначала». Половник помешивает сам, если кто-то голоден, всегда в одну сторону и всегда считает до девяти. Столько в стае оставалось ртов.
+@fallen_three_collars|grotto|forty|hundred|fungal-grotto,the-brood|brood_rotshade_chest,fallen_chain_of_seven_fears
+L: Three brothers agreed to take a head each. So did the hydra.
+E: Hock, Heck and Hort. They shook hands on it, on their own three paws and one of hers. Skargath does not acknowledge the hydra as his. She keeps the collars on the middle neck, in order of age, and is said to be good with children.
+Л: Три брата договорились: каждому по голове. Гидра тоже.
+Р: Хок, Хек и Хорт. Ударили по рукам, три лапы их, одна её. Скаргат гидру своей не признаёт. Ошейники она носит на средней шее, по старшинству, и, говорят, ладит с детьми.
+@fallen_listening_stone|grotto|forty|hundred|fungal-grotto,everybody-stole|fallen_unlit_grimoire,wpn_fey_bow
+L: She listened to the ground all her life. Here it answered.
+E: Owl, the pack's shaman. The hand lay in this grotto for a week while five peoples argued over it, and the walls heard who said “let us each take one” and who said it first. She pressed the stone to her ear and heard Fenrok. She never told the others. There was no time, and then there were no others.
+Л: Она всю жизнь слушала землю. Здесь земля ответила.
+Р: Сова, шаманка стаи. Рука неделю лежала в этом гроте, пока пять народов о ней спорили, и стены слышали, кто сказал «возьмём по одному» и кто сказал это первым. Она приложила камень к уху и услышала Фенрока. Остальным не рассказала. Сперва было некогда, а потом некому.
+@fallen_barkhide_mantle|grotto|forty|hundred|fungal-grotto,the-five-defeats|wpn_fey_bow,neck_emerald
+L: He knew the tree he was born under. It knew him too.
+E: Red Fang, a tracker. When the beastfolk lost the forest, the forest was not told. It had thought that they had simply stopped coming. The tree wanted to know where he had been all this time, and held on to him while he explained.
+Л: Он узнал дерево, под которым родился. Оно его тоже.
+Р: Рыжий Клык, следопыт. Когда зверолюды проиграли лес, лесу никто не сказал. Он думал, к нему просто перестали ходить. Дерево хотело знать, где он был всё это время, и держало его, пока он объяснял.

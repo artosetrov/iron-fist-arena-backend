@@ -139,7 +139,7 @@ The three quests of a day are drawn from the quests whose building the hero has 
 **Shipped (2026-12-19).** The draw used to ignore level. With six quest types on offer, four new heroes in five got a dungeon or a mine quest while the hub still showed that building locked, and the daily bonus (500 gold, 300 XP, 3 gems) needs all three quests of the day. In the 60 days before, players completed 12 of 102 daily quests: 6 of 21 PvP quests, 0 of 14 dungeon quests, 1 of 16 mine quests. Targets and rewards did not change; a level 1–3 hero's average quest pays about 163 gold instead of 167.
 
 ### R6.6 — A cleared dungeon can be walked again
-A cleared dungeon sleeps. It wakes by itself on the next UTC day, or at once for **8 arena wins of gold at the hero's level or 40 gems**, once a UTC day per dungeon (`DUNGEON_LAPS`, live as `dungeon_laps.*`; `lib/game/dungeon-laps.ts`). Stamina stays the price of every fight, so a lap is never free.
+A cleared dungeon sleeps. It wakes by itself on the next UTC day, or at once for **8 arena wins of gold at the hero's level or 40 gems**, once a UTC day per dungeon (`DUNGEON_LAPS`, live as `dungeon_laps.*`; `lib/game/dungeon-laps.ts`). On the first lap the entry (20) pays for all ten bosses; from the second lap on **every boss costs 10 stamina more** (`REPEAT_STAMINA`), like an arena fight. Entry alone made a lap pay 5–6× the arena per stamina; now it pays the same (`scripts/simulate-dungeon-loot.ts`, checked by `tests/lib/item-lore.test.ts`). The auto-combat routes refuse a repeated lap, since they take no stamina.
 
 What lies in a slain boss's room (`lib/game/dungeon-room.ts`):
 
@@ -187,6 +187,9 @@ seed). This rule used to say `150 × 1.4^N` (~10.5k total) while the route
 charged the power law; the doc is now the code (2026-10-17).
 
 Steep late cost is intentional — late upgrades are the primary gold sink.
+
+### R7.2a — An upgrade is never worth selling
+A sale gives back +10% of the price per upgrade level, but at most **half of the gold the upgrades cost** (`salePrice()`, `UPGRADE_RESALE_SHARE`). Without the limit an 8,000-gold item brought 1,156 gold of profit at +3.
 
 ### R7.3 — Upgrade success and failure
 | Level | Success % | Failure mode |

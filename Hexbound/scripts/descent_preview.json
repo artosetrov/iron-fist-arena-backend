@@ -1,0 +1,5552 @@
+[
+ {
+  "name": "three doors",
+  "view": {
+   "runId": "preview",
+   "seq": 1,
+   "screen": "fork",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 0,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": -1,
+    "currentCleared": false
+   },
+   "tale": "The crypt opens before you. Three tunnels yawn ahead.",
+   "fork": {
+    "lead": "The crypt opens before you. Three tunnels yawn ahead.",
+    "isBossGate": false,
+    "options": [
+     {
+      "id": "0-0",
+      "lane": 0,
+      "side": "Left",
+      "known": true,
+      "type": "event",
+      "typeName": "Mystery",
+      "cue": "Whispers. Someone is waiting.",
+      "fled": false,
+      "revealed": false,
+      "door": {
+       "name": "A thirsty altar",
+       "cost": "Your blood",
+       "gain": "Up to a relic",
+       "art": null
+      }
+     },
+     {
+      "id": "0-1",
+      "lane": 1,
+      "side": "Middle",
+      "known": true,
+      "type": "combat",
+      "typeName": "Monster",
+      "cue": "Wet footsteps. Something is feeding.",
+      "fled": false,
+      "revealed": false,
+      "door": {
+       "name": "Feral Ghoul",
+       "cost": "A fight",
+       "gain": "About 45 gold",
+       "art": "rush2-mob-ghoul"
+      }
+     },
+     {
+      "id": "0-2",
+      "lane": 2,
+      "side": "Right",
+      "known": true,
+      "type": "treasure",
+      "typeName": "Treasure",
+      "cue": "A faint golden glint in the dark.",
+      "fled": false,
+      "revealed": false,
+      "door": {
+       "name": "A chest",
+       "cost": "Is it breathing?",
+       "gain": "Gold ×3 if you guess",
+       "art": "rush2-chest-iron-closed"
+      }
+     }
+    ]
+   },
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": null,
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "two doors",
+  "view": {
+   "runId": "preview",
+   "seq": 1,
+   "screen": "fork",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 2,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 0,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": -1,
+    "currentCleared": false
+   },
+   "tale": "The crypt opens before you. The passage splits in two.",
+   "fork": {
+    "lead": "The crypt opens before you. The passage splits in two.",
+    "isBossGate": false,
+    "options": [
+     {
+      "id": "0-2",
+      "lane": 2,
+      "side": "Left",
+      "known": true,
+      "type": "treasure",
+      "typeName": "Treasure",
+      "cue": "A faint golden glint in the dark.",
+      "fled": false,
+      "revealed": false,
+      "door": {
+       "name": "A chest",
+       "cost": "Is it breathing?",
+       "gain": "Gold ×3 if you guess",
+       "art": "rush2-chest-iron-closed"
+      }
+     },
+     {
+      "id": "0-1",
+      "lane": 2,
+      "side": "Right",
+      "known": false,
+      "type": null,
+      "typeName": null,
+      "cue": "Pitch black. Not a sound.",
+      "fled": false,
+      "revealed": false,
+      "door": null
+     }
+    ]
+   },
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": null,
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-2",
+     "0-1"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "altar first mark",
+  "view": {
+   "runId": "preview",
+   "seq": 3,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 900,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "Hold to bleed. It keeps what you give. It pays for what it keeps.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "altar",
+    "scene": "rush2-ev-altar",
+    "text": "Hold to bleed. It keeps what you give. It pays for what it keeps.",
+    "done": false,
+    "resultText": null,
+    "loot": [],
+    "then": null,
+    "choices": [
+     {
+      "i": 0,
+      "label": "Bleed",
+      "hint": "{-−100 HP-} for {+a potion+}",
+      "icon": "rush2-relic-bloodstone",
+      "disabledReason": null
+     },
+     {
+      "i": 1,
+      "label": "Walk away",
+      "hint": "Keep what you have.",
+      "icon": null,
+      "disabledReason": null
+     }
+    ],
+    "runes": null,
+    "dare": {
+     "step": 1,
+     "pile": 40,
+     "stir": false,
+     "steps": 3,
+     "costs": [
+      100,
+      100,
+      120
+     ]
+    }
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": [
+    {
+     "target": "hero",
+     "kind": "hurt",
+     "value": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "altar second mark",
+  "view": {
+   "runId": "preview",
+   "seq": 4,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 800,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "Hold to bleed. It keeps what you give. It pays for what it keeps.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "altar",
+    "scene": "rush2-ev-altar",
+    "text": "Hold to bleed. It keeps what you give. It pays for what it keeps.",
+    "done": false,
+    "resultText": null,
+    "loot": [
+     {
+      "kind": "potion",
+      "amount": 1,
+      "relic": null,
+      "item": null
+     }
+    ],
+    "then": null,
+    "choices": [
+     {
+      "i": 0,
+      "label": "Bleed",
+      "hint": "{-−120 HP-} for {+a relic+}",
+      "icon": "rush2-relic-bloodstone",
+      "disabledReason": null
+     },
+     {
+      "i": 1,
+      "label": "Walk away",
+      "hint": "Keep what you have.",
+      "icon": null,
+      "disabledReason": null
+     }
+    ],
+    "runes": null,
+    "dare": {
+     "step": 2,
+     "pile": 40,
+     "stir": false,
+     "steps": 3,
+     "costs": [
+      100,
+      100,
+      120
+     ]
+    }
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": [
+    {
+     "target": "hero",
+     "kind": "hurt",
+     "value": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "altar paid",
+  "view": {
+   "runId": "preview",
+   "seq": 5,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 680,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 1,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "It is full. Far below, something licked its teeth.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "altar",
+    "scene": "rush2-ev-altar",
+    "text": "Hold to bleed. It keeps what you give. It pays for what it keeps.",
+    "done": true,
+    "resultText": "It is full. Far below, something licked its teeth.",
+    "loot": [
+     {
+      "kind": "gold",
+      "amount": 40,
+      "relic": null,
+      "item": null
+     },
+     {
+      "kind": "potion",
+      "amount": 1,
+      "relic": null,
+      "item": null
+     },
+     {
+      "kind": "relic",
+      "amount": 1,
+      "relic": {
+       "key": "bloodstone",
+       "name": "Bloodstone Amulet",
+       "desc": "Heal 10% of the damage you deal.",
+       "icon": "rush2-relic-bloodstone"
+      },
+      "item": null
+     }
+    ],
+    "then": "take_loot",
+    "choices": [],
+    "runes": null,
+    "dare": null
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": [
+    {
+     "target": "hero",
+     "kind": "hurt",
+     "value": 120
+    },
+    {
+     "target": "scene",
+     "kind": "feed",
+     "value": 1
+    },
+    {
+     "target": "scene",
+     "kind": "coins",
+     "value": 14
+    }
+   ]
+  }
+ },
+ {
+  "name": "hole",
+  "view": {
+   "runId": "preview",
+   "seq": 2,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "Someone hid a stash here. Someone else found the hole first.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "cache",
+    "scene": "rush2-ev-cache",
+    "text": "Someone hid a stash here. Someone else found the hole first.",
+    "done": false,
+    "resultText": null,
+    "loot": [],
+    "then": null,
+    "choices": [
+     {
+      "i": 0,
+      "label": "Reach in",
+      "hint": "{++40 gold+} · safe",
+      "icon": "rush2-icon-goldpouch",
+      "disabledReason": null
+     },
+     {
+      "i": 1,
+      "label": "Pull out",
+      "hint": "Not this time.",
+      "icon": null,
+      "disabledReason": null
+     }
+    ],
+    "runes": null,
+    "dare": {
+     "step": 0,
+     "pile": 0,
+     "stir": false,
+     "steps": 3,
+     "costs": []
+    }
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "hole deeper",
+  "view": {
+   "runId": "preview",
+   "seq": 3,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "Someone hid a stash here. Someone else found the hole first.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "cache",
+    "scene": "rush2-ev-cache",
+    "text": "Someone hid a stash here. Someone else found the hole first.",
+    "done": false,
+    "resultText": null,
+    "loot": [],
+    "then": null,
+    "choices": [
+     {
+      "i": 0,
+      "label": "Reach in",
+      "hint": "{++60 gold+} · {-25% it bites-}",
+      "icon": "rush2-icon-goldpouch",
+      "disabledReason": null
+     },
+     {
+      "i": 1,
+      "label": "Pull out",
+      "hint": "Keep what you have.",
+      "icon": null,
+      "disabledReason": null
+     }
+    ],
+    "runes": null,
+    "dare": {
+     "step": 1,
+     "pile": 40,
+     "stir": false,
+     "steps": 3,
+     "costs": []
+    }
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "hole deepest",
+  "view": {
+   "runId": "preview",
+   "seq": 4,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "Someone hid a stash here. Someone else found the hole first.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "cache",
+    "scene": "rush2-ev-cache",
+    "text": "Someone hid a stash here. Someone else found the hole first.",
+    "done": false,
+    "resultText": null,
+    "loot": [],
+    "then": null,
+    "choices": [
+     {
+      "i": 0,
+      "label": "Reach in",
+      "hint": "{++90 gold+} · {-45% it bites-}",
+      "icon": "rush2-icon-goldpouch",
+      "disabledReason": null
+     },
+     {
+      "i": 1,
+      "label": "Pull out",
+      "hint": "Keep what you have.",
+      "icon": null,
+      "disabledReason": null
+     }
+    ],
+    "runes": null,
+    "dare": {
+     "step": 2,
+     "pile": 100,
+     "stir": false,
+     "steps": 3,
+     "costs": []
+    }
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "hole bite",
+  "view": {
+   "runId": "preview",
+   "seq": 5,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 880,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "It took the coins. And a bit of you.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "cache",
+    "scene": "rush2-ev-cache",
+    "text": "Someone hid a stash here. Someone else found the hole first.",
+    "done": true,
+    "resultText": "It took the coins. And a bit of you.",
+    "loot": [],
+    "then": "continue",
+    "choices": [],
+    "runes": null,
+    "dare": null
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": [
+    {
+     "target": "scene",
+     "kind": "bite"
+    },
+    {
+     "target": "hero",
+     "kind": "hurt",
+     "value": 120
+    }
+   ]
+  }
+ },
+ {
+  "name": "troll asleep",
+  "view": {
+   "runId": "preview",
+   "seq": 3,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "Grab while he snores. Freeze when he stops.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "troll",
+    "scene": "rush2-ev-troll",
+    "text": "Grab while he snores. Freeze when he stops.",
+    "done": false,
+    "resultText": null,
+    "loot": [],
+    "then": null,
+    "choices": [
+     {
+      "i": 0,
+      "label": "Grab a handful",
+      "hint": "{++25 gold+}",
+      "icon": "rush2-icon-goldpouch",
+      "disabledReason": null
+     },
+     {
+      "i": 1,
+      "label": "Slip away",
+      "hint": "Keep what you have.",
+      "icon": null,
+      "disabledReason": null
+     },
+     {
+      "i": 2,
+      "label": "Hold still",
+      "hint": "Wait for the snoring.",
+      "icon": null,
+      "disabledReason": "He is fast asleep."
+     }
+    ],
+    "runes": null,
+    "dare": {
+     "step": 1,
+     "pile": 25,
+     "stir": false,
+     "steps": 8,
+     "costs": []
+    }
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "troll listens",
+  "view": {
+   "runId": "preview",
+   "seq": 4,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "Grab while he snores. Freeze when he stops.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "troll",
+    "scene": "rush2-ev-troll",
+    "text": "Grab while he snores. Freeze when he stops.",
+    "done": false,
+    "resultText": null,
+    "loot": [],
+    "then": null,
+    "choices": [
+     {
+      "i": 0,
+      "label": "Grab a handful",
+      "hint": "{-He has stopped snoring.-}",
+      "icon": "rush2-icon-goldpouch",
+      "disabledReason": null
+     },
+     {
+      "i": 1,
+      "label": "Slip away",
+      "hint": "Keep what you have.",
+      "icon": null,
+      "disabledReason": null
+     },
+     {
+      "i": 2,
+      "label": "Hold still",
+      "hint": "Wait for the snoring.",
+      "icon": null,
+      "disabledReason": null
+     }
+    ],
+    "runes": null,
+    "dare": {
+     "step": 2,
+     "pile": 50,
+     "stir": true,
+     "steps": 8,
+     "costs": []
+    }
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "troll awake",
+  "view": {
+   "runId": "preview",
+   "seq": 5,
+   "screen": "event",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 780,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "He wakes. You run, and half of it spills behind you.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": {
+    "id": "troll",
+    "scene": "rush2-ev-troll",
+    "text": "Grab while he snores. Freeze when he stops.",
+    "done": true,
+    "resultText": "He wakes. You run, and half of it spills behind you.",
+    "loot": [
+     {
+      "kind": "gold",
+      "amount": 25,
+      "relic": null,
+      "item": null
+     }
+    ],
+    "then": "take_loot",
+    "choices": [],
+    "runes": null,
+    "dare": null
+   },
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": [
+    {
+     "target": "scene",
+     "kind": "wake"
+    },
+    {
+     "target": "hero",
+     "kind": "hurt",
+     "value": 220
+    },
+    {
+     "target": "scene",
+     "kind": "coins",
+     "value": 14
+    }
+   ]
+  }
+ },
+ {
+  "name": "chest",
+  "view": {
+   "runId": "preview",
+   "seq": 2,
+   "screen": "chest",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "An old oak chest sits alone in the room, too clean for this place.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": {
+    "tier": "wood",
+    "name": "Old oak chest",
+    "inspected": false,
+    "opened": false,
+    "loot": [],
+    "breathing": null,
+    "hit": null
+   },
+   "event": null,
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "chest breathes",
+  "view": {
+   "runId": "preview",
+   "seq": 3,
+   "screen": "chest",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 1,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "Spit runs down the lock. Iron does not drool.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": {
+    "tier": "wood",
+    "name": "Old oak chest",
+    "inspected": true,
+    "opened": false,
+    "loot": [],
+    "breathing": true,
+    "hit": null
+   },
+   "event": null,
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "chest was a mimic",
+  "view": {
+   "runId": "preview",
+   "seq": 4,
+   "screen": "chest",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 1,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 0,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "Triple. It had been eating well.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": {
+    "tier": "wood",
+    "name": "Old oak chest",
+    "inspected": true,
+    "opened": true,
+    "loot": [
+     {
+      "kind": "gold",
+      "amount": 165,
+      "relic": null,
+      "item": null
+     }
+    ],
+    "breathing": true,
+    "hit": "mimic"
+   },
+   "event": null,
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": [
+    {
+     "target": "enemy",
+     "kind": "slain"
+    }
+   ]
+  }
+ },
+ {
+  "name": "chest open",
+  "view": {
+   "runId": "preview",
+   "seq": 3,
+   "screen": "chest",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 1,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 1,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 0,
+    "currentCleared": false
+   },
+   "tale": "The lid falls open. Gold spills over the edge.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": {
+    "tier": "wood",
+    "name": "Old oak chest",
+    "inspected": false,
+    "opened": true,
+    "loot": [
+     {
+      "kind": "gold",
+      "amount": 55,
+      "relic": null,
+      "item": null
+     }
+    ],
+    "breathing": null,
+    "hit": null
+   },
+   "event": null,
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": true,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": [
+    {
+     "target": "scene",
+     "kind": "chest_open",
+     "text": "wood"
+    },
+    {
+     "target": "scene",
+     "kind": "feed",
+     "value": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "belly",
+  "view": {
+   "runId": "preview",
+   "seq": 1,
+   "screen": "relic",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 3,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 0,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 4,
+    "currentCleared": false
+   },
+   "tale": "Mother of Maggots falls.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": null,
+   "camp": null,
+   "merchant": null,
+   "relicChoice": {
+    "loot": [
+     {
+      "kind": "gold",
+      "amount": 144,
+      "relic": null,
+      "item": null
+     },
+     {
+      "kind": "xp",
+      "amount": 96,
+      "relic": null,
+      "item": null
+     }
+    ],
+    "choices": [
+     {
+      "key": "siphon",
+      "name": "Soul Siphon",
+      "desc": "Heal 12% HP after every kill.",
+      "icon": "rush2-relic-siphon"
+     },
+     {
+      "key": "bloodstone",
+      "name": "Bloodstone Amulet",
+      "desc": "Heal 10% of the damage you deal.",
+      "icon": "rush2-relic-bloodstone"
+     },
+     {
+      "key": "giantsbelt",
+      "name": "Giant's Belt",
+      "desc": "+200 max HP.",
+      "icon": "rush2-relic-giantsbelt"
+     }
+    ],
+    "picks": 2
+   },
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": "elite",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "depth clear",
+  "view": {
+   "runId": "preview",
+   "seq": 1,
+   "screen": "depthClear",
+   "depth": 0,
+   "depthKey": "ossuary",
+   "depthName": "The Ossuary",
+   "depthBlurb": "The city's last lamp gutters out behind you. Down here, the dead get up again.",
+   "guardianName": "Mother of Maggots",
+   "guardianKey": "maggots",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": {
+    "hunger": 3,
+    "maxHunger": 5,
+    "twoRelicsAt": 3
+   },
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 0,
+    "chests": 0
+   },
+   "progress": {
+    "total": 5,
+    "current": 4,
+    "currentCleared": false
+   },
+   "tale": "His death warms your blood: {++12% damage+} for the run. You catch your breath.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": null,
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": {
+    "nextDepthName": "The Shadow Warrens",
+    "nextDepthKey": "warrens",
+    "nextGuardianName": "Lord of Shadows",
+    "nextGuardianFace": "rush2-face-lordshadows",
+    "goldMult": 1.4,
+    "bonusText": "+12% damage, 25% HP restored"
+   },
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": "elite",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "B"
+       ],
+       "type": "merchant",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": "treasure",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 4,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": true
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ },
+ {
+  "name": "the fall",
+  "view": {
+   "runId": "preview",
+   "seq": 2,
+   "screen": "depthCard",
+   "depth": 1,
+   "depthKey": "warrens",
+   "depthName": "The Shadow Warrens",
+   "depthBlurb": "Your torch is the only light for a mile. Something down here hates it.",
+   "guardianName": "Lord of Shadows",
+   "guardianKey": "lordshadows",
+   "hero": {
+    "hp": 1000,
+    "maxHp": 1000,
+    "potions": 3,
+    "maxPotions": 5,
+    "torches": 2,
+    "maxTorches": 5,
+    "potionHeal": 350,
+    "dmgBonusPct": 0,
+    "cursedFights": 0
+   },
+   "living": null,
+   "relics": [],
+   "bag": {
+    "gold": 0,
+    "items": []
+   },
+   "safe": {
+    "gold": 0,
+    "items": []
+   },
+   "xpEarned": 0,
+   "stats": {
+    "kills": 0,
+    "rooms": 0,
+    "chests": 0
+   },
+   "progress": {
+    "total": 6,
+    "current": -1,
+    "currentCleared": false
+   },
+   "tale": "Your torch is the only light for a mile. Something down here hates it.",
+   "fork": null,
+   "combat": null,
+   "spoils": null,
+   "chest": null,
+   "event": null,
+   "camp": null,
+   "merchant": null,
+   "relicChoice": null,
+   "depthClear": null,
+   "result": null,
+   "map": {
+    "startNext": [
+     "0-0",
+     "0-1",
+     "0-2"
+    ],
+    "rows": [
+     [
+      {
+       "id": "0-0",
+       "r": 0,
+       "lane": 0,
+       "next": [
+        "1-0",
+        "1-1"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "0-1",
+       "r": 0,
+       "lane": 1,
+       "next": [
+        "1-0",
+        "1-1",
+        "1-2"
+       ],
+       "type": "event",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      },
+      {
+       "id": "0-2",
+       "r": 0,
+       "lane": 2,
+       "next": [
+        "1-1",
+        "1-2"
+       ],
+       "type": "combat",
+       "visited": false,
+       "cleared": false,
+       "reachable": true,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "1-0",
+       "r": 1,
+       "lane": 0,
+       "next": [
+        "2-0",
+        "2-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-1",
+       "r": 1,
+       "lane": 1,
+       "next": [
+        "2-0",
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "1-2",
+       "r": 1,
+       "lane": 2,
+       "next": [
+        "2-1",
+        "2-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "2-0",
+       "r": 2,
+       "lane": 0,
+       "next": [
+        "3-0",
+        "3-1"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-1",
+       "r": 2,
+       "lane": 1,
+       "next": [
+        "3-0",
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "2-2",
+       "r": 2,
+       "lane": 2,
+       "next": [
+        "3-1",
+        "3-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "3-0",
+       "r": 3,
+       "lane": 0,
+       "next": [
+        "4-0"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-1",
+       "r": 3,
+       "lane": 1,
+       "next": [
+        "4-0",
+        "4-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "3-2",
+       "r": 3,
+       "lane": 2,
+       "next": [
+        "4-2"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "4-0",
+       "r": 4,
+       "lane": 0,
+       "next": [
+        "B"
+       ],
+       "type": "camp",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      },
+      {
+       "id": "4-2",
+       "r": 4,
+       "lane": 2,
+       "next": [
+        "B"
+       ],
+       "type": null,
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ],
+     [
+      {
+       "id": "B",
+       "r": 5,
+       "lane": 1,
+       "next": [],
+       "type": "boss",
+       "visited": false,
+       "cleared": false,
+       "reachable": false,
+       "current": false
+      }
+     ]
+    ]
+   },
+   "fx": []
+  }
+ }
+]

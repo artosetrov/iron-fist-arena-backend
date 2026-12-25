@@ -96,14 +96,19 @@ final class DungeonRoomViewModel {
         return .locked
     }
 
-    /// A run is open (or being opened). Energy is charged once, when the run
-    /// starts — fights inside a run are free.
+    /// A run is open (or being opened): its price is paid.
     var hasActiveRun: Bool { !runId.isEmpty || runStartTask != nil }
 
+    /// Energy the next fight takes: the run, unless it is open, and from the
+    /// second lap on the boss himself.
+    var fightCost: Int {
+        (hasActiveRun ? 0 : dungeon?.energyCost ?? DungeonInfo.defaultRunCost) + (lap?.bossStamina ?? 0)
+    }
+
     var canFightSelectedBoss: Bool {
-        guard let dungeon else { return false }
+        guard dungeon != nil else { return false }
         let state = bossState(at: selectedBossIndex)
-        return state == .current && (hasActiveRun || stamina >= dungeon.energyCost)
+        return state == .current && stamina >= fightCost
     }
 
     var progressFraction: Double {
@@ -366,8 +371,7 @@ final class DungeonRoomViewModel {
             }
             return false
         }
-        let cost = dungeon?.energyCost ?? DungeonInfo.defaultRunCost
-        guard hasActiveRun || stamina >= cost else {
+        guard stamina >= fightCost else {
             HapticManager.error()
             CharacterService.showOutOfStamina(
                 appState: appState,

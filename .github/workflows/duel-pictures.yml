@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: open, broken, empty, boss
-        default: open,broken,empty,boss
+        description: open, broken, empty, crowd, boss
+        default: open,broken,empty,crowd,boss
   push:
     branches: ['feat/round-*']
     paths:
@@ -23,7 +23,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     env:
-      SIMCTL_CHILD_DUEL_PREVIEW: ${{ inputs.scenes || 'open,broken,empty,boss' }}
+      SIMCTL_CHILD_DUEL_PREVIEW: ${{ inputs.scenes || 'open,broken,empty,crowd,boss' }}
     defaults:
       run:
         working-directory: Hexbound

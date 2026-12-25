@@ -27,6 +27,8 @@ struct DescentSnapshot: Decodable, Equatable {
     /// `rush2-boss-<key>`; nil from a server before the guardian pool (2026-12-21).
     let guardianKey: String?
     let hero: DescentHero
+    /// The living rooms of the first depth; nil on every other depth, run and server.
+    let living: DescentLiving?
     let relics: [DescentRelic]
     let bag: DescentBag
     let safe: DescentBag
@@ -103,6 +105,13 @@ struct DescentHero: Decodable, Equatable {
     var isLow: Bool { hpFraction < 0.35 }
 }
 
+/// How well the hero's greed has fed the guardian.
+struct DescentLiving: Decodable, Equatable {
+    let hunger: Int
+    let maxHunger: Int
+    let twoRelicsAt: Int
+}
+
 struct DescentRelic: Decodable, Equatable, Identifiable {
     let key: String
     let name: String
@@ -171,8 +180,18 @@ struct DescentForkOption: Decodable, Equatable, Identifiable {
     let cue: String
     let fled: Bool
     let revealed: Bool
+    /// What the door itself shows in a living depth; nil when it is dark.
+    let door: DescentDoor?
 
     var roomType: DescentRoomType? { type.flatMap(DescentRoomType.init(rawValue:)) }
+}
+
+struct DescentDoor: Decodable, Equatable {
+    let name: String
+    let cost: String
+    let gain: String
+    /// The figure in the doorway.
+    let art: String?
 }
 
 struct DescentMap: Decodable, Equatable {
@@ -270,6 +289,10 @@ struct DescentChest: Decodable, Equatable {
     let inspected: Bool
     let opened: Bool
     let loot: [DescentLoot]
+    /// Known only after a torch was held to it in a living room.
+    let breathing: Bool?
+    /// mimic | box, when it was hit instead of opened.
+    let hit: String?
 }
 
 struct DescentEvent: Decodable, Equatable {
@@ -283,6 +306,17 @@ struct DescentEvent: Decodable, Equatable {
     let then: String?
     let choices: [DescentEventChoice]
     let runes: [DescentRune]?
+    /// A living room: choice 0 takes one more step, 1 leaves with the pile, 2 (the troll) holds still.
+    let dare: DescentDare?
+}
+
+struct DescentDare: Decodable, Equatable {
+    let step: Int
+    let steps: Int
+    let pile: Int
+    /// The troll has stopped snoring.
+    let stir: Bool
+    let costs: [Int]
 }
 
 struct DescentEventChoice: Decodable, Equatable, Identifiable {
@@ -329,6 +363,8 @@ struct DescentWare: Decodable, Equatable, Identifiable {
 struct DescentRelicChoice: Decodable, Equatable {
     let loot: [DescentLoot]
     let choices: [DescentRelic]
+    /// How many may still be taken; nil from an older server means one.
+    let picks: Int?
 }
 
 struct DescentDepthClear: Decodable, Equatable {
@@ -427,6 +463,8 @@ struct DescentCharacterSync: Decodable {
 
 struct DescentStartRequest: Encodable {
     let characterId: String
+    /// This app draws the living rooms; without it the server deals the old ones.
+    let living = true
 }
 
 /// `{ character_id, run_id, seq, action, node_id?, i?, k? }` — nil fields are omitted.
@@ -455,6 +493,8 @@ enum DescentAction: Equatable {
     case takeLoot
     case inspect
     case openChest
+    /// Living rooms: the blade first, in case it breathes.
+    case hitChest
     case leave
     case choose(Int)
     case proceed
@@ -481,6 +521,7 @@ enum DescentAction: Equatable {
         case .takeLoot: "take_loot"
         case .inspect: "inspect"
         case .openChest: "open_chest"
+        case .hitChest: "hit_chest"
         case .leave: "leave"
         case .choose: "choose"
         case .proceed: "continue"
