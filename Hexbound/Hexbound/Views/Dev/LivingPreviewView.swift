@@ -129,11 +129,12 @@ struct LivingPreviewView: View {
         var lines: [String] = []
         for _ in cache.dungeonList.indices {
             let name = id
-            // Its paintings may still be on the way: that is not the opening time.
+            // Its paintings may still be on the way.
+            let door = Date()
             while LivingPacks.shared.state(of: name) != .here, LivingPacks.shared.state(of: name) != .failed { await wait(0.1) }
             let start = Date()
             await reach("open") { $0 != .loading }
-            let opened = Date().timeIntervalSince(start)
+            let opened = Date().timeIntervalSince(start), waited = start.timeIntervalSince(door)
             await reach("map") { if case .map = $0 { true } else { false } }
             Self.stage?.toggleMeter()
             let rest = await read(seconds: 3)
@@ -141,24 +142,30 @@ struct LivingPreviewView: View {
             let flight = await read(seconds: 4)
             Self.stage?.go()
             let entrance = await read(seconds: 7)
-            lines.append(String(format: "%@ open %.1fs | rest %@ | flight %@ | boss %@ | %d MB", name, opened, rest, flight, entrance, Self.megabytes))
+            lines.append(String(format: "%@ door %.1fs, open %.1fs | rest %@ | flight %@ | boss %@ | %d MB",
+                                name, waited, opened, rest, flight, entrance, Self.megabytes))
             stop(lines.last ?? "")
             openNext()
             await wait(0.5)
         }
+        lines.append("heat \(ProcessInfo.processInfo.thermalState.rawValue) of 3")
+        // Nothing runs behind the report: the console stays at its last lines.
+        isReady = false
         report = lines.joined(separator: "\n")
         for line in lines { print("[worlds] \(line)") }
-        print("[worlds] heat \(ProcessInfo.processInfo.thermalState.rawValue) of 3")
     }
 
-    /// Lowest frame rate, slowest frame, script and GPU time over some seconds.
+    /// Lowest and highest frame rate (30 at rest, 60 when something flies), slowest
+    /// frame, script and GPU time over some seconds.
     private func read(seconds: Double) async -> String {
         Self.readings = []
         await wait(seconds)
         let all = Self.readings
         guard !all.isEmpty else { return "?" }
         func mean(_ part: (LivingStage.Reading) -> Double) -> Double { all.map(part).reduce(0, +) / Double(all.count) }
-        return String(format: "%.0f fps, %.0f ms, js %.1f, gpu %.1f, %.0f%%", all.map(\.fps).min() ?? 0, (all.map(\.slowest).max() ?? 0) * 1000,
+        let rates = all.map(\.fps)
+        return String(format: "%.0f-%.0f fps, %.0f ms, js %.1f, gpu %.1f, %.0f%%",
+                      rates.min() ?? 0, rates.max() ?? 0, (all.map(\.slowest).max() ?? 0) * 1000,
                       mean(\.script) * 1000, mean(\.gpu) * 1000, (all.map(\.sharpness).min() ?? 0) * 100)
     }
 
