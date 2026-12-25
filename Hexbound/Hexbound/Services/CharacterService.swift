@@ -21,9 +21,11 @@ final class CharacterService {
             appState.currentCharacter = response.character
             appState.noteAuthoritativeCurrencyWrite()
         } catch {
-            appState.showToast("Failed to load character", subtitle: "Check connection and try again", type: .error, actionLabel: "Retry") { [weak self] in
+            appState.showToast("Failed to load character", subtitle: "Check connection and try again", type: .error, actionLabel: "Retry") { [appState] in
+                // Most callers make this service for one call, so it is gone by
+                // the time the player taps Retry: capture the state, not self.
                 Task { @MainActor in
-                    await self?.loadCharacter()
+                    await CharacterService(appState: appState).loadCharacter()
                 }
             }
         }
