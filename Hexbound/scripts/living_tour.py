@@ -49,7 +49,9 @@ run("xcrun", "simctl", "bootstatus", udid, "-b")
 run("xcrun", "simctl", "install", udid, str(app))
 film = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", "--force", str(OUT / "walk.mp4")])
 time.sleep(3)
-console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle],
+console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle,
+                            # Asked three times already: "Want a Heads-Up?" must not lie over the pictures.
+                            "-push_soft_prompt_ask_count", "3"],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1)
 start, number = time.time(), 0
 with open(OUT / "console.txt", "w") as log:
