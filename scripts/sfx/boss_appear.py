@@ -2,10 +2,10 @@
 """A boss shows himself: `dungeon_boss_appear` (2026-12-25).
 
     python3 scripts/sfx/boss_appear.py            # writes the .caf the app ships
-    python3 scripts/sfx/boss_appear.py chains out.wav   # another take, to listen to
+    python3 scripts/sfx/boss_appear.py beast out.wav    # another take, to listen to
 
 It used to be a nine second brass blast, heard at nearly every boss of all ten
-dungeons (Art: the trumpets are maddening). Now it is weight, stone and breath,
+dungeons (Art: the trumpets are maddening). Now it is a blow, chains and a growl,
 mixed from sounds the game already ships. No notes in it on purpose: the worlds
 play it at speeds from 0.55 to 1.4, and a tune would give that away.
 The blow is at 0 s, so it lands with the picture.
@@ -45,6 +45,6 @@ if len(sys.argv) == 3:
     mix(sys.argv[1], Path(sys.argv[2]))
 else:
     wav = Path(tempfile.mkdtemp()) / "dungeon_boss_appear.wav"
-    mix("beast", wav)
+    mix("chains", wav)  # Art picked it by ear, 2026-12-25
     subprocess.run([sys.executable, str(ROOT / "scripts/encode_audio_alac.py"), str(wav)], check=True)
     shutil.copyfile(wav.with_suffix(".caf"), SFX / "dungeon_boss_appear.caf")
