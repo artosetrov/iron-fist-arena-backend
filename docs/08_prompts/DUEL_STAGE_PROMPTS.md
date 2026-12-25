@@ -24,3 +24,17 @@ Art: monsters and spectators pop up behind the finale, rejoice at a win, go "ugh
 | Tomato, splat, bone, cabbage | `cc6fa300-a0ca-4a74-aa47-0938e1aef907` | |
 
 Cut: `python3 scripts/duel_crowd_assets.py cheer.png boo.png toss.png` → `Assets.xcassets/DuelCrowd`. Sounds: Mirelo SFX 2, `crowd_boo` job `0c36a6f3-3b36-4b24-8172-8cbdbbfd5f5a`, `crowd_cheer` job `ca19b284-04ae-4cc2-a1c1-dbc647e70840`.
+
+## The townsfolk beside the table (2026-12-25)
+
+Art: people of the city at the sides of the table who react to every hit and block, one solid stand, all races mixed, people over the rail; greens only at whoever let a crit through, and it must be clear who threw them. Code: `Views/Combat/Dice/DuelStands.swift`. Model nano_banana_3, 16:9, 2K, magenta key. One sheet per race and mood, ten plain townspeople in two rows of five, waist up, turned three-quarters to the table; roar and boo are edits of the calm sheet, so every person keeps his place.
+
+| Race | Calm | Roar | Boo |
+|---|---|---|---|
+| human | `3e1295c8-5414-423a-b53d-a1d6574717b6` | `a8a09882-3c0a-4301-b0a8-f4b112a3005c` | `6c72b451-cf37-46e8-bc22-7db087ead9db` |
+| orc | `e5f04d26-fad6-4d6c-9037-31f668106677` | `f1482cba-5775-4005-9e0f-d84cd01bb5a8` | `37bba707-08a1-4a79-a85b-8e94265574e1` |
+| skeleton | `75b70878-b7f5-4dbc-b8a3-508072790409` | `609a4b78-35ba-4a06-9052-a5e633ddae50` | `232374c2-6dd2-4790-9423-e93a0a408986` |
+| demon (4 × 2) | `465d0dc1-f54c-4828-a93c-8da4ada91f94` | `546cb165-23ee-44e3-ba36-a959785248d4` | `e96c6d47-2151-4c31-a688-5b2def72adda` |
+| dogfolk | `53fbc805-b90b-4b15-bb78-0179834f5593` | `8c016484-0272-4ed4-91b0-00fcc27564e8` | `6adcf586-6fce-4c24-8704-8af8fe9b7319` |
+
+Rail: `dcb0f0ff-926f-464a-b23f-cc8c98e42fbf`. Cut: `python3 scripts/duel_stands_assets.py <folder>` → `Assets.xcassets/DuelStands`. Violet demons are keyed by distance from pure magenta: the haze pass greys their skin. Tomato, splat, bone and cabbage are the finale's. Sounds: `python3 scripts/sfx/duel_stands.py` (jobs in its header).

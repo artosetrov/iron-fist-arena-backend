@@ -36,6 +36,8 @@ final class DiceTableOverlay {
     var holding = false
     /// Where the "flick" cue sits (above your dice in the tray).
     var cuePoint: CGPoint = .zero
+    /// The middle of the mat: the throw's ribbon and the fight's news.
+    var centerPoint: CGPoint = .zero
     /// The camera has framed the table — fade the view in.
     var ready = false
 }
@@ -80,12 +82,15 @@ final class DiceTableScene {
         }
     }
 
+    /// Where the dice wait: right of the portraits, which reach over the mat on the left
+    /// (Art, 2026-12-25: a bigger table), and clear of the columns. A throw's clip starts
+    /// from its own tray; `Playback.startOffset` eases the die over.
     static func trayPosition(_ slot: Slot) -> SIMD3<Float> {
         switch slot {
-        case .pa: return [-0.52, half, 2.4]
-        case .pd: return [0.52, half, 2.4]
-        case .oa: return [0.52, half, -2.4]
-        case .od: return [-0.52, half, -2.4]
+        case .pa: return [0.2, half, 2.2]
+        case .pd: return [1.2, half, 2.2]
+        case .oa: return [1.2, half, -2.1]
+        case .od: return [0.2, half, -2.1]
         case .oa2: return [1.3, half * oa2Scale, -2.5]
         }
     }
@@ -1255,6 +1260,7 @@ final class DiceTableScene {
         }
         let tray = Self.trayPosition(.pa)
         if let cue = view.project([0, DiceCube.edge + 0.1, tray.z - 0.55]) { overlay.cuePoint = cue }
+        if let middle = view.project([0, 0, 0]) { overlay.centerPoint = middle }
         overlay.slotPoints = points
         overlay.labelPoints = labels
     }

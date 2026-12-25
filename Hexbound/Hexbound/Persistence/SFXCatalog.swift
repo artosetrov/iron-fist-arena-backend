@@ -150,6 +150,12 @@ enum SFX: String, CaseIterable {
     case finaleBurst = "finale_burst"      // It bursts and the pieces come down
     case crowdCheer = "crowd_cheer"        // The stands after a won duel
     case crowdBoo = "crowd_boo"            // …and after a lost one
+    case standsCheer = "stands_cheer"      // The stands beside the table: a blow they liked
+    case standsBoo = "stands_boo"          // …and one they did not
+    case vegToss = "veg_toss"              // Greens leave a fist in the stands
+    case vegSplat = "veg_splat"            // A tomato on a portrait
+    case vegThud = "veg_thud"              // …a cabbage
+    case vegBone = "veg_bone"              // …a bone
 
     // A new boss awakens (`BossAwakeningOverlay`, scripts/sfx/boss_awakening.py)
     case bossSealHit = "boss_seal_hit"     // It rams the seal, a chain snaps
@@ -199,6 +205,7 @@ enum SFX: String, CaseIterable {
         case .diceHit:          return 4  // dice_hit + _2.._4
         case .diceShake:        return 3  // dice_shake + _2, _3
         case .goblinSnort:      return 2  // goblin_snort + _2
+        case .vegSplat:         return 2  // veg_splat + _2
         case .swingWhoosh:      return 2  // swing_whoosh + _2
         case .woodSplinter:     return 2  // wood_splinter + _2
         default:                return 1
@@ -218,7 +225,7 @@ enum SFX: String, CaseIterable {
         case .swingWhoosh:
             return 3
         case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
-             .diceHit:
+             .diceHit, .vegSplat, .vegThud, .vegBone:
             return 1.8
         default:
             return 1
