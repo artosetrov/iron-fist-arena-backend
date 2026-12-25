@@ -334,11 +334,14 @@ struct OpenWorldView: View {
 
     // MARK: - World
 
+    private var figurine: String { appState.currentCharacter?.figurineAsset ?? Character.plainFigurine }
+
     @ViewBuilder
     private func world(vm: DungeonSelectViewModel, layout: WorldLayout) -> some View {
         WorldStageView(stage: stage, pins: WorldPins(
             stage: stage,
             pins: pins(vm),
+            figurine: figurine,
             selectedId: selection?.key,
             onPick: { pick($0, vm: vm) },
             onPickSpot: { spot in
@@ -452,7 +455,7 @@ struct OpenWorldView: View {
         VStack(spacing: LayoutConstants.spaceSM) {
             Button { leave(toCity: true) } label: { sideIcon("icon-city") }
                 .accessibilityLabel("To the city")
-            Button { toggleWorld(vm) } label: { sideIcon(stage.isFar ? "rush2-map-hero" : "icon-map") }
+            Button { toggleWorld(vm) } label: { sideIcon(stage.isFar ? figurine : "icon-map") }
                 .accessibilityLabel(stage.isFar ? "Back to your hero" : "See the whole world")
         }
         .buttonStyle(.forgedIcon(.round, size: WorldLayout.buttonSide))

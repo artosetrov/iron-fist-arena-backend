@@ -123,7 +123,7 @@ const S = {},
 const life = { map: {}, w: 1, h: 1, t: null },
   own = { map: {}, w: 1, h: 1, t: null },
   fgs = { map: {}, w: 1, h: 1, t: null },
-  heroS = { map: { hero: [0, 0, 173, 288] }, w: 173, h: 288, t: null };
+  heroS = { map: {}, w: 0, h: 0, t: null }; // the piece of his race and class: its size comes with the picture
 const sheetOf = (n) => (n === 'life' ? life : own);
 
 // ---------- loading. Swift reads, cuts and unpacks off the main thread; here is what to load and when to let it go

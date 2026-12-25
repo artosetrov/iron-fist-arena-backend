@@ -24,6 +24,8 @@ final class LivingScript {
         let showsFilm: Bool
         /// Said when the hero's own camp is tapped.
         let line: String
+        /// The hero's wooden figure (`Character.figurineAsset`).
+        let figurine: String
     }
 
     /// Fingers, as `touch` in game.js counts them.
