@@ -444,6 +444,11 @@ export const COMBAT = {
   // leaves armor below ~150 (around L15) untouched. 0.6 = at most 60% of a
   // hit absorbed.
   MAX_RESIST_REDUCTION: 0.6,
+  // 2026-12-25: poison ignores 30% of armor, but from ~215 armor (about L25 in
+  // epics) both it and a plain strike sat on the 0.6 ceiling, so a rogue lost
+  // his armor piercing exactly when armor began to matter. His own ceiling
+  // keeps it: docs/06_game_systems/ROGUE_BALANCE_2026-12-25.md.
+  POISON_MAX_RESIST_REDUCTION: 0.54,
   // Crit/dodge formula coefficients (W3.D2 partial restore to ease AGI/Rogue pressure)
   CRIT_PER_LUK: 0.6,            // W3.D2 was 0.7 — minor LUK concession to AGI
   CRIT_PER_AGI: 0.2,            // W3.D2 was 0.15 — partial restore toward original 0.3

@@ -28,27 +28,26 @@ Effect strengths are in `EFFECT_POWER`, tuned on 20,000 mirror duels each (equal
 
 The Eclipse 2 + 4 steps alone give 61%, Rot's 57%.
 
-**The stats of the items** are set so that the bonuses do not come on top of a full budget (`STAT_SHARE`). Measured 2026-12-25 on the real pipeline: stat points 50/40/10, 12 slots of catalog gear, bot runes on both sides, no talents, 1,200 duels a cell. A hero in a full set against the same class in the best catalog gear of that level:
+**The stats of the items** are set so that the bonuses do not come on top of a full budget (`STAT_SHARE`). Measured 2026-12-25 on the real pipeline: stat points 50/40/10, 12 slots of catalog gear, 40 bot rune draws a side, no talents, 1,000 duels a cell. A hero in a full set against the same class in the best catalog gear of that level (with the rogue weapons of `ROGUE_BALANCE_2026-12-25.md`):
 
 | | Warrior | Tank | Mage | Rogue |
 |---|---|---|---|---|
-| Rot, L30 | 59% | 63% | 61% | 61% |
-| Frost, L40 | 63% | 66% | 69% | 66% |
-| Eclipse, L50 | 62% | 67% | 69% | 66% |
-| Skargath's Hide, L50 | 69% | 70% | 71% | 71% |
+| Rot, L30 | 58% | 65% | 61% | 63% |
+| Frost, L40 | 63% | 67% | 69% | 64% |
+| Eclipse, L50 | 60% | 69% | 70% | 65% |
 
-With no bonuses the same items win 43-53%: one stray piece is about as good as a catalog legendary or a little worse, the set is what wins. Before the tuning full Frost and Eclipse sets won 69-91%.
+One stray piece is about as good as a catalog legendary or a little worse, the set is what wins. Before the tuning full Frost and Eclipse sets won 69-91%.
 
-Class against class, both in their Eclipse sets (row's win %), next to the same heroes in catalog gear:
+Class against class, both in their sets (row's win %):
 
 | | vs warrior | vs tank | vs mage | vs rogue |
 |---|---|---|---|---|
-| warrior | 51 (50) | 47 (52) | 59 (66) | 71 (71) |
-| tank | 52 (46) | 49 (49) | 63 (56) | 68 (65) |
-| mage | 42 (36) | 39 (48) | 52 (50) | 57 (52) |
-| rogue | 28 (29) | 30 (34) | 46 (46) | 55 (52) |
+| warrior, L30 / 40 / 50 | – | 52 / 50 / 43 | 52 / 55 / 65 | 60 / 59 / 55 |
+| tank | 49 / 48 / 55 | – | 51 / 60 / 71 | 59 / 60 / 60 |
+| mage | 47 / 47 / 33 | 48 / 44 / 25 | – | 38 / 29 / 31 |
+| rogue | 41 / 41 / 48 | 41 / 37 / 37 | 61 / 69 / 69 | – |
 
-The sets keep the class picture as it was. The rogue is behind without them too: that is a class problem in top catalog gear, not a set problem.
+The mage is the weak one at L50, in catalog legendaries as well.
 
 Beasts against heroes in rare gear of the tier's level: 48-92% wins; in epic gear and up 100%. The sets are aimed at the first group.
 

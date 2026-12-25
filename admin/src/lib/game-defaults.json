@@ -19,6 +19,7 @@
     "combat.max_turns": 15,
     "combat.min_damage": 1,
     "combat.poison_armor_penetration": 0.3,
+    "combat.poison_max_resist_reduction": 0.54,
     "combat.rogue_dodge_bonus": 2,
     "combat.rogue_execute_damage_bonus": 0.15,
     "combat.rogue_execute_hp_threshold": 0.35,

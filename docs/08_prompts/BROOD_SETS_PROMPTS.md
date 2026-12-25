@@ -22,3 +22,7 @@ Beasts: boss family (ink + watercolour caricature), anchor the boss sheet `46031
 | `boss-rime-scavenger-full` | `c820c290-13ca-46f4-903e-85ee6907cbca` |
 | `boss-snuffer-full` | `26b3260f-60af-4851-bb8d-b9d708f10e32` |
 | `boss-nameless-drowned-full` | `03daf99d-4b58-4c72-8a17-69a7b642bd7e` |
+
+## Rogue weapons (2026-12-25)
+
+Same anchor and template, one 2 × 2 sheet on green: `eecd53a0-3a2f-42e6-84d4-be2c7da94059` → `wpn_gutter_kisses`, `wpn_widowmakers`, `wpn_nightreapers`, `wpn_quiet_pair`.

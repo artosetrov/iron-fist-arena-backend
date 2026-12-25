@@ -85,6 +85,7 @@ const ROWS: Row[] = [
   ['stats', 'combat.cha_miss_per_point', 'Промах за харизму', 'врага пугает твоя харизма', '%', 0, 2, 0.05],
   ['stats', 'combat.cha_miss_cap', 'Предел промаха', '', '%', 0, 100, 1],
   ['stats', 'combat.max_resist_reduction', 'Предел брони', 'сколько урона гасит максимум', 'доля', 0, 0.95, 0.05],
+  ['stats', 'combat.poison_max_resist_reduction', 'Предел брони против яда', 'то же для удара разбойника', 'доля', 0, 0.95, 0.01],
   ['stats', 'item_balance.hp_base', 'Здоровье: база', '', '', 1, 500, 5],
   ['stats', 'item_balance.hp_per_vit', 'Здоровье за живучесть', '', '', 0, 30, 1],
   ['stats', 'item_balance.hp_per_end', 'Здоровье за выносливость', '', '', 0, 30, 1],

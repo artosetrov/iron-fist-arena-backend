@@ -234,9 +234,9 @@ const BUDGET: Record<BroodSlot, readonly [base: number, perLevel: number]> = {
  * its level, same class, should win 60-70%, bonuses included.
  */
 export const STAT_SHARE: Record<BroodEffect, number> = {
-  seven_scars: 0.84, living_palisade: 0.96, spore_whisper: 0.67, rotshade: 0.74,
-  frozen_wrath: 0.82, permafrost: 0.97, stopped_hour: 0.8, silent_snow: 0.67,
-  black_sun: 0.78, last_wall: 0.93, forgotten_name: 0.8, nobody: 0.78,
+  seven_scars: 0.84, living_palisade: 0.9, spore_whisper: 0.67, rotshade: 0.79,
+  frozen_wrath: 0.82, permafrost: 0.9, stopped_hour: 0.8, silent_snow: 0.77,
+  black_sun: 0.78, last_wall: 0.88, forgotten_name: 0.8, nobody: 0.78,
   skargaths_hide: 0.9,
 }
 /** The Hide is one for all classes, so its weapons carry the difference. */
@@ -250,7 +250,7 @@ const WEAPON_SPREAD: Record<BroodClass, Spread> = {
 }
 const ARMOUR_SPREAD: Record<BroodClass | 'any', Spread> = {
   warrior: { vit: 0.42, str: 0.24, end: 0.22, agi: 0.12 },
-  tank: { vit: 0.42, end: 0.33, str: 0.17, wis: 0.08 },
+  tank: { vit: 0.42, end: 0.36, str: 0.22 },
   mage: { vit: 0.38, end: 0.26, int: 0.16, wis: 0.1, luk: 0.1 },
   rogue: { vit: 0.38, agi: 0.24, end: 0.2, luk: 0.18 },
   // Every class wears the Hide: the class numbers come from its weapon.
