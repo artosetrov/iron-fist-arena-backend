@@ -668,7 +668,7 @@
         [
           2.6,
           () => {
-            SND.play('epic_horn_fanfare', 0.6, 0, 0.8);
+            SND.play('magic_shimmer', 0.7, 0, 0.5);
           }
         ],
         [3, 'wings', 0.9, 0, 0.7],
@@ -897,7 +897,6 @@
           4.9,
           () => {
             SND.mood(1, 0.15);
-            SND.play('epic_horn_fanfare', 0.9, 0, 0.7);
             SND.play('wings', 1, 0, 0.6);
             SND.play('dungeon_boss_appear', 1, 0, 0.7);
             thump(1);
