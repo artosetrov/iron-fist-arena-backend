@@ -1,34 +1,15 @@
-name: Living worlds - pictures
+name: A look at the figurines
 
-# Builds the app for a simulator, lets it walk through a living dungeon by itself
-# (LivingPreviewView) and keeps the screenshots and a film of the walk. Metal cannot be
-# seen any other way without a Mac at hand.
+# Throwaway: photographs the hero's figurine and puts the pictures on look/figurines-shots.
 on:
-  workflow_dispatch:
-    inputs:
-      world:
-        description: Dungeon id
-        default: training_camp
-      slain:
-        description: Bosses already slain
-        default: '3'
-      film:
-        description: Play the first flight (1 or 0)
-        default: '1'
-      configuration:
-        description: Debug walks through the world; Release only builds, as for the App Store
-        default: Debug
   push:
-    branches: ['feat/living-*']
-    paths:
-      - 'Hexbound/Hexbound/Views/Dungeon/Living/**'
-      - 'Hexbound/Hexbound/Resources/LivingWorlds/**'
-      - 'Hexbound/Hexbound/Views/Dev/LivingPreviewView.swift'
-      - '.github/workflows/living-worlds.yml'
+    branches: ['look/figurines']
+
+permissions:
+  contents: write
 
 jobs:
-  tour:
-    name: A walk on the simulator
+  look:
     runs-on: macos-15
     timeout-minutes: 60
     defaults:
@@ -36,47 +17,47 @@ jobs:
         working-directory: Hexbound
     steps:
       - uses: actions/checkout@v5
-
-      - name: Select Xcode
-        run: sudo xcode-select -switch /Applications/Xcode.app
-
-      - name: Provide a config the app agrees to start with
-        # Nothing answers at these addresses: the walk needs no server.
-        run: |
+      - run: sudo xcode-select -switch /Applications/Xcode.app
+      - run: |
           sed -e 's/your-project/preview/; s/your-supabase-publishable-key/preview-key/; s/your-google-client-id/preview/g; s/^HEXBOUND_SENTRY_DSN.*/HEXBOUND_SENTRY_DSN =/' \
             Config/Local.secrets.example.xcconfig > Config/Local.secrets.xcconfig
-
       - name: Build
-        env:
-          BUILD_KIND: ${{ inputs.configuration || 'Debug' }}
         run: |
           set -o pipefail
-          xcodebuild build \
-            -project Hexbound.xcodeproj \
-            -scheme Hexbound \
-            -configuration "$BUILD_KIND" \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/build" \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
-            CODE_SIGNING_ALLOWED=NO \
-            | tee "$RUNNER_TEMP/xcodebuild.log" \
-            | xcbeautify --renderer github-actions
-
-      - name: Raw compiler errors
-        if: failure()
-        run: grep -n -A12 -E "error:|Stack dump|While |Please submit a bug report" "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160 || true
-
-      - name: Walk
-        # The preview exists in a Debug build only.
-        if: inputs.configuration != 'Release'
+          xcodebuild build -project Hexbound.xcodeproj -scheme Hexbound -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
+      - name: The living dungeon
         env:
-          SIMCTL_CHILD_LIVING_PREVIEW: ${{ inputs.world || 'training_camp' }}
-          SIMCTL_CHILD_LIVING_SLAIN: ${{ inputs.slain || '3' }}
-          SIMCTL_CHILD_LIVING_FILM: ${{ inputs.film || '1' }}
+          SIMCTL_CHILD_LIVING_PREVIEW: training_camp
+          SIMCTL_CHILD_LIVING_SLAIN: '3'
+          SIMCTL_CHILD_LIVING_FILM: '0'
+          SIMCTL_CHILD_LIVING_HERO: orc-warrior
         run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour"
-
-      - uses: actions/upload-artifact@v4
-        if: always() && inputs.configuration != 'Release'
-        with:
-          name: tour
-          path: ${{ runner.temp }}/tour
+      - name: Other heroes and the open world
+        if: always()
+        run: |
+          app=$(ls -d "$RUNNER_TEMP"/build/Build/Products/Debug-iphonesimulator/*.app | head -1)
+          id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+          mkdir -p "$RUNNER_TEMP/tour"
+          for hero in orc-warrior demon-rogue skeleton-mage human-tank dogfolk-warrior; do
+            SIMCTL_CHILD_LIVING_PREVIEW=openworld SIMCTL_CHILD_LIVING_SLAIN=3 SIMCTL_CHILD_LIVING_HERO=$hero \
+              xcrun simctl launch --terminate-running-process booted "$id"
+            sleep 16
+            xcrun simctl io booted screenshot --type=jpeg "$RUNNER_TEMP/tour/world-$hero.jpg"
+          done
+          for hero in demon-rogue skeleton-mage human-tank; do
+            SIMCTL_CHILD_LIVING_PREVIEW=training_camp SIMCTL_CHILD_LIVING_HAND=1 SIMCTL_CHILD_LIVING_SLAIN=3 SIMCTL_CHILD_LIVING_FILM=0 SIMCTL_CHILD_LIVING_HERO=$hero \
+              xcrun simctl launch --terminate-running-process booted "$id"
+            sleep 22
+            xcrun simctl io booted screenshot --type=jpeg "$RUNNER_TEMP/tour/camp-$hero.jpg"
+          done
+      - name: Put the pictures on a branch
+        if: always()
+        run: |
+          mkdir "$RUNNER_TEMP/shots"; cd "$RUNNER_TEMP/shots"
+          cp "$RUNNER_TEMP"/tour/*.jpg "$RUNNER_TEMP"/tour/console.txt . || true
+          git init -q -b look/figurines-shots
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.invalid commit -qm "Pictures of the figurines"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" look/figurines-shots

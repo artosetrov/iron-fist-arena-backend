@@ -52,6 +52,8 @@ struct LivingPreviewView: View {
         NavigationStack {
             if isBroken {
                 Text("The world broke down").foregroundStyle(DarkFantasyTheme.textPrimary)
+            } else if isReady, Self.dungeonId == "openworld" {
+                OpenWorldView()
             } else if isReady {
                 Group {
                     if LivingPacks.shared.state(of: id) == .here {
@@ -82,6 +84,7 @@ struct LivingPreviewView: View {
             LivingWorlds.setFilmSeen(id, environment["LIVING_FILM"] != "1")
             stop("launch, world ready: \(LivingWorlds.isReady(id))")
             isReady = true
+            if Self.dungeonId == "openworld" { return }
             if isMeasuring { await measure() } else if !isByHand { await tour() }
         }
     }
