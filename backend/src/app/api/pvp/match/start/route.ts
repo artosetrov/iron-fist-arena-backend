@@ -11,8 +11,9 @@ import { isKillSwitchOn } from '@/lib/game/feature-flags'
 import { rateLimit } from '@/lib/rate-limit'
 import { createSeededRng, diceHitProfile, initCombatConfig, type CharacterStats } from '@/lib/game/combat'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
+import { isRepeatLap } from '@/lib/game/dungeon-laps'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
-import { getDiceConfig, getStaminaConfig } from '@/lib/game/live-config'
+import { getDiceConfig, getDungeonLapsConfig, getStaminaConfig } from '@/lib/game/live-config'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
 import { shownHall } from '@/lib/game/hero-halls'
 import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
@@ -391,9 +392,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Pre-check HP + stamina (authoritative re-check happens inside transaction).
-    // Dungeon boss fights skip the PvP stamina gate — dungeon entry already
-    // consumed its own resource (staminaless per-floor fights preserve parity
-    // with the classic /dungeons/run/:id/fight endpoint).
+    // On the first lap dungeon bosses skip the stamina gate: entry has paid for
+    // all ten. From the second lap on each boss costs stamina of his own, or ten
+    // rooms of gold and gear go for the price of two arena fights (R6.6).
     const preHp = attacker.currentHp
     const minHp = minFightHp(attacker.maxHp)
     // Rush carries its own HP% between rooms — the character HP gate doesn't apply.
@@ -405,8 +406,12 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
+    const lapStamina = dungeonRun && await isRepeatLap(prisma, attacker.id, dungeonRun.dungeonId)
+      ? (await getDungeonLapsConfig()).REPEAT_STAMINA
+      : 0
     // A challenge is free for the one who accepts it: the challenger paid on send.
-    const skipStaminaGate = opponentType === 'dungeon_boss' || isRush || isDescent || isChallenge || isFriendly
+    const isLapBoss = lapStamina > 0
+    const skipStaminaGate = (opponentType === 'dungeon_boss' && !isLapBoss) || isRush || isDescent || isChallenge || isFriendly
     const preStamina = await calculateCurrentStamina(
       attacker.currentStamina, attacker.maxStamina,
       attacker.lastStaminaUpdate ?? new Date()
@@ -416,8 +421,8 @@ export async function POST(req: NextRequest) {
     // Revenge costs stamina like any fight and never uses a free one
     // (the same rule as /pvp/resolve).
     // A hunt costs what a dungeon run costs, and never a free arena fight.
-    const fightCost = isBeast ? STAMINA.DUNGEON_NORMAL : STAMINA.PVP_COST
-    const preHasFree = !isRevenge && !isBeast && preFreeUsed < freePvpAllowance
+    const fightCost = isBeast ? STAMINA.DUNGEON_NORMAL : isLapBoss ? lapStamina : STAMINA.PVP_COST
+    const preHasFree = !isRevenge && !isBeast && !isLapBoss && preFreeUsed < freePvpAllowance
     if (!skipStaminaGate && !preHasFree && preStamina.stamina < fightCost) {
       return NextResponse.json(
         { error: 'Not enough stamina', currentStamina: preStamina.stamina, required: fightCost },
@@ -569,8 +574,8 @@ export async function POST(req: NextRequest) {
         locked.last_stamina_update ?? new Date()
       )
       const lockedFreeUsed = isNewUtcDay(locked.free_pvp_date) ? 0 : locked.free_pvp_today
-      const lockedHasFree = !isRevenge && !isBeast && lockedFreeUsed < freePvpAllowance
-      // Dungeon boss fights don't consume PvP stamina / free-fight slot.
+      const lockedHasFree = !isRevenge && !isBeast && !isLapBoss && lockedFreeUsed < freePvpAllowance
+      // First-lap dungeon bosses take neither stamina nor a free-fight slot.
       const cost = skipStaminaGate ? 0 : lockedHasFree ? 0 : fightCost
       if (!skipStaminaGate && !lockedHasFree && lockedSt.stamina < fightCost) {
         throw new Error('NOT_ENOUGH_STAMINA')

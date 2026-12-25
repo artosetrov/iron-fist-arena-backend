@@ -26,7 +26,7 @@ describe('laps', () => {
   it('the second lap counts its own slain, the furthest boss stays', () => {
     const second = state({ lap: 2, lapIndex: 3, clearedAt: null })
     expect(slainOnLap(second)).toBe(3)
-    expect(lapView('x', second, 10, at('2026-12-26T00:00:00Z'))).toMatchObject({ lap: 2, slain: 3, is_asleep: false, wakes_at: null })
+    expect(lapView('x', second, 10, at('2026-12-26T00:00:00Z'), 10)).toMatchObject({ lap: 2, boss_stamina: 10, slain: 3, is_asleep: false, wakes_at: null })
   })
 
   it('a paid wake counts for its UTC day', () => {

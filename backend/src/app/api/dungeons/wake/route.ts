@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
 
     const byId = new Map(items.map((i) => [i.catalogId, i]))
     return NextResponse.json({
-      lap: lapView(dungeonId, progress, bosses, new Date()),
+      lap: lapView(dungeonId, progress, bosses, new Date(), laps.REPEAT_STAMINA),
       price: wakePrice(hero.level, laps, gold.PVP_WIN_BASE),
       pity_points: laps.PITY_POINTS,
       trophies: drops.flatMap((d) => {
@@ -146,7 +146,7 @@ export async function POST(req: NextRequest) {
     })
 
     return NextResponse.json({
-      lap: lapView(dungeon_id, result.next, bosses, result.now),
+      lap: lapView(dungeon_id, result.next, bosses, result.now, laps.REPEAT_STAMINA),
       spent: result.cost,
       gold: result.gold,
       gems: result.gems,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
+import { salePrice } from '@/lib/game/balance'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -61,8 +62,7 @@ export async function POST(req: NextRequest) {
 
       if (!item) throw new Error('ITEM_NOT_FOUND')
 
-      // Scale sell price by upgrade level: +10 = 2x, +5 = 1.5x, +0 = 1x
-      const finalSellPrice = Math.floor(item.sellPrice * (1 + invRow.upgrade_level * 0.1))
+      const finalSellPrice = salePrice(item.sellPrice, invRow.upgrade_level)
 
       // Delete the inventory entry
       await tx.equipmentInventory.delete({

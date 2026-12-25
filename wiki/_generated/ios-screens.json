@@ -8,7 +8,7 @@
   "counts": {
     "routes": 49,
     "tabs": 0,
-    "screens": 658,
+    "screens": 659,
     "viewFiles": 366,
     "routesWithDestination": 46
   },
@@ -111,7 +111,7 @@
       "associatedValues": [],
       "doc": "Arena",
       "destinationView": "ArenaDetailView",
-      "destinationRaw": "ArenaDetailView()",
+      "destinationRaw": "ArenaDetailView().keeperTalk(\"arena\")",
       "viewFile": "Hexbound/Hexbound/Views/Arena/ArenaDetailView.swift",
       "router": "main"
     },
@@ -120,7 +120,7 @@
       "associatedValues": [],
       "doc": "Shop",
       "destinationView": "ShopDetailView",
-      "destinationRaw": "ShopDetailView()",
+      "destinationRaw": "ShopDetailView().keeperTalk(\"shop\")",
       "viewFile": "Hexbound/Hexbound/Views/Shop/ShopDetailView.swift",
       "router": "main"
     },
@@ -128,7 +128,7 @@
       "case": "blackMarket",
       "associatedValues": [],
       "destinationView": "BlackMarketDetailView",
-      "destinationRaw": "BlackMarketDetailView()",
+      "destinationRaw": "BlackMarketDetailView().keeperTalk(\"market\")",
       "viewFile": "Hexbound/Hexbound/Views/Shop/BlackMarketDetailView.swift",
       "router": "main"
     },
@@ -259,7 +259,7 @@
       "associatedValues": [],
       "doc": "Minigames",
       "destinationView": "TavernDetailView",
-      "destinationRaw": "TavernDetailView()",
+      "destinationRaw": "TavernDetailView().keeperTalk(\"tavern\")",
       "viewFile": "Hexbound/Hexbound/Views/Minigames/TavernDetailView.swift",
       "router": "main"
     },
@@ -275,7 +275,7 @@
       "case": "shellGame",
       "associatedValues": [],
       "destinationView": null,
-      "destinationRaw": "if AppConstants.gamblingMinigamesEnabled { ShellGameDetailView() } else { TavernDetailView() }",
+      "destinationRaw": "if AppConstants.gamblingMinigamesEnabled { ShellGameDetailView().keeperTalk(\"finch\") } else { TavernDetailView().keeperTalk(\"tavern\") }",
       "viewFile": null,
       "router": "main"
     },
@@ -283,7 +283,7 @@
       "case": "fortuneWheel",
       "associatedValues": [],
       "destinationView": null,
-      "destinationRaw": "if AppConstants.gamblingMinigamesEnabled { FortuneWheelDetailView() } else { TavernDetailView() }",
+      "destinationRaw": "if AppConstants.gamblingMinigamesEnabled { FortuneWheelDetailView().keeperTalk(\"fortuna\") } else { TavernDetailView().keeperTalk(\"tavern\") }",
       "viewFile": null,
       "router": "main"
     },
@@ -299,7 +299,7 @@
       "case": "goldMine",
       "associatedValues": [],
       "destinationView": "GoldMineDetailView",
-      "destinationRaw": "GoldMineDetailView()",
+      "destinationRaw": "GoldMineDetailView().keeperTalk(\"mine\")",
       "viewFile": "Hexbound/Hexbound/Views/Minigames/GoldMineDetailView.swift",
       "router": "main"
     },
@@ -341,7 +341,7 @@
       "case": "achievements",
       "associatedValues": [],
       "destinationView": "AchievementsDetailView",
-      "destinationRaw": "AchievementsDetailView()",
+      "destinationRaw": "AchievementsDetailView().keeperTalk(\"chronicle\")",
       "viewFile": "Hexbound/Hexbound/Views/Achievements/AchievementsDetailView.swift",
       "router": "main"
     },
@@ -350,7 +350,7 @@
       "associatedValues": [],
       "doc": "Leaderboard",
       "destinationView": "LeaderboardDetailView",
-      "destinationRaw": "LeaderboardDetailView()",
+      "destinationRaw": "LeaderboardDetailView().keeperTalk(\"umber\")",
       "viewFile": "Hexbound/Hexbound/Views/Leaderboard/LeaderboardDetailView.swift",
       "router": "main"
     },
@@ -359,7 +359,7 @@
       "associatedValues": [],
       "doc": "Battle Pass",
       "destinationView": "BattlePassDetailView",
-      "destinationRaw": "BattlePassDetailView()",
+      "destinationRaw": "BattlePassDetailView().keeperTalk(\"herald\")",
       "viewFile": "Hexbound/Hexbound/Views/BattlePass/BattlePassDetailView.swift",
       "router": "main"
     },
@@ -3020,6 +3020,12 @@
     },
     "CitySigns": {
       "name": "CitySigns",
+      "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
+      "category": "Hub",
+      "routes": []
+    },
+    "KeeperTalkSheet": {
+      "name": "KeeperTalkSheet",
       "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
       "category": "Hub",
       "routes": []

@@ -5,7 +5,10 @@ import SwiftUI
 /// layers, native at @3x: the avenue to the coliseum under the blood moon,
 /// the city gate the camera walks through, and two braziers. Everything that
 /// moves or shines is code: the camera, fire, crows, mist, embers, light.
-struct GateArrivalBackdrop: View {
+///
+/// Equatable: until the veil closes it is handed a clock that stands still, so
+/// the rift in front of it does not pay for a scene nobody sees.
+struct GateArrivalBackdrop: View, Equatable {
     /// Seconds since ENTER (the rift's clock).
     let s: Double
     let veilStart: Double
@@ -45,7 +48,7 @@ struct GateArrivalBackdrop: View {
             DarkFantasyTheme.bgAbyss
 
             ZStack {
-                Image(decorative: "bg-arrival-city")
+                GateArt.image("bg-arrival-city")
                     .resizable()
                     .interpolation(.high)
                     .frame(width: rect.width, height: rect.height)
@@ -109,7 +112,7 @@ struct GateArrivalBackdrop: View {
         let coal = coals(side: side)
         let fire = CGSize(width: w * 1.3, height: h * 1.02)
         let glow = flicker(side < 0 ? 0 : 2.6)
-        let iron = Image(decorative: "arrival-brazier").resizable().interpolation(.high)
+        let iron = GateArt.image("arrival-brazier").resizable().interpolation(.high)
         return ZStack {
             iron
                 .frame(width: w, height: h)
@@ -145,7 +148,7 @@ struct GateArrivalBackdrop: View {
         let p = GateRift.clamp01(age / 1.9)
         if p < 1 {
             let h = max(size.height, size.width * 2720 / 1530)
-            Image(decorative: "arrival-gate-arch")
+            GateArt.image("arrival-gate-arch")
                 .resizable()
                 .interpolation(.high)
                 .frame(width: h * 1530 / 2720, height: h)
@@ -167,7 +170,7 @@ struct GateArrivalBackdrop: View {
             let x = rect.minX + rect.width * CGFloat(0.12 + t * 0.8)
             let bob: Double = 0.006 * sin(s * 2.1 + h1 * 6)
             let y = rect.minY + rect.height * CGFloat(0.17 + 0.13 * h1 - 0.05 * t + bob)
-            Image(decorative: "arrival-crow-\(beat)")
+            GateArt.image("arrival-crow-\(beat)")
                 .resizable()
                 .interpolation(.high)
                 .frame(width: side, height: side)
@@ -278,6 +281,48 @@ struct GateArrivalBackdrop: View {
         let gradient = Gradient(colors: [color.opacity(alpha), color.opacity(alpha * 0.35), color.opacity(0)])
         layer.fill(Path(ellipseIn: CGRect(x: -rx, y: -rx, width: rx * 2, height: rx * 2)),
                    with: .radialGradient(gradient, center: .zero, startRadius: 0, endRadius: rx))
+    }
+}
+
+// MARK: - Loading
+
+/// What ENTER needs, made ready while the player still looks at the gate (Art,
+/// 2026-12-25: "the portal, then the city gate, and the game stutters"). The
+/// paintings used to be unpacked on the main thread on their first frame, and the
+/// shaders compiled in the middle of the rift.
+@MainActor
+enum GateArt {
+    private static let names = ["bg-arrival-city", "arrival-gate-arch", "arrival-brazier",
+                                "arrival-crow-1", "arrival-crow-2", "arrival-crow-3", "arrival-crow-4",
+                                "fx-ring", "fx-dust-1", "fx-dust-2", "fx-sparks"]
+    private static var ready: [String: UIImage] = [:]
+    private static var loading: Task<Void, Never>?
+
+    static func prewarm() {
+        guard loading == nil else { return }
+        loading = Task {
+            for name in names {
+                guard let image = UIImage(named: name), let unpacked = await image.byPreparingForDisplay() else { continue }
+                guard !Task.isCancelled else { return }
+                ready[name] = unpacked
+            }
+            guard #available(iOS 18.0, *) else { return }
+            let color = DarkFantasyTheme.gold
+            try? await ShaderLibrary.gatePortal(.float2(0, 0), .float(1), .float(0), .color(color)).compile(as: .colorEffect)
+            try? await ShaderLibrary.gateSwirl(.float2(0, 0), .float(1), .float(0), .float2(0, 0)).compile(as: .distortionEffect)
+            try? await ShaderLibrary.brazierFire(.float2(1, 1), .float(0), .float(0)).compile(as: .colorEffect)
+        }
+    }
+
+    /// About 40 MB unpacked: gone as soon as the hero is in the city.
+    static func release() {
+        loading?.cancel()
+        loading = nil
+        ready = [:]
+    }
+
+    static func image(_ name: String) -> Image {
+        ready[name].map { Image(uiImage: $0) } ?? Image(decorative: name)
     }
 }
 

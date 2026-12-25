@@ -427,15 +427,19 @@ private enum DiceFXColors {
 
 /// Three big gold chevrons that stay put while a light wave runs up them
 /// (bottom first) and the stack bobs — no position jumps at the loop seam —
-/// over a FLICK ribbon. Pinned by its bottom edge above your dice.
+/// over a FLICK ribbon. Pinned by its bottom edge above your dice; on the table the
+/// ribbon comes first and says it all (`says`), in the middle of the mat.
 struct DiceThrowCue: View {
     static let height: CGFloat = 126
 
     private static let period = 1.3
     private static let chevron = CGSize(width: 52, height: 26)
 
+    var says: String? = nil
+
     var body: some View {
         VStack(spacing: 22) {
+            if let says { DiceForgedRibbon(text: says, textColor: DarkFantasyTheme.goldBright) }
             TimelineView(.animation) { context in
                 let t = context.date.timeIntervalSinceReferenceDate
                 VStack(spacing: -3) {
@@ -452,7 +456,7 @@ struct DiceThrowCue: View {
                 }
                 .offset(y: -1 + 6 * sin(2 * .pi * t / (Self.period * 2)))
             }
-            DiceForgedRibbon(text: "Flick", textColor: DarkFantasyTheme.goldBright)
+            if says == nil { DiceForgedRibbon(text: "Flick", textColor: DarkFantasyTheme.goldBright) }
         }
         .frame(height: Self.height, alignment: .bottom)
         .accessibilityHidden(true)
@@ -474,6 +478,31 @@ struct DiceChevronShape: Shape {
         p.addLine(to: CGPoint(x: r.midX, y: r.minY))
         p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
         return p
+    }
+}
+
+// MARK: - The fight's news
+
+/// One line in the middle of the table (their hidden reroll, a rune you asked about):
+/// on the iron ribbon, or on a panel when it is too long for one (Art, 2026-12-25: out
+/// of your own column, "in the centre on a beautiful plate").
+struct DuelNewsRibbon: View {
+    let text: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            DiceForgedRibbon(text: text, textColor: DarkFantasyTheme.goldBright)
+            Text(text)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, LayoutConstants.spaceLG)
+                .padding(.vertical, LayoutConstants.spaceMD)
+                .forgedPanel(small: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(text))
     }
 }
 

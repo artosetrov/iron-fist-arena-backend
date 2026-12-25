@@ -77,6 +77,7 @@ Deep dives into specific game mechanics, formulas, and balance constants.
 | **Dice & Runes (draft)** | `docs/06_game_systems/DICE_RUNES_DESIGN.md` | Dice combat build layer: 2 dice × 6 faces, runes socketed into faces, unlocked in the talent tree (keystones → path runes, ultimates → great runes, +4 lesser rune nodes per class), profile Dice tab, data model and API |
 | **3D dice throw** | `docs/06_game_systems/DICE_3D_THROW.md` | 3D dice table (RealityKit): hold · shake · flick, server face via cube-symmetry correction, baked throws (`scripts/dice-throws`), defender's table (`dice_table`), files and QA checklist |
 | **Balance Constants** | `docs/06_game_systems/BALANCE_CONSTANTS.md` | All tunable game constants (damage base multipliers, XP thresholds, stat scaling, cooldown durations, stamina costs) |
+| **Item Lore** | `docs/06_game_systems/ITEM_LORE.md` | The story of every item: source texts, links, what the player sees and when, the fallen hundred, the hidden word |
 | **Progression & Leveling** | `docs/06_game_systems/PROGRESSION.md` | Level progression curve (XP per level), stat point allocation, skill unlock levels, prestige system, passive tree tier costs |
 
 ---

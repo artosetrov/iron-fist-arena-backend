@@ -9,6 +9,8 @@ struct DungeonLap: Decodable, Equatable {
     var lap: Int
     /// Bosses slain on this lap.
     var slain: Int
+    /// Stamina each boss of this lap costs. nil: an older server.
+    var bossStamina: Int? = nil
     /// Everybody is slain.
     var isAsleep: Bool
     /// The server's word at the time of the answer; `wakesFreely` also watches the clock.

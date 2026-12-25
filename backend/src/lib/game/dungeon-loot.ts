@@ -16,6 +16,7 @@
 // =============================================================================
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { FALLEN_ITEMS, FALLEN_LOOT } from './fallen-hundred'
 import { getDropChancesConfig, getDungeonLapsConfig } from './live-config'
 import { rollItemStats } from './item-stats'
 import type { LootResponseItem } from './loot'
@@ -72,7 +73,8 @@ export const TROPHY_ITEMS: TrophyItem[] = [
   { catalogId: 'trophy_pyrox_greatsword', name: 'Pyrox Greatsword', type: 'weapon', rarity: 'legendary', level: 30, stats: { str: 42, agi: 16, vit: 12, luk: 8 }, sellPrice: 3750, imageKey: 'loot-pyrox-greatsword', description: 'The Eternal ended. This did not.' },
 ]
 
-export const TROPHY_CATALOG_IDS: string[] = TROPHY_ITEMS.map((i) => i.catalogId)
+/** The old trophies and the 66 things of the fallen. */
+export const TROPHY_CATALOG_IDS: string[] = [...TROPHY_ITEMS, ...FALLEN_ITEMS].map((i) => i.catalogId)
 const TROPHY_ID_SET = new Set(TROPHY_CATALOG_IDS)
 
 /** A boss trophy is won, never bought. */
@@ -91,81 +93,11 @@ export interface BossDrop {
 const drop = (floor: number, catalogId: string, chance: number): BossDrop => ({ floor, catalogId, chance })
 
 /**
- * dungeon slug → its bosses' trophies. The first three dungeons drop their own
- * items; the later ones hold gear from the catalog that fits the place. The
- * three closed dungeons (sort order 8–10) get theirs when they open.
+ * dungeon slug → its bosses' trophies: every boss of the ten dungeons keeps the
+ * thing of one hero he has killed (fallen-hundred.ts). Until 2026-12-26 the
+ * later dungeons dropped level 15–22 gear from the shop, and two dropped nothing.
  */
-export const DUNGEON_LOOT: Record<string, BossDrop[]> = {
-  training_camp: [
-    drop(2, 'trophy_rusty_blade', 25),
-    drop(3, 'trophy_venom_vial', 15),
-    drop(4, 'trophy_bone_shield', 20),
-    drop(5, 'trophy_fire_scroll', 10),
-    drop(6, 'trophy_mage_wand', 15),
-    drop(6, 'trophy_arcane_scroll', 5),
-    drop(7, 'trophy_shadow_dagger', 12),
-    drop(8, 'trophy_iron_plate', 10),
-    drop(9, 'trophy_plague_elixir', 5),
-    drop(10, 'trophy_wardens_blade', 8),
-  ],
-  desecrated_catacombs: [
-    drop(2, 'trophy_crypt_sword', 20),
-    drop(3, 'trophy_ghoul_hide', 15),
-    drop(4, 'trophy_wail_scroll', 10),
-    drop(5, 'trophy_knights_edge', 12),
-    drop(6, 'trophy_death_thread', 8),
-    drop(7, 'trophy_wraith_blade', 5),
-    drop(8, 'trophy_bone_armor', 5),
-    drop(9, 'trophy_necrotic_tome', 5),
-    drop(10, 'trophy_lich_scythe', 5),
-  ],
-  volcanic_forge: [
-    drop(2, 'trophy_ember_rune', 20),
-    drop(3, 'trophy_slag_plate', 15),
-    drop(4, 'trophy_hound_fang', 12),
-    drop(5, 'trophy_lava_scroll', 10),
-    drop(6, 'trophy_obsidian_blade', 5),
-    drop(7, 'trophy_magma_core', 5),
-    drop(8, 'trophy_cinder_mail', 5),
-    drop(9, 'trophy_titan_hammer', 5),
-    drop(10, 'trophy_pyrox_greatsword', 5),
-  ],
-  fungal_grotto: [
-    drop(2, 'wpn_fey_bow', 12),
-    drop(4, 'glove_plaguegrip', 8),
-    drop(6, 'amu_soulchain', 8),
-    drop(8, 'legs_nightstalker', 8),
-    drop(10, 'helm_abyssal_crown', 5),
-  ],
-  scorched_mines: [
-    drop(2, 'wpn_serrated_cleaver', 12),
-    drop(4, 'belt_warbrand', 8),
-    drop(6, 'chest_dragonhide', 8),
-    drop(8, 'relic_demon_eye', 8),
-    drop(10, 'glove_demongrasps', 5),
-  ],
-  frozen_abyss: [
-    drop(2, 'helm_moonveil', 12),
-    drop(4, 'neck_dreadstone', 8),
-    drop(6, 'acc_tower_shield', 8),
-    drop(8, 'legs_boneguard', 8),
-    drop(10, 'acc_mirror_shield', 5),
-  ],
-  realm_of_light: [
-    drop(2, 'chest_spiritweave', 12),
-    drop(4, 'belt_wyrmskin', 8),
-    drop(6, 'amu_doomward', 8),
-    drop(8, 'boot_stormstriders', 8),
-    drop(10, 'amu_heart_of_eternity', 5),
-  ],
-  shadow_realm: [
-    drop(2, 'ring_shadowfang', 12),
-    drop(4, 'helm_dread_visor', 8),
-    drop(6, 'ring_eclipse', 8),
-    drop(8, 'neck_bloodstone', 8),
-    drop(10, 'ring_oblivion', 5),
-  ],
-}
+export const DUNGEON_LOOT: Record<string, BossDrop[]> = FALLEN_LOOT
 
 export function bossDrops(dungeonId: string, floor: number): BossDrop[] {
   return (DUNGEON_LOOT[dungeonId] ?? []).filter((d) => d.floor === floor)

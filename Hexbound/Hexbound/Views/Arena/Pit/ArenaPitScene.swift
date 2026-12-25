@@ -64,11 +64,11 @@ enum PitAtlas {
 // MARK: - Fight clock
 
 /// The beats of the opening, seconds: the rival lands 0.68, you land 1.14, VS
-/// 1.36, the cards collide 2.2, blood runs from 3.05 and covers the glass by
-/// 3.72, then drains away. The scene and the cards read the same clock.
+/// 1.36, the cards collide 2.2, the duel's curtain falls shut from 3.05 and is
+/// closed by 3.72. The scene and the cards read the same clock.
 struct ArenaFightClock: Equatable {
     static let rivalLands = 0.68, heroLands = 1.14, versus = 1.36, windUp = 1.72, clash = 2.2
-    static let blood = 3.05, covered = 3.72, over = 4.42
+    static let curtain = 3.05, covered = 3.72, over = 4.42
 
     let start: Double
     /// After the day's first fight only the collision is left, about a second and a half.
@@ -81,18 +81,18 @@ struct ArenaFightClock: Equatable {
     }
 
     mutating func skip(at now: Double) {
-        guard skippedAt == nil, beat(at: now) < Self.blood else { return }
+        guard skippedAt == nil, beat(at: now) < Self.curtain else { return }
         skippedAt = now
     }
 
     func beat(at now: Double) -> Double {
-        if let skippedAt { return Self.blood + max(0, now - skippedAt) }
+        if let skippedAt { return Self.curtain + max(0, now - skippedAt) }
         let gone = max(0, now - start)
         guard isShort else { return gone }
         let rush = 0.46, joined = 2.07, cut = 2.45
         if gone < rush { return gone * joined / rush }
         let beat = joined + gone - rush
-        return beat < cut ? beat : Self.blood + beat - cut
+        return beat < cut ? beat : Self.curtain + beat - cut
     }
 }
 

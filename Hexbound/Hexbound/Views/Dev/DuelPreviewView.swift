@@ -6,10 +6,14 @@ import SwiftUI
 /// Opens the dice duel straight from the launch on a roll made up here and stops at
 /// the round's choice window, for the pictures of `.github/workflows/duel-pictures.yml`:
 ///
-///     DUEL_PREVIEW=open,broken,empty,boss
+///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
+/// `curtains`: every race's curtain, closed, one after another.
+/// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
+/// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
-/// last seconds; empty = no Focus, so no window; boss = two blows and a potion.
+/// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
+/// the greens, a block, the end; boss = two blows and a potion.
 /// FIGHT and Reroll need the server and fail here. `[tour] <name>` marks a picture.
 struct DuelPreviewView: View {
     static var scenes: [String] {
@@ -19,6 +23,7 @@ struct DuelPreviewView: View {
     @Environment(AppState.self) private var appState
     @State private var vm: DiceBattleViewModel?
     @State private var scene = ""
+    @State private var curtain: CharacterOrigin?
 
     var body: some View {
         ZStack {
@@ -26,15 +31,83 @@ struct DuelPreviewView: View {
             if let vm {
                 DiceBattleView(vm: vm).id(scene)
             }
+            if let curtain {
+                DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
+            }
         }
         .task {
             MockData.injectIntoAppState(appState)
-            for name in Self.scenes { await play(name) }
-            stop("end")
+            for name in Self.scenes where name != "gate" { await play(name) }
+            guard Self.scenes.contains("gate") else { return stop("end") }
+            Self.gateHero = MockData.character
+            appState.currentScreen = .characterSelect
+        }
+    }
+
+    /// Who stands at the gate in the `gate` scene; nil everywhere else.
+    private(set) static var gateHero: Character?
+
+    /// Called by the gate once its hero is on screen: presses ENTER and watches the frames.
+    static func enterGate(_ press: @escaping () -> Void) {
+        guard gateHero != nil else { return }
+        // Its own task: the gate screen goes away half-way.
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4))
+            write("[tour] gate")
+            try? await Task.sleep(for: .seconds(6))
+            let watch = FrameWatch()
+            press()
+            try? await Task.sleep(for: .seconds(6))
+            for gap in watch.stop() { write(String(format: "[gap] %.2f %d", gap.at, Int(gap.length * 1000))) }
+            write("[tour] hub")
+            try? await Task.sleep(for: .seconds(3))
+            write("[tour] end")
+        }
+    }
+
+    private static func write(_ line: String) {
+        // Unbuffered: the watcher reads line by line.
+        FileHandle.standardOutput.write(Data((line + "\n").utf8))
+    }
+
+    /// Frames that came more than two ticks late.
+    @MainActor
+    private final class FrameWatch: NSObject {
+        private let start = CACurrentMediaTime()
+        private var last = CACurrentMediaTime()
+        private var gaps: [(at: Double, length: Double)] = []
+        private var link: CADisplayLink?
+
+        override init() {
+            super.init()
+            let link = CADisplayLink(target: self, selector: #selector(tick))
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+
+        @objc private func tick() {
+            let now = CACurrentMediaTime()
+            if now - last > 0.05 { gaps.append((last - start, now - last)) }
+            last = now
+        }
+
+        func stop() -> [(at: Double, length: Double)] {
+            link?.invalidate()
+            return gaps
         }
     }
 
     private func play(_ name: String) async {
+        if name == "curtains" {
+            for race in CharacterOrigin.allCases {
+                curtain = race
+                await wait(1.5)
+                stop("curtain \(race.rawValue)")
+                await wait(6)
+            }
+            curtain = nil
+            return
+        }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
@@ -52,13 +125,27 @@ struct DuelPreviewView: View {
         scene = name
         vm = model
         await wait(4.5)
+        // Waiting for the throw: the ribbon in the middle, the dice in their trays.
+        if name == "open" {
+            var curtain = 0.0
+            while model.versusBeat, curtain < 20 { await wait(0.1); curtain += 0.1 }
+            await wait(1)
+            stop("open throw")
+            await wait(2.5)
+        }
         model.table?.throwNow()
         var waited = 0.0
         while !model.choosing, !model.phase.isDeciding, waited < 12 { await wait(0.05); waited += 0.05 }
         if name == "empty" {
             await wait(0.6)
             await hold("empty table", model)
-            await wait(2)
+            model.hint = "Vexara rerolls the guard die!"
+            await wait(0.4)
+            stop("empty news")
+            await wait(3)
+        } else if name == "crowd" {
+            await wait(0.6)
+            await crowd(model)
         } else {
             while !model.choosing, waited < 15 { await wait(0.02); waited += 0.02 }
             await wait(2)
@@ -80,6 +167,30 @@ struct DuelPreviewView: View {
         await wait(0.6)
     }
 
+    /// The blows themselves need the server; the stands do not.
+    private func crowd(_ model: DiceBattleViewModel) async {
+        model.clockPaused = true
+        for (side, name) in [(DuelSide.player, "yours"), (.enemy, "theirs")] {
+            model.stands?.react(from: side, landed: true, crit: true)
+            await wait(0.5)
+            stop("crowd crit \(name)")
+            await wait(0.4)
+            Task { await model.pelt(side == .player ? .enemy : .player) }
+            await wait(1.1)
+            stop("crowd greens \(name)")
+            await wait(4)
+        }
+        model.stands?.react(from: .player, landed: false, crit: false)
+        await wait(0.5)
+        stop("crowd block")
+        await wait(3)
+        model.stands?.celebrate(.player)
+        model.finale = .init(won: true, loser: .enemy)
+        await wait(3)
+        stop("crowd victory")
+        await wait(3)
+    }
+
     /// The clock stands still until the slow camera has taken its picture.
     private func hold(_ name: String, _ model: DiceBattleViewModel) async {
         model.clockPaused = true
@@ -89,8 +200,7 @@ struct DuelPreviewView: View {
     }
 
     private func stop(_ name: String) {
-        // Unbuffered: the watcher reads line by line.
-        FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
+        Self.write("[tour] \(name)")
     }
 
     private func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
@@ -123,7 +233,7 @@ struct DuelPreviewView: View {
         let json = """
         {"round":\(isOpen ? 1 : 2),"max_rounds":15,"finished":false,"winner":null,"player_first":\(!isBroken),"omen":false,
          "roll":\(roll),"acted":null,"boss_next":\(isBoss ? "0" : "null"),
-         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : bare, opened: isBroken || name == "empty")),
+         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : bare, opened: isBroken || name == "empty" || name == "crowd")),
          "o":\(side("o", hp: 190, max: 210, focus: 3, atk: bare, opened: isBroken, boss: isBoss)),
          "preview":{"p":\(mine),"o":\(theirs),"o2":\(second)},
          "face_preview":{"a":[\(a)],"d":[\(d)],"d2":null},

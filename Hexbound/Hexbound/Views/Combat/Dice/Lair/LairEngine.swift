@@ -60,6 +60,46 @@ final class LairEngine {
         var burn = SIMD3<Float>.zero
     }
 
+    /// How the room's painting is framed and lit; the defaults are the guardian's duel.
+    struct Stage {
+        /// Width of the view in the painting, its centre, and how far the painting is pulled up.
+        var width: Float = 0.74
+        var centre: Float = 0.5
+        var rise: Float = 0.002
+        /// What a zoom closes in on (u, v).
+        var focus = LairPoint(0.5, 0.45)
+        var exposure: Float = 0.8
+        var slate: Float = 1
+        var mist: SIMD4<Float> = [0.36, 0.26, 0.24, 0.8]
+        /// The light is the flame in the hand, not one over a fight.
+        var torchLeads = false
+    }
+
+    /// A painted thing standing in the room or held up to the glass.
+    struct Prop {
+        enum Spot {
+            /// u, v of its anchor in the painting; height as a share of the painting.
+            case room(u: Float, v: Float, height: Float)
+            /// In points of the screen.
+            case glass(LairPoint, height: Float)
+        }
+        let id: String
+        var art: String
+        var spot: Spot
+        /// The point of the picture that sits on the spot: 0.5, 1 = the feet.
+        var anchor = LairPoint(0.5, 1)
+        var turn: Float = 0
+        var alpha: Float = 1
+        /// 1 = a black shape.
+        var shade: Float = 0
+        var breath: Float = 0
+        var ambient: Float = 0.4
+        var burn = SIMD3<Float>.zero
+    }
+
+    /// Eyes that open in the dark (u, v of each; `size` as a share of the painting's height).
+    struct Eyes { var at: [LairPoint]; var size: Float; var open: Float }
+
     struct Lamp { var at: LairPoint; var radius: Float; var strength: Float; var color: SIMD3<Float> }
 
     private struct Drop { var p: LairPoint; var v: LairPoint; var r: Float; var life: Float; var color: SIMD3<Float>; var gravity: Float; var spark: Bool }
@@ -72,6 +112,9 @@ final class LairEngine {
     private(set) var size = LairPoint(393, 852)
     private(set) var clock: Float = 0
     var figure = Figure()
+    var stage = Stage()
+    var props: [Prop] = []
+    var eyes: Eyes?
     var dice: [DieKey: LairDie] = [:]
     var maggots: [LairMaggot] = []
     /// The flame in the player's fingers; nil when no finger is down.
@@ -169,6 +212,19 @@ final class LairEngine {
     func setTexture(_ name: String, _ image: CGImage?) {
         guard let image else { return }
         textures[name] = makeTexture(image)
+    }
+
+    func dropTextures(_ names: Set<String>) { for name in names { textures[name] = nil } }
+
+    /// Width ÷ height of a picture that was set, 1 while it is not here.
+    func aspect(of name: String) -> Float {
+        guard let t = textures[name] else { return 1 }
+        return Float(t.width) / Float(t.height)
+    }
+
+    func prop(_ id: String, _ change: (inout Prop) -> Void) {
+        guard let i = props.firstIndex(where: { $0.id == id }) else { return }
+        change(&props[i])
     }
 
     /// Six faces side by side.
@@ -333,26 +389,27 @@ final class LairEngine {
 
     // MARK: - Where things are
 
-    private var paintingAspect: Float {
+    var paintingAspect: Float {
         guard let t = textures["room"] else { return 0.738 }
         return Float(t.width) / Float(t.height)
     }
 
     /// Short phones see a little more of the room, so she keeps her head.
-    private var viewWidth: Float { 0.74 * pow(max(1, 1.95 / (size.y / size.x)), 0.75) }
+    private var viewWidth: Float { stage.width * pow(max(1, 1.95 / (size.y / size.x)), 0.75) }
 
     private var camera: SIMD4<Float> {
         let vw = viewWidth, asp = paintingAspect
         let perPoint = vw / size.x
-        let u = 0.5 - jolt.x * perPoint
-        let v = (size.y / 2 - jolt.y) * perPoint * asp + 0.002
+        let u = stage.centre - jolt.x * perPoint
+        let v = (size.y / 2 - jolt.y) * perPoint * asp + stage.rise
         return SIMD4<Float>(u, v, vw, zoom)
     }
 
     /// A spot of the painting on screen (near the vanishing point, where depth plays no part).
     func onScreen(u: Float, v: Float) -> LairPoint {
         let cam = camera, asp = paintingAspect
-        let x = 0.5 + (u - 0.5) * zoom, y = 0.45 + (v - 0.45) * zoom
+        let f = stage.focus
+        let x = f.x + (u - f.x) * zoom, y = f.y + (v - f.y) * zoom
         let perUnit = size.x / cam.z
         let sx = (x - cam.x) * perUnit + size.x / 2
         let sy = (y - cam.y) / asp * perUnit + size.y / 2
@@ -516,6 +573,7 @@ final class LairEngine {
         e.setFragmentBytes(&frame, length: MemoryLayout<Frame>.stride, index: 1)
         drawRoom(e)
         drawFigure(e)
+        drawProps(e)
         drawMotes(e)
         // Crawling ones go under the dice, so a face is never hidden.
         drawMaggots(e, flying: false)
@@ -532,11 +590,13 @@ final class LairEngine {
         return commands
     }
 
+    private var hearthAt: LairPoint { stage.torchLeads ? flameAt - LairPoint(0, 14) : LairPoint(size.x / 2, size.y * 0.48) }
+
     private func makeFrame(_ scale: Float) -> Frame {
         let flicker = 1 + 0.05 * sin(clock * 13) + 0.035 * sin(clock * 31.7)
         // One light over the fight; the flame in the hand is a second, nearer one.
-        let hearth = SIMD4<Float>(size.x / 2, size.y * 0.48, hearthRadius * flicker, 1)
-        let flame = SIMD4<Float>(flameAt.x, flameAt.y - 14, 150 * flicker, fire == nil ? 0 : 0.9)
+        let hearth = SIMD4<Float>(hearthAt.x, hearthAt.y, hearthRadius * flicker, 1)
+        let flame = SIMD4<Float>(flameAt.x, flameAt.y - 14, 150 * flicker, fire == nil ? 0 : stage.torchLeads ? 0.3 : 0.9)
         return Frame(res: [size.x, size.y, clock.truncatingRemainder(dividingBy: 600), scale], torch: hearth,
                      lampAt: (SIMD4(lamp.at.x, lamp.at.y, lamp.radius, lamp.strength), flame, .zero),
                      lampColor: (SIMD4(lamp.color, 0), [1, 0.55, 0.2, 0], .zero),
@@ -545,8 +605,8 @@ final class LairEngine {
 
     private func drawRoom(_ e: MTLRenderCommandEncoder) {
         guard let painting = textures["room"] else { return }
-        var room = Room(cam: camera, focus: [0.5, 0.45, lean.x, lean.y], mist: [0.36, 0.26, 0.24, 0.8],
-                        grade: [paintingAspect, 0.8, 1, walls], look: [1, 0, 0, 0])
+        var room = Room(cam: camera, focus: [stage.focus.x, stage.focus.y, lean.x, lean.y], mist: stage.mist,
+                        grade: [paintingAspect, stage.exposure, stage.slate, walls], look: [1, 0, 0, 0])
         e.setRenderPipelineState(roomPipeline)
         e.setFragmentBytes(&room, length: MemoryLayout<Room>.stride, index: 2)
         e.setFragmentTexture(painting, index: 0)
@@ -575,10 +635,43 @@ final class LairEngine {
         submit(e, [a, b, d, d, b, f])
     }
 
+    private func drawProps(_ e: MTLRenderCommandEncoder) {
+        for p in props where p.alpha > 0.01 {
+            guard let art = textures[p.art] else { continue }
+            let at: LairPoint, h: Float
+            switch p.spot {
+            case .room(let u, let v, let height): at = onScreen(u: u, v: v); h = points(height)
+            case .glass(let point, let height): at = point + jolt; h = height
+            }
+            let w = h * Float(art.width) / Float(art.height)
+            let c = cos(p.turn), s = sin(p.turn)
+            func corner(_ i: Float, _ j: Float) -> Vertex {
+                let x = (i - p.anchor.x) * w, y = (j - p.anchor.y) * h
+                let place = SIMD4<Float>(at.x + x * c - y * s, at.y + x * s + y * c, 1, 0)
+                return Vertex(position: place, uv: [i, j, 0, 0], color: SIMD4(repeating: 1))
+            }
+            let a = corner(0, 0), b = corner(1, 0), d = corner(0, 1), f = corner(1, 1)
+            var paint = Paint(alpha: p.alpha, silhouette: p.shade, breath: p.breath, ambient: p.ambient, tint: p.burn)
+            e.setRenderPipelineState(figurePipeline)
+            e.setFragmentBytes(&paint, length: MemoryLayout<Paint>.stride, index: 2)
+            e.setFragmentTexture(art, index: 0)
+            submit(e, [a, b, d, d, b, f])
+        }
+        guard let eyes, eyes.open > 0.02 else { return }
+        let s = points(eyes.size)
+        for spot in eyes.at {
+            let p = onScreen(u: spot.x, v: spot.y)
+            let tall = s * 1.3 * eyes.open
+            piece(e, "glow", quad(centre: p, half: [s * 4, s * 2.6 * eyes.open], color: [1, 0.35, 0.06, 0.55]), Paint(ambient: 1.2))
+            piece(e, "glow", quad(centre: p, half: [s * 1.7, tall], color: [1, 0.82, 0.25, 1]), Paint(ambient: 1.4))
+            piece(e, "glow", quad(centre: p, half: [s * 0.35, tall * 0.8], color: [0.05, 0.01, 0.01, 1]), Paint(ambient: 1))
+        }
+    }
+
     private func drawMotes(_ e: MTLRenderCommandEncoder) {
         var v: [Vertex] = []
         for m in motes {
-            let near = 1 - simd_distance(m.p, size / 2) / max(hearthRadius, 1)
+            let near = 1 - simd_distance(m.p, stage.torchLeads ? hearthAt : size / 2) / max(hearthRadius, 1)
             guard near > 0 else { continue }
             v += quad(centre: m.p, half: LairPoint(repeating: m.depth * 1.6), color: [1, 0.86, 0.63, near * 0.5])
         }

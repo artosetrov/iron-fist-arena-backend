@@ -1,13 +1,13 @@
-• Duels open behind a curtain: both heroes face off, then take their places on the board
+• Duels open behind a rotten curtain cut for your rival's race, then both heroes take their places
 • A shield that shatters on a blocked hit, a clearer combat log, and session results worth reading
 • Every dungeon is now a living world: its own land, light, music and creatures, and a room for each boss
 • Hunt six beasts hidden on the world map for class sets with their own weapons and powers
-• The Book: read the lore of Hexbound inside the game, with new pages as you level
+• The Book: read the lore of Hexbound or listen to it, with new pages as you level
 • Your hero walks the maps as a carved figurine of his race and class
 • An open world: every dungeon stands on its own land, on one big painted map you drag in every direction, with a dragon's lair in the far corner
 • The city is alive: one painted panorama, changing weather, and people who answer your questions
 • Choose where to strike and what to guard right on the fighter's body
-• The winner's class tears the loser's card apart, while the crowd cheers or throws tomatoes
+• The winner's class tears the loser's card apart, while townsfolk beside the table cheer or throw tomatoes
 • The Arena stands over a living pit, and new bosses break out of their seals
 • Duel a friend: send a link or a code and fight on even stats, nothing at stake
 • Runaway Cart: ride the Gold Mine rails and look for secret chests
@@ -28,7 +28,7 @@
 • A guided first chapter: your first fight, first gear and first dungeon, step by step
 • Gate of Trials: break three seals, now voiced by Grothmund the tavern keeper
 • Descent: each depth now draws its guardian from a pool of ten, with a cinematic entrance before the fight
-• Descent rooms repainted, the merchant at a lantern-lit counter
+• Descent: the first depth is alive, with doors to light, an altar, a sleeping troll and a hungry guardian
 • Boss fights: every boss now shatters, gets its SLAIN stamp, and the next one rises from its pit
 • Dungeon bosses rebalanced: an even climb from first to last
 • Hall of Champions leaderboard, hero halls you can show off, and 40 new hero looks
@@ -43,5 +43,5 @@
 • Every class has its own painted scene behind the hero: a war forge, a night alley, a warlock's sanctum, a gatehouse
 • Duels have their own battle music, heavier blows, and boards that keep the scars: scorch marks, frost, chips and teeth
 • Every hero look redrawn, sharp on the full-screen stage
-• Better VoiceOver in the Arena, on the hero screen and on pop-ups
-• Many smaller layout, sound and VoiceOver fixes
+• Better VoiceOver across the game
+• Many smaller fixes

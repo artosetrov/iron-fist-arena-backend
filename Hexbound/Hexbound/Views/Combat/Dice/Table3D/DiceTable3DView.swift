@@ -65,9 +65,14 @@ struct DiceTable3DView: View {
             }
 
             if overlay.awaitingThrow && !overlay.holding {
-                // Bottom edge on the cue point, just above your dice in the tray.
-                DiceThrowCue()
-                    .position(x: overlay.cuePoint.x, y: overlay.cuePoint.y - DiceThrowCue.height / 2)
+                DiceThrowCue(says: DiceBattleViewModel.throwHint)
+                    .position(overlay.centerPoint)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            } else if !vm.hint.isEmpty, vm.hint != DiceBattleViewModel.throwHint, !vm.choosing {
+                DuelNewsRibbon(text: vm.hint)
+                    .padding(.horizontal, DuelStands.visible + LayoutConstants.spaceSM)
+                    .position(overlay.centerPoint)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
@@ -83,6 +88,7 @@ struct DiceTable3DView: View {
         .guideAnchor(GuideAnchorID.battleTable)
         .animation(.easeOut(duration: 0.2), value: overlay.awaitingThrow)
         .animation(.easeOut(duration: 0.2), value: overlay.holding)
+        .animation(.easeInOut(duration: 0.2), value: vm.hint)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilitySummary))
         .accessibilityAction(named: Text("Throw the dice")) { scene.throwNow() }
