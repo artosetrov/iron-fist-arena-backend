@@ -157,9 +157,10 @@ final class InventoryService {
             // so toasting that case gave two messages for one event; the warm
             // cache case showed nothing at all. Inverted 2026-10-14.
             if appState.cachedInventory != nil {
-                appState.showToast("Failed to load inventory", subtitle: "Check connection and try again", type: .error, actionLabel: "Retry") { [weak self] in
+                appState.showToast("Failed to load inventory", subtitle: "Check connection and try again", type: .error, actionLabel: "Retry") { [appState] in
+                    // The service usually lives for one call: capture the state, not self.
                     Task { @MainActor in
-                        _ = await self?.loadInventory()
+                        _ = await InventoryService(appState: appState).loadInventory()
                     }
                 }
             }
