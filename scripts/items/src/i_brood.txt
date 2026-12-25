@@ -1,0 +1,81 @@
+seven_scars_weapon|Radek cut the roots off a dead man with it, to bury him decently. They grew back into the handle. The dead man was Odda, and she was not dead.|Радек срубил им корни с мертвеца, чтобы похоронить по-людски. Они отросли в рукоять. Мертвецом была Одда, и мёртвой она не была.
+seven_scars_helmet|The jaw is from the beast that gave him the first scar. He kept it close, so as to know where it was.|Челюсть от зверя, который оставил первый шрам. Радек держал её поближе, чтобы знать, где она.
+seven_scars_chest|The cook was Buben, of Fenrok's pack. They met once at a fire and disagreed about salt. Neither of them ever learned that the other had gone into the same grotto.|Повар это Бубен из стаи Фенрока. Встретились однажды у костра и не сошлись насчёт соли. Ни один не узнал, что второй ушёл в тот же грот.
+seven_scars_gloves|Thyra knows this grip. She said that he never let go first, not even at the door.|Тюра знает эту хватку. Говорила, что первым он не отпускал никогда, даже у двери.
+seven_scars_boots|He stood still too long exactly once, to let the others past.|Слишком долго он простоял ровно один раз: пропускал остальных.
+seven_scars_belt|One hole is marked but not punched. He was saving it for the dragon.|Одна дырка намечена и не пробита. Он берёг её для дракона.
+living_palisade_weapon|Odda chopped firewood with it at every halt. There are nine halts to the burrow and nine notches. The tenth is from inside.|Одда рубила им дрова на каждом привале. До норы девять привалов, на топорище девять зарубок. Десятая изнутри.
+living_palisade_helmet|A bird nested in it on the second day. She held her head still for eleven more, until they had flown.|На второй день в нём свила гнездо птица. Одда не шевелила головой ещё одиннадцать, пока птенцы не вылетели.
+living_palisade_chest|Four people could stand behind it. Three did, and argued about which of them should go first.|За ним помещались четверо. Стояли трое и спорили, кому уходить первым.
+living_palisade_gloves|She could no longer open her hand by then. She was holding Fenn by the collar, and threw him.|Разжать руку она уже не могла. Держала Фенна за шиворот и бросила.
+living_palisade_boots|They have roots inside. Cut them when you put the boots on and thank them when you take them off.|Внутри корни. Надеваешь, срезай, снимаешь, скажи спасибо.
+living_palisade_belt|The knot is one that is used for tying a boat. She had been going to retire to the sea.|Узел лодочный. Она собиралась на покой, к морю.
+spore_whisper_weapon|It told him that the pool was safe. It was the only time he did not check. The Pool Keeper has it now and does the opposite of everything it says.|Он сказал Квиллу, что озерцо безопасно. Единственный раз, когда тот не проверил. Теперь посох у Хранителя озерца, и тот делает всё наоборот.
+spore_whisper_helmet|“The hat disagrees,” is written in his notes sixty-one times. It was right about forty.|«Шляпа против», записано у него шестьдесят один раз. Раз сорок она была права.
+spore_whisper_chest|There is a pencil in the sleeve and it is still being used.|В рукаве карандаш, и им до сих пор кто-то пишет.
+spore_whisper_gloves|He wrote with the left and turned the pages with the right. The left one still makes small movements towards evening.|Писал левой, правой листал. Левая к вечеру до сих пор мелко двигается.
+spore_whisper_boots|He took them off at the water, so as not to disturb the moss, and set them side by side.|У воды он их снял, чтобы не потревожить мох, и поставил рядышком.
+spore_whisper_belt|The first pouch holds spores, the second his teeth. In the third is a letter to Maud, in which he invites her to come and see.|В первом кармашке споры, во втором его зубы. В третьем письмо Мод: зовёт приехать посмотреть.
+rotshade_weapon|He dropped them in the pool as he ran, so as to run faster. It worked. It was not speed that he was short of.|На бегу он бросил их в озерцо, чтобы стало легче. Стало. Не хватало ему не скорости.
+rotshade_helmet|In the guild hall he would not take it off. When they insisted, he said that they would rather he didn't.|В зале гильдии снимать его он отказался. Когда настояли, сказал: лучше не надо.
+rotshade_chest|Vine from the burrow. On the road home it did up its own buttons, one after another, from the bottom.|Лоза из норы. По дороге домой она сама застегнула пуговицы, снизу вверх.
+rotshade_gloves|He opened eleven doors to get out. The burrow has no doors.|Чтобы выбраться, он открыл одиннадцать дверей. Дверей в норе нет.
+rotshade_boots|From the burrow to the city there is a line of red leaves in every season. Nobody sweeps it.|От норы до города в любое время года тянется дорожка красных листьев. Её никто не метёт.
+rotshade_belt|He had an antidote with him. He gave it to the horse.|Противоядие у него было. Он дал его лошади.
+frozen_wrath_weapon|The previous owner is Thyra. She is looking at something behind you, and until now she has been right each time.|Внутри прежняя хозяйка, Тюра. Смотрит на что-то за твоей спиной и до сих пор ни разу не ошиблась.
+frozen_wrath_helmet|She cried in it once. It has a small icicle on the inside, on the left. Do not break it off.|Один раз она в нём плакала. Изнутри слева маленькая сосулька. Не отламывай.
+frozen_wrath_chest|Cracks run from the heart outwards. There is one more for every person who told her that he had died well.|Трещины расходятся от сердца. По одной на каждого, кто говорил ей, что он хорошо умер.
+frozen_wrath_gloves|They were made to go with his. Hold one of hers and one of Rootfist and they will close on each other.|Их делали под пару к его. Возьми одну её и одну корневую, и они сожмут друг друга.
+frozen_wrath_boots|She always said that uphill was a matter of temper.|Она говорила, что в гору это вопрос характера.
+frozen_wrath_belt|The fang was hung there by Ulf's crew, who found the wyvern asleep with a harpoon in her and a man still on the end of it, and thought better of the rest.|Клык привесили матросы Ульфа: нашли спящую виверну, в ней гарпун, на гарпуне человек, и на большее не решились.
+permafrost_weapon|He broke the ice for the others all the way there, and his own only at the ankles, and too late.|Всю дорогу ломал лёд для других. Свой только у щиколоток, и поздно.
+permafrost_helmet|If you put an ear to it, someone inside is counting, very slowly. He is at nine thousand and something.|Приложи ухо: внутри кто-то очень медленно считает. Сейчас девять тысяч с чем-то.
+permafrost_chest|It is dented from behind, by a glacier. There is not one mark on the front.|Вмятина на спине, от ледника. Спереди ни царапины.
+permafrost_gloves|Isolde put her hand into one of them on the way back and held it for as long as she could afford.|На обратном пути Изольда вложила ладонь в одну из них и держала, сколько могла себе позволить.
+permafrost_boots|The straps were done up by Maud: he could not bend. Two bows. She had time.|Ремни застегнула Мод: он не мог нагнуться. Два бантика. Время у неё было.
+permafrost_belt|The ship was the Dawn. She left her anchor chain with him to mind, and it is a pity to throw away good chain.|Корабль звался «Заря». Оставила ему якорную цепь посторожить, а хорошую цепь выбрасывать жалко.
+stopped_hour_weapon|In a storm you can make out words in it. They are the first line of a letter and always the same: “Dear Quill, you were right.”|В пургу можно разобрать слова. Это первая строка письма, всегда одна: «Милый Квилл, ты был прав».
+stopped_hour_helmet|The feather in it points at a quarter past four. That is when she was last seen to blink.|Перо на нём показывает четверть пятого. Тогда видели, как она моргнула в последний раз.
+stopped_hour_chest|In the pocket there is tea, still hot. Do not drink it. She is coming back for it.|В кармане чай, ещё горячий. Не пей. Она за ним вернётся.
+stopped_hour_gloves|There is ink on three fingers and a burn on the fourth, from touching Thyra's cheek.|Три пальца в чернилах, на четвёртом ожог: коснулась щеки Тюры.
+stopped_hour_boots|They have walked four hundred times to the post, and there is no post.|Четыреста раз ходили на почту. Почты там нет.
+stopped_hour_belt|One grain is hanging in the middle. She looked at it for a long time, and it did not embarrass either of them.|Одна песчинка висит посередине. Мод долго на неё смотрела, и обеим было не стыдно.
+silent_snow_weapon|Two went into the Scavenger and it did not notice until spring. They are in its collection now, laid out by size.|Две сосульки она вогнала в падальщика, и он заметил только весной. Теперь они у него в коллекции, по росту.
+silent_snow_helmet|She took off the mask to call to them. It is the only sound she is known to have made at work.|Маску она сняла, чтобы их позвать. Единственный звук, который она издала на работе.
+silent_snow_chest|The footprints that it leaves for somebody else are Anselm's.|Следы, которые он оставляет за другого, это следы Ансельма.
+silent_snow_gloves|They pick a lock by freezing it. Hearts, too, wrote a man whose name she did not remember.|Замок они открывают, заморозив. Сердца тоже, писал один, чьего имени она не запомнила.
+silent_snow_boots|Fourteen steps back from the bones they stop being quiet. She was running.|В четырнадцати шагах от костей они перестают быть тихими. Она бежала.
+silent_snow_belt|There were nine. One is missing, and the Scavenger limps.|Было девять. Одной нет, а падальщик хромает.
+black_sun_weapon|The Drowned took it for a clock and has been waiting ever since for it to strike again.|Утопленник принял его за часы и с тех пор ждёт, когда ударит ещё раз.
+black_sun_helmet|Dominik painted the ring on it himself, for luck, on the morning of an eclipse. The sun has never asked for it back.|Кольцо Доминик нарисовал сам, на удачу, утром в затмение. Солнце его обратно не просило.
+black_sun_chest|The hole is where Radek's banner pin went. He had carried it to give it back to him.|Дыра от булавки со знамени Радека. Доминик нёс её, чтобы вернуть.
+black_sun_gloves|He closed Thyra's eyes with them. There was ice under the lids, and something looked out of it.|Ими он закрыл глаза Тюре. Под веками был лёд, и из него смотрели.
+black_sun_boots|He led from the front. The three behind walked in the dark he left and thought it was the hour.|Он шёл впереди. Трое сзади шли в темноте, которая оставалась за ним, и думали, что просто вечер.
+black_sun_belt|Three small lamps used to hang from it: one for each of the others. He counted them often. He was sure that it ought to be three.|На нём висели три лампадки, по числу остальных. Он часто их пересчитывал. Был уверен, что должно быть три.
+last_wall_weapon|After it there is a pause in which you can hear a banner being hung higher.|После удара бывает пауза, и в ней слышно, как поднимают выше знамя.
+last_wall_helmet|“It is not true that I cannot see to the sides,” said Bastian. “I have seen them. That is why.”|«Неправда, что я не вижу по сторонам, говорил Бастиан. Я их видел. Поэтому».
+last_wall_chest|There are twelve lines on the inside. Eleven names are cut there, one of them only as a dash, very carefully, twice as deep as the rest.|Внутри двенадцать строк. Вырезано одиннадцать имён, одно из них прочерком, очень старательно, вдвое глубже остальных.
+last_wall_gloves|The gate was that of the Drowned Yard. He held it up until the yard had gone out from under it.|Ворота были в Утонувшем дворе. Он держал их, пока двор из-под них не ушёл.
+last_wall_boots|He wiped them before he sat down.|Прежде чем сесть, он их вытер.
+last_wall_belt|Hargrim cut it from the last scrap of the third hide. “Bring it back,” he said. People do keep bringing it back.|Харгрим выкроил его из последнего обрезка третьей шкуры. «Верни», сказал он. И возвращают ведь.
+forgotten_name_weapon|It says a name, over and over, and very clearly. You will know what it was as long as you go on listening.|Он снова и снова называет имя, очень ясно. Пока слушаешь, помнишь какое.
+forgotten_name_helmet|There is a grey hair in it. Dominik's sister has the same grey. She says that she was an only child, apart from Dominik, and stops.|Внутри седой волос. У сестры Доминика седина та же. Она говорит, что росла одна, не считая Доминика, и замолкает.
+forgotten_name_chest|A clerk at the guild sewed the name in, so that the laundry should not lose it. He remembers sewing.|Имя вшил писарь гильдии, чтобы не потеряли в прачечной. Как шил, он помнит.
+forgotten_name_gloves|The first thing they touched was a hand held out to be shaken.|Первым, до чего они дотронулись, была рука, протянутая для рукопожатия.
+forgotten_name_boots|Left alone, they go to the guild hall, stop in front of the notice about the mage, and stand there.|Если их оставить, они идут в зал гильдии, встают перед объявлением про мага и стоят.
+forgotten_name_belt|The plate was scratched clean from the inside of the metal.|Табличку стёрли изнутри металла.
+nobody_weapon|The Drowned has never been able to say whom it took them from, and it has asked everyone.|У кого утопленник их отобрал, он сказать не может, хотя спрашивал у всех.
+nobody_helmet|The face is yours if you are quick. Otherwise it is the face of whoever signed for the gate key.|Если быстро, лицо твоё. Если нет, того, кто расписался за ключ от ворот.
+nobody_chest|He never did make it. He was paid for it, though, and by somebody who called him by his childhood name.|Он и не шил. Но ему заплатили, и заплативший назвал его детским прозвищем.
+nobody_gloves|They have been washed. By whom, in a dead yard, on that night, is a question for the watchman, and he has asked not to be asked.|Их постирали. Кто, в мёртвом дворе, той ночью, это вопрос к дозорному, а он просил не спрашивать.
+nobody_boots|They walked back to the city. It is the only pair out of twelve that did.|Они вернулись в город. Единственная пара из двенадцати.
+nobody_belt|The sheath fits a very old knife. It is not in here. It is keeping somebody's place in a ledger at the tavern.|Ножны под очень старый нож. Его здесь нет. Он лежит закладкой в одной книге в таверне.
+skargaths_hide_weapon_warrior|Halvard pulled it. Then he laughed, for the first time in a year, and could not get his jaw to close again.|Выдернул его Хальвард. Засмеялся впервые за год, и челюсть больше не закрылась.
+skargaths_hide_weapon_tank|It closed on Brenn's shield, and there it stayed. The gate that he is named after was the shield.|Она сжалась на щите Бренна и так осталась. Ворота, по которым его прозвали, и были этим щитом.
+skargaths_hide_weapon_mage|It is not a flame that burns but one that drinks. Odile warmed her hands at it on the way home and said that she could not feel them any more, and that it was lovely.|Этот огонь не жжёт, а пьёт. Одиль грела об него руки по дороге домой и сказала, что больше их не чувствует и что это прекрасно.
+skargaths_hide_weapon_rogue|Sil cut the right one off. The left one he was given.|Правый Сил отрезал. Левый ему отдали.
+skargaths_hide_helmet|To think with your own head you have to wear somebody else's. From inside you can hear him being hungry, and after a week you begin to put in a word.|Чтобы думать своей головой, надо надеть чужую. Внутри слышно, как он голоден, а через неделю начинаешь поддакивать.
+skargaths_hide_chest|There is one scale missing on the left. Where it was, a heart beats that is not yours; do not try to keep time with it.|Слева не хватает одной чешуи. Там бьётся сердце, и не твоё. Под него не подстраивайся.
+skargaths_hide_gloves|They hold the bones, and the bones like being held. It is the bones that do not let go.|Они держат кости, а костям нравится, когда их держат. Это кости не отпускают.
+skargaths_hide_boots|He drank five cities on foot. The sixth he walked around, twice, and the marks are now a street.|Пять городов он выпил пешком. Шестой дважды обошёл, и по следам теперь улица.
+skargaths_hide_belt|Jan's sack has forty teeth in it, all false. This one had been sent to him as a gift, without a name, and he was afraid of it all his life.|В мешке у Яна сорок зубов, все поддельные. Этот ему прислали в подарок, без имени, и он всю жизнь его боялся.

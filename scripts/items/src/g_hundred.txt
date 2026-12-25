@@ -1,0 +1,137 @@
+@fallen_candlecap|light|forty|hundred|realm-of-light,the-harvest|wpn_ember_wand,fallen_ninth_candle
+L: He walked toward the light. The light had been waiting for that.
+E: Louis, a chandler. The pilgrims wanted the truth about that night, and he came along to sell them candles. The temple was very bright and he felt foolish. The sprite lit the wick on his cap for him. He is told to have said “Thank you, that's better”.
+Л: Он шёл на свет. Свет этого и ждал.
+Р: Луи, свечник. Паломники шли за правдой о той ночи, а он с ними, продавать свечи. В храме оказалось очень светло, и ему стало неловко. Искра сама зажгла фитиль у него на шапке. Говорят, он сказал: «Спасибо, так лучше».
+@fallen_returned_arrow|light|forty|hundred|realm-of-light,rogue|wpn_fey_bow,wpn_arcane_wand
+L: They bet whose arrow would fly further. His did, with him.
+E: Tylo, an archer. The Radiant Archer shoots light, and light, once it has been aimed, does not come down. He would not let go of the nock until he had seen where it landed. This is his own arrow. It came back after nineteen years, from the other direction.
+Л: Поспорили, чья стрела улетит дальше. Его, и он вместе с ней.
+Р: Тайло, лучник. Сияющий лучник стреляет светом, а свет, если его пустить, вниз не падает. Тайло не отпускал, пока не увидит, куда попало. Это его собственная стрела. Она вернулась через девятнадцать лет, с другой стороны.
+@fallen_tamers_collar|light|forty|hundred|realm-of-light,arena|fallen_two_lead_leash,fallen_three_collars
+L: He put his head in the lion's mouth. Old trick, new lion.
+E: Bruno, a tamer, had done it eleven hundred times in the arena, before the fights, to warm up the crowd. The crystal beast had never seen a trick. It waited, politely, for the end of it. There was a pause in which both of them understood that nobody had told it how this one ends.
+Л: Он положил голову льву в пасть. Номер старый, лев новый.
+Р: Бруно, укротитель, проделывал это тысячу сто раз, на арене, перед боями, чтобы разогреть публику. Хрустальный зверь номеров не видел. Он вежливо ждал конца. И была пауза, когда оба поняли: чем это кончается, ему не сказали.
+@fallen_ashen_beads|light|forty|hundred|realm-of-light,the-quiet|relic_crown_of_ashes,ring_eclipse
+L: The monk was on fire. He did not like to interrupt.
+E: Kai, a novice, sat down beside the Solar Monk to be silent with him. They sat for a day. Around noon he noticed that the warmth was no longer coming from the side the monk was on. The beads are ash, and hold together out of habit.
+Л: Монах горел. Кай не хотел мешать.
+Р: Кай, послушник, сел рядом с Солнечным монахом помолчать вместе. Молчали день. К полудню он заметил, что тепло идёт уже не с той стороны, где монах. Чётки из пепла и держатся по привычке.
+@fallen_gilded_grips|light|forty|hundred|realm-of-light,the-thief|glove_cutpurse,legs_shadow_pants
+L: He prised out one ruby. The golem asked for it back, with interest.
+E: Felix, a thief, taught our own thief everything except when to stop. The golem did not chase him. It held out its palm and waited, and he found that his hand was already in it. The left one still picks pockets. It gives everything to the golem.
+Л: Он выковырял один рубин. Голем попросил вернуть, с процентами.
+Р: Фелис, вор. Нашего вора он научил всему, кроме того, когда остановиться. Голем за ним не гнался. Протянул ладонь и ждал, и Фелис обнаружил, что его рука уже там. Левая до сих пор шарит по карманам. Всё отдаёт голему.
+@fallen_sixth_feather|light|forty|hundred|realm-of-light,church-of-the-last-blow|amu_phoenix_heart,wpn_dawnbreaker
+L: He knelt before an angel. It asks no questions.
+E: Godric, a knight of the faith. He had prepared answers. He had them written on his cuff: obedience, poverty, and that he had never quite believed that the god was dead. The Seraph read the cuff first. It left the feather as a bookmark.
+Л: Он преклонил колено перед ангелом. Тот не задаёт вопросов.
+Р: Годрик, рыцарь веры. Ответы он приготовил. Записал на манжете: послушание, бедность и то, что в смерть бога он никогда до конца не верил. Серафим первым делом прочёл манжету. Перо оставил как закладку.
+@fallen_prismscale_leggings|light|forty|hundred|realm-of-light,the-brood|chest_dragonhide,fallen_shroud_of_thin_light
+L: She was gathering shed scales. The dragon shed the rest.
+E: Rose, a glazier. She was making a window of the night the five went to the Stones and wanted the right blue. There is no such blue in glass. She held a scale up to the sun and saw, very small, five backs and a sixth man standing to one side with something in his hand. She called out to the others to come and see.
+Л: Она собирала сброшенную чешую. Дракон сбросил и остальное.
+Р: Роза, витражница. Она делала окно про ночь, когда пятеро ушли к Камням, и искала нужный синий. В стекле такого нет. Подняла чешуйку к солнцу и увидела в ней, совсем маленькие, пять спин и шестого, который стоит в стороне и что-то держит. Она крикнула остальным, чтобы шли смотреть.
+@fallen_shroud_of_thin_light|light|forty|hundred|realm-of-light,the-blood-in-the-wells|trophy_death_thread,chest_spiritweave
+L: He asked what the cloth was made of. People who ask.
+E: Lew the Thin, a tailor. The Light Weaver was glad to talk shop. She showed him the loom, the shuttle and the thread, and let him feel the edge. “So fine,” he said, “what is it?” It is weightless, it is warm on one side only, and it has his way of folding a sleeve.
+Л: Он спросил, из чего ткань. Из тех, кто спрашивает.
+Р: Лю Тонкий, портной. Ткачиха света была рада поговорить о ремесле. Показала станок, челнок, нить и дала пощупать край. «Какая тонкая, сказал он, что это?» Плащаница невесома, греет с одной стороны, и рукава на ней сложены так, как складывал он.
+@fallen_noonhammer|light|forty|hundred|realm-of-light,buried-bell|wpn_stormbringer,wpn_bell_ringer
+L: He rang noon every day. One day noon rang back.
+E: Otto, the bell-ringer. When the temple bell fell on that night he went on climbing the tower and striking the hour on nothing, for the look of it. The Solar Colossus had been counting. At the ten thousandth noon it raised its arm to help him.
+Л: Каждый день он бил полдень. Однажды полдень ударил в ответ.
+Р: Отто, звонарь. Когда в ту ночь храмовый колокол упал, он продолжал подниматься на башню и бить в пустоту, для порядка. Солнечный колосс считал. На десятитысячный полдень он поднял руку, чтобы помочь.
+
+@fallen_nightlight|shadow|forty|hundred|shadow-realm,the-quiet|fallen_lamplighters_ring,wpn_nightmare_staff
+L: She sang a nightmare to sleep. Then she got tired too.
+E: A nurse; her name was taken at the door, as everybody's is. She said nobody could be all bad who was that afraid of the dark. The little lamp is what she put by its bed. It is lit from the inside, by whatever is asleep in there. Do not hum.
+Л: Она спела кошмару колыбельную. Потом устала и сама.
+Р: Няня. Имя забрали у входа, как у всех. Сказала, что не может быть совсем плохим тот, кто так боится темноты. Ночничок она поставила у его постели. Горит он изнутри тем, кто там спит. Не напевай.
+@fallen_softstep_boots|shadow|forty|hundred|shadow-realm,the-quiet|glove_assassin,trophy_shadow_dagger
+L: The quietest of the Quiet. The second quietest was behind him.
+E: He heard nothing. He thought about this. There ought to have been, at least, himself. The boots make no sound at all, not even when dropped, and it is best not to walk in them along a road where you would like to know whether you are alone.
+Л: Самый тихий из Тихих. Второй по тишине шёл за ним.
+Р: Он ничего не слышал. Он над этим задумался. Должно было быть слышно хотя бы его самого. Сапоги не издают ни звука, даже если их уронить, и не стоит ходить в них там, где хочется знать, один ли ты.
+@fallen_lightless_gloves|shadow|forty|hundred|shadow-realm,the-hanged-lantern|acc_wooden_shield,ring_shadowfang
+L: She carried the lantern. It was the last thing to go out.
+E: She had lit it from the one at the edge, so it should have burned for ever. The spider did not touch the flame. It ate the light, from the outside in, first the wall, then the floor, then her sleeve. The gloves stay dark in full sun. Things put into them have to be found by asking.
+Л: Она несла фонарь. Он погас последним.
+Р: Она зажгла его от того, что висит на краю, и гореть он должен был вечно. Паук пламени не тронул. Он ел свет, снаружи внутрь: сперва стену, потом пол, потом рукав. Перчатки темны и на солнце. То, что в них положишь, потом приходится звать.
+@fallen_your_own_helm|shadow|forty|hundred|shadow-realm,the-quiet|trophy_wraith_blade,helm_mystic_hood
+L: It struck where he struck. Both of them landed it.
+E: Everybody who goes that way meets his own outline in armour. This one had been told so and had made a plan: he would strike where he never strikes. He is said to have had time to admire it. The helm fits whoever picks it up. It has a dent in it, and it is where you would have aimed.
+Л: Он бил туда же, куда и тень. Попали оба.
+Р: Каждый, кто идёт той дорогой, встречает собственный контур в доспехах. Этого предупредили, и он придумал: ударить туда, куда никогда не бьёт. Говорят, он успел оценить. Шлем впору всякому, кто его подберёт. На нём вмятина, как раз там, куда бы ты и целил.
+@fallen_sunless_fang|shadow|forty|hundred|shadow-realm,the-hanged-lantern|ring_shadowfang,wpn_eclipse_fangs
+L: She waited for dawn, to be sure of the shot. There is no dawn here.
+E: A gamekeeper, once. She lay behind a stone with the wolf in her sights and waited for enough light. She was very patient. So was the wolf: it had come closer by one step on each of the mornings that did not arrive.
+Л: Ждала рассвета, чтобы бить наверняка. Рассвета здесь нет.
+Р: Когда-то она была егерем. Лежала за камнем, держала волка на прицеле и ждала, пока посветлеет. Терпения ей хватало. Волку тоже: каждым утром, которое не наступало, он подходил на шаг.
+@fallen_unlit_grimoire|shadow|forty|hundred|shadow-realm,nyxul-the-whispering-dark|trophy_arcane_scroll,ring_singularity
+L: There is not one letter in it. He read it to the end.
+E: The Reader. The others took turns to watch his face. He laughed once, near the middle. On the last page he looked up at each of them, as if to see whether they were the ones it meant. Then he closed the book and could not be persuaded that he had ever learned to read.
+Л: В ней нет ни одной буквы. Он дочитал до конца.
+Р: Чтец. Остальные по очереди следили за его лицом. Ближе к середине он один раз рассмеялся. На последней странице поднял глаза и посмотрел на каждого, словно сверял, о них ли там. Потом закрыл книгу, и убедить его, что он когда-то умел читать, не удалось.
+@fallen_chain_of_seven_fears|shadow|forty|hundred|shadow-realm,the-quiet|fallen_three_collars,neck_soulbinder
+L: Seven heads, a fear in each. The third was enough.
+E: They called him the Fearless, and he was. The first head showed him his death, and he nodded. The second showed him his mother's. The third showed him the city, at peace, in the sun, with nobody in it who knew his name. The other four were quite put out.
+Л: Голов семь, в каждой страх. Хватило третьей.
+Р: Его звали Бесстрашным, и не зря. Первая голова показала ему его смерть, он кивнул. Вторая материнскую. Третья показала город: мир, солнце, и никого, кто знал бы, как его зовут. Остальные четыре даже обиделись.
+@fallen_oblivion_mail|shadow|forty|hundred|shadow-realm,the-eclipse-sets|brood_nobody_chest,ring_oblivion
+L: Two of them, back to back. Inside is scratched: WE WERE.
+E: The shadow one of the brood breathes, and what it breathes on stops having been. They knew it, stood back to back so that each could go on feeling the other, and scratched it into the mail as far as it would go. There may have been a third word. There may have been a third man.
+Л: Двое, спина к спине. Изнутри нацарапано: «Мы были».
+Р: Теневой из выводка дышит, и то, на что он дохнул, перестаёт когда-либо быть. Они это знали, встали спина к спине, чтобы чувствовать друг друга, и царапали на кольчуге, пока выходило. Возможно, было и третье слово. Возможно, был и третий.
+@fallen_nothings_stride|shadow|forty|hundred|shadow-realm,the-reckoners|legs_voidwalker,relic_orb_of_ages
+L: He was counting its steps. The last one was his.
+E: A surveyor. Where the Colossus treads there is nothing afterwards, and he wished to know how long there would still be something. He had worked out the stride, the weight, and the number of steps from here to the wall of the city. The figure was reassuring. He stood up to shout it.
+Л: Он считал его шаги. Последний пришёлся на него.
+Р: Землемер. Там, где ступил Колосс, потом ничего нет, и он хотел знать, надолго ли хватит остального. Вычислил шаг, вес и сколько шагов отсюда до городской стены. Число вышло утешительное. Он встал, чтобы его крикнуть.
+
+@fallen_thousand_bite_boots|throne|forty|hundred|infernal-throne,leaderboard|boot_ascendant_treads,fallen_two_lead_leash
+L: He could beat anybody. A thousand came.
+E: Xar, first on the board in the first year. Ten people have led it into the Throne, each in his own year, and he had the shortest list of names to climb over. He killed three hundred and eleven imps. He is the only one of the ten who was carried in and not sent for.
+Л: Он победил бы любого. Их пришла тысяча.
+Р: Ксар, первый на доске в первый её год. На Трон ушли десять таких, каждый в свой год, и ему пришлось обойти меньше всех имён. Бесов он убил триста одиннадцать. Из всей десятки его одного внесли, остальных пригласили.
+@fallen_two_lead_leash|throne|forty|hundred|infernal-throne,arena|trophy_hound_fang,fallen_tamers_collar
+L: She held two of its heads. It has three.
+E: Bria of the Chain, first on the board. She had raised fighting dogs since childhood and saw at once that it was only frightened. She had the left head calm and the right head asleep. She was talking to them, very low, in the voice that always worked. It did work.
+Л: Две головы она удержала. Голов три.
+Р: Бриа Цепная, первая на доске. Бойцовых псов она растила с детства и сразу увидела, что этот просто напуган. Левую голову успокоила, правую усыпила. Она разговаривала с ними, совсем тихо, тем голосом, который всегда помогал. Он и помог.
+@fallen_burnt_favour|throne|forty|hundred|infernal-throne,leaderboard|fallen_last_waltz,helm_dread_visor
+L: He took off his helmet so that she would see his face.
+E: Laurent the Fair, first on the board, and by some way the most popular. He was sure of the effect, and he was right: she has never forgotten it. She has it still. She wears it on Sundays.
+Л: Он снял шлем, чтобы она увидела его лицо.
+Р: Лоран Красивый, первый на доске и любимец публики. В действии своего лица не сомневался, и правильно: она его не забыла. Оно у неё до сих пор. Надевает по воскресеньям.
+@fallen_hellforged_grips|throne|forty|hundred|infernal-throne,bragg-bonebreaker|trophy_wardens_blade,fallen_trollgrip
+L: She broke three hammers on him, then both hands. Then an hour more.
+E: Agatha the Hammer, first on the board. Her sister had put Bragg on one knee, and she had heard about it at every family dinner. The Iron Demon did not fall. It did, towards the end, have to put a hand to the ground. She saw it. That was the hour.
+Л: Сломала о него три молота и обе руки. И дралась ещё час.
+Р: Молот-Агата, первая на доске. Её сестра поставила на колено Брагга, и за каждым семейным обедом Агата про это слушала. Железный демон не упал. Но под конец ему пришлось опереться рукой о землю. Она это увидела. Ради этого и был тот час.
+@fallen_traitors_banner_spear|throne|forty|hundred|infernal-throne,archfiend-malachar|wpn_hellfire_blade,trophy_bone_armor
+L: He brought forty men. The demon outbid him for thirty-nine.
+E: General Titus, first on the board. The fortieth was his standard-bearer, who had not heard the offer because he was deaf. They stood together until evening. Afterwards the Pit Fiend had the thirty-nine executed: it knew now what they cost.
+Л: Он привёл сорок человек. Тридцать девять демон перекупил.
+Р: Генерал Тит, первый на доске. Сороковым был знаменосец: он не расслышал предложения, потому что глухой. До вечера они простояли вдвоём. Потом Исчадие ямы казнило тех тридцать девять: оно ведь знало, сколько они стоят.
+@fallen_empty_reliquary|throne|forty|hundred|infernal-throne,snirk-the-merchant|relic_heart_of_the_void,neck_bloodstone
+L: He came for her soul. She had sold it already. Three times.
+E: Meda the Debtor, first on the board and behind with everybody. The Soul Reaver opened the reliquary and found three receipts, one of them Snirk's. It is not often that he is made to feel foolish. He took what there was, which was Meda, and is still in correspondence with the other two.
+Л: Он пришёл за её душой. Душа уже продана. Трижды.
+Р: Меда Должница, первая на доске и должна всем. Пожиратель душ открыл реликварий и нашёл три расписки, одну от Шнырка. Чувствовать себя дураком ему приходится нечасто. Он взял что было, то есть Меду, а с остальными двумя до сих пор переписывается.
+@fallen_scorchscale_plate|throne|forty|hundred|infernal-throne,the-brood|neck_dragon_tooth,helm_dragon_visage
+L: Jan the Dragonslayer. He took the name in advance.
+E: First on the board. He had killed no dragon: he had bought a sack of teeth. Who did kill the first of the brood he knew quite well. He had seen her scrape her own name off the skull, and she had asked him to say nothing. He kept his word. The infernal one asked him about it for some time.
+Л: Ян Драконобой. Прозвище он взял заранее.
+Р: Первый на доске. Дракона он не убивал, он купил мешок зубов. Кто на самом деле убил первого из выводка, он знал. Видел, как она сама соскабливала своё имя с черепа, и обещал молчать. Слово сдержал. Инфернальный расспрашивал его об этом довольно долго.
+@fallen_fallen_halo|throne|forty|hundred|infernal-throne,church-of-the-last-blow|relic_demon_eye,fallen_twin_knot
+L: She asked an angel for help. He had already chosen a side.
+E: Saint Iva, first on the board; the Church sainted her while she was still winning. She was not surprised. “I thought it might be you,” she said to the Dark Seraph, and gave him her halo to hold, as one does with a coat. People still pray to her. Sometimes she answers, for company.
+Л: Она попросила ангела о помощи. Он уже выбрал сторону.
+Р: Святая Ива, первая на доске. Церковь сделала её святой, пока она ещё побеждала. Она не удивилась. «Я так и думала, что это ты», сказала она Тёмному серафиму и дала ему подержать нимб, как дают пальто. Ей до сих пор молятся. Иногда она отвечает, чтобы не скучать.
+@fallen_last_door_key|throne|forty|hundred|infernal-throne,the-bone-lock|glove_ascendant_grips,fallen_gatehouse_greaves
+L: Three days he stood against the guardian. It moved over by one step.
+E: Cassius the Stubborn, first on the board the year before Rowan. The Throne Guardian does not step aside for anyone. For Cassius it did, by one pace, out of respect, and too late to be of use to him. Rowan went in through that pace. It is just wide enough for a person who has been told that it is there.
+Л: Три дня он стоял против стража. Страж подвинулся на шаг.
+Р: Кассий Упрямый, первый на доске за год до Роуэна. Страж трона не уступает никому. Кассию уступил, на один шаг, из уважения и слишком поздно, чтобы тому пригодилось. В этот шаг и прошёл Роуэн. Там как раз хватает места человеку, которому про него сказали.

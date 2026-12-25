@@ -603,6 +603,8 @@ export const DUNGEON_LAPS = {
   WAKE_GEMS: 40,
   /** Boss gold from the second lap on: the sack in the room is taken once. */
   REPEAT_GOLD: 0.5,
+  /** Stamina for every boss from the second lap on, like an arena fight. On the first lap entry pays for all ten. */
+  REPEAT_STAMINA: 10,
   /** Added to a trophy's chance for every lap without it, in points of percent. */
   PITY_POINTS: 5,
   /** The chance that a chest holds two items. The average stays drop_chances.*. */
@@ -748,6 +750,20 @@ export const UPGRADE_COSTS = {
   BASE: 150,
   EXPONENT: 1.4,
 } as const;
+
+/** The part of the gold put into upgrades that a sale gives back at most. */
+export const UPGRADE_RESALE_SHARE = 0.5;
+
+/**
+ * What an item sells for: +10% of its price per upgrade, but never more than
+ * half of what those upgrades cost. Without the second half a dear item was
+ * worth upgrading only to sell it (+1,156 gold on an 8,000 one at +3).
+ */
+export function salePrice(base: number, upgradeLevel: number): number {
+  let spent = 0;
+  for (let i = 1; i <= upgradeLevel; i++) spent += upgradeCost(i);
+  return Math.floor(base + Math.min(base * 0.1 * upgradeLevel, spent * UPGRADE_RESALE_SHARE));
+}
 
 /** Gold cost for upgrading to +N: 150 × N^1.4 (same curve as the live route). */
 export function upgradeCost(plusLevel: number): number {
