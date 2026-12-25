@@ -11,7 +11,8 @@ import SwiftUI
 ///     LIVING_PREVIEW=training_camp LIVING_SLAIN=3 LIVING_FILM=1
 ///
 /// `LIVING_HAND=1` leaves the walk to a finger: FIGHT lays an empty table, the
-/// buttons on the left edge end that fight, and "next" opens the next dungeon.
+/// buttons on the left edge end that fight, "next" opens the next dungeon,
+/// "slain" the same one after so many bosses, "film" with its first arrival.
 ///
 /// `LIVING_PREVIEW=all` runs through every world for a quarter of a minute each
 /// and prints what this phone makes of them: opening time, frames, memory.
@@ -34,10 +35,13 @@ struct LivingPreviewView: View {
     @State private var isBroken = false
     /// Another dungeon than the one asked for, by hand.
     @State private var other: String?
+    @State private var slainByHand: Int?
+    /// Goes up when the same dungeon is opened anew.
+    @State private var visit = 0
     @State private var report = ""
 
     private var environment: [String: String] { ProcessInfo.processInfo.environment }
-    private var slain: Int { Int(environment["LIVING_SLAIN"] ?? "") ?? 3 }
+    private var slain: Int { slainByHand ?? Int(environment["LIVING_SLAIN"] ?? "") ?? 3 }
     private var id: String { other ?? (isMeasuring ? nil : Self.dungeonId) ?? "training_camp" }
     private var isMeasuring: Bool { Self.dungeonId == "all" }
     private var isByHand: Bool { environment["LIVING_HAND"] == "1" }
@@ -54,7 +58,7 @@ struct LivingPreviewView: View {
                         LivingDoorView(dungeonId: id) { isBroken = true }
                     }
                 }
-                .id(id)
+                .id("\(id)-\(visit)")
                 .overlay(alignment: .leading) { if isByHand { hand } }
             }
         }
@@ -88,6 +92,11 @@ struct LivingPreviewView: View {
             Button("lose") { settle(won: false) }
             Button("fps") { Self.stage?.toggleMeter() }
             Button("next") { openNext() }
+            Button("slain \(slain)") {
+                slainByHand = [0: 3, 3: 9][slain] ?? 0
+                open(id)
+            }
+            Button("film") { open(id, withFilm: true) }
         }
         .font(DarkFantasyTheme.worldPinLine)
         .foregroundStyle(DarkFantasyTheme.worldInk)
@@ -97,13 +106,17 @@ struct LivingPreviewView: View {
 
     private func openNext() {
         let all = cache.dungeonList.map(\.id)
-        let next = all[((all.firstIndex(of: id) ?? 0) + 1) % all.count]
+        open(all[((all.firstIndex(of: id) ?? 0) + 1) % all.count])
+    }
+
+    private func open(_ dungeonId: String, withFilm: Bool = false) {
         appState.mainPath = NavigationPath()
-        appState.selectedDungeonId = next
-        cache.cacheDungeonProgress([next: slain])
-        LivingWorlds.setFilmSeen(next)
+        appState.selectedDungeonId = dungeonId
+        cache.cacheDungeonProgress([dungeonId: slain])
+        LivingWorlds.setFilmSeen(dungeonId, !withFilm)
         Self.stage = nil
-        other = next
+        other = dungeonId
+        visit += 1
     }
 
     /// The table closes with this result.
@@ -153,6 +166,9 @@ struct LivingPreviewView: View {
         isReady = false
         report = lines.joined(separator: "\n")
         for line in lines { print("[worlds] \(line)") }
+        await wait(1)
+        // The player of this phone has not seen the films yet.
+        for dungeon in cache.dungeonList { LivingWorlds.setFilmSeen(dungeon.id, false) }
     }
 
     /// Lowest and highest frame rate (30 at rest, 60 when something flies), slowest
