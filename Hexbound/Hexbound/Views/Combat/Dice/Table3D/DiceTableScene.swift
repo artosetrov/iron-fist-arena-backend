@@ -89,8 +89,8 @@ final class DiceTableScene {
         switch slot {
         case .pa: return [0, half, 2.1]
         case .pd: return [1, half, 2.1]
-        case .oa: return [1, half, -1.75]
-        case .od: return [0, half, -1.75]
+        case .oa: return [1, half, -1.6]
+        case .od: return [0, half, -1.6]
         case .oa2: return [1.3, half * oa2Scale, -2.5]
         }
     }
