@@ -1,3 +1,4 @@
+import { traitText } from '../src/lib/game/weapon-traits'
 import { PrismaClient, CharacterClass, CharacterOrigin, ItemType, Rarity } from '@prisma/client'
 import { randomUUID } from 'crypto'
 import { BOT_ROSTER } from '../src/lib/game/bot-roster'
@@ -236,9 +237,9 @@ async function main() {
     // ══════════════════════════════════════════════════════════
 
     // ── WEAPONS ──────────────────────────────────────────────
-    { catalogId: 'wpn_flamebrand', itemName: 'Flamebrand', itemType: 'weapon', classRestriction: 'warrior', rarity: 'rare', itemLevel: 6, buyPrice: 900, sellPrice: 225, baseStats: { str: 10, agi: 4 }, description: 'Burns with eternal flame.', specialEffect: '+10% fire damage', dropChance: 1 },
-    { catalogId: 'wpn_frostbite_staff', itemName: 'Frostbite Staff', itemType: 'weapon', classRestriction: 'mage', rarity: 'rare', itemLevel: 6, buyPrice: 900, sellPrice: 225, baseStats: { int: 10, wis: 4 }, description: 'Chills the air around it.', specialEffect: '+10% ice damage', dropChance: 1 },
-    { catalogId: 'wpn_venom_fang', itemName: 'Venom Fang', itemType: 'weapon', classRestriction: 'rogue', rarity: 'rare', itemLevel: 7, buyPrice: 1100, sellPrice: 275, baseStats: { agi: 8, luk: 5 }, description: 'Drips with deadly poison.', specialEffect: '5% poison on hit', dropChance: 1 },
+    { catalogId: 'wpn_flamebrand', itemName: 'Flamebrand', itemType: 'weapon', classRestriction: 'warrior', rarity: 'rare', itemLevel: 6, buyPrice: 900, sellPrice: 225, baseStats: { str: 10, agi: 4 }, description: 'Burns with eternal flame.', dropChance: 1 },
+    { catalogId: 'wpn_frostbite_staff', itemName: 'Frostbite Staff', itemType: 'weapon', classRestriction: 'mage', rarity: 'rare', itemLevel: 6, buyPrice: 900, sellPrice: 225, baseStats: { int: 10, wis: 4 }, description: 'Chills the air around it.', dropChance: 1 },
+    { catalogId: 'wpn_venom_fang', itemName: 'Venom Fang', itemType: 'weapon', classRestriction: 'rogue', rarity: 'rare', itemLevel: 7, buyPrice: 1100, sellPrice: 275, baseStats: { agi: 8, luk: 5 }, description: 'Drips with deadly poison.', dropChance: 1 },
 
     // ── HELMETS ──────────────────────────────────────────────
     { catalogId: 'helm_dragon_visage', itemName: 'Dragon Visage', itemType: 'helmet', rarity: 'rare', itemLevel: 7, buyPrice: 850, sellPrice: 213, baseStats: { vit: 8, str: 4, end: 3 }, description: 'Forged from dragon scales.', specialEffect: '+5% fire resist', dropChance: 1 },
@@ -276,10 +277,10 @@ async function main() {
     // ══════════════════════════════════════════════════════════
 
     // ── WEAPONS ──────────────────────────────────────────────
-    { catalogId: 'wpn_stormbringer', itemName: 'Stormbringer', itemType: 'weapon', classRestriction: 'warrior', rarity: 'epic', itemLevel: 10, buyPrice: 2500, sellPrice: 625, baseStats: { str: 16, agi: 8, luk: 4 }, description: 'Thunder follows every strike.', specialEffect: '+15% crit chance', dropChance: 0.8 },
-    { catalogId: 'wpn_void_scepter', itemName: 'Void Scepter', itemType: 'weapon', classRestriction: 'mage', rarity: 'epic', itemLevel: 10, buyPrice: 2500, sellPrice: 625, baseStats: { int: 16, wis: 8, luk: 4 }, description: 'Channels the power of the void.', specialEffect: '+15% spell power', dropChance: 0.8 },
-    { catalogId: 'wpn_bonecleaver', itemName: 'Bonecleaver', itemType: 'weapon', classRestriction: 'tank', rarity: 'epic', itemLevel: 15, buyPrice: 3200, sellPrice: 800, baseStats: { str: 20, agi: 10, vit: 5 }, description: 'Cleaves through bone and steel alike.', specialEffect: '+12% armor penetration', dropChance: 0.7 },
-    { catalogId: 'wpn_nightmare_staff', itemName: 'Nightmare Staff', itemType: 'weapon', classRestriction: 'mage', rarity: 'epic', itemLevel: 18, buyPrice: 3800, sellPrice: 950, baseStats: { int: 22, wis: 12, luk: 6 }, description: 'Channels the terrors of the dreaming.', specialEffect: '+12% fear chance', dropChance: 0.6 },
+    { catalogId: 'wpn_stormbringer', itemName: 'Stormbringer', itemType: 'weapon', classRestriction: 'warrior', rarity: 'epic', itemLevel: 10, buyPrice: 2500, sellPrice: 625, baseStats: { str: 16, agi: 8, luk: 4 }, description: 'Thunder follows every strike.', dropChance: 0.8 },
+    { catalogId: 'wpn_void_scepter', itemName: 'Void Scepter', itemType: 'weapon', classRestriction: 'mage', rarity: 'epic', itemLevel: 10, buyPrice: 2500, sellPrice: 625, baseStats: { int: 16, wis: 8, luk: 4 }, description: 'Channels the power of the void.', dropChance: 0.8 },
+    { catalogId: 'wpn_bonecleaver', itemName: 'Bonecleaver', itemType: 'weapon', classRestriction: 'tank', rarity: 'epic', itemLevel: 15, buyPrice: 3200, sellPrice: 800, baseStats: { str: 20, agi: 10, vit: 5 }, description: 'Cleaves through bone and steel alike.', dropChance: 0.7 },
+    { catalogId: 'wpn_nightmare_staff', itemName: 'Nightmare Staff', itemType: 'weapon', classRestriction: 'mage', rarity: 'epic', itemLevel: 18, buyPrice: 3800, sellPrice: 950, baseStats: { int: 22, wis: 12, luk: 6 }, description: 'Channels the terrors of the dreaming.', dropChance: 0.6 },
 
     // ── HELMETS ──────────────────────────────────────────────
     { catalogId: 'helm_crown_of_thorns', itemName: 'Crown of Thorns', itemType: 'helmet', rarity: 'epic', itemLevel: 10, buyPrice: 2200, sellPrice: 550, baseStats: { vit: 12, str: 6, end: 6 }, description: 'Pain grants power.', specialEffect: '+10% damage when HP < 50%', dropChance: 0.8 },
@@ -325,10 +326,10 @@ async function main() {
     // TIER 4 — Levels 20-35 (High epic / rare+)
     // ══════════════════════════════════════════════════════════
 
-    { catalogId: 'wpn_hellfire_blade', itemName: 'Hellfire Blade', itemType: 'weapon', classRestriction: 'warrior', rarity: 'epic', itemLevel: 22, buyPrice: 4500, sellPrice: 1125, baseStats: { str: 28, agi: 12, luk: 6 }, description: 'Forged in abyssal flames.', specialEffect: '+15% fire damage', dropChance: 0.6 },
-    { catalogId: 'wpn_crystalcore_staff', itemName: 'Crystalcore Staff', itemType: 'weapon', classRestriction: 'mage', rarity: 'epic', itemLevel: 22, buyPrice: 4500, sellPrice: 1125, baseStats: { int: 28, wis: 14, luk: 5 }, description: 'A shard of pure mana crystallised.', specialEffect: '+15% spell power', dropChance: 0.6 },
-    { catalogId: 'wpn_serrated_cleaver', itemName: 'Serrated Cleaver', itemType: 'weapon', classRestriction: 'warrior', rarity: 'rare', itemLevel: 20, buyPrice: 2200, sellPrice: 550, baseStats: { str: 16, agi: 8 }, description: 'Its teeth never dull.', specialEffect: '+8% bleed chance', dropChance: 1 },
-    { catalogId: 'wpn_fey_bow', itemName: 'Feywisp Bow', itemType: 'weapon', classRestriction: 'rogue', rarity: 'rare', itemLevel: 20, buyPrice: 2200, sellPrice: 550, baseStats: { agi: 14, luk: 8, int: 4 }, description: 'Guided by woodland spirits.', specialEffect: '+8% accuracy', dropChance: 1 },
+    { catalogId: 'wpn_hellfire_blade', itemName: 'Hellfire Blade', itemType: 'weapon', classRestriction: 'warrior', rarity: 'epic', itemLevel: 22, buyPrice: 4500, sellPrice: 1125, baseStats: { str: 28, agi: 12, luk: 6 }, description: 'Forged in abyssal flames.', dropChance: 0.6 },
+    { catalogId: 'wpn_crystalcore_staff', itemName: 'Crystalcore Staff', itemType: 'weapon', classRestriction: 'mage', rarity: 'epic', itemLevel: 22, buyPrice: 4500, sellPrice: 1125, baseStats: { int: 28, wis: 14, luk: 5 }, description: 'A shard of pure mana crystallised.', dropChance: 0.6 },
+    { catalogId: 'wpn_serrated_cleaver', itemName: 'Serrated Cleaver', itemType: 'weapon', classRestriction: 'warrior', rarity: 'rare', itemLevel: 20, buyPrice: 2200, sellPrice: 550, baseStats: { str: 16, agi: 8 }, description: 'Its teeth never dull.', dropChance: 1 },
+    { catalogId: 'wpn_fey_bow', itemName: 'Feywisp Bow', itemType: 'weapon', classRestriction: 'rogue', rarity: 'rare', itemLevel: 20, buyPrice: 2200, sellPrice: 550, baseStats: { agi: 14, luk: 8, int: 4 }, description: 'Guided by woodland spirits.', dropChance: 1 },
 
     { catalogId: 'helm_warskull', itemName: 'Warskull Helm', itemType: 'helmet', rarity: 'epic', itemLevel: 22, buyPrice: 4000, sellPrice: 1000, baseStats: { vit: 20, str: 10, end: 8 }, description: 'Skull of a defeated champion.', specialEffect: '+12% damage when HP < 50%', dropChance: 0.6 },
     { catalogId: 'helm_moonveil', itemName: 'Moonveil Hood', itemType: 'helmet', rarity: 'rare', itemLevel: 20, buyPrice: 2000, sellPrice: 500, baseStats: { int: 10, wis: 8, vit: 4 }, description: 'Woven from moonlight.', specialEffect: '+6% magic resist', dropChance: 1 },
@@ -351,10 +352,10 @@ async function main() {
     // ══════════════════════════════════════════════════════════
 
     // Legendary weapons
-    { catalogId: 'wpn_excalibur', itemName: 'Excalibur', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 15, buyPrice: 8000, sellPrice: 2000, baseStats: { str: 25, agi: 12, vit: 8, luk: 5 }, description: 'The legendary sword of kings.', specialEffect: '+20% all damage, +10% crit', dropChance: 0.3 },
-    { catalogId: 'wpn_worldbreaker', itemName: 'Worldbreaker', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 30, buyPrice: 15000, sellPrice: 3750, baseStats: { str: 40, agi: 18, vit: 12, luk: 8 }, description: 'Shatters the fabric of reality.', specialEffect: '+25% all damage, +15% armor pen', dropChance: 0.2 },
-    { catalogId: 'wpn_soulreaver', itemName: 'Soulreaver', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 40, buyPrice: 22000, sellPrice: 5500, baseStats: { str: 50, agi: 22, luk: 15, vit: 10 }, description: 'Consumes the essence of the fallen.', specialEffect: '+8% lifesteal, +20% crit', dropChance: 0.1 },
-    { catalogId: 'wpn_astral_codex', itemName: 'Astral Codex', itemType: 'weapon', classRestriction: 'mage', rarity: 'legendary', itemLevel: 35, buyPrice: 18000, sellPrice: 4500, baseStats: { int: 45, wis: 25, luk: 12, cha: 8 }, description: 'Written by the gods themselves.', specialEffect: '+25% spell power, +15% mana regen', dropChance: 0.15 },
+    { catalogId: 'wpn_excalibur', itemName: 'Excalibur', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 15, buyPrice: 8000, sellPrice: 2000, baseStats: { str: 25, agi: 12, vit: 8, luk: 5 }, description: 'The legendary sword of kings.', dropChance: 0.3 },
+    { catalogId: 'wpn_worldbreaker', itemName: 'Worldbreaker', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 30, buyPrice: 15000, sellPrice: 3750, baseStats: { str: 40, agi: 18, vit: 12, luk: 8 }, description: 'Shatters the fabric of reality.', dropChance: 0.2 },
+    { catalogId: 'wpn_soulreaver', itemName: 'Soulreaver', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 40, buyPrice: 22000, sellPrice: 5500, baseStats: { str: 50, agi: 22, luk: 15, vit: 10 }, description: 'Consumes the essence of the fallen.', dropChance: 0.1 },
+    { catalogId: 'wpn_astral_codex', itemName: 'Astral Codex', itemType: 'weapon', classRestriction: 'mage', rarity: 'legendary', itemLevel: 35, buyPrice: 18000, sellPrice: 4500, baseStats: { int: 45, wis: 25, luk: 12, cha: 8 }, description: 'Written by the gods themselves.', dropChance: 0.15 },
 
     // Legendary armor
     { catalogId: 'helm_abyssal_crown', itemName: 'Abyssal Crown', itemType: 'helmet', rarity: 'legendary', itemLevel: 30, buyPrice: 12000, sellPrice: 3000, baseStats: { vit: 28, str: 14, end: 12, int: 8 }, description: 'Crown of the abyss lords.', specialEffect: '+15% all resist, +10% max HP', dropChance: 0.2 },
@@ -384,10 +385,10 @@ async function main() {
     // ══════════════════════════════════════════════════════════
 
     // Ascendant weapons — L44 (one per class)
-    { catalogId: 'wpn_dawnbreaker', itemName: 'Dawnbreaker', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { str: 54, agi: 24, vit: 14, luk: 10 }, description: 'Forged in the first light after the long night. It does not dull.', specialEffect: '+25% all damage, +15% crit, +10% armor pen', classRestriction: 'warrior', dropChance: 0.1, imageKey: 'wpn_dawnbreaker' },
-    { catalogId: 'wpn_colossus_maul', itemName: 'Colossus Maul', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { str: 46, vit: 28, end: 18, luk: 6 }, description: 'Too heavy for anyone who has not spent a lifetime holding a line.', specialEffect: '+20% all damage, +15% max HP', classRestriction: 'tank', dropChance: 0.1, imageKey: 'wpn_colossus_maul' },
-    { catalogId: 'wpn_eclipse_fangs', itemName: 'Eclipse Fangs', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { agi: 52, luk: 26, str: 12, vit: 8 }, description: 'Twin blades that bite between heartbeats.', specialEffect: '+25% crit, +15% crit damage, +10% dodge', classRestriction: 'rogue', dropChance: 0.1, imageKey: 'wpn_eclipse_fangs' },
-    { catalogId: 'wpn_starfall_codex', itemName: 'Starfall Codex', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { int: 54, wis: 28, luk: 14, cha: 8 }, description: 'Every page is a sky that has already fallen.', specialEffect: '+30% spell power, +15% crit', classRestriction: 'mage', dropChance: 0.1, imageKey: 'wpn_starfall_codex' },
+    { catalogId: 'wpn_dawnbreaker', itemName: 'Dawnbreaker', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { str: 54, agi: 24, vit: 14, luk: 10 }, description: 'Forged in the first light after the long night. It does not dull.', classRestriction: 'warrior', dropChance: 0.1, imageKey: 'wpn_dawnbreaker' },
+    { catalogId: 'wpn_colossus_maul', itemName: 'Colossus Maul', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { str: 46, vit: 28, end: 18, luk: 6 }, description: 'Too heavy for anyone who has not spent a lifetime holding a line.', classRestriction: 'tank', dropChance: 0.1, imageKey: 'wpn_colossus_maul' },
+    { catalogId: 'wpn_eclipse_fangs', itemName: 'Eclipse Fangs', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { agi: 52, luk: 26, str: 12, vit: 8 }, description: 'Twin blades that bite between heartbeats.', classRestriction: 'rogue', dropChance: 0.1, imageKey: 'wpn_eclipse_fangs' },
+    { catalogId: 'wpn_starfall_codex', itemName: 'Starfall Codex', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { int: 54, wis: 28, luk: 14, cha: 8 }, description: 'Every page is a sky that has already fallen.', classRestriction: 'mage', dropChance: 0.1, imageKey: 'wpn_starfall_codex' },
 
     // Rogue weapons for L10-43: between Feywisp Bow (L20 rare) and Eclipse Fangs
     // (L44) the class had nothing (2026-12-25).
@@ -406,11 +407,18 @@ async function main() {
     { catalogId: 'glove_cinderhand', itemName: 'Cinderhand Gloves', itemType: 'gloves', rarity: 'epic', itemLevel: 14, buyPrice: 2800, sellPrice: 700, baseStats: { int: 10, vit: 6, end: 5 }, description: 'Burned once. Burning since.', dropChance: 0.7, imageKey: 'glove_cinderhand' },
     { catalogId: 'wpn_captive_comet', itemName: 'Captive Comet', itemType: 'weapon', rarity: 'legendary', itemLevel: 30, buyPrice: 45000, sellPrice: 3750, baseStats: { int: 38, vit: 16, wis: 16, luk: 8 }, description: 'It fell for a thousand years. Now it waits for the door.', classRestriction: 'mage', dropChance: 0.2, imageKey: 'wpn_captive_comet' },
 
+    { catalogId: 'ring_blind_witness', itemName: 'Blind Witness', itemType: 'ring', rarity: 'epic', itemLevel: 10, buyPrice: 2300, sellPrice: 575, baseStats: { agi: 10, luk: 8 }, description: 'It was there. It saw nothing. It will swear to that.', dropChance: 0.8, imageKey: 'ring_blind_witness' },
+    // Guardian maces for L22-43 and a mage wand for L20 (2026-12-25).
+    { catalogId: 'wpn_ember_wand', itemName: 'Ember Wand', itemType: 'weapon', rarity: 'rare', itemLevel: 20, buyPrice: 2200, sellPrice: 550, baseStats: { int: 15, wis: 6, vit: 3 }, description: 'Someone put out the fire. It took this personally.', classRestriction: 'mage', dropChance: 1.0, imageKey: 'wpn_ember_wand' },
+    { catalogId: 'wpn_bell_ringer', itemName: 'Bell Ringer', itemType: 'weapon', rarity: 'epic', itemLevel: 22, buyPrice: 4500, sellPrice: 1125, baseStats: { str: 22, vit: 13, end: 8, luk: 3 }, description: 'One note. Everyone hears it once.', classRestriction: 'tank', dropChance: 0.6, imageKey: 'wpn_bell_ringer' },
+    { catalogId: 'wpn_gravemaker', itemName: 'Gravemaker', itemType: 'weapon', rarity: 'legendary', itemLevel: 30, buyPrice: 45000, sellPrice: 3750, baseStats: { str: 37, vit: 22, end: 14, luk: 5 }, description: 'Digs the hole and fills it with the same swing.', classRestriction: 'tank', dropChance: 0.2, imageKey: 'wpn_gravemaker' },
+    { catalogId: 'wpn_last_argument', itemName: 'Last Argument', itemType: 'weapon', rarity: 'legendary', itemLevel: 40, buyPrice: 66000, sellPrice: 5500, baseStats: { str: 46, vit: 27, end: 18, luk: 6 }, description: 'Shields are an opinion.', classRestriction: 'tank', dropChance: 0.1, imageKey: 'wpn_last_argument' },
+
     // Ascendant weapons — L50 capstones (one per class)
-    { catalogId: 'wpn_ascendant_blade', itemName: 'Ascendant Blade', itemType: 'weapon', rarity: 'legendary', itemLevel: 50, buyPrice: 32000, sellPrice: 8000, baseStats: { str: 62, agi: 26, vit: 16, luk: 12 }, description: 'Carried by the last fighter to leave the arena standing.', specialEffect: '+30% all damage, +20% crit, +15% armor pen', classRestriction: 'warrior', dropChance: 0.08, imageKey: 'wpn_ascendant_blade' },
-    { catalogId: 'wpn_ascendant_bulwark', itemName: 'Ascendant Bulwark', itemType: 'weapon', rarity: 'legendary', itemLevel: 50, buyPrice: 32000, sellPrice: 8000, baseStats: { str: 52, vit: 32, end: 22, luk: 8 }, description: 'Half hammer, half wall. Both halves win.', specialEffect: '+25% all damage, +20% max HP, +10% all resist', classRestriction: 'tank', dropChance: 0.08, imageKey: 'wpn_ascendant_bulwark' },
-    { catalogId: 'wpn_ascendant_edge', itemName: 'Ascendant Edge', itemType: 'weapon', rarity: 'legendary', itemLevel: 50, buyPrice: 32000, sellPrice: 8000, baseStats: { agi: 60, luk: 28, str: 14, vit: 10 }, description: 'You will not see it. That is the point.', specialEffect: '+30% crit, +20% crit damage, +10% lifesteal', classRestriction: 'rogue', dropChance: 0.08, imageKey: 'wpn_ascendant_edge' },
-    { catalogId: 'wpn_ascendant_staff', itemName: 'Ascendant Staff', itemType: 'weapon', rarity: 'legendary', itemLevel: 50, buyPrice: 32000, sellPrice: 8000, baseStats: { int: 62, wis: 30, luk: 16, cha: 10 }, description: 'The staff remembers every spell ever cast through it.', specialEffect: '+35% spell power, +20% crit, +15% mana regen', classRestriction: 'mage', dropChance: 0.08, imageKey: 'wpn_ascendant_staff' },
+    { catalogId: 'wpn_ascendant_blade', itemName: 'Ascendant Blade', itemType: 'weapon', rarity: 'legendary', itemLevel: 50, buyPrice: 32000, sellPrice: 8000, baseStats: { str: 62, agi: 26, vit: 16, luk: 12 }, description: 'Carried by the last fighter to leave the arena standing.', classRestriction: 'warrior', dropChance: 0.08, imageKey: 'wpn_ascendant_blade' },
+    { catalogId: 'wpn_ascendant_bulwark', itemName: 'Ascendant Bulwark', itemType: 'weapon', rarity: 'legendary', itemLevel: 50, buyPrice: 32000, sellPrice: 8000, baseStats: { str: 52, vit: 32, end: 22, luk: 8 }, description: 'Half hammer, half wall. Both halves win.', classRestriction: 'tank', dropChance: 0.08, imageKey: 'wpn_ascendant_bulwark' },
+    { catalogId: 'wpn_ascendant_edge', itemName: 'Ascendant Edge', itemType: 'weapon', rarity: 'legendary', itemLevel: 50, buyPrice: 32000, sellPrice: 8000, baseStats: { agi: 60, luk: 28, str: 14, vit: 10 }, description: 'You will not see it. That is the point.', classRestriction: 'rogue', dropChance: 0.08, imageKey: 'wpn_ascendant_edge' },
+    { catalogId: 'wpn_ascendant_staff', itemName: 'Ascendant Staff', itemType: 'weapon', rarity: 'legendary', itemLevel: 50, buyPrice: 32000, sellPrice: 8000, baseStats: { int: 62, wis: 30, luk: 16, cha: 10 }, description: 'The staff remembers every spell ever cast through it.', classRestriction: 'mage', dropChance: 0.08, imageKey: 'wpn_ascendant_staff' },
 
     // Ascendant armor — universal, L42-46
     { catalogId: 'helm_ascendant_crown', itemName: 'Ascendant Crown', itemType: 'helmet', rarity: 'legendary', itemLevel: 42, buyPrice: 20000, sellPrice: 5000, baseStats: { vit: 32, str: 16, end: 14, int: 10 }, description: 'Worn by those who stopped asking permission.', specialEffect: '+15% all resist, +12% max HP', dropChance: 0.1, imageKey: 'helm_ascendant_crown' },
@@ -459,7 +467,7 @@ async function main() {
         sellPrice: item.sellPrice,
         baseStats: item.baseStats,
         description: item.description,
-        specialEffect: item.specialEffect ?? null,
+        specialEffect: traitText(item.catalogId) ?? item.specialEffect ?? null,
         classRestriction: item.classRestriction ?? null,
         setName: item.setName ?? null,
         dropChance: item.dropChance ?? 0,

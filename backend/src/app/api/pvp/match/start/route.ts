@@ -29,7 +29,8 @@ import { afterResponse } from '@/lib/after-response'
 import { createDiceState, publicView, rollRound } from '@/lib/game/dice'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
-import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadSetPower, worldBeast } from '@/lib/game/world-beasts'
+import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadSetPower, loadWeaponTrait, worldBeast } from '@/lib/game/world-beasts'
+import { botTrait } from '@/lib/game/weapon-traits'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 import {
   applyArtifactStatBoosts, applyRushBuffs, effectiveHp, generateRushEnemy, isCombatRoom,
@@ -426,7 +427,7 @@ export async function POST(req: NextRequest) {
 
     // Combat config, both fighters' stats, the dice config and the players'
     // dice loadouts are independent of each other.
-    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, setP, setO] = await Promise.all([
+    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, setP, setO, traitP, playerTraitO] = await Promise.all([
       initCombatConfig(),
       loadCombatCharacter(attacker.id),
       opponentType === 'pvp' && defender ? loadCombatCharacter(defender.id) : Promise.resolve(null),
@@ -442,6 +443,13 @@ export async function POST(req: NextRequest) {
         : loadSetPower(prisma, attacker.id),
       opponentType === 'pvp' && defender && !isFriendly
         ? loadSetPower(prisma, defender.id)
+        : Promise.resolve(null),
+      // Weapon traits: the same rule as for sets.
+      isFriendly || isDescent
+        ? Promise.resolve(null)
+        : loadWeaponTrait(prisma, attacker.id),
+      opponentType === 'pvp' && defender && !isFriendly
+        ? loadWeaponTrait(prisma, defender.id)
         : Promise.resolve(null),
     ])
     let attackerStats = loadedAttackerStats
@@ -520,13 +528,14 @@ export async function POST(req: NextRequest) {
       {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,
         hit: hitP.hit, lifesteal: hitP.lifesteal, agi: descentSides ? descentSides.hero.agi : attackerStats.agi,
-        atk: loadoutP.atk, grd: loadoutP.grd, set: setP,
+        atk: loadoutP.atk, grd: loadoutP.grd, set: setP, trait: traitP,
       },
       {
         id: defenderStats.id, name: defenderStats.name, maxHp: defenderStats.maxHp,
         hp: descentFoe ? (descentResume ? Math.max(1, descentResume.o.hp) : descentFoe.hp) : undefined,
         hit: hitO.hit, lifesteal: hitO.lifesteal, agi: descentFoe ? descentFoe.agi : defenderStats.agi,
         atk: loadoutO.atk, grd: loadoutO.grd, set: setO,
+        trait: opponentType === 'bot' ? botTrait(defenderStats.class, traitP) : playerTraitO,
         boss: opponentType === 'dungeon_boss' || isBeast || (isRush && rushRoom?.type === 'miniboss') || (descentFoe?.boss ?? false),
       },
       DICE_CFG,

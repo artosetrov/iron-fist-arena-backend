@@ -12,6 +12,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   BROOD_ITEMS, broodSet, setPowerFor, type BroodClass, type BroodItem, type BroodTier, type SetPower,
 } from './brood-sets'
+import { weaponTrait, type WeaponTrait } from './weapon-traits'
 import type { Enemy } from './dungeon'
 import { grantCatalogItem } from './dungeon-loot'
 import type { LootResponseItem } from './loot'
@@ -158,6 +159,15 @@ export function beastTable(cls: string, level: number, beatenToday: ReadonlySet<
       base_stats: i.stats, class_restriction: i.cls, description: i.description,
     })),
   }))
+}
+
+/** The trait of the weapon a hero walks into a fight with. A broken weapon has none. */
+export async function loadWeaponTrait(db: PrismaClient, characterId: string): Promise<WeaponTrait | null> {
+  const worn = await db.equipmentInventory.findFirst({
+    where: { characterId, isEquipped: true, durability: { gt: 0 }, item: { itemType: 'weapon' } },
+    select: { item: { select: { catalogId: true } } },
+  })
+  return weaponTrait(worn?.item.catalogId)
 }
 
 /** The Brood set a hero walks into a fight with. Broken pieces do not count. */
