@@ -456,16 +456,21 @@ export async function rollDropChance(
   difficulty: string,
   luk: number = 0,
 ): Promise<DroppedItem | null> {
-  const dropTuning = await getDropTuningConfig();
-  const dropChances = await getDropChancesConfig();
-  const baseChance = dropChances[difficulty as keyof typeof dropChances] ?? 0;
-  const lukBonus = luk * dropTuning.lukBonusPerPoint;
-  const chance = Math.min(baseChance + lukBonus, dropTuning.dropChanceCap);
-
-  if (Math.random() > chance) {
+  if (Math.random() > (await dropChance(difficulty, luk))) {
     return null;
   }
 
+  return certainDrop(playerLevel);
+}
+
+/** drop_chances.<difficulty> plus luck, under the cap. */
+export async function dropChance(difficulty: string, luk: number = 0): Promise<number> {
+  const [dropTuning, dropChances] = await Promise.all([getDropTuningConfig(), getDropChancesConfig()]);
+  const baseChance = dropChances[difficulty as keyof typeof dropChances] ?? 0;
+  return Math.min(baseChance + luk * dropTuning.lukBonusPerPoint, dropTuning.dropChanceCap);
+}
+
+async function certainDrop(playerLevel: number): Promise<DroppedItem> {
   // Pity-aware rarity roll happens inside rollAndPersistLoot where we have
   // the character's trashLootStreak. Here we just return a placeholder type
   // and rarity is overridden downstream.
@@ -627,7 +632,24 @@ export async function rollAndPersistLoot(
   luk: number = 0,
 ): Promise<LootResponseItem | null> {
   const drop = await rollDropChance(playerLevel, difficulty, luk);
-  if (!drop) return null;
+  return drop ? persistDrop(prisma, characterId, playerLevel, drop) : null;
+}
+
+/** An item that has already been won (the chest rolls how many it holds). */
+export async function persistCertainLoot(
+  prisma: PrismaClient,
+  characterId: string,
+  playerLevel: number,
+): Promise<LootResponseItem | null> {
+  return persistDrop(prisma, characterId, playerLevel, await certainDrop(playerLevel));
+}
+
+async function persistDrop(
+  prisma: PrismaClient,
+  characterId: string,
+  playerLevel: number,
+  drop: DroppedItem,
+): Promise<LootResponseItem | null> {
 
   // Config + item balance profiles are read through the global client, so
   // they are loaded here, before the transaction holds a connection. Reading

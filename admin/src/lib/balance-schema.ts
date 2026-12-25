@@ -67,6 +67,7 @@ const ROWS: Row[] = [
   ['dice', 'dice.fatigue_per_round', 'Усталость за раунд', 'прибавка к урону', 'доля', 0, 1, 0.01],
   ['dice', 'dice.boss_phase2_hp', 'Ярость босса', 'второй кубик ниже этой доли здоровья', 'доля', 0, 1, 0.05],
   ['dice', 'dice.boss_second_die_mult', 'Второй кубик босса', 'сила удара', '×', 0, 2, 0.05],
+  ['dice', 'dice.mage_ward', 'Щит мага', 'против монстров, от полного здоровья; 0 выключает', 'доля', 0, 1, 0.01],
   ['dice', 'dice.focus_potion_wins', 'Зелье фокуса', 'раз за бой, только боссы подземелий; 0 выключает', 'побед на арене', 0, 100, 1],
 
   ['stats', 'item_balance.class_damage_scaling/warrior/multiplier', 'Воин', 'урон за единицу силы', '×', 0.5, 4, 0.1],
@@ -121,6 +122,13 @@ const ROWS: Row[] = [
   ['rewards', 'training_xp_dr.full_xp_clears', 'Этажей с полным опытом', 'в день, в подземельях', '', 0, 100, 1],
   ['rewards', 'training_xp_dr.half_xp_clears', 'Ещё этажей за половину', '', '', 0, 100, 1],
   ['rewards', 'training_xp_dr.floor_multiplier', 'Дальше опыт', 'доля от полного', 'доля', 0, 1, 0.05],
+  ['rewards', 'dungeon_laps.wake_wins', 'Разбудить подземелье: золото', 'в победах на арене', 'побед', 0, 100, 1],
+  ['rewards', 'dungeon_laps.wake_gems', 'Разбудить подземелье: гемы', '', 'гемов', 1, 1000, 5],
+  ['rewards', 'dungeon_laps.repeat_gold', 'Золото босса со второго круга', '', 'доля', 0, 1, 0.05],
+  ['rewards', 'dungeon_laps.pity_points', 'Трофей: прибавка за круг без него', '', '%', 0, 50, 1],
+  ['rewards', 'dungeon_laps.chest_gold', 'Сундук без вещи: золото', 'от золота босса', 'доля', 0, 1, 0.05],
+  ['rewards', 'dungeon_laps.chest_two', 'Две вещи в сундуке', '', 'доля', 0, 1, 0.01],
+  ['rewards', 'dungeon_laps.chest_two_final', 'Две вещи у последнего босса', '', 'доля', 0, 1, 0.01],
 
   ['upgrade', 'item_balance.upgrade_cost_base', 'Базовая цена', 'золото за +1', 'золота', 10, 10000, 10],
   ['upgrade', 'item_balance.upgrade_cost_exponent', 'Крутизна цены', '', '', 1, 3, 0.05],

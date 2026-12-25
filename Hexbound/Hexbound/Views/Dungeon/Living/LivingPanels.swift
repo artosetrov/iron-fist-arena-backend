@@ -17,6 +17,9 @@ struct LivingPanels: View {
     let onFight: () -> Void
     let onPage: () -> Void
     let onDossier: (BossInfo) -> Void
+    /// The room is empty: on to the next place.
+    let onOnward: () -> Void
+    let onWake: () -> Void
 
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -32,6 +35,7 @@ struct LivingPanels: View {
             case .calm(let place): calm(place)
             case .dark(let place): dark(place)
             case .clash: clash
+            case .loot(let place): loot(place)
             case .fall, .won, .lost: EmptyView()
             }
             LivingLineView(line: stage.line)
@@ -70,6 +74,14 @@ struct LivingPanels: View {
                     }
                     .buttonStyle(.primary)
                     .accessibilityLabel("Face \(boss.name), boss \(vm.currentBossIndex + 1) of \(total)")
+                } else if vm.lap?.isAsleep == true {
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        Button("Leave", action: onLeave)
+                            .buttonStyle(.secondary)
+                        Button("Wake them", action: onWake)
+                            .buttonStyle(.primary)
+                            .accessibilityHint("Walk this dungeon again")
+                    }
                 } else {
                     Button("Back to the map", action: onLeave)
                         .buttonStyle(.primary)
@@ -258,6 +270,19 @@ struct LivingPanels: View {
         header(title: "Boss \(place) of \(total)", line: home(place)?.name ?? "", isWorld: false) { stage.back() }
     }
 
+    // MARK: He is dead
+
+    @ViewBuilder
+    private func loot(_ place: Int) -> some View {
+        if let room = vm.victoryRoom {
+            LivingLoot(
+                stage: stage, vm: vm, room: room, name: boss(place)?.name ?? "",
+                onwardTitle: place >= total ? story.last : story.deeper, bottom: bottom, onOnward: onOnward
+            )
+            .transition(.opacity)
+        }
+    }
+
     // MARK: Rooms without a fight
 
     private func calm(_ place: Int) -> some View {
@@ -319,7 +344,7 @@ struct LivingPanels: View {
 
 // MARK: - Parts
 
-private extension View {
+extension View {
     /// The words at the bottom, over a shade that starts a little above them.
     func livingFoot(bottom: CGFloat, shade: CGFloat) -> some View {
         self
@@ -371,7 +396,7 @@ private struct LivingBalance: Layout {
 }
 
 /// His name falls onto the screen: the slam of the old intro, kept to the word.
-private struct LivingName: View {
+struct LivingName: View {
     let text: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDown = false

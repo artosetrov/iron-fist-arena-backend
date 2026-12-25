@@ -3,12 +3,12 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 212,
-    "withAuth": 151,
+    "total": 217,
+    "withAuth": 156,
     "admin": 34,
-    "rateLimited": 101,
-    "transactional": 85,
-    "namespaces": 41
+    "rateLimited": 104,
+    "transactional": 87,
+    "namespaces": 42
   },
   "routes": {
     "achievements": [
@@ -1300,6 +1300,19 @@
         "rateLimited": true,
         "idempotencyKey": false,
         "hasTransaction": true
+      },
+      {
+        "url": "/api/dungeons/wake",
+        "file": "backend/src/app/api/dungeons/wake/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
       }
     ],
     "events": [
@@ -1767,6 +1780,30 @@
         "hasTransaction": false
       },
       {
+        "url": "/api/minigames/gold-mine/ride/finish",
+        "file": "backend/src/app/api/minigames/gold-mine/ride/finish/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/minigames/gold-mine/ride/start",
+        "file": "backend/src/app/api/minigames/gold-mine/ride/start/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
         "url": "/api/minigames/gold-mine/slot-minigame/start",
         "file": "backend/src/app/api/minigames/gold-mine/slot-minigame/start/route.ts",
         "methods": [
@@ -2198,7 +2235,7 @@
         "adminOnly": false,
         "rateLimited": false,
         "idempotencyKey": false,
-        "hasTransaction": true
+        "hasTransaction": false
       }
     ],
     "session-summary": [
@@ -2414,6 +2451,18 @@
         "rateLimited": false,
         "idempotencyKey": false,
         "hasTransaction": true
+      },
+      {
+        "url": "/api/social/duel-link",
+        "file": "backend/src/app/api/social/duel-link/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
       },
       {
         "url": "/api/social/friends",
@@ -2661,6 +2710,20 @@
         "file": "backend/src/app/api/user/password/route.ts",
         "methods": [
           "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      }
+    ],
+    "world": [
+      {
+        "url": "/api/world/beasts",
+        "file": "backend/src/app/api/world/beasts/route.ts",
+        "methods": [
+          "GET"
         ],
         "requiresAuth": true,
         "adminOnly": false,

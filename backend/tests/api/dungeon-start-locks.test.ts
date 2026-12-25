@@ -24,7 +24,7 @@ vi.mock('@/lib/game/dungeon', () => ({ getDungeonBossCountFromDB: mockBossCount,
 import { POST } from '@/app/api/dungeons/start/route'
 
 function setup({ before, locked, stamina = 100 }: { before: number | null; locked: number | null; stamina?: number }) {
-  const progress = (i: number | null) => (i === null ? null : { bossIndex: i })
+  const progress = (i: number | null) => (i === null ? null : { bossIndex: i, lap: 1, lapIndex: i })
   prismaMock.dungeonProgress.findUnique.mockResolvedValue(progress(before))
   const tx = {
     $queryRawUnsafe: vi.fn(async () => [
@@ -67,11 +67,12 @@ describe('POST /api/dungeons/start', () => {
     expect(tx.character.update).toHaveBeenCalledTimes(1)
   })
 
-  it('opens floor 1 for a first visit and caps at the last boss', async () => {
+  it('opens floor 1 for a first visit, and keeps a cleared dungeon shut until it is woken', async () => {
     setup({ before: null, locked: null })
     await expect((await start()).json()).resolves.toMatchObject({ current_floor: 1 })
-    setup({ before: 10, locked: 10 })
-    await expect((await start()).json()).resolves.toMatchObject({ current_floor: 10 })
+    const tx = setup({ before: 10, locked: 10 })
+    expect((await start()).status).toBe(400)
+    expect(tx.character.update).not.toHaveBeenCalled()
   })
 
   it('trusts the locked progress when it moved in between', async () => {

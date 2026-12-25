@@ -13,6 +13,8 @@
 		B60A9563483642F07042F47C /* LivingArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D2FA8DBE0C4EA4C98278DD /* LivingArt.swift */; };
 		FB0B89AF00E6B5ED0584764A /* LivingDungeonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61803CC6BDFEDB9A27A21727 /* LivingDungeonView.swift */; };
 		892AA47FD5A58CF7E587DE57 /* LivingPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA2C59B89013BA597F99357 /* LivingPanels.swift */; };
+		A1C0DE0000000000000B0553 /* LivingWakeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0000000000000B0554 /* LivingWakeSheet.swift */; };
+		A1C0DE0000000000000B0551 /* LivingLoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0000000000000B0552 /* LivingLoot.swift */; };
 		6540BB8258B4C9222D85FE50 /* LivingRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A6659D182F5A058388F824F /* LivingRenderer.swift */; };
 		43AA962A37B6EF48A6155A3D /* LivingScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3066437937C2960BB94E5D8 /* LivingScript.swift */; };
 		5F1982DB76131913EF9C1A3A /* LivingSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E8A447226112F573BF810F /* LivingSound.swift */; };
@@ -164,6 +166,7 @@
 		1E7F3A8B9C0D1E2F3A4B5C6D /* MerchantStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F8A4B9C0D1E2F3A4B5C6D7E /* MerchantStripView.swift */; };
 		1EFA8D6051AE4260C72EAABA /* DungeonInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */; };
 		B0EA57F0000000000000AA02 /* WorldBeast.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0EA57F0000000000000AA01 /* WorldBeast.swift */; };
+		A1C0DE0000000000000B0555 /* DungeonLap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0000000000000B0556 /* DungeonLap.swift */; };
 		1F0B4725284403BD3725ECC6 /* ui_close.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0EB45D259067154C4872D952 /* ui_close.caf */; };
 		1F27464EED177725EDC9108F /* RankUpCeremonyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689574F6AED50BD6EB0CD419 /* RankUpCeremonyView.swift */; };
 		21B9E87E71801B52E8D4E699 /* AssetPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660D282C9061E69CDF418A66 /* AssetPlaceholderView.swift */; };
@@ -748,6 +751,8 @@
 		D0D2FA8DBE0C4EA4C98278DD /* LivingArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingArt.swift; sourceTree = "<group>"; };
 		61803CC6BDFEDB9A27A21727 /* LivingDungeonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingDungeonView.swift; sourceTree = "<group>"; };
 		3BA2C59B89013BA597F99357 /* LivingPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingPanels.swift; sourceTree = "<group>"; };
+		A1C0DE0000000000000B0554 /* LivingWakeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingWakeSheet.swift; sourceTree = "<group>"; };
+		A1C0DE0000000000000B0552 /* LivingLoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingLoot.swift; sourceTree = "<group>"; };
 		9A6659D182F5A058388F824F /* LivingRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingRenderer.swift; sourceTree = "<group>"; };
 		A3066437937C2960BB94E5D8 /* LivingScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingScript.swift; sourceTree = "<group>"; };
 		06E8A447226112F573BF810F /* LivingSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingSound.swift; sourceTree = "<group>"; };
@@ -922,6 +927,7 @@
 		324BA7E625D6131DED6E99D5 /* CharacterGender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterGender.swift; sourceTree = "<group>"; };
 		3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonInfo.swift; sourceTree = "<group>"; };
 		B0EA57F0000000000000AA01 /* WorldBeast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldBeast.swift; sourceTree = "<group>"; };
+		A1C0DE0000000000000B0556 /* DungeonLap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonLap.swift; sourceTree = "<group>"; };
 		357E959E53B3572166DC5AD2 /* chest_close.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = chest_close.caf; sourceTree = "<group>"; };
 		36990CC42E8623DE866E325C /* APIEndpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIEndpoints.swift; sourceTree = "<group>"; };
 		3890414A062272EB010CBAE9 /* CombatEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombatEngine.swift; sourceTree = "<group>"; };
@@ -2399,6 +2405,7 @@
 				905D68B4D4A3598717E969FB /* DailyLoginRewardDef.swift */,
 				3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */,
 				B0EA57F0000000000000AA01 /* WorldBeast.swift */,
+				A1C0DE0000000000000B0556 /* DungeonLap.swift */,
 				D35CE70A0000000000000001 /* DescentModels.swift */,
 				00010FCAE2BA5A78E7D1F77F /* InteractiveCombatModels.swift */,
 				791E23AD4C70D6725D134F33 /* DiceCombatModels.swift */,
@@ -2478,6 +2485,8 @@
 				D0D2FA8DBE0C4EA4C98278DD /* LivingArt.swift */,
 				61803CC6BDFEDB9A27A21727 /* LivingDungeonView.swift */,
 				3BA2C59B89013BA597F99357 /* LivingPanels.swift */,
+				A1C0DE0000000000000B0554 /* LivingWakeSheet.swift */,
+				A1C0DE0000000000000B0552 /* LivingLoot.swift */,
 				9A6659D182F5A058388F824F /* LivingRenderer.swift */,
 				A3066437937C2960BB94E5D8 /* LivingScript.swift */,
 				06E8A447226112F573BF810F /* LivingSound.swift */,
@@ -2988,6 +2997,8 @@
 				B60A9563483642F07042F47C /* LivingArt.swift in Sources */,
 				FB0B89AF00E6B5ED0584764A /* LivingDungeonView.swift in Sources */,
 				892AA47FD5A58CF7E587DE57 /* LivingPanels.swift in Sources */,
+				A1C0DE0000000000000B0553 /* LivingWakeSheet.swift in Sources */,
+				A1C0DE0000000000000B0551 /* LivingLoot.swift in Sources */,
 				6540BB8258B4C9222D85FE50 /* LivingRenderer.swift in Sources */,
 				43AA962A37B6EF48A6155A3D /* LivingScript.swift in Sources */,
 				5F1982DB76131913EF9C1A3A /* LivingSound.swift in Sources */,
@@ -3178,6 +3189,7 @@
 				3449F508531BAD61DC33733A /* Difficulty.swift in Sources */,
 				1EFA8D6051AE4260C72EAABA /* DungeonInfo.swift in Sources */,
 				B0EA57F0000000000000AA02 /* WorldBeast.swift in Sources */,
+				A1C0DE0000000000000B0555 /* DungeonLap.swift in Sources */,
 				A1B2C3D4E5F60001AABB0001 /* DungeonInfoSheet.swift in Sources */,
 				421D36EB28AA6E911F63030B /* DungeonRoomDetailView.swift in Sources */,
 				A1B2C3D4E5F60001AABB0003 /* LootPreviewSheet.swift in Sources */,

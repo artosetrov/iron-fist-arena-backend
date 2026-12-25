@@ -246,11 +246,11 @@ struct MainRouterView: View {
             )
         
         // Arena
-        case .arena: ArenaDetailView()
+        case .arena: ArenaDetailView().keeperTalk("arena")
         
         // Shop
-        case .shop: ShopDetailView()
-        case .blackMarket: BlackMarketDetailView()
+        case .shop: ShopDetailView().keeperTalk("shop")
+        case .blackMarket: BlackMarketDetailView().keeperTalk("market")
         case .currencyPurchase(let tab): CurrencyPurchaseView(initialTab: tab)
         case .premiumPurchase: PremiumPurchaseView()
         
@@ -268,17 +268,17 @@ struct MainRouterView: View {
             CharacterProfileView(characterId: characterId, characterName: characterName, openedFromThread: fromThread)
 
         // Minigames
-        case .tavern: TavernDetailView()
+        case .tavern: TavernDetailView().keeperTalk("tavern")
         case .stash: StashDetailView()
         // Not reachable from the store build (AppConstants.gamblingMinigamesEnabled);
         // a stray route lands in the tavern instead.
         case .shellGame:
-            if AppConstants.gamblingMinigamesEnabled { ShellGameDetailView() } else { TavernDetailView() }
+            if AppConstants.gamblingMinigamesEnabled { ShellGameDetailView().keeperTalk("finch") } else { TavernDetailView().keeperTalk("tavern") }
         case .fortuneWheel:
-            if AppConstants.gamblingMinigamesEnabled { FortuneWheelDetailView() } else { TavernDetailView() }
+            if AppConstants.gamblingMinigamesEnabled { FortuneWheelDetailView().keeperTalk("fortuna") } else { TavernDetailView().keeperTalk("tavern") }
         case .fortuneTable:
             if AppConstants.gamblingMinigamesEnabled { FortuneTableDetailView() } else { TavernDetailView() }
-        case .goldMine: GoldMineDetailView()
+        case .goldMine: GoldMineDetailView().keeperTalk("mine")
         // 2026-10-17: Dungeon Rush v2 "The Descent" replaces the 12-room rush (v1 views stay for reference).
         case .dungeonRush: DescentDetailView()
         
@@ -288,13 +288,13 @@ struct MainRouterView: View {
         // Quests & Achievements
         case .dailyLogin: DailyLoginDetailView() // BUG-53: route is legacy — modal is now a root overlay driven by appState.showDailyLoginPopup. Keep the case for the dev screen catalog.
         case .dailyQuests: DailyQuestsDetailView()
-        case .achievements: AchievementsDetailView()
+        case .achievements: AchievementsDetailView().keeperTalk("chronicle")
         
         // Leaderboard
-        case .leaderboard: LeaderboardDetailView()
+        case .leaderboard: LeaderboardDetailView().keeperTalk("umber")
         
         // Battle Pass
-        case .battlePass: BattlePassDetailView()
+        case .battlePass: BattlePassDetailView().keeperTalk("herald")
         
         // Session Summary
         case .sessionSummary(let characterId):

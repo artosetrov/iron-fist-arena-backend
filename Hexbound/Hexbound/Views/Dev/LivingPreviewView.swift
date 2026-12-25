@@ -28,6 +28,11 @@ struct LivingPreviewView: View {
     static weak var stage: LivingStage?
     /// The button of the reward card, set by `LivingDungeonView`.
     static var onward: (() -> Void)?
+    /// Takes the items lying before the player, set by `LivingLoot`.
+    static var clearTable: (() -> Void)?
+    /// Set by `LivingDungeonView`: opens the waking sheet, and wakes.
+    static var wakeSheet: (() -> Void)?
+    static var wakeNow: (() -> Void)?
     /// What the meter read since it was last asked (`LivingStage.read`).
     static var readings: [LivingStage.Reading] = []
 
@@ -132,9 +137,48 @@ struct LivingPreviewView: View {
                 turnsTaken: 5, ratingChange: nil, ratingBefore: nil, ratingAfter: nil, tierChange: nil, firstWinBonus: nil,
                 leveledUp: false, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil
             ),
-            rewards: CombatRewards(gold: won ? 120 : 0, xp: won ? 90 : 0)
+            rewards: CombatRewards(gold: won ? 120 : 0, xp: won ? 90 : 0),
+            loot: won ? Self.finds : nil,
+            dungeon: won ? Self.result(slain: slain, dungeonId: id) : nil
         )
         appState.mainPath.removeLast()
+    }
+
+    /// A trophy in the grave, two items in the chest, everything in the room.
+    private static var finds: [CombatLootItem] {
+        [find("Rusty Oath Ring", "ring", "rare"), find("Iron Longsword", "weapon", "uncommon"), find("Warden Plate", "chest", "epic")]
+    }
+
+    private static func find(_ name: String, _ type: String, _ rarity: String) -> CombatLootItem {
+        CombatLootItem(id: name, itemName: name, name: name, itemType: type, rarity: rarity, itemLevel: 5, upgradeLevel: 0,
+                       baseStats: ["str": 6, "vit": 4], rolledStats: nil, sellPrice: 40, imageKey: nil, imageUrl: nil)
+    }
+
+    static func offer(of dungeonId: String) -> DungeonWakeOffer {
+        let trophies = [("Rusty Oath Ring", "ring", "rare", 25.0), ("Iron Longsword", "weapon", "uncommon", 20), ("Warden Plate", "chest", "epic", 10)]
+        return DungeonWakeOffer(
+            lap: DungeonLap(dungeonId: dungeonId, lap: 1, slain: 10, isAsleep: true, wakesFree: false, wakesAt: nil, paidWakeUsed: false),
+            price: .init(gold: 1632, gems: 40), pityPoints: 5,
+            trophies: trophies.enumerated().map { place, t in
+                .init(floor: place + 3, name: t.0, type: t.1, rarity: t.2, imageKey: nil, imageUrl: nil, isFound: place == 1, chance: t.3)
+            }
+        )
+    }
+
+    static func answer(of dungeonId: String) -> DungeonWakeResponse {
+        DungeonWakeResponse(
+            lap: DungeonLap(dungeonId: dungeonId, lap: 2, slain: 0, isAsleep: false, wakesFree: false, wakesAt: nil, paidWakeUsed: true),
+            spent: .init(gold: 0, gems: 40), gold: 1000, gems: 100
+        )
+    }
+
+    private static func result(slain: Int, dungeonId: String) -> CombatDungeonResult {
+        let all = finds
+        return CombatDungeonResult(
+            runId: nil, dungeonId: dungeonId, floorCleared: slain + 1, isFinalBoss: slain == 9, dungeonComplete: slain == 9,
+            room: DungeonRoomLoot(lap: 1, grave: .init(gold: 60, items: [all[0]]), chest: .init(gold: 0, items: Array(all.dropFirst())),
+                                  sack: .init(gold: 60), gems: 1)
+        )
     }
 
     // MARK: What this phone makes of them
@@ -260,10 +304,18 @@ struct LivingPreviewView: View {
         settle(won: true)
         await wait(1)
         stop("he burns")
-        await reach("won") { if case .won = $0 { true } else { false } }
-        await wait(2.5)
-        stop("reward")
-        await wait(1.5)
+        await reach("loot") { if case .loot = $0 { true } else { false } }
+        await wait(2)
+        stop("his room")
+        for thing in LivingStage.Thing.allCases {
+            Self.stage?.take(thing)
+            await wait(0.9)
+            stop("open \(thing.rawValue)")
+            await wait(1)
+            Self.clearTable?()
+            await wait(0.8)
+        }
+        stop("empty")
         Self.onward?()
         for moment in 1...6 {
             await wait(1.5)
@@ -272,6 +324,20 @@ struct LivingPreviewView: View {
         await reach("next place") { if case .map = $0 { true } else { false } }
         await wait(2)
         stop("next place settled")
+        if slain == 9 {
+            Self.wakeSheet?()
+            await wait(1.5)
+            stop("waking sheet")
+            await wait(1)
+            Self.wakeNow?()
+            for moment in 1...6 {
+                await wait(1.3)
+                stop("they rise \(moment)")
+            }
+            await reach("awake") { $0 == .map(0) }
+            await wait(1.5)
+            stop("second lap")
+        }
         await wait(2)
         stop("end")
     }

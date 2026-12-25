@@ -11,8 +11,9 @@ import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { applyLevelUp } from '@/lib/game/progression'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
+import { recordBossWin } from '@/lib/game/dungeon-laps'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
-import { getBattlePassConfig, getTrainingXpDRConfig } from '@/lib/game/live-config'
+import { getBattlePassConfig, getDungeonLapsConfig, getTrainingXpDRConfig } from '@/lib/game/live-config'
 import { chaGoldBonus, trainingXpMultiplier } from '@/lib/game/balance'
 import { currentDailyValue } from '@/lib/game/daily-counter'
 import { degradeEquipment } from '@/lib/game/durability'
@@ -193,8 +194,16 @@ export async function POST(
 
     // W3.D5 — Premium Forever +10% gold applied LAST (after CHA) to avoid
     // compounding with the W3.D3 CHA cap (sink ratio protection).
+    const [LAPS, lapBefore] = await Promise.all([
+      getDungeonLapsConfig(),
+      prisma.dungeonProgress.findUnique({
+        where: { characterId_dungeonId: { characterId: character_id, dungeonId: run.dungeonId } },
+        select: { lap: true },
+      }),
+    ])
+    const lapGold = (lapBefore?.lap ?? 1) > 1 ? LAPS.REPEAT_GOLD : 1
     const goldReward = Math.floor(
-      chaGoldBonus(floorGoldReward(currentFloor, run.difficulty), character.cha)
+      chaGoldBonus(floorGoldReward(currentFloor, run.difficulty) * lapGold, character.cha)
         * goldBonusMultiplier(character.user),
     )
     const rawXpReward = floorXpReward(currentFloor, run.difficulty)
@@ -245,11 +254,7 @@ export async function POST(
         },
       })
 
-      await tx.dungeonProgress.upsert({
-        where: { characterId_dungeonId: { characterId: character_id, dungeonId } },
-        create: { characterId: character_id, dungeonId, bossIndex, completed: isDungeonComplete },
-        update: { bossIndex: { set: bossIndex }, completed: isDungeonComplete },
-      })
+      await recordBossWin(tx, { characterId: character_id, dungeonId, floor: bossIndex, isComplete: isDungeonComplete, now })
 
       if (isDungeonComplete) {
         // A full clear pays the dungeon's portrait frame (once per account).

@@ -160,12 +160,23 @@ struct DiceChoiceModal: View {
                 .font(DarkFantasyTheme.numeral)
                 .monospacedDigit()
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
+            // A mage's Arcane Ward against a monster: what it still absorbs.
+            if ward > 0 {
+                Text("+\(ward) Ward")
+                    .font(DarkFantasyTheme.diceRibbon)
+                    .monospacedDigit()
+                    .foregroundStyle(DarkFantasyTheme.info)
+            }
         }
         .lineLimit(1)
         .fixedSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Your health \(vm.playerHp) of \(vm.playerMaxHp)"))
+        .accessibilityLabel(Text(ward > 0
+            ? "Your health \(vm.playerHp) of \(vm.playerMaxHp), ward \(ward)"
+            : "Your health \(vm.playerHp) of \(vm.playerMaxHp)"))
     }
+
+    private var ward: Int { vm.match?.p.ward ?? 0 }
 
     /// The few things the picture can't say: a refusal, the omen, what the rune on
     /// the picked face does. It takes the health's place while it is up.

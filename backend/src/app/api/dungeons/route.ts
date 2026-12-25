@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
+import { LAP_SELECT, lapView } from '@/lib/game/dungeon-laps'
+import { getDungeonBossCount } from '@/lib/game/dungeon'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -28,7 +30,7 @@ export async function GET(req: NextRequest) {
       }),
       prisma.dungeonProgress.findMany({
         where: { characterId },
-        select: { dungeonId: true, bossIndex: true },
+        select: { dungeonId: true, ...LAP_SELECT },
         orderBy: { dungeonId: 'asc' },
       }),
       prisma.dungeonRun.findFirst({
@@ -54,8 +56,12 @@ export async function GET(req: NextRequest) {
       progress[p.dungeonId] = p.bossIndex
     }
 
+    const now = new Date()
     return NextResponse.json({
+      // The furthest boss ever: what opens the next dungeon. Apps before laps
+      // read only this.
       progress,
+      laps: progressRecords.map((p) => lapView(p.dungeonId, p, getDungeonBossCount(p.dungeonId), now)),
       activeRun: activeRun
         ? {
             id: activeRun.id,

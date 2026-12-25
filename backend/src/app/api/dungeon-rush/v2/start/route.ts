@@ -24,6 +24,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}))
     const characterId = typeof body?.character_id === 'string' ? body.character_id : null
+    // Sent by apps that can draw the living rooms (1.0.7+); older ones get the runs they know.
+    const living = body?.living === true
     if (!characterId) {
       return NextResponse.json({ error: 'character_id is required' }, { status: 400 })
     }
@@ -66,7 +68,7 @@ export async function POST(req: NextRequest) {
 
       const owner = await tx.user.findUnique({ where: { id: user.id }, select: PREMIUM_ENTITLEMENT_USER_SELECT })
       const scale = runScaleFor(character.level, character.cha, owner ? goldBonusMultiplier(owner) : 1)
-      const state = createRun(scale, Math.random)
+      const state = createRun(scale, Math.random, living)
       const run = await tx.dungeonRun.create({
         data: {
           characterId,
