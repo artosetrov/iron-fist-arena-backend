@@ -190,15 +190,19 @@ final class CoinHeap {
 
     fileprivate private(set) var coins: [Coin] = []
     private var waiting = 0
-    private var total = 0
+    /// Nil until the ride's gold is known. The heap's view draws before the
+    /// screen's `onAppear` pours it, and an unpoured heap is not a finished one:
+    /// taken for one, it stopped the clock and left the count at 0.
+    private var total: Int?
     private var owed: Double = 0
     private var columns: [CGFloat] = []
     private var lastTick: Date?
     private static let column: CGFloat = 13
 
     func pour(_ gold: Int) {
-        total = min(110, max(0, gold))
-        waiting = total
+        let coins = min(110, max(0, gold))
+        total = coins
+        waiting = coins
     }
 
     func hurry() { owed = Double(waiting) }
@@ -207,7 +211,8 @@ final class CoinHeap {
     fileprivate func step(to now: Date, in size: CGSize) -> Double {
         let dt = min(0.05, max(0, now.timeIntervalSince(lastTick ?? now)))
         lastTick = now
-        guard size.width > 40, total > 0 else { return 1 }
+        guard let total, size.width > 40 else { return 0 }
+        guard total > 0 else { return 1 }
         if columns.isEmpty { columns = Array(repeating: 0, count: Int(size.width / Self.column) + 1) }
 
         owed += dt * 70
