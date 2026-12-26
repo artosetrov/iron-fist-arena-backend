@@ -424,6 +424,9 @@ struct HubView: View {
             AmbientManager.shared.setZone(.hub)
             // A link can pop everything while the dice table lies over a dungeon.
             appState.isLivingDungeonOpen = false
+            AudioManager.shared.releaseSceneDucks()
+            // A ceremony over the city keeps its own hush.
+            if appState.activeModal == nil { AudioManager.shared.restoreBGM(for: .ceremony) }
             // Background prefetches — deferred until the transition settles.
             scheduleHubPrefetch()
         }
