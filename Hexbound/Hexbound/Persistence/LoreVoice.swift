@@ -26,29 +26,28 @@ final class LoreVoice {
     private var session: UUID?
 
     private static let base = "https://www.hexboundapp.com/assets/v3/wiki"
-    private static var manifest: [String: Recording]?
+    private static var manifest: [String: [String: Recording]]?
 
     // MARK: - Finding the recording
 
-    func find(for entry: LoreEntry) async {
+    func find(for entry: LoreEntry, in language: LoreLanguage) async {
         if Self.manifest == nil {
             Self.manifest = await Self.loadManifest()
         }
-        recording = Self.manifest?[Self.key(for: entry)]
+        recording = Self.manifest?[language.rawValue]?[Self.key(for: entry)]
     }
 
     /// nil when it could not be loaded: the next page asks again.
-    private static func loadManifest() async -> [String: Recording]? {
+    private static func loadManifest() async -> [String: [String: Recording]]? {
         guard let url = URL(string: "\(base)/voice.json") else { return nil }
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
         // The site caches /assets for a year; this list changes with every new recording.
         request.cachePolicy = .reloadIgnoringLocalCacheData
         guard let (data, response) = try? await URLSession.shared.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200,
-              let languages = try? JSONDecoder().decode([String: [String: Recording]].self, from: data)
+              (response as? HTTPURLResponse)?.statusCode == 200
         else { return nil }
-        return languages["en"] ?? [:]
+        return try? JSONDecoder().decode([String: [String: Recording]].self, from: data)
     }
 
     /// The page as it is read out. Must match `spoken` in `scripts/lore_voice/lore_voice.py`.
