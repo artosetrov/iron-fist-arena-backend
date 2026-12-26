@@ -271,7 +271,7 @@ Always use for gold/gems display. Sizes: `.standard` (36px), `.compact` (14px), 
 
 ### Notifications (the ribbon, the wallet)
 Since 2026-12-18 there is no card at the bottom (Art: "a system of custom notifications for every activity … not a dull widget"). One event, one channel — picked by what changed:
-- **Flow** — something went up or down, so it flies to where it lives. `appState.currencyFlights.gain(.gold, amount:, from: anchor)` sends coins from a place on screen into the wallet (each lands with `coin_drop`, the counter catches up coin by coin, "+75" over it, `coins_jingle` at the end); `.spend(_, amount:, to:)` sends the price out of the wallet. No words. Call it in the same turn as the balance change and before the source view goes; on a server rollback call `.settle(_:)`. All three return `false` when this screen has no wallet (or nowhere to fly) — then use the ribbon.
+- **Flow** — something went up or down, so it flies to where it lives. `appState.currencyFlights.gain(.gold, amount:, from: anchor)` sends coins from a place on screen into the wallet (each lands with `coin_drop`, the counter catches up coin by coin, "+75" over it, `coins_jingle` at the end); `.spend(_, amount:, to:)` sends the price out of the wallet; `.repair(bills)` does it for mended gear, item by item, and the smith's hammer (`RepairStrikeView`) lands on each with `anvil_strike`. No words. Call it in the same turn as the balance change and before the source view goes; on a server rollback call `.settle(_:)`. All three return `false` when this screen has no wallet (or nowhere to fly) — then use the ribbon.
 - **Refusal** — the hero can't pay: `appState.currencyFlights.refuse(.gold, missing:)` — the wallet shakes, turns red, a crimson tag under it says "NEED 320 MORE", `ui_error`. Only where the way out (GET MORE) sits beside the wallet; otherwise the ribbon with an `actionLabel`.
 - **Ribbon** — everything with no place on this screen: `appState.showToast(_ title:, subtitle:, type:, actionLabel:, action:)` (first arg positional). The forged iron ribbon drops from under the header (`HeraldRibbonView`, held by `ToastOverlayView`): a medallion with the type's mark (`ToastType.heraldAsset`), the title in capitals, an optional second line, one action on a kit plate. `showCelebration` goes out on it too.
 - **The wallet** is the `CurrencyDisplay` the screen pays from, marked `.wallet()` — one per screen (the hero's bag, the shop). Views say where coins fly from and to with `.flightAnchor(id)` (`FlightAnchors.inventoryCell(id)`, `.shopTile(id)`).
@@ -400,6 +400,7 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 - The tunnel is code (relief, bends, lamp light) over two seamless paintings, `cart-wall` and `cart-track`; everything standing in it is a picture from `cart-atlas`. New art = `scripts/cart_ride_assets.py`, which also writes `CartAtlas.swift`; prompts `docs/08_prompts/CART_RIDE_PROMPTS.md`.
 - Touches go to the Metal view, not to SwiftUI gestures: a tap counts as the finger lands. What lies over the tunnel takes `.allowsHitTesting(false)` unless it is a button.
 - The HUD reads published values that change only when they change (`publish()`); nothing in SwiftUI redraws per frame except the balance beam.
+- The cart stands at `CartTuning.cartZ`, about 41% of the screen's width (2026-12-26, Art: it took up half the screen). To resize it move `cartZ`, not `cartWidth`: the width is what keeps the painted wheels on the painted rails.
 - `CartTuning.legSeconds` and `RIDE_LEG_SECONDS` must match, or the server refuses honest rides.
 
 ### Black Market
@@ -463,6 +464,17 @@ Config: `CityBuildingConfig.swift` → `defaultCityBuildings` (name, route, port
 - **The «i»**: lore, "The final trial" (four players, one of each class), when it opens. "Coming Soon" is Art's own wording for the sign and this panel.
 - Exceptions to the motion rules, on purpose: the whole screen runs all the time (nothing is read through it), and entering leans the camera into the cave. Reduce Motion: he is awake and still, no sounds.
 - Prompts and job ids: `docs/08_prompts/DRAGON_LAIR_PROMPTS.md`.
+
+### The Library (the Book)
+
+`Views/Achievements/Library` (2026-12-26, replaced the list): eleven volumes on two shelves, one flies to the table and opens, pages turn by swipe, a candle in the hand is the light. The same room stands on the site (`wiki.html` in hexbound-landing); the text always comes from there.
+
+- **Files**: `LoreBook` text and its rules · `LoreTrail` where a page leads · `LoreLibraryModel` state and the timing of every move · `LoreLibraryView` room, shelves, table · `LoreLibraryPages` contents, page, scrolls · `LoreLibraryLife` candle and vermin.
+- **Leads** (Art: "what matters in the lore must stand out, and be a link to the place"): `LoreClue.all` holds the sentences, word for word in both languages. They are written in red on a wash of light, and the place hangs under the paragraph on a wax seal; a page about a place carries its seal at the top. A tap goes through `AppState.travel(to:)`: a building opens, or the world map rides to the point (`worldGoal`) and shows its card. A building not yet open names its level. After the Book's text changes run `python3 scripts/check_lore_clues.py`.
+- **The way back**: every card on the world map has "In the Book". A small place is learnt on sight, a dungeon's or the dragon's page by asking there.
+- **New ink**: `LoreRead` keeps what was read, on the device; the first visit counts only what the hero came by in the world.
+- Exceptions to the motion rules, on purpose (Art approved the prototype): the volume scales up off the shelf, the candle and the vermin never stop. Reduce Motion: all still, a volume is simply open.
+- **Art**: `python3 scripts/lore_library_assets.py <hexbound-landing>` writes `Assets.xcassets/LoreLibrary` from the site's files. Pictures of it: `LIBRARY_PREVIEW=1`, `.github/workflows/library-pictures.yml`.
 
 ### The Living Dungeons
 `LivingDungeonView` (`Views/Dungeon/Living/`, 2026-12-24, Art: "the dungeon pages are boring, uniform and pixelated; every dungeon a separate living world, every boss his own location, better than the new hub"; prototype: the artifact "Hexbound — живые подземелья"). One screen for a whole dungeon: the painted land with ten places, the way between them, each boss's own room. It stands behind `AppRoute.dungeonTrail` (`DungeonEntranceView`).

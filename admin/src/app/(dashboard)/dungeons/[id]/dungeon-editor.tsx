@@ -532,7 +532,7 @@ export function DungeonEditor({ dungeon, items }: { dungeon: DungeonData; items:
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <Label>Имя босса</Label>
-                            <Input value={boss.name} onChange={(e) => updateBoss(bIdx, 'name', e.target.value)} placeholder="Arena Warden" />
+                            <Input value={boss.name} onChange={(e) => updateBoss(bIdx, 'name', e.target.value)} placeholder="Bragg Bonebreaker" />
                           </div>
                           <div className="space-y-2">
                             <Label>Тип босса</Label>

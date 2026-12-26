@@ -22,6 +22,24 @@
 
 import SwiftUI
 
+/// The names of the Book for bosses that had others before 2026-12-26. The
+/// server may still send an old one: its bundled training camp, a run opened
+/// before the change. Their pictures keep the old names.
+enum BossNames {
+    private static let renamed = [
+        "Arena Warden": "Bragg Bonebreaker",
+        "Pyrax the Molten King": "Magroth the Molten King",
+        "The Overgrowth": "Mycora, the Overgrowth",
+        "Glacius the Eternal": "Iskarn the Eternal",
+        "The Grand Engine": "Gyrrax, the Grand Engine",
+        "The Heart of the Ray": "Lumenar, the Heart of the Ray",
+        "Charybdis the Devourer": "Ulghara the Devourer",
+        "The Whispering Dark": "Nyxul, the Whispering Dark",
+    ]
+
+    static func current(_ name: String) -> String { renamed[name] ?? name }
+}
+
 /// Resolves bundled portrait asset names for non-PvP enemies (dungeon
 /// bosses, rush mobs). Both call sites must use this resolver — do not
 /// duplicate the lookup heuristics inline in views.
@@ -39,9 +57,9 @@ enum EnemyPortraitResolver {
 
     /// The dungeon boss whose name matches `name` (case-insensitive, exact).
     static func bossInfo(for name: String, cache: GameDataCache) -> BossInfo? {
-        let lowered = name.lowercased()
+        let lowered = BossNames.current(name).lowercased()
         for dungeon in dungeonSources(cache) {
-            if let boss = dungeon.bosses.first(where: { $0.name.lowercased() == lowered }) {
+            if let boss = dungeon.bosses.first(where: { BossNames.current($0.name).lowercased() == lowered }) {
                 return boss
             }
         }
@@ -50,9 +68,9 @@ enum EnemyPortraitResolver {
 
     /// The dungeon whose roster holds this boss — picks its lair backdrop.
     static func dungeonId(forBossName name: String, cache: GameDataCache) -> String? {
-        let lowered = name.lowercased()
+        let lowered = BossNames.current(name).lowercased()
         return dungeonSources(cache).first { dungeon in
-            dungeon.bosses.contains { $0.name.lowercased() == lowered }
+            dungeon.bosses.contains { BossNames.current($0.name).lowercased() == lowered }
         }?.id ?? WorldBeast.hall(forBossName: name)
     }
 

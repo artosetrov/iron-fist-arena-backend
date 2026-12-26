@@ -7,6 +7,7 @@ import SwiftUI
 /// system alerts.
 struct SettingsDetailView: View {
     @Environment(AppState.self) private var appState
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var vm: SettingsViewModel?
     @State private var showLogoutConfirm = false
     @State private var showDeleteConfirm = false
@@ -22,22 +23,24 @@ struct SettingsDetailView: View {
                     VStack(spacing: LayoutConstants.sectionGap) {
                         heroesSection(vm: vm)
                             .staggeredAppear(index: 0)
-                        audioSection(vm: vm)
+                        languageSection
                             .staggeredAppear(index: 1)
-                        notificationsSection(vm: vm)
+                        audioSection(vm: vm)
                             .staggeredAppear(index: 2)
-                        referralSection
+                        notificationsSection(vm: vm)
                             .staggeredAppear(index: 3)
-                        accountSection(vm: vm)
+                        referralSection
                             .staggeredAppear(index: 4)
-                        legalSection
+                        accountSection(vm: vm)
                             .staggeredAppear(index: 5)
+                        legalSection
+                            .staggeredAppear(index: 6)
                         if appState.isAdmin {
                             devToolsSection
-                                .staggeredAppear(index: 6)
+                                .staggeredAppear(index: 7)
                         }
                         versionLabel
-                            .staggeredAppear(index: 7)
+                            .staggeredAppear(index: 8)
                     }
                     .padding(.horizontal, LayoutConstants.screenPadding)
                     .padding(.vertical, LayoutConstants.spaceMD)
@@ -118,6 +121,53 @@ struct SettingsDetailView: View {
                 .accessibilityLabel("Create a new hero, \(appState.userCharacters.count) of 5 slots used")
             }
         }
+    }
+
+    // MARK: - Language
+
+    private var languageSection: some View {
+        forgedSection("Language", icon: "dialog-medal-scroll") {
+            ForEach(GameLanguage.allCases) { option in
+                if option != GameLanguage.allCases.first { EtchedGroove() }
+                languageRow(option)
+            }
+            Text(language("Russian so far: the Book and the talk of the city. The rest is in English.",
+                          "На русском пока Книга и разговоры в городе. Остальное на английском."))
+                .font(DarkFantasyTheme.caption)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func languageRow(_ option: GameLanguage) -> some View {
+        let isChosen = option == language
+        return Button {
+            guard !isChosen else { return }
+            SFXManager.shared.play(.uiToggle)
+            HapticManager.selection()
+            language = option
+        } label: {
+            HStack(spacing: LayoutConstants.spaceMS) {
+                Text(option.name)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(isChosen ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
+                if option == .ru {
+                    Text(language("in part", "частично"))
+                        .font(DarkFantasyTheme.caption)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                }
+                Spacer(minLength: LayoutConstants.spaceXS)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 15, weight: .heavy))
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .opacity(isChosen ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: LayoutConstants.buttonHeightMD)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.scalePress(0.97))
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 
     // MARK: - Audio

@@ -1,0 +1,70 @@
+name: Library - pictures
+
+# Builds the app for a simulator and walks the Library (LibraryPreviewView): the shelves, a
+# volume, its contents, a page with leads, the other language, a craft's book, the scrolls.
+# On a Pro and on the smallest phone. The text is the live one, from the site.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/lore-library*']
+    paths:
+      - 'Hexbound/Hexbound/Views/Achievements/Library/**'
+      - 'Hexbound/Hexbound/Views/Dev/LibraryPreviewView.swift'
+      - '.github/workflows/library-pictures.yml'
+
+jobs:
+  pictures:
+    name: The Library on the simulator
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      SIMCTL_CHILD_LIBRARY_PREVIEW: '1'
+    defaults:
+      run:
+        working-directory: Hexbound
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode
+        run: sudo xcode-select -switch /Applications/Xcode.app
+
+      - name: Provide a config the app agrees to start with
+        # Nothing answers at these addresses: the walk needs no server.
+        run: |
+          sed -e 's/your-project/preview/; s/your-supabase-publishable-key/preview-key/; s/your-google-client-id/preview/g; s/^HEXBOUND_SENTRY_DSN.*/HEXBOUND_SENTRY_DSN =/' \
+            Config/Local.secrets.example.xcconfig > Config/Local.secrets.xcconfig
+
+      - name: Build
+        env:
+          BUILD_KIND: Debug
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Hexbound.xcodeproj \
+            -scheme Hexbound \
+            -configuration "$BUILD_KIND" \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/xcodebuild.log" \
+            | xcbeautify --renderer github-actions
+
+      - name: Raw compiler errors
+        if: failure()
+        run: grep -n -A12 -E "error:|Stack dump|While |Please submit a bug report" "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160 || true
+
+      - name: Pictures on a Pro
+        run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/pro"
+
+      - name: Pictures on the smallest phone
+        continue-on-error: true
+        env:
+          TOUR_MODEL: iPhone SE
+        run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/small"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: library
+          path: ${{ runner.temp }}/tour

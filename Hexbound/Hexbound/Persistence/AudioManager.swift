@@ -93,6 +93,58 @@ final class AudioManager {
 
     private init() {
         setupAudioSession()
+        listenForSilence()
+    }
+
+    // MARK: - Coming back from silence
+
+    /// A call, Siri or an alarm stops every player, and a restart of the system's
+    /// audio service kills them: nothing started them again until the player turned
+    /// the sound off and on (Art, 2026-12-26).
+    private func listenForSilence() {
+        let center = NotificationCenter.default
+        _ = center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            guard raw == AVAudioSession.InterruptionType.ended.rawValue else { return }
+            MainActor.assumeIsolated { self?.resumeAfterSilence() }
+        }
+        _ = center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.rebuildAfterReset() }
+        }
+    }
+
+    /// The app is back on screen, or the interruption is over: wake the session,
+    /// then whatever should be sounding.
+    func resumeAfterSilence() {
+        guard bgmPlayer != nil || AmbientManager.shared.currentZone != nil else { return }
+        isSessionActive = true
+        AudioLoadQueue.shared.async {
+            try? AVAudioSession.sharedInstance().setActive(true)
+            DispatchQueue.main.async {
+                self.syncVolume()
+                AmbientManager.shared.syncVolume()
+            }
+        }
+    }
+
+    /// Every player made before the reset is dead: load the track and the place again.
+    private func rebuildAfterReset() {
+        setupAudioSession()
+        SFXManager.shared.clearCache()
+        let track = pendingBGM ?? currentBGM
+        bgmLoadGeneration += 1
+        pendingBGM = nil
+        bgmPlayer = nil
+        currentBGM = nil
+        isSessionActive = false
+        if let track { playBGM(track) }
+        if let zone = AmbientManager.shared.currentZone { AmbientManager.shared.resumeZone(zone) }
+    }
+
+    /// No scene of a fight or a dungeon is on screen any more: a duck one of them
+    /// forgot must not keep the music down for good.
+    func releaseSceneDucks() {
+        for reason in [BGMDuckReason.world, .finale, .blow] { restoreBGM(for: reason) }
     }
 
     // MARK: - Audio Session

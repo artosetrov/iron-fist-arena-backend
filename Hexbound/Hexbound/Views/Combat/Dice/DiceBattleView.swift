@@ -240,6 +240,9 @@ struct DiceBattleView: View {
             // The fight has its own music, not the hub's (Art, 2026-12-21):
             // only the old auto-fight screen ever set it. Back to where we
             // came from when the duel goes away.
+            // Whatever led here (his intro, his room) is over: its hush goes with it.
+            AudioManager.shared.releaseSceneDucks()
+            AudioManager.shared.restoreBGM(for: .ceremony)
             zoneBeforeFight = AmbientManager.shared.currentZone
             AmbientManager.shared.setZone(Self.ambientZone(for: vm.opponentType))
             vm.startMatch()

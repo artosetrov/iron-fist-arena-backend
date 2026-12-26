@@ -35,6 +35,7 @@ enum AmbientZone: String, CaseIterable {
 
     // --- Profile / Leaderboard ---
     case hallOfFame        // Leaderboard — torch + echo hall
+    case library           // The Book on its shelves — a cellar: drip, draught, a candle
 
     /// The music that belongs to this place.
     ///
@@ -64,6 +65,7 @@ enum AmbientZone: String, CaseIterable {
         case .forge:            "music-forge.mp3"              // M13
         case .goldMine:         "music-gold-mine.mp3"          // M14
         case .hallOfFame:       "music-hall-of-fame.mp3"       // M15
+        case .library:          "music-dungeon.mp3"            // M7, until the cellar has its own
         }
     }
 
@@ -139,6 +141,12 @@ enum AmbientZone: String, CaseIterable {
             return [
                 AmbientLayer(file: "amb_torch_crackle", volume: 0.18),
                 AmbientLayer(file: "amb_hall_echo", volume: 0.12),
+            ]
+        case .library:
+            return [
+                AmbientLayer(file: "amb_cave_drip", volume: 0.18),
+                AmbientLayer(file: "amb_wind_cave", volume: 0.12),
+                AmbientLayer(file: "amb_torch_crackle", volume: 0.10),
             ]
         }
     }

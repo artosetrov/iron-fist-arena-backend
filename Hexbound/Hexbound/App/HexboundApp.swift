@@ -31,7 +31,7 @@ struct HexboundApp: App {
                 switch appState.currentScreen {
                 case .auth:
                     #if DEBUG
-                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else { AuthRouterView() }
+                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else { AuthRouterView() }
                     #else
                     AuthRouterView()
                     #endif
@@ -274,8 +274,7 @@ struct HexboundApp: App {
                     pushService.cancelReminders()
                     // iOS pauses the players when the app leaves the screen
                     // and nothing else starts them again.
-                    AudioManager.shared.syncVolume()
-                    AmbientManager.shared.syncVolume()
+                    AudioManager.shared.resumeAfterSilence()
                 }
             }
             .onChange(of: appState.currentCharacter?.pvpWins ?? 0) { oldWins, newWins in
