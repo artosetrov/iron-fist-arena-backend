@@ -87,6 +87,29 @@ struct ItemForgeLook {
         return look
     }
 
+    /// One quick blow that mends a worn item (`CurrencyFlightCenter.repair`): it
+    /// lands `finalBlow` after the start, like the last blow of an upgrade.
+    static func mending(_ l: Double, seed: Int) -> ItemForgeLook {
+        var look = ItemForgeLook()
+        guard l >= finalBlow else {
+            look.hammerAngle = -62 * (1 - easeIn(l / finalBlow))
+            look.hammerOpacity = min(1, max(0, l / 0.04))
+            return look
+        }
+        let a = l - finalBlow
+        let r = min(1, a / 0.3)
+        look.hammerAngle = -34 * easeOut(r)
+        look.hammerOpacity = 1 - r
+        look.spray = .hot
+        look.sprayAge = a
+        look.spraySeed = 11 + seed * 7
+        look.sprayStrength = 0.6
+        look.ring = 0.8 * max(0, 1 - a / 0.45)
+        look.ringSpread = min(1, a / 0.45)
+        look.bloom = max(0, 1 - a / 0.6)
+        return look
+    }
+
     static func landed(_ outcome: ItemUpgradeOutcome, _ l: Double) -> ItemForgeLook {
         var look = ItemForgeLook()
         // The last swing comes down from high, lands, recoils and goes.

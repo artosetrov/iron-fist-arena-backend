@@ -221,6 +221,11 @@ extension MotionConstants {
     static let flightTravel: Double = 0.50
     /// Spent coins leave the wallet one every this long.
     static let flightSpendStagger: Double = 0.06
+    /// Repair all: the next item's coins leave this long after the last one's,
+    /// so the anvil rings once for each.
+    static let repairItemStagger: Double = 0.18
+    /// The hammer, sparks and ring on a mended item are gone after this long.
+    static let repairStrikeLife: Double = 0.9
     /// A landed coin fades this fast.
     static let flightLandFade: Double = 0.10
     /// One flip of a flying coin.
