@@ -8,8 +8,8 @@
   "counts": {
     "routes": 49,
     "tabs": 0,
-    "screens": 677,
-    "viewFiles": 377,
+    "screens": 680,
+    "viewFiles": 380,
     "routesWithDestination": 46
   },
   "tabs": [],
@@ -484,6 +484,12 @@
       "routes": [
         "achievements"
       ]
+    },
+    "ItemCollectionView": {
+      "name": "ItemCollectionView",
+      "path": "Hexbound/Hexbound/Views/Achievements/ItemCollectionView.swift",
+      "category": "Achievements",
+      "routes": []
     },
     "LorePicture": {
       "name": "LorePicture",
@@ -2440,6 +2446,12 @@
       "category": "Dev",
       "routes": []
     },
+    "ItemTalePreviewView": {
+      "name": "ItemTalePreviewView",
+      "path": "Hexbound/Hexbound/Views/Dev/ItemTalePreviewView.swift",
+      "category": "Dev",
+      "routes": []
+    },
     "LibraryPreviewView": {
       "name": "LibraryPreviewView",
       "path": "Hexbound/Hexbound/Views/Dev/LibraryPreviewView.swift",
@@ -3393,6 +3405,12 @@
     "ItemSlotCorners": {
       "name": "ItemSlotCorners",
       "path": "Hexbound/Hexbound/Views/Inventory/ItemSlotFrame.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "ItemTaleView": {
+      "name": "ItemTaleView",
+      "path": "Hexbound/Hexbound/Views/Inventory/ItemTaleView.swift",
       "category": "Inventory",
       "routes": []
     },

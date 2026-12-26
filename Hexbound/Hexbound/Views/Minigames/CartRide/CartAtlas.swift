@@ -15,7 +15,7 @@ struct CartSprite: Equatable {
 
 enum CartAtlas {
     static let arch = CartSprite(x: 20, y: 20, width: 920, height: 895)
-    static let cart = CartSprite(x: 960, y: 20, width: 700, height: 629)
+    static let cart = CartSprite(x: 960, y: 20, width: 700, height: 659)
     static let wall = CartSprite(x: 20, y: 935, width: 400, height: 399)
     static let hole = CartSprite(x: 440, y: 935, width: 400, height: 399)
     static let crystal = CartSprite(x: 860, y: 935, width: 280, height: 380)

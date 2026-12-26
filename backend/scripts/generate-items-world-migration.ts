@@ -1,37 +1,49 @@
-// Writes prisma/migrations/20261226_items_one_world/migration.sql: the 66 things
-// of the fallen, and the card line of every catalog item.
+// Writes prisma/migrations/20261226b_items_found_faces_names/migration.sql: the
+// table of found things, the pictures of the fallen hundred, five new names.
+// (20261226_items_one_world, which this script wrote first, is applied and frozen.)
 // cd backend && npx tsx scripts/generate-items-world-migration.ts
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FALLEN_ITEMS } from '../src/lib/game/fallen-hundred'
-import { gearText } from '../src/lib/game/gear-effects'
-import { ITEM_LORE } from '../src/lib/game/item-lore'
-import { traitText } from '../src/lib/game/weapon-traits'
 
+/** Old names were other people's: a legend, Moorcock's sword, a video game. */
+export const RENAMED: ReadonlyArray<[id: string, old: string, name: string]> = [
+  ['wpn_excalibur', 'Excalibur', 'Six Signatures'],
+  ['wpn_stormbringer', 'Stormbringer', "Bell's Edge"],
+  ['wpn_soulreaver', 'Soulreaver', 'The Late Sword'],
+  ['wpn_worldbreaker', 'Worldbreaker', 'The Missing Point'],
+  ['wpn_dawnbreaker', 'Dawnbreaker', "The Bishop's Proof"],
+]
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`
-const effect = (i: { catalogId: string; type: string; rarity: string }) => {
-  const t = i.type === 'weapon' ? traitText(i.catalogId) : gearText(i.type, i.rarity)
-  return t ? q(t) : 'NULL'
-}
-const fallen = new Set(FALLEN_ITEMS.map((i) => i.catalogId))
 
-export const itemsWorldSql = `-- 20261226_items_one_world (generated: scripts/generate-items-world-migration.ts)
--- Run AFTER the backend that knows the fallen hundred is live: an older shop
--- route would put them on sale. drop_chance 0 keeps them out of the random pool.
-INSERT INTO "items" ("id", "catalog_id", "item_name", "item_type", "rarity", "item_level", "base_stats", "sell_price", "image_key", "description", "special_effect", "buy_price", "drop_chance", "created_at", "updated_at")
-SELECT gen_random_uuid(), v.catalog_id, v.item_name, v.item_type::"ItemType", v.rarity::"Rarity", v.item_level, v.base_stats::jsonb, v.sell_price, v.image_key, v.description, v.special_effect, 0, 0, NOW(), NOW()
-FROM (VALUES
-${FALLEN_ITEMS.map((i) => `  (${[q(i.catalogId), q(i.name), q(i.type), q(i.rarity), i.level, q(JSON.stringify(i.stats)), i.sellPrice, q(i.imageKey), q(i.description), effect(i)].join(', ')})`).join(',\n')}
-) AS v(catalog_id, item_name, item_type, rarity, item_level, base_stats, sell_price, image_key, description, special_effect)
-ON CONFLICT ("catalog_id") DO NOTHING;
+export const itemsFacesSql = `-- 20261226b_items_found_faces_names (generated: scripts/generate-items-world-migration.ts)
+-- Order does not matter for the app; run it after the backend is live, because
+-- the pictures of image_url are served by it (backend/public/items).
 
--- The line on every card.
-UPDATE "items" AS i SET "description" = v.d, "updated_at" = NOW()
-FROM (VALUES
-${Object.entries(ITEM_LORE).filter(([id]) => !fallen.has(id)).map(([id, l]) => `  (${q(id)}, ${q(l.line)})`).join(',\n')}
-) AS v(id, d)
-WHERE i."catalog_id" = v.id AND i."description" IS DISTINCT FROM v.d;
+-- 1. What an account has ever held.
+CREATE TABLE IF NOT EXISTS "item_discoveries" (
+  "user_id"    TEXT NOT NULL,
+  "catalog_id" TEXT NOT NULL,
+  "found_at"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "item_discoveries_pkey" PRIMARY KEY ("user_id", "catalog_id")
+);
+DO $$ BEGIN
+  ALTER TABLE "item_discoveries"
+    ADD CONSTRAINT "item_discoveries_user_id_fkey"
+    FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+ALTER TABLE "item_discoveries" ENABLE ROW LEVEL SECURITY;
+
+-- 2. Their own pictures. An app without them downloads image_url.
+UPDATE "items" SET "image_key" = "catalog_id",
+  "image_url" = 'https://api.hexboundapp.com/items/' || "catalog_id" || '.png', "updated_at" = NOW()
+WHERE "catalog_id" IN (
+${FALLEN_ITEMS.map((i) => `  ${q(i.catalogId)}`).join(',\n')}
+);
+
+-- 3. Names of our own.
+${RENAMED.map(([id, old, name]) => `UPDATE "items" SET "item_name" = ${q(name)}, "updated_at" = NOW() WHERE "catalog_id" = ${q(id)} AND "item_name" = ${q(old)};`).join('\n')}
 `
 if (process.argv[1]?.endsWith('generate-items-world-migration.ts')) {
-  writeFileSync(join(__dirname, '../prisma/migrations/20261226_items_one_world/migration.sql'), itemsWorldSql)
+  writeFileSync(join(__dirname, '../prisma/migrations/20261226b_items_found_faces_names/migration.sql'), itemsFacesSql)
 }

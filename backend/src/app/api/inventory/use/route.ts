@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { rememberItems } from '@/lib/game/item-discoveries'
 import { prisma } from '@/lib/prisma'
 import { ConsumableType } from '@prisma/client'
 import { calculateCurrentHp } from '@/lib/game/hp-regen'
@@ -215,6 +216,7 @@ export async function POST(req: NextRequest) {
     })
 
     if (outcome instanceof NextResponse) return outcome
+    if (inventoryItem.item.catalogId) await rememberItems(prisma, user.id, [inventoryItem.item.catalogId])
 
     // Update daily + weekly quest progress (W3.D5 — Weekly BP challenge: Alchemist slot)
     await Promise.all([

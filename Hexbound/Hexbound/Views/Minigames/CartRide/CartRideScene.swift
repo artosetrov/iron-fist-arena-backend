@@ -4,10 +4,25 @@ import simd
 /// Lays the ride out for the renderer: timber, crystals, the road's things and
 /// the cart, back to front.
 struct CartRideScene {
-    static let cartWidth: Float = 1.74
+    /// Puts the painted wheels on the painted rails: a new cart picture or a
+    /// new track needs this checked again.
+    static let cartWidth: Float = 1.45
     static let cartHeight: Float = cartWidth * CartAtlas.cart.aspect
+    /// Where the front board's top edge is, as a share of the picture's height.
+    private static let rim: Float = 0.823
+    /// The load is sized to the cart.
+    static let loadShare: Float = 0.52
+    static let chestWidth: Float = 0.85
     /// Half the gauge: what the cart rolls over when it leans.
-    private static let gauge: Float = 0.37
+    static let gauge: Float = 0.35
+
+    /// A place in the cart, in the cart's own plane.
+    static func seat(side: Float, below: Int) -> SIMD2<Float> {
+        SIMD2(side * Float.random(in: 0.17...0.52),
+              cartHeight * rim - 0.02 + min(0.35, Float(below) * 0.023) + Float.random(in: 0...0.04))
+    }
+
+    static let chestSeat = SIMD2<Float>(0, cartHeight * rim + 0.32)
 
     private struct Crystal {
         var lap = -1
@@ -82,7 +97,7 @@ struct CartRideScene {
         }
         // The front board again, over what lies behind it.
         boards.append(CartBoard(CartAtlas.cart, at: centre, width: Self.cartWidth, height: Self.cartHeight,
-                                turn: pose.roll, hot: 0.35, cut: 0.815))
+                                turn: pose.roll, hot: 0.35, cut: Self.rim))
         return boards
     }
 
@@ -90,7 +105,7 @@ struct CartRideScene {
         let s = sin(pose.roll), c = cos(pose.roll)
         let x = pose.place.x + seat.x * c - seat.y * s
         let y = pose.place.y + seat.x * s + seat.y * c
-        return SIMD3(x, y, 0)
+        return SIMD3(x, y, CartTuning.cartZ)
     }
 
     private mutating func road(scroll: Float) -> [CartBoard] {
@@ -161,10 +176,10 @@ struct CartRideScene {
 
     private static func flying(_ thing: CartThing, at share: Float) -> CartBoard {
         let ease = share * share * (3 - 2 * share)
-        let goal = SIMD3<Float>(thing.side * 0.38, cartHeight * 0.95, 0.05)
+        let goal = SIMD3<Float>(thing.side * 0.32, cartHeight * 0.95, CartTuning.cartZ + 0.05)
         var place = thing.from + (goal - thing.from) * ease
         place.y += sin(share * .pi) * 1.1
-        let width = thing.width * (1 - 0.38 * ease)
+        let width = thing.width * (1 - (1 - loadShare) * ease)
         let turn = share * 6 * (thing.side == 0 ? 1 : thing.side)
         return CartBoard(thing.kind.sprite, at: place, width: width, height: width * thing.kind.sprite.aspect,
                          turn: turn, hot: 0.8)
