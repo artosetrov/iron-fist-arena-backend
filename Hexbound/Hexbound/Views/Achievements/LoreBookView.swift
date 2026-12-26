@@ -5,34 +5,13 @@ import SwiftUI
 // The same book the site shows at hexboundapp.com/wiki, read inside the game.
 // It loads the site's `book-full.json` (`book-full-ru.json` in Russian), which carries
 // the text of every entry with the level that opens it. The rest of the game is in
-// English; the Book has its own language, switched on its screen. The gate is here: an entry opens when the hero's level
+// English; the language is chosen in Settings (`GameLanguage`). The gate is here: an entry opens when the hero's level
 // reaches the entry's level. Pictures come from the site too, and only the entries
 // marked `pic` have one.
 //
 // Opened from the Achievements screen (the chronicler's hall). The text of sealed
 // entries does reach the device, so this gate hides, it does not protect. When the
 // game server starts serving the book per hero, only `LoreBookSource` changes.
-
-/// The language of the Book. The first time it follows the phone, then the reader's choice.
-enum LoreLanguage: String {
-    case en, ru
-
-    static let storageKey = "lore.language"
-
-    static var ofPhone: LoreLanguage {
-        Locale.preferredLanguages.first?.hasPrefix("ru") == true ? .ru : .en
-    }
-
-    var other: LoreLanguage { self == .en ? .ru : .en }
-
-    var titleFont: Font { self == .en ? DarkFantasyTheme.title : DarkFantasyTheme.titleCyrillic }
-    var sectionFont: Font { self == .en ? DarkFantasyTheme.section : DarkFantasyTheme.sectionCyrillic }
-
-    /// The words of the screen itself.
-    func callAsFunction(_ english: String, _ russian: String) -> String {
-        self == .en ? english : russian
-    }
-}
 
 struct LoreBook: Decodable {
     let cats: [LoreCategory]
@@ -106,7 +85,7 @@ enum LoreBookSource {
         URL(string: "\(base)/e/\(id).webp")
     }
 
-    static func load(_ language: LoreLanguage) async throws -> LoreBook {
+    static func load(_ language: GameLanguage) async throws -> LoreBook {
         if language == .ru { return try await load(file: "book-full-ru.json") }
         // The first-level file is the fallback while the full one is not on the site.
         do {
@@ -157,11 +136,9 @@ enum LoreBookSource {
 struct LoreBookView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(LoreLanguage.storageKey) private var language: LoreLanguage = .ofPhone
-    /// The books already loaded: switching back does not wait.
-    @State private var books: [LoreLanguage: LoreBook] = [:]
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
+    @State private var book: LoreBook?
     @State private var failed = false
-    @State private var isSwitching = false
     @State private var selectedCategory = 0
     @State private var path: [LoreEntry] = []
     /// The entry to open at, by its id; the sections otherwise. Used once.
@@ -171,7 +148,6 @@ struct LoreBookView: View {
         _opening = State(initialValue: opening)
     }
 
-    private var book: LoreBook? { books[language] }
     private var heroLevel: Int { appState.currentCharacter?.level ?? 1 }
 
     var body: some View {
@@ -199,16 +175,10 @@ struct LoreBookView: View {
                         .font(language.sectionFont)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }
-                ToolbarItem(placement: .navigationBarTrailing) { languageButton }
             }
             .navigationDestination(for: LoreEntry.self) { entry in
                 if let book {
                     LoreEntryView(entry: entry, book: book, heroLevel: heroLevel, language: language)
-                        // Another language is another page: its own voice, from the top.
-                        .id(entry)
-                        .toolbar {
-                            ToolbarItem(placement: .navigationBarTrailing) { languageButton }
-                        }
                 }
             }
         }
@@ -216,26 +186,11 @@ struct LoreBookView: View {
         .task { await load() }
     }
 
-    /// Names the language it switches to.
-    private var languageButton: some View {
-        Button {
-            Task { await switchLanguage() }
-        } label: {
-            Text(language("RU", "EN"))
-                .font(DarkFantasyTheme.body.bold())
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .opacity(isSwitching ? 0.4 : 1)
-                .frame(width: 44, height: 44)
-        }
-        .disabled(isSwitching)
-        .accessibilityLabel(language("Read in Russian", "Читать по-английски"))
-    }
-
     private func load() async {
         failed = false
         do {
             let loaded = try await LoreBookSource.load(language)
-            books[language] = loaded
+            book = loaded
             // Asked to open at an entry: show its section and the entry, if the hero may read it.
             if let opening, let entry = loaded.entries.first(where: { $0.id == opening }) {
                 if let index = loaded.cats.firstIndex(where: { $0.id == entry.cat }) { selectedCategory = index }
@@ -245,29 +200,6 @@ struct LoreBookView: View {
         } catch {
             failed = true
         }
-    }
-
-    /// The other book is fetched first and shown after, so the open page never goes blank.
-    private func switchLanguage() async {
-        let next = language.other
-        guard book != nil else {
-            // Nothing is open yet: ask for the other book the usual way.
-            language = next
-            await load()
-            return
-        }
-        isSwitching = true
-        defer { isSwitching = false }
-        if books[next] == nil {
-            guard let loaded = try? await LoreBookSource.load(next) else {
-                appState.showToast(language("The other book did not open", "Вторая книга не открылась"), type: .error)
-                return
-            }
-            books[next] = loaded
-        }
-        guard let shown = books[next] else { return }
-        language = next
-        path = path.compactMap { page in shown.entries.first { $0.id == page.id } }
     }
 
     @ViewBuilder
@@ -450,7 +382,7 @@ struct LoreEntryView: View {
     let entry: LoreEntry
     let book: LoreBook
     let heroLevel: Int
-    let language: LoreLanguage
+    let language: GameLanguage
     @State private var voice = LoreVoice()
 
     /// Linked entries the hero may already read; sealed ones are left out, title and all.

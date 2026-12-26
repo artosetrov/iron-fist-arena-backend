@@ -30,7 +30,7 @@ final class LoreVoice {
 
     // MARK: - Finding the recording
 
-    func find(for entry: LoreEntry, in language: LoreLanguage) async {
+    func find(for entry: LoreEntry, in language: GameLanguage) async {
         if Self.manifest == nil {
             Self.manifest = await Self.loadManifest()
         }
