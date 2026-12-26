@@ -3680,8 +3680,7 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Dungeon/DungeonBossCard.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonDefeatView.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonInfoSheet.swift
-- Hexbound/Hexbound/Views/Dungeon/DungeonMapBuildingConfig.swift
-- Hexbound/Hexbound/Views/Dungeon/DungeonMapEditorView.swift
+- Hexbound/Hexbound/Views/Dungeon/NextDungeon.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonRoomDetailView.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonRoomViewModel.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonSelectViewModel.swift
@@ -3774,6 +3773,10 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/SessionSummary/SessionSummaryViewModel.swift
 - Hexbound/Hexbound/Views/Settings/ReferralSectionView.swift
 - Hexbound/Hexbound/Views/Settings/SettingsDetailView.swift
+- Hexbound/Hexbound/Views/Settings/SettingsMachine.swift
+- Hexbound/Hexbound/Views/Settings/SettingsPages.swift
+- Hexbound/Hexbound/Views/Settings/SettingsPieces.swift
+- Hexbound/Hexbound/Views/Settings/SettingsQuestion.swift
 - Hexbound/Hexbound/Views/Settings/SettingsViewModel.swift
 - Hexbound/Hexbound/Views/Shop/ContrabandWidget.swift
 - Hexbound/Hexbound/Views/Shop/CurrencyPurchaseView.swift

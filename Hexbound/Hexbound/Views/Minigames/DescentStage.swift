@@ -497,7 +497,7 @@ extension View {
     /// A short horizontal shake each time `token` changes.
     func descentShake(_ token: Int) -> some View {
         keyframeAnimator(initialValue: CGFloat(0), trigger: token) { view, x in
-            view.offset(x: x)
+            view.offset(x: GraphicsLoad.shakes ? x : 0)
         } keyframes: { _ in
             KeyframeTrack {
                 LinearKeyframe(-7, duration: 0.05)
@@ -524,8 +524,10 @@ struct DescentAmbientDust: View {
                     size: 0.8 + 2.2 * r(5), phase: r(6) * 6.28, ember: i % 7 == 0)
     }
 
+    @AppStorage(GraphicsLoad.weatherKey) private var drawsWeather = true
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isActive || reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isActive || reduceMotion || !drawsWeather)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             Canvas { context, size in
                 context.blendMode = .plusLighter
@@ -545,6 +547,7 @@ struct DescentAmbientDust: View {
                 }
             }
         }
+        .opacity(drawsWeather ? 1 : 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

@@ -401,6 +401,7 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 - Touches go to the Metal view, not to SwiftUI gestures: a tap counts as the finger lands. What lies over the tunnel takes `.allowsHitTesting(false)` unless it is a button.
 - The HUD reads published values that change only when they change (`publish()`); nothing in SwiftUI redraws per frame except the balance beam.
 - The cart stands at `CartTuning.cartZ`, about 41% of the screen's width (2026-12-26, Art: it took up half the screen). To resize it move `cartZ`, not `cartWidth`: the width is what keeps the painted wheels on the painted rails.
+- The result (`CartRideResultView`, 2026-12-26) is a `RewardCard(family: .mine)` with the cart on it: full, tipped or empty (`reward-art-cart-*`). `RewardCells` counts the gold; the old pile of falling coins had its own clock and could stop it at 0.
 - `CartTuning.legSeconds` and `RIDE_LEG_SECONDS` must match, or the server refuses honest rides.
 
 ### Black Market
@@ -502,6 +503,14 @@ Config: `CityBuildingConfig.swift` → `defaultCityBuildings` (name, route, port
 - **Dock** under the thumb: ally (square plate), Message, Challenge.
 - **Profile and conversation link to each other**: pass `fromThread` / `fromProfile`, the button then pops back instead of pushing a copy. Never push one over the other without the flag.
 - **Dialogs hang on the screen's root**, never on a view inside a `ScrollView`: `.forgedDialog` is an overlay of the view it is on, and the next blocks draw over it.
+
+### Settings (the alchemical machine)
+`SettingsDetailView` (2026-12-26, Art's canvas v4: "a mechanism from the Middle Ages, magic, alchemy"). Own header, no navigation bar; opens on `mainPath` and at the gate on `authPath`, so routes go through `SettingsViewModel` (`saveProgress`, `switchHero`, `newHero`).
+- **The machine** (`SettingsMachine`): one 402 pt board scaled to the screen's width; the live hero in the ring, four orbs. Choosing an orb springs the hand, the dial and the gears; the swelling orb is Art's exception to the no-scale rule. Under it the iron plate stretches by its cap insets.
+- **Pieces** (`SettingsPieces`, `Assets.xcassets/SettingsMachine`): rows on iron keys with porthole icons, levers, valve-and-tube volumes, brass / enamel plates, lit keys for choices. A new setting is a `SettingsLeverRow` or `SettingsLinkRow` on its page in `SettingsPages`. Every text has both languages: `language("…", "…")`.
+- **Silence keeps the level**: `SettingsManager.bgmLevel` / `sfxLevel` are what the player set, `bgmVolume` / `sfxVolume` what is heard. Never write 0 to mute.
+- **Graphics**: `GraphicsLoad` is the one place renderers ask for pixels a point, frames, weather and shake. A new Metal scene, camera shake or full-screen particle layer must read it. "Ease off when hot" lives there: 30 frames when hot or in Low Power Mode, softer picture when hot.
+- **Notifications**: `PushNotificationService.setNotifications(on:)`; off drops the local reminders and the server's token. The two kinds under it gate the local reminders only: server pushes know no kinds yet.
 
 ## Asset & Icon Rules (CRITICAL)
 

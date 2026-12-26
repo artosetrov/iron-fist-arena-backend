@@ -230,6 +230,7 @@ extension BattleResultCardView {
     // MARK: - Shake Effect (defeat)
 
     func shakeSequence() {
+        guard GraphicsLoad.shakes else { return }
         let offsets: [CGFloat] = [12, -10, 8, -6, 4, -2, 0]
         for (i, offset) in offsets.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.05) {
