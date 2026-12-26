@@ -325,6 +325,13 @@ final class LoreLibraryModel {
         lie(.volume(LoreVolume.things.id))
     }
 
+    /// The Collection asked for from Achievements: volume VIII lies open at its contents.
+    func openThings() {
+        guard taken == nil, !isMoving else { return }
+        page = .contents
+        lie(.volume(LoreVolume.things.id))
+    }
+
     private func lie(_ what: Taken) {
         taken = what
         if case .volume(let id) = what { missing = id }

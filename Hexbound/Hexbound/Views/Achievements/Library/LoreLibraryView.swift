@@ -72,6 +72,8 @@ struct LoreLibraryView: View {
     @State private var opening: String?
     /// A thing to open at, by its catalog id (The Tale of an item). Used once.
     @State private var openingThing: String?
+    /// Volume VIII at its contents (The Collection). Used once.
+    @State private var opensThings: Bool
     /// Where the candle was carried to; nil = its own place.
     @State private var flame: CGPoint?
     @State private var grabbedAt: CGPoint?
@@ -79,9 +81,11 @@ struct LoreLibraryView: View {
     private let isOnWorldMap: Bool
 
     /// `isOnWorldMap`: opened from the map, so a seal that leads beyond the wall rides there on it.
-    init(opening: String? = nil, openingThing: String? = nil, isOnWorldMap: Bool = false, model: LoreLibraryModel? = nil) {
+    init(opening: String? = nil, openingThing: String? = nil, opensThings: Bool = false, isOnWorldMap: Bool = false,
+         model: LoreLibraryModel? = nil) {
         _opening = State(initialValue: opening)
         _openingThing = State(initialValue: openingThing)
+        _opensThings = State(initialValue: opensThings)
         _model = State(initialValue: model ?? LoreLibraryModel())
         self.isOnWorldMap = isOnWorldMap
     }
@@ -140,6 +144,9 @@ struct LoreLibraryView: View {
         if let openingThing {
             model.open(atThing: openingThing)
             self.openingThing = nil
+        } else if opensThings {
+            model.openThings()
+            opensThings = false
         }
         await model.load(language, heroLevel: heroLevel)
         if let opening, model.isLoaded {
