@@ -267,6 +267,15 @@ function choose(i) {
     meet(i);
     return;
   }
+  show(i);
+}
+// app: his portrait in the row at the top: his card, also when the hero stands before him
+function look(i) {
+  if (busy || !ready || view !== 'map') return;
+  SND.play('ui_tap', 0.7);
+  show(i);
+}
+function show(i) {
   sel = i;
   focus = 1;
   const slain = isSlain(i),
@@ -295,7 +304,7 @@ function world() {
 // app: the card's button
 function visit() {
   const i = sel;
-  if (i) meet(i, isSlain(i) ? 'calm' : free ? 'meet' : 'dark');
+  if (i) meet(i, isSlain(i) ? 'calm' : free || i === cur() ? 'meet' : 'dark');
 }
 // app: the big button of the map
 function go() {

@@ -42,7 +42,7 @@ struct LivingPanels: View {
                 // Clear of the round buttons on both sides.
                 .padding(.horizontal, LayoutConstants.screenPadding + Self.buttonSide + LayoutConstants.spaceSM)
                 .frame(maxHeight: .infinity, alignment: .top)
-                .padding(.top, top + 150)
+                .padding(.top, top + 172)
                 .allowsHitTesting(false)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -55,6 +55,8 @@ struct LivingPanels: View {
 
     /// Whom the hero stands before on the map.
     private var standing: Int { vm.picksBoss ? stage.here : vm.currentBossIndex + 1 }
+
+    private var shownPlace: Int { if case .card(let place) = stage.screen { place } else { standing } }
 
     // MARK: Loading
 
@@ -107,11 +109,6 @@ struct LivingPanels: View {
             ForEach(Array(vm.finds.prefix(total).enumerated()), id: \.offset) { index, thing in
                 if thing != nil, vm.slainPlaces.contains(index + 1) || index == vm.currentBossIndex { Button("Search \(home(index + 1)?.name ?? "place \(index + 1)")") { stage.find(at: index + 1) } }
             }
-            if vm.picksBoss {
-                ForEach(dungeon.bosses) { boss in
-                    if !vm.slainPlaces.contains(boss.id) { Button("Go to \(boss.name)") { stage.choose(boss.id) } }
-                }
-            }
         }
         .padding(.top, LayoutConstants.spaceXS)
         .padding(.trailing, LayoutConstants.screenPadding)
@@ -138,9 +135,6 @@ struct LivingPanels: View {
                     #if DEBUG
                     .onTapGesture(count: 3) { stage.toggleMeter() }
                     #endif
-                if isWorld {
-                    LivingMarks(art: LivingWorlds.art(of: dungeon.id), slain: vm.slainPlaces, next: standing, total: total)
-                }
                 Text(line ?? countLine)
                     .font(DarkFantasyTheme.worldPinLine)
                     .foregroundStyle(DarkFantasyTheme.worldInkClosed)
@@ -161,6 +155,16 @@ struct LivingPanels: View {
             }
             .buttonStyle(.forgedIcon(.round, size: Self.buttonSide))
             .accessibilityLabel("Loot and lore of the dungeon")
+        }
+        // The ten portraits: from one boss to another without looking for his place.
+        .padding(.bottom, isWorld ? LayoutConstants.touchMin + LayoutConstants.spaceXS : 0)
+        .overlay(alignment: .bottom) {
+            if isWorld {
+                WorldBossRow(bosses: dungeon.bosses, slain: vm.slainPlaces, met: vm.picksBoss ? total : standing, shown: shownPlace, showsUnmet: true) { place in
+                    HapticManager.light()
+                    stage.look(at: place)
+                }
+            }
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.top, max(top, LayoutConstants.spaceMD))
@@ -184,8 +188,8 @@ struct LivingPanels: View {
 
     private func card(_ place: Int) -> some View {
         let isSlain = vm.slainPlaces.contains(place)
-        // Everybody alive can be fought on a free lap.
-        let isOpen = vm.picksBoss && !isSlain
+        // Everybody alive can be fought on a free lap, on the first one only the next.
+        let isOpen = !isSlain && (vm.picksBoss || place == standing)
         let isNext = place == vm.defeatedCount + 2
         return VStack(spacing: 0) {
             header(title: dungeon.name, isWorld: true, onBack: onLeave)
@@ -203,15 +207,15 @@ struct LivingPanels: View {
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .livingWords()
                     .padding(.top, LayoutConstants.spaceXS)
-                if isOpen {
-                    if let boss = boss(place), boss.randomGear != nil {
-                        WorldDropRow(boss: boss, onTap: onPage)
-                    }
-                } else {
+                if !isOpen {
                     Text(isSlain ? story.rest : openingLine(place))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.worldInkClosed)
                         .livingWords()
+                }
+                if let boss = boss(place), boss.randomGear != nil {
+                    WorldDropRow(boss: boss, onTap: onPage)
+                        .padding(.top, LayoutConstants.spaceXS)
                 }
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Button("Leave it") { stage.closeCard() }
@@ -443,29 +447,6 @@ struct LivingName: View {
             .onAppear {
                 withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.68)) { isDown = true }
             }
-    }
-}
-
-/// Ten lights, one for every boss: burning for a slain one, a glow for the next.
-private struct LivingMarks: View {
-    let art: String
-    let slain: Set<Int>
-    let next: Int
-    let total: Int
-
-    var body: some View {
-        HStack(spacing: 1) {
-            ForEach(0..<total, id: \.self) { index in
-                Image(slain.contains(index + 1) ? "lw-\(art)-pip-lit" : "lw-\(art)-pip-dark")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: 18, height: 28)
-                    .shadow(color: index + 1 == next && !slain.contains(next) ? DarkFantasyTheme.worldLine : .clear, radius: 2)
-                    .shadow(color: index + 1 == next && !slain.contains(next) ? DarkFantasyTheme.worldLine : .clear, radius: 4)
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 

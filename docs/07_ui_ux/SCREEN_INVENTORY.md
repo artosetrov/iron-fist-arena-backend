@@ -135,7 +135,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
-| Settings | `SettingsDetailView.swift` | default | Audio, language, account |
+| Settings | `SettingsDetailView.swift` | Profile / Game / Sound / Graphics; language, friends, help, developer; log out and delete questions; guest; notifications blocked in iOS | The alchemical machine (2026-12-26) |
 | Appearance Editor | `AppearanceEditorDetailView.swift` | default | Skin/avatar customization |
 | Character Profile | `CharacterProfileView.swift`, `RivalStatus.swift` | HERO tab, STATUS tab, loading, load failed, own profile (no dock) | Another player on the hero screen's pieces: doll card with his hall, frame and gear; arena, stats against yours, derived; ally / message / challenge (2026-12-24) |
 | Session Summary | `SessionSummaryView.swift` | default | End-of-session stats recap |

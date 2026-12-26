@@ -7,7 +7,7 @@ import simd
 /// Draws the pit: the painting, the first row, the rail over their waists, the
 /// air; and in a second, clear layer what is in front of the cards.
 final class ArenaPitRenderer: @unchecked Sendable {
-    static let pixelsPerPoint: CGFloat = 2
+    static var pixelsPerPoint: CGFloat { GraphicsLoad.pixelsPerPoint }
 
     // Mirrors the struct in ArenaPit.metal.
     private struct Frame {

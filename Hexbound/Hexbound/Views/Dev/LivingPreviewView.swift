@@ -327,7 +327,7 @@ struct LivingPreviewView: View {
         Self.stage?.world()
         await wait(2)
         if free != nil {
-            Self.stage?.choose(7)
+            Self.stage?.look(at: 7)
             await wait(2)
             stop("picked by his card")
             Self.stage?.visit()
@@ -412,7 +412,10 @@ private extension LivingPreviewView {
             bosses.append(BossInfo(
                 id: place, name: String(name), level: level + place - 1, hp: 560 + 40 * place,
                 description: "It has waited here longer than you have lived. It is not in a hurry.",
-                portraitImage: "boss-\(slug)-portrait", fullImage: "boss-\(slug)-full", loot: LootPreview.pay(floor: place)
+                portraitImage: "boss-\(slug)-portrait", fullImage: "boss-\(slug)-full",
+                loot: LootPreview.pay(floor: place) + (place % 4 == 0 ? [] : [
+                    LootPreview(icon: "shippingbox.fill", name: "Bandage of the Grove", detail: "", imageKey: "amu_copper_chain", rarity: .epic, itemTypeRaw: "amulet", chance: 8),
+                ]) + [LootPreview.randomGear(chance: place == 10 ? 55 : 20)]
             ))
         }
         return DungeonInfo(

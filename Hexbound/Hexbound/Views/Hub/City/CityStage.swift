@@ -102,7 +102,10 @@ final class CityStage {
     // MARK: Weather
 
     /// The next sky, until the hour brings its own.
-    func turnWeather() { turn(to: weather.next) }
+    func turnWeather() {
+        guard GraphicsLoad.drawsWeather else { return }
+        turn(to: weather.next)
+    }
 
     private func turn(to next: CityWeather) {
         guard next != weather else { return }
@@ -119,6 +122,15 @@ final class CityStage {
     }
 
     fileprivate func sky(step: Double) -> CitySky {
+        guard GraphicsLoad.drawsWeather else {
+            // Weather is off in Settings: one clear night. The hour picks the sky when it is back.
+            weather = .skullMoon
+            slot = -1
+            var clear = CitySky(.skullMoon)
+            clear.fog = 0
+            clear.ember = 0
+            return clear
+        }
         let now = CityWeather.slot(at: Date())
         if now != slot {
             let isFirst = slot < 0
@@ -336,9 +348,9 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
         markArena()
         // Fires and rain run well at 30; the finger and the flight get 60.
         let isBusy = trip != nil || scroll.isTracking || scroll.isDecelerating || scroll.isZooming || now - lastTouch < 1
-        let rate: Float = isBusy ? 60 : 30
+        let rate: Float = isBusy ? GraphicsLoad.frameRate : 30
         if link.preferredFrameRateRange.preferred != rate {
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: isBusy ? 120 : 30, preferred: rate)
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: rate > 30 ? 120 : 30, preferred: rate)
         }
         canvas.setNeedsLayout()
     }

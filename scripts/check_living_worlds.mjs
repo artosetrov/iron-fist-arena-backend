@@ -109,6 +109,9 @@ async function play(id, fails = nothingFails) {
   }
   run('holdTorch(1)'); await wait(0.3); run('holdTorch(0)');
   run("hide([null, 'coins'])"); if (run('FINDS[1]')) throw new Error('taken, and still there');
+  // His portrait opens a card for anybody, also for the one the hero stands before; from there straight to him.
+  for (const place of [9, 3, 1]) { run(`look(${place})`); await wait(0.6); if (run('screen') !== 'card' || run('sel') !== place) throw new Error(`no card for the portrait ${place}`); }
+  run('visit()'); await until("screen === 'meet'", 'the first boss from his card'); run('back()'); await until("screen === 'map'", 'back from his card');
   run('fly(home(5), 100)'); await wait(0.5);
   run('choose(5)'); await wait(0.5); run('visit()'); await until("screen === 'dark'", 'a dark room'); await wait(1);
   run('back()'); await until("screen === 'map'", 'back on the map');

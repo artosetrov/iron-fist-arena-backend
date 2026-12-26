@@ -336,35 +336,43 @@ struct WorldLandWindow: View {
 /// lit, the rest still in the dark. A tap calls that boss into the window.
 struct WorldBossRow: View {
     let bosses: [BossInfo]
-    let defeated: Int
+    /// Places 1…10, as everywhere in a dungeon.
+    let slain: Set<Int>
+    /// Up to this place they have been met; the others wait in the dark.
+    let met: Int
     let shown: Int
+    /// Inside the dungeon everybody is seen on his place: those not met yet are only grey.
+    var showsUnmet = false
     let onPick: (Int) -> Void
     private let side: CGFloat = 32
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(Array(bosses.enumerated()), id: \.offset) { index, boss in
-                Button { onPick(index) } label: {
-                    socket(boss, isSlain: index < defeated, isKnown: index <= defeated, isShown: index == shown)
+            ForEach(bosses) { boss in
+                let isSlain = slain.contains(boss.id), isKnown = boss.id <= met || isSlain || showsUnmet
+                Button { onPick(boss.id) } label: {
+                    socket(boss, isSlain: isSlain, isKnown: isKnown, isMet: boss.id <= met || isSlain, isShown: boss.id == shown)
                         .frame(maxWidth: .infinity)
                         .frame(height: LayoutConstants.touchMin)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Boss \(index + 1), \(index <= defeated ? boss.name : "unknown")")
-                .accessibilityValue(index < defeated ? "Beaten" : index == defeated ? "Next" : "Waits")
-                .accessibilityAddTraits(index == shown ? .isSelected : [])
+                .accessibilityLabel("Boss \(boss.id), \(isKnown ? boss.name : "unknown")")
+                .accessibilityValue(isSlain ? "Beaten" : boss.id <= met ? "Next" : "Waits")
+                .accessibilityAddTraits(boss.id == shown ? .isSelected : [])
             }
         }
     }
 
-    private func socket(_ boss: BossInfo, isSlain: Bool, isKnown: Bool, isShown: Bool) -> some View {
+    private func socket(_ boss: BossInfo, isSlain: Bool, isKnown: Bool, isMet: Bool, isShown: Bool) -> some View {
         ZStack {
             Circle().fill(DarkFantasyTheme.worldSocket)
             if isKnown {
                 BossArtImage(boss: boss, kind: .portrait, style: isSlain ? .defeated : .lit, contentMode: .fill)
                     .frame(width: side, height: side)
                     .clipShape(Circle())
+                    .saturation(isMet ? 1 : 0)
+                    .opacity(isMet ? 1 : DarkFantasyTheme.opacityHeavy)
             }
             if isSlain {
                 SlainCross()

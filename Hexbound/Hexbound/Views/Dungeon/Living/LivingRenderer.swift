@@ -12,7 +12,7 @@ import simd
 ///
 /// Main thread only, like the scripts.
 final class LivingRenderer {
-    static let pixelsPerPoint: CGFloat = 2
+    static var pixelsPerPoint: CGFloat { GraphicsLoad.pixelsPerPoint }
 
     /// Everything the shaders are told about one frame, straight from the scripts.
     struct Frame {

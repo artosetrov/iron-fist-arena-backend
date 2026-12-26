@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "settings-card.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "settings-card@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "settings-card@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

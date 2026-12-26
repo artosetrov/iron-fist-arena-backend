@@ -274,6 +274,8 @@ final class AudioManager {
 
     /// Call this whenever bgmVolume or isMuted changes in settings.
     func syncVolume() {
+        // The voice first: a line can be spoken with no music on.
+        voicePlayer?.volume = settings.isMuted ? 0 : settings.voiceVolume
         guard let player = bgmPlayer else { return }
         let baseVol = effectiveVolume
         let vol = isBGMDucked ? baseVol * duckFraction : baseVol
@@ -282,10 +284,6 @@ final class AudioManager {
             if !player.isPlaying { player.play() }
         } else {
             player.pause()
-        }
-        // Keep voice volume in sync with settings
-        if let vp = voicePlayer {
-            vp.volume = settings.isMuted ? 0 : settings.voiceVolume
         }
     }
 

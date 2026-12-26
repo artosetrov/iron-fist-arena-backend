@@ -518,6 +518,32 @@ enum DarkFantasyTheme {
     static let loreRibbonInk = Color(hex: 0xF8EAD0)       // a title on a dyed ribbon
     static let loreWeb = Color(hex: 0xE1E1D7)             // cobweb, the spider's thread
     static let loreVermin = Color(hex: 0x0A0604)          // spider, cockroach, mouse
+
+    // Settings, the alchemical machine (2026-12-26)
+    static let machineInk = Color(hex: 0x1C0F05)          // words cut into brass
+    static let machineIvory = Color(hex: 0xF0E6D0)        // words on iron
+    static let machineNote = Color(hex: 0xC4B08C)         // small print on iron
+    static let machineGilt = Color(hex: 0xF3D98A)         // headings, numbers, arrows
+    static let machineWarn = Color(hex: 0xFFB45A)         // progress not saved
+    static let machineDanger = Color(hex: 0xFF8A7A)       // delete account
+    static let machineOnEnamel = Color(hex: 0xFBE9D2)     // words on red enamel
+    static let machineGood = Color(hex: 0x8FE36B)
+    static let machineCross = Color(hex: 0xE0392F)        // a silenced sound
+    static let machineRain = Color(hex: 0xBECDE6)
+    /// Multiplied over the painted parts: as painted, the dial, what is asleep.
+    static let machineLit = Color(white: 1)
+    static let machineShade = Color(white: 0.8)
+    static let machineAsleep = Color(white: 0.6)
+    // What each orb gives off
+    static let machineRed = Color(hex: 0xD6281E)
+    static let machineGreen = Color(hex: 0x5AC828)
+    static let machineBlue = Color(hex: 0x505AE6)
+    static let machineAmber = Color(hex: 0xF0961E)
+    // What runs in the tubes, from the shine down
+    static let machineOil = [Color(hex: 0xFFECB4), Color(hex: 0xF0A22A), Color(hex: 0xC26A0C), Color(hex: 0x6E3404)]
+    static let machineMercury = [Color(hex: 0xC8CDFF), Color(hex: 0x5B66E8), Color(hex: 0x3436A8), Color(hex: 0x171656)]
+    static let machineBlood = [Color(hex: 0xFFBEAF), Color(hex: 0xD8291F), Color(hex: 0x96110D), Color(hex: 0x4A0508)]
+
     /// Inked display title (2026-11-15): the Descent's depth names in Pirata One —
     /// cream at the top of the letters down to antique gold, under an ink outline.
     static let titleEnamelTop = Color(hex: 0xFFF6E0)
@@ -792,6 +818,11 @@ enum DarkFantasyTheme {
     static let loreRow = Font.custom(displayFace, size: 22)
     static let loreRowCyrillic = Font.custom("RuslanDisplay", size: 17)
     static let loreLabel = Font.custom("Oswald-Regular", size: 16)
+    // Settings (2026-12-26): the Library's faces a size up, for rows read at arm's length.
+    static let machineText = Font.custom("IM_FELL_English_Roman", size: 20)
+    static let machineNoteFace = Font.custom("IM_FELL_English_Italic", size: 17)
+    static let machineNoteFaceCyrillic = Font.custom("OldStandardTT-Italic", size: 16)
+    static let machineCode = Font.custom("Oswald-Regular", size: 29)
     static let worldNameCyrillic = Font.custom("RuslanDisplay", size: 28)
     static let cardTitle = Font.custom(displayFace, size: 21)
     /// Numbers stay in Oswald: Pirata One's blackletter figures read poorly in

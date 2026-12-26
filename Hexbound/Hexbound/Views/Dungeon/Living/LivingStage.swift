@@ -16,7 +16,7 @@ final class LivingStage {
         case film
         /// The map: the hero stands at the next boss. The number is how many are slain.
         case map(Int)
-        /// A slain or a closed place up close; on a free lap also one who waits.
+        /// A place up close: a slain one's, a closed one, or one who waits.
         case card(Int)
         /// The boss has burst in and stands before the player.
         case meet(Int)
@@ -249,8 +249,8 @@ final class LivingStage {
     func jump(to slain: Int, free: [Int]?) {
         if let free { script?.call("jump", slain, free) } else { script?.call("jump", slain) }
     }
-    /// The card of a place without a finger on the picture (VoiceOver).
-    func choose(_ place: Int) { script?.call("choose", place) }
+    /// The card of a place, from the row of portraits.
+    func look(at place: Int) { script?.call("look", place) }
 
     // MARK: From the canvas
 
@@ -399,9 +399,9 @@ final class LivingCanvas: UIView {
         stage?.noteFaults()
         // Candles and mist run well at 30; a finger, a scene and a flight get 60.
         let isBusy = script.isLively
-        let rate: Float = isBusy ? 60 : 30
+        let rate: Float = isBusy ? GraphicsLoad.frameRate : 30
         if link.preferredFrameRateRange.preferred != rate {
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: isBusy ? 120 : 30, preferred: rate)
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: rate > 30 ? 120 : 30, preferred: rate)
         }
     }
 
