@@ -567,7 +567,7 @@ struct OpenWorldView: View {
                         .font(DarkFantasyTheme.worldLevel)
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                 }
-                bookButton(spot)
+                bookButton(.spot(spot.name), isKnownOnSight: true)
             }
         }
     }
@@ -587,7 +587,7 @@ struct OpenWorldView: View {
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 cardText(spot.name, beast.line, level: "Lv. \(beast.level)")
-                bookButton(spot)
+                bookButton(.spot(spot.name), isKnownOnSight: true)
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(beast.loot) { LootSlot(loot: $0, side: 38) }
                 }
@@ -635,6 +635,7 @@ struct OpenWorldView: View {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 cardText(WorldMap.dragon.name, "He has never lost a throw. Four heroes, one of each class.",
                          ink: DarkFantasyTheme.lairSpark)
+                bookButton(.dragon)
                 Button("Look inside") { enterLair() }
                     .buttonStyle(.secondary)
             }
@@ -733,9 +734,11 @@ struct OpenWorldView: View {
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 cardText(dungeon.name, isCleared ? clearedLine(dungeon, vm: vm) : lore, level: levelLine(dungeon))
+                // The server may have a dungeon the Book does not.
+                if WorldMap.place(for: dungeon.id) != nil { bookButton(.dungeon(dungeon.id)) }
                 if isClosed {
                     sealRow(dungeon, vm: vm)
-                        .padding(.vertical, LayoutConstants.spaceMS)
+                        .padding(.bottom, LayoutConstants.spaceMS)
                 } else {
                     WorldBossRow(bosses: dungeon.bosses, defeated: defeated, shown: shown) { index in
                         tapSound()
@@ -811,6 +814,7 @@ struct OpenWorldView: View {
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 cardText(WorldMap.place(for: id)?.name ?? "", WorldMap.lore[id] ?? "")
+                bookButton(.dungeon(id))
                 Text("No road leads here yet")
                     .font(DarkFantasyTheme.worldLevel)
                     .foregroundStyle(DarkFantasyTheme.worldLine)
@@ -877,11 +881,13 @@ struct OpenWorldView: View {
         HapticManager.selection()
     }
 
-    /// The spot's page in the Book. Standing at a place is enough to have it written down.
-    private func bookButton(_ spot: WorldSpot) -> some View {
+    /// The place's page in the Book. Standing at a small place is enough to have it written down;
+    /// a dungeon's page opens to whoever asks here, its keeper's stays under wax till the level.
+    private func bookButton(_ place: LorePlace, isKnownOnSight: Bool = false) -> some View {
         Button {
             tapSound()
-            bookLink = LoreLink(id: spot.bookEntry)
+            LoreKnown.learn(place.entryId)
+            bookLink = LoreLink(id: place.entryId)
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
                 Image(systemName: "book.closed")
@@ -894,7 +900,7 @@ struct OpenWorldView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens this place in the Book")
-        .onAppear { LoreKnown.learn(spot.bookEntry) }
+        .onAppear { if isKnownOnSight { LoreKnown.learn(place.entryId) } }
     }
 
     private func pick(_ pin: WorldPin, vm: DungeonSelectViewModel) {
@@ -1128,9 +1134,9 @@ private struct WorldLayout: Equatable {
     /// card go by it, the card itself is as tall as its text.
     func cardHeight(_ shape: WorldFigureShape) -> CGFloat {
         switch shape {
-        case .boss: return metrics.sill + 290
+        case .boss: return metrics.sill + 326
         case .object: return metrics.sill + 118 + LayoutConstants.touchMin
-        case .dragon: return metrics.sill + 184
+        case .dragon: return metrics.sill + 184 + LayoutConstants.touchMin
         }
     }
     var metrics: WorldCardMetrics { WorldCardMetrics(screenHeight: size.height) }
