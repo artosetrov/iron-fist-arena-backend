@@ -6,11 +6,11 @@
   ],
   "$doNotEdit": "Regenerate with scripts/wiki/generate-ios-screens.mjs",
   "counts": {
-    "routes": 49,
+    "routes": 48,
     "tabs": 0,
-    "screens": 680,
-    "viewFiles": 380,
-    "routesWithDestination": 46
+    "screens": 699,
+    "viewFiles": 383,
+    "routesWithDestination": 45
   },
   "tabs": [],
   "routes": [
@@ -160,14 +160,6 @@
       "destinationView": "OpenWorldView",
       "destinationRaw": "OpenWorldView()",
       "viewFile": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
-      "router": "main"
-    },
-    {
-      "case": "dungeonMapEditor",
-      "associatedValues": [],
-      "destinationView": "DungeonMapEditorView",
-      "destinationRaw": "DungeonMapEditorView()",
-      "viewFile": "Hexbound/Hexbound/Views/Dungeon/DungeonMapEditorView.swift",
       "router": "main"
     },
     {
@@ -1680,6 +1672,12 @@
       "category": "Components",
       "routes": []
     },
+    "RepairStrikeView": {
+      "name": "RepairStrikeView",
+      "path": "Hexbound/Hexbound/Views/Components/CurrencyFlightOverlay.swift",
+      "category": "Components",
+      "routes": []
+    },
     "FlightPuffView": {
       "name": "FlightPuffView",
       "path": "Hexbound/Hexbound/Views/Components/CurrencyFlightOverlay.swift",
@@ -2661,20 +2659,6 @@
     "LootSlot": {
       "name": "LootSlot",
       "path": "Hexbound/Hexbound/Views/Dungeon/DungeonInfoSheet.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "DungeonMapEditorView": {
-      "name": "DungeonMapEditorView",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonMapEditorView.swift",
-      "category": "Dungeon",
-      "routes": [
-        "dungeonMapEditor"
-      ]
-    },
-    "DraggableEditorDungeonBuilding": {
-      "name": "DraggableEditorDungeonBuilding",
-      "path": "Hexbound/Hexbound/Views/Dungeon/DungeonMapEditorView.swift",
       "category": "Dungeon",
       "routes": []
     },
@@ -4248,27 +4232,147 @@
         "settings"
       ]
     },
-    "SettingsIcon": {
-      "name": "SettingsIcon",
-      "path": "Hexbound/Hexbound/Views/Settings/SettingsDetailView.swift",
+    "SettingsMachine": {
+      "name": "SettingsMachine",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsMachine.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsBubbles": {
+      "name": "SettingsBubbles",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsMachine.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsInnerHeading": {
+      "name": "SettingsInnerHeading",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPages.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsProfilePage": {
+      "name": "SettingsProfilePage",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPages.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsGamePage": {
+      "name": "SettingsGamePage",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPages.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsLanguagePage": {
+      "name": "SettingsLanguagePage",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPages.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsSoundPage": {
+      "name": "SettingsSoundPage",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPages.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsGraphicsPage": {
+      "name": "SettingsGraphicsPage",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPages.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsHelpPage": {
+      "name": "SettingsHelpPage",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPages.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsHeading": {
+      "name": "SettingsHeading",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsNote": {
+      "name": "SettingsNote",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsPlateButton": {
+      "name": "SettingsPlateButton",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsOptionKey": {
+      "name": "SettingsOptionKey",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsField": {
+      "name": "SettingsField",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsPorthole": {
+      "name": "SettingsPorthole",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsCross": {
+      "name": "SettingsCross",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsRowFace": {
+      "name": "SettingsRowFace",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
       "category": "Settings",
       "routes": []
     },
     "SettingsLinkRow": {
       "name": "SettingsLinkRow",
-      "path": "Hexbound/Hexbound/Views/Settings/SettingsDetailView.swift",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
       "category": "Settings",
       "routes": []
     },
-    "SettingsToggleRow": {
-      "name": "SettingsToggleRow",
-      "path": "Hexbound/Hexbound/Views/Settings/SettingsDetailView.swift",
+    "SettingsLeverRow": {
+      "name": "SettingsLeverRow",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
       "category": "Settings",
       "routes": []
     },
-    "ForgedSlider": {
-      "name": "ForgedSlider",
-      "path": "Hexbound/Hexbound/Views/Settings/SettingsDetailView.swift",
+    "SettingsLeverHeading": {
+      "name": "SettingsLeverHeading",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsLever": {
+      "name": "SettingsLever",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsVolume": {
+      "name": "SettingsVolume",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsGlassView": {
+      "name": "SettingsGlassView",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsPieces.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SettingsQuestion": {
+      "name": "SettingsQuestion",
+      "path": "Hexbound/Hexbound/Views/Settings/SettingsQuestion.swift",
       "category": "Settings",
       "routes": []
     },

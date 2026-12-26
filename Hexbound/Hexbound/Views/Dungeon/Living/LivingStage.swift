@@ -391,9 +391,9 @@ final class LivingCanvas: UIView {
         stage?.noteFaults()
         // Candles and mist run well at 30; a finger, a scene and a flight get 60.
         let isBusy = script.isLively
-        let rate: Float = isBusy ? 60 : 30
+        let rate: Float = isBusy ? GraphicsLoad.frameRate : 30
         if link.preferredFrameRateRange.preferred != rate {
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: isBusy ? 120 : 30, preferred: rate)
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: rate > 30 ? 120 : 30, preferred: rate)
         }
     }
 

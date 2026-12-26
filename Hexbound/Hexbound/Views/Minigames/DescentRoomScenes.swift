@@ -831,6 +831,7 @@ struct DescentGuardianIntro: View {
 
     /// The gate giving way (1.2 s) and the name landing (2.0 s).
     static func shake(_ t: Double) -> CGSize {
+        guard GraphicsLoad.shakes else { return .zero }
         let a = 9 * pulse(t, at: 1.2, width: 0.6) + 6 * pulse(t, at: 2.0, width: 0.4)
         return CGSize(width: a * sin(t * 71), height: a * cos(t * 53))
     }

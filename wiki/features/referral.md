@@ -13,7 +13,7 @@ Players share a unique 8-character invite code; when an invitee signs up and hit
 
 ## Entry points
 
-- **iOS screen:** `Hexbound/Hexbound/Views/Settings/SettingsDetailView.swift` (section)
+- **iOS screen:** `Hexbound/Hexbound/Views/Settings/ReferralSectionView.swift` (Settings → Profile → Invite friends)
 - **iOS component:** `Hexbound/Hexbound/Views/Settings/ReferralSectionView.swift`
 - **Player action:** Settings → Referral section → copy/share code OR enter friend's code
 
@@ -48,7 +48,7 @@ Players share a unique 8-character invite code; when an invitee signs up and hit
 
 ### Views
 
-- `Hexbound/Hexbound/Views/Settings/SettingsDetailView.swift` — hosts referral section
+- `Hexbound/Hexbound/Views/Settings/SettingsDetailView.swift` — hosts it as an inner page
 - `Hexbound/Hexbound/Views/Settings/ReferralSectionView.swift` — copy code / enter code UI
 
 ### Reward surface

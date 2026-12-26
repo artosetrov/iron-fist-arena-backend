@@ -136,9 +136,9 @@ final class ArenaPitStage {
 
         // Crowd and fires run well at 30; the finger, the fight and what flies get 60.
         let isBusy = scene.isBusy || now - movedAt < 0.8
-        let rate: Float = isBusy ? 60 : 30
+        let rate: Float = isBusy ? GraphicsLoad.frameRate : 30
         if link.preferredFrameRateRange.preferred != rate {
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: isBusy ? 120 : 30, preferred: rate)
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: rate > 30 ? 120 : 30, preferred: rate)
         }
     }
 
