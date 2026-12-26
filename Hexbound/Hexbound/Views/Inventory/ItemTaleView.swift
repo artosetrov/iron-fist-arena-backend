@@ -54,7 +54,7 @@ struct ItemTaleView: View {
         }
         .task(id: "\(language.rawValue):\(current)") { await load() }
         .fullScreenCover(item: $bookEntry) { entry in
-            LoreBookView(opening: entry.id).environment(appState)
+            LoreLibraryView(opening: entry.id).environment(appState)
         }
     }
 

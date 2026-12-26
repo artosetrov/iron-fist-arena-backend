@@ -107,7 +107,7 @@ struct LoreContentsPage: View {
 }
 
 /// The dashed line between two rows.
-private struct LoreRule: View {
+struct LoreRule: View {
     var body: some View {
         Line()
             .stroke(DarkFantasyTheme.loreInkSoft.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))

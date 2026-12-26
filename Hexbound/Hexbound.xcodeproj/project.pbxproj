@@ -291,6 +291,7 @@
 		542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */; };
 		A7C3E91F4D2B6058C1E7F3A9 /* LoreBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D4FA205E3C7169D2F804BA /* LoreBook.swift */; };
 		6446EE81E93C8AA8236E7843 /* LoreTrail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65E10DD2FBA46AB047629BB5 /* LoreTrail.swift */; };
+		7E1A9C30D45F4B62A8C1E7F0 /* LoreLibraryThings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C9D2E81B6A74F05D1E8A2B4 /* LoreLibraryThings.swift */; };
 		0774AEF20BC9AF648975C294 /* LoreLibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */; };
 		033152FC6043A3EFD42805BC /* LoreLibraryLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = 008952FCA84537AE1C20529B /* LoreLibraryLife.swift */; };
 		368FB6E92FC645DE2479FF27 /* LoreLibraryPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */; };
@@ -1124,6 +1125,7 @@
 		80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsDetailView.swift; sourceTree = "<group>"; };
 		B8D4FA205E3C7169D2F804BA /* LoreBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreBook.swift; sourceTree = "<group>"; };
 		65E10DD2FBA46AB047629BB5 /* LoreTrail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreTrail.swift; sourceTree = "<group>"; };
+		3C9D2E81B6A74F05D1E8A2B4 /* LoreLibraryThings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryThings.swift; sourceTree = "<group>"; };
 		26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryModel.swift; sourceTree = "<group>"; };
 		008952FCA84537AE1C20529B /* LoreLibraryLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryLife.swift; sourceTree = "<group>"; };
 		917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryPages.swift; sourceTree = "<group>"; };
@@ -2165,6 +2167,7 @@
 			children = (
 				B8D4FA205E3C7169D2F804BA /* LoreBook.swift */,
 				65E10DD2FBA46AB047629BB5 /* LoreTrail.swift */,
+				3C9D2E81B6A74F05D1E8A2B4 /* LoreLibraryThings.swift */,
 				26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */,
 				008952FCA84537AE1C20529B /* LoreLibraryLife.swift */,
 				917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */,
@@ -3133,6 +3136,7 @@
 				542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */,
 				A7C3E91F4D2B6058C1E7F3A9 /* LoreBook.swift in Sources */,
 				6446EE81E93C8AA8236E7843 /* LoreTrail.swift in Sources */,
+				7E1A9C30D45F4B62A8C1E7F0 /* LoreLibraryThings.swift in Sources */,
 				0774AEF20BC9AF648975C294 /* LoreLibraryModel.swift in Sources */,
 				033152FC6043A3EFD42805BC /* LoreLibraryLife.swift in Sources */,
 				368FB6E92FC645DE2479FF27 /* LoreLibraryPages.swift in Sources */,
