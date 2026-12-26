@@ -5,8 +5,9 @@ struct MineTunnelTarget: Identifiable, Equatable {
     let id: Int
 }
 
-/// Tap on a tunnel: what this cart brings, the optional ride, the
-/// double haul, and the tunnel's main action (send / collect).
+/// Everything about a tunnel: what its cart brings, the ride's terms and the
+/// secret chests' odds, the double haul, the tunnel's history. Behind "Details"
+/// on the living mine's panel; carts are sent and hauled up there, not here.
 struct MineTunnelSheet: View {
     let index: Int
     @Bindable var vm: GoldMineViewModel
@@ -30,7 +31,6 @@ struct MineTunnelSheet: View {
                         rideRows(slot: slot, now: now)
                         boostRow(slot: slot)
                     }
-                    primaryAction(phase: phase, slot: slot)
                     if let stats = slot.stats, stats.sessionsCompleted > 0 {
                         statsLine(stats)
                     }
@@ -291,37 +291,6 @@ struct MineTunnelSheet: View {
         case 2?: return "This cart comes back with twice the gold and gems."
         case let times?: return "This cart comes back with \(times)× the gold and gems."
         case nil: return "This cart comes back with more gold and gems."
-        }
-    }
-
-    // MARK: Main action
-
-    @ViewBuilder
-    private func primaryAction(phase: GoldMineViewModel.TunnelPhase, slot: GoldMineSlotResponse) -> some View {
-        switch phase {
-        case .idle:
-            Button {
-                Task { await vm.startMining(slotIndex: index) }
-            } label: {
-                Text("Send Cart")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.primary)
-            .disabled(vm.isBusy(index))
-        case .ready:
-            Button {
-                Task { await vm.collect(slotIndex: index) }
-            } label: {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(slot.reward.map { "COLLECT +\($0)" } ?? "COLLECT")
-                    MineIcon(name: "icon-gold", size: 20)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.primary)
-            .disabled(vm.isBusy(index) || vm.isCollectingAll)
-        case .mining:
-            EmptyView()
         }
     }
 

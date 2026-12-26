@@ -7,6 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB149D5357B435BAB860D88 /* MinePreviewView.swift */; };
+		9F8F4CFDA69D43489E8FAC49 /* LivingMine.metal in Sources */ = {isa = PBXBuildFile; fileRef = A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */; };
+		90A9F93ED01C4BA7B5DDC16F /* MineStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F1E6A44BE47A1848A3E0F /* MineStage.swift */; };
+		9C23A4988AB44ED285A88033 /* MineScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */; };
+		86561183F1B744C3844FDC6D /* MineRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE588EB3876B4283A8320456 /* MineRenderer.swift */; };
+		A8B7E1DCDEED4E56BF788923 /* MinePanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892E3F43FAF24F1CB84ADD25 /* MinePanels.swift */; };
+		7ED40877D5114ECB9BBB1838 /* MineMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 479124BAC3A4402CB8DA4BC5 /* MineMap.swift */; };
+		01085F0F709C4C7494464208 /* MineFinds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5389F0393FC847B492FD8A1C /* MineFinds.swift */; };
+		AF4FEAD91F8E4C68ACB0C75E /* MineAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7891398549437F8C187058 /* MineAtlas.swift */; };
 		D35CE70B0000000000000103 /* DescentPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35CE70A0000000000000103 /* DescentPreviewView.swift */; };
 		25C6FF688EC7B998C2CB0A95 /* ItemTalePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */; };
 		D35CE70B0000000000000102 /* DescentLivingRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35CE70A0000000000000102 /* DescentLivingRun.swift */; };
@@ -322,7 +331,6 @@
 		5ADC7B9218A59B43FA02BDD6 /* DungeonVictoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA2027B3B20C90225EFF37A /* DungeonVictoryView.swift */; };
 		5AEE25CDB3EB663E6C1B6E25 /* combat_heal.caf in Resources */ = {isa = PBXBuildFile; fileRef = 8870F2B4BB738AA326CE4191 /* combat_heal.caf */; };
 		5B12A3B11591C9CFD306F677 /* amb_wind_heavy.caf in Resources */ = {isa = PBXBuildFile; fileRef = DC4628892EFBC5C9180FF9D6 /* amb_wind_heavy.caf */; };
-		5B34EB72B2B1DF29098C8BE5 /* MineBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CC572483AAC29065E209C11 /* MineBackdrop.swift */; };
 		5BC928C81D0340FC41D672B6 /* combat_poison.caf in Resources */ = {isa = PBXBuildFile; fileRef = 617D20AE2BD67288A78E6428 /* combat_poison.caf */; };
 		5C07895F3A98E7280ED2A2C1 /* OnboardingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C413E383C1949E4D72157CC2 /* OnboardingDetailView.swift */; };
 		5CDB7F228B18CA5E9E96354C /* hit_physical_5.caf in Resources */ = {isa = PBXBuildFile; fileRef = FB76268FE3EAE8F2A5BA7103 /* hit_physical_5.caf */; };
@@ -780,6 +788,15 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		4BB149D5357B435BAB860D88 /* MinePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinePreviewView.swift; sourceTree = "<group>"; };
+		A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Mine/LivingMine.metal; sourceTree = "<group>"; };
+		578F1E6A44BE47A1848A3E0F /* MineStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineStage.swift; sourceTree = "<group>"; };
+		CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineScene.swift; sourceTree = "<group>"; };
+		AE588EB3876B4283A8320456 /* MineRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineRenderer.swift; sourceTree = "<group>"; };
+		892E3F43FAF24F1CB84ADD25 /* MinePanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MinePanels.swift; sourceTree = "<group>"; };
+		479124BAC3A4402CB8DA4BC5 /* MineMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineMap.swift; sourceTree = "<group>"; };
+		5389F0393FC847B492FD8A1C /* MineFinds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineFinds.swift; sourceTree = "<group>"; };
+		8C7891398549437F8C187058 /* MineAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineAtlas.swift; sourceTree = "<group>"; };
 		D35CE70A0000000000000103 /* DescentPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DescentPreviewView.swift; sourceTree = "<group>"; };
 		19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemTalePreviewView.swift; sourceTree = "<group>"; };
 		D35CE70A0000000000000102 /* DescentLivingRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DescentLivingRun.swift; sourceTree = "<group>"; };
@@ -1161,7 +1178,6 @@
 		8A9B0C1D2E3F4A5B6C7D8E9F /* SessionExpiredModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionExpiredModalView.swift; sourceTree = "<group>"; };
 		8B4C0D5E6F7A8B9C0D1E2F3A /* ShimmerModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShimmerModifier.swift; sourceTree = "<group>"; };
 		8C776DC088952BD8D62F5E7F /* hit_magical_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_magical_3.caf; sourceTree = "<group>"; };
-		8CC572483AAC29065E209C11 /* MineBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MineBackdrop.swift; sourceTree = "<group>"; };
 		8D42CD0BD01D8841CA79D730 /* StashDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StashDetailView.swift; sourceTree = "<group>"; };
 		5C9249EEBC7C7044215B565F /* MinigameStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinigameStage.swift; sourceTree = "<group>"; };
 		02EDFDDC713AE10F6441AE47 /* MinigameResultModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinigameResultModal.swift; sourceTree = "<group>"; };
@@ -1940,6 +1956,7 @@
 				A1BA09FDE67A13887790CB4D /* LivingPreviewView.swift */,
 				02549DE6E56E1B1DB2CD0C06 /* DuelPreviewView.swift */,
 				F5090232855A4D5E552270AC /* LibraryPreviewView.swift */,
+				4BB149D5357B435BAB860D88 /* MinePreviewView.swift */,
 				D35CE70A0000000000000103 /* DescentPreviewView.swift */,
 				19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */,
 			);
@@ -2388,6 +2405,14 @@
 				CC1C2DB737B3282B60F1AA06 /* FortuneTableViewModel.swift */,
 				9D3616ED882512BF3531BF8A /* GoldMineCards.swift */,
 				9D3616ED882512BF3531BF89 /* GoldMineDetailView.swift */,
+				A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */,
+				578F1E6A44BE47A1848A3E0F /* MineStage.swift */,
+				CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */,
+				AE588EB3876B4283A8320456 /* MineRenderer.swift */,
+				892E3F43FAF24F1CB84ADD25 /* MinePanels.swift */,
+				479124BAC3A4402CB8DA4BC5 /* MineMap.swift */,
+				5389F0393FC847B492FD8A1C /* MineFinds.swift */,
+				8C7891398549437F8C187058 /* MineAtlas.swift */,
 				250759D981C612E867FDC516 /* CartRide.metal */,
 				CB713AFDDA005A45AFB8ED01 /* SecretChestView.swift */,
 				8EA9AB658BBAAC009BF4AC31 /* CartRideResultView.swift */,
@@ -2401,7 +2426,6 @@
 				E1204A650345772AEB4026F5 /* MineClaimRewardView.swift */,
 				7fef1d006041a00fbf98fdc7 /* GoldMineTunnelSheet.swift */,
 				A92A3B2116D22AE3448A30D8 /* GoldMineViewModel.swift */,
-				8CC572483AAC29065E209C11 /* MineBackdrop.swift */,
 				8E35E46680FF09E33DFF6634 /* ShellGameDetailView.swift */,
 				C8812C4317B938859A4087AC /* ShellGameViewModel.swift */,
 				8D42CD0BD01D8841CA79D730 /* StashDetailView.swift */,
@@ -3154,6 +3178,7 @@
 				368FB6E92FC645DE2479FF27 /* LoreLibraryPages.swift in Sources */,
 				12D910BD96E00175B3B4B6BB /* LoreLibraryView.swift in Sources */,
 				ABA887B30A0D192BE1D55287 /* LibraryPreviewView.swift in Sources */,
+				C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */,
 				33F0CAC850125962FE86D0BC /* ItemCollectionView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,
@@ -3382,6 +3407,14 @@
 				16d6f9f14664ce442317ef3e /* StatPurchase.swift in Sources */,
 				B294310206ED6C9AB5A5DEB3 /* GoldMineCards.swift in Sources */,
 				B294310206ED6C9AB5A5DEB2 /* GoldMineDetailView.swift in Sources */,
+				9F8F4CFDA69D43489E8FAC49 /* LivingMine.metal in Sources */,
+				90A9F93ED01C4BA7B5DDC16F /* MineStage.swift in Sources */,
+				9C23A4988AB44ED285A88033 /* MineScene.swift in Sources */,
+				86561183F1B744C3844FDC6D /* MineRenderer.swift in Sources */,
+				A8B7E1DCDEED4E56BF788923 /* MinePanels.swift in Sources */,
+				7ED40877D5114ECB9BBB1838 /* MineMap.swift in Sources */,
+				01085F0F709C4C7494464208 /* MineFinds.swift in Sources */,
+				AF4FEAD91F8E4C68ACB0C75E /* MineAtlas.swift in Sources */,
 				EFFD303DA1359252571B9E67 /* CartRide.metal in Sources */,
 				020780E3CF03668214EF4C11 /* SecretChestView.swift in Sources */,
 				613497CEC7707CED80DC4D27 /* CartRideResultView.swift in Sources */,
@@ -3396,7 +3429,6 @@
 				619857d0b35ae05c7bb458d4 /* GoldMineTunnelSheet.swift in Sources */,
 				470F5BEDF3805578CF1EE29A /* GoldMineViewModel.swift in Sources */,
 				db9eec8a3007055fe1a5d459 /* MinigameSession.swift in Sources */,
-				5B34EB72B2B1DF29098C8BE5 /* MineBackdrop.swift in Sources */,
 				AC2F4A6B8C9D0E1F2A3B4C50 /* GuildHallAlliesTab.swift in Sources */,
 				7085BEA3517C7400A3C95AF0 /* GuildHallCards.swift in Sources */,
 				A6AFE8326AD57A4B2053162C /* GuildHallChrome.swift in Sources */,
