@@ -20,7 +20,7 @@ struct ItemTalePreviewView: View {
     }
 
     @Environment(AppState.self) private var appState
-    @AppStorage(LoreLanguage.storageKey) private var language: LoreLanguage = .en
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .en
     @State private var item: Item?
     @State private var tale: String?
     @State private var showsCollection = false

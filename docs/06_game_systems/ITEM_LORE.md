@@ -9,4 +9,4 @@
 - **Tone:** dry, short, concrete, cruel, a little funny. No "god" except from the Church. The true name of He Who Remembers is not spoken.
 - **Pictures:** the 66 have their own (`Items/fallen_*`, prompts in `docs/08_prompts/FALLEN_HUNDRED_PROMPTS.md`). An app older than them downloads the same picture from `backend/public/items` by `image_url`.
 - **Collection:** `GET /api/items/collection` lists every thing by origin; what the account has not found yet has no name and no picture. In the app: Achievements → Collection, and the tale opens from the item card.
-- **Languages:** both routes take `lang=ru`; the app sends the language chosen in the Book.
+- **Languages:** both routes take `lang=ru`; the app sends the language chosen in Settings.

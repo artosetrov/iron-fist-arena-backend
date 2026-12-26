@@ -5,7 +5,7 @@ import SwiftUI
 // Opened from the item card and from the collection. One parchment: the thing, its
 // tale, the story of its set, the pages of the Book it leads to and the other
 // things that know something about it. A found one opens its own tale in place;
-// the way back is the arrow. The words come in the language chosen in the Book,
+// the way back is the arrow. The words come in the language chosen in Settings,
 // the names of things stay as the rest of the game has them.
 
 struct ItemTaleView: View {
@@ -13,7 +13,7 @@ struct ItemTaleView: View {
     @State private var path: [String]
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(LoreLanguage.storageKey) private var language: LoreLanguage = .ofPhone
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var page: ItemLorePage?
     @State private var failed = false
     @State private var bookEntry: BookEntry?
@@ -88,15 +88,8 @@ struct ItemTaleView: View {
                 .font(language.sectionFont)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             Spacer()
-            Button {
-                language = language.other
-            } label: {
-                Text(language("RU", "EN"))
-                    .font(DarkFantasyTheme.body.bold())
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(language("Read in Russian", "Читать по-английски"))
+            // As wide as the button across, so that the title stays in the middle.
+            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
         }
         .padding(.horizontal, LayoutConstants.spaceSM)
     }

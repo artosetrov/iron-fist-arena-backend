@@ -9,7 +9,7 @@ import SwiftUI
 struct ItemCollectionView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(LoreLanguage.storageKey) private var language: LoreLanguage = .ofPhone
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var collection: ItemCollection?
     @State private var failed = false
     @State private var tale: Tale?
@@ -72,13 +72,8 @@ struct ItemCollectionView: View {
                 .font(language.sectionFont)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             Spacer()
-            Button { language = language.other } label: {
-                Text(language("RU", "EN"))
-                    .font(DarkFantasyTheme.body.bold())
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(language("Read in Russian", "Читать по-английски"))
+            // As wide as the button across, so that the title stays in the middle.
+            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
         }
         .padding(.horizontal, LayoutConstants.spaceSM)
     }

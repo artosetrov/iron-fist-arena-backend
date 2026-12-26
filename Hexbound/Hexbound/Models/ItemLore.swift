@@ -91,7 +91,7 @@ struct ItemCollection: Decodable {
 @MainActor
 enum ItemLoreSource {
     private static var pages: [String: ItemLorePage] = [:]
-    private static var collections: [LoreLanguage: ItemCollection] = [:]
+    private static var collections: [GameLanguage: ItemCollection] = [:]
     /// Whose answers these are.
     private static var owner: String?
 
@@ -108,11 +108,11 @@ enum ItemLoreSource {
         collections = [:]
     }
 
-    static func cached(_ catalogId: String, _ language: LoreLanguage) -> ItemLorePage? {
+    static func cached(_ catalogId: String, _ language: GameLanguage) -> ItemLorePage? {
         pages["\(language.rawValue):\(catalogId)"]
     }
 
-    static func page(_ catalogId: String, _ language: LoreLanguage) async throws -> ItemLorePage {
+    static func page(_ catalogId: String, _ language: GameLanguage) async throws -> ItemLorePage {
         let page: ItemLorePage = try await APIClient.shared.get(
             APIEndpoints.itemsLore, params: ["catalog_id": catalogId, "lang": language.rawValue]
         )
@@ -120,9 +120,9 @@ enum ItemLoreSource {
         return page
     }
 
-    static func cachedCollection(_ language: LoreLanguage) -> ItemCollection? { collections[language] }
+    static func cachedCollection(_ language: GameLanguage) -> ItemCollection? { collections[language] }
 
-    static func collection(_ language: LoreLanguage) async throws -> ItemCollection {
+    static func collection(_ language: GameLanguage) async throws -> ItemCollection {
         let all: ItemCollection = try await APIClient.shared.get(
             APIEndpoints.itemsCollection, params: ["lang": language.rawValue]
         )
@@ -132,11 +132,11 @@ enum ItemLoreSource {
 
     #if DEBUG
     /// Pictures only (`ItemTalePreviewView`): the answers, without a server.
-    static func preload(page: ItemLorePage, for catalogId: String, _ language: LoreLanguage) {
+    static func preload(page: ItemLorePage, for catalogId: String, _ language: GameLanguage) {
         pages["\(language.rawValue):\(catalogId)"] = page
     }
 
-    static func preload(collection: ItemCollection, _ language: LoreLanguage) {
+    static func preload(collection: ItemCollection, _ language: GameLanguage) {
         collections[language] = collection
     }
     #endif
