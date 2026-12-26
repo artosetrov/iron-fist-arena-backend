@@ -23,6 +23,9 @@ every line without its Russian or without a recording. These were made with `ele
 per speaker and language, cut at the pauses.
 
 ## Cast (Higgsfield preset voices)
+**Check who is speaking.** Names mislead: before giving anybody a new voice, listen to it or run a gender model over a
+take (`audeering/wav2vec2-large-robust-6-ft-age-gender`). Pitch alone does not tell.
+
 **One voice, one character** (Art, 2026-12-25): never give a voice below to anyone else. Vlad is the intro film's narrator.
 
 Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256 pt) and `npc-<speaker>-face` (round avatars). `NPCVoice.speaker(for:)` reads the speaker from the recording name, so any recorded line shows the portrait of whoever voices it — a new speaker needs both a voice and a portrait (`docs/08_prompts/NPC_PORTRAITS_PROMPTS.md`).
@@ -48,8 +51,8 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | knight | Sir Osric the Legless | Desmond |
 | doctor | Doctor Vran, the corpse cart | Ian |
 | cultist | the Night Feeder | Cillian, two semitones down |
-| butcher | the Butcher | Onyx |
-| thief | the Thief | Remy |
+| butcher | the Butcher | Bob, five semitones down (Onyx is a woman: Art heard it, 2026-12-26) |
+| thief | the Thief | Benji (Remy is a woman too) |
 | rat | the Rat | Pixie, two and a half semitones up |
 
 Taken as well, by those who so far speak only in the Book (`scripts/lore_voice/cast.json`): King Rothgar = Sterling.
