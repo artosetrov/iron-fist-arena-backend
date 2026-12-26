@@ -667,13 +667,23 @@ private struct KeeperTalkModifier: ViewModifier {
                             SFXManager.shared.play(.uiTap)
                             isAsking = true
                         } label: {
-                            Image(systemName: "bubble.left.fill")
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.goldBright)
-                                .frame(width: 44, height: 44)
+                            // The one you will talk to, not a chat icon (Art, 2026-12-26).
+                            Image(keeper.face)
+                                .resizable()
+                                .interpolation(.high)
+                                .scaledToFill()
+                                .frame(width: 40, height: 40)
+                                .background(DarkFantasyTheme.bgTertiary)
+                                .clipShape(Circle())
+                                .overlay { Circle().strokeBorder(DarkFantasyTheme.borderOrnament, lineWidth: 2) }
+                                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 2)
+                                .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
+                                .contentShape(Circle())
                         }
+                        .buttonStyle(.plain)
                         .accessibilityLabel("\(language("Ask", "Спросить")): \(language.city(keeper.name))")
                     }
+                    .noGlassPlatter()
                 }
                 .sheet(isPresented: $isAsking) {
                     KeeperTalkSheet(keeper: keeper).environment(appState)

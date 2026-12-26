@@ -501,7 +501,10 @@ struct ArenaDetailView: View {
                             character: char,
                             opponent: opponent,
                             winChance: ArenaOdds.winChance(char: char, opponent: opponent),
-                            onClose: { toggleComparison(vm) }
+                            onClose: { toggleComparison(vm) },
+                            onOpenRival: opponent.id.hasPrefix("npc_") ? nil : {
+                                openProfile(id: opponent.id, name: opponent.characterName)
+                            }
                         )
                         .padding(.horizontal, LayoutConstants.screenPadding)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -749,6 +752,13 @@ struct ArenaDetailView: View {
         await bringOut()
     }
 
+    /// A hero from the lists of past fights.
+    private func openProfile(id: String, name: String) {
+        HapticManager.light()
+        SFXManager.shared.play(.uiTap)
+        appState.mainPath.append(AppRoute.characterProfile(characterId: id, characterName: name))
+    }
+
     // MARK: - Revenge Tab
 
     @ViewBuilder
@@ -786,39 +796,49 @@ struct ArenaDetailView: View {
     @ViewBuilder
     private func revengeCard(_ entry: RevengeEntry, vm: ArenaViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Image(entry.attackerClass.iconAsset)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 28, height: 28)
-                .frame(width: 46, height: 46)
-                .background(ForgedIconPlate(kind: .round))
-                .accessibilityHidden(true)
+            // Who he is opens his profile; the plate at the end is the fight.
+            Button {
+                openProfile(id: entry.attackerId, name: entry.attackerName)
+            } label: {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Image(entry.attackerClass.iconAsset)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 28, height: 28)
+                        .frame(width: 46, height: 46)
+                        .background(ForgedIconPlate(kind: .round))
+                        .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(entry.attackerName)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(entry.attackerName)
+                            .font(DarkFantasyTheme.cardTitle)
+                            .foregroundStyle(DarkFantasyTheme.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
 
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Text("Lv. \(entry.attackerLevel)")
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    // Only a real loss: "-0 rating" used to show on every row
-                    // and wrap onto two lines.
-                    if entry.ratingLost > 0 {
-                        Text("−\(entry.ratingLost) rating")
-                            .foregroundStyle(DarkFantasyTheme.textDanger)
+                        HStack(spacing: LayoutConstants.spaceXS) {
+                            Text("Lv. \(entry.attackerLevel)")
+                                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                            // Only a real loss: "-0 rating" used to show on every row
+                            // and wrap onto two lines.
+                            if entry.ratingLost > 0 {
+                                Text("−\(entry.ratingLost) rating")
+                                    .foregroundStyle(DarkFantasyTheme.textDanger)
+                            }
+                            Text("· \(entry.timeAgo)")
+                                .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+                        }
+                        .font(DarkFantasyTheme.uiLabel)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     }
-                    Text("· \(entry.timeAgo)")
-                        .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-                }
-                .font(DarkFantasyTheme.uiLabel)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            }
 
-            Spacer(minLength: LayoutConstants.spaceXS)
+                    Spacer(minLength: LayoutConstants.spaceXS)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the hero's profile")
 
             // Revenge button — triggers fight directly
             Button {
@@ -864,8 +884,21 @@ struct ArenaDetailView: View {
                 )
             } else {
                 ForEach(vm.history) { match in
-                    historyRow(match)
-                        .padding(.horizontal, LayoutConstants.screenPadding)
+                    Group {
+                        if match.isBotOpponent {
+                            // A starter bot has no hero behind it: nothing to open.
+                            historyRow(match)
+                        } else {
+                            Button {
+                                openProfile(id: match.opponent.id, name: match.opponentName)
+                            } label: {
+                                historyRow(match).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Opens the hero's profile")
+                        }
+                    }
+                    .padding(.horizontal, LayoutConstants.screenPadding)
                 }
             }
         }
