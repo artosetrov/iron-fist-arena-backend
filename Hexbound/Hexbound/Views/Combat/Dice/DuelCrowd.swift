@@ -5,9 +5,10 @@
 //  The stands at the end of an arena duel (Art, 2026-12-23: monsters and
 //  spectators pop up behind; you win, they rejoice; you lose, they go "ugh").
 //  Three rows of the arena's regulars peek over the lower edge while the card
-//  cracks, duck from the blast, then jump up: cheering with coins in the air,
-//  or booing and throwing rotten tomatoes at the screen. When the fire dies
-//  down they press closer.
+//  cracks, duck from the blast, then jump up: cheering,
+//  or booing. When the fire dies down they press closer. Behind a felled boss
+//  only, up to the horn of the victory emblem (2026-12-26): what they threw went
+//  with it.
 //
 //  Art: `DuelCrowd/crowd-<who>-cheer` and `-boo` (the same eight, drawn twice),
 //  cut by scripts/duel_crowd_assets.py; prompts in DUEL_STAGE_PROMPTS.md.
@@ -143,96 +144,5 @@ struct DuelCrowd: View {
             }
         }
         return out
-    }
-}
-
-/// What the crowd throws, in front of everything but the banner: coins for a
-/// win; for a loss rotten tomatoes that burst on the screen, cabbages and bones.
-struct DuelCrowdToss: View {
-    let won: Bool
-    /// Seconds since the burst.
-    let r: Double
-
-    private struct Shot { let at: Double; let from, x, y: CGFloat; let what: String; let turn, spin: Double }
-    private struct Coin { let at: Double; let x, vx, vy: CGFloat; let turn: Double }
-
-    private static let shots: [Shot] = {
-        var g = ShatterRNG(seed: "toss")
-        let what = ["tomato", "tomato", "cabbage", "tomato", "bone", "tomato"]
-        return (0..<9).map { i in
-            Shot(at: 0.62 + Double(i) * 0.21 + g.next() * 0.08, from: 0.1 + 0.8 * g.next(),
-                 x: 0.1 + 0.8 * g.next(), y: 0.42 + 0.34 * g.next(),
-                 what: what[i % what.count], turn: g.next() * 6, spin: 6 + 6 * g.next())
-        }
-    }()
-    private static let coins: [Coin] = {
-        var g = ShatterRNG(seed: "coins")
-        return (0..<22).map { _ in
-            Coin(at: 0.55 + g.next() * 1.5, x: g.next(), vx: (g.next() - 0.5) * 120, vy: 430 + 240 * g.next(), turn: g.next() * 6)
-        }
-    }()
-    private static let flight = 0.52
-
-    var body: some View {
-        Canvas { ctx, size in
-            if won {
-                guard let coin = ctx.resolveSymbol(id: "coin") else { return }
-                for c in Self.coins {
-                    let q = CGFloat(r - c.at)
-                    guard q > 0 else { continue }
-                    let p = CGPoint(x: c.x * size.width + c.vx * q, y: size.height - 40 - c.vy * q + 520 * q * q)
-                    guard p.y < size.height + 30 else { continue }
-                    put(coin, ctx, at: p, width: 20, angle: c.turn + Double(q) * 7)
-                }
-            } else {
-                for s in Self.shots { shoot(s, ctx, size) }
-            }
-        } symbols: {
-            if won {
-                Image("rush2-fx-coin").resizable().scaledToFit().frame(width: 20).tag("coin")
-            } else {
-                ForEach(["tomato", "splat", "bone", "cabbage"], id: \.self) { name in
-                    Image("crowd-\(name)").tag(name)
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    private func shoot(_ s: Shot, _ ctx: GraphicsContext, _ size: CGSize) {
-        let k = CGFloat((r - s.at) / Self.flight)
-        guard k > 0, let thing = ctx.resolveSymbol(id: s.what) else { return }
-        let target = CGPoint(x: s.x * size.width, y: s.y * size.height)
-        if k < 1 {
-            // Out of the stands in an arc, growing as it comes at the player.
-            let start = CGPoint(x: s.from * size.width, y: size.height - 90)
-            let p = CGPoint(x: start.x + (target.x - start.x) * k,
-                            y: start.y + (target.y - start.y) * k - 418 * k * (1 - k))
-            put(thing, ctx, at: p, width: 44 * (0.55 + 0.95 * k * k), angle: s.turn + Double(k) * s.spin)
-            return
-        }
-        let q = CGFloat(r - s.at - Self.flight)
-        if s.what == "tomato", let splat = ctx.resolveSymbol(id: "splat") {
-            let pop = min(1, q / 0.07) * 0.55 - min(1, max(0, q - 0.07) / 0.1) * 0.12
-            let slide = max(0, q - 0.25)
-            var c = ctx
-            c.opacity = Double(1 - min(1, max(0, q - 1.5) / 0.6))
-            put(splat, c, at: CGPoint(x: target.x, y: target.y + 26 * slide * slide), width: 96 * (0.7 + pop), angle: s.turn)
-        } else {
-            // Bounces off the glass and drops.
-            let p = CGPoint(x: target.x + (s.x - 0.5) * 160 * q, y: target.y - 120 * q + 900 * q * q)
-            guard p.y < size.height + 60 else { return }
-            put(thing, ctx, at: p, width: 66, angle: s.turn + s.spin + Double(q) * 8)
-        }
-    }
-
-    private func put(_ symbol: GraphicsContext.ResolvedSymbol, _ ctx: GraphicsContext, at p: CGPoint, width: CGFloat, angle: Double) {
-        guard symbol.size.width > 0 else { return }
-        let h = width * symbol.size.height / symbol.size.width
-        var c = ctx
-        c.translateBy(x: p.x, y: p.y)
-        c.rotate(by: .radians(angle))
-        c.draw(symbol, in: CGRect(x: -width / 2, y: -h / 2, width: width, height: h))
     }
 }

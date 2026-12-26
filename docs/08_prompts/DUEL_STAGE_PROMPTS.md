@@ -6,7 +6,7 @@ Model nano_banana_3, style anchor = approved iron ribbon job `69dd6457-e75f-47c8
 
 | Asset (`DuelStage/`) | Job | Aspect | @1x pt | Notes |
 |---|---|---|---|---|
-| `duel-banner-victory` | `f3092812-50e5-458d-ba59-520251a67ef4` | 3:4 | 240 wide | blood-red velvet, gold fringe, crown + laurel + crossed swords; band centre 26.5 % of the height |
+| ~~`duel-banner-victory`~~ (removed 2026-12-26, see VICTORY_EMBLEM_PROMPTS.md) | `f3092812-50e5-458d-ba59-520251a67ef4` | 3:4 | 240 wide | blood-red velvet, gold fringe, crown + laurel + crossed swords; band centre 26.5 % of the height |
 | `duel-banner-defeat` | `333f58ce-9f70-4f3a-9487-1fdb5be4d2ca` | 3:4 | 240 wide | torn scorched charcoal, bent rod, sword over cracked shield; band centre 26 % |
 | `duel-curtain` | `a3100b80-23ba-423f-848b-a790eedf1381` | 9:16 | 200 wide | left drape; the right one is its mirror. Keyed width 383 px — @3x upscaled ×1.57 (velvet, no fine line work) |
 | `duel-valance` | `d39c302b-496c-4620-bff5-4a8e0713267d` | 16:9 | 390 wide | swagged valance, iron rod, skull plaque |
