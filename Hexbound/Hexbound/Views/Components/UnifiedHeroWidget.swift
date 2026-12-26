@@ -6,10 +6,12 @@ import SwiftUI
 /// The portrait sits in a medallion whose ring is the XP bar, the level on a
 /// shield under it, a red dot for unspent stat points; name + the hero's forged
 /// HP bar beside it (its number only while wounded); gold / gems / stamina as chips on
-/// the right (gems on hub and hero only, as before). Near a level-up (≥90% XP)
-/// the ring glows. No card: on the hub it sits on the screen's `bgPrimary`, the
-/// city map fading in from halfway down it (`HubView`); in the other contexts
-/// the widget draws `DarkFantasyTheme.hudFade` behind itself.
+/// the right (gems on hub and hero only, as before): the kit's smoke plates, one
+/// width for the column, the icon standing over each plate's left end. Near a
+/// level-up (≥90% XP) the ring glows. No card: on the hub it sits on the
+/// screen's `bgPrimary`, the city map fading in from halfway down it
+/// (`HubView`); in the other contexts the widget draws
+/// `DarkFantasyTheme.hudFade` behind itself.
 @MainActor
 struct UnifiedHeroWidget: View {
     let character: Character
@@ -116,6 +118,8 @@ struct UnifiedHeroWidget: View {
                     word: "stamina"
                 )
             }
+            // One width for the column: the widest chip sets it.
+            .fixedSize(horizontal: true, vertical: false)
         }
         .animation(MotionConstants.smooth, value: hpPercent)
         .onAppear {
@@ -252,29 +256,52 @@ struct UnifiedHeroWidget: View {
         .frame(maxWidth: LayoutConstants.medallionHpBarMaxWidth)
     }
 
+    /// A counter on the kit's smoke plate (Art, 2026-12-26: "в стиле игры"; it was
+    /// a code-drawn capsule). The icon is bigger than the plate and hangs over its
+    /// left end; the number stands at the right end, so the column reads as a
+    /// ledger. While the words are shown they sit between the two.
     private func medallionChip(icon: String, text: String, color: Color, label: String, word: String? = nil) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
-            Image(icon)
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.medallionChipIcon, height: LayoutConstants.medallionChipIcon)
-            Text(text)
-                .font(DarkFantasyTheme.numeral)
-                .monospacedDigit()
-                .foregroundStyle(color)
+        let iconSize = LayoutConstants.medallionChipIcon
+        let overhang = LayoutConstants.medallionChipIconOverhang
+
+        return HStack(spacing: LayoutConstants.spaceXS) {
+            // The part of the icon that lies on the plate.
+            Color.clear
+                .frame(width: iconSize - overhang, height: 1)
             if let word, showsCurrencyWords {
                 Text(word)
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .fixedSize()
             }
+            Spacer(minLength: LayoutConstants.space2XS)
+            Text(text)
+                .font(DarkFantasyTheme.numeral)
+                .monospacedDigit()
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .fixedSize()
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
         }
-        .padding(.leading, LayoutConstants.spaceXS + LayoutConstants.space2XS)
-        .padding(.trailing, LayoutConstants.spaceMS)
+        .padding(.trailing, LayoutConstants.spaceMS + LayoutConstants.space2XS)
+        .frame(minWidth: LayoutConstants.medallionChipMinWidth, maxWidth: .infinity)
         .frame(height: LayoutConstants.medallionChipHeight)
-        .background(Capsule().fill(DarkFantasyTheme.medallionChipFill))
-        .overlay(Capsule().stroke(DarkFantasyTheme.medallionChipBorder, lineWidth: 1))
+        .background {
+            ForgedPlate(family: .smoke)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
+        }
+        .overlay(alignment: .leading) {
+            Image(icon)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: iconSize, height: iconSize)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 1.5, y: 1)
+                .offset(x: -overhang)
+        }
+        // The overhang is part of the chip, so the name beside it keeps its gap.
+        .padding(.leading, overhang)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }
