@@ -61,11 +61,9 @@ struct WorldPreviewView: View {
         try? await Task.sleep(for: .seconds(6))
         await stop("at the hero")
 
-        stage.showAll(duration: 0)
-        await stop("the whole world")
-
-        // Every state of a name plate, at the everyday zoom.
-        for id in ["training_camp", "desecrated_catacombs", "frozen_abyss", "shadow_realm", "clockwork_citadel"] {
+        // Every state of a name plate, at the everyday zoom: cleared, the next fight (ember),
+        // closed with its levels, no road, the dragon.
+        for id in ["training_camp", "desecrated_catacombs", "frozen_abyss", "clockwork_citadel"] {
             guard let place = WorldMap.place(for: id) else { continue }
             stage.fly(.init(center: place.foot, zoom: 1, duration: 0, cardHeight: 0))
             await stop("plate \(place.name)")
@@ -77,11 +75,13 @@ struct WorldPreviewView: View {
             stage.fly(.init(center: place.foot, zoom: 2, duration: 0, cardHeight: 0))
             await stop("plate close up")
         }
+        stage.showAll(duration: 0)
+        await stop("the whole world")
 
-        // The cards: an open dungeon, a closed one, a thing on the land, a land with no road, the dragon.
+        // The cards: an open dungeon, a closed one, a thing on the land.
         let goals: [(String, LorePlace)] = [
             ("card open dungeon", .dungeon("desecrated_catacombs")), ("card closed dungeon", .dungeon("frozen_abyss")),
-            ("card spot", .spot("The Wreck")), ("card no road", .dungeon("clockwork_citadel")), ("card dragon", .dragon),
+            ("card spot", .spot("The Wreck")),
         ]
         for (name, goal) in goals {
             appState.worldGoal = goal
@@ -90,14 +90,33 @@ struct WorldPreviewView: View {
         say("end")
     }
 
+    /// The photographer's note of the last picture it took (`scripts/living_tour.py`).
+    private static var ackPath: String? { ProcessInfo.processInfo.environment["TOUR_ACK"] }
+    @State private var pictures = 0
+
     private func stop(_ name: String) async {
-        // A runner without a GPU draws a few frames a second and photographs late.
-        try? await Task.sleep(for: .seconds(4))
-        say(name)
+        // The flight, the card and a runner without a GPU: a few frames a second.
         try? await Task.sleep(for: .seconds(5))
+        say(name)
+        await photographed()
+    }
+
+    /// Waits until this stop's picture is taken: here one can take a minute, and the walk
+    /// was three stops further by then. Without a photographer, a moment to look.
+    private func photographed() async {
+        guard let path = Self.ackPath else {
+            try? await Task.sleep(for: .seconds(5))
+            return
+        }
+        for _ in 0..<600 {
+            try? await Task.sleep(for: .milliseconds(500))
+            let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+            if taken >= pictures { return }
+        }
     }
 
     private func say(_ name: String) {
+        pictures += 1
         FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
     }
 }
