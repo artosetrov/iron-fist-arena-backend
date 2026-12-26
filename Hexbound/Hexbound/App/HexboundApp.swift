@@ -274,8 +274,7 @@ struct HexboundApp: App {
                     pushService.cancelReminders()
                     // iOS pauses the players when the app leaves the screen
                     // and nothing else starts them again.
-                    AudioManager.shared.syncVolume()
-                    AmbientManager.shared.syncVolume()
+                    AudioManager.shared.resumeAfterSilence()
                 }
             }
             .onChange(of: appState.currentCharacter?.pvpWins ?? 0) { oldWins, newWins in

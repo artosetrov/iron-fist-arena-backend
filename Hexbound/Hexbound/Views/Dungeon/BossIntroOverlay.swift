@@ -21,6 +21,8 @@ struct BossIntroOverlay: View {
     @State private var start = Date()
     @State private var finishedAt: Date?
     @State private var cues: Task<Void, Never>?
+    /// Dark for a while and no fight yet: the server is slow, say so.
+    @State private var showsWait = false
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(boss: BossInfo, stageLabel: String, dungeonId: String? = nil,
@@ -50,13 +52,23 @@ struct BossIntroOverlay: View {
             }
             .ignoresSafeArea()
         }
+        .overlay(alignment: .bottom) {
+            if showsWait {
+                HexPulseLoader(.compact)
+                    .padding(.bottom, LayoutConstants.space2XL)
+                    .transition(.opacity)
+            }
+        }
         .contentShape(Rectangle())
         .onTapGesture { finish() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(boss.name), level \(boss.level), \(boss.hp) HP"))
         .accessibilityAction(named: Text("Skip intro")) { finish() }
         .onAppear { run() }
-        .onDisappear { cues?.cancel() }
+        .onDisappear {
+            cues?.cancel()
+            AudioManager.shared.restoreBGM(for: .ceremony)
+        }
     }
 
     // MARK: - Scene
@@ -204,6 +216,8 @@ struct BossIntroOverlay: View {
     // MARK: - Clock
 
     private func run() {
+        // Shown again after its end: it only stays dark, and must not hush the fight.
+        guard finishedAt == nil else { return }
         start = Date()
         AudioManager.shared.duckBGM(for: .ceremony)
         if reduceMotion {
@@ -243,5 +257,10 @@ struct BossIntroOverlay: View {
         cues?.cancel()
         AudioManager.shared.restoreBGM(for: .ceremony)
         onFinish()
+        cues = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.2))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: MotionConstants.normal)) { showsWait = true }
+        }
     }
 }
