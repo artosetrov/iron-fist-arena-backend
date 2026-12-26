@@ -72,15 +72,12 @@ struct DiceBattleView: View {
         return t
     }
 
-    /// A felled boss's finale: his card, his pit, SLAIN (`BossShatterOverlay.swift`).
+    /// A felled boss's finale: his card and his pit (`BossShatterOverlay.swift`).
     private func bossFinale(_ finale: DiceBattleViewModel.Finale) -> BossFinale? {
         guard finale.won, vm.opponentType.isBoss, let boss else { return nil }
         return BossFinale(
             boss: boss,
             dungeonId: bossDungeonId,
-            rounds: min(vm.round, vm.maxRounds),
-            dealt: vm.stats.dealt,
-            taken: vm.stats.taken,
             counting: vm.phase == .completing
         )
     }
@@ -195,13 +192,15 @@ struct DiceBattleView: View {
 
                 // The end on stage: the loser's card shatters, the banner drops,
                 // then the result screen (Art, 2026-12-20). A boss goes the same
-                // way, in his pit, under SLAIN (Art, 2026-12-24).
+                // way, in his pit. A win ends under the emblem (Art, 2026-12-26).
                 if let finale = vm.finale, !vm.lairDuel {
                     DuelFinaleOverlay(
                         finale: finale,
                         loser: finale.loser == .player ? vm.attackerProfile : vm.defenderProfile,
                         winner: finale.loser == .player ? vm.defenderProfile : vm.attackerProfile,
                         startFrame: vm.portraitFrames[finale.loser],
+                        tally: DuelTally(rounds: min(vm.round, vm.maxRounds), dealt: vm.stats.dealt, taken: vm.stats.taken),
+                        dice: vm.diceLook(.pa),
                         boss: bossFinale(finale),
                         stands: vm.stands
                     )

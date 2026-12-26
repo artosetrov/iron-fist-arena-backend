@@ -1537,7 +1537,11 @@ final class DiceBattleViewModel {
         endWon = won
         phase = .ending
         GuideManager.shared.fire(.battleEnded)
-        if won { HapticManager.victory(); SFXManager.shared.play(.battleVictory) }
+        if won {
+            HapticManager.victory()
+            // On the table the emblem has its own horn; two fanfares would fight.
+            if lairDuel { SFXManager.shared.play(.battleVictory) }
+        }
         else { HapticManager.defeat(); SFXManager.shared.play(.battleDefeat) }
 
         // Latency pass (2026-10-15): the server settles the match WHILE the
@@ -1547,10 +1551,10 @@ final class DiceBattleViewModel {
         // With no in-fight end card (it duplicated the result screen) the
         // pause is the finale: the loser's card shatters, the banner drops (Art,
         // 2026-12-20: "so the win or the loss is really felt"). A boss falls the
-        // same way, in his pit and under SLAIN (Art, 2026-12-24).
+        // same way, in his pit. A win ends under the emblem (Art, 2026-12-26).
         finale = Finale(won: won, loser: won ? .enemy : .player)
         stands?.celebrate(won ? .player : .enemy)
-        let endingCard: Duration = Self.finaleDuration
+        let endingCard: Duration = won && !lairDuel ? Self.victoryDuration : Self.finaleDuration
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
         // room) and its response goes back to the rush screen.
@@ -1631,6 +1635,9 @@ final class DiceBattleViewModel {
 
     /// How long the finale holds the screen before the result opens.
     static let finaleDuration: Duration = .seconds(4.4)
+    /// The same for a win on the table: the emblem's last die lands at 3.7 s, and
+    /// its numbers want a moment to be read (`VictoryEmblem`).
+    static let victoryDuration: Duration = .seconds(5.9)
 
     /// Leaving is offered only in arena duels while the fight runs.
     var canForfeit: Bool {

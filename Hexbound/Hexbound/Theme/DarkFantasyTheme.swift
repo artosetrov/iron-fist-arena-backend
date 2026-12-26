@@ -763,6 +763,8 @@ enum DarkFantasyTheme {
     static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
     /// VICTORY / DEFEAT on the duel's painted banner (2026-12-20).
     static let duelVerdict = Font.custom("PirataOne-Regular", size: 40)
+    /// The numbers on the victory emblem's pennants: sized with the emblem, not with the text setting.
+    static func victoryTally(_ size: CGFloat) -> Font { Font.custom("Oswald-Regular", fixedSize: size) }
     /// VS on the splash of blood as an arena fight opens (2026-12-24).
     static let arenaVersus = Font.custom(displayFace, size: 92)
     /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
