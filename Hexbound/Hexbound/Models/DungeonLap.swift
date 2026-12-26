@@ -9,32 +9,47 @@ struct DungeonLap: Decodable, Equatable {
     var lap: Int
     /// Bosses slain on this lap.
     var slain: Int
+    /// Who they are, 1…10: on a free lap not the first so many. nil: an older server.
+    var slainFloors: [Int]? = nil
+    /// From the second lap on the hero picks whom to fight (2026-12-26, Art:
+    /// "you need not walk it from the start"), each once until they stand up.
+    var isFree: Bool? = nil
     /// Stamina each boss of this lap costs. nil: an older server.
     var bossStamina: Int? = nil
     /// Everybody is slain.
     var isAsleep: Bool
     /// The server's word at the time of the answer; `wakesFreely` also watches the clock.
     var wakesFree: Bool
-    /// ISO 8601, the next UTC midnight; nil while it is awake.
+    /// ISO 8601, the next UTC midnight; nil while there is nobody to wake.
     var wakesAt: String?
     /// Gold or gems wake it once a UTC day.
     var paidWakeUsed: Bool
 
     var wakeDate: Date? { wakesAt.flatMap(Self.date) }
 
-    /// It has slept long enough: no price any more.
+    var picksBoss: Bool { isFree == true && slainFloors != nil }
+
+    /// Who is slain, as places 1…10.
+    var slainPlaces: Set<Int> { picksBoss ? Set(slainFloors ?? []) : slain > 0 ? Set(1...slain) : [] }
+
+    /// The slain have lain long enough: no price any more. A free lap need not be finished.
     func wakesFreely(at now: Date = .now) -> Bool {
-        guard isAsleep else { return false }
+        guard isAsleep || (picksBoss && slain > 0) else { return false }
         return wakesFree || (wakeDate.map { $0 <= now } ?? false)
     }
 
     /// The lap after a win here, before the server is asked again.
-    func afterWin(slain: Int, isCleared: Bool, now: Date = .now) -> DungeonLap {
+    func afterWin(floor: Int, isCleared: Bool, now: Date = .now) -> DungeonLap {
         var next = self
-        next.slain = slain
+        if picksBoss {
+            next.slainFloors = slainPlaces.union([floor]).sorted()
+            next.slain = next.slainFloors?.count ?? floor
+        } else {
+            next.slain = floor
+        }
         next.isAsleep = isCleared
         next.wakesFree = false
-        next.wakesAt = isCleared ? Self.nextMidnight(after: now).formatted(.iso8601) : nil
+        next.wakesAt = isCleared || picksBoss ? Self.nextMidnight(after: now).formatted(.iso8601) : nil
         return next
     }
 

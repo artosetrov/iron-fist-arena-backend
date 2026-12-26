@@ -53,6 +53,9 @@ struct LivingPanels: View {
     private func home(_ place: Int) -> LivingStage.Story.Place? { story.places[safe: place - 1] }
     private var total: Int { dungeon.totalBosses }
 
+    /// Whom the hero stands before on the map.
+    private var standing: Int { vm.picksBoss ? stage.here : vm.currentBossIndex + 1 }
+
     // MARK: Loading
 
     private var loading: some View { LivingWait() }
@@ -66,14 +69,14 @@ struct LivingPanels: View {
             Spacer(minLength: 0)
             VStack(spacing: LayoutConstants.spaceMS) {
                 LivingVitals(vm: vm)
-                if let boss = vm.currentBoss, !vm.isDungeonComplete {
+                if let boss = boss(standing), !vm.isDungeonComplete {
                     Button { stage.go() } label: {
                         Text("Face \(boss.name)")
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                     }
                     .buttonStyle(.primary)
-                    .accessibilityLabel("Face \(boss.name), boss \(vm.currentBossIndex + 1) of \(total)")
+                    .accessibilityLabel("Face \(boss.name), boss \(standing) of \(total)")
                 } else if vm.lap?.isAsleep == true {
                     HStack(spacing: LayoutConstants.spaceSM) {
                         Button("Leave", action: onLeave)
@@ -101,8 +104,13 @@ struct LivingPanels: View {
         .accessibilityLabel("See the whole dungeon, or go back to your hero")
         // Hidden things are found by torchlight; without eyes, by name of the place.
         .accessibilityActions {
-            ForEach(Array(vm.finds.prefix(min(total, vm.defeatedCount + 1)).enumerated()), id: \.offset) { index, thing in
-                if thing != nil { Button("Search \(home(index + 1)?.name ?? "place \(index + 1)")") { stage.find(at: index + 1) } }
+            ForEach(Array(vm.finds.prefix(total).enumerated()), id: \.offset) { index, thing in
+                if thing != nil, vm.slainPlaces.contains(index + 1) || index == vm.currentBossIndex { Button("Search \(home(index + 1)?.name ?? "place \(index + 1)")") { stage.find(at: index + 1) } }
+            }
+            if vm.picksBoss {
+                ForEach(dungeon.bosses) { boss in
+                    if !vm.slainPlaces.contains(boss.id) { Button("Go to \(boss.name)") { stage.choose(boss.id) } }
+                }
             }
         }
         .padding(.top, LayoutConstants.spaceXS)
@@ -131,9 +139,9 @@ struct LivingPanels: View {
                     .onTapGesture(count: 3) { stage.toggleMeter() }
                     #endif
                 if isWorld {
-                    LivingMarks(art: LivingWorlds.art(of: dungeon.id), slain: vm.defeatedCount, total: total)
+                    LivingMarks(art: LivingWorlds.art(of: dungeon.id), slain: vm.slainPlaces, next: standing, total: total)
                 }
-                Text(line ?? (vm.isDungeonComplete ? story.quiet : "\(vm.defeatedCount) of \(total) slain"))
+                Text(line ?? countLine)
                     .font(DarkFantasyTheme.worldPinLine)
                     .foregroundStyle(DarkFantasyTheme.worldInkClosed)
                 #if DEBUG
@@ -167,10 +175,17 @@ struct LivingPanels: View {
         }
     }
 
+    private var countLine: String {
+        if vm.isDungeonComplete { return story.quiet }
+        return "\(vm.defeatedCount) of \(total) slain" + (vm.picksBoss ? " · tap whom to fight" : "")
+    }
+
     // MARK: A place up close
 
     private func card(_ place: Int) -> some View {
-        let isSlain = place <= vm.defeatedCount
+        let isSlain = vm.slainPlaces.contains(place)
+        // Everybody alive can be fought on a free lap.
+        let isOpen = vm.picksBoss && !isSlain
         let isNext = place == vm.defeatedCount + 2
         return VStack(spacing: 0) {
             header(title: dungeon.name, isWorld: true, onBack: onLeave)
@@ -180,7 +195,7 @@ struct LivingPanels: View {
                     .font(DarkFantasyTheme.worldName)
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .multilineTextAlignment(.center)
-                Text(isSlain ? "\(boss(place)?.name ?? "The boss"), slain" : isNext ? "Someone is waiting there" : "Closed")
+                Text(isSlain ? "\(boss(place)?.name ?? "The boss"), slain" : isOpen ? boss(place)?.name ?? "" : isNext ? "Someone is waiting there" : "Closed")
                     .font(DarkFantasyTheme.worldLevel)
                     .foregroundStyle(isSlain ? DarkFantasyTheme.worldLine : DarkFantasyTheme.livingBlood)
                 Text(home(place)?.lore ?? "")
@@ -188,14 +203,20 @@ struct LivingPanels: View {
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .livingWords()
                     .padding(.top, LayoutConstants.spaceXS)
-                Text(isSlain ? story.rest : openingLine(place))
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.worldInkClosed)
-                    .livingWords()
+                if isOpen {
+                    if let boss = boss(place), boss.randomGear != nil {
+                        WorldDropRow(boss: boss, onTap: onPage)
+                    }
+                } else {
+                    Text(isSlain ? story.rest : openingLine(place))
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                        .livingWords()
+                }
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Button("Leave it") { stage.closeCard() }
                         .buttonStyle(.secondary)
-                    Button(isSlain ? "Visit the room" : "Peek inside") { stage.visit() }
+                    Button(isSlain ? "Visit the room" : isOpen ? "Go in" : "Peek inside") { stage.visit() }
                         .buttonStyle(.fight)
                 }
                 .padding(.top, LayoutConstants.spaceMS)
@@ -283,7 +304,7 @@ struct LivingPanels: View {
         if let room = vm.victoryRoom {
             LivingLoot(
                 stage: stage, vm: vm, room: room, name: boss(place)?.name ?? "",
-                onwardTitle: place >= total ? story.last : story.deeper, bottom: bottom, onOnward: onOnward
+                onwardTitle: vm.isDungeonComplete ? story.last : story.deeper, bottom: bottom, onOnward: onOnward
             )
             .transition(.opacity)
         }
@@ -424,22 +445,23 @@ struct LivingName: View {
     }
 }
 
-/// Ten lights, one for every boss: burning for a slain one.
+/// Ten lights, one for every boss: burning for a slain one, a glow for the next.
 private struct LivingMarks: View {
     let art: String
-    let slain: Int
+    let slain: Set<Int>
+    let next: Int
     let total: Int
 
     var body: some View {
         HStack(spacing: 1) {
             ForEach(0..<total, id: \.self) { index in
-                Image(index < slain ? "lw-\(art)-pip-lit" : "lw-\(art)-pip-dark")
+                Image(slain.contains(index + 1) ? "lw-\(art)-pip-lit" : "lw-\(art)-pip-dark")
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(width: 18, height: 28)
-                    .shadow(color: index == slain ? DarkFantasyTheme.worldLine : .clear, radius: 2)
-                    .shadow(color: index == slain ? DarkFantasyTheme.worldLine : .clear, radius: 4)
+                    .shadow(color: index + 1 == next && !slain.contains(next) ? DarkFantasyTheme.worldLine : .clear, radius: 2)
+                    .shadow(color: index + 1 == next && !slain.contains(next) ? DarkFantasyTheme.worldLine : .clear, radius: 4)
             }
         }
         .accessibilityHidden(true)

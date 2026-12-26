@@ -237,6 +237,8 @@ private struct DungeonStartRequest: Encodable {
     let characterId: String
     let dungeonId: String
     let difficulty: String
+    /// The boss picked on a repeated lap; an open run turns to him.
+    let floor: Int?
 }
 
 private struct DungeonAbandonRequest: Encodable {
@@ -485,7 +487,7 @@ final class DungeonService {
         }
     }
 
-    func start(dungeonId: String, difficulty: String) async -> DungeonStartResponse? {
+    func start(dungeonId: String, difficulty: String, floor: Int? = nil) async -> DungeonStartResponse? {
         guard let charId = appState.currentCharacter?.id else { return nil }
         do {
             return try await APIClient.shared.post(
@@ -493,7 +495,8 @@ final class DungeonService {
                 body: DungeonStartRequest(
                     characterId: charId,
                     dungeonId: dungeonId,
-                    difficulty: difficulty
+                    difficulty: difficulty,
+                    floor: floor
                 )
             )
         } catch let error as APIError {

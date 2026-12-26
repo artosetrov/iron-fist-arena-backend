@@ -681,7 +681,9 @@ model DungeonProgress {
   /// Which time through the dungeon this is, and how many are slain on it.
   lap         Int       @default(1)
   lapIndex    Int       @default(0) @map("lap_index")
-  /// When the last boss of this lap fell; it wakes on the next UTC day.
+  /// Who is slain on a repeated lap, one bit per floor: they fall in any order (dungeon-laps.ts).
+  lapMask     Int       @default(0) @map("lap_mask")
+  /// When the last boss of this lap fell, on a repeated lap any boss; it wakes on the next UTC day.
   clearedAt   DateTime? @map("cleared_at")
   /// The last time it was woken for gold or gems (once a UTC day).
   paidWakeAt  DateTime? @map("paid_wake_at")

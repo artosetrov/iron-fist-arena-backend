@@ -112,7 +112,20 @@ let won = 0,
   focus = 0,
   woken = 4,
   spin = 0;
-const cur = () => Math.min(10, won + 1);
+// A dungeon walked again is free: every place is open, `fallen` are the slain ones and the hero stands `here`, at one who still lives
+let free = false,
+  fallen = new Set(),
+  here = 1;
+const isSlain = (i) => (free ? fallen.has(i) : i > 0 && i <= won);
+// the first one alive behind this place, then from the start; the place itself when all are slain
+const alive = (after = 0) => {
+  for (let k = 0; k < 10; k++) {
+    const i = ((after + k) % 10) + 1;
+    if (!isSlain(i)) return i;
+  }
+  return Math.max(1, after);
+};
+const cur = () => (free ? here : Math.min(10, won + 1));
 const cam = { x: 900, y: 2100, z: 0.21, h: 0 },
   vel = { x: 0, y: 0 },
   ptr = { on: false, x: 0, y: 0, k: 0 },
@@ -871,7 +884,7 @@ function drawTorch(dt) {
 let FINDS = [],
   SPOTS = [];
 const FIND_TALL = { coins: 25, purse: 38, gem: 30, note: 36, journal: 36 };
-const findIsOut = (i) => FINDS[i] && FINDS[i].open === undefined && i <= Math.min(10, won + 1) && vis(i, 1);
+const findIsOut = (i) => FINDS[i] && FINDS[i].open === undefined && (isSlain(i) || i === (free ? alive() : cur())) && vis(i, 1);
 function drawFinds(dt) {
   if (near < 0.3 || !light.t) return;
   for (let i = 1; i <= 10; i++) {
@@ -950,8 +963,8 @@ function drawMap(dt) {
     D = W.lv,
     tc = W.touch;
   for (let i = 0; i < 11; i++) {
-    const on = i <= cw,
-      a = i === 0 ? D[0] : i <= won ? D[1] : i === cw ? D[2] : i === cw + 1 ? D[3] : D[4];
+    const on = free || i <= cw,
+      a = i === 0 ? D[0] : isSlain(i) ? D[1] : free || i === cw ? D[2] : i === cw + 1 ? D[3] : D[4];
     lv[i] +=
       ((a + far * (on ? 0.14 : 0.2)) * (1 - focus * (sel === i ? 0 : 0.6)) + (focus && sel === i && !on ? 0.24 : 0) - lv[i]) * Math.min(1, dt * 3);
     wk[i] += clamp((on ? 1 : 0) - wk[i], -dt * 2, dt * 0.55);
@@ -1101,7 +1114,7 @@ function drawMap(dt) {
     else if (B.stub !== false)
       relief(o, {
         ...op,
-        pieces: { seeds: s, at: (j) => ((j === 0 || j === s.length - 1) && i <= cw + 1 ? { x: 0, y: 3, r: j ? 0.05 : -0.05, a: 1 } : null) }
+        pieces: { seeds: s, at: (j) => ((j === 0 || j === s.length - 1) && (free || i <= cw + 1) ? { x: 0, y: 3, r: j ? 0.05 : -0.05, a: 1 } : null) }
       });
   }
   drawFinds(dt);
@@ -1287,7 +1300,7 @@ function drawPeople(dt) {
       p = proj(f[0], f[1], h),
       s = P.size * p[2];
     if (p[0] < -s || p[0] > VW + s || p[1] < -s * 0.3 || p[1] > VH + s * 1.1) continue;
-    if (i <= won) {
+    if (isSlain(i)) {
       const c = litAt(f[0], f[1], h + 20, lit(i));
       shadowAt(p[0], p[1], 120 * p[2], 0.5);
       spr(life, 'ash', p[0], p[1] + 16 * p[2], 118 * p[2], { c: c.map((v) => v * 1.15) });
@@ -1296,10 +1309,10 @@ function drawPeople(dt) {
       continue;
     }
     if (!b.C) continue;
-    const awake = i === cw ? 1 : 0,
+    const awake = free || i === cw ? 1 : 0,
       bob = b.float ? Math.sin(T * 1.2 + i) * 6 * b.float * p[2] : 0,
       c = litAt(f[0], f[1] - 60, h + 50, lit(i)),
-      n1 = i === cw + 1;
+      n1 = !free && i === cw + 1;
     const li = awake ? (W.lift && W.lift[i]) || 1 : 1;
     if (awake) glow(p[0], p[1] - s * 0.46, s * 0.66, P.day, 0.2);
     underfoot(b, p[0], p[1], s, b.float ? 0.3 : 0.42, 1);

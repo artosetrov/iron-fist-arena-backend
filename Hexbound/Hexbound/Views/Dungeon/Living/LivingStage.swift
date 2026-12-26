@@ -16,7 +16,7 @@ final class LivingStage {
         case film
         /// The map: the hero stands at the next boss. The number is how many are slain.
         case map(Int)
-        /// A slain or a closed place up close.
+        /// A slain or a closed place up close; on a free lap also one who waits.
         case card(Int)
         /// The boss has burst in and stands before the player.
         case meet(Int)
@@ -90,6 +90,8 @@ final class LivingStage {
 
     private(set) var screen = Screen.loading
     private(set) var story: Story?
+    /// Where the hero stands on the map, 1…10: on a free lap he goes where he likes.
+    private(set) var here = 1
     /// What the place says, in the upper third of the screen.
     private(set) var line: Line?
     /// Something in the scripts or the art failed: the old screens take over.
@@ -196,6 +198,7 @@ final class LivingStage {
             guard let next = Screen(text, Int(number)), next != screen else { return }
             screen = next
         case "say": line = Line(text: text, seconds: number / 1000)
+        case "here": here = Int(number)
         case "world": story = try? JSONDecoder().decode(Story.self, from: Data(text.utf8))
         case "ready": PerfTrace.shared.arrive(.livingDungeon)
         case "struck": strikes += 1
@@ -242,7 +245,12 @@ final class LivingStage {
     /// The reward is taken: the next way is born and the hero walks on.
     func deeper() { script?.call("deeper") }
     /// A different number of slain ones than it opened with.
-    func jump(to slain: Int) { script?.call("jump", slain) }
+    /// `free`: who they are, where every place is open.
+    func jump(to slain: Int, free: [Int]?) {
+        if let free { script?.call("jump", slain, free) } else { script?.call("jump", slain) }
+    }
+    /// The card of a place without a finger on the picture (VoiceOver).
+    func choose(_ place: Int) { script?.call("choose", place) }
 
     // MARK: From the canvas
 

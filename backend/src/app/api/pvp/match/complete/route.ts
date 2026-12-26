@@ -9,7 +9,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { getKFactor } from '@/lib/game/elo'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
-import { recordBossWin } from '@/lib/game/dungeon-laps'
+import { SLAIN_SELECT, isFreeLap, nextAlive, recordBossWin, withSlain } from '@/lib/game/dungeon-laps'
 import { CRYSTAL_FLOORS, openChest, splitGold } from '@/lib/game/dungeon-room'
 import { claimAccountOnce, crystalMark } from '@/lib/game/account-once'
 import {
@@ -467,13 +467,14 @@ export async function POST(req: NextRequest) {
       isDungeonBoss && match.dungeonRunId
         ? await prisma.dungeonRun.findFirst({ where: { id: match.dungeonRunId } })
         : null
-    // The lap cannot change while a run is open: only a cleared dungeon wakes.
+    // A lap that changes under an open run (a repeated one wakes at midnight) is
+    // still a repeated one: the pay is the same.
     const [LAPS, lapBefore] = dungeonRun
       ? await Promise.all([
           getDungeonLapsConfig(),
           prisma.dungeonProgress.findUnique({
             where: { characterId_dungeonId: { characterId: attacker.id, dungeonId: dungeonRun.dungeonId } },
-            select: { lap: true },
+            select: SLAIN_SELECT,
           }),
         ])
       : [null, null]
@@ -486,6 +487,13 @@ export async function POST(req: NextRequest) {
         { error: 'Dungeon run disappeared mid-match.' },
         { status: 409 },
       )
+    }
+
+    // On a free lap the run can turn to another boss (/dungeons/start) while a
+    // match is open: the match pays only for the one it began with.
+    const runBossId = (dungeonRun?.state as unknown as DungeonRunFightState | null)?.enemies?.[0]?.id
+    if (isDungeonBoss && match.bossKey && runBossId && match.bossKey !== runBossId) {
+      return NextResponse.json({ error: 'This fight is over: the run has moved to another boss.' }, { status: 409 })
     }
 
     if (isDungeonBoss && dungeonRun) {
@@ -659,16 +667,24 @@ export async function POST(req: NextRequest) {
     // can bundle the DungeonRun update into the same transaction.
     let dungeonNextFloorData: Awaited<ReturnType<typeof generateDungeonFloorFromDB>> | null = null
     let dungeonIsComplete = false
+    let dungeonNextFloor = 0
+    let isLastFloor = false
     let dungeonFloorJustCleared = 0
     if (isDungeonBoss && dungeonRun && attackerWon) {
       dungeonFloorJustCleared = dungeonRun.currentFloor
       const bossIndex = dungeonRun.currentFloor
       const totalBosses = getDungeonBossCount(dungeonRun.dungeonId)
-      dungeonIsComplete = bossIndex >= totalBosses
+      isLastFloor = bossIndex >= totalBosses
+      // A free lap goes on to whoever still stands, not to the floor below.
+      const next = lapBefore && isFreeLap(lapBefore)
+        ? nextAlive(withSlain(lapBefore, bossIndex), totalBosses, bossIndex)
+        : isLastFloor ? null : bossIndex + 1
+      dungeonIsComplete = next === null
+      dungeonNextFloor = next ?? 0
       dungeonNextFloorData = dungeonIsComplete
         ? { enemies: [], isBoss: false }
         // DB bosses first — same source the client's trail shows.
-        : await generateDungeonFloorFromDB(dungeonRun.currentFloor + 1, dungeonRun.difficulty, dungeonRun.dungeonId)
+        : await generateDungeonFloorFromDB(dungeonNextFloor, dungeonRun.difficulty, dungeonRun.dungeonId)
     }
 
     // Transactional finalize: idempotent via updateMany(status='in_progress')
@@ -775,7 +791,7 @@ export async function POST(req: NextRequest) {
             await tx.dungeonRun.update({
               where: { id: dungeonRun.id },
               data: {
-                currentFloor: dungeonRun.currentFloor + 1,
+                currentFloor: dungeonNextFloor,
                 state: JSON.parse(JSON.stringify({
                   enemies: dungeonNextFloorData.enemies,
                   isBoss: dungeonNextFloorData.isBoss,
@@ -799,7 +815,7 @@ export async function POST(req: NextRequest) {
     //   - PvP : applyLevelUp(defender), pvp_wins quest, pvp loot, pvp achievements
     //   - bot : same as PvP minus defender level-up (no DB row)
     //   - dungeon_boss : dungeons_complete quest, dungeon_<diff> loot, skip pvp achievements
-    const isFinalDungeonBoss = isDungeonBoss && dungeonIsComplete
+    const isFinalDungeonBoss = isDungeonBoss && isLastFloor
     const lootKey: string | null = !attackerWon || isChallengeMatch || isBeast // a beast drops only its own
       ? null
       : isDungeonBoss
@@ -1027,7 +1043,7 @@ export async function POST(req: NextRequest) {
             next_floor:
               dungeonNextFloorData && !dungeonIsComplete
                 ? {
-                    number: dungeonRun.currentFloor + 1,
+                    number: dungeonNextFloor,
                     enemies: dungeonNextFloorData.enemies,
                     is_boss: dungeonNextFloorData.isBoss,
                   }

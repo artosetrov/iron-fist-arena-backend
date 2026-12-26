@@ -8,7 +8,7 @@
   "counts": {
     "routes": 49,
     "tabs": 0,
-    "screens": 680,
+    "screens": 681,
     "viewFiles": 380,
     "routesWithDestination": 46
   },
@@ -1676,6 +1676,12 @@
     },
     "FlightCoinsView": {
       "name": "FlightCoinsView",
+      "path": "Hexbound/Hexbound/Views/Components/CurrencyFlightOverlay.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "RepairStrikeView": {
+      "name": "RepairStrikeView",
       "path": "Hexbound/Hexbound/Views/Components/CurrencyFlightOverlay.swift",
       "category": "Components",
       "routes": []

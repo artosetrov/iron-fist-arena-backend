@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Plays every living dungeon from the first boss to the last without a screen: all ten entrances, the
-// lunge into the fight, the fall, the way on, the last scene, and the rooms of slain and unmet bosses.
+// lunge into the fight, the fall, the way on, the last scene, and the rooms of slain and unmet bosses. Then a second time in any order, as a dungeon walked again.
 // Fails when a script throws, writes a number that is not one, never reaches the next step, or asks for a
 // picture or a sound the app does not have.
 //
@@ -150,6 +150,27 @@ async function play(id, fails = nothingFails) {
   run('wake()'); await until("screen === 'map' && won === 0", 'the dungeon awake', 60); await wait(1);
   run('go()'); await until("screen === 'meet'", 'the first boss again'); run('back()'); await until("screen === 'map'", 'back on the map');
   run('jump(10)'); await wait(1); run('wake(); skip()'); await until("screen === 'map' && won === 0", 'awake, skipped', 30);
+  // Free: whoever is alive can be picked, the slain stay slain, and any of the ten may fall last.
+  run('fly(home(7), 100)'); await wait(0.5);
+  run('choose(7)'); await wait(0.5); if (run('screen') !== 'card') throw new Error('the seventh has no card');
+  const order = [7, 10, 1, 4, 2, 3, 5, 6, 9, 8];
+  for (const [k, boss] of order.entries()) {
+    run(`fly(home(${boss}), 100)`); await wait(0.5);
+    run(`choose(${boss})`); await wait(0.3); if (run('screen') === 'card') run('visit()');
+    await until("screen === 'meet'", `boss ${boss} picked`);
+    if (run('RM.i') !== boss) throw new Error(`picked ${boss}, met ${run('RM.i')}`);
+    if (k === 1) { run('back()'); await until("screen === 'map'", 'back from the picked one'); if (run('cur()') !== boss) throw new Error('the hero did not stay with him'); run('go()'); await until("screen === 'meet'", 'again'); }
+    run('strike()'); await wait(1.4); run('fell()'); await until("screen === 'won'", `picked boss ${boss} falls`);
+    run('deeper()'); await until("screen === 'map'", `the map after the picked boss ${boss}`, 90);
+    if (run('won') !== k + 1 || !run(`isSlain(${boss})`)) throw new Error(`slain ${run('won')} after ${k + 1} picked`);
+    const at = told.filter((e) => e[0] === 'here').at(-1)[2];
+    if (k < 9 && (run(`isSlain(${at})`) || at !== run('cur()'))) throw new Error(`the hero stands at ${at}`);
+    if (k === 0) { run('fly(home(7), 100)'); await wait(0.5); run('choose(7)'); await wait(0.3); run('visit()'); await until("screen === 'calm'", 'the room of a picked one'); run('back()'); await until("screen === 'map'", 'back'); }
+  }
+  run('wake()'); await until("screen === 'map' && won === 0", 'awake again', 60);
+  // Some left alive at midnight: only the slain stand up.
+  run('jump(0, [3, 9])'); await wait(2); if (run('won') !== 2 || !run('isSlain(9)')) throw new Error('another phone is not heard');
+  run('wake()'); await until("screen === 'map' && won === 0", 'the two awake', 60);
   run('jump(4)'); await wait(2);
   if (lost.size) throw new Error(`not in the app: ${[...lost].join(', ')}`);
 }
