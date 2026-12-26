@@ -1,0 +1,79 @@
+"""The talk of the city, read out of the app: who says which line, in English and Russian.
+
+`python3 scripts/npc_voice/city_lines.py` checks that every line has its Russian
+(`CityTalkRussian.swift`) and a recording in both languages, and exits 1 if not.
+"""
+import json, os, re, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Hexbound/Hexbound")
+CITY = os.path.join(ROOT, "Views/Hub/City")
+STRING = r'"((?:[^"\\]|\\.)*)"'
+
+# Who speaks as whom: the voices of the buildings' keepers are the ones they already have.
+KEEPERS = {"arena": "arena", "shop": "merchant", "market": "scavenger", "tavern": "tavern", "mine": "mine",
+           "chronicle": "chronicler", "herald": "herald", "finch": "finch", "fortuna": "fortuna", "umber": "sage"}
+# What the narrator says of them before anything is asked. These keepers say it themselves.
+OWN_WORDS = {"shop", "market", "finch"}
+
+
+def read(name):
+    return open(os.path.join(CITY, name), encoding="utf-8").read()
+
+
+def spoken():
+    """[(speaker, line)], in the order of the file, without repeats."""
+    source = read("CityLife.swift")
+    out = []
+    for who, line in re.findall(r'Keeper\(id: "(\w+)".*?line: ' + STRING, source):
+        out.append((KEEPERS[who] if who in OWN_WORDS else "narrator", line))
+    for topic in re.split(r"\bTopic\(", source)[1:]:
+        who = re.match(r'id: "(\w+)\.', topic)
+        if not who:
+            continue
+        who = who[1]
+        for field in ("answers", "tale"):
+            block = re.search(field + r":\s*\[(.*?)\](?=[,)])", topic, re.S)
+            if block:
+                out += [(KEEPERS.get(who, who), line) for line in re.findall(STRING, block[1])]
+    for line in re.findall(r'CityWalker\("\w+".*?line: ' + STRING, source, re.S):
+        out.append(("narrator", line))
+    return list(dict.fromkeys(out))
+
+
+def shown():
+    """Every line and name of the city's talk that has to have its Russian."""
+    source = read("CityLife.swift")
+    out = [line for _, line in spoken()]
+    out += re.findall(r"\bquestion: " + STRING, source) + re.findall(r"\bname: " + STRING, source)
+    spots = read("CityMap.swift")
+    out += re.findall(r"\bname: " + STRING, spots) + re.findall(r"\bline: " + STRING, spots)
+    weather = read("CityWeather.swift")
+    out += re.findall(r"case \.\w+: return " + STRING, weather[:weather.index("var next")])
+    return list(dict.fromkeys(out))
+
+
+def russian():
+    pairs = re.findall(r"^\s*" + STRING + r":\s*" + STRING + r",$", read("CityTalkRussian.swift"), re.M)
+    assert len(pairs) == len({english for english, _ in pairs}), "a line is twice in CityTalkRussian.swift: the app would crash"
+    return dict(pairs)
+
+
+def key(text, language="en"):
+    """The same as `NPCVoice.key(_:in:)`. A Russian recording is filed under the English line."""
+    plain = "".join(ch for ch in text.lower() if ch.isascii() and ch.isalnum())
+    return plain if language == "en" else f"{language}:{plain}"
+
+
+if __name__ == "__main__":
+    said = russian()
+    manifest = json.load(open(os.path.join(ROOT, "Resources/Audio/NPC/npc_voice_manifest.json")))
+    lines = shown()
+    problems = [f"no Russian: {line}" for line in lines if line not in said]
+    problems += [f"Russian of a line that is gone: {line}" for line in said if line not in lines]
+    for _, line in spoken():
+        for language in ("en", "ru"):
+            file = manifest.get(key(line, language))
+            if not file or not os.path.exists(os.path.join(ROOT, "Resources/Audio/NPC", file)):
+                problems.append(f"no {language} recording: {line}")
+    print("\n".join(problems) or f"{len(lines)} lines in both languages, {len(spoken())} of them voiced")
+    sys.exit(bool(problems))

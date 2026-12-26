@@ -36,11 +36,20 @@ final class NPCVoice {
         speak([text])
     }
 
+    /// The same line in another language: `text` stays the English one.
+    func speak(_ text: String, in language: GameLanguage) {
+        start([Self.key(text, in: language)])
+    }
+
     /// Several recordings, one after another, as one line. For copy with
     /// numbers in it: the screen shows them, the voice says the parts it has.
     func speak(_ parts: [String]) {
+        start(parts.map(Self.normalize))
+    }
+
+    private func start(_ wanted: [String]) {
         guard settings.npcVoiceEnabled, !settings.isMuted else { return }
-        let keys = parts.map(Self.normalize).filter { manifest[$0] != nil }
+        let keys = wanted.filter { manifest[$0] != nil }
         guard !keys.isEmpty else { return }
         let line = keys.joined()
         if currentKey == line, AudioManager.shared.isVoicePlaying { return }
@@ -106,6 +115,12 @@ final class NPCVoice {
     }
 
     // MARK: - Internals
+
+    /// Where a recording is filed. A translated one goes under the English line, so
+    /// the letters the normalization drops (all of Cyrillic) do not matter.
+    nonisolated static func key(_ text: String, in language: GameLanguage) -> String {
+        language == .en ? normalize(text) : "\(language.rawValue):\(normalize(text))"
+    }
 
     nonisolated static func normalize(_ text: String) -> String {
         // Built scalar by scalar rather than filter().map(Character.init):
