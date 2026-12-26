@@ -46,7 +46,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | finch | Finch (Shell game) | Callum |
 | fortuna | Lady Fortuna | Vesper |
 | scavenger | The Scavenger (Black Market keeper) | Archie |
-| narrator | says what the hero sees before asking (`line` of the walkers and keepers) | Fraser, the Book's narrator |
+| narrator | says what the hero sees: the `line` of walkers and keepers, of the painted things and the skies | Fraser, the Book's narrator |
 | digger | Mort the Gravedigger | Alden |
 | knight | Sir Osric the Legless | Desmond |
 | doctor | Doctor Vran, the corpse cart | Ian |

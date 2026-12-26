@@ -3679,5 +3679,185 @@
   "source": "city:ru",
   "tts": "Руку кормят каждую ночь. Сегодня она согнула палец.",
   "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_cea274a9",
+  "speaker": "narrator",
+  "text": "One finger is bent today. Yesterday it was not.",
+  "key": "onefingerisbenttodayyesterdayitwasnot",
+  "source": "city",
+  "tts": "One finger is bent today. Yesterday it was not.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_cea274a9_ru",
+  "speaker": "narrator",
+  "text": "One finger is bent today. Yesterday it was not.",
+  "key": "ru:onefingerisbenttodayyesterdayitwasnot",
+  "source": "city:ru",
+  "tts": "Сегодня один палец согнут. Вчера не был.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_e17c2528",
+  "speaker": "narrator",
+  "text": "It ran with water until the god died. Nobody fills it.",
+  "key": "itranwithwateruntilthegoddiednobodyfillsit",
+  "source": "city",
+  "tts": "It ran with water until the god died. Nobody fills it.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_e17c2528_ru",
+  "speaker": "narrator",
+  "text": "It ran with water until the god died. Nobody fills it.",
+  "key": "ru:itranwithwateruntilthegoddiednobodyfillsit",
+  "source": "city:ru",
+  "tts": "В нём была вода, пока бог не умер. Теперь его никто не наполняет.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_a4a6821f",
+  "speaker": "narrator",
+  "text": "He owed the mine three shifts. He is still working them off.",
+  "key": "heowedtheminethreeshiftsheisstillworkingthemoff",
+  "source": "city",
+  "tts": "He owed the mine three shifts. He is still working them off.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_a4a6821f_ru",
+  "speaker": "narrator",
+  "text": "He owed the mine three shifts. He is still working them off.",
+  "key": "ru:heowedtheminethreeshiftsheisstillworkingthemoff",
+  "source": "city:ru",
+  "tts": "Он задолжал шахте три смены. До сих пор отрабатывает.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_d9c57a36",
+  "speaker": "narrator",
+  "text": "Something shines behind the water. Something else holds it.",
+  "key": "somethingshinesbehindthewatersomethingelseholdsit",
+  "source": "city",
+  "tts": "Something shines behind the water. Something else holds it.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_d9c57a36_ru",
+  "speaker": "narrator",
+  "text": "Something shines behind the water. Something else holds it.",
+  "key": "ru:somethingshinesbehindthewatersomethingelseholdsit",
+  "source": "city:ru",
+  "tts": "За водой что-то блестит. И кто-то это держит.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7e381ed7",
+  "speaker": "narrator",
+  "text": "The losers of the arena end up here. So do the winners.",
+  "key": "thelosersofthearenaendupheresodothewinners",
+  "source": "city",
+  "tts": "The losers of the arena end up here. So do the winners.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7e381ed7_ru",
+  "speaker": "narrator",
+  "text": "The losers of the arena end up here. So do the winners.",
+  "key": "ru:thelosersofthearenaendupheresodothewinners",
+  "source": "city:ru",
+  "tts": "Сюда попадают те, кто проиграл на арене. И те, кто выиграл.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_07283726",
+  "speaker": "narrator",
+  "text": "He is watching. He has been dead for ages and still he is watching.",
+  "key": "heiswatchinghehasbeendeadforagesandstillheiswatching",
+  "source": "city",
+  "tts": "He is watching. He has been dead for ages and still he is watching.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_07283726_ru",
+  "speaker": "narrator",
+  "text": "He is watching. He has been dead for ages and still he is watching.",
+  "key": "ru:heiswatchinghehasbeendeadforagesandstillheiswatching",
+  "source": "city:ru",
+  "tts": "Он смотрит. Давно мёртв, а всё смотрит.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3a5020e8",
+  "speaker": "narrator",
+  "text": "The city gets its wash. The blood stays.",
+  "key": "thecitygetsitswashthebloodstays",
+  "source": "city",
+  "tts": "The city gets its wash. The blood stays.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3a5020e8_ru",
+  "speaker": "narrator",
+  "text": "The city gets its wash. The blood stays.",
+  "key": "ru:thecitygetsitswashthebloodstays",
+  "source": "city:ru",
+  "tts": "Город помыли. Кровь осталась.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_fe7de0df",
+  "speaker": "narrator",
+  "text": "The dead god has opened one eye.",
+  "key": "thedeadgodhasopenedoneeye",
+  "source": "city",
+  "tts": "The dead god has opened one eye.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_fe7de0df_ru",
+  "speaker": "narrator",
+  "text": "The dead god has opened one eye.",
+  "key": "ru:thedeadgodhasopenedoneeye",
+  "source": "city:ru",
+  "tts": "Мёртвый бог открыл один глаз.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_70db4d43",
+  "speaker": "narrator",
+  "text": "Breathe through your nose. Better, don't.",
+  "key": "breathethroughyournosebetterdont",
+  "source": "city",
+  "tts": "Breathe through your nose. Better, don't.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_70db4d43_ru",
+  "speaker": "narrator",
+  "text": "Breathe through your nose. Better, don't.",
+  "key": "ru:breathethroughyournosebetterdont",
+  "source": "city:ru",
+  "tts": "Дыши носом. А лучше не дыши.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3b575b0c",
+  "speaker": "narrator",
+  "text": "Somewhere a graveyard is on fire.",
+  "key": "somewhereagraveyardisonfire",
+  "source": "city",
+  "tts": "Somewhere a graveyard is on fire.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3b575b0c_ru",
+  "speaker": "narrator",
+  "text": "Somewhere a graveyard is on fire.",
+  "key": "ru:somewhereagraveyardisonfire",
+  "source": "city:ru",
+  "tts": "Где-то горит кладбище.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  }
 ]
