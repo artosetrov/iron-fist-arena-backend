@@ -52,9 +52,12 @@ struct LoreCandle: View {
     private func glow(_ t: Double) -> some View {
         let side = 340 * scale
         // Three waves out of step: a flame, not a lamp on a timer. Every 13 s a draught.
-        let breath = 0.84 + 0.09 * sin(t * 2.4) + 0.05 * sin(t * 5.3 + 1) + 0.03 * sin(t * 11)
+        let slow: Double = 0.09 * sin(t * 2.4)
+        let quick: Double = 0.05 * sin(t * 5.3 + 1.0)
+        let tremble: Double = 0.03 * sin(t * 11.0)
+        let breath: Double = 0.84 + slow + quick + tremble
         let gust = t.truncatingRemainder(dividingBy: 13)
-        let draught = reduceMotion || gust > 0.9 ? 1 : 0.55 + 0.45 * abs(cos(gust * 9))
+        let draught: Double = reduceMotion || gust > 0.9 ? 1.0 : 0.55 + 0.45 * abs(cos(gust * 9.0))
         return RadialGradient(stops: [
             .init(color: DarkFantasyTheme.loreCandle.opacity(0.5), location: 0),
             .init(color: DarkFantasyTheme.loreCandle.opacity(0.16), location: 0.4),
@@ -127,7 +130,9 @@ struct LoreLife: View {
     private func drawWeb(_ t: Double, in context: GraphicsContext) {
         var web = context
         web.translateBy(x: 360, y: 372)
-        web.rotate(by: .degrees(-0.8 + 0.8 * cos(t * 2 * .pi / 5.5)))
+        let phase: Double = t * 2.0 * Double.pi / 5.5
+        let lean: Double = 0.8 * cos(phase) - 0.8
+        web.rotate(by: .degrees(lean))
         var path = Path()
         for end in [(-74, 8), (-64, 34), (-38, 56), (-12, 62)] {
             path.move(to: .zero)
@@ -201,10 +206,13 @@ struct LoreLife: View {
 
     private func drawDust(_ t: Double, in context: GraphicsContext) {
         for (index, start) in [(40.0, 710.0), (86.0, 730.0), (120.0, 690.0), (62.0, 670.0)].enumerated() {
-            let p = (t + Double(index) * 4).truncatingRemainder(dividingBy: 15) / 15
-            let light = p < 0.15 ? p / 0.15 * 0.7 : 0.7 * (1 - (p - 0.15) / 0.85)
-            let side = index == 2 ? 3.0 : 2.0
-            context.fill(Path(ellipseIn: CGRect(x: start.0 + 26 * p, y: start.1 - 120 * p, width: side, height: side)),
+            let shifted: Double = t + Double(index) * 4.0
+            let p: Double = shifted.truncatingRemainder(dividingBy: 15.0) / 15.0
+            let fading: Double = 1.0 - (p - 0.15) / 0.85
+            let light: Double = p < 0.15 ? p / 0.15 * 0.7 : 0.7 * fading
+            let side: Double = index == 2 ? 3.0 : 2.0
+            let speck = CGRect(x: start.0 + 26.0 * p, y: start.1 - 120.0 * p, width: side, height: side)
+            context.fill(Path(ellipseIn: speck),
                          with: .color(DarkFantasyTheme.loreCandle.opacity(light)))
         }
     }
