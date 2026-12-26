@@ -1,10 +1,10 @@
 import Foundation
 import simd
 
-// MARK: - Weather over the city
+// MARK: - Weather over the city and the land outside its wall
 
 /// Five skies. The hour picks one, the same for everybody; a tap on the moon
-/// turns to the next.
+/// turns to the next; Settings → Graphics can keep one (`GraphicsLoad.Choice.sky`).
 enum CityWeather: Int, CaseIterable {
     case skullMoon, storm, bloodMoon, hexFog, boneAsh
 
@@ -112,6 +112,74 @@ struct CitySky: Equatable {
         sky.eyes = mix(eyes, other.eyes)
         sky.wind = mix(wind, other.wind)
         sky.hex = mix(hex, other.hex)
+        return sky
+    }
+}
+
+// MARK: - One sky for the city and the land
+
+/// The sky of this moment. The hub and the open world both ask here, so the
+/// storm over the city is the storm on the road. Whoever is on screen winds
+/// it: `sky(step:isStill:)` once a frame.
+@MainActor
+final class WeatherClock {
+    static let shared = WeatherClock()
+    private init() {}
+
+    private var slot = -1
+    private(set) var weather = CityWeather.skullMoon
+    private var from = CitySky(.skullMoon)
+    private var turned: Float = 1
+    /// The first sky is simply there; the ones after it roll in.
+    private var hasBegun = false
+
+    /// The next sky, until the hour brings its own. A sky kept in Settings stays.
+    func turnNext(isStill: Bool) {
+        guard GraphicsLoad.drawsWeather, GraphicsLoad.choice.sky == nil else { return }
+        turn(to: weather.next, isStill: isStill)
+    }
+
+    private func turn(to next: CityWeather, isStill: Bool) {
+        guard next != weather else { return }
+        from = sky
+        weather = next
+        turned = isStill ? 1 : 0
+    }
+
+    private var sky: CitySky {
+        let to = CitySky(weather)
+        guard turned < 1 else { return to }
+        return from.turned(to: to, by: turned * turned * (3 - 2 * turned))
+    }
+
+    /// `step`: seconds since the frame before.
+    func sky(step: Double, isStill: Bool) -> CitySky {
+        guard GraphicsLoad.drawsWeather else {
+            // Weather is off in Settings: one clear night. The hour picks the sky when it is back.
+            weather = .skullMoon
+            slot = -1
+            turned = 1
+            hasBegun = false
+            var clear = CitySky(.skullMoon)
+            clear.fog = 0
+            clear.ember = 0
+            return clear
+        }
+        var wanted = weather
+        if let kept = GraphicsLoad.choice.sky {
+            wanted = kept
+            // Let go of in Settings, the hour picks again.
+            slot = -1
+        } else {
+            let now = CityWeather.slot(at: Date())
+            if now != slot {
+                slot = now
+                wanted = CityWeather.at(slot: now)
+            }
+        }
+        turn(to: wanted, isStill: isStill || !hasBegun)
+        hasBegun = true
+        turned = min(1, turned + Float(step / 3))
         return sky
     }
 }

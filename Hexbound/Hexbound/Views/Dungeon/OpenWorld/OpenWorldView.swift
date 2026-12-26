@@ -143,6 +143,7 @@ struct OpenWorldView: View {
         let isFirst = vm == nil
         stage.isStill = reduceMotion
         stage.onTouch = { touched() }
+        stage.onStrike = { SFXManager.shared.play(.thunderRumble) }
         refreshMist(model)
         if isFirst {
             vm = model

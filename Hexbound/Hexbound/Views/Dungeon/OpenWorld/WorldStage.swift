@@ -48,6 +48,8 @@ final class WorldStage {
     /// Mist per land: where, and 1 = closed … 0 = open.
     @ObservationIgnored private var mist: [String: (veil: (center: CGPoint, radius: CGFloat), now: Double, target: Double)] = [:]
     @ObservationIgnored var onTouch: () -> Void = {}
+    /// Lightning over the land: the storm is the city's own (`WeatherClock`).
+    @ObservationIgnored var onStrike: () -> Void = {}
     @ObservationIgnored fileprivate weak var driver: WorldStageController?
     /// Asked for before the screen has a size.
     @ObservationIgnored fileprivate var waiting: Flight?
@@ -219,11 +221,14 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         host.didMove(toParent: self)
 
         canvas.frameState = { [weak self] in
-            guard let self else { return (WorldCamera(center: .zero, zoom: 1), 0, []) }
+            guard let self else { return (WorldCamera(center: .zero, zoom: 1), 0, [], CitySky(.skullMoon)) }
             let step = self.frameStep
             self.frameStep = 0
-            return (self.camera, self.clock, self.stage.veils(step: step))
+            // The sky over the land is the sky over the city.
+            let sky = WeatherClock.shared.sky(step: step, isStill: self.stage.isStill)
+            return (self.camera, self.clock, self.stage.veils(step: step), sky)
         }
+        canvas.onStrike = { [weak self] in self?.stage.onStrike() }
     }
 
     private static let maxZoom: CGFloat = 1.7
