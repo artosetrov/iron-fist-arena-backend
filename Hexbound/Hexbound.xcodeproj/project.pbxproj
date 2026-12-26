@@ -485,6 +485,7 @@
 		A1B2C3D4E5F60718A9B0C1D6 /* ForgeNamePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718A9B0C1D7 /* ForgeNamePanel.swift */; };
 		85E6F29868BE09D73AD14692 /* ForgeChronicler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 314F84BE0DA8B0A08C36E0D6 /* ForgeChronicler.swift */; };
 		F3BDE67C5073AE89C8635E4A /* ForgeHeroCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20F144AC1D4EEE9575DA4DB /* ForgeHeroCard.swift */; };
+		054229B2C736E6B541BB200D /* GateRosterShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F59AA961E63E295D0EEA74A /* GateRosterShelf.swift */; };
 		52E79591293AEC2FECE9A9DE /* ForgeBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CDE1F0B6E04CBBB3C4D32DA /* ForgeBackdrop.swift */; };
 		7A41C0D2E95B4F1C8E30B6A1 /* ForgeRaceCrowd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A41C0D2E95B4F1C8E30B6A2 /* ForgeRaceCrowd.swift */; };
 		A1B2C3D4E5F6789012340001 /* TutorialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6789012340002 /* TutorialView.swift */; };
@@ -1233,6 +1234,7 @@
 		A1B2C3D4E5F60718A9B0C1D7 /* ForgeNamePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeNamePanel.swift; sourceTree = "<group>"; };
 		314F84BE0DA8B0A08C36E0D6 /* ForgeChronicler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeChronicler.swift; sourceTree = "<group>"; };
 		C20F144AC1D4EEE9575DA4DB /* ForgeHeroCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeHeroCard.swift; sourceTree = "<group>"; };
+		2F59AA961E63E295D0EEA74A /* GateRosterShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateRosterShelf.swift; sourceTree = "<group>"; };
 		3CDE1F0B6E04CBBB3C4D32DA /* ForgeBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeBackdrop.swift; sourceTree = "<group>"; };
 		7A41C0D2E95B4F1C8E30B6A2 /* ForgeRaceCrowd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeRaceCrowd.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6789012340002 /* TutorialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialView.swift; sourceTree = "<group>"; };
@@ -1942,6 +1944,7 @@
 				A1B2C3D4E5F60718A9B0C1D7 /* ForgeNamePanel.swift */,
 				314F84BE0DA8B0A08C36E0D6 /* ForgeChronicler.swift */,
 				C20F144AC1D4EEE9575DA4DB /* ForgeHeroCard.swift */,
+				2F59AA961E63E295D0EEA74A /* GateRosterShelf.swift */,
 				3CDE1F0B6E04CBBB3C4D32DA /* ForgeBackdrop.swift */,
 				7A41C0D2E95B4F1C8E30B6A2 /* ForgeRaceCrowd.swift */,
 				C413E383C1949E4D72157CC2 /* OnboardingDetailView.swift */,
@@ -3551,6 +3554,7 @@
 				A1B2C3D4E5F60718A9B0C1D6 /* ForgeNamePanel.swift in Sources */,
 				85E6F29868BE09D73AD14692 /* ForgeChronicler.swift in Sources */,
 				F3BDE67C5073AE89C8635E4A /* ForgeHeroCard.swift in Sources */,
+				054229B2C736E6B541BB200D /* GateRosterShelf.swift in Sources */,
 				52E79591293AEC2FECE9A9DE /* ForgeBackdrop.swift in Sources */,
 				7A41C0D2E95B4F1C8E30B6A1 /* ForgeRaceCrowd.swift in Sources */,
 				B2C3D4E5F60718A9B0C1D2E5 /* NetworkMonitor.swift in Sources */,
