@@ -6,7 +6,7 @@
 
   // ---------- Fallen Colossus: rivets off the chest, like a screw puzzle ----------
   HX.games.rivets = function (ctx) {
-    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - 132) / L.h, 1.2);
+    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - (ctx.body.clientHeight < 470 ? 160 : 138)) / L.h, 1.2);
     const goneP = new Set(), goneR = new Set(); let tray = [];
     const board = h('div.rv', { style: { width: L.w * k + 'px', height: L.h * k + 'px' } });
     const plates = L.plates.map((p, i) => { const el = h('div.plt', { style: { left: p.x * k + 'px', top: p.y * k + 'px', width: p.w * k + 'px', height: p.h * k + 'px', zIndex: p.z * 2 + 1 }, on: { click: () => { el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); sfx('combat_block', 0.3); } } }); board.append(el); return el; });
@@ -224,7 +224,7 @@
   HX.games.lantern = function (ctx) {
     const sc = h('div.scene'), art = img('spot-lantern', 'c'), fl = h('div.flame'); sc.append(art, fl); ctx.body.append(sc);
     ctx.info('Сорок лет без масла. Умбер приходит сюда раз в год и стоит недолго.');
-    ctx.btn('Зажечь факел', '', (b) => { b.remove(); fl.classList.add('on'); sfx('torch_ignite', 0.8); S().torch = true; ctx.win({ art: 'rush2-icon-torch', title: 'Горит', text: 'Огонь Роуэна. Он был первым на доске до тебя и ушёл к двери. Сегодня факел покажет в подземельях на один тайник больше.', loot: [{ img: 'rush2-icon-torch', t: '+1 тайник сегодня', cls: 'new' }], wait: 900 }); });
+    ctx.btn('Зажечь', '', (b) => { b.remove(); fl.classList.add('on'); sfx('torch_ignite', 0.8); S().torch = true; ctx.win({ art: 'rush2-icon-torch', title: 'Горит', text: 'Огонь Роуэна. Он был первым на доске до тебя и ушёл к двери. Сегодня факел покажет в подземельях на один тайник больше.', loot: [{ img: 'rush2-icon-torch', t: '+1 тайник сегодня', cls: 'new' }], wait: 900 }); });
   };
 
   // ---------- Lone Rock: read the tide ----------

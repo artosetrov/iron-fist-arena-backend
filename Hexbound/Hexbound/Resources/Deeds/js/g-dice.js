@@ -47,8 +47,8 @@
     };
     const buttons = () => {
       [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
-      ctx.btn(auto ? 'Авто: идёт' : 'Авто', 'smoke', () => { auto = !auto; buttons(); if (auto && !busy && roll) resolve(); }, { snd: 'ui_toggle' });
-      ctx.btn('В бой', '', resolve, { snd: 'swing_whoosh' }).disabled = busy || !roll;
+      ctx.btn('Авто', auto ? 'gold' : 'smoke', () => { auto = !auto; buttons(); if (auto && !busy && roll) resolve(); }, { snd: 'ui_toggle', cap: auto ? 'идёт само' : 'выключено' });
+      ctx.btn('Бой', '', resolve, { snd: 'swing_whoosh', cap: 'бить этим раскладом' }).disabled = busy || !roll;
     };
     function round() {
       if (ctx.over) return;
@@ -129,8 +129,8 @@
         if (i === G.length) return ctx.win({ mult: 1, title: 'Мост твой', text: 'Трое расступились. Старший сказал, что на арене ты бы так не смог. Он прав: там зрители.' });
         ctx.info('Прошёл. Дальше щитов больше.');
         zb.replaceChildren();
-        ctx.btn('Забрать ' + Math.round(pot * pay), 'gold', () => ctx.win({ mult: pot, title: 'Забрал своё', text: 'Умный уходит с моста на своих ногах.' }), { snd: 'pouch_drop' });
-        ctx.btn('Дальше', '', show, { snd: 'footstep_wood' });
+        ctx.btn('Забрать', 'gold', () => ctx.win({ mult: pot, title: 'Забрал своё', text: 'Умный уходит с моста на своих ногах.' }), { snd: 'pouch_drop', img: 'icon-gold', n: Math.round(pot * pay) });
+        ctx.btn('Дальше', '', show, { snd: 'footstep_wood', cap: 'к следующему щиту' });
       }, 700 + g.dice.length * 250 + 150);
     }
     show();
@@ -158,7 +158,7 @@
     function draw() {
       title.textContent = mine[0] == null ? 'Твоя рука' : 'У тебя: ' + NAMES[rank(mine)];
       [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
-      if (left) ctx.btn(left === 3 ? 'Бросить' : 'Перебросить (' + left + ')', '', throwIt);
+      if (left) ctx.btn(left === 3 ? 'Бросить' : 'Перебросить', '', throwIt, { cap: left === 3 ? 'пять костей' : 'осталось ' + left });
       if (left < 3) ctx.btn('Хватит', left ? 'smoke' : '', done, { snd: 'seal_stamp' });
       ctx.info(left === 3 ? 'Красные кости бьют, синие закрывают. Важны одинаковые грани.' : left ? 'Ткни кости, которые оставляешь. Остальные перебросятся.' : 'Перебросов нет.');
     }

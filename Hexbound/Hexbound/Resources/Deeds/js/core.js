@@ -218,9 +218,9 @@
       if (n === 2) { if (S.gems < 15) return shop(15, () => openCard(s.id)); S.gems -= 15; save(); hud(); return play(s, mode, 0); }
       play(s, mode);
     };
-    const btn = h('button.pl.go' + (locked || spent ? '' : done ? '.smoke' : hunt ? '.crimson' : ''), { disabled: locked || spent, on: { click: go } },
-      h('span.in', locked ? 'Ур. ' + lvl : spent ? 'Завтра' : done ? 'Ещё раз' : n ? 'Ещё попытка' : hunt ? 'Охота' : 'Начать',
-        locked || spent || done ? null : n === 2 ? [' ', img('icon-gems'), 15] : cost ? [' ', img('icon-stamina'), cost] : null));
+    const btn = h('button.pl.go.hascap' + (locked || spent ? '' : done ? '.smoke' : hunt ? '.crimson' : ''), { disabled: locked || spent, on: { click: go } },
+      h('span.in', locked ? 'Закрыто' : spent ? 'Завтра' : done || n ? 'Снова' : hunt ? 'Охота' : 'Начать'),
+      h('small.cap', locked ? 'с ' + lvl + ' уровня' : spent ? 'три подхода были' : done ? 'без награды' : n === 2 ? [img('icon-gems'), '15'] : cost ? [img('icon-stamina'), String(cost)] : 'даром'));
     const pay = hunt ? [h('span', img('icon-gold'), D.AW), h('span', img('icon-xp'), D.XW), h('span', g.drop)] : payLine(g, mode);
     if (!hunt && S.omen.includes(s.id) && !g.noScrap) pay.push(h('span', { style: { color: 'var(--hex)' } }, img('t-scrap'), 'клочок'));
     if (!hunt && g.big) pay.push(h('span', img('mine-chest-closed'), 'сундук недели'));
@@ -244,7 +244,10 @@
         h('div.hand', img('crest-hand-base', 'off'), F.filter((f) => S.fingers[f]).map((f) => img('crest-hand-' + f))),
         h('p.lore', { style: { textAlign: 'center' } }, 'Пальцев: ' + n + ' из 5. Мизинец на корабле, безымянный в галерее, указательный в брюхе твари у Рёбер. Средний ходит по чёрному рынку, большой у Малахара.'));
     } else {
-      body.append(h('h2', s.ru), h('div.en', s.en + ' · с ' + s.lvl + ' уровня'), h('p.lore', s.lore), actBlock(s, 'g'));
+      body.append(h('h2', s.ru), h('div.en', s.en + ' · с ' + s.lvl + ' уровня'), h('p.lore', s.lore),
+        // The same way into the Book the game's card has: a quiet line with a book by it.
+        h('button.book', { on: { click: () => { sfx('scroll_unfurl', 0.4); modal({ parch: true, title: s.ru, text: [h('p', { style: { margin: '0 0 10px' } }, s.lore), h('p', { style: { margin: 0, color: '#5a2a18', fontWeight: 600 } }, 'В игре эта строка открывает страницу места в Книге.')], btns: [{ t: 'Закрыть', cls: 'smoke' }] }); } } }, img('ic-rules'), 'В Книге'),
+        actBlock(s, 'g'));
       if (s.hunt) body.append(actBlock(s, 'hunt'));
       if (s.rare) body.append(actBlock(s, 'rare'));
     }
@@ -265,13 +268,15 @@
   // ---------- modal ----------
   const modal = HX.modal = function (o) {
     const m = $('#modal');
-    const close = () => { m.hidden = true; m.replaceChildren(); };
+    const close = () => { m.hidden = true; m.replaceChildren(); }, got = (o.loot || []).filter((l) => l.img);
     const inner = o.parch
       ? h('div.parch', h('h3', o.title), h('div', o.text), h('div.btns', { style: { marginTop: '14px', display: 'flex', justifyContent: 'center' } }, btns()))
       : h('div.panel', o.art ? img(o.art, 'art') : null, h('h2' + (o.bad ? '.bad' : ''), o.title), o.text ? h('p', o.text) : null,
-        o.loot && o.loot.length ? h('div.loot', o.loot.map((l, i) => h('span' + (l.cls ? '.' + l.cls : ''), { style: { animationDelay: 0.12 * i + 's' } }, l.img ? img(l.img) : null, l.t))) : null,
+        got.length ? h('div.got', o.bad ? 'Осталось при тебе' : 'Ты получил') : null,
+        got.length ? h('div.loot', got.map((l, i) => h('span' + (l.cls ? '.' + l.cls : ''), { style: { animationDelay: 0.12 * i + 's' } }, img(l.img), h('b', l.t), l.l ? h('small', l.l) : null))) : null,
+        (o.loot || []).filter((l) => !l.img).map((l) => h('p.lnote', l.t)),
         o.more || null, h('div.btns', btns()), o.fine ? h('div.fine', o.fine) : null);
-    function btns() { return (o.btns || [{ t: 'Дальше' }]).map((b) => { const short = b.gems && S.gems < b.gems; return h('button.pl.sm' + (b.cls ? '.' + b.cls : '') + (short ? '.short' : ''), { on: { click: () => { close(); sfx(b.snd || (b.cls === 'smoke' ? 'ui_back' : 'ui_confirm'), 0.5); if (b.gems && S.gems < b.gems) return shop(b.gems, () => modal(o)); b.fn && b.fn(); } } }, h('span.in', b.t, b.img ? [' ', img(b.img), b.n] : null)); }); }
+    function btns() { return (o.btns || [{ t: 'Дальше' }]).map((b) => { const short = b.gems && S.gems < b.gems, cap = b.cap || (b.img ? [img(b.img), String(b.n)] : null); return h('button.pl.sm' + (b.cls ? '.' + b.cls : '') + (short ? '.short' : '') + (cap ? '.hascap' : ''), { on: { click: () => { close(); sfx(b.snd || (b.cls === 'smoke' ? 'ui_back' : 'ui_confirm'), 0.5); if (b.gems && S.gems < b.gems) return shop(b.gems, () => modal(o)); b.fn && b.fn(); } } }, h('span.in', b.t), cap ? h('small.cap', cap) : null); }); }
     m.replaceChildren(o.parch ? h('div', { style: { width: 'calc(100% - 40px)', maxWidth: '380px' } }, inner) : inner);
     m.hidden = false;
     return close;
@@ -280,7 +285,7 @@
   // Not enough gems: this is the moment the game sells. The prototype hands them over and says so.
   function shop(need, back) {
     modal({ art: 'icon-gems', title: 'Гемов не хватает', text: 'Нужно ' + need + ', у тебя ' + S.gems + '. В игре здесь откроется лавка: игрок уже решил, что хочет продолжить, осталось не мешать.',
-      btns: [{ t: 'Взять 100 (демо)', cls: 'gold', fn: () => { S.gems += 100; save(); hud(); sfx('ui_purchase', 0.6); back(); } }, { t: 'Назад', cls: 'smoke', fn: back }],
+      btns: [{ t: 'Взять', cap: '100 гемов, демо', cls: 'gold', fn: () => { S.gems += 100; save(); hud(); sfx('ui_purchase', 0.6); back(); } }, { t: 'Назад', cls: 'smoke', fn: back }],
       fine: 'В прототипе гемы бесплатны. В игре это пакет из лавки.' });
   }
 
@@ -291,13 +296,13 @@
     if (!paid) return { loot: [{ t: 'Сегодня здесь уже платили. Это было для души.' }], paid };
     const p = hunt ? { g: 1, x: 1 } : g.pay;
     const gold = Math.round(p.g * D.AW * mult / 5) * 5, xp = Math.round(p.x * D.XW * Math.max(mult, 0.5));
-    if (gold) { S.gold += gold; loot.push({ img: 'icon-gold', t: '+' + gold }); }
-    if (xp) loot.push({ img: 'icon-xp', t: '+' + xp });
-    if (!hunt && !S.first[key]) { S.first[key] = 1; S.gems += 2; loot.push({ img: 'icon-gems', t: '+2', cls: 'new' }); }
-    if (!hunt && S.omen.includes(s.id) && !g.noScrap) { S.scraps++; S.seen.bag = false; loot.push({ img: 't-scrap', t: 'клочок ' + Math.min(S.scraps, 6) + '/6', cls: 'new' }); }
+    if (gold) { S.gold += gold; loot.push({ img: 'icon-gold', t: '+' + gold, l: 'золото' }); }
+    if (xp) loot.push({ img: 'icon-xp', t: '+' + xp, l: 'опыт' });
+    if (!hunt && !S.first[key]) { S.first[key] = 1; S.gems += 2; loot.push({ img: 'icon-gems', t: '+2', l: 'гемы', cls: 'new' }); }
+    if (!hunt && S.omen.includes(s.id) && !g.noScrap) { S.scraps++; S.seen.bag = false; loot.push({ img: 't-scrap', t: '+1', l: 'клочок, ' + Math.min(S.scraps, 6) + ' из 6', cls: 'new' }); }
     const r = Math.random();
-    if (!hunt && g.cost && r < 0.12) { S.hp++; loot.push({ img: 'health_potion_small', t: 'зелье' }); }
-    else if (!hunt && g.cost && r < 0.18) { S.focus++; loot.push({ img: 'focus-potion', t: 'зелье Фокуса' }); }
+    if (!hunt && g.cost && r < 0.12) { S.hp++; loot.push({ img: 'health_potion_small', t: '+1', l: 'зелье здоровья' }); }
+    else if (!hunt && g.cost && r < 0.18) { S.focus++; loot.push({ img: 'focus-potion', t: '+1', l: 'зелье Фокуса' }); }
     if (hunt) {
       const ch = mode === 'rare' ? 1 : /40/.test(g.drop) ? 0.4 : 0.2;
       if (mode === 'rare') { S.fingers.index = 1; loot.push({ img: 'crest-hand-base', t: 'указательный палец', cls: 'new' }); }
@@ -334,7 +339,7 @@
     const k = S.refills || 0, price = REFILL[k]; sfx('focus_empty', 0.6);
     modal({ art: 'stamina_potion_small', title: 'Дань кончилась', bad: true,
       text: 'Нужно ' + cost + ' энергии, у тебя ' + S.st + '. Она вернётся сама: одна за восемь минут. Или долей чужой.',
-      btns: (price ? [{ t: 'Полная дань', snd: 'potion_use', img: 'icon-gems', n: price, gems: price, fn: () => { S.gems -= price; S.refills = k + 1; S.st = 180; save(); hud(); go(); } }] : []).concat([{ t: 'Подождать', cls: 'smoke' }]),
+      btns: (price ? [{ t: 'Долить', snd: 'potion_use', img: 'icon-gems', n: price, gems: price, fn: () => { S.gems -= price; S.refills = k + 1; S.st = 180; save(); hud(); go(); } }] : []).concat([{ t: 'Ждать', cls: 'smoke' }]),
       fine: price ? 'В игре это уже есть: полная шкала за гемы, цена растёт (50, 80, 140, 240), до четырёх раз в день. Прототип просто приводит к ней в нужный момент.' : 'Четыре пополнения за день уже были. Дальше только ждать.' });
   }
   function play(s, mode, retry) {
@@ -347,11 +352,22 @@
     const st = $('#stage');
     const ctx = live = { s, g, mode, ti: [], iv: [], off: [], raf: 0, dead: false,
       body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'),
-      info(t) { const el = this.infoEl, was = el.textContent; el.replaceChildren(...[].concat(t)); if (el.textContent !== was) { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } },
+      // Numbers go on plates, big; the sentence that is left stays a hint under them.
+      info(t) {
+        const el = this.infoEl;
+        if (typeof t !== 'string') { el.dataset.t = ''; el.replaceChildren(...[].concat(t)); return; }
+        if (t === el.dataset.t) return; el.dataset.t = t;
+        const stats = [], rest = [];
+        t.split(/(?<=[.!?])\s+/).forEach((part) => { const m = part.match(/^([А-ЯЁ][а-яё ]*?):?\s(\d+)(?:\sиз\s(\d+))?\.?$/); if (m) stats.push(m); else rest.push(part); });
+        const old = {}; el.querySelectorAll('.sc').forEach((n) => { old[n.dataset.k] = n.dataset.v; });
+        el.replaceChildren(...[
+          stats.length ? h('div.score', stats.map((m) => { const v = m[2] + (m[3] ? '/' + m[3] : ''); return h('span.sc' + (old[m[1]] != null && old[m[1]] !== v ? '.bump' : ''), { 'data-k': m[1], 'data-v': v }, h('b', m[2], m[3] ? h('i', '/' + m[3]) : null), h('small', m[1])); })) : null,
+          rest.length ? h('p.hint', rest.join(' ')) : null].filter(Boolean));
+      },
       after(f, ms) { const t = setTimeout(() => { if (!this.dead) f(); }, ms); this.ti.push(t); return t; },
       every(f, ms) { const t = setInterval(() => { if (!this.dead) f(); }, ms); this.iv.push(t); return t; },
       frame(f) { const loop = (now) => { if (this.dead) return; if (f(now) !== false) this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); },
-      btn(t, cls, fn, opt) { const b = h('button.pl.sm' + (cls ? '.' + cls : ''), { on: { click: () => { sfx((opt && opt.snd) || 'ui_tap', 0.5); fn(b); } } }, h('span.in', t, opt && opt.img ? [' ', img(opt.img), opt.n] : null)); this.foot.append(b); return b; },
+      btn(t, cls, fn, opt) { const cap = opt && (opt.cap || (opt.img ? [img(opt.img), String(opt.n)] : null)); const b = h('button.pl.sm' + (cls ? '.' + cls : '') + (cap ? '.hascap' : ''), { on: { click: () => { sfx((opt && opt.snd) || 'ui_tap', 0.5); fn(b); } } }, h('span.in', t), cap ? h('small.cap', cap) : null); this.foot.append(b); return b; },
       hintBtn(fn) { const price = 150; return this.btn('Подсказка', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Золота не хватает.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); },
       win(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
         const r = grant(s, mode, o.mult == null ? 1 : o.mult, o.loot); HX.host({ type: 'result', spot: s.id, mode, win: true, mult: o.mult == null ? 1 : o.mult });
@@ -360,10 +376,10 @@
           fine: r.paid ? 'Числа для примера. Счёт идёт в победах на арене: здесь одна победа это ' + D.AW + ' золота.' : null }), o.wait == null ? 500 : o.wait); },
       lose(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_upgrade_fail', 0.6); st.classList.add('hurt'); setTimeout(() => st.classList.remove('hurt'), 650);
         const n = S.tries[key] = (S.tries[key] || 0) + 1, btns = []; HX.host({ type: 'result', spot: s.id, mode, win: false });
-        if (paid && n === 1) btns.push({ t: 'Ещё попытка', img: 'icon-stamina', n: 5, fn: () => play(s, mode, 5) });
-        else if (paid && n === 2) btns.push({ t: 'Ещё попытка', img: 'icon-gems', n: 15, gems: 15, fn: () => { S.gems -= 15; save(); play(s, mode, 0); } });
-        else if (!paid) btns.push({ t: 'Ещё раз', fn: () => play(s, mode) });
-        if (o.buyout && paid) btns.push({ t: 'Откупиться', snd: 'pouch_drop', img: 'icon-gems', n: 20, cls: 'gold', gems: 20, fn: () => { S.gems -= 20; this.over = false; this.win({ mult: o.buyout, title: 'Унёс', text: 'Стража отвернулась. Это стоило двадцать гемов.' }); } });
+        if (paid && n === 1) btns.push({ t: 'Снова', img: 'icon-stamina', n: 5, fn: () => play(s, mode, 5) });
+        else if (paid && n === 2) btns.push({ t: 'Снова', img: 'icon-gems', n: 15, gems: 15, fn: () => { S.gems -= 15; save(); play(s, mode, 0); } });
+        else if (!paid) btns.push({ t: 'Снова', cap: 'без награды', fn: () => play(s, mode) });
+        if (o.buyout && paid) btns.push({ t: 'Откуп', snd: 'pouch_drop', img: 'icon-gems', n: 20, cls: 'gold', gems: 20, fn: () => { S.gems -= 20; this.over = false; this.win({ mult: o.buyout, title: 'Унёс', text: 'Стража отвернулась. Это стоило двадцать гемов.' }); } });
         btns.push({ t: 'Уйти', cls: 'smoke', fn: closeStage });
         save();
         this.after(() => modal({ art: o.art, title: o.title || 'Не сошлось', bad: true, text: o.text, btns,

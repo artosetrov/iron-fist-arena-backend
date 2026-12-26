@@ -4,7 +4,7 @@
   const HX = window.HX, { h, img, sfx } = HX;
   const S = () => HX.S;
   // The biggest cell that fits `cols` across and `rows` down in the stage body.
-  const fit = (ctx, cols, rows, keepH, max) => Math.max(30, Math.min(max || 70, Math.floor((ctx.body.clientWidth - 54) / cols) - 3, Math.floor((ctx.body.clientHeight - (keepH || 0) - (ctx.body.clientHeight < 470 ? 30 : 58)) / rows) - 3));
+  const fit = (ctx, cols, rows, keepH, max) => Math.max(30, Math.min(max || 70, Math.floor((ctx.body.clientWidth - 54) / cols) - 3, Math.floor((ctx.body.clientHeight - (keepH || 0) - (ctx.body.clientHeight < 470 ? 60 : 64)) / rows) - 3));
   const clearBtns = (ctx) => [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
 
   // ---------- Standing Stones: five champions, like Queens ----------
@@ -278,8 +278,8 @@
       draw();
       if (progress() >= 1) ctx.win({ text: 'Дом чистый. На столе осталась посуда. Ты её не тронул. Правильно.' });
     }
-    ctx.btn('Метка', 'smoke', (b) => { flagMode = !flagMode; b.classList.toggle('smoke', !flagMode); draw(); }, { snd: 'ui_toggle' });
-    ctx.btn('Уйти с добычей', 'gold', () => { if (!husk || progress() < 0.15) return HX.toast('Ты ещё ничего не нашёл.'); ctx.win({ mult: Math.max(0.1, 0.8 * progress()), title: 'Ушёл сам', text: 'Жадных здесь хватает. Они сидят за столами.' }); }, { snd: 'pouch_drop' });
+    ctx.btn('Метка', 'smoke', (b) => { flagMode = !flagMode; b.classList.toggle('smoke', !flagMode); draw(); }, { snd: 'ui_toggle', cap: 'метить сухих' });
+    ctx.btn('Уйти', 'gold', () => { if (!husk || progress() < 0.15) return HX.toast('Ты ещё ничего не нашёл.'); ctx.win({ mult: Math.max(0.1, 0.8 * progress()), title: 'Ушёл сам', text: 'Жадных здесь хватает. Они сидят за столами.' }); }, { snd: 'pouch_drop', cap: 'с добычей' });
     husk = null; cells.forEach((el) => el.replaceChildren()); lv.replaceChildren('Шум: ', h('i.off'), h('i.off')); ctx.info('Первый шаг всегда тихий.');
   };
 

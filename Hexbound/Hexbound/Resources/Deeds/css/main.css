@@ -687,3 +687,38 @@ button.say.wrong::after{background-image:url(../a/fk-mark-cross.webp);width:34px
 .embed #world,.embed #hud,.embed #side,.embed #omen,.embed #card,.embed #boot,.embed #mapfx,.embed #journal{display:none!important}
 .embed #stage{animation:none}
 .embed,.embed *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+
+/* ---------- pass 5: the count is big, a button says one word, the reward is named ---------- */
+.st-foot .info{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:96px;justify-content:flex-end;padding:0;border:0;border-image:none;filter:none}
+.info .score{display:flex;gap:8px;justify-content:center}
+.info .sc{display:grid;justify-items:center;min-width:104px;padding:3px 2px 6px;border-style:solid;border-width:0 14px;border-image:url(../a/slot-tab-count.webp) 0 30 fill / 0 14px stretch;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+.info .sc b{font:400 27px/29px Ruslan,serif;color:var(--gold);text-shadow:0 2px 0 #000}
+.info .sc b i{font:400 17px/1 Ruslan,serif;font-style:normal;color:#b9a77a;margin-left:1px}
+.info .sc small{font:500 11px/13px Oswald,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#d9cdb4;white-space:nowrap}
+.info .sc.bump b{animation:scb5 .32s cubic-bezier(.2,1.7,.4,1)}
+@keyframes scb5{from{transform:scale(1.45);color:#fff}}
+.info .hint{margin:0;display:flex;align-items:center;justify-content:center;min-height:38px;padding:4px 0 5px;border-style:solid;border-width:0 34px;border-image:url(../a/plate-smoke.webp) 0 101 fill / 0 34px stretch;font:500 14px/17px Oswald,sans-serif;color:#efe4c8;text-align:center;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.st-foot .info.tick{animation:none}
+.st-foot .pl.sm{height:50px;min-width:132px;font-size:18px;border-width:0 42px;border-image-width:0 42px}
+#modal .pl.sm{height:48px;min-width:124px;font-size:17px;border-width:0 40px;border-image-width:0 40px}
+.pl .cap{position:absolute;left:50%;top:100%;margin-top:4px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;font:500 12.5px/15px Oswald,sans-serif;letter-spacing:.04em;text-transform:none;color:#d9cdb4;text-shadow:0 1px 2px #000;pointer-events:none}
+.pl .cap img{width:16px;height:16px;object-fit:contain}
+.pl:disabled .cap{opacity:.55}
+.pl.hascap{margin-bottom:21px}
+#modal .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;align-items:flex-start}
+.act .go.hascap{margin-bottom:18px}
+.book{display:flex;align-items:center;gap:8px;min-height:44px;margin:-2px 0 2px;font:500 13px/16px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b9a77a}
+.book img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+.book:active{color:var(--gold)}
+#modal .got{margin:10px 0 0;font:500 12px/15px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ember)}
+#modal .loot{margin:6px 0 4px;gap:7px 8px}
+#modal .loot span{gap:6px;padding:4px 4px 5px 0}
+#modal .loot b{font:500 20px/22px Oswald,sans-serif;color:#ffe9c4}
+#modal .loot small{font:400 12.5px/15px Inter,sans-serif;color:#cfc6b0}
+#modal .lnote{margin:8px 0 0;font:italic 400 13.5px/18px Inter,sans-serif;color:#b9b3a3}
+@media (max-height:700px){.st-foot .info{min-height:54px}.info:has(.score) .hint{display:none}.info .sc b{font-size:22px;line-height:24px}.st-foot .pl.sm{height:44px;font-size:16px}.pl.hascap{margin-bottom:18px}}
+.foe{min-height:128px}
+@media (max-height:700px){#stage[data-g="duel"] .foe,#stage[data-g="fight"] .foe{min-height:66px}.foe{min-height:86px}}
+#stage[data-g="duel"] .st-foot .info,#stage[data-g="fight"] .st-foot .info,#stage[data-g="bridge"] .st-foot .info,#stage[data-g="poker"] .st-foot .info,#stage[data-g="lock"] .st-foot .info,#stage[data-g="lock2"] .st-foot .info{min-height:44px}
+.foe{min-height:150px}
+@media (max-height:700px){.foe{min-height:86px}}
