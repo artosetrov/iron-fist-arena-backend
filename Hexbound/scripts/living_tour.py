@@ -11,6 +11,7 @@ import plistlib
 import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -49,8 +50,24 @@ run("xcrun", "simctl", "bootstatus", udid, "-b")
 run("xcrun", "simctl", "install", udid, str(app))
 # The first picture of a fresh simulator takes many seconds.
 run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(OUT / "00-warm-up.jpg"), check=False)
-film = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", "--force", str(OUT / "walk.mp4")])
-time.sleep(3)
+film = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", "--force", str(OUT / "walk.mp4")],
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+rolling, clock = threading.Event(), {"marks": []}
+
+
+def watch_film() -> None:
+    for line in film.stdout:
+        print(line.rstrip(), flush=True)
+        if "Recording started" in line and not rolling.is_set():
+            clock["film"] = time.time()
+            rolling.set()
+
+
+threading.Thread(target=watch_film, daemon=True).start()
+# On the smallest phone the film began 17 s after the app's first stop and missed
+# what it was made for: the app waits for the camera now.
+if not rolling.wait(90):
+    print("the film has not started in 90 s", flush=True)
 console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle,
                             # Asked three times already: "Want a Heads-Up?" must not lie over the pictures.
                             "-push_soft_prompt_ask_count", "3"],
@@ -67,6 +84,8 @@ with open(OUT / "console.txt", "w") as log:
             continue
         name = stop[1].strip()
         print(f"{time.time() - start:7.2f} {name}", flush=True)
+        # When each stop was heard, on the film's own clock: `film_frames.py` finds its place by it.
+        clock["marks"].append([name, time.time()])
         number += 1
         # A cold simulator can take minutes to open the app: the walk is timed from its first stop.
         first = first or time.time()
@@ -81,4 +100,5 @@ try:
 except subprocess.TimeoutExpired:
     film.kill()
     print("the film was not finished", flush=True)
+(OUT / "marks.json").write_text(json.dumps(clock))
 console.terminate()
