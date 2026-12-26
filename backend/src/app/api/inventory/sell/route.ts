@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { salePrice } from '@/lib/game/balance'
+import { rememberItems } from '@/lib/game/item-discoveries'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
       // Fetch item for sell price
       const item = await tx.item.findUnique({
         where: { id: invRow.item_id },
-        select: { sellPrice: true },
+        select: { sellPrice: true, catalogId: true },
       })
 
       if (!item) throw new Error('ITEM_NOT_FOUND')
@@ -75,10 +76,13 @@ export async function POST(req: NextRequest) {
         data: { gold: { increment: finalSellPrice } },
       })
 
-      return { gold: updatedUser.gold, soldFor: finalSellPrice }
+      return { gold: updatedUser.gold, soldFor: finalSellPrice, catalogId: item.catalogId }
     })
 
-    return NextResponse.json(result)
+    // Its tale stays open and the collection still counts it.
+    await rememberItems(prisma, user.id, [result.catalogId])
+
+    return NextResponse.json({ gold: result.gold, soldFor: result.soldFor })
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === 'INVENTORY_NOT_FOUND') return NextResponse.json({ error: 'Inventory item not found' }, { status: 404 })

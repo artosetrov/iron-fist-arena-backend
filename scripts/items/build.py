@@ -82,7 +82,7 @@ for d,rows in B.items():
       if W[st[0]]<=.5: 
         s=st[1]; stats[s]=max(1,round((P-sum(W[x]*stats[x] for x in st if x!=s))/W[s]))
       sell={'uncommon':25}.get(ra) if l<10 else (300 if l==10 else 560 if l==20 else (400+10*l if ra=='rare' else 600+20*l))
-      new.append(dict(catalogId=cid,name=name,type=t,rarity=ra,level=l,stats=stats,power=round(pw(stats),1),sellPrice=sell,imageKey=img[2:],description=rec[cid]['line'],trait=tr[0] if tr else None,dungeon=d,floor=fl))
+      new.append(dict(catalogId=cid,name=name,type=t,rarity=ra,level=l,stats=stats,power=round(pw(stats),1),sellPrice=sell,imageKey=cid,description=rec[cid]['line'],trait=tr[0] if tr else None,dungeon=d,floor=fl))
     else:
       assert ex,name
       cid=max(ex,key=lambda i:(i['catalog_id'].startswith('trophy'),i['item_level']))['catalog_id']
@@ -126,7 +126,8 @@ if __name__=='__main__':
     for k in('set','dungeon','floor','who'):
       if r.get(k) and k!='who': lore[i][k]=r[k]
     lore[i]={k:v for k,v in lore[i].items() if v is not None}
-  json.dump(dict(items=lore,sets=sets),open('../../backend/src/lib/game/item-lore.json','w'),ensure_ascii=False,indent=1)
+  used={x for r in rec.values() for x in r['book']}
+  json.dump(dict(items=lore,sets=sets,book={k:book[k] for k in sorted(used)}),open('../../backend/src/lib/game/item-lore.json','w'),ensure_ascii=False,indent=1)
   o=open('fallen-hundred.head.ts').read(); last=None
   for n in new:
     if n['dungeon']!=last: o+=f"  // {n['dungeon']}\n"; last=n['dungeon']
