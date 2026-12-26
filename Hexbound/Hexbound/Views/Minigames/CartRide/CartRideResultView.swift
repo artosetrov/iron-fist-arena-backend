@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// The end of a ride: the gold pours out and piles up while the count climbs,
-/// then the secret chest, if the ride broke its wall.
+/// The end of a ride: a mine reward card with the cart itself on it, heaped,
+/// tipped over or empty; then the secret chest, if the ride broke its wall.
 ///
-/// The ride settles behind the pour. What pours is what the server will pay by
-/// the same rule; its answer corrects the number if it differs, and nothing is
-/// collected before it. A lost connection offers to try again.
+/// The ride settles behind the card. The amount shown is what the server will
+/// pay by the same rule; its answer corrects the number if it differs, and
+/// nothing is collected before it. A lost connection offers to try again.
 struct CartRideResultView: View {
     let report: CartRideReport
     let maxGold: Int
@@ -17,13 +17,12 @@ struct CartRideResultView: View {
     let onSettle: (CartRideReport) async throws -> CartRidePayout
     let onClose: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var heap = CoinHeap()
-    @State private var shown = 0
+    @Environment(AppState.self) private var appState: AppState?
     @State private var payout: CartRidePayout?
     @State private var problem: String?
     @State private var isSettling = false
     @State private var showsChest = false
+    @State private var burst = false
 
     private var expected: Int {
         let kept = report.tipped
@@ -32,37 +31,25 @@ struct CartRideResultView: View {
         return min(maxGold, kept)
     }
     private var paid: Int { payout?.rideGold ?? expected }
-
-    private var hasLoot: Bool { paid > 0 || (payout?.rideGems ?? 0) > 0 }
-
-    private var title: String {
-        if paid == 0 { return "Empty Cart" }
-        if report.tipped { return "Half Is Still Loot" }
-        return report.depth == CartTuning.depthCount ? "Bottom of the Mine!" : "Hauled Up"
-    }
+    private var gems: Int { payout?.rideGems ?? (report.gem ? 1 : 0) }
+    private var hasLoot: Bool { paid > 0 || gems > 0 }
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgAbyss.opacity(0.88)
+            DarkFantasyTheme.bgModal
                 .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture { heap.hurry() }
 
             if showsChest, let chest = payout?.chest {
                 SecretChestView(prize: chest, chestsToGear: chestsToGear, onTake: onClose)
                     .transition(.opacity)
             } else {
-                summary
+                card.transition(.opacity)
             }
         }
         .task { await settle() }
         .onAppear {
-            heap.pour(paid)
-            if reduceMotion { heap.hurry() }
             SFXManager.shared.play(.uiRewardClaim)
-        }
-        .onChange(of: payout?.rideGold) { _, gold in
-            if let gold { shown = min(shown, gold) }
+            if hasLoot, !report.tipped { burst = true }
         }
     }
 
@@ -71,43 +58,74 @@ struct CartRideResultView: View {
         return max(1, pity - payout.chestsSinceGear)
     }
 
-    // MARK: Summary
+    // MARK: Card
 
-    private var summary: some View {
-        VStack(spacing: LayoutConstants.spaceMS) {
-            Text(title)
-                .font(DarkFantasyTheme.duelVerdict)
-                .foregroundStyle(report.tipped ? DarkFantasyTheme.textDanger : DarkFantasyTheme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, LayoutConstants.spaceXL)
-            Text("\(shown)")
-                .font(DarkFantasyTheme.diceStrikeNumberCrit)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .monospacedDigit()
-                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 3)
-                .accessibilityLabel("\(paid) gold")
-            rows
-            CoinHeapView(heap: heap) { share in
-                let value = Int((Double(paid) * share).rounded())
-                if value != shown { shown = value }
-            }
-            footer
+    private var card: some View {
+        RewardCardStage { width, artRatio in
+            RewardCard(
+                family: .mine,
+                tier: tier,
+                dimmed: !hasLoot,
+                art: .object(cart, fill: 0.82),
+                width: width,
+                artRatio: artRatio,
+                header: {
+                    RewardCardTitle(
+                        title: title,
+                        subtitle: subtitle,
+                        color: report.tipped || !hasLoot ? DarkFantasyTheme.danger : DarkFantasyTheme.goldBright
+                    )
+                    .rewardBurst(isActive: $burst, style: .gold)
+                },
+                content: { content },
+                actions: { footer }
+            )
         }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.bottom, LayoutConstants.spaceMD)
     }
 
-    private var rows: some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            row("Depth reached", CartRideStage.names[report.depth - 1])
-            row("Pieces loaded", "\(pieces)")
-            if boulders > 0 { row("Boulders smashed", "\(boulders)") }
-            if (payout?.rideGems ?? (report.gem ? 1 : 0)) > 0 { row("Gem found", "+1") }
-            row(paid > bestBefore ? "New best!" : "Best ride", "\(max(paid, bestBefore))")
+    /// How deep it went is what a ride is worth; the bottom is gold.
+    private var tier: RewardCardTier {
+        guard hasLoot else { return .iron }
+        switch report.depth {
+        case CartTuning.depthCount: return report.tipped ? .silver : .gold
+        case 2: return report.tipped ? .bronze : .silver
+        default: return report.tipped ? .iron : .bronze
         }
-        .padding(LayoutConstants.spaceMD)
-        .forgedPanel(small: true)
-        .frame(maxWidth: 380)
+    }
+
+    private var cart: String {
+        guard hasLoot else { return "reward-art-cart-empty" }
+        return report.tipped ? "reward-art-cart-tip" : "reward-art-cart-full"
+    }
+
+    private var title: String {
+        guard hasLoot else { return "Empty Cart" }
+        if report.tipped { return "She Tipped!" }
+        return report.depth == CartTuning.depthCount ? "Bottom of the Mine!" : "Hauled Up"
+    }
+
+    private var subtitle: String {
+        guard hasLoot else { return "Even the rat expected more" }
+        return report.tipped ? "\(tipKeepPercent)% of the load is yours" : CartRideStage.names[report.depth - 1]
+    }
+
+    private var hero: Character? { appState?.currentCharacter }
+
+    /// Until the server answers, the balance is reckoned here: the "Total" line
+    /// is there from the start, so the card does not grow under the count.
+    private var content: some View {
+        VStack(spacing: LayoutConstants.spaceMS) {
+            RewardCells(items: [
+                RewardCell.Item(kind: .gold, amount: paid, total: payout?.gold ?? (hero?.gold).map { $0 + paid }),
+                RewardCell.Item(kind: .gems, amount: gems, total: payout?.gems ?? hero.map { ($0.gems ?? 0) + gems }),
+            ])
+            VStack(spacing: LayoutConstants.spaceXS) {
+                row("Pieces loaded", "\(pieces)")
+                if boulders > 0 { row("Boulders smashed", "\(boulders)") }
+                row(paid > bestBefore ? "New best!" : "Best ride", "\(max(paid, bestBefore))")
+            }
+            .padding(.horizontal, LayoutConstants.spaceSM)
+        }
     }
 
     private func row(_ label: String, _ value: String) -> some View {
@@ -126,16 +144,18 @@ struct CartRideResultView: View {
     @ViewBuilder
     private var footer: some View {
         if let problem {
-            Text(problem)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textDanger)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Button { Task { await settle() } } label: { Text("Try Again").frame(maxWidth: .infinity) }
-                .buttonStyle(.primary)
-                .disabled(isSettling)
-            Button("Leave Without It", action: onClose)
-                .buttonStyle(.ghost)
+            VStack(spacing: LayoutConstants.spaceSM) {
+                Text(problem)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textDanger)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { Task { await settle() } } label: { Text("Try Again").frame(maxWidth: .infinity) }
+                    .buttonStyle(.primary)
+                    .disabled(isSettling)
+                Button("Leave Without It", action: onClose)
+                    .buttonStyle(.ghost)
+            }
         } else {
             Button {
                 if payout?.chest != nil {
@@ -171,118 +191,5 @@ struct CartRideResultView: View {
         } catch {
             problem = (error as? APIError)?.userMessage ?? "The connection dropped. Your loot is still in the cart."
         }
-    }
-}
-
-// MARK: - The pile
-
-/// Coins falling into a pile: columns of the view, each remembering its height.
-final class CoinHeap {
-    fileprivate struct Coin {
-        var at: CGPoint
-        var speed: CGVector
-        var angle: Double
-        let spin: Double
-        let size: CGFloat
-        var hasBounced = false
-        var isResting = false
-    }
-
-    fileprivate private(set) var coins: [Coin] = []
-    private var waiting = 0
-    /// Nil until the ride's gold is known. The heap's view draws before the
-    /// screen's `onAppear` pours it, and an unpoured heap is not a finished one:
-    /// taken for one, it stopped the clock and left the count at 0.
-    private var total: Int?
-    private var owed: Double = 0
-    private var columns: [CGFloat] = []
-    private var lastTick: Date?
-    private static let column: CGFloat = 13
-
-    func pour(_ gold: Int) {
-        let coins = min(110, max(0, gold))
-        total = coins
-        waiting = coins
-    }
-
-    func hurry() { owed = Double(waiting) }
-
-    /// Share of the pour that has landed.
-    fileprivate func step(to now: Date, in size: CGSize) -> Double {
-        let dt = min(0.05, max(0, now.timeIntervalSince(lastTick ?? now)))
-        lastTick = now
-        guard let total, size.width > 40 else { return 0 }
-        guard total > 0 else { return 1 }
-        if columns.isEmpty { columns = Array(repeating: 0, count: Int(size.width / Self.column) + 1) }
-
-        owed += dt * 70
-        while owed >= 1, waiting > 0 {
-            owed -= 1
-            waiting -= 1
-            let at = CGPoint(x: size.width / 2 + .random(in: -70...70), y: -30 - .random(in: 0...160))
-            coins.append(Coin(at: at, speed: CGVector(dx: .random(in: -90...90), dy: .random(in: 100...300)),
-                              angle: .random(in: 0...6), spin: .random(in: -8...8), size: .random(in: 24...32)))
-        }
-        for index in coins.indices where !coins[index].isResting {
-            fall(&coins[index], dt: dt, in: size)
-        }
-        return Double(coins.lazy.filter(\.isResting).count) / Double(total)
-    }
-
-    private func fall(_ coin: inout Coin, dt: Double, in size: CGSize) {
-        coin.speed.dy += 1500 * dt
-        coin.at.x += coin.speed.dx * dt
-        coin.at.y += coin.speed.dy * dt
-        coin.angle += coin.spin * dt
-        if coin.at.x < 14 || coin.at.x > size.width - 14 {
-            coin.speed.dx *= -0.6
-            coin.at.x = min(size.width - 14, max(14, coin.at.x))
-        }
-        let column = min(columns.count - 1, max(0, Int(coin.at.x / Self.column)))
-        let ground = size.height - 14 - columns[column]
-        guard coin.at.y > ground else { return }
-        coin.at.y = ground
-        if coin.speed.dy > 420, !coin.hasBounced {
-            coin.hasBounced = true
-            coin.speed.dy *= -0.32
-            return
-        }
-        coin.isResting = true
-        for (offset, rise) in [(-1, 2.4), (0, 4.6), (1, 2.4)] as [(Int, CGFloat)] where columns.indices.contains(column + offset) {
-            columns[column + offset] += rise
-        }
-    }
-}
-
-private struct CoinHeapView: View {
-    let heap: CoinHeap
-    let onShare: (Double) -> Void
-    @State private var isDone = false
-
-    var body: some View {
-        GeometryReader { geo in
-            TimelineView(.animation(paused: isDone)) { timeline in
-                let share = heap.step(to: timeline.date, in: geo.size)
-                Canvas { context, _ in
-                    let coin = context.resolve(Image("rush2-fx-coin"))
-                    for piece in heap.coins {
-                        var layer = context
-                        layer.translateBy(x: piece.at.x, y: piece.at.y)
-                        layer.rotate(by: .radians(piece.angle))
-                        layer.draw(coin, in: CGRect(x: -piece.size / 2, y: -piece.size / 2, width: piece.size, height: piece.size))
-                    }
-                }
-                .onChange(of: share, initial: true) { _, share in
-                    onShare(share)
-                    if share >= 1 {
-                        isDone = true
-                    } else if Int(share * 20) % 3 == 0 {
-                        SFXManager.shared.play(filename: "cart_coin_\(Int.random(in: 1...6)).caf", gain: 0.35)
-                    }
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }

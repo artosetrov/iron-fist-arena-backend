@@ -401,6 +401,7 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 - Touches go to the Metal view, not to SwiftUI gestures: a tap counts as the finger lands. What lies over the tunnel takes `.allowsHitTesting(false)` unless it is a button.
 - The HUD reads published values that change only when they change (`publish()`); nothing in SwiftUI redraws per frame except the balance beam.
 - The cart stands at `CartTuning.cartZ`, about 41% of the screen's width (2026-12-26, Art: it took up half the screen). To resize it move `cartZ`, not `cartWidth`: the width is what keeps the painted wheels on the painted rails.
+- The result (`CartRideResultView`, 2026-12-26) is a `RewardCard(family: .mine)` with the cart on it: full, tipped or empty (`reward-art-cart-*`). `RewardCells` counts the gold; the old pile of falling coins had its own clock and could stop it at 0.
 - `CartTuning.legSeconds` and `RIDE_LEG_SECONDS` must match, or the server refuses honest rides.
 
 ### Black Market
