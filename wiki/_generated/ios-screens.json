@@ -8,7 +8,7 @@
   "counts": {
     "routes": 48,
     "tabs": 0,
-    "screens": 701,
+    "screens": 700,
     "viewFiles": 384,
     "routesWithDestination": 45
   },
@@ -2798,12 +2798,6 @@
     },
     "LivingName": {
       "name": "LivingName",
-      "path": "Hexbound/Hexbound/Views/Dungeon/Living/LivingPanels.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
-    "LivingMarks": {
-      "name": "LivingMarks",
       "path": "Hexbound/Hexbound/Views/Dungeon/Living/LivingPanels.swift",
       "category": "Dungeon",
       "routes": []

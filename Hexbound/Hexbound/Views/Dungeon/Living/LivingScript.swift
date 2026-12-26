@@ -19,6 +19,8 @@ final class LivingScript {
     struct Opening {
         let dungeonId: String
         let slain: Int
+        /// Whom, on a free lap: every place is open. nil: the first so many.
+        var free: [Int]? = nil
         let isStill: Bool
         /// The long first look at the place.
         let showsFilm: Bool
@@ -98,7 +100,7 @@ final class LivingScript {
         call("start", [
             "id": opening.dungeonId, "won": opening.slain, "still": opening.isStill, "film": opening.showsFilm,
             "line": opening.line, "data": data, "common": common,
-            "finds": Self.list(opening.finds),
+            "finds": Self.list(opening.finds), "free": opening.free != nil, "slain": opening.free ?? [],
         ] as [String: Any])
     }
 

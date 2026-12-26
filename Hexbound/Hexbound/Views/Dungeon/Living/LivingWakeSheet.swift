@@ -22,7 +22,7 @@ struct LivingWakeSheet: View {
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .accessibilityAddTraits(.isHeader)
-            Text("Everyone stands up again. The graves and chests fill anew; the gold sacks and crystals do not.")
+            Text("Everyone stands up again. The graves and chests fill anew; the gold sacks and crystals do not. This time you pick whom to fight.")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)

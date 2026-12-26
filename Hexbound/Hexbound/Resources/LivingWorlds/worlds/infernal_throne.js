@@ -508,7 +508,7 @@
   };
   function joints(dt) {
     OWN.forEach((L, f) => {
-      const want = (0.4 * L.filter((n) => n <= won).length) / L.length;
+      const want = (0.4 * L.filter(isSlain).length) / L.length;
       CU[f] += (want - CU[f]) * Math.min(1, dt * 1.5);
     });
     J.forEach((e) => {
