@@ -149,6 +149,7 @@ struct CombatDetailView: View {
     }
 
     private func triggerScreenShake(magnitude: CGFloat, cycles: Int) {
+        guard GraphicsLoad.shakes else { return }
         let stepDuration: Double = MotionConstants.shakeDuration / Double(cycles * 2)
         var delay: Double = 0
 

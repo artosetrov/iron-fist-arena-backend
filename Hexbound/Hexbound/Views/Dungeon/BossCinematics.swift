@@ -50,7 +50,7 @@ enum Cine {
     /// A blow's shake, dying out over `length` seconds after `at`.
     static func shake(_ t: Double, at: Double, length: Double, amplitude: CGFloat) -> CGSize {
         let dt = t - at
-        guard dt >= 0, dt < length else { return .zero }
+        guard GraphicsLoad.shakes, dt >= 0, dt < length else { return .zero }
         let fade = CGFloat(1 - dt / length)
         return CGSize(width: CGFloat(sin(dt * 91)) * amplitude * fade,
                       height: CGFloat(cos(dt * 77)) * amplitude * 0.6 * fade)

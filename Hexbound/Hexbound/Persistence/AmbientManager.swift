@@ -231,6 +231,13 @@ final class AmbientManager {
         setZone(zone)
     }
 
+    /// The sound is back in a place that was entered in silence: its layers
+    /// were never started, so start them now.
+    func wakeSilentZone() {
+        guard let zone = currentZone, activeLayers.isEmpty else { return }
+        resumeZone(zone)
+    }
+
     /// Call when sfxVolume or isMuted changes.
     func syncVolume() {
         let muted = settings.isMuted
