@@ -407,7 +407,8 @@ extension View {
 private struct LivingBalance: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
         guard let text = subviews.first else { return .zero }
-        let widest = text.sizeThatFits(proposal)
+        // Whatever height is left over: a crowded card cut a long line to one row.
+        let widest = text.sizeThatFits(.init(width: proposal.width, height: nil))
         guard let width = proposal.width, width.isFinite, widest.width > 40 else { return widest }
         var tooNarrow = widest.width / 2, enough = widest.width
         while enough - tooNarrow > 4 {
