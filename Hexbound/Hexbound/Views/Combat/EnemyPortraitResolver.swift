@@ -38,6 +38,8 @@ enum BossNames {
     ]
 
     static func current(_ name: String) -> String { renamed[name] ?? name }
+    /// The name his pictures go by.
+    static func ofPictures(_ name: String) -> String { renamed.first { $0.value == name }?.key ?? name }
 }
 
 /// Resolves bundled portrait asset names for non-PvP enemies (dungeon

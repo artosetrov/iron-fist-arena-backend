@@ -372,7 +372,7 @@ struct WorldBossRow: View {
                     .frame(width: side, height: side)
                     .clipShape(Circle())
                     .saturation(isMet ? 1 : 0)
-                    .opacity(isMet ? 1 : DarkFantasyTheme.opacityHeavy)
+                    .opacity(isMet ? 1 : DarkFantasyTheme.opacityDense)
             }
             if isSlain {
                 SlainCross()

@@ -408,7 +408,7 @@ private extension LivingPreviewView {
         var bosses: [BossInfo] = []
         for name in names.split(separator: "|") {
             let place = bosses.count + 1
-            let slug = name.lowercased().replacingOccurrences(of: " ", with: "-")
+            let slug = BossNames.ofPictures(String(name)).lowercased().replacingOccurrences(of: " ", with: "-")
             bosses.append(BossInfo(
                 id: place, name: String(name), level: level + place - 1, hp: 560 + 40 * place,
                 description: "It has waited here longer than you have lived. It is not in a hurry.",
