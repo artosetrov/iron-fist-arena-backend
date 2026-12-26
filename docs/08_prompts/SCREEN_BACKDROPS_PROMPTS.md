@@ -16,7 +16,9 @@ Shipped as JPEG imagesets, @3x 1530×2720, @2x 1020×1813, @1x 510×907, quality
 | Asset | Screen | Job |
 |---|---|---|
 | `bg-hall-of-champions` | Leaderboard | `175e7278-3494-4479-9fe5-d89702f31dd7` |
-| `bg-raven-post` | A conversation (Guild Hall → Scrolls → thread) | `77cd6487-4f13-47f3-931e-7a70baece2c5` |
+| `bg-raven-post` | A conversation (Guild Hall → Scrolls → thread) until 2026-12-26; not referenced since | `77cd6487-4f13-47f3-931e-7a70baece2c5` |
+| `bg-pigeon-loft` | Messages and a conversation (2026-12-26) | `4a1984c0-819d-4a7e-b8c3-8827b31edf37` — see `DAILY_TRIBUTE_PIGEON_POST_ART_2026-12-26.md` |
+| `bg-tribute-vault` | Daily Tribute (2026-12-26, not a `ScreenBackdrop`: `DescentBackdrop`, night grade) | `d442586b-4dba-434a-94d9-9a4b06e6c9f1` — the same doc |
 | `bg-armory` | Hero (every tab) | `065e828d-4656-47c7-93b9-4db52293c70b` |
 | `bg-wardrobe` | Appearance | `4ba6c348-dab5-4f41-90bc-a7b40725aba3` |
 | `bg-quest-board` | Daily quests (2026-12-20) | `555cc2d2-d4ec-4eeb-8087-1cbf3cc74624` — see `BOSS_FLOW_PROMPTS.md` |
@@ -34,7 +36,7 @@ Subjects:
 - **Armory** (accents rust orange and gold): weapon racks with swords, axes and spears, an armor stand with a dented breastplate and horned helm, a straw training dummy with slash marks, a war table with a parchment map and a few bone dice, battered round shields, straw on the stone floor.
 - **Wardrobe** (accent amethyst purple): a tall standing mirror in a tarnished gilded frame with dark empty glass, wooden mannequins in a hooded cloak and a jeweled robe, open iron-banded chests overflowing with garments, masks, helmets and feathered hats on hooks, a folding screen with faded panels, candles in iron holders.
 
-Scrim in code (`ScreenBackdrop.Scrim`): `bgPrimary` at 0.74 / 0.34 / 0.40 / 0.70 / 0.86 / 0.94 down the screen (`.standard`), 0.76 / 0.42 / 0.56 / 0.74 / 0.88 / 0.95 (`.text`, a thread of messages), plus `DescentVignette(strength: 0.6)`.
+Scrim in code (`ScreenBackdrop.Scrim`): `bgPrimary` at 0.74 / 0.34 / 0.40 / 0.70 / 0.86 / 0.94 down the screen (`.standard`), 0.76 / 0.42 / 0.56 / 0.74 / 0.88 / 0.95 (`.text`, a thread of messages), 0.76 / 0.40 / 0.30 / 0.40 / 0.74 / 0.92 (`.open`, the mail's short list over the pigeon loft), plus `DescentVignette(strength: 0.6)`.
 
 ## Gold back arrow — `ui-back-gold`
 
