@@ -568,7 +568,15 @@ extension BattleResultCardView {
             HapticManager.medium()
             button.action()
         } label: {
-            if let asset = button.assetIcon {
+            if let caption = button.caption {
+                VStack(spacing: 0) {
+                    Text(button.title)
+                    Text(caption)
+                        .font(DarkFantasyTheme.body)
+                        .tracking(0)
+                        .opacity(0.8)
+                }
+            } else if let asset = button.assetIcon {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Image(asset)
                         .resizable()
@@ -594,6 +602,88 @@ extension BattleResultCardView {
         case .secondary: return AnyButtonStyle(SecondaryButtonStyle())
         case .ghost: return AnyButtonStyle(GhostButtonStyle())
         }
+    }
+
+    // MARK: - Spoils layout (a won arena fight)
+    // `ArenaSpoils.swift`: the beaten rival hangs on a bounty notice where the
+    // title was; under it the arena medallion (when the rating moved), gold and
+    // XP on one forged panel, the loot, the combat log. No stars: they were
+    // counted on the client and paid nothing (Art, 2026-12-26).
+
+    /// What the first win of the day multiplies gold and XP by on the server
+    /// (`FIRST_WIN_BONUS` in balance.ts; the tag it replaces said the same ×2).
+    static let firstWinMultiplier = 2
+
+    /// The notice in the card's header slot: the header itself is a thin strip,
+    /// the notice hangs up from its bottom edge over the illustration, under
+    /// the frame's crest.
+    func bountyHeader(_ spoils: ArenaSpoilsInfo, width: CGFloat, artRatio: CGFloat) -> some View {
+        let m = RewardCardFrameMetrics.of(config.cardFamily, config.resolvedCardTier)
+        let windowW = width * (1 - m.insetL - m.insetR)
+        let artH = (windowW * artRatio).rounded()
+        return Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: ArenaSpoilsLayout.headerHeight)
+            .overlay(alignment: .bottom) {
+                BountyNotice(
+                    info: spoils,
+                    height: ArenaSpoilsLayout.noticeHeight(artHeight: artH),
+                    hung: showTitle,
+                    struck: showCross
+                )
+            }
+    }
+
+    @ViewBuilder
+    func spoilsCardContent(_ spoils: ArenaSpoilsInfo) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            if hasRewards {
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    if let after = spoils.ratingAfter, let change = config.ratingChange, change != 0 {
+                        SpoilsRatingMedallion(before: after - change, change: change, shown: ratingDisplay)
+                            .opacity(ratingPulseOpacity)
+                            .opacity(ratingItemVisible ? 1 : 0)
+                    }
+                    if spoilsGold != nil || spoilsXp != nil {
+                        SpoilsPanel(
+                            gold: spoilsGold,
+                            xp: spoilsXp,
+                            level: config.xpLevel,
+                            firstWin: config.firstWinBonus ? Self.firstWinMultiplier : nil,
+                            ribbonShown: showFirstWinRibbon,
+                            sealShown: showFirstWinSeal,
+                            struckShown: showFirstWinStruck
+                        )
+                    }
+                }
+                .overlay {
+                    if config.rewardsPending { rewardsTallying }
+                }
+                .opacity(showRewards ? 1 : 0)
+                .offset(y: showRewards ? 0 : 10)
+            }
+
+            if !config.lootItems.isEmpty {
+                lootSection
+                    .opacity(showLoot ? 1 : 0)
+            }
+
+            if !config.combatLog.isEmpty {
+                combatLogSection
+                    .opacity(showButtons ? 1 : 0)
+            }
+        }
+    }
+
+    /// The gold and the XP as the panel shows them, counted by this card.
+    var spoilsGold: SpoilsPanel.Amount? {
+        guard let gold = config.goldReward, gold > 0 else { return nil }
+        return SpoilsPanel.Amount(amount: gold, shown: goldDisplay, isVisible: goldItemVisible)
+    }
+
+    var spoilsXp: SpoilsPanel.Amount? {
+        guard let xp = config.xpReward, xp > 0 else { return nil }
+        return SpoilsPanel.Amount(amount: xp, shown: xpDisplay, isVisible: xpItemVisible)
     }
 
     // MARK: - Duel Layout (PvP)
