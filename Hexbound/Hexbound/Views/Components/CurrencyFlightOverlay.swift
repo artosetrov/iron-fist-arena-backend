@@ -22,6 +22,10 @@ struct CurrencyFlightOverlay: View {
                 ForEach(center.flights) { flight in
                     FlightCoinsView(flight: flight, origin: origin)
                 }
+                ForEach(center.strikes) { strike in
+                    RepairStrikeView(strike: strike)
+                        .position(x: strike.cell.midX - origin.x, y: strike.cell.midY - origin.y)
+                }
                 ForEach(center.tags) { tag in
                     WalletGainTagView(tag: tag)
                         // right edge on the counter's right edge, just above the number
@@ -50,13 +54,19 @@ private struct FlightCoinsView: View {
     let flight: CurrencyFlight
     let origin: CGPoint
 
+    private func place(_ anchor: String) -> CGPoint? {
+        FlightAnchors.shared.frame(anchor).map { CGPoint(x: $0.midX, y: $0.midY) }
+    }
+
     var body: some View {
         let side = flight.currency.pieceSize
         TimelineView(.animation) { context in
             let time = context.date.timeIntervalSince(flight.started)
+            let leaving = flight.direction == .outOfWallet ? place(flight.currency.walletAnchor) : nil
+            let arriving = flight.target.flatMap { place($0) }
             ZStack {
                 ForEach(flight.coins) { coin in
-                    if let state = flight.state(of: coin, at: time) {
+                    if let state = flight.state(of: coin, at: time, leaving: leaving, arriving: arriving) {
                         Image(decorative: flight.currency.asset)
                             .resizable()
                             .interpolation(.high)
@@ -67,6 +77,25 @@ private struct FlightCoinsView: View {
                             .position(x: state.point.x - origin.x, y: state.point.y - origin.y)
                     }
                 }
+            }
+        }
+    }
+}
+
+// MARK: - The hammer on a mended item
+
+/// The blacksmith's own hammer, sparks and ring (`ItemForgeOverlay`), the size of
+/// the mended item's cell.
+private struct RepairStrikeView: View {
+    let strike: RepairStrike
+
+    var body: some View {
+        let size = strike.cell.width
+        TimelineView(.animation) { context in
+            let look = ItemForgeLook.mending(context.date.timeIntervalSince(strike.started), seed: strike.seed)
+            ZStack {
+                ItemForgeBloom(amount: look.bloom, size: size)
+                ItemForgeOverlay(look: look, size: size)
             }
         }
     }

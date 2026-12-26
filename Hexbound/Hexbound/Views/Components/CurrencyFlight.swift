@@ -88,6 +88,8 @@ struct CurrencyFlight: Identifiable {
     /// Global coordinates.
     let from: CGPoint
     let to: CGPoint
+    /// The anchor the coins fly to, when they leave the wallet.
+    var target: String?
     let coins: [Coin]
     let started: Date
 
@@ -96,7 +98,9 @@ struct CurrencyFlight: Identifiable {
         (coins.map(\.land).max() ?? 0) + MotionConstants.flightLandFade + 0.05
     }
 
-    func state(of coin: Coin, at time: Double) -> CoinState? {
+    /// `leaving` and `arriving`: where the wallet and the target are now, when the
+    /// screen has moved under the flight (a repair takes its own row off the page).
+    func state(of coin: Coin, at time: Double, leaving: CGPoint? = nil, arriving: CGPoint? = nil) -> CoinState? {
         guard time >= coin.appear, time <= coin.land + MotionConstants.flightLandFade else { return nil }
         let flipTurn = (time + coin.flipPhase) / MotionConstants.flightCoinFlip
         let flip: CGFloat = currency == .gold ? CGFloat(max(0.12, abs(cos(flipTurn * .pi)))) : 1
@@ -137,9 +141,11 @@ struct CurrencyFlight: Identifiable {
             // Out of the wallet, slowing down onto what was bought.
             let v = min(1, (time - coin.launch) / max(0.01, coin.land - coin.launch))
             let eased = CGFloat(1 - pow(1 - v, 2))
-            let end = CGPoint(x: to.x + coin.scatter.width, y: to.y + coin.scatter.height)
+            let start = leaving ?? from
+            let goal = arriving ?? to
+            let end = CGPoint(x: goal.x + coin.scatter.width, y: goal.y + coin.scatter.height)
             return CoinState(
-                point: Self.arc(from: from, to: end, bulge: coin.bulge, at: eased),
+                point: Self.arc(from: start, to: end, bulge: coin.bulge, at: eased),
                 scale: CGFloat(0.55 + 0.45 * min(1, v / 0.3)),
                 flip: flip,
                 opacity: fade
@@ -185,6 +191,15 @@ struct FlightPuff: Identifiable {
     let started: Date
 }
 
+/// The smith's hammer on a mended item.
+struct RepairStrike: Identifiable {
+    let id = UUID()
+    /// The item's cell, global.
+    let cell: CGRect
+    let seed: Int
+    let started: Date
+}
+
 @MainActor @Observable
 final class CurrencyFlightCenter {
     /// Bursts of coins in the air.
@@ -197,6 +212,7 @@ final class CurrencyFlightCenter {
     private(set) var tags: [WalletGainTag] = []
     private(set) var refusal: WalletRefusal?
     private(set) var puffs: [FlightPuff] = []
+    private(set) var strikes: [RepairStrike] = []
 
     @ObservationIgnored private var flightTasks: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored private var refusalTask: Task<Void, Never>?
@@ -287,11 +303,65 @@ final class CurrencyFlightCenter {
               let wallet = FlightAnchors.shared.frame(currency.walletAnchor),
               let goal = target.flatMap({ FlightAnchors.shared.frame($0) }) else { return false }
 
-        let from = CGPoint(x: wallet.midX, y: wallet.midY)
-        let to = CGPoint(x: goal.midX, y: goal.midY)
-        let count = Self.coinCount(currency, amount: amount)
+        sendOut(currency, amount: amount, wallet: wallet, target: target, goal: goal,
+                count: Self.coinCount(currency, amount: amount))
+        return true
+    }
+
+    // MARK: - Repair
+
+    /// What one mended item costs.
+    struct RepairBill {
+        let itemId: String
+        let cost: Int
+    }
+
+    /// Gear was mended (and already paid for): the price flies out of the wallet
+    /// into each item, on the hero or in the bag, and the smith's hammer comes down
+    /// on it as the coins land, with the anvil's ring. Several items are struck one
+    /// after another, top to bottom (Art, 2026-12-26).
+    ///
+    /// Returns `false` when nothing can fly (no wallet here, no price, Reduce
+    /// Motion): the anvil has rung once, the caller says the rest on the ribbon.
+    @discardableResult
+    func repair(_ bills: [RepairBill]) -> Bool {
+        let currency = FlightCurrency.gold
+        let stops = bills
+            .filter { $0.cost > 0 }
+            .compactMap { bill -> (id: String, cost: Int, frame: CGRect)? in
+                let id = FlightAnchors.inventoryCell(bill.itemId)
+                return FlightAnchors.shared.frame(id).map { (id: id, cost: bill.cost, frame: $0) }
+            }
+            .sorted { a, b in
+                abs(a.frame.minY - b.frame.minY) > 1 ? a.frame.minY < b.frame.minY : a.frame.minX < b.frame.minX
+            }
+        guard !stops.isEmpty,
+              !UIAccessibility.isReduceMotionEnabled,
+              let wallet = FlightAnchors.shared.frame(currency.walletAnchor) else {
+            SFXManager.shared.play(.anvilStrike)
+            return false
+        }
+
+        SFXManager.shared.preload([.anvilStrike])
+        for (index, stop) in stops.enumerated() {
+            let full = Self.coinCount(currency, amount: stop.cost)
+            sendOut(currency, amount: stop.cost, wallet: wallet, target: stop.id, goal: stop.frame,
+                    count: stops.count == 1 ? full : min(full, stops.count <= 4 ? 4 : 2),
+                    delay: Double(index) * MotionConstants.repairItemStagger,
+                    // one item gets two blows, a whole kit one each
+                    blows: stops.count == 1 ? 2 : 1, seed: index)
+        }
+        return true
+    }
+
+    /// One burst of coins out of the wallet, `delay` seconds from now. With `blows`
+    /// the hammer lands with the last coin (and, for two, with the first).
+    private func sendOut(
+        _ currency: FlightCurrency, amount: Int, wallet: CGRect, target: String?, goal: CGRect,
+        count: Int, delay: Double = 0, blows: Int = 0, seed: Int = 0
+    ) {
         let coins: [CurrencyFlight.Coin] = (0..<count).map { i in
-            let launch = Double(i) * MotionConstants.flightSpendStagger
+            let launch = delay + Double(i) * MotionConstants.flightSpendStagger
             return CurrencyFlight.Coin(
                 id: i,
                 appear: launch,
@@ -302,25 +372,49 @@ final class CurrencyFlightCenter {
                 flipPhase: Double(i) * 0.13
             )
         }
-        let flight = CurrencyFlight(currency: currency, direction: .outOfWallet, from: from, to: to, coins: coins, started: Date())
+        let started = Date()
+        let flight = CurrencyFlight(
+            currency: currency, direction: .outOfWallet,
+            from: CGPoint(x: wallet.midX, y: wallet.midY), to: CGPoint(x: goal.midX, y: goal.midY),
+            target: target, coins: coins, started: started
+        )
         flights.append(flight)
         offset[currency, default: 0] += amount
 
-        let shares = Self.shares(of: amount, into: count)
-        flightTasks[flight.id] = Task { [weak self] in
-            var elapsed = 0.0
-            for (index, coin) in coins.enumerated() {
-                try? await Task.sleep(for: .seconds(max(0, coin.launch - elapsed)))
-                elapsed = coin.launch
-                guard let self, !Task.isCancelled else { return }
-                self.offset[currency, default: 0] -= shares[index]
-                self.pulse(currency)
+        enum Beat { case leave(Int), swing(Int), ring }
+        var beats: [(at: Double, what: Beat)] = zip(coins, Self.shares(of: amount, into: count)).map {
+            (at: $0.launch, what: Beat.leave($1))
+        }
+        if blows > 0, let first = coins.first?.land, let last = coins.last?.land {
+            // two blows only when they are far enough apart to be heard as two
+            let hits = blows > 1 && last - first >= 0.2 ? [first, last] : [last]
+            for (i, hit) in hits.enumerated() {
+                beats.append((at: hit - ItemForgeLook.finalBlow, what: .swing(seed * 2 + i)))
+                beats.append((at: hit, what: .ring))
             }
-            try? await Task.sleep(for: .seconds(MotionConstants.flightTravel + MotionConstants.flightLandFade + 0.05))
+            beats.sort { $0.at < $1.at }
+        }
+
+        let schedule = beats
+        flightTasks[flight.id] = Task { [weak self] in
+            for beat in schedule {
+                try? await Task.sleep(for: .seconds(max(0, beat.at - Date().timeIntervalSince(started))))
+                guard let self, !Task.isCancelled else { return }
+                switch beat.what {
+                case .leave(let share):
+                    self.offset[currency, default: 0] -= share
+                    self.pulse(currency)
+                case .swing(let blow):
+                    self.addStrike(on: target.flatMap { FlightAnchors.shared.frame($0) } ?? goal, seed: blow)
+                case .ring:
+                    // the heavy tap in the hand comes with the sound
+                    SFXManager.shared.play(.anvilStrike)
+                }
+            }
+            try? await Task.sleep(for: .seconds(max(0, flight.life - Date().timeIntervalSince(started))))
             guard let self, !Task.isCancelled else { return }
             self.finish(flight.id)
         }
-        return true
     }
 
     // MARK: - Refusal
@@ -380,6 +474,15 @@ final class CurrencyFlightCenter {
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(MotionConstants.walletTagLife))
             self?.tags.removeAll { $0.id == tag.id }
+        }
+    }
+
+    private func addStrike(on cell: CGRect, seed: Int) {
+        let strike = RepairStrike(cell: cell, seed: seed, started: Date())
+        strikes.append(strike)
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(MotionConstants.repairStrikeLife))
+            self?.strikes.removeAll { $0.id == strike.id }
         }
     }
 

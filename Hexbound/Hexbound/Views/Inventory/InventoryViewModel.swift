@@ -461,13 +461,12 @@ final class InventoryViewModel {
             return updated
         }
         appState.cachedInventory = items
-        var coinsFlew = false
         if repairCost > 0 {
             appState.currentCharacter?.gold = max(0, previousGold - repairCost)
-            // the price leaves the wallet for the item (in the bag or on the hero)
-            coinsFlew = appState.currencyFlights.spend(.gold, amount: min(previousGold, repairCost), to: FlightAnchors.inventoryCell(item.id))
         }
-        HapticManager.success()
+        // the price leaves the wallet for the item (in the bag or on the hero)
+        // and the hammer lands on it
+        let coinsFlew = appState.currencyFlights.repair([.init(itemId: item.id, cost: min(previousGold, repairCost))])
         if !coinsFlew {
             appState.showToast("Repaired!", type: .reward)
         }
