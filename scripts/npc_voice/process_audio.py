@@ -20,7 +20,7 @@ PITCH = {"tavern": 0, "arena": -2, "merchant": 0, "sage": -1, "smith": -2.5, "du
          "healer": 0, "medic": 0, "fortuna": 0, "scavenger": 0,
          # The city's residents and the narrator speak raw; the cultist is lowered away from
          # the narrator, the rat is small.
-         "narrator": 0, "digger": 0, "knight": 0, "cultist": -2, "butcher": 0, "doctor": 0, "thief": 0, "rat": 2.5}
+         "narrator": 0, "digger": 0, "knight": 0, "cultist": -2, "butcher": -5, "doctor": 0, "thief": 0, "rat": 2.5}
 # Grothmund (Caspian, 2026-12-25): already low, so no pitch-down; more chest, less
 # sparkle and a short cellar echo.
 CELLAR = ("equalizer=f=120:t=q:w=1.1:g=3,equalizer=f=3400:t=q:w=1.4:g=-3,lowpass=f=9000,"

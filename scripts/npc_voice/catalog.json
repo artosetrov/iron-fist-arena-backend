@@ -3183,7 +3183,7 @@
   "key": "doyouwanttherecipeoranalibi",
   "source": "city",
   "tts": "Do you want the recipe or an alibi?",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_4f897dae_ru",
@@ -3192,7 +3192,7 @@
   "key": "ru:doyouwanttherecipeoranalibi",
   "source": "city:ru",
   "tts": "Тебе рецепт или алиби?",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_fc4e9de6",
@@ -3201,7 +3201,7 @@
   "key": "todayyesididnotaskwhatitwasyesterdayneithershouldyou",
   "source": "city",
   "tts": "Today, yes. I did not ask what it was yesterday. Neither should you.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_fc4e9de6_ru",
@@ -3210,7 +3210,7 @@
   "key": "ru:todayyesididnotaskwhatitwasyesterdayneithershouldyou",
   "source": "city:ru",
   "tts": "Сегодня да. Чем оно было вчера, я не спрашивал, и ты не спрашивай.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_56668898",
@@ -3219,7 +3219,7 @@
   "key": "everythinghereturnsblueexceptthekingthinkaboutwhichofustofear",
   "source": "city",
   "tts": "Everything here turns blue. Except the king. Think about which of us to fear.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_56668898_ru",
@@ -3228,7 +3228,7 @@
   "key": "ru:everythinghereturnsblueexceptthekingthinkaboutwhichofustofear",
   "source": "city:ru",
   "tts": "Здесь всё синеет. Кроме короля. Подумай, кого из нас двоих стоит бояться.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_be77736f",
@@ -3237,7 +3237,7 @@
   "key": "becausehedoesnotdrinkwhatyoudrink",
   "source": "city",
   "tts": "Because he does not drink what you drink.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_be77736f_ru",
@@ -3246,7 +3246,7 @@
   "key": "ru:becausehedoesnotdrinkwhatyoudrink",
   "source": "city:ru",
   "tts": "Потому что он не пьёт то, что пьёшь ты.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_5e0fa275",
@@ -3255,7 +3255,7 @@
   "key": "barrelscomeoverthepassonceaweekunderguardstraightuptothecastle",
   "source": "city",
   "tts": "Barrels come over the pass once a week. Under guard. Straight up to the castle.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_5e0fa275_ru",
@@ -3264,7 +3264,7 @@
   "key": "ru:barrelscomeoverthepassonceaweekunderguardstraightuptothecastle",
   "source": "city:ru",
   "tts": "Раз в неделю из-за перевала везут бочки. Под охраной. Прямо в замок.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_f57ad258",
@@ -3273,7 +3273,7 @@
   "key": "fortyyearshehasdecidedwhobleedstodaynotoncehasitbeenhim",
   "source": "city",
   "tts": "Forty years he has decided who bleeds today. Not once has it been him.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_butcher_f57ad258_ru",
@@ -3282,7 +3282,7 @@
   "key": "ru:fortyyearshehasdecidedwhobleedstodaynotoncehasitbeenhim",
   "source": "city:ru",
   "tts": "Сорок лет он решает, кому сегодня истекать кровью. Ему самому ни разу не выпало.",
-  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_doctor_d3dd2b92",
@@ -3399,7 +3399,7 @@
   "key": "buttonsteethandyourglovefounditiswearonsomethingofsomebodyelses",
   "source": "city",
   "tts": "Buttons, teeth and your glove. Found it. I swear on something of somebody else's.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_d18d6d53_ru",
@@ -3408,7 +3408,7 @@
   "key": "ru:buttonsteethandyourglovefounditiswearonsomethingofsomebodyelses",
   "source": "city:ru",
   "tts": "Пуговицы, зубы и твоя перчатка. Нашёл. Клянусь чем-нибудь чужим.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_58f335c3",
@@ -3417,7 +3417,7 @@
   "key": "wateracupfromthekingsbarrelcostswhatyourhelmetdoesheadincluded",
   "source": "city",
   "tts": "Water. A cup from the king's barrel costs what your helmet does. Head included.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_58f335c3_ru",
@@ -3426,7 +3426,7 @@
   "key": "ru:wateracupfromthekingsbarrelcostswhatyourhelmetdoesheadincluded",
   "source": "city:ru",
   "tts": "Вода. Кружка из королевской бочки стоит как твой шлем. Вместе с головой.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_2b34c697",
@@ -3435,7 +3435,7 @@
   "key": "oncetheydrinkthereanddonotglowitscaredmesomuchiputthespoonback",
   "source": "city",
   "tts": "Once. They drink there and do not glow. It scared me so much I put the spoon back.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_2b34c697_ru",
@@ -3444,7 +3444,7 @@
   "key": "ru:oncetheydrinkthereanddonotglowitscaredmesomuchiputthespoonback",
   "source": "city:ru",
   "tts": "Раз. Там пьют и не светятся. Я так испугался, что вернул ложку.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_f408462c",
@@ -3453,7 +3453,7 @@
   "key": "fivecitiestothewestgatesopentableslaid",
   "source": "city",
   "tts": "Five cities, to the west. Gates open. Tables laid.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_f408462c_ru",
@@ -3462,7 +3462,7 @@
   "key": "ru:fivecitiestothewestgatesopentableslaid",
   "source": "city:ru",
   "tts": "Пять городов, к западу. Ворота открыты. Столы накрыты.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_73410d53",
@@ -3471,7 +3471,7 @@
   "key": "everybodyisstillsittingtheredrylightaswaspnests",
   "source": "city",
   "tts": "Everybody is still sitting there. Dry. Light as wasp nests.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_73410d53_ru",
@@ -3480,7 +3480,7 @@
   "key": "ru:everybodyisstillsittingtheredrylightaswaspnests",
   "source": "city:ru",
   "tts": "Все до сих пор там сидят. Сухие. Лёгкие, как осиные гнёзда.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_a9fcb334",
@@ -3489,7 +3489,7 @@
   "key": "thedragondidnotburnthemhedranktheminonenight",
   "source": "city",
   "tts": "The dragon did not burn them. He drank them. In one night.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_a9fcb334_ru",
@@ -3498,7 +3498,7 @@
   "key": "ru:thedragondidnotburnthemhedranktheminonenight",
   "source": "city:ru",
   "tts": "Дракон их не сжёг. Он их выпил. За одну ночь.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_6807baa6",
@@ -3507,7 +3507,7 @@
   "key": "itookaspoonfromoneiputitbackidonotputthingsback",
   "source": "city",
   "tts": "I took a spoon from one. I put it back. I do not put things back.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_thief_6807baa6_ru",
@@ -3516,7 +3516,7 @@
   "key": "ru:itookaspoonfromoneiputitbackidonotputthingsback",
   "source": "city:ru",
   "tts": "У одного я взял ложку. И вернул. А я ничего не возвращаю.",
-  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
  },
  {
   "id": "npc_rat_5373e5cc",
