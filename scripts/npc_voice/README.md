@@ -17,9 +17,12 @@ changes its key, so **re-voice any NPC line you edit** (or it goes silent — no
 
 ## A voice has to be heard on the phone
 A deep voice can read -16 LUFS and still be silent on an iPhone: the meter counts the hum under 300 Hz, the speaker
-does not play it. `check_audio_levels.py` fails a line whose speech band sits more than 13 dB under the whole line.
-For a new deep voice, cut the hum in `process_audio.py` before `loudnorm` (see `CELLAR`). For lines already shipped
-without their raw takes: `python3 scripts/npc_voice/retone_shipped.py <speaker>`.
+does not play it. Caspian as Grothmund was that voice: his speech band lay 19 dB under the line. So before a voice is
+cast, record one line and measure it: `ffmpeg -i take.mp3 -af highpass=f=300,highpass=f=300,ebur128 -f null -` against
+the same without the high-passes. A few dB apart is a voice; ten and more is a hum.
+`check_audio_levels.py` fails a line whose speech band sits more than 13 dB under the whole line. `process_audio.py`
+sets every line to -16 LUFS by measurement and, for the speakers in `SPEECH_UNDER_DB`, shelves the lows of a take
+that growls deeper than the rest.
 
 ## The talk of the city, in two languages
 Residents and keepers (`CityTalk`) speak English and Russian. The Russian text is in `CityTalkRussian.swift`, keyed by
@@ -38,7 +41,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 
 | speaker | NPC | voice |
 |---|---|---|
-| tavern | Tavern Keeper Grothmund, tutorial guide | Caspian (Art's pick 2026-12-25, raw pitch; Bram was too cheerful). His hum under 130 Hz is cut: a phone speaker played none of his level (2026-12-26) |
+| tavern | Tavern Keeper Grothmund, tutorial guide | Holden (2026-12-26, picked by Claude on measurements: low, dry, even). Caspian could not be heard on a phone (Art: «скелета вообще не слышно»); Bram was too cheerful |
 | arena | Arena Master | Gideon |
 | merchant | Merchant | Knox (Art's pick 2026-12-25) |
 | sage | Sage | Alistair |

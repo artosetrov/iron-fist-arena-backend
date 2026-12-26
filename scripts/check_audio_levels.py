@@ -29,7 +29,8 @@ Four rules, in order of how objective they are:
      (2026-12-26): nearly all of that level was his 77 Hz fundamental, and
      what an iPhone speaker reproduces (300 Hz up) lay 19 dB under it. So a
      line in `NPC/` whose speech band is more than SPEECH_UNDER_DB under the
-     whole line fails. Fix: `scripts/npc_voice/retone_shipped.py <speaker>`.
+     whole line fails. Fix: another voice, or the speaker in `SPEECH_UNDER_DB`
+     of `scripts/npc_voice/process_audio.py` (see its README).
 
 Ambient is exempt from rule 3 on purpose: `AmbientManager` gives every layer
 its own volume in code (`AmbientLayer(file:volume:)`), so that mix is
