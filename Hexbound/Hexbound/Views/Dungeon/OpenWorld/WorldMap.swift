@@ -75,7 +75,7 @@ enum WorldMap {
 
     /// Who waits at the end of a landmark, which the server sends no bosses for.
     static let landmarkBosses: [String: (name: String, asset: String)] = [
-        "clockwork_citadel": ("The Grand Engine", "boss-the-grand-engine-full"),
+        "clockwork_citadel": ("Gyrrax, the Grand Engine", "boss-the-grand-engine-full"),
         "infernal_throne": ("Archfiend Malachar", "boss-archfiend-malachar-full"),
     ]
 

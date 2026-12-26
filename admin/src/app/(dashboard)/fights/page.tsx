@@ -10,7 +10,7 @@ export const metadata = { title: 'Бои' }
 
 /** The first three dungeons live in the game's code; the rest are rows of `dungeons`. */
 const IN_CODE = [
-  { slug: 'training_camp', name: 'Training Camp', levels: '1–10', boss: 'Arena Warden' },
+  { slug: 'training_camp', name: 'Training Camp', levels: '1–10', boss: 'Bragg Bonebreaker' },
   { slug: 'desecrated_catacombs', name: 'Desecrated Catacombs', levels: '10–20', boss: 'Lich King Verath' },
   { slug: 'volcanic_forge', name: 'Volcanic Forge', levels: '20–30', boss: 'Pyrox the Eternal' },
 ]

@@ -1204,7 +1204,7 @@ struct FighterProfile: Equatable, Sendable {
     init(snapshot: InteractiveCharacterSnapshot) {
         self.id = snapshot.id
         self.name = snapshot.characterName?.trimmingCharacters(in: .whitespaces).isEmpty == false
-            ? snapshot.characterName!
+            ? (snapshot.origin == nil ? BossNames.current(snapshot.characterName!) : snapshot.characterName!)
             : "Unknown"
         self.level = snapshot.level ?? 1
         self.characterClass = snapshot.characterClass

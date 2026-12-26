@@ -51,7 +51,7 @@ DUNGEONS = [
         ('Fungal Hydra',       'Cut one head — two sprout. Covered in mold.',              14, 1.10, 'berserker', ['frenzy','poison_cloud','regeneration']),
         ('Sporeling Hive Mind','Thousands of tiny spores, one terrible will.',             15, 1.15, 'defensive', ['chain_lightning','poison_cloud','dark_shield']),
         ('Blight Treant',      'The ancient tree fell to corruption.',                     15, 1.20, 'aggressive',['crushing_blow','regeneration','enrage']),
-        ('The Overgrowth',     'The grotto itself fights back.',                           17, 1.35, 'berserker', ['frenzy','poison_cloud','regeneration']),
+        ('Mycora, the Overgrowth',     'The grotto itself fights back.',                           17, 1.35, 'berserker', ['frenzy','poison_cloud','regeneration']),
     ]),
     ('scorched_mines', 'Scorched Mines', 'Heat rises from below', 35, 16, 4, [
         ('Ember Rat',               'Fast, burning, bites.',                              15, 0.90, 'assassin',  ['fire_wave','haste','rend']),
@@ -63,7 +63,7 @@ DUNGEONS = [
         ('Obsidian Guardian',       'Ancient golem fused from volcanic glass.',            19, 1.20, 'tank',      ['ground_slam','stone_skin','crushing_blow']),
         ('Flame Witch',             'Dances through fire. Controls it.',                  20, 1.25, 'defensive', ['fire_wave','arcane_burst','dark_shield']),
         ('Infernal Siege Engine',   'A mining machine possessed by fire spirits.',         20, 1.30, 'aggressive',['fire_wave','crushing_blow','enrage']),
-        ('Pyrax the Molten King',   'The mines bow to him. So does the lava.',            22, 1.45, 'berserker', ['fire_wave','enrage','frenzy']),
+        ('Magroth the Molten King',   'The mines bow to him. So does the lava.',            22, 1.45, 'berserker', ['fire_wave','enrage','frenzy']),
     ]),
     ('frozen_abyss', 'Frozen Abyss', 'Where even fire freezes', 40, 18, 5, [
         ('Frost Wisp',             'A floating shard of cold.',                           20, 1.00, 'assassin',  ['frost_breath','haste','shadow_bolt']),
@@ -75,7 +75,7 @@ DUNGEONS = [
         ('Frost Wyvern',           'Breathes freezing fog.',                              24, 1.30, 'berserker', ['frost_breath','tail_swipe','frenzy']),
         ('Ice Lich',               'Master of cold magic.',                               25, 1.35, 'defensive', ['frost_breath','arcane_burst','dark_shield']),
         ('Permafrost Colossus',    "Hasn't moved in centuries. Until now.",              25, 1.40, 'aggressive',['frost_breath','ground_slam','enrage']),
-        ('Glacius the Eternal',    'Winter incarnate. The abyss itself.',                 27, 1.55, 'aggressive',['frost_breath','arcane_burst','enrage']),
+        ('Iskarn the Eternal',    'Winter incarnate. The abyss itself.',                 27, 1.55, 'aggressive',['frost_breath','arcane_burst','enrage']),
     ]),
     ('realm_of_light', 'Realm of Light', 'Where light burns brighter than fire', 45, 20, 6, [
         ('Light Sprite',           'Blindingly fast, blindingly bright.',                 25, 1.10, 'assassin',  ['arcane_burst','haste','chain_lightning','rend']),
@@ -87,7 +87,7 @@ DUNGEONS = [
         ('Prism Dragon',           'Each scale bends light into weapons.',                29, 1.40, 'berserker', ['arcane_burst','fire_wave','frost_breath','tail_swipe']),
         ('Light Weaver',           'Stitches reality with radiance.',                     30, 1.45, 'defensive', ['arcane_burst','chain_lightning','regeneration','dark_shield']),
         ('Solar Colossus',         "The temple's last defender.",                        30, 1.50, 'tank',      ['ground_slam','arcane_burst','stone_skin','enrage']),
-        ('The Heart of the Ray',   'An artifact given life. Burning judgment.',           32, 1.65, 'aggressive',['arcane_burst','fire_wave','enrage','frenzy']),
+        ('Lumenar, the Heart of the Ray',   'An artifact given life. Burning judgment.',           32, 1.65, 'aggressive',['arcane_burst','fire_wave','enrage','frenzy']),
     ]),
     ('shadow_realm', 'Shadow Realm', 'Where the darkness stares back', 50, 22, 7, [
         ('Shadow Wisp',            'A fragment of a nightmare.',                          30, 1.20, 'assassin',  ['shadow_bolt','haste','dark_shield','life_drain']),
@@ -99,7 +99,7 @@ DUNGEONS = [
         ('Abyss Hydra',            'Each head a different fear.',                         34, 1.50, 'berserker', ['frenzy','shadow_bolt','poison_cloud','enrage']),
         ('Shadow Dragon',          'Breathes oblivion.',                                  35, 1.55, 'aggressive',['shadow_bolt','arcane_burst','tail_swipe','enrage']),
         ('Void Colossus',          'Where it steps, nothing remains.',                    35, 1.60, 'aggressive',['shadow_bolt','ground_slam','stone_skin','enrage']),
-        ('The Whispering Dark',    'Not a creature. A place. That hates.',                37, 1.75, 'aggressive',['shadow_bolt','life_drain','arcane_burst','enrage']),
+        ('Nyxul, the Whispering Dark',    'Not a creature. A place. That hates.',                37, 1.75, 'aggressive',['shadow_bolt','life_drain','arcane_burst','enrage']),
     ]),
     ('clockwork_citadel', 'Clockwork Citadel', 'Gears never stop turning', 55, 24, 8, [
         ('Gear Sprite',            'Tiny, fast, sparking.',                               35, 1.30, 'assassin',  ['chain_lightning','haste','tail_swipe','rend']),
@@ -111,7 +111,7 @@ DUNGEONS = [
         ('Gear Dragon',            'Wings of interlocking cogs.',                         39, 1.60, 'berserker', ['fire_wave','chain_lightning','tail_swipe','enrage']),
         ('Grand Mechanist',        'Builder of nightmares.',                              40, 1.65, 'defensive', ['chain_lightning','arcane_burst','stone_skin','regeneration']),
         ('Siege Automaton',        'A walking fortress of brass and fury.',               40, 1.70, 'tank',      ['ground_slam','crushing_blow','stone_skin','enrage']),
-        ('The Grand Engine',       "The citadel's heart. Infinite gears. One mind.",     42, 1.85, 'aggressive',['chain_lightning','frenzy','enrage','stone_skin']),
+        ('Gyrrax, the Grand Engine',       "The citadel's heart. Infinite gears. One mind.",     42, 1.85, 'aggressive',['chain_lightning','frenzy','enrage','stone_skin']),
     ]),
     ('abyssal_depths', 'Abyssal Depths', 'Beneath the world, something waits', 60, 26, 9, [
         ('Depth Crawler',          'Skitters across the ocean floor.',                    40, 1.40, 'assassin',  ['poison_cloud','tail_swipe','haste','rend']),
@@ -123,7 +123,7 @@ DUNGEONS = [
         ('Deep Sea Dragon',        'Scales covered in barnacles and fury.',               44, 1.70, 'berserker', ['frost_breath','tail_swipe','frenzy','enrage']),
         ('Drowned Admiral',        'Still commands a ghost fleet.',                       45, 1.75, 'assassin',  ['shadow_bolt','life_drain','impale','battle_roar']),
         ('Tidal Colossus',         'The ocean given legs.',                               45, 1.80, 'tank',      ['ground_slam','frost_breath','stone_skin','enrage']),
-        ('Charybdis the Devourer', 'The abyss opens. Everything falls in.',               47, 1.95, 'aggressive',['life_drain','frenzy','enrage','arcane_burst']),
+        ('Ulghara the Devourer', 'The abyss opens. Everything falls in.',               47, 1.95, 'aggressive',['life_drain','frenzy','enrage','arcane_burst']),
     ]),
     ('infernal_throne', 'Infernal Throne', 'The final descent into madness', 65, 30, 10, [
         ('Imp Swarm',              'Small, vicious, everywhere.',                         45, 1.50, 'berserker', ['frenzy','fire_wave','haste','rend']),
