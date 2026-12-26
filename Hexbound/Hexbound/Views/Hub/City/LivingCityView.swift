@@ -685,7 +685,7 @@ private struct KeeperTalkModifier: ViewModifier {
 }
 
 /// The keeper's answers, a question at a time; a tale ends with its page in the Book.
-private struct KeeperTalkSheet: View {
+struct KeeperTalkSheet: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
