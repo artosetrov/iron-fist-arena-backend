@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "reward-art-cart-tip.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "reward-art-cart-tip@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "reward-art-cart-tip@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
