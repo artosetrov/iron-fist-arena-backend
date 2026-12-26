@@ -211,14 +211,13 @@ struct DungeonInfoSheet: View {
         dungeon.bosses.first { $0.loot.contains(loot) }
     }
 
-    /// His page in the Book. The dungeon's page opens to whoever asks here, a
-    /// keeper's stays under wax till the level.
+    /// His page in the Book. The dungeon's page and those of the bosses on the way
+    /// open to whoever asks here, a keeper's stays under wax till the level.
     private func openBook(_ boss: BossInfo) {
         HapticManager.selection()
         SFXManager.shared.play(.uiTap)
         let entry = boss.bookEntry(in: dungeon.id)
-        let ground = LorePlace.dungeon(dungeon.id).entryId
-        if entry == ground { LoreKnown.learn(ground) }
+        if entry == LorePlace.dungeon(dungeon.id).entryId || boss.id != totalBosses { LoreKnown.learn(entry) }
         bookLink = LoreLink(id: entry)
     }
 

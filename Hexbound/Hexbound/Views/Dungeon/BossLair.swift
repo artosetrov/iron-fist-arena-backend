@@ -19,8 +19,8 @@ struct BossPlace: Decodable {
 }
 
 extension BossInfo {
-    /// Where the Book tells about him: the keeper of a dungeon has a page of his own,
-    /// the others are met on the dungeon's page.
+    /// Where the Book tells about him: his own page once it is written (`LorePlace.homes`),
+    /// the dungeon's page till then.
     func bookEntry(in dungeonId: String) -> String {
         let own = LoreKnown.entryId(title: name)
         return LorePlace.of(own) == .dungeon(dungeonId) ? own : LorePlace.dungeon(dungeonId).entryId

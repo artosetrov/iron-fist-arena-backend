@@ -48,7 +48,7 @@ struct LoreVolume: Identifiable {
                ("Every building, and what it costs to walk in.", "Каждое здание и чего стоит в него войти.")),
         volume(3, "IV", ["residents"], 162, 0.755, ("Residents", "Жители"), ("Residents", "Жители"),
                ("Who lives here, and what they will not say twice.", "Кто здесь живёт и чего не скажет дважды.")),
-        volume(4, "V", ["trials", "keepers"], 138, 0.816, ("Beasts", "Твари"), ("Trials & Beasts", "Испытания и твари"),
+        volume(4, "V", ["trials", "beasts", "keepers"], 138, 0.816, ("Beasts", "Твари"), ("Trials & Beasts", "Испытания и твари"),
                ("What waits past the gate, and who keeps it.", "Что ждёт за воротами и кто это стережёт.")),
         volume(5, "VI", ["places"], 126, 0.728, ("Places", "Места"), ("Places", "Места"),
                ("Where the road goes. Where it stops.", "Куда ведёт дорога. И где она кончается.")),

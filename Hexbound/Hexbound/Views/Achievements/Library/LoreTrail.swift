@@ -33,6 +33,10 @@ enum LorePlace: Hashable {
     private static let homes: [String: LorePlace] = [
         // The trials and their keepers
         "training-camp": .dungeon("training_camp"), "bragg-bonebreaker": .dungeon("training_camp"),
+        // Those on the way to him, as their pages are written
+        "straw-dummy": .dungeon("training_camp"), "rusty-golem": .dungeon("training_camp"), "cave-spider": .dungeon("training_camp"),
+        "bone-warrior": .dungeon("training_camp"), "fire-imp": .dungeon("training_camp"), "scarecrow-mage": .dungeon("training_camp"),
+        "shadow-stalker": .dungeon("training_camp"), "iron-guardian": .dungeon("training_camp"), "plague-bearer": .dungeon("training_camp"),
         "catacombs": .dungeon("desecrated_catacombs"), "lich-king-verath": .dungeon("desecrated_catacombs"),
         "volcanic-forge": .dungeon("volcanic_forge"), "pyrox-the-eternal": .dungeon("volcanic_forge"),
         "fungal-grotto": .dungeon("fungal_grotto"), "mycora-the-overgrowth": .dungeon("fungal_grotto"),
