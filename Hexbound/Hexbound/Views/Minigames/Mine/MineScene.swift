@@ -534,7 +534,7 @@ final class MineScene {
 
     func uniforms(lamps: Int) -> MineFrameUniforms {
         let tall = height(lens.width)
-        let jolt = isStill ? 0 : shake
+        let jolt = isStill || !GraphicsLoad.shakes ? 0 : shake
         var frame = MineFrameUniforms()
         frame.corner = SIMD2(Float(lens.x - lens.width / 2 + .random(in: -0.5...0.5) * jolt),
                              Float(lens.y - tall / 2 + .random(in: -0.5...0.5) * jolt))

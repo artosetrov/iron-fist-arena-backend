@@ -5,7 +5,7 @@ import simd
 
 /// Draws the mine: the painting, then what stands and flies in it. See LivingMine.metal.
 final class MineRenderer: @unchecked Sendable {
-    static let pixelsPerPoint: CGFloat = 2
+    static var pixelsPerPoint: CGFloat { GraphicsLoad.pixelsPerPoint }
 
     let device: MTLDevice
     private let queue: MTLCommandQueue

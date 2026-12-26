@@ -229,9 +229,9 @@ final class MineCanvas: UIView {
         stage.publish()
 
         // Fires and drops run well at 30; the finger and the flight get 60.
-        let rate: Float = scene.isMoving ? 60 : 30
+        let rate: Float = scene.isMoving ? GraphicsLoad.frameRate : 30
         if link.preferredFrameRateRange.preferred != rate {
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: rate, preferred: rate)
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: max(30, rate), preferred: rate)
         }
         let scale = MineRenderer.pixelsPerPoint
         let size = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
