@@ -501,7 +501,10 @@ struct ArenaDetailView: View {
                             character: char,
                             opponent: opponent,
                             winChance: ArenaOdds.winChance(char: char, opponent: opponent),
-                            onClose: { toggleComparison(vm) }
+                            onClose: { toggleComparison(vm) },
+                            onOpenRival: opponent.id.hasPrefix("npc_") ? nil : {
+                                openProfile(id: opponent.id, name: opponent.characterName)
+                            }
                         )
                         .padding(.horizontal, LayoutConstants.screenPadding)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
