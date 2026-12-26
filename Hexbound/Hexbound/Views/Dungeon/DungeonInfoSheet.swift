@@ -208,7 +208,7 @@ struct DungeonInfoSheet: View {
     }
 
     private func holder(of loot: LootPreview) -> BossInfo? {
-        loot.isRandomGear ? nil : dungeon.bosses.first { $0.loot.contains(loot) }
+        dungeon.bosses.first { $0.loot.contains(loot) }
     }
 
     /// His page in the Book. The dungeon's page opens to whoever asks here, a
