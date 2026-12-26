@@ -31,7 +31,7 @@ struct WeatherPreviewView: View {
             }
         }
         .task {
-            stage.onStrike = { SFXManager.shared.play(.thunderRumble) }
+            stage.onStrike = { _ in SFXManager.shared.play(.thunderRumble) }
             look(at: Self.places[0])
             if Self.mode == "1" { await walk() }
         }
@@ -76,6 +76,18 @@ struct WeatherPreviewView: View {
             stage.showAll(duration: 0)
             await stop(weather.name + " afar", after: 2)
         }
+        // The omen: the next strike is his, and it does not burn out. The first one of a
+        // storm comes within three seconds, the ones after it within fourteen.
+        Omen.test = .held
+        manager.graphics.sky = .storm
+        look(at: Self.places[1])
+        await stop("omen water", after: 18)
+        look(at: Self.places[0])
+        await stop("omen snow", after: 1)
+        stage.showAll(duration: 0)
+        await stop("omen afar", after: 1)
+        Omen.test = nil
+
         manager.graphics.weather = false
         look(at: Self.places[1])
         await stop("weather off", after: 2)

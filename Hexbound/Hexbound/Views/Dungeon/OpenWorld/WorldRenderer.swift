@@ -23,8 +23,8 @@ final class WorldCanvas: UIView {
 
     /// Asked right before each frame.
     var frameState: (() -> (camera: WorldCamera, time: Double, veils: [SIMD4<Float>], sky: CitySky))?
-    /// Lightning has just struck somewhere on the screen.
-    var onStrike: (() -> Void)?
+    /// Lightning has just struck somewhere on the screen. `isOmen`: it showed him (`Omen`).
+    var onStrike: ((_ isOmen: Bool) -> Void)?
 
     private var renderer: WorldRenderer?
     private let device: MTLDevice?
@@ -69,7 +69,7 @@ final class WorldCanvas: UIView {
         if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
         renderer.draw(in: metalLayer, view: bounds.size, camera: state.camera, time: state.time, veils: state.veils,
                       sky: state.sky)
-        if renderer.hasStruck { onStrike?() }
+        if renderer.hasStruck { onStrike?(renderer.isOmen) }
     }
 }
 
@@ -88,6 +88,7 @@ final class WorldRenderer {
         var fog: SIMD4<Float>
         var air: SIMD4<Float>
         var wind: SIMD4<Float>
+        var omen: SIMD4<Float>
     }
 
     /// The night the land was painted under: its weather changes nothing.
@@ -100,12 +101,15 @@ final class WorldRenderer {
     private let mask: MTLTexture
     private let relief: MTLTexture
     private let grain: MTLTexture
+    /// The shadow of He Who Remembers (`Omen`): white where it lies.
+    private let shadow: MTLTexture
     private var life = WorldLife()
     private var lastTime: Double?
     /// The clouds' own clock: the wind winds it faster or slower.
     private var drift: Double = 0
-    /// Lightning struck in the frame just drawn.
+    /// Lightning struck in the frame just drawn; and it was his.
     private(set) var hasStruck = false
+    private(set) var isOmen = false
 
     init?(device: MTLDevice) {
         guard let queue = device.makeCommandQueue(),
@@ -115,7 +119,8 @@ final class WorldRenderer {
               let map = Self.texture(device, "open-world-map", mipmapped: true),
               let mask = Self.texture(device, "open-world-mask", mipmapped: false),
               let relief = Self.texture(device, "open-world-relief", mipmapped: false),
-              let grain = Self.grainTexture(device)
+              let grain = Self.grainTexture(device),
+              let shadow = Self.texture(device, "open-world-shadow", mipmapped: false)
         else { return nil }
         self.queue = queue
         self.ground = ground
@@ -124,6 +129,7 @@ final class WorldRenderer {
         self.mask = mask
         self.relief = relief
         self.grain = grain
+        self.shadow = shadow
     }
 
     static func pipeline(_ device: MTLDevice, _ library: MTLLibrary,
@@ -220,6 +226,7 @@ final class WorldRenderer {
     func draw(in layer: CAMetalLayer, view: CGSize, camera: WorldCamera, time: Double, veils: [SIMD4<Float>],
               sky: CitySky) {
         hasStruck = false
+        isOmen = false
         guard let drawable = layer.nextDrawable(), let commands = queue.makeCommandBuffer() else { return }
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = drawable.texture
@@ -236,6 +243,7 @@ final class WorldRenderer {
         let clear = Self.clear
         drift = (drift + step * Double(1 + sky.wind - clear.wind)).truncatingRemainder(dividingBy: 3600)
         hasStruck = life.strike(step: step, sky: sky, camera: camera, view: view)
+        isOmen = hasStruck && life.isOmen
         let fog: Float = max(0, (sky.fog - clear.fog) / (1 - clear.fog))
         let heat: Float = 1 - 0.2 * sky.rain + 0.8 * max(0, sky.ember - 1)
         var frame = Frame(
@@ -246,13 +254,14 @@ final class WorldRenderer {
             tint: SIMD4(sky.tint, Float(life.flash * 0.5)),
             fog: SIMD4(sky.fogColor, fog),
             air: SIMD4(sky.rain, sky.ash, sky.hex, sky.cloud / clear.cloud),
-            wind: SIMD4(Float(drift), heat, 0, 0)
+            wind: SIMD4(Float(drift), heat, 0, 0),
+            omen: life.omen
         )
         encoder.setRenderPipelineState(ground)
         encoder.setFragmentBytes(&frame, length: MemoryLayout<Frame>.stride, index: 0)
         let veilBytes = veils.isEmpty ? [SIMD4<Float>.zero] : veils
         encoder.setFragmentBytes(veilBytes, length: MemoryLayout<SIMD4<Float>>.stride * veilBytes.count, index: 1)
-        for (index, texture) in [map, mask, relief, grain].enumerated() {
+        for (index, texture) in [map, mask, relief, grain, shadow].enumerated() {
             encoder.setFragmentTexture(texture, index: index)
         }
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
@@ -368,11 +377,20 @@ struct WorldLife {
     private var boltScale: Double = 1
     private var boltSeed: Double = 0
 
+    // The omen: this strike shows He Who Remembers (`Omen`).
+    private(set) var isOmen = false
+    private var quiet: Double = Omen.rest
+    /// Where his shadow lies: its middle, and how wide the whole stencil is, world units.
+    private var omenAt = CGPoint.zero
+    private var omenSpan: Double = 1
+
     /// 0…1 of the light of a strike.
-    var flash: Double {
-        guard bolt > 0 else { return 0 }
-        if bolt > 0.86 { return 1 }
-        return bolt > 0.74 ? 0.15 : bolt * 0.9
+    var flash: Double { Omen.flash(bolt: bolt, isHis: isOmen) }
+
+    /// His shadow for the shader: middle, width, how much of it this strike shows.
+    var omen: SIMD4<Float> {
+        guard isOmen else { return .zero }
+        return SIMD4(Float(omenAt.x), Float(omenAt.y), Float(omenSpan), Float(Omen.presence(bolt: bolt)))
     }
 
     init() {
@@ -401,6 +419,7 @@ struct WorldLife {
     /// Winds the storm on. True in the step lightning strikes.
     mutating func strike(step dt: Double, sky: CitySky, camera: WorldCamera, view: CGSize) -> Bool {
         var hasStruck = false
+        quiet += dt
         if sky.rain > 0.6, dt > 0 {
             untilBolt -= dt
             if untilBolt < 0 {
@@ -409,14 +428,26 @@ struct WorldLife {
                 boltSeed = .random(in: 0...99)
                 let scale: Double = 1 / Double(camera.zoom)
                 boltScale = scale
-                // In the upper half of what is seen, clear of the edges.
-                let across: Double = Double(view.width) * scale * Double.random(in: -0.35...0.35)
-                let down: Double = Double(view.height) * scale * Double.random(in: -0.3...0.1)
-                boltAt = CGPoint(x: Double(camera.center.x) + across, y: Double(camera.center.y) + down)
+                isOmen = Omen.shows(after: quiet)
+                // In the upper half of what is seen, clear of the edges. His strike lands
+                // beside his head, not on it: the glare would hide the face.
+                var across: Double = Double.random(in: -0.35...0.35)
+                var down: Double = Double.random(in: -0.3...0.1)
+                if isOmen {
+                    quiet = 0
+                    across = Double.random(in: 0.26...0.36)
+                    down = Double.random(in: -0.36...(-0.26))
+                    // The stencil is 9 wide and 16 tall, and covers all that is seen on any phone.
+                    omenAt = camera.center
+                    omenSpan = max(Double(view.width), Double(view.height) * 9 / 16) * scale
+                }
+                boltAt = CGPoint(x: Double(camera.center.x) + Double(view.width) * scale * across,
+                                 y: Double(camera.center.y) + Double(view.height) * scale * down)
                 hasStruck = true
             }
         }
-        bolt = max(0, bolt - dt * 1.9)
+        bolt = Omen.burn(bolt, step: dt, isHis: isOmen)
+        if bolt <= 0 { isOmen = false }
         return hasStruck
     }
 

@@ -9,6 +9,9 @@ using namespace metal;
 //
 // The sky is the city's own (`WeatherClock`): its light, rain, ash and fog lie
 // on the land too. A clear night leaves the painting as it was painted.
+//
+// shadow   `open-world-shadow`, a stencil of He Who Remembers (`Omen`): white where his shadow lies.
+//          Once in a great while a storm's lightning lights everything but it.
 
 struct WorldFrame {
     float2 camera;      // world point in the middle of the screen
@@ -21,6 +24,7 @@ struct WorldFrame {
     float4 fog;         // rgb, thickness (0 on a clear night)
     float4 air;         // rain, ash, hex, clouds (1 = a clear night's)
     float4 wind;        // the clouds' own clock, heat of the lava (1 = a clear night's)
+    float4 omen;        // his shadow: middle (world units), width of the stencil, how much shows
 };
 
 struct WorldSprite {
@@ -76,7 +80,8 @@ fragment float4 worldGroundFragment(GroundVertex in [[stage_in]],
                                     texture2d<float> map [[texture(0)]],
                                     texture2d<float> mask [[texture(1)]],
                                     texture2d<float> relief [[texture(2)]],
-                                    texture2d<float> grain [[texture(3)]]) {
+                                    texture2d<float> grain [[texture(3)]],
+                                    texture2d<float> hisShadow [[texture(4)]]) {
     float t = frame.time;
     float2 screen = in.position.xy / frame.pixels;
     float2 p = frame.camera + (screen - frame.view * 0.5) / frame.zoom;
@@ -129,8 +134,18 @@ fragment float4 worldGroundFragment(GroundVertex in [[stage_in]],
     color += float3(0.35, 0.24, 0.05) * lava * smoothstep(0.62, 0.8, noise(grain, q * 0.08 - float2(0, t * 0.8)));
     color += float3(0.42, 0.12, 0.75) * hex * (0.5 + 0.5 * sin(t * 1.5 + noise(grain, q * 0.012) * 7)) * 0.75
              * (1 + 0.6 * curse);
+    // The omen: he stands between the lightning and the land, and its light falls
+    // everywhere but where his shadow lies. The stencil is 9 wide and 16 tall.
+    float shade = 0;
+    if (frame.omen.w > 0.001) {
+        float2 at = (q - frame.omen.xy) / float2(frame.omen.z, frame.omen.z * 16.0 / 9.0) + 0.5;
+        float2 inside = min(at, 1 - at);
+        shade = hisShadow.sample(smoothClamp, at).r * frame.omen.w * smoothstep(0.0, 0.02, min(inside.x, inside.y));
+    }
+    float lit = flash * (1 - shade);
     // Lightning: the dark places light up, the snow is not burnt out.
-    color += ground * float3(1.5, 1.8, 2.3) * flash * (1 - 0.75 * min(grey, 1.0)) + float3(0.05, 0.06, 0.09) * flash;
+    color += ground * float3(1.5, 1.8, 2.3) * lit * (1 - 0.75 * min(grey, 1.0)) + float3(0.05, 0.06, 0.09) * lit;
+    color *= 1 - 0.6 * shade;
 
     // Clouds pass over: a shadow on the ground, a veil higher up. The wind drives them.
     color *= 1 - min(0.6, 0.36 * cover)
@@ -167,7 +182,7 @@ fragment float4 worldGroundFragment(GroundVertex in [[stage_in]],
 
     float2 high = frame.camera + (p - frame.camera) * 0.8;
     float cloud = smoothstep(0.56, 0.86, clouds(grain, high * float2(0.0036, 0.0058) + float2(drift * 0.018, drift * 0.007) + 31));
-    color = mix(color, float3(0.34, 0.38, 0.43) * frame.tint.rgb + float3(0.2, 0.22, 0.27) * flash,
+    color = mix(color, float3(0.34, 0.38, 0.43) * frame.tint.rgb + float3(0.2, 0.22, 0.27) * lit,
                 min(0.7, cloud * mix(0.46, 0.2, smoothstep(0.5, 1.0, frame.zoom)) * cover));
 
     // A soft shade at the very edge. The camera never goes past it.

@@ -23,6 +23,8 @@ final class CityStage {
     @ObservationIgnored var marksArena = false
     @ObservationIgnored var onTouch: () -> Void = {}
     @ObservationIgnored var onStrike: () -> Void = {}
+    /// The strike that has just hit showed him awake (`Omen`).
+    @ObservationIgnored var onOmen: () -> Void = {}
     @ObservationIgnored var onStorm: () -> Void = {}
     /// The signs' halves and hooks, city units: a pan never stops with one cut
     /// by the icon column.
@@ -333,7 +335,10 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
         let sky = stage.sky(step: step)
         if let renderer = canvas.renderer {
             renderer.life.step(step, time: clock, sky: sky)
-            if renderer.life.hasStruck { stage.onStrike() }
+            if renderer.life.hasStruck {
+                stage.onStrike()
+                if renderer.life.isOmen { stage.onOmen() }
+            }
         }
         return CityFrameState(camera: camera, time: clock, step: step, sky: sky, veils: stage.veils(step: step))
     }
