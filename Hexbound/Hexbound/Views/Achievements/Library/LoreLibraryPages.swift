@@ -144,7 +144,7 @@ struct LoreEntryPage: View {
         let home = LorePlace.of(entryId)
         let clues = LoreClue.of(entryId)
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 Text(model.sectionName(of: entry).uppercased())
                     .font(DarkFantasyTheme.loreLabel)
                     .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
@@ -250,7 +250,7 @@ struct LoreEntryPage: View {
                     Image("ui-arrow-right")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 18, height: 18)
+                        .frame(width: 26, height: 26)
                 }
             }
             .padding(.vertical, LayoutConstants.spaceXS)
@@ -432,7 +432,7 @@ enum LoreInk {
         for clue in clues {
             guard let range = result.range(of: clue.words(in: language)) else { continue }
             result[range].foregroundColor = DarkFantasyTheme.loreRubric
-            result[range].backgroundColor = DarkFantasyTheme.loreCandle.opacity(0.35)
+            result[range].backgroundColor = DarkFantasyTheme.loreCandle.opacity(0.55)
         }
         if isFirst, let letter = result.characters.first, letter.isLetter {
             let range = result.startIndex..<result.index(afterCharacter: result.startIndex)

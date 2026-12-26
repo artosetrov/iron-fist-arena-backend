@@ -363,7 +363,7 @@ struct LoreLibraryView: View {
     private func candle(_ stage: LoreStage) -> some View {
         let own = stage.flame(isOpen: model.taken != nil)
         return LoreCandle(
-            flame: flame ?? own, scale: stage.scale, size: stage.size, isHeld: grabbedAt != nil,
+            flame: flame ?? own, scale: stage.scale, size: stage.size, isHeld: grabbedAt != nil, isReading: model.isOpen,
             onDrag: { move in
                 let start = grabbedAt ?? flame ?? own
                 grabbedAt = start

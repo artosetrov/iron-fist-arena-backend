@@ -8,24 +8,43 @@ import SwiftUI
 ///
 ///     LIBRARY_PREVIEW=1        the walk; `[tour] <name>` marks a picture
 ///     LIBRARY_PREVIEW=hand     the shelves only, to try it by hand
+///     LIBRARY_PREVIEW=world    the same, and the seals lead out: the map and the city's houses
 ///
 /// The text is the live one, from the site: the walk needs the internet.
 struct LibraryPreviewView: View {
     static var mode: String? { ProcessInfo.processInfo.environment["LIBRARY_PREVIEW"] }
 
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
+    @State private var isBookOpen = true
     @State private var model = LoreLibraryModel()
     @State private var isReady = false
 
     var body: some View {
         ZStack {
             DarkFantasyTheme.bgAbyss.ignoresSafeArea()
-            if isReady { LoreLibraryView(model: model) }
+            if isReady {
+                if Self.mode == "world" { world } else { LoreLibraryView(model: model) }
+            }
         }
         .task {
             MockData.injectIntoAppState(appState)
+            cache.cacheDungeonProgress(["training_camp": 10])
             isReady = true
-            if Self.mode != "hand" { await walk() }
+            if Self.mode == "1" { await walk() }
+        }
+    }
+
+    private var world: some View {
+        @Bindable var state = appState
+        return NavigationStack(path: $state.mainPath) {
+            Button("The Book") { isBookOpen = true }
+                .buttonStyle(.secondary)
+                .padding(LayoutConstants.screenPadding)
+                .navigationDestination(for: AppRoute.self) { MainRouterView.destination(for: $0) }
+                .fullScreenCover(isPresented: $isBookOpen) {
+                    LoreLibraryView().environment(appState).environment(cache)
+                }
         }
     }
 

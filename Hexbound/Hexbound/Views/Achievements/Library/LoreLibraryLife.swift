@@ -9,6 +9,8 @@ struct LoreCandle: View {
     let scale: CGFloat
     let size: CGSize
     let isHeld: Bool
+    /// A page is open: the dark keeps off it, letters need more light than spines.
+    let isReading: Bool
     let onDrag: (CGSize) -> Void
     let onDrop: () -> Void
     let label: String
@@ -44,6 +46,8 @@ struct LoreCandle: View {
             .init(color: DarkFantasyTheme.loreNight.opacity(0.55), location: 1),
         ], center: .center, startRadius: 0, endRadius: 560 * scale)
         .frame(width: side, height: side)
+        .opacity(isReading ? 0.45 : 1)
+        .animation(.easeOut(duration: MotionConstants.reward), value: isReading)
         .offset(x: -side / 2, y: -side / 2)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
