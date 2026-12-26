@@ -1014,7 +1014,7 @@
     },
     ropeAt = (i, s, v) => onRope(i, ROPE[i][s * 2], v);
   const topOf = (i, s) => ropeAt(i, s, 0.003),
-    isCut = (i, s) => s === 0 && i > 0 && i <= won && !(i === cutI && cutT < 1.2);
+    isCut = (i, s) => s === 0 && isSlain(i) && !(i === cutI && cutT < 1.2);
   // the string goes on down the painted rope to the stone it holds, with a knot where the two are tied
   function ropes() {
     for (let i = 0; i < 11; i++)
@@ -1233,7 +1233,7 @@
       for (const s of sw) {
         const i = s.i,
           big = i === 10 ? 0.5 : 1,
-          tilt0 = i > 0 && i <= won && !(i === cutI && cutT < 1.2) ? 0.016 * big : 0;
+          tilt0 = isSlain(i) && !(i === cutI && cutT < 1.2) ? 0.016 * big : 0;
         s.v += (-(s.a - tilt0) * 7 - s.v * 0.7) * dt;
         s.a += s.v * dt * 0.12;
         const base = Math.sin(T * 0.55 + i * 1.7) * 0.006 * big;

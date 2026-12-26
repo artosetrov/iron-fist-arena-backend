@@ -59,7 +59,8 @@ struct LivingDungeonView: View {
     // for the type checker (CI and Xcode 26, 2026-12-24).
     var body: some View {
         listening
-            .onChange(of: vm?.defeatedCount) { _, _ in catchUp() }
+            .onChange(of: vm?.slainPlaces) { _, _ in catchUp() }
+            .onChange(of: vm?.picksBoss) { _, _ in catchUp() }
             .onChange(of: vm?.finds) { _, finds in if let finds { stage.hide(finds) } }
             .onChange(of: stage.pick) { _, pick in if let pick { pickUp(pick.place) } }
             .onChange(of: vm?.showDefeat) { _, isShown in if isShown == false { tryAgain() } }
@@ -96,7 +97,8 @@ struct LivingDungeonView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showsPage) {
                 if let dungeon = vm?.dungeon {
-                    DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount ?? 0)
+                    DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount ?? 0,
+                                 slainPlaces: vm?.picksBoss == true ? vm?.slainPlaces : nil)
                 }
             }
             .navigationDestination(item: $dossier) { boss in
@@ -162,7 +164,8 @@ struct LivingDungeonView: View {
         }
         let isFirst = !LivingWorlds.hasSeenFilm(dungeonId)
         await stage.open(.init(
-            dungeonId: dungeonId, slain: min(model.defeatedCount, dungeon.totalBosses), isStill: reduceMotion,
+            dungeonId: dungeonId, slain: min(model.defeatedCount, dungeon.totalBosses),
+            free: model.picksBoss ? model.slainPlaces.sorted() : nil, isStill: reduceMotion,
             showsFilm: isFirst, line: WorldMap.lore[dungeonId] ?? dungeon.description,
             figurine: appState.currentCharacter?.figurineAsset ?? Character.plainFigurine,
             finds: model.finds
@@ -244,16 +247,17 @@ struct LivingDungeonView: View {
     /// The server's answer came later than the picture, and another phone has gone
     /// further. A win of this screen walks on by itself.
     private func catchUp() {
-        guard let vm, !vm.showVictory, !isRising, case .map(let slain) = stage.screen else { return }
-        let known = min(vm.defeatedCount, vm.dungeon?.totalBosses ?? 10)
-        if known != slain { stage.jump(to: known) }
+        guard let vm, !vm.showVictory, !isRising, case .map = stage.screen else { return }
+        // The script does nothing when it knows them already.
+        stage.jump(to: min(vm.defeatedCount, vm.dungeon?.totalBosses ?? 10), free: vm.picksBoss ? vm.slainPlaces.sorted() : nil)
     }
 
     // MARK: - Walking it again
 
     /// Slept through midnight: they stand up in front of the player, for nothing.
+    /// On a free lap the slain do, whoever is left.
     private func wakeByItself() {
-        guard let vm, case .map = stage.screen, vm.isDungeonComplete, vm.lap?.wakesFreely() == true else { return }
+        guard let vm, case .map = stage.screen, vm.lap?.wakesFreely() == true else { return }
         wake(.free, vm)
     }
 
@@ -379,9 +383,9 @@ struct LivingDungeonView: View {
     @ViewBuilder
     private var reward: some View {
         if let vm {
-            if vm.showVictory, case .won(let place) = stage.screen {
+            if vm.showVictory, case .won = stage.screen {
                 DungeonVictoryView(vm: vm, onward: .init(
-                    title: (place >= vm.dungeon?.totalBosses ?? 10 ? stage.story?.last : stage.story?.deeper) ?? "Continue",
+                    title: (vm.isDungeonComplete ? stage.story?.last : stage.story?.deeper) ?? "Continue",
                     action: { walkOn(vm) }
                 ))
                 .transition(.opacity)

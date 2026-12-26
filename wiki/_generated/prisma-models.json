@@ -5,7 +5,7 @@
   "counts": {
     "models": 69,
     "enums": 19,
-    "totalFields": 895
+    "totalFields": 896
   },
   "enums": {
     "CharacterClass": [
@@ -2643,6 +2643,14 @@
           "optional": false,
           "array": false,
           "dbColumn": "lap_index",
+          "default": "0"
+        },
+        {
+          "name": "lapMask",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "lap_mask",
           "default": "0"
         },
         {

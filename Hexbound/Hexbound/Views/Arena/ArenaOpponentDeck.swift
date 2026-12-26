@@ -343,6 +343,9 @@ struct ArenaVersusPanel: View {
     let winChance: Int
     /// Nil where the comparison is part of the page (a profile): no close stud.
     var onClose: (() -> Void)? = nil
+    /// Opens the rival's profile from his face and name. Nil on the profile itself
+    /// and for a starter bot, who has none.
+    var onOpenRival: (() -> Void)? = nil
     /// Further numbers under the verdict (a profile lists every stat).
     var details: [VersusRow] = []
 
@@ -419,11 +422,23 @@ struct ArenaVersusPanel: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(winChance) percent win chance")
-            side(name: opponent.characterName, skin: opponent.avatar, cls: opponent.characterClass, seed: opponent.id,
-                 mirrored: true, level: opponent.level, rating: opponent.pvpRating,
-                 winRate: ArenaOdds.winRate(wins: opponent.pvpWins, losses: opponent.pvpLosses),
-                 alignment: .trailing)
+            if let onOpenRival {
+                Button(action: onOpenRival) {
+                    rivalSide.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the hero's profile")
+            } else {
+                rivalSide
+            }
         }
+    }
+
+    private var rivalSide: some View {
+        side(name: opponent.characterName, skin: opponent.avatar, cls: opponent.characterClass, seed: opponent.id,
+             mirrored: true, level: opponent.level, rating: opponent.pvpRating,
+             winRate: ArenaOdds.winRate(wins: opponent.pvpWins, losses: opponent.pvpLosses),
+             alignment: .trailing)
     }
 
     private func side(name: String, skin: String?, cls: CharacterClass, seed: String?, mirrored: Bool,

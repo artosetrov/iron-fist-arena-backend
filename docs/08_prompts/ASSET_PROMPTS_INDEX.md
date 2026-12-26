@@ -79,6 +79,12 @@ Master index of all AI image generation prompt collections for the Hexbound proj
 
 ---
 
+## Settings Machine (2026-12-26)
+
+`Assets.xcassets/SettingsMachine`, Higgsfield `nano_banana_3` on magenta: wall and plate `e42bfd41`, dial / ring / gears `cc9be68b`, orbs `863a421e`, keys / levers / tube / plates `cbcf5687`, icons `b9abc23e`.
+
+---
+
 ## Adding New Prompt Collections
 
 When creating a new prompt collection:

@@ -196,7 +196,7 @@ final class CartRideStage {
 
     private func aim(view: CGSize, step dt: Float) -> CartCamera {
         shake = max(0, shake - dt * 2.4)
-        let kick = isStill ? 0 : shake * shake * 0.12
+        let kick = isStill || !GraphicsLoad.shakes ? 0 : shake * shake * 0.12
         let calm: Float = isStill ? 0.45 : 1
         let bend = SIMD2<Float>(engine.bend * 0.0065, sin(engine.scroll * 0.03) * 0.0018 - 0.0008)
         let eye = SIMD3<Float>(

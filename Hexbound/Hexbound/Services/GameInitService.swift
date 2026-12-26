@@ -17,9 +17,6 @@ final class GameInitService {
     func loadGameData() async {
         guard let charId = appState.currentCharacter?.id else { return }
 
-        // Load cached layouts from disk immediately (before network)
-        cache.loadDungeonMapLayoutFromDisk()
-
         // Fetch the skins catalog alongside game/init rather than after it:
         // the boot path waits for both anyway, so this saves one round trip.
         let skinsFetch: Task<[AppearanceSkin]?, Never>? = cache.skins.isEmpty
@@ -92,7 +89,6 @@ final class GameInitService {
             // a ladder that cannot be rendered.
             PvPLadder.adopt(response.config.pvpLadder)
             cache.cacheFeatureFlags(response.featureFlags.compactMapValues(\.boolValue))
-            cache.cacheDungeonMapLayout(mapLayout(response.dungeonMapLayout))
 
             // Calculate server time delta for client-side stamina calculation
             if let serverDate = Self.parseServerDate(response.serverTime) {
@@ -128,18 +124,6 @@ final class GameInitService {
 
     // MARK: - Helpers
 
-    private func mapLayout(
-        _ layout: [String: LayoutOverridePayload]
-    ) -> [String: GameDataCache.BuildingOverride] {
-        layout.mapValues {
-            GameDataCache.BuildingOverride(
-                x: CGFloat($0.x),
-                y: CGFloat($0.y),
-                size: $0.size.map { CGFloat($0) }
-            )
-        }
-    }
-
     private static func parseServerDate(_ value: String) -> Date? {
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -162,7 +146,6 @@ private struct GameInitResponse: Decodable {
     let dailyLogin: DailyLoginData
     let config: GameInitConfigPayload
     let featureFlags: [String: JSONValue]
-    let dungeonMapLayout: [String: LayoutOverridePayload]
     let serverTime: String
 
     var inventoryItems: [Item] {
@@ -279,12 +262,6 @@ private struct GameInitConsumableInventoryEntry: Decodable {
             consumableType: consumableType
         )
     }
-}
-
-private struct LayoutOverridePayload: Decodable {
-    let x: Double
-    let y: Double
-    let size: Double?
 }
 
 private struct GameInitConfigPayload: Decodable {

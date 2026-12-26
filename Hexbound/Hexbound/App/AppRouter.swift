@@ -74,7 +74,6 @@ enum AppRoute: Hashable, Codable {
 
     // Dungeon
     case dungeonMap
-    case dungeonMapEditor
     case dungeonTrail
     case dungeonRoom
     case dragonLair
@@ -309,14 +308,13 @@ struct MainRouterView: View {
         #if DEBUG
         case .screenCatalog: ScreenCatalogView()
         case .designSystem: DesignSystemPreview()
-        case .dungeonMapEditor: DungeonMapEditorView()
         case .cardsCatalog: CardsCatalogView()
         case .progressBarsCatalog: ProgressBarsCatalogView()
         case .badgesCatalog: BadgesCatalogView()
         case .componentsCatalog: ComponentsCatalogView()
         case .modalsCatalog: ModalsCatalogView()
         #else
-        case .screenCatalog, .designSystem, .dungeonMapEditor,
+        case .screenCatalog, .designSystem,
              .cardsCatalog, .progressBarsCatalog, .badgesCatalog, .componentsCatalog, .modalsCatalog:
             UnavailableRouteView()
         #endif

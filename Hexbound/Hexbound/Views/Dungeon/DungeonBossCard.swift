@@ -161,8 +161,10 @@ struct BossLairBackdrop: View {
 struct LairEmbers: View {
     let color: Color
 
+    @AppStorage(GraphicsLoad.weatherKey) private var drawsWeather = true
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !drawsWeather)) { timeline in
             Canvas { context, size in
                 let t = timeline.date.timeIntervalSinceReferenceDate
                 for i in 0..<14 {
@@ -180,6 +182,7 @@ struct LairEmbers: View {
                 }
             }
         }
+        .opacity(drawsWeather ? 1 : 0)
         .allowsHitTesting(false)
     }
 }

@@ -467,6 +467,7 @@ struct ShellGameDetailView: View {
         }
 
         // Screen shake
+        guard GraphicsLoad.shakes else { return }
         let intensity: CGFloat = MotionConstants.shakeLightIntensity
         let cycles = 3
         let cycleDuration = MotionConstants.shakeDuration / Double(cycles)

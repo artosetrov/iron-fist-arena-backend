@@ -14,7 +14,7 @@ vi.mock('@/lib/game/dungeon', () => ({ getDungeonBossCountFromDB: vi.fn(async ()
 
 import { POST } from '@/app/api/dungeons/wake/route'
 
-const cleared = { bossIndex: 10, lap: 1, lapIndex: 10, clearedAt: new Date(), paidWakeAt: null as Date | null }
+const cleared = { bossIndex: 10, lap: 1, lapIndex: 10, lapMask: 0, clearedAt: new Date(), paidWakeAt: null as Date | null }
 
 function setup(o: { gold?: number; gems?: number; owner?: string; state?: Partial<typeof cleared> | null } = {}) {
   const row = o.state === null ? null : { ...cleared, clearedAt: new Date(), ...o.state }
@@ -25,7 +25,7 @@ function setup(o: { gold?: number; gems?: number; owner?: string; state?: Partia
     user: { update: vi.fn() },
     dungeonProgress: {
       findUnique: vi.fn(async () => row),
-      update: vi.fn(async () => ({ ...row, lap: 2, lapIndex: 0, clearedAt: null, paidWakeAt: new Date() })),
+      update: vi.fn(async () => ({ ...row, lap: 2, lapIndex: 0, lapMask: 0, clearedAt: null, paidWakeAt: new Date() })),
     },
   }
   prismaMock.$transaction.mockImplementation(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx))
@@ -54,12 +54,20 @@ describe('POST /api/dungeons/wake', () => {
     expect(tx.user.update).not.toHaveBeenCalled()
   })
 
+  it('a repeated lap wakes the next day with bosses left alive', async () => {
+    const tx = setup({ state: { lap: 2, lapIndex: 1, lapMask: 512, clearedAt: new Date(Date.now() - 86_400_000) } })
+    expect((await wake('free')).status).toBe(200)
+    expect(tx.dungeonProgress.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ lapIndex: 0, lapMask: 0 }) }))
+  })
+
   it.each([
     ['too early for free', 'free', {}, 400],
     ['no gold', 'gold', { gold: 3 }, 400],
     ['no gems', 'gems', { gems: 39 }, 400],
     ['paid once today', 'gems', { state: { paidWakeAt: new Date() } }, 400],
     ['bosses still standing', 'gems', { state: { bossIndex: 4, lapIndex: 4 } }, 400],
+    ['paying for a repeated lap with bosses left', 'gems', { state: { lap: 2, lapIndex: 1, lapMask: 512 } }, 400],
+    ['a repeated lap where nobody fell', 'free', { state: { lap: 2, lapIndex: 0, clearedAt: null as unknown as Date } }, 400],
     ['never entered', 'gems', { state: null }, 400],
     ['another player’s hero', 'gems', { owner: 'user-2' }, 403],
     ['an unknown way to pay', 'love', {}, 400],

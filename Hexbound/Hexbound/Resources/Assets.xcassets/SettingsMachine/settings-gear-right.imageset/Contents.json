@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "settings-gear-right.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "settings-gear-right@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "settings-gear-right@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

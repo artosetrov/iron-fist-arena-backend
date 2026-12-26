@@ -8,6 +8,8 @@ struct DungeonInfoSheet: View {
 
     let dungeon: DungeonInfo
     var defeatedCount: Int = 0
+    /// On a free lap: who is slain, as places 1…10. The others all wait.
+    var slainPlaces: Set<Int>? = nil
     /// Optional enter callback. When non-nil the sticky "ENTER DUNGEON" CTA is shown.
     var onEnter: (() -> Void)? = nil
 
@@ -186,7 +188,8 @@ struct DungeonInfoSheet: View {
     }
 
     private func state(of boss: BossInfo) -> BossState {
-        boss.id <= defeatedCount ? .defeated : boss.id == defeatedCount + 1 ? .current : .locked
+        if let slainPlaces { return slainPlaces.contains(boss.id) ? .defeated : .current }
+        return boss.id <= defeatedCount ? .defeated : boss.id == defeatedCount + 1 ? .current : .locked
     }
 
     private func bossLine(_ boss: BossInfo) -> some View {

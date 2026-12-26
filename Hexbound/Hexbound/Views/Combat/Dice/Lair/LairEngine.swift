@@ -430,7 +430,8 @@ final class LairEngine {
         clock += dt
         shake = max(0, shake - dt * shake * 5 - dt * 2)
         let sway = sin(clock * 71) + sin(clock * 47) * 0.6
-        jolt = LairPoint(sway * shake, cos(clock * 63) * shake)
+        let kick = GraphicsLoad.shakes ? shake : 0
+        jolt = LairPoint(sway * kick, cos(clock * 63) * kick)
         flash = max(0, flash - dt * 3.4)
         wound += (woundRest - wound) * min(1, dt * 3)
         hearthRadius += (hearthTarget - hearthRadius) * (1 - exp(-dt * 6))

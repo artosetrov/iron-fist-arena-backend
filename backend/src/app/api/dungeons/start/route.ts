@@ -5,7 +5,7 @@ import { getStaminaConfig } from '@/lib/game/live-config'
 import { generateDungeonFloorFromDB, getDungeonBossCountFromDB } from '@/lib/game/dungeon'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { rateLimit } from '@/lib/rate-limit'
-import { slainOnLap } from '@/lib/game/dungeon-laps'
+import { SLAIN_SELECT, isAsleep, isFreeLap, isSlain, nextAlive } from '@/lib/game/dungeon-laps'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json()
-    const { character_id, difficulty, dungeon_id } = body
+    const { character_id, difficulty, dungeon_id, floor: wanted } = body
 
     if (!character_id || !difficulty) {
       return NextResponse.json(
@@ -40,6 +40,11 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // On a repeated lap the hero picks the boss; on the first one it is ignored.
+    if (wanted !== undefined && wanted !== null && !(Number.isInteger(wanted) && wanted >= 1)) {
+      return NextResponse.json({ error: 'floor must be a boss of this dungeon' }, { status: 400 })
+    }
+
     const dungeonId = dungeon_id || 'training_camp'
     const cost = STAMINA_COST[difficulty]
 
@@ -50,10 +55,11 @@ export async function POST(req: NextRequest) {
       getDungeonBossCountFromDB(dungeonId),
       prisma.dungeonProgress.findUnique({
         where: { characterId_dungeonId: { characterId: character_id, dungeonId } },
-        select: { bossIndex: true, lap: true, lapIndex: true },
+        select: SLAIN_SELECT,
       }),
     ])
-    const floorAfter = (progress: Parameters<typeof slainOnLap>[0]) => Math.min(slainOnLap(progress) + 1, bossCount)
+    const floorAfter = (progress: Parameters<typeof nextAlive>[0]) =>
+      wanted && isFreeLap(progress) ? Math.min(wanted, bossCount) : nextAlive(progress, bossCount) ?? bossCount
     const expectedFloor = floorAfter(progressBefore)
     const preparedFloor = await generateDungeonFloorFromDB(expectedFloor, difficulty, dungeonId)
 
@@ -70,17 +76,38 @@ export async function POST(req: NextRequest) {
         ),
         tx.dungeonRun.findFirst({
           where: { characterId: character_id, difficulty: { not: 'rush' } },
-          select: { id: true },
+          select: { id: true, dungeonId: true, difficulty: true, currentFloor: true, state: true },
         }),
         tx.dungeonProgress.findUnique({
           where: { characterId_dungeonId: { characterId: character_id, dungeonId } },
-          select: { bossIndex: true, lap: true, lapIndex: true },
+          select: SLAIN_SELECT,
         }),
       ])
 
       if (!character) throw new Error('NOT_FOUND')
       if (character.user_id !== user.id) throw new Error('FORBIDDEN')
-      if (activeRun) throw new Error('ACTIVE_RUN_EXISTS')
+
+      // Another boss on the same free lap: the open run turns to him, its price
+      // is paid. /pvp/match/complete pays only for the boss the match began with.
+      if (activeRun) {
+        const isTurn = wanted && isFreeLap(progress) && activeRun.dungeonId === dungeonId && activeRun.difficulty === difficulty
+        if (!isTurn) throw new Error('ACTIVE_RUN_EXISTS')
+        const nextFloor = floorAfter(progress)
+        if (isSlain(progress, nextFloor)) throw new Error('BOSS_SLAIN')
+        const old = (activeRun.state ?? {}) as { enemies?: unknown[] }
+        if (activeRun.currentFloor === nextFloor && old.enemies?.length) {
+          return { run: activeRun, startFloor: nextFloor, floor: { enemies: old.enemies, isBoss: true } }
+        }
+        const floor = nextFloor === expectedFloor ? preparedFloor : await generateDungeonFloorFromDB(nextFloor, difficulty, dungeonId)
+        await tx.dungeonRun.update({
+          where: { id: activeRun.id },
+          data: {
+            currentFloor: nextFloor,
+            state: JSON.parse(JSON.stringify({ ...old, enemies: floor.enemies, isBoss: floor.isBoss })),
+          },
+        })
+        return { run: activeRun, startFloor: nextFloor, floor }
+      }
 
       // Check stamina with time-based regen
       const staminaResult = await calculateCurrentStamina(
@@ -92,10 +119,11 @@ export async function POST(req: NextRequest) {
 
       // A cleared dungeon sleeps until it is woken (/api/dungeons/wake). It used
       // to open on its last boss again, which only a hand-made request could ask for.
-      if (slainOnLap(progress) >= bossCount) throw new Error('DUNGEON_ASLEEP')
+      if (isAsleep(progress, bossCount)) throw new Error('DUNGEON_ASLEEP')
 
       // The locked read decides; the prepared floor is only a head start.
       const startFloor = floorAfter(progress)
+      if (isSlain(progress, startFloor)) throw new Error('BOSS_SLAIN')
 
       // Deduct stamina
       await tx.character.update({
@@ -149,6 +177,7 @@ export async function POST(req: NextRequest) {
       if (error.message === 'FORBIDDEN') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
       if (error.message === 'ACTIVE_RUN_EXISTS') return NextResponse.json({ error: 'An active dungeon run already exists. Finish or abandon it first.' }, { status: 409 })
       if (error.message === 'DUNGEON_ASLEEP') return NextResponse.json({ error: 'Everyone here is slain. The dungeon wakes tomorrow.' }, { status: 400 })
+      if (error.message === 'BOSS_SLAIN') return NextResponse.json({ error: 'He is slain already. He stands up tomorrow.' }, { status: 400 })
       if (error.message === 'NOT_ENOUGH_STAMINA') return NextResponse.json({ error: 'Not enough stamina' }, { status: 400 })
     }
     console.error('start dungeon error:', error)

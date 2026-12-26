@@ -17,6 +17,11 @@ final class PushNotificationService {
     func registerOnGameEntry(pvpWins: Int) async {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         permissionStatus = settings.authorizationStatus
+        guard SettingsManager.shared.pushNotifications else {
+            // Turned off in Settings while the server could not be reached.
+            if isKnownToServer { await unregisterToken() }
+            return
+        }
         if settings.authorizationStatus == .notDetermined {
             // Never asked yet: the in-game question goes first, and only for
             // a player who has already won a fight.
@@ -28,6 +33,7 @@ final class PushNotificationService {
 
     /// Ask once the player has felt a win — they now have a reason to come back.
     func askAfterFirstWinIfNeeded() async {
+        guard SettingsManager.shared.pushNotifications else { return }
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         guard settings.authorizationStatus == .notDetermined else { return }
         // Let the victory card land before the system alert.
@@ -66,6 +72,7 @@ final class PushNotificationService {
     /// Register the device token with our backend.
     /// Called from AppDelegate when APNS token is received.
     func registerToken(_ deviceToken: Data) async {
+        guard SettingsManager.shared.pushNotifications else { return }
         let tokenString = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
 
         #if DEBUG
@@ -78,6 +85,7 @@ final class PushNotificationService {
                 body: ["platform": "ios", "token": tokenString]
             )
             isRegistered = true
+            isKnownToServer = true
         } catch {
             #if DEBUG
             print("[Push] Token registration failed: \(error)")
@@ -94,6 +102,7 @@ final class PushNotificationService {
                 body: ["token": tokenString]
             )
             isRegistered = false
+            isKnownToServer = false
         } catch {
             #if DEBUG
             print("[Push] Token unregistration failed: \(error)")
@@ -117,6 +126,29 @@ final class PushNotificationService {
     /// Store token for later unregister use.
     func storeToken(_ deviceToken: Data) {
         lastKnownToken = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
+    }
+
+    /// The server may still hold this phone's token. Installs from before
+    /// this flag had no way to turn notifications off, so a token means yes.
+    private var isKnownToServer: Bool {
+        get { UserDefaults.standard.object(forKey: "push_token_at_server") as? Bool ?? (lastKnownToken != nil) }
+        set { UserDefaults.standard.set(newValue, forKey: "push_token_at_server") }
+    }
+
+    // MARK: - The switch in Settings
+
+    /// Off: nothing comes, neither from the phone nor from the server.
+    /// On: asks iOS if it was never asked, then registers again.
+    func setNotifications(on isOn: Bool) async {
+        SettingsManager.shared.pushNotifications = isOn
+        if isOn {
+            await requestPermissionAndRegister()
+        } else {
+            cancelReminders()
+            await unregisterToken()
+            // Turned back on while the server was answering.
+            if SettingsManager.shared.pushNotifications { await requestPermissionAndRegister() }
+        }
     }
 
     // MARK: - Asking in the game first
@@ -178,18 +210,21 @@ final class PushNotificationService {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: Self.reminderIds)
 
+        let wishes = SettingsManager.shared
+        guard wishes.pushNotifications else { return }
+
         let settings = await center.notificationSettings()
         permissionStatus = settings.authorizationStatus
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
 
-        if let delay = staminaFullIn, delay >= Self.minimumReminderDelay {
+        if wishes.remindsOfStamina, let delay = staminaFullIn, delay >= Self.minimumReminderDelay {
             await addReminder(
                 id: Self.staminaReminderId,
                 body: "Your stamina is full. The arena is waiting.",
                 after: delay
             )
         }
-        if let readyAt = mineReadyAt {
+        if wishes.remindsOfMine, let readyAt = mineReadyAt {
             let delay = readyAt.timeIntervalSinceNow
             if delay >= Self.minimumReminderDelay {
                 await addReminder(

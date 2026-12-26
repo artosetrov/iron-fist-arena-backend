@@ -12,6 +12,9 @@ import SwiftUI
 ///
 ///     LIVING_PREVIEW=training_camp LIVING_SLAIN=3 LIVING_FILM=1
 ///
+/// `LIVING_FREE=3,9` is a dungeon walked again with these two slain: the walk picks
+/// the seventh boss by his card.
+///
 /// `LIVING_HAND=1` leaves the walk to a finger: FIGHT lays an empty table, the
 /// buttons on the left edge end that fight, "next" opens the next dungeon,
 /// "slain" the same one after so many bosses, "film" with its first arrival.
@@ -51,6 +54,7 @@ struct LivingPreviewView: View {
     private var slain: Int { slainByHand ?? Int(environment["LIVING_SLAIN"] ?? "") ?? 3 }
     private var id: String { other ?? (isMeasuring ? nil : Self.dungeonId) ?? "training_camp" }
     private var isMeasuring: Bool { Self.dungeonId == "all" }
+    private var free: [Int]? { environment["LIVING_FREE"].map { $0.split(separator: ",").compactMap { Int($0) } } }
     private var isByHand: Bool { environment["LIVING_HAND"] == "1" }
 
     var body: some View {
@@ -84,6 +88,10 @@ struct LivingPreviewView: View {
             appState.selectedDungeonId = id
             cache.cacheDungeonProgress([id: slain])
             hideThings(in: id)
+            if let free {
+                cache.updateDungeonLap(DungeonLap(dungeonId: id, lap: 2, slain: free.count, slainFloors: free, isFree: true, bossStamina: 10,
+                                                  isAsleep: false, wakesFree: false, wakesAt: nil, paidWakeUsed: false))
+            }
             DungeonRoomViewModel.standInRun = "preview"
             LivingWorlds.setFilmSeen(id, environment["LIVING_FILM"] != "1")
             stop("launch, world ready: \(LivingWorlds.isReady(id))")
@@ -141,7 +149,7 @@ struct LivingPreviewView: View {
             ),
             rewards: CombatRewards(gold: won ? 120 : 0, xp: won ? 90 : 0),
             loot: won ? Self.finds : nil,
-            dungeon: won ? Self.result(slain: slain, dungeonId: id) : nil
+            dungeon: won ? Self.result(slain: free == nil ? slain : (Self.stage?.here ?? 1) - 1, dungeonId: id) : nil
         )
         appState.mainPath.removeLast()
     }
@@ -182,7 +190,7 @@ struct LivingPreviewView: View {
 
     static func answer(of dungeonId: String) -> DungeonWakeResponse {
         DungeonWakeResponse(
-            lap: DungeonLap(dungeonId: dungeonId, lap: 2, slain: 0, isAsleep: false, wakesFree: false, wakesAt: nil, paidWakeUsed: true),
+            lap: DungeonLap(dungeonId: dungeonId, lap: 2, slain: 0, slainFloors: [], isFree: true, isAsleep: false, wakesFree: false, wakesAt: nil, paidWakeUsed: true),
             spent: .init(gold: 0, gems: 40), gold: 1000, gems: 100
         )
     }
@@ -190,7 +198,7 @@ struct LivingPreviewView: View {
     private static func result(slain: Int, dungeonId: String) -> CombatDungeonResult {
         let all = finds
         return CombatDungeonResult(
-            runId: nil, dungeonId: dungeonId, floorCleared: slain + 1, isFinalBoss: slain == 9, dungeonComplete: slain == 9,
+            runId: nil, dungeonId: dungeonId, floorCleared: slain + 1, isFinalBoss: slain == 9, dungeonComplete: slain == 9 && ProcessInfo.processInfo.environment["LIVING_FREE"] == nil,
             room: DungeonRoomLoot(lap: 1, grave: .init(gold: 60, items: [all[0]]), chest: .init(gold: 0, items: Array(all.dropFirst())),
                                   sack: .init(gold: 60), gems: 1)
         )
@@ -318,7 +326,14 @@ struct LivingPreviewView: View {
         await wait(1.5)
         Self.stage?.world()
         await wait(2)
-        Self.stage?.go()
+        if free != nil {
+            Self.stage?.look(at: 7)
+            await wait(2)
+            stop("picked by his card")
+            Self.stage?.visit()
+        } else {
+            Self.stage?.go()
+        }
         for moment in 1...5 {
             await wait(1.3)
             stop("entrance \(moment)")
@@ -393,11 +408,14 @@ private extension LivingPreviewView {
         var bosses: [BossInfo] = []
         for name in names.split(separator: "|") {
             let place = bosses.count + 1
-            let slug = name.lowercased().replacingOccurrences(of: " ", with: "-")
+            let slug = BossNames.ofPictures(String(name)).lowercased().replacingOccurrences(of: " ", with: "-")
             bosses.append(BossInfo(
                 id: place, name: String(name), level: level + place - 1, hp: 560 + 40 * place,
                 description: "It has waited here longer than you have lived. It is not in a hurry.",
-                portraitImage: "boss-\(slug)-portrait", fullImage: "boss-\(slug)-full", loot: LootPreview.pay(floor: place)
+                portraitImage: "boss-\(slug)-portrait", fullImage: "boss-\(slug)-full",
+                loot: LootPreview.pay(floor: place) + (place % 4 == 0 ? [] : [
+                    LootPreview(icon: "shippingbox.fill", name: "Bandage of the Grove", detail: "", imageKey: "amu_copper_chain", rarity: .epic, itemTypeRaw: "amulet", chance: 8),
+                ]) + [LootPreview.randomGear(chance: place == 10 ? 55 : 20)]
             ))
         }
         return DungeonInfo(

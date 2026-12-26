@@ -48,7 +48,7 @@ final class CartCanvas: UIView {
         // The run loop holds the link and the link holds its target: leaving
         // the window is what breaks the ring.
         let link = CADisplayLink(target: self, selector: #selector(tick))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: GraphicsLoad.frameRate, preferred: GraphicsLoad.frameRate)
         link.add(to: .main, forMode: .common)
         self.link = link
     }
@@ -72,7 +72,7 @@ final class CartCanvas: UIView {
 
 /// Rock, rails, the pictures in the tunnel, the sparks. See CartRide.metal.
 final class CartRideRenderer: @unchecked Sendable {
-    static let pixelsPerPoint: CGFloat = 2
+    static var pixelsPerPoint: CGFloat { GraphicsLoad.pixelsPerPoint }
     /// Rings of rock and segments in a ring; the shader knows them too.
     private static let rings = 66
     private static let segments = 30
