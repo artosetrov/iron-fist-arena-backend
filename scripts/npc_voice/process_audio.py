@@ -17,7 +17,9 @@ OUT = os.path.join(HERE, "../../Hexbound/Hexbound/Resources/Audio/NPC")
 # pitch-down made his old take sound synthetic (Art: "слишком ai"). Female voices and Finch (a quick trickster) stay lighter.
 PITCH = {"tavern": 0, "arena": -2, "merchant": 0, "sage": -1, "smith": -2.5, "dungeon": 0,
          "mine": -2, "herald": -1, "chronicler": 0, "finch": -0.5,
-         "healer": 0, "medic": 0, "fortuna": 0, "scavenger": 0}
+         "healer": 0, "medic": 0, "fortuna": 0, "scavenger": 0,
+         # The city's residents and the narrator speak raw; the rat is small.
+         "narrator": 0, "digger": 0, "knight": 0, "cultist": 0, "butcher": 0, "doctor": 0, "thief": 0, "rat": 2.5}
 # Grothmund (Caspian, 2026-12-25): already low, so no pitch-down; more chest, less
 # sparkle and a short cellar echo.
 CELLAR = ("equalizer=f=120:t=q:w=1.1:g=3,equalizer=f=3400:t=q:w=1.4:g=-3,lowpass=f=9000,"
@@ -41,7 +43,7 @@ def main(src):
             chain = []
             if st:
                 chain.append(f"rubberband=pitch={2 ** (st / 12):.5f}:formant=preserved")
-                chain.append(WARM)
+                if st < 0: chain.append(WARM)
             if catalog[lid]["speaker"] == "tavern":
                 chain.append(CELLAR)
             chain.append("loudnorm=I=-16:TP=-1.5:LRA=11")
@@ -53,9 +55,8 @@ def main(src):
                             os.path.join(OUT, lid + ".m4a")], check=True)
     manifest = {}
     for o in catalog.values():
-        key = "".join(c for c in o["text"].lower() if c.isascii() and c.isalnum())
         if os.path.exists(os.path.join(OUT, o["id"] + ".m4a")):
-            manifest[key] = o["id"] + ".m4a"
+            manifest[o["key"]] = o["id"] + ".m4a"
     json.dump(manifest, open(os.path.join(OUT, "npc_voice_manifest.json"), "w"), indent=0, sort_keys=True)
     print(f"{len(manifest)} lines voiced, {len(missing)} missing: {missing[:5]}")
 
