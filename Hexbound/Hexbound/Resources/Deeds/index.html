@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Hexbound: дела за стеной</title>
+<meta name="claude:search" content="Playable prototype of the open world of the mobile game Hexbound: a painted dark fantasy map with 24 points of interest. Tap a point to open its card and play its mini-game: logic puzzles, a code lock, dice fights with monsters, timing and memory games. A journal lists every activity, the loot and the reward rules. Game design prototype, mini-game collection, in Russian.">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div id="app">
+  <div id="boot" class="ldr"><i></i><b>За стеной</b></div>
+  <div id="world" aria-label="Карта мира за стеной">
+    <div id="map"><img id="mapimg" src="a/map.webp" alt="" draggable="false"></div>
+    <div id="pins" class="far"></div>
+  </div>
+
+  <canvas id="mapfx" class="fxl"></canvas>
+
+  <header id="hud">
+    <h1>За стеной</h1>
+    <div id="purse">
+      <span class="cur" id="c-st"><img src="a/icon-stamina.webp" alt="Энергия"><b></b></span>
+      <span class="cur" id="c-gold"><img src="a/icon-gold.webp" alt="Золото"><b></b></span>
+      <span class="cur" id="c-gems"><img src="a/icon-gems.webp" alt="Гемы"><b></b></span>
+    </div>
+  </header>
+
+  <nav id="side">
+    <button class="rb" id="b-journal" aria-label="Журнал"><img src="a/loot-arcane-scroll.webp" alt=""><i id="j-dot"></i></button>
+    <button class="rb" id="b-world" aria-label="Весь мир"><img src="a/icon-map.webp" alt=""></button>
+    <button class="rb" id="b-sound" aria-label="Звук"><img id="snd" src="a/hud-sound-on.webp" alt=""></button>
+  </nav>
+
+  <div id="omen"></div>
+
+  <section id="card" hidden></section>
+  <div id="stage" hidden></div>
+  <div id="modal" hidden></div>
+  <div id="journal" hidden></div>
+  <div id="toast" hidden></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/core.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/g-dice.js"></script>
+<script src="js/g-grid.js"></script>
+<script src="js/g-misc.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

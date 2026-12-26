@@ -36,6 +36,7 @@
 		32C5438250AF4041A56DDC9B /* LivingPacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8914983DB17F4219A24FE10C /* LivingPacks.swift */; };
 		9EA74DEE377470A6F458CAC7 /* LivingWorlds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */; };
 		85994389B468E19A955060BE /* LivingWorlds in Resources */ = {isa = PBXBuildFile; fileRef = E414D292A1F428053E90D29B /* LivingWorlds */; };
+		DEED00000000000000000004 /* Deeds in Resources */ = {isa = PBXBuildFile; fileRef = DEED00000000000000000003 /* Deeds */; };
 		940E5DE36C10EC46FEC06A43 /* CartRideFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */; };
 		CA0EFBD166AF4DAC07F06763 /* cart_coin_6.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2EB76276637E11A30F8A3389 /* cart_coin_6.caf */; };
 		8214402CC37FF4858FAC16B0 /* cart_coin_5.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1F01AB1411505E58C88B716C /* cart_coin_5.caf */; };
@@ -252,6 +253,7 @@
 		913A7F6352EAD3FD5B8D472D /* WorldMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */; };
 		1BA836363198B7408BF568C6 /* WorldStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B9D87EF09A44C7431947A2 /* WorldStage.swift */; };
 		F7BD3A782217F1FF70C0C57C /* WorldPins.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94155929F5A6B6784683D4F /* WorldPins.swift */; };
+		DEED00000000000000000002 /* WorldDeeds.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEED00000000000000000001 /* WorldDeeds.swift */; };
 		F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94155929F5A6B6784683D50 /* WorldPointCard.swift */; };
 		69D3509B558716D92207E8EC /* WorldRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C9E2A26DD32734F8C860DB /* WorldRenderer.swift */; };
 		E96D9B0B1A46153EBEB64CF2 /* OpenWorld.metal in Sources */ = {isa = PBXBuildFile; fileRef = 006A2247871DA71DEEA46CB7 /* OpenWorld.metal */; };
@@ -820,6 +822,7 @@
 		8914983DB17F4219A24FE10C /* LivingPacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingPacks.swift; sourceTree = "<group>"; };
 		2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingWorlds.swift; sourceTree = "<group>"; };
 		E414D292A1F428053E90D29B /* LivingWorlds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = LivingWorlds; sourceTree = "<group>"; };
+		DEED00000000000000000003 /* Deeds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Deeds; sourceTree = "<group>"; };
 		CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideFrame.swift; sourceTree = "<group>"; };
 		2EB76276637E11A30F8A3389 /* cart_coin_6.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_6.caf; sourceTree = "<group>"; };
 		1F01AB1411505E58C88B716C /* cart_coin_5.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_5.caf; sourceTree = "<group>"; };
@@ -1036,6 +1039,7 @@
 		C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldMap.swift; sourceTree = "<group>"; };
 		B5B9D87EF09A44C7431947A2 /* WorldStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldStage.swift; sourceTree = "<group>"; };
 		B94155929F5A6B6784683D4F /* WorldPins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPins.swift; sourceTree = "<group>"; };
+		DEED00000000000000000001 /* WorldDeeds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldDeeds.swift; sourceTree = "<group>"; };
 		B94155929F5A6B6784683D50 /* WorldPointCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPointCard.swift; sourceTree = "<group>"; };
 		39C9E2A26DD32734F8C860DB /* WorldRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldRenderer.swift; sourceTree = "<group>"; };
 		006A2247871DA71DEEA46CB7 /* OpenWorld.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = OpenWorld/OpenWorld.metal; sourceTree = "<group>"; };
@@ -2642,6 +2646,7 @@
 				C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */,
 				B5B9D87EF09A44C7431947A2 /* WorldStage.swift */,
 				B94155929F5A6B6784683D4F /* WorldPins.swift */,
+				DEED00000000000000000001 /* WorldDeeds.swift */,
 				B94155929F5A6B6784683D50 /* WorldPointCard.swift */,
 				39C9E2A26DD32734F8C860DB /* WorldRenderer.swift */,
 				006A2247871DA71DEEA46CB7 /* OpenWorld.metal */,
@@ -2737,6 +2742,7 @@
 				877EA698C6CB6187721D94A8 /* Applogo.png */,
 				5E9F432E444EE871124DC12E /* Assets.xcassets */,
 				E414D292A1F428053E90D29B /* LivingWorlds */,
+				DEED00000000000000000003 /* Deeds */,
 				7A5996A3C80D4FFB97C3B531 /* Audio */,
 				5034CCCB6705B69EBA9EE717 /* Fonts */,
 			);
@@ -2868,6 +2874,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				85994389B468E19A955060BE /* LivingWorlds in Resources */,
+				DEED00000000000000000004 /* Deeds in Resources */,
 				7F2B29DE95EE00C146B1F70E /* amb_anvil_ambient.mp3 in Resources */,
 				BA5CFA1B83EA38F2EDB81532 /* amb_bone_rattle.mp3 in Resources */,
 				B6409E22684C75EBCEB5ADB0 /* amb_cave_drip.caf in Resources */,
@@ -3402,6 +3409,7 @@
 				913A7F6352EAD3FD5B8D472D /* WorldMap.swift in Sources */,
 				1BA836363198B7408BF568C6 /* WorldStage.swift in Sources */,
 				F7BD3A782217F1FF70C0C57C /* WorldPins.swift in Sources */,
+				DEED00000000000000000002 /* WorldDeeds.swift in Sources */,
 				F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */,
 				69D3509B558716D92207E8EC /* WorldRenderer.swift in Sources */,
 				E96D9B0B1A46153EBEB64CF2 /* OpenWorld.metal in Sources */,
