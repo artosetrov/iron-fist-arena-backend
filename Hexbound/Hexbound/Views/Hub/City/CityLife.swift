@@ -101,6 +101,8 @@ struct CityTalk {
         let name: String
         /// What the Book says of them, shown before anything is asked.
         let line: String
+        /// Head and shoulders, for the round button on their screen.
+        var face: String { "\(portrait)-face" }
     }
 
     static func keeper(_ id: String) -> Keeper? { keepers[id] }

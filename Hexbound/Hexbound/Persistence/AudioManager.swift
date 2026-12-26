@@ -301,8 +301,9 @@ final class AudioManager {
     ///   - filename: Bundle resource filename (with or without extension; defaults to mp3)
     ///   - onFinish: Called on main actor when playback completes naturally (not on stop).
     func playVoice(_ filename: String, onFinish: (@MainActor @Sendable () -> Void)? = nil) {
-        // Don't restart same voice track if already playing
-        if currentVoice == filename, let player = voicePlayer, player.isPlaying {
+        // Don't restart same voice track if already playing. One that is fading out
+        // is on its way to silence: asked for again, it has to start again.
+        if currentVoice == filename, voiceFadeTask == nil, let player = voicePlayer, player.isPlaying {
             return
         }
 
@@ -346,7 +347,17 @@ final class AudioManager {
             voicePlayer = player
             currentVoice = filename
             duckBGM(for: .voice)
-            player.play()
+            if !player.play() {
+                // The session was taken away while we thought it was ours: take it back, once.
+                AudioLoadQueue.shared.sync {
+                    try? AVAudioSession.sharedInstance().setActive(true)
+                }
+                if !player.play() {
+                    #if DEBUG
+                    print("[AudioManager] Voice would not start: \(filename)")
+                    #endif
+                }
+            }
 
             // Always un-duck BGM when the line ends naturally — previously this
             // only happened when a completion handler was passed, so a voice
@@ -374,6 +385,7 @@ final class AudioManager {
     /// Stop voice playback. If `fadeOut` is true, fades over 200ms.
     func stopVoice(fadeOut: Bool = false) {
         voiceFadeTask?.cancel()
+        voiceFadeTask = nil
         guard let player = voicePlayer else {
             restoreBGM(for: .voice)
             currentVoice = nil
@@ -391,6 +403,9 @@ final class AudioManager {
                     player.volume = startVol * frac
                     try? await Task.sleep(nanoseconds: stepDuration)
                 }
+                // Cancelled on the last step: the next voice is already on the player.
+                guard !Task.isCancelled else { return }
+                self.voiceFadeTask = nil
                 AudioPlayerRetirement.retire([player])
                 self.voicePlayer = nil
                 self.currentVoice = nil
