@@ -1,0 +1,422 @@
+{
+ "clockwork_citadel": [
+  {
+   "place": "The Toy Bench",
+   "lore": "At night the toys wind each other up. One of them never runs down."
+  },
+  {
+   "place": "The Kennel of Springs",
+   "lore": "Somebody still comes to wind the dogs. The cages lock from the inside."
+  },
+  {
+   "place": "The Press Hall",
+   "lore": "It stamps a coin, a plate, a hand. It does not look at what you feed it."
+  },
+  {
+   "place": "The Music Box",
+   "lore": "She was built to turn until the tune ends. Nobody wrote an ending."
+  },
+  {
+   "place": "The Storm Room",
+   "lore": "Nobody ever moved the boots. They are still warm."
+  },
+  {
+   "place": "The Boiler Barracks",
+   "lore": "The suits hang empty and at ease. The steam gives the orders."
+  },
+  {
+   "place": "The Hangar of Wings",
+   "lore": "They built it to scare the crows off the roof. There are no crows now."
+  },
+  {
+   "place": "The Workshop",
+   "lore": "He takes your measurements first. Then he takes the rest."
+  },
+  {
+   "place": "The Proving Wall",
+   "lore": "They tested him on this wall. Then on the next one. Then on the town."
+  },
+  {
+   "place": "The Heart Drum",
+   "lore": "It has not stopped since they closed the lid. It knows how many beats are left."
+  }
+ ],
+ "desecrated_catacombs": [
+  {
+   "place": "The Rat Court",
+   "lore": "The rats crowned the fattest one. Nobody voted twice."
+  },
+  {
+   "place": "The Endless Embalming",
+   "lore": "He has walked this circle for three hundred years. He is almost done."
+  },
+  {
+   "place": "The Larder",
+   "lore": "The door was locked from the inside. The bolts are bitten through."
+  },
+  {
+   "place": "The Weeping Chapel",
+   "lore": "Every pane of glass broke in one night. The bells have been afraid to ring since."
+  },
+  {
+   "place": "The Hall of Oaths",
+   "lore": "Six knights swore to wait for their king. One of them got up."
+  },
+  {
+   "place": "The Sewing Room",
+   "lore": "She takes your measurements first. She is very polite about it."
+  },
+  {
+   "place": "The Shattered Gallery",
+   "lore": "Do not look for him in the mirrors. He is the one who looks back."
+  },
+  {
+   "place": "The Great Ossuary",
+   "lore": "Ten thousand skeletons. One opinion."
+  },
+  {
+   "place": "The Black Chapel",
+   "lore": "The sermon is short. The congregation is under your feet."
+  },
+  {
+   "place": "The Throne over the Abyss",
+   "lore": "He did not build the catacombs. He woke up in them."
+  }
+ ],
+ "frozen_abyss": [
+  {
+   "place": "The Lamp Floe",
+   "lore": "They left a light on for the second ship. Something moved in."
+  },
+  {
+   "place": "The Den Hull",
+   "lore": "The ship went down with all hands. The pack is still finding them."
+  },
+  {
+   "place": "The Avalanche Shelf",
+   "lore": "He has never thrown the snow at anyone. He only sneezes."
+  },
+  {
+   "place": "The Standing Army",
+   "lore": "They were told to hold the line. Nobody came back to tell them to stop."
+  },
+  {
+   "place": "The Crow’s Nest",
+   "lore": "Ring the bell and she comes. Do not ring the bell and she comes."
+  },
+  {
+   "place": "The Mirror Cave",
+   "lore": "Count the reflections. There is always one too many."
+  },
+  {
+   "place": "The Hoard Below Deck",
+   "lore": "The gold is real. The frost on it is breath."
+  },
+  {
+   "place": "The Frozen Observatory",
+   "lore": "He found the star he was looking for. It was looking back."
+  },
+  {
+   "place": "The Giant’s Bed",
+   "lore": "Nobody carved the outline in the ice. It is where he lies down."
+  },
+  {
+   "place": "The Throne Ship",
+   "lore": "He sailed here to end the winter, and took its seat."
+  }
+ ],
+ "fungal_grotto": [
+  {
+   "place": "The Puffball Meadow",
+   "lore": "Step on one and it laughs. Step on two and they all know where you are."
+  },
+  {
+   "place": "The Fighting Stump",
+   "lore": "Whoever loses on the stump leaves a helmet on the tree."
+  },
+  {
+   "place": "The Hanging Garden",
+   "lore": "It does not pull. It waits until you stop struggling."
+  },
+  {
+   "place": "The Licking Pool",
+   "lore": "Three licks and you see colours. Nobody has counted further."
+  },
+  {
+   "place": "The White Nursery",
+   "lore": "The bed is made and the house is still warm. The blanket grew by itself."
+  },
+  {
+   "place": "The Compost Kitchen",
+   "lore": "All her recipes begin with the same word: wait."
+  },
+  {
+   "place": "The Three-Throat Well",
+   "lore": "Drop a coin and three voices tell you what it was worth."
+  },
+  {
+   "place": "The Thinking Cave",
+   "lore": "A giant left his skull here. It still thinks, but the thoughts are not his."
+  },
+  {
+   "place": "The Last Tree",
+   "lore": "The last tree of the swamp came down here to die. It was not allowed to."
+  },
+  {
+   "place": "The Heart of the Grotto",
+   "lore": "Everything that grows down here is fed from this room."
+  }
+ ],
+ "infernal_throne": [
+  {
+   "place": "The Nest Kettle",
+   "lore": "Somebody used to cook for a thousand here. The thousand moved in."
+  },
+  {
+   "place": "The Gate of Three Collars",
+   "lore": "Three collars on the wall, two heads on the dog. Do not ask about the third."
+  },
+  {
+   "place": "The Silk Room",
+   "lore": "Every man on these walls proposed to her. The frames are still warm."
+  },
+  {
+   "place": "The Chain Foundry",
+   "lore": "They pour one link for every lie. By now the chain reaches the surface."
+  },
+  {
+   "place": "The War Room",
+   "lore": "The table shows every battle ever lost. At night he moves the pieces."
+  },
+  {
+   "place": "The Weigh House",
+   "lore": "He weighs your soul against a feather, and eats the difference."
+  },
+  {
+   "place": "The Burning Hoard",
+   "lore": "Nobody ever finished counting it. The counters are in there too."
+  },
+  {
+   "place": "The Fallen Chapel",
+   "lore": "It fell down here together with him. On quiet nights it still tries to ring."
+  },
+  {
+   "place": "The Last Door",
+   "lore": "It has no lock. It has him."
+  },
+  {
+   "place": "The Throne in the Palm",
+   "lore": "It was never a throne. It was always a hand, held out."
+  }
+ ],
+ "realm_of_light": [
+  {
+   "place": "The Candle Garden",
+   "lore": "Somebody lights every candle here each morning. Nobody has ever seen the match."
+  },
+  {
+   "place": "The Golden Range",
+   "lore": "He stopped using targets. They kept falling over."
+  },
+  {
+   "place": "The Prism Menagerie",
+   "lore": "The cages were built to keep the visitors in."
+  },
+  {
+   "place": "The Burning Courtyard",
+   "lore": "He looked at the sun until it looked away."
+  },
+  {
+   "place": "The Offering Hall",
+   "lore": "They melted their gold into one saint. It came back to collect the rest."
+  },
+  {
+   "place": "The Judgement Steps",
+   "lore": "He asks no questions. Nobody has asked him one twice."
+  },
+  {
+   "place": "The Rainbow Nave",
+   "lore": "The great window was a masterpiece. Then it opened its mouth."
+  },
+  {
+   "place": "The Loom of Rays",
+   "lore": "She is mending the daylight. She always needs a little more thread."
+  },
+  {
+   "place": "The Sun Dial",
+   "lore": "It has been noon here for two hundred years."
+  },
+  {
+   "place": "The Monstrance",
+   "lore": "They put the heart of a god behind glass. It learned to look out."
+  }
+ ],
+ "scorched_mines": [
+  {
+   "place": "The Lunch Room",
+   "lore": "The table is still set for the whole shift. The rats sit closest to the candles."
+  },
+  {
+   "place": "The Wash House",
+   "lore": "They came here to wash the mine off. One of the tubs kept what it washed."
+  },
+  {
+   "place": "The Pay Office",
+   "lore": "He docked them for every lamp they lit. Nobody has been paid since."
+  },
+  {
+   "place": "The Geode",
+   "lore": "They broke it open for the red stones. It had not finished hatching."
+  },
+  {
+   "place": "The Gas Pocket",
+   "lore": "The canaries fell silent one by one. Then something else began to hum."
+  },
+  {
+   "place": "The Coal Nest",
+   "lore": "A drill the size of a chapel stopped here, because something had laid eggs in it."
+  },
+  {
+   "place": "The Sealed Door",
+   "lore": "The chains are on our side of the door."
+  },
+  {
+   "place": "The Ember Stage",
+   "lore": "Rows of empty boots watch her dance. None of them left early."
+  },
+  {
+   "place": "The Machine Hall",
+   "lore": "They fed it coal, then timber, then the night shift."
+  },
+  {
+   "place": "The Molten Court",
+   "lore": "He rarely sits on the throne. He prefers the view down the shaft."
+  }
+ ],
+ "shadow_realm": [
+  {
+   "place": "The Nursery",
+   "lore": "Look under the beds. Then look at the ceiling."
+  },
+  {
+   "place": "The Silent Street",
+   "lore": "Every door here has a bell. He took out all the clappers."
+  },
+  {
+   "place": "The Lamp Shop",
+   "lore": "She does not eat flies. She eats what the flies fly to."
+  },
+  {
+   "place": "The Mirror Barracks",
+   "lore": "He moves exactly when you do. Almost exactly."
+  },
+  {
+   "place": "The Black Sun Square",
+   "lore": "The sun went out at market time. Something still does the shopping."
+  },
+  {
+   "place": "The Library of the Unwritten",
+   "lore": "Every book is empty. He is still looking for an ending he likes."
+  },
+  {
+   "place": "The Drained Canal",
+   "lore": "They let the water out to see what was at the bottom."
+  },
+  {
+   "place": "The Fallen Belltower",
+   "lore": "The bell rang once, when it fell. He has been sleeping on the sound."
+  },
+  {
+   "place": "The Missing Quarter",
+   "lore": "There were forty streets here. The footprints start at the first."
+  },
+  {
+   "place": "The Theatre",
+   "lore": "Every seat is taken. It is better not to look by whom."
+  }
+ ],
+ "training_camp": [
+  {
+   "place": "The Dummy Yard",
+   "lore": "Nobody remembers who made the eleventh dummy. There were only ten posts."
+  },
+  {
+   "place": "The Scrap Smithy",
+   "lore": "The smith threw away one armour a day. One night the heap asked for more."
+  },
+  {
+   "place": "The Old Cellar",
+   "lore": "They kept the supplies here. Now something keeps the men who came for them."
+  },
+  {
+   "place": "The Fallen Row",
+   "lore": "The first fighters lie here. The camp needed a guard and did not ask them twice."
+  },
+  {
+   "place": "The Burnt Kitchen",
+   "lore": "Dinner was late once. Since then the cook’s fire has had its own opinion."
+  },
+  {
+   "place": "The Crow Field",
+   "lore": "He was hung up to scare the crows. They stayed to watch him practise."
+  },
+  {
+   "place": "The Blind House",
+   "lore": "Every new fighter had to cross this house without a light. Somebody still counts them."
+  },
+  {
+   "place": "The Old Gate",
+   "lore": "The order was to hold the gate until morning. Nobody has told him about the mornings."
+  },
+  {
+   "place": "The Sick Tent",
+   "lore": "The healers left in one night. They took the medicine and left the patient."
+  },
+  {
+   "place": "The First Arena",
+   "lore": "They built the ring between its teeth. The Warden says it was the only level ground."
+  }
+ ],
+ "volcanic_forge": [
+  {
+   "place": "The Cooling Ponds",
+   "lore": "The smiths cooled their blades here. One of the blades was hollow, and something was asleep in it."
+  },
+  {
+   "place": "The Spark Chimney",
+   "lore": "She steals silver spoons and gives them back as puddles."
+  },
+  {
+   "place": "The Slag Heap",
+   "lore": "They poured the waste of four hundred years into one hole. The hole stood up."
+  },
+  {
+   "place": "The Kennel Kilns",
+   "lore": "The smiths had ten dogs. This is what is left of all ten."
+  },
+  {
+   "place": "The Drum Vent",
+   "lore": "He asks the mountain a question every night. It has started to answer."
+  },
+  {
+   "place": "The Glass Armoury",
+   "lore": "He has been broken nine hundred times. He keeps count on the wall."
+  },
+  {
+   "place": "The Bore",
+   "lore": "Nobody dug these tunnels. They measured them anyway, and stopped when one of them moved."
+  },
+  {
+   "place": "The Ash Court",
+   "lore": "His guests asked for a warmer hall. They are still here, on both sides of the carpet."
+  },
+  {
+   "place": "The Cradle of Moulds",
+   "lore": "The mould was meant to be filled once. Someone kept pouring."
+  },
+  {
+   "place": "The Anvil of the First Fire",
+   "lore": "The first runes were struck here. The hammer is still held. The hand is chained."
+  }
+ ]
+}

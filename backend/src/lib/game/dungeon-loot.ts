@@ -277,6 +277,7 @@ export async function dungeonLootTables(prisma: PrismaClient) {
       return [{
         floor: d.floor,
         chance: d.chance,
+        catalog_id: d.catalogId,
         name: item.itemName,
         type: item.itemType,
         rarity: item.rarity,

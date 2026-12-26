@@ -102,6 +102,7 @@ struct LootPreview: Identifiable, Hashable {
     var stats: [String: Int] = [:]
     var classRestriction: String? = nil
     var blurb: String? = nil
+    var catalogId: String? = nil
     /// Any gear for the hero's level instead of a named item.
     var isRandomGear: Bool = false
 
@@ -183,6 +184,9 @@ struct LootPreview: Identifiable, Hashable {
             rarity: rarity,
             itemLevel: level ?? 1,
             baseStats: stats,
+            description: isRandomGear ? nil : blurb,
+            catalogId: catalogId,
+            classRestriction: classRestriction,
             imageUrl: imageUrl,
             imageKey: resolvedImageKey
         )
@@ -453,6 +457,8 @@ struct DungeonLootTable: Decodable {
     struct Drop: Decodable {
         let floor: Int
         let chance: Int
+        /// Opens its tale; an older server does not send it.
+        let catalogId: String?
         let name: String
         let type: String
         let rarity: String
@@ -485,7 +491,8 @@ extension LootPreview {
             level: drop.level,
             stats: drop.baseStats ?? [:],
             classRestriction: drop.classRestriction,
-            blurb: drop.description
+            blurb: drop.description,
+            catalogId: drop.catalogId
         )
     }
 }

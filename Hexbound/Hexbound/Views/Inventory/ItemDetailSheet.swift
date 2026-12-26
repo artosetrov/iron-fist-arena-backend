@@ -45,6 +45,32 @@ struct ItemDetailSheet: View {
     /// The player has read the verdict: clear it.
     var onUpgradeOutcomeSeen: (() -> Void)? = nil
 
+    /// A thing nobody holds yet, or has just won: a boss's drop, the spoils of a
+    /// fight. The shop's card with its facts and one button, Close.
+    var dropMode: DropContext? = nil
+
+    struct DropContext {
+        struct Fact: Identifiable {
+            let label: String
+            let value: String
+            var isGold = false
+            var id: String { label }
+        }
+
+        /// Not a thing from the catalog (gold, a shard, "any gear"): its own words
+        /// instead of the type, the name and the level.
+        struct Headline {
+            let kind: String
+            let name: String
+            let line: String
+        }
+
+        var facts: [Fact] = []
+        var fit: LootFit? = nil
+        var headline: Headline? = nil
+        var note: String? = nil
+    }
+
     struct ShopContext {
         let price: Int
         let isGemPurchase: Bool

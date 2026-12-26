@@ -467,6 +467,7 @@
 		A197D004F08DF73AC34CD691 /* AchievementCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 790428D0ACD6FA1C13F6B19C /* AchievementCardView.swift */; };
 		A1B2C3D4E5F60001AABB0001 /* DungeonInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60001AABB0002 /* DungeonInfoSheet.swift */; };
 		A1B2C3D4E5F60001AABB0003 /* LootPreviewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60001AABB0004 /* LootPreviewSheet.swift */; };
+		B055A1A1D26E4C0100000001 /* BossLair.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055A1A1D26E4C0100000002 /* BossLair.swift */; };
 		A1B2C3D4E5F60718A9B0C1D2 /* ForgeClassPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718A9B0C1D3 /* ForgeClassPanel.swift */; };
 		A1B2C3D4E5F60718A9B0C1D4 /* ForgeOriginPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718A9B0C1D5 /* ForgeOriginPanel.swift */; };
 		A1B2C3D4E5F60718A9B0C1D6 /* ForgeNamePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718A9B0C1D7 /* ForgeNamePanel.swift */; };
@@ -1194,6 +1195,7 @@
 		A094F944FD85BA00BAF09F40 /* DungeonSelectViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonSelectViewModel.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60001AABB0002 /* DungeonInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonInfoSheet.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60001AABB0004 /* LootPreviewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LootPreviewSheet.swift; sourceTree = "<group>"; };
+		B055A1A1D26E4C0100000002 /* BossLair.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossLair.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718A9B0C1D3 /* ForgeClassPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeClassPanel.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718A9B0C1D5 /* ForgeOriginPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeOriginPanel.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718A9B0C1D7 /* ForgeNamePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeNamePanel.swift; sourceTree = "<group>"; };
@@ -2607,6 +2609,7 @@
 				7C8D9E0F1A2B3C4D5E6F7A8B /* DungeonDefeatView.swift */,
 				DDA2027B3B20C90225EFF37A /* DungeonVictoryView.swift */,
 				A1B2C3D4E5F60001AABB0004 /* LootPreviewSheet.swift */,
+				B055A1A1D26E4C0100000002 /* BossLair.swift */,
 			);
 			path = Dungeon;
 			sourceTree = "<group>";
@@ -3312,6 +3315,7 @@
 				A1B2C3D4E5F60001AABB0001 /* DungeonInfoSheet.swift in Sources */,
 				421D36EB28AA6E911F63030B /* DungeonRoomDetailView.swift in Sources */,
 				A1B2C3D4E5F60001AABB0003 /* LootPreviewSheet.swift in Sources */,
+				B055A1A1D26E4C0100000001 /* BossLair.swift in Sources */,
 				A4C8E2F6B1D3A5C7E9F1B3D5 /* LowHPPotionBanner.swift in Sources */,
 				B7A49363F89E4A8CDB1F9601 /* DungeonRoomViewModel.swift in Sources */,
 				09CF41A0A4D2AB4DC8CCDFF0 /* DungeonTrailView.swift in Sources */,
