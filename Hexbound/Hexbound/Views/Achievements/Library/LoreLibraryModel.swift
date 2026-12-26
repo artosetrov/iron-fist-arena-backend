@@ -317,6 +317,14 @@ final class LoreLibraryModel {
         lie(.volume(home))
     }
 
+    /// A thing's tale asked for from its card: volume VIII lies open at it. It needs no Book.
+    func open(atThing id: String) {
+        guard taken == nil, !isMoving else { return }
+        page = .thing(id)
+        lastThing = id
+        lie(.volume(LoreVolume.things.id))
+    }
+
     private func lie(_ what: Taken) {
         taken = what
         if case .volume(let id) = what { missing = id }

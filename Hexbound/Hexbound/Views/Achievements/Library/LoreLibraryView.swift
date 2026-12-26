@@ -70,6 +70,8 @@ struct LoreLibraryView: View {
     @State private var model: LoreLibraryModel
     /// The page to open at, by its id; the shelves otherwise. Used once.
     @State private var opening: String?
+    /// A thing to open at, by its catalog id (The Tale of an item). Used once.
+    @State private var openingThing: String?
     /// Where the candle was carried to; nil = its own place.
     @State private var flame: CGPoint?
     @State private var grabbedAt: CGPoint?
@@ -77,8 +79,9 @@ struct LoreLibraryView: View {
     private let isOnWorldMap: Bool
 
     /// `isOnWorldMap`: opened from the map, so a seal that leads beyond the wall rides there on it.
-    init(opening: String? = nil, isOnWorldMap: Bool = false, model: LoreLibraryModel? = nil) {
+    init(opening: String? = nil, openingThing: String? = nil, isOnWorldMap: Bool = false, model: LoreLibraryModel? = nil) {
         _opening = State(initialValue: opening)
+        _openingThing = State(initialValue: openingThing)
         _model = State(initialValue: model ?? LoreLibraryModel())
         self.isOnWorldMap = isOnWorldMap
     }
@@ -109,7 +112,7 @@ struct LoreLibraryView: View {
                 candle(stage)
                 header(stage)
                 if model.isOpen { plate(stage) }
-                if !model.isLoaded { notice(stage) }
+                if !model.isLoaded, model.taken == nil { notice(stage) }
             }
             .frame(width: stage.size.width, height: stage.size.height, alignment: .topLeading)
             .clipped()
@@ -134,6 +137,10 @@ struct LoreLibraryView: View {
 
     private func load() async {
         ItemLoreSource.use(owner: appState.currentCharacter?.id)
+        if let openingThing {
+            model.open(atThing: openingThing)
+            self.openingThing = nil
+        }
         await model.load(language, heroLevel: heroLevel)
         if let opening, model.isLoaded {
             model.open(at: opening)

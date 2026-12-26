@@ -176,6 +176,15 @@ struct LoreEntryPage: View {
                     LorePicture(id: entryId)
                         .frame(maxWidth: .infinity)
                         .frame(height: 220)
+                } else if let figure = home?.figureAsset {
+                    Image(figure)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 190)
+                        .shadow(color: DarkFantasyTheme.loreInkSoft.opacity(0.45), radius: 6, y: 5)
+                        .accessibilityHidden(true)
                 }
 
                 Text(entry.lead ?? "")

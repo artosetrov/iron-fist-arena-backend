@@ -74,6 +74,16 @@ enum LorePlace: Hashable {
         }
     }
 
+    /// The picture the map shows for the place, for its page in the Book (Art, 2026-12-26: the map
+    /// had a picture and the page had none). Dungeons and buildings have no cut-out figure yet.
+    var figureAsset: String? {
+        switch self {
+        case .spot(let name): WorldMap.spots.first { $0.name == name }?.figureAsset
+        case .dragon: "world-dragon"
+        case .dungeon, .building, .page: nil
+        }
+    }
+
     /// Its name on the signs of the game, when the Book has no page for it.
     var plainName: String {
         switch self {
