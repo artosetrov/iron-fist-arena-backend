@@ -8,8 +8,8 @@
   "counts": {
     "routes": 48,
     "tabs": 0,
-    "screens": 697,
-    "viewFiles": 383,
+    "screens": 700,
+    "viewFiles": 384,
     "routesWithDestination": 45
   },
   "tabs": [],
@@ -522,6 +522,24 @@
     "LoreScrollsPage": {
       "name": "LoreScrollsPage",
       "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryPages.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreThingsContentsPage": {
+      "name": "LoreThingsContentsPage",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryThings.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreThingPage": {
+      "name": "LoreThingPage",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryThings.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreThingRibbon": {
+      "name": "LoreThingRibbon",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryThings.swift",
       "category": "Achievements",
       "routes": []
     },
