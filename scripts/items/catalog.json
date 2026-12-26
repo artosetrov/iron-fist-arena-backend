@@ -211,7 +211,7 @@
 },
 {
 "catalog_id": "wpn_stormbringer",
-"item_name": "Stormbringer",
+"item_name": "Bell's Edge",
 "item_type": "weapon",
 "rarity": "epic",
 "item_level": 10,
@@ -322,7 +322,7 @@
 },
 {
 "catalog_id": "wpn_excalibur",
-"item_name": "Excalibur",
+"item_name": "Six Signatures",
 "item_type": "weapon",
 "rarity": "legendary",
 "item_level": 15,
@@ -548,7 +548,7 @@
 },
 {
 "catalog_id": "wpn_worldbreaker",
-"item_name": "Worldbreaker",
+"item_name": "The Missing Point",
 "item_type": "weapon",
 "rarity": "legendary",
 "item_level": 30,
@@ -718,7 +718,7 @@
 },
 {
 "catalog_id": "wpn_soulreaver",
-"item_name": "Soulreaver",
+"item_name": "The Late Sword",
 "item_type": "weapon",
 "rarity": "legendary",
 "item_level": 40,
@@ -837,7 +837,7 @@
 },
 {
 "catalog_id": "wpn_dawnbreaker",
-"item_name": "Dawnbreaker",
+"item_name": "The Bishop's Proof",
 "item_type": "weapon",
 "rarity": "legendary",
 "item_level": 44,

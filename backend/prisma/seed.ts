@@ -278,7 +278,7 @@ async function main() {
     // ══════════════════════════════════════════════════════════
 
     // ── WEAPONS ──────────────────────────────────────────────
-    { catalogId: 'wpn_stormbringer', itemName: 'Stormbringer', itemType: 'weapon', classRestriction: 'warrior', rarity: 'epic', itemLevel: 10, buyPrice: 2500, sellPrice: 625, baseStats: { str: 16, agi: 8, luk: 4 }, description: 'Thunder follows every strike.', dropChance: 0.8 },
+    { catalogId: 'wpn_stormbringer', itemName: "Bell's Edge", itemType: 'weapon', classRestriction: 'warrior', rarity: 'epic', itemLevel: 10, buyPrice: 2500, sellPrice: 625, baseStats: { str: 16, agi: 8, luk: 4 }, description: 'Thunder follows every strike.', dropChance: 0.8 },
     { catalogId: 'wpn_void_scepter', itemName: 'Void Scepter', itemType: 'weapon', classRestriction: 'mage', rarity: 'epic', itemLevel: 10, buyPrice: 2500, sellPrice: 625, baseStats: { int: 16, wis: 8, luk: 4 }, description: 'Channels the power of the void.', dropChance: 0.8 },
     { catalogId: 'wpn_bonecleaver', itemName: 'Bonecleaver', itemType: 'weapon', classRestriction: 'tank', rarity: 'epic', itemLevel: 15, buyPrice: 3200, sellPrice: 800, baseStats: { str: 20, agi: 10, vit: 5 }, description: 'Cleaves through bone and steel alike.', dropChance: 0.7 },
     { catalogId: 'wpn_nightmare_staff', itemName: 'Nightmare Staff', itemType: 'weapon', classRestriction: 'mage', rarity: 'epic', itemLevel: 18, buyPrice: 3800, sellPrice: 950, baseStats: { int: 22, wis: 12, luk: 6 }, description: 'Channels the terrors of the dreaming.', dropChance: 0.6 },
@@ -353,9 +353,9 @@ async function main() {
     // ══════════════════════════════════════════════════════════
 
     // Legendary weapons
-    { catalogId: 'wpn_excalibur', itemName: 'Excalibur', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 15, buyPrice: 8000, sellPrice: 2000, baseStats: { str: 25, agi: 12, vit: 8, luk: 5 }, description: 'The legendary sword of kings.', dropChance: 0.3 },
-    { catalogId: 'wpn_worldbreaker', itemName: 'Worldbreaker', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 30, buyPrice: 15000, sellPrice: 3750, baseStats: { str: 40, agi: 18, vit: 12, luk: 8 }, description: 'Shatters the fabric of reality.', dropChance: 0.2 },
-    { catalogId: 'wpn_soulreaver', itemName: 'Soulreaver', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 40, buyPrice: 22000, sellPrice: 5500, baseStats: { str: 50, agi: 22, luk: 15, vit: 10 }, description: 'Consumes the essence of the fallen.', dropChance: 0.1 },
+    { catalogId: 'wpn_excalibur', itemName: 'Six Signatures', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 15, buyPrice: 8000, sellPrice: 2000, baseStats: { str: 25, agi: 12, vit: 8, luk: 5 }, description: 'The legendary sword of kings.', dropChance: 0.3 },
+    { catalogId: 'wpn_worldbreaker', itemName: 'The Missing Point', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 30, buyPrice: 15000, sellPrice: 3750, baseStats: { str: 40, agi: 18, vit: 12, luk: 8 }, description: 'Shatters the fabric of reality.', dropChance: 0.2 },
+    { catalogId: 'wpn_soulreaver', itemName: 'The Late Sword', itemType: 'weapon', classRestriction: 'warrior', rarity: 'legendary', itemLevel: 40, buyPrice: 22000, sellPrice: 5500, baseStats: { str: 50, agi: 22, luk: 15, vit: 10 }, description: 'Consumes the essence of the fallen.', dropChance: 0.1 },
     { catalogId: 'wpn_astral_codex', itemName: 'Astral Codex', itemType: 'weapon', classRestriction: 'mage', rarity: 'legendary', itemLevel: 35, buyPrice: 18000, sellPrice: 4500, baseStats: { int: 45, wis: 25, luk: 12, cha: 8 }, description: 'Written by the gods themselves.', dropChance: 0.15 },
 
     // Legendary armor
@@ -386,7 +386,7 @@ async function main() {
     // ══════════════════════════════════════════════════════════
 
     // Ascendant weapons — L44 (one per class)
-    { catalogId: 'wpn_dawnbreaker', itemName: 'Dawnbreaker', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { str: 54, agi: 24, vit: 14, luk: 10 }, description: 'Forged in the first light after the long night. It does not dull.', classRestriction: 'warrior', dropChance: 0.1, imageKey: 'wpn_dawnbreaker' },
+    { catalogId: 'wpn_dawnbreaker', itemName: "The Bishop's Proof", itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { str: 54, agi: 24, vit: 14, luk: 10 }, description: 'Forged in the first light after the long night. It does not dull.', classRestriction: 'warrior', dropChance: 0.1, imageKey: 'wpn_dawnbreaker' },
     { catalogId: 'wpn_colossus_maul', itemName: 'Colossus Maul', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { str: 46, vit: 28, end: 18, luk: 6 }, description: 'Too heavy for anyone who has not spent a lifetime holding a line.', classRestriction: 'tank', dropChance: 0.1, imageKey: 'wpn_colossus_maul' },
     { catalogId: 'wpn_eclipse_fangs', itemName: 'Eclipse Fangs', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { agi: 52, luk: 26, str: 12, vit: 8 }, description: 'Twin blades that bite between heartbeats.', classRestriction: 'rogue', dropChance: 0.1, imageKey: 'wpn_eclipse_fangs' },
     { catalogId: 'wpn_starfall_codex', itemName: 'Starfall Codex', itemType: 'weapon', rarity: 'legendary', itemLevel: 44, buyPrice: 25000, sellPrice: 6250, baseStats: { int: 54, wis: 28, luk: 14, cha: 8 }, description: 'Every page is a sky that has already fallen.', classRestriction: 'mage', dropChance: 0.1, imageKey: 'wpn_starfall_codex' },

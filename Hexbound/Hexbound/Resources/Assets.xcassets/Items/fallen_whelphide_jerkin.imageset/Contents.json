@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "fallen_whelphide_jerkin.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "fallen_whelphide_jerkin@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "fallen_whelphide_jerkin@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -4,10 +4,10 @@ import { join } from 'node:path'
 
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 
-import { ITEM_LORE, SET_LORE, linkedItems, loreView } from '@/lib/game/item-lore'
+import { ITEM_LORE, SET_LORE, collectionView, linkedItems, loreCardIds, loreView } from '@/lib/game/item-lore'
 import { FALLEN_ITEMS, FALLEN_LOOT } from '@/lib/game/fallen-hundred'
 import { salePrice, upgradeCost, GOLD_REWARDS, DUNGEON_LAPS, STAMINA, levelScaledReward } from '@/lib/game/balance'
-import { itemsWorldSql } from '../../scripts/generate-items-world-migration'
+import { itemsFacesSql } from '../../scripts/generate-items-world-migration'
 import { repeatLap } from '../../scripts/simulate-dungeon-loot'
 
 const root = join(__dirname, '../..')
@@ -32,33 +32,57 @@ describe('the story of every item', () => {
     expect(shelf.map((id) => ITEM_LORE[id].tale[0]).join('')).toBe('LOOKLEFT')
   })
 
+  const cards = (list: string[]) => new Map(list.map((id) => [id, {
+    catalogId: id, itemName: `N-${id}`, itemType: 'weapon', rarity: 'common', itemLevel: 1, imageKey: id, imageUrl: null,
+  }]))
+
   it('a closed tale is never sent, and a missing thing is not named', () => {
-    const closed = loreView('trophy_rusty_blade', new Set(), () => 'x')!
-    expect(closed).toMatchObject({ open: false, tale: null, book: [], links: [] })
-    const open = loreView('trophy_rusty_blade', new Set(['trophy_rusty_blade']), () => 'x')!
+    const closed = loreView('trophy_rusty_blade', new Set(), new Map(), 'en')!
+    expect(closed).toMatchObject({ open: false, item: null, tale: null, book: [], links: [] })
+    const found = new Set(['trophy_rusty_blade', 'wpn_rusty_sword'])
+    expect(loreCardIds('trophy_rusty_blade', found).sort()).toEqual([...found].sort())
+    const open = loreView('trophy_rusty_blade', found, cards([...found]), 'en')!
     expect(open.tale).toContain('Derek')
-    expect(open.links.length).toBeGreaterThan(0)
-    expect(open.links.every((l) => !l.found && l.name === null)).toBe(true)
+    expect(open.book[0].title.length).toBeGreaterThan(2)
+    expect(open.links.map((l) => l.catalog_id)).toEqual(['wpn_rusty_sword'])
+    expect(open.unfound_links).toBeGreaterThan(0)
+    expect(loreView('trophy_rusty_blade', found, cards([...found]), 'ru')!.tale).toContain('Дерек')
   })
 
   it('a set tells its story only when it is whole', () => {
     const all = ids.filter((id) => ITEM_LORE[id].set === 'seven_scars')
-    expect(loreView(all[0], new Set(all.slice(0, 5)), () => '')!.set).toMatchObject({ pieces: 5, tale: null })
-    expect(loreView(all[0], new Set(all), () => '')!.set!.tale).toContain('Radek')
+    expect(loreView(all[0], new Set(all.slice(0, 5)), new Map(), 'en')!.set).toMatchObject({ pieces: 5, tale: null })
+    expect(loreView(all[0], new Set(all), new Map(), 'en')!.set!.tale).toContain('Radek')
+  })
+
+  it('the collection holds every thing once and gives nothing away', () => {
+    const catalog = [...cards(ids).values()]
+    const view = collectionView(new Set(['wpn_rusty_sword']), catalog, 'en')
+    expect(view).toMatchObject({ found: 1, total: ids.length })
+    const items = view.groups.flatMap((g) => g.items)
+    expect(items).toHaveLength(ids.length)
+    expect(new Set(items.map((i) => i.key)).size).toBe(ids.length)
+    const closed = items.filter((i) => !i.found)
+    expect(closed.every((i) => !('name' in i) && !('catalog_id' in i) && !('image_key' in i))).toBe(true)
   })
 })
 
 describe('the fallen hundred', () => {
-  it('ten dungeons, every boss has his thing, the migration is as written here', () => {
+  it('ten dungeons, every boss has his thing, the migrations carry them', () => {
     expect(Object.keys(FALLEN_LOOT)).toHaveLength(10)
     for (const [id, drops] of Object.entries(FALLEN_LOOT)) expect(new Set(drops.map((d) => d.floor)).size, id).toBe(10)
     expect(FALLEN_ITEMS).toHaveLength(66)
-    expect(readFileSync(join(root, 'prisma/migrations/20261226_items_one_world/migration.sql'), 'utf8')).toBe(itemsWorldSql)
+    const first = readFileSync(join(root, 'prisma/migrations/20261226_items_one_world/migration.sql'), 'utf8')
+    for (const i of FALLEN_ITEMS) {
+      expect(first, i.catalogId).toContain(`('${i.catalogId}', '${i.name.replace(/'/g, "''")}', '${i.type}', '${i.rarity}', ${i.level}, '${JSON.stringify(i.stats)}', ${i.sellPrice},`)
+    }
+    expect(readFileSync(join(root, 'prisma/migrations/20261226b_items_found_faces_names/migration.sql'), 'utf8')).toBe(itemsFacesSql)
   })
 
   it('every one has a picture in the app', () => {
     const assets = join(root, '../Hexbound/Hexbound/Resources/Assets.xcassets/Items')
     for (const t of FALLEN_ITEMS) expect(existsSync(join(assets, `${t.imageKey}.imageset`)), t.imageKey).toBe(true)
+    for (const t of FALLEN_ITEMS) expect(existsSync(join(root, 'public/items', `${t.catalogId}.png`)), t.catalogId).toBe(true)
   })
 })
 

@@ -292,6 +292,7 @@ model User {
   iapTransactions IapTransaction[]
   dailyGemCard  DailyGemCard?
   stashItems    StashItem[]
+  itemDiscoveries ItemDiscovery[]
   premiumSubscription PremiumSubscription?
   milestoneClaims MilestoneClaim[]
 
@@ -581,6 +582,19 @@ model ConsumableInventory {
 }
 
 // Account-level stash — shared across all characters of a user (100 slots max)
+/// What an account has ever held. A thing sold or used up stays found: its tale
+/// is open and the collection counts it (lib/game/item-discoveries.ts).
+model ItemDiscovery {
+  userId    String   @map("user_id")
+  catalogId String   @map("catalog_id")
+  foundAt   DateTime @default(now()) @map("found_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, catalogId])
+  @@map("item_discoveries")
+}
+
 model StashItem {
   id            String       @id @default(uuid())
   userId        String       @map("user_id")

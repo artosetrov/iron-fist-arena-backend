@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		D35CE70B0000000000000103 /* DescentPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35CE70A0000000000000103 /* DescentPreviewView.swift */; };
+		25C6FF688EC7B998C2CB0A95 /* ItemTalePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */; };
 		D35CE70B0000000000000102 /* DescentLivingRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35CE70A0000000000000102 /* DescentLivingRun.swift */; };
 		D35CE70B0000000000000101 /* DescentScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35CE70A0000000000000101 /* DescentScene.swift */; };
 		02381E21E2BA23037466A409 /* LivingPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BA09FDE67A13887790CB4D /* LivingPreviewView.swift */; };
@@ -288,6 +289,7 @@
 		5348E13B73781A541AFF9D78 /* item_drop.caf in Resources */ = {isa = PBXBuildFile; fileRef = 788FD89DCB39E3F030EA5DEA /* item_drop.caf */; };
 		542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */; };
 		A7C3E91F4D2B6058C1E7F3A9 /* LoreBookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D4FA205E3C7169D2F804BA /* LoreBookView.swift */; };
+		33F0CAC850125962FE86D0BC /* ItemCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E462C9CC6939F05672ABEC63 /* ItemCollectionView.swift */; };
 		54BB7AD5999BBE6018538B37 /* amb_forge_fire.caf in Resources */ = {isa = PBXBuildFile; fileRef = D4B954EEABC37CF12297EF9F /* amb_forge_fire.caf */; };
 		55384939A59DB1194B7B4831 /* HeroDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BBF308478B5B2817B50708 /* HeroDetailView.swift */; };
 		55384939A59DB1194B7B4832 /* HeroInventoryTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BBF308478B5B2817B50709 /* HeroInventoryTab.swift */; };
@@ -382,6 +384,7 @@
 		8281E05D2AF0FB9BAA88513A /* combat_buff.caf in Resources */ = {isa = PBXBuildFile; fileRef = BFEC262932E55B761AE0D804 /* combat_buff.caf */; };
 		82C5D1FA1A587E598C410E8D /* BattlePassService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39859708651A5AACC1204865 /* BattlePassService.swift */; };
 		8380A79FD977F53D662B3660 /* ItemDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B312FE20E15FB7A18E120B8 /* ItemDetailSheet.swift */; };
+		E108E379950799DA35B5FCB9 /* ItemTaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B80CEA113E5A0EA275A59A1 /* ItemTaleView.swift */; };
 		8380A79FD977F53D662B3661 /* ItemDetailActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B312FE20E15FB7A18E120B9 /* ItemDetailActions.swift */; };
 		8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */; };
 		4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190DF4F2A93128DE1525C495 /* ItemModalCard.swift */; };
@@ -416,6 +419,7 @@
 		8DF1DF10D31390B72C84AD1C /* ItemSlotMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15382A5D10F86B8D4F6254FC /* ItemSlotMetrics.swift */; };
 		6C04BC747CC1C556EAE449CF /* HeraldMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE21FF2EE05FD56822EDAFD3 /* HeraldMetrics.swift */; };
 		9284496670692885430BC264 /* Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = 218B22634BDF8DD52EFCB0D6 /* Item.swift */; };
+		92E8EFEB33512E2B6C378FEE /* ItemLore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3503F8F59B1B3E353DF9E61F /* ItemLore.swift */; };
 		936bc7da30515e5a4d639a03 /* XPRingShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9c81fbfec3c7f5bf18396ab5 /* XPRingShape.swift */; };
 		941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 476A9CFCA1A9D35CCC98890C /* AppConstants.swift */; };
 		94B2AEFF15D1080D29199DBB /* hit_magical_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 8C776DC088952BD8D62F5E7F /* hit_magical_3.caf */; };
@@ -760,6 +764,7 @@
 
 /* Begin PBXFileReference section */
 		D35CE70A0000000000000103 /* DescentPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DescentPreviewView.swift; sourceTree = "<group>"; };
+		19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemTalePreviewView.swift; sourceTree = "<group>"; };
 		D35CE70A0000000000000102 /* DescentLivingRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DescentLivingRun.swift; sourceTree = "<group>"; };
 		D35CE70A0000000000000101 /* DescentScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DescentScene.swift; sourceTree = "<group>"; };
 		A1BA09FDE67A13887790CB4D /* LivingPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivingPreviewView.swift; sourceTree = "<group>"; };
@@ -911,6 +916,7 @@
 		EE943B84C1944853A6CFCC30 /* GuestOathBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestOathBanner.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5D /* ConsumableCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsumableCatalog.swift; sourceTree = "<group>"; };
 		218B22634BDF8DD52EFCB0D6 /* Item.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Item.swift; sourceTree = "<group>"; };
+		3503F8F59B1B3E353DF9E61F /* ItemLore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemLore.swift; sourceTree = "<group>"; };
 		21EB5EE4AA980ADB311B3FFB /* hit_magical.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_magical.caf; sourceTree = "<group>"; };
 		2213FD96DD8374E3C8F83A20 /* RegisterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisterViewModel.swift; sourceTree = "<group>"; };
 		23B93532AFD12F5E4A34B4A8 /* LeaderboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardViewModel.swift; sourceTree = "<group>"; };
@@ -928,6 +934,7 @@
 		2A939232902186D39EE630E6 /* BuildingLockOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildingLockOverlay.swift; sourceTree = "<group>"; };
 		2AC33F4DE1089A000F90E2A9 /* CombatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombatViewModel.swift; sourceTree = "<group>"; };
 		2B312FE20E15FB7A18E120B8 /* ItemDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailSheet.swift; sourceTree = "<group>"; };
+		7B80CEA113E5A0EA275A59A1 /* ItemTaleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemTaleView.swift; sourceTree = "<group>"; };
 		2B312FE20E15FB7A18E120B9 /* ItemDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailActions.swift; sourceTree = "<group>"; };
 		2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailSections.swift; sourceTree = "<group>"; };
 		190DF4F2A93128DE1525C495 /* ItemModalCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemModalCard.swift; sourceTree = "<group>"; };
@@ -1102,6 +1109,7 @@
 		80E4997E41611CFBDEC3A73B /* footstep_stone_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = footstep_stone_2.caf; sourceTree = "<group>"; };
 		80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsDetailView.swift; sourceTree = "<group>"; };
 		B8D4FA205E3C7169D2F804BA /* LoreBookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreBookView.swift; sourceTree = "<group>"; };
+		E462C9CC6939F05672ABEC63 /* ItemCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemCollectionView.swift; sourceTree = "<group>"; };
 		81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubBannerCards.swift; sourceTree = "<group>"; };
 		81E2A337B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubFloatingControls.swift; sourceTree = "<group>"; };
 		81E2A337C1D2E3F4A5B6C7D8 /* HubInfoCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubInfoCards.swift; sourceTree = "<group>"; };
@@ -1631,6 +1639,7 @@
 				5E160EA5CEA60F2AB037A705 /* ItemCardView.swift */,
 				2B312FE20E15FB7A18E120B9 /* ItemDetailActions.swift */,
 				2B312FE20E15FB7A18E120B8 /* ItemDetailSheet.swift */,
+				7B80CEA113E5A0EA275A59A1 /* ItemTaleView.swift */,
 				2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */,
 				190DF4F2A93128DE1525C495 /* ItemModalCard.swift */,
 				36508CD97BAA4D0E94A6BABB /* ItemForgeFX.swift */,
@@ -1897,6 +1906,7 @@
 				A1BA09FDE67A13887790CB4D /* LivingPreviewView.swift */,
 				02549DE6E56E1B1DB2CD0C06 /* DuelPreviewView.swift */,
 				D35CE70A0000000000000103 /* DescentPreviewView.swift */,
+				19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */,
 			);
 			path = Dev;
 			sourceTree = "<group>";
@@ -2128,6 +2138,7 @@
 				80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */,
 				553D0C40DE02EC82C7902148 /* AchievementsViewModel.swift */,
 				B8D4FA205E3C7169D2F804BA /* LoreBookView.swift */,
+				E462C9CC6939F05672ABEC63 /* ItemCollectionView.swift */,
 			);
 			path = Achievements;
 			sourceTree = "<group>";
@@ -2454,6 +2465,7 @@
 				00010FCAE2BA5A78E7D1F780 /* InteractiveStanceBonuses.swift */,
 				A1B2C3D4E5F60718293A4B5D /* ConsumableCatalog.swift */,
 				218B22634BDF8DD52EFCB0D6 /* Item.swift */,
+				3503F8F59B1B3E353DF9E61F /* ItemLore.swift */,
 				E188C114F17088F505906852 /* LeaderboardEntry.swift */,
 				MAIL0001REF00001 /* MailMessage.swift */,
 				F4CAF60AABBE26D01F453568 /* MatchHistory.swift */,
@@ -3072,6 +3084,7 @@
 				7E1F0A5C22DE4B0C9A6D1102 /* PerfTrace.swift in Sources */,
 				542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */,
 				A7C3E91F4D2B6058C1E7F3A9 /* LoreBookView.swift in Sources */,
+				33F0CAC850125962FE86D0BC /* ItemCollectionView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,
 				E24659AA7DBF548BC2D1C76B /* ClassTagView.swift in Sources */,
@@ -3351,9 +3364,11 @@
 				686C1E3DC89210E398D031FF /* InventoryViewModel.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* ConsumableCatalog.swift in Sources */,
 				9284496670692885430BC264 /* Item.swift in Sources */,
+				92E8EFEB33512E2B6C378FEE /* ItemLore.swift in Sources */,
 				F162051F66C8DD0A2339E9D5 /* ItemCardView.swift in Sources */,
 				8380A79FD977F53D662B3661 /* ItemDetailActions.swift in Sources */,
 				8380A79FD977F53D662B3660 /* ItemDetailSheet.swift in Sources */,
+				E108E379950799DA35B5FCB9 /* ItemTaleView.swift in Sources */,
 				8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */,
 				4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */,
 				27276E99D91E49A5BE1662B0 /* ItemForgeFX.swift in Sources */,
@@ -3440,6 +3455,7 @@
 				02381E21E2BA23037466A409 /* LivingPreviewView.swift in Sources */,
 				7DB4A6E68D9B443319E2243A /* DuelPreviewView.swift in Sources */,
 				D35CE70B0000000000000103 /* DescentPreviewView.swift in Sources */,
+				25C6FF688EC7B998C2CB0A95 /* ItemTalePreviewView.swift in Sources */,
 				FDC084356F65FE817387BB67 /* HeroForgeOverlayView.swift in Sources */,
 				50EE3B465FD846F749B06FBC /* ScreenLayout.swift in Sources */,
 				7B9C1D3E5F7A9B1C3D5E7F8A /* SessionExpiredModalView.swift in Sources */,
