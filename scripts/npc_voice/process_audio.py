@@ -9,7 +9,7 @@ Per-speaker treatment: male voices are pitched down and warmed (the art
 direction is grimdark; the stock TTS voices read too clean), every line is
 loudness-normalized to -16 LUFS so NPCs sit at the same level, mono AAC 64k.
 """
-import base64, json, os, subprocess, sys, tempfile
+import base64, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../Hexbound/Hexbound/Resources/Audio/NPC")
@@ -18,13 +18,20 @@ OUT = os.path.join(HERE, "../../Hexbound/Hexbound/Resources/Audio/NPC")
 PITCH = {"tavern": 0, "arena": -2, "merchant": 0, "sage": -1, "smith": -2.5, "dungeon": 0,
          "mine": -2, "herald": -1, "chronicler": 0, "finch": -0.5,
          "healer": 0, "medic": 0, "fortuna": 0, "scavenger": 0,
-         # The city's residents and the narrator speak raw; the rat is small.
-         "narrator": 0, "digger": 0, "knight": 0, "cultist": 0, "butcher": 0, "doctor": 0, "thief": 0, "rat": 2.5}
+         # The city's residents and the narrator speak raw; the cultist is lowered away from
+         # the narrator, the rat is small.
+         "narrator": 0, "digger": 0, "knight": 0, "cultist": -2, "butcher": 0, "doctor": 0, "thief": 0, "rat": 2.5}
 # Grothmund (Caspian, 2026-12-25): already low, so no pitch-down; more chest, less
 # sparkle and a short cellar echo.
 CELLAR = ("equalizer=f=120:t=q:w=1.1:g=3,equalizer=f=3400:t=q:w=1.4:g=-3,lowpass=f=9000,"
           "aecho=0.9:0.6:31|53:0.12|0.07")
 WARM = "equalizer=f=140:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.5:g=-2,lowpass=f=10000"
+
+def true_peak(path):
+    said = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"],
+                          capture_output=True, text=True).stderr
+    return float(re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", said)[-1])
+
 
 def main(src):
     catalog = {o["id"]: o for o in json.load(open(os.path.join(HERE, "catalog.json")))}
@@ -50,9 +57,12 @@ def main(src):
             chain.append("silenceremove=start_periods=1:start_threshold=-50dB")
             # AAC overshoots the loudnorm ceiling: keep under check_audio_levels' -1 dBFS.
             chain.append("aresample=44100,alimiter=limit=0.63:level=false")
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", ",".join(chain),
-                            "-ac", "1", "-ar", "44100", "-c:a", "aac", "-b:a", "64k",
-                            os.path.join(OUT, lid + ".m4a")], check=True)
+            out = os.path.join(OUT, lid + ".m4a")
+            # The encoder still pokes through the limiter on some lines: turn those down.
+            for trim in (0, -1, -2, -3):
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", ",".join(chain + [f"volume={trim}dB"]),
+                                "-ac", "1", "-ar", "44100", "-c:a", "aac", "-b:a", "64k", out], check=True)
+                if true_peak(out) <= -1.05: break
     manifest = {}
     for o in catalog.values():
         if os.path.exists(os.path.join(OUT, o["id"] + ".m4a")):
