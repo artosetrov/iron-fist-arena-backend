@@ -390,9 +390,10 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 
 ### The gate (hero select)
 `CharacterSelectionView` (`Views/Auth/`). Under the skull crest the caption hangs on the painted iron ribbon (`HeroNameRibbon`, tucked under the crest's plaque; 2026-12-26, Art: the plain line "looks like a system one"). Under the deck of cards the heroes stand as wooden pieces on a stone shelf: `GateRosterShelf` (2026-12-26, in place of the round faces on a smoked plate; Art: "everything is stuck together, the plus is not custom, the faces are small", then "the figurines are cool; the name on a plate, the level in a circle like a notification").
-- A piece is `Character.figurineAsset`; the chosen one is bigger and lit, the rest stand in the shade. Under each, on the shelf's edge (`slot-shelf`), a kit plate with the name (smoke; gold for the chosen one; `DarkFantasyTheme.gatePieceName`, a long name shrinks) and the level on the red stud at the plate's corner (`fk-stud`).
+- A piece is `Character.figurineAsset`; the chosen one is bigger and lit, the rest stand in the shade. Under each, on the shelf's edge (`slot-shelf`), a kit plate with the name (smoke; gold for the chosen one; `DarkFantasyTheme.gatePieceName`) and the level on the red stud at the plate's corner (`fk-stud`).
 - The way to the forge is the hooded piece (`Character.plainFigurine`) in the dark under the painted plus, on a "New Hero" plate. With five heroes it is gone.
-- Sizes are `GateRosterMetrics`: every slot the same width, five fit the narrowest phone; a short screen takes the smaller pieces. The pieces rise into the deck's float padding, so the card keeps its size.
+- **A name is never shrunk to fit** (Art, the same day, on five squeezed plates with names of three sizes: "let it scroll, since the plates are narrow"). A plate is at least as wide as its name (`GateShelfRow`). While the pieces fit the phone they share its width; a longer shelf is dragged sideways, runs to the glass and brings the chosen piece to the middle. Do not put `minimumScaleFactor` back.
+- Sizes are `GateRosterMetrics`: five short names still fit the narrowest phone; a short screen takes the smaller pieces. A slot is the same width whoever is chosen. The pieces rise into the deck's float padding, so the card keeps its size.
 - Nothing on the shelf moves by itself. No round faces, no dashed plus, no single plate under the row: do not bring them back.
 - Pictures without a server: `DUEL_PREVIEW=roster` (`DuelPreviewView`, `.github/workflows/duel-pictures.yml`).
 
