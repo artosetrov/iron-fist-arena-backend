@@ -34,6 +34,7 @@ extension ItemDetailSheet {
     }
 
     var stageTags: [ItemModalTag] {
+        if let dropMode { return dropMode.fit.map { [$0.tag] } ?? [] }
         var tags: [ItemModalTag] = []
         if isEquipped { tags.append(.equipped()) }
         if shouldCheckEquipEligibility && !levelMet {
@@ -134,6 +135,7 @@ extension ItemDetailSheet {
             if showsCompare {
                 compareBlock
             }
+            if let dropMode { dropPanel(dropMode) }
             statusBlock
         }
     }
@@ -142,15 +144,17 @@ extension ItemDetailSheet {
 
     var cardHeader: some View {
         let tint = DarkFantasyTheme.itemCardTint(for: item.rarity)
+        let headline = dropMode?.headline
+        let name = headline?.name ?? item.itemName
         return VStack(spacing: LayoutConstants.space2XS) {
-            Text("\(item.rarity.displayName) · \(item.itemType.displayName.uppercased())")
+            Text(headline?.kind.uppercased() ?? "\(item.rarity.displayName) · \(item.itemType.displayName.uppercased())")
                 .font(DarkFantasyTheme.itemCardLabel)
                 .tracking(2.5)
                 .foregroundStyle(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Text(item.itemName.uppercased())
-                .font(item.itemName.count > 18 ? DarkFantasyTheme.itemCardNameLong : DarkFantasyTheme.itemCardName)
+            Text(name.uppercased())
+                .font(name.count > 18 ? DarkFantasyTheme.itemCardNameLong : DarkFantasyTheme.itemCardName)
                 .tracking(0.6)
                 .foregroundStyle(tint)
                 .multilineTextAlignment(.center)
@@ -158,7 +162,7 @@ extension ItemDetailSheet {
                 .fixedSize(horizontal: false, vertical: true)
                 .shadow(color: rarityColor.opacity(DarkFantasyTheme.opacityMedium), radius: 10)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 6, y: 2)
-            Text(metaLine)
+            Text(headline?.line ?? metaLine)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(metaBlocked ? DarkFantasyTheme.textDanger : DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -195,6 +199,7 @@ extension ItemDetailSheet {
     }
 
     var accessibilityHeaderLabel: String {
+        if let headline = dropMode?.headline { return "\(headline.name), \(headline.kind), \(headline.line)" }
         let rarity = item.rarity.displayName.lowercased()
         let type = item.itemType.displayName.lowercased()
         let hand = item.itemType == .weapon ? (item.isTwoHanded == true ? "two-handed" : "one-handed") : ""
@@ -517,6 +522,32 @@ extension ItemDetailSheet {
         }
     }
 
+    /// Who drops it and how often, or what it sells for.
+    @ViewBuilder
+    func dropPanel(_ drop: DropContext) -> some View {
+        if !drop.facts.isEmpty || drop.note != nil {
+            ItemModalPanel {
+                ForEach(drop.facts) { fact in
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        panelLabel(fact.label.uppercased())
+                        Spacer(minLength: LayoutConstants.spaceXS)
+                        Text(fact.value)
+                            .font(fact.isGold ? DarkFantasyTheme.itemCardValue : DarkFantasyTheme.body)
+                            .foregroundStyle(fact.isGold ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if let note = drop.note {
+                    Text(note)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
     func deltaText(_ delta: Int) -> some View {
         Text(delta > 0 ? "▲\(delta)" : "▼\(-delta)")
             .font(DarkFantasyTheme.itemCardLabel)
@@ -553,7 +584,7 @@ extension ItemDetailSheet {
             } else if shouldCheckEquipEligibility && !classMet {
                 classLockPanel
             }
-            if shopMode == nil {
+            if shopMode == nil, dropMode == nil {
                 conditionPanel
             }
         }

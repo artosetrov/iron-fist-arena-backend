@@ -103,6 +103,8 @@ jobs:
           node-version: 20
       - name: Every world from the first boss to the last, without a screen
         run: node scripts/check_living_worlds.mjs
+      - name: The boss cards name the same places
+        run: python3 scripts/living_places.py --check
 
   ios-release-config:
     name: iOS Release Config Preflight

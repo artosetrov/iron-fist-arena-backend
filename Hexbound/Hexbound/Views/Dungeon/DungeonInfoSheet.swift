@@ -1,11 +1,9 @@
 import SwiftUI
 
-/// The dungeon's page: its trail as a banner with the name, level / energy /
-/// bosses on forged tags, then two tabs (Art, 2026-12-24). Loot: a card per
-/// boss with his picture, and under it what he pays and drops, the items as
-/// the shop's squares marked better or worse than what is worn (Art, 2026-12-25).
-/// Lore: the place's story on parchment and everyone who waits inside. Opens
-/// from the map card, the trail and the boss room.
+/// The dungeon's page: its living land as the banner, then two tabs (Art,
+/// 2026-12-24). Loot: a lair per boss (`BossLair`), his room with him in it, and
+/// what he pays and drops (redone 2026-12-26). Lore: the place's story on parchment
+/// and everyone who waits inside. Opens from the map card, the trail and the room.
 struct DungeonInfoSheet: View {
 
     let dungeon: DungeonInfo
@@ -26,30 +24,33 @@ struct DungeonInfoSheet: View {
     /// The item whose card is open.
     @State private var openLoot: LootPreview?
     @State private var tab = 0
+    @State private var bookLink: LoreLink?
 
     // MARK: - Body
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgDungeonGradient
+            DarkFantasyTheme.livingDark
                 .ignoresSafeArea()
 
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: LayoutConstants.sectionGap) {
+                VStack(spacing: LayoutConstants.spaceMD) {
                     header
-                    tagsRow
                     TabSwitcher(tabs: ["LOOT", "LORE"], selectedIndex: $tab)
+                        .padding(.horizontal, LayoutConstants.screenPadding)
                     if tab == 0 {
                         lootSection
                     } else {
-                        loreSection
-                        residents
+                        Group {
+                            loreSection
+                            residents
+                        }
+                        .padding(.horizontal, LayoutConstants.screenPadding)
                     }
                     Spacer(minLength: onEnter != nil ? 120 : LayoutConstants.spaceLG)
                 }
-                .padding(.horizontal, LayoutConstants.screenPadding)
-                .padding(.top, LayoutConstants.spaceMD)
             }
+            .ignoresSafeArea(edges: .top)
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -64,6 +65,13 @@ struct DungeonInfoSheet: View {
                 .transition(.opacity)
             }
         }
+        .fullScreenCover(item: $bookLink) { link in
+            LoreLibraryView(opening: link.id).environment(appState)
+        }
+        // A seal in the Book has taken the hero elsewhere: no page over the new place.
+        .onChange(of: appState.loreTravels) { dismiss() }
+        // The bosses' rooms are in the dungeon's pack.
+        .task { LivingPacks.shared.fetch(dungeon.id, isUrgent: true) }
         // The verdicts compare with what the hero wears.
         .task {
             if appState.cachedInventory == nil {
@@ -72,14 +80,23 @@ struct DungeonInfoSheet: View {
         }
     }
 
-    // MARK: - Header (canvas board Б6, 2026-12-20)
+    // MARK: - Header
 
-    /// The dungeon's painted trail as a banner, its name over the foot of it.
+    /// The land of the living dungeon, from edge to edge (`scripts/dungeon_banners.py`).
+    private var banner: String? {
+        let land = "dungeon-banner-" + dungeon.id.replacingOccurrences(of: "_", with: "-")
+        if UIImage(named: land) != nil { return land }
+        // A dungeon without a living world yet.
+        return BossPit.asset(for: dungeon.id) ?? DungeonTrailConfig.config(for: dungeon.id)?.background
+    }
+
     private var header: some View {
-        ZStack(alignment: .bottomLeading) {
-            Group {
-                if let trail = DungeonTrailConfig.config(for: dungeon.id)?.background, UIImage(named: trail) != nil {
-                    Image(trail)
+        Color.clear
+            .frame(height: Self.bannerHeight)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                if let banner {
+                    Image(decorative: banner)
                         .resizable()
                         .interpolation(.high)
                         .scaledToFill()
@@ -87,62 +104,73 @@ struct DungeonInfoSheet: View {
                     themeColor.opacity(0.25)
                 }
             }
-            .frame(height: Self.bannerHeight)
-            .frame(maxWidth: .infinity)
             .clipped()
             .overlay {
-                LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.92)],
-                               startPoint: .center, endPoint: .bottom)
+                LinearGradient(stops: [
+                    .init(color: DarkFantasyTheme.livingDark.opacity(0.3), location: 0),
+                    .init(color: DarkFantasyTheme.livingDark.opacity(0), location: 0.25),
+                    .init(color: DarkFantasyTheme.livingDark.opacity(0), location: 0.5),
+                    .init(color: DarkFantasyTheme.livingDark, location: 0.98),
+                ], startPoint: .top, endPoint: .bottom)
             }
-            .accessibilityHidden(true)
-
-            Text(dungeon.name)
-                .font(DarkFantasyTheme.title)
-                .tracking(0.5)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, LayoutConstants.spaceMD)
-                .padding(.bottom, LayoutConstants.spaceMS)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-        .padding(LayoutConstants.spaceSM)
-        .background(ForgedPanel(small: true))
-        .overlay(alignment: .topTrailing) {
-            Button { dismiss() } label: {
-                Image(systemName: "xmark")
+            .overlay(alignment: .bottom) {
+                VStack(spacing: LayoutConstants.space2XS) {
+                    Text(dungeon.name)
+                        .font(DarkFantasyTheme.bossNameHero)
+                        .foregroundStyle(DarkFantasyTheme.worldInk)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .accessibilityAddTraits(.isHeader)
+                    HStack(spacing: LayoutConstants.spaceMD) {
+                        fact("Level", "\(dungeon.minLevel)–\(dungeon.maxLevel)")
+                        fact("Energy", "\(dungeon.energyCost)")
+                        fact("Slain", "\(slainCount) of \(totalBosses)")
+                    }
+                }
+                .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
+                .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
+                .padding(.horizontal, LayoutConstants.screenPadding)
             }
-            .buttonStyle(.closeButton)
-            .padding(LayoutConstants.spaceMS)
-            .accessibilityLabel("Close dungeon info")
-        }
+            .overlay(alignment: .topTrailing) {
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                }
+                .buttonStyle(.closeButton)
+                .padding(LayoutConstants.spaceMD)
+                .accessibilityLabel("Close dungeon info")
+            }
     }
 
-    private var tagsRow: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            ForgedTag(text: "LV \(dungeon.minLevel)–\(dungeon.maxLevel)", ink: DarkFantasyTheme.gold, height: 30)
-            ForgedTag(text: "\(dungeon.energyCost) ENERGY", icon: "icon-stamina", ink: DarkFantasyTheme.xpRing, height: 30)
-            ForgedTag(text: "\(min(defeatedCount, totalBosses))/\(totalBosses) BOSSES", ink: DarkFantasyTheme.textSecondary, height: 30)
+    private var slainCount: Int { dungeon.bosses.filter { state(of: $0) == .defeated }.count }
+
+    private func fact(_ label: String, _ value: String) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Text(label).foregroundStyle(DarkFantasyTheme.worldInkClosed)
+            Text(value).foregroundStyle(DarkFantasyTheme.worldLine)
         }
-        .frame(maxWidth: .infinity)
+        .font(DarkFantasyTheme.worldLevel)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Loot
 
     private var lootSection: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
+        VStack(spacing: 0) {
             if let summary {
                 Text(summary)
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
+                    .padding(.horizontal, LayoutConstants.screenPadding)
             }
             // Ten painted lairs: only those near the screen are drawn.
-            LazyVStack(spacing: LayoutConstants.spaceMD) {
-                ForEach(dungeon.bosses) { bossCard($0) }
+            LazyVStack(spacing: 0) {
+                ForEach(dungeon.bosses) { boss in
+                    BossLair(boss: boss, dungeonId: dungeon.id, state: state(of: boss),
+                             isKeeper: boss.id == totalBosses, onBook: { openBook(boss) }) {
+                        spoils(of: boss)
+                    }
+                }
             }
         }
     }
@@ -183,97 +211,68 @@ struct DungeonInfoSheet: View {
     }
 
     private func holder(of loot: LootPreview) -> BossInfo? {
-        loot.isRandomGear ? nil : dungeon.bosses.first { $0.loot.contains(loot) }
+        dungeon.bosses.first { $0.loot.contains(loot) }
     }
 
-    /// His picture, then gold, XP and the items.
-    private func bossCard(_ boss: BossInfo) -> some View {
-        VStack(spacing: LayoutConstants.spaceMS) {
-            bossPicture(boss)
-            HStack(spacing: LayoutConstants.spaceLG) {
-                payout(icon: "icon-gold", amount: LootPreview.bossGold(floor: boss.id), label: "gold",
-                       ink: DarkFantasyTheme.goldBright)
-                payout(icon: "icon-xp", amount: LootPreview.bossXP(floor: boss.id), label: "XP",
-                       ink: DarkFantasyTheme.xpRing)
-            }
-            HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
-                ForEach(boss.trophies) { lootTile($0) }
-                if let gear = boss.randomGear { lootTile(gear) }
-            }
-            .padding(.bottom, LayoutConstants.spaceXS)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(LayoutConstants.spaceSM)
-        .background(ForgedPanel(small: true))
+    /// His page in the Book. The dungeon's page and those of the bosses on the way
+    /// open to whoever asks here, a keeper's stays under wax till the level.
+    private func openBook(_ boss: BossInfo) {
+        HapticManager.selection()
+        SFXManager.shared.play(.uiTap)
+        let entry = boss.bookEntry(in: dungeon.id)
+        if entry == LorePlace.dungeon(dungeon.id).entryId || boss.id != totalBosses { LoreKnown.learn(entry) }
+        bookLink = LoreLink(id: entry)
     }
 
-    /// The boss in his own corner of the dungeon. Always lit: this page is for
-    /// choosing whom to go after.
-    private func bossPicture(_ boss: BossInfo) -> some View {
-        ZStack(alignment: .bottom) {
-            BossLairBackdrop(dungeonId: dungeon.id, bossIndex: boss.id)
-            BossArtImage(boss: boss, kind: .full)
-                .padding(.top, LayoutConstants.spaceSM)
-                .padding(.bottom, LayoutConstants.spaceLG)
-            LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.92)],
-                           startPoint: UnitPoint(x: 0.5, y: 0.55), endPoint: .bottom)
-            VStack(spacing: 0) {
-                Text(boss.name)
-                    .font(DarkFantasyTheme.title)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text("Boss \(boss.id) · Level \(boss.level)")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-            }
-            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.bottom, LayoutConstants.spaceSM)
-        }
-        .frame(height: Self.pictureHeight)
-        .frame(maxWidth: .infinity)
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-        .overlay(alignment: .topTrailing) {
-            if state(of: boss) == .defeated {
-                Image(decorative: "slot-seal-claimed")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
-                    .padding(LayoutConstants.spaceSM)
+    /// His own things by name, then what every win pays.
+    private func spoils(of boss: BossInfo) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            ForEach(boss.trophies) { trophyRow($0) }
+            HStack(spacing: LayoutConstants.spaceSM) {
+                payout(icon: "icon-gold", text: LootPreview.bossGold(floor: boss.id), spoken: "gold")
+                Spacer(minLength: 0)
+                payout(icon: "icon-xp", text: LootPreview.bossXP(floor: boss.id) + " XP", spoken: "")
+                Spacer(minLength: 0)
+                if let gear = boss.randomGear {
+                    Button { open(gear) } label: {
+                        payout(icon: "rush2-chest-iron-closed", text: "\(gear.chanceText ?? "") any gear", spoken: "")
+                            .frame(minHeight: LayoutConstants.touchMin)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(ItemSlotPressStyle())
+                    .accessibilityHint("Shows what it is")
+                }
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(boss.name), boss \(boss.id), level \(boss.level)"
-            + (state(of: boss) == .defeated ? ", defeated" : "")))
-        .accessibilityAddTraits(.isHeader)
     }
 
-    private func payout(icon: String, amount: String, label: String, ink: Color) -> some View {
+    private func open(_ loot: LootPreview) {
+        HapticManager.light()
+        withAnimation(MotionConstants.snappy) { openLoot = loot }
+    }
+
+    private func payout(icon: String, text: String, spoken: String) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
             Image(decorative: icon)
                 .resizable()
                 .scaledToFit()
                 .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-            Text(amount)
-                .font(DarkFantasyTheme.dungeonChance)
-                .foregroundStyle(ink)
-            Text(label)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
+            Text(text)
+                .font(DarkFantasyTheme.itemCardValue)
+                .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(text) \(spoken)"))
     }
 
-    /// The shop's square: the item, its mark against what is worn, its chance.
-    /// The rest is on the card a tap opens.
-    private func lootTile(_ loot: LootPreview) -> some View {
-        let fit = loot.isTrophy ? LootJudge(appState)?.fit(of: loot) : nil
-        return Button {
-            HapticManager.light()
-            withAnimation(MotionConstants.snappy) { openLoot = loot }
-        } label: {
-            VStack(spacing: LayoutConstants.space2XS) {
+    /// The thing he keeps: the shop's square with its mark against what is worn, its
+    /// name, the verdict, the chance. The rest is on the card a tap opens.
+    private func trophyRow(_ loot: LootPreview) -> some View {
+        let fit = LootJudge(appState)?.fit(of: loot)
+        return Button { open(loot) } label: {
+            HStack(spacing: LayoutConstants.spaceMD) {
                 LootSlot(loot: loot, side: Self.tileSide)
                     .overlay(alignment: .topTrailing) {
                         if let fit {
@@ -281,14 +280,20 @@ struct DungeonInfoSheet: View {
                                 .offset(x: 5, y: -5)
                         }
                     }
-                Text(loot.chanceText ?? "")
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                if case .later(let level, _)? = fit {
-                    Text("From lv \(level)")
-                        .font(DarkFantasyTheme.caption)
-                        .foregroundStyle(DarkFantasyTheme.textWarning)
+                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                    Text(loot.name)
+                        .font(DarkFantasyTheme.itemCardNameLong)
+                        .foregroundStyle(DarkFantasyTheme.itemCardTint(for: loot.rarity))
+                        .lineLimit(2)
+                    Text(fit?.short ?? loot.kindLine ?? "")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(fit?.isUpgrade == true ? DarkFantasyTheme.textStatusGood : DarkFantasyTheme.textSecondary)
                 }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Text(loot.chanceText ?? "")
+                    .font(DarkFantasyTheme.itemCardName)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
             }
             .contentShape(Rectangle())
         }
@@ -333,9 +338,9 @@ struct DungeonInfoSheet: View {
             ForEach(dungeon.bosses) { boss in
                 VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                     bossLine(boss)
-                    Text(boss.description)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    Text(BossPlace.of(dungeon.id, boss: boss.id)?.lore ?? boss.description)
+                        .font(DarkFantasyTheme.tale)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -377,9 +382,8 @@ struct DungeonInfoSheet: View {
         )
     }
 
-    private static let bannerHeight: CGFloat = 150
-    private static let pictureHeight: CGFloat = 210
-    private static let tileSide: CGFloat = 76
+    private static let bannerHeight: CGFloat = 360
+    private static let tileSide: CGFloat = 84
 
     // MARK: - Extended Lore
 
