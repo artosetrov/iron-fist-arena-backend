@@ -262,8 +262,8 @@ struct GoldMineDetailView: View {
                 }
                 .transition(.opacity)
             }
-            .animation(MotionConstants.fast, value: stage.panel)
-            .animation(MotionConstants.fast, value: stage.isBusy)
+            .animation(.easeOut(duration: MotionConstants.fast), value: stage.panel)
+            .animation(.easeOut(duration: MotionConstants.fast), value: stage.isBusy)
         }
     }
 

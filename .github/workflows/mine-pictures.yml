@@ -63,6 +63,18 @@ jobs:
           TOUR_MODEL: iPhone SE
         run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/small"
 
+      - name: Small copies in the log
+        # For a reader who gets the log but not the artifact.
+        if: always()
+        run: |
+          for phone in pro small; do
+            for file in "$RUNNER_TEMP/tour/$phone"/*.jpg; do
+              [ -f "$file" ] || continue
+              sips -Z 1000 -s format jpeg -s formatOptions 60 "$file" --out "$RUNNER_TEMP/small.jpg" > /dev/null
+              echo "PICTURE $phone/$(basename "$file") $(base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n')"
+            done
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

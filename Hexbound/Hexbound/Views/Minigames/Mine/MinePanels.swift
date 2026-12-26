@@ -25,7 +25,7 @@ struct MineTagsLayer: View {
             }
         }
         .opacity(stage.showsTags ? 1 : 0)
-        .animation(MotionConstants.fast, value: stage.showsTags)
+        .animation(.easeOut(duration: MotionConstants.fast), value: stage.showsTags)
         .allowsHitTesting(stage.showsTags)
     }
 
