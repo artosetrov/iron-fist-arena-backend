@@ -30,6 +30,9 @@ enum CartTuning {
     static let boulderGold = 3.0
     /// Where things come out of the dark.
     static let horizon: Float = -46
+    /// Where the cart stands: ahead of the camera's foot, so it does not fill
+    /// the screen.
+    static let cartZ: Float = -1
 }
 
 enum CartKind {
@@ -353,7 +356,7 @@ final class CartRideEngine {
                 continue
             }
             thing.place.z += distance
-            let away = -thing.place.z
+            let away = CartTuning.cartZ - thing.place.z
             switch thing.kind {
             case .keg where away < 26: see(.keg)
             case .boulder:
@@ -393,12 +396,8 @@ final class CartRideEngine {
     private func seat(_ thing: CartThing) {
         let isChest = thing.kind == .chest
         let below = load.filter { $0.side == thing.side }.count
-        let height = CartRideScene.cartHeight
-        thing.width = isChest ? 1.02 : thing.width * 0.62
-        thing.seat = isChest
-            ? SIMD2(0, height * 1.06)
-            : SIMD2(thing.side * Float.random(in: 0.2...0.62),
-                    height * 0.8 + min(0.42, Float(below) * 0.028) + Float.random(in: 0...0.05))
+        thing.width = isChest ? CartRideScene.chestWidth : thing.width * CartRideScene.loadShare
+        thing.seat = isChest ? CartRideScene.chestSeat : CartRideScene.seat(side: thing.side, below: below)
         thing.seatTurn = isChest ? 0 : Float.random(in: -0.5...0.5)
         load.append(thing)
     }
