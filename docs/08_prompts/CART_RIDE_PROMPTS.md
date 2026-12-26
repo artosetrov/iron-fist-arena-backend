@@ -5,7 +5,7 @@ Six paintings for the Gold Mine's ride. Model `nano_banana_2_1`, 1:1, 2k; all ap
 | Raw | Subject | Reference | Key | Job |
 |---|---|---|---|---|
 | `wall.png` | seamless rock wall, front-on, thin gold veins | `bg-gold-mine` `57f32b96` | none | `940c4b98-3a3a-40ee-8455-c5290b9b609d` |
-| `cart.png` | the side-view cart seen from behind and a little above, empty | `mine-cart-side-full` `6ed58fb0` | FF00FF | `d4d96a93-4be6-4616-9497-daa84c8ca812` |
+| `cart.png` | the side-view cart seen from behind and a little above, empty | `mine-cart-side-full` `6ed58fb0` | FF00FF | `6d75406b-e8ab-4cbf-9aa5-84b5267790a7` (edit of `d4d96a93-4be6-4616-9497-daa84c8ca812`) |
 | `arch.png` | timber frame, front-on, two lit lanterns, empty opening | `bg-gold-mine` | FF00FF | `4daf917a-119f-47e5-8d7a-15fd25e7fc1a` |
 | `track.png` | seamless railway from directly above, six sleepers | `bg-gold-mine` | none | `6d4b2722-399a-49bd-ab5a-30a93c0e976e` |
 | `sheet-a.png` | 2 × 2: amethyst cluster, powder keg with skull and fuse, cracked boulder, gold nugget | `chest_godplate` `1c5bda93` | 00FF00 | `e08f4e6f-73f9-4dc8-9503-136f7789eaaa` |
@@ -14,3 +14,9 @@ Six paintings for the Gold Mine's ride. Model `nano_banana_2_1`, 1:1, 2k; all ap
 Exception to "no light in a PNG": the cracked wall and the lanterns carry their painted glow; the light they throw is the shader's.
 
 The shader mirrors `cart-wall` and `cart-track` at their edges, so a seam cannot show.
+
+## 2026-12-26: wheels along the rails
+
+The first cart was painted from behind, but its wheels from the side, as if it rolled sideways (Art). `cart.png` is now an edit of that painting: "change only the wheels and the undercarriage", wheels edge-on with the flange inside, an axle between them; the body is unchanged. Not taken: `4f160ddf-654a-4fb3-b703-548dca584577` (wheels in front of the frame), `3a56c0a5-1f2c-41b0-8c8b-70bb4e4781b3` (the hook cut by the axle).
+
+`CartRideScene.cartWidth` puts these wheels on the rails of `cart-track`: check the pair again when either picture changes.
