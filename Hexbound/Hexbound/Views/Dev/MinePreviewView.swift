@@ -70,7 +70,7 @@ struct MinePreviewView: View {
         }
         stage.show(.vault)
         await stop("strongroom")
-        for id in ["kings-barrel", "face-in-the-melt", "night-shift", "those-who-drank"] {
+        for id in ["kings-barrel", "night-shift"] {
             stage.show(.find(id))
             await stop(id)
         }
@@ -92,9 +92,10 @@ struct MinePreviewView: View {
     }
 
     private func stop(_ name: String) async {
-        try? await Task.sleep(for: .seconds(3))
+        // A runner without a GPU draws a few frames a second and photographs late.
+        try? await Task.sleep(for: .seconds(4))
         say(name)
-        try? await Task.sleep(for: .seconds(2))
+        try? await Task.sleep(for: .seconds(7))
     }
 
     private func say(_ name: String) {

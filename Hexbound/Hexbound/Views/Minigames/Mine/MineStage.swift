@@ -116,6 +116,9 @@ final class MineStage {
         case .haulEnded:
             isBusy = false
             onHaulEnded()
+        case .gateFell:
+            // Opened from the panel, the panel stays; otherwise back to the whole mine.
+            if panel == nil { scene.rest() }
         case .sound(let sound, let level): SFXManager.shared.play(sound, level: level)
         case .thud: HapticManager.medium()
         }

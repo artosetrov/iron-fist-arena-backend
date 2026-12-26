@@ -79,6 +79,7 @@ struct GoldMineDetailView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .npcHint(.goldMine, isReady: vm != nil && stage.isReady)
         .toolbar {
@@ -243,6 +244,9 @@ struct GoldMineDetailView: View {
                     } label: {
                         CurrencyDisplay(gold: vm.gold, gems: vm.gems, size: .widget)
                             .wallet()
+                            .padding(.horizontal, LayoutConstants.spaceMS)
+                            .padding(.vertical, LayoutConstants.spaceXS)
+                            .background(DarkFantasyTheme.bgAbyss.opacity(0.78), in: Capsule())
                             .frame(minHeight: LayoutConstants.touchMin)
                             .contentShape(Rectangle())
                     }

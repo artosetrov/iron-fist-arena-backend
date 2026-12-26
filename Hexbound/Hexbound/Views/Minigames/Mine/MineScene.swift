@@ -58,6 +58,8 @@ final class MineScene {
         /// The cage is up with this tunnel's cart.
         case arrived(Int)
         case haulEnded
+        /// The last boards are down.
+        case gateFell
         case sound(SFX, Float)
         case thud
     }
@@ -424,6 +426,7 @@ final class MineScene {
                 dust(x: Double(cave.gate.x), y: cave.floor - 58, count: 26)
             }
             gates[index] = next < fall + 0.7 ? next : nil
+            if gates.isEmpty { onEvent(.gateFell) }
         }
     }
 
