@@ -44,6 +44,8 @@ struct ItemCollectionView: View {
         .fullScreenCover(item: $tale) { tale in
             ItemTaleView(catalogId: tale.id).environment(appState)
         }
+        // A seal in the Book has taken the hero elsewhere.
+        .onChange(of: appState.loreTravels) { dismiss() }
     }
 
     private func load() async {

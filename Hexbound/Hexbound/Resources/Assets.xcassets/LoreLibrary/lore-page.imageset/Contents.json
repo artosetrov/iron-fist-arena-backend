@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "lore-page.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "lore-page@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "lore-page@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -133,7 +133,7 @@ struct AchievementsDetailView: View {
             .noGlassPlatter()
         }
         .fullScreenCover(isPresented: $showBook) {
-            LoreBookView()
+            LoreLibraryView()
                 .environment(appState)
         }
         .fullScreenCover(isPresented: $showCollection) {

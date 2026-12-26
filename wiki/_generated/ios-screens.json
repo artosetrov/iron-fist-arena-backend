@@ -8,8 +8,8 @@
   "counts": {
     "routes": 49,
     "tabs": 0,
-    "screens": 674,
-    "viewFiles": 374,
+    "screens": 680,
+    "viewFiles": 380,
     "routesWithDestination": 46
   },
   "tabs": [],
@@ -491,21 +491,51 @@
       "category": "Achievements",
       "routes": []
     },
-    "LoreBookView": {
-      "name": "LoreBookView",
-      "path": "Hexbound/Hexbound/Views/Achievements/LoreBookView.swift",
-      "category": "Achievements",
-      "routes": []
-    },
     "LorePicture": {
       "name": "LorePicture",
-      "path": "Hexbound/Hexbound/Views/Achievements/LoreBookView.swift",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreBook.swift",
       "category": "Achievements",
       "routes": []
     },
-    "LoreEntryView": {
-      "name": "LoreEntryView",
-      "path": "Hexbound/Hexbound/Views/Achievements/LoreBookView.swift",
+    "LoreCandle": {
+      "name": "LoreCandle",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryLife.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreLife": {
+      "name": "LoreLife",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryLife.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreContentsPage": {
+      "name": "LoreContentsPage",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryPages.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreRule": {
+      "name": "LoreRule",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryPages.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreEntryPage": {
+      "name": "LoreEntryPage",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryPages.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreScrollsPage": {
+      "name": "LoreScrollsPage",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryPages.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreLibraryView": {
+      "name": "LoreLibraryView",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryView.swift",
       "category": "Achievements",
       "routes": []
     },
@@ -2419,6 +2449,12 @@
     "ItemTalePreviewView": {
       "name": "ItemTalePreviewView",
       "path": "Hexbound/Hexbound/Views/Dev/ItemTalePreviewView.swift",
+      "category": "Dev",
+      "routes": []
+    },
+    "LibraryPreviewView": {
+      "name": "LibraryPreviewView",
+      "path": "Hexbound/Hexbound/Views/Dev/LibraryPreviewView.swift",
       "category": "Dev",
       "routes": []
     },

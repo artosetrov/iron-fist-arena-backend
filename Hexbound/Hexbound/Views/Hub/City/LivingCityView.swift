@@ -78,7 +78,7 @@ struct LivingCityView: View {
             if talk != nil { NPCVoice.shared.stop() }
         }
         .fullScreenCover(item: $bookLink) { link in
-            LoreBookView(opening: link.id).environment(appState)
+            LoreLibraryView(opening: link.id).environment(appState)
         }
         .onChange(of: isActive) { _, active in
             stage.isPaused = !active
@@ -685,6 +685,7 @@ private struct KeeperTalkModifier: ViewModifier {
 /// The keeper's answers, a question at a time; a tale ends with its page in the Book.
 private struct KeeperTalkSheet: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.dismiss) private var dismiss
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     let keeper: CityTalk.Keeper
 
@@ -737,13 +738,15 @@ private struct KeeperTalkSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        // A seal in the Book has taken the hero elsewhere: no talk over the new place.
+        .onChange(of: appState.loreTravels) { dismiss() }
         .onAppear {
             // Back from the Book the sheet appears again: only the first time is a greeting.
             if line.isEmpty { say(keeper.line) }
         }
         .onDisappear { NPCVoice.shared.stop() }
         .fullScreenCover(item: $bookLink) { link in
-            LoreBookView(opening: link.id).environment(appState)
+            LoreLibraryView(opening: link.id).environment(appState)
         }
     }
 

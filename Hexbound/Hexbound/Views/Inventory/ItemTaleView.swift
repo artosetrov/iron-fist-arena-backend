@@ -54,8 +54,10 @@ struct ItemTaleView: View {
         }
         .task(id: "\(language.rawValue):\(current)") { await load() }
         .fullScreenCover(item: $bookEntry) { entry in
-            LoreBookView(opening: entry.id).environment(appState)
+            LoreLibraryView(opening: entry.id).environment(appState)
         }
+        // A seal in the Book has taken the hero elsewhere: no tale over the new place.
+        .onChange(of: appState.loreTravels) { dismiss() }
     }
 
     private func load() async {
