@@ -31,9 +31,10 @@ struct LoreStage: Equatable {
     }
 
     func spine(_ volume: LoreVolume) -> CGRect {
+        // Eight volumes share the upper shelf (the site's step: 39 a spine).
         volume.craft == nil
-            ? rect(49 + 44 * CGFloat(volume.id), 342 - volume.height, 44, volume.height)
-            : rect(52 + 41 * CGFloat(volume.id - 7), 530 - volume.height, 40, volume.height)
+            ? rect(47 + 39 * CGFloat(volume.id), 342 - volume.height, 39, volume.height)
+            : rect(52 + 41 * CGFloat(volume.id - LoreVolume.volumes.count), 530 - volume.height, 40, volume.height)
     }
 
     var rack: CGRect { rect(229, 404, 126, 126) }
@@ -69,6 +70,10 @@ struct LoreLibraryView: View {
     @State private var model: LoreLibraryModel
     /// The page to open at, by its id; the shelves otherwise. Used once.
     @State private var opening: String?
+    /// A thing to open at, by its catalog id (The Tale of an item). Used once.
+    @State private var openingThing: String?
+    /// Volume VIII at its contents (The Collection). Used once.
+    @State private var opensThings: Bool
     /// Where the candle was carried to; nil = its own place.
     @State private var flame: CGPoint?
     @State private var grabbedAt: CGPoint?
@@ -76,8 +81,11 @@ struct LoreLibraryView: View {
     private let isOnWorldMap: Bool
 
     /// `isOnWorldMap`: opened from the map, so a seal that leads beyond the wall rides there on it.
-    init(opening: String? = nil, isOnWorldMap: Bool = false, model: LoreLibraryModel? = nil) {
+    init(opening: String? = nil, openingThing: String? = nil, opensThings: Bool = false, isOnWorldMap: Bool = false,
+         model: LoreLibraryModel? = nil) {
         _opening = State(initialValue: opening)
+        _openingThing = State(initialValue: openingThing)
+        _opensThings = State(initialValue: opensThings)
         _model = State(initialValue: model ?? LoreLibraryModel())
         self.isOnWorldMap = isOnWorldMap
     }
@@ -108,7 +116,7 @@ struct LoreLibraryView: View {
                 candle(stage)
                 header(stage)
                 if model.isOpen { plate(stage) }
-                if !model.isLoaded { notice(stage) }
+                if !model.isLoaded, model.taken == nil { notice(stage) }
             }
             .frame(width: stage.size.width, height: stage.size.height, alignment: .topLeading)
             .clipped()
@@ -132,6 +140,14 @@ struct LoreLibraryView: View {
     }
 
     private func load() async {
+        ItemLoreSource.use(owner: appState.currentCharacter?.id)
+        if let openingThing {
+            model.open(atThing: openingThing)
+            self.openingThing = nil
+        } else if opensThings {
+            model.openThings()
+            opensThings = false
+        }
         await model.load(language, heroLevel: heroLevel)
         if let opening, model.isLoaded {
             model.open(at: opening)
@@ -198,7 +214,7 @@ struct LoreLibraryView: View {
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 3)
                 Group {
                     if let numeral = volume.numeral {
-                        Text(numeral).font(DarkFantasyTheme.loreSpine)
+                        Text(numeral).font(DarkFantasyTheme.loreSpine).lineLimit(1).minimumScaleFactor(0.6)
                     } else {
                         Image("lore-emblem-" + volume.key).resizable().scaledToFit()
                             .frame(width: 30, height: 30)
@@ -349,8 +365,14 @@ struct LoreLibraryView: View {
         switch model.page {
         case .contents:
             if let volume = model.volumeInHand {
-                LoreContentsPage(model: model, volume: volume).id("contents-\(volume.id)")
+                if volume.isThings {
+                    LoreThingsContentsPage(model: model).id("contents-things")
+                } else {
+                    LoreContentsPage(model: model, volume: volume).id("contents-\(volume.id)")
+                }
             }
+        case .thing(let id):
+            LoreThingPage(model: model, catalogId: id, heroLevel: heroLevel).id("thing-" + id)
         case .entry(let id):
             if let entry = model.entry(id) {
                 LoreEntryPage(model: model, entry: entry, heroLevel: heroLevel, onTravel: { travel(to: $0) })
