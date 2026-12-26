@@ -40,3 +40,6 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 Taken as well, by residents who so far speak only in the Book (`scripts/lore_voice/cast.json`, picked by Claude
 by measurement, 2026-12-25): King Rothgar = Sterling, Mort the Gravedigger = Alden, Sir Osric = Desmond,
 Doctor Vran = Ian. Give them the same voices when they talk in the city.
+The keepers of the trials (2026-12-26, the same way): Bragg = Brooks, Verath = Julian, Pyrox = Marcus, Mycora = Soraya,
+Magroth = Landon, Iskarn = John, Gyrrax = Mark, Lumenar = Miles, Ulghara = Helena, Malachar = Jasper,
+He Who Remembers = Xavier, five semitones down.

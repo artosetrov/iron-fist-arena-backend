@@ -3,14 +3,36 @@ import SwiftUI
 // MARK: - The Book (lore)
 //
 // The same book the site shows at hexboundapp.com/wiki, read inside the game.
-// It loads the site's `book-full.json`, which carries the text of every entry with
-// the level that opens it. The gate is here: an entry opens when the hero's level
+// It loads the site's `book-full.json` (`book-full-ru.json` in Russian), which carries
+// the text of every entry with the level that opens it. The rest of the game is in
+// English; the Book has its own language, switched on its screen. The gate is here: an entry opens when the hero's level
 // reaches the entry's level. Pictures come from the site too, and only the entries
 // marked `pic` have one.
 //
 // Opened from the Achievements screen (the chronicler's hall). The text of sealed
 // entries does reach the device, so this gate hides, it does not protect. When the
 // game server starts serving the book per hero, only `LoreBookSource` changes.
+
+/// The language of the Book. The first time it follows the phone, then the reader's choice.
+enum LoreLanguage: String {
+    case en, ru
+
+    static let storageKey = "lore.language"
+
+    static var ofPhone: LoreLanguage {
+        Locale.preferredLanguages.first?.hasPrefix("ru") == true ? .ru : .en
+    }
+
+    var other: LoreLanguage { self == .en ? .ru : .en }
+
+    var titleFont: Font { self == .en ? DarkFantasyTheme.title : DarkFantasyTheme.titleCyrillic }
+    var sectionFont: Font { self == .en ? DarkFantasyTheme.section : DarkFantasyTheme.sectionCyrillic }
+
+    /// The words of the screen itself.
+    func callAsFunction(_ english: String, _ russian: String) -> String {
+        self == .en ? english : russian
+    }
+}
 
 struct LoreBook: Decodable {
     let cats: [LoreCategory]
@@ -33,6 +55,8 @@ struct LoreEntry: Decodable, Hashable {
     let quote: [String]?
     /// Whether the site has a picture for this entry. The older file had no such field and a picture for every entry.
     let pic: Bool?
+    /// The entries it points at, when the links are not marked in the text.
+    let links: [String]?
 
     /// An entry whose text was sent.
     var isWritten: Bool { id != nil && title != nil }
@@ -82,8 +106,9 @@ enum LoreBookSource {
         URL(string: "\(base)/e/\(id).webp")
     }
 
-    /// The full book; the first-level file is the fallback while the full one is not on the site.
-    static func load() async throws -> LoreBook {
+    static func load(_ language: LoreLanguage) async throws -> LoreBook {
+        if language == .ru { return try await load(file: "book-full-ru.json") }
+        // The first-level file is the fallback while the full one is not on the site.
         do {
             return try await load(file: "book-full.json")
         } catch {
@@ -132,17 +157,21 @@ enum LoreBookSource {
 struct LoreBookView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
-    @State private var book: LoreBook?
+    @AppStorage(LoreLanguage.storageKey) private var language: LoreLanguage = .ofPhone
+    /// The books already loaded: switching back does not wait.
+    @State private var books: [LoreLanguage: LoreBook] = [:]
     @State private var failed = false
+    @State private var isSwitching = false
     @State private var selectedCategory = 0
     @State private var path: [LoreEntry] = []
-    /// The entry to open at, by its id; the sections otherwise.
-    private let opening: String?
+    /// The entry to open at, by its id; the sections otherwise. Used once.
+    @State private var opening: String?
 
     init(opening: String? = nil) {
-        self.opening = opening
+        _opening = State(initialValue: opening)
     }
 
+    private var book: LoreBook? { books[language] }
     private var heroLevel: Int { appState.currentCharacter?.level ?? 1 }
 
     var body: some View {
@@ -163,17 +192,23 @@ struct LoreBookView: View {
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel("Close the book")
+                    .accessibilityLabel(language("Close the book", "Закрыть книгу"))
                 }
                 ToolbarItem(placement: .principal) {
-                    Text("The Book")
-                        .font(DarkFantasyTheme.section)
+                    Text(language("The Book", "Книга"))
+                        .font(language.sectionFont)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }
+                ToolbarItem(placement: .navigationBarTrailing) { languageButton }
             }
             .navigationDestination(for: LoreEntry.self) { entry in
                 if let book {
-                    LoreEntryView(entry: entry, book: book, heroLevel: heroLevel)
+                    LoreEntryView(entry: entry, book: book, heroLevel: heroLevel, language: language)
+                        // Another language is another page: its own voice, from the top.
+                        .id(entry)
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarTrailing) { languageButton }
+                        }
                 }
             }
         }
@@ -181,20 +216,58 @@ struct LoreBookView: View {
         .task { await load() }
     }
 
+    /// Names the language it switches to.
+    private var languageButton: some View {
+        Button {
+            Task { await switchLanguage() }
+        } label: {
+            Text(language("RU", "EN"))
+                .font(DarkFantasyTheme.body.bold())
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+                .opacity(isSwitching ? 0.4 : 1)
+                .frame(width: 44, height: 44)
+        }
+        .disabled(isSwitching)
+        .accessibilityLabel(language("Read in Russian", "Читать по-английски"))
+    }
+
     private func load() async {
         failed = false
         do {
-            let loaded = try await LoreBookSource.load()
-            book = loaded
+            let loaded = try await LoreBookSource.load(language)
+            books[language] = loaded
             // Asked to open at an entry: show its section and the entry, if the hero may read it.
-            if let opening, path.isEmpty,
-               let entry = loaded.entries.first(where: { $0.id == opening }) {
+            if let opening, let entry = loaded.entries.first(where: { $0.id == opening }) {
                 if let index = loaded.cats.firstIndex(where: { $0.id == entry.cat }) { selectedCategory = index }
                 if entry.isOpen(atLevel: heroLevel) { path = [entry] }
             }
+            opening = nil
         } catch {
             failed = true
         }
+    }
+
+    /// The other book is fetched first and shown after, so the open page never goes blank.
+    private func switchLanguage() async {
+        let next = language.other
+        guard book != nil else {
+            // Nothing is open yet: ask for the other book the usual way.
+            language = next
+            await load()
+            return
+        }
+        isSwitching = true
+        defer { isSwitching = false }
+        if books[next] == nil {
+            guard let loaded = try? await LoreBookSource.load(next) else {
+                appState.showToast(language("The other book did not open", "Вторая книга не открылась"), type: .error)
+                return
+            }
+            books[next] = loaded
+        }
+        guard let shown = books[next] else { return }
+        language = next
+        path = path.compactMap { page in shown.entries.first { $0.id == page.id } }
     }
 
     @ViewBuilder
@@ -211,7 +284,7 @@ struct LoreBookView: View {
 
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                        Text("\(open) of \(entries.count) open")
+                        Text(language("\(open) of \(entries.count) open", "Открыто \(open) из \(entries.count)"))
                             .font(DarkFantasyTheme.caption)
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
                         Text(category.intro)
@@ -236,16 +309,16 @@ struct LoreBookView: View {
             }
         } else if failed {
             VStack(spacing: LayoutConstants.spaceMD) {
-                Text("The book would not open.")
-                    .font(DarkFantasyTheme.section)
+                Text(language("The book would not open.", "Книга не открылась."))
+                    .font(language.sectionFont)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text("Check the connection and try again.")
+                Text(language("Check the connection and try again.", "Проверь связь и попробуй ещё раз."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Button {
                     Task { await load() }
                 } label: {
-                    Text("Try Again")
+                    Text(language("Try Again", "Ещё раз"))
                         .font(DarkFantasyTheme.body.bold())
                         .foregroundStyle(DarkFantasyTheme.textOnGold)
                         .padding(.horizontal, LayoutConstants.spaceLG)
@@ -301,7 +374,7 @@ struct LoreBookView: View {
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                 Text(entry.title ?? "")
-                    .font(DarkFantasyTheme.section)
+                    .font(language.sectionFont)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .multilineTextAlignment(.leading)
                 Text(entry.lead ?? "")
@@ -332,10 +405,12 @@ struct LoreBookView: View {
                 .opacity(reached ? 0.5 : 1)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text(reached ? "Opened" : "Sealed")
+                Text(reached ? language("Opened", "Открыто") : language("Sealed", "Под печатью"))
                     .font(DarkFantasyTheme.body.bold())
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text(reached ? "This page is still being written." : "Opens at level \(entry.level).")
+                Text(reached
+                     ? language("This page is still being written.", "Эту страницу ещё пишут.")
+                     : language("Opens at level \(entry.level).", "Откроется на уровне \(entry.level)."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }
@@ -375,11 +450,12 @@ struct LoreEntryView: View {
     let entry: LoreEntry
     let book: LoreBook
     let heroLevel: Int
+    let language: LoreLanguage
     @State private var voice = LoreVoice()
 
     /// Linked entries the hero may already read; sealed ones are left out, title and all.
     private var related: [LoreEntry] {
-        let ids = LoreBookSource.linkedIds(entry.text ?? [])
+        let ids = entry.links ?? LoreBookSource.linkedIds(entry.text ?? [])
         return ids.compactMap { id in book.entries.first { $0.id == id && $0.isOpen(atLevel: heroLevel) } }
     }
 
@@ -390,7 +466,7 @@ struct LoreEntryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
                     Text(entry.title ?? "")
-                        .font(DarkFantasyTheme.title)
+                        .font(language.titleFont)
                         .foregroundStyle(DarkFantasyTheme.parchmentInk)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -419,7 +495,7 @@ struct LoreEntryView: View {
 
                     if let quote = entry.quote, quote.count == 2 {
                         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                            Text("“\(quote[0])”")
+                            Text(language("“\(quote[0])”", "«\(quote[0])»"))
                                 .font(DarkFantasyTheme.tale)
                                 .foregroundStyle(DarkFantasyTheme.parchmentInk)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -433,7 +509,7 @@ struct LoreEntryView: View {
                     }
 
                     if !related.isEmpty {
-                        Text("See also")
+                        Text(language("See also", "Смотри также"))
                             .font(DarkFantasyTheme.caption)
                             .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
                             .padding(.top, LayoutConstants.spaceSM)
@@ -465,17 +541,17 @@ struct LoreEntryView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
-        .task { await voice.find(for: entry) }
+        .task { await voice.find(for: entry, in: language) }
         .onDisappear { voice.stop() }
     }
 
     /// The page read aloud: start, pause, go on. Only pages that have a recording show it.
     private func listenButton(_ recording: LoreVoice.Recording) -> some View {
         let caption = switch voice.state {
-        case .idle, .loading: "Listen"
-        case .playing: "Pause"
-        case .paused: "Continue"
-        case .failed: "Try Again"
+        case .idle, .loading: language("Listen", "Слушать")
+        case .playing: language("Pause", "Пауза")
+        case .paused: language("Continue", "Дальше")
+        case .failed: language("Try Again", "Ещё раз")
         }
         return HStack(spacing: LayoutConstants.spaceSM) {
             Button {
@@ -485,10 +561,10 @@ struct LoreEntryView: View {
             }
             .buttonStyle(.compactPrimary)
             .buttonLoading(voice.state == .loading)
-            .accessibilityHint("Reads this page aloud")
+            .accessibilityHint(language("Reads this page aloud", "Читает эту страницу вслух"))
 
             Text(voice.state == .failed
-                 ? "The voice did not come through."
+                 ? language("The voice did not come through.", "Голос не дошёл.")
                  : String(format: "%d:%02d", recording.seconds / 60, recording.seconds % 60))
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)

@@ -766,6 +766,9 @@ enum DarkFantasyTheme {
     static let combatCalloutLarge = Font.custom(displayFace, size: 64) // CRIT combat callout
     static let title = Font.custom(displayFace, size: 32)
     static let section = Font.custom(displayFace, size: 25)
+    // The Book in Russian: Pirata One has no Cyrillic. Smaller, because Ruslan is wider.
+    static let titleCyrillic = Font.custom("RuslanDisplay", size: 27)
+    static let sectionCyrillic = Font.custom("RuslanDisplay", size: 20)
     static let cardTitle = Font.custom(displayFace, size: 21)
     /// Numbers stay in Oswald: Pirata One's blackletter figures read poorly in
     /// counters. `cardTitle` / `section` / `title` with monospaced digits map here.
