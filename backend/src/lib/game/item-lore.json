@@ -5529,5 +5529,607 @@
    "tale": "Hargrim cuts it to one pattern in four sizes. The pattern was drawn from four people he once let go without it: Halvard, Brenn, Sil and Odile. They killed Skargath, came home on foot, and by morning there were buttons. The city was told that it was a plague. He keeps the buttons in a jar, and they are on your coat.",
    "taleRu": "Харгрим кроит её по одной выкройке, на четыре размера. Снята выкройка с четверых, кого он однажды отпустил без неё: Хальвард, Бренн, Сил и Одиль. Они убили Скаргата, пришли домой своими ногами, а к утру остались пуговицы. Городу сказали, что это мор. Пуговицы он держит в банке, и они пришиты к твоей куртке."
   }
+ },
+ "book": {
+  "abyssal-depths": {
+   "title": "Abyssal Depths",
+   "titleRu": "Бездонные глубины",
+   "level": 46
+  },
+  "archfiend-malachar": {
+   "title": "Archfiend Malachar",
+   "titleRu": "Архидемон Малахар",
+   "level": 50
+  },
+  "arena": {
+   "title": "Arena",
+   "titleRu": "Арена",
+   "level": 1
+  },
+  "beast-bones": {
+   "title": "Beast Bones",
+   "titleRu": "Рёбра",
+   "level": 4
+  },
+  "beastfolk": {
+   "title": "Beastfolk",
+   "titleRu": "Зверолюды",
+   "level": 1
+  },
+  "black-market": {
+   "title": "Black Market",
+   "titleRu": "Чёрный рынок",
+   "level": 12
+  },
+  "bragg-bonebreaker": {
+   "title": "Bragg Bonebreaker",
+   "titleRu": "Брагг Костолом",
+   "level": 4
+  },
+  "buried-bell": {
+   "title": "Buried Bell",
+   "titleRu": "Упавший колокол",
+   "level": 4
+  },
+  "catacombs": {
+   "title": "Catacombs",
+   "titleRu": "Катакомбы",
+   "level": 10
+  },
+  "church-of-the-last-blow": {
+   "title": "Church of the Last Blow",
+   "titleRu": "Церковь Последнего Удара",
+   "level": 1
+  },
+  "clockwork-citadel": {
+   "title": "Clockwork Citadel",
+   "titleRu": "Заводная цитадель",
+   "level": 42
+  },
+  "cracked-shore": {
+   "title": "Cracked Shore",
+   "titleRu": "Обрыв Крика",
+   "level": 4
+  },
+  "demons": {
+   "title": "Demons",
+   "titleRu": "Демоны",
+   "level": 1
+  },
+  "doctor-vran": {
+   "title": "Doctor Vran",
+   "titleRu": "Доктор Вран",
+   "level": 1
+  },
+  "dungeons": {
+   "title": "Dungeons",
+   "titleRu": "Подземелья",
+   "level": 4
+  },
+  "everybody-stole": {
+   "title": "Everybody Stole",
+   "titleRu": "Украли все",
+   "level": 30
+  },
+  "finch": {
+   "title": "Finch",
+   "titleRu": "Финч",
+   "level": 6
+  },
+  "fortune-wheel": {
+   "title": "Fortune Wheel",
+   "titleRu": "Колесо Фортуны",
+   "level": 6
+  },
+  "forty-years": {
+   "title": "Forty Years",
+   "titleRu": "Сорок лет",
+   "level": 1
+  },
+  "frozen-abyss": {
+   "title": "Frozen Abyss",
+   "titleRu": "Ледяная бездна",
+   "level": 40
+  },
+  "fungal-grotto": {
+   "title": "Fungal Grotto",
+   "titleRu": "Грибной грот",
+   "level": 30
+  },
+  "glacier-edge": {
+   "title": "Glacier Edge",
+   "titleRu": "Кромка льда",
+   "level": 4
+  },
+  "glow-pool": {
+   "title": "Glow Pool",
+   "titleRu": "Светящийся омут",
+   "level": 4
+  },
+  "gold-mine": {
+   "title": "Gold Mine",
+   "titleRu": "Золотая шахта",
+   "level": 6
+  },
+  "gretta-the-gate-guard": {
+   "title": "Gretta, the Gate Guard",
+   "titleRu": "Гретта, страж ворот",
+   "level": 4
+  },
+  "grotmund": {
+   "title": "Grotmund",
+   "titleRu": "Гротмунд",
+   "level": 6
+  },
+  "gyrrax-the-grand-engine": {
+   "title": "Gyrrax, the Grand Engine",
+   "titleRu": "Гирракс, Великая машина",
+   "level": 42
+  },
+  "hargrim-the-smith": {
+   "title": "Hargrim, the Smith",
+   "titleRu": "Харгрим, кузнец",
+   "level": 1
+  },
+  "he-who-remembers": {
+   "title": "He Who Remembers",
+   "titleRu": "Помнящий",
+   "level": 1
+  },
+  "healer-and-medic": {
+   "title": "Healer and Medic",
+   "titleRu": "Лекарь и медик",
+   "level": 1
+  },
+  "helm-of-three-burials": {
+   "title": "Helm of Three Burials",
+   "titleRu": "Шлем трёх похорон",
+   "level": 4
+  },
+  "hexbones": {
+   "title": "Hexbones",
+   "titleRu": "Кости Помнящего",
+   "level": 1
+  },
+  "horned-skull": {
+   "title": "Horned Skull",
+   "titleRu": "Рогатый череп",
+   "level": 4
+  },
+  "humans": {
+   "title": "Humans",
+   "titleRu": "Люди",
+   "level": 1
+  },
+  "infernal-throne": {
+   "title": "Infernal Throne",
+   "titleRu": "Инфернальный трон",
+   "level": 50
+  },
+  "iskarn-the-eternal": {
+   "title": "Iskarn the Eternal",
+   "titleRu": "Искарн Вечный",
+   "level": 40
+  },
+  "kazzar-the-arena-master": {
+   "title": "Kazzar, the Arena Master",
+   "titleRu": "Каззар, распорядитель арены",
+   "level": 1
+  },
+  "killing-it-is-not-enough": {
+   "title": "Killing It Is Not Enough",
+   "titleRu": "Убить его мало",
+   "level": 42
+  },
+  "king-rothgar": {
+   "title": "King Rothgar",
+   "titleRu": "Король Ротгар",
+   "level": 1
+  },
+  "leaderboard": {
+   "title": "Leaderboard",
+   "titleRu": "Доска имён",
+   "level": 8
+  },
+  "lich-king-verath": {
+   "title": "Lich King Verath",
+   "titleRu": "Король-лич Верат",
+   "level": 10
+  },
+  "lumenar-the-heart-of-the-ray": {
+   "title": "Lumenar, the Heart of the Ray",
+   "titleRu": "Люменар, Сердце Луча",
+   "level": 45
+  },
+  "mage": {
+   "title": "Mage",
+   "titleRu": "Маг",
+   "level": 1
+  },
+  "magroth-the-molten-king": {
+   "title": "Magroth the Molten King",
+   "titleRu": "Магрот, Расплавленный король",
+   "level": 35
+  },
+  "mort-the-gravedigger": {
+   "title": "Mort, the Gravedigger",
+   "titleRu": "Морт, могильщик",
+   "level": 1
+  },
+  "mycora-the-overgrowth": {
+   "title": "Mycora, the Overgrowth",
+   "titleRu": "Микора, Заросль",
+   "level": 30
+  },
+  "nyxul-the-whispering-dark": {
+   "title": "Nyxul, the Whispering Dark",
+   "titleRu": "Никзул, Шепчущая Тьма",
+   "level": 50
+  },
+  "old-umber": {
+   "title": "Old Umber",
+   "titleRu": "Старый Умбер",
+   "level": 1
+  },
+  "orcs": {
+   "title": "Orcs",
+   "titleRu": "Орки",
+   "level": 1
+  },
+  "pine-trail": {
+   "title": "Pine Trail",
+   "titleRu": "Сосновая тропа",
+   "level": 4
+  },
+  "pyrox-the-eternal": {
+   "title": "Pyrox the Eternal",
+   "titleRu": "Пирокс Вечный",
+   "level": 20
+  },
+  "realm-of-light": {
+   "title": "Realm of Light",
+   "titleRu": "Царство света",
+   "level": 45
+  },
+  "rogue": {
+   "title": "Rogue",
+   "titleRu": "Разбойник",
+   "level": 1
+  },
+  "root-burrow": {
+   "title": "Root Burrow",
+   "titleRu": "Корневая нора",
+   "level": 4
+  },
+  "rothgars-castle": {
+   "title": "Rothgar’s Castle",
+   "titleRu": "Замок Ротгара",
+   "level": 1
+  },
+  "runaway-cart": {
+   "title": "Runaway Cart",
+   "titleRu": "Беглая вагонетка",
+   "level": 6
+  },
+  "runes": {
+   "title": "Runes",
+   "titleRu": "Руны",
+   "level": 1
+  },
+  "scorched-mines": {
+   "title": "Scorched Mines",
+   "titleRu": "Выжженные шахты",
+   "level": 35
+  },
+  "scrolls": {
+   "title": "Scrolls",
+   "titleRu": "Свитки",
+   "level": 10
+  },
+  "shadow-realm": {
+   "title": "Shadow Realm",
+   "titleRu": "Царство теней",
+   "level": 50
+  },
+  "shell-game": {
+   "title": "Shell Game",
+   "titleRu": "Скорлупки",
+   "level": 6
+  },
+  "shop": {
+   "title": "Shop",
+   "titleRu": "Лавка",
+   "level": 1
+  },
+  "sir-osric-the-legless": {
+   "title": "Sir Osric the Legless",
+   "titleRu": "Сэр Осрик Безногий",
+   "level": 1
+  },
+  "skargath-the-blue-hunger": {
+   "title": "Skargath, the Blue Hunger",
+   "titleRu": "Скаргат, Синий Голод",
+   "level": 1
+  },
+  "skargaths-hide": {
+   "title": "Skargath’s Hide",
+   "titleRu": "Шкура Скаргата",
+   "level": 50
+  },
+  "skeletons": {
+   "title": "Skeletons",
+   "titleRu": "Скелеты",
+   "level": 1
+  },
+  "snirk-the-merchant": {
+   "title": "Snirk, the Merchant",
+   "titleRu": "Снирк, торговец",
+   "level": 1
+  },
+  "stamina": {
+   "title": "Stamina",
+   "titleRu": "Мера",
+   "level": 1
+  },
+  "standing-stones": {
+   "title": "Standing Stones",
+   "titleRu": "Стоячие камни",
+   "level": 4
+  },
+  "tank": {
+   "title": "Tank",
+   "titleRu": "Танк",
+   "level": 1
+  },
+  "tavern": {
+   "title": "Tavern",
+   "titleRu": "Таверна",
+   "level": 6
+  },
+  "the-age-of-the-fist": {
+   "title": "The Age of the Fist",
+   "titleRu": "Век Кулака",
+   "level": 1
+  },
+  "the-blood-in-the-wells": {
+   "title": "The Blood in the Wells",
+   "titleRu": "Кровь в колодцах",
+   "level": 1
+  },
+  "the-bone-lock": {
+   "title": "The Bone Lock",
+   "titleRu": "Костяной замок",
+   "level": 4
+  },
+  "the-bridge-camp": {
+   "title": "The Bridge Camp",
+   "titleRu": "Застава у моста",
+   "level": 4
+  },
+  "the-brood": {
+   "title": "The Brood",
+   "titleRu": "Выводок",
+   "level": 1
+  },
+  "the-butcher": {
+   "title": "The Butcher",
+   "titleRu": "Мясник",
+   "level": 1
+  },
+  "the-city": {
+   "title": "The City",
+   "titleRu": "Город",
+   "level": 1
+  },
+  "the-crossroads": {
+   "title": "The Crossroads",
+   "titleRu": "Перекрёсток",
+   "level": 4
+  },
+  "the-cutters": {
+   "title": "The Cutters",
+   "titleRu": "Обрезчики",
+   "level": 1
+  },
+  "the-cutters-knife": {
+   "title": "The Cutter’s Knife",
+   "titleRu": "Нож Обрезчика",
+   "level": 20
+  },
+  "the-dark-horse": {
+   "title": "The Dark Horse",
+   "titleRu": "Тот, на кого не ставили",
+   "level": 1
+  },
+  "the-dragons-door": {
+   "title": "The Dragon’s Door",
+   "titleRu": "Дверь дракона",
+   "level": 50
+  },
+  "the-drowned-yard": {
+   "title": "The Drowned Yard",
+   "titleRu": "Затопленный погост",
+   "level": 4
+  },
+  "the-dry-cities": {
+   "title": "The Dry Cities",
+   "titleRu": "Сухие города",
+   "level": 4
+  },
+  "the-eclipse-sets": {
+   "title": "The Eclipse Sets",
+   "titleRu": "Сеты Затмения",
+   "level": 50
+  },
+  "the-fallen-colossus": {
+   "title": "The Fallen Colossus",
+   "titleRu": "Павший колосс",
+   "level": 4
+  },
+  "the-five-defeats": {
+   "title": "The Five Defeats",
+   "titleRu": "Пять поражений",
+   "level": 1
+  },
+  "the-four": {
+   "title": "The Four",
+   "titleRu": "Четверо",
+   "level": 50
+  },
+  "the-frost-sets": {
+   "title": "The Frost Sets",
+   "titleRu": "Сеты Стужи",
+   "level": 40
+  },
+  "the-giants-sword": {
+   "title": "The Giant’s Sword",
+   "titleRu": "Меч великана",
+   "level": 4
+  },
+  "the-great-wheel": {
+   "title": "The Great Wheel",
+   "titleRu": "Большое колесо",
+   "level": 4
+  },
+  "the-hanged-lantern": {
+   "title": "The Hanged Lantern",
+   "titleRu": "Повешенный фонарь",
+   "level": 4
+  },
+  "the-harvest": {
+   "title": "The Harvest",
+   "titleRu": "Жатва",
+   "level": 1
+  },
+  "the-hexbone": {
+   "title": "The Hexbone",
+   "titleRu": "Кость Хексара",
+   "level": 1
+  },
+  "the-lone-rock": {
+   "title": "The Lone Rock",
+   "titleRu": "Одинокая скала",
+   "level": 4
+  },
+  "the-night-feeder": {
+   "title": "The Night Feeder",
+   "titleRu": "Ночной кормилец",
+   "level": 1
+  },
+  "the-night-feeders": {
+   "title": "The Night Feeders",
+   "titleRu": "Ночные кормильцы",
+   "level": 1
+  },
+  "the-night-of-the-short-hand": {
+   "title": "The Night of the Short Hand",
+   "titleRu": "Ночь Короткой Руки",
+   "level": 1
+  },
+  "the-old-gallery": {
+   "title": "The Old Gallery",
+   "titleRu": "Старая галерея",
+   "level": 4
+  },
+  "the-old-mill": {
+   "title": "The Old Mill",
+   "titleRu": "Старая мельница",
+   "level": 4
+  },
+  "the-quiet": {
+   "title": "The Quiet",
+   "titleRu": "Тихие",
+   "level": 1
+  },
+  "the-reckoners": {
+   "title": "The Reckoners",
+   "titleRu": "Счетоводы",
+   "level": 1
+  },
+  "the-right-hand": {
+   "title": "The Right Hand",
+   "titleRu": "Костяная рука",
+   "level": 1
+  },
+  "the-rot-sets": {
+   "title": "The Rot Sets",
+   "titleRu": "Сеты Гнили",
+   "level": 30
+  },
+  "the-seven-seals": {
+   "title": "The Seven Seals",
+   "titleRu": "Пропуск и семь печатей",
+   "level": 1
+  },
+  "the-shallows": {
+   "title": "The Shallows",
+   "titleRu": "Отмель",
+   "level": 4
+  },
+  "the-thief": {
+   "title": "The Thief",
+   "titleRu": "Вор",
+   "level": 1
+  },
+  "the-watchtower": {
+   "title": "The Watchtower",
+   "titleRu": "Сторожевая башня",
+   "level": 4
+  },
+  "the-wells": {
+   "title": "The Wells",
+   "titleRu": "Колодцы",
+   "level": 1
+  },
+  "the-wreck": {
+   "title": "The Wreck",
+   "titleRu": "Затонувший корабль",
+   "level": 4
+  },
+  "thorgul-the-mine-foreman": {
+   "title": "Thorgul, the Mine Foreman",
+   "titleRu": "Торгул, бригадир шахты",
+   "level": 6
+  },
+  "training-camp": {
+   "title": "Training Camp",
+   "titleRu": "Двор арены",
+   "level": 4
+  },
+  "ulghara-the-devourer": {
+   "title": "Ulghara the Devourer",
+   "titleRu": "Ульгара Пожирательница",
+   "level": 46
+  },
+  "velmor-the-chronicler": {
+   "title": "Velmor, the Chronicler",
+   "titleRu": "Велмор, летописец",
+   "level": 2
+  },
+  "volcanic-forge": {
+   "title": "Volcanic Forge",
+   "titleRu": "Вулканическая кузня",
+   "level": 20
+  },
+  "what-he-was-preparing-for": {
+   "title": "What He Was Preparing For",
+   "titleRu": "К чему он готовился",
+   "level": 50
+  },
+  "what-the-king-fears": {
+   "title": "What the King Fears",
+   "titleRu": "Чего боится король",
+   "level": 45
+  },
+  "who-sent-you": {
+   "title": "Who Sent You",
+   "titleRu": "Кто тебя послал",
+   "level": 50
+  },
+  "who-stole-the-bone": {
+   "title": "Who Stole the Bone",
+   "titleRu": "Кто украл кость",
+   "level": 45
+  }
  }
 }

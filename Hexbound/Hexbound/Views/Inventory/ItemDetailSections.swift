@@ -848,11 +848,17 @@ extension ItemDetailSheet {
 
     // MARK: - Flavor (description + optional set)
 
+    /// The tale opens from the card of any catalog thing; what of it the account
+    /// may read is the server's to say. Not while the anvil works.
+    var canReadTale: Bool {
+        item.catalogId?.isEmpty == false && !isUpgrading && upgradeOutcome == nil && !showUpgradeConfirm
+    }
+
     @ViewBuilder
     var flavorSection: some View {
         let desc = item.itemType == .consumable ? "" : trimmed(item.description)
         let setName = trimmed(item.setName)
-        if !desc.isEmpty || !setName.isEmpty {
+        if !desc.isEmpty || !setName.isEmpty || canReadTale {
             VStack(spacing: LayoutConstants.spaceXS) {
                 if !desc.isEmpty {
                     Text("“\(desc)”")
@@ -868,6 +874,17 @@ extension ItemDetailSheet {
                         .tracking(1)
                         .foregroundStyle(DarkFantasyTheme.textSuccess)
                         .accessibilityLabel("Part of \(setName) set")
+                }
+                if canReadTale {
+                    Button {
+                        showTale = true
+                    } label: {
+                        ForgedTag(text: "The Tale", ink: DarkFantasyTheme.goldBright, height: 28)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Read the tale of \(item.itemName)")
                 }
             }
             .frame(maxWidth: .infinity)
