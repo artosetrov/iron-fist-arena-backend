@@ -144,7 +144,7 @@ final class AudioManager {
     /// No scene of a fight or a dungeon is on screen any more: a duck one of them
     /// forgot must not keep the music down for good.
     func releaseSceneDucks() {
-        for reason in [BGMDuckReason.world, .finale, .blow, .film] { restoreBGM(for: reason) }
+        for reason in [BGMDuckReason.world, .finale, .blow] { restoreBGM(for: reason) }
     }
 
     // MARK: - Audio Session
