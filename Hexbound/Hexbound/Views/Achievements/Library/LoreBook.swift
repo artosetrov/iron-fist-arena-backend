@@ -5,7 +5,7 @@ import SwiftUI
 // The same book the site shows at hexboundapp.com/wiki, read inside the game.
 // It loads the site's `book-full.json` (`book-full-ru.json` in Russian), which carries
 // the text of every entry with the level that opens it. The rest of the game is in
-// English; the Book has its own language, switched on its screen. The gate is here: an entry opens when the hero's level
+// English; the language is chosen in Settings (`GameLanguage`). The gate is here: an entry opens when the hero's level
 // reaches the entry's level. Pictures come from the site too, and only the entries
 // marked `pic` have one.
 //
@@ -14,30 +14,13 @@ import SwiftUI
 // entries does reach the device, so this gate hides, it does not protect. When the
 // game server starts serving the book per hero, only `LoreBookSource` changes.
 
-/// The language of the Book. The first time it follows the phone, then the reader's choice.
-enum LoreLanguage: String {
-    case en, ru
-
-    static let storageKey = "lore.language"
-
-    static var ofPhone: LoreLanguage {
-        Locale.preferredLanguages.first?.hasPrefix("ru") == true ? .ru : .en
-    }
-
-    var other: LoreLanguage { self == .en ? .ru : .en }
-
-    var titleFont: Font { self == .en ? DarkFantasyTheme.title : DarkFantasyTheme.titleCyrillic }
-    var sectionFont: Font { self == .en ? DarkFantasyTheme.section : DarkFantasyTheme.sectionCyrillic }
+/// The faces of the Library, one for each alphabet.
+extension GameLanguage {
     var textFont: Font { self == .en ? DarkFantasyTheme.loreText : DarkFantasyTheme.loreTextCyrillic }
     var italicFont: Font { self == .en ? DarkFantasyTheme.loreItalic : DarkFantasyTheme.loreItalicCyrillic }
     var initialFont: Font { self == .en ? DarkFantasyTheme.loreInitial : DarkFantasyTheme.loreInitialCyrillic }
     var spineFont: Font { self == .en ? DarkFantasyTheme.loreSpine : DarkFantasyTheme.loreSpineCyrillic }
     var rowFont: Font { self == .en ? DarkFantasyTheme.loreRow : DarkFantasyTheme.loreRowCyrillic }
-
-    /// The words of the screen itself.
-    func callAsFunction(_ english: String, _ russian: String) -> String {
-        self == .en ? english : russian
-    }
 }
 
 struct LoreBook: Decodable {
@@ -136,7 +119,7 @@ enum LoreBookSource {
         URL(string: "\(base)/e/\(id).webp")
     }
 
-    static func load(_ language: LoreLanguage) async throws -> LoreBook {
+    static func load(_ language: GameLanguage) async throws -> LoreBook {
         if language == .ru { return try await load(file: "book-full-ru.json") }
         // The first-level file is the fallback while the full one is not on the site.
         do {

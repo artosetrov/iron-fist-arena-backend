@@ -110,7 +110,7 @@ struct LoreClue: Identifiable {
         self.ru = ru
     }
 
-    func words(in language: LoreLanguage) -> String { language(en, ru) }
+    func words(in language: GameLanguage) -> String { language(en, ru) }
 
     static func of(_ entryId: String) -> [LoreClue] { all.filter { $0.entry == entryId } }
 

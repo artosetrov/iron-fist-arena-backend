@@ -22,9 +22,9 @@ struct LoreVolume: Identifiable {
     var spineAsset: String { "lore-spine-" + key }
     var coverAsset: String { "lore-cover-" + key }
 
-    func spine(in language: LoreLanguage) -> String { language(spine.en, spine.ru) }
-    func title(in language: LoreLanguage) -> String { language(title.en, title.ru) }
-    func line(in language: LoreLanguage) -> String { language(line.en, line.ru) }
+    func spine(in language: GameLanguage) -> String { language(spine.en, spine.ru) }
+    func title(in language: GameLanguage) -> String { language(title.en, title.ru) }
+    func line(in language: GameLanguage) -> String { language(line.en, line.ru) }
 
     private static func volume(_ id: Int, _ numeral: String, _ sections: [String], _ height: CGFloat, _ aspect: CGFloat,
                                _ spine: (String, String), _ title: (String, String), _ line: (String, String)) -> LoreVolume {
@@ -96,11 +96,10 @@ final class LoreLibraryModel {
     }
 
     // The book
-    private(set) var language: LoreLanguage = .en
+    private(set) var language: GameLanguage = .en
     private(set) var hasFailed = false
-    private(set) var isSwitching = false
     private(set) var isLoaded = false
-    private var books: [LoreLanguage: LoreBook] = [:]
+    private var book: LoreBook?
     private var heroLevel = 1
     private var entries: [String: LoreEntry] = [:]
     private var volumeOf: [String: Int] = [:]
@@ -135,12 +134,12 @@ final class LoreLibraryModel {
 
     // MARK: - The book
 
-    func load(_ language: LoreLanguage, heroLevel: Int) async {
+    func load(_ language: GameLanguage, heroLevel: Int) async {
         self.language = language
         self.heroLevel = heroLevel
         hasFailed = false
         do {
-            books[language] = try await LoreBookSource.load(language)
+            book = try await LoreBookSource.load(language)
             sort()
             LoreRead.begin(open: openIds)
             countUnread()
@@ -150,30 +149,8 @@ final class LoreLibraryModel {
         }
     }
 
-    /// The other book is fetched first and shown after, so the open page never goes blank.
-    /// False when it did not come.
-    func switchLanguage() async -> Bool {
-        let next = language.other
-        guard isLoaded else {
-            await load(next, heroLevel: heroLevel)
-            return true
-        }
-        guard !isSwitching else { return true }
-        isSwitching = true
-        defer { isSwitching = false }
-        if books[next] == nil {
-            guard let loaded = try? await LoreBookSource.load(next) else { return false }
-            books[next] = loaded
-        }
-        language = next
-        sort()
-        countUnread()
-        if case .entry(let id) = page, !openIds.contains(id) { page = .contents }
-        return true
-    }
-
     private func sort() {
-        guard let book = books[language] else { return }
+        guard let book else { return }
         let known = LoreKnown.all
         let names = Dictionary(book.cats.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         entries = [:]
@@ -219,7 +196,7 @@ final class LoreLibraryModel {
     }
 
     func sectionName(of entry: LoreEntry) -> String {
-        books[language]?.cats.first { $0.id == entry.cat }?.name ?? ""
+        book?.cats.first { $0.id == entry.cat }?.name ?? ""
     }
 
     func volume(of id: String) -> LoreVolume? { volumeOf[id].map { LoreVolume.volumes[$0] } }

@@ -1,0 +1,34 @@
+import SwiftUI
+
+/// The language of the game, chosen in Settings; until then it follows the phone.
+/// Russian is partial: the Book and the talk of the city, words and voices. The rest is in English.
+enum GameLanguage: String, CaseIterable, Identifiable {
+    case en, ru
+
+    /// Kept from the time when only the Book had a language, so nobody's choice is lost.
+    static let storageKey = "lore.language"
+
+    static var ofPhone: GameLanguage {
+        Locale.preferredLanguages.first?.hasPrefix("ru") == true ? .ru : .en
+    }
+
+    var id: String { rawValue }
+
+    /// The language in its own words.
+    var name: String { self == .en ? "English" : "Русский" }
+
+    // The game's display faces have no Cyrillic.
+    var titleFont: Font { self == .en ? DarkFantasyTheme.title : DarkFantasyTheme.titleCyrillic }
+    var sectionFont: Font { self == .en ? DarkFantasyTheme.section : DarkFantasyTheme.sectionCyrillic }
+    var worldNameFont: Font { self == .en ? DarkFantasyTheme.worldName : DarkFantasyTheme.worldNameCyrillic }
+
+    /// The words of a screen.
+    func callAsFunction(_ english: String, _ russian: String) -> String {
+        self == .en ? english : russian
+    }
+
+    /// A line or a name from the city.
+    func city(_ english: String) -> String {
+        self == .en ? english : CityTalk.russian[english] ?? english
+    }
+}

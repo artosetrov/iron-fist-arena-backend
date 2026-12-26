@@ -39,8 +39,6 @@ struct LibraryPreviewView: View {
         await stop("contents")
         model.turn(to: "the-right-hand")
         await stop("the right hand")
-        _ = await model.switchLanguage()
-        await stop("the right hand in the other language")
         model.goBack()
         await stop("contents again")
         model.goBack()

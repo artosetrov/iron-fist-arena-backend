@@ -6,7 +6,7 @@ struct LoreContentsPage: View {
     let model: LoreLibraryModel
     let volume: LoreVolume
 
-    private var language: LoreLanguage { model.language }
+    private var language: GameLanguage { model.language }
 
     var body: some View {
         let chapters = model.chapters[volume.id, default: []]
@@ -131,7 +131,7 @@ struct LoreEntryPage: View {
     let onTravel: (LorePlace) -> Void
     @State private var voice = LoreVoice()
 
-    private var language: LoreLanguage { model.language }
+    private var language: GameLanguage { model.language }
     private var entryId: String { entry.id ?? "" }
 
     /// Entries the text points at which the hero may read; the four nearest.
@@ -372,7 +372,7 @@ struct LoreEntryPage: View {
 
 /// No scroll can be found in the game yet, and the page says so.
 struct LoreScrollsPage: View {
-    let language: LoreLanguage
+    let language: GameLanguage
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -410,7 +410,7 @@ enum LoreInk {
         url.scheme == scheme ? url.host() : nil
     }
 
-    static func text(_ raw: String, clues: [LoreClue], isFirst: Bool, language: LoreLanguage, open: Set<String>) -> AttributedString {
+    static func text(_ raw: String, clues: [LoreClue], isFirst: Bool, language: GameLanguage, open: Set<String>) -> AttributedString {
         var result = AttributedString()
         var rest = Substring(raw)
         // `[[entry-id|words]]`: the words stay in the sentence, a sealed page is not a link.

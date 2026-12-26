@@ -64,7 +64,7 @@ struct LoreLibraryView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage(LoreLanguage.storageKey) private var language: LoreLanguage = .ofPhone
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var model: LoreLibraryModel
     /// The page to open at, by its id; the shelves otherwise. Used once.
     @State private var opening: String?
@@ -336,9 +336,8 @@ struct LoreLibraryView: View {
             }
         case .entry(let id):
             if let entry = model.entry(id) {
-                // Another language is another page: its own voice, from the top.
                 LoreEntryPage(model: model, entry: entry, heroLevel: heroLevel, onTravel: { travel(to: $0) })
-                    .id(id + model.language.rawValue)
+                    .id(id)
             }
         case .scrolls:
             LoreScrollsPage(language: language)
@@ -401,16 +400,6 @@ struct LoreLibraryView: View {
                         .accessibilityLabel(language("Leave the library", "Выйти из библиотеки"))
                 }
                 Spacer()
-                // Names the language it switches to.
-                Button { Task { await switchLanguage() } } label: {
-                    Text(language("RU", "EN"))
-                        .font(DarkFantasyTheme.loreLabel)
-                        .foregroundStyle(DarkFantasyTheme.loreGold)
-                }
-                .buttonStyle(.forgedIcon(.round, size: 40))
-                .opacity(model.isSwitching ? 0.4 : 1)
-                .disabled(model.isSwitching)
-                .accessibilityLabel(language("Read in Russian", "Читать по-английски"))
             }
             .padding(.horizontal, LayoutConstants.spaceSM)
         }
@@ -468,14 +457,5 @@ struct LoreLibraryView: View {
         .padding(.horizontal, LayoutConstants.spaceLG)
         .frame(width: stage.size.width)
         .offset(y: 600 * stage.scale)
-    }
-
-    private func switchLanguage() async {
-        let next = language.other
-        if await model.switchLanguage() {
-            language = next
-        } else {
-            appState.showToast(language("The other book did not open", "Вторая книга не открылась"), type: .error)
-        }
     }
 }

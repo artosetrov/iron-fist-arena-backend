@@ -792,6 +792,7 @@ enum DarkFantasyTheme {
     static let loreRow = Font.custom(displayFace, size: 22)
     static let loreRowCyrillic = Font.custom("RuslanDisplay", size: 17)
     static let loreLabel = Font.custom("Oswald-Regular", size: 16)
+    static let worldNameCyrillic = Font.custom("RuslanDisplay", size: 28)
     static let cardTitle = Font.custom(displayFace, size: 21)
     /// Numbers stay in Oswald: Pirata One's blackletter figures read poorly in
     /// counters. `cardTitle` / `section` / `title` with monospaced digits map here.
