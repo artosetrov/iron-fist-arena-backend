@@ -610,10 +610,6 @@ extension BattleResultCardView {
     // XP on one forged panel, the loot, the combat log. No stars: they were
     // counted on the client and paid nothing (Art, 2026-12-26).
 
-    /// What the first win of the day multiplies gold and XP by on the server
-    /// (`FIRST_WIN_BONUS` in balance.ts; the tag it replaces said the same ×2).
-    static let firstWinMultiplier = 2
-
     /// The notice in the card's header slot: the header itself is a thin strip,
     /// the notice hangs up from its bottom edge over the illustration, under
     /// the frame's crest.
@@ -636,6 +632,9 @@ extension BattleResultCardView {
 
     @ViewBuilder
     func spoilsCardContent(_ spoils: ArenaSpoilsInfo) -> some View {
+        // The ribbon's room: a first win, or one the server is still counting
+        // that the hero's own record says will be (its pieces stay hidden).
+        let hasFirstWinRoom = config.firstWinBonus || (config.rewardsPending && spoils.holdsFirstWinRoom)
         VStack(spacing: LayoutConstants.spaceSM) {
             if hasRewards {
                 VStack(spacing: LayoutConstants.spaceSM) {
@@ -649,7 +648,7 @@ extension BattleResultCardView {
                             gold: spoilsGold,
                             xp: spoilsXp,
                             level: config.xpLevel,
-                            firstWin: config.firstWinBonus ? Self.firstWinMultiplier : nil,
+                            firstWin: hasFirstWinRoom ? spoils.firstWin : nil,
                             ribbonShown: showFirstWinRibbon,
                             sealShown: showFirstWinSeal,
                             struckShown: showFirstWinStruck

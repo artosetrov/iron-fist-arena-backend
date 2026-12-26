@@ -19,6 +19,7 @@ import {
   getPvpLadderRanges,
   getBattlePassConfig,
   getGemCostsConfig,
+  getFirstWinBonusConfig,
 } from '@/lib/game/live-config'
 import { freePvpPerDay, getPremiumExpiresAt, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { resolveAllFlags } from '@/lib/game/feature-flags'
@@ -287,6 +288,7 @@ export async function GET(req: NextRequest) {
       pvpLadderContract,
       battlePassConfig,
       gemCostsConfig,
+      firstWinBonusConfig,
       featureFlags,
       ,
     ] = await Promise.all([
@@ -303,6 +305,7 @@ export async function GET(req: NextRequest) {
       getPvpLadderContract(),
       getBattlePassConfig(),
       getGemCostsConfig(),
+      getFirstWinBonusConfig(),
       resolveAllFlags(user.id, { id: character.id, level: character.level, class: character.class }),
       // Portrait frames earned before they shipped (or on a path without a
       // grant hook) are recorded here. Best-effort: never fails the hub load.
@@ -345,6 +348,11 @@ export async function GET(req: NextRequest) {
       pvpLossGold: goldRewardsConfig.PVP_LOSS_BASE,
       pvpWinXp: xpRewardsConfig.PVP_WIN_XP,
       pvpLossXp: xpRewardsConfig.PVP_LOSS_XP,
+      // What the first win of the day multiplies gold and XP by. The arena's
+      // victory card shows it on a seal and strikes out what an ordinary win
+      // would have paid, so it has to be the live figure, not a client constant.
+      firstWinGoldMult: firstWinBonusConfig.GOLD_MULT,
+      firstWinXpMult: firstWinBonusConfig.XP_MULT,
       critMultiplier: combatConfig.CRIT_MULTIPLIER,
       maxCritChance: combatConfig.MAX_CRIT_CHANCE,
       maxDodgeChance: combatConfig.MAX_DODGE_CHANCE,

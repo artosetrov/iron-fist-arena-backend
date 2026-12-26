@@ -290,9 +290,11 @@ extension BattleResultCardView {
         let gold = config.goldReward ?? 0
         let xp = config.xpReward ?? 0
         let multiplied = config.firstWinBonus && (gold > 0 || xp > 0)
-        // Where the first count stops: an ordinary win's share on a first win.
-        let goldStop = multiplied ? gold / Self.firstWinMultiplier : gold
-        let xpStop = multiplied ? xp / Self.firstWinMultiplier : xp
+        // Where the first count stops: on a first win, at what an ordinary win
+        // would have paid (the server's multipliers, `FirstWinMultipliers`).
+        let bonus = multiplied ? config.spoils?.firstWin : nil
+        let goldStop = bonus?.ordinaryGold(gold) ?? gold
+        let xpStop = bonus?.ordinaryXp(xp) ?? xp
 
         if gold > 0 {
             DispatchQueue.main.asyncAfter(deadline: .now() + clock) {

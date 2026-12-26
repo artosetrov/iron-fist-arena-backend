@@ -22,19 +22,52 @@ struct ArenaSpoilsInfo {
     let rivalSeed: String?
     /// The hero's rating after the fight; nil when the fight moved none.
     let ratingAfter: Int?
+    /// The first win's multipliers, as the server's config has them.
+    let firstWin: FirstWinMultipliers
+    /// The server is still counting, and by the hero's own record this win is
+    /// the day's first: the ribbon's room is kept, so the card does not grow
+    /// when the answer lands. None of it shows until the server says so.
+    let holdsFirstWinRoom: Bool
     /// A tap on the notice; nil leaves it a picture.
     let onViewRival: (() -> Void)?
 }
 
+/// What the first win of the day multiplies gold and XP by: the server's own
+/// figures (`first_win_bonus.*` in its live config, sent with /game/init), so
+/// the seal and the struck-out amounts stay true when they are tuned.
+struct FirstWinMultipliers: Equatable {
+    let gold: Double
+    let xp: Double
+
+    /// What an ordinary win would have paid, given what this one did. The
+    /// server multiplies and rounds down, so the division rounded down gives
+    /// the amount back.
+    func ordinaryGold(_ amount: Int) -> Int { Self.ordinary(amount, by: gold) }
+    func ordinaryXp(_ amount: Int) -> Int { Self.ordinary(amount, by: xp) }
+
+    /// The seal's "×2". Only when gold and XP are multiplied alike: otherwise
+    /// the seal stays blank and the struck-out amounts tell it.
+    var sealText: String? {
+        guard gold > 1, gold == xp else { return nil }
+        let figure = gold == gold.rounded() ? String(Int(gold)) : String(format: "%.1f", gold)
+        return "×" + figure
+    }
+
+    private static func ordinary(_ amount: Int, by multiplier: Double) -> Int {
+        guard multiplier > 1 else { return amount }
+        return Int((Double(amount) / multiplier).rounded(.down))
+    }
+}
+
 enum ArenaSpoilsLayout {
-    // The notice's painting is 710 × 1005 px at the master's cut
-    // (`scripts/arena_spoils_assets.py`): its portrait window and the blank
-    // paper under it, as shares of the painting.
+    // The notice's painting is 710 × 1005 px at the master's cut. Its portrait
+    // window, as shares of the painting, is what `scripts/arena_spoils_assets.py`
+    // measures and prints: a new sheet means new numbers here.
     static let noticeAspect: CGFloat = 710.0 / 1005.0
     static let windowLeft: CGFloat = 104.0 / 710.0
-    static let windowTop: CGFloat = 152.0 / 1005.0
-    static let windowWidth: CGFloat = 506.0 / 710.0
-    static let windowHeight: CGFloat = 502.0 / 1005.0
+    static let windowTop: CGFloat = 151.0 / 1005.0
+    static let windowWidth: CGFloat = 505.0 / 710.0
+    static let windowHeight: CGFloat = 503.0 / 1005.0
     /// Where the name starts under the window, and how wide the lines may run.
     static let nameTop: CGFloat = 0.665
     static let textWidth: CGFloat = 0.86
@@ -339,8 +372,8 @@ struct SpoilsRatingMedallion: View {
 
 /// Gold and XP on one forged panel, the level bar across it. On the first win
 /// of the day a torn ribbon rides its top edge, a wax seal with the multiplier
-/// is stamped onto the ribbon, and each amount shows, struck out, what an
-/// ordinary win would have paid.
+/// is stamped onto the ribbon, and each amount the bonus raised shows, struck
+/// out, what an ordinary win would have paid.
 struct SpoilsPanel: View {
     struct Amount {
         let amount: Int
@@ -353,8 +386,8 @@ struct SpoilsPanel: View {
     let xp: Amount?
     /// The level bar the XP fills; nil = none (no XP, the level cap).
     let level: RewardCellLevel?
-    /// The first win's multiplier; nil = an ordinary win, no ribbon.
-    var firstWin: Int? = nil
+    /// The first win's multipliers; nil = an ordinary win, no ribbon.
+    var firstWin: FirstWinMultipliers? = nil
     var ribbonShown: Bool = true
     var sealShown: Bool = true
     /// The amounts have run on to their multiplied values: the old ones stand
@@ -367,10 +400,12 @@ struct SpoilsPanel: View {
         VStack(spacing: LayoutConstants.spaceSM) {
             HStack(alignment: .bottom, spacing: 0) {
                 if let gold {
-                    cell(gold, icon: "reward-gold", color: DarkFantasyTheme.goldBright, spoken: "gold")
+                    cell(gold, ordinary: firstWin?.ordinaryGold(gold.amount),
+                         icon: "reward-gold", color: DarkFantasyTheme.goldBright, spoken: "gold")
                 }
                 if let xp {
-                    cell(xp, icon: "reward-xp", color: DarkFantasyTheme.xpRing, spoken: "experience")
+                    cell(xp, ordinary: firstWin?.ordinaryXp(xp.amount),
+                         icon: "reward-xp", color: DarkFantasyTheme.xpRing, spoken: "experience")
                 }
             }
             if let xp, let level {
@@ -386,7 +421,7 @@ struct SpoilsPanel: View {
         .forgedPanel(small: true)
         .overlay(alignment: .top) {
             if let firstWin {
-                ribbon(multiplier: firstWin)
+                ribbon(sealText: firstWin.sealText)
                     .offset(y: -ArenaSpoilsLayout.ribbonRise)
             }
         }
@@ -400,20 +435,23 @@ struct SpoilsPanel: View {
         return min(max(Double(item.shown) / Double(item.amount), 0), 1)
     }
 
-    private func cell(_ item: Amount, icon: String, color: Color, spoken: String) -> some View {
+    /// `ordinary`: what an ordinary win would have paid; nil on an ordinary win.
+    private func cell(_ item: Amount, ordinary: Int?, icon: String, color: Color, spoken: String) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             Image(icon)
                 .resizable()
                 .scaledToFit()
                 .frame(width: ArenaSpoilsLayout.amountIcon, height: ArenaSpoilsLayout.amountIcon)
             VStack(alignment: .leading, spacing: 0) {
-                if let firstWin, firstWin > 1 {
-                    Text("\(item.amount / firstWin)")
+                if let ordinary {
+                    // Laid out on every first win, so both amounts stand on
+                    // one line; shown where the bonus raised the amount.
+                    Text("\(ordinary)")
                         .font(DarkFantasyTheme.spoilsStruck)
                         .monospacedDigit()
                         .strikethrough()
                         .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-                        .opacity(struckShown ? 1 : 0)
+                        .opacity(struckShown && ordinary < item.amount ? 1 : 0)
                         .animation(.easeOut(duration: MotionConstants.fast), value: struckShown)
                 }
                 Text("+\(item.shown)")
@@ -460,8 +498,9 @@ struct SpoilsPanel: View {
     }
 
     /// The torn ribbon over the panel's edge and the seal stamped on its end.
-    private func ribbon(multiplier: Int) -> some View {
-        HStack(spacing: -LayoutConstants.spaceLG) {
+    private func ribbon(sealText: String?) -> some View {
+        let spoken: String = sealText.map { "First win of the day, rewards " + $0 } ?? "First win of the day"
+        return HStack(spacing: -LayoutConstants.spaceLG) {
             ZStack {
                 Image("reward-first-win-ribbon")
                     .resizable()
@@ -484,10 +523,12 @@ struct SpoilsPanel: View {
                     .resizable()
                     .interpolation(.high)
                     .frame(width: ArenaSpoilsLayout.sealSize, height: ArenaSpoilsLayout.sealSize)
-                Text("×\(multiplier)")
-                    .font(DarkFantasyTheme.spoilsSeal)
-                    .foregroundStyle(DarkFantasyTheme.spoilsBone)
-                    .shadow(color: DarkFantasyTheme.spoilsBoneShade, radius: 1, y: 1)
+                if let sealText {
+                    Text(sealText)
+                        .font(DarkFantasyTheme.spoilsSeal)
+                        .foregroundStyle(DarkFantasyTheme.spoilsBone)
+                        .shadow(color: DarkFantasyTheme.spoilsBoneShade, radius: 1, y: 1)
+                }
             }
             .rotationEffect(.degrees(sealShown || reduceMotion ? 12 : 37))
             // Stamped on: the card's second scale, the same stamp pattern.
@@ -496,6 +537,8 @@ struct SpoilsPanel: View {
             .animation(.easeOut(duration: MotionConstants.instant), value: sealShown)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("First win of the day, rewards times \(multiplier)"))
+        .accessibilityLabel(Text(spoken))
+        // Until the ribbon is in, VoiceOver has nothing to read here.
+        .accessibilityHidden(!ribbonShown)
     }
 }

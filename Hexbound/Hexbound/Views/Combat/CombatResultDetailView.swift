@@ -30,6 +30,9 @@ struct CombatResultDetailView: View {
     @State private var fightCounted = false
     /// This fight's reward went on the hero (once, when the result is the server's).
     @State private var rewardsSettled = false
+    /// The hero has come back from the server since this fight: only then does
+    /// "Next fight" say what it costs (the free fights used are the server's count).
+    @State private var heroIsServers = false
 
     /// Where this fight's reward went, for the reward cells: the gold balance
     /// and the level bar the XP fills. Read once, right after the reward is on
@@ -189,6 +192,7 @@ struct CombatResultDetailView: View {
         Task {
             let charService = CharacterService(appState: appState)
             await charService.loadCharacter()
+            heroIsServers = charService.loadedFromServer
         }
         runXpBarAnimation()
     }
@@ -338,14 +342,14 @@ struct CombatResultDetailView: View {
         }()
 
         let card = cardStyle(res)
-        // A won fight on the arena's frame: the spoils card. Its notice stands
-        // in for the illustration's subject and the title, and it has no stars.
-        let spoils = spoilsInfo(res, family: card.family)
 
         // A dice duel's rewards still being counted: placeholders keep the
         // panel laid out as it will be (gold, XP, rating, the level bar), hidden
         // until the real amounts count up. (`after` needs a gain to draw a bar.)
         let pending = appState.combatSettling
+        // A won fight on the arena's frame: the spoils card. Its notice stands
+        // in for the illustration's subject and the title, and it has no stars.
+        let spoils = spoilsInfo(res, family: card.family, pending: pending)
         let pendingLevel: RewardCellLevel? = pending
             ? appState.currentCharacter.flatMap { RewardCellLevel.after(level: $0.level, xp: $0.experience ?? 0, gained: 1) }
             : nil
@@ -433,15 +437,25 @@ struct CombatResultDetailView: View {
     /// A won fight on the arena's frame (arena, PvP, a challenge, training):
     /// who was beaten and where the rating stands now. Nil for a loss and for
     /// dungeon fights, which keep their own cards.
-    private func spoilsInfo(_ res: CombatResultInfo, family: RewardCardFamily) -> ArenaSpoilsInfo? {
+    /// `pending`: the server is still counting (a dice duel). The medallion and,
+    /// when the hero's record says this is the day's first win, the ribbon keep
+    /// their room, hidden, so the card does not grow when the answer lands.
+    private func spoilsInfo(_ res: CombatResultInfo, family: RewardCardFamily, pending: Bool) -> ArenaSpoilsInfo? {
         guard isWin, family == .arena, let data = combatData else { return nil }
         let enemy = data.enemy
+        let hero = appState.currentCharacter
+        let ranked = source == "arena" || source == "pvp"
         let change = res.ratingChange ?? 0
         // The server's own figure first; the hero already carries the change
         // for arena / pvp fights (see `duelInfo`).
-        let ratingAfter: Int? = change != 0
-            ? (res.ratingAfter ?? appState.currentCharacter?.pvpRating)
-            : nil
+        let ratingAfter: Int?
+        if change != 0 {
+            ratingAfter = res.ratingAfter ?? hero?.pvpRating
+        } else if pending, ranked {
+            ratingAfter = hero?.pvpRating
+        } else {
+            ratingAfter = nil
+        }
         return ArenaSpoilsInfo(
             rivalName: enemy.characterName,
             rivalLevel: enemy.level,
@@ -449,15 +463,22 @@ struct CombatResultDetailView: View {
             rivalSkinKey: enemy.avatar,
             rivalSeed: enemy.id,
             ratingAfter: ratingAfter,
+            firstWin: FirstWinMultipliers(
+                gold: cache.gameConfig?.firstWinGoldMult ?? AppConstants.firstWinMultiplier,
+                xp: cache.gameConfig?.firstWinXpMult ?? AppConstants.firstWinMultiplier
+            ),
+            holdsFirstWinRoom: pending && ranked && hero?.firstWinToday == false,
             onViewRival: duelInfo(res)?.onViewRival
         )
     }
 
     /// What the next arena fight costs, under "Next fight": the free fights
     /// left today as the arena words them, else the stamina. Both figures are
-    /// the server's (the hero, the game config).
+    /// the server's (the hero, the game config). Until the hero has come back
+    /// from the server after this fight the count of free fights is the one
+    /// from before it, so nothing is said.
     private var nextFightNote: String? {
-        guard let hero = appState.currentCharacter else { return nil }
+        guard heroIsServers, let hero = appState.currentCharacter else { return nil }
         let limit = cache.gameConfig?.freePvpPerDay ?? AppConstants.freePvpPerDay
         let left = limit - (hero.freePvpToday ?? 0)
         if left > 0 {
