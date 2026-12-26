@@ -1129,8 +1129,8 @@
       gape = GAPE[Math.min(10, won)];
       lift0 = 0;
     },
-    jumped(n) {
-      gape = GAPE[n - 1];
+    jumped() {
+      gape = GAPE[Math.min(10, won)];
     },
     tick(dt) {
       const want = GAPE[Math.min(10, won)];

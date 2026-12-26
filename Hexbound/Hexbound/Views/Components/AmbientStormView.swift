@@ -41,17 +41,18 @@ struct AmbientStormView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(GraphicsLoad.weatherKey) private var drawsWeather = true
     @State private var origin = Date()
     @State private var isVisible = false
 
     var body: some View {
         let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         let still = reduceMotion
-        let drawn = still ? layers.subtracting(.lightning) : layers
+        let drawn: StormLayers = !drawsWeather ? [] : still ? layers.subtracting(.lightning) : layers
         let density = lowPower ? 0.6 : 1.0
         let depth = skyDepth
         let start = origin
-        let paused = still || !isVisible || scenePhase != .active
+        let paused = still || !drawsWeather || !isVisible || scenePhase != .active
         let thunderOn = thunder && drawn.contains(.lightning) && !paused
 
         TimelineView(.animation(minimumInterval: lowPower ? 1.0 / 20.0 : 1.0 / 30.0, paused: paused)) { timeline in

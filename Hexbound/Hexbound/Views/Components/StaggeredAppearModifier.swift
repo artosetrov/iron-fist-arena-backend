@@ -71,6 +71,10 @@ struct ScreenShakeModifier: ViewModifier {
     }
 
     private func shakeSequence() {
+        guard GraphicsLoad.shakes else {
+            trigger = false
+            return
+        }
         let cycleDuration = MotionConstants.shakeDuration / Double(cycles * 2)
         for i in 0..<(cycles * 2) {
             let direction: CGFloat = i.isMultiple(of: 2) ? 1 : -1

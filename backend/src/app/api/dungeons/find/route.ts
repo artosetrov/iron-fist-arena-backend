@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { getDungeonLapsConfig, getGoldRewardsConfig } from '@/lib/game/live-config'
 import { claimAccountOnce, findMark } from '@/lib/game/account-once'
-import { slainOnLap } from '@/lib/game/dungeon-laps'
+import { SLAIN_SELECT, isSlain, nextAlive } from '@/lib/game/dungeon-laps'
 import { FIND_SELECT, findAt, findGold, findPage, findsLeft, isFound, markFound } from '@/lib/game/dungeon-finds'
 
 const REFUSALS: Record<string, [number, string]> = {
@@ -48,9 +48,9 @@ export async function POST(req: NextRequest) {
       const where = { characterId_dungeonId: { characterId: character_id, dungeonId: dungeon_id as string } }
       const state = await tx.dungeonProgress.findUnique({
         where,
-        select: { bossIndex: true, lap: true, lapIndex: true, ...FIND_SELECT },
+        select: { ...SLAIN_SELECT, ...FIND_SELECT },
       })
-      if (place > slainOnLap(state) + 1) throw new Error('TOO_FAR')
+      if (!isSlain(state, place) && place !== nextAlive(state, 10)) throw new Error('TOO_FAR')
       if (isFound(state, kind, place)) throw new Error('EMPTY')
 
       const marks = markFound(state, kind, place)

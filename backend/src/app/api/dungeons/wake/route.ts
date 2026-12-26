@@ -6,7 +6,7 @@ import { getDungeonLapsConfig, getGoldRewardsConfig } from '@/lib/game/live-conf
 import { getDungeonBossCountFromDB } from '@/lib/game/dungeon'
 import { FIND_SELECT, findsLeft } from '@/lib/game/dungeon-finds'
 import { DUNGEON_LOOT, HAD, loadTrophyMisses, trophyChance } from '@/lib/game/dungeon-loot'
-import { LAP_SELECT, isAsleep, lapView, paidWakeUsed, wakePrice, wakesFree } from '@/lib/game/dungeon-laps'
+import { LAP_SELECT, canWake, isAsleep, lapView, paidWakeUsed, wakePrice, wakesFree } from '@/lib/game/dungeon-laps'
 
 const REFUSALS: Record<string, [number, string]> = {
   NOT_FOUND: [404, 'Character not found'],
@@ -86,7 +86,8 @@ export async function GET(req: NextRequest) {
 /**
  * POST /api/dungeons/wake
  * Body: { character_id, dungeon_id, pay: 'free' | 'gold' | 'gems' }
- * Everyone in a cleared dungeon stands up again: the next lap begins.
+ * Everyone in a cleared dungeon stands up again: the next lap begins. A
+ * repeated lap wakes the next day even when some were left alive.
  */
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -120,10 +121,13 @@ export async function POST(req: NextRequest) {
       const where = { characterId_dungeonId: { characterId: character_id as string, dungeonId: dungeon_id as string } }
       const state = await tx.dungeonProgress.findUnique({ where, select: LAP_SELECT })
       const now = new Date()
-      if (!state || !isAsleep(state, bosses)) throw new Error('AWAKE')
+      if (!state || !canWake(state, bosses)) throw new Error('AWAKE')
 
       const price = wakePrice(hero.level, laps, goldRewards.PVP_WIN_BASE)
       const isFree = wakesFree(state, now)
+      // Gold and gems wake only a dungeon where everyone is slain: paying for
+      // the richest boss again and again is not for sale.
+      if (!isFree && pay !== 'free' && !isAsleep(state, bosses)) throw new Error('AWAKE')
       if (pay === 'free' && !isFree) throw new Error('TOO_EARLY')
       // Never take money for what is free by now (the sheet was open at midnight).
       const cost = isFree ? { gold: 0, gems: 0 } : pay === 'gold' ? { gold: price.gold, gems: 0 } : { gold: 0, gems: price.gems }
@@ -139,7 +143,7 @@ export async function POST(req: NextRequest) {
 
       const next = await tx.dungeonProgress.update({
         where,
-        data: { lap: { increment: 1 }, lapIndex: 0, clearedAt: null, findsLap: 0, ...(isFree ? {} : { paidWakeAt: now }) },
+        data: { lap: { increment: 1 }, lapIndex: 0, lapMask: 0, clearedAt: null, findsLap: 0, ...(isFree ? {} : { paidWakeAt: now }) },
         select: { ...LAP_SELECT, ...FIND_SELECT },
       })
       return { next, cost, gold: account.gold - cost.gold, gems: account.gems - cost.gems, now }

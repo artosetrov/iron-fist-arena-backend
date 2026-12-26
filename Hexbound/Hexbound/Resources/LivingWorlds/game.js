@@ -1,7 +1,7 @@
 // The order of events on the stage. Words, buttons and everything that counts (stamina, health, rewards, progress) belong to
 // the app: LivingDungeonView.swift shows them when this file tells it which screen it is, and calls the functions marked "app:" below.
 //
-// Screens: film (a scene, a tap skips it) · map <how many are slain> · card <place> (a slain or a closed place) · meet <n> (he stands before you, FIGHT)
+// Screens: film (a scene, a tap skips it) · map <how many are slain> · card <place> (a slain or a closed place, and in a free dungeon one that waits) · meet <n> (he stands before you, FIGHT)
 //          loot <n> (he is dead: his grave and what lies behind it wait for a finger) · calm <n> (the room of a slain one) · dark <n> (a look into a closed room) · clash (FIGHT pressed) · fall (he burns) · won · lost
 'use strict';
 let firstWin = true,
@@ -20,7 +20,13 @@ const say = (t, ms = 3600) => {
 };
 const powerOf = (n) => 0.3 + n * 0.075;
 
-// ---------- app: a dungeon opens. o: {id, won, still, film, quick, line, data, common, finds}
+// how far the ways are laid: to the next boss, or everywhere
+function lay() {
+  openW = woken = free ? 10 : cur();
+  for (let i = 0; i < 11; i++) wk[i] = i <= woken ? 1 : 0;
+}
+
+// ---------- app: a dungeon opens. o: {id, won, free, slain, still, film, quick, line, data, common, finds}
 // Without a picture it cannot open: the app has to hear of it, or the player stands before a black screen for good.
 async function start(o) {
   try {
@@ -58,16 +64,17 @@ async function begin(o) {
   hide(o.finds);
   fgs.map = D.fg || {};
   [fgs.w, fgs.h] = D.fg ? D.fg._ : [1, 1];
-  won = clamp(o.won || 0, 0, 10);
+  free = !!o.free;
+  fallen = new Set(free ? o.slain || [] : []);
+  won = free ? fallen.size : clamp(o.won || 0, 0, 10);
+  here = alive();
   firstWin = won === 0;
   lampsOf();
   seedLife();
   standHero(cur());
   power = powerT = powerOf(won);
   lv.fill(0.1);
-  wk.fill(0);
-  for (let i = 0; i <= cur(); i++) wk[i] = 1;
-  openW = woken = cur();
+  lay();
   Object.assign(cam, home(0));
   SND.open(W.loops || []);
   if (W.setup) W.setup();
@@ -89,7 +96,7 @@ async function begin(o) {
       'abyss',
       ...(W.layers || []),
       ...ORDER.map((n) => 'c' + n),
-      ...Array.from({ length: Math.min(10, cur() + 1) }, (_, i) => 'w' + (i + 1))
+      ...Array.from({ length: free ? 10 : Math.min(10, cur() + 1) }, (_, i) => 'w' + (i + 1))
     ].filter((k) => k === 'abyss' || (W.layers || []).includes(k) || GEO[k]),
     sheet = async (at, kind, name) => {
       const p = await ask(kind, name);
@@ -119,7 +126,7 @@ async function begin(o) {
   }
   ready = true;
   tell('ready');
-  arrive(o.film && !still);
+  arrive(o.film && !still && !free);
   const i = cur();
   await sharpen(i);
   for (const k of ['b' + i, 'r' + i, 'b' + Math.min(10, i + 1), ...Object.keys(GEO).filter((e) => e[0] === 's' || e[0] === 'w')]) {
@@ -220,6 +227,7 @@ function settle() {
     limit();
   } else if (Math.hypot(cam.x - h.x, cam.y - h.y) > 700 || cam.z < ZH() * 0.5) Object.assign(cam, h);
   standHero(cur());
+  tell('here', '', cur());
   ui('map', won);
   SND.mood(0);
   SND.place(OMEN[cur()].amb, 0.32);
@@ -259,9 +267,18 @@ function choose(i) {
     meet(i);
     return;
   }
+  show(i);
+}
+// app: his portrait in the row at the top: his card, also when the hero stands before him
+function look(i) {
+  if (busy || !ready || view !== 'map') return;
+  SND.play('ui_tap', 0.7);
+  show(i);
+}
+function show(i) {
   sel = i;
   focus = 1;
-  const slain = i <= won,
+  const slain = isSlain(i),
     h = home(i);
   fly({ ...h, y: h.y + (VH * 0.1) / h.z }, 850);
   ui('card', i);
@@ -287,7 +304,7 @@ function world() {
 // app: the card's button
 function visit() {
   const i = sel;
-  if (i) meet(i, i <= won ? 'calm' : 'dark');
+  if (i) meet(i, isSlain(i) ? 'calm' : free || i === cur() ? 'meet' : 'dark');
 }
 // app: the big button of the map
 function go() {
@@ -345,6 +362,11 @@ function meet(i, mode = 'meet') {
     if (!S['r' + i]) throw new Error('room');
     dropRooms(['r' + i, 'g' + i, 'r' + Math.min(10, i + 1)]);
     openRoom(i, mode);
+    // picked on the map: the hero has walked over to him
+    if (free && mode === 'meet') {
+      standHero((here = i));
+      tell('here', '', i);
+    }
     view = 'room';
     blackout = 0;
     if (mode !== 'meet') {
@@ -661,8 +683,9 @@ async function travel(w, i, n) {
 function deeper() {
   if (busy || view !== 'room') return;
   busy = true;
-  const i = RM.i,
-    last = i === 10;
+  const i = RM.i;
+  if (free) fallen.add(i);
+  const last = free ? fallen.size > 9 : i === 10;
   SND.breath(1, 1.5);
   ui('film');
   SND.play('ui_tap_heavy', 0.9);
@@ -676,7 +699,7 @@ function deeper() {
     RM.ash = 0;
     RM.gone = false;
     RM.loot = null;
-    won = Math.max(won, i);
+    won = free ? fallen.size : Math.max(won, i);
     woken = Math.max(woken, i);
     standHero(i);
     focus = 0;
@@ -698,6 +721,26 @@ function deeper() {
       }
       return;
     }
+    if (free) {
+      // no way to lay: on to the next one alive
+      const n = alive(i);
+      need('b' + n);
+      await w(
+        tween(350, (k) => {
+          hero.a = 1 - k;
+        })
+      );
+      standHero((here = n));
+      hero.a = 0;
+      fly(home(n), 1500);
+      await w(pause(1100));
+      await w(
+        tween(400, (k) => {
+          hero.a = k;
+        })
+      );
+      return;
+    }
     const n = i + 1;
     need('b' + n);
     need('w' + n);
@@ -708,8 +751,9 @@ function deeper() {
     if (!ok || !W) return;
     opening = null;
     soul = null;
-    openW = Math.max(openW, Math.min(10, won + 1));
-    woken = cur();
+    openW = free ? 10 : Math.max(openW, Math.min(10, won + 1));
+    woken = free ? 10 : cur();
+    if (free) here = alive(i);
     hero.walk = 0;
     hero.h = undefined;
     hero.a = 1;
@@ -721,14 +765,17 @@ function deeper() {
   });
 }
 // app: the server knows a different number of slain ones (another phone), or the shortcut of a debug build
-function jump(n) {
+// list: who is slain in a free dungeon
+function jump(n, list) {
   if (busy || !ready) return;
-  const k = clamp(n, 0, 10);
-  if (k === won && view === 'map') return;
+  const k = list ? list.length : clamp(n, 0, 10);
+  if (k === won && !!list === free && (list || []).every((i) => fallen.has(i)) && view === 'map') return;
+  free = !!list;
+  fallen = new Set(list || []);
   won = k;
-  openW = woken = cur();
+  if (isSlain(here)) here = alive(here);
+  lay();
   powerT = won === 10 ? 1.5 : powerOf(won);
-  for (let i = 0; i < 11; i++) wk[i] = i <= cur() ? 1 : 0;
   ['b', 'r', 'c', 'w'].forEach((e) => need(e + cur()));
   if (W.jumped) W.jumped(cur());
   view = 'map';
@@ -741,14 +788,19 @@ function take(k) {
   const e = screen === 'loot' && RM.loot && RM.loot.find((l) => l.k === k && l.open === undefined);
   if (e) openLoot(e);
 }
-// app: a cleared dungeon wakes. The camera runs back from the last place to the first and everyone stands up behind it
+// app: a dungeon wakes. The camera runs back from the last slain one to the first and everyone stands up behind it. From now on it is free
 function wake() {
-  if (busy || !ready || view !== 'map' || won < 10) return;
+  if (busy || !ready || view !== 'map' || (won < 10 && !(free && won))) return;
   closeCard();
   busy = true;
+  const list = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].filter(isSlain);
+  fallen = new Set(list);
+  free = true;
+  here = 1;
+  lay();
   sel = focus = 0;
   ui('film');
-  for (let i = 1; i <= 10; i++) need('b' + i);
+  for (const i of list) need('b' + i);
   SND.play('gong_hit', 1);
   scene(async (w) => {
     await w(fly(whole(), 900));
@@ -762,16 +814,14 @@ function wake() {
       shake = 0.6 * (1 - k);
     });
     await w(pause(700));
-    for (let i = 10; i >= 1; i--) {
+    for (const i of list) {
       const h = home(i),
         f = footOf(i),
         c = eyeCol(i);
-      await w(fly({ ...h, z: h.z * 0.8 }, i === 10 ? 800 : 380));
+      await w(fly({ ...h, z: h.z * 0.8 }, i === list[0] ? 800 : 380));
       await w(need('b' + i));
-      won = i - 1;
-      openW = woken = i;
-      wk[i] = 1;
-      if (i < 10) wk[i + 1] = 0;
+      fallen.delete(i);
+      won = fallen.size;
       SND.play(i % 3 ? 'creature_growl' + ['', '_2'][i % 2] : 'dungeon_boss_appear', 0.55, 0, 0.75 + i * 0.03);
       SND.play('rock_crumble', 0.4);
       for (let j = 0; j < 26; j++)
@@ -786,9 +836,10 @@ function wake() {
     await w(fly(home(1), 600));
   }).then((ok) => {
     if (!ok || !W) return;
+    fallen.clear();
     won = 0;
-    openW = woken = cur();
-    for (let i = 0; i < 11; i++) wk[i] = i <= cur() ? 1 : 0;
+    here = 1;
+    lay();
     shake = 0;
     blackout = 0;
     powerT = powerOf(0);

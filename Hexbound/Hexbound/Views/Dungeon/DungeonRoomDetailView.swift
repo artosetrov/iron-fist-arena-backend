@@ -220,7 +220,8 @@ struct DungeonRoomDetailView: View {
         }
         .sheet(isPresented: $showDungeonInfo) {
             if let dungeon = vm?.dungeon {
-                DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount ?? 0)
+                DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount ?? 0,
+                                 slainPlaces: vm?.picksBoss == true ? vm?.slainPlaces : nil)
             }
         }
         .navigationDestination(item: $selectedBossForDetail) { boss in

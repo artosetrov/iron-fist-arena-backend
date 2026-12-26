@@ -19,7 +19,7 @@ extension ItemDetailSheet {
         VStack(spacing: LayoutConstants.spaceSM) {
             if showSellConfirm {
                 sellConfirmPanel
-            } else if viewMode {
+            } else if viewMode || dropMode != nil {
                 Button("Close") { onClose() }
                     .buttonStyle(.secondary)
             } else if let onWithdraw {

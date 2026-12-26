@@ -1151,9 +1151,11 @@ enum GateForgeLife {
 private struct GateEmbers: View {
     let color: Color
 
+    @AppStorage(GraphicsLoad.weatherKey) private var drawsWeather = true
+
     var body: some View {
         // Slow drifting embers read the same at 30 fps.
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !drawsWeather)) { timeline in
             Canvas { context, size in
                 let t = timeline.date.timeIntervalSinceReferenceDate
                 for i in 0..<16 {
@@ -1171,6 +1173,7 @@ private struct GateEmbers: View {
                 }
             }
         }
+        .opacity(drawsWeather ? 1 : 0)
     }
 }
 
@@ -1212,6 +1215,7 @@ enum GateRift {
     }
 
     static func shake(at s: Double) -> CGPoint {
+        guard GraphicsLoad.shakes else { return .zero }
         // Two kicks: the chains snapping, then the dive.
         let a = 7 * exp(-s * 6) + 9 * exp(-pow((s - 1.12) / 0.08, 2))
         return CGPoint(x: sin(s * 93) * a, y: cos(s * 71) * a)

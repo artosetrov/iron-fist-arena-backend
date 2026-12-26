@@ -141,6 +141,8 @@ The three quests of a day are drawn from the quests whose building the hero has 
 ### R6.6 — A cleared dungeon can be walked again
 A cleared dungeon sleeps. It wakes by itself on the next UTC day, or at once for **8 arena wins of gold at the hero's level or 40 gems**, once a UTC day per dungeon (`DUNGEON_LAPS`, live as `dungeon_laps.*`; `lib/game/dungeon-laps.ts`). On the first lap the entry (20) pays for all ten bosses; from the second lap on **every boss costs 10 stamina more** (`REPEAT_STAMINA`), like an arena fight. Entry alone made a lap pay 5–6× the arena per stamina; now it pays the same (`scripts/simulate-dungeon-loot.ts`, checked by `tests/lib/item-lore.test.ts`). The auto-combat routes refuse a repeated lap, since they take no stamina.
 
+**The hero picks the boss (2026-12-26).** The first lap goes from boss to boss; on a repeated lap all of them are open, each once (`dungeon_progress.lap_mask`). `POST /dungeons/start { floor }` opens the run on the one he picked, or turns an open run to him for nothing. A repeated lap need not be finished: the slain stand up on the next UTC day after the last win. Gold and gems still wake only a dungeon where everyone is slain. Hunting only the richest bosses pays no more per stamina than a whole lap, because the entry (20) is paid for one boss as for ten: at each dungeon's level the best one, three or five bosses pay 57–93% of a full lap's rate. The big chest stays with boss 10, whoever falls last.
+
 What lies in a slain boss's room (`lib/game/dungeon-room.ts`):
 
 | Thing | Holds | Every lap? |

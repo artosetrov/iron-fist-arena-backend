@@ -14,7 +14,7 @@ vi.mock('@/lib/game/live-config', () => ({
 import { POST } from '@/app/api/dungeons/find/route'
 
 // Training Camp: 1 coins, 2 note, 3 coins, 4 purse, 5 coins, 6 gem …
-const row = { bossIndex: 6, lap: 1, lapIndex: 6, findsLap: 0, findsEver: 0 }
+const row = { bossIndex: 6, lap: 1, lapIndex: 6, lapMask: 0, findsLap: 0, findsEver: 0 }
 
 function setup(o: { owner?: string; state?: Partial<typeof row> | null; isNew?: boolean } = {}) {
   const tx = {
@@ -71,7 +71,7 @@ describe('POST /api/dungeons/find', () => {
     ['taken already', 1, { state: { findsLap: 1 } }, 409],
     ['a page read already', 2, { state: { findsEver: 2 } }, 409],
     ['a place behind the next boss', 8, {}, 400],
-    ['on a new lap, a place not walked to yet', 3, { state: { bossIndex: 10, lap: 2, lapIndex: 1 } }, 400],
+    ['on a new lap, a place not walked to yet', 3, { state: { bossIndex: 10, lap: 2, lapIndex: 1, lapMask: 1 } }, 400],
     ['another player’s hero', 1, { owner: 'user-2' }, 403],
     ['no such place', 11, {}, 400],
   ])('refuses: %s', async (_name, place, o, status) => {

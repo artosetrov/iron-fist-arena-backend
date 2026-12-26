@@ -49,10 +49,9 @@ struct DungeonVictoryView: View {
 
     private var bosses: [BossInfo] { vm.dungeon?.bosses ?? [] }
 
-    /// The boss that just fell — fights only ever go against the current
-    /// boss, so it is the last one counted as defeated.
+    /// The boss that just fell.
     private var defeatedBoss: BossInfo? {
-        bosses[safe: vm.defeatedCount - 1] ?? vm.selectedBoss
+        bosses[safe: (vm.lastSlainPlace ?? vm.defeatedCount) - 1] ?? vm.selectedBoss
     }
 
     private var isTraining: Bool {

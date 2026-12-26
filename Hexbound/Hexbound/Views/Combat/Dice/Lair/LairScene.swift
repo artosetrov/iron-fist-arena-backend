@@ -850,7 +850,7 @@ struct LairMetalView: UIViewRepresentable {
         let view = MTKView(frame: .zero, device: scene.device)
         view.colorPixelFormat = LairScene.pixelFormat
         view.framebufferOnly = true
-        view.preferredFramesPerSecond = 60
+        view.preferredFramesPerSecond = Int(GraphicsLoad.frameRate)
         // Two pixels a point: paintings don't gain from three, the GPU does.
         view.autoResizeDrawable = false
         view.isOpaque = true
@@ -878,7 +878,10 @@ struct LairMetalView: UIViewRepresentable {
             let now = CACurrentMediaTime()
             let dt = now - (last ?? now)
             last = now
-            let scale = min(2, view.traitCollection.displayScale)
+            // The phone can grow hot in the middle of a fight.
+            let rate = Int(GraphicsLoad.frameRate)
+            if view.preferredFramesPerSecond != rate { view.preferredFramesPerSecond = rate }
+            let scale = min(GraphicsLoad.pixelsPerPoint, view.traitCollection.displayScale)
             let wanted = CGSize(width: (view.bounds.width * scale).rounded(), height: (view.bounds.height * scale).rounded())
             guard wanted.width > 1, wanted.height > 1 else { return }
             if view.drawableSize != wanted { view.drawableSize = wanted }

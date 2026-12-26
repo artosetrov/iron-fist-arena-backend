@@ -74,7 +74,6 @@ enum AppRoute: Hashable, Codable {
 
     // Dungeon
     case dungeonMap
-    case dungeonMapEditor
     case dungeonTrail
     case dungeonRoom
     case dragonLair
@@ -278,7 +277,7 @@ struct MainRouterView: View {
             if AppConstants.gamblingMinigamesEnabled { FortuneWheelDetailView().keeperTalk("fortuna") } else { TavernDetailView().keeperTalk("tavern") }
         case .fortuneTable:
             if AppConstants.gamblingMinigamesEnabled { FortuneTableDetailView() } else { TavernDetailView() }
-        case .goldMine: GoldMineDetailView().keeperTalk("mine")
+        case .goldMine: GoldMineDetailView()
         // 2026-10-17: Dungeon Rush v2 "The Descent" replaces the 12-room rush (v1 views stay for reference).
         case .dungeonRush: DescentDetailView()
         
@@ -309,14 +308,13 @@ struct MainRouterView: View {
         #if DEBUG
         case .screenCatalog: ScreenCatalogView()
         case .designSystem: DesignSystemPreview()
-        case .dungeonMapEditor: DungeonMapEditorView()
         case .cardsCatalog: CardsCatalogView()
         case .progressBarsCatalog: ProgressBarsCatalogView()
         case .badgesCatalog: BadgesCatalogView()
         case .componentsCatalog: ComponentsCatalogView()
         case .modalsCatalog: ModalsCatalogView()
         #else
-        case .screenCatalog, .designSystem, .dungeonMapEditor,
+        case .screenCatalog, .designSystem,
              .cardsCatalog, .progressBarsCatalog, .badgesCatalog, .componentsCatalog, .modalsCatalog:
             UnavailableRouteView()
         #endif

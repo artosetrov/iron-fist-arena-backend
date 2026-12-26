@@ -213,8 +213,10 @@ enum LayoutConstants {
     static let medallionShieldOverhang: CGFloat = 14       // How far the shield hangs below the ring
     static let medallionPipSize: CGFloat = 26              // Stat points dot (min width/height)
     static let medallionHpBarMaxWidth: CGFloat = 200        // The hero's forged HP bar under the name
-    static let medallionChipHeight: CGFloat = 30           // Gold / gems / stamina chips
-    static let medallionChipIcon: CGFloat = 20
+    static let medallionChipHeight: CGFloat = 30           // Gold / gems / stamina chips (smoke plates)
+    static let medallionChipIcon: CGFloat = 32             // Taller than the plate on purpose
+    static let medallionChipIconOverhang: CGFloat = 11     // How far the icon hangs past the plate's left end
+    static let medallionChipMinWidth: CGFloat = 60         // Two plate heights: caps and a middle, never the square plate
     /// Hub: the shade under the status bar and the hero's plate.
     static let hubSceneFade: CGFloat = 190
 

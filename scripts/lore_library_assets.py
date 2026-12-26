@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """The Library's art for the app, from the site's own files (hexbound-landing, assets/v3/wiki/lib).
 
-usage: lore_library_assets.py <path to hexbound-landing> [--table]   (--table: the candlestick, sheets and marks only)
+usage: lore_library_assets.py <path to hexbound-landing> [--things | --table]
+       (--things: volume VIII only; --table: the candlestick, sheets and marks only)
 needs: pillow, numpy, imagequant
 
 Writes Assets.xcassets/LoreLibrary. The site's files are the masters: the @3x slot takes them
-whole, nothing is enlarged. The seven ribbons are one ribbon in the seven dyes of the site.
+whole, nothing is enlarged. The eight ribbons are one ribbon in the eight dyes of the site.
 """
 import json
 import sys
@@ -64,6 +65,7 @@ DYES = [
     [hue(22), saturate(.7), np.eye(3) * .72],
     [saturate(0), sepia(.4), np.eye(3) * 1.75],
     [hue(282), saturate(.8), np.eye(3) * .8],
+    [hue(30), saturate(1.05), np.eye(3) * .9],
 ]
 
 
@@ -93,6 +95,14 @@ def main() -> None:
     for i in range(7):
         write(f"lore-cover-{i}", Image.open(LIB / f"cover{i}.webp"))
         write(f"lore-ribbon-{i}", dyed(Image.open(LIB / "ribbon.webp"), DYES[i]))
+    things()
+
+
+def things() -> None:
+    """Volume VIII, the things: its own files on the site, and the eighth dye."""
+    write("lore-spine-items", Image.open(LIB / "spine-items.webp"))
+    write("lore-cover-items", Image.open(LIB / "cover-items.webp"))
+    write("lore-ribbon-7", dyed(Image.open(LIB / "ribbon.webp"), DYES[7]))
 
 
 def table() -> None:
@@ -103,4 +113,9 @@ def table() -> None:
 
 
 if __name__ == "__main__":
-    table() if "--table" in sys.argv else main()
+    if "--things" in sys.argv:
+        things()
+    elif "--table" in sys.argv:
+        table()
+    else:
+        main()

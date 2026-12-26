@@ -10,6 +10,8 @@ struct LoreVolume: Identifiable {
     let sections: [String]
     /// The class whose page this book opens at.
     let craft: String?
+    /// The volume of things: its pages are not the Book's, they are what the hero has found.
+    let isThings: Bool
     /// The spine's height on the shelf, in the stage's units.
     let height: CGFloat
     /// Width ÷ height of the painted cover.
@@ -18,7 +20,7 @@ struct LoreVolume: Identifiable {
     private let title: (en: String, ru: String)
     private let line: (en: String, ru: String)
 
-    var key: String { craft ?? String(id) }
+    var key: String { craft ?? (isThings ? "items" : String(id)) }
     var spineAsset: String { "lore-spine-" + key }
     var coverAsset: String { "lore-cover-" + key }
 
@@ -28,15 +30,24 @@ struct LoreVolume: Identifiable {
 
     private static func volume(_ id: Int, _ numeral: String, _ sections: [String], _ height: CGFloat, _ aspect: CGFloat,
                                _ spine: (String, String), _ title: (String, String), _ line: (String, String)) -> LoreVolume {
-        LoreVolume(id: id, numeral: numeral, sections: sections, craft: nil, height: height, coverAspect: aspect,
+        LoreVolume(id: id, numeral: numeral, sections: sections, craft: nil, isThings: false, height: height, coverAspect: aspect,
                    spine: spine, title: title, line: line)
     }
 
     private static func craft(_ id: Int, _ craft: String, _ height: CGFloat, _ aspect: CGFloat,
                               _ name: (String, String)) -> LoreVolume {
-        LoreVolume(id: id, numeral: nil, sections: [], craft: craft, height: height, coverAspect: aspect,
+        LoreVolume(id: id, numeral: nil, sections: [], craft: craft, isThings: false, height: height, coverAspect: aspect,
                    spine: name, title: name, line: ("", ""))
     }
+
+    /// Volume VIII: every thing of the game, by where it comes from. On the site all of them
+    /// are open; here the server opens a thing when the hero has found it (`ItemLoreSource`).
+    static let things = LoreVolume(
+        id: 7, numeral: "VIII", sections: [], craft: nil, isThings: true, height: 144, coverAspect: 0.754,
+        spine: ("Spoils", "Предметы"), title: ("Spoils", "Предметы"),
+        line: ("Every thing you have found, and what it did to the last one who wore it.",
+               "Каждая найденная вещь и что она сделала с прошлым хозяином.")
+    )
 
     /// The upper shelf. The same volumes stand on the site (`wiki.html`, VOLS).
     static let volumes: [LoreVolume] = [
@@ -48,20 +59,21 @@ struct LoreVolume: Identifiable {
                ("Every building, and what it costs to walk in.", "Каждое здание и чего стоит в него войти.")),
         volume(3, "IV", ["residents"], 162, 0.755, ("Residents", "Жители"), ("Residents", "Жители"),
                ("Who lives here, and what they will not say twice.", "Кто здесь живёт и чего не скажет дважды.")),
-        volume(4, "V", ["trials", "keepers"], 138, 0.816, ("Beasts", "Твари"), ("Trials & Beasts", "Испытания и твари"),
+        volume(4, "V", ["trials", "beasts", "keepers"], 138, 0.816, ("Beasts", "Твари"), ("Trials & Beasts", "Испытания и твари"),
                ("What waits past the gate, and who keeps it.", "Что ждёт за воротами и кто это стережёт.")),
         volume(5, "VI", ["places"], 126, 0.728, ("Places", "Места"), ("Places", "Места"),
                ("Where the road goes. Where it stops.", "Куда ведёт дорога. И где она кончается.")),
         volume(6, "VII", ["relics", "secrets"], 152, 0.752, ("Relics", "Вещи"), ("Relics & Secrets", "Вещи и тайны"),
                ("Things that should have stayed buried.", "То, чему лучше было остаться в земле.")),
+        things,
     ]
 
     /// The lower shelf: a book for each class, open at the page of that craft.
     static let crafts: [LoreVolume] = [
-        craft(7, "warrior", 128, 0.726, ("Warrior", "Воин")),
-        craft(8, "rogue", 118, 0.744, ("Rogue", "Разбойник")),
-        craft(9, "mage", 132, 0.731, ("Mage", "Маг")),
-        craft(10, "tank", 122, 0.779, ("Tank", "Танк")),
+        craft(8, "warrior", 128, 0.726, ("Warrior", "Воин")),
+        craft(9, "rogue", 118, 0.744, ("Rogue", "Разбойник")),
+        craft(10, "mage", 132, 0.731, ("Mage", "Маг")),
+        craft(11, "tank", 122, 0.779, ("Tank", "Танк")),
     ]
 
     static let all = volumes + crafts
@@ -82,6 +94,8 @@ final class LoreLibraryModel {
     enum Page: Hashable {
         case contents
         case entry(String)
+        /// A found thing, by its catalog id.
+        case thing(String)
         case scrolls
     }
 
@@ -107,6 +121,12 @@ final class LoreLibraryModel {
     private(set) var openIds: Set<String> = []
     private(set) var unread: Set<String> = []
     private(set) var total = 0
+
+    // The things (volume VIII)
+    private(set) var things: ItemCollection?
+    private(set) var thingsFailed = false
+    /// The thing left for the contents.
+    private(set) var lastThing: String?
 
     // The table
     private(set) var taken: Taken?
@@ -147,6 +167,29 @@ final class LoreLibraryModel {
         } catch {
             hasFailed = true
         }
+        // The shelves do not wait for the things: their volume fills when the answer comes.
+        Task { await loadThings() }
+    }
+
+    func loadThings() async {
+        thingsFailed = false
+        if let known = ItemLoreSource.cachedCollection(language) { things = known }
+        do {
+            things = try await ItemLoreSource.collection(language)
+        } catch {
+            thingsFailed = things == nil
+        }
+    }
+
+    /// The found things in the order of the contents.
+    private var foundThings: [String] {
+        (things?.groups ?? []).flatMap(\.items).filter(\.found).compactMap(\.catalogId)
+    }
+
+    /// "3 / 41" at the foot of a thing's page.
+    func number(ofThing id: String) -> (place: Int, count: Int)? {
+        let list = foundThings
+        return list.firstIndex(of: id).map { ($0 + 1, list.count) }
     }
 
     private func sort() {
@@ -232,8 +275,11 @@ final class LoreLibraryModel {
 
     /// Back leads to the contents, not to the shelf.
     var hasContentsBehind: Bool {
-        guard case .entry = page, let volume = volumeInHand else { return false }
-        return volume.craft == nil
+        guard let volume = volumeInHand, volume.craft == nil else { return false }
+        switch page {
+        case .entry, .thing: return true
+        case .contents, .scrolls: return false
+        }
     }
 
     private func turned(to id: String) {
@@ -271,6 +317,21 @@ final class LoreLibraryModel {
         lie(.volume(home))
     }
 
+    /// A thing's tale asked for from its card: volume VIII lies open at it. It needs no Book.
+    func open(atThing id: String) {
+        guard taken == nil, !isMoving else { return }
+        page = .thing(id)
+        lastThing = id
+        lie(.volume(LoreVolume.things.id))
+    }
+
+    /// The Collection asked for from Achievements: volume VIII lies open at its contents.
+    func openThings() {
+        guard taken == nil, !isMoving else { return }
+        page = .contents
+        lie(.volume(LoreVolume.things.id))
+    }
+
     private func lie(_ what: Taken) {
         taken = what
         if case .volume(let id) = what { missing = id }
@@ -285,6 +346,7 @@ final class LoreLibraryModel {
     private func take(_ what: Taken, page: Page) {
         self.page = page
         lastEntry = nil
+        lastThing = nil
         if case .entry(let id) = page { turned(to: id) }
         guard !isStill else { return lie(what) }
         isMoving = true
@@ -366,17 +428,36 @@ final class LoreLibraryModel {
             missing = home
             pulled = home
         }
-        guard !isStill else {
-            page = .entry(id)
-            return turned(to: id)
+        leaf(over: .entry(id))
+    }
+
+    /// A found thing: its page is in volume VIII, whatever volume the ribbon was in.
+    func turn(toThing id: String) {
+        guard isOpen, !isMoving, page != .thing(id), volumeInHand?.craft == nil else { return }
+        let home = LoreVolume.things.id
+        taken = .volume(home)
+        missing = home
+        pulled = home
+        leaf(over: .thing(id))
+    }
+
+    private func land(on next: Page) {
+        page = next
+        switch next {
+        case .entry(let id): turned(to: id)
+        case .thing(let id): lastThing = id
+        case .contents, .scrolls: break
         }
+    }
+
+    private func leaf(over next: Page) {
+        guard !isStill else { return land(on: next) }
         isMoving = true
         Task {
             // The leaf on top is the page being left: a blank sheet, it turns away.
             leafAngle = 0
             leafOpacity = 1
-            page = .entry(id)
-            turned(to: id)
+            land(on: next)
             SFXManager.shared.play(.scrollUnfurl)
             await pause(0.05)
             withAnimation(.easeIn(duration: 0.62)) { leafAngle = -Self.turned }
@@ -387,11 +468,7 @@ final class LoreLibraryModel {
     }
 
     private func turnBack(to page: Page) {
-        guard !isStill else {
-            self.page = page
-            if case .entry(let id) = page { turned(to: id) }
-            return
-        }
+        guard !isStill else { return land(on: page) }
         isMoving = true
         Task {
             leafAngle = -Self.turned
@@ -401,8 +478,7 @@ final class LoreLibraryModel {
             withAnimation(.easeOut(duration: 0.55)) { leafAngle = 0 }
             withAnimation(.easeOut(duration: 0.15)) { leafOpacity = 1 }
             await pause(0.57)
-            self.page = page
-            if case .entry(let id) = page { turned(to: id) }
+            land(on: page)
             await pause(0.05)
             withAnimation(.easeOut(duration: 0.15)) { leafOpacity = 0 }
             await pause(0.15)
@@ -416,7 +492,20 @@ final class LoreLibraryModel {
         let list = pages(in: volume.id)
         switch page {
         case .contents:
-            if forward, let first = list.first { turn(to: first) }
+            guard forward else { return }
+            if volume.isThings {
+                if let first = foundThings.first { turn(toThing: first) }
+            } else if let first = list.first {
+                turn(to: first)
+            }
+        case .thing(let id):
+            let found = foundThings
+            guard let index = found.firstIndex(of: id) else { return }
+            if forward {
+                if index + 1 < found.count { turn(toThing: found[index + 1]) }
+            } else {
+                turnBack(to: index > 0 ? .thing(found[index - 1]) : .contents)
+            }
         case .entry(let id):
             guard let index = list.firstIndex(of: id) else { return }
             if forward {

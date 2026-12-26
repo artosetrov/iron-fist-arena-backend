@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Modal sheet showing loot item details when tapped from boss card
+/// A drop opens on the shop's own card (Art, 2026-12-26: "the item's window is not
+/// the one in the shop, there must be one style everywhere"). `ItemDetailSheet`
+/// draws it; here are only the facts: who holds it, how often it falls.
 struct LootPreviewSheet: View {
     let loot: LootPreview
     /// The boss that holds it.
@@ -9,184 +11,110 @@ struct LootPreviewSheet: View {
 
     @Environment(AppState.self) private var appState
 
-    private var fit: LootFit? { loot.isTrophy ? LootJudge(appState)?.fit(of: loot) : nil }
-    private var worn: Item? { loot.isTrophy ? LootJudge(appState)?.worn(for: loot) : nil }
+    var body: some View {
+        let judge = loot.isTrophy ? LootJudge(appState) : nil
+        DropCard(item: loot.toItem(), worn: judge?.worn(for: loot),
+                 drop: context(fit: judge?.fit(of: loot)), onClose: onClose)
+    }
 
-    private var rarityColor: Color {
-        DarkFantasyTheme.rarityColor(for: loot.rarity)
+    private func context(fit: LootFit?) -> ItemDetailSheet.DropContext {
+        var drop = ItemDetailSheet.DropContext(fit: fit)
+        if let boss { drop.facts.append(.init(label: "Drops from", value: boss.name)) }
+        drop.facts.append(.init(label: loot.chance == nil ? "Amount" : "Chance",
+                                value: loot.chanceText ?? loot.detail, isGold: true))
+        if loot.isRandomGear {
+            drop.headline = .init(kind: "Second roll", name: "Any gear", line: "For your level and class")
+            drop.note = "Luck raises the chance. When nothing suits you, a shard drops instead."
+        } else if !loot.isTrophy {
+            drop.headline = .init(kind: "Always paid", name: loot.name, line: "For every win")
+        }
+        return drop
+    }
+}
+
+/// The shop's card for a thing that is only looked at.
+struct DropCard: View {
+    let item: Item
+    /// What the hero wears in its slot.
+    var worn: Item? = nil
+    let drop: ItemDetailSheet.DropContext
+    let onClose: () -> Void
+
+    @Environment(AppState.self) private var appState
+
+    var body: some View {
+        let hero = appState.currentCharacter
+        ItemDetailSheet(
+            item: item,
+            comparedItem: worn,
+            playerGems: 0,
+            upgradeChances: [],
+            onEquip: {},
+            onUnequip: {},
+            onSell: {},
+            onUse: {},
+            onUpgrade: { _ in },
+            onRepair: {},
+            onClose: onClose,
+            playerLevel: hero?.gearLevel ?? 1,
+            playerClass: hero?.characterClass,
+            currentMaxHp: hero?.maxHp,
+            dropMode: drop
+        )
+    }
+}
+
+/// The spoils of a fight on the same card. They are in the bag already.
+struct SpoilsCard: View {
+    let loot: PendingLootItem
+    let onClose: () -> Void
+
+    @Environment(AppState.self) private var appState
+
+    private var type: ItemType? { ItemType(rawValue: loot.resolvedTypeKey) }
+    private var isThing: Bool { !loot.isGoldLike && !loot.isShard }
+
+    private var item: Item {
+        Item(
+            id: loot.identifier,
+            itemName: loot.displayName,
+            itemType: type ?? .relic,
+            rarity: ItemRarity(rawValue: loot.rarityKey) ?? .common,
+            itemLevel: loot.resolvedLevel,
+            upgradeLevel: loot.upgradeLevel,
+            baseStats: isThing ? loot.baseStats ?? loot.stats : nil,
+            specialEffect: loot.specialEffect,
+            description: loot.description,
+            imageUrl: loot.imageUrl,
+            imageKey: loot.imageKey ?? (loot.isGoldLike ? "icon-gold" : loot.isShard ? GameIcon.shard : nil),
+            quantity: isThing ? loot.resolvedQuantity : nil,
+            consumableType: loot.consumableType,
+            authoritativeEffectiveStats: isThing ? loot.stats : nil
+        )
+    }
+
+    private var drop: ItemDetailSheet.DropContext {
+        var drop = ItemDetailSheet.DropContext()
+        if loot.isGoldLike {
+            drop.headline = .init(kind: "Spoils", name: "\(loot.resolvedQuantity ?? 0) Gold", line: "Already in your purse")
+        } else if loot.isShard {
+            drop.headline = .init(kind: "\(item.rarity.displayName) · Shard", name: loot.displayName, line: "Already in your bag")
+        } else if loot.resolvedSellPrice > 0 {
+            drop.facts.append(.init(label: "Sells for", value: "\(loot.resolvedSellPrice) gold", isGold: true))
+        }
+        return drop
     }
 
     var body: some View {
-        ZStack {
-            // Backdrop
-            DarkFantasyTheme.bgModal
-                .ignoresSafeArea()
-                .onTapGesture { onClose() }
-
-            VStack(spacing: 0) {
-                // Header
-                HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
-                    // Item image — unified ItemCardView
-                    ItemCardView(loot: loot, context: .preview) { }
-                        .frame(width: LayoutConstants.itemCardSize, height: LayoutConstants.itemCardSize)
-
-                    // Info
-                    VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                        Text(loot.name)
-                            .font(DarkFantasyTheme.cardTitle)
-                            .foregroundStyle(rarityColor)
-                            .lineLimit(2)
-
-                        ForgedTag(text: loot.rarity.rawValue.capitalized, ink: rarityColor)
-
-                        if let kind = loot.kindLine {
-                            Text(kind)
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        }
-                    }
-
-                    Spacer(minLength: 0)
-
-                    // Close button
-                    Button { onClose() } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .buttonStyle(.closeButton)
-                    .accessibilityLabel("Close loot preview")
-                }
-                .padding(LayoutConstants.cardPadding)
-
-                // Divider
-                Rectangle()
-                    .fill(DarkFantasyTheme.borderSubtle)
-                    .frame(height: 1)
-
-                // Drop info section
-                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image("ui-dice")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 14, height: 14)
-                        Text("Drop Info")
-                            .font(DarkFantasyTheme.body.weight(.semibold))
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
-                            .tracking(1.2)
-                    }
-
-                    HStack {
-                        Text(loot.chance == nil ? "Amount" : "Drop chance")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        Spacer()
-                        Text(loot.chanceText ?? loot.detail)
-                            .font(DarkFantasyTheme.body.weight(.semibold))
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-                    }
-
-                    details
-                }
-                .padding(LayoutConstants.cardPadding)
-
-                verdict
-
-                // Description
-                if let blurb {
-                    Rectangle()
-                        .fill(DarkFantasyTheme.borderSubtle)
-                        .frame(height: 1)
-
-                    Text(blurb)
-                        .font(DarkFantasyTheme.body.italic())
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(LayoutConstants.cardPadding)
-                }
-            }
-            .itemRarityFrame(loot.rarity)
-            .padding(.horizontal, LayoutConstants.screenPadding)
-            .frame(maxHeight: UIScreen.main.bounds.height * 0.75)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Who holds it, and its stats against the worn piece.
-    @ViewBuilder
-    private var details: some View {
-        if let boss {
-            HStack {
-                Text("Dropped by")
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Spacer()
-                Text("\(boss.id). \(boss.name)")
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-            }
-            .font(DarkFantasyTheme.body)
-        }
-
-        ForEach(statLines, id: \.name) { stat in
-            HStack {
-                Text(stat.name)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Spacer()
-                if stat.value > 0 {
-                    Text("+\(stat.value)")
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                }
-                // Against the piece in that slot now.
-                if worn != nil, stat.change != 0 {
-                    Text(stat.change > 0 ? "(+\(stat.change))" : "(\(stat.change))")
-                        .foregroundStyle(stat.change > 0 ? DarkFantasyTheme.textStatusGood : DarkFantasyTheme.textDanger)
-                }
-            }
-            .font(DarkFantasyTheme.body)
-        }
-    }
-
-    /// Does it suit the hero.
-    @ViewBuilder
-    private var verdict: some View {
-        if let fit {
-            Rectangle()
-                .fill(DarkFantasyTheme.borderSubtle)
-                .frame(height: 1)
-
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(fit.short)
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(fit.ink)
-                Text(worn.map { "Worn now: \($0.displayName)" } ?? "Nothing worn in this slot")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(LayoutConstants.cardPadding)
-        }
-    }
-
-    private struct StatLine {
-        let name: String
-        let value: Int
-        let change: Int
-    }
-
-    /// Its stats, then the ones the worn piece has and it lacks.
-    private var statLines: [StatLine] {
-        let new: [String: Int] = loot.stats
-        let old: [String: Int] = (worn?.effectiveStats ?? [:]).filter { $0.value != 0 }
-        let keys: [String] = Set(new.keys).union(old.keys).sorted()
-        let lines: [StatLine] = keys.map { key in
-            let value = new[key] ?? 0
-            return StatLine(name: Item.statLabels[key] ?? key.capitalized, value: value, change: value - (old[key] ?? 0))
-        }
-        return lines.sorted { a, b in a.value == b.value ? a.name < b.name : a.value > b.value }
-    }
-
-    private var blurb: String? {
-        loot.isRandomGear
-            ? "Gear for your level and class. Luck raises the chance. When nothing suits you, a shard drops instead."
-            : loot.blurb
+        DropCard(
+            item: item,
+            // Not the thing itself, should he have put it on already.
+            worn: isThing ? appState.cachedInventory?.first {
+                $0.isEquipped == true && $0.itemType == type && $0.id != loot.id
+            } : nil,
+            drop: drop,
+            onClose: onClose
+        )
     }
 }
 
@@ -216,6 +144,16 @@ enum LootFit: Equatable {
         case .later(let level, let isUpgrade): return "\(isUpgrade ? "Suits you" : "Wearable") from level \(level)"
         case .upgrade: return "Better than yours"
         case .weaker: return "Weaker than yours"
+        }
+    }
+
+    /// The word on the item's art.
+    @MainActor var tag: ItemModalTag {
+        switch self {
+        case .foreign: return .blocked("OTHER CLASS")
+        case .later(let level, _): return .blocked("LEVEL \(level)")
+        case .upgrade: return .better()
+        case .weaker: return .worse()
         }
     }
 
