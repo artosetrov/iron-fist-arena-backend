@@ -70,7 +70,7 @@ final class WorldCanvas: UIView {
 }
 
 final class WorldRenderer {
-    static let pixelsPerPoint: CGFloat = 2
+    static var pixelsPerPoint: CGFloat { GraphicsLoad.pixelsPerPoint }
 
     // Mirrors the structs in OpenWorld.metal.
     private struct Frame {

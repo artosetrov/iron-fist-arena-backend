@@ -34,17 +34,18 @@ private struct ReferralApplyRequest: Encodable {
     let referralCode: String
 }
 
-// MARK: - Referral Section (Settings)
+// MARK: - Invite friends (Settings → Profile)
 
-/// Displays referral code, share button, and "enter friend's code" input.
-/// Fetches referral data from TutorialManager on appear.
+/// The player's invite code to copy or send, and the field for a friend's code.
 struct ReferralSectionView: View {
     @Environment(AppState.self) private var appState
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     @State private var referralCode: String?
     @State private var referralCount: Int = 0
     @State private var qualifiedCount: Int = 0
     @State private var maxReferrals: Int = 20
+    @State private var reward = ReferralRewardInfo(gold: 500, gems: 10)
     @State private var alreadyReferred: Bool = false
     @State private var loadFailed: Bool = false
 
@@ -61,205 +62,110 @@ struct ReferralSectionView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            // Section header
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image(decorative: "icon-guild")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: 26, height: 26)
-                Text("Invite Friends")
-                    .font(DarkFantasyTheme.gateTitle)
-                    .foregroundStyle(DarkFantasyTheme.gateTitleGold)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            ForgedDivider(showsBoss: false, railHeight: 6)
-
-            // My referral code + share
-            if let code = referralCode {
-                myCodeRow(code)
-            } else if loadFailed {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "exclamationmark.triangle")
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    Text("Could not load referral code")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    Spacer()
-                    Button("Retry") {
-                        loadFailed = false
-                        Task { await loadReferralData() }
-                    }
-                    .buttonStyle(.ghost)
-                }
+        VStack(spacing: LayoutConstants.spaceMS) {
+            words(language("Your friend reaches level 5, you get \(reward.gold) gold and \(reward.gems) gems.",
+                           "Друг дойдёт до 5 уровня, и ты получишь \(reward.gold) золота и \(reward.gems) камней."))
+            myCode
+            SettingsHeading(language("Got a code?", "Есть код?"))
+                .padding(.top, LayoutConstants.spaceSM)
+            if alreadyReferred {
+                words(appliedLine, ink: DarkFantasyTheme.machineGood)
             } else {
-                HStack {
-                    ProgressView()
-                        .tint(DarkFantasyTheme.gold)
-                    Text("Loading...")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-            }
-
-            // Stats
-            if referralCount > 0 {
-                statsRow
-            }
-
-            // Divider
-            DarkFantasyTheme.borderSubtle.opacity(0.3)
-                .frame(height: 1)
-                .padding(.vertical, LayoutConstants.spaceXS)
-
-            // Enter friend's code
-            if !alreadyReferred {
                 friendCodeInput
-            } else {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(DarkFantasyTheme.success)
-                    Text("Referred by a friend")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                }
             }
         }
         .task { await loadReferralData() }
     }
 
-    // MARK: - My Code Row
+    private func words(_ text: String, ink: Color = DarkFantasyTheme.machineIvory) -> some View {
+        Text(text)
+            .font(language.machineText)
+            .foregroundStyle(ink)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - My code
 
     @ViewBuilder
-    private func myCodeRow(_ code: String) -> some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-            Text("Your invite code:")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-            HStack(spacing: LayoutConstants.spaceSM) {
-                // Code display
+    private var myCode: some View {
+        if let code = referralCode {
+            Button {
+                UIPasteboard.general.string = code
+                SFXManager.shared.play(.uiTap)
+                HapticManager.selection()
+                appState.showToast(language("Code copied", "Код скопирован"), type: .success)
+            } label: {
                 Text(code)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .tracking(0.5)
-                    .padding(.horizontal, LayoutConstants.spaceMD)
-                    .forgedInput(focused: false)
-                    .fixedSize()
-
-                Spacer()
-
-                // Share button
-                Button {
-                    HapticManager.selection()
-                    SFXManager.shared.play(.uiTap)
-                    shareReferralCode(code)
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image(systemName: "square.and.arrow.up")
-                        Text("Share")
-                    }
-                }
-                .buttonStyle(.compactPrimary)
+                    .font(DarkFantasyTheme.machineCode)
+                    .tracking(4)
+                    .foregroundStyle(DarkFantasyTheme.machineInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, LayoutConstants.spaceMS)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 66)
+                    .background { Image("settings-brass-wide").resizable() }
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.settingsKey)
+            .accessibilityLabel(language("Copy code \(code)", "Скопировать код \(code)"))
+            SettingsPlateButton(title: language("Share the code", "Отправить код"), plate: .enamel) {
+                HapticManager.selection()
+                shareReferralCode(code)
+            }
+            SettingsNote(tally)
+        } else if loadFailed {
+            SettingsNote(language("The code did not load. Check the connection.", "Код не загрузился. Проверь связь."))
+            SettingsPlateButton(title: language("Try again", "Ещё раз")) {
+                loadFailed = false
+                Task { await loadReferralData() }
+            }
+        } else {
+            HexPulseLoader(.compact)
+                .frame(height: 66)
         }
     }
 
-    // MARK: - Stats Row
-
-    private var statsRow: some View {
-        HStack(spacing: LayoutConstants.spaceMD) {
-            statPill(
-                label: "Invited",
-                value: "\(referralCount)/\(maxReferrals)",
-                color: DarkFantasyTheme.gold
-            )
-            statPill(
-                label: "Lv5+",
-                value: "\(qualifiedCount)",
-                color: DarkFantasyTheme.success
-            )
-        }
+    private var tally: String {
+        qualifiedCount > 0
+            ? language("Invited: \(referralCount) of \(maxReferrals), at level 5: \(qualifiedCount)",
+                       "Приглашено: \(referralCount) из \(maxReferrals), с 5 уровнем: \(qualifiedCount)")
+            : language("Invited: \(referralCount) of \(maxReferrals)", "Приглашено: \(referralCount) из \(maxReferrals)")
     }
+
+    // MARK: - A friend's code
 
     @ViewBuilder
-    private func statPill(label: String, value: String, color: Color) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Text(label)
-                .font(DarkFantasyTheme.caption.weight(.semibold))
-                .textCase(.uppercase)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
-            ForgedTag(text: value, ink: color, height: 24)
-        }
-    }
-
-    // MARK: - Friend Code Input
-
     private var friendCodeInput: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-            Text("Have a friend's code?")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-            HStack(spacing: LayoutConstants.spaceSM) {
-                TextField("Enter code", text: $friendCode)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .padding(.horizontal, LayoutConstants.spaceMD)
-                    .forgedInput(focused: friendCodeFocused)
-                    .focused($friendCodeFocused)
-                    .overlay {
-                        if applyResult.isError {
-                            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                                .stroke(DarkFantasyTheme.danger.opacity(0.7), lineWidth: 1.5)
-                                .padding(4)
-                                .allowsHitTesting(false)
-                        }
-                    }
-
-                Button {
-                    Task { await applyFriendCode() }
-                } label: {
-                    Text("Apply")
-                }
-                .buttonStyle(.compactPrimary)
-                .disabled(friendCode.count < 4 || isApplying)
+        let prompt = language("Friend's code", "Код друга")
+        words(language("Enter your friend's code and get bonus gold.", "Введи код друга и получи золото."))
+        HStack(spacing: LayoutConstants.spaceSM) {
+            SettingsField(prompt: prompt, text: $friendCode, isFocused: $friendCodeFocused)
+                .onChange(of: friendCode) { _, code in if !code.isEmpty { applyResult = nil } }
+            SettingsPlateButton(title: language("Apply", "Ввести"), plate: .brassSmall) {
+                friendCodeFocused = false
+                Task { await applyFriendCode() }
             }
-
-            // Result message
-            if let result = applyResult {
-                resultMessage(result)
-            }
+            .frame(width: 116)
+            .disabled(friendCode.trimmingCharacters(in: .whitespaces).count < 4 || isApplying)
         }
+        if let trouble { words(trouble, ink: DarkFantasyTheme.machineDanger) }
     }
 
-    @ViewBuilder
-    private func resultMessage(_ result: ApplyResult) -> some View {
-        switch result {
-        case .success(let gold):
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(DarkFantasyTheme.success)
-                Text("Bonus applied! +\(gold) gold")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.success)
-            }
-        case .alreadyReferred:
-            Text("You already used a referral code")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
-        case .invalidCode:
-            Text("Invalid code — check and try again")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.danger)
-        case .error(let msg):
-            Text(msg)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.danger)
+    private var appliedLine: String {
+        if case .success(let gold) = applyResult {
+            return language("Code accepted. +\(gold) gold", "Код принят. +\(gold) золота")
+        }
+        return language("A friend's code is already in.", "Код друга уже введён.")
+    }
+
+    private var trouble: String? {
+        switch applyResult {
+        case .invalidCode: language("No such code. Check it and try again.", "Такого кода нет. Проверь и введи ещё раз.")
+        case .error(let message): message
+        case .success, .alreadyReferred, nil: nil
         }
     }
 
@@ -276,6 +182,7 @@ struct ReferralSectionView: View {
             self.referralCount = response.referralCount
             self.qualifiedCount = response.qualifiedCount
             self.maxReferrals = response.maxReferrals
+            self.reward = response.referrerReward
             self.alreadyReferred = response.referredByCode != nil || response.referredBy != nil
             self.loadFailed = false
         } catch {
@@ -311,7 +218,7 @@ struct ReferralSectionView: View {
                 } else if payload?.invalidCode == true {
                     applyResult = .invalidCode
                 } else if message.lowercased().contains("own referral") {
-                    applyResult = .error("Can't use your own code")
+                    applyResult = .error(language("That is your own code.", "Это твой собственный код."))
                 } else {
                     applyResult = .error(message)
                 }
@@ -319,7 +226,7 @@ struct ReferralSectionView: View {
                 applyResult = .error(error.userMessage)
             }
         } catch {
-            applyResult = .error("Connection error")
+            applyResult = .error(language("No connection. Try again.", "Нет связи. Попробуй ещё раз."))
         }
     }
 
@@ -343,19 +250,6 @@ struct ReferralSectionView: View {
         if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
            let rootVC = windowScene.windows.first?.rootViewController {
             rootVC.present(activityVC, animated: true)
-        }
-    }
-}
-
-// MARK: - ApplyResult helpers
-
-extension Optional where Wrapped == ReferralSectionView.ApplyResult {
-    var isError: Bool {
-        switch self {
-        case .some(.invalidCode), .some(.error):
-            return true
-        default:
-            return false
         }
     }
 }

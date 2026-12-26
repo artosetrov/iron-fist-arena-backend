@@ -784,6 +784,7 @@ final class DiceTableScene {
 
     /// A crit lands: the camera jolts and settles.
     func shake(_ amount: Float = 0.45) {
+        guard GraphicsLoad.shakes else { return }
         camShake = max(camShake, amount)
     }
 

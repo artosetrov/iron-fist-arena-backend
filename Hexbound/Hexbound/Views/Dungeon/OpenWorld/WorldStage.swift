@@ -287,9 +287,9 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         updateNearSpots()
         // Water runs well at 30; the finger and the flight get 60.
         let isBusy = trip != nil || scroll.isTracking || scroll.isDecelerating || scroll.isZooming || now - lastTouch < 1
-        let rate: Float = isBusy ? 60 : 30
+        let rate: Float = isBusy ? GraphicsLoad.frameRate : 30
         if link.preferredFrameRateRange.preferred != rate {
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: isBusy ? 120 : 30, preferred: rate)
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: rate > 30 ? 120 : 30, preferred: rate)
         }
         canvas.setNeedsLayout()
     }

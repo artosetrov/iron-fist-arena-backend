@@ -20,7 +20,6 @@ Players select a dungeon, enter a room, fight enemies round-by-round, progress t
   - `Hexbound/Hexbound/Views/Dungeon/BossDetailSheet.swift`, `DungeonInfoSheet.swift`, `LootPreviewSheet.swift` — info modals
   - `Hexbound/Hexbound/Views/Dungeon/BossCinematics.swift` — the boss flow's shared pieces (`Cine` clock helpers, `BossPitBackdrop`, letterbox, name plate)
   - `Hexbound/Hexbound/Views/Dungeon/BossIntroOverlay.swift`, `BossShatterOverlay.swift`, `BossAwakeningOverlay.swift` — before a fight, after the killing blow, the next boss awakening (2026-12-20)
-  - `Hexbound/Hexbound/Views/Dungeon/DungeonMapEditorView.swift` — dev/admin map tuning UI
 - **Player action:** Hub → Dungeon building → select dungeon → Start → advance rooms
 
 ## Backend
@@ -58,7 +57,7 @@ Players select a dungeon, enter a room, fight enemies round-by-round, progress t
 
 - `Hexbound/Hexbound/Views/Dungeon/*` — 14 files (select, map, room, victory/defeat, sheets, editor)
 - `Hexbound/Hexbound/Views/Dungeon/DungeonBossCard.swift` — boss preview card (3 variants in Figma DS)
-- `Hexbound/Hexbound/Views/Dungeon/DungeonMapBuildingConfig.swift` — old overland map layout; still read by the DEBUG map editor and `nextAvailableDungeonId`
+- `Hexbound/Hexbound/Views/Dungeon/NextDungeon.swift` — the order dungeons open in and `nextAvailableDungeonId`
 
 ### ViewModels
 
