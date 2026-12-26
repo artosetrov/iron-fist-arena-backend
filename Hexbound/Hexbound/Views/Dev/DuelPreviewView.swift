@@ -60,7 +60,12 @@ struct DuelPreviewView: View {
             try? await Task.sleep(for: .seconds(6))
             let watch = FrameWatch()
             press()
-            try? await Task.sleep(for: .seconds(6))
+            // The portcullis on its way up, then the doors open on the city.
+            try? await Task.sleep(for: .milliseconds(800))
+            write("[tour] gate-rising")
+            try? await Task.sleep(for: .milliseconds(650))
+            write("[tour] gate-open")
+            try? await Task.sleep(for: .milliseconds(4550))
             for gap in watch.stop() { write(String(format: "[gap] %.2f %d", gap.at, Int(gap.length * 1000))) }
             write("[tour] hub")
             try? await Task.sleep(for: .seconds(3))

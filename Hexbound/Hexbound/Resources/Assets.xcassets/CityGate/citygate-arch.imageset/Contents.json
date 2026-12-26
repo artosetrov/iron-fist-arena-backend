@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "arrival-gate-arch.png",
+      "filename": "citygate-arch.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "arrival-gate-arch@2x.png",
+      "filename": "citygate-arch@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "arrival-gate-arch@3x.png",
+      "filename": "citygate-arch@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }
