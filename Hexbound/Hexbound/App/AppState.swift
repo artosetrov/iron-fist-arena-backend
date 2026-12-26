@@ -73,6 +73,10 @@ final class AppState {
     // MARK: - Navigation
     var authPath = NavigationPath()
     var mainPath = NavigationPath()
+    /// Where a seal in the Book sends the hero: the world map rides there and clears it.
+    var worldGoal: LorePlace?
+    /// Goes up when the Book takes the hero somewhere: a sheet it was opened from closes.
+    var loreTravels = 0
     var pendingPushRoute: AppRoute?
     /// Code of a duel link the player opened; the hub asks about it (DuelLink.swift).
     var pendingDuelCode: String?

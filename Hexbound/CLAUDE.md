@@ -464,6 +464,17 @@ Config: `CityBuildingConfig.swift` → `defaultCityBuildings` (name, route, port
 - Exceptions to the motion rules, on purpose: the whole screen runs all the time (nothing is read through it), and entering leans the camera into the cave. Reduce Motion: he is awake and still, no sounds.
 - Prompts and job ids: `docs/08_prompts/DRAGON_LAIR_PROMPTS.md`.
 
+### The Library (the Book)
+
+`Views/Achievements/Library` (2026-12-26, replaced the list): eleven volumes on two shelves, one flies to the table and opens, pages turn by swipe, a candle in the hand is the light. The same room stands on the site (`wiki.html` in hexbound-landing); the text always comes from there.
+
+- **Files**: `LoreBook` text and its rules · `LoreTrail` where a page leads · `LoreLibraryModel` state and the timing of every move · `LoreLibraryView` room, shelves, table · `LoreLibraryPages` contents, page, scrolls · `LoreLibraryLife` candle and vermin.
+- **Leads** (Art: "what matters in the lore must stand out, and be a link to the place"): `LoreClue.all` holds the sentences, word for word in both languages. They are written in red on a wash of light, and the place hangs under the paragraph on a wax seal; a page about a place carries its seal at the top. A tap goes through `AppState.travel(to:)`: a building opens, or the world map rides to the point (`worldGoal`) and shows its card. A building not yet open names its level. After the Book's text changes run `python3 scripts/check_lore_clues.py`.
+- **The way back**: every card on the world map has "In the Book". A small place is learnt on sight, a dungeon's or the dragon's page by asking there.
+- **New ink**: `LoreRead` keeps what was read, on the device; the first visit counts only what the hero came by in the world.
+- Exceptions to the motion rules, on purpose (Art approved the prototype): the volume scales up off the shelf, the candle and the vermin never stop. Reduce Motion: all still, a volume is simply open.
+- **Art**: `python3 scripts/lore_library_assets.py <hexbound-landing>` writes `Assets.xcassets/LoreLibrary` from the site's files. Pictures of it: `LIBRARY_PREVIEW=1`, `.github/workflows/library-pictures.yml`.
+
 ### The Living Dungeons
 `LivingDungeonView` (`Views/Dungeon/Living/`, 2026-12-24, Art: "the dungeon pages are boring, uniform and pixelated; every dungeon a separate living world, every boss his own location, better than the new hub"; prototype: the artifact "Hexbound — живые подземелья"). One screen for a whole dungeon: the painted land with ten places, the way between them, each boss's own room. It stands behind `AppRoute.dungeonTrail` (`DungeonEntranceView`).
 - **Two worlds of code.** What happens on the picture is JavaScript, `Resources/LivingWorlds`: `core.js` (places, camera, small life), `rooms.js` (boss rooms, the tricks of the entrances), `game.js` (order of events), `worlds/<dungeon_id>.js` (one dungeon: its story, hosts, a hundred lines per entrance) with its numbers in `.json`. They came from the approved prototype word for word and run in JavaScriptCore (0.7 ms a frame without a compiler). Do not rewrite them in Swift. Swift does the heavy part: `LivingRenderer` + `LivingWorld.metal` draw, `LivingArt` unpacks, `LivingSound` plays, `LivingScript` is the bridge.

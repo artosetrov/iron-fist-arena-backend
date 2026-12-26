@@ -121,7 +121,7 @@ struct AchievementsDetailView: View {
             .noGlassPlatter()
         }
         .fullScreenCover(isPresented: $showBook) {
-            LoreBookView()
+            LoreLibraryView()
                 .environment(appState)
         }
         .contextualHint(achievementHint)

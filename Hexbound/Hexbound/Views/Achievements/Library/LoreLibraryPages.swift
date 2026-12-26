@@ -1,0 +1,444 @@
+import SwiftUI
+
+// MARK: - The contents of a volume
+
+struct LoreContentsPage: View {
+    let model: LoreLibraryModel
+    let volume: LoreVolume
+
+    private var language: LoreLanguage { model.language }
+
+    var body: some View {
+        let chapters = model.chapters[volume.id, default: []]
+        let open = chapters.reduce(0) { $0 + $1.open.count }
+        let total = chapters.reduce(open) { $0 + $1.sealed }
+        ScrollViewReader { reader in
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(volume.title(in: language))
+                        .font(language.titleFont)
+                        .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(volume.line(in: language))
+                        .font(language.italicFont)
+                        .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+                        .padding(.top, LayoutConstants.spaceXS)
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        ForgedProgressBar(fraction: total > 0 ? Double(open) / Double(total) : 0, height: 16)
+                        Text(language("\(open) of \(total)", "\(open) из \(total)"))
+                            .font(DarkFantasyTheme.loreLabel)
+                            .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+                    }
+                    .padding(.top, LayoutConstants.spaceSM)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(language("\(open) of \(total) pages open", "Открыто страниц: \(open) из \(total)"))
+
+                    ForEach(chapters) { chapter in
+                        Text(chapter.name.uppercased())
+                            .font(DarkFantasyTheme.loreLabel)
+                            .foregroundStyle(DarkFantasyTheme.loreRubric)
+                            .padding(.top, LayoutConstants.spaceMD)
+                            .padding(.bottom, LayoutConstants.spaceXS)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(chapter.open, id: \.id) { entry in
+                            row(entry).id(entry.id ?? "")
+                        }
+                        if chapter.sealed > 0 { wax(chapter) }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, LoreStage.pageFoot)
+            }
+            .onAppear {
+                // Back from a page: the contents lie open where it was.
+                if let last = model.lastEntry { reader.scrollTo(last, anchor: .center) }
+            }
+        }
+    }
+
+    private func row(_ entry: LoreEntry) -> some View {
+        Button {
+            if let id = entry.id { model.turn(to: id) }
+        } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
+                    Text(entry.title ?? "")
+                        .font(language.rowFont)
+                        .foregroundStyle(entry.id == model.lastEntry ? DarkFantasyTheme.loreRubric : DarkFantasyTheme.parchmentInk)
+                    if model.isUnread(entry) {
+                        Text(language("new ink", "свежие чернила"))
+                            .font(language.italicFont)
+                            .foregroundStyle(DarkFantasyTheme.loreRubric)
+                    }
+                }
+                Text(entry.lead ?? "")
+                    .font(language.italicFont)
+                    .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
+            .padding(.vertical, LayoutConstants.spaceXS)
+            .overlay(alignment: .top) { LoreRule() }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func wax(_ chapter: LoreLibraryModel.Chapter) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Image("lore-seal").resizable().scaledToFit().frame(width: 40, height: 40)
+                .accessibilityHidden(true)
+            Text(waxLine(chapter))
+                .font(language.italicFont)
+                .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, LayoutConstants.spaceXS)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { LoreRule() }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func waxLine(_ chapter: LoreLibraryModel.Chapter) -> String {
+        let count = language("Under wax: \(chapter.sealed).", "Под сургучом: \(chapter.sealed).")
+        guard let level = chapter.nextLevel else { return count }
+        return count + language(" The next seal breaks at level \(level).", " Следующая печать треснет на уровне \(level).")
+    }
+}
+
+/// The dashed line between two rows.
+private struct LoreRule: View {
+    var body: some View {
+        Line()
+            .stroke(DarkFantasyTheme.loreInkSoft.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            .frame(height: 1)
+            .accessibilityHidden(true)
+    }
+
+    private struct Line: Shape {
+        func path(in rect: CGRect) -> Path {
+            Path { $0.move(to: CGPoint(x: 0, y: rect.midY)); $0.addLine(to: CGPoint(x: rect.maxX, y: rect.midY)) }
+        }
+    }
+}
+
+// MARK: - One page
+
+struct LoreEntryPage: View {
+    let model: LoreLibraryModel
+    let entry: LoreEntry
+    let heroLevel: Int
+    let onTravel: (LorePlace) -> Void
+    @State private var voice = LoreVoice()
+
+    private var language: LoreLanguage { model.language }
+    private var entryId: String { entry.id ?? "" }
+
+    /// Entries the text points at which the hero may read; the four nearest.
+    private var ribbons: [LoreEntry] {
+        let ids = entry.links ?? LoreBookSource.linkedIds(entry.text ?? [])
+        return ids.filter { $0 != entry.id }.compactMap { model.entry($0) }.prefix(4).map { $0 }
+    }
+
+    var body: some View {
+        let home = LorePlace.of(entryId)
+        let clues = LoreClue.of(entryId)
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                Text(model.sectionName(of: entry).uppercased())
+                    .font(DarkFantasyTheme.loreLabel)
+                    .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+                Text(entry.title ?? "")
+                    .font(language.titleFont)
+                    .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+
+                if let recording = voice.recording { listenButton(recording) }
+
+                if entry.hasPicture {
+                    LorePicture(id: entryId)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 220)
+                }
+
+                Text(entry.lead ?? "")
+                    .font(language.italicFont)
+                    .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                // The place this page is about: the way there, before the story.
+                if let home { seal(home, caption: goThere(home)) }
+
+                ForEach(Array((entry.text ?? []).enumerated()), id: \.offset) { index, paragraph in
+                    let here = clues.filter { LoreBookSource.plain(paragraph).contains($0.words(in: language)) }
+                    Text(LoreInk.text(paragraph, clues: here, isFirst: index == 0, language: language, open: model.openIds))
+                        .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(here.filter { $0.place != home }) { clue in
+                        seal(clue.place, caption: goThere(clue.place))
+                    }
+                }
+
+                if let quote = entry.quote, quote.count == 2 { quoted(quote) }
+
+                if let number = model.number(of: entryId), number.count > 1 {
+                    Text("\(number.place) / \(number.count)")
+                        .font(DarkFantasyTheme.loreLabel)
+                        .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, LayoutConstants.spaceSM)
+                        .accessibilityLabel(language("Page \(number.place) of \(number.count)", "Страница \(number.place) из \(number.count)"))
+                }
+
+                if !ribbons.isEmpty { ribbonList }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, LoreStage.pageFoot)
+        }
+        .tint(DarkFantasyTheme.loreRubric)
+        .environment(\.openURL, OpenURLAction { url in
+            guard let id = LoreInk.entryId(in: url) else { return .discarded }
+            model.turn(to: id)
+            return .handled
+        })
+        .task { await voice.find(for: entry, in: language) }
+        .onDisappear { voice.stop() }
+    }
+
+    // MARK: The way there
+
+    private func goThere(_ place: LorePlace) -> String {
+        if let level = place.closedUntil(heroLevel: heroLevel) {
+            return language("The door opens at level \(level)", "Дверь откроется на уровне \(level)")
+        }
+        switch place {
+        case .building: return language("Go there, it is in the city", "Туда, это в городе")
+        case .spot, .dungeon, .dragon: return language("Go there, beyond the wall", "Туда, это за стеной")
+        case .page: return language("Read on", "Читать дальше")
+        }
+    }
+
+    /// The seal: wax, the place's name in red, a word on what a tap does.
+    @ViewBuilder
+    private func seal(_ place: LorePlace, caption: String) -> some View {
+        let isShut = place.closedUntil(heroLevel: heroLevel) != nil || !canRead(place)
+        Button {
+            SFXManager.shared.play(.waxStamp)
+            HapticManager.medium()
+            if case .page(let id) = place { model.turn(to: id) } else { onTravel(place) }
+        } label: {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Image("lore-seal")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 54, height: 54)
+                    .rotationEffect(.degrees(-9))
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.45), radius: 3, y: 2)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(model.title(of: place))
+                        .font(language.rowFont)
+                        .foregroundStyle(DarkFantasyTheme.loreRubric)
+                    Text(caption)
+                        .font(language.italicFont)
+                        .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if !isShut {
+                    Image("ui-arrow-right")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 18, height: 18)
+                }
+            }
+            .padding(.vertical, LayoutConstants.spaceXS)
+            .padding(.trailing, LayoutConstants.spaceSM)
+            .background(
+                DarkFantasyTheme.loreRubric.opacity(0.10),
+                in: RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                    .stroke(DarkFantasyTheme.loreRubric.opacity(0.45), lineWidth: 1)
+            )
+            .contentShape(Rectangle())
+            .opacity(isShut ? 0.6 : 1)
+        }
+        .buttonStyle(.plain)
+        .disabled(isShut)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func canRead(_ place: LorePlace) -> Bool {
+        guard case .page(let id) = place else { return true }
+        return model.openIds.contains(id)
+    }
+
+    // MARK: The rest of the page
+
+    private func quoted(_ quote: [String]) -> some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+            Text(language("“\(quote[0])”", "«\(quote[0])»"))
+                .font(language.italicFont)
+                .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(quote[1].uppercased())
+                .font(DarkFantasyTheme.loreLabel)
+                .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+        }
+        .padding(.leading, LayoutConstants.spaceMD)
+        .overlay(alignment: .leading) {
+            DarkFantasyTheme.loreRubric.frame(width: 2)
+        }
+        .padding(.top, LayoutConstants.spaceXS)
+    }
+
+    private var ribbonList: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+            Text(language("FOLLOW THE RIBBON", "ПО ЛЕНТЕ"))
+                .font(DarkFantasyTheme.loreLabel)
+                .foregroundStyle(DarkFantasyTheme.loreRubric)
+            ForEach(Array(ribbons.enumerated()), id: \.offset) { index, other in
+                ribbon(other, lean: [-1.5, 1, -0.6, 1.4][index % 4])
+            }
+        }
+        .padding(.top, LayoutConstants.spaceSM)
+    }
+
+    private func ribbon(_ other: LoreEntry, lean: Double) -> some View {
+        let id = other.id ?? ""
+        let volume = model.volume(of: id)
+        // Volume VI is bound in bone: dark ink on a pale ribbon.
+        let isPale = volume?.id == 5
+        return Button {
+            model.turn(to: id)
+        } label: {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Text(other.title ?? "")
+                    .font(language.rowFont)
+                    .multilineTextAlignment(.leading)
+                Text(volume?.numeral ?? "")
+                    .font(DarkFantasyTheme.loreLabel)
+                    .opacity(0.85)
+            }
+            .foregroundStyle(isPale ? DarkFantasyTheme.parchmentInk : DarkFantasyTheme.loreRibbonInk)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(isPale ? 0 : 0.7), radius: 1, y: 1)
+            .padding(.leading, 22)
+            .padding(.trailing, 40)
+            .frame(minHeight: LayoutConstants.touchMin)
+            .background {
+                Image("lore-ribbon-\(volume?.id ?? 0)")
+                    .resizable()
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.4), radius: 3, y: 3)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .rotationEffect(.degrees(lean))
+        .accessibilityLabel((other.title ?? "") + ", " + (volume?.title(in: language) ?? ""))
+    }
+
+    /// The page read aloud: start, pause, go on. Only pages that have a recording show it.
+    private func listenButton(_ recording: LoreVoice.Recording) -> some View {
+        let caption = switch voice.state {
+        case .idle, .loading: language("Listen", "Слушать")
+        case .playing: language("Pause", "Пауза")
+        case .paused: language("Continue", "Дальше")
+        case .failed: language("Try Again", "Ещё раз")
+        }
+        return HStack(spacing: LayoutConstants.spaceSM) {
+            Button {
+                voice.toggle()
+            } label: {
+                // The button's own face has no Cyrillic.
+                Text(caption).font(language.rowFont)
+            }
+            .buttonStyle(.compactPrimary)
+            .buttonLoading(voice.state == .loading)
+            .accessibilityHint(language("Reads this page aloud", "Читает эту страницу вслух"))
+
+            Text(voice.state == .failed
+                 ? language("The voice did not come through.", "Голос не дошёл.")
+                 : String(format: "%d:%02d", recording.seconds / 60, recording.seconds % 60))
+                .font(DarkFantasyTheme.loreLabel)
+                .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+        }
+    }
+}
+
+// MARK: - The rack of scrolls
+
+/// No scroll can be found in the game yet, and the page says so.
+struct LoreScrollsPage: View {
+    let language: LoreLanguage
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                Text(language("Scrolls", "Свитки"))
+                    .font(language.titleFont)
+                    .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                    .accessibilityAddTraits(.isHeader)
+                Text(language("Every scroll on this rack is blank.", "Все свитки на этой стойке пустые."))
+                    .font(language.italicFont)
+                    .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+                Text(language(
+                    "The ones with writing are still out there, and nobody has brought one back yet. When somebody does, it will lie here and add a page to these shelves.",
+                    "Исписанные ещё где-то там, и пока никто не принёс ни одного. Когда принесут, свиток ляжет сюда и допишет страницу на этих полках."
+                ))
+                .font(language.textFont)
+                .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                .lineSpacing(3)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, LoreStage.pageFoot)
+        }
+    }
+}
+
+// MARK: - Ink
+
+/// A paragraph of the Book as it is written on the page: a painted first letter, red links to
+/// other pages, and the leads in red on a wash of candle light.
+enum LoreInk {
+    private static let scheme = "lore"
+
+    static func entryId(in url: URL) -> String? {
+        url.scheme == scheme ? url.host() : nil
+    }
+
+    static func text(_ raw: String, clues: [LoreClue], isFirst: Bool, language: LoreLanguage, open: Set<String>) -> AttributedString {
+        var result = AttributedString()
+        var rest = Substring(raw)
+        // `[[entry-id|words]]`: the words stay in the sentence, a sealed page is not a link.
+        while let start = rest.range(of: "[["), let end = rest[start.upperBound...].range(of: "]]") {
+            result += AttributedString(String(rest[..<start.lowerBound]))
+            let parts = rest[start.upperBound..<end.lowerBound].split(separator: "|", maxSplits: 1)
+            var words = AttributedString(String(parts.last ?? ""))
+            if parts.count == 2, open.contains(String(parts[0])), let url = URL(string: "\(scheme)://\(parts[0])") {
+                words.link = url
+                words.foregroundColor = DarkFantasyTheme.loreRubric
+                words.underlineStyle = Text.LineStyle(pattern: .solid, color: DarkFantasyTheme.loreRubric.opacity(0.6))
+            }
+            result += words
+            rest = rest[end.upperBound...]
+        }
+        result += AttributedString(String(rest))
+        result.font = language.textFont
+
+        for clue in clues {
+            guard let range = result.range(of: clue.words(in: language)) else { continue }
+            result[range].foregroundColor = DarkFantasyTheme.loreRubric
+            result[range].backgroundColor = DarkFantasyTheme.loreCandle.opacity(0.35)
+        }
+        if isFirst, let letter = result.characters.first, letter.isLetter {
+            let range = result.startIndex..<result.index(afterCharacter: result.startIndex)
+            result[range].font = language.initialFont
+            result[range].foregroundColor = DarkFantasyTheme.loreRubric
+        }
+        return result
+    }
+}
