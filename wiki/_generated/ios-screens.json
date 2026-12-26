@@ -8,7 +8,7 @@
   "counts": {
     "routes": 48,
     "tabs": 0,
-    "screens": 699,
+    "screens": 697,
     "viewFiles": 383,
     "routesWithDestination": 45
   },
@@ -2784,12 +2784,6 @@
       "category": "Dungeon",
       "routes": []
     },
-    "LivingMarks": {
-      "name": "LivingMarks",
-      "path": "Hexbound/Hexbound/Views/Dungeon/Living/LivingPanels.swift",
-      "category": "Dungeon",
-      "routes": []
-    },
     "LivingVitals": {
       "name": "LivingVitals",
       "path": "Hexbound/Hexbound/Views/Dungeon/Living/LivingPanels.swift",
@@ -3444,12 +3438,6 @@
     },
     "CartRideResultView": {
       "name": "CartRideResultView",
-      "path": "Hexbound/Hexbound/Views/Minigames/CartRide/CartRideResultView.swift",
-      "category": "Minigames",
-      "routes": []
-    },
-    "CoinHeapView": {
-      "name": "CoinHeapView",
       "path": "Hexbound/Hexbound/Views/Minigames/CartRide/CartRideResultView.swift",
       "category": "Minigames",
       "routes": []

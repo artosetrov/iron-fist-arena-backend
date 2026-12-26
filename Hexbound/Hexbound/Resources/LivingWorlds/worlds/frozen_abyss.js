@@ -1144,16 +1144,18 @@
       lev.go = null;
       lev.h = -430;
       crk = [];
-      for (let i = 1; i <= won; i++) {
+      for (let i = 1; i <= 10; i++) {
+        if (!isSlain(i)) continue;
         const s = spotOf(i);
         crk.push({ ...crack(s[0], s[1], i), t: 9 });
       }
       melt.k = 0;
       leap = null;
     },
-    jumped(n) {
+    jumped() {
       crk = [];
-      for (let i = 1; i < n; i++) {
+      for (let i = 1; i <= 10; i++) {
+        if (!isSlain(i)) continue;
         const s = spotOf(i);
         crk.push({ ...crack(s[0], s[1], i), t: 9 });
       }

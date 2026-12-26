@@ -42,7 +42,7 @@ struct LivingPanels: View {
                 // Clear of the round buttons on both sides.
                 .padding(.horizontal, LayoutConstants.screenPadding + Self.buttonSide + LayoutConstants.spaceSM)
                 .frame(maxHeight: .infinity, alignment: .top)
-                .padding(.top, top + 150)
+                .padding(.top, top + 172)
                 .allowsHitTesting(false)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -52,6 +52,11 @@ struct LivingPanels: View {
     private func boss(_ place: Int) -> BossInfo? { dungeon.bosses[safe: place - 1] }
     private func home(_ place: Int) -> LivingStage.Story.Place? { story.places[safe: place - 1] }
     private var total: Int { dungeon.totalBosses }
+
+    /// Whom the hero stands before on the map.
+    private var standing: Int { vm.picksBoss ? stage.here : vm.currentBossIndex + 1 }
+
+    private var shownPlace: Int { if case .card(let place) = stage.screen { place } else { standing } }
 
     // MARK: Loading
 
@@ -66,14 +71,14 @@ struct LivingPanels: View {
             Spacer(minLength: 0)
             VStack(spacing: LayoutConstants.spaceMS) {
                 LivingVitals(vm: vm)
-                if let boss = vm.currentBoss, !vm.isDungeonComplete {
+                if let boss = boss(standing), !vm.isDungeonComplete {
                     Button { stage.go() } label: {
                         Text("Face \(boss.name)")
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                     }
                     .buttonStyle(.primary)
-                    .accessibilityLabel("Face \(boss.name), boss \(vm.currentBossIndex + 1) of \(total)")
+                    .accessibilityLabel("Face \(boss.name), boss \(standing) of \(total)")
                 } else if vm.lap?.isAsleep == true {
                     HStack(spacing: LayoutConstants.spaceSM) {
                         Button("Leave", action: onLeave)
@@ -101,8 +106,8 @@ struct LivingPanels: View {
         .accessibilityLabel("See the whole dungeon, or go back to your hero")
         // Hidden things are found by torchlight; without eyes, by name of the place.
         .accessibilityActions {
-            ForEach(Array(vm.finds.prefix(min(total, vm.defeatedCount + 1)).enumerated()), id: \.offset) { index, thing in
-                if thing != nil { Button("Search \(home(index + 1)?.name ?? "place \(index + 1)")") { stage.find(at: index + 1) } }
+            ForEach(Array(vm.finds.prefix(total).enumerated()), id: \.offset) { index, thing in
+                if thing != nil, vm.slainPlaces.contains(index + 1) || index == vm.currentBossIndex { Button("Search \(home(index + 1)?.name ?? "place \(index + 1)")") { stage.find(at: index + 1) } }
             }
         }
         .padding(.top, LayoutConstants.spaceXS)
@@ -130,10 +135,7 @@ struct LivingPanels: View {
                     #if DEBUG
                     .onTapGesture(count: 3) { stage.toggleMeter() }
                     #endif
-                if isWorld {
-                    LivingMarks(art: LivingWorlds.art(of: dungeon.id), slain: vm.defeatedCount, total: total)
-                }
-                Text(line ?? (vm.isDungeonComplete ? story.quiet : "\(vm.defeatedCount) of \(total) slain"))
+                Text(line ?? countLine)
                     .font(DarkFantasyTheme.worldPinLine)
                     .foregroundStyle(DarkFantasyTheme.worldInkClosed)
                 #if DEBUG
@@ -154,6 +156,16 @@ struct LivingPanels: View {
             .buttonStyle(.forgedIcon(.round, size: Self.buttonSide))
             .accessibilityLabel("Loot and lore of the dungeon")
         }
+        // The ten portraits: from one boss to another without looking for his place.
+        .padding(.bottom, isWorld ? LayoutConstants.touchMin + LayoutConstants.spaceXS : 0)
+        .overlay(alignment: .bottom) {
+            if isWorld {
+                WorldBossRow(bosses: dungeon.bosses, slain: vm.slainPlaces, met: vm.picksBoss ? total : standing, shown: shownPlace, showsUnmet: true) { place in
+                    HapticManager.light()
+                    stage.look(at: place)
+                }
+            }
+        }
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.top, max(top, LayoutConstants.spaceMD))
         .padding(.bottom, LayoutConstants.spaceLG)
@@ -167,10 +179,17 @@ struct LivingPanels: View {
         }
     }
 
+    private var countLine: String {
+        if vm.isDungeonComplete { return story.quiet }
+        return "\(vm.defeatedCount) of \(total) slain" + (vm.picksBoss ? " · tap whom to fight" : "")
+    }
+
     // MARK: A place up close
 
     private func card(_ place: Int) -> some View {
-        let isSlain = place <= vm.defeatedCount
+        let isSlain = vm.slainPlaces.contains(place)
+        // Everybody alive can be fought on a free lap, on the first one only the next.
+        let isOpen = !isSlain && (vm.picksBoss || place == standing)
         let isNext = place == vm.defeatedCount + 2
         return VStack(spacing: 0) {
             header(title: dungeon.name, isWorld: true, onBack: onLeave)
@@ -180,7 +199,7 @@ struct LivingPanels: View {
                     .font(DarkFantasyTheme.worldName)
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .multilineTextAlignment(.center)
-                Text(isSlain ? "\(boss(place)?.name ?? "The boss"), slain" : isNext ? "Someone is waiting there" : "Closed")
+                Text(isSlain ? "\(boss(place)?.name ?? "The boss"), slain" : isOpen ? boss(place)?.name ?? "" : isNext ? "Someone is waiting there" : "Closed")
                     .font(DarkFantasyTheme.worldLevel)
                     .foregroundStyle(isSlain ? DarkFantasyTheme.worldLine : DarkFantasyTheme.livingBlood)
                 Text(home(place)?.lore ?? "")
@@ -188,14 +207,20 @@ struct LivingPanels: View {
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .livingWords()
                     .padding(.top, LayoutConstants.spaceXS)
-                Text(isSlain ? story.rest : openingLine(place))
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.worldInkClosed)
-                    .livingWords()
+                if !isOpen {
+                    Text(isSlain ? story.rest : openingLine(place))
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                        .livingWords()
+                }
+                if let boss = boss(place), boss.randomGear != nil {
+                    WorldDropRow(boss: boss, onTap: onPage)
+                        .padding(.top, LayoutConstants.spaceXS)
+                }
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Button("Leave it") { stage.closeCard() }
                         .buttonStyle(.secondary)
-                    Button(isSlain ? "Visit the room" : "Peek inside") { stage.visit() }
+                    Button(isSlain ? "Visit the room" : isOpen ? "Go in" : "Peek inside") { stage.visit() }
                         .buttonStyle(.fight)
                 }
                 .padding(.top, LayoutConstants.spaceMS)
@@ -283,7 +308,7 @@ struct LivingPanels: View {
         if let room = vm.victoryRoom {
             LivingLoot(
                 stage: stage, vm: vm, room: room, name: boss(place)?.name ?? "",
-                onwardTitle: place >= total ? story.last : story.deeper, bottom: bottom, onOnward: onOnward
+                onwardTitle: vm.isDungeonComplete ? story.last : story.deeper, bottom: bottom, onOnward: onOnward
             )
             .transition(.opacity)
         }
@@ -386,7 +411,8 @@ extension View {
 private struct LivingBalance: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
         guard let text = subviews.first else { return .zero }
-        let widest = text.sizeThatFits(proposal)
+        // Whatever height is left over: a crowded card cut a long line to one row.
+        let widest = text.sizeThatFits(.init(width: proposal.width, height: nil))
         guard let width = proposal.width, width.isFinite, widest.width > 40 else { return widest }
         var tooNarrow = widest.width / 2, enough = widest.width
         while enough - tooNarrow > 4 {
@@ -421,28 +447,6 @@ struct LivingName: View {
             .onAppear {
                 withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.68)) { isDown = true }
             }
-    }
-}
-
-/// Ten lights, one for every boss: burning for a slain one.
-private struct LivingMarks: View {
-    let art: String
-    let slain: Int
-    let total: Int
-
-    var body: some View {
-        HStack(spacing: 1) {
-            ForEach(0..<total, id: \.self) { index in
-                Image(index < slain ? "lw-\(art)-pip-lit" : "lw-\(art)-pip-dark")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: 18, height: 28)
-                    .shadow(color: index == slain ? DarkFantasyTheme.worldLine : .clear, radius: 2)
-                    .shadow(color: index == slain ? DarkFantasyTheme.worldLine : .clear, radius: 4)
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 

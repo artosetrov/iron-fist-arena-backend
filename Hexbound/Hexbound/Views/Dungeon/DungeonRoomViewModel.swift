@@ -13,12 +13,16 @@ final class DungeonRoomViewModel {
 
     // Run state
     var runId = ""
+    /// Whom the open run stands before, where that is known (a free lap turns it).
+    private var runFloor: Int?
     var isFighting = false
     var isLoading = false
     var errorMessage: String?
 
     // Victory overlay
     var showVictory = false
+    /// The place of the boss who has just fallen, 1…10.
+    private(set) var lastSlainPlace: Int?
     var victoryGold = 0
     var victoryXP = 0
     var victoryItems: [CombatLootItem] = []
@@ -68,8 +72,22 @@ final class DungeonRoomViewModel {
 
     // MARK: - Computed
 
+    /// The hero picks whom to fight: this dungeon is walked again.
+    var picksBoss: Bool { lap?.picksBoss == true }
+
+    /// Who is slain, as places 1…10.
+    var slainPlaces: Set<Int> {
+        if picksBoss, let lap { return lap.slainPlaces }
+        return defeatedCount > 0 ? Set(1...defeatedCount) : []
+    }
+
+    /// The next boss; on a free lap the first one alive.
     var currentBossIndex: Int {
-        min(defeatedCount, (dungeon?.totalBosses ?? 10) - 1)
+        if picksBoss, let dungeon {
+            let slain = slainPlaces
+            return dungeon.bosses.indices.first { !slain.contains($0 + 1) } ?? dungeon.totalBosses - 1
+        }
+        return min(defeatedCount, (dungeon?.totalBosses ?? 10) - 1)
     }
 
     var currentBoss: BossInfo? {
@@ -91,6 +109,7 @@ final class DungeonRoomViewModel {
     var maxStamina: Int { appState.currentCharacter?.maxStamina ?? 180 }
 
     func bossState(at index: Int) -> BossState {
+        if picksBoss { return slainPlaces.contains(index + 1) ? .defeated : .current }
         if index < defeatedCount { return .defeated }
         if index == defeatedCount { return .current }
         return .locked
@@ -186,6 +205,7 @@ final class DungeonRoomViewModel {
             let runDungeonId = run.dungeonId
             runId = run.id
             let floor = run.currentFloor
+            runFloor = floor
 
             // If we didn't have a selected dungeon, use the run's dungeon
             if dungeon == nil, !runDungeonId.isEmpty {
@@ -265,7 +285,10 @@ final class DungeonRoomViewModel {
             }
             cache.updateDungeonLap(answer.lap)
             if let things = answer.things { cache.updateDungeonFinds(id, things) }
-            runId = ""
+            // A finished lap closed its run. One woken with some left alive may
+            // still have it open: it is paid for.
+            if isDungeonComplete { runId = "" }
+            runFloor = nil
             defeatedCount = answer.lap.slain
             selectedBossIndex = currentBossIndex
             return true
@@ -329,7 +352,7 @@ final class DungeonRoomViewModel {
     /// otherwise the current one.
     private func snapSelection(requested: Int?) {
         if let requested, let dungeon, dungeon.bosses.indices.contains(requested),
-           requested <= currentBossIndex {
+           picksBoss || requested <= currentBossIndex {
             selectedBossIndex = requested
         } else {
             selectedBossIndex = currentBossIndex
@@ -444,7 +467,7 @@ final class DungeonRoomViewModel {
     /// slam plays, so `fight()` finds a `runId` instead of paying that round
     /// trip after the animation. Safe to call repeatedly.
     func prewarmRunIfNeeded() {
-        guard runId.isEmpty, runStartTask == nil, canFightSelectedBoss else { return }
+        guard needsStart, runStartTask == nil, canFightSelectedBoss else { return }
         runStartTask = Task { [weak self] in
             guard let self else { return }
             await self.startRunIfNeeded()
@@ -457,18 +480,26 @@ final class DungeonRoomViewModel {
     static var standInRun: String?
     #endif
 
+    /// No run yet, or on a free lap an open one that may stand before somebody else.
+    private var needsStart: Bool { runId.isEmpty || (picksBoss && runFloor != selectedBossIndex + 1) }
+
     private func startRunIfNeeded() async {
-        guard runId.isEmpty else { return }
+        guard needsStart else { return }
         #if DEBUG
         if let run = Self.standInRun {
             runId = run
+            runFloor = selectedBossIndex + 1
             return
         }
         print("[DUNGEON-COMBAT] no runId, starting new run for dungeon=\(dungeon?.id ?? "nil")")
         #endif
-        let startResult = await service.start(dungeonId: dungeon?.id ?? "", difficulty: "normal")
-        if let result = startResult, runId.isEmpty {
+        let isNew = runId.isEmpty
+        let startResult = await service.start(dungeonId: dungeon?.id ?? "", difficulty: "normal",
+                                              floor: picksBoss ? selectedBossIndex + 1 : nil)
+        if let result = startResult {
             runId = result.runId
+            runFloor = result.currentFloor
+            guard isNew else { return }
             AnalyticsService.shared.track(.dungeonRunStart, ["dungeon": .string(dungeon?.id ?? "")])
         }
     }
@@ -494,11 +525,9 @@ final class DungeonRoomViewModel {
         if let pending = runStartTask {
             await pending.value
         }
-        if runId.isEmpty {
-            await startRunIfNeeded()
-        }
+        await startRunIfNeeded()
 
-        guard !runId.isEmpty else {
+        guard !needsStart else {
             isFighting = false
             appState.showToast("Failed to start dungeon run", subtitle: "Check energy and connection", type: .error)
             return
@@ -611,6 +640,7 @@ final class DungeonRoomViewModel {
         } else {
             // Defeat — the server deleted the run; saved progress stays.
             runId = ""
+            runFloor = nil
             if let postFightHp, var char = appState.currentCharacter {
                 char.currentHp = postFightHp
                 appState.currentCharacter = char
@@ -695,19 +725,21 @@ final class DungeonRoomViewModel {
 
         // The server's cleared floor is the new defeated count; fall back to
         // counting locally (classic fight responses don't carry it).
-        if let serverFloorCleared, serverFloorCleared > 0 {
-            defeatedCount = serverFloorCleared
-        } else {
-            defeatedCount += 1
-        }
+        let floor = serverFloorCleared.flatMap { $0 > 0 ? $0 : nil } ?? (picksBoss ? selectedBossIndex : defeatedCount) + 1
+        lastSlainPlace = floor
+        // The run goes on to somebody the server picks.
+        runFloor = nil
+        // On a free lap the floor is not the count.
+        let freeLap = picksBoss ? lap?.afterWin(floor: floor, isCleared: serverDungeonComplete) : nil
+        defeatedCount = freeLap?.slain ?? floor
         // The trail map shows the win the moment the player walks back.
         if let id = dungeon?.id {
             cache.updateDungeonProgress(id, defeated: defeatedCount)
             let before = lap ?? room.map {
                 DungeonLap(dungeonId: id, lap: $0.lap, slain: 0, isAsleep: false, wakesFree: false, wakesAt: nil, paidWakeUsed: false)
             }
-            if let before {
-                cache.updateDungeonLap(before.afterWin(slain: defeatedCount, isCleared: isDungeonComplete || serverDungeonComplete))
+            if let next = freeLap ?? before?.afterWin(floor: floor, isCleared: isDungeonComplete || serverDungeonComplete) {
+                cache.updateDungeonLap(next)
             }
         }
         showVictory = true

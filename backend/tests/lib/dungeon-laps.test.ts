@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 
-import { isAsleep, lapView, paidWakeUsed, recordBossWin, slainOnLap, wakePrice, wakesFree } from '@/lib/game/dungeon-laps'
+import { canWake, isAsleep, isSlain, lapView, nextAlive, paidWakeUsed, recordBossWin, slainFloors, slainOnLap, wakePrice, wakesFree, withSlain } from '@/lib/game/dungeon-laps'
 import { CRYSTAL_FLOORS, chestCount, splitGold } from '@/lib/game/dungeon-room'
 import { DUNGEON_LOOT, HAD, pickBossTrophy, trophyChance } from '@/lib/game/dungeon-loot'
 import { ACCOUNT_ONCE, crystalMark } from '@/lib/game/account-once'
 import { DUNGEON_LAPS } from '@/lib/game/balance'
 
 const at = (s: string) => new Date(s)
-const state = (o = {}) => ({ bossIndex: 10, lap: 1, lapIndex: 10, clearedAt: at('2026-12-25T21:00:00Z'), paidWakeAt: null, ...o })
+const state = (o = {}) => ({ bossIndex: 10, lap: 1, lapIndex: 10, lapMask: 0, clearedAt: at('2026-12-25T21:00:00Z'), paidWakeAt: null, ...o })
 
 describe('laps', () => {
   it('a dungeon cleared before laps existed sleeps, and wakes free', () => {
@@ -24,9 +24,27 @@ describe('laps', () => {
   })
 
   it('the second lap counts its own slain, the furthest boss stays', () => {
-    const second = state({ lap: 2, lapIndex: 3, clearedAt: null })
+    const second = state({ lap: 2, lapIndex: 3, lapMask: 0b111, clearedAt: at('2026-12-26T00:00:00Z') })
     expect(slainOnLap(second)).toBe(3)
-    expect(lapView('x', second, 10, at('2026-12-26T00:00:00Z'), 10)).toMatchObject({ lap: 2, boss_stamina: 10, slain: 3, is_asleep: false, wakes_at: null })
+    expect(lapView('x', second, 10, at('2026-12-26T00:00:00Z'), 10)).toMatchObject({ lap: 2, boss_stamina: 10, slain: 3, slain_floors: [1, 2, 3], is_free: true, is_asleep: false, wakes_free: false, wakes_at: '2026-12-27T00:00:00.000Z' })
+  })
+
+  it('bosses of a repeated lap fall in any order', () => {
+    let lap = state({ lap: 2, lapIndex: 0, clearedAt: null })
+    expect(canWake(lap, 10)).toBe(false)
+    for (const floor of [7, 10, 1]) lap = withSlain(lap, floor)
+    expect(slainFloors(lap, 10)).toEqual([1, 7, 10])
+    expect([slainOnLap(lap), isAsleep(lap, 10), canWake(lap, 10)]).toEqual([3, false, true])
+    expect([nextAlive(lap, 10), nextAlive(lap, 10, 6), nextAlive(lap, 10, 10)]).toEqual([2, 8, 2])
+    for (let floor = 1; floor <= 10; floor++) lap = withSlain(lap, floor)
+    expect([isAsleep(lap, 10), nextAlive(lap, 10)]).toEqual([true, null])
+  })
+
+  it('a lap begun on the server before the bits counts from the first boss', () => {
+    const old = state({ lap: 2, lapIndex: 4, lapMask: 0 })
+    expect(slainFloors(old, 10)).toEqual([1, 2, 3, 4])
+    expect(slainFloors(withSlain(old, 9), 10)).toEqual([1, 2, 3, 4, 9])
+    expect(isSlain(state({ lap: 1, bossIndex: 2, lapIndex: 2 }), 3)).toBe(false)
   })
 
   it('a paid wake counts for its UTC day', () => {
@@ -42,10 +60,10 @@ describe('laps', () => {
 
   it('a win on a repeat lap never moves the furthest boss back', async () => {
     const upsert = vi.fn()
-    const tx = { dungeonProgress: { findUnique: vi.fn(async () => ({ bossIndex: 10, completed: true, lap: 2 })), upsert } }
+    const tx = { dungeonProgress: { findUnique: vi.fn(async () => ({ bossIndex: 10, completed: true, lap: 2, lapIndex: 0, lapMask: 0 })), upsert } }
     const win = await recordBossWin(tx as never, { characterId: 'c', dungeonId: 'd', floor: 1, isComplete: false, now: at('2026-12-26T10:00:00Z') })
     expect(win).toEqual({ isFirst: false, lap: 2 })
-    expect(upsert.mock.calls[0][0].update).toEqual({ bossIndex: 10, completed: true, lapIndex: 1 })
+    expect(upsert.mock.calls[0][0].update).toEqual({ bossIndex: 10, completed: true, lapIndex: 1, lapMask: 1, clearedAt: at('2026-12-26T10:00:00Z') })
   })
 })
 

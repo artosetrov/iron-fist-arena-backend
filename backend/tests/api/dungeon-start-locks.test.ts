@@ -24,7 +24,7 @@ vi.mock('@/lib/game/dungeon', () => ({ getDungeonBossCountFromDB: mockBossCount,
 import { POST } from '@/app/api/dungeons/start/route'
 
 function setup({ before, locked, stamina = 100 }: { before: number | null; locked: number | null; stamina?: number }) {
-  const progress = (i: number | null) => (i === null ? null : { bossIndex: i, lap: 1, lapIndex: i })
+  const progress = (i: number | null) => (i === null ? null : { bossIndex: i, lap: 1, lapIndex: i, lapMask: 0 })
   prismaMock.dungeonProgress.findUnique.mockResolvedValue(progress(before))
   const tx = {
     $queryRawUnsafe: vi.fn(async () => [
@@ -81,6 +81,67 @@ describe('POST /api/dungeons/start', () => {
     const { data } = (tx.dungeonRun.create.mock.calls as unknown as Array<[{ data: { currentFloor: number; state: { enemies: Array<{ name: string }> } } }]>)[0][0]
     expect(data.currentFloor).toBe(5)
     expect(data.state.enemies[0].name).toBe('boss-5')
+  })
+
+  describe('a repeated lap', () => {
+    const lap = (mask: number) => ({ bossIndex: 10, lap: 2, lapIndex: mask.toString(2).replaceAll('0', '').length, lapMask: mask })
+    const pick = (floor: unknown) =>
+      POST(makeNextRequest('http://localhost/api/dungeons/start', {
+        method: 'POST',
+        body: JSON.stringify({ character_id: 'char-1', difficulty: 'easy', dungeon_id: 'training_camp', floor }),
+      }))
+    function open(mask: number, run: unknown = null) {
+      const tx = setup({ before: null, locked: null })
+      prismaMock.dungeonProgress.findUnique.mockResolvedValue(lap(mask))
+      tx.dungeonProgress.findUnique.mockResolvedValue(lap(mask) as never)
+      tx.dungeonRun.findFirst.mockResolvedValue(run as never)
+      return Object.assign(tx, { dungeonRun: Object.assign(tx.dungeonRun, { update: vi.fn() }) })
+    }
+    const run = (floor: number, dungeonId = 'training_camp') =>
+      ({ id: 'run-7', dungeonId, difficulty: 'easy', currentFloor: floor, state: { enemies: [{ name: `boss-${floor}` }], totalGoldEarned: 5 } })
+
+    it('opens on the boss the hero picked', async () => {
+      open(0)
+      await expect((await pick(7)).json()).resolves.toMatchObject({ run_id: 'run-1', current_floor: 7 })
+    })
+
+    it('an app that asks for nobody gets the first one alive', async () => {
+      open(0b11)
+      await expect((await pick(undefined)).json()).resolves.toMatchObject({ current_floor: 3 })
+    })
+
+    it('refuses the slain and what is no floor, and charges nothing', async () => {
+      const tx = open(0b1000000)
+      expect((await pick(7)).status).toBe(400)
+      expect((await pick(0)).status).toBe(400)
+      expect((await pick('7')).status).toBe(400)
+      expect(tx.character.update).not.toHaveBeenCalled()
+    })
+
+    it('turns an open run to another boss for nothing', async () => {
+      const tx = open(0b1, run(2))
+      await expect((await pick(9)).json()).resolves.toMatchObject({ run_id: 'run-7', current_floor: 9 })
+      expect(tx.dungeonRun.update).toHaveBeenCalledWith({
+        where: { id: 'run-7' },
+        data: { currentFloor: 9, state: expect.objectContaining({ enemies: [{ name: 'boss-9' }], totalGoldEarned: 5 }) },
+      })
+      expect(tx.character.update).not.toHaveBeenCalled()
+    })
+
+    it('leaves the run of another dungeon alone', async () => {
+      const tx = open(0b1, run(2, 'volcanic_forge'))
+      expect((await pick(9)).status).toBe(409)
+      expect(tx.dungeonRun.update).not.toHaveBeenCalled()
+    })
+  })
+
+  it('the first lap goes in order, whatever floor is asked for', async () => {
+    setup({ before: 3, locked: 3 })
+    const response = await POST(makeNextRequest('http://localhost/api/dungeons/start', {
+      method: 'POST',
+      body: JSON.stringify({ character_id: 'char-1', difficulty: 'easy', dungeon_id: 'training_camp', floor: 10 }),
+    }))
+    await expect(response.json()).resolves.toMatchObject({ current_floor: 4 })
   })
 
   it('still refuses without stamina, and charges nothing', async () => {

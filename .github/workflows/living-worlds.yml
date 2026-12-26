@@ -12,6 +12,9 @@ on:
       slain:
         description: Bosses already slain
         default: '3'
+      free:
+        description: Walked again, with these bosses slain (3,9); empty for a first lap
+        default: ''
       film:
         description: Play the first flight (1 or 0)
         default: '1'
@@ -73,7 +76,10 @@ jobs:
           SIMCTL_CHILD_LIVING_PREVIEW: ${{ inputs.world || 'training_camp' }}
           SIMCTL_CHILD_LIVING_SLAIN: ${{ inputs.slain || '3' }}
           SIMCTL_CHILD_LIVING_FILM: ${{ inputs.film || '1' }}
-        run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour"
+          FREE: ${{ inputs.free }}
+        run: |
+          if [ -n "$FREE" ]; then export SIMCTL_CHILD_LIVING_FREE="$FREE"; fi
+          python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour"
 
       - uses: actions/upload-artifact@v4
         if: always() && inputs.configuration != 'Release'
