@@ -1,0 +1,161 @@
+// =============================================================================
+// world-deeds.ts — what a spot's own business beyond the wall pays
+// =============================================================================
+//
+// Every spot of the open world has a small game of its own, a "deed": a puzzle,
+// a throw of the arena dice, a steady hand. The game runs in the app, so how it
+// went is reported, not known. The server owns everything that has a price:
+// what a go costs, whether the place still pays today, and how much.
+//
+// A place pays gold and XP once per UTC day per account (its heroes share one
+// wallet). A go at a place that still pays costs its stamina; once the place
+// has paid, playing it again that day is free and pays nothing. Nothing here
+// can tell a played win from a claimed one, so the day's sum is what holds the
+// economy: ECONOMY_RULES R20, tests/economy/world-deeds-share.test.ts.
+//
+// Closed to everybody until the `world_deeds` flag opens it (`isFeatureOpen`).
+
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { GOLD_REWARDS, levelScaledReward, XP_REWARDS } from './balance'
+
+export const DEED_FLAG = 'world_deeds'
+export const DEED_GAME_TYPE = 'world_deed'
+/** A puzzle may be thought over; the stamina is spent either way. */
+export const DEED_SESSION_TTL_SEC = 1800
+/** The least a reported win pays: push-your-luck games bank less than the top. */
+export const DEED_MIN_SHARE = 0.1
+/** A deed teaches half of what its share of an arena win would: fights stay the way to level (R20). */
+export const DEED_XP_PART = 0.5
+
+export interface WorldDeed {
+  /** The spot's id on the deeds page (`WorldDeed.id` in the app). */
+  id: string
+  /** `WorldSpot.name` in the app (WorldMap.swift). */
+  spot: string
+  /** Hero level the place opens at. */
+  level: number
+  /** Stamina for a go while the place still pays today. */
+  stamina: number
+  /** Gold and XP of a clean win, as shares of an arena win at the hero's level (XP then by DEED_XP_PART). */
+  gold: number
+  xp: number
+}
+
+// Half of the prototype's sample shares, the bridge and the two locks cut
+// further: a full round of every place a level-30 hero can reach is about 3.5
+// arena wins of gold and 1.6 of XP. Levels and stamina are the prototype's.
+// The sums these numbers must keep are ECONOMY_RULES R20; change them only
+// together with tests/economy/world-deeds-share.test.ts.
+export const WORLD_DEEDS: readonly WorldDeed[] = [
+  { id: 'stones', spot: 'Standing Stones', level: 1, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'sword', spot: "The Giant's Sword", level: 1, stamina: 0, gold: 0.05, xp: 0.1 },
+  { id: 'pines', spot: 'Pine Trail', level: 1, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'lantern', spot: 'The Hanged Lantern', level: 1, stamina: 0, gold: 0, xp: 0.05 },
+  { id: 'bones', spot: 'Beast Bones', level: 4, stamina: 5, gold: 0.25, xp: 0.15 },
+  { id: 'wreck', spot: 'The Wreck', level: 4, stamina: 0, gold: 0.3, xp: 0.3 },
+  { id: 'rock', spot: 'The Lone Rock', level: 4, stamina: 0, gold: 0.05, xp: 0.05 },
+  { id: 'shallows', spot: 'The Shallows', level: 4, stamina: 0, gold: 0.1, xp: 0.1 },
+  { id: 'burrow', spot: 'Root Burrow', level: 4, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'cart', spot: 'The Lost Cart', level: 6, stamina: 0, gold: 0.15, xp: 0.1 },
+  { id: 'colossus', spot: 'The Fallen Colossus', level: 10, stamina: 5, gold: 0.2, xp: 0.15 },
+  { id: 'ice', spot: 'Glacier Edge', level: 10, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'graves', spot: 'The Drowned Yard', level: 10, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'cross', spot: 'The Crossroads', level: 10, stamina: 10, gold: 0.4, xp: 0.4 },
+  { id: 'mill', spot: 'The Old Mill', level: 20, stamina: 5, gold: 0.2, xp: 0.15 },
+  { id: 'camp', spot: 'The Bridge Camp', level: 20, stamina: 10, gold: 0.5, xp: 0.25 },
+  { id: 'skull', spot: 'Horned Skull', level: 20, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'shore', spot: 'Cracked Shore', level: 20, stamina: 5, gold: 0.25, xp: 0.2 },
+  { id: 'pool', spot: 'Glow Pool', level: 30, stamina: 10, gold: 0.1, xp: 0.2 },
+  { id: 'gallery', spot: 'The Old Gallery', level: 35, stamina: 0, gold: 0.35, xp: 0.35 },
+  { id: 'wheel', spot: 'The Great Wheel', level: 42, stamina: 0, gold: 0.1, xp: 0.1 },
+  { id: 'tower', spot: 'The Watchtower', level: 45, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'bell', spot: 'Buried Bell', level: 45, stamina: 5, gold: 0.15, xp: 0.15 },
+]
+
+export const worldDeed = (id: string): WorldDeed | undefined => WORLD_DEEDS.find((d) => d.id === id)
+
+/** What a go's session row remembers (`minigame_sessions.secret_data`). */
+export interface DeedGo {
+  /** The place. */
+  deed: string
+  /** Whether the place still paid when the go was opened. */
+  pays: boolean
+  /** The hero's level then: a win pays what the start promised. */
+  level: number
+  /** The stamina the go took. */
+  stamina: number
+}
+
+export function parseDeedGo(data: unknown): DeedGo | null {
+  if (!data || typeof data !== 'object') return null
+  const go = data as Partial<DeedGo>
+  if (typeof go.deed !== 'string' || typeof go.level !== 'number') return null
+  return { deed: go.deed, pays: go.pays === true, level: go.level, stamina: Number(go.stamina) || 0 }
+}
+
+/**
+ * How well it went, as the app reports it: 1 is a clean win, bounded to
+ * DEED_MIN_SHARE…1. No share, or one that is no number, is a clean win: the
+ * report is not trusted either way, the day's sum is the guard (R20).
+ */
+export function deedShare(reported: unknown): number {
+  if (typeof reported !== 'number' || !Number.isFinite(reported)) return 1
+  return Math.min(1, Math.max(DEED_MIN_SHARE, reported))
+}
+
+/**
+ * What a win at this place pays a hero of this level. Gold in fives, as the
+ * page shows it; XP never falls under half, so a careful win still teaches.
+ */
+export function deedPay(deed: WorldDeed, level: number, share = 1): { gold: number; xp: number } {
+  const part = deedShare(share)
+  const gold = levelScaledReward(GOLD_REWARDS.PVP_WIN_BASE, level) * deed.gold * part
+  const xp = levelScaledReward(XP_REWARDS.PVP_WIN_XP, level) * deed.xp * DEED_XP_PART * Math.max(part, 0.5)
+  return { gold: Math.round(gold / 5) * 5, xp: Math.round(xp) }
+}
+
+/** A full round at this level: every place the hero can reach, each won clean. */
+export function deedRound(level: number): { gold: number; xp: number; stamina: number } {
+  return WORLD_DEEDS.filter((d) => d.level <= level).reduce((sum, d) => {
+    const pay = deedPay(d, level)
+    return { gold: sum.gold + pay.gold, xp: sum.xp + pay.xp, stamina: sum.stamina + d.stamina }
+  }, { gold: 0, xp: 0, stamina: 0 })
+}
+
+export function deedDayStart(now: Date): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+}
+
+type Reader = PrismaClient | Prisma.TransactionClient
+
+/** The places that have paid this account today, all its heroes together. */
+export async function deedsPaidToday(db: Reader, userId: string, now: Date = new Date()): Promise<Set<string>> {
+  const rows = await db.minigameSession.findMany({
+    where: {
+      gameType: DEED_GAME_TYPE,
+      status: 'claimed',
+      claimedAt: { gte: deedDayStart(now) },
+      character: { userId },
+    },
+    select: { secretData: true },
+  })
+  return new Set(rows.flatMap((r) => parseDeedGo(r.secretData)?.deed ?? []))
+}
+
+/** The table for the app: what each place costs and pays this hero today. */
+export function deedTable(level: number, paidToday: ReadonlySet<string>) {
+  return WORLD_DEEDS.map((d) => {
+    const paid = paidToday.has(d.id)
+    const pay = deedPay(d, level)
+    return {
+      id: d.id,
+      spot: d.spot,
+      unlock_level: d.level,
+      unlocked: level >= d.level,
+      paid_today: paid,
+      stamina_cost: paid ? 0 : d.stamina,
+      gold: paid ? 0 : pay.gold,
+      xp: paid ? 0 : pay.xp,
+    }
+  })
+}
