@@ -370,7 +370,7 @@
       btn(t, cls, fn, opt) { const cap = opt && (opt.cap || (opt.img ? [img(opt.img), String(opt.n)] : null)); const b = h('button.pl.sm' + (cls ? '.' + cls : '') + (cap ? '.hascap' : ''), { on: { click: () => { sfx((opt && opt.snd) || 'ui_tap', 0.5); fn(b); } } }, h('span.in', t), cap ? h('small.cap', cap) : null); this.foot.append(b); return b; },
       hintBtn(fn) { const price = 150; return this.btn('Подсказка', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Золота не хватает.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); },
       win(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
-        const r = grant(s, mode, o.mult == null ? 1 : o.mult, o.loot); HX.host({ type: 'result', spot: s.id, mode, win: true, mult: o.mult == null ? 1 : o.mult });
+        const r = grant(s, mode, o.mult == null ? 1 : o.mult, o.loot); HX.host({ type: 'result', spot: s.id, mode, win: true, mult: o.mult == null ? 1 : o.mult, loot: r.loot.filter((l) => l.img).map((l) => ({ img: l.img, n: parseInt(l.t, 10) || 1 })) });
         this.after(() => modal({ art: o.art || (hunt ? 'reward-art-gold-heap' : g.big ? 'mine-chest-open' : 'reward-art-gold-purse'), title: o.title || (hunt ? 'Лёг' : 'Сошлось'), text: o.text,
           loot: r.loot, btns: [{ t: 'Забрать', snd: 'coins_jingle|coins_jingle_3', fn: () => scrollCheck(() => { closeStage(); o.then && o.then(); }) }],
           fine: r.paid ? 'Числа для примера. Счёт идёт в победах на арене: здесь одна победа это ' + D.AW + ' золота.' : null }), o.wait == null ? 500 : o.wait); },
