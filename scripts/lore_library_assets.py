@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The Library's art for the app, from the site's own files (hexbound-landing, assets/v3/wiki/lib).
 
-usage: lore_library_assets.py <path to hexbound-landing> [--things]   (--things: volume VIII only)
+usage: lore_library_assets.py <path to hexbound-landing> [--things | --table]
+       (--things: volume VIII only; --table: the candlestick, sheets and marks only)
 needs: pillow, numpy, imagequant
 
 Writes Assets.xcassets/LoreLibrary. The site's files are the masters: the @3x slot takes them
@@ -80,9 +81,10 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "Contents.json").write_text(json.dumps(INFO, indent=2) + "\n")
     write("lore-room", Image.open(LIB / "room.jpg"), jpeg=True)
-    for file, name in (("page", "lore-page"), ("rack", "lore-rack"), ("hand", "lore-hand"), ("seal", "lore-seal"),
+    for file, name in (("page", "lore-page"), ("rack", "lore-rack"), ("seal", "lore-seal"),
                        ("die1", "lore-die-1"), ("die2", "lore-die-2")):
         write(name, Image.open(LIB / f"{file}.webp"))
+    table()
     # Volumes I-VII, then the four crafts: warrior, rogue, mage, tank.
     for i in range(7):
         write(f"lore-spine-{i}", Image.open(LIB / f"spine{i}.webp"))
@@ -103,5 +105,17 @@ def things() -> None:
     write("lore-ribbon-7", dyed(Image.open(LIB / "ribbon.webp"), DYES[7]))
 
 
+def table() -> None:
+    """The candlestick, three more sheets, and the marks of a page not read yet."""
+    for file, name in (("candlestick", "lore-candlestick"), ("bookmark", "lore-bookmark"), ("newink", "lore-new-ink"),
+                       ("page1", "lore-page-1"), ("page2", "lore-page-2"), ("page3", "lore-page-3")):
+        write(name, Image.open(LIB / f"{file}.webp"))
+
+
 if __name__ == "__main__":
-    things() if "--things" in sys.argv else main()
+    if "--things" in sys.argv:
+        things()
+    elif "--table" in sys.argv:
+        table()
+    else:
+        main()

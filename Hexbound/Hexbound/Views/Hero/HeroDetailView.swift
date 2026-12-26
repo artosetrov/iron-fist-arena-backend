@@ -212,23 +212,51 @@ struct HeroDetailView: View {
             return updated
         }
         appState.cachedInventory = vm.items
-        HapticManager.success()
-        appState.showToast("All gear repaired!", type: .reward)
 
-        // Fire repair calls in background — update gold from responses
+        // The whole price leaves the wallet at once and flies into the worn gear,
+        // item by item, under the smith's hammer.
+        let bills = damagedItems.map { CurrencyFlightCenter.RepairBill(itemId: $0.id, cost: $0.repairCost ?? 0) }
+        let totalCost = bills.reduce(0) { $0 + $1.cost }
+        let previousGold = appState.currentCharacter?.gold ?? 0
+        appState.currentCharacter?.gold = max(0, previousGold - totalCost)
+        if !appState.currencyFlights.repair(bills) {
+            appState.showToast("All gear repaired!", type: .reward)
+        }
+
+        // Fire repair calls in background; the server's balance is set once, after
+        // the last of them, so the counter does not jump back and forth.
         let service = ShopService(appState: appState)
+        var serverGold: Int?
+        var failed: [String: Item] = [:]
         for item in damagedItems {
-            if let result = await service.repair(inventoryId: item.id) {
-                // Update with actual server values
-                vm.items = vm.items.map { existing in
-                    guard existing.id == item.id else { return existing }
-                    var updated = existing
-                    updated.durability = result.newDurability
-                    updated.maxDurability = result.maxDurability
-                    return updated
-                }
+            guard let result = await service.repair(inventoryId: item.id, updatesWallet: false) else {
+                failed[item.id] = item
+                continue
+            }
+            serverGold = result.gold
+            // Update with actual server values
+            vm.items = vm.items.map { existing in
+                guard existing.id == item.id else { return existing }
+                var updated = existing
+                updated.durability = result.newDurability
+                updated.maxDurability = result.maxDurability
+                return updated
             }
         }
+
+        if !failed.isEmpty {
+            // Not mended after all: the wear comes back (the service said why).
+            appState.currencyFlights.settle(.gold)
+            vm.items = vm.items.map { existing in
+                guard let worn = failed[existing.id] else { return existing }
+                var updated = existing
+                updated.durability = worn.durability
+                return updated
+            }
+        }
+        // Nothing went through: give back what was taken off here.
+        appState.currentCharacter?.gold = serverGold
+            ?? (appState.currentCharacter?.gold ?? 0) + min(previousGold, totalCost)
         appState.cachedInventory = vm.items
     }
 

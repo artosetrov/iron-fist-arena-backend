@@ -60,24 +60,40 @@ struct LoreContentsPage: View {
         Button {
             if let id = entry.id { model.turn(to: id) }
         } label: {
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
+            // A page not read yet: a blot of wet ink beside it, its title in red, candle light on the row.
+            let isNew = model.isUnread(entry)
+            HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
+                if isNew {
+                    Image("lore-new-ink")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 40, height: 40)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 1) {
                     Text(entry.title ?? "")
                         .font(language.rowFont)
-                        .foregroundStyle(entry.id == model.lastEntry ? DarkFantasyTheme.loreRubric : DarkFantasyTheme.parchmentInk)
-                    if model.isUnread(entry) {
-                        Text(language("new ink", "свежие чернила"))
-                            .font(language.italicFont)
+                        .foregroundStyle(isNew || entry.id == model.lastEntry ? DarkFantasyTheme.loreRubric : DarkFantasyTheme.parchmentInk)
+                    if isNew {
+                        Text(language("NEW INK", "СВЕЖИЕ ЧЕРНИЛА"))
+                            .font(DarkFantasyTheme.loreLabel)
                             .foregroundStyle(DarkFantasyTheme.loreRubric)
                     }
+                    Text(entry.lead ?? "")
+                        .font(language.italicFont)
+                        .foregroundStyle(DarkFantasyTheme.loreInkSoft)
                 }
-                Text(entry.lead ?? "")
-                    .font(language.italicFont)
-                    .foregroundStyle(DarkFantasyTheme.loreInkSoft)
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
             .padding(.vertical, LayoutConstants.spaceXS)
+            .background {
+                if isNew {
+                    LinearGradient(colors: [DarkFantasyTheme.loreCandle.opacity(0.45), DarkFantasyTheme.loreCandle.opacity(0)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .padding(.horizontal, -LayoutConstants.spaceSM)
+                }
+            }
             .overlay(alignment: .top) { LoreRule() }
             .contentShape(Rectangle())
         }

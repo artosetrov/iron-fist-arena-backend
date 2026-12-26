@@ -101,6 +101,8 @@ const DUNGEON_BOSSES: Record<string, Array<{ name: string; level: number; hp: nu
     { name: 'Shadow Stalker', level: 7, hp: 379 },
     { name: 'Iron Guardian', level: 8, hp: 438 },
     { name: 'Plague Bearer', level: 9, hp: 496 },
+    // The app shows him as Bragg Bonebreaker (`BossNames`). Older apps find his
+    // picture by this name, so it stays here.
     { name: 'Arena Warden', level: 10, hp: 583 },
   ],
   desecrated_catacombs: [

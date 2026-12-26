@@ -760,7 +760,7 @@ struct DungeonTrailGeometry {
 
     /// Where on `leg` the hero's token stands clear of the bosses' name plates,
     /// and of the bosses themselves where it can, close to `near`. On half of the
-    /// maps the middle of a leg is right on a plate: the token hid "Arena Warden"
+    /// maps the middle of a leg is right on a plate: the token hid "Bragg Bonebreaker"
     /// (QA 2026-12-24). The first `named` bosses wear their name, the rest a number.
     func clearSpot(leg: Int, near: CGFloat, named: Int) -> CGFloat {
         let unit = 1 / Self.usualHeight

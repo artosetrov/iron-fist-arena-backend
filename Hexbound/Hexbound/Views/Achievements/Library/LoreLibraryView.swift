@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - The Library (the Book on its shelves)
 //
 // 2026-12-26, Art: the Book was a template list; he wants a cellar library: volumes on a
-// shelf, one flies to the table and opens, pages turn, a candle in the hand is the light.
+// shelf, one flies to the table and opens, pages turn, a candle on the table is the light.
 // The same room stands on the site (`wiki.html` in hexbound-landing), and the art is the
 // site's (`scripts/lore_library_assets.py`).
 //
@@ -19,7 +19,7 @@ struct LoreStage: Equatable {
     let bottom: CGFloat
 
     static let headerHeight: CGFloat = 48
-    /// Empty paper under the last line: it can be scrolled clear of the hand with the candle.
+    /// Empty paper under the last line: it can be scrolled clear of the candle.
     static let pageFoot: CGFloat = 130
 
     /// Points per unit of the painting.
@@ -56,8 +56,9 @@ struct LoreStage: Equatable {
 
     func flame(isOpen: Bool) -> CGPoint {
         isOpen
-            ? CGPoint(x: size.width - 62 * scale, y: size.height - 208 * scale)
-            : CGPoint(x: left + 70 * scale, y: 650 * scale)
+            // On the table both times: by the page's lower corner, clear of the plate; under the shelves.
+            ? CGPoint(x: size.width - 72 * scale, y: size.height - 152 * scale)
+            : CGPoint(x: left + 78 * scale, y: 664 * scale)
     }
 }
 
@@ -69,7 +70,7 @@ struct LoreLibraryView: View {
     @State private var model: LoreLibraryModel
     /// The page to open at, by its id; the shelves otherwise. Used once.
     @State private var opening: String?
-    /// Where the hand was dragged to; nil = its own place.
+    /// Where the candle was carried to; nil = its own place.
     @State private var flame: CGPoint?
     @State private var grabbedAt: CGPoint?
     @State private var zoneBefore: AmbientZone?
@@ -219,7 +220,7 @@ struct LoreLibraryView: View {
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(volume.id == 5 ? 0 : 0.9), radius: 1, y: 1)
             .frame(width: rect.width, height: rect.height)
             .overlay(alignment: .top) {
-                if news > 0 { newInk(news).offset(y: -16) }
+                if news > 0 { newInk(news).offset(y: -12) }
             }
             .contentShape(Rectangle())
         }
@@ -235,15 +236,24 @@ struct LoreLibraryView: View {
         return number + volume.title(in: language) + fresh
     }
 
-    /// Pages that opened since the reader last looked: an ember on the spine with their count.
+    /// Pages that opened since the reader last looked: a red bookmark hangs over the spine
+    /// with their count. 2026-12-26, Art: the plain ember was easy to miss.
     private func newInk(_ count: Int) -> some View {
-        Text("\(count)")
-            .font(DarkFantasyTheme.loreLabel)
-            .foregroundStyle(DarkFantasyTheme.parchmentInk)
-            .padding(.horizontal, 6)
-            .frame(minWidth: 26, minHeight: 26)
-            .background(DarkFantasyTheme.loreCandle, in: Capsule())
-            .shadow(color: DarkFantasyTheme.loreCandle.opacity(0.8), radius: 6)
+        Image("lore-bookmark")
+            .resizable()
+            .frame(width: 34, height: 54)
+            .overlay(alignment: .top) {
+                Text("\(count)")
+                    .font(DarkFantasyTheme.loreLabel)
+                    .foregroundStyle(DarkFantasyTheme.loreRibbonInk)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 1, y: 1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: 26, height: 26)
+                    .padding(.top, 13)
+            }
+            .shadow(color: DarkFantasyTheme.loreCandle.opacity(0.9), radius: 8)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
     }
 
     private func rack(_ stage: LoreStage) -> some View {
@@ -322,8 +332,15 @@ struct LoreLibraryView: View {
 
     private func mix(_ a: CGFloat, _ b: CGFloat, _ share: CGFloat) -> CGFloat { a + (b - a) * share }
 
+    /// Four sheets, none alike. A page always lies on the same one; contents and scrolls on the first.
+    private var sheet: String {
+        guard case .entry(let id) = model.page else { return "lore-page" }
+        let pick = id.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 4 }
+        return pick == 0 ? "lore-page" : "lore-page-\(pick)"
+    }
+
     private var paper: some View {
-        Image("lore-page")
+        Image(sheet)
             .resizable()
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 10, y: 8)
             .accessibilityHidden(true)
@@ -379,7 +396,7 @@ struct LoreLibraryView: View {
                                 y: min(max(start.y + move.height, stage.top + 60), stage.size.height - 44))
             },
             onDrop: { grabbedAt = nil },
-            label: language("Your hand with the candle. Drag it to move the light.", "Твоя рука со свечой. Потяни, чтобы сдвинуть свет.")
+            label: language("The candle. Drag it to move the light.", "Свеча. Потяни, чтобы сдвинуть свет.")
         )
     }
 

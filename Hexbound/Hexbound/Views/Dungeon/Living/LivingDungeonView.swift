@@ -173,6 +173,9 @@ struct LivingDungeonView: View {
 
     private func appeared() {
         if depth == nil { depth = appState.mainPath.count }
+        // Built again under the table: it is not on screen and must not hush the fight.
+        // When the table goes, the change of the path brings us here once more.
+        guard appState.mainPath.count <= (depth ?? 0) else { return }
         isCovered = false
         appState.isLivingDungeonOpen = true
         ArtMemory.dungeonDidOpen()

@@ -75,7 +75,7 @@ struct LivingCityView: View {
         .onAppear { appeared() }
         .onDisappear {
             noteTimer?.cancel()
-            if talk != nil { NPCVoice.shared.stop() }
+            if talk != nil || note != nil { NPCVoice.shared.stop() }
         }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id).environment(appState)
@@ -231,10 +231,11 @@ struct LivingCityView: View {
         let next = Note(title: language.city(title), line: language.city(line))
         shownNote = next
         withAnimation(.easeOut(duration: MotionConstants.fast)) { note = next }
-        AccessibilityNotification.Announcement("\(next.title). \(next.line)").post()
+        say(line, after: title)
         noteTimer?.cancel()
         noteTimer = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(4.5))
+            // Long enough for the narrator to finish the longest line.
+            try? await Task.sleep(for: .seconds(6.5))
             guard !Task.isCancelled else { return }
             hideNote()
         }
@@ -243,6 +244,7 @@ struct LivingCityView: View {
     private func hideNote() {
         guard note != nil else { return }
         noteTimer?.cancel()
+        NPCVoice.shared.stop()
         withAnimation(.easeOut(duration: MotionConstants.fast)) { note = nil }
     }
 

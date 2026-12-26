@@ -37,6 +37,11 @@ def spoken():
                 out += [(KEEPERS.get(who, who), line) for line in re.findall(STRING, block[1])]
     for line in re.findall(r'CityWalker\("\w+".*?line: ' + STRING, source, re.S):
         out.append(("narrator", line))
+    # The painted things and the skies: the narrator too.
+    out += [("narrator", line) for line in re.findall(r"\bline: " + STRING, read("CityMap.swift"))]
+    weather = read("CityWeather.swift")
+    skies = weather[weather.index("var line"):weather.index("var next")]
+    out += [("narrator", line) for line in re.findall(r"case \.\w+: return " + STRING, skies)]
     return list(dict.fromkeys(out))
 
 

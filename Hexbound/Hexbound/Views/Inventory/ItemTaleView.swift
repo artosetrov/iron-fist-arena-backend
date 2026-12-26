@@ -56,6 +56,8 @@ struct ItemTaleView: View {
         .fullScreenCover(item: $bookEntry) { entry in
             LoreLibraryView(opening: entry.id).environment(appState)
         }
+        // A seal in the Book has taken the hero elsewhere: no tale over the new place.
+        .onChange(of: appState.loreTravels) { dismiss() }
     }
 
     private func load() async {

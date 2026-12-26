@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "lore-hand.png",
+      "filename": "lore-bookmark.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "lore-hand@2x.png",
+      "filename": "lore-bookmark@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "lore-hand@3x.png",
+      "filename": "lore-bookmark@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

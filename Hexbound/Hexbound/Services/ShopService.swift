@@ -253,7 +253,9 @@ final class ShopService {
         let maxDurability: Int
     }
 
-    func repair(inventoryId: String) async -> RepairResult? {
+    /// `updatesWallet: false` when several repairs run in a row: the caller has
+    /// already charged the whole sum and sets the balance once, at the end.
+    func repair(inventoryId: String, updatesWallet: Bool = true) async -> RepairResult? {
         guard let charId = appState.currentCharacter?.id else { return nil }
         do {
             let response: ShopRepairResponse = try await APIClient.shared.post(
@@ -261,7 +263,7 @@ final class ShopService {
                 body: ShopRepairRequest(characterId: charId, inventoryId: inventoryId)
             )
             let (gold, gems) = resolvedCurrency(fromGold: response.gold, gems: response.gems, nested: response.character)
-            applyCharacterCurrency(gold: gold, gems: gems)
+            if updatesWallet { applyCharacterCurrency(gold: gold, gems: gems) }
             return RepairResult(
                 repairCost: response.repairCost, gold: gold, gems: gems,
                 newDurability: response.inventoryItem.durability,
