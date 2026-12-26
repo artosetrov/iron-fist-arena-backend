@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
-import { ITEM_LORE, loreView } from '@/lib/game/item-lore'
+import { foundItems } from '@/lib/game/item-discoveries'
+import { ITEM_LORE, loreCardIds, loreLang, loreView } from '@/lib/game/item-lore'
 
 /**
- * GET /api/items/lore?catalog_id=
+ * GET /api/items/lore?catalog_id=&lang=
  * The story of an item. The tale and its links are sent only when the account
- * holds the item, on any of its heroes or in the stash.
+ * has found the item: holds it now, or held it before.
  */
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -22,17 +23,14 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const items = await prisma.item.findMany({
-      where: {
-        OR: [
-          { equipment: { some: { character: { userId: user.id } } } },
-          { stashItems: { some: { userId: user.id } } },
-        ],
-      },
-      select: { catalogId: true, itemName: true },
+    const found = await foundItems(prisma, user.id)
+    const cards = await prisma.item.findMany({
+      where: { catalogId: { in: loreCardIds(catalogId, found) } },
+      select: { catalogId: true, itemName: true, itemType: true, rarity: true, itemLevel: true, imageKey: true, imageUrl: true },
     })
-    const names = new Map(items.map((i) => [i.catalogId, i.itemName]))
-    return NextResponse.json(loreView(catalogId, new Set(names.keys()), (id) => names.get(id)))
+    return NextResponse.json(loreView(
+      catalogId, found, new Map(cards.map((c) => [c.catalogId, c])), loreLang(req.nextUrl.searchParams.get('lang')),
+    ))
   } catch (error) {
     console.error('item lore error:', error)
     return NextResponse.json({ error: 'Failed to load the story' }, { status: 500 })

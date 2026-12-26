@@ -142,10 +142,19 @@ final class CartRideStage {
         }
         if let best {
             engine.tap(.thing(best))
-        } else if finger.y > camera.view.y * 0.6, finger.y < camera.view.y * 0.9,
-                  abs(finger.x - camera.view.x / 2) < camera.view.x * 0.36 {
-            engine.tap(.side(finger.x < camera.view.x / 2 ? -1 : 1))
+        } else if let side = cartSide(under: finger, camera: camera) {
+            engine.tap(.side(side))
         }
+    }
+
+    /// The half of the cart a finger landed on, load included, with a little
+    /// room around it.
+    private func cartSide(under finger: SIMD2<Float>, camera: CartCamera) -> Float? {
+        let foot = camera.spot(of: SIMD3(0, 0, CartTuning.cartZ))
+        let away = finger - foot.point
+        guard abs(away.x) < foot.scale * CartRideScene.cartWidth * 0.62,
+              away.y < 24, away.y > -foot.scale * CartRideScene.cartHeight * 1.3 else { return nil }
+        return away.x < 0 ? -1 : 1
     }
 
     // MARK: Frame
@@ -293,7 +302,7 @@ final class CartRideStage {
             call("Thief!", DarkFantasyTheme.textDanger)
         case .threwOut(let kind, let side, let gold):
             sfx.play(.pouchDrop, level: 0.7)
-            let from = spot(SIMD3(side * 0.7, 1.5, 0))
+            let from = spot(SIMD3(side * 0.6, CartRideScene.cartHeight, CartTuning.cartZ))
             fling(kind.sprite, from: from, side: side)
             say("−\(Self.amount(gold))", at: from, DarkFantasyTheme.textDanger, 20)
         case .leaning:
@@ -359,7 +368,7 @@ final class CartRideStage {
     // MARK: Sparks
 
     private func spot(_ place: SIMD3<Float>) -> SIMD2<Float> { camera?.spot(of: place).point ?? .zero }
-    private var cartSpot: SIMD2<Float> { spot(SIMD3(0, 1.2, 0)) }
+    private var cartSpot: SIMD2<Float> { spot(SIMD3(0, 1, CartTuning.cartZ)) }
 
     private func blink(_ color: SIMD3<Float>, _ strength: Float) {
         flashColor = color
@@ -396,7 +405,7 @@ final class CartRideStage {
         let isHeavy = abs(engine.tilt) > 0.45
         if Float.random(in: 0...1) < dt * (isHeavy ? 60 : 10) {
             let side: Float = isHeavy ? (engine.tilt < 0 ? -1 : 1) : (Bool.random() ? -1 : 1)
-            let at = camera.spot(of: SIMD3(side * 0.38, 0.04, 0)).point
+            let at = camera.spot(of: SIMD3(side * CartRideScene.gauge, 0.04, CartTuning.cartZ)).point
             let speed = SIMD2(side * Float.random(in: 60...(isHeavy ? 300 : 150)), -Float.random(in: 40...160))
             flecks.append(Fleck(at: at, speed: speed, life: 0.5, color: Self.coinGold,
                                 radius: Float.random(in: 1...3), sprite: nil))

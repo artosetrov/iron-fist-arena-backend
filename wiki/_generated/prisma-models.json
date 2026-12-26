@@ -3,9 +3,9 @@
   "$generatedFrom": "backend/prisma/schema.prisma",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-prisma-models.mjs",
   "counts": {
-    "models": 68,
+    "models": 69,
     "enums": 19,
-    "totalFields": 890
+    "totalFields": 895
   },
   "enums": {
     "CharacterClass": [
@@ -669,6 +669,13 @@
         {
           "name": "stashItems",
           "type": "StashItem",
+          "optional": false,
+          "array": true,
+          "modelRef": true
+        },
+        {
+          "name": "itemDiscoveries",
+          "type": "ItemDiscovery",
           "optional": false,
           "array": true,
           "modelRef": true
@@ -2145,6 +2152,43 @@
           "consumableType"
         ]
       ]
+    },
+    "ItemDiscovery": {
+      "name": "ItemDiscovery",
+      "tableName": "item_discoveries",
+      "fields": [
+        {
+          "name": "userId",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "user_id"
+        },
+        {
+          "name": "catalogId",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "catalog_id"
+        },
+        {
+          "name": "foundAt",
+          "type": "DateTime",
+          "optional": false,
+          "array": false,
+          "dbColumn": "found_at",
+          "default": "now("
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "optional": false,
+          "array": false,
+          "relation": true
+        }
+      ],
+      "indexes": [],
+      "uniques": []
     },
     "StashItem": {
       "name": "StashItem",
