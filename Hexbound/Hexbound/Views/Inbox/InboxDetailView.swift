@@ -229,7 +229,7 @@ private struct InboxConversationRow: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
-            // Avatar — real hero portrait via AvatarImageView
+            // Avatar — the hero's portrait in the gilt arch
             avatarView
 
             // Name + last message + timestamp
@@ -286,41 +286,17 @@ private struct InboxConversationRow: View {
     // MARK: - Avatar
 
     private var avatarView: some View {
-        ZStack(alignment: .topTrailing) {
-            if let avatar = conversation.otherCharacter.avatar, !avatar.isEmpty {
-                AvatarImageView(
-                    skinKey: avatar,
-                    characterClass: conversation.otherCharacter.classEnum,
-                    size: 44
-                )
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .stroke(
-                            hasUnread ? DarkFantasyTheme.goldDim.opacity(0.5) : DarkFantasyTheme.borderSubtle,
-                            lineWidth: 1.5
-                        )
-                )
-            } else {
-                // No portrait yet — the warrior's class crest, not a letter.
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(DarkFantasyTheme.bgTertiary)
-                    .frame(width: 44, height: 44)
-                    .overlay(
-                        Image(conversation.otherCharacter.classEnum.iconAsset)
-                            .resizable()
-                            .scaledToFit()
-                            .padding(LayoutConstants.spaceXS)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                            .stroke(
-                                hasUnread ? DarkFantasyTheme.goldDim.opacity(0.5) : DarkFantasyTheme.borderSubtle,
-                                lineWidth: 1.5
-                            )
-                    )
-            }
-
+        // The hero's face in the gilt arch — the same portrait the ladder and
+        // the conversation header show. A hero whose skin cannot be resolved
+        // gets a stable face from the pool by id, never the bare class crest
+        // (Art, 2026-12-26: "где аватарки героев?").
+        ArchPortrait(
+            avatar: conversation.otherCharacter.avatar,
+            characterClass: conversation.otherCharacter.classEnum,
+            size: CGSize(width: 40, height: 46),
+            seed: conversation.otherCharacter.id
+        )
+        .overlay(alignment: .topTrailing) {
             // Unread dot
             if hasUnread {
                 Circle()
@@ -334,7 +310,7 @@ private struct InboxConversationRow: View {
                     .offset(x: 3, y: -3)
             }
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 44, height: 46)
         .accessibilityHidden(true)
     }
 

@@ -147,7 +147,7 @@ extension GuildHallDetailView {
 
         return HStack(spacing: LayoutConstants.spaceSM) {
             // Avatar placeholder
-            characterAvatar(name: request.characterName, className: request.characterClass, avatar: request.avatar)
+            characterAvatar(name: request.characterName, className: request.characterClass, avatar: request.avatar, seed: request.id)
 
             // Info
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
@@ -219,7 +219,7 @@ extension GuildHallDetailView {
 
             ForEach(vm.outgoingRequests) { request in
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    characterAvatar(name: request.characterName, className: request.characterClass, avatar: request.avatar)
+                    characterAvatar(name: request.characterName, className: request.characterClass, avatar: request.avatar, seed: request.id)
 
                     VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                         Text(request.characterName)

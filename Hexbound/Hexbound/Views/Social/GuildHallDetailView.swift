@@ -222,27 +222,16 @@ struct GuildHallDetailView: View {
 
     // MARK: - Helpers
 
-    func characterAvatar(name: String, className: String? = nil, avatar: String? = nil) -> some View {
-        Group {
-            if let avatar, !avatar.isEmpty {
-                AvatarImageView(
-                    skinKey: avatar,
-                    characterClass: CharacterClass(rawValue: className ?? "warrior") ?? .warrior,
-                    size: 40
-                )
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-            } else {
-                ZStack {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                        .frame(width: 40, height: 40)
-
-                    Text(String(name.prefix(1)).uppercased())
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                }
-            }
-        }
+    /// `seed` (the hero's id) gives a hero without a resolvable skin a stable
+    /// face from the pool instead of a letter on a plate.
+    func characterAvatar(name: String, className: String? = nil, avatar: String? = nil, seed: String? = nil) -> some View {
+        AvatarImageView(
+            skinKey: avatar,
+            characterClass: CharacterClass(rawValue: className ?? "warrior") ?? .warrior,
+            size: 40,
+            deterministicSeed: seed ?? name
+        )
+        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
         .frame(width: 40, height: 40)
     }
 

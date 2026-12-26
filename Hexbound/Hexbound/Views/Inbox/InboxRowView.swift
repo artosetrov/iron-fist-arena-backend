@@ -241,16 +241,15 @@ struct InboxRowView: View {
 
     private func battleOpponentAvatar(_ battle: BattleResultData) -> some View {
         ZStack(alignment: .bottomTrailing) {
-            if let avatar = battle.opponentAvatar, !avatar.isEmpty {
-                AvatarImageView(
-                    skinKey: avatar,
-                    characterClass: battle.opponentClassEnum,
-                    size: tileSize
-                )
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-            } else {
-                artTile(battle.opponentClassEnum.iconAsset)
-            }
+            // A rival without a resolvable skin gets a stable face from the
+            // pool by id, like the Arena shows him — not the class crest.
+            AvatarImageView(
+                skinKey: battle.opponentAvatar,
+                characterClass: battle.opponentClassEnum,
+                size: tileSize,
+                deterministicSeed: battle.opponentId
+            )
+            .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
 
             // Win/loss ring
             RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
@@ -447,26 +446,15 @@ struct InboxRowView: View {
         VStack(spacing: LayoutConstants.spaceSM) {
             // Challenger info row
             HStack(spacing: LayoutConstants.spaceMD) {
-                // Challenger avatar — portrait, or the class crest
-                if let avatar = invite.challengerAvatar, !avatar.isEmpty {
-                    AvatarImageView(
-                        skinKey: avatar,
-                        characterClass: invite.challengerClassEnum,
-                        size: 44
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-                } else {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                        .frame(width: 44, height: 44)
-                        .overlay(
-                            Image(invite.challengerClassEnum.iconAsset)
-                                .resizable()
-                                .scaledToFit()
-                                .padding(LayoutConstants.spaceXS)
-                        )
-                        .accessibilityHidden(true)
-                }
+                // Challenger avatar — his portrait, or a stable face from the pool
+                AvatarImageView(
+                    skinKey: invite.challengerAvatar,
+                    characterClass: invite.challengerClassEnum,
+                    size: 44,
+                    deterministicSeed: invite.challengerId
+                )
+                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+                .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                     Text(invite.challengerName)
