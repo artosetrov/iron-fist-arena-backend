@@ -72,7 +72,8 @@ struct LoreCandle: View {
     }
 
     private func hand(_ t: Double) -> some View {
-        let sway = reduceMotion || isHeld ? 0 : sin(t * 1.5)
+        let sway: Double = reduceMotion || isHeld ? 0.0 : sin(t * 1.5)
+        let drop: CGFloat = -Self.wick.y * scale + CGFloat(2.0 + sway * 2.0)
         return Image("lore-hand")
             .resizable()
             .frame(width: Self.handSize.width * scale, height: Self.handSize.height * scale)
@@ -84,7 +85,7 @@ struct LoreCandle: View {
                     .onChanged { onDrag($0.translation) }
                     .onEnded { _ in onDrop() }
             )
-            .offset(x: -Self.wick.x * scale, y: -Self.wick.y * scale + 2 + sway * 2)
+            .offset(x: -Self.wick.x * scale, y: drop)
             .accessibilityElement()
             .accessibilityLabel(label)
     }
