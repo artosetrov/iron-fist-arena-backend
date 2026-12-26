@@ -92,7 +92,8 @@ struct WorldPreviewView: View {
 
     /// The photographer's note of the last picture it took (`scripts/living_tour.py`).
     private static var ackPath: String? { ProcessInfo.processInfo.environment["TOUR_ACK"] }
-    @State private var pictures = 0
+    /// How many pictures the walk has asked for.
+    private static var pictures = 0
 
     private func stop(_ name: String) async {
         // The flight, the card and a runner without a GPU: a few frames a second.
@@ -111,12 +112,12 @@ struct WorldPreviewView: View {
         for _ in 0..<600 {
             try? await Task.sleep(for: .milliseconds(500))
             let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
-            if taken >= pictures { return }
+            if taken >= Self.pictures { return }
         }
     }
 
     private func say(_ name: String) {
-        pictures += 1
+        Self.pictures += 1
         FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
     }
 }
