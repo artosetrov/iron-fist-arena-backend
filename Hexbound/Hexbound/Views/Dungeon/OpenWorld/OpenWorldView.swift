@@ -41,6 +41,8 @@ struct OpenWorldView: View {
     @State private var lootOf: DungeonInfo?
     /// The Book, opened at the entry of the spot on the card.
     @State private var bookLink: LoreLink?
+    /// A spot's own business, open over the map. A prototype for now: see `WorldDeed`.
+    @State private var deed: WorldDeed?
 
     private enum Selection: Equatable {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
@@ -112,6 +114,7 @@ struct OpenWorldView: View {
         .sheet(item: $lootOf) { dungeon in
             DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount(for: dungeon) ?? 0)
         }
+        .fullScreenCover(item: $deed) { WorldDeedView(deed: $0) }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id, isOnWorldMap: true).environment(appState)
         }
@@ -568,6 +571,7 @@ struct OpenWorldView: View {
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                 }
                 bookButton(.spot(spot.name), isKnownOnSight: true)
+                deedButton(spot, isMain: true)
             }
         }
     }
@@ -588,6 +592,7 @@ struct OpenWorldView: View {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 cardText(spot.name, beast.line, level: "Lv. \(beast.level)")
                 bookButton(.spot(spot.name), isKnownOnSight: true)
+                deedButton(spot, isMain: false)
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(beast.loot) { LootSlot(loot: $0, side: 38) }
                 }
@@ -875,6 +880,30 @@ struct OpenWorldView: View {
     }
 
     // MARK: - Actions
+
+    /// The way into the spot's own business. Under a beast's Hunt it steps back.
+    @ViewBuilder
+    private func deedButton(_ spot: WorldSpot, isMain: Bool) -> some View {
+        if WorldDeed.isAvailable {
+            if isMain {
+                Button {
+                    tapSound()
+                    deed = WorldDeed(spot: spot)
+                } label: {
+                    Text("Take it on")
+                }
+                .buttonStyle(.fight)
+            } else {
+                Button {
+                    tapSound()
+                    deed = WorldDeed(spot: spot)
+                } label: {
+                    Text("Take it on")
+                }
+                .buttonStyle(.secondary)
+            }
+        }
+    }
 
     private func tapSound() {
         SFXManager.shared.play(.uiTap)

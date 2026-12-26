@@ -1,0 +1,457 @@
+// The frame every mini-game runs in: the map, the card of a point, the stage, the rewards, the journal.
+// Nothing here knows the rules of a particular game; those live in g-*.js and register in HX.games.
+(function () {
+  const D = window.HX_DATA;
+  const HX = window.HX = { games: {}, D, L: window.HX_LEVELS };
+  const $ = HX.$ = (s, el) => (el || document).querySelector(s);
+  const A = HX.A = (n) => 'a/' + n + (/\.(jpg|webp)$/.test(n) ? '' : '.webp');
+  const ZONES = HX.ZONES = ['head', 'chest', 'legs'];
+  HX.ZRU = { head: 'голова', chest: 'корпус', legs: 'ноги', hand: 'Рука' };
+
+  // h('div.cls', {attrs}, kids...): the whole page is built with it.
+  const h = HX.h = function (sel, a, ...kids) {
+    const [tag, ...cls] = sel.split('.');
+    const el = document.createElement(tag || 'div');
+    if (cls.length) el.className = cls.join(' ');
+    if (a && (typeof a !== 'object' || a.nodeType || Array.isArray(a))) { kids.unshift(a); a = null; }
+    for (const k in a || {}) {
+      const v = a[k];
+      if (k === 'on') for (const e in v) el.addEventListener(e, v[e]);
+      else if (k === 'style' && typeof v === 'object') for (const p in v) { if (p[0] === '-') el.style.setProperty(p, v[p]); else el.style[p] = v[p]; }
+      else if (k === 'html') el.innerHTML = v;
+      else if (v === true) el.setAttribute(k, '');
+      else if (v !== false && v != null) el.setAttribute(k, v);
+    }
+    kids.flat(9).forEach((k) => { if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k)); });
+    return el;
+  };
+  const img = HX.img = (n, cls, alt) => h('img' + (cls ? '.' + cls : ''), { src: A(n), alt: alt || '', draggable: 'false' });
+  HX.rnd = (n) => Math.floor(Math.random() * n);
+  HX.pick = (a) => a[HX.rnd(a.length)];
+  HX.shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = HX.rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // A die face: the game's own frame with the zone's emblem on it. kit: whose emblems.
+  HX.die = function (zone, guard, opt) {
+    opt = opt || {};
+    const d = h('div.die' + (guard ? '.g' : '') + (opt.cls ? '.' + opt.cls : ''));
+    HX.face(d, zone, opt.kit);
+    return d;
+  };
+  HX.face = function (d, zone, kit) {
+    d.dataset.z = zone || '';
+    d.replaceChildren();
+    if (!zone) return;
+    d.append(zone === 'hand' ? img('crest-hand-base') : img('dice-emblem-' + (kit || 'warrior') + '-' + zone));
+  };
+
+  // ---------- what the hero has ----------
+  const fresh = () => ({
+    lvl: 50, st: 142, gold: 5310, gems: 14, scraps: 0, scrolls: 0, done: {}, first: {}, tries: {},
+    hp: 1, focus: 1, tokens: 0, notches: 2, torch: false, fingers: {}, dryOpen: false, sets: 0,
+    omen: ['stones', 'cart', 'burrow', 'graves', 'pines', 'colossus'], seen: {}, sound: true,
+    code: [0, 1, 2, 3].map(() => HX.pick(ZONES)), codeKnown: 0,
+    code2: HX.shuffle(['hand', 'head', 'chest', 'legs', HX.pick(ZONES)]),
+  });
+  let S = HX.S = fresh();
+  const KEY = 'hx-wall-1';
+  HX.load = function (boot) {
+    let o = boot && boot.S;
+    if (!o) try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (o && o.code && o.done) { Object.assign(S, o); }
+  };
+  const save = HX.save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  HX.newDay = function () { S.done = {}; S.tries = {}; S.torch = false; S.refills = 0; S.st = Math.min(180, S.st + 90); S.omen = fresh().omen; save(); hud(); pins(); omen(); };
+  HX.reset = function () { const snd = S.sound; S = HX.S = fresh(); S.sound = snd; save(); hud(); buildPins(); omen(); };
+
+  // ---------- sound: the game's own effects ----------
+  const aud = {}; let amb, ambKey = '', lastSfx = 0;
+  // n: a sound of the game, or several through | for a random one. rate bends the pitch, so one sound can answer three rings.
+  const sfx = HX.sfx = function (n, vol, rate) {
+    lastSfx = performance.now();
+    if (!S.sound) return;
+    try {
+      if (n.indexOf('|') > 0) n = HX.pick(n.split('|'));
+      const a = (aud[n] = aud[n] || new Audio('s/' + n + '.mp3')).cloneNode();
+      a.volume = vol == null ? 0.6 : vol; if (rate) { a.preservesPitch = false; a.playbackRate = rate; } a.play().catch(() => {});
+    } catch (e) {}
+  };
+  // Every place has its own air under the music: dripping stone, rain, a fire somewhere, or the wind.
+  const AMB = { burrow: 'amb_cave_drip', cart: 'amb_cave_drip', gallery: 'amb_cave_drip', pool: 'amb_cave_drip', wheel: 'amb_cave_drip', colossus: 'amb_cave_drip',
+    bell: 'amb_rain_loop', rock: 'amb_rain_loop', graves: 'amb_rain_loop', shallows: 'amb_rain_loop', wreck: 'amb_rain_loop',
+    bones: 'amb_fire_distant', camp: 'amb_fire_distant', lantern: 'amb_fire_distant', pines: 'amb_fire_distant', cross: 'amb_fire_distant', mill: 'amb_fire_distant' };
+  function ambient(id) {
+    try {
+      const k = (id && AMB[id]) || 'amb_wind';
+      if (k !== ambKey) { if (amb) amb.pause(); amb = new Audio('s/' + k + '.mp3'); amb.loop = true; amb.volume = k === 'amb_wind' ? 0.22 : 0.3; ambKey = k; }
+      if (S.sound) amb.play().catch(() => {}); else amb.pause();
+    } catch (e) {}
+  }
+  // A frame of the game's own make around a board, with the crest of what the place is about.
+  const CR = {"arena-gold": {"ar": 1.519, "an": 0.498}, "arena-silver": {"ar": 1.506, "an": 0.497}, "ascension-mythic": {"ar": 0.392, "an": 0.352}, "dungeon-bronze": {"ar": 1.101, "an": 0.432}, "dungeon-gold": {"ar": 1.108, "an": 0.435}, "dungeon-iron": {"ar": 1.115, "an": 0.448}, "dungeon-mythic": {"ar": 1.104, "an": 0.433}, "dungeon-silver": {"ar": 1.098, "an": 0.432}, "fortune-iron": {"ar": 1.905, "an": 0.636}, "fortune-mythic": {"ar": 1.05, "an": 0.632}, "fortune-silver": {"ar": 1.05, "an": 0.633}, "glory-bronze": {"ar": 1.358, "an": 0.44}, "merchant-iron": {"ar": 0.94, "an": 0.515}, "mine-bronze": {"ar": 1.117, "an": 0.481}, "mine-iron": {"ar": 1.117, "an": 0.479}, "tribute-iron": {"ar": 2.812, "an": 0.648}};
+  HX.frame = (el, mat, crest, grow) => h('div.fr.m-' + mat + (grow ? '.grow' : ''), el,
+    crest ? h('i.crest', { style: { backgroundImage: 'url(' + A('crest-' + crest) + ')', aspectRatio: String(CR[crest].ar), '--an': CR[crest].an } }) : null);
+
+  // ---------- small things on top ----------
+  function hud() {
+    const set = (id, v) => { const b = $('#' + id + ' b'); if (b.textContent !== String(v)) { b.textContent = v; const c = b.parentNode; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } };
+    set('c-st', S.st + '/180'); set('c-gold', S.gold.toLocaleString('ru-RU')); set('c-gems', S.gems);
+    $('#snd').src = A(S.sound ? 'hud-sound-on' : 'hud-sound-off');
+    $('#j-dot').classList.toggle('on', S.scraps > 0 && !S.seen.bag);
+  }
+  HX.hud = hud;
+  let toastT;
+  const toast = HX.toast = function (t) {
+    const el = $('#toast'); el.textContent = t; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600);
+  };
+  function omen() {
+    const names = S.omen.map((id) => spot(id)).filter((s) => s && !S.done[s.id]).map((s) => s.ru);
+    $('#omen').innerHTML = '<b>Знамение дня</b><br>' + (names.length ? 'Кровь густая: ' + names.join(', ') + '. Там сегодня лежат клочки. ' : 'Клочки на сегодня собраны. ') + 'Клочков: ' + S.scraps + ' из 6.';
+  }
+  HX.omen = omen;
+  const spot = HX.spot = (id) => D.SPOTS.find((s) => s.id === id);
+
+  // ---------- the map: drag, pinch, fly ----------
+  const W = () => $('#app').clientWidth, H = () => $('#app').clientHeight;
+  const cam = { x: 640, y: 420, z: 0.62 };
+  const ptrs = new Map(); let dragged = false, from = [0, 0], vel = [0, 0], raf = 0, sel = null, slack = false;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function clamp() {
+    const far = Math.max(W() / 1500, H() / 2000);
+    cam.z = Math.min(1.7, Math.max(far, cam.z));
+    const hw = W() / 2 / cam.z, hh = H() / 2 / cam.z, extra = sel || slack ? 380 / cam.z : 0;
+    cam.x = Math.min(1500 - hw, Math.max(hw, cam.x));
+    cam.y = Math.min(2000 - hh + extra, Math.max(hh, cam.y));
+  }
+  function draw() {
+    clamp();
+    const { x, y, z } = cam, ox = W() / 2 - x * z, oy = H() / 2 - y * z, near = z > 0.72;
+    $('#map').style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + z + ')';
+    const P = $('#pins'); P.classList.toggle('near', near); P.classList.toggle('far', !near);
+    for (const p of P.children) {
+      const sx = p.dataset.x * z + ox, sy = p.dataset.y * z + oy;
+      p.style.transform = 'translate(' + sx + 'px,' + sy + 'px)';
+      p.style.visibility = sx > -120 && sx < W() + 120 && sy > -80 && sy < H() + 120 ? 'visible' : 'hidden';
+    }
+  }
+  function fly(x, y, z, ms) {
+    cancelAnimationFrame(raf);
+    const a = { ...cam }, t0 = performance.now(); if (still()) ms = 0;
+    const step = (now) => {
+      const t = ms ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      cam.x = a.x + (x - a.x) * e; cam.y = a.y + (y - a.y) * e; cam.z = a.z * Math.pow(z / a.z, e);
+      draw(); if (t < 1) raf = requestAnimationFrame(step);
+    };
+    step(ms ? t0 : t0 + 1);
+  }
+  HX.fly = fly;
+  function bindMap() {
+    const r = $('#world');
+    r.addEventListener('pointerdown', (e) => { dragged = false; vel = [0, 0]; ptrs.set(e.pointerId, [e.clientX, e.clientY]); from = [e.clientX, e.clientY]; ambient(); });
+    r.addEventListener('pointermove', (e) => {
+      const p = ptrs.get(e.pointerId); if (!p) return;
+      const q = [e.clientX, e.clientY];
+      if (!dragged && ptrs.size < 2 && Math.hypot(q[0] - from[0], q[1] - from[1]) < 8) return;
+      if (!dragged) { dragged = true; cancelAnimationFrame(raf); closeCard(); }
+      if (ptrs.size === 2) {
+        const o = [...ptrs].find(([i]) => i !== e.pointerId)[1];
+        cam.z *= Math.hypot(q[0] - o[0], q[1] - o[1]) / (Math.hypot(p[0] - o[0], p[1] - o[1]) || 1);
+      } else { const dx = (q[0] - p[0]) / cam.z, dy = (q[1] - p[1]) / cam.z; cam.x -= dx; cam.y -= dy; vel = [dx, dy]; }
+      ptrs.set(e.pointerId, q); draw();
+    });
+    const up = (e) => {
+      if (!ptrs.delete(e.pointerId) || !dragged || ptrs.size || still()) return;
+      const glide = () => { vel[0] *= 0.93; vel[1] *= 0.93; cam.x -= vel[0]; cam.y -= vel[1]; draw(); if (Math.hypot(vel[0], vel[1]) > 0.2) raf = requestAnimationFrame(glide); };
+      raf = requestAnimationFrame(glide);
+    };
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => r.addEventListener(n, up));
+    r.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; return; } if (!e.target.closest('button')) closeCard(); }, true);
+    r.addEventListener('wheel', (e) => { e.preventDefault(); cancelAnimationFrame(raf); cam.z *= Math.exp(-e.deltaY * 0.0016); draw(); }, { passive: false });
+    addEventListener('resize', draw);
+  }
+
+  // ---------- pins ----------
+  const lockedBy = (lvl) => S.lvl < lvl;
+  function spotState(s) {
+    if (lockedBy(s.lvl)) return 'lock';
+    const huntOpen = s.hunt && !lockedBy(s.hunt.lvl) && !S.done[s.id + ':hunt'];
+    return S.done[s.id] && !huntOpen ? 'done' : 'open';
+  }
+  function buildPins() {
+    const P = $('#pins'); P.replaceChildren();
+    D.PLACES.forEach(([n, x, y]) => P.append(h('div.pin', { 'data-x': x, 'data-y': y },
+      h('button.place', { on: { click: () => toast('Подземелья живут своей жизнью. Здесь всё, что лежит между ними.') } }, n))));
+    P.append(h('div.pin', { 'data-x': 424, 'data-y': 504 }, h('div.heroglow'), h('img', { id: 'hero', src: A('figurine-orc-warrior'), alt: 'Твой герой' })));
+    D.SPOTS.forEach((s) => {
+      if (s.hidden && !S.dryOpen) return;
+      P.append(h('div.pin', { 'data-x': s.x, 'data-y': s.y }, h('button.spot', { id: 'pin-' + s.id, 'aria-label': s.ru, on: { click: () => openCard(s.id) } },
+        h('span.dot', h('i'), h('b')), h('span.hex', img(s.icon)), h('span.tag'), h('span.nm', s.ru))));
+    });
+    P.append(h('div.pin', { 'data-x': D.DOOR.x, 'data-y': D.DOOR.y }, h('button.spot', { id: 'pin-door', 'aria-label': D.DOOR.ru, on: { click: () => openCard('door') } },
+      h('span.dot', h('i'), h('b')), h('span.hex', img('world-dragon-face')), h('span.nm', D.DOOR.ru))));
+    pins(); draw();
+  }
+  function pins() {
+    D.SPOTS.forEach((s) => {
+      const b = $('#pin-' + s.id); if (!b) return;
+      const st = spotState(s); b.dataset.s = st;
+      b.dataset.omen = S.omen.includes(s.id) && !S.done[s.id] && st !== 'lock' ? 1 : 0;
+      $('.tag', b).textContent = '';
+    });
+  }
+  HX.pins = pins; HX.buildPins = buildPins;
+
+  // ---------- the card ----------
+  const payLine = (g, mode) => {
+    const p = mode === 'g' ? g.pay : { g: 1, x: 1 }, out = [];
+    if (p.g) out.push(h('span', img('icon-gold'), (g.id === 'bridge' || g.id === 'mines' || g.id === 'hold' ? 'до ' : '') + Math.round(p.g * D.AW)));
+    if (p.x) out.push(h('span', img('icon-xp'), Math.round(p.x * D.XW)));
+    return out;
+  };
+  function actBlock(s, mode) {
+    const g = mode === 'g' ? s.g : s[mode], hunt = mode !== 'g';
+    const lvl = hunt ? (g.lvl || s.lvl) : s.lvl, locked = lockedBy(lvl), key = s.id + (hunt ? ':' + mode : ''), done = S.done[key];
+    // A place gives three goes a day: the first at its price, the second for energy, the third for gems.
+    const n = done ? 0 : (S.tries[key] || 0), spent = n >= 3, cost = n === 1 ? 5 : g.cost;
+    const go = () => {
+      if (n === 1) return play(s, mode, 5);
+      if (n === 2) { if (S.gems < 15) return shop(15, () => openCard(s.id)); S.gems -= 15; save(); hud(); return play(s, mode, 0); }
+      play(s, mode);
+    };
+    const btn = h('button.pl.go' + (locked || spent ? '' : done ? '.smoke' : hunt ? '.crimson' : ''), { disabled: locked || spent, on: { click: go } },
+      h('span.in', locked ? 'Ур. ' + lvl : spent ? 'Завтра' : done ? 'Ещё раз' : n ? 'Ещё попытка' : hunt ? 'Охота' : 'Начать',
+        locked || spent || done ? null : n === 2 ? [' ', img('icon-gems'), 15] : cost ? [' ', img('icon-stamina'), cost] : null));
+    const pay = hunt ? [h('span', img('icon-gold'), D.AW), h('span', img('icon-xp'), D.XW), h('span', g.drop)] : payLine(g, mode);
+    if (!hunt && S.omen.includes(s.id) && !g.noScrap) pay.push(h('span', { style: { color: 'var(--hex)' } }, img('t-scrap'), 'клочок'));
+    if (!hunt && g.big) pay.push(h('span', img('mine-chest-closed'), 'сундук недели'));
+    return h('div.act' + (hunt ? '.hunt' : ''),
+      hunt ? img(g.art, 'mon') : null,
+      h('h3', hunt ? g.ru : g.name),
+      h('div.meta', h('span.chip', hunt ? (mode === 'rare' ? 'Редкий зверь' : 'Чудовище') : g.kind), hunt ? h('span.chip.ref', 'ур. ' + lvl) : h('span.chip.ref', 'как ' + g.ref),
+        !hunt && !cost ? h('span.chip.hexc', 'даром') : null),
+      h('div.pay', pay), btn,
+      h('div.st', locked ? 'Откроется на ' + lvl + ' уровне: дальше стража о тебе не слышала.' : spent ? 'Три подхода за день. Место закрылось до завтра.' : done ? 'Сегодня уже оплачено. Можно сыграть ещё, без награды.' : hunt ? g.line : ''));
+  }
+  function openCard(id) {
+    const c = $('#card'); sfx('ui_open', 0.4);
+    const door = id === 'door', s = door ? D.DOOR : spot(id); sel = id;
+    c.className = 'panel'; c.hidden = false; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+    const bgpos = (-s.x * 1.5 + (W() - 16) / 2) + 'px ' + (-s.y * 1.5 + 60) + 'px';
+    const body = h('div.body');
+    if (door) {
+      const F = ['pinky', 'ring', 'middle', 'index', 'thumb'], n = F.filter((f) => S.fingers[f]).length;
+      body.append(h('h2', s.ru), h('div.en', s.en), h('p.lore', s.lore),
+        h('div.hand', img('crest-hand-base', 'off'), F.filter((f) => S.fingers[f]).map((f) => img('crest-hand-' + f))),
+        h('p.lore', { style: { textAlign: 'center' } }, 'Пальцев: ' + n + ' из 5. Мизинец на корабле, безымянный в галерее, указательный в брюхе твари у Рёбер. Средний ходит по чёрному рынку, большой у Малахара.'));
+    } else {
+      body.append(h('h2', s.ru), h('div.en', s.en + ' · с ' + s.lvl + ' уровня'), h('p.lore', s.lore), actBlock(s, 'g'));
+      if (s.hunt) body.append(actBlock(s, 'hunt'));
+      if (s.rare) body.append(actBlock(s, 'rare'));
+    }
+    c.replaceChildren(h('button.xbtn', { 'aria-label': 'Закрыть', on: { click: () => closeCard() } }),
+      h('div.win', h('div.bg', h('i', { style: { backgroundImage: 'url(' + A('map.webp') + ')', backgroundPosition: bgpos } })), h('div.rail'),
+        img(door ? 'world-dragon' : s.art, 'art', s.ru)), body);
+    fly(s.x, s.y + (H() / 2 - 150) / 1.07, 1.07, 600);
+    $('#omen').hidden = true;
+  }
+  function closeCard(quiet) {
+    if (!sel) return; if (quiet !== true) sfx('ui_close', 0.3); sel = null; $('#card').hidden = true; $('#omen').hidden = false;
+    // The card let the camera hang past the map's lower edge; ease it back instead of snapping.
+    const low = 2000 - H() / 2 / cam.z;
+    if (cam.y > low) { slack = true; fly(cam.x, low, cam.z, 320); setTimeout(() => { slack = false; draw(); }, 380); }
+  }
+  HX.openCard = openCard; HX.closeCard = closeCard;
+
+  // ---------- modal ----------
+  const modal = HX.modal = function (o) {
+    const m = $('#modal');
+    const close = () => { m.hidden = true; m.replaceChildren(); };
+    const inner = o.parch
+      ? h('div.parch', h('h3', o.title), h('div', o.text), h('div.btns', { style: { marginTop: '14px', display: 'flex', justifyContent: 'center' } }, btns()))
+      : h('div.panel', o.art ? img(o.art, 'art') : null, h('h2' + (o.bad ? '.bad' : ''), o.title), o.text ? h('p', o.text) : null,
+        o.loot && o.loot.length ? h('div.loot', o.loot.map((l, i) => h('span' + (l.cls ? '.' + l.cls : ''), { style: { animationDelay: 0.12 * i + 's' } }, l.img ? img(l.img) : null, l.t))) : null,
+        o.more || null, h('div.btns', btns()), o.fine ? h('div.fine', o.fine) : null);
+    function btns() { return (o.btns || [{ t: 'Дальше' }]).map((b) => { const short = b.gems && S.gems < b.gems; return h('button.pl.sm' + (b.cls ? '.' + b.cls : '') + (short ? '.short' : ''), { on: { click: () => { close(); sfx(b.snd || (b.cls === 'smoke' ? 'ui_back' : 'ui_confirm'), 0.5); if (b.gems && S.gems < b.gems) return shop(b.gems, () => modal(o)); b.fn && b.fn(); } } }, h('span.in', b.t, b.img ? [' ', img(b.img), b.n] : null)); }); }
+    m.replaceChildren(o.parch ? h('div', { style: { width: 'calc(100% - 40px)', maxWidth: '380px' } }, inner) : inner);
+    m.hidden = false;
+    return close;
+  };
+
+  // Not enough gems: this is the moment the game sells. The prototype hands them over and says so.
+  function shop(need, back) {
+    modal({ art: 'icon-gems', title: 'Гемов не хватает', text: 'Нужно ' + need + ', у тебя ' + S.gems + '. В игре здесь откроется лавка: игрок уже решил, что хочет продолжить, осталось не мешать.',
+      btns: [{ t: 'Взять 100 (демо)', cls: 'gold', fn: () => { S.gems += 100; save(); hud(); sfx('ui_purchase', 0.6); back(); } }, { t: 'Назад', cls: 'smoke', fn: back }],
+      fine: 'В прототипе гемы бесплатны. В игре это пакет из лавки.' });
+  }
+
+  // ---------- rewards ----------
+  // mult: how well it went, 0..1 (push-your-luck games bank less than the top).
+  function grant(s, mode, mult, extra) {
+    const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, key = s.id + (hunt ? ':' + mode : ''), loot = [], paid = !S.done[key];
+    if (!paid) return { loot: [{ t: 'Сегодня здесь уже платили. Это было для души.' }], paid };
+    const p = hunt ? { g: 1, x: 1 } : g.pay;
+    const gold = Math.round(p.g * D.AW * mult / 5) * 5, xp = Math.round(p.x * D.XW * Math.max(mult, 0.5));
+    if (gold) { S.gold += gold; loot.push({ img: 'icon-gold', t: '+' + gold }); }
+    if (xp) loot.push({ img: 'icon-xp', t: '+' + xp });
+    if (!hunt && !S.first[key]) { S.first[key] = 1; S.gems += 2; loot.push({ img: 'icon-gems', t: '+2', cls: 'new' }); }
+    if (!hunt && S.omen.includes(s.id) && !g.noScrap) { S.scraps++; S.seen.bag = false; loot.push({ img: 't-scrap', t: 'клочок ' + Math.min(S.scraps, 6) + '/6', cls: 'new' }); }
+    const r = Math.random();
+    if (!hunt && g.cost && r < 0.12) { S.hp++; loot.push({ img: 'health_potion_small', t: 'зелье' }); }
+    else if (!hunt && g.cost && r < 0.18) { S.focus++; loot.push({ img: 'focus-potion', t: 'зелье Фокуса' }); }
+    if (hunt) {
+      const ch = mode === 'rare' ? 1 : /40/.test(g.drop) ? 0.4 : 0.2;
+      if (mode === 'rare') { S.fingers.index = 1; loot.push({ img: 'crest-hand-base', t: 'указательный палец', cls: 'new' }); }
+      else if (Math.random() < ch) { S.sets++; loot.push({ img: 'dice-emblem-tank-chest', t: g.drop.split(',')[0], cls: 'new' }); }
+      else loot.push({ t: 'Вещь не выпала. Завтра шанс тот же.' });
+    }
+    (extra || []).forEach((l) => loot.push(l));
+    S.done[key] = 1; save(); hud(); pins(); omen();
+    return { loot, paid };
+  }
+  function scrollCheck(then) {
+    if (S.scraps < 6) return then && then();
+    S.scraps -= 6; const sc = D.SCROLLS[S.scrolls % D.SCROLLS.length]; S.scrolls++;
+    if (sc.open === 'dry') S.dryOpen = true;
+    save(); sfx('scroll_unfurl', 0.7);
+    modal({ parch: true, title: sc.t, text: [h('p', { style: { margin: '0 0 10px' } }, sc.body), h('p', { style: { margin: 0, color: '#5a2a18', fontWeight: 600 } }, sc.note)],
+      btns: [{ t: 'Свернуть', snd: 'cloth_rustle', fn: () => { buildPins(); omen(); if (sc.open === 'dry') { closeStage(); fly(318, 742, 1.07, 900); toast('Новая точка: Сухой город'); } else then && then(); } }] });
+  }
+
+  // ---------- the stage ----------
+  let live = null;
+  // Inside the game the page is one place's deed: the app opens it and is told when it is over.
+  HX.host = (m) => { try { window.webkit.messageHandlers.deed.postMessage(m); } catch (e) {} };
+  function closeStage(keep) {
+    if (!live) return;
+    live.dead = true; live.ti.forEach(clearTimeout); live.iv.forEach(clearInterval); cancelAnimationFrame(live.raf); live.off.forEach((f) => f());
+    live = null; const st = $('#stage'); st.hidden = true; st.replaceChildren(); hud(); pins(); omen(); ambient(); HX.music('world');
+    if (window.HX_EMBED && keep !== true) HX.host({ type: 'close' });
+  }
+  HX.closeStage = closeStage;
+  // The game already sells this: a full bar for gems, dearer each time, four times a day.
+  const REFILL = [50, 80, 140, 240];
+  function needEnergy(cost, go) {
+    const k = S.refills || 0, price = REFILL[k]; sfx('focus_empty', 0.6);
+    modal({ art: 'stamina_potion_small', title: 'Дань кончилась', bad: true,
+      text: 'Нужно ' + cost + ' энергии, у тебя ' + S.st + '. Она вернётся сама: одна за восемь минут. Или долей чужой.',
+      btns: (price ? [{ t: 'Полная дань', snd: 'potion_use', img: 'icon-gems', n: price, gems: price, fn: () => { S.gems -= price; S.refills = k + 1; S.st = 180; save(); hud(); go(); } }] : []).concat([{ t: 'Подождать', cls: 'smoke' }]),
+      fine: price ? 'В игре это уже есть: полная шкала за гемы, цена растёт (50, 80, 140, 240), до четырёх раз в день. Прототип просто приводит к ней в нужный момент.' : 'Четыре пополнения за день уже были. Дальше только ждать.' });
+  }
+  function play(s, mode, retry) {
+    const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, key = s.id + (hunt ? ':' + mode : '');
+    const fn = HX.games[hunt ? 'fight' : g.id]; if (!fn) return toast('Эта игра ещё не собрана.');
+    const paid = !S.done[key], cost = paid ? (retry != null ? retry : g.cost) : 0;
+    if (cost > S.st) return needEnergy(cost, () => play(s, mode, retry));
+    if (cost) { S.st -= cost; save(); hud(); }
+    closeCard(true); closeStage(true); sfx(hunt ? 'dungeon_boss_appear' : 'dungeon_enter', 0.5);
+    const st = $('#stage');
+    const ctx = live = { s, g, mode, ti: [], iv: [], off: [], raf: 0, dead: false,
+      body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'),
+      info(t) { const el = this.infoEl, was = el.textContent; el.replaceChildren(...[].concat(t)); if (el.textContent !== was) { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } },
+      after(f, ms) { const t = setTimeout(() => { if (!this.dead) f(); }, ms); this.ti.push(t); return t; },
+      every(f, ms) { const t = setInterval(() => { if (!this.dead) f(); }, ms); this.iv.push(t); return t; },
+      frame(f) { const loop = (now) => { if (this.dead) return; if (f(now) !== false) this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); },
+      btn(t, cls, fn, opt) { const b = h('button.pl.sm' + (cls ? '.' + cls : ''), { on: { click: () => { sfx((opt && opt.snd) || 'ui_tap', 0.5); fn(b); } } }, h('span.in', t, opt && opt.img ? [' ', img(opt.img), opt.n] : null)); this.foot.append(b); return b; },
+      hintBtn(fn) { const price = 150; return this.btn('Подсказка', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Золота не хватает.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); },
+      win(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
+        const r = grant(s, mode, o.mult == null ? 1 : o.mult, o.loot); HX.host({ type: 'result', spot: s.id, mode, win: true, mult: o.mult == null ? 1 : o.mult });
+        this.after(() => modal({ art: o.art || (hunt ? 'reward-art-gold-heap' : g.big ? 'mine-chest-open' : 'reward-art-gold-purse'), title: o.title || (hunt ? 'Лёг' : 'Сошлось'), text: o.text,
+          loot: r.loot, btns: [{ t: 'Забрать', snd: 'coins_jingle|coins_jingle_3', fn: () => scrollCheck(() => { closeStage(); o.then && o.then(); }) }],
+          fine: r.paid ? 'Числа для примера. Счёт идёт в победах на арене: здесь одна победа это ' + D.AW + ' золота.' : null }), o.wait == null ? 500 : o.wait); },
+      lose(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_upgrade_fail', 0.6); st.classList.add('hurt'); setTimeout(() => st.classList.remove('hurt'), 650);
+        const n = S.tries[key] = (S.tries[key] || 0) + 1, btns = []; HX.host({ type: 'result', spot: s.id, mode, win: false });
+        if (paid && n === 1) btns.push({ t: 'Ещё попытка', img: 'icon-stamina', n: 5, fn: () => play(s, mode, 5) });
+        else if (paid && n === 2) btns.push({ t: 'Ещё попытка', img: 'icon-gems', n: 15, gems: 15, fn: () => { S.gems -= 15; save(); play(s, mode, 0); } });
+        else if (!paid) btns.push({ t: 'Ещё раз', fn: () => play(s, mode) });
+        if (o.buyout && paid) btns.push({ t: 'Откупиться', snd: 'pouch_drop', img: 'icon-gems', n: 20, cls: 'gold', gems: 20, fn: () => { S.gems -= 20; this.over = false; this.win({ mult: o.buyout, title: 'Унёс', text: 'Стража отвернулась. Это стоило двадцать гемов.' }); } });
+        btns.push({ t: 'Уйти', cls: 'smoke', fn: closeStage });
+        save();
+        this.after(() => modal({ art: o.art, title: o.title || 'Не сошлось', bad: true, text: o.text, btns,
+          fine: paid ? (n === 1 ? 'Первая попытка сверх нормы стоит энергии, вторая гемов. Больше двух в день место не даёт.' : n === 2 ? 'Вторая попытка за гемы. Третьей сегодня не будет.' : 'На сегодня всё. Завтра место откроется снова.') : null }), o.wait == null ? 450 : o.wait); },
+    };
+    const bgpos = (-s.x * 0.75 + W() / 2) + 'px ' + (-s.y * 0.75 + H() / 3) + 'px';
+    const fxc = h('canvas.fxl'), gid = hunt ? 'fight' : g.id;
+    st.replaceChildren(h('div.bg.scene', { style: { backgroundImage: 'url(' + A('bg-' + s.id) + ')' } }), h('div.bg2'), fxc,
+      h('div.st-top', h('div.where', s.ru + (hunt ? ' · охота' : ' · ' + g.kind)), h('h2', hunt ? g.ru : g.name),
+        h('button.rbtn', { 'aria-label': 'Правила', on: { click: () => { sfx('scroll_unfurl', 0.4); HX.rules(s, mode); } } }, img('ic-rules')),
+        h('button.xbtn', { 'aria-label': 'Выйти', on: { click: () => { sfx('dungeon_door_close', 0.5); closeStage(); } } })),
+      hunt ? null : h('div.st-brief', g.brief), ctx.body, ctx.foot);
+    ctx.foot.append(ctx.infoEl);
+    st.hidden = false; st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';
+    const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => ldr.remove(); pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
+    st.dataset.g = gid; st.classList.add('fresh'); setTimeout(() => st.classList.remove('fresh'), 800);
+    ctx.fx = HX.fx(ctx, fxc, HX.FXK[s.id]); ambient(s.id); HX.music(hunt || g.id === 'duel' ? 'fight' : 'world');
+    // The first time at a game its rules come first, and the game (and any clock in it) starts when they are put away.
+    const begin = () => { if (!ctx.dead) fn(ctx); };
+    S.rs = S.rs || {};
+    if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin); } else begin();
+  }
+  HX.play = play;
+
+  // ---------- journal ----------
+  let jtab = 'do';
+  function journal() {
+    const j = $('#journal'); S.seen.bag = true; hud();
+    const tab = (id, t) => h('button' + (jtab === id ? '.on' : ''), { on: { click: () => { jtab = id; sfx('ui_slide', 0.4); journal(); } } }, t);
+    const body = h('div.jb');
+    if (jtab === 'do') {
+      body.append(h('div.jsec', 'Уровень героя в прототипе'), h('div.jlv', [12, 32, 50].map((l) => h('button' + (S.lvl === l ? '.on' : ''), { on: { click: () => { S.lvl = l; sfx('ui_toggle', 0.5); save(); pins(); journal(); } } }, l + ' ур.'))),
+        h('p.src', 'Места открываются по уровню: чем выше имя в книге Гротмунда, тем дальше пускает стража.'),
+        h('div.jlv', h('button', { on: { click: () => { HX.newDay(); sfx('count_drum', 0.6); journal(); toast('Новый день: места открыты снова, знамение обновилось.'); } } }, 'Новый день'),
+          h('button', { on: { click: () => { HX.reset(); sfx('chain_break', 0.5); journal(); toast('Всё сначала.'); } } }, 'Сбросить всё')),
+        h('div.jsec', 'Дела за стеной: ' + D.SPOTS.filter((s) => !s.hidden || S.dryOpen).length));
+      D.SPOTS.forEach((s) => {
+        if (s.hidden && !S.dryOpen) return;
+        const st = spotState(s);
+        body.append(h('button.jrow', { on: { click: () => { j.hidden = true; openCard(s.id); } } }, img(s.icon),
+          h('b', s.ru), h('em' + (st === 'done' ? '.done' : st === 'lock' ? '.lock' : ''), st === 'done' ? 'сделано' : st === 'lock' ? 'ур. ' + s.lvl : s.g.cost ? s.g.cost + ' энергии' : 'даром'),
+          h('small', s.g.name + ' · ' + s.g.kind.toLowerCase() + ', как ' + s.g.ref + (s.hunt ? ' · чудовище с ' + s.hunt.lvl + ' ур.' : ''))));
+      });
+    } else if (jtab === 'bag') {
+      const F = ['pinky', 'ring', 'middle', 'index', 'thumb'].filter((f) => S.fingers[f]).length;
+      body.append(h('div.jsec', 'Добыча'), h('div.jbag',
+        h('div', img('t-scrap'), S.scraps + ' / 6', h('small', 'клочки до свитка')),
+        h('div', img('loot-arcane-scroll'), S.scrolls, h('small', 'свитков прочитано')),
+        h('div', img('crest-hand-base'), F + ' / 5', h('small', 'пальцев руки')),
+        h('div', img('health_potion_small'), S.hp, h('small', 'зелья здоровья')),
+        h('div', img('focus-potion'), S.focus, h('small', 'зелья Фокуса')),
+        h('div', img('t-crystal'), S.tokens, h('small', 'синее для Рикса')),
+        h('div', img('t-stone'), S.notches, h('small', 'зарубки на мече')),
+        h('div', img('dice-emblem-tank-chest'), S.sets, h('small', 'вещи сетов')),
+        h('div', img('rush2-icon-torch'), S.torch ? 'горит' : 'нет', h('small', 'факел Роуэна'))),
+        h('div.jsec', 'Свитки'));
+      if (!S.scrolls) body.append(h('p.src', 'Пока ни одного. Шесть клочков из мест знамения складываются в свиток.'));
+      D.SCROLLS.slice(0, Math.min(S.scrolls, D.SCROLLS.length)).forEach((sc) => body.append(h('div.say', img('loot-wail-scroll'), h('div', h('b', sc.t), sc.body))));
+      body.append(h('div.jsec', 'Замки'), h('p.src', S.codeKnown ? 'Омут показал первые два удара сундука на корабле. Они уже стоят в замке.' : 'Код сундука на корабле показывает Светящийся омут.'));
+    } else {
+      D.RULES.forEach(([t, list]) => { body.append(h('div.jsec', t)); list.forEach((x) => body.append(h('p.jtxt', x))); });
+      body.append(h('div.jsec', 'На чём это стоит'),
+        h('p.src', h('b', 'Рынок, декабрь 2026. '), 'Block Blast: второе место года по загрузкам, 237,6 млн. Arrows – Puzzle Escape: седьмое, 122,3 млн. Стрелочные пазлы стали самым частым трендом осени, за ними сортировки; новый жанр — вращение колец.'),
+        h('p.src', h('b', 'Привычка. '), 'Ежедневные пазлы NYT сыграли 11,2 млрд раз за 2025 год. Замок, тропа и «Пятеро» это одна задача в день, как Wordle, Zip и Queens.'),
+        h('p.src', h('b', 'Деньги. '), 'Казуальные пазлы зарабатывают на «ещё попытке», жизнях и подсказках. Здесь то же, но через энергию, гемы и золото, которые в игре уже есть.'),
+        h('p.src', 'Числа в прототипе примерные. Перед переносом их надо прогнать через симулятор экономики.'));
+    }
+    j.replaceChildren(h('div.jh', h('h2', 'Журнал'), h('button.xbtn', { 'aria-label': 'Закрыть', on: { click: () => { j.hidden = true; sfx('ui_back', 0.4); hud(); } } })),
+      h('div.tabs', tab('do', 'Дела'), tab('bag', 'Добыча'), tab('rules', 'Правила')), body);
+    j.hidden = false;
+  }
+  HX.journal = journal;
+
+  HX.start = function (boot) {
+    HX.load(boot);
+    buildPins(); bindMap(); hud(); omen();
+    $('#b-journal').onclick = () => { sfx('quill_scratch', 0.5); journal(); };
+    $('#b-world').onclick = () => { closeCard(true); sfx('ui_slide', 0.4); const far = Math.max(W() / 1500, H() / 2000); if (cam.z > far * 1.15) fly(750, 1000, far, 700); else fly(640, 420, 1.0, 700); };
+    $('#b-sound').onclick = () => { S.sound = !S.sound; save(); hud(); sfx('ui_toggle', 0.5); ambient(live && live.s.id); HX.music(); };
+    // Nothing is pressed in silence: a button that has no sound of its own still gets the plate tap.
+    document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled && performance.now() - lastSfx > 90) sfx('ui_tap', 0.35); });
+    draw();
+    if (window.HX_EMBED) {
+      // One deed, always open, nothing kept: what a place pays is the server's to decide, not this page's.
+      document.documentElement.classList.add('embed'); S.done = {}; S.tries = {}; S.st = 180; S.lvl = 50; S.gems = Math.max(S.gems, 100);
+      const e = spot(window.HX_EMBED.spot); if (e) play(e, 'g'); else HX.host({ type: 'close' });
+      return;
+    }
+    setTimeout(() => fly(600, 430, 0.95, 1400), 350);
+  };
+})();

@@ -1,0 +1,237 @@
+// The rest: rivets and rings, the bell and the ice, and the quick ones that ask for a steady hand.
+(function () {
+  const HX = window.HX, { h, img, sfx, ZONES, ZRU } = HX;
+  const S = () => HX.S, D = HX.D;
+  const clearBtns = (ctx) => [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
+
+  // ---------- Fallen Colossus: rivets off the chest, like a screw puzzle ----------
+  HX.games.rivets = function (ctx) {
+    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - 132) / L.h, 1.2);
+    const goneP = new Set(), goneR = new Set(); let tray = [];
+    const board = h('div.rv', { style: { width: L.w * k + 'px', height: L.h * k + 'px' } });
+    const plates = L.plates.map((p, i) => { const el = h('div.plt', { style: { left: p.x * k + 'px', top: p.y * k + 'px', width: p.w * k + 'px', height: p.h * k + 'px', zIndex: p.z * 2 + 1 }, on: { click: () => { el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); sfx('combat_block', 0.3); } } }); board.append(el); return el; });
+    const rivs = L.rivets.map((r, i) => { const el = h('button.rvt.c' + r.c, { 'aria-label': 'Заклёпка', style: { left: r.x * k + 'px', top: r.y * k + 'px', zIndex: L.plates[r.p].z * 2 + 2 }, on: { click: (e) => { e.stopPropagation(); take(i); } } }); board.append(el); return el; });
+    const trayEl = h('div.rtray');
+    ctx.body.append(HX.frame(board, 'empty', 'arena-silver'), trayEl);
+    const covered = (r) => L.plates.some((q) => q.z > L.plates[r.p].z && !goneP.has(q.z) && q.x - 6 < r.x && r.x < q.x + q.w + 6 && q.y - 6 < r.y && r.y < q.y + q.h + 6);
+    function draw() {
+      trayEl.replaceChildren(...[0, 1, 2, 3, 4].map((i) => h('i', tray[i] != null ? h('b.rvt.c' + tray[i], { style: { position: 'static', margin: 0, width: '30px', height: '30px' } }) : null)));
+      ctx.info('Заклёпок осталось: ' + (L.rivets.length - goneR.size) + '. В лотке ' + tray.length + ' из ' + L.tray + '.');
+    }
+    function take(i) {
+      const r = L.rivets[i]; if (goneR.has(i) || ctx.over) return;
+      if (covered(r)) { rivs[i].classList.add('shake'); ctx.after(() => rivs[i].classList.remove('shake'), 340); return sfx('combat_block_2', 0.35); }
+      goneR.add(i); rivs[i].classList.add('out'); tray.push(r.c); sfx('armor_clink', 0.5, 0.9 + Math.random() * 0.3);
+      if (tray.filter((c) => c === r.c).length === 3) { tray = tray.filter((c) => c !== r.c); sfx('anvil_strike', 0.6); }
+      L.plates.forEach((p, pi) => { if (!goneP.has(p.z) && L.rivets.every((q, qi) => q.p !== pi || goneR.has(qi))) { goneP.add(p.z); plates[pi].classList.add('gone'); sfx('boss_land', 0.45); } });
+      draw();
+      if (goneR.size === L.rivets.length) return ctx.win({ art: 'loot-wail-scroll', title: 'Грудь открыта', text: 'Письмо на месте. В нём ответ Гирракса: не когда он вернётся, а к чему он готовился. Дочитывать не хочется.', loot: [{ img: 'loot-wail-scroll', t: 'письмо Счетоводов', cls: 'new' }] });
+      if (tray.length >= L.tray) ctx.lose({ title: 'Лоток забит', art: 'spot-colossus', text: 'Заклёпки трёх мастеров вперемешку. Колосс лежит, как лежал, и письмо при нём.' });
+    }
+    ctx.hintBtn(() => {
+      const open = L.rivets.map((r, i) => i).filter((i) => !goneR.has(i) && !covered(L.rivets[i]));
+      const best = open.sort((a, b) => tray.filter((c) => c === L.rivets[b].c).length - tray.filter((c) => c === L.rivets[a].c).length)[0];
+      if (best == null) return; rivs[best].classList.add('hint'); ctx.after(() => rivs[best].classList.remove('hint'), 1800);
+    });
+    draw();
+  };
+
+  // ---------- Great Wheel: three rings under one needle, like Rotate Rings ----------
+  HX.games.rings = function (ctx) {
+    const s = Math.max(200, Math.min(ctx.body.clientWidth - 40, ctx.body.clientHeight - 60, 330));
+    // Scramble backwards from the answer, so the way home is never longer than the turns given.
+    const X = 1 + HX.rnd(5), Y = 1 + HX.rnd(5), Z = 1 + HX.rnd(5), m8 = (v) => ((v % 8) + 8) % 8;
+    let a = m8(-X), b = m8(-X - Y), c = m8(Y - Z), left = X + Y + Z + 8;
+    const ang = [a * 45, b * 45, c * 45];
+    const mk = (art, k, i, fn) => { const sz = s * k, el = h('button.r', { 'aria-label': 'Кольцо', style: { width: sz + 'px', height: sz + 'px', left: (s - sz) / 2 + 'px', top: (s - sz) / 2 + 'px', backgroundImage: 'url(' + HX.A(art) + ')' }, on: { click: fn } }, h('i')); return el; };
+    const R = [mk('fk-seal-gear', 1, 0, () => turn(0)), mk('fk-seal-dial', 0.66, 1, () => turn(1)), mk('fk-seal-frame', 0.4, 2, () => turn(2))];
+    const wrap = h('div.rg', { style: { '--s': s + 'px', marginTop: '18px' } }, R, h('div.needle'), img('fk-seal-core', null));
+    wrap.lastChild.style.cssText = 'position:absolute;left:50%;top:50%;width:' + s * 0.16 + 'px;translate:-50% -50%;pointer-events:none';
+    ctx.body.append(wrap);
+    const norm = (v) => ((v % 8) + 8) % 8;
+    function draw() { R.forEach((el, i) => { el.style.transform = 'rotate(' + ang[i] + 'deg)'; }); ctx.info('Поворотов: ' + left + '. Внешнее тянет среднее, среднее крутит внутреннее обратно.'); }
+    function turn(i) {
+      if (ctx.over) return;
+      if (i === 0) { a++; b++; ang[0] += 45; ang[1] += 45; } else if (i === 1) { b++; c--; ang[1] += 45; ang[2] -= 45; } else { c++; ang[2] += 45; }
+      left--; sfx('wheel_spin', 0.4, [0.8, 1, 1.3][i]); draw();
+      if (!norm(a) && !norm(b) && !norm(c)) {
+        const add = ['mill', 'skull', 'ice', 'shore', 'bones'].filter((id) => !S().omen.includes(id)).slice(0, 3);
+        if (!S().done.wheel) S().omen.push(...add);
+        sfx('dungeon_unlock', 0.6);
+        return ctx.win({ title: 'Стрелка встала', text: 'Колесо показало, где сегодня крови в воздухе больше. Туда и неси факел.', loot: add.length && !S().done.wheel ? [{ img: 't-scrap', t: 'знамение: ещё ' + add.length + ' места', cls: 'new' }] : [] });
+      }
+      if (!left) sfx('chain_break', 0.5);
+      if (!left) ctx.lose({ title: 'Пошло назад', art: 'spot-wheel', text: 'Колесо дёрнулось и пошло в обратную сторону. За сорок лет оно дважды шло вперёд. Оба раза в городе был мор.' });
+    }
+    draw();
+  };
+
+  // ---------- Buried Bell: one of three lies ----------
+  HX.games.liar = function (ctx) {
+    let round = 0, miss = 0;
+    const bell = img('spot-bell', 'bellimg'), rule = h('div.pot', { style: { fontSize: '17px' } }), list = h('div', { style: { display: 'grid', gap: '8px', width: '100%', justifyItems: 'center' } });
+    ctx.body.append(bell, rule, list);
+    function show() {
+      const q = D.LIAR[round]; rule.textContent = q.rule;
+      list.replaceChildren(...q.say.map(([who, face, text], i) => h('button.say', { on: { click: (e) => pick(i, e.currentTarget) } }, img(face), h('div', h('b', who), '«' + text + '»'))));
+      ctx.info('Круг ' + (round + 1) + ' из ' + D.LIAR.length + '. Ошибок: ' + miss + ' из 1.');
+    }
+    function pick(i, el) {
+      if (ctx.over || el.classList.contains('wrong')) return;
+      const q = D.LIAR[round];
+      if (i !== q.liar) { miss++; el.classList.add('wrong'); sfx('combat_miss', 0.6); ctx.info('Колокол молчит. Этот сказал как было.'); if (miss > 1) ctx.lose({ title: 'Колокол молчит', art: 'spot-bell', text: 'Он называет лжецов по именам. Чаще других он называет имя сэра Осрика. Сегодня чуть не назвал твоё.' }); return; }
+      el.classList.add('right'); bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring'); sfx('gong_hit', 0.6); sfx('seal_stamp', 0.4);
+      ctx.info(q.why);
+      [...list.children].forEach((b) => { b.style.pointerEvents = 'none'; });
+      ctx.after(() => { round++; if (round === D.LIAR.length) return ctx.win({ text: 'Трижды прозвонил, и трижды по делу. Колокол отлили, чтобы он звонил, когда лгут Помнящему. Работы у него прибавилось.' }); show(); }, 1900);
+    }
+    show();
+  };
+
+  // ---------- Glacier Edge: find yours in the ice ----------
+  HX.games.faces = function (ctx) {
+    const asks = HX.shuffle(D.FACES).slice(0, 3); let n = 0, t = 34, T = 34;
+    const say = h('div.say'), bar = h('i'), grid = h('div.icegrid');
+    const order = HX.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    order.forEach((i) => grid.append(h('button', { 'data-i': i, 'aria-label': 'Лицо во льду', on: { click: (e) => pick(i, e.currentTarget) } }, img('ice-' + i))));
+    ctx.body.append(say, h('div.timer', bar), grid);
+    function show() { const a = asks[n]; say.replaceChildren(img(a.face), h('div', h('b', a.who + ' ищет'), a.ask)); ctx.info('Найдено ' + n + ' из 3.'); }
+    function pick(i, el) {
+      if (ctx.over) return;
+      if (i !== asks[n].i) { t -= 4; el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); sfx('frost_crackle', 0.5); return; }
+      el.classList.add('found'); sfx('enchant_glow', 0.6); n++;
+      if (n === 3) return ctx.win({ art: 'spot-ice', text: 'Трое постояли у своих и ушли. Забрать нельзя: у Искарна учёт. Каждую весну лиц больше.' });
+      show();
+    }
+    ctx.every(() => { if (ctx.over) return; t -= 0.1; if (t < 8 && Math.floor(t) !== Math.floor(t + 0.1)) { sfx('count_drum', 0.45); bar.parentNode.classList.add('low'); } bar.style.width = Math.max(0, t / T * 100) + '%'; if (t <= 0) ctx.lose({ title: 'Стемнело', art: 'spot-ice', text: 'В темноте все лица во льду одинаковые. Горожане сделали вид, что просто гуляли.' }); }, 100);
+    show();
+  };
+
+  // ---------- Giant's Sword: three pulls on the beat ----------
+  HX.games.sword = function (ctx) {
+    const sc = h('div.scene'), sw = img('spot-sword', 'c'), ring = h('div.ringfx'), tg = h('div.ringtg');
+    sc.append(sw, tg, ring); ctx.body.append(sc);
+    let pulls = 0, good = 0, t0 = performance.now(), r = 240, lift = 0;
+    ctx.frame((now) => { const p = ((now - t0) % 1300) / 1300; r = 240 - p * 210; ring.style.width = ring.style.height = r + 'px'; ring.style.margin = -r / 2 + 'px'; });
+    const b = ctx.btn('Тянуть', '', () => {
+      if (ctx.over) return;
+      const d = Math.abs(r - 74); pulls++;
+      const q = d < 12 ? 2 : d < 28 ? 1 : 0; if (q) { good++; lift += q * 5; sw.style.translate = '-50% ' + -lift + 'px'; sfx(q === 2 ? 'finale_crack' : 'rock_crumble', 0.5); } else sfx('combat_miss', 0.5);
+      sw.classList.add('shake'); ctx.after(() => sw.classList.remove('shake'), 340);
+      ctx.info(['Мимо. Он даже не заметил.', 'Дрогнул.', 'Пошёл! Нет. Показалось.'][q] + ' Рывков: ' + pulls + ' из 3.');
+      t0 = performance.now();
+      if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'Не вышел', art: 't-stone', text: 'Его никто не вытащил, и ты не первый, кто так думал. Зарубок на камне прибавилось. Семь дней подряд, и Церковь нальёт тебе из своей бочки.', loot: [{ img: 't-stone', t: 'зарубка ×' + Math.max(1, good) }] }); }
+    });
+    ctx.info('Жми, когда золотое кольцо сойдётся с пунктиром.');
+  };
+
+  // ---------- Watchtower: do not blink ----------
+  HX.games.watch = function (ctx) {
+    const sc = h('div.scene'), cave = img('world-dragon', 'c'), eyes = h('div.eyes'), fl = h('div.flash');
+    cave.style.filter = 'brightness(.42) saturate(.7)'; cave.style.height = '92%';
+    sc.append(cave, eyes, fl); ctx.body.append(HX.frame(sc, 'epic', 'dungeon-mythic', true));
+    let caught = 0, wrong = 0, on = false, seen = 0;
+    const T = 22000, ev = [];
+    for (let i = 0; i < 6; i++) ev.push([1500 + i * 3300 + HX.rnd(1500), 'eyes']);
+    for (let i = 0; i < 5; i++) ev.push([2500 + HX.rnd(18000), HX.pick(['crow', 'flash'])]);
+    ev.forEach(([at, kind]) => ctx.after(() => {
+      if (kind === 'eyes') { on = true; seen++; eyes.classList.add('on'); sfx('dragon_breath', 0.3); ctx.after(() => { on = false; eyes.classList.remove('on'); }, 950); }
+      else if (kind === 'crow') { const c = h('div.crow', { style: { top: 20 + HX.rnd(50) + '%' } }); sc.append(c); sfx('cloth_rustle', 0.35); ctx.after(() => c.remove(), 1300); }
+      else { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); sfx('thunder_rumble', 0.35); }
+    }, at));
+    const ring = () => {
+      if (ctx.over) return;
+      if (on) { on = false; eyes.classList.remove('on'); caught++; sfx('gong_hit', 0.6); } else { wrong++; sfx('gong_hit', 0.3, 0.6); }
+      ctx.info('Поймано: ' + caught + '. Ложных тревог: ' + wrong + '.');
+    };
+    ctx.btn('Колокол', 'crimson', ring);
+    ctx.info('Глаза в пещере: звони. Всё остальное не твоё дело.');
+    ctx.after(() => { const score = caught - wrong; if (score >= 4) ctx.win({ art: 'spot-tower', text: 'Сторож вернулся, посмотрел на пещеру, потом на тебя. Сказал: «Он открывал глаза шесть раз. Обычно семь». И больше ничего.' }); else ctx.lose({ title: 'Проморгал', art: 'spot-tower', text: 'Поймано ' + caught + ' из 6, ложных тревог ' + wrong + '. Сорок лет сторож не отворачивался. Теперь понятно почему.' }); }, T);
+  };
+
+  // ---------- Cracked Shore: stand and listen ----------
+  HX.games.hold = function (ctx) {
+    const sc = h('div.scene'), art = img('spot-shore', 'c'), crack = h('div.crack'); art.style.height = '70%';
+    sc.append(art, crack);
+    const bar = h('i'), meter = h('div.meter', bar, h('b', { style: { left: '27%' } }), h('b', { style: { left: '54%' } }), h('b', { style: { left: '82%' } }));
+    const btn = h('button.holdbtn', 'Стоять на краю');
+    ctx.body.append(sc, meter, btn);
+    const FALL = 5200 + HX.rnd(5600), MAX = 11000; let t0 = 0, t = 0, holding = false, done = false, tr = 0;
+    const tier = () => (t >= 9000 ? 1 : t >= 6000 ? 0.7 : t >= 3000 ? 0.35 : 0);
+    ctx.frame((now) => {
+      if (!holding || done) return;
+      t = now - t0; bar.style.width = Math.min(100, t / MAX * 100) + '%';
+      if (t >= (tr + 1) * 3000 && tr < 3) { tr++; sfx('count_drum', 0.5); if (tr === 2) sfx('dragon_breath', 0.22, 0.6); meter.classList.remove('hit'); void meter.offsetWidth; meter.classList.add('hit'); }
+      const k = Math.min(1, t / FALL); sc.style.transform = 'translate(' + (Math.random() - 0.5) * k * 6 + 'px,' + (Math.random() - 0.5) * k * 6 + 'px)';
+      if (t > FALL - 900 && !crack.classList.contains('on')) { crack.classList.add('on'); sfx('rock_crumble', 0.7); sfx('finale_crack', 0.5); }
+      ctx.info(t < 3000 ? 'Пока только ветер.' : t < 6000 ? 'Что-то есть. Далеко.' : t < 9000 ? 'Это голос. Один. Очень длинный.' : 'Ты слышишь его целиком.');
+      if (t >= FALL) { done = true; btn.classList.remove('on'); sfx('body_thud', 0.8); sfx('debris_settle', 0.6); ctx.lose({ title: 'Нашли у воды', art: 'spot-shore', text: 'Срез ровный, как ножом. Внизу нет прибоя, нет чаек, нет эха.', buyout: tier() }); }
+    });
+    const down = (e) => { e.preventDefault(); if (done || holding) return; holding = true; t0 = performance.now(); btn.classList.add('on'); btn.textContent = 'Отпусти, чтобы уйти'; sfx('cloth_rustle', 0.5); };
+    const up = () => {
+      if (!holding || done) return; holding = false; done = true; btn.classList.remove('on'); sc.style.transform = '';
+      const m = tier(); sfx('footstep_stone', 0.5);
+      if (!m) return ctx.lose({ title: 'Ушёл рано', art: 'spot-shore', text: 'Ты не простоял и трёх вдохов. Обрыву нечего тебе сказать.' });
+      ctx.win({ mult: m, title: m === 1 ? 'Дослушал' : 'Ушёл вовремя', text: m === 1 ? 'Он кричал один раз. Ты слышал весь. Спать сегодня будешь плохо.' : 'Трещина прошла там, где ты стоял. Но ты уже не стоял.' });
+    };
+    btn.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    ctx.off.push(() => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); });
+    ctx.info('Три зарубки на шкале: чем дальше, тем больше. Пошли трещины: у тебя меньше секунды.');
+  };
+
+  // ---------- Shallows: grab what glints before the sea comes back ----------
+  HX.games.tide = function (ctx) {
+    const sc = h('div.scene.sand'), wave = h('div.wave'); sc.append(wave); ctx.body.append(HX.frame(sc, 'rare', 'fortune-silver', true));
+    const T = 16; let t = T, got = 0;
+    const GOOD = ['t-shell', 't-ring', 't-bottle', 't-gold', 't-bone', 't-boot'];
+    const spawn = () => {
+      if (ctx.over) return;
+      const crab = Math.random() < 0.22, art = crab ? 't-crab' : HX.pick(GOOD), el = h('button.glint', { 'aria-label': crab ? 'Краб' : 'Блестит', style: { left: 12 + HX.rnd(76) + '%', top: 10 + HX.rnd(Math.max(20, 70 - (T - t) * 3)) + '%' } }, img(art));
+      el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (ctx.over) return; el.remove(); if (crab) { t -= 2; sfx('teeth_clatter', 0.6); sfx('veg_splat', 0.4); sc.classList.add('shake'); ctx.after(() => sc.classList.remove('shake'), 340); } else { got++; sfx({ 't-shell': 'shell_shuffle', 't-ring': 'cart_coin_1', 't-bottle': 'potion_use', 't-gold': 'coin_drop', 't-bone': 'veg_bone', 't-boot': 'cloth_rustle' }[art], 0.55); } });
+      sc.append(el); ctx.after(() => el.remove(), 1250);
+    };
+    ctx.every(spawn, 620);
+    ctx.every(() => {
+      if (ctx.over) return; t -= 0.1; wave.style.height = Math.min(100, (1 - t / T) * 100) + '%';
+      ctx.info('Собрано: ' + got + '. Вода вернётся через ' + Math.max(0, t).toFixed(0) + ' с.');
+      if (t <= 0) { sfx('veg_splat', 0.5); if (got >= 6) ctx.win({ mult: Math.min(1, got / 10), title: 'Успел', text: 'Море отдало ' + got + '. Остальное оно помнит и придержит до следующего отлива.' }); else ctx.lose({ title: 'Вода вернулась', art: 'spot-shallows', text: 'Собрано ' + got + ', а нужно хотя бы шесть. Море не торопится. Ты тоже зря.' }); }
+    }, 100);
+  };
+
+  // ---------- Glow Pool: see the night, remember the strikes ----------
+  HX.games.vision = function (ctx) {
+    const sc = h('div.scene'), vis = h('div.vis.rip'); sc.append(vis); ctx.body.append(HX.frame(sc, 'epic', 'ascension-mythic', true));
+    const code = S().code, zb = h('div.zonebtns'), got = h('div.row');
+    ctx.body.append(got, zb);
+    let k = 0;
+    ctx.info('Смотри. Вода покажет один раз.');
+    sfx('magic_shimmer', 0.6);
+    code.forEach((z, i) => ctx.after(() => { const d = HX.die(z, false, { cls: 'visdie' }); sc.append(d); sfx('hit_rogue|hit_physical_2', 0.5); ctx.after(() => d.remove(), 800); }, 1600 + i * 1000));
+    ctx.after(() => {
+      vis.style.filter = 'brightness(.35) blur(2px)';
+      ctx.info('В каком порядке он получил?');
+      zb.replaceChildren(...ZONES.map((z) => h('button', { 'aria-label': ZRU[z], on: { click: () => tap(z) } }, img('dice-emblem-warrior-' + z))));
+    }, 1600 + code.length * 1000 + 300);
+    function tap(z) {
+      if (ctx.over) return;
+      if (z !== code[k]) { sfx('combat_miss', 0.6); return ctx.lose({ title: 'Вода соврала', art: 'spot-pool', text: 'Или ты. Омут помнит всё, но показывает один раз. Кто пил, спит плохо, а ты ещё и зря.' }); }
+      got.append(HX.die(z, false, { cls: 'sm.ok' })); k++; sfx('dice_hit_3', 0.6, 0.9 + k * 0.08);
+      if (k === code.length) { const first = !S().codeKnown; S().codeKnown = 2; ctx.win({ art: 'spot-pool', title: 'Запомнил', text: 'Пять спин, одна огромная тень и служка с костью в руках. Теперь ты знаешь, в чью ладонь он её положил. И первые два удара на замке у Эдрика.', loot: first ? [{ img: 'icon-padlock', t: 'два удара замка', cls: 'new' }] : [] }); }
+    }
+  };
+
+  // ---------- Hanged Lantern: light your torch ----------
+  HX.games.lantern = function (ctx) {
+    const sc = h('div.scene'), art = img('spot-lantern', 'c'), fl = h('div.flame'); sc.append(art, fl); ctx.body.append(sc);
+    ctx.info('Сорок лет без масла. Умбер приходит сюда раз в год и стоит недолго.');
+    ctx.btn('Зажечь факел', '', (b) => { b.remove(); fl.classList.add('on'); sfx('torch_ignite', 0.8); S().torch = true; ctx.win({ art: 'rush2-icon-torch', title: 'Горит', text: 'Огонь Роуэна. Он был первым на доске до тебя и ушёл к двери. Сегодня факел покажет в подземельях на один тайник больше.', loot: [{ img: 'rush2-icon-torch', t: '+1 тайник сегодня', cls: 'new' }], wait: 900 }); });
+  };
+
+  // ---------- Lone Rock: read the tide ----------
+  HX.games.rock = function (ctx) {
+    const sc = h('div.scene'), art = img('spot-rock', 'c'); sc.append(art); ctx.body.append(sc);
+    ctx.body.append(h('div.note', 'Вода уйдёт через 2 ч 10 мин и вернётся через 3 ч. Потом ещё раз, ночью. Тропа к кораблю открыта, только пока видно череп на отмели.'));
+    ctx.info('Сегодня она стоит здесь. Завтра ищи в другом месте берега.');
+    ctx.btn('Запомнить', '', (b) => { b.remove(); ctx.win({ art: 'spot-rock', title: 'Сверил', text: 'Моряки клянутся, что зимой она стояла у другого берега. Что она такое, знает Ульгара.', wait: 200 }); }, { snd: 'quill_scratch' });
+  };
+})();
