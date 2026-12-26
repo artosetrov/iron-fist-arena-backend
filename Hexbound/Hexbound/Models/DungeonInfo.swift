@@ -15,7 +15,7 @@ struct BossInfo: Identifiable, Hashable {
     /// card never names one the server does not drop.
     var loot: [LootPreview]
     /// Bug #14: Training Camp floors 1–9 are practice enemies, not real bosses.
-    /// Only the floor-10 culmination (Arena Warden) should wear the BOSS label.
+    /// Only the floor-10 culmination (Bragg Bonebreaker) should wear the BOSS label.
     /// Defaults to true so every other dungeon keeps existing behaviour.
     var isRealBoss: Bool = true
     /// Authored one-sentence hook shown on the root-level boss reveal overlay.
@@ -38,7 +38,7 @@ struct BossInfo: Identifiable, Hashable {
     private static func clientLore(for name: String) -> String {
         let loreLookup: [String: String] = [
             // Training Camp (Bug #15) — short, flavorful blurbs for the
-            // practice enemies on floors 1–9 plus the Arena Warden finale.
+            // practice enemies on floors 1–9 plus the Bragg Bonebreaker finale.
             // Tone: wry, grounded, a little tongue-in-cheek — these are
             // sparring targets, not legends.
             "Straw Dummy": "Built by the first Arena fighters from whatever they could nail together: burlap, straw, a prayer. Every trainee has left bruises on it, and it still stands. Some swear they've heard it sigh when the evening wind rolls off the Stray City walls.",
@@ -50,7 +50,7 @@ struct BossInfo: Identifiable, Hashable {
             "Shadow Stalker": "Not a real shadow beast — just a trainer in a cloak with a knack for stepping on the creaky boards on purpose. The illusion is charmed to move on its own when the trainer's off duty. Trainees rarely guess the trick before graduation.",
             "Iron Guardian": "The Arena's original gate-keeper automaton, retired after it mistook a dignitary for an intruder. Still in working order, still grumpy, still refuses to fall. Fighting it is considered the first real test before the upper tiers.",
             "Plague Bearer": "A practice effigy steeped in bog water and wrapped in herb-soaked rags to teach trainees how to hold their breath and keep their stance. Smells exactly as bad as you'd expect. The trainers find this hilarious.",
-            "Arena Warden": "The last obstacle before the Stray City's true Arena. Once a champion, now a teacher — the Warden wears the mask of every rival they've ever beaten. Defeating them isn't graduation. It's an invitation.",
+            "Bragg Bonebreaker": "The last obstacle before the Stray City's true Arena. Once a champion, now a teacher — Bragg wears the mask of every rival they've ever beaten. Defeating them isn't graduation. It's an invitation.",
 
             "Tomb Rat King": "Once a common sewer rat, it gorged on cursed alchemical runoff until it grew to monstrous size. Now it commands legions of diseased vermin from its throne of bones, spreading plague through the tunnels. Adventurers who underestimate its swarm tactics rarely return.",
             "Iron Sentinel": "Forged in the dying embers of a forgotten war, this construct still follows its last order: destroy all intruders. Its rusted joints creak with every swing, but each blow carries the weight of enchanted steel. Some say a trapped soul still screams inside its hollow chest.",
@@ -306,7 +306,7 @@ struct DungeonInfo: Identifiable {
                      fullImage: "boss-plague-bearer-full",
                      loot: LootPreview.pay(floor: 9),
                      isRealBoss: false),
-            BossInfo(id: 10, name: "Arena Warden", level: 10, hp: 583,
+            BossInfo(id: 10, name: "Bragg Bonebreaker", level: 10, hp: 583,
                      description: "The final test. Only the worthy may pass.",
                      portraitImage: "boss-arena-warden-portrait",
                      fullImage: "boss-arena-warden-full",

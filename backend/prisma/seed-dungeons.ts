@@ -273,7 +273,7 @@ const NEW_DUNGEONS: DungeonDef[] = [
       { name: 'Fungal Hydra', description: 'Cut one head — two sprout. Covered in mold.', level: 14, statMultiplier: 1.10, stance: 'berserker', abilities: ['frenzy', 'poison_cloud', 'regeneration'] },
       { name: 'Sporeling Hive Mind', description: 'Thousands of tiny spores, one terrible will.', level: 15, statMultiplier: 1.15, stance: 'defensive', abilities: ['chain_lightning', 'poison_cloud', 'dark_shield'] },
       { name: 'Blight Treant', description: 'The ancient tree fell to corruption.', level: 15, statMultiplier: 1.20, stance: 'aggressive', abilities: ['crushing_blow', 'regeneration', 'enrage'] },
-      { name: 'The Overgrowth', description: 'The grotto itself fights back.', level: 17, statMultiplier: 1.35, stance: 'berserker', abilities: ['frenzy', 'poison_cloud', 'regeneration'] },
+      { name: 'Mycora, the Overgrowth', description: 'The grotto itself fights back.', level: 17, statMultiplier: 1.35, stance: 'berserker', abilities: ['frenzy', 'poison_cloud', 'regeneration'] },
     ],
   },
   // =========================================================================
@@ -296,7 +296,7 @@ const NEW_DUNGEONS: DungeonDef[] = [
       { name: 'Obsidian Guardian', description: 'Ancient golem fused from volcanic glass.', level: 19, statMultiplier: 1.20, stance: 'tank', abilities: ['ground_slam', 'stone_skin', 'crushing_blow'] },
       { name: 'Flame Witch', description: 'Dances through fire. Controls it.', level: 20, statMultiplier: 1.25, stance: 'defensive', abilities: ['fire_wave', 'arcane_burst', 'dark_shield'] },
       { name: 'Infernal Siege Engine', description: 'A mining machine possessed by fire spirits.', level: 20, statMultiplier: 1.30, stance: 'aggressive', abilities: ['fire_wave', 'crushing_blow', 'enrage'] },
-      { name: 'Pyrax the Molten King', description: 'The mines bow to him. So does the lava.', level: 22, statMultiplier: 1.45, stance: 'berserker', abilities: ['fire_wave', 'enrage', 'frenzy'] },
+      { name: 'Magroth the Molten King', description: 'The mines bow to him. So does the lava.', level: 22, statMultiplier: 1.45, stance: 'berserker', abilities: ['fire_wave', 'enrage', 'frenzy'] },
     ],
   },
   // =========================================================================
@@ -319,7 +319,7 @@ const NEW_DUNGEONS: DungeonDef[] = [
       { name: 'Frost Wyvern', description: 'Breathes freezing fog.', level: 24, statMultiplier: 1.30, stance: 'berserker', abilities: ['frost_breath', 'tail_swipe', 'frenzy'] },
       { name: 'Ice Lich', description: 'Master of cold magic.', level: 25, statMultiplier: 1.35, stance: 'defensive', abilities: ['frost_breath', 'arcane_burst', 'dark_shield'] },
       { name: 'Permafrost Colossus', description: "Hasn't moved in centuries. Until now.", level: 25, statMultiplier: 1.40, stance: 'aggressive', abilities: ['frost_breath', 'ground_slam', 'enrage'] },
-      { name: 'Glacius the Eternal', description: 'Winter incarnate. The abyss itself.', level: 27, statMultiplier: 1.55, stance: 'aggressive', abilities: ['frost_breath', 'arcane_burst', 'enrage'] },
+      { name: 'Iskarn the Eternal', description: 'Winter incarnate. The abyss itself.', level: 27, statMultiplier: 1.55, stance: 'aggressive', abilities: ['frost_breath', 'arcane_burst', 'enrage'] },
     ],
   },
   // =========================================================================
@@ -342,7 +342,7 @@ const NEW_DUNGEONS: DungeonDef[] = [
       { name: 'Prism Dragon', description: 'Each scale bends light into weapons.', level: 29, statMultiplier: 1.40, stance: 'berserker', abilities: ['arcane_burst', 'fire_wave', 'frost_breath', 'tail_swipe'] },
       { name: 'Light Weaver', description: 'Stitches reality with radiance.', level: 30, statMultiplier: 1.45, stance: 'defensive', abilities: ['arcane_burst', 'chain_lightning', 'regeneration', 'dark_shield'] },
       { name: 'Solar Colossus', description: "The temple's last defender.", level: 30, statMultiplier: 1.50, stance: 'tank', abilities: ['ground_slam', 'arcane_burst', 'stone_skin', 'enrage'] },
-      { name: 'The Heart of the Ray', description: 'An artifact given life. Burning judgment.', level: 32, statMultiplier: 1.65, stance: 'aggressive', abilities: ['arcane_burst', 'fire_wave', 'enrage', 'frenzy'] },
+      { name: 'Lumenar, the Heart of the Ray', description: 'An artifact given life. Burning judgment.', level: 32, statMultiplier: 1.65, stance: 'aggressive', abilities: ['arcane_burst', 'fire_wave', 'enrage', 'frenzy'] },
     ],
   },
   // =========================================================================
@@ -365,7 +365,7 @@ const NEW_DUNGEONS: DungeonDef[] = [
       { name: 'Abyss Hydra', description: 'Each head a different fear.', level: 34, statMultiplier: 1.50, stance: 'berserker', abilities: ['frenzy', 'shadow_bolt', 'poison_cloud', 'enrage'] },
       { name: 'Shadow Dragon', description: 'Breathes oblivion.', level: 35, statMultiplier: 1.55, stance: 'aggressive', abilities: ['shadow_bolt', 'arcane_burst', 'tail_swipe', 'enrage'] },
       { name: 'Void Colossus', description: 'Where it steps, nothing remains.', level: 35, statMultiplier: 1.60, stance: 'aggressive', abilities: ['shadow_bolt', 'ground_slam', 'stone_skin', 'enrage'] },
-      { name: 'The Whispering Dark', description: 'Not a creature. A place. That hates.', level: 37, statMultiplier: 1.75, stance: 'aggressive', abilities: ['shadow_bolt', 'life_drain', 'arcane_burst', 'enrage'] },
+      { name: 'Nyxul, the Whispering Dark', description: 'Not a creature. A place. That hates.', level: 37, statMultiplier: 1.75, stance: 'aggressive', abilities: ['shadow_bolt', 'life_drain', 'arcane_burst', 'enrage'] },
     ],
   },
   // =========================================================================
@@ -388,7 +388,7 @@ const NEW_DUNGEONS: DungeonDef[] = [
       { name: 'Gear Dragon', description: 'Wings of interlocking cogs.', level: 39, statMultiplier: 1.60, stance: 'berserker', abilities: ['fire_wave', 'chain_lightning', 'tail_swipe', 'enrage'] },
       { name: 'Grand Mechanist', description: 'Builder of nightmares.', level: 40, statMultiplier: 1.65, stance: 'defensive', abilities: ['chain_lightning', 'arcane_burst', 'stone_skin', 'regeneration'] },
       { name: 'Siege Automaton', description: 'A walking fortress of brass and fury.', level: 40, statMultiplier: 1.70, stance: 'tank', abilities: ['ground_slam', 'crushing_blow', 'stone_skin', 'enrage'] },
-      { name: 'The Grand Engine', description: "The citadel's heart. Infinite gears. One mind.", level: 42, statMultiplier: 1.85, stance: 'aggressive', abilities: ['chain_lightning', 'frenzy', 'enrage', 'stone_skin'] },
+      { name: 'Gyrrax, the Grand Engine', description: "The citadel's heart. Infinite gears. One mind.", level: 42, statMultiplier: 1.85, stance: 'aggressive', abilities: ['chain_lightning', 'frenzy', 'enrage', 'stone_skin'] },
     ],
   },
   // =========================================================================
@@ -411,7 +411,7 @@ const NEW_DUNGEONS: DungeonDef[] = [
       { name: 'Deep Sea Dragon', description: 'Scales covered in barnacles and fury.', level: 44, statMultiplier: 1.70, stance: 'berserker', abilities: ['frost_breath', 'tail_swipe', 'frenzy', 'enrage'] },
       { name: 'Drowned Admiral', description: 'Still commands a ghost fleet.', level: 45, statMultiplier: 1.75, stance: 'assassin', abilities: ['shadow_bolt', 'life_drain', 'impale', 'battle_roar'] },
       { name: 'Tidal Colossus', description: 'The ocean given legs.', level: 45, statMultiplier: 1.80, stance: 'tank', abilities: ['ground_slam', 'frost_breath', 'stone_skin', 'enrage'] },
-      { name: 'Charybdis the Devourer', description: 'The abyss opens. Everything falls in.', level: 47, statMultiplier: 1.95, stance: 'aggressive', abilities: ['life_drain', 'frenzy', 'enrage', 'arcane_burst'] },
+      { name: 'Ulghara the Devourer', description: 'The abyss opens. Everything falls in.', level: 47, statMultiplier: 1.95, stance: 'aggressive', abilities: ['life_drain', 'frenzy', 'enrage', 'arcane_burst'] },
     ],
   },
   // =========================================================================

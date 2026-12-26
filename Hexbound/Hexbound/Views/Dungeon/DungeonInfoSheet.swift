@@ -383,21 +383,21 @@ struct DungeonInfoSheet: View {
     private var extendedLore: String {
         switch dungeon.id {
         case "training_camp":
-            return "Generations of warriors have trained here, their sweat and blood seeping into the very stones. The arena's current master, the Arena Warden, tests all who seek to prove themselves worthy of entering the deeper dungeons. Only those who conquer all ten trials may advance to face the true horrors that await below."
+            return "Generations of warriors have trained here, their sweat and blood seeping into the very stones. The arena's current master, Bragg Bonebreaker, tests all who seek to prove themselves worthy of entering the deeper dungeons. Only those who conquer all ten trials may advance to face the true horrors that await below."
         case "desecrated_catacombs":
             return "The catacombs were once a sacred burial ground for the noble houses of the old kingdom. When the Lich King Verath rose from death, he corrupted the sacred wards and turned the dead against the living. Now the tunnels writhe with restless spirits and undead horrors, all serving the will of their skeletal overlord."
         case "volcanic_forge":
             return "Long ago, the dwarven smiths of the Molten Clan built their greatest forge within the heart of an active volcano. When the mountain erupted, the forge absorbed the primal fire, creating a self-sustaining inferno. The creatures within have been tempered by millennia of heat, making them nearly indestructible. At its core, Pyrox the Eternal burns with the fury of creation itself."
         case "fungal_grotto":
-            return "Swamp folk came down here for mushrooms and stayed for the quiet. Now they stand between the stalks with caps growing from their shoulders, and every one of them breathes in time with the rest. The Overgrowth at the bottom does not hate you. It has simply run out of room, and you look like good soil."
+            return "Swamp folk came down here for mushrooms and stayed for the quiet. Now they stand between the stalks with caps growing from their shoulders, and every one of them breathes in time with the rest. Mycora at the bottom does not hate you. She has simply run out of room, and you look like good soil."
         case "scorched_mines":
-            return "The deeper the shaft went, the warmer the walls grew, and the company paid double for warm stone. On the last day a pick went through into something red, and the light came up faster than the lift. Pyrax took the foreman's chair. The shifts were never called off, so the dead still clock in."
+            return "The deeper the shaft went, the warmer the walls grew, and the company paid double for warm stone. On the last day a pick went through into something red, and the light came up faster than the lift. Magroth took the foreman's chair. The shifts were never called off, so the dead still clock in."
         case "frozen_abyss":
-            return "Four thousand soldiers marched under the glacier with torches, drums and a month of bread. They meant to wait for the Hex to pass overhead. It never came looking. The cold did, and Glacius counted them one by one as the drums stopped. On still nights the ice keeps the beat."
+            return "Four thousand soldiers marched under the glacier with torches, drums and a month of bread. They meant to wait for the Hex to pass overhead. It never came looking. The cold did, and Iskarn counted them one by one as the drums stopped. On still nights the ice keeps the beat."
         case "realm_of_light":
-            return "Pilgrims crossed the world to kneel here, and the light healed them, and went on healing them until nothing was left to heal. The monks learned to cast no shadow. What beats inside the Heart of the Ray is the last piece of the god that has not noticed he is dead."
+            return "Pilgrims crossed the world to kneel here, and the light healed them, and went on healing them until nothing was left to heal. The monks learned to cast no shadow. What beats inside Lumenar, the Heart of the Ray, is the last piece of the god that has not noticed he is dead."
         case "shadow_realm":
-            return "The city was built around this gate, and nobody wrote down why. Those who go through say the streets on the other side are the same ones, only everyone has turned to look at you. The Whispering Dark knows your name already. It learned it the first time you threw the dice."
+            return "The city was built around this gate, and nobody wrote down why. Those who go through say the streets on the other side are the same ones, only everyone has turned to look at you. Nyxul knows your name already. He learned it the first time you threw the dice."
         default:
             return "Nobody who came back agreed on what is down there."
         }

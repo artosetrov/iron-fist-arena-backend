@@ -62,10 +62,11 @@ struct CombatFighter: Codable, Identifiable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(String.self, forKey: .id)
-        characterName = try container.decode(String.self, forKey: .characterName)
         characterClass = try container.decode(CharacterClass.self, forKey: .characterClass)
         // Tolerate null AND unknown origin strings — origin is display-only here.
         origin = (try? container.decodeIfPresent(CharacterOrigin.self, forKey: .origin)) ?? nil
+        let name = try container.decode(String.self, forKey: .characterName)
+        characterName = origin == nil ? BossNames.current(name) : name
         level = try container.decode(Int.self, forKey: .level)
         maxHp = try container.decode(Int.self, forKey: .maxHp)
         currentHp = try container.decodeIfPresent(Int.self, forKey: .currentHp)
