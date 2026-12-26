@@ -230,6 +230,9 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
         addChild(host)
         host.safeAreaRegions = []
         host.view.backgroundColor = .clear
+        // The signs are painted planks of a fixed height: see `WorldStageController`.
+        host.view.minimumContentSizeCategory = .large
+        host.view.maximumContentSizeCategory = .large
         ground.addSubview(host.view)
         host.didMove(toParent: self)
 
