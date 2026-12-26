@@ -15,6 +15,13 @@ changes its key, so **re-voice any NPC line you edit** (or it goes silent — no
    speaker's `voice` id from `catalog.json`, the `tts` field as the prompt. Rate limit ≈ 4 parallel jobs.
 4. Save the mp3s as `<id>.mp3` in a folder, then `python3 scripts/npc_voice/process_audio.py <folder>`.
 
+## The talk of the city, in two languages
+Residents and keepers (`CityTalk`) speak English and Russian. The Russian text is in `CityTalkRussian.swift`, keyed by
+the English line; its recording is `<id>_ru.m4a`, under the key `ru:<English key>`. The language is the player's choice in
+Settings (`GameLanguage`). After any change to the city's lines run `python3 scripts/npc_voice/city_lines.py`: it names
+every line without its Russian or without a recording. These were made with `elevenlabs_v4`, stability 0.35, one take
+per speaker and language, cut at the pauses.
+
 ## Cast (Higgsfield preset voices)
 **One voice, one character** (Art, 2026-12-25): never give a voice below to anyone else. Vlad is the intro film's narrator.
 
@@ -36,10 +43,16 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | finch | Finch (Shell game) | Callum |
 | fortuna | Lady Fortuna | Vesper |
 | scavenger | The Scavenger (Black Market keeper) | Archie |
+| narrator | says what the hero sees before asking (`line` of the walkers and keepers) | Fraser, the Book's narrator |
+| digger | Mort the Gravedigger | Alden |
+| knight | Sir Osric the Legless | Desmond |
+| doctor | Doctor Vran, the corpse cart | Ian |
+| cultist | the Night Feeder | Cillian, two semitones down |
+| butcher | the Butcher | Onyx |
+| thief | the Thief | Remy |
+| rat | the Rat | Pixie, two and a half semitones up |
 
-Taken as well, by residents who so far speak only in the Book (`scripts/lore_voice/cast.json`, picked by Claude
-by measurement, 2026-12-25): King Rothgar = Sterling, Mort the Gravedigger = Alden, Sir Osric = Desmond,
-Doctor Vran = Ian. Give them the same voices when they talk in the city.
+Taken as well, by those who so far speak only in the Book (`scripts/lore_voice/cast.json`): King Rothgar = Sterling.
 The keepers of the trials (2026-12-26, the same way): Bragg = Brooks, Verath = Julian, Pyrox = Marcus, Mycora = Soraya,
 Magroth = Landon, Iskarn = John, Gyrrax = Mark, Lumenar = Miles, Ulghara = Helena, Malachar = Jasper,
 He Who Remembers = Xavier, five semitones down.

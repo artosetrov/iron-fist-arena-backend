@@ -1537,5 +1537,2147 @@
   "source": "forge:greeting",
   "tts": "A wall with legs. The Arena breaks most things — not you, I wager.",
   "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_narrator_498f1e12",
+  "speaker": "narrator",
+  "text": "He reads the list. He does not write it.",
+  "key": "hereadsthelisthedoesnotwriteit",
+  "source": "city",
+  "tts": "He reads the list. He does not write it.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_498f1e12_ru",
+  "speaker": "narrator",
+  "text": "He reads the list. He does not write it.",
+  "key": "ru:hereadsthelisthedoesnotwriteit",
+  "source": "city:ru",
+  "tts": "Он читает список. Составляет его не он.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_merchant_15e7c919",
+  "speaker": "merchant",
+  "text": "Everything here belonged to somebody. No complaints so far.",
+  "key": "everythingherebelongedtosomebodynocomplaintssofar",
+  "source": "city",
+  "tts": "Everything here belonged to somebody. No complaints so far.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_15e7c919_ru",
+  "speaker": "merchant",
+  "text": "Everything here belonged to somebody. No complaints so far.",
+  "key": "ru:everythingherebelongedtosomebodynocomplaintssofar",
+  "source": "city:ru",
+  "tts": "Здесь всё чьё-то. Жалоб пока не поступало.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_scavenger_9ece047b",
+  "speaker": "scavenger",
+  "text": "Shh. Fell off a cart. Do not ask which.",
+  "key": "shhfelloffacartdonotaskwhich",
+  "source": "city",
+  "tts": "Shh. Fell off a cart. Do not ask which.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_9ece047b_ru",
+  "speaker": "scavenger",
+  "text": "Shh. Fell off a cart. Do not ask which.",
+  "key": "ru:shhfelloffacartdonotaskwhich",
+  "source": "city:ru",
+  "tts": "Тс-с. Упало с вагонетки. Не спрашивай, с какой.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_narrator_827ff2c9",
+  "speaker": "narrator",
+  "text": "He pours exactly and counts in his head.",
+  "key": "hepoursexactlyandcountsinhishead",
+  "source": "city",
+  "tts": "He pours exactly and counts in his head.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_827ff2c9_ru",
+  "speaker": "narrator",
+  "text": "He pours exactly and counts in his head.",
+  "key": "ru:hepoursexactlyandcountsinhishead",
+  "source": "city:ru",
+  "tts": "Наливает ровно, считает в уме.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_265aad8d",
+  "speaker": "narrator",
+  "text": "He talks about the quota. Only the quota.",
+  "key": "hetalksaboutthequotaonlythequota",
+  "source": "city",
+  "tts": "He talks about the quota. Only the quota.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_265aad8d_ru",
+  "speaker": "narrator",
+  "text": "He talks about the quota. Only the quota.",
+  "key": "ru:hetalksaboutthequotaonlythequota",
+  "source": "city:ru",
+  "tts": "Говорит о норме. Только о норме.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_006a31e5",
+  "speaker": "narrator",
+  "text": "Ink under his claws. One year missing.",
+  "key": "inkunderhisclawsoneyearmissing",
+  "source": "city",
+  "tts": "Ink under his claws. One year missing.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_006a31e5_ru",
+  "speaker": "narrator",
+  "text": "Ink under his claws. One year missing.",
+  "key": "ru:inkunderhisclawsoneyearmissing",
+  "source": "city:ru",
+  "tts": "Чернила под когтями. Одного года не хватает.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_fe606d10",
+  "speaker": "narrator",
+  "text": "He can say it in a cheerful voice.",
+  "key": "hecansayitinacheerfulvoice",
+  "source": "city",
+  "tts": "He can say it in a cheerful voice.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_fe606d10_ru",
+  "speaker": "narrator",
+  "text": "He can say it in a cheerful voice.",
+  "key": "ru:hecansayitinacheerfulvoice",
+  "source": "city:ru",
+  "tts": "Он умеет говорить об этом весёлым голосом.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_finch_b0329ae1",
+  "speaker": "finch",
+  "text": "Three shells, one bone. Watch closely.",
+  "key": "threeshellsonebonewatchclosely",
+  "source": "city",
+  "tts": "Three shells, one bone. Watch closely.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_b0329ae1_ru",
+  "speaker": "finch",
+  "text": "Three shells, one bone. Watch closely.",
+  "key": "ru:threeshellsonebonewatchclosely",
+  "source": "city:ru",
+  "tts": "Три скорлупки, одна кость. Смотри внимательно.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_narrator_918c4ec4",
+  "speaker": "narrator",
+  "text": "She wishes you luck. Check your pockets.",
+  "key": "shewishesyouluckcheckyourpockets",
+  "source": "city",
+  "tts": "She wishes you luck. Check your pockets.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_918c4ec4_ru",
+  "speaker": "narrator",
+  "text": "She wishes you luck. Check your pockets.",
+  "key": "ru:shewishesyouluckcheckyourpockets",
+  "source": "city:ru",
+  "tts": "Она желает тебе удачи. Проверь карманы.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_531fdd2e",
+  "speaker": "narrator",
+  "text": "He reads the board as if it were a will.",
+  "key": "hereadstheboardasifitwereawill",
+  "source": "city",
+  "tts": "He reads the board as if it were a will.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_531fdd2e_ru",
+  "speaker": "narrator",
+  "text": "He reads the board as if it were a will.",
+  "key": "ru:hereadstheboardasifitwereawill",
+  "source": "city:ru",
+  "tts": "Он читает доску имён как завещание.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_arena_f494a687",
+  "speaker": "arena",
+  "text": "We find out tonight. If you wake up, it was enough.",
+  "key": "wefindouttonightifyouwakeupitwasenough",
+  "source": "city",
+  "tts": "We find out tonight. If you wake up, it was enough.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_f494a687_ru",
+  "speaker": "arena",
+  "text": "We find out tonight. If you wake up, it was enough.",
+  "key": "ru:wefindouttonightifyouwakeupitwasenough",
+  "source": "city:ru",
+  "tts": "Узнаем ночью. Проснёшься, значит, хватило.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_1bcb5060",
+  "speaker": "arena",
+  "text": "Thirty years. Look at my hands: still blue. Nobody walks out of here. They are carried.",
+  "key": "thirtyyearslookatmyhandsstillbluenobodywalksoutofheretheyarecarried",
+  "source": "city",
+  "tts": "Thirty years. Look at my hands: still blue. Nobody walks out of here. They are carried.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_1bcb5060_ru",
+  "speaker": "arena",
+  "text": "Thirty years. Look at my hands: still blue. Nobody walks out of here. They are carried.",
+  "key": "ru:thirtyyearslookatmyhandsstillbluenobodywalksoutofheretheyarecarried",
+  "source": "city:ru",
+  "tts": "Тридцать лет. Смотри на руки: до сих пор синие. Отсюда не выходят. Отсюда выносят.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_5436e969",
+  "speaker": "arena",
+  "text": "The first night this was a square. They were killing each other on it over his hand.",
+  "key": "thefirstnightthiswasasquaretheywerekillingeachotheronitoverhishand",
+  "source": "city",
+  "tts": "The first night this was a square. They were killing each other on it over his hand.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_5436e969_ru",
+  "speaker": "arena",
+  "text": "The first night this was a square. They were killing each other on it over his hand.",
+  "key": "ru:thefirstnightthiswasasquaretheywerekillingeachotheronitoverhishand",
+  "source": "city:ru",
+  "tts": "В первую ночь здесь была площадь. На ней резались за его руку.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_4e4e44f5",
+  "speaker": "arena",
+  "text": "The dragon had drunk five cities by then. He was coming for the sixth. And he lay down by the wall.",
+  "key": "thedragonhaddrunkfivecitiesbythenhewascomingforthesixthandhelaydownbythewall",
+  "source": "city",
+  "tts": "The dragon had drunk five cities by then. He was coming for the sixth. And he lay down by the wall.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_4e4e44f5_ru",
+  "speaker": "arena",
+  "text": "The dragon had drunk five cities by then. He was coming for the sixth. And he lay down by the wall.",
+  "key": "ru:thedragonhaddrunkfivecitiesbythenhewascomingforthesixthandhelaydownbythewall",
+  "source": "city:ru",
+  "tts": "Дракон к тому времени выпил пять городов. Шёл к шестому. И лёг у стены.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_88890a24",
+  "speaker": "arena",
+  "text": "In the morning the king understood why. By noon he had a platform up. I was the third man onto it.",
+  "key": "inthemorningthekingunderstoodwhybynoonhehadaplatformupiwasthethirdmanontoit",
+  "source": "city",
+  "tts": "In the morning the king understood why. By noon he had a platform up. I was the third man onto it.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_88890a24_ru",
+  "speaker": "arena",
+  "text": "In the morning the king understood why. By noon he had a platform up. I was the third man onto it.",
+  "key": "ru:inthemorningthekingunderstoodwhybynoonhehadaplatformupiwasthethirdmanontoit",
+  "source": "city:ru",
+  "tts": "Наутро король понял почему. К полудню поставил помост. Я вышел на него третьим.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_8672992b",
+  "speaker": "arena",
+  "text": "The first two I knew. Ask Mort where they are. He knew them too.",
+  "key": "thefirsttwoiknewaskmortwheretheyareheknewthemtoo",
+  "source": "city",
+  "tts": "The first two I knew. Ask Mort where they are. He knew them too.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_8672992b_ru",
+  "speaker": "arena",
+  "text": "The first two I knew. Ask Mort where they are. He knew them too.",
+  "key": "ru:thefirsttwoiknewaskmortwheretheyareheknewthemtoo",
+  "source": "city:ru",
+  "tts": "Первых двух я знал. Спроси у Морта, где они. Он тоже знал.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_merchant_71b688a6",
+  "speaker": "merchant",
+  "text": "Fresh. That is all you need to know, and all I need you to know.",
+  "key": "freshthatisallyouneedtoknowandallineedyoutoknow",
+  "source": "city",
+  "tts": "Fresh. That is all you need to know, and all I need you to know.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_71b688a6_ru",
+  "speaker": "merchant",
+  "text": "Fresh. That is all you need to know, and all I need you to know.",
+  "key": "ru:freshthatisallyouneedtoknowandallineedyoutoknow",
+  "source": "city:ru",
+  "tts": "Свежая. Больше тебе знать не надо, а мне не надо, чтобы ты знал.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_b0b2f707",
+  "speaker": "merchant",
+  "text": "The third comes back up. With the first two. I tested it. Not on myself.",
+  "key": "thethirdcomesbackupwiththefirsttwoitesteditnotonmyself",
+  "source": "city",
+  "tts": "The third comes back up. With the first two. I tested it. Not on myself.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_b0b2f707_ru",
+  "speaker": "merchant",
+  "text": "The third comes back up. With the first two. I tested it. Not on myself.",
+  "key": "ru:thethirdcomesbackupwiththefirsttwoitesteditnotonmyself",
+  "source": "city:ru",
+  "tts": "Третья выходит обратно. Вместе с первыми двумя. Я проверял. Не на себе.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_ca73f766",
+  "speaker": "merchant",
+  "text": "Because it dies on my counter in a day. I tried. It smelled for a month.",
+  "key": "becauseitdiesonmycounterinadayitrieditsmelledforamonth",
+  "source": "city",
+  "tts": "Because it dies on my counter in a day. I tried. It smelled for a month.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_ca73f766_ru",
+  "speaker": "merchant",
+  "text": "Because it dies on my counter in a day. I tried. It smelled for a month.",
+  "key": "ru:becauseitdiesonmycounterinadayitrieditsmelledforamonth",
+  "source": "city:ru",
+  "tts": "Потому что на прилавке он дохнет за день. Я пробовал. Воняло месяц.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_2d9afa63",
+  "speaker": "merchant",
+  "text": "The hide comes off his children. The hydra, the wyvern, the shadow one. It holds his blood.",
+  "key": "thehidecomesoffhischildrenthehydrathewyverntheshadowoneitholdshisblood",
+  "source": "city",
+  "tts": "The hide comes off his children. The hydra, the wyvern, the shadow one. It holds his blood.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_2d9afa63_ru",
+  "speaker": "merchant",
+  "text": "The hide comes off his children. The hydra, the wyvern, the shadow one. It holds his blood.",
+  "key": "ru:thehidecomesoffhischildrenthehydrathewyverntheshadowoneitholdshisblood",
+  "source": "city:ru",
+  "tts": "Шкуру снимают с его детей. С гидры, с виверны, с теневого. Она держит его кровь.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_95b6ac50",
+  "speaker": "merchant",
+  "text": "Wear enough of it and you can carry more of him than a body should.",
+  "key": "wearenoughofitandyoucancarrymoreofhimthanabodyshould",
+  "source": "city",
+  "tts": "Wear enough of it and you can carry more of him than a body should.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_95b6ac50_ru",
+  "speaker": "merchant",
+  "text": "Wear enough of it and you can carry more of him than a body should.",
+  "key": "ru:wearenoughofitandyoucancarrymoreofhimthanabodyshould",
+  "source": "city:ru",
+  "tts": "Надень её побольше, и унесёшь в себе больше, чем положено телу.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_e1cb9133",
+  "speaker": "merchant",
+  "text": "Why you would want to is not my business. I only regret that I cannot sell it.",
+  "key": "whyyouwouldwanttoisnotmybusinessionlyregretthaticannotsellit",
+  "source": "city",
+  "tts": "Why you would want to is not my business. I only regret that I cannot sell it.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_merchant_e1cb9133_ru",
+  "speaker": "merchant",
+  "text": "Why you would want to is not my business. I only regret that I cannot sell it.",
+  "key": "ru:whyyouwouldwanttoisnotmybusinessionlyregretthaticannotsellit",
+  "source": "city:ru",
+  "tts": "Зачем это тебе, не моё дело. Мне жаль только, что я не могу её продать.",
+  "voice": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+ },
+ {
+  "id": "npc_scavenger_f6a98cf5",
+  "speaker": "scavenger",
+  "text": "A mouthful costs a knife. A cup costs a hand. Whose hand, we can discuss.",
+  "key": "amouthfulcostsaknifeacupcostsahandwhosehandwecandiscuss",
+  "source": "city",
+  "tts": "A mouthful costs a knife. A cup costs a hand. Whose hand, we can discuss.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_f6a98cf5_ru",
+  "speaker": "scavenger",
+  "text": "A mouthful costs a knife. A cup costs a hand. Whose hand, we can discuss.",
+  "key": "ru:amouthfulcostsaknifeacupcostsahandwhosehandwecandiscuss",
+  "source": "city:ru",
+  "tts": "Глоток стоит как нож. Кружка стоит как рука. Чья рука, обсудим.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_ab0d6699",
+  "speaker": "scavenger",
+  "text": "It is not for sale. It is for rent. Three have taken it. One brought it back.",
+  "key": "itisnotforsaleitisforrentthreehavetakenitonebroughtitback",
+  "source": "city",
+  "tts": "It is not for sale. It is for rent. Three have taken it. One brought it back.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_ab0d6699_ru",
+  "speaker": "scavenger",
+  "text": "It is not for sale. It is for rent. Three have taken it. One brought it back.",
+  "key": "ru:itisnotforsaleitisforrentthreehavetakenitonebroughtitback",
+  "source": "city:ru",
+  "tts": "Он не продаётся. Он сдаётся. Брали трое. Вернул один.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_50149771",
+  "speaker": "scavenger",
+  "text": "Not ours. That is the joke.",
+  "key": "notoursthatisthejoke",
+  "source": "city",
+  "tts": "Not ours. That is the joke.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_50149771_ru",
+  "speaker": "scavenger",
+  "text": "Not ours. That is the joke.",
+  "key": "ru:notoursthatisthejoke",
+  "source": "city:ru",
+  "tts": "Не наш. В этом и шутка.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_082efbb6",
+  "speaker": "scavenger",
+  "text": "Five peoples, five fingers. One each. Fair.",
+  "key": "fivepeoplesfivefingersoneeachfair",
+  "source": "city",
+  "tts": "Five peoples, five fingers. One each. Fair.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_082efbb6_ru",
+  "speaker": "scavenger",
+  "text": "Five peoples, five fingers. One each. Fair.",
+  "key": "ru:fivepeoplesfivefingersoneeachfair",
+  "source": "city:ru",
+  "tts": "Пять народов, пять пальцев. Каждому по одному. Честно.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_b0065d70",
+  "speaker": "scavenger",
+  "text": "By morning every one of them had swapped his for a neighbour's. Each thought he was getting the better one.",
+  "key": "bymorningeveryoneofthemhadswappedhisforaneighbourseachthoughthewasgettingthebetterone",
+  "source": "city",
+  "tts": "By morning every one of them had swapped his for a neighbour's. Each thought he was getting the better one.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_b0065d70_ru",
+  "speaker": "scavenger",
+  "text": "By morning every one of them had swapped his for a neighbour's. Each thought he was getting the better one.",
+  "key": "ru:bymorningeveryoneofthemhadswappedhisforaneighbourseachthoughthewasgettingthebetterone",
+  "source": "city:ru",
+  "tts": "К утру каждый подменил свой на соседский. Каждый думал, что взял получше.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_816774d9",
+  "speaker": "scavenger",
+  "text": "So nobody holds his own. And nobody can say so without admitting he stole.",
+  "key": "sonobodyholdshisownandnobodycansaysowithoutadmittinghestole",
+  "source": "city",
+  "tts": "So nobody holds his own. And nobody can say so without admitting he stole.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_scavenger_816774d9_ru",
+  "speaker": "scavenger",
+  "text": "So nobody holds his own. And nobody can say so without admitting he stole.",
+  "key": "ru:sonobodyholdshisownandnobodycansaysowithoutadmittinghestole",
+  "source": "city:ru",
+  "tts": "Так что своего нет ни у кого. И сказать об этом нельзя: придётся признаться, что украл.",
+  "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+ },
+ {
+  "id": "npc_tavern_cfa220d7",
+  "speaker": "tavern",
+  "text": "Forty Harvests I washed his fists. The water in the basin was red every time. Not his.",
+  "key": "fortyharvestsiwashedhisfiststhewaterinthebasinwasredeverytimenothis",
+  "source": "city",
+  "tts": "Forty Harvests I washed his fists. The water in the basin was red every time. Not his.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_cfa220d7_ru",
+  "speaker": "tavern",
+  "text": "Forty Harvests I washed his fists. The water in the basin was red every time. Not his.",
+  "key": "ru:fortyharvestsiwashedhisfiststhewaterinthebasinwasredeverytimenothis",
+  "source": "city:ru",
+  "tts": "Сорок Жатв я мыл ему кулаки. Вода в тазу каждый раз была красная. Не его.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_f89906bb",
+  "speaker": "tavern",
+  "text": "He never left, lad. You drank him this morning.",
+  "key": "heneverleftladyoudrankhimthismorning",
+  "source": "city",
+  "tts": "He never left, lad. You drank him this morning.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_f89906bb_ru",
+  "speaker": "tavern",
+  "text": "He never left, lad. You drank him this morning.",
+  "key": "ru:heneverleftladyoudrankhimthismorning",
+  "source": "city:ru",
+  "tts": "Он не уходил. Он был в твоей кружке сегодня утром.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_1d716920",
+  "speaker": "tavern",
+  "text": "On the forty-first, five walked out together. He laughed. He did not care how many.",
+  "key": "onthefortyfirstfivewalkedouttogetherhelaughedhedidnotcarehowmany",
+  "source": "city",
+  "tts": "On the forty-first, five walked out together. He laughed. He did not care how many.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_1d716920_ru",
+  "speaker": "tavern",
+  "text": "On the forty-first, five walked out together. He laughed. He did not care how many.",
+  "key": "ru:onthefortyfirstfivewalkedouttogetherhelaughedhedidnotcarehowmany",
+  "source": "city:ru",
+  "tts": "На сорок первую вышли пятеро разом. Он засмеялся. Ему было всё равно, сколько их.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_7aa1e3a1",
+  "speaker": "tavern",
+  "text": "He held out his palm for his bone. I put it in another. The one that was closer.",
+  "key": "heheldouthispalmforhisboneiputitinanothertheonethatwascloser",
+  "source": "city",
+  "tts": "He held out his palm for his bone. I put it in another. The one that was closer.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_7aa1e3a1_ru",
+  "speaker": "tavern",
+  "text": "He held out his palm for his bone. I put it in another. The one that was closer.",
+  "key": "ru:heheldouthispalmforhisboneiputitinanothertheonethatwascloser",
+  "source": "city:ru",
+  "tts": "Он протянул ладонь за костью. Я положил её в другую. В ту, что была ближе.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_5ec0a5d2",
+  "speaker": "tavern",
+  "text": "It took a long time. He screamed once. There has been no shore there since.",
+  "key": "ittookalongtimehescreamedoncetherehasbeennoshoretheresince",
+  "source": "city",
+  "tts": "It took a long time. He screamed once. There has been no shore there since.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_5ec0a5d2_ru",
+  "speaker": "tavern",
+  "text": "It took a long time. He screamed once. There has been no shore there since.",
+  "key": "ru:ittookalongtimehescreamedoncetherehasbeennoshoretheresince",
+  "source": "city:ru",
+  "tts": "Рвали долго. Он кричал один раз. Берега там с тех пор нет.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_f2b1caf1",
+  "speaker": "tavern",
+  "text": "That is all. I am not topping you up.",
+  "key": "thatisalliamnottoppingyouup",
+  "source": "city",
+  "tts": "That is all. I am not topping you up.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_tavern_f2b1caf1_ru",
+  "speaker": "tavern",
+  "text": "That is all. I am not topping you up.",
+  "key": "ru:thatisalliamnottoppingyouup",
+  "source": "city:ru",
+  "tts": "Всё. Доливать не буду.",
+  "voice": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+ },
+ {
+  "id": "npc_mine_58bfa4e3",
+  "speaker": "mine",
+  "text": "I do not ask. It is full. That is enough.",
+  "key": "idonotaskitisfullthatisenough",
+  "source": "city",
+  "tts": "I do not ask. It is full. That is enough.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_58bfa4e3_ru",
+  "speaker": "mine",
+  "text": "I do not ask. It is full. That is enough.",
+  "key": "ru:idonotaskitisfullthatisenough",
+  "source": "city:ru",
+  "tts": "Я не спрашиваю. Она полная. Этого достаточно.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_d352cfee",
+  "speaker": "mine",
+  "text": "Locked themselves in. Politely, with a note. Still making quota.",
+  "key": "lockedthemselvesinpolitelywithanotestillmakingquota",
+  "source": "city",
+  "tts": "Locked themselves in. Politely, with a note. Still making quota.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_d352cfee_ru",
+  "speaker": "mine",
+  "text": "Locked themselves in. Politely, with a note. Still making quota.",
+  "key": "ru:lockedthemselvesinpolitelywithanotestillmakingquota",
+  "source": "city:ru",
+  "tts": "Заперлись изнутри. Вежливо, с запиской. Норму сдают до сих пор.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_af713476",
+  "speaker": "mine",
+  "text": "Water. Water with no blue in it.",
+  "key": "waterwaterwithnoblueinit",
+  "source": "city",
+  "tts": "Water. Water with no blue in it.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_af713476_ru",
+  "speaker": "mine",
+  "text": "Water. Water with no blue in it.",
+  "key": "ru:waterwaterwithnoblueinit",
+  "source": "city:ru",
+  "tts": "Воду. Воду, в которой нет синего.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_be46ded8",
+  "speaker": "mine",
+  "text": "Nine years down. In the tenth the lower shift broke into something that was there before us.",
+  "key": "nineyearsdowninthetenththelowershiftbrokeintosomethingthatwastherebeforeus",
+  "source": "city",
+  "tts": "Nine years down. In the tenth the lower shift broke into something that was there before us.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_be46ded8_ru",
+  "speaker": "mine",
+  "text": "Nine years down. In the tenth the lower shift broke into something that was there before us.",
+  "key": "ru:nineyearsdowninthetenththelowershiftbrokeintosomethingthatwastherebeforeus",
+  "source": "city:ru",
+  "tts": "Девять лет копали вниз. На десятый нижняя смена пробила что-то, что было там до нас.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_7268479c",
+  "speaker": "mine",
+  "text": "The foreman stepped into the melt to plug it. He did not plug it. He is still down there, counting heads.",
+  "key": "theforemansteppedintothemelttoplugithedidnotplugitheisstilldowntherecountingheads",
+  "source": "city",
+  "tts": "The foreman stepped into the melt to plug it. He did not plug it. He is still down there, counting heads.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_7268479c_ru",
+  "speaker": "mine",
+  "text": "The foreman stepped into the melt to plug it. He did not plug it. He is still down there, counting heads.",
+  "key": "ru:theforemansteppedintothemelttoplugithedidnotplugitheisstilldowntherecountingheads",
+  "source": "city:ru",
+  "tts": "Их бригадир шагнул в расплав, чтобы заткнуть пролом. Не заткнул. Он до сих пор внизу, пересчитывает людей.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_047327d6",
+  "speaker": "mine",
+  "text": "We found fire. And gold. The king likes gold: it buys his water.",
+  "key": "wefoundfireandgoldthekinglikesgolditbuyshiswater",
+  "source": "city",
+  "tts": "We found fire. And gold. The king likes gold: it buys his water.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_047327d6_ru",
+  "speaker": "mine",
+  "text": "We found fire. And gold. The king likes gold: it buys his water.",
+  "key": "ru:wefoundfireandgoldthekinglikesgolditbuyshiswater",
+  "source": "city:ru",
+  "tts": "Нашли огонь. И золото. Король золото любит: на него он покупает себе воду.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_chronicler_5eac09f2",
+  "speaker": "chronicler",
+  "text": "How much ran out of you. Not deeds, lad. Buckets.",
+  "key": "howmuchranoutofyounotdeedsladbuckets",
+  "source": "city",
+  "tts": "How much ran out of you. Not deeds, lad. Buckets.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_5eac09f2_ru",
+  "speaker": "chronicler",
+  "text": "How much ran out of you. Not deeds, lad. Buckets.",
+  "key": "ru:howmuchranoutofyounotdeedsladbuckets",
+  "source": "city:ru",
+  "tts": "Сколько с тебя натекло. Не подвиги. Вёдра.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_9c8f9c63",
+  "speaker": "chronicler",
+  "text": "Torn out. Neatly. By somebody who can read and would rather others could not.",
+  "key": "tornoutneatlybysomebodywhocanreadandwouldratherotherscouldnot",
+  "source": "city",
+  "tts": "Torn out. Neatly. By somebody who can read and would rather others could not.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_9c8f9c63_ru",
+  "speaker": "chronicler",
+  "text": "Torn out. Neatly. By somebody who can read and would rather others could not.",
+  "key": "ru:tornoutneatlybysomebodywhocanreadandwouldratherotherscouldnot",
+  "source": "city:ru",
+  "tts": "Вырваны. Аккуратно. Тем, кто умеет читать и не хочет, чтобы умели другие.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_0fdb9fc4",
+  "speaker": "chronicler",
+  "text": "Once in a generation he came to the stones for the best.",
+  "key": "onceinagenerationhecametothestonesforthebest",
+  "source": "city",
+  "tts": "Once in a generation he came to the stones for the best.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_0fdb9fc4_ru",
+  "speaker": "chronicler",
+  "text": "Once in a generation he came to the stones for the best.",
+  "key": "ru:onceinagenerationhecametothestonesforthebest",
+  "source": "city:ru",
+  "tts": "Раз в поколение он приходил к камням за лучшими.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_bd464492",
+  "speaker": "chronicler",
+  "text": "Five peoples led their champions out. Whoever did not, he took a whole city instead.",
+  "key": "fivepeoplesledtheirchampionsoutwhoeverdidnothetookawholecityinstead",
+  "source": "city",
+  "tts": "Five peoples led their champions out. Whoever did not, he took a whole city instead.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_bd464492_ru",
+  "speaker": "chronicler",
+  "text": "Five peoples led their champions out. Whoever did not, he took a whole city instead.",
+  "key": "ru:fivepeoplesledtheirchampionsoutwhoeverdidnothetookawholecityinstead",
+  "source": "city:ru",
+  "tts": "Пять народов выводили своих чемпионов. Кто не выводил, у того он забирал целый город.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_c7c525d9",
+  "speaker": "chronicler",
+  "text": "He broke them one at a time. Slowly. In front of their own.",
+  "key": "hebrokethemoneatatimeslowlyinfrontoftheirown",
+  "source": "city",
+  "tts": "He broke them one at a time. Slowly. In front of their own.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_c7c525d9_ru",
+  "speaker": "chronicler",
+  "text": "He broke them one at a time. Slowly. In front of their own.",
+  "key": "ru:hebrokethemoneatatimeslowlyinfrontoftheirown",
+  "source": "city:ru",
+  "tts": "Он ломал их по одному. Медленно. На глазах у своих.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_59a34276",
+  "speaker": "chronicler",
+  "text": "And from the people that lost he took what makes a people. Names. Rest. Death. The sky. A forest.",
+  "key": "andfromthepeoplethatlosthetookwhatmakesapeoplenamesrestdeaththeskyaforest",
+  "source": "city",
+  "tts": "And from the people that lost he took what makes a people. Names. Rest. Death. The sky. A forest.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_59a34276_ru",
+  "speaker": "chronicler",
+  "text": "And from the people that lost he took what makes a people. Names. Rest. Death. The sky. A forest.",
+  "key": "ru:andfromthepeoplethatlosthetookwhatmakesapeoplenamesrestdeaththeskyaforest",
+  "source": "city:ru",
+  "tts": "А у проигравших забирал то, без чего народ не народ. Имена. Отдых. Смерть. Небо. Лес.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_herald_f1808960",
+  "speaker": "herald",
+  "text": "He is stirring. Go and ask him yourself, if you like. I will wait.",
+  "key": "heisstirringgoandaskhimyourselfifyoulikeiwillwait",
+  "source": "city",
+  "tts": "He is stirring. Go and ask him yourself, if you like. I will wait.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_f1808960_ru",
+  "speaker": "herald",
+  "text": "He is stirring. Go and ask him yourself, if you like. I will wait.",
+  "key": "ru:heisstirringgoandaskhimyourselfifyoulikeiwillwait",
+  "source": "city:ru",
+  "tts": "Он ворочается. Хочешь, сходи и спроси сам. Я подожду.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_620f5c39",
+  "speaker": "herald",
+  "text": "Somebody has to go and look whether he is asleep. It pays badly.",
+  "key": "somebodyhastogoandlookwhetherheisasleepitpaysbadly",
+  "source": "city",
+  "tts": "Somebody has to go and look whether he is asleep. It pays badly.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_620f5c39_ru",
+  "speaker": "herald",
+  "text": "Somebody has to go and look whether he is asleep. It pays badly.",
+  "key": "ru:somebodyhastogoandlookwhetherheisasleepitpaysbadly",
+  "source": "city:ru",
+  "tts": "Кто-то должен ходить смотреть, спит ли он. Платят за это плохо.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_3fd38975",
+  "speaker": "herald",
+  "text": "Older than the city. He slept under it and bothered nobody.",
+  "key": "olderthanthecityhesleptunderitandbotherednobody",
+  "source": "city",
+  "tts": "Older than the city. He slept under it and bothered nobody.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_3fd38975_ru",
+  "speaker": "herald",
+  "text": "Older than the city. He slept under it and bothered nobody.",
+  "key": "ru:olderthanthecityhesleptunderitandbotherednobody",
+  "source": "city:ru",
+  "tts": "Он старше города. Спал под ним и никого не трогал.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_d01a3c92",
+  "speaker": "herald",
+  "text": "Then it ran down to him. Now he is blue, and there is a hole in him that meat will not fill.",
+  "key": "thenitrandowntohimnowheisblueandthereisaholeinhimthatmeatwillnotfill",
+  "source": "city",
+  "tts": "Then it ran down to him. Now he is blue, and there is a hole in him that meat will not fill.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_d01a3c92_ru",
+  "speaker": "herald",
+  "text": "Then it ran down to him. Now he is blue, and there is a hole in him that meat will not fill.",
+  "key": "ru:thenitrandowntohimnowheisblueandthereisaholeinhimthatmeatwillnotfill",
+  "source": "city:ru",
+  "tts": "Потом до него натекло. Теперь он синий, и в нём дыра, которую мясом не заткнёшь.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_e5cd5a28",
+  "speaker": "herald",
+  "text": "He drank five cities in one night. The walls are still standing. So are the people. Dry.",
+  "key": "hedrankfivecitiesinonenightthewallsarestillstandingsoarethepeopledry",
+  "source": "city",
+  "tts": "He drank five cities in one night. The walls are still standing. So are the people. Dry.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_e5cd5a28_ru",
+  "speaker": "herald",
+  "text": "He drank five cities in one night. The walls are still standing. So are the people. Dry.",
+  "key": "ru:hedrankfivecitiesinonenightthewallsarestillstandingsoarethepeopledry",
+  "source": "city:ru",
+  "tts": "За одну ночь он выпил пять городов. Стены стоят до сих пор. Люди тоже. Сухие.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_18c012af",
+  "speaker": "herald",
+  "text": "While you fight, he dozes. So fight.",
+  "key": "whileyoufighthedozessofight",
+  "source": "city",
+  "tts": "While you fight, he dozes. So fight.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_18c012af_ru",
+  "speaker": "herald",
+  "text": "While you fight, he dozes. So fight.",
+  "key": "ru:whileyoufighthedozessofight",
+  "source": "city:ru",
+  "tts": "Пока ты дерёшься, он дремлет. Так что дерись.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_finch_98ab7ce1",
+  "speaker": "finch",
+  "text": "Under the middle one. No? Then under the one you were not watching.",
+  "key": "underthemiddleonenothenundertheoneyouwerenotwatching",
+  "source": "city",
+  "tts": "Under the middle one. No? Then under the one you were not watching.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_98ab7ce1_ru",
+  "speaker": "finch",
+  "text": "Under the middle one. No? Then under the one you were not watching.",
+  "key": "ru:underthemiddleonenothenundertheoneyouwerenotwatching",
+  "source": "city:ru",
+  "tts": "Под средней. Нет? Значит, под той, на которую ты не смотришь.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_92d8c73b",
+  "speaker": "finch",
+  "text": "Once. He came back the next day. Since then that is the only way I lose.",
+  "key": "oncehecamebackthenextdaysincethenthatistheonlywayilose",
+  "source": "city",
+  "tts": "Once. He came back the next day. Since then that is the only way I lose.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_92d8c73b_ru",
+  "speaker": "finch",
+  "text": "Once. He came back the next day. Since then that is the only way I lose.",
+  "key": "ru:oncehecamebackthenextdaysincethenthatistheonlywayilose",
+  "source": "city:ru",
+  "tts": "Раз. Он вернулся на следующий день. С тех пор только так и проигрываю.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_97b68c53",
+  "speaker": "finch",
+  "text": "They came to him that night with a hand and one question: where do we put this.",
+  "key": "theycametohimthatnightwithahandandonequestionwheredoweputthis",
+  "source": "city",
+  "tts": "They came to him that night with a hand and one question: where do we put this.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_97b68c53_ru",
+  "speaker": "finch",
+  "text": "They came to him that night with a hand and one question: where do we put this.",
+  "key": "ru:theycametohimthatnightwithahandandonequestionwheredoweputthis",
+  "source": "city:ru",
+  "tts": "В ту ночь к нему пришли с рукой и одним вопросом: куда это девать.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_39d873b2",
+  "speaker": "finch",
+  "text": "He showed them on three shells. Five fingers, five champions, and everybody watching closely.",
+  "key": "heshowedthemonthreeshellsfivefingersfivechampionsandeverybodywatchingclosely",
+  "source": "city",
+  "tts": "He showed them on three shells. Five fingers, five champions, and everybody watching closely.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_39d873b2_ru",
+  "speaker": "finch",
+  "text": "He showed them on three shells. Five fingers, five champions, and everybody watching closely.",
+  "key": "ru:heshowedthemonthreeshellsfivefingersfivechampionsandeverybodywatchingclosely",
+  "source": "city:ru",
+  "tts": "Он показал им на трёх скорлупках. Пять пальцев, пять чемпионов, и все смотрят внимательно.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_085c5d19",
+  "speaker": "finch",
+  "text": "One went to sea. One into a mine. One to market. One into a belly. One onto a throne.",
+  "key": "onewenttoseaoneintoamineonetomarketoneintoabellyoneontoathrone",
+  "source": "city",
+  "tts": "One went to sea. One into a mine. One to market. One into a belly. One onto a throne.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_085c5d19_ru",
+  "speaker": "finch",
+  "text": "One went to sea. One into a mine. One to market. One into a belly. One onto a throne.",
+  "key": "ru:onewenttoseaoneintoamineonetomarketoneintoabellyoneontoathrone",
+  "source": "city:ru",
+  "tts": "Один ушёл в море. Один в шахту. Один на рынок. Один в брюхо. Один на трон.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_6a308d92",
+  "speaker": "finch",
+  "text": "We have shown it for money ever since. Nobody has noticed that it is a map.",
+  "key": "wehaveshownitformoneyeversincenobodyhasnoticedthatitisamap",
+  "source": "city",
+  "tts": "We have shown it for money ever since. Nobody has noticed that it is a map.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_finch_6a308d92_ru",
+  "speaker": "finch",
+  "text": "We have shown it for money ever since. Nobody has noticed that it is a map.",
+  "key": "ru:wehaveshownitformoneyeversincenobodyhasnoticedthatitisamap",
+  "source": "city:ru",
+  "tts": "С тех пор мы показываем это за деньги. Никто не заметил, что это карта.",
+  "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
+ },
+ {
+  "id": "npc_fortuna_5550be4a",
+  "speaker": "fortuna",
+  "text": "More honest than the Great one. On mine, people sometimes win.",
+  "key": "morehonestthanthegreatoneonminepeoplesometimeswin",
+  "source": "city",
+  "tts": "More honest than the Great one. On mine, people sometimes win.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_5550be4a_ru",
+  "speaker": "fortuna",
+  "text": "More honest than the Great one. On mine, people sometimes win.",
+  "key": "ru:morehonestthanthegreatoneonminepeoplesometimeswin",
+  "source": "city:ru",
+  "tts": "Честнее Большого. На моём иногда выигрывают.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_0be60f56",
+  "speaker": "fortuna",
+  "text": "There is a lot of him in the air. On days like this I would not breathe through my mouth.",
+  "key": "thereisalotofhimintheairondayslikethisiwouldnotbreathethroughmymouth",
+  "source": "city",
+  "tts": "There is a lot of him in the air. On days like this I would not breathe through my mouth.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_0be60f56_ru",
+  "speaker": "fortuna",
+  "text": "There is a lot of him in the air. On days like this I would not breathe through my mouth.",
+  "key": "ru:thereisalotofhimintheairondayslikethisiwouldnotbreathethroughmymouth",
+  "source": "city:ru",
+  "tts": "Значит, крови в воздухе много. В такие дни я бы не дышала ртом.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_3d27eaee",
+  "speaker": "fortuna",
+  "text": "They were counting when it would all end. I counted what could be made from it.",
+  "key": "theywerecountingwhenitwouldallendicountedwhatcouldbemadefromit",
+  "source": "city",
+  "tts": "They were counting when it would all end. I counted what could be made from it.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_3d27eaee_ru",
+  "speaker": "fortuna",
+  "text": "They were counting when it would all end. I counted what could be made from it.",
+  "key": "ru:theywerecountingwhenitwouldallendicountedwhatcouldbemadefromit",
+  "source": "city:ru",
+  "tts": "Они считали, когда всё кончится. Я посчитала, сколько на этом можно взять.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_e755a99c",
+  "speaker": "fortuna",
+  "text": "They built a machine to add up every blow of his in four hundred years.",
+  "key": "theybuiltamachinetoaddupeveryblowofhisinfourhundredyears",
+  "source": "city",
+  "tts": "They built a machine to add up every blow of his in four hundred years.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_e755a99c_ru",
+  "speaker": "fortuna",
+  "text": "They built a machine to add up every blow of his in four hundred years.",
+  "key": "ru:theybuiltamachinetoaddupeveryblowofhisinfourhundredyears",
+  "source": "city:ru",
+  "tts": "Они построили машину, чтобы сложить каждый его удар за четыреста лет.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_a7320cda",
+  "speaker": "fortuna",
+  "text": "It added them up. It did not like the answer. It locked the doors.",
+  "key": "itaddedthemupitdidnotliketheansweritlockedthedoors",
+  "source": "city",
+  "tts": "It added them up. It did not like the answer. It locked the doors.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_a7320cda_ru",
+  "speaker": "fortuna",
+  "text": "It added them up. It did not like the answer. It locked the doors.",
+  "key": "ru:itaddedthemupitdidnotliketheansweritlockedthedoors",
+  "source": "city:ru",
+  "tts": "Она сложила. Ответ ей не понравился. Она заперла двери.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_08a93f8e",
+  "speaker": "fortuna",
+  "text": "The answer was sent to the city in a letter. The letter lies in a field, inside a fallen giant.",
+  "key": "theanswerwassenttothecityinalettertheletterliesinafieldinsideafallengiant",
+  "source": "city",
+  "tts": "The answer was sent to the city in a letter. The letter lies in a field, inside a fallen giant.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_08a93f8e_ru",
+  "speaker": "fortuna",
+  "text": "The answer was sent to the city in a letter. The letter lies in a field, inside a fallen giant.",
+  "key": "ru:theanswerwassenttothecityinalettertheletterliesinafieldinsideafallengiant",
+  "source": "city:ru",
+  "tts": "Ответ отправили в город письмом. Письмо лежит в поле, внутри упавшего великана.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_sage_2f86597a",
+  "speaker": "sage",
+  "text": "Gyrrax worked it out. Then he locked himself in. I would not repeat the question.",
+  "key": "gyrraxworkeditoutthenhelockedhimselfiniwouldnotrepeatthequestion",
+  "source": "city",
+  "tts": "Gyrrax worked it out. Then he locked himself in. I would not repeat the question.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_2f86597a_ru",
+  "speaker": "sage",
+  "text": "Gyrrax worked it out. Then he locked himself in. I would not repeat the question.",
+  "key": "ru:gyrraxworkeditoutthenhelockedhimselfiniwouldnotrepeatthequestion",
+  "source": "city:ru",
+  "tts": "Гирракс посчитал. Потом заперся изнутри. Я бы вопрос не повторял.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_6f8995ab",
+  "speaker": "sage",
+  "text": "You can. Four days. On the fifth everybody drinks, and drinks greedily.",
+  "key": "youcanfourdaysonthefiftheverybodydrinksanddrinksgreedily",
+  "source": "city",
+  "tts": "You can. Four days. On the fifth everybody drinks, and drinks greedily.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_6f8995ab_ru",
+  "speaker": "sage",
+  "text": "You can. Four days. On the fifth everybody drinks, and drinks greedily.",
+  "key": "ru:youcanfourdaysonthefiftheverybodydrinksanddrinksgreedily",
+  "source": "city:ru",
+  "tts": "Можно. Четыре дня. На пятый пьют все, и пьют жадно.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_bce5c907",
+  "speaker": "sage",
+  "text": "There were six. They were called the First. The names of the others are gone.",
+  "key": "thereweresixtheywerecalledthefirstthenamesoftheothersaregone",
+  "source": "city",
+  "tts": "There were six. They were called the First. The names of the others are gone.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_bce5c907_ru",
+  "speaker": "sage",
+  "text": "There were six. They were called the First. The names of the others are gone.",
+  "key": "ru:thereweresixtheywerecalledthefirstthenamesoftheothersaregone",
+  "source": "city:ru",
+  "tts": "Их было шестеро. Их звали Первыми. Имён остальных не осталось.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_760c06cf",
+  "speaker": "sage",
+  "text": "He was not the strongest. He did not forget. Every blow he carved into his own bone.",
+  "key": "hewasnotthestrongesthedidnotforgeteveryblowhecarvedintohisownbone",
+  "source": "city",
+  "tts": "He was not the strongest. He did not forget. Every blow he carved into his own bone.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_760c06cf_ru",
+  "speaker": "sage",
+  "text": "He was not the strongest. He did not forget. Every blow he carved into his own bone.",
+  "key": "ru:hewasnotthestrongesthedidnotforgeteveryblowhecarvedintohisownbone",
+  "source": "city:ru",
+  "tts": "Он не был сильнейшим. Он не забывал. Каждый удар вырезал на своей кости.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_4e6e95a1",
+  "speaker": "sage",
+  "text": "Then he turned to us. Four hundred years of breaking the best. Everyone thought it was boredom.",
+  "key": "thenheturnedtousfourhundredyearsofbreakingthebesteveryonethoughtitwasboredom",
+  "source": "city",
+  "tts": "Then he turned to us. Four hundred years of breaking the best. Everyone thought it was boredom.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_4e6e95a1_ru",
+  "speaker": "sage",
+  "text": "Then he turned to us. Four hundred years of breaking the best. Everyone thought it was boredom.",
+  "key": "ru:thenheturnedtousfourhundredyearsofbreakingthebesteveryonethoughtitwasboredom",
+  "source": "city:ru",
+  "tts": "Потом взялся за нас. Четыреста лет ломал лучших. Все думали, от скуки.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_e6e3872f",
+  "speaker": "sage",
+  "text": "So did I. Then I read what Gyrrax added up. I no longer think so.",
+  "key": "sodidithenireadwhatgyrraxaddedupinolongerthinkso",
+  "source": "city",
+  "tts": "So did I. Then I read what Gyrrax added up. I no longer think so.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_e6e3872f_ru",
+  "speaker": "sage",
+  "text": "So did I. Then I read what Gyrrax added up. I no longer think so.",
+  "key": "ru:sodidithenireadwhatgyrraxaddedupinolongerthinkso",
+  "source": "city:ru",
+  "tts": "Я тоже так думал. Потом прочёл, что насчитал Гирракс. Больше я так не думаю.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_digger_6149584c",
+  "speaker": "digger",
+  "text": "Sir Osric's leg. He paid for a priest and a very short coffin.",
+  "key": "sirosricsleghepaidforapriestandaveryshortcoffin",
+  "source": "city",
+  "tts": "Sir Osric's leg. He paid for a priest and a very short coffin.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_6149584c_ru",
+  "speaker": "digger",
+  "text": "Sir Osric's leg. He paid for a priest and a very short coffin.",
+  "key": "ru:sirosricsleghepaidforapriestandaveryshortcoffin",
+  "source": "city:ru",
+  "tts": "Нога сэра Осрика. Он заплатил за священника и очень короткий гроб.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_b83d64d3",
+  "speaker": "digger",
+  "text": "Shallow, it is back up by morning. Deep, by spring. I am buying time.",
+  "key": "shallowitisbackupbymorningdeepbyspringiambuyingtime",
+  "source": "city",
+  "tts": "Shallow, it is back up by morning. Deep, by spring. I am buying time.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_b83d64d3_ru",
+  "speaker": "digger",
+  "text": "Shallow, it is back up by morning. Deep, by spring. I am buying time.",
+  "key": "ru:shallowitisbackupbymorningdeepbyspringiambuyingtime",
+  "source": "city:ru",
+  "tts": "Мелко зароешь, к утру вылезет. Глубоко зароешь, к весне. Я выигрываю время.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_55f48434",
+  "speaker": "digger",
+  "text": "This city has been dying for forty years. Mine is the one trade looking up.",
+  "key": "thiscityhasbeendyingforfortyyearsmineistheonetradelookingup",
+  "source": "city",
+  "tts": "This city has been dying for forty years. Mine is the one trade looking up.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_55f48434_ru",
+  "speaker": "digger",
+  "text": "This city has been dying for forty years. Mine is the one trade looking up.",
+  "key": "ru:thiscityhasbeendyingforfortyyearsmineistheonetradelookingup",
+  "source": "city:ru",
+  "tts": "Город умирает сорок лет. Я единственный, у кого дела идут в гору.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_f92ffc98",
+  "speaker": "digger",
+  "text": "It is in the water. It has been in the water for forty years. You drank it this morning.",
+  "key": "itisinthewaterithasbeeninthewaterforfortyyearsyoudrankitthismorning",
+  "source": "city",
+  "tts": "It is in the water. It has been in the water for forty years. You drank it this morning.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_f92ffc98_ru",
+  "speaker": "digger",
+  "text": "It is in the water. It has been in the water for forty years. You drank it this morning.",
+  "key": "ru:itisinthewaterithasbeeninthewaterforfortyyearsyoudrankitthismorning",
+  "source": "city:ru",
+  "tts": "Это в воде. Уже сорок лет в воде. И в твоей кружке сегодня утром.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_80cb6ee5",
+  "speaker": "digger",
+  "text": "His blood. It ran into the wells the night they tore his hand off. Nobody looked where.",
+  "key": "hisblooditranintothewellsthenighttheytorehishandoffnobodylookedwhere",
+  "source": "city",
+  "tts": "His blood. It ran into the wells the night they tore his hand off. Nobody looked where.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_80cb6ee5_ru",
+  "speaker": "digger",
+  "text": "His blood. It ran into the wells the night they tore his hand off. Nobody looked where.",
+  "key": "ru:hisblooditranintothewellsthenighttheytorehishandoffnobodylookedwhere",
+  "source": "city:ru",
+  "tts": "Его кровь. Она стекла в колодцы в ту ночь, когда ему оторвали руку. Никто не смотрел куда.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_f858f6b1",
+  "speaker": "digger",
+  "text": "Now it is in everyone. And what has a lot of him in it does not like to lie still.",
+  "key": "nowitisineveryoneandwhathasalotofhiminitdoesnotliketoliestill",
+  "source": "city",
+  "tts": "Now it is in everyone. And what has a lot of him in it does not like to lie still.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_f858f6b1_ru",
+  "speaker": "digger",
+  "text": "Now it is in everyone. And what has a lot of him in it does not like to lie still.",
+  "key": "ru:nowitisineveryoneandwhathasalotofhiminitdoesnotliketoliestill",
+  "source": "city:ru",
+  "tts": "Теперь она в каждом. А то, в чём её много, лежать не любит.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_bde76152",
+  "speaker": "digger",
+  "text": "That is why you fight. It runs out of you on the sand, and the thing in the cave stays asleep.",
+  "key": "thatiswhyyoufightitrunsoutofyouonthesandandthethinginthecavestaysasleep",
+  "source": "city",
+  "tts": "That is why you fight. It runs out of you on the sand, and the thing in the cave stays asleep.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_bde76152_ru",
+  "speaker": "digger",
+  "text": "That is why you fight. It runs out of you on the sand, and the thing in the cave stays asleep.",
+  "key": "ru:thatiswhyyoufightitrunsoutofyouonthesandandthethinginthecavestaysasleep",
+  "source": "city:ru",
+  "tts": "Поэтому вы и дерётесь. Она стекает с вас на песок, и тот, что в пещере, спит дальше.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_knight_b197818c",
+  "speaker": "knight",
+  "text": "I did not fight for a year. So it fought for me. At night. With me.",
+  "key": "ididnotfightforayearsoitfoughtformeatnightwithme",
+  "source": "city",
+  "tts": "I did not fight for a year. So it fought for me. At night. With me.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_b197818c_ru",
+  "speaker": "knight",
+  "text": "I did not fight for a year. So it fought for me. At night. With me.",
+  "key": "ru:ididnotfightforayearsoitfoughtformeatnightwithme",
+  "source": "city:ru",
+  "tts": "Я год не дрался. Она дралась за меня. По ночам. Со мной.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_9c4749be",
+  "speaker": "knight",
+  "text": "Tell it I am not waiting. It will hate that.",
+  "key": "tellitiamnotwaitingitwillhatethat",
+  "source": "city",
+  "tts": "Tell it I am not waiting. It will hate that.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_9c4749be_ru",
+  "speaker": "knight",
+  "text": "Tell it I am not waiting. It will hate that.",
+  "key": "ru:tellitiamnotwaitingitwillhatethat",
+  "source": "city:ru",
+  "tts": "Передай, что я её не жду. Она это возненавидит.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_bf9fe14f",
+  "speaker": "knight",
+  "text": "I thought I could sit it out. Ask the ones in robes what comes of sitting longer.",
+  "key": "ithoughticouldsititoutasktheonesinrobeswhatcomesofsittinglonger",
+  "source": "city",
+  "tts": "I thought I could sit it out. Ask the ones in robes what comes of sitting longer.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_bf9fe14f_ru",
+  "speaker": "knight",
+  "text": "I thought I could sit it out. Ask the ones in robes what comes of sitting longer.",
+  "key": "ru:ithoughticouldsititoutasktheonesinrobeswhatcomesofsittinglonger",
+  "source": "city:ru",
+  "tts": "Думал, пересижу. Спроси у тех, в рясах, чем кончают те, кто сидит дольше.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_98bf0a86",
+  "speaker": "knight",
+  "text": "I refused. A whole year. I thought it would fade.",
+  "key": "irefusedawholeyearithoughtitwouldfade",
+  "source": "city",
+  "tts": "I refused. A whole year. I thought it would fade.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_98bf0a86_ru",
+  "speaker": "knight",
+  "text": "I refused. A whole year. I thought it would fade.",
+  "key": "ru:irefusedawholeyearithoughtitwouldfade",
+  "source": "city:ru",
+  "tts": "Я отказался. На целый год. Думал, само рассосётся.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_9367d9fa",
+  "speaker": "knight",
+  "text": "It does not fade. It gathers. In me it gathered in the leg.",
+  "key": "itdoesnotfadeitgathersinmeitgatheredintheleg",
+  "source": "city",
+  "tts": "It does not fade. It gathers. In me it gathered in the leg.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_9367d9fa_ru",
+  "speaker": "knight",
+  "text": "It does not fade. It gathers. In me it gathered in the leg.",
+  "key": "ru:itdoesnotfadeitgathersinmeitgatheredintheleg",
+  "source": "city:ru",
+  "tts": "Не рассасывается. Копится. У меня скопилось в ноге.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_05531888",
+  "speaker": "knight",
+  "text": "The leg went blue. Then it started making its own decisions.",
+  "key": "thelegwentbluethenitstartedmakingitsowndecisions",
+  "source": "city",
+  "tts": "The leg went blue. Then it started making its own decisions.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_05531888_ru",
+  "speaker": "knight",
+  "text": "The leg went blue. Then it started making its own decisions.",
+  "key": "ru:thelegwentbluethenitstartedmakingitsowndecisions",
+  "source": "city:ru",
+  "tts": "Нога посинела. Потом начала сама принимать решения.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_87e56c8a",
+  "speaker": "knight",
+  "text": "The king keeps the others who refused on ice. I was lucky. I only lost a leg.",
+  "key": "thekingkeepstheotherswhorefusedoniceiwasluckyionlylostaleg",
+  "source": "city",
+  "tts": "The king keeps the others who refused on ice. I was lucky. I only lost a leg.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_87e56c8a_ru",
+  "speaker": "knight",
+  "text": "The king keeps the others who refused on ice. I was lucky. I only lost a leg.",
+  "key": "ru:thekingkeepstheotherswhorefusedoniceiwasluckyionlylostaleg",
+  "source": "city:ru",
+  "tts": "Остальных, кто отказался, король держит во льду. Мне повезло. Я потерял только ногу.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_cultist_6ea5a869",
+  "speaker": "cultist",
+  "text": "Volunteers. We ask twice. Nobody has refused the second time.",
+  "key": "volunteersweasktwicenobodyhasrefusedthesecondtime",
+  "source": "city",
+  "tts": "Volunteers. We ask twice. Nobody has refused the second time.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_6ea5a869_ru",
+  "speaker": "cultist",
+  "text": "Volunteers. We ask twice. Nobody has refused the second time.",
+  "key": "ru:volunteersweasktwicenobodyhasrefusedthesecondtime",
+  "source": "city:ru",
+  "tts": "Добровольцами. Спрашиваем дважды. Второй раз ещё никто не отказал.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_3b847619",
+  "speaker": "cultist",
+  "text": "It has no mouth. Forty years on, nobody wants to be the one who says so.",
+  "key": "ithasnomouthfortyyearsonnobodywantstobetheonewhosaysso",
+  "source": "city",
+  "tts": "It has no mouth. Forty years on, nobody wants to be the one who says so.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_3b847619_ru",
+  "speaker": "cultist",
+  "text": "It has no mouth. Forty years on, nobody wants to be the one who says so.",
+  "key": "ru:ithasnomouthfortyyearsonnobodywantstobetheonewhosaysso",
+  "source": "city:ru",
+  "tts": "У неё нет рта. Сорок лет прошло, и никто не хочет быть тем, кто скажет это вслух.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_65391353",
+  "speaker": "cultist",
+  "text": "It is counting the knuckles it is missing. You throw them every evening.",
+  "key": "itiscountingtheknucklesitismissingyouthrowthemeveryevening",
+  "source": "city",
+  "tts": "It is counting the knuckles it is missing. You throw them every evening.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_65391353_ru",
+  "speaker": "cultist",
+  "text": "It is counting the knuckles it is missing. You throw them every evening.",
+  "key": "ru:itiscountingtheknucklesitismissingyouthrowthemeveryevening",
+  "source": "city:ru",
+  "tts": "Считает, скольких костяшек не хватает. Ты бросаешь их каждый вечер.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_bfb08653",
+  "speaker": "cultist",
+  "text": "His right hand was cut into five fingers. Each people took one.",
+  "key": "hisrighthandwascutintofivefingerseachpeopletookone",
+  "source": "city",
+  "tts": "His right hand was cut into five fingers. Each people took one.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_bfb08653_ru",
+  "speaker": "cultist",
+  "text": "His right hand was cut into five fingers. Each people took one.",
+  "key": "ru:hisrighthandwascutintofivefingerseachpeopletookone",
+  "source": "city:ru",
+  "tts": "Его правую руку разрезали на пять пальцев. Каждый народ взял по одному.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_af582247",
+  "speaker": "cultist",
+  "text": "Ours is whole. Ours is a left hand.",
+  "key": "oursiswholeoursisalefthand",
+  "source": "city",
+  "tts": "Ours is whole. Ours is a left hand.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_af582247_ru",
+  "speaker": "cultist",
+  "text": "Ours is whole. Ours is a left hand.",
+  "key": "ru:oursiswholeoursisalefthand",
+  "source": "city:ru",
+  "tts": "Наша целая. Наша левая.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_3e82b449",
+  "speaker": "cultist",
+  "text": "We found it under the city. It was already there. It was already waiting.",
+  "key": "wefounditunderthecityitwasalreadythereitwasalreadywaiting",
+  "source": "city",
+  "tts": "We found it under the city. It was already there. It was already waiting.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_3e82b449_ru",
+  "speaker": "cultist",
+  "text": "We found it under the city. It was already there. It was already waiting.",
+  "key": "ru:wefounditunderthecityitwasalreadythereitwasalreadywaiting",
+  "source": "city:ru",
+  "tts": "Мы нашли её под городом. Она уже была там. Она уже ждала.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_ada783f0",
+  "speaker": "cultist",
+  "text": "We do not ask whose. We feed it. Recently it closed a finger.",
+  "key": "wedonotaskwhosewefeeditrecentlyitclosedafinger",
+  "source": "city",
+  "tts": "We do not ask whose. We feed it. Recently it closed a finger.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_ada783f0_ru",
+  "speaker": "cultist",
+  "text": "We do not ask whose. We feed it. Recently it closed a finger.",
+  "key": "ru:wedonotaskwhosewefeeditrecentlyitclosedafinger",
+  "source": "city:ru",
+  "tts": "Мы не спрашиваем чья. Мы кормим. Недавно она согнула палец.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_butcher_4f897dae",
+  "speaker": "butcher",
+  "text": "Do you want the recipe or an alibi?",
+  "key": "doyouwanttherecipeoranalibi",
+  "source": "city",
+  "tts": "Do you want the recipe or an alibi?",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_4f897dae_ru",
+  "speaker": "butcher",
+  "text": "Do you want the recipe or an alibi?",
+  "key": "ru:doyouwanttherecipeoranalibi",
+  "source": "city:ru",
+  "tts": "Тебе рецепт или алиби?",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_fc4e9de6",
+  "speaker": "butcher",
+  "text": "Today, yes. I did not ask what it was yesterday. Neither should you.",
+  "key": "todayyesididnotaskwhatitwasyesterdayneithershouldyou",
+  "source": "city",
+  "tts": "Today, yes. I did not ask what it was yesterday. Neither should you.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_fc4e9de6_ru",
+  "speaker": "butcher",
+  "text": "Today, yes. I did not ask what it was yesterday. Neither should you.",
+  "key": "ru:todayyesididnotaskwhatitwasyesterdayneithershouldyou",
+  "source": "city:ru",
+  "tts": "Сегодня да. Чем оно было вчера, я не спрашивал, и ты не спрашивай.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_56668898",
+  "speaker": "butcher",
+  "text": "Everything here turns blue. Except the king. Think about which of us to fear.",
+  "key": "everythinghereturnsblueexceptthekingthinkaboutwhichofustofear",
+  "source": "city",
+  "tts": "Everything here turns blue. Except the king. Think about which of us to fear.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_56668898_ru",
+  "speaker": "butcher",
+  "text": "Everything here turns blue. Except the king. Think about which of us to fear.",
+  "key": "ru:everythinghereturnsblueexceptthekingthinkaboutwhichofustofear",
+  "source": "city:ru",
+  "tts": "Здесь всё синеет. Кроме короля. Подумай, кого из нас двоих стоит бояться.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_be77736f",
+  "speaker": "butcher",
+  "text": "Because he does not drink what you drink.",
+  "key": "becausehedoesnotdrinkwhatyoudrink",
+  "source": "city",
+  "tts": "Because he does not drink what you drink.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_be77736f_ru",
+  "speaker": "butcher",
+  "text": "Because he does not drink what you drink.",
+  "key": "ru:becausehedoesnotdrinkwhatyoudrink",
+  "source": "city:ru",
+  "tts": "Потому что он не пьёт то, что пьёшь ты.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_5e0fa275",
+  "speaker": "butcher",
+  "text": "Barrels come over the pass once a week. Under guard. Straight up to the castle.",
+  "key": "barrelscomeoverthepassonceaweekunderguardstraightuptothecastle",
+  "source": "city",
+  "tts": "Barrels come over the pass once a week. Under guard. Straight up to the castle.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_5e0fa275_ru",
+  "speaker": "butcher",
+  "text": "Barrels come over the pass once a week. Under guard. Straight up to the castle.",
+  "key": "ru:barrelscomeoverthepassonceaweekunderguardstraightuptothecastle",
+  "source": "city:ru",
+  "tts": "Раз в неделю из-за перевала везут бочки. Под охраной. Прямо в замок.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_f57ad258",
+  "speaker": "butcher",
+  "text": "Forty years he has decided who bleeds today. Not once has it been him.",
+  "key": "fortyyearshehasdecidedwhobleedstodaynotoncehasitbeenhim",
+  "source": "city",
+  "tts": "Forty years he has decided who bleeds today. Not once has it been him.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_butcher_f57ad258_ru",
+  "speaker": "butcher",
+  "text": "Forty years he has decided who bleeds today. Not once has it been him.",
+  "key": "ru:fortyyearshehasdecidedwhobleedstodaynotoncehasitbeenhim",
+  "source": "city:ru",
+  "tts": "Сорок лет он решает, кому сегодня истекать кровью. Ему самому ни разу не выпало.",
+  "voice": "8911390e-4b59-459b-ba84-19010917e1df"
+ },
+ {
+  "id": "npc_doctor_d3dd2b92",
+  "speaker": "doctor",
+  "text": "Light ones to the pit. Heavy ones to Snirk. The heavy ones still have some in them.",
+  "key": "lightonestothepitheavyonestosnirktheheavyonesstillhavesomeinthem",
+  "source": "city",
+  "tts": "Light ones to the pit. Heavy ones to Snirk. The heavy ones still have some in them.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_d3dd2b92_ru",
+  "speaker": "doctor",
+  "text": "Light ones to the pit. Heavy ones to Snirk. The heavy ones still have some in them.",
+  "key": "ru:lightonestothepitheavyonestosnirktheheavyonesstillhavesomeinthem",
+  "source": "city:ru",
+  "tts": "Лёгких в яму. Тяжёлых к Снирку. В тяжёлых ещё осталось.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_2542b578",
+  "speaker": "doctor",
+  "text": "Missed his trial by dying. We held it anyway. He offered no defence.",
+  "key": "missedhistrialbydyingwehelditanywayheofferednodefence",
+  "source": "city",
+  "tts": "Missed his trial by dying. We held it anyway. He offered no defence.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_2542b578_ru",
+  "speaker": "doctor",
+  "text": "Missed his trial by dying. We held it anyway. He offered no defence.",
+  "key": "ru:missedhistrialbydyingwehelditanywayheofferednodefence",
+  "source": "city:ru",
+  "tts": "Не явился на суд по причине смерти. Суд состоялся. Защиты он не представил.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_aa925204",
+  "speaker": "doctor",
+  "text": "Habit. I am paid by the piece.",
+  "key": "habitiampaidbythepiece",
+  "source": "city",
+  "tts": "Habit. I am paid by the piece.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_aa925204_ru",
+  "speaker": "doctor",
+  "text": "Habit. I am paid by the piece.",
+  "key": "ru:habitiampaidbythepiece",
+  "source": "city:ru",
+  "tts": "Привычка. Мне платят поштучно.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_f031552b",
+  "speaker": "doctor",
+  "text": "Somebody who did not make it. The heavy ones still have plenty in them.",
+  "key": "somebodywhodidnotmakeittheheavyonesstillhaveplentyinthem",
+  "source": "city",
+  "tts": "Somebody who did not make it. The heavy ones still have plenty in them.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_f031552b_ru",
+  "speaker": "doctor",
+  "text": "Somebody who did not make it. The heavy ones still have plenty in them.",
+  "key": "ru:somebodywhodidnotmakeittheheavyonesstillhaveplentyinthem",
+  "source": "city:ru",
+  "tts": "Тот, кто не дошёл. В тяжёлых ещё полно.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_0acfa166",
+  "speaker": "doctor",
+  "text": "I bring them to Snirk. He drains them. You buy it back by the vial.",
+  "key": "ibringthemtosnirkhedrainsthemyoubuyitbackbythevial",
+  "source": "city",
+  "tts": "I bring them to Snirk. He drains them. You buy it back by the vial.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_0acfa166_ru",
+  "speaker": "doctor",
+  "text": "I bring them to Snirk. He drains them. You buy it back by the vial.",
+  "key": "ru:ibringthemtosnirkhedrainsthemyoubuyitbackbythevial",
+  "source": "city:ru",
+  "tts": "Я везу их Снирку. Он сливает. Ты покупаешь это обратно, по склянке.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_77747795",
+  "speaker": "doctor",
+  "text": "Two a day, no more. The body knows it is not yours.",
+  "key": "twoadaynomorethebodyknowsitisnotyours",
+  "source": "city",
+  "tts": "Two a day, no more. The body knows it is not yours.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_77747795_ru",
+  "speaker": "doctor",
+  "text": "Two a day, no more. The body knows it is not yours.",
+  "key": "ru:twoadaynomorethebodyknowsitisnotyours",
+  "source": "city:ru",
+  "tts": "Две в день, не больше. Тело знает, что это не твоё.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_thief_d18d6d53",
+  "speaker": "thief",
+  "text": "Buttons, teeth and your glove. Found it. I swear on something of somebody else's.",
+  "key": "buttonsteethandyourglovefounditiswearonsomethingofsomebodyelses",
+  "source": "city",
+  "tts": "Buttons, teeth and your glove. Found it. I swear on something of somebody else's.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_d18d6d53_ru",
+  "speaker": "thief",
+  "text": "Buttons, teeth and your glove. Found it. I swear on something of somebody else's.",
+  "key": "ru:buttonsteethandyourglovefounditiswearonsomethingofsomebodyelses",
+  "source": "city:ru",
+  "tts": "Пуговицы, зубы и твоя перчатка. Нашёл. Клянусь чем-нибудь чужим.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_58f335c3",
+  "speaker": "thief",
+  "text": "Water. A cup from the king's barrel costs what your helmet does. Head included.",
+  "key": "wateracupfromthekingsbarrelcostswhatyourhelmetdoesheadincluded",
+  "source": "city",
+  "tts": "Water. A cup from the king's barrel costs what your helmet does. Head included.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_58f335c3_ru",
+  "speaker": "thief",
+  "text": "Water. A cup from the king's barrel costs what your helmet does. Head included.",
+  "key": "ru:wateracupfromthekingsbarrelcostswhatyourhelmetdoesheadincluded",
+  "source": "city:ru",
+  "tts": "Вода. Кружка из королевской бочки стоит как твой шлем. Вместе с головой.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_2b34c697",
+  "speaker": "thief",
+  "text": "Once. They drink there and do not glow. It scared me so much I put the spoon back.",
+  "key": "oncetheydrinkthereanddonotglowitscaredmesomuchiputthespoonback",
+  "source": "city",
+  "tts": "Once. They drink there and do not glow. It scared me so much I put the spoon back.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_2b34c697_ru",
+  "speaker": "thief",
+  "text": "Once. They drink there and do not glow. It scared me so much I put the spoon back.",
+  "key": "ru:oncetheydrinkthereanddonotglowitscaredmesomuchiputthespoonback",
+  "source": "city:ru",
+  "tts": "Раз. Там пьют и не светятся. Я так испугался, что вернул ложку.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_f408462c",
+  "speaker": "thief",
+  "text": "Five cities, to the west. Gates open. Tables laid.",
+  "key": "fivecitiestothewestgatesopentableslaid",
+  "source": "city",
+  "tts": "Five cities, to the west. Gates open. Tables laid.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_f408462c_ru",
+  "speaker": "thief",
+  "text": "Five cities, to the west. Gates open. Tables laid.",
+  "key": "ru:fivecitiestothewestgatesopentableslaid",
+  "source": "city:ru",
+  "tts": "Пять городов, к западу. Ворота открыты. Столы накрыты.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_73410d53",
+  "speaker": "thief",
+  "text": "Everybody is still sitting there. Dry. Light as wasp nests.",
+  "key": "everybodyisstillsittingtheredrylightaswaspnests",
+  "source": "city",
+  "tts": "Everybody is still sitting there. Dry. Light as wasp nests.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_73410d53_ru",
+  "speaker": "thief",
+  "text": "Everybody is still sitting there. Dry. Light as wasp nests.",
+  "key": "ru:everybodyisstillsittingtheredrylightaswaspnests",
+  "source": "city:ru",
+  "tts": "Все до сих пор там сидят. Сухие. Лёгкие, как осиные гнёзда.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_a9fcb334",
+  "speaker": "thief",
+  "text": "The dragon did not burn them. He drank them. In one night.",
+  "key": "thedragondidnotburnthemhedranktheminonenight",
+  "source": "city",
+  "tts": "The dragon did not burn them. He drank them. In one night.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_a9fcb334_ru",
+  "speaker": "thief",
+  "text": "The dragon did not burn them. He drank them. In one night.",
+  "key": "ru:thedragondidnotburnthemhedranktheminonenight",
+  "source": "city:ru",
+  "tts": "Дракон их не сжёг. Он их выпил. За одну ночь.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_6807baa6",
+  "speaker": "thief",
+  "text": "I took a spoon from one. I put it back. I do not put things back.",
+  "key": "itookaspoonfromoneiputitbackidonotputthingsback",
+  "source": "city",
+  "tts": "I took a spoon from one. I put it back. I do not put things back.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_thief_6807baa6_ru",
+  "speaker": "thief",
+  "text": "I took a spoon from one. I put it back. I do not put things back.",
+  "key": "ru:itookaspoonfromoneiputitbackidonotputthingsback",
+  "source": "city:ru",
+  "tts": "У одного я взял ложку. И вернул. А я ничего не возвращаю.",
+  "voice": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+ },
+ {
+  "id": "npc_rat_5373e5cc",
+  "speaker": "rat",
+  "text": "Squeak.",
+  "key": "squeak",
+  "source": "city",
+  "tts": "Squeak.",
+  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+ },
+ {
+  "id": "npc_rat_5373e5cc_ru",
+  "speaker": "rat",
+  "text": "Squeak.",
+  "key": "ru:squeak",
+  "source": "city:ru",
+  "tts": "Пи.",
+  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+ },
+ {
+  "id": "npc_rat_bd46e76f",
+  "speaker": "rat",
+  "text": "I drink from the puddle under the castle. Look at me. I am grey.",
+  "key": "idrinkfromthepuddleunderthecastlelookatmeiamgrey",
+  "source": "city",
+  "tts": "I drink from the puddle under the castle. Look at me. I am grey.",
+  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+ },
+ {
+  "id": "npc_rat_bd46e76f_ru",
+  "speaker": "rat",
+  "text": "I drink from the puddle under the castle. Look at me. I am grey.",
+  "key": "ru:idrinkfromthepuddleunderthecastlelookatmeiamgrey",
+  "source": "city:ru",
+  "tts": "Я пью из лужи под замком. Посмотри на меня. Я серая.",
+  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+ },
+ {
+  "id": "npc_narrator_441a2688",
+  "speaker": "narrator",
+  "text": "He counts your fingers as he passes. One of the bodies waves.",
+  "key": "hecountsyourfingersashepassesoneofthebodieswaves",
+  "source": "city",
+  "tts": "He counts your fingers as he passes. One of the bodies waves.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_441a2688_ru",
+  "speaker": "narrator",
+  "text": "He counts your fingers as he passes. One of the bodies waves.",
+  "key": "ru:hecountsyourfingersashepassesoneofthebodieswaves",
+  "source": "city:ru",
+  "tts": "Проезжая мимо, он считает твои пальцы. Один из покойников машет рукой.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_c30e6937",
+  "speaker": "narrator",
+  "text": "He drops the bag: buttons, teeth and your own glove. He swears he found it.",
+  "key": "hedropsthebagbuttonsteethandyourowngloveheswearshefoundit",
+  "source": "city",
+  "tts": "He drops the bag: buttons, teeth and your own glove. He swears he found it.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_c30e6937_ru",
+  "speaker": "narrator",
+  "text": "He drops the bag: buttons, teeth and your own glove. He swears he found it.",
+  "key": "ru:hedropsthebagbuttonsteethandyourowngloveheswearshefoundit",
+  "source": "city:ru",
+  "tts": "Он роняет мешок: пуговицы, зубы и твоя перчатка. Клянётся, что нашёл.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6cd0c6d6",
+  "speaker": "narrator",
+  "text": "You step on its tail. It spits out a tooth. You count yours, just in case.",
+  "key": "yousteponitstailitspitsoutatoothyoucountyoursjustincase",
+  "source": "city",
+  "tts": "You step on its tail. It spits out a tooth. You count yours, just in case.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6cd0c6d6_ru",
+  "speaker": "narrator",
+  "text": "You step on its tail. It spits out a tooth. You count yours, just in case.",
+  "key": "ru:yousteponitstailitspitsoutatoothyoucountyoursjustincase",
+  "source": "city:ru",
+  "tts": "Ты наступаешь ей на хвост. Она выплёвывает зуб. На всякий случай ты считаешь свои.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_e474d0df",
+  "speaker": "narrator",
+  "text": "He refused to bleed for a year. It cost him a leg.",
+  "key": "herefusedtobleedforayearitcosthimaleg",
+  "source": "city",
+  "tts": "He refused to bleed for a year. It cost him a leg.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_e474d0df_ru",
+  "speaker": "narrator",
+  "text": "He refused to bleed for a year. It cost him a leg.",
+  "key": "ru:herefusedtobleedforayearitcosthimaleg",
+  "source": "city:ru",
+  "tts": "Он год отказывался пролить кровь. Это стоило ему ноги.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_be436122",
+  "speaker": "narrator",
+  "text": "Something down there is knocking. He keeps digging.",
+  "key": "somethingdownthereisknockinghekeepsdigging",
+  "source": "city",
+  "tts": "Something down there is knocking. He keeps digging.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_be436122_ru",
+  "speaker": "narrator",
+  "text": "Something down there is knocking. He keeps digging.",
+  "key": "ru:somethingdownthereisknockinghekeepsdigging",
+  "source": "city:ru",
+  "tts": "Внизу что-то стучит. Он продолжает копать.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_29f89f9d",
+  "speaker": "narrator",
+  "text": "Fresh today. He will not say what it was yesterday.",
+  "key": "freshtodayhewillnotsaywhatitwasyesterday",
+  "source": "city",
+  "tts": "Fresh today. He will not say what it was yesterday.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_29f89f9d_ru",
+  "speaker": "narrator",
+  "text": "Fresh today. He will not say what it was yesterday.",
+  "key": "ru:freshtodayhewillnotsaywhatitwasyesterday",
+  "source": "city:ru",
+  "tts": "Сегодня свежее. Чем оно было вчера, он не скажет.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_bbb0df76",
+  "speaker": "narrator",
+  "text": "They feed the hand every night. Tonight it closed one finger.",
+  "key": "theyfeedthehandeverynighttonightitclosedonefinger",
+  "source": "city",
+  "tts": "They feed the hand every night. Tonight it closed one finger.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_bbb0df76_ru",
+  "speaker": "narrator",
+  "text": "They feed the hand every night. Tonight it closed one finger.",
+  "key": "ru:theyfeedthehandeverynighttonightitclosedonefinger",
+  "source": "city:ru",
+  "tts": "Руку кормят каждую ночь. Сегодня она согнула палец.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  }
 ]

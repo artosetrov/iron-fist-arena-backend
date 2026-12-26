@@ -50,6 +50,7 @@
 		80A845A10A0CF4EC6D74185A /* CityRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA15B0A583BAE919582A19C /* CityRenderer.swift */; };
 		0EF5E74F8515FC35952E3BEA /* CityStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89B8EA4C4E62EC1812D3ED51 /* CityStage.swift */; };
 		C82AAC209166260102B1687B /* CityWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A537532C2A25003CCFEC750 /* CityWeather.swift */; };
+		C17A7A1C0DE0000000000001 /* CityTalkRussian.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17A7A1C0DE0000000000002 /* CityTalkRussian.swift */; };
 		26C378688A99585188758159 /* LivingCityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 856E7A78889F34AC701C87F8 /* LivingCityView.swift */; };
 		D5E1B1A5700000000000005F /* crowd_boo.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005E /* crowd_boo.caf */; };
 		D5E1B1A5700000000000005D /* crowd_cheer.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005C /* crowd_cheer.caf */; };
@@ -659,6 +660,7 @@
 		E769609CAAA4399CC60C2540 /* SFXManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D739E061B444DC46FF0A6D /* SFXManager.swift */; };
 		400DE0D28671AC2FF26BACC1 /* NPCVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18F3753DE5E978AC04E16D7 /* NPCVoice.swift */; };
 		10E5B01CE0FA4D2B8C7731A2 /* LoreVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10E5B01CE0FA4D2B8C7731A3 /* LoreVoice.swift */; };
+		C17A7A1C0DE0000000000003 /* GameLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17A7A1C0DE0000000000004 /* GameLanguage.swift */; };
 		323EA23823BB05539DECD532 /* NPC in Resources */ = {isa = PBXBuildFile; fileRef = 0E2421E5C30AF36A0D15710B /* NPC */; };
 		E769609CAAA4399CC60C2541 /* SFXCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D739E061B444DC46FF0A6E /* SFXCatalog.swift */; };
 		E7A0397200D276BA4EC1669F /* shell_shuffle.caf in Resources */ = {isa = PBXBuildFile; fileRef = 029AA9A175D862EBED174221 /* shell_shuffle.caf */; };
@@ -802,6 +804,7 @@
 		2DA15B0A583BAE919582A19C /* CityRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityRenderer.swift; sourceTree = "<group>"; };
 		89B8EA4C4E62EC1812D3ED51 /* CityStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityStage.swift; sourceTree = "<group>"; };
 		3A537532C2A25003CCFEC750 /* CityWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityWeather.swift; sourceTree = "<group>"; };
+		C17A7A1C0DE0000000000002 /* CityTalkRussian.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityTalkRussian.swift; sourceTree = "<group>"; };
 		856E7A78889F34AC701C87F8 /* LivingCityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/LivingCityView.swift; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005E /* crowd_boo.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_boo.caf; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005C /* crowd_cheer.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_cheer.caf; sourceTree = "<group>"; };
@@ -978,6 +981,7 @@
 		41D739E061B444DC46FF0A6D /* SFXManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFXManager.swift; sourceTree = "<group>"; };
 		F18F3753DE5E978AC04E16D7 /* NPCVoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCVoice.swift; sourceTree = "<group>"; };
 		10E5B01CE0FA4D2B8C7731A3 /* LoreVoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreVoice.swift; sourceTree = "<group>"; };
+		C17A7A1C0DE0000000000004 /* GameLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameLanguage.swift; sourceTree = "<group>"; };
 		0E2421E5C30AF36A0D15710B /* NPC */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NPC; sourceTree = "<group>"; };
 		41D739E061B444DC46FF0A6E /* SFXCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFXCatalog.swift; sourceTree = "<group>"; };
 		4207BE33FB8C08DAEF7E2385 /* CharacterClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterClass.swift; sourceTree = "<group>"; };
@@ -2206,6 +2210,7 @@
 				41D739E061B444DC46FF0A6D /* SFXManager.swift */,
 				F18F3753DE5E978AC04E16D7 /* NPCVoice.swift */,
 				10E5B01CE0FA4D2B8C7731A3 /* LoreVoice.swift */,
+				C17A7A1C0DE0000000000004 /* GameLanguage.swift */,
 				F9C1475B1BBD153D131D99EA /* SettingsManager.swift */,
 			);
 			path = Persistence;
@@ -2401,6 +2406,7 @@
 				2DA15B0A583BAE919582A19C /* CityRenderer.swift */,
 				89B8EA4C4E62EC1812D3ED51 /* CityStage.swift */,
 				3A537532C2A25003CCFEC750 /* CityWeather.swift */,
+				C17A7A1C0DE0000000000002 /* CityTalkRussian.swift */,
 				856E7A78889F34AC701C87F8 /* LivingCityView.swift */,
 				81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */,
 				81E2A337B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift */,
@@ -3339,6 +3345,7 @@
 				80A845A10A0CF4EC6D74185A /* CityRenderer.swift in Sources */,
 				0EF5E74F8515FC35952E3BEA /* CityStage.swift in Sources */,
 				C82AAC209166260102B1687B /* CityWeather.swift in Sources */,
+				C17A7A1C0DE0000000000001 /* CityTalkRussian.swift in Sources */,
 				26C378688A99585188758159 /* LivingCityView.swift in Sources */,
 				850b12f3254266fef3d33289 /* BuildingBadge.swift in Sources */,
 				e2214c5621af0460d2b7f457 /* BuildingUnlockCatalog.swift in Sources */,
@@ -3454,6 +3461,7 @@
 				E769609CAAA4399CC60C2540 /* SFXManager.swift in Sources */,
 				400DE0D28671AC2FF26BACC1 /* NPCVoice.swift in Sources */,
 				10E5B01CE0FA4D2B8C7731A2 /* LoreVoice.swift in Sources */,
+				C17A7A1C0DE0000000000003 /* GameLanguage.swift in Sources */,
 				3A90425A6C1B65E59C7BB32A /* AmbientManager.swift in Sources */,
 				467020D2C9265A8F7CBEAAE2 /* ShellGameDetailView.swift in Sources */,
 				A021218F7D0F65AF1DD006B5 /* ShellGameViewModel.swift in Sources */,

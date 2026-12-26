@@ -79,6 +79,11 @@ for x in re.findall(r'pitch: "([^"]+)"', open(f"{SRC}/Views/Shop/Hoard/HoardOffe
 hf = open(f"{SRC}/Views/Auth/HeroForgeOverlayView.swift").read()
 for x in re.findall(r'case \.\w+: "([^"]+)"', block(hf, "var greeting: String", "\n    }\n")): add("Tavern Keeper", x, "forge:greeting")
 
+# 12. The talk of the city (walkers and the keepers' "Ask" sheet), in English and Russian
+import city_lines
+RUSSIAN = city_lines.russian()
+CITY = [(speaker, text) for speaker, text in city_lines.spoken()]
+
 SPEAKER = {"Tavern Keeper":"tavern","Guide":"tavern","Arena Master":"arena","Merchant":"merchant","Sage":"sage","Healer":"healer",
   "Field Medic":"medic","Blacksmith":"smith","Dungeon Guide":"dungeon","Dungeon Keeper":"dungeon","Mine Foreman":"mine",
   "Herald":"herald","Chronicler":"chronicler","Trickster":"finch","Finch":"finch","Lady Fortuna":"fortuna",
@@ -99,6 +104,14 @@ def tts(t):
     t = re.sub(r"\b([A-Z]{2,})\b", lambda m: m.group(1).capitalize() if m.group(1) not in ("X","P") else m.group(1), t)
     return t
 for o in out: o["tts"] = tts(o["text"])
+for slug, text in CITY:
+    k = key(text)
+    if k in seen: continue
+    fid = seen[k] = f"npc_{slug}_{hashlib.sha1(k.encode()).hexdigest()[:8]}"
+    out.append({"id": fid, "speaker": slug, "text": text, "key": k, "source": "city", "tts": text})
+    # A Russian recording is filed under the English line: see NPCVoice.key(_:in:).
+    out.append({"id": fid + "_ru", "speaker": slug, "text": text, "key": city_lines.key(text, "ru"), "source": "city:ru",
+                "tts": RUSSIAN[text]})
 json.dump(out, open(os.path.join(os.path.dirname(__file__), "catalog.new.json"),"w"), indent=1, ensure_ascii=False)
 from collections import Counter
 print(len(lines), "lines,", len(out), "unique"); print(Counter(o["speaker"] for o in out))
