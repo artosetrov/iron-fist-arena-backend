@@ -96,8 +96,9 @@
       ['icon-padlock', 'Этим же порядком заперт сундук на корабле.']],
       win: 'Порядок повторён.', lose: 'Первая же ошибка.' },
     lantern: { goal: 'Зажги факел от фонаря.', steps: [
-      ['spot-lantern', 'Одна кнопка. Раз в день.'],
-      ['rush2-icon-torch', 'Сегодня в подземельях факел покажет на один тайник больше.']],
+      ['spot-lantern', 'Одна кнопка. Раз в день.']]
+      // The torch's extra cache is the prototype's own; the game promises nothing it does not keep.
+      .concat(window.HX_EMBED ? [] : [['rush2-icon-torch', 'Сегодня в подземельях факел покажет на один тайник больше.']]),
       win: 'Факел горит.', lose: 'Проиграть нельзя.' },
     rock: { goal: 'Найди скалу и сверь прилив.', steps: [
       ['spot-rock', 'Скала каждый день стоит в другом месте берега.'],
@@ -129,13 +130,18 @@
   // The sheet itself. `then` runs when it is closed: the first time, that is what starts the game.
   HX.rules = function (s, mode, then) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, r = R[hunt ? 'fight' : g.id] || FIGHT, D = HX.D;
-    const gold = Math.round((hunt ? 1 : g.pay.g) * D.AW / 5) * 5;
+    // In the game the price and the pay are the server's (HX.SRV), not the prototype's sample numbers.
+    const srv = HX.SRV, gold = srv ? srv.gold || 0 : Math.round((hunt ? 1 : g.pay.g) * D.AW / 5) * 5;
+    const price = srv
+      ? (!srv.pays ? [srv.closed ? 'Здесь пока не платят: подход даром и без награды.' : 'Сегодня здесь уже платили: подход даром и без награды.']
+        : [srv.cost ? srv.cost + ' энергии за подход.' : 'Подход даром.', ' Платит раз в день' + (gold ? ', до ' + gold + ' золота.' : '.')])
+      : [g.cost ? g.cost + ' энергии за первый подход.' : 'Первый подход даром.', ' Платит раз в день' + (gold ? ', до ' + gold + ' золота.' : '.')];
     HX.modal({ parch: true, title: 'Правила',
       text: h('div.rl',
         h('div.rl-h', img('ic-rules'), h('div', h('b', hunt ? g.ru : g.name), h('span', r.goal))),
         h('ol', r.steps.map(([art, t]) => h('li', img(art), h('span', t)))),
         h('div.rl-f', h('p', h('b.ok', 'Победа. '), r.win), h('p', h('b.no', 'Провал. '), r.lose),
-          h('p', h('b', 'Цена. '), g.cost ? g.cost + ' энергии за первый подход.' : 'Первый подход даром.', ' Платит раз в день' + (gold ? ', до ' + gold + ' золота.' : '.')))),
+          h('p', h('b', 'Цена. '), price))),
       btns: [{ t: then ? 'Начать' : 'Понял', snd: 'seal_stamp', fn: then }] });
   };
 })();

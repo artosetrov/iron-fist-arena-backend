@@ -326,6 +326,26 @@
   let live = null;
   // Inside the game the page is one place's deed: the app opens it and is told when it is over.
   HX.host = (m) => { try { window.webkit.messageHandlers.deed.postMessage(m); } catch (e) {} };
+  // There the server keeps the purse: what a go costs, whether the place still pays today, and how much. The app asks it
+  // and tells the page. pays: false is a go for nothing: the place has paid today, or (closed) it pays nobody yet.
+  // Nothing is sold inside the page: no hint for gold, no second try for stamina or gems, no ransom.
+  const SRV = HX.SRV = window.HX_EMBED ? (window.HX_EMBED.server || { pays: false, closed: true }) : null;
+  const UNPAID = () => ({ t: SRV && SRV.closed ? 'Здесь пока не платят. Это было для души.' : 'Сегодня здесь уже платили. Это было для души.' });
+  // A win is answered by the app with what the server paid: HX.reward({ gold, xp }), or { failed: true } when no word came back.
+  let paidWord = null, onPaid = null;
+  HX.reward = (r) => { paidWord = r || {}; if (onPaid) { const f = onPaid; onPaid = null; f(paidWord); } };
+  function serverLoot(then) {
+    const read = (r) => {
+      if (r.failed) return then({ loot: [{ t: 'Весть не дошла до города. Плата не выдана.' }], paid: false });
+      const loot = [];
+      if (r.gold) loot.push({ img: 'icon-gold', t: '+' + r.gold, l: 'золото' });
+      if (r.xp) loot.push({ img: 'icon-xp', t: '+' + r.xp, l: 'опыт' });
+      then({ loot: loot.length ? loot : [UNPAID()], paid: loot.length > 0 });
+    };
+    if (!SRV.pays) return then({ loot: [UNPAID()], paid: false });
+    if (paidWord) return read(paidWord);
+    onPaid = read; setTimeout(() => { if (onPaid === read) { onPaid = null; read({ failed: true }); } }, 15000);
+  }
   function closeStage(keep) {
     if (!live) return;
     live.dead = true; live.ti.forEach(clearTimeout); live.iv.forEach(clearInterval); cancelAnimationFrame(live.raf); live.off.forEach((f) => f());
@@ -345,7 +365,8 @@
   function play(s, mode, retry) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, key = s.id + (hunt ? ':' + mode : '');
     const fn = HX.games[hunt ? 'fight' : g.id]; if (!fn) return toast('Эта игра ещё не собрана.');
-    const paid = !S.done[key], cost = paid ? (retry != null ? retry : g.cost) : 0;
+    const paid = !S.done[key], cost = SRV ? 0 : paid ? (retry != null ? retry : g.cost) : 0;
+    paidWord = onPaid = null;
     if (cost > S.st) return needEnergy(cost, () => play(s, mode, retry));
     if (cost) { S.st -= cost; save(); hud(); }
     closeCard(true); closeStage(true); sfx(hunt ? 'dungeon_boss_appear' : 'dungeon_enter', 0.5);
@@ -368,22 +389,27 @@
       every(f, ms) { const t = setInterval(() => { if (!this.dead) f(); }, ms); this.iv.push(t); return t; },
       frame(f) { const loop = (now) => { if (this.dead) return; if (f(now) !== false) this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); },
       btn(t, cls, fn, opt) { const cap = opt && (opt.cap || (opt.img ? [img(opt.img), String(opt.n)] : null)); const b = h('button.pl.sm' + (cls ? '.' + cls : '') + (cap ? '.hascap' : ''), { on: { click: () => { sfx((opt && opt.snd) || 'ui_tap', 0.5); fn(b); } } }, h('span.in', t), cap ? h('small.cap', cap) : null); this.foot.append(b); return b; },
-      hintBtn(fn) { const price = 150; return this.btn('Подсказка', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Золота не хватает.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); },
+      hintBtn(fn) { const price = 150; const b = this.btn('Подсказка', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Золота не хватает.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); if (SRV) b.remove(); return b; },
       win(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
-        const r = grant(s, mode, o.mult == null ? 1 : o.mult, o.loot); HX.host({ type: 'result', spot: s.id, mode, win: true, mult: o.mult == null ? 1 : o.mult, loot: r.loot.filter((l) => l.img).map((l) => ({ img: l.img, n: parseInt(l.t, 10) || 1 })) });
-        this.after(() => modal({ art: o.art || (hunt ? 'reward-art-gold-heap' : g.big ? 'mine-chest-open' : 'reward-art-gold-purse'), title: o.title || (hunt ? 'Лёг' : 'Сошлось'), text: o.text,
-          loot: r.loot, btns: [{ t: 'Забрать', snd: 'coins_jingle|coins_jingle_3', fn: () => scrollCheck(() => { closeStage(); o.then && o.then(); }) }],
-          fine: r.paid ? 'Числа для примера. Счёт идёт в победах на арене: здесь одна победа это ' + D.AW + ' золота.' : null }), o.wait == null ? 500 : o.wait); },
+        const mult = o.mult == null ? 1 : o.mult, wait = o.wait == null ? 500 : o.wait, t0 = performance.now();
+        const card = (r) => modal({ art: o.art || (hunt ? 'reward-art-gold-heap' : g.big ? 'mine-chest-open' : 'reward-art-gold-purse'), title: o.title || (hunt ? 'Лёг' : 'Сошлось'), text: o.text,
+          loot: r.loot, btns: [{ t: r.paid ? 'Забрать' : 'Дальше', snd: r.paid ? 'coins_jingle|coins_jingle_3' : null, fn: () => scrollCheck(() => { closeStage(); o.then && o.then(); }) }],
+          fine: r.paid && !SRV ? 'Числа для примера. Счёт идёт в победах на арене: здесь одна победа это ' + D.AW + ' золота.' : null });
+        // In the game the card shows what the server paid and nothing else: the prototype's own finds stay in the prototype.
+        if (SRV) { save(); HX.host({ type: 'result', spot: s.id, mode, win: true, mult }); return serverLoot((r) => this.after(() => card(r), Math.max(0, wait - (performance.now() - t0)))); }
+        const r = grant(s, mode, mult, o.loot); this.after(() => card(r), wait); },
       lose(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_upgrade_fail', 0.6); st.classList.add('hurt'); setTimeout(() => st.classList.remove('hurt'), 650);
         const n = S.tries[key] = (S.tries[key] || 0) + 1, btns = []; HX.host({ type: 'result', spot: s.id, mode, win: false });
-        if (paid && n === 1) btns.push({ t: 'Снова', img: 'icon-stamina', n: 5, fn: () => play(s, mode, 5) });
+        if (SRV) { if (!SRV.pays) btns.push({ t: 'Снова', cap: 'без награды', fn: () => play(s, mode) }); }
+        else if (paid && n === 1) btns.push({ t: 'Снова', img: 'icon-stamina', n: 5, fn: () => play(s, mode, 5) });
         else if (paid && n === 2) btns.push({ t: 'Снова', img: 'icon-gems', n: 15, gems: 15, fn: () => { S.gems -= 15; save(); play(s, mode, 0); } });
         else if (!paid) btns.push({ t: 'Снова', cap: 'без награды', fn: () => play(s, mode) });
-        if (o.buyout && paid) btns.push({ t: 'Откуп', snd: 'pouch_drop', img: 'icon-gems', n: 20, cls: 'gold', gems: 20, fn: () => { S.gems -= 20; this.over = false; this.win({ mult: o.buyout, title: 'Унёс', text: 'Стража отвернулась. Это стоило двадцать гемов.' }); } });
+        if (o.buyout && paid && !SRV) btns.push({ t: 'Откуп', snd: 'pouch_drop', img: 'icon-gems', n: 20, cls: 'gold', gems: 20, fn: () => { S.gems -= 20; this.over = false; this.win({ mult: o.buyout, title: 'Унёс', text: 'Стража отвернулась. Это стоило двадцать гемов.' }); } });
         btns.push({ t: 'Уйти', cls: 'smoke', fn: closeStage });
         save();
         this.after(() => modal({ art: o.art, title: o.title || 'Не сошлось', bad: true, text: o.text, btns,
-          fine: paid ? (n === 1 ? 'Первая попытка сверх нормы стоит энергии, вторая гемов. Больше двух в день место не даёт.' : n === 2 ? 'Вторая попытка за гемы. Третьей сегодня не будет.' : 'На сегодня всё. Завтра место откроется снова.') : null }), o.wait == null ? 450 : o.wait); },
+          fine: SRV ? (SRV.pays ? 'Место сегодня ещё платит. Новый подход начинается с его карточки.' : null)
+            : paid ? (n === 1 ? 'Первая попытка сверх нормы стоит энергии, вторая гемов. Больше двух в день место не даёт.' : n === 2 ? 'Вторая попытка за гемы. Третьей сегодня не будет.' : 'На сегодня всё. Завтра место откроется снова.') : null }), o.wait == null ? 450 : o.wait); },
     };
     const bgpos = (-s.x * 0.75 + W() / 2) + 'px ' + (-s.y * 0.75 + H() / 3) + 'px';
     const fxc = h('canvas.fxl'), gid = hunt ? 'fight' : g.id;
@@ -463,9 +489,10 @@
     document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled && performance.now() - lastSfx > 90) sfx('ui_tap', 0.35); });
     draw();
     if (window.HX_EMBED) {
-      // One deed, always open, nothing kept: what a place pays is the server's to decide, not this page's.
-      document.documentElement.classList.add('embed'); S.done = {}; S.tries = {}; S.st = 180; S.lvl = 50; S.gems = Math.max(S.gems, 100);
-      const e = spot(window.HX_EMBED.spot); if (e) play(e, 'g'); else HX.host({ type: 'close' });
+      // One deed, always open. What it costs and pays is the server's to decide (SRV), not this page's.
+      document.documentElement.classList.add('embed'); S.tries = {}; S.st = 180; S.lvl = 50; S.scraps = 0;
+      const e = spot(window.HX_EMBED.spot); S.done = e && !SRV.pays ? { [e.id]: 1 } : {};
+      if (e) play(e, 'g'); else HX.host({ type: 'close' });
       return;
     }
     setTimeout(() => fly(600, 430, 0.95, 1400), 350);
