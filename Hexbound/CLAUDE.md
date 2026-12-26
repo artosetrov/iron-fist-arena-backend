@@ -199,6 +199,7 @@ Do NOT place raw images in random project folders and reference them by path —
 
 ### UnifiedHeroWidget
 Character summary display. Contexts: `.hub`, `.arena`, `.dungeon`, `.hero`. Never create inline character displays.
+- Gold / gems / stamina are counters on the kit's smoke plate (`medallionChip`, 2026-12-26, Art: "в стиле игры"; the code-drawn capsules are gone, do not bring them back): one width for the column (the widest sets it), the icon bigger than the plate and hanging over its left end (`LayoutConstants.medallionChipIcon` / `…IconOverhang`), the number at the right end. Three chips are as tall as the medallion with its shield: keep the plate at 30 pt.
 - Deprecated: `HubCharacterCard.swift`, `HubCharacterCardWrapper`
 
 ### HeroIntegratedCard
