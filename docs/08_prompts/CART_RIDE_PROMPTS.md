@@ -20,3 +20,13 @@ The shader mirrors `cart-wall` and `cart-track` at their edges, so a seam cannot
 The first cart was painted from behind, but its wheels from the side, as if it rolled sideways (Art). `cart.png` is now an edit of that painting: "change only the wheels and the undercarriage", wheels edge-on with the flange inside, an axle between them; the body is unchanged. Not taken: `4f160ddf-654a-4fb3-b703-548dca584577` (wheels in front of the frame), `3a56c0a5-1f2c-41b0-8c8b-70bb4e4781b3` (the hook cut by the axle).
 
 `CartRideScene.cartWidth` puts these wheels on the rails of `cart-track`: check the pair again when either picture changes.
+
+## 2026-12-26: the ride's result is a reward card
+
+Art: "in a normal modal with a picture of the cart". `CartRideResultView` is a `RewardCard(family: .mine)`; three carts for it, `nano_banana_2_1`, 1:1, 2k, key FF00FF, reference `6d75406b` (the cart itself), first roll. Ingest: `scripts/ingest_generated_sprite.py <raw> <name> --pt 280 --key FF00FF --out …/RewardArt`.
+
+| Asset | Subject | Job |
+|---|---|---|
+| `reward-art-cart-full` | heaped with gold: hauled up | `c310ad9a-2364-44e9-889d-624ad543b8cc` |
+| `reward-art-cart-tip` | on its side, the load spilled: she tipped | `db0d55ac-c368-48a0-a2dc-fe985e07385a` |
+| `reward-art-cart-empty` | bare, a cobweb and a rat: nothing carried | `9485ac1d-ae0b-49a0-972b-d8c06a770a80` |
