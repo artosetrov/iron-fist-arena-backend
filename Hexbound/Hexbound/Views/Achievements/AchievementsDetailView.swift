@@ -7,6 +7,8 @@ struct AchievementsDetailView: View {
     @State private var achievementHint: NPCHint?
     /// The Book (lore) opens over this screen: the chronicler keeps both.
     @State private var showBook = false
+    /// Every thing found, and its tale.
+    @State private var showCollection = false
 
     var body: some View {
         ZStack {
@@ -34,6 +36,16 @@ struct AchievementsDetailView: View {
                     .padding(.vertical, LayoutConstants.spaceXS)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("Achievements: \(vm.completedCount) of \(vm.totalCount) completed, \(vm.unclaimedCount) to claim")
+
+                    Button {
+                        showCollection = true
+                    } label: {
+                        ForgedTag(text: "The Collection", ink: DarkFantasyTheme.goldBright, height: 28)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Every item you have found, with its tale")
 
                     // Tab switcher with badge overlays (H4 fix)
                     tabSwitcherWithBadges(vm: vm)
@@ -122,6 +134,10 @@ struct AchievementsDetailView: View {
         }
         .fullScreenCover(isPresented: $showBook) {
             LoreBookView()
+                .environment(appState)
+        }
+        .fullScreenCover(isPresented: $showCollection) {
+            ItemCollectionView()
                 .environment(appState)
         }
         .contextualHint(achievementHint)

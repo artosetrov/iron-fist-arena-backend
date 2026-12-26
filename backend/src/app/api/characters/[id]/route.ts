@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { rememberItems } from '@/lib/game/item-discoveries'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { calculateCurrentHp } from '@/lib/game/hp-regen'
 import { withFreshDailyPvp } from '@/lib/game/daily-counter'
@@ -105,6 +106,12 @@ export async function DELETE(
     if (character.userId !== user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
+
+    // What this hero carried stays found by the account.
+    const carried = await prisma.item.findMany({
+      where: { equipment: { some: { characterId: id } } }, select: { catalogId: true },
+    })
+    await rememberItems(prisma, user.id, carried.map((i) => i.catalogId))
 
     // PvpMatch has no onDelete cascade on its FK references — must clean up manually.
     // All other related tables (EquipmentInventory, Achievement, DailyQuest, etc.) have

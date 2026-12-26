@@ -66,6 +66,7 @@ struct ItemDetailSheet: View {
     @State var showUpgradeConfirm = false
     @State var useProtection = false
     @State var showSellConfirm = false
+    @State var showTale = false
     /// Bug #20: selected purchase quantity for stackable consumables in shop mode.
     @State var purchaseQuantity: Int = 1
 
@@ -193,6 +194,9 @@ struct ItemDetailSheet: View {
                 .padding(.bottom, LayoutConstants.spaceSM)
                 .frame(width: geo.size.width, height: geo.size.height)
             }
+        }
+        .fullScreenCover(isPresented: $showTale) {
+            ItemTaleView(catalogId: item.catalogId ?? "")
         }
         // Opacity only — the project does not scale modals in.
         .transition(.opacity)

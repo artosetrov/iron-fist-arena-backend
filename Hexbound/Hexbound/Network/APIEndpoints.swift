@@ -58,6 +58,9 @@ enum APIEndpoints {
     static let inventory = "/api/inventory"
     static let inventoryEquip = "/api/inventory/equip"
     static let inventoryUnequip = "/api/inventory/unequip"
+    /// The story of a thing (`catalog_id`, `lang`), and every thing by origin.
+    static let itemsLore = "/api/items/lore"
+    static let itemsCollection = "/api/items/collection"
     static let inventorySell = "/api/inventory/sell"
     static let inventoryUse = "/api/inventory/use"
     static let consumablesUse = "/api/consumables/use"
