@@ -3,7 +3,8 @@ import SwiftUI
 // MARK: - The candle
 
 /// The light of the Library: the dark closes in round the flame, the flame breathes, and the
-/// hand that holds it can be dragged anywhere.
+/// candlestick on the table can be picked up and put down anywhere.
+/// 2026-12-26, Art: no hand under it; cut off by the page it read as a severed arm.
 struct LoreCandle: View {
     let flame: CGPoint
     let scale: CGFloat
@@ -17,9 +18,9 @@ struct LoreCandle: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let handSize = CGSize(width: 150, height: 273)
-    /// The flame inside the hand's picture.
-    private static let wick = CGPoint(x: 93, y: 43)
+    private static let stickSize = CGSize(width: 128, height: 140)
+    /// The flame inside the candlestick's picture.
+    private static let wick = CGPoint(x: 60, y: 30)
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -28,7 +29,7 @@ struct LoreCandle: View {
                 let t = context.date.timeIntervalSinceReferenceDate
                 ZStack(alignment: .topLeading) {
                     glow(t)
-                    hand(t)
+                    stick
                 }
             }
         }
@@ -75,21 +76,19 @@ struct LoreCandle: View {
         .accessibilityHidden(true)
     }
 
-    private func hand(_ t: Double) -> some View {
-        let sway: Double = reduceMotion || isHeld ? 0.0 : sin(t * 1.5)
-        let drop: CGFloat = -Self.wick.y * scale + CGFloat(2.0 + sway * 2.0)
-        return Image("lore-hand")
+    /// It stands: nothing sways but the light. Lifted, it casts a longer shadow.
+    private var stick: some View {
+        Image("lore-candlestick")
             .resizable()
-            .frame(width: Self.handSize.width * scale, height: Self.handSize.height * scale)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 6, y: 6)
-            .rotationEffect(.degrees(sway * 0.4))
-            .contentShape(Rectangle().inset(by: 14 * scale))
+            .frame(width: Self.stickSize.width * scale, height: Self.stickSize.height * scale)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: isHeld ? 10 : 5, y: isHeld ? 12 : 5)
+            .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 4, coordinateSpace: .global)
                     .onChanged { onDrag($0.translation) }
                     .onEnded { _ in onDrop() }
             )
-            .offset(x: -Self.wick.x * scale, y: drop)
+            .offset(x: -Self.wick.x * scale, y: -Self.wick.y * scale)
             .accessibilityElement()
             .accessibilityLabel(label)
     }
