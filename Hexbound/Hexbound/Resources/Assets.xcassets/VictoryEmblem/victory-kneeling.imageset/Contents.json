@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "duel-banner-victory.png",
+      "filename": "victory-kneeling.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "duel-banner-victory@2x.png",
+      "filename": "victory-kneeling@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "duel-banner-victory@3x.png",
+      "filename": "victory-kneeling@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

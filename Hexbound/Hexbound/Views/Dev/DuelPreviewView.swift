@@ -8,6 +8,7 @@ import SwiftUI
 ///
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
+/// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
 /// `curtains`: every race's curtain, closed, one after another.
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
@@ -24,6 +25,7 @@ struct DuelPreviewView: View {
     @State private var vm: DiceBattleViewModel?
     @State private var scene = ""
     @State private var curtain: CharacterOrigin?
+    @State private var ending: DuelFinaleOverlay?
 
     var body: some View {
         ZStack {
@@ -31,6 +33,7 @@ struct DuelPreviewView: View {
             if let vm {
                 DiceBattleView(vm: vm).id(scene)
             }
+            if let ending { ending }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
@@ -108,6 +111,7 @@ struct DuelPreviewView: View {
             curtain = nil
             return
         }
+        if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
@@ -165,6 +169,29 @@ struct DuelPreviewView: View {
         model.cancel()
         vm = nil
         await wait(0.6)
+    }
+
+    /// The finale alone, in the time a real one takes.
+    private func victory(isBoss: Bool) async {
+        var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
+        hero.origin = .orc
+        var rival = FighterProfile(id: "o", name: "Vexara", level: 18, characterClass: .tank, avatar: nil)
+        rival.origin = .demon
+        let name = isBoss ? "victory boss" : "victory"
+        let boss = isBoss ? DungeonInfo.all.first?.bosses.last : nil
+        // One run per picture: a screenshot on a slow runner outlasts the beat after it.
+        for beat in [2.0, 2.7, 3.2, 5.6] {
+            ending = DuelFinaleOverlay(
+                finale: .init(won: true, loser: .enemy), loser: rival, winner: hero, startFrame: nil,
+                tally: DuelTally(rounds: 7, dealt: 1240, taken: 386),
+                dice: DiceLook(skin: .dragonHoard, characterClass: .mage),
+                boss: boss.map { BossFinale(boss: $0, dungeonId: "training_camp", counting: beat > 5) })
+            await wait(beat)
+            stop("\(name) \(beat)")
+            await wait(6)
+            ending = nil
+            await wait(0.4)
+        }
     }
 
     /// The blows themselves need the server; the stands do not.
