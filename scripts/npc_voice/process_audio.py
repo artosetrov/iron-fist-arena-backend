@@ -21,9 +21,11 @@ PITCH = {"tavern": 0, "arena": -2, "merchant": 0, "sage": -1, "smith": -2.5, "du
          # The city's residents and the narrator speak raw; the cultist is lowered away from
          # the narrator, the rat is small.
          "narrator": 0, "digger": 0, "knight": 0, "cultist": -2, "butcher": -5, "doctor": 0, "thief": 0, "rat": 2.5}
-# Grothmund (Caspian, 2026-12-25): already low, so no pitch-down; more chest, less
-# sparkle and a short cellar echo.
-CELLAR = ("equalizer=f=120:t=q:w=1.1:g=3,equalizer=f=3400:t=q:w=1.4:g=-3,lowpass=f=9000,"
+# Grothmund (Caspian, 2026-12-25): already low, so no pitch-down, and a short cellar echo.
+# 2026-12-26: his raw voice keeps nearly all its level at the 77 Hz fundamental, which a
+# phone speaker does not play (Art: «скелета вообще не слышно»). The high-passes take the
+# hum down about 19 dB before loudnorm, so -16 LUFS is the speech, not the hum.
+CELLAR = ("highpass=f=130:p=2,highpass=f=130:p=2,equalizer=f=1800:t=q:w=1.0:g=2,lowpass=f=9000,"
           "aecho=0.9:0.6:31|53:0.12|0.07")
 WARM = "equalizer=f=140:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.5:g=-2,lowpass=f=10000"
 

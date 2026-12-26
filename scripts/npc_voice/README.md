@@ -15,6 +15,12 @@ changes its key, so **re-voice any NPC line you edit** (or it goes silent — no
    speaker's `voice` id from `catalog.json`, the `tts` field as the prompt. Rate limit ≈ 4 parallel jobs.
 4. Save the mp3s as `<id>.mp3` in a folder, then `python3 scripts/npc_voice/process_audio.py <folder>`.
 
+## A voice has to be heard on the phone
+A deep voice can read -16 LUFS and still be silent on an iPhone: the meter counts the hum under 300 Hz, the speaker
+does not play it. `check_audio_levels.py` fails a line whose speech band sits more than 13 dB under the whole line.
+For a new deep voice, cut the hum in `process_audio.py` before `loudnorm` (see `CELLAR`). For lines already shipped
+without their raw takes: `python3 scripts/npc_voice/retone_shipped.py <speaker>`.
+
 ## The talk of the city, in two languages
 Residents and keepers (`CityTalk`) speak English and Russian. The Russian text is in `CityTalkRussian.swift`, keyed by
 the English line; its recording is `<id>_ru.m4a`, under the key `ru:<English key>`. The language is the player's choice in
@@ -32,7 +38,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 
 | speaker | NPC | voice |
 |---|---|---|
-| tavern | Tavern Keeper Grothmund, tutorial guide | Caspian (Art's pick 2026-12-25, raw pitch; Bram was too cheerful) |
+| tavern | Tavern Keeper Grothmund, tutorial guide | Caspian (Art's pick 2026-12-25, raw pitch; Bram was too cheerful). His hum under 130 Hz is cut: a phone speaker played none of his level (2026-12-26) |
 | arena | Arena Master | Gideon |
 | merchant | Merchant | Knox (Art's pick 2026-12-25) |
 | sage | Sage | Alistair |
