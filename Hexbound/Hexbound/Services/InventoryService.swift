@@ -128,6 +128,15 @@ final class InventoryService {
         self.appState = appState
     }
 
+    /// Items sold in this session. A list the server made before the sale (an equip sent just
+    /// before it, a load still on its way) has the item in it and put it back into the bag
+    /// (Art, 2026-12-26). Every list from the server passes through `withoutSold`.
+    private static var sold: Set<String> = []
+
+    private static func withoutSold(_ items: [Item]) -> [Item] {
+        sold.isEmpty ? items : items.filter { !sold.contains($0.id) }
+    }
+
     // MARK: - Load Inventory
 
     func loadInventory() async -> LoadOutcome<[Item]> {
@@ -141,7 +150,7 @@ final class InventoryService {
                 params: ["character_id": charId]
             )
             appState.currentCharacter?.inventorySlots = response.inventorySlots
-            let allItems = response.toItems(consumableMapper: mapConsumableToItem)
+            let allItems = Self.withoutSold(response.toItems(consumableMapper: mapConsumableToItem))
             // Pre-compute item alpha-trim rects off main so the Hero grid
             // renders without per-cell pixel scans.
             ItemImageView.prewarm(keys: allItems.map(\.imageKey))
@@ -187,7 +196,7 @@ final class InventoryService {
             // No haptic here: the EQUIP button already fired one on the tap.
             // This one landed a round trip later and read as lag.
             appState.currentCharacter?.inventorySlots = response.inventorySlots
-            return response.toItems(consumableMapper: mapConsumableToItem)
+            return Self.withoutSold(response.toItems(consumableMapper: mapConsumableToItem))
         } catch let error as APIError {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
@@ -211,7 +220,7 @@ final class InventoryService {
                 body: InventoryMutationBody(characterId: charId, inventoryId: inventoryId)
             )
             appState.currentCharacter?.inventorySlots = response.inventorySlots
-            return response.toItems(consumableMapper: mapConsumableToItem)
+            return Self.withoutSold(response.toItems(consumableMapper: mapConsumableToItem))
         } catch let APIError.clientError(_, message, _) {
             appState.showToast(message, subtitle: "Item returned to its slot", type: .error)
             return nil
@@ -227,16 +236,17 @@ final class InventoryService {
     /// Does NOT reload full inventory — caller should remove item locally.
     func sell(inventoryId: String) async -> SellResult? {
         guard let charId = appState.currentCharacter?.id else { return nil }
+        Self.sold.insert(inventoryId)
         do {
             let response: InventorySellResponse = try await APIClient.shared.post(
                 APIEndpoints.inventorySell,
                 body: InventoryMutationBody(characterId: charId, inventoryId: inventoryId)
             )
             appState.currentCharacter?.gold = response.gold
-            appState.cachedInventory = nil // invalidate so next load fetches fresh data
             HapticManager.light()
             return SellResult(gold: response.gold, soldFor: response.soldFor)
         } catch {
+            Self.sold.remove(inventoryId)
             appState.showToast("Sell failed", subtitle: "Unequip item first, then try again", type: .error)
             return nil
         }

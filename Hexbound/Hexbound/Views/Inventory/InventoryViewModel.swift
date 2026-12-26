@@ -278,13 +278,14 @@ final class InventoryViewModel {
 
     func sell(_ item: Item) async {
         // Optimistic UI: remove item + add gold immediately
-        let previousItems = items
         let previousGold = appState.currentCharacter?.gold ?? 0
         let sellPrice = item.sellPrice ?? 0
         // The coins fly out of the item's cell into the wallet — its place is
         // read here, before the cell goes. No wallet on this screen: the ribbon.
         let coinsFlew = appState.currencyFlights.gain(.gold, amount: sellPrice, from: FlightAnchors.inventoryCell(item.id))
         items.removeAll { $0.id == item.id }
+        // The shared list too: a screen opened before the answer reads it.
+        appState.cachedInventory = items
         appState.currentCharacter?.gold = previousGold + sellPrice
         showItemDetail = false
         if !coinsFlew {
@@ -294,13 +295,12 @@ final class InventoryViewModel {
         if let result = await service.sell(inventoryId: item.id) {
             // Server confirmed — sync authoritative gold
             appState.currentCharacter?.gold = result.gold
-            appState.cachedInventory = items
         } else {
-            // Rollback on failure
+            // Rollback on failure: this item only, whatever else has changed meanwhile stays.
             appState.currencyFlights.settle(.gold)
-            items = previousItems
+            if !items.contains(where: { $0.id == item.id }) { items.append(item) }
             appState.currentCharacter?.gold = previousGold
-            appState.cachedInventory = previousItems
+            appState.cachedInventory = items
             appState.showToast("Failed to sell", subtitle: "Unequip the item first", type: .error)
         }
     }
