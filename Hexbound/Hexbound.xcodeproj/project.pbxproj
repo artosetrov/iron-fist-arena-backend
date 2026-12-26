@@ -287,7 +287,13 @@
 		51E2F782E669CC65903D964A /* InventoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FAD2ABA1AD66B62F94AFDE9 /* InventoryService.swift */; };
 		5348E13B73781A541AFF9D78 /* item_drop.caf in Resources */ = {isa = PBXBuildFile; fileRef = 788FD89DCB39E3F030EA5DEA /* item_drop.caf */; };
 		542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */; };
-		A7C3E91F4D2B6058C1E7F3A9 /* LoreBookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D4FA205E3C7169D2F804BA /* LoreBookView.swift */; };
+		A7C3E91F4D2B6058C1E7F3A9 /* LoreBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D4FA205E3C7169D2F804BA /* LoreBook.swift */; };
+		6446EE81E93C8AA8236E7843 /* LoreTrail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65E10DD2FBA46AB047629BB5 /* LoreTrail.swift */; };
+		0774AEF20BC9AF648975C294 /* LoreLibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */; };
+		033152FC6043A3EFD42805BC /* LoreLibraryLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = 008952FCA84537AE1C20529B /* LoreLibraryLife.swift */; };
+		368FB6E92FC645DE2479FF27 /* LoreLibraryPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */; };
+		12D910BD96E00175B3B4B6BB /* LoreLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69BCE539E10BA54251618908 /* LoreLibraryView.swift */; };
+		ABA887B30A0D192BE1D55287 /* LibraryPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5090232855A4D5E552270AC /* LibraryPreviewView.swift */; };
 		54BB7AD5999BBE6018538B37 /* amb_forge_fire.caf in Resources */ = {isa = PBXBuildFile; fileRef = D4B954EEABC37CF12297EF9F /* amb_forge_fire.caf */; };
 		55384939A59DB1194B7B4831 /* HeroDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BBF308478B5B2817B50708 /* HeroDetailView.swift */; };
 		55384939A59DB1194B7B4832 /* HeroInventoryTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BBF308478B5B2817B50709 /* HeroInventoryTab.swift */; };
@@ -591,6 +597,10 @@
 		BBB8B9E8F57D0BF54124F9BE /* Cinzel-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B64C62F1A2D1A3CC82872691 /* Cinzel-Bold.ttf */; };
 		8F0977045407AC94C914BE2A /* PirataOne-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4A10ED3E1167EE413F7D7DCA /* PirataOne-Regular.ttf */; };
 		10E5B01CE0FA4D2B8C7731B2 /* RuslanDisplay-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 10E5B01CE0FA4D2B8C7731B3 /* RuslanDisplay-Regular.ttf */; };
+		F7B97C54FCDF2A1EB18019EA /* IMFellEnglish-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 424FC3DD55A8AB7DB3F134B9 /* IMFellEnglish-Regular.ttf */; };
+		33590AC42FFB7E52CB924ACB /* IMFellEnglish-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3FB7626E2E1766B006D7740E /* IMFellEnglish-Italic.ttf */; };
+		50D7AD66EB63974BECBD40A2 /* OldStandard-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 67C747323267784CCC553A4C /* OldStandard-Regular.ttf */; };
+		F85F38279C38CB40599E8A18 /* OldStandard-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6CF67F0D8F1973DBC1206C73 /* OldStandard-Italic.ttf */; };
 		BBC6BB5227401094D31E5273 /* LeaderboardEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E188C114F17088F505906852 /* LeaderboardEntry.swift */; };
 		BDD8F81548BE5D0FB56E6B47 /* torch_ignite.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3C9D6BD0038D1CB7CE959C81 /* torch_ignite.caf */; };
 		BF8B5691ACE23B193D4EB076 /* LeaderboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B93532AFD12F5E4A34B4A8 /* LeaderboardViewModel.swift */; };
@@ -1101,7 +1111,13 @@
 		7fef1d006041a00fbf98fdc7 /* GoldMineTunnelSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldMineTunnelSheet.swift; sourceTree = "<group>"; };
 		80E4997E41611CFBDEC3A73B /* footstep_stone_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = footstep_stone_2.caf; sourceTree = "<group>"; };
 		80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsDetailView.swift; sourceTree = "<group>"; };
-		B8D4FA205E3C7169D2F804BA /* LoreBookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreBookView.swift; sourceTree = "<group>"; };
+		B8D4FA205E3C7169D2F804BA /* LoreBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreBook.swift; sourceTree = "<group>"; };
+		65E10DD2FBA46AB047629BB5 /* LoreTrail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreTrail.swift; sourceTree = "<group>"; };
+		26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryModel.swift; sourceTree = "<group>"; };
+		008952FCA84537AE1C20529B /* LoreLibraryLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryLife.swift; sourceTree = "<group>"; };
+		917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryPages.swift; sourceTree = "<group>"; };
+		69BCE539E10BA54251618908 /* LoreLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryView.swift; sourceTree = "<group>"; };
+		F5090232855A4D5E552270AC /* LibraryPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPreviewView.swift; sourceTree = "<group>"; };
 		81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubBannerCards.swift; sourceTree = "<group>"; };
 		81E2A337B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubFloatingControls.swift; sourceTree = "<group>"; };
 		81E2A337C1D2E3F4A5B6C7D8 /* HubInfoCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubInfoCards.swift; sourceTree = "<group>"; };
@@ -1262,6 +1278,10 @@
 		B64C62F1A2D1A3CC82872691 /* Cinzel-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Cinzel-Bold.ttf"; sourceTree = "<group>"; };
 		4A10ED3E1167EE413F7D7DCA /* PirataOne-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PirataOne-Regular.ttf"; sourceTree = "<group>"; };
 		10E5B01CE0FA4D2B8C7731B3 /* RuslanDisplay-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "RuslanDisplay-Regular.ttf"; sourceTree = "<group>"; };
+		424FC3DD55A8AB7DB3F134B9 /* IMFellEnglish-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IMFellEnglish-Regular.ttf"; sourceTree = "<group>"; };
+		3FB7626E2E1766B006D7740E /* IMFellEnglish-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IMFellEnglish-Italic.ttf"; sourceTree = "<group>"; };
+		67C747323267784CCC553A4C /* OldStandard-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "OldStandard-Regular.ttf"; sourceTree = "<group>"; };
+		6CF67F0D8F1973DBC1206C73 /* OldStandard-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "OldStandard-Italic.ttf"; sourceTree = "<group>"; };
 		B698D5CED6FEC43EB2AD372F /* door_creak.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = door_creak.caf; sourceTree = "<group>"; };
 		B6D065AB078ABF21D519E164 /* combat_block_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = combat_block_3.caf; sourceTree = "<group>"; };
 		B78C08ED37B1F1173273C580 /* dungeon_enter_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_enter_2.caf; sourceTree = "<group>"; };
@@ -1896,6 +1916,7 @@
 				B643E1918F3F45F276FA817C /* ScreenCatalogView.swift */,
 				A1BA09FDE67A13887790CB4D /* LivingPreviewView.swift */,
 				02549DE6E56E1B1DB2CD0C06 /* DuelPreviewView.swift */,
+				F5090232855A4D5E552270AC /* LibraryPreviewView.swift */,
 				D35CE70A0000000000000103 /* DescentPreviewView.swift */,
 			);
 			path = Dev;
@@ -1938,6 +1959,10 @@
 				FDAE41BCB1FB2232906E8C39 /* Oswald-Regular.ttf */,
 				4A10ED3E1167EE413F7D7DCA /* PirataOne-Regular.ttf */,
 				10E5B01CE0FA4D2B8C7731B3 /* RuslanDisplay-Regular.ttf */,
+				424FC3DD55A8AB7DB3F134B9 /* IMFellEnglish-Regular.ttf */,
+				3FB7626E2E1766B006D7740E /* IMFellEnglish-Italic.ttf */,
+				67C747323267784CCC553A4C /* OldStandard-Regular.ttf */,
+				6CF67F0D8F1973DBC1206C73 /* OldStandard-Italic.ttf */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -2121,13 +2146,26 @@
 			path = Combat;
 			sourceTree = "<group>";
 		};
+		9548D483FD9908491A5D264E /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				B8D4FA205E3C7169D2F804BA /* LoreBook.swift */,
+				65E10DD2FBA46AB047629BB5 /* LoreTrail.swift */,
+				26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */,
+				008952FCA84537AE1C20529B /* LoreLibraryLife.swift */,
+				917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */,
+				69BCE539E10BA54251618908 /* LoreLibraryView.swift */,
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
 		5F172020D5FCC85BFA28D645 /* Achievements */ = {
 			isa = PBXGroup;
 			children = (
 				790428D0ACD6FA1C13F6B19C /* AchievementCardView.swift */,
 				80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */,
 				553D0C40DE02EC82C7902148 /* AchievementsViewModel.swift */,
-				B8D4FA205E3C7169D2F804BA /* LoreBookView.swift */,
+				9548D483FD9908491A5D264E /* Library */,
 			);
 			path = Achievements;
 			sourceTree = "<group>";
@@ -2842,6 +2880,10 @@
 				BBB8B9E8F57D0BF54124F9BE /* Cinzel-Bold.ttf in Resources */,
 				8F0977045407AC94C914BE2A /* PirataOne-Regular.ttf in Resources */,
 				10E5B01CE0FA4D2B8C7731B2 /* RuslanDisplay-Regular.ttf in Resources */,
+				F7B97C54FCDF2A1EB18019EA /* IMFellEnglish-Regular.ttf in Resources */,
+				33590AC42FFB7E52CB924ACB /* IMFellEnglish-Italic.ttf in Resources */,
+				50D7AD66EB63974BECBD40A2 /* OldStandard-Regular.ttf in Resources */,
+				F85F38279C38CB40599E8A18 /* OldStandard-Italic.ttf in Resources */,
 				95A2C5527E0D38C558367AB0 /* combat_block.caf in Resources */,
 				4AADE1A9F8C2F50C2825D496 /* combat_block_2.caf in Resources */,
 				AD41D37DCCD627BDB0085647 /* combat_block_3.caf in Resources */,
@@ -3071,7 +3113,13 @@
 				A338221018B2F3C9C790EF22 /* ObservabilityService.swift in Sources */,
 				7E1F0A5C22DE4B0C9A6D1102 /* PerfTrace.swift in Sources */,
 				542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */,
-				A7C3E91F4D2B6058C1E7F3A9 /* LoreBookView.swift in Sources */,
+				A7C3E91F4D2B6058C1E7F3A9 /* LoreBook.swift in Sources */,
+				6446EE81E93C8AA8236E7843 /* LoreTrail.swift in Sources */,
+				0774AEF20BC9AF648975C294 /* LoreLibraryModel.swift in Sources */,
+				033152FC6043A3EFD42805BC /* LoreLibraryLife.swift in Sources */,
+				368FB6E92FC645DE2479FF27 /* LoreLibraryPages.swift in Sources */,
+				12D910BD96E00175B3B4B6BB /* LoreLibraryView.swift in Sources */,
+				ABA887B30A0D192BE1D55287 /* LibraryPreviewView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,
 				E24659AA7DBF548BC2D1C76B /* ClassTagView.swift in Sources */,

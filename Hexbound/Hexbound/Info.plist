@@ -25,6 +25,10 @@
 		<string>Cinzel-Bold.ttf</string>
 		<string>PirataOne-Regular.ttf</string>
 		<string>RuslanDisplay-Regular.ttf</string>
+		<string>IMFellEnglish-Regular.ttf</string>
+		<string>IMFellEnglish-Italic.ttf</string>
+		<string>OldStandard-Regular.ttf</string>
+		<string>OldStandard-Italic.ttf</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>

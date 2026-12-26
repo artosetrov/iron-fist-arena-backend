@@ -507,6 +507,17 @@ enum DarkFantasyTheme {
     static let parchmentInkSoft = Color(hex: 0x5A3A1E)
     /// The paper showing through a cracked wax seal.
     static let parchmentPaper = Color(hex: 0xF4E3C3)
+
+    // The Library (the Book on its shelves, 2026-12-26)
+    static let loreGold = Color(hex: 0xE9C46A)            // labels on the shelves, the header
+    static let loreSpineInk = Color(hex: 0xF0D28A)        // gilt lettering on a spine
+    static let loreRubric = Color(hex: 0x7A1F14)          // red ink: headings, links, a lead
+    static let loreInkSoft = Color(hex: 0x4A2F18)         // italics and small print on the page
+    static let loreCandle = Color(hex: 0xFFBE64)          // the flame's light
+    static let loreNight = Color(hex: 0x060301)           // what the candle does not reach
+    static let loreRibbonInk = Color(hex: 0xF8EAD0)       // a title on a dyed ribbon
+    static let loreWeb = Color(hex: 0xE1E1D7)             // cobweb, the spider's thread
+    static let loreVermin = Color(hex: 0x0A0604)          // spider, cockroach, mouse
     /// Inked display title (2026-11-15): the Descent's depth names in Pirata One —
     /// cream at the top of the letters down to antique gold, under an ink outline.
     static let titleEnamelTop = Color(hex: 0xFFF6E0)
@@ -769,6 +780,18 @@ enum DarkFantasyTheme {
     // The Book in Russian: Pirata One has no Cyrillic. Smaller, because Ruslan is wider.
     static let titleCyrillic = Font.custom("RuslanDisplay", size: 27)
     static let sectionCyrillic = Font.custom("RuslanDisplay", size: 20)
+    // The Library: the pages are set in an old printed face, one for each alphabet.
+    static let loreText = Font.custom("IM_FELL_English_Roman", size: 18)
+    static let loreItalic = Font.custom("IM_FELL_English_Italic", size: 18)
+    static let loreTextCyrillic = Font.custom("OldStandardTT-Regular", size: 18)
+    static let loreItalicCyrillic = Font.custom("OldStandardTT-Italic", size: 18)
+    static let loreInitial = Font.custom(displayFace, size: 44)
+    static let loreInitialCyrillic = Font.custom("RuslanDisplay", size: 36)
+    static let loreSpine = Font.custom(displayFace, size: 18)
+    static let loreSpineCyrillic = Font.custom("RuslanDisplay", size: 16)
+    static let loreRow = Font.custom(displayFace, size: 22)
+    static let loreRowCyrillic = Font.custom("RuslanDisplay", size: 17)
+    static let loreLabel = Font.custom("Oswald-Regular", size: 16)
     static let cardTitle = Font.custom(displayFace, size: 21)
     /// Numbers stay in Oswald: Pirata One's blackletter figures read poorly in
     /// counters. `cardTitle` / `section` / `title` with monospaced digits map here.

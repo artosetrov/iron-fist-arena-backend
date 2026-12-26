@@ -8,8 +8,8 @@
   "counts": {
     "routes": 49,
     "tabs": 0,
-    "screens": 659,
-    "viewFiles": 366,
+    "screens": 677,
+    "viewFiles": 376,
     "routesWithDestination": 46
   },
   "tabs": [],
@@ -485,21 +485,51 @@
         "achievements"
       ]
     },
-    "LoreBookView": {
-      "name": "LoreBookView",
-      "path": "Hexbound/Hexbound/Views/Achievements/LoreBookView.swift",
-      "category": "Achievements",
-      "routes": []
-    },
     "LorePicture": {
       "name": "LorePicture",
-      "path": "Hexbound/Hexbound/Views/Achievements/LoreBookView.swift",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreBook.swift",
       "category": "Achievements",
       "routes": []
     },
-    "LoreEntryView": {
-      "name": "LoreEntryView",
-      "path": "Hexbound/Hexbound/Views/Achievements/LoreBookView.swift",
+    "LoreCandle": {
+      "name": "LoreCandle",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryLife.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreLife": {
+      "name": "LoreLife",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryLife.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreContentsPage": {
+      "name": "LoreContentsPage",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryPages.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreRule": {
+      "name": "LoreRule",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryPages.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreEntryPage": {
+      "name": "LoreEntryPage",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryPages.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreScrollsPage": {
+      "name": "LoreScrollsPage",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryPages.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreLibraryView": {
+      "name": "LoreLibraryView",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreLibraryView.swift",
       "category": "Achievements",
       "routes": []
     },
@@ -559,8 +589,8 @@
       "category": "Arena",
       "routes": []
     },
-    "ArenaBloodCurtain": {
-      "name": "ArenaBloodCurtain",
+    "ArenaCurtain": {
+      "name": "ArenaCurtain",
       "path": "Hexbound/Hexbound/Views/Arena/Pit/ArenaFightOpening.swift",
       "category": "Arena",
       "routes": []
@@ -1124,6 +1154,12 @@
       "category": "Combat",
       "routes": []
     },
+    "DuelNewsRibbon": {
+      "name": "DuelNewsRibbon",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceStrikeFX.swift",
+      "category": "Combat",
+      "routes": []
+    },
     "DiceAutoIcon": {
       "name": "DiceAutoIcon",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceStrikeFX.swift",
@@ -1166,6 +1202,12 @@
       "category": "Combat",
       "routes": []
     },
+    "DuelDrapes": {
+      "name": "DuelDrapes",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DuelStage.swift",
+      "category": "Combat",
+      "routes": []
+    },
     "DuelCurtainIntro": {
       "name": "DuelCurtainIntro",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DuelStage.swift",
@@ -1199,6 +1241,18 @@
     "DuelImpactLayer": {
       "name": "DuelImpactLayer",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DuelStage.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "DuelStandsView": {
+      "name": "DuelStandsView",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DuelStands.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "DuelStandsShots": {
+      "name": "DuelStandsShots",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DuelStands.swift",
       "category": "Combat",
       "routes": []
     },
@@ -2366,6 +2420,12 @@
         "componentsCatalog"
       ]
     },
+    "DescentPreviewView": {
+      "name": "DescentPreviewView",
+      "path": "Hexbound/Hexbound/Views/Dev/DescentPreviewView.swift",
+      "category": "Dev",
+      "routes": []
+    },
     "DesignSystemPreview": {
       "name": "DesignSystemPreview",
       "path": "Hexbound/Hexbound/Views/Dev/DesignSystemPreview.swift",
@@ -2377,6 +2437,12 @@
     "DuelPreviewView": {
       "name": "DuelPreviewView",
       "path": "Hexbound/Hexbound/Views/Dev/DuelPreviewView.swift",
+      "category": "Dev",
+      "routes": []
+    },
+    "LibraryPreviewView": {
+      "name": "LibraryPreviewView",
+      "path": "Hexbound/Hexbound/Views/Dev/LibraryPreviewView.swift",
       "category": "Dev",
       "routes": []
     },
@@ -3030,6 +3096,12 @@
       "category": "Hub",
       "routes": []
     },
+    "TalkPortrait": {
+      "name": "TalkPortrait",
+      "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
+      "category": "Hub",
+      "routes": []
+    },
     "CityBuildingLabel": {
       "name": "CityBuildingLabel",
       "path": "Hexbound/Hexbound/Views/Hub/CityBuildingLabel.swift",
@@ -3511,6 +3583,42 @@
     "DescentDepthTrack": {
       "name": "DescentDepthTrack",
       "path": "Hexbound/Hexbound/Views/Minigames/DescentHUD.swift",
+      "category": "Minigames",
+      "routes": []
+    },
+    "DescentLivingRun": {
+      "name": "DescentLivingRun",
+      "path": "Hexbound/Hexbound/Views/Minigames/DescentLivingRun.swift",
+      "category": "Minigames",
+      "routes": []
+    },
+    "DescentHunger": {
+      "name": "DescentHunger",
+      "path": "Hexbound/Hexbound/Views/Minigames/DescentLivingRun.swift",
+      "category": "Minigames",
+      "routes": []
+    },
+    "DescentGrip": {
+      "name": "DescentGrip",
+      "path": "Hexbound/Hexbound/Views/Minigames/DescentLivingRun.swift",
+      "category": "Minigames",
+      "routes": []
+    },
+    "DescentMarks": {
+      "name": "DescentMarks",
+      "path": "Hexbound/Hexbound/Views/Minigames/DescentLivingRun.swift",
+      "category": "Minigames",
+      "routes": []
+    },
+    "DescentHoldButton": {
+      "name": "DescentHoldButton",
+      "path": "Hexbound/Hexbound/Views/Minigames/DescentLivingRun.swift",
+      "category": "Minigames",
+      "routes": []
+    },
+    "DescentFall": {
+      "name": "DescentFall",
+      "path": "Hexbound/Hexbound/Views/Minigames/DescentLivingRun.swift",
       "category": "Minigames",
       "routes": []
     },

@@ -113,9 +113,10 @@ struct OpenWorldView: View {
             DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount(for: dungeon) ?? 0)
         }
         .fullScreenCover(item: $bookLink) { link in
-            LoreBookView(opening: link.id).environment(appState)
+            LoreLibraryView(opening: link.id, isOnWorldMap: true).environment(appState)
         }
         .task { await open() }
+        .onChange(of: appState.worldGoal) { rideToGoal() }
         .onAppear { AmbientManager.shared.setZone(.dungeon) }
         .onDisappear {
             finishCeremony()
@@ -146,7 +147,9 @@ struct OpenWorldView: View {
         }
 
         if !startCeremony(model) {
-            if isFirst {
+            if appState.worldGoal != nil {
+                rideToGoal()
+            } else if isFirst {
                 arrive(model)
             } else if let selection {
                 look(at: selection, seconds: 0)
@@ -166,7 +169,52 @@ struct OpenWorldView: View {
             if hasArrived, selection == next.map(Selection.dungeon) { select(.dungeon(id)) }
         }
         stage.signpostTarget = signpostTarget(model)
+        // The Book sent the hero to a dungeon before the list of them was here.
+        rideToGoal()
         updateDungeonHint()
+    }
+
+    /// A seal in the Book leads here: the camera rides to the place and its card comes up.
+    private func rideToGoal() {
+        guard let goal = appState.worldGoal, let vm else { return }
+        let target: Selection
+        switch goal {
+        case .spot(let name):
+            guard let spot = WorldMap.spots.first(where: { $0.name == name }) else { return appState.worldGoal = nil }
+            target = .spot(spot)
+        case .dragon:
+            target = .dragon
+        case .dungeon(let id):
+            if vm.dungeons.contains(where: { $0.id == id }) {
+                target = .dungeon(id)
+            } else if vm.dungeons.isEmpty {
+                // Not known yet: `open` asks again when the list has come.
+                stage.showsPins = true
+                return
+            } else if WorldMap.landmarks.contains(id) {
+                target = .landmark(id)
+            } else {
+                // On the painting, but the server keeps it shut: the camera shows the place.
+                appState.worldGoal = nil
+                finishCeremony()
+                arrival?.cancel()
+                stage.showsPins = true
+                hasArrived = true
+                closeCard()
+                if let place = WorldMap.place(for: id) { look(at: place, seconds: WorldStage.seconds.ride, over: nil) }
+                return
+            }
+        case .building, .page:
+            return appState.worldGoal = nil
+        }
+        appState.worldGoal = nil
+        finishCeremony()
+        arrival?.cancel()
+        Self.hasSeenWorld = true
+        stage.showsPins = true
+        look(at: target, seconds: WorldStage.seconds.ride)
+        select(target, flies: false)
+        hasArrived = true
     }
 
     /// The first look: the whole world once, then down to the hero.
