@@ -19,10 +19,11 @@ struct GuildHallDetailView: View {
 
     var body: some View {
         ZStack {
-            // A conversation happens at the raven post (2026-12-19); the hall
-            // itself keeps its painted header.
+            // A conversation happens in the pigeon loft, the same room as the
+            // mail (2026-12-26; the raven post before that); the hall itself
+            // keeps its painted header.
             if vm?.selectedTab == .scrolls, vm?.activeThreadCharacterId != nil {
-                ScreenBackdrop(image: "bg-raven-post", scrim: .text)
+                ScreenBackdrop(image: "bg-pigeon-loft", scrim: .text)
             } else {
                 DarkFantasyTheme.bgPrimary.ignoresSafeArea()
             }

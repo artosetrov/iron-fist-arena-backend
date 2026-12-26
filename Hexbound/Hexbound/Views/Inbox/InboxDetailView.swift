@@ -11,8 +11,10 @@ struct InboxDetailView: View {
 
     var body: some View {
         ZStack {
-            // The raven post: the room a letter thread already happens in
-            ScreenBackdrop(image: "bg-raven-post", scrim: viewModel.filteredItems.isEmpty ? .text : .standard)
+            // The pigeon loft: the city's post (Art, 2026-12-26). The birds
+            // drink from the wells like everyone else, and it shows; the scrim
+            // stays open in the middle so they can be seen behind a short list.
+            ScreenBackdrop(image: "bg-pigeon-loft", scrim: viewModel.filteredItems.isEmpty ? .text : .open)
 
             VStack(spacing: 0) {
                 // Tab switcher — matches Guild Hall style; unread count per tab
@@ -132,9 +134,9 @@ struct InboxDetailView: View {
         switch viewModel.selectedFilter {
         case .all:
             EmptyStateScene(
-                art: "empty-inbox",
-                title: "No mail yet",
-                message: "Battle reports, letters from other warriors and gifts from the Game Master all arrive here.",
+                art: "empty-pigeon",
+                title: "The loft is quiet",
+                message: "Nothing came in. Forty birds went out this week and nineteen came back, fatter. Battle reports, letters from other warriors and gifts from the Game Master all arrive here.",
                 actionLabel: "Fight in the Arena",
                 action: openArena
             )
