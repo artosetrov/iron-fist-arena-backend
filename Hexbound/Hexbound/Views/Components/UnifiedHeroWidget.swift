@@ -103,7 +103,7 @@ struct UnifiedHeroWidget: View {
                     if context == .hub || context == .hero {
                     medallionChip(
                         icon: "icon-gems",
-                        text: "\(character.gems ?? 0)",
+                        text: compactAmount(character.gems ?? 0),
                         color: DarkFantasyTheme.cyan,
                         label: "Gems \(character.gems ?? 0)",
                         word: "gems"
@@ -310,13 +310,24 @@ struct UnifiedHeroWidget: View {
     /// vs gems — QA 2026-12-16); the words go once the icons are familiar.
     private var showsCurrencyWords: Bool { character.level < 5 }
 
-    /// 28712 → "28.7K", 1_250_000 → "1.2M"; below 10,000 stays exact ("9,840").
+    /// 28712 → "28.7K", 1_250_000 → "1.2M", 3_400_000_000 → "3.4B"; below 10,000
+    /// stays exact ("9,840"). Gold and gems have no ceiling (stamina has: its
+    /// maximum), so the number never takes more than six characters and the
+    /// plates keep their width. Cut, not rounded: the purse never shows more than it holds.
     private func compactAmount(_ n: Int) -> String {
+        func short(_ unit: Int, _ suffix: String) -> String {
+            let tenths = n / (unit / 10)
+            let whole = tenths / 10
+            let part = tenths % 10
+            return part == 0 ? "\(whole)\(suffix)" : "\(whole).\(part)\(suffix)"
+        }
         switch n {
+        case 1_000_000_000...:
+            return short(1_000_000_000, "B")
         case 1_000_000...:
-            return String(format: "%.1fM", Double(n) / 1_000_000).replacingOccurrences(of: ".0M", with: "M")
+            return short(1_000_000, "M")
         case 10_000...:
-            return String(format: "%.1fK", Double(n) / 1_000).replacingOccurrences(of: ".0K", with: "K")
+            return short(1_000, "K")
         default:
             return formatGold(n)
         }
