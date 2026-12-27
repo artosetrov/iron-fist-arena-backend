@@ -9,6 +9,9 @@ import SwiftUI
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
+/// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
+/// picked; then what a thing gave; then the same from the map, whole.
+/// `doll`: the hero card on the Hero screen in the lowest and the tallest frames.
 /// `curtains`: every race's curtain, closed, one after another.
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
 /// `roster`, instead of `gate`: the gate's shelf of heroes, each piece chosen in turn,
@@ -31,6 +34,8 @@ struct DuelPreviewView: View {
     @State private var scene = ""
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
+    @State private var doll: Character?
+    @State private var heroScreen: (step: Int, view: HeroDetailView)?
     @State private var statPoints: Bool?
     @State private var asked: Int?
 
@@ -41,6 +46,8 @@ struct DuelPreviewView: View {
                 DiceBattleView(vm: vm).id(scene)
             }
             if let ending { ending }
+            if let doll { dollCard(doll) }
+            if let heroScreen { NavigationStack { heroScreen.view }.id(heroScreen.step) }
             if let asked {
                 NavigationStack { AppearanceEditorDetailView(asksFor: Self.questions[asked].1) }.id(asked)
             }
@@ -233,6 +240,8 @@ struct DuelPreviewView: View {
             curtain = nil
             return
         }
+        if name == "doll" { return await dolls() }
+        if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
@@ -291,6 +300,92 @@ struct DuelPreviewView: View {
         model.cancel()
         vm = nil
         await wait(0.6)
+    }
+
+    /// The hero's screen on a made-up bag.
+    private func heroScreens() async {
+        var hero = MockData.character
+        hero.characterName = "Degon"
+        hero.avatar = "human_m_knight"
+        hero.heroHall = "warcamp"
+        // The Sage would stand over the picture with his advice.
+        hero.statPoints = 0
+        hero.currentHp = 380
+        let bag = Self.heroBag
+        let steps: [(name: String, view: HeroDetailView)] = [
+            ("hero", HeroDetailView()),
+            ("hero slot", HeroDetailView(pickedSlot: "gloves")),
+            ("hero gains", HeroDetailView(gains: [
+                HeroGain(name: "Max HP", amount: 124), HeroGain(name: "Strength", amount: 19), HeroGain(name: "Armor", amount: -18),
+            ])),
+            ("hero whole from map", HeroDetailView()),
+        ]
+        for (index, step) in steps.enumerated() {
+            if index == steps.count - 1 { hero.currentHp = hero.maxHp; appState.heroPlace = .map }
+            appState.currentCharacter = hero
+            appState.cachedInventory = bag
+            heroScreen = (index, step.view)
+            await wait(5)
+            stop(step.name)
+            await wait(8)
+        }
+        heroScreen = nil
+        appState.heroPlace = .city
+    }
+
+    private static let heroBag: [Item] = {
+        // id, type, rarity, art, endurance, worn in
+        let things: [(String, String, String, String, Int, String?)] = [
+            ("w1", "helmet", "rare", "helm_dragon_visage", 12, "helmet"), ("w2", "chest", "epic", "chest_titan_cuirass", 24, "chest"),
+            ("w3", "legs", "uncommon", "legs_chain_leggings", 9, "legs"), ("w4", "amulet", "legendary", "amu_heart_of_eternity", 30, "amulet"),
+            ("w5", "gloves", "uncommon", "glove_iron_gauntlets", 8, "gloves"), ("w6", "boots", "rare", "boot_windwalkers", 10, "boots"),
+            ("w7", "ring", "common", "ring_copper", 4, "ring"), ("w8", "weapon", "uncommon", "wpn_steel_longsword", 14, "weapon"),
+            ("w9", "relic", "uncommon", "acc_iron_shield", 9, "relic"), ("w10", "belt", "epic", "belt_warbrand", 18, "belt"),
+            ("b1", "gloves", "epic", "fallen_piston_fists", 22, nil), ("b2", "helmet", "epic", "fallen_your_own_helm", 20, nil),
+            ("b3", "boots", "epic", "fallen_gatehouse_greaves", 17, nil), ("b4", "gloves", "rare", "glove_inkstained", 5, nil),
+            ("b5", "chest", "rare", "chest_plate_armor", 16, nil), ("b6", "gloves", "rare", "fallen_trollgrip", 15, nil),
+            ("b7", "helmet", "rare", "fallen_sentinels_visor", 9, nil), ("b8", "weapon", "rare", "fallen_clockwork_wingblade", 12, nil),
+        ]
+        var rows = things.map { id, type, rarity, art, power, slot in
+            #"{"id":"\#(id)","itemName":"\#(art)","itemType":"\#(type)","rarity":"\#(rarity)","itemLevel":14,"upgradeLevel":\#(slot == nil ? 0 : 6),"baseStats":{"end":\#(power)},"imageKey":"\#(art)","catalogId":"\#(art)","isEquipped":\#(slot != nil),"equippedSlot":\#(slot.map { "\"\($0)\"" } ?? "null")}"#
+        }
+        rows.append(#"{"id":"p1","itemName":"Health Potion","itemType":"consumable","rarity":"common","itemLevel":1,"quantity":2,"consumableType":"health_potion_medium","imageKey":"health_potion_medium"}"#)
+        do {
+            return try JSONDecoder().decode([Item].self, from: Data("[\(rows.joined(separator: ","))]".utf8))
+        } catch {
+            write("[hero] \(error)")
+            return []
+        }
+    }()
+
+    /// The hero card alone, one frame after another; the last hero is almost dead.
+    private func dolls() async {
+        for key in ["bone-carver", PortraitFrameArt.standardKey, "dragon-hoard", "arena-gold"] {
+            var hero = MockData.character
+            hero.portraitFrame = key
+            if key == "arena-gold" { hero.currentHp = 90 }
+            doll = hero
+            await wait(3)
+            stop("doll \(key)")
+            await wait(6)
+        }
+        doll = nil
+    }
+
+    /// The rows under the HP bar wear the frames with the tallest crests.
+    private static let dollGear: [Item] = {
+        let worn = [("helmet", "rare"), ("chest", "epic"), ("weapon", "epic"), ("relic", "legendary"), ("ring", "common")]
+        let json = worn.map {
+            #"{"id":"doll-\#($0.0)","itemName":"\#($0.0)","itemType":"\#($0.0)","rarity":"\#($0.1)","itemLevel":20,"upgradeLevel":7,"isEquipped":true,"equippedSlot":"\#($0.0)"}"#
+        }
+        return (try? JSONDecoder().decode([Item].self, from: Data("[\(json.joined(separator: ","))]".utf8))) ?? []
+    }()
+
+    private func dollCard(_ hero: Character) -> some View {
+        IntegratedCharacterCard(display: hero, equippedItems: Self.dollGear) {
+            CharacterPortraitXPInfo(experience: hero.experience ?? 0, xpNeeded: hero.xpNeeded, xpPercentage: hero.xpPercentage)
+        }
+        .id(hero.portraitFrame)
     }
 
     /// The finale alone, in the time a real one takes.

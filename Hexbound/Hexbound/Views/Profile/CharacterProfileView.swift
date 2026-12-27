@@ -156,9 +156,6 @@ struct CharacterProfileView: View {
             },
             portraitInfo: {
                 CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
-            },
-            footer: {
-                HPBarView(currentHp: profile.currentHp, maxHp: profile.maxHp, size: .large)
             }
         )
 

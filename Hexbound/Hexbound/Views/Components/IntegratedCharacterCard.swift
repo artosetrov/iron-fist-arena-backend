@@ -17,7 +17,6 @@ import SwiftUI
 ///     - Hero call site → `CharacterPortraitXPInfo`
 ///     - Opponent call site → `CharacterPortraitRankInfo`
 ///     - No extra info → `EmptyPortraitInfo`
-/// - `footer`: ViewBuilder slot rendered below the divider (HP bar, pills, etc.)
 ///
 /// Anything else (XP, rank, rating, prestige, stat points, gold, gems) that differs
 /// between call sites is injected through those slots — never baked into the component.
@@ -27,11 +26,12 @@ import SwiftUI
 /// - The portrait cell is `HeroDollPortrait` (2026-12-18): the hero stands in the
 ///   painted frame he wears (`display.portraitFrameKey`, the standard arch when he
 ///   wears none), level on a gold seal, class on an iron stud, name on the iron
-///   ribbon, the class line, then the `portraitInfo` slot
+///   ribbon, the class line, the `portraitInfo` slot, then the HP bar (2026-12-27, Art:
+///   HP under the avatar; the footer that held it is gone)
 /// - Low HP: the window reddens and the frame's glow pulses (`glowPulse`)
 /// - Uses `ItemCardView` for every slot — painted slots, no manual re-inventions
 @MainActor
-struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Footer: View>: View {
+struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: View {
     // MARK: - Inputs
 
     let display: Display
@@ -42,37 +42,33 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
     /// Tap on an empty slot (slot key, e.g. "helmet"). When set, empty slots
     /// show a "+" and lead to the Shop instead of doing nothing.
     var onTapEmptySlot: ((String) -> Void)? = nil
+    /// The hero's own screen (2026-12-27): no card and no framed portrait, the big
+    /// hero stands behind the slots (`HeroStage`) and the middle carries his name.
+    var stage: HeroSlotsStage? = nil
     /// Overrides the room the hero stands in (a try-on). Nil = his own hall
     /// (`display.heroHallKey`: by level, or the one he wears).
     var backdrop: String? = nil
 
     @ViewBuilder var portraitInfo: () -> PortraitInfo
-    @ViewBuilder var footer: () -> Footer
 
     // MARK: - Body
 
     var body: some View {
+        if stage != nil {
+            equipmentGrid
+                .padding(.horizontal, LayoutConstants.spaceMS)
+        } else {
+            card
+        }
+    }
+
+    private var card: some View {
         VStack(spacing: 0) {
             // ═══ EQUIPMENT GRID ═══
             equipmentGrid
                 .padding(.horizontal, LayoutConstants.spaceMS)
                 .padding(.top, LayoutConstants.heroCardPadding)
-                .padding(.bottom, LayoutConstants.spaceLG)
-
-            // ═══ DIVIDER ═══
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [.clear, DarkFantasyTheme.borderSubtle, .clear],
-                        startPoint: .leading, endPoint: .trailing
-                    )
-                )
-                .frame(height: 1)
-                .padding(.horizontal, LayoutConstants.heroCardPadding)
-
-            // ═══ FOOTER SLOT (HP bar, pills, etc.) ═══
-            footer()
-                .padding(LayoutConstants.heroCardPadding)
+                .padding(.bottom, LayoutConstants.spaceMS)
         }
         // The hall is painted 9:16, taller than the card: clipping hides what
         // sticks out above and below, but it still took the touches there (the
@@ -96,7 +92,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .clipped()
                 // Slots stay readable: the room falls into shadow at the top,
-                // around the edges and under the HP bar; the alcove behind the
+                // around the edges and at the foot; the alcove behind the
                 // portrait keeps its firelight.
                 // Darker room so the worn gear carries the eye (Art, 2026-12-21).
                 DarkFantasyTheme.bgAbyss.opacity(0.32)
@@ -158,7 +154,12 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                     }
                     .frame(width: cw)
 
-                    characterPortrait(width: portraitW, height: portraitH)
+                    if let stage {
+                        stagePlate(stage, size: CGSize(width: portraitW, height: portraitH), fullWidth: containerW)
+                            .zIndex(1)
+                    } else {
+                        characterPortrait(width: portraitW, height: portraitH)
+                    }
 
                     VStack(spacing: slotGap) {
                         equipSlot("amulet", size: cw)
@@ -192,10 +193,27 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
             isLowHp: display.hpPercentage < 0.25,
             prestige: display.prestigeLevel,
             seed: display.id,
+            hp: .init(current: display.currentHp, max: display.maxHp),
             size: CGSize(width: width, height: height),
             info: portraitInfo
         )
         .onTapGesture { onTapPortrait?() }
+    }
+
+    /// Name, class and XP on the big hero's chest; a tap on him opens his looks.
+    private func stagePlate(_ stage: HeroSlotsStage, size: CGSize, fullWidth: CGFloat) -> some View {
+        HeroStagePlate(
+            name: display.characterName,
+            characterClass: display.characterClass,
+            level: display.level,
+            prestige: display.prestigeLevel,
+            size: size,
+            gains: stage.gains,
+            fullWidth: fullWidth,
+            info: portraitInfo
+        )
+        .onTapGesture { onTapPortrait?() }
+        .accessibilityAction(named: "Change appearance") { onTapPortrait?() }
     }
 
     // MARK: - Equipment Slot
@@ -240,10 +258,34 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
 
     @ViewBuilder
     private func equipSlot(_ slot: String, size: CGFloat, index: Int = 0) -> some View {
+        if let stage {
+            let isPicked = stage.picked == slot
+            let isBetter = stage.better.contains(slot)
+            slotCell(slot, size: size, index: index)
+                .background {
+                    if isBetter { HeroSlotLight(side: size) }
+                }
+                .overlay(alignment: .topLeading) {
+                    if isBetter {
+                        ItemSlotMark(kind: .better, size: size * ItemSlotLayout.mark)
+                            .offset(x: -size * ItemSlotLayout.markOut, y: -size * ItemSlotLayout.markOut)
+                    }
+                }
+                .overlay { if isPicked { ItemSlotCorners(side: size) } }
+                .flightAnchor(HeroSlotsStage.anchor(slot))
+                .colorMultiply(stage.picked == nil || isPicked ? .white : DarkFantasyTheme.worldChained)
+                .animation(MotionConstants.snappy, value: stage.picked)
+        } else {
+            slotCell(slot, size: size, index: index)
+        }
+    }
+
+    @ViewBuilder
+    private func slotCell(_ slot: String, size: CGFloat, index: Int) -> some View {
         let item = findEquippedItem(slot: slot, index: index)
         let slotAsset = EquipmentViewModel.slotAssets[slot]
 
-        if let item {
+        if let item, item.id != stage?.arriving {
             ItemCardView(
                 item: item,
                 context: .equipment(slotAsset: slotAsset)
@@ -296,7 +338,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Empty \(emptySlotName(slot)) slot")
-                    .accessibilityHint("Opens the Shop")
+                    .accessibilityHint(stage?.better.contains(slot) == true ? "Shows what fits it in the bag" : "Opens the Shop")
                 }
             }
         }
@@ -308,23 +350,24 @@ private func emptySlotName(_ slot: String) -> String {
     slot.trimmingCharacters(in: .decimalDigits)
 }
 
-// MARK: - Convenience initializers for common call-site shapes
+/// A soft green light behind a slot the bag can better.
+private struct HeroSlotLight: View {
+    let side: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isLit = false
 
-extension IntegratedCharacterCard where PortraitInfo == EmptyPortraitInfo {
-    /// Initializer for call sites that don't want any extra info under the class tag.
-    init(
-        display: Display,
-        equippedItems: [Item],
-        onTapPortrait: (() -> Void)? = nil,
-        onTapSlot: ((Item) -> Void)? = nil,
-        @ViewBuilder footer: @escaping () -> Footer
-    ) {
-        self.display = display
-        self.equippedItems = equippedItems
-        self.onTapPortrait = onTapPortrait
-        self.onTapSlot = onTapSlot
-        self.portraitInfo = { EmptyPortraitInfo() }
-        self.footer = footer
+    var body: some View {
+        RoundedRectangle(cornerRadius: side * 0.18)
+            .fill(DarkFantasyTheme.success.opacity(0.34))
+            .padding(-side * 0.06)
+            .blur(radius: side * 0.07)
+            .opacity(isLit || reduceMotion ? 1 : 0.4)
+            .allowsHitTesting(false)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(MotionConstants.pulse) { isLit = true }
+            }
+            .onDisappear { isLit = false }
     }
 }
 

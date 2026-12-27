@@ -81,7 +81,7 @@ console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--ter
                             # Asked three times already: "Want a Heads-Up?" must not lie over the pictures.
                             "-push_soft_prompt_ask_count", "3"],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1)
-start, number, first = time.time(), 0, None
+start, number, first, name = time.time(), 0, None, None
 with open(OUT / "console.txt", "w") as log:
     for line in console.stdout:
         log.write(f"{time.time() - start:7.2f} {line}")
@@ -111,4 +111,19 @@ except subprocess.TimeoutExpired:
     film.kill()
     print("the film was not finished", flush=True)
 (OUT / "marks.json").write_text(json.dumps(clock))
+if number and name in ("end", "broken"):
+    pass
+elif not clock["marks"] or time.time() - first < float(os.environ.get("TOUR_SECONDS", 600)):
+    # The app went away before the walk was over: why, into the job's log.
+    print("the app left before the end of the walk", flush=True)
+    print("\n".join((OUT / "console.txt").read_text(errors="replace").splitlines()[-60:]), flush=True)
+    time.sleep(20)
+    reports = sorted(Path.home().glob("Library/Logs/DiagnosticReports/Hexbound*.ips"), key=lambda f: f.stat().st_mtime)
+    if reports:
+        head, _, body = reports[-1].read_text(errors="replace").partition("\n")
+        report = json.loads(body)
+        print("CRASH", report.get("exception"), report.get("termination"), report.get("asi"), flush=True)
+        for frame in report["threads"][report.get("faultingThread", 0)]["frames"][:40]:
+            image = report["usedImages"][frame["imageIndex"]].get("name", "?")
+            print("   ", image, frame.get("symbol", hex(frame["imageOffset"])), frame.get("sourceFile", ""), frame.get("sourceLine", ""), flush=True)
 console.terminate()
