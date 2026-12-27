@@ -4,6 +4,16 @@ struct BuyStatPointsView: View {
     @Environment(AppState.self) private var appState
     @State private var vm: BuyStatPointsViewModel?
 
+    /// Opens with the question already asked: for the pictures (`DuelPreviewView`).
+    private let asksAtOnce: Bool
+
+    init(asksAtOnce: Bool = false) {
+        self.asksAtOnce = asksAtOnce
+    }
+
+    /// While the question is up, only what is on its card can be pressed.
+    private var isAsking: Bool { vm?.showConfirmation ?? false }
+
     var body: some View {
         ZStack {
             // The hero screen's armory: this page opens from it
@@ -11,10 +21,25 @@ struct BuyStatPointsView: View {
 
             if let vm {
                 mainContent(vm)
+                    .accessibilityHidden(vm.showConfirmation)
             } else {
                 LoadingOverlay()
             }
+
+            if let vm, vm.showConfirmation {
+                StatPointConfirmCard(
+                    price: vm.nextPrice ?? 0,
+                    gems: appState.currentCharacter?.gems ?? 0,
+                    points: appState.currentCharacter?.statPoints ?? 0,
+                    isBuying: vm.isPurchasing,
+                    onBuy: { vm.purchase() },
+                    onCancel: { vm.showConfirmation = false }
+                )
+                .transition(.opacity)
+                .zIndex(ZLayer.modal)
+            }
         }
+        .animation(.easeOut(duration: MotionConstants.overlayFade), value: isAsking)
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
@@ -24,12 +49,18 @@ struct BuyStatPointsView: View {
                         appState.mainPath.removeLast()
                     }
                 }
+                // Hidden in place: hiding the whole bar would make the page jump.
+                .opacity(isAsking ? 0 : 1)
+                .disabled(isAsking)
+                .accessibilityHidden(isAsking)
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("Buy Stat Points")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .opacity(isAsking ? 0 : 1)
+                    .accessibilityHidden(isAsking)
             }
         }
         .task {
@@ -37,6 +68,7 @@ struct BuyStatPointsView: View {
             let viewModel = BuyStatPointsViewModel(service: service)
             vm = viewModel
             await viewModel.loadStatus()
+            if asksAtOnce { viewModel.showConfirmation = true }
         }
     }
 
@@ -49,7 +81,8 @@ struct BuyStatPointsView: View {
 
                 // Free points badge
                 if let pts = appState.currentCharacter?.statPoints, pts > 0 {
-                    freePointsBadge(pts)
+                    StatPointsBadge(points: pts, style: .banner)
+                        .padding(.horizontal, LayoutConstants.screenPadding)
                 }
 
                 GoldDivider()
@@ -70,17 +103,6 @@ struct BuyStatPointsView: View {
                 Spacer(minLength: LayoutConstants.spaceLG)
             }
         }
-
-        // Confirmation sheet
-        .sheet(isPresented: Binding(
-            get: { vm.showConfirmation },
-            set: { vm.showConfirmation = $0 }
-        )) {
-            confirmationSheet(vm)
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(DarkFantasyTheme.bgSecondary)
-        }
     }
 
     // MARK: - Gem Balance
@@ -97,11 +119,11 @@ struct BuyStatPointsView: View {
 
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                     Text("Gems")
-                        .font(DarkFantasyTheme.caption)
+                        .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
 
                     Text("\(gems)")
-                        .font(DarkFantasyTheme.section)
+                        .font(DarkFantasyTheme.numeralLarge)
                         .foregroundStyle(DarkFantasyTheme.cyan)
                 }
             }
@@ -121,59 +143,19 @@ struct BuyStatPointsView: View {
         .padding(.horizontal, LayoutConstants.screenPadding)
     }
 
-    // MARK: - Free Points Badge
-
-    @ViewBuilder
-    private func freePointsBadge(_ points: Int) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Image(systemName: "star.fill")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.gold)
-
-            Text("Free Points Available:")
-                .font(DarkFantasyTheme.uiLabel)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-            Text("\(points)")
-                .font(DarkFantasyTheme.section)
-                .foregroundStyle(DarkFantasyTheme.gold)
-        }
-        .padding(LayoutConstants.spaceMS)
-        .frame(maxWidth: .infinity)
-        .forgedWell(tint: DarkFantasyTheme.gold)
-        .padding(.horizontal, LayoutConstants.screenPadding)
-    }
-
     // MARK: - Daily Purchase Section
 
     @ViewBuilder
     private func dailyPurchaseSection(_ vm: BuyStatPointsViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceMD) {
-            // Header with daily dots
             HStack {
                 Text("Today's Offers")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
 
                 Spacer()
 
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    ForEach(0..<vm.dailyLimit, id: \.self) { i in
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .fill(
-                                i < vm.purchasesToday
-                                    ? DarkFantasyTheme.textDisabled
-                                    : DarkFantasyTheme.cyan
-                            )
-                            .frame(width: 8, height: 8)
-                            .rotationEffect(.degrees(45))
-                            .opacity(i < vm.purchasesToday ? 0.4 : 1)
-                    }
-
-                    Text("\(vm.dailyRemaining)/\(vm.dailyLimit)")
-                        .font(DarkFantasyTheme.caption)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                }
+                ForgedTag(text: "\(vm.dailyRemaining) of \(vm.dailyLimit) left")
             }
             .padding(.horizontal, LayoutConstants.screenPadding)
 
@@ -199,25 +181,27 @@ struct BuyStatPointsView: View {
 
         HStack(spacing: LayoutConstants.spaceSM) {
             // Which of today's buys this is: gold = the one on sale now
-            ForgedIconPlate(kind: isNext ? .gold : .iron)
-                .frame(width: 36, height: 36)
-                .overlay {
-                    if isPurchased {
-                        Image(systemName: "checkmark")
-                            .font(DarkFantasyTheme.uiLabel.bold())
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    } else {
-                        Text("\(index + 1)")
-                            .font(DarkFantasyTheme.numeral)
-                            .foregroundStyle(isNext ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textPrimary)
-                    }
+            Group {
+                if isPurchased {
+                    Image("slot-seal-claimed")
+                        .resizable()
+                        .scaledToFit()
+                } else {
+                    ForgedIconPlate(kind: isNext ? .gold : .iron)
+                        .overlay {
+                            Text("\(index + 1)")
+                                .font(DarkFantasyTheme.numeral)
+                                .foregroundStyle(isNext ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textPrimary)
+                        }
                 }
-                .accessibilityHidden(true)
+            }
+            .frame(width: 36, height: 36)
+            .accessibilityHidden(true)
 
             // Info
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text("+1 Stat Point")
-                    .font(DarkFantasyTheme.uiLabel.bold())
+                    .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(isPurchased ? DarkFantasyTheme.textDisabled : DarkFantasyTheme.textPrimary)
 
                 Text(
@@ -225,7 +209,7 @@ struct BuyStatPointsView: View {
                     : index == 0 ? "Best price today"
                     : "+\(Int((Double(price) / Double(vm.prices[0]) - 1) * 100))% on the first price"
                 )
-                    .font(DarkFantasyTheme.caption)
+                    .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
 
@@ -260,7 +244,7 @@ struct BuyStatPointsView: View {
                         .resizable()
                         .frame(width: 18, height: 18)
                     Text("\(price)")
-                        .font(DarkFantasyTheme.uiLabel)
+                        .font(DarkFantasyTheme.numeral)
                 }
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .padding(.horizontal, LayoutConstants.spaceMS)
@@ -279,7 +263,7 @@ struct BuyStatPointsView: View {
         VStack(spacing: LayoutConstants.spaceSM) {
             HStack {
                 Text("Lifetime Purchases")
-                    .font(DarkFantasyTheme.caption)
+                    .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
 
                 Spacer()
@@ -296,7 +280,7 @@ struct BuyStatPointsView: View {
             )
 
             Text("\(vm.globalCap - vm.totalPurchased) purchases remaining")
-                .font(DarkFantasyTheme.caption)
+                .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textDisabled)
         }
         .padding(LayoutConstants.cardPadding)
@@ -310,107 +294,153 @@ struct BuyStatPointsView: View {
     private func resetTimerView() -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
             Text("Daily limit resets at midnight UTC")
-                .font(DarkFantasyTheme.caption)
+                .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textDisabled)
         }
     }
+}
 
-    // MARK: - Confirmation Sheet
+// MARK: - The question before the gems go
 
-    @ViewBuilder
-    private func confirmationSheet(_ vm: BuyStatPointsViewModel) -> some View {
-        let price = vm.nextPrice ?? 0
-        let gems = appState.currentCharacter?.gems ?? 0
-        let freePoints = appState.currentCharacter?.statPoints ?? 0
+/// The game's own dialog in place of the iOS sheet (Art, 2026-12-27: "the old
+/// interface"): the shop's medal and title, and between them and the buttons the
+/// trade itself, gems on the left, the point on the right.
+private struct StatPointConfirmCard: View {
+    let isBuying: Bool
+    let onBuy: () -> Void
+    let onCancel: () -> Void
 
-        VStack(spacing: LayoutConstants.spaceLG) {
-            Text("Confirm Purchase")
-                .font(DarkFantasyTheme.section)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .padding(.top, LayoutConstants.spaceMD)
+    /// What was asked. Kept, so the figures don't move on while the card fades
+    /// after the server has already taken the gems.
+    @State private var price: Int
+    @State private var gems: Int
+    @State private var points: Int
 
-            VStack(spacing: LayoutConstants.spaceSM) {
-                confirmRow("You receive", value: "+1 Stat Point", color: DarkFantasyTheme.gold)
-                confirmRow("Cost", value: "\(price) gems", color: DarkFantasyTheme.cyan)
-                confirmRow("Balance after", value: "\(gems - price) gems", color: DarkFantasyTheme.cyan)
-            }
-            .padding(.horizontal, LayoutConstants.spaceMD)
-
-            // Before → After
-            HStack(spacing: LayoutConstants.spaceLG) {
-                VStack(spacing: LayoutConstants.spaceXS) {
-                    Text("\(freePoints)")
-                        .font(DarkFantasyTheme.title)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    Text("Now")
-                        .font(DarkFantasyTheme.caption)
-                        .foregroundStyle(DarkFantasyTheme.textDisabled)
-                }
-
-                Image(systemName: "arrow.right")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.cyan)
-
-                VStack(spacing: LayoutConstants.spaceXS) {
-                    Text("\(freePoints + 1)")
-                        .font(DarkFantasyTheme.title)
-                        .foregroundStyle(DarkFantasyTheme.cyan)
-                    Text("After")
-                        .font(DarkFantasyTheme.caption)
-                        .foregroundStyle(DarkFantasyTheme.textDisabled)
-                }
-            }
-            .padding(LayoutConstants.spaceMD)
-            .frame(maxWidth: .infinity)
-            .forgedWell(tint: DarkFantasyTheme.cyan)
-            .padding(.horizontal, LayoutConstants.spaceMD)
-
-            // Buttons
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Button("Cancel") {
-                    vm.showConfirmation = false
-                }
-                .buttonStyle(.ghost)
-
-                Button {
-                    vm.purchase()
-                } label: {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Text("Buy for \(price)")
-                        Image("icon-gems")
-                            .resizable()
-                            .frame(width: 18, height: 18)
-                    }
-                    .font(DarkFantasyTheme.body)
-                }
-                .buttonStyle(.primary)
-                .buttonLoading(vm.isPurchasing)
-                .disabled(vm.isPurchasing)
-            }
-            .padding(.horizontal, LayoutConstants.spaceMD)
-
-            Spacer()
-        }
+    init(price: Int, gems: Int, points: Int, isBuying: Bool, onBuy: @escaping () -> Void, onCancel: @escaping () -> Void) {
+        _price = State(initialValue: price)
+        _gems = State(initialValue: gems)
+        _points = State(initialValue: points)
+        self.isBuying = isBuying
+        self.onBuy = onBuy
+        self.onCancel = onCancel
     }
 
-    // MARK: - Helpers
+    var body: some View {
+        GameModal(
+            accent: ForgedMedal.key.accent,
+            dismissOnBackdropTap: false,
+            dismissOnSwipeDown: !isBuying,
+            onDismiss: onCancel
+        ) {
+            VStack(spacing: LayoutConstants.spaceMD) {
+                Image(ForgedMedal.key.asset)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 92, height: 92)
+                    .shadow(color: ForgedMedal.key.accent.opacity(0.35), radius: 14)
+                    .padding(.top, -LayoutConstants.spaceXL - 46)
+                    .accessibilityHidden(true)
 
-    @ViewBuilder
-    private func confirmRow(_ label: String, value: String, color: Color) -> some View {
+                Text("Buy a Stat Point?")
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+
+                ForgedDivider(railHeight: 7)
+                    .frame(height: 14)
+                    .padding(.horizontal, LayoutConstants.spaceLG)
+
+                trade
+
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    balanceRow("Gems left", value: gems - price, color: DarkFantasyTheme.cyan)
+                    balanceRow("Points to spend", value: points + 1, color: DarkFantasyTheme.goldBright)
+                }
+                .padding(.horizontal, LayoutConstants.spaceXS)
+
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    Button(action: onBuy) {
+                        HStack(spacing: LayoutConstants.spaceSM) {
+                            Text("Buy for")
+                            Image(decorative: "icon-gems")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+                            Text("\(price)")
+                                .font(DarkFantasyTheme.numeral)
+                        }
+                    }
+                    .buttonStyle(.primary)
+                    .buttonLoading(isBuying)
+                    .accessibilityLabel("Buy one stat point for \(price) gems")
+
+                    Button("Cancel", action: onCancel)
+                        .buttonStyle(.ghost)
+                        .disabled(isBuying)
+                }
+                .padding(.top, LayoutConstants.spaceXS)
+            }
+            .padding(.top, LayoutConstants.spaceXL)
+        }
+        .accessibilityAddTraits(.isModal)
+    }
+
+    /// Gems, the forged arrow, the gold seal with +1 on it.
+    private var trade: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            side("\(price) Gems") {
+                Image(decorative: "icon-gems")
+                    .resizable()
+                    .scaledToFit()
+            }
+
+            // The painted back arrow, turned to point forward
+            Image(decorative: "ui-back-gold")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 34, height: 30)
+                .scaleEffect(x: -1)
+
+            side("Stat Point") {
+                Image(decorative: "hero-level-seal")
+                    .resizable()
+                    .scaledToFit()
+                    .overlay {
+                        Text("+1")
+                            .font(DarkFantasyTheme.numeralLarge)
+                            .foregroundStyle(DarkFantasyTheme.textOnGold)
+                    }
+            }
+        }
+        .padding(.vertical, LayoutConstants.spaceMD)
+        .padding(.horizontal, LayoutConstants.spaceSM)
+        .forgedWell(tint: DarkFantasyTheme.gold)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(price) gems for one stat point")
+    }
+
+    private func side(_ name: String, @ViewBuilder picture: () -> some View) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            picture()
+                .frame(width: 60, height: 60)
+                .subtleShadow()
+            Text(name)
+                .font(DarkFantasyTheme.itemSlotTab)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func balanceRow(_ label: String, value: Int, color: Color) -> some View {
         HStack {
             Text(label)
-                .font(DarkFantasyTheme.uiLabel)
+                .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             Spacer()
-            Text(value)
-                .font(DarkFantasyTheme.uiLabel.bold())
+            Text("\(value)")
+                .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(color)
         }
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(DarkFantasyTheme.borderSubtle)
-                .frame(height: 1)
-        }
+        .accessibilityElement(children: .combine)
     }
 }

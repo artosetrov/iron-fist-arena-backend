@@ -13,6 +13,7 @@ import SwiftUI
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
 /// `roster`, instead of `gate`: the gate's shelf of heroes, each piece chosen in turn,
 /// then all five of them; nobody enters.
+/// `stat-points`, on its own: the stat points for gems, the page and its question.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -28,6 +29,7 @@ struct DuelPreviewView: View {
     @State private var scene = ""
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
+    @State private var statPoints: Bool?
 
     var body: some View {
         ZStack {
@@ -36,12 +38,25 @@ struct DuelPreviewView: View {
                 DiceBattleView(vm: vm).id(scene)
             }
             if let ending { ending }
+            if let asks = statPoints {
+                NavigationStack { BuyStatPointsView(asksAtOnce: asks) }.id(asks)
+            }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
         }
         .task {
             MockData.injectIntoAppState(appState)
+            if Self.scenes.contains("stat-points") {
+                appState.currentCharacter?.gems = 330
+                appState.currentCharacter?.statPoints = 0
+                for asks in [false, true] {
+                    statPoints = asks
+                    try? await Task.sleep(for: .seconds(12))
+                    await Self.picture(asks ? "stat points question" : "stat points page")
+                }
+                return Self.write("[tour] end")
+            }
             for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
             if Self.scenes.contains("roster") {
                 Self.gateRoster = Self.rosterPieces(3)
