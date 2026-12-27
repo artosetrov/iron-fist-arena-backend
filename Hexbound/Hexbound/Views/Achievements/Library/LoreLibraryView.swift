@@ -78,6 +78,10 @@ struct LoreLibraryView: View {
     @State private var flame: CGPoint?
     @State private var grabbedAt: CGPoint?
     @State private var zoneBefore: AmbientZone?
+    /// How far the finger has carried the sheet; it falls back when let go.
+    @GestureState(resetTransaction: Transaction(animation: .easeOut(duration: 0.18))) private var pull: CGFloat = 0
+    /// Where a sheet that was let go flies; 0 = no sheet in the air.
+    @State private var thrown: CGFloat = 0
     private let isOnWorldMap: Bool
 
     /// `isOnWorldMap`: opened from the map, so a seal that leads beyond the wall rides there on it.
@@ -120,7 +124,13 @@ struct LoreLibraryView: View {
                     .allowsHitTesting(model.taken == nil)
                     .accessibilityHidden(model.taken != nil)
                 header(stage)
-                if model.isOpen, model.hasContentsBehind { plate(stage) }
+                if model.isOpen {
+                    if model.hasContentsBehind {
+                        plate(stage)
+                    } else if let page = model.pageBehind {
+                        markPlate(page, stage)
+                    }
+                }
                 if !model.isLoaded, model.taken == nil { notice(stage) }
             }
             .frame(width: stage.size.width, height: stage.size.height, alignment: .topLeading)
@@ -161,6 +171,7 @@ struct LoreLibraryView: View {
     }
 
     private func travel(to place: LorePlace) {
+        guard !model.isHeld else { return }
         dismiss()
         appState.travel(to: place, isOnWorldMap: isOnWorldMap)
     }
@@ -317,12 +328,27 @@ struct LoreLibraryView: View {
         let page = stage.page
         let home = stage.home(taken)
         let flight = model.flight
+        let carried = thrown == 0 ? pull : thrown
         return ZStack(alignment: .topLeading) {
+            // The sheet below: its edge shows, and all of it when the upper one is carried off.
+            if model.volumeInHand?.craft == nil, model.taken != .scrolls {
+                Image("lore-page-3")
+                    .resizable()
+                    .brightness(-0.14)
+                    .rotationEffect(.degrees(0.8))
+                    .offset(x: 9, y: 2)
+                    .opacity(model.pageShown)
+                    .accessibilityHidden(true)
+            }
             ZStack {
                 paper
                 pages
+                    .mask { fade }
                     .padding(margins(page))
+                    .scrollDisabled(carried != 0)
             }
+            .rotationEffect(.degrees(carried / 60))
+            .offset(x: carried)
             .opacity(model.pageShown)
 
             if model.leafOpacity > 0 || model.isMoving {
@@ -341,12 +367,39 @@ struct LoreLibraryView: View {
         .offset(x: mix(home.minX, page.minX, flight), y: mix(home.minY, page.minY, flight))
         .opacity(model.bodyOpacity)
         .allowsHitTesting(model.isOpen)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 24).onEnded { drag in
-                let move = drag.translation
-                if abs(move.width) > 45, abs(move.width) > abs(move.height) * 1.4 { model.swipe(forward: move.width < 0) }
+        .simultaneousGesture(turning(page.width))
+        .onChange(of: pull != 0) { _, isPulled in
+            if isPulled {
+                model.isHeld = true
+            } else {
+                // A moment later: the row under the finger must not take the lift for a tap.
+                Task {
+                    try? await Task.sleep(for: .milliseconds(80))
+                    model.isHeld = false
+                }
             }
-        )
+        }
+    }
+
+    /// The sheet goes with the finger. Far enough, it flies off and the next one lies there;
+    /// with nowhere to go it gives a little and falls back. Reduce Motion: the page changes at once.
+    private func turning(_ width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 16)
+            .updating($pull) { drag, pull, _ in
+                let move = drag.translation
+                guard !reduceMotion, model.isOpen, !model.isMoving, pull != 0 || abs(move.width) > abs(move.height) * 1.4 else { return }
+                pull = model.neighbour(forward: move.width < 0) == nil ? move.width * 0.15 : move.width
+            }
+            .onEnded { drag in
+                let move = drag.translation
+                guard abs(move.width) > 60, abs(move.width) > abs(move.height) * 1.2,
+                      let next = model.neighbour(forward: move.width < 0) else { return }
+                if !reduceMotion {
+                    thrown = move.width
+                    withAnimation(.easeIn(duration: 0.2)) { thrown = move.width < 0 ? -width * 1.25 : width * 1.25 }
+                }
+                model.flick(to: next) { thrown = 0 }
+            }
     }
 
     private func mix(_ a: CGFloat, _ b: CGFloat, _ share: CGFloat) -> CGFloat { a + (b - a) * share }
@@ -367,6 +420,15 @@ struct LoreLibraryView: View {
                    bottom: sheet == 2 ? page.height * 0.165 : 34, trailing: 32)
     }
 
+    /// The last line in sight fades out: more to scroll, and no line cut in half.
+    private var fade: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28)
+        }
+        .padding(.horizontal, -LayoutConstants.spaceSM)
+    }
+
     private var paper: some View {
         Image("lore-page-\(sheet)")
             .resizable()
@@ -378,13 +440,7 @@ struct LoreLibraryView: View {
     private var pages: some View {
         switch model.page {
         case .contents:
-            if let volume = model.volumeInHand {
-                if volume.isThings {
-                    LoreThingsContentsPage(model: model).id("contents-things")
-                } else {
-                    LoreContentsPage(model: model, volume: volume).id("contents-\(volume.id)")
-                }
-            }
+            if let volume = model.volumeInHand { LoreBookMenu(model: model, volume: volume) }
         case .thing(let id):
             LoreThingPage(model: model, catalogId: id, heroLevel: heroLevel).id("thing-" + id)
         case .entry(let id):
@@ -464,6 +520,7 @@ struct LoreLibraryView: View {
     private var headline: String {
         switch model.taken {
         case .volume(let id):
+            if model.page == .contents { return language("The Book", "Книга") }
             let volume = LoreVolume.all[id]
             return [volume.numeral, volume.title(in: language)].compactMap { $0 }.joined(separator: "  ")
         case .scrolls: return language("Scrolls", "Свитки")
@@ -497,6 +554,28 @@ struct LoreLibraryView: View {
         }
         .buttonStyle(.secondary)
         .accessibilityLabel(number.map { language("\(word), page \($0.place) of \($0.count)", "\(word), страница \($0.place) из \($0.count)") } ?? word)
+        .frame(width: 236 * min(1, stage.size.width / 390))
+        .frame(width: stage.size.width)
+        .offset(y: stage.plateY)
+        .transition(.opacity)
+    }
+
+    /// The one button of the menu: a ribbon into the page it was opened from, or out of it.
+    private func markPlate(_ page: LoreLibraryModel.Page, _ stage: LoreStage) -> some View {
+        let word = model.isMarked(page)
+            ? language("Remove Bookmark", "Вынуть закладку")
+            : language("Bookmark My Page", "Заложить страницу")
+        return Button {
+            HapticManager.light()
+            SFXManager.shared.play(.clothRustle)
+            model.toggleMark(page)
+        } label: {
+            Text(word)
+                .font(language.rowFont)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .buttonStyle(.secondary)
         .frame(width: 236 * min(1, stage.size.width / 390))
         .frame(width: stage.size.width)
         .offset(y: stage.plateY)
