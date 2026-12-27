@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The dungeon's page: its living land as the banner, then two tabs (Art,
-/// 2026-12-24). Loot: a lair per boss (`BossLair`), his room with him in it, and
-/// what he pays and drops (redone 2026-12-26). Lore: the place's story on parchment
-/// and everyone who waits inside. Opens from the map card, the trail and the room.
+/// The dungeon's page: a low banner of its living land with everything about the
+/// place in one group, then a lair per boss (`BossLair`), his room with him in it,
+/// and what he pays and drops. The story is in the Library: the Book in the banner's
+/// corner opens the dungeon's page (Art, 2026-12-27; it was a Lore tab here).
+/// Opens from the map card, the trail and the room.
 struct DungeonInfoSheet: View {
 
     let dungeon: DungeonInfo
@@ -23,7 +24,6 @@ struct DungeonInfoSheet: View {
     private var totalBosses: Int { dungeon.totalBosses }
     /// The item whose card is open.
     @State private var openLoot: LootPreview?
-    @State private var tab = 0
     @State private var bookLink: LoreLink?
 
     // MARK: - Body
@@ -34,19 +34,9 @@ struct DungeonInfoSheet: View {
                 .ignoresSafeArea()
 
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: LayoutConstants.spaceMD) {
+                VStack(spacing: 0) {
                     header
-                    TabSwitcher(tabs: ["LOOT", "LORE"], selectedIndex: $tab)
-                        .padding(.horizontal, LayoutConstants.screenPadding)
-                    if tab == 0 {
-                        lootSection
-                    } else {
-                        Group {
-                            loreSection
-                            residents
-                        }
-                        .padding(.horizontal, LayoutConstants.screenPadding)
-                    }
+                    lairs
                     Spacer(minLength: onEnter != nil ? 120 : LayoutConstants.spaceLG)
                 }
             }
@@ -109,27 +99,46 @@ struct DungeonInfoSheet: View {
                 LinearGradient(stops: [
                     .init(color: DarkFantasyTheme.livingDark.opacity(0.3), location: 0),
                     .init(color: DarkFantasyTheme.livingDark.opacity(0), location: 0.25),
-                    .init(color: DarkFantasyTheme.livingDark.opacity(0), location: 0.5),
+                    .init(color: DarkFantasyTheme.livingDark.opacity(0), location: 0.35),
                     .init(color: DarkFantasyTheme.livingDark, location: 0.98),
                 ], startPoint: .top, endPoint: .bottom)
             }
             .overlay(alignment: .bottom) {
-                VStack(spacing: LayoutConstants.space2XS) {
+                VStack(spacing: LayoutConstants.spaceXS) {
                     Text(dungeon.name)
-                        .font(DarkFantasyTheme.bossNameHero)
+                        .font(DarkFantasyTheme.worldName)
                         .foregroundStyle(DarkFantasyTheme.worldInk)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                        .minimumScaleFactor(0.6)
                         .accessibilityAddTraits(.isHeader)
                     HStack(spacing: LayoutConstants.spaceMD) {
                         fact("Level", "\(dungeon.minLevel)–\(dungeon.maxLevel)")
                         fact("Energy", "\(dungeon.energyCost)")
                         fact("Slain", "\(slainCount) of \(totalBosses)")
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    if let summary {
+                        Text(summary.text)
+                            .font(DarkFantasyTheme.worldLevel)
+                            .foregroundStyle(summary.isGood ? DarkFantasyTheme.worldCleared : DarkFantasyTheme.worldInkClosed)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
                 }
                 .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
                 .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
                 .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.bottom, LayoutConstants.spaceSM)
+            }
+            .overlay(alignment: .topLeading) {
+                WorldBookLink(volume: Self.trialsVolume, isCompact: true, action: openDungeonPage)
+                    // Clear of the sheet's round corner.
+                    .padding(.leading, LayoutConstants.screenPadding)
+                    // Level with the cross in the other corner.
+                    .padding(.top, LayoutConstants.spaceSM)
+                    .accessibilityLabel(Text("\(dungeon.name) in the Book"))
+                    .accessibilityHint("Opens this place in the Library")
             }
             .overlay(alignment: .topTrailing) {
                 Button { dismiss() } label: {
@@ -152,38 +161,31 @@ struct DungeonInfoSheet: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Loot
+    // MARK: - Lairs
 
-    private var lootSection: some View {
-        VStack(spacing: 0) {
-            if let summary {
-                Text(summary)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-            }
-            // Ten painted lairs: only those near the screen are drawn.
-            LazyVStack(spacing: 0) {
-                ForEach(dungeon.bosses) { boss in
-                    BossLair(boss: boss, dungeonId: dungeon.id, state: state(of: boss),
-                             isKeeper: boss.id == totalBosses, onBook: { openBook(boss) }) {
-                        spoils(of: boss)
-                    }
+    /// Ten painted lairs: only those near the screen are drawn.
+    private var lairs: some View {
+        LazyVStack(spacing: 0) {
+            ForEach(dungeon.bosses) { boss in
+                BossLair(boss: boss, dungeonId: dungeon.id, state: state(of: boss),
+                         isKeeper: boss.id == totalBosses, onBook: { openBook(boss) }) {
+                    spoils(of: boss)
                 }
             }
         }
     }
 
-    /// "4 items here beat what you wear." nil until the drops are known.
-    private var summary: String? {
+    /// "4 items here beat what you wear." nil when the drops are not known.
+    private var summary: (text: String, isGood: Bool)? {
         let items = dungeon.bosses.flatMap(\.trophies)
-        guard !items.isEmpty, let judge = LootJudge(appState) else { return nil }
+        guard !items.isEmpty else { return nil }
+        // The bag is still loading: the line keeps its place, so the name does not jump.
+        guard let judge = LootJudge(appState) else { return (" ", false) }
         let better = items.filter { judge.fit(of: $0).isUpgrade }.count
         switch better {
-        case 0: return "Nothing here beats what you wear."
-        case 1: return "1 item here beats what you wear."
-        default: return "\(better) items here beat what you wear."
+        case 0: return ("Nothing here beats what you wear.", false)
+        case 1: return ("1 item here beats what you wear.", true)
+        default: return ("\(better) items here beat what you wear.", true)
         }
     }
 
@@ -192,26 +194,17 @@ struct DungeonInfoSheet: View {
         return boss.id <= defeatedCount ? .defeated : boss.id == defeatedCount + 1 ? .current : .locked
     }
 
-    private func bossLine(_ boss: BossInfo) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            BossMedallion(boss: boss, state: state(of: boss), size: 38)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(boss.name)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text("Boss \(boss.id) · Level \(boss.level)")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-
     private func holder(of loot: LootPreview) -> BossInfo? {
         dungeon.bosses.first { $0.loot.contains(loot) }
+    }
+
+    /// The dungeon's own page in the Book: open to whoever asks here, as from its card on the map.
+    private func openDungeonPage() {
+        HapticManager.selection()
+        SFXManager.shared.play(.uiTap)
+        let entry = LorePlace.dungeon(dungeon.id).entryId
+        LoreKnown.learn(entry)
+        bookLink = LoreLink(id: entry)
     }
 
     /// His page in the Book. The dungeon's page and those of the bosses on the way
@@ -305,49 +298,6 @@ struct DungeonInfoSheet: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    // MARK: - Lore
-
-    private var loreSection: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                Text(WorldMap.lore[dungeon.id] ?? dungeon.description)
-                    .font(DarkFantasyTheme.body.italic())
-                    .foregroundStyle(DarkFantasyTheme.scrollParchmentInk)
-                    .lineSpacing(4)
-                Text(extendedLore)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.scrollParchmentInk)
-                    .lineSpacing(4)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(LayoutConstants.spaceMD + 2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                Image(decorative: "scroll-parchment")
-                    .resizable(capInsets: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14), resizingMode: .stretch)
-                    .interpolation(.high)
-                    .dualShadow(glowColor: .clear, depth: .panel)
-            }
-        }
-    }
-
-    /// Everyone inside, in the order they are met.
-    private var residents: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            StatGroupHeader("Who waits inside")
-            ForEach(dungeon.bosses) { boss in
-                VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                    bossLine(boss)
-                    Text(BossPlace.of(dungeon.id, boss: boss.id)?.lore ?? boss.description)
-                        .font(DarkFantasyTheme.tale)
-                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
     // MARK: - Enter CTA (sticky bottom)
 
     private var enterCTA: some View {
@@ -382,33 +332,10 @@ struct DungeonInfoSheet: View {
         )
     }
 
-    private static let bannerHeight: CGFloat = 360
+    private static let bannerHeight: CGFloat = 216
+    /// Trials and their keepers stand in the fifth volume (`LoreVolume.volumes`).
+    private static let trialsVolume = 4
     private static let tileSide: CGFloat = 84
-
-    // MARK: - Extended Lore
-
-    private var extendedLore: String {
-        switch dungeon.id {
-        case "training_camp":
-            return "Generations of warriors have trained here, their sweat and blood seeping into the very stones. The arena's current master, Bragg Bonebreaker, tests all who seek to prove themselves worthy of entering the deeper dungeons. Only those who conquer all ten trials may advance to face the true horrors that await below."
-        case "desecrated_catacombs":
-            return "The catacombs were once a sacred burial ground for the noble houses of the old kingdom. When the Lich King Verath rose from death, he corrupted the sacred wards and turned the dead against the living. Now the tunnels writhe with restless spirits and undead horrors, all serving the will of their skeletal overlord."
-        case "volcanic_forge":
-            return "Long ago, the dwarven smiths of the Molten Clan built their greatest forge within the heart of an active volcano. When the mountain erupted, the forge absorbed the primal fire, creating a self-sustaining inferno. The creatures within have been tempered by millennia of heat, making them nearly indestructible. At its core, Pyrox the Eternal burns with the fury of creation itself."
-        case "fungal_grotto":
-            return "Swamp folk came down here for mushrooms and stayed for the quiet. Now they stand between the stalks with caps growing from their shoulders, and every one of them breathes in time with the rest. Mycora at the bottom does not hate you. She has simply run out of room, and you look like good soil."
-        case "scorched_mines":
-            return "The deeper the shaft went, the warmer the walls grew, and the company paid double for warm stone. On the last day a pick went through into something red, and the light came up faster than the lift. Magroth took the foreman's chair. The shifts were never called off, so the dead still clock in."
-        case "frozen_abyss":
-            return "Four thousand soldiers marched under the glacier with torches, drums and a month of bread. They meant to wait for the Hex to pass overhead. It never came looking. The cold did, and Iskarn counted them one by one as the drums stopped. On still nights the ice keeps the beat."
-        case "realm_of_light":
-            return "Pilgrims crossed the world to kneel here, and the light healed them, and went on healing them until nothing was left to heal. The monks learned to cast no shadow. What beats inside Lumenar, the Heart of the Ray, is the last piece of the god that has not noticed he is dead."
-        case "shadow_realm":
-            return "The city was built around this gate, and nobody wrote down why. Those who go through say the streets on the other side are the same ones, only everyone has turned to look at you. Nyxul knows your name already. He learned it the first time you threw the dice."
-        default:
-            return "Nobody who came back agreed on what is down there."
-        }
-    }
 }
 
 private extension LootFit {
