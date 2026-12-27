@@ -780,6 +780,11 @@ enum DarkFantasyTheme {
     /// Numbers that are read as numbers (damage, ratings, stat totals, ladder
     /// values) stay on Oswald.
     static let displayFace = "PirataOne-Regular"
+    /// How tall a capital stands, as a share of the type size (the font files'
+    /// own cap heights). Lettering on a plate of a fixed height is measured by
+    /// it, not by the line box: see `View.inkLine`.
+    static let displayCapHeight: CGFloat = 0.793
+    static let numeralCapHeight: CGFloat = 0.81
     // Oswald — numerals and tabular figures (see `displayFace` for words)
     static let cinematicTitle = Font.custom(displayFace, size: 46)
     /// A depth's name on the Descent's gate screen: hand-drawn gothic (Pirata One, OFL), Art's pick 2026-11-15.
@@ -830,12 +835,14 @@ enum DarkFantasyTheme {
     static let cardTitle = Font.custom(displayFace, size: 21)
     /// Numbers stay in Oswald: Pirata One's blackletter figures read poorly in
     /// counters. `cardTitle` / `section` / `title` with monospaced digits map here.
-    static let numeral = Font.custom("Oswald-Regular", size: 20)
+    static let numeralSize: CGFloat = 20
+    static let numeral = Font.custom("Oswald-Regular", size: numeralSize)
     static let numeralLarge = Font.custom("Oswald-Regular", size: 26)
     static let numeralHuge = Font.custom("Oswald-Regular", size: 34)
     static let arenaRating = Font.custom("Oswald-Regular", size: 36)   // Rating in the arena rank medallion
     static let buttonLabel = Font.custom(displayFace, size: 21)
-    static let buttonLabelCompact = Font.custom(displayFace, size: 18) // Compact/small buttons
+    static let buttonLabelCompactSize: CGFloat = 18
+    static let buttonLabelCompact = Font.custom(displayFace, size: buttonLabelCompactSize) // Compact/small buttons
     // Dice table lettering (ribbons, plaques, damage burst) — Oswald, sized for the
     // 3D table; nothing under the 16 pt floor.
     static let diceRibbon = Font.custom("Oswald-Regular", size: 16)
@@ -1291,10 +1298,12 @@ extension DarkFantasyTheme {
     static let worldLevel = Font.custom("Oswald-Regular", size: 17)
     /// A drop chance on the dungeon's page: the display face's digits blur into each other.
     static let dungeonChance = Font.custom("Oswald-Regular", size: 22)
-    static let worldPinLine = Font.custom("Oswald-Regular", size: 15)
+    static let worldPinLineSize: CGFloat = 16
+    static let worldPinLine = Font.custom("Oswald-Regular", size: worldPinLineSize)
     /// A dungeon's name on its plate, a thing's name under its marker, the
     /// boss's name in the card's window.
-    static let worldPlate = Font.custom(displayFace, size: 20)
+    static let worldPlateSize: CGFloat = 20
+    static let worldPlate = Font.custom(displayFace, size: worldPlateSize)
     static let worldMarker = Font.custom(displayFace, size: 17)
     static let worldBoss = Font.custom(displayFace, size: 29)
     static let worldCardName = Font.custom(displayFace, size: 32)
