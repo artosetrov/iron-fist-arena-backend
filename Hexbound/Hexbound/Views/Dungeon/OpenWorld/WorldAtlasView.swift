@@ -176,7 +176,8 @@ private struct AtlasPlate: View {
         }
         .buttonStyle(MapPlateStyle(family: isClosed ? .smoke : .ember, height: Self.height))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .position(layout.plate(land, width: width))
+        .scaleEffect(layout.plateScale)
+        .position(layout.plate(land, width: width * layout.plateScale))
         .accessibilityLabel(isClosed ? "\(land.name). No road yet" : land.name)
     }
 }

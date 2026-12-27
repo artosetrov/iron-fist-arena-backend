@@ -99,7 +99,7 @@ enum AtlasLand: String, CaseIterable, Identifiable {
         case .sky: WorldAtlas.point(232, 648)
         case .spine: WorldAtlas.point(648, 592)
         case .dry: WorldAtlas.point(225, 1012)
-        case .wood: WorldAtlas.point(790, 1000)
+        case .wood: WorldAtlas.point(790, 1045)
         case .scream: WorldAtlas.point(512, 1690)
         case .hand: nil
         }
@@ -198,7 +198,10 @@ struct AtlasLayout: Equatable {
                 y: (point.y - size.height / 2) / camera.zoom + camera.center.y)
     }
 
-    /// The middle of a plate so wide: on its land, clear of the screen's edges and of the circles.
+    /// Plates shrink with the hide on a short phone, or they would lie on each other.
+    var plateScale: CGFloat { min(1, max(0.8, home.zoom / 0.92)) }
+
+    /// The middle of a plate so wide on screen: on its land, clear of the edges and of the circles.
     func plate(_ land: AtlasLand, width: CGFloat) -> CGPoint {
         guard let foot = land.plate else { return .zero }
         var at = screen(foot, by: home)
