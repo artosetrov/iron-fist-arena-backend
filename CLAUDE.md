@@ -149,9 +149,11 @@ Minimum repo-wide sanity checks:
 python3 scripts/check_schema_drift.py
 python3 scripts/check_a11y.py          # icon-only buttons must carry a VoiceOver label
 python3 scripts/check_building_unlocks.py  # hub unlock levels: iOS table == backend table
+python3 scripts/check_plate_lettering.py   # words fit the fixed-height plates they stand on (real font metrics)
 python3 scripts/check_audio_levels.py  # take spread, true peak, level drift (needs ffmpeg)
 git diff --check
 grep -rn '^<<<<<<<\\|^=======$\\|^>>>>>>>' . --include='*.swift' --include='*.ts' --include='*.prisma' | grep -v node_modules
+python3 scripts/check_fanfare.py       # the victory trumpets only where something was won
 ```
 
 Then run the appropriate domain builds/tests for the surfaces you touched.

@@ -93,6 +93,16 @@ jobs:
       - name: Check tier.ts, PvPLadder.fallback and the admin panel agree
         run: python3 scripts/check_ladder_parity.py --verbose
 
+  fanfare:
+    name: Victory Fanfare Only Where Something Is Won
+    # One brass fanfare lies in the bundle under four plain names, and a name
+    # that reads like a stamp kept getting used for a button or a step.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Every place the fanfare plays is on the list
+        run: python3 scripts/check_fanfare.py
+
   living-worlds:
     name: Living Dungeons Play Through
     runs-on: ubuntu-latest
@@ -105,6 +115,17 @@ jobs:
         run: node scripts/check_living_worlds.mjs
       - name: The boss cards name the same places
         run: python3 scripts/living_places.py --check
+
+  plate-lettering:
+    name: Lettering Fits Its Plates
+    # Words set over a painted piece of a fixed height are drawn over its rim
+    # when they need more room than it has, and nothing says so. The script
+    # adds the lines up with the game's own font files.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fixed heights against what their content needs
+        run: python3 scripts/check_plate_lettering.py
 
   ios-release-config:
     name: iOS Release Config Preflight

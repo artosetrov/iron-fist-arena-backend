@@ -217,6 +217,11 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         addChild(host)
         host.safeAreaRegions = []
         host.view.backgroundColor = .clear
+        // The names stand on plates of a fixed height: the phone's text size
+        // must not grow them. A hosting controller of its own takes that size
+        // from UIKit, past the root's `.dynamicTypeSize`.
+        host.view.minimumContentSizeCategory = .large
+        host.view.maximumContentSizeCategory = .large
         host.view.frame = ground.bounds
         ground.addSubview(host.view)
         host.didMove(toParent: self)
