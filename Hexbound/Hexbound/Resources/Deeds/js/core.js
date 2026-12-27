@@ -353,6 +353,7 @@
     if (window.HX_EMBED && keep !== true) HX.host({ type: 'close' });
   }
   HX.closeStage = closeStage;
+  HX.hold = (on) => { if (live) live.hold(on); };
   // The game already sells this: a full bar for gems, dearer each time, four times a day.
   const REFILL = [50, 80, 140, 240];
   function needEnergy(cost, go) {
@@ -385,9 +386,13 @@
           stats.length ? h('div.score', stats.map((m) => { const v = m[2] + (m[3] ? '/' + m[3] : ''); return h('span.sc' + (old[m[1]] != null && old[m[1]] !== v ? '.bump' : ''), { 'data-k': m[1], 'data-v': v }, h('b', m[2], m[3] ? h('i', '/' + m[3]) : null), h('small', m[1])); })) : null,
           rest.length ? h('p.hint', rest.join(' ')) : null].filter(Boolean));
       },
-      after(f, ms) { const t = setTimeout(() => { if (!this.dead) f(); }, ms); this.ti.push(t); return t; },
-      every(f, ms) { const t = setInterval(() => { if (!this.dead) f(); }, ms); this.iv.push(t); return t; },
-      frame(f) { const loop = (now) => { if (this.dead) return; if (f(now) !== false) this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); },
+      // The clock of a game. It stands while the rules are open over it: what is left of a wait is waited out afterwards.
+      held: false, wt: new Set(),
+      wait(w) { w.t0 = performance.now(); w.id = setTimeout(() => { this.wt.delete(w); if (!this.dead) w.f(); }, w.left); this.ti.push(w.id); },
+      after(f, ms) { const w = { f, left: ms || 0 }; this.wt.add(w); if (!this.held) this.wait(w); return w.id; },
+      every(f, ms) { const t = setInterval(() => { if (!this.dead && !this.held) f(); }, ms); this.iv.push(t); return t; },
+      hold(on) { if (this.held === on) return; this.held = on; const now = performance.now(); this.wt.forEach((w) => { if (on) { clearTimeout(w.id); w.left = Math.max(0, w.left - (now - w.t0)); } else this.wait(w); }); },
+      frame(f) { const loop = (now) => { if (this.dead) return; if (this.held || f(now) !== false) this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); },
       btn(t, cls, fn, opt) { const cap = opt && (opt.cap || (opt.img ? [img(opt.img), String(opt.n)] : null)); const b = h('button.pl.sm' + (cls ? '.' + cls : '') + (cap ? '.hascap' : ''), { on: { click: () => { sfx((opt && opt.snd) || 'ui_tap', 0.5); fn(b); } } }, h('span.in', t), cap ? h('small.cap', cap) : null); this.foot.append(b); return b; },
       hintBtn(fn) { const price = 150; const b = this.btn('Подсказка', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Золота не хватает.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); if (SRV) b.remove(); return b; },
       win(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();

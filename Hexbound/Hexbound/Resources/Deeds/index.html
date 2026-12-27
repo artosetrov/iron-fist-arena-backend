@@ -47,7 +47,7 @@
 // scripts/deeds_english.py: change a Russian string, then run it.
 (function () {
   var en = (window.HX_EMBED && window.HX_EMBED.lang === 'en') || /[?&]lang=en\b/.test(location.search);
-  var withWords = { data: 1, core: 1, rules: 1, 'g-dice': 1, 'g-grid': 1, 'g-misc': 1 };
+  var withWords = { data: 1, core: 1, rules: 1, show: 1, 'g-dice': 1, 'g-grid': 1, 'g-misc': 1 };
   if (en) {
     document.documentElement.lang = 'en';
     document.title = 'Hexbound: beyond the wall';
@@ -69,7 +69,7 @@
     say('#b-world', 'The whole world', 'aria-label');
     say('#b-sound', 'Sound', 'aria-label');
   }
-  ['data', 'levels', 'core', 'fx', 'rules', 'g-dice', 'g-grid', 'g-misc', 'boot'].forEach(function (name) {
+  ['data', 'levels', 'core', 'fx', 'show', 'rules', 'g-dice', 'g-grid', 'g-misc', 'boot'].forEach(function (name) {
     document.write('<script src="js/' + (en && withWords[name] ? 'en/' : '') + name + '.js"><\/script>');
   });
 })();
