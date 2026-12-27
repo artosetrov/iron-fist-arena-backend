@@ -67,6 +67,9 @@ struct BossDetailSheet: View {
                         if state != .locked {
                             loreSection
                         }
+                        if state != .locked {
+                            powersSection
+                        }
                         if !boss.loot.isEmpty {
                             lootSection
                         }
@@ -312,6 +315,37 @@ struct BossDetailSheet: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - Powers
+
+    private var powersSection: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            StatGroupHeader("His powers")
+
+            ForEach(BossPower.all) { power in
+                HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
+                    Image("dice-face-attack")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 36, height: 36)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                        Text(power.name.en)
+                            .font(DarkFantasyTheme.body.weight(.semibold))
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                        Text(power.text.en)
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(LayoutConstants.spaceMS)
+                .background(ForgedPanel(small: true))
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 
     // MARK: - Loot
