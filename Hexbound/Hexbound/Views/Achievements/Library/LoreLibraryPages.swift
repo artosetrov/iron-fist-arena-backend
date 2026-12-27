@@ -235,15 +235,6 @@ struct LoreEntryPage: View {
 
             if let howTo { LoreHowToSection(game: howTo, language: language) }
 
-            if let number = model.number(of: entryId), number.count > 1 {
-                Text("\(number.place) / \(number.count)")
-                    .font(DarkFantasyTheme.loreLabel)
-                    .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, LayoutConstants.spaceSM)
-                    .accessibilityLabel(language("Page \(number.place) of \(number.count)", "Страница \(number.place) из \(number.count)"))
-            }
-
             if !ribbons.isEmpty { ribbonList }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
