@@ -479,7 +479,9 @@ struct ShopDetailView: View {
                         : { vm.requestBuy(shopItem, equipAfter: true) }
                 ),
                 playerLevel: vm.gearLevel,
-                currentMaxHp: appState.currentCharacter?.maxHp
+                currentMaxHp: appState.currentCharacter?.maxHp,
+                heroStamina: appState.currentCharacter.map { (current: $0.currentStamina, max: $0.maxStamina) },
+                heroHealth: appState.currentCharacter.map { (current: $0.currentHp, max: $0.maxHp) }
             )
             .transition(.opacity)
             .animation(MotionConstants.snappy, value: vm.showItemDetail)

@@ -92,13 +92,25 @@ struct ItemTalePreviewView: View {
             ) : nil,
             playerLevel: card.level ?? 50, playerClass: .warrior, viewMode: mode == "rival",
             onDeposit: mode == "bag" && card.item.isEquipped != true && card.item.itemType != .consumable ? {} : nil,
-            currentMaxHp: 933, onWithdraw: mode == "chest" ? {} : nil, heroStamina: (current: 72, max: 180),
+            currentMaxHp: 933, onWithdraw: mode == "chest" ? {} : nil, heroStamina: (current: 72, max: 180), heroHealth: (current: 212, max: 933),
             upgradeOutcome: card.outcome == "success" ? .success(level: card.item.upgradeLevel ?? 1)
                 : card.outcome == "dropped" ? .dropped(level: card.item.upgradeLevel ?? 1) : nil,
             dropMode: mode == "drop" ? .init(facts: [.init(label: "Light Sprite", value: "15%", isGold: true)],
                                             fit: .foreign("Made for a Warlock")) : nil,
             showUpgradeConfirm: card.asks == "upgrade", showSellConfirm: card.asks == "sell"
         )
+    }
+
+    /// The hero's own potions: two, many, the last one; and one on the shop's shelf.
+    private var potions: [Card] {
+        [("health_potion_large", 2, "bag"), ("health_potion_small", 12, "bag"), ("stamina_potion_medium", 1, "bag"),
+         ("health_potion_medium", 1, "shop")].map { (key: String, count: Int, mode: String) -> Card in
+            Card(name: "potion \(mode) x\(count)", item: Item(
+                id: key, itemName: ConsumableCatalog.displayName(for: key), itemType: .consumable,
+                rarity: ConsumableCatalog.rarity(for: key) ?? .common, itemLevel: 1, buyPrice: 150,
+                catalogId: key, imageKey: key, quantity: count, consumableType: key
+            ), worn: nil, mode: mode)
+        }
     }
 
     private func walk() async {
@@ -119,7 +131,7 @@ struct ItemTalePreviewView: View {
 
         SetBookStore.shared.preload(answers.sets, for: appState.currentCharacter?.id)
         ChestStore.shared.bought(tier: 0, slots: 0, offers: answers.chests)
-        for one in answers.cards {
+        for one in potions + answers.cards {
             let wearing = Set(one.wearing ?? [])
             appState.cachedInventory = answers.bag.map { thing in
                 var thing = thing
@@ -127,7 +139,8 @@ struct ItemTalePreviewView: View {
                 return thing
             }
             card = one
-            await stop(one.name)
+            // Never the bare name: "broken" is the word that ends the walk.
+            await stop("card \(one.name)")
         }
         card = nil
         for one in answers.sets {

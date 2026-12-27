@@ -40,6 +40,8 @@ struct ItemDetailSheet: View {
     var onWithdraw: (() -> Void)? = nil
     /// The hero's stamina and its cap — a stamina potion shows what it restores.
     var heroStamina: (current: Int, max: Int)? = nil
+    /// The hero's health and its cap — a health potion shows what it restores.
+    var heroHealth: (current: Int, max: Int)? = nil
     /// The blacksmith's verdict, shown on the card. The card stays open while
     /// the anvil works (`isUpgrading`) and shows the result as a stamp.
     var upgradeOutcome: ItemUpgradeOutcome? = nil
@@ -218,7 +220,7 @@ struct ItemDetailSheet: View {
                 VStack(spacing: LayoutConstants.spaceMS) {
                     itemCard
                         .frame(width: width)
-                        .frame(maxHeight: LayoutConstants.itemCardMaxHeight)
+                        .frame(maxHeight: cardMaxHeight)
                         // Room for the crest, which rises up to 23 pt above the card.
                         .padding(.top, LayoutConstants.spaceLG)
 
@@ -276,11 +278,25 @@ struct ItemDetailSheet: View {
         }
     }
 
+    /// A potion has little to say: its card ends where its words end, no empty half
+    /// under the bottle (Art, 2026-12-27).
+    private var hugsContent: Bool { item.itemType == .consumable }
+
+    private var artMax: CGFloat {
+        hugsContent ? LayoutConstants.itemCardPotionArtMax : LayoutConstants.itemCardStageArtMax
+    }
+
+    private var cardMaxHeight: CGFloat {
+        guard hugsContent, contentHeight > 0 else { return LayoutConstants.itemCardMaxHeight }
+        let hug = LayoutConstants.itemCardArtTop + artMax + contentHeight + ItemModalCardStyle.bottomClearance(item.rarity)
+        return min(LayoutConstants.itemCardMaxHeight, hug.rounded(.up))
+    }
+
     /// The art takes what the text leaves, between its two bounds.
     private func artSize(in height: CGFloat) -> CGFloat {
         let free = height - LayoutConstants.itemCardArtTop - contentHeight
             - ItemModalCardStyle.bottomClearance(item.rarity)
-        return min(LayoutConstants.itemCardStageArtMax, max(LayoutConstants.itemCardStageArtMin, free))
+        return min(artMax, max(LayoutConstants.itemCardStageArtMin, free))
     }
 
     /// Fits without a scroll on a phone of today; on the smallest one it still scrolls.
