@@ -67,6 +67,8 @@ struct WorldPins: View {
                 SpotMarker(spot: spot, isNear: stage.nearSpots.contains(spot.id)) { onPickSpot(spot) }
                     .scaleEffect(scale(floor: 0.8))
                     .position(ground(spot.point))
+                    // The thing itself stands on the card. A tap here meets the land and closes it.
+                    .opacity("spot-" + spot.id == selectedId ? 0 : 1)
             }
 
             ForEach(pins) { pin in

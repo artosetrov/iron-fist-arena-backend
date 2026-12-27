@@ -434,7 +434,11 @@ struct OpenWorldView: View {
             onPickSpot: { spot in
                 guard opening == nil else { return finishCeremony() }
                 tapSound()
-                if selection == .spot(spot) { closeCard() } else { select(.spot(spot)) }
+                if selection == .spot(spot) { return closeCard() }
+                if WorldDeed.isAvailable, vm.deeds?[WorldDeed(spot: spot).id]?.unlocked == false {
+                    SFXManager.shared.play(.chainRattle)
+                }
+                select(.spot(spot))
             },
             onGround: { opening == nil ? closeCard() : finishCeremony() },
             onGate: enterCity
@@ -574,26 +578,114 @@ struct OpenWorldView: View {
         }
     }
 
-    /// A thing with a story; a beast too strong for the hero only stirs.
+    /// A thing with a story and a task; a beast too strong for the hero only stirs.
+    /// Closed by level, the place is chained and the hero is on his way to it.
     private func spotCard(_ spot: WorldSpot, beast: WorldBeast?, metrics: WorldCardMetrics) -> some View {
-        WorldPointCard(metrics: metrics, shape: .object, tint: DarkFantasyTheme.worldLine,
-                       turn: turnKey(.spot(spot)), isUp: selection != nil, onClose: dismissCard) {
-            Image(spot.figureAsset).resizable().interpolation(.high).scaledToFit()
+        let offer = WorldDeed.isAvailable ? vm?.deeds?[WorldDeed(spot: spot).id] : nil
+        let isClosed = offer?.unlocked == false
+        var chain: WorldLevelChain?
+        if isClosed, let offer, let hero = appState.currentCharacter {
+            chain = WorldLevelChain(hero: hero, opensAt: offer.unlockLevel)
+        }
+        return WorldPointCard(metrics: metrics, shape: .object, tint: DarkFantasyTheme.worldLine,
+                              turn: turnKey(.spot(spot)), isUp: selection != nil, onClose: dismissCard,
+                              chain: chain) {
+            Image(isClosed ? spot.closedFigureAsset : spot.figureAsset)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .saturation(isClosed ? 0.6 : 1)
+                .colorMultiply(isClosed ? DarkFantasyTheme.worldChained : .white)
         } window: {
-            WorldLandWindow(point: spot.point)
+            WorldPlaceWindow(spot: spot, isClosed: isClosed, isUp: selection != nil)
         } aside: {
             EmptyView()
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                cardText(spot.name, spot.line)
+                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                    HStack(spacing: LayoutConstants.spaceXS) {
+                        Text(spot.name)
+                            .font(DarkFantasyTheme.worldCardName)
+                            .foregroundStyle(DarkFantasyTheme.worldInk)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .subtleShadow()
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 0)
+                        bookButton(.spot(spot.name), isKnownOnSight: true, isCompact: true)
+                            .fixedSize()
+                    }
+                    Text(spot.line)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let beast {
                     Text("Something hides here. It shows itself at level \(beast.unlockLevel)")
                         .font(DarkFantasyTheme.worldLevel)
                         .foregroundStyle(DarkFantasyTheme.worldLine)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
-                bookButton(.spot(spot.name), isKnownOnSight: true)
-                deedButton(spot, isMain: true)
+                if WorldDeed.isAvailable {
+                    WorldDeedPlate(deed: WorldDeed(spot: spot), offer: offer)
+                    placeAction(spot, offer: offer)
+                }
             }
+        }
+    }
+
+    /// One button, one word (Art, 2026-12-26). A closed place never has a dead
+    /// one: it leads to the nearest place that is open and still pays today.
+    @ViewBuilder
+    private func placeAction(_ spot: WorldSpot, offer: WorldDeedOffer?) -> some View {
+        let deed = WorldDeed(spot: spot)
+        let isDuel = deed.isDuel(offer)
+        Group {
+            if let offer, !offer.unlocked {
+                let left = max(1, offer.unlockLevel - (vm?.playerLevel ?? 1))
+                let next = nearestOpen(to: spot)
+                WorldPlaceAction(title: left == 1 ? "Opens in 1 level" : "Opens in \(left) levels",
+                                 line: next.map { "\($0.name) is open" }) {
+                    if let next {
+                        Button("Go") {
+                            tapSound()
+                            select(.spot(next))
+                        }
+                        .buttonStyle(.fight)
+                        .accessibilityLabel("Go to \(next.name)")
+                    }
+                }
+            } else if let offer, offer.paidToday {
+                WorldPlaceAction(title: "Paid today", line: "Pays again tomorrow") {
+                    Button("Again") { takeOn(deed, offer: offer) }
+                        .buttonStyle(.secondary)
+                        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel))
+                }
+            } else {
+                let cost = offer?.staminaCost ?? 0
+                WorldPlaceAction(title: offer == nil ? "No pay here yet" : cost > 0 ? "\(cost) stamina" : "Free",
+                                 line: offer == nil ? nil : "Pays once a day",
+                                 icon: cost > 0 ? "icon-stamina" : nil) {
+                    Button(isDuel ? "Fight" : "Start") { takeOn(deed, offer: offer) }
+                        .buttonStyle(.primary)
+                        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel))
+                }
+            }
+        }
+        .disabled(deedOpening != nil)
+    }
+
+    /// The nearest place whose task this hero may take on, first of all one that still pays today.
+    private func nearestOpen(to spot: WorldSpot) -> WorldSpot? {
+        guard let deeds = vm?.deeds else { return nil }
+        let open = WorldMap.spots.filter { deeds[WorldDeed(spot: $0).id]?.unlocked == true }
+        let paying = open.filter { deeds[WorldDeed(spot: $0).id]?.paidToday == false }
+        return (paying.isEmpty ? open : paying).min { a, b in
+            hypot(a.point.x - spot.point.x, a.point.y - spot.point.y)
+                < hypot(b.point.x - spot.point.x, b.point.y - spot.point.y)
         }
     }
 
@@ -606,14 +698,14 @@ struct OpenWorldView: View {
                 BossArtImage(boss: boss, style: beast.beatenToday ? .defeated : .lit)
             }
         } window: {
-            WorldLandWindow(point: spot.point)
+            WorldPlaceWindow(spot: spot, isUnderWords: true, isUp: selection != nil)
         } aside: {
             bossPlate("Hides here", beast.name, beast.beatenToday ? "Beaten today" : "Waits for you")
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 cardText(spot.name, beast.line, level: "Lv. \(beast.level)")
                 bookButton(.spot(spot.name), isKnownOnSight: true)
-                deedButton(spot, isMain: false)
+                deedButton(spot)
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(beast.loot) { LootSlot(loot: $0, side: 38) }
                 }
@@ -902,10 +994,11 @@ struct OpenWorldView: View {
 
     // MARK: - Actions
 
-    /// The way into the spot's own business, with what a go costs and what the
-    /// place pays today, as the server says. Under a beast's Hunt it steps back.
+    /// The way into the spot's own business from its beast's card, with what a go
+    /// costs and what the place pays today, as the server says. Hunt is the main
+    /// button there; without a beast it is `placeAction`.
     @ViewBuilder
-    private func deedButton(_ spot: WorldSpot, isMain: Bool) -> some View {
+    private func deedButton(_ spot: WorldSpot) -> some View {
         if WorldDeed.isAvailable {
             let deed = WorldDeed(spot: spot)
             let offer = vm?.deeds?[deed.id]
@@ -916,14 +1009,8 @@ struct OpenWorldView: View {
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                 } else {
                     let isDuel = deed.isDuel(offer)
-                    // A place that has paid today is no longer the card's main business.
-                    if isMain, offer?.paidToday != true {
-                        Button { takeOn(deed, offer: offer) } label: { deedLabel(offer, isDuel: isDuel) }
-                            .buttonStyle(.fight)
-                    } else {
-                        Button { takeOn(deed, offer: offer) } label: { deedLabel(offer, isDuel: isDuel) }
-                            .buttonStyle(.secondary)
-                    }
+                    Button { takeOn(deed, offer: offer) } label: { deedLabel(offer, isDuel: isDuel) }
+                        .buttonStyle(.secondary)
                     deedTerms(offer)
                 }
             }
@@ -1113,8 +1200,8 @@ struct OpenWorldView: View {
 
     /// The place's page in the Book. Standing at a small place is enough to have it written down;
     /// a dungeon's page opens to whoever asks here, its keeper's stays under wax till the level.
-    private func bookButton(_ place: LorePlace, isKnownOnSight: Bool = false) -> some View {
-        WorldBookLink(volume: bookVolume(place)) {
+    private func bookButton(_ place: LorePlace, isKnownOnSight: Bool = false, isCompact: Bool = false) -> some View {
+        WorldBookLink(volume: bookVolume(place), isCompact: isCompact) {
             tapSound()
             LoreKnown.learn(place.entryId)
             bookLink = LoreLink(id: place.entryId)
@@ -1362,8 +1449,10 @@ private struct WorldLayout: Equatable {
     static let buttonSide: CGFloat = 48
     /// The gold and XP in the line under a deed's button.
     static let deedPrizeIcon: CGFloat = 20
-    /// That line makes a spot's card taller where the deeds are (debug builds).
-    static var deedTermsGrew: CGFloat { WorldDeed.isAvailable ? LayoutConstants.spaceSM + 24 : 0 }
+    /// The task and its button make a spot's card taller where the deeds are (debug builds).
+    static var deedGrew: CGFloat {
+        WorldDeed.isAvailable ? WorldDeedPlate.height + LayoutConstants.buttonHeightLG + LayoutConstants.spaceMS * 2 : 0
+    }
     /// The way into the Book is a ribbon now, taller than the line it replaced.
     static let bookLinkGrew = WorldBookLink.height - LayoutConstants.touchMin
 
@@ -1372,7 +1461,7 @@ private struct WorldLayout: Equatable {
     func cardHeight(_ shape: WorldFigureShape) -> CGFloat {
         switch shape {
         case .boss: return metrics.sill + 326 + Self.bookLinkGrew
-        case .object: return metrics.sill + 118 + LayoutConstants.touchMin + Self.bookLinkGrew + Self.deedTermsGrew
+        case .object: return metrics.sill + 146 + Self.deedGrew
         case .dragon: return metrics.sill + 184 + LayoutConstants.touchMin + Self.bookLinkGrew
         }
     }
