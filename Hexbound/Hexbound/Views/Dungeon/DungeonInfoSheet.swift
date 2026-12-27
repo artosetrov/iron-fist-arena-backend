@@ -16,6 +16,7 @@ struct DungeonInfoSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // MARK: - Derived
 
@@ -33,11 +34,19 @@ struct DungeonInfoSheet: View {
             DarkFantasyTheme.livingDark
                 .ignoresSafeArea()
 
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 0) {
-                    header
-                    lairs
-                    Spacer(minLength: onEnter != nil ? 120 : LayoutConstants.spaceLG)
+            ScrollViewReader { page in
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        header { boss in
+                            HapticManager.selection()
+                            SFXManager.shared.play(.uiTap)
+                            withAnimation(reduceMotion ? nil : MotionConstants.smooth) {
+                                page.scrollTo(boss.id, anchor: .top)
+                            }
+                        }
+                        lairs
+                        Spacer(minLength: onEnter != nil ? 120 : LayoutConstants.spaceLG)
+                    }
                 }
             }
             .ignoresSafeArea(edges: .top)
@@ -80,7 +89,8 @@ struct DungeonInfoSheet: View {
         return BossPit.asset(for: dungeon.id) ?? DungeonTrailConfig.config(for: dungeon.id)?.background
     }
 
-    private var header: some View {
+    /// `goTo` rides down to a boss's lair.
+    private func header(goTo: @escaping (BossInfo) -> Void) -> some View {
         Color.clear
             .frame(height: Self.bannerHeight)
             .frame(maxWidth: .infinity)
@@ -111,20 +121,15 @@ struct DungeonInfoSheet: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .accessibilityAddTraits(.isHeader)
-                    HStack(spacing: LayoutConstants.spaceMD) {
-                        fact("Level", "\(dungeon.minLevel)–\(dungeon.maxLevel)")
-                        fact("Energy", "\(dungeon.energyCost)")
-                        fact("Slain", "\(slainCount) of \(totalBosses)")
+                    HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
+                        DungeonToken(art: "duel-shield", value: "\(dungeon.minLevel)–\(dungeon.maxLevel)",
+                                     caption: "Level", isLong: true)
+                        DungeonToken(art: "icon-stamina", value: "\(dungeon.energyCost)", caption: "Energy",
+                                     valueTint: currentStamina < dungeon.energyCost
+                                         ? DarkFantasyTheme.textDanger : DarkFantasyTheme.worldInk)
+                        lootToken(goTo: goTo)
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    if let summary {
-                        Text(summary.text)
-                            .font(DarkFantasyTheme.worldLevel)
-                            .foregroundStyle(summary.isGood ? DarkFantasyTheme.worldCleared : DarkFantasyTheme.worldInkClosed)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
+                    DungeonHeads(bosses: dungeon.bosses, state: state(of:), onPick: goTo)
                 }
                 .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
                 .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
@@ -150,15 +155,32 @@ struct DungeonInfoSheet: View {
             }
     }
 
-    private var slainCount: Int { dungeon.bosses.filter { state(of: $0) == .defeated }.count }
-
-    private func fact(_ label: String, _ value: String) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Text(label).foregroundStyle(DarkFantasyTheme.worldInkClosed)
-            Text(value).foregroundStyle(DarkFantasyTheme.worldLine)
+    /// How many things here beat what is worn; a tap rides to the first boss who keeps one.
+    /// The chest stands without a number until the drops and the bag are known.
+    @ViewBuilder
+    private func lootToken(goTo: @escaping (BossInfo) -> Void) -> some View {
+        let judge = LootJudge(appState)
+        let better = judge.map { judge in
+            dungeon.bosses.flatMap(\.trophies).filter { judge.fit(of: $0).isUpgrade }.count
         }
-        .font(DarkFantasyTheme.worldLevel)
-        .accessibilityElement(children: .combine)
+        let keeper = judge.flatMap { judge in
+            dungeon.bosses.first { $0.trophies.contains { judge.fit(of: $0).isUpgrade } }
+        }
+        let token = DungeonToken(
+            art: "rush2-chest-iron-closed", value: better.map { "\($0)" } ?? "",
+            caption: better == 1 ? "Upgrade" : "Upgrades",
+            captionTint: keeper == nil ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldCleared,
+            mark: keeper == nil ? nil : .better
+        )
+        if let keeper {
+            Button { goTo(keeper) } label: { token.contentShape(Rectangle()) }
+                .buttonStyle(ItemSlotPressStyle())
+                .accessibilityLabel(Text(better == 1 ? "1 item here beats what you wear"
+                                                     : "\(better ?? 0) items here beat what you wear"))
+                .accessibilityHint("Goes to \(keeper.name)")
+        } else {
+            token
+        }
     }
 
     // MARK: - Lairs
@@ -172,20 +194,6 @@ struct DungeonInfoSheet: View {
                     spoils(of: boss)
                 }
             }
-        }
-    }
-
-    /// "4 items here beat what you wear." nil when the drops are not known.
-    private var summary: (text: String, isGood: Bool)? {
-        let items = dungeon.bosses.flatMap(\.trophies)
-        guard !items.isEmpty else { return nil }
-        // The bag is still loading: the line keeps its place, so the name does not jump.
-        guard let judge = LootJudge(appState) else { return (" ", false) }
-        let better = items.filter { judge.fit(of: $0).isUpgrade }.count
-        switch better {
-        case 0: return ("Nothing here beats what you wear.", false)
-        case 1: return ("1 item here beats what you wear.", true)
-        default: return ("\(better) items here beat what you wear.", true)
         }
     }
 
@@ -332,7 +340,7 @@ struct DungeonInfoSheet: View {
         )
     }
 
-    private static let bannerHeight: CGFloat = 216
+    private static let bannerHeight: CGFloat = 248
     /// Trials and their keepers stand in the fifth volume (`LoreVolume.volumes`).
     private static let trialsVolume = 4
     private static let tileSide: CGFloat = 84
@@ -346,6 +354,153 @@ private extension LootFit {
         case .later(_, let isUpgrade): return isUpgrade ? .better : .worse
         case .upgrade: return .better
         case .weaker: return .worse
+        }
+    }
+}
+
+// MARK: - Facts as things
+
+/// One fact of the dungeon as a thing with its number painted over it, not a line of
+/// words (Art, 2026-12-27: "show the level, the energy and the rest in a cooler way").
+private struct DungeonToken: View {
+    let art: String
+    let value: String
+    let caption: String
+    var valueTint = DarkFantasyTheme.worldInk
+    var captionTint = DarkFantasyTheme.worldInkClosed
+    /// "10–20" has to stay inside its shield.
+    var isLong = false
+    var mark: ItemSlotMark.Kind?
+
+    private static let side: CGFloat = 56
+    private static let width: CGFloat = 92
+
+    var body: some View {
+        VStack(spacing: LayoutConstants.space2XS) {
+            Image(decorative: art)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: Self.side, height: Self.side)
+                .overlay {
+                    Text(value)
+                        .font(isLong ? DarkFantasyTheme.itemCardLabel : DarkFantasyTheme.dungeonChance)
+                        .foregroundStyle(valueTint)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .shadow(color: DarkFantasyTheme.livingDark, radius: 1)
+                        .shadow(color: DarkFantasyTheme.livingDark, radius: 2, y: 1)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if let mark {
+                        ItemSlotMark(kind: mark, size: 24).offset(x: 10, y: -2)
+                    }
+                }
+            Text(caption)
+                .font(DarkFantasyTheme.itemCardLabel)
+                .foregroundStyle(captionTint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(width: Self.width)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(caption) \(value)"))
+    }
+}
+
+/// Everyone who waits inside, on one chain: the slain grey under a slash of blood, the
+/// next one big in gold, those behind him still in the dark. The chain is red-hot as far
+/// as the hero has come. A tap rides down to that boss's lair.
+private struct DungeonHeads: View {
+    let bosses: [BossInfo]
+    let state: (BossInfo) -> BossState
+    let onPick: (BossInfo) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The blood lands head by head when the page opens.
+    @State private var isStruck = false
+
+    private static let head: CGFloat = 32
+    private static let nextHead: CGFloat = 40
+    private static let row: CGFloat = 44
+
+    /// On a free lap several wait at once: only the first is next.
+    private var nextId: Int? { bosses.first { state($0) == .current }?.id }
+
+    var body: some View {
+        // By name: the lairs below own the ids the page scrolls to.
+        HStack(spacing: 0) {
+            ForEach(bosses, id: \.name) { boss in
+                Button { onPick(boss) } label: {
+                    face(boss)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: Self.row)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("\(boss.name), \(spoken(boss))"))
+                .accessibilityHint("Goes to his lair")
+            }
+        }
+        .background { chain }
+        .onAppear { isStruck = true }
+    }
+
+    private var chain: some View {
+        HStack(spacing: 0) {
+            ForEach(bosses, id: \.name) { boss in
+                Color.clear
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .trailing) {
+                        if boss.id != bosses.last?.id {
+                            Image(decorative: state(boss) == .defeated ? "world-chain-hot" : "world-chain")
+                                .resizable()
+                                .interpolation(.high)
+                                .scaledToFit()
+                                .frame(width: 18)
+                                // Half of the link lies in the next one's place.
+                                .offset(x: 9)
+                        }
+                    }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func face(_ boss: BossInfo) -> some View {
+        let state = self.state(boss)
+        let isNext = boss.id == nextId
+        let side = isNext ? Self.nextHead : Self.head
+        return BossArtImage(boss: boss, kind: .portrait, style: BossArtStyle(state), contentMode: .fill)
+            // Close to the face: a whole bust is a smudge at this size.
+            .frame(width: side * 1.35, height: side * 1.35, alignment: .top)
+            .frame(width: side, height: side, alignment: .top)
+            .background(DarkFantasyTheme.worldSocket)
+            .clipShape(Circle())
+            .overlay {
+                Circle().strokeBorder(isNext ? DarkFantasyTheme.worldLine : DarkFantasyTheme.worldSocketRim, lineWidth: 2)
+            }
+            .shadow(color: isNext ? DarkFantasyTheme.worldLine.opacity(0.8) : .clear, radius: 6)
+            .overlay {
+                if state == .defeated {
+                    Image(decorative: "fx-blood-mark-2")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: Self.head, height: Self.head)
+                        .opacity(isStruck ? 0.9 : 0)
+                        .offset(x: isStruck ? 0 : 6, y: isStruck ? 0 : -6)
+                        .animation(reduceMotion ? nil : MotionConstants.snappy.delay(0.3 + Double(boss.id) * MotionConstants.cardStagger),
+                                   value: isStruck)
+                }
+            }
+    }
+
+    private func spoken(_ boss: BossInfo) -> String {
+        switch state(boss) {
+        case .defeated: "slain"
+        case .current: "waits for you"
+        case .locked: "not reached yet"
         }
     }
 }
