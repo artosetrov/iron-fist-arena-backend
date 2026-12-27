@@ -68,21 +68,23 @@
   // ---------- Buried Bell: one of three lies ----------
   HX.games.liar = function (ctx) {
     let round = 0, miss = 0;
+    // Three riddles out of the pile, and the three who speak stand in another order.
+    const asks = ctx.demo ? D.LIAR : HX.deal('liar', D.LIAR.length, 3).map((i) => { const q = D.LIAR[i], o = HX.shuffle([0, 1, 2]); return { rule: q.rule, why: q.why, say: o.map((k) => q.say[k]), liar: o.indexOf(q.liar) }; });
     const bell = img('spot-bell', 'bellimg'), rule = h('div.pot', { style: { fontSize: '17px' } }), list = h('div', { style: { display: 'grid', gap: '8px', width: '100%', justifyItems: 'center' } });
     ctx.body.append(bell, rule, list);
     function show() {
-      const q = D.LIAR[round]; rule.textContent = q.rule;
+      const q = asks[round]; rule.textContent = q.rule;
       list.replaceChildren(...q.say.map(([who, face, text], i) => h('button.say', { on: { click: (e) => pick(i, e.currentTarget) } }, img(face), h('div', h('b', who), '"' + text + '"'))));
-      ctx.info('Round ' + (round + 1) + ' of ' + D.LIAR.length + '. Mistakes: ' + miss + ' of 1. Tap the one who lies.');
+      ctx.info('Round ' + (round + 1) + ' of ' + asks.length + '. Mistakes: ' + miss + ' of 1. Tap the one who lies.');
     }
     function pick(i, el) {
       if (ctx.over || el.classList.contains('wrong')) return;
-      const q = D.LIAR[round];
+      const q = asks[round];
       if (i !== q.liar) { miss++; el.classList.add('wrong'); sfx('combat_miss', 0.6); ctx.info('The bell is silent. This one told it as it was.'); if (miss > 1) ctx.lose({ title: 'The bell is silent', art: 'spot-bell', text: 'It calls liars by name. More than any other it calls the name of Sir Osric. Today it nearly called yours.' }); return; }
       el.classList.add('right'); bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring'); sfx('gong_hit', 0.6); sfx('seal_stamp', 0.4);
       ctx.info(q.why);
       [...list.children].forEach((b) => { b.style.pointerEvents = 'none'; });
-      ctx.after(() => { round++; if (round === D.LIAR.length) return ctx.win({ text: 'Three rings, and three for cause. The bell was cast to ring when the Remembering is lied to. It has more work now.' }); show(); }, 1900);
+      ctx.after(() => { round++; if (round === asks.length) return ctx.win({ text: 'Three rings, and three for cause. The bell was cast to ring when the Remembering is lied to. It has more work now.' }); show(); }, 1900);
     }
     show();
   };
@@ -201,7 +203,8 @@
   // ---------- Glow Pool: see the night, remember the strikes ----------
   HX.games.vision = function (ctx) {
     const sc = h('div.scene'), vis = h('div.vis.rip'); sc.append(vis); ctx.body.append(HX.frame(sc, 'epic', 'ascension-mythic', true));
-    const code = S().code, got = h('div.row');
+    // Another order every go. Repeat it, and that is what the wreck's chest is shut with; fail, and the lock stays as it was.
+    const code = ctx.demo ? S().code : HX.newCode(S().code), got = h('div.row');
     ctx.body.append(got);
     let k = 0;
     ctx.info('Repeated: 0 of ' + code.length + '. Watch. The water shows it once.');
@@ -216,7 +219,7 @@
       if (ctx.over) return;
       if (z !== code[k]) { sfx('combat_miss', 0.6); return ctx.lose({ title: 'The water lied', art: 'spot-pool', text: 'Or you did. The pool remembers everything but shows it once. Those who drank sleep badly, and you drank for nothing.' }); }
       got.append(HX.die(z, false, { cls: 'sm.ok' })); k++; ctx.info('Repeated: ' + k + ' of ' + code.length + '. Repeat the strikes in the same order.'); sfx('dice_hit_3', 0.6, 0.9 + k * 0.08);
-      if (k === code.length) { const first = !S().codeKnown; S().codeKnown = 2; ctx.win({ art: 'spot-pool', title: 'Remembered', text: 'Five backs, one huge shadow and an acolyte with a bone in his hands. Now you know whose palm he laid it in. And the first two blows of Edric\'s lock.', loot: first ? [{ img: 'icon-padlock', t: 'two blows of the lock', cls: 'new' }] : [] }); }
+      if (k === code.length) { const first = !S().codeKnown; S().code = code; S().codeKnown = 2; ctx.win({ art: 'spot-pool', title: 'Remembered', text: 'Five backs, one huge shadow and an acolyte with a bone in his hands. Now you know whose palm he laid it in. And the first two blows of Edric\'s lock.', loot: first ? [{ img: 'icon-padlock', t: 'two blows of the lock', cls: 'new' }] : [] }); }
     }
   };
 
