@@ -14,6 +14,8 @@ final class CityStage {
     fileprivate(set) var zoom: CGFloat = 1
     /// The arena on screen while the tutorial points at it.
     fileprivate(set) var arenaFrame: CGRect?
+    /// A resident is being talked to: the hub's HUD steps aside.
+    var isTalking = false
 
     // MARK: Not drawn by SwiftUI
 

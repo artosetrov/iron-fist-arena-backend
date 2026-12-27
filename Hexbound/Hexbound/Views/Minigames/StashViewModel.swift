@@ -8,8 +8,8 @@ final class StashViewModel {
     var items: [Item] = []
     var isLoading = false
     var errorMessage: String?
-    var maxSlots = 100
-    var usedSlots = 0
+    /// The shop of chests is open over the screen.
+    var isShopOpen = false
 
     /// Error state only when the refresh failed AND there is nothing to show.
     /// A failed refresh over a populated chest keeps the chest on screen.
@@ -25,6 +25,11 @@ final class StashViewModel {
         self.appState = appState
         self.service = StashService(appState: appState)
     }
+
+    #if DEBUG
+    /// The pictures of the item card's preview have no server.
+    static var preview: [Item]?
+    #endif
 
     // MARK: - Computed
 
@@ -51,7 +56,7 @@ final class StashViewModel {
     var gridSlots: [InventorySlot] {
         let sorted = sortedItems
         var slots = sorted.enumerated().map { InventorySlot(index: $0.offset, item: $0.element) }
-        let emptyCount = max(0, maxSlots - sorted.count)
+        let emptyCount = max(0, ChestStore.shared.slots - sorted.count)
         for i in 0..<emptyCount {
             slots.append(InventorySlot(index: sorted.count + i, item: nil))
         }
@@ -61,14 +66,13 @@ final class StashViewModel {
     // MARK: - Load
 
     func loadStash() async {
+        #if DEBUG
+        if let shown = Self.preview { return items = shown }
+        #endif
         if items.isEmpty { isLoading = true }
         errorMessage = nil
         await service.loadStash().apply(
-            assign: { response in
-                self.items = response.items
-                self.maxSlots = response.maxSlots
-                self.usedSlots = response.usedSlots
-            },
+            assign: { self.items = $0.items },
             setError: { self.errorMessage = $0 }
         )
         isLoading = false
@@ -79,20 +83,16 @@ final class StashViewModel {
     func withdraw(_ item: Item) async {
         // Optimistic UI — remove instantly, API in background with rollback
         let previousItems = items
-        let previousUsedSlots = usedSlots
         items.removeAll { $0.id == item.id }
-        usedSlots = items.count
         showItemDetail = false
         // Invalidate inventory cache so Hero screen reloads fresh
         appState.cachedInventory = nil
-        appState.showToast("Withdrawn to inventory", type: .success)
+        appState.showToast("\(item.displayName) is in the bag", type: .success)
 
         let success = await service.withdraw(stashItemId: item.id)
         if !success {
             // Rollback on failure
             items = previousItems
-            usedSlots = previousUsedSlots
-            appState.showToast("Failed to withdraw item", type: .error)
         }
     }
 

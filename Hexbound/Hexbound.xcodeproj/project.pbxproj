@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		44F17B09B02960A1A77A4FE6 /* BroodSet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B91BD13840DDC413ED9DCE /* BroodSet.swift */; };
+		E12BB8CF05A055D94F3F0B93 /* ChestStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E34F4A6891ADC3DB4DF8C4EF /* ChestStore.swift */; };
+		60FD2E4097531FFF59C77798 /* ItemCardWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B61AC0110F805D03E3A02B6 /* ItemCardWidgets.swift */; };
+		5A908C4342BB74774083B177 /* SetCardPlate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF938B4A41EAECA8276C158 /* SetCardPlate.swift */; };
+		701F31E8290A3A0B6C398D83 /* ChestSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EF1FD677F8FB2C342BCE015 /* ChestSection.swift */; };
+		B925124CF599A7C4F180BABE /* ChestShop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80561F60CE2A46541872E2A5 /* ChestShop.swift */; };
+		E73E8657FF5FD4E098007D12 /* SetPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE07919F37335E6ABA930C28 /* SetPageView.swift */; };
+		E49135CD24562A03B83BB754 /* SetBookSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5141E7091B6C77C8D474DBE /* SetBookSection.swift */; };
 		C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB149D5357B435BAB860D88 /* MinePreviewView.swift */; };
 		F1593EEB828949028528D6DB /* WorldPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */; };
 		E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */; };
@@ -66,6 +74,7 @@
 		C82AAC209166260102B1687B /* CityWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A537532C2A25003CCFEC750 /* CityWeather.swift */; };
 		C17A7A1C0DE0000000000001 /* CityTalkRussian.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17A7A1C0DE0000000000002 /* CityTalkRussian.swift */; };
 		26C378688A99585188758159 /* LivingCityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 856E7A78889F34AC701C87F8 /* LivingCityView.swift */; };
+		2F7A10C4E5B84D0C9A61F003 /* NPCTalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F7A10C4E5B84D0C9A61F004 /* NPCTalk.swift */; };
 		D5E1B1A5700000000000005F /* crowd_boo.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005E /* crowd_boo.caf */; };
 		D5E1B1A5700000000000005D /* crowd_cheer.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005C /* crowd_cheer.caf */; };
 		D5E1B1A57100000000000003 /* victory_horn.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000002 /* victory_horn.caf */; };
@@ -258,6 +267,7 @@
 		1BA836363198B7408BF568C6 /* WorldStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B9D87EF09A44C7431947A2 /* WorldStage.swift */; };
 		F7BD3A782217F1FF70C0C57C /* WorldPins.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94155929F5A6B6784683D4F /* WorldPins.swift */; };
 		DEED00000000000000000002 /* WorldDeeds.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEED00000000000000000001 /* WorldDeeds.swift */; };
+		CA4D00000000000000000002 /* WorldPlaceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4D00000000000000000001 /* WorldPlaceCard.swift */; };
 		F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94155929F5A6B6784683D50 /* WorldPointCard.swift */; };
 		69D3509B558716D92207E8EC /* WorldRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C9E2A26DD32734F8C860DB /* WorldRenderer.swift */; };
 		E96D9B0B1A46153EBEB64CF2 /* OpenWorld.metal in Sources */ = {isa = PBXBuildFile; fileRef = 006A2247871DA71DEEA46CB7 /* OpenWorld.metal */; };
@@ -306,6 +316,8 @@
 		5348E13B73781A541AFF9D78 /* item_drop.caf in Resources */ = {isa = PBXBuildFile; fileRef = 788FD89DCB39E3F030EA5DEA /* item_drop.caf */; };
 		542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */; };
 		A7C3E91F4D2B6058C1E7F3A9 /* LoreBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D4FA205E3C7169D2F804BA /* LoreBook.swift */; };
+		40770000000000000000A002 /* LoreHowTo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40770000000000000000A001 /* LoreHowTo.swift */; };
+		40770000000000000000A004 /* HowTo in Resources */ = {isa = PBXBuildFile; fileRef = 40770000000000000000A003 /* HowTo */; };
 		6446EE81E93C8AA8236E7843 /* LoreTrail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65E10DD2FBA46AB047629BB5 /* LoreTrail.swift */; };
 		7E1A9C30D45F4B62A8C1E7F0 /* LoreLibraryThings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C9D2E81B6A74F05D1E8A2B4 /* LoreLibraryThings.swift */; };
 		0774AEF20BC9AF648975C294 /* LoreLibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */; };
@@ -363,6 +375,7 @@
 		651F64F2C939FDC2746C1799 /* TutorialQuestBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0576D3CAFFBF1303F286B35 /* TutorialQuestBanner.swift */; };
 		67F2D9551DDB899E232EFABD /* hit_magical_5.caf in Resources */ = {isa = PBXBuildFile; fileRef = 761F4DA75825220FD34527E3 /* hit_magical_5.caf */; };
 		67bedf2b79f62a87bf402c22 /* NPCGuideWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = b3dbf063205e999acde9526d /* NPCGuideWidget.swift */; };
+		2F7A10C4E5B84D0C9A61F001 /* NPCSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F7A10C4E5B84D0C9A61F002 /* NPCSpeech.swift */; };
 		6803C8D75E743FA8C424C2FE /* dungeon_enter_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1A5B5A0C77C035AA4DA3B248 /* dungeon_enter_3.caf */; };
 		686C1E3DC89210E398D031FF /* InventoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1B4BDE312B412B655B4901 /* InventoryViewModel.swift */; };
 		69ed6fbf2f47f2843d8c3f50 /* ChallengeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44e83640753af3d064cd2dda /* ChallengeService.swift */; };
@@ -798,6 +811,14 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		03B91BD13840DDC413ED9DCE /* BroodSet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BroodSet.swift; sourceTree = "<group>"; };
+		E34F4A6891ADC3DB4DF8C4EF /* ChestStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChestStore.swift; sourceTree = "<group>"; };
+		7B61AC0110F805D03E3A02B6 /* ItemCardWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemCardWidgets.swift; sourceTree = "<group>"; };
+		5BF938B4A41EAECA8276C158 /* SetCardPlate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetCardPlate.swift; sourceTree = "<group>"; };
+		6EF1FD677F8FB2C342BCE015 /* ChestSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChestSection.swift; sourceTree = "<group>"; };
+		80561F60CE2A46541872E2A5 /* ChestShop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChestShop.swift; sourceTree = "<group>"; };
+		CE07919F37335E6ABA930C28 /* SetPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetPageView.swift; sourceTree = "<group>"; };
+		C5141E7091B6C77C8D474DBE /* SetBookSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetBookSection.swift; sourceTree = "<group>"; };
 		4BB149D5357B435BAB860D88 /* MinePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinePreviewView.swift; sourceTree = "<group>"; };
 		0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldPreviewView.swift; sourceTree = "<group>"; };
 		E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherPreviewView.swift; sourceTree = "<group>"; };
@@ -857,6 +878,7 @@
 		3A537532C2A25003CCFEC750 /* CityWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityWeather.swift; sourceTree = "<group>"; };
 		C17A7A1C0DE0000000000002 /* CityTalkRussian.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/CityTalkRussian.swift; sourceTree = "<group>"; };
 		856E7A78889F34AC701C87F8 /* LivingCityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/LivingCityView.swift; sourceTree = "<group>"; };
+		2F7A10C4E5B84D0C9A61F004 /* NPCTalk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City/NPCTalk.swift; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005E /* crowd_boo.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_boo.caf; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005C /* crowd_cheer.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_cheer.caf; sourceTree = "<group>"; };
 		D5E1B1A57100000000000002 /* victory_horn.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = victory_horn.caf; sourceTree = "<group>"; };
@@ -1049,6 +1071,7 @@
 		B5B9D87EF09A44C7431947A2 /* WorldStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldStage.swift; sourceTree = "<group>"; };
 		B94155929F5A6B6784683D4F /* WorldPins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPins.swift; sourceTree = "<group>"; };
 		DEED00000000000000000001 /* WorldDeeds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldDeeds.swift; sourceTree = "<group>"; };
+		CA4D00000000000000000001 /* WorldPlaceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPlaceCard.swift; sourceTree = "<group>"; };
 		B94155929F5A6B6784683D50 /* WorldPointCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPointCard.swift; sourceTree = "<group>"; };
 		39C9E2A26DD32734F8C860DB /* WorldRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldRenderer.swift; sourceTree = "<group>"; };
 		006A2247871DA71DEEA46CB7 /* OpenWorld.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = OpenWorld/OpenWorld.metal; sourceTree = "<group>"; };
@@ -1165,6 +1188,8 @@
 		80E4997E41611CFBDEC3A73B /* footstep_stone_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = footstep_stone_2.caf; sourceTree = "<group>"; };
 		80F114B8328DB94BA3BC07B4 /* AchievementsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsDetailView.swift; sourceTree = "<group>"; };
 		B8D4FA205E3C7169D2F804BA /* LoreBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreBook.swift; sourceTree = "<group>"; };
+		40770000000000000000A001 /* LoreHowTo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreHowTo.swift; sourceTree = "<group>"; };
+		40770000000000000000A003 /* HowTo */ = {isa = PBXFileReference; lastKnownFileType = folder; path = HowTo; sourceTree = "<group>"; };
 		65E10DD2FBA46AB047629BB5 /* LoreTrail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreTrail.swift; sourceTree = "<group>"; };
 		3C9D2E81B6A74F05D1E8A2B4 /* LoreLibraryThings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryThings.swift; sourceTree = "<group>"; };
 		26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryModel.swift; sourceTree = "<group>"; };
@@ -1564,6 +1589,7 @@
 		a094119bdc4ac5d80724a699 /* BuildingBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildingBadge.swift; sourceTree = "<group>"; };
 		a88ef9c1968c5343e8193155 /* TutorialFightViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialFightViewModel.swift; sourceTree = "<group>"; };
 		b3dbf063205e999acde9526d /* NPCGuideWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCGuideWidget.swift; sourceTree = "<group>"; };
+		2F7A10C4E5B84D0C9A61F002 /* NPCSpeech.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCSpeech.swift; sourceTree = "<group>"; };
 		bd20a992a694f67ff80a485d /* TutorialService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialService.swift; sourceTree = "<group>"; };
 		d60c75bd38e27a687e9b77fb /* CombatColdOpenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombatColdOpenView.swift; sourceTree = "<group>"; };
 		dd4b1106e1a68e29a267cae4 /* UnifiedHeroWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedHeroWidget.swift; sourceTree = "<group>"; };
@@ -1608,6 +1634,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		7BBAFC31C94167CD27B80F8D /* Chest */ = {
+			isa = PBXGroup;
+			children = (
+				6EF1FD677F8FB2C342BCE015 /* ChestSection.swift */,
+				80561F60CE2A46541872E2A5 /* ChestShop.swift */,
+			);
+			path = Chest;
+			sourceTree = "<group>";
+		};
+		560CF0EF43DAB751C6437E67 /* Sets */ = {
+			isa = PBXGroup;
+			children = (
+				CE07919F37335E6ABA930C28 /* SetPageView.swift */,
+				C5141E7091B6C77C8D474DBE /* SetBookSection.swift */,
+			);
+			path = Sets;
+			sourceTree = "<group>";
+		};
 		0EAF143E730E3F6B3856DDFE /* Ambient */ = {
 			isa = PBXGroup;
 			children = (
@@ -1711,6 +1755,8 @@
 				2B312FE20E15FB7A18E120B8 /* ItemDetailSheet.swift */,
 				7B80CEA113E5A0EA275A59A1 /* ItemTaleView.swift */,
 				2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */,
+				7B61AC0110F805D03E3A02B6 /* ItemCardWidgets.swift */,
+				5BF938B4A41EAECA8276C158 /* SetCardPlate.swift */,
 				190DF4F2A93128DE1525C495 /* ItemModalCard.swift */,
 				36508CD97BAA4D0E94A6BABB /* ItemForgeFX.swift */,
 				4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */,
@@ -2096,6 +2142,7 @@
 				F0576D3CAFFBF1303F286B35 /* TutorialQuestBanner.swift */,
 				2A939232902186D39EE630E6 /* BuildingLockOverlay.swift */,
 				b3dbf063205e999acde9526d /* NPCGuideWidget.swift */,
+				2F7A10C4E5B84D0C9A61F002 /* NPCSpeech.swift */,
 				05F010E8E77B4EDA2AE47724 /* NPCGuideOverlay.swift */,
 				1F8FA34A0C0EE75D22B6C2B9 /* ContextualHintBar.swift */,
 				47D25C881865117CB558F2C7 /* ContextualHintOverlay.swift */,
@@ -2222,6 +2269,7 @@
 			isa = PBXGroup;
 			children = (
 				B8D4FA205E3C7169D2F804BA /* LoreBook.swift */,
+				40770000000000000000A001 /* LoreHowTo.swift */,
 				65E10DD2FBA46AB047629BB5 /* LoreTrail.swift */,
 				3C9D2E81B6A74F05D1E8A2B4 /* LoreLibraryThings.swift */,
 				26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */,
@@ -2352,6 +2400,8 @@
 				A1D429C87BB247EB3A3D1501 /* Hub */,
 				MAIL0001GRP00001 /* Inbox */,
 				18B38B8B2251FD3739D67F4A /* Inventory */,
+				7BBAFC31C94167CD27B80F8D /* Chest */,
+				560CF0EF43DAB751C6437E67 /* Sets */,
 				5CD0CBB7E07EDB07C832AE4C /* Leaderboard */,
 				9A0CA0562496617C205431C0 /* Minigames */,
 				c21e135c6bfbffe2d7850fc9 /* Onboarding */,
@@ -2524,6 +2574,7 @@
 				3A537532C2A25003CCFEC750 /* CityWeather.swift */,
 				C17A7A1C0DE0000000000002 /* CityTalkRussian.swift */,
 				856E7A78889F34AC701C87F8 /* LivingCityView.swift */,
+				2F7A10C4E5B84D0C9A61F004 /* NPCTalk.swift */,
 				81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */,
 				81E2A337B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift */,
 				81E2A337C1D2E3F4A5B6C7D8 /* HubInfoCards.swift */,
@@ -2568,6 +2619,8 @@
 				905D68B4D4A3598717E969FB /* DailyLoginRewardDef.swift */,
 				3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */,
 				B0EA57F0000000000000AA01 /* WorldBeast.swift */,
+				03B91BD13840DDC413ED9DCE /* BroodSet.swift */,
+				E34F4A6891ADC3DB4DF8C4EF /* ChestStore.swift */,
 				A1C0DE0000000000000B0556 /* DungeonLap.swift */,
 				D35CE70A0000000000000001 /* DescentModels.swift */,
 				00010FCAE2BA5A78E7D1F77F /* InteractiveCombatModels.swift */,
@@ -2662,6 +2715,7 @@
 				B5B9D87EF09A44C7431947A2 /* WorldStage.swift */,
 				B94155929F5A6B6784683D4F /* WorldPins.swift */,
 				DEED00000000000000000001 /* WorldDeeds.swift */,
+				CA4D00000000000000000001 /* WorldPlaceCard.swift */,
 				B94155929F5A6B6784683D50 /* WorldPointCard.swift */,
 				39C9E2A26DD32734F8C860DB /* WorldRenderer.swift */,
 				006A2247871DA71DEEA46CB7 /* OpenWorld.metal */,
@@ -2758,6 +2812,7 @@
 				5E9F432E444EE871124DC12E /* Assets.xcassets */,
 				E414D292A1F428053E90D29B /* LivingWorlds */,
 				DEED00000000000000000003 /* Deeds */,
+				40770000000000000000A003 /* HowTo */,
 				7A5996A3C80D4FFB97C3B531 /* Audio */,
 				5034CCCB6705B69EBA9EE717 /* Fonts */,
 			);
@@ -2890,6 +2945,7 @@
 			files = (
 				85994389B468E19A955060BE /* LivingWorlds in Resources */,
 				DEED00000000000000000004 /* Deeds in Resources */,
+				40770000000000000000A004 /* HowTo in Resources */,
 				7F2B29DE95EE00C146B1F70E /* amb_anvil_ambient.mp3 in Resources */,
 				BA5CFA1B83EA38F2EDB81532 /* amb_bone_rattle.mp3 in Resources */,
 				B6409E22684C75EBCEB5ADB0 /* amb_cave_drip.caf in Resources */,
@@ -3203,6 +3259,7 @@
 				7E1F0A5C22DE4B0C9A6D1102 /* PerfTrace.swift in Sources */,
 				542C67EDB654AF9BFE887353 /* AchievementsDetailView.swift in Sources */,
 				A7C3E91F4D2B6058C1E7F3A9 /* LoreBook.swift in Sources */,
+				40770000000000000000A002 /* LoreHowTo.swift in Sources */,
 				6446EE81E93C8AA8236E7843 /* LoreTrail.swift in Sources */,
 				7E1A9C30D45F4B62A8C1E7F0 /* LoreLibraryThings.swift in Sources */,
 				0774AEF20BC9AF648975C294 /* LoreLibraryModel.swift in Sources */,
@@ -3428,6 +3485,7 @@
 				1BA836363198B7408BF568C6 /* WorldStage.swift in Sources */,
 				F7BD3A782217F1FF70C0C57C /* WorldPins.swift in Sources */,
 				DEED00000000000000000002 /* WorldDeeds.swift in Sources */,
+				CA4D00000000000000000002 /* WorldPlaceCard.swift in Sources */,
 				F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */,
 				69D3509B558716D92207E8EC /* WorldRenderer.swift in Sources */,
 				E96D9B0B1A46153EBEB64CF2 /* OpenWorld.metal in Sources */,
@@ -3493,6 +3551,7 @@
 				C82AAC209166260102B1687B /* CityWeather.swift in Sources */,
 				C17A7A1C0DE0000000000001 /* CityTalkRussian.swift in Sources */,
 				26C378688A99585188758159 /* LivingCityView.swift in Sources */,
+				2F7A10C4E5B84D0C9A61F003 /* NPCTalk.swift in Sources */,
 				850b12f3254266fef3d33289 /* BuildingBadge.swift in Sources */,
 				e2214c5621af0460d2b7f457 /* BuildingUnlockCatalog.swift in Sources */,
 				8e785342b263d673c6feaef8 /* BuildingUnlockCeremony.swift in Sources */,
@@ -3510,6 +3569,14 @@
 				8380A79FD977F53D662B3660 /* ItemDetailSheet.swift in Sources */,
 				E108E379950799DA35B5FCB9 /* ItemTaleView.swift in Sources */,
 				8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */,
+				44F17B09B02960A1A77A4FE6 /* BroodSet.swift in Sources */,
+				E12BB8CF05A055D94F3F0B93 /* ChestStore.swift in Sources */,
+				60FD2E4097531FFF59C77798 /* ItemCardWidgets.swift in Sources */,
+				5A908C4342BB74774083B177 /* SetCardPlate.swift in Sources */,
+				701F31E8290A3A0B6C398D83 /* ChestSection.swift in Sources */,
+				B925124CF599A7C4F180BABE /* ChestShop.swift in Sources */,
+				E73E8657FF5FD4E098007D12 /* SetPageView.swift in Sources */,
+				E49135CD24562A03B83BB754 /* SetBookSection.swift in Sources */,
 				4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */,
 				27276E99D91E49A5BE1662B0 /* ItemForgeFX.swift in Sources */,
 				2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */,
@@ -3666,6 +3733,7 @@
 				8999EC53587B938E8ED3C4DE /* CurrencyFlight.swift in Sources */,
 				368C89560AD649DF3EDDEBFD /* FlightAnchors.swift in Sources */,
 				67bedf2b79f62a87bf402c22 /* NPCGuideWidget.swift in Sources */,
+				2F7A10C4E5B84D0C9A61F001 /* NPCSpeech.swift in Sources */,
 				E98C717455EA0F5535382D04 /* NPCGuideOverlay.swift in Sources */,
 				6F7F11A2E2D3489715C43550 /* BuildingLockOverlay.swift in Sources */,
 				651F64F2C939FDC2746C1799 /* TutorialQuestBanner.swift in Sources */,

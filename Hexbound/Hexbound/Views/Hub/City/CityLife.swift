@@ -106,6 +106,8 @@ struct CityTalk {
         let line: String
         /// Head and shoulders, for the round button on their screen.
         var face: String { "\(portrait)-face" }
+        /// These say their first line themselves; of the others the narrator tells.
+        var speaksFirst: Bool { ["shop", "market", "finch"].contains(id) }
     }
 
     static func keeper(_ id: String) -> Keeper? { keepers[id] }
@@ -114,7 +116,7 @@ struct CityTalk {
         "arena": Keeper(id: "arena", portrait: "npc-arena", name: "Kazzar", line: "He reads the list. He does not write it."),
         "shop": Keeper(id: "shop", portrait: "npc-merchant", name: "Snirk", line: "Everything here belonged to somebody. No complaints so far."),
         "market": Keeper(id: "market", portrait: "npc-scavenger", name: "Rix", line: "Shh. Fell off a cart. Do not ask which."),
-        "tavern": Keeper(id: "tavern", portrait: "npc-tavern", name: "Grotmund", line: "He pours exactly and counts in his head."),
+        "tavern": Keeper(id: "tavern", portrait: "npc-tavern", name: "Grothmund", line: "He pours exactly and counts in his head."),
         "mine": Keeper(id: "mine", portrait: "npc-mine", name: "Thorgul", line: "He talks about the quota. Only the quota."),
         "chronicle": Keeper(id: "chronicle", portrait: "npc-chronicler", name: "Velmor", line: "Ink under his claws. One year missing."),
         "herald": Keeper(id: "herald", portrait: "npc-herald", name: "The Herald", line: "He can say it in a cheerful voice."),
@@ -417,18 +419,18 @@ struct CityWalker {
     }
 
     fileprivate static let everyone: [CityWalker] = {
-        let doctor = CityWalker("doctor", CityAtlas.doctor, name: "The Corpse Cart",
+        let doctor = CityWalker("doctor", CityAtlas.doctor, name: "The Collector",
             line: "He counts your fingers as he passes. One of the bodies waves.", height: 57, speed: 15,
             path: [SIMD2(470, 500), SIMD2(590, 512), SIMD2(705, 512), SIMD2(840, 452), SIMD2(930, 455),
                    SIMD2(1010, 498), SIMD2(1075, 470), SIMD2(1180, 430), SIMD2(1262, 402)])
-        var thief = CityWalker("thief", CityAtlas.thief, name: "Caught a Thief",
+        var thief = CityWalker("thief", CityAtlas.thief, name: "The Thief",
             line: "He drops the bag: buttons, teeth and your own glove. He swears he found it.", height: 46, speed: 44,
             path: [SIMD2(500, 478), SIMD2(600, 486), SIMD2(716, 494), SIMD2(735, 540), SIMD2(640, 560),
                    SIMD2(545, 530), SIMD2(500, 478)])
         thief.rest = 5
         thief.isShy = true
         thief.walked = 150
-        var rat = CityWalker("rat", CityAtlas.rat, name: "Rat King's Tithe",
+        var rat = CityWalker("rat", CityAtlas.rat, name: "The Rat",
             line: "You step on its tail. It spits out a tooth. You count yours, just in case.", height: 30, speed: 78,
             path: [SIMD2(-40, 573), SIMD2(250, 572), SIMD2(520, 572), SIMD2(820, 571)])
         rat.rest = 6
@@ -439,7 +441,7 @@ struct CityWalker {
             path: [SIMD2(1168, 520), SIMD2(1226, 548), SIMD2(1296, 552), SIMD2(1240, 540)])
         knight.isDrunk = true
         knight.walked = 60
-        var digger = CityWalker("digger", CityAtlas.digger, name: "Fresh Grave",
+        var digger = CityWalker("digger", CityAtlas.digger, name: "The Gravedigger",
             line: "Something down there is knocking. He keeps digging.", height: 50, speed: 8,
             path: [SIMD2(1640, 552), SIMD2(1712, 550), SIMD2(1790, 556)])
         digger.rest = 4
@@ -449,7 +451,7 @@ struct CityWalker {
             line: "Fresh today. He will not say what it was yesterday.", height: 59, speed: 5,
             path: [SIMD2(628, 566), SIMD2(666, 562)])
         butcher.rest = 7
-        var cultist = CityWalker("cultist", CityAtlas.cultist, name: "Night Feeding",
+        var cultist = CityWalker("cultist", CityAtlas.cultist, name: "The Night Feeder",
             line: "They feed the hand every night. Tonight it closed one finger.", height: 52, speed: 11,
             path: [SIMD2(1330, 262), SIMD2(1408, 282), SIMD2(1448, 296)])
         cultist.rest = 3

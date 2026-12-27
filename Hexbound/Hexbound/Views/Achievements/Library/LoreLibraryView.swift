@@ -19,8 +19,8 @@ struct LoreStage: Equatable {
     let bottom: CGFloat
 
     static let headerHeight: CGFloat = 48
-    /// Empty paper under the last line: it can be scrolled clear of the candle.
-    static let pageFoot: CGFloat = 130
+    /// Empty paper under the last line, over the torn edge.
+    static let pageFoot: CGFloat = 40
 
     /// Points per unit of the painting.
     var scale: CGFloat { size.height / 844 }
@@ -113,9 +113,14 @@ struct LoreLibraryView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 if let taken = model.taken { table(taken, stage) }
+                // It lights the shelves only: over a page it covered the words (2026-12-27, Art).
                 candle(stage)
+                    .opacity(model.taken == nil ? 1 : 0)
+                    .animation(.easeOut(duration: MotionConstants.normal), value: model.taken == nil)
+                    .allowsHitTesting(model.taken == nil)
+                    .accessibilityHidden(model.taken != nil)
                 header(stage)
-                if model.isOpen { plate(stage) }
+                if model.isOpen, model.hasContentsBehind { plate(stage) }
                 if !model.isLoaded, model.taken == nil { notice(stage) }
             }
             .frame(width: stage.size.width, height: stage.size.height, alignment: .topLeading)
@@ -458,7 +463,7 @@ struct LoreLibraryView: View {
     }
 
     private var backWord: String {
-        if model.hasContentsBehind { return language("Contents", "Оглавление") }
+        if model.pageBehind != nil { return language("Back to the page", "Назад к странице") }
         return model.taken == .scrolls ? language("Roll it up", "Свернуть") : language("Back on the shelf", "На полку")
     }
 
@@ -467,18 +472,25 @@ struct LoreLibraryView: View {
         model.goBack()
     }
 
-    /// Straight to the shelves from any page. The arrow goes back one step (a page to its contents).
+    /// The one button of a page: its volume's contents, with the page's number on it.
     private func plate(_ stage: LoreStage) -> some View {
-        Button {
+        let number = model.pageNumber
+        let word = language("Contents", "Оглавление")
+        return Button {
             HapticManager.light()
-            model.putBack()
+            model.showContents()
         } label: {
-            Text(language("Library", "Библиотека")).font(language.rowFont).lineLimit(1).minimumScaleFactor(0.7)
+            // The numbers in Oswald: Pirata's zero reads as an eight.
+            Text.plate(number.map { "\(word)  \($0.place) / \($0.count)" } ?? word)
+                .font(language.rowFont)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .buttonStyle(.secondary)
-        .accessibilityLabel(language("To the library shelves", "К полкам библиотеки"))
-        .frame(width: 168 * min(1, stage.size.width / 390))
-        .offset(x: LayoutConstants.spaceMD, y: stage.plateY)
+        .accessibilityLabel(number.map { language("\(word), page \($0.place) of \($0.count)", "\(word), страница \($0.place) из \($0.count)") } ?? word)
+        .frame(width: 236 * min(1, stage.size.width / 390))
+        .frame(width: stage.size.width)
+        .offset(y: stage.plateY)
         .transition(.opacity)
     }
 
