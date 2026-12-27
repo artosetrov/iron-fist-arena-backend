@@ -95,14 +95,14 @@ struct DuelPreviewView: View {
                 for (name, offer) in [("bind gift", gift), ("bind last days", lastDays), ("bind wall", wall)] {
                     appState.guestBind = offer
                     appState.enqueueModal(.bindHero)
-                    await Self.picture(name)
+                    await Self.lateScreen(name)
                     appState.dismissActiveModal()
                     try? await Task.sleep(for: .seconds(1))
                 }
                 for (name, offer) in [("bind email gift", gift), ("bind email wall", wall)] {
                     appState.guestBind = offer
                     bindScreen = name
-                    await Self.picture(name)
+                    await Self.lateScreen(name)
                 }
                 bindScreen = nil
                 appState.claimRewardConfig = ClaimRewardConfig(
@@ -111,12 +111,12 @@ struct DuelPreviewView: View {
                     art: .object("bind-gift", fill: 0.92), showsBalance: true
                 )
                 try? await Task.sleep(for: .seconds(6))
-                await Self.picture(appState.activeModal == nil ? "bind reward, no card" : "bind reward")
+                await Self.lateScreen(appState.activeModal == nil ? "bind reward, no card" : "bind reward")
                 appState.claimRewardConfig = nil
                 appState.guestBind = gift
                 bindScreen = "bind hero strip"
                 try? await Task.sleep(for: .seconds(12))
-                await Self.picture(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
+                await Self.lateScreen(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
                 return Self.write("[tour] end")
             }
             for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
@@ -177,6 +177,22 @@ struct DuelPreviewView: View {
             select(five[3].id)
             await picture("roster long name")
             write("[tour] end")
+        }
+    }
+
+    /// A picture of a screen the runner may take a minute to draw: a long hold, then the
+    /// walk waits until it is really taken (`TOUR_ACK` of `living_tour.py`).
+    private static func lateScreen(_ name: String) async {
+        let path = ProcessInfo.processInfo.environment["TOUR_ACK"]
+        func taken() -> Int {
+            guard let path, let text = try? String(contentsOfFile: path, encoding: .utf8) else { return 0 }
+            return Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+        }
+        try? await Task.sleep(for: .seconds(path == nil ? 4 : 25))
+        let before = taken()
+        write("[tour] \(name)")
+        for _ in 0..<120 where path != nil && taken() == before {
+            try? await Task.sleep(for: .milliseconds(500))
         }
     }
 

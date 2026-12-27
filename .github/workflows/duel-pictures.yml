@@ -65,7 +65,7 @@ jobs:
       - name: Pictures on the smallest phone
         continue-on-error: true
         # It hangs at times; a run cancelled by hand loses its whole log.
-        timeout-minutes: 12
+        timeout-minutes: 20
         env:
           TOUR_MODEL: iPhone SE
         run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/small"
