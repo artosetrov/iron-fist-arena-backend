@@ -260,8 +260,7 @@ struct DuelPreviewView: View {
         for place in [HeroPlace.city, .map] {
             hud = place
             await wait(14)
-            stop("hud \(place.spokenName)")
-            await wait(8)
+            await hold("hud \(place.spokenName)")
         }
         hud = nil
     }
@@ -288,8 +287,7 @@ struct DuelPreviewView: View {
             appState.cachedInventory = bag
             heroScreen = (index, step.view)
             await wait(5)
-            stop(step.name)
-            await wait(8)
+            await hold(step.name)
         }
         heroScreen = nil
         appState.heroPlace = .city
@@ -328,7 +326,7 @@ struct DuelPreviewView: View {
             if key == "arena-gold" { hero.currentHp = 90 }
             doll = hero
             await wait(3)
-            stop("doll \(key)")
+            await hold("doll \(key)")
             await wait(6)
         }
         doll = nil
@@ -405,8 +403,24 @@ struct DuelPreviewView: View {
         model.clockPaused = false
     }
 
+    /// How many pictures the walk has asked for.
+    @MainActor private static var pictures = 0
+
     private func stop(_ name: String) {
+        Self.pictures += 1
         Self.write("[tour] \(name)")
+    }
+
+    /// A stop that holds the screen until its picture is taken (`TOUR_ACK` of
+    /// `scripts/living_tour.py`): a slow runner needs a minute and more for one.
+    private func hold(_ name: String) async {
+        stop(name)
+        guard let path = ProcessInfo.processInfo.environment["TOUR_ACK"] else { return await wait(5) }
+        for _ in 0..<360 {
+            await wait(0.5)
+            let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+            if taken >= Self.pictures { return }
+        }
     }
 
     private func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
