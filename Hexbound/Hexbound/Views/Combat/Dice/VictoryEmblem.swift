@@ -10,7 +10,8 @@
 //  The horn sounds, two headsman's swords cross, He Who Remembers rises behind
 //  them, spears with skulls fan out, and the banner with VICTORY painted on it
 //  comes down (`hit`). Three pennants unroll under it with the fight's numbers,
-//  the player's own two dice of this match land on them, the five peoples bow.
+//  the player's own two dice of this match land on them, and the townsfolk of all five
+//  races cheer along the lower edge (Art, 2026-12-27; until then they knelt).
 //
 //  One `Canvas`, a pure function of the time. Art: `Assets.xcassets/VictoryEmblem`,
 //  cut by scripts/victory_emblem_assets.py; prompts, jobs and the sound:
@@ -36,7 +37,9 @@ struct DuelTally: Equatable {
 /// Everything the emblem draws, unpacked once off the main thread. What hangs is
 /// cut into strips, so that it can sway without a clip per strip per frame.
 struct VictoryEmblemArt: @unchecked Sendable {
-    let trophy, sword, rememberer, kneeling, banner: CGImage
+    let trophy, sword, rememberer, banner: CGImage
+    /// The cheering townsfolk, one picture a place in `VictoryCrowd.seats`.
+    let people: [CGImage]
     /// The pole with its rings, then the cloth under it.
     let pole: CGImage
     let cloth: [CGImage]
@@ -64,13 +67,12 @@ struct VictoryEmblemArt: @unchecked Sendable {
 
     private nonisolated static func unpack(dice: [[CGImage]]) -> VictoryEmblemArt? {
         guard let trophy = bitmap("victory-trophy"), let sword = bitmap("victory-sword"),
-              let rememberer = bitmap("victory-rememberer"), let kneeling = bitmap("victory-kneeling"),
-              let banner = bitmap("victory-banner"), let left = bitmap("victory-pennant-left"),
+              let rememberer = bitmap("victory-rememberer"), let banner = bitmap("victory-banner"), let left = bitmap("victory-pennant-left"),
               let right = bitmap("victory-pennant-right"), let middle = bitmap("victory-pennant-middle"),
               let pole = slice(banner, from: 0, to: clothTop)
         else { return nil }
         return VictoryEmblemArt(
-            trophy: trophy, sword: sword, rememberer: rememberer, kneeling: kneeling, banner: banner,
+            trophy: trophy, sword: sword, rememberer: rememberer, banner: banner, people: VictoryCrowd.cut(),
             pole: pole, cloth: strips(banner, from: clothTop, count: 16),
             pennants: [left, right, middle].map { strips($0, from: 0, count: 16) },
             crows: (1...4).compactMap { bitmap("arrival-crow-\($0)") },
@@ -96,6 +98,64 @@ struct VictoryEmblemArt: @unchecked Sendable {
         (0..<count).compactMap { i in
             slice(image, from: from + (1 - from) * CGFloat(i) / CGFloat(count),
                   to: from + (1 - from) * CGFloat(i + 1) / CGFloat(count))
+        }
+    }
+}
+
+// MARK: - The townsfolk
+
+/// Who cheers along the lower edge: the people of the stands beside the duel table
+/// (`DuelStands/stands-<race>`), three rows deep.
+private enum VictoryCrowd {
+    struct Seat {
+        let row: Int
+        /// Share of the screen's width.
+        let x: CGFloat
+        let race: CharacterOrigin
+        /// Column of the race's atlas.
+        let column: Int
+        /// The atlas looks right; whoever is right of the middle turns to the banner.
+        let flipped: Bool
+        let phase, tempo, delay: Double
+    }
+
+    /// Size, how high the waist is over the screen's edge, how dark: back to front.
+    static let rows: [(size: CGFloat, lift: CGFloat, dark: CGFloat)] = [(0.95, 76, 0.5), (1.15, 32, 0.26), (1.42, -20, 0.04)]
+    private static let races: [CharacterOrigin] = [.human, .orc, .skeleton, .demon, .dogfolk]
+
+    static let seats: [Seat] = {
+        var list: [Seat] = []
+        for (row, count) in [9, 8, 7].enumerated() {
+            for k in 0..<count {
+                // Seven and fifty share no divisor: nobody comes twice, neighbours differ in race.
+                let i = list.count, person = i * 7 % 50
+                let x = (CGFloat(k) + 0.5) / CGFloat(count) * 1.08 - 0.04
+                list.append(Seat(row: row, x: x, race: races[person % 5], column: person / 5, flipped: x > 0.5,
+                                 phase: Double(i) * 2.4, tempo: 0.85 + 0.05 * Double(i * 3 % 8),
+                                 delay: 0.04 * Double(i * 5 % 6)))
+            }
+        }
+        return list
+    }()
+
+    /// Dark is painted into the pictures: a filter per head per frame is dear.
+    static func cut() -> [CGImage] {
+        let size = DuelStands.cell
+        let night = UIColor(DarkFantasyTheme.bgAbyss)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        format.preferredRange = .standard
+        var atlases: [CharacterOrigin: UIImage] = [:]
+        for race in races { atlases[race] = UIImage(named: "stands-\(race.rawValue)") }
+        let roar = CGFloat(DuelStands.Mood.roar.rawValue)
+        return seats.compactMap { seat in
+            UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                atlases[seat.race]?.draw(at: CGPoint(x: -CGFloat(seat.column) * size.width, y: -roar * size.height))
+                ctx.cgContext.setBlendMode(.sourceAtop)
+                ctx.cgContext.setFillColor(night.withAlphaComponent(rows[seat.row].dark).cgColor)
+                ctx.cgContext.fill(CGRect(origin: .zero, size: size))
+            }.cgImage
         }
     }
 }
@@ -130,7 +190,12 @@ struct VictoryEmblem: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
+                    .padding(.top, LayoutConstants.space2XL)
                     .padding(.bottom, LayoutConstants.space2XL)
+                    .frame(maxWidth: .infinity)
+                    // The crowd stands behind it.
+                    .background(LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.9)],
+                                               startPoint: .top, endPoint: .center))
             }
         }
         .allowsHitTesting(false)
@@ -191,14 +256,15 @@ struct VictoryEmblem: View {
         rememberer(art, ctx, f, t)
         pennants(art, ctx, f, t)
         banner(art, ctx, f, t)
-        people(art, ctx, f, t)
         numbers(ctx, f, t)
         dice(art, ctx, f, t)
-        embers(ctx, f, t, front: true)
 
         base.fill(Path(screen), with: .radialGradient(
             Gradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.72 * Self.clamp(t / 0.6))]),
             center: CGPoint(x: f.mid, y: f.h * 0.43), startRadius: f.w * 0.5, endRadius: f.h * 0.72))
+        // Over the dark of the edges: their joy has to be seen.
+        people(art, ctx, f, t)
+        embers(ctx, f, t, front: true)
         if d > 0, d < 0.3, !still {
             base.fill(Path(screen), with: .color(DarkFantasyTheme.bossCrackFire.opacity(0.17 * (1 - d / 0.3))))
         }
@@ -387,19 +453,31 @@ struct VictoryEmblem: View {
         }
     }
 
-    /// The five peoples, on their knees before it.
+    /// The townsfolk: up over the edge with the horn, and on their feet from the
+    /// banner's fall until the screen goes.
     private func people(_ art: VictoryEmblemArt, _ ctx: GraphicsContext, _ f: Frame, _ t: Double) {
         let came = Self.clamp(t / 0.5)
-        let bow = Self.clamp((t - Self.hit + 0.05) / 0.5)
-        let bowed = bow * bow * (3 - 2 * bow)
-        let w = max(f.w * 1.5, f.h * 0.74), h = w * aspect(art.kneeling)
-        let y = f.h * CGFloat(0.8 - 0.03 * (1 - bowed) + 0.0014 * sin(t * 1.1) * sway + 0.24 * (1 - Self.out(came)))
-        ctx.draw(picture(art.kneeling), in: CGRect(
-            x: f.mid - w / 2 + f.w * CGFloat(0.008 * sin(t * 0.35) * sway), y: y, width: w, height: h))
-        let dark = CGRect(x: -20, y: f.h * 0.86, width: f.w + 40, height: f.h * 0.14 + 20)
+        let dark = CGRect(x: -20, y: f.h * 0.76, width: f.w + 40, height: f.h * 0.24 + 20)
         ctx.fill(Path(dark), with: .linearGradient(
-            Gradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0), DarkFantasyTheme.bgAbyss.opacity(0.75 * came)]),
-            startPoint: CGPoint(x: 0, y: dark.minY), endPoint: CGPoint(x: 0, y: f.h)))
+            Gradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0), DarkFantasyTheme.bgAbyss.opacity(0.85 * came)]),
+            startPoint: CGPoint(x: 0, y: dark.minY), endPoint: CGPoint(x: 0, y: f.h * 0.9)))
+        guard art.people.count == VictoryCrowd.seats.count else { return }
+        let unit = max(f.w / 393, f.h / 852)
+        for (seat, face) in zip(VictoryCrowd.seats, art.people) {
+            let row = VictoryCrowd.rows[seat.row]
+            let up = Self.clamp((t - seat.delay - 0.06 * Double(seat.row)) / 0.4)
+            guard up > 0 else { continue }
+            let w = DuelStands.cell.width * row.size * unit, h = DuelStands.cell.height * row.size * unit
+            // Restless under the horn, wild once the banner is down.
+            let wild = (0.3 + 0.7 * Self.clamp((t - Self.hit - seat.delay) / 0.25)) * sway
+            let beat = t * seat.tempo * 7.4 + seat.phase
+            let hop = CGFloat(abs(sin(beat)) * 15 * wild) * row.size * unit
+            var c = ctx
+            c.translateBy(x: f.w * seat.x, y: f.h - row.lift * unit + CGFloat(1 - Self.back(up)) * h * 1.3 - hop)
+            c.rotate(by: .radians(sin(beat * 0.5) * 0.075 * wild))
+            if seat.flipped { c.scaleBy(x: -1, y: 1) }
+            c.draw(picture(face), in: CGRect(x: -w / 2, y: -h, width: w, height: h))
+        }
     }
 
     // MARK: The fight's numbers
