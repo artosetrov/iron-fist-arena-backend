@@ -46,9 +46,9 @@
       ctx.info(focus > 0 ? 'Расклад не нравится? Ткни свою кость: переброс за один Фокус.' : 'Фокуса нет. Остаётся бить.');
     };
     const buttons = () => {
-      [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
-      ctx.btn('Авто', auto ? 'gold' : 'smoke', () => { auto = !auto; buttons(); if (auto && !busy && roll) resolve(); }, { snd: 'ui_toggle', cap: auto ? 'идёт само' : 'выключено' });
-      ctx.btn('Бой', '', resolve, { snd: 'swing_whoosh', cap: 'бить этим раскладом' }).disabled = busy || !roll;
+      ctx.clear();
+      ctx.btn('Авто', auto ? 'gold' : 'smoke', () => { auto = !auto; buttons(); if (auto && !busy && roll) resolve(); }, { snd: 'ui_toggle' });
+      ctx.btn('Бой', '', resolve, { snd: 'swing_whoosh' }).disabled = busy || !roll;
     };
     function round() {
       if (ctx.over) return;
@@ -103,37 +103,36 @@
     // The pot is counted in fives, as it is paid.
     const pay = HX.SRV ? (HX.SRV.pays ? HX.SRV.gold || 0 : 0) : ctx.g.pay.g * HX.D.AW;
     const inPot = () => Math.round(pot * pay / 5) * 5;
-    const potEl = h('div.pot'), say = h('div.say', img('c-guard'), h('div')), faces = h('div'), big = h('div.row'), zb = h('div.zonebtns');
+    const say = h('div.say', img('c-guard'), h('div')), faces = h('div'), big = h('div.row');
+    const tell = (t) => ctx.info('Прошёл: ' + i + ' из ' + G.length + '. В закладе: ' + inPot() + '. ' + t);
+    let zb = [];
     const art = img('c-guard', 'bigart'), GA = ['c-guard', 'c-guard2', 'c-guard3'];
-    ctx.body.append(art, potEl, say, faces, big, zb);
+    ctx.body.append(art, say, faces, big);
     function show() {
       const g = G[i]; busy = false; if (i) sfx('armor_clink', 0.4);
-      potEl.textContent = 'В закладе: ' + inPot() + ' золота';
       say.lastChild.replaceChildren(h('b', g.name), g.say);
       art.src = say.firstChild.src = HX.A(GA[i]); art.classList.remove('in'); void art.offsetWidth; art.classList.add('in');
       faces.replaceChildren(...g.dice.map((d) => h('div.faces6', { style: { margin: '3px 0' } }, d.map((z) => HX.die(z, true, { cls: 'xs', kit: 'tank' })))));
       big.replaceChildren(...g.dice.map(() => HX.die(null, true, { kit: 'tank' })));
-      zb.replaceChildren(...ZONES.map((z) => h('button', { 'aria-label': ZRU[z], on: { click: () => strike(z) } }, img('dice-emblem-warrior-' + z))));
-      ctx.info('Куда бьёшь? Грани его щита сверху: чего на кости меньше, то он закрывает реже.');
-      [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
+      zb = ctx.zones(strike);
+      tell('Бей туда, чего на щите меньше.');
     }
     function strike(z) {
       if (busy) return; busy = true; sfx('dice_shake|dice_shake_2', 0.7);
-      const g = G[i], res = g.dice.map((d) => HX.pick(d));
+      const g = G[i], res = ctx.demo ? ['head'] : g.dice.map((d) => HX.pick(d));
       [...big.children].forEach((d, k) => HX.spin(ctx, d, res[k], 700 + k * 250, 'tank', g.dice[k]));
-      [...zb.children].forEach((b, k) => b.classList.toggle('on', ZONES[k] === z));
+      zb.forEach((b, k) => { b.classList.toggle('gold', ZONES[k] === z); b.classList.toggle('iron', ZONES[k] !== z); });
       ctx.after(() => {
         if (res.includes(z)) {
           sfx('combat_shield', 0.55);
           return ctx.lose({ title: 'Поймал', art: GA[i], text: 'Щит встал ровно туда. Заклад остаётся на мосту, ты идёшь назад.', buyout: pot || 0 });
         }
         sfx('hit_physical|hit_physical_2', 0.7); pot = g.pot; i++;
-        potEl.textContent = 'В закладе: ' + inPot() + ' золота';
         if (i === G.length) return ctx.win({ mult: 1, title: 'Мост твой', text: 'Трое расступились. Старший сказал, что на арене ты бы так не смог. Он прав: там зрители.' });
-        ctx.info('Прошёл. Дальше щитов больше.');
-        zb.replaceChildren();
-        ctx.btn('Забрать', 'gold', () => ctx.win({ mult: pot, title: 'Забрал своё', text: 'Умный уходит с моста на своих ногах.' }), { snd: 'pouch_drop', img: 'icon-gold', n: inPot() });
-        ctx.btn('Дальше', '', show, { snd: 'footstep_wood', cap: 'к следующему щиту' });
+        tell('Забери или рискни ради большего.');
+        ctx.clear();
+        ctx.btn('Забрать', 'gold', () => ctx.win({ mult: pot, title: 'Забрал своё', text: 'Умный уходит с моста на своих ногах.' }), { snd: 'pouch_drop' });
+        ctx.btn('Дальше', '', show, { snd: 'footstep_wood' });
       }, 700 + g.dice.length * 250 + 150);
     }
     show();
@@ -150,6 +149,7 @@
     const cnt = {}; hn.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; });
     const best = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
     hn = hn.map((v) => (v === best ? v : rollN()));
+    if (ctx.demo) hn = ctx.demo.hunter;
     const hr = rank(hn);
     const mk = (v, cls) => HX.die(F[v][0], !!F[v][1], { cls });
     let mine = [null, null, null, null, null], held = [0, 0, 0, 0, 0], left = 3, busy = false;
@@ -160,16 +160,16 @@
     const dice = mine.map((_, i) => { const d = h('div.die.empty'); d.onclick = () => { if (mine[i] == null || !left || busy || left === 3) return; held[i] = !held[i]; d.classList.toggle('sel', !!held[i]); sfx(held[i] ? 'ui_equip' : 'ui_unequip', 0.4); }; row.append(d); return d; });
     function draw() {
       title.textContent = mine[0] == null ? 'Твоя рука' : 'У тебя: ' + NAMES[rank(mine)];
-      [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
-      if (left) ctx.btn(left === 3 ? 'Бросить' : 'Перебросить', '', throwIt, { cap: left === 3 ? 'пять костей' : 'осталось ' + left });
+      ctx.clear();
+      if (left) ctx.btn(left === 3 ? 'Бросить' : 'Перебросить', '', throwIt);
       if (left < 3) ctx.btn('Хватит', left ? 'smoke' : '', done, { snd: 'seal_stamp' });
-      ctx.info(left === 3 ? 'Красные кости бьют, синие закрывают. Важны одинаковые грани.' : left ? 'Ткни кости, которые оставляешь. Остальные перебросятся.' : 'Перебросов нет.');
+      ctx.info('Бросков: ' + left + '. ' + (left === 3 ? 'Собери одинаковые грани.' : left ? 'Ткни кости, которые оставляешь.' : 'Бросать больше нечем.'));
     }
     function throwIt() {
       if (busy) return; busy = true; sfx('dice_shake|dice_shake_2', 0.7); left--;
       dice.forEach((d, i) => {
         if (held[i]) return;
-        mine[i] = rollN(); d.className = 'die roll';
+        mine[i] = ctx.demo ? ctx.demo.rolls.shift() : rollN(); d.className = 'die roll';
         const iv = ctx.every(() => { const v = rollN(); d.classList.toggle('g', !!F[v][1]); HX.face(d, F[v][0]); }, 80);
         ctx.after(() => { clearInterval(iv); d.className = 'die' + (F[mine[i]][1] ? ' g' : ''); HX.face(d, F[mine[i]][0]); sfx('dice_hit|dice_hit_2|dice_hit_3', 0.35); }, 500 + i * 90);
       });
@@ -188,8 +188,8 @@
   function lock(ctx, o) {
     const code = o.code, N = code.length, faces = o.faces;
     let tries = o.tries, cur = code.map((z, i) => (i < o.known ? z : null));
-    const hist = h('div.hist'), row = h('div.row' + (N > 4 ? '.five' : '')), left = h('div.pot');
-    ctx.body.append(...[h('div.say', img(o.face), h('div', h('b', o.who), o.line)), o.note ? h('div.note', o.note) : null, hist, row, left].filter(Boolean));
+    const hist = h('div.hist'), row = h('div.row' + (N > 4 ? '.five' : ''));
+    ctx.body.append(...[h('div.say', img(o.face), h('div', h('b', o.who), o.line)), o.note ? h('div.note', o.note) : null, hist, row].filter(Boolean));
     const slots = cur.map((z, i) => {
       const d = z ? HX.die(z, false) : h('div.die.empty');
       if (i < o.known) d.classList.add('ok');
@@ -209,7 +209,7 @@
       draw();
     });
     check.disabled = true;
-    function draw() { left.textContent = 'Попыток: ' + tries; ctx.info('Ткни кость, чтобы сменить грань. Зелёная стоит верно, жёлтая есть, но не тут.'); }
+    function draw() { ctx.info('Попыток: ' + tries + '. Ткни кость, чтобы сменить грань.'); }
     draw();
   }
   HX.games.lock = function (ctx) {

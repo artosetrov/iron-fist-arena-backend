@@ -120,6 +120,13 @@ describe('the table the app is shown', () => {
     expect(deedTable(12, new Set()).find((r) => r.id === 'bell')).toMatchObject({ unlocked: false, unlock_level: 45 })
   })
 
+  it('shows a closed place with the pay of the level it opens at', () => {
+    const tower = worldDeed('tower')!
+    const shown = (level: number) => deedTable(level, new Set()).find((r) => r.id === 'tower')!
+    expect(shown(20)).toMatchObject({ unlocked: false, ...deedPay(tower, 45) })
+    expect(shown(50)).toMatchObject({ unlocked: true, ...deedPay(tower, 50) })
+  })
+
   it('starts the day at UTC midnight', () => {
     expect(deedDayStart(new Date('2026-12-26T23:59:59Z')).toISOString()).toBe('2026-12-26T00:00:00.000Z')
   })

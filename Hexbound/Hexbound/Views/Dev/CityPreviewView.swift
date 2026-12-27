@@ -15,7 +15,7 @@ struct CityPreviewView: View {
 
     /// What the walk asks of the city in a finger's stead.
     enum Ask {
-        case spot(String), walker(String)
+        case spot(String), walker(String), nobody
     }
 
     /// Set by `LivingCityView`.
@@ -24,8 +24,9 @@ struct CityPreviewView: View {
     @Environment(AppState.self) private var appState
     @State private var stage = CityStage()
     @State private var isReady = false
-    /// A building's keeper, asked on his own sheet.
+    /// A building's keeper, over the city as he is over his own house.
     @State private var keeper: CityTalk.Keeper?
+    @State private var isAsking = false
 
     var body: some View {
         ZStack {
@@ -35,7 +36,10 @@ struct CityPreviewView: View {
                     .ignoresSafeArea()
             }
             if let keeper {
-                KeeperTalkSheet(keeper: keeper)
+                Color.clear
+                    .allowsHitTesting(false)
+                    .keeperTalkCover(isPresented: $isAsking, keeper: keeper)
+                    .id(keeper.id)
             }
         }
         .task {
@@ -66,9 +70,14 @@ struct CityPreviewView: View {
             Self.ask?(.walker(id))
             await stop("talk with the " + id)
         }
-        for id in ["shop", "tavern"] {
+        Self.ask?(.nobody)
+        for id in ["arena", "shop", "tavern"] {
             keeper = CityTalk.keeper(id)
+            try? await Task.sleep(for: .seconds(1))
+            withTransaction(.keeperTalk) { isAsking = true }
             await stop("keeper of the " + id)
+            withTransaction(.keeperTalk) { isAsking = false }
+            try? await Task.sleep(for: .seconds(1))
         }
         say("end")
     }

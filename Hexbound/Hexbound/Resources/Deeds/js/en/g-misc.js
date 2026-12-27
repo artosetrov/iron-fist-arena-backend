@@ -1,12 +1,11 @@
 // The rest: rivets and rings, the bell and the ice, and the quick ones that ask for a steady hand.
 (function () {
-  const HX = window.HX, { h, img, sfx, ZONES, ZRU } = HX;
+  const HX = window.HX, { h, img, sfx, ZONES } = HX;
   const S = () => HX.S, D = HX.D;
-  const clearBtns = (ctx) => [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
 
   // ---------- Fallen Colossus: rivets off the chest, like a screw puzzle ----------
   HX.games.rivets = function (ctx) {
-    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - (innerHeight <= 700 ? 160 : 196)) / L.h, 1.2);
+    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - (innerHeight <= 700 ? 184 : 236)) / L.h, 1.2);
     const goneP = new Set(), goneR = new Set(); let tray = [];
     const board = h('div.rv', { style: { width: L.w * k + 'px', height: L.h * k + 'px' } });
     const plates = L.plates.map((p, i) => { const el = h('div.plt', { style: { left: p.x * k + 'px', top: p.y * k + 'px', width: p.w * k + 'px', height: p.h * k + 'px', zIndex: p.z * 2 + 1 }, on: { click: () => { el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); sfx('combat_block', 0.3); } } }); board.append(el); return el; });
@@ -16,7 +15,7 @@
     const covered = (r) => L.plates.some((q) => q.z > L.plates[r.p].z && !goneP.has(q.z) && q.x - 6 < r.x && r.x < q.x + q.w + 6 && q.y - 6 < r.y && r.y < q.y + q.h + 6);
     function draw() {
       trayEl.replaceChildren(...[0, 1, 2, 3, 4].map((i) => h('i', tray[i] != null ? h('b.rvt.c' + tray[i], { style: { position: 'static', margin: 0, width: '30px', height: '30px' } }) : null)));
-      ctx.info('Rivets left: ' + (L.rivets.length - goneR.size) + '. In the tray ' + tray.length + ' of ' + L.tray + '.');
+      ctx.info('Rivets left: ' + (L.rivets.length - goneR.size) + '. In the tray ' + tray.length + ' of ' + L.tray + '. Collect three of a colour.');
     }
     function take(i) {
       const r = L.rivets[i]; if (goneR.has(i) || ctx.over) return;
@@ -40,7 +39,7 @@
   HX.games.rings = function (ctx) {
     const s = Math.max(200, Math.min(ctx.body.clientWidth - 40, ctx.body.clientHeight - 60, 330));
     // Scramble backwards from the answer, so the way home is never longer than the turns given.
-    const X = 1 + HX.rnd(5), Y = 1 + HX.rnd(5), Z = 1 + HX.rnd(5), m8 = (v) => ((v % 8) + 8) % 8;
+    const [X, Y, Z] = ctx.demo ? [2, 1, 1] : [1 + HX.rnd(5), 1 + HX.rnd(5), 1 + HX.rnd(5)], m8 = (v) => ((v % 8) + 8) % 8;
     let a = m8(-X), b = m8(-X - Y), c = m8(Y - Z), left = X + Y + Z + 8;
     const ang = [a * 45, b * 45, c * 45];
     const mk = (art, k, i, fn) => { const sz = s * k, el = h('button.r', { 'aria-label': 'Ring', style: { width: sz + 'px', height: sz + 'px', left: (s - sz) / 2 + 'px', top: (s - sz) / 2 + 'px', backgroundImage: 'url(' + HX.A(art) + ')' }, on: { click: fn } }, h('i')); return el; };
@@ -49,7 +48,7 @@
     wrap.lastChild.style.cssText = 'position:absolute;left:50%;top:50%;width:' + s * 0.16 + 'px;translate:-50% -50%;pointer-events:none';
     ctx.body.append(wrap);
     const norm = (v) => ((v % 8) + 8) % 8;
-    function draw() { R.forEach((el, i) => { el.style.transform = 'rotate(' + ang[i] + 'deg)'; }); ctx.info('Turns: ' + left + '. The outer drags the middle one, the middle turns the inner one back.'); }
+    function draw() { R.forEach((el, i) => { el.style.transform = 'rotate(' + ang[i] + 'deg)'; }); ctx.info('Turns: ' + left + '. Tap the rings. Start with the outer one.'); }
     function turn(i) {
       if (ctx.over) return;
       if (i === 0) { a++; b++; ang[0] += 45; ang[1] += 45; } else if (i === 1) { b++; c--; ang[1] += 45; ang[2] -= 45; } else { c++; ang[2] += 45; }
@@ -74,7 +73,7 @@
     function show() {
       const q = D.LIAR[round]; rule.textContent = q.rule;
       list.replaceChildren(...q.say.map(([who, face, text], i) => h('button.say', { on: { click: (e) => pick(i, e.currentTarget) } }, img(face), h('div', h('b', who), '"' + text + '"'))));
-      ctx.info('Round ' + (round + 1) + ' of ' + D.LIAR.length + '. Mistakes: ' + miss + ' of 1.');
+      ctx.info('Round ' + (round + 1) + ' of ' + D.LIAR.length + '. Mistakes: ' + miss + ' of 1. Tap the one who lies.');
     }
     function pick(i, el) {
       if (ctx.over || el.classList.contains('wrong')) return;
@@ -90,12 +89,12 @@
 
   // ---------- Glacier Edge: find yours in the ice ----------
   HX.games.faces = function (ctx) {
-    const asks = HX.shuffle(D.FACES).slice(0, 3); let n = 0, t = 34, T = 34;
+    const asks = ctx.demo ? D.FACES : HX.shuffle(D.FACES).slice(0, 3); let n = 0, t = 34, T = 34;
     const say = h('div.say'), bar = h('i'), grid = h('div.icegrid');
     const order = HX.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     order.forEach((i) => grid.append(h('button', { 'data-i': i, 'aria-label': 'A face in the ice', on: { click: (e) => pick(i, e.currentTarget) } }, img('ice-' + i))));
     ctx.body.append(say, h('div.timer', bar), grid);
-    function show() { const a = asks[n]; say.replaceChildren(img(a.face), h('div', h('b', a.who + ' seeks'), a.ask)); ctx.info('Found ' + n + ' of 3.'); }
+    function show() { const a = asks[n]; say.replaceChildren(img(a.face), h('div', h('b', a.who + ' seeks'), a.ask)); ctx.info('Found ' + n + ' of 3. Tap the face that fits.'); }
     function pick(i, el) {
       if (ctx.over) return;
       if (i !== asks[n].i) { t -= 4; el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); sfx('frost_crackle', 0.5); return; }
@@ -122,7 +121,7 @@
       t0 = performance.now();
       if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'It stayed in', art: 't-stone', text: 'Nobody has pulled it out, and you are not the first to think you would. There are more notches on the stone now.' + (HX.SRV ? '' : ' Seven days in a row, and the Church will pour you one from its own barrel.'), loot: [{ img: 't-stone', t: 'notch ×' + Math.max(1, good) }] }); }
     });
-    ctx.info('Press when the golden ring meets the dotted line.');
+    ctx.info('Pulls: 0 of 3. Press when the rings meet.');
   };
 
   // ---------- Watchtower: do not blink ----------
@@ -132,8 +131,9 @@
     sc.append(cave, eyes, fl); ctx.body.append(HX.frame(sc, 'epic', 'dungeon-mythic', true));
     let caught = 0, wrong = 0, on = false, seen = 0;
     const T = 22000, ev = [];
-    for (let i = 0; i < 6; i++) ev.push([1500 + i * 3300 + HX.rnd(1500), 'eyes']);
-    for (let i = 0; i < 5; i++) ev.push([2500 + HX.rnd(18000), HX.pick(['crow', 'flash'])]);
+    if (ctx.demo) ev.push(...ctx.demo.night);
+    else for (let i = 0; i < 6; i++) ev.push([1500 + i * 3300 + HX.rnd(1500), 'eyes']);
+    if (!ctx.demo) for (let i = 0; i < 5; i++) ev.push([2500 + HX.rnd(18000), HX.pick(['crow', 'flash'])]);
     ev.forEach(([at, kind]) => ctx.after(() => {
       if (kind === 'eyes') { on = true; seen++; eyes.classList.add('on'); sfx('dragon_breath', 0.3); ctx.after(() => { on = false; eyes.classList.remove('on'); }, 950); }
       else if (kind === 'crow') { const c = h('div.crow', { style: { top: 20 + HX.rnd(50) + '%' } }); sc.append(c); sfx('cloth_rustle', 0.35); ctx.after(() => c.remove(), 1300); }
@@ -142,10 +142,10 @@
     const ring = () => {
       if (ctx.over) return;
       if (on) { on = false; eyes.classList.remove('on'); caught++; sfx('gong_hit', 0.6); } else { wrong++; sfx('gong_hit', 0.3, 0.6); }
-      ctx.info('Caught: ' + caught + '. False alarms: ' + wrong + '.');
+      ctx.info('Caught: ' + caught + '. False alarms: ' + wrong + '. Eyes open: ring.');
     };
-    ctx.btn('Bell', 'crimson', ring);
-    ctx.info('Eyes in the cave: ring. Everything else is not your business.');
+    ctx.btn('Ring', '', ring);
+    ctx.info('Caught: 0. False alarms: 0. Eyes open: ring.');
     ctx.after(() => { const score = caught - wrong; if (score >= 4) ctx.win({ art: 'spot-tower', text: 'The watchman came back, looked at the cave, then at you. He said: "He opened his eyes six times. Usually seven." And nothing more.' }); else ctx.lose({ title: 'Missed it', art: 'spot-tower', text: 'Caught ' + caught + ' of 6, false alarms ' + wrong + '. Forty years the watchman never looked away. Now you see why.' }); }, T);
   };
 
@@ -154,9 +154,9 @@
     const sc = h('div.scene'), art = img('spot-shore', 'c'), crack = h('div.crack'); art.style.height = '70%';
     sc.append(art, crack);
     const bar = h('i'), meter = h('div.meter', bar, h('b', { style: { left: '27%' } }), h('b', { style: { left: '54%' } }), h('b', { style: { left: '82%' } }));
-    const btn = h('button.holdbtn', 'Stand on the edge');
-    ctx.body.append(sc, meter, btn);
-    const FALL = 5200 + HX.rnd(5600), MAX = 11000; let t0 = 0, t = 0, holding = false, done = false, tr = 0;
+    ctx.body.append(sc, meter);
+    const btn = ctx.btn('Hold', '', () => {}), word = btn.querySelector('.in'); btn.classList.add('holdbtn');
+    const FALL = ctx.demo ? 5200 : 5200 + HX.rnd(5600), MAX = 11000; let t0 = 0, t = 0, holding = false, done = false, tr = 0;
     const tier = () => (t >= 9000 ? 1 : t >= 6000 ? 0.7 : t >= 3000 ? 0.35 : 0);
     ctx.frame((now) => {
       if (!holding || done) return;
@@ -164,10 +164,10 @@
       if (t >= (tr + 1) * 3000 && tr < 3) { tr++; sfx('count_drum', 0.5); if (tr === 2) sfx('dragon_breath', 0.22, 0.6); meter.classList.remove('hit'); void meter.offsetWidth; meter.classList.add('hit'); }
       const k = Math.min(1, t / FALL); sc.style.transform = 'translate(' + (Math.random() - 0.5) * k * 6 + 'px,' + (Math.random() - 0.5) * k * 6 + 'px)';
       if (t > FALL - 900 && !crack.classList.contains('on')) { crack.classList.add('on'); sfx('rock_crumble', 0.7); sfx('finale_crack', 0.5); }
-      ctx.info(t < 3000 ? 'Only the wind so far.' : t < 6000 ? 'There is something. Far off.' : t < 9000 ? 'It is a voice. One. Very long.' : 'You hear all of it.');
+      ctx.info('Notches: ' + tr + ' of 3. ' + (t > FALL - 900 ? 'Cracks! Let go.' : t < 3000 ? 'Only the wind so far.' : t < 6000 ? 'There is something. Far off.' : t < 9000 ? 'It is a voice. One. Very long.' : 'You hear all of it.'));
       if (t >= FALL) { done = true; btn.classList.remove('on'); sfx('body_thud', 0.8); sfx('debris_settle', 0.6); ctx.lose({ title: 'Found by the water', art: 'spot-shore', text: 'The cut is clean, as with a knife. Below there is no surf, no gulls, no echo.', buyout: tier() }); }
     });
-    const down = (e) => { e.preventDefault(); if (done || holding) return; holding = true; t0 = performance.now(); btn.classList.add('on'); btn.textContent = 'Let go to leave'; sfx('cloth_rustle', 0.5); };
+    const down = (e) => { e.preventDefault(); if (done || holding) return; holding = true; t0 = performance.now(); btn.classList.add('on'); word.textContent = 'Let go'; sfx('cloth_rustle', 0.5); };
     const up = () => {
       if (!holding || done) return; holding = false; done = true; btn.classList.remove('on'); sc.style.transform = '';
       const m = tier(); sfx('footstep_stone', 0.5);
@@ -176,24 +176,24 @@
     };
     btn.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     ctx.off.push(() => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); });
-    ctx.info('Three notches on the bar: the farther, the more. Cracks run: you have less than a second.');
+    ctx.info('Notches: 0 of 3. Press and hold. Cracks: let go.');
   };
 
   // ---------- Shallows: grab what glints before the sea comes back ----------
   HX.games.tide = function (ctx) {
     const sc = h('div.scene.sand'), wave = h('div.wave'); sc.append(wave); ctx.body.append(HX.frame(sc, 'rare', 'fortune-silver', true));
-    const T = 16; let t = T, got = 0;
+    const T = 16; let t = T, got = 0, shown = 0;
     const GOOD = ['t-shell', 't-ring', 't-bottle', 't-gold', 't-bone', 't-boot'];
     const spawn = () => {
       if (ctx.over) return;
-      const crab = Math.random() < 0.22, art = crab ? 't-crab' : HX.pick(GOOD), el = h('button.glint', { 'aria-label': crab ? 'Crab' : 'Something shiny', style: { left: 12 + HX.rnd(76) + '%', top: 10 + HX.rnd(Math.max(20, 70 - (T - t) * 3)) + '%' } }, img(art));
+      const crab = ctx.demo ? ++shown === 3 : Math.random() < 0.22, art = crab ? 't-crab' : HX.pick(GOOD), el = h('button.glint', { 'aria-label': crab ? 'Crab' : 'Something shiny', style: { left: 12 + HX.rnd(76) + '%', top: 10 + HX.rnd(Math.max(20, 70 - (T - t) * 3)) + '%' } }, img(art));
       el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (ctx.over) return; el.remove(); if (crab) { t -= 2; sfx('teeth_clatter', 0.6); sfx('veg_splat', 0.4); sc.classList.add('shake'); ctx.after(() => sc.classList.remove('shake'), 340); } else { got++; sfx({ 't-shell': 'shell_shuffle', 't-ring': 'cart_coin_1', 't-bottle': 'potion_use', 't-gold': 'coin_drop', 't-bone': 'veg_bone', 't-boot': 'cloth_rustle' }[art], 0.55); } });
       sc.append(el); ctx.after(() => el.remove(), 1250);
     };
     ctx.every(spawn, 620);
     ctx.every(() => {
       if (ctx.over) return; t -= 0.1; wave.style.height = Math.min(100, (1 - t / T) * 100) + '%';
-      ctx.info('Gathered: ' + got + '. The water returns in ' + Math.max(0, t).toFixed(0) + ' s.');
+      ctx.info('Gathered: ' + got + '. Seconds: ' + Math.max(0, t).toFixed(0) + '. Grab six or more.');
       if (t <= 0) { sfx('veg_splat', 0.5); if (got >= 6) ctx.win({ mult: Math.min(1, got / 10), title: 'In time', text: 'The sea gave up ' + got + '. The rest it remembers and will hold until the next low tide.' }); else ctx.lose({ title: 'The water came back', art: 'spot-shallows', text: 'Gathered ' + got + ', and you need at least six. The sea does not hurry. You did, for nothing.' }); }
     }, 100);
   };
@@ -201,21 +201,21 @@
   // ---------- Glow Pool: see the night, remember the strikes ----------
   HX.games.vision = function (ctx) {
     const sc = h('div.scene'), vis = h('div.vis.rip'); sc.append(vis); ctx.body.append(HX.frame(sc, 'epic', 'ascension-mythic', true));
-    const code = S().code, zb = h('div.zonebtns'), got = h('div.row');
-    ctx.body.append(got, zb);
+    const code = S().code, got = h('div.row');
+    ctx.body.append(got);
     let k = 0;
-    ctx.info('Watch. The water will show it once.');
+    ctx.info('Repeated: 0 of ' + code.length + '. Watch. The water shows it once.');
     sfx('magic_shimmer', 0.6);
     code.forEach((z, i) => ctx.after(() => { const d = HX.die(z, false, { cls: 'visdie' }); sc.append(d); sfx('hit_rogue|hit_physical_2', 0.5); ctx.after(() => d.remove(), 800); }, 1600 + i * 1000));
     ctx.after(() => {
       vis.style.filter = 'brightness(.35) blur(2px)';
-      ctx.info('In what order was he struck?');
-      zb.replaceChildren(...ZONES.map((z) => h('button', { 'aria-label': ZRU[z], on: { click: () => tap(z) } }, img('dice-emblem-warrior-' + z))));
+      ctx.info('Repeated: 0 of ' + code.length + '. Repeat the strikes in the same order.');
+      ctx.zones(tap);
     }, 1600 + code.length * 1000 + 300);
     function tap(z) {
       if (ctx.over) return;
       if (z !== code[k]) { sfx('combat_miss', 0.6); return ctx.lose({ title: 'The water lied', art: 'spot-pool', text: 'Or you did. The pool remembers everything but shows it once. Those who drank sleep badly, and you drank for nothing.' }); }
-      got.append(HX.die(z, false, { cls: 'sm.ok' })); k++; sfx('dice_hit_3', 0.6, 0.9 + k * 0.08);
+      got.append(HX.die(z, false, { cls: 'sm.ok' })); k++; ctx.info('Repeated: ' + k + ' of ' + code.length + '. Repeat the strikes in the same order.'); sfx('dice_hit_3', 0.6, 0.9 + k * 0.08);
       if (k === code.length) { const first = !S().codeKnown; S().codeKnown = 2; ctx.win({ art: 'spot-pool', title: 'Remembered', text: 'Five backs, one huge shadow and an acolyte with a bone in his hands. Now you know whose palm he laid it in. And the first two blows of Edric\'s lock.', loot: first ? [{ img: 'icon-padlock', t: 'two blows of the lock', cls: 'new' }] : [] }); }
     }
   };

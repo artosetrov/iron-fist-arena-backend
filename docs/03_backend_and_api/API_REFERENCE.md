@@ -157,7 +157,7 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 | POST | /stash/buy | Yes | `{ tier }`: buy the chest, or a bigger one for the difference |
 | POST | /stash/deposit | Yes | Bag to chest; codes `NO_CHEST`, `STASH_FULL` |
 | POST | /stash/withdraw | Yes | Chest to bag |
-| GET | /world/deeds | Yes | What each spot's own mini-game costs and pays this hero today. `{ open: false, deeds: [] }` while the `world_deeds` flag is shut |
+| GET | /world/deeds | Yes | What each spot's own mini-game costs and pays this hero today; a place closed by level shows the pay of the level it opens at. `{ open: false, deeds: [] }` while the `world_deeds` flag is shut |
 | POST | /world/deeds/start | Yes | Open a go: `{ character_id, deed_id }`. Takes the place's stamina while it still pays today; a place that has paid opens for nothing. 400 `Not enough stamina`, 403 too low a level or `DEEDS_CLOSED`. At a place that is a fight the answer also names who waits: `rival: { id, character_name, class, origin, level, avatar, max_hp }`; 409 `Nobody waits there today` when there is nobody else in the game |
 | POST | /world/deeds/finish | Yes | Settle a go: `{ character_id, session_id, win, share? }`. Pays gold and XP once per place per UTC day per account. Repeatable: a settled go answers with the same payout. 409 when the go ran out (30 min); 409 `DEED_DUEL` for a place that is a fight (its fight settles it) |
 

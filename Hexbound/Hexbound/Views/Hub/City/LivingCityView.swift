@@ -325,6 +325,8 @@ struct LivingCityView: View {
     private func show(_ ask: CityPreviewView.Ask) {
         endTalk()
         switch ask {
+        case .nobody:
+            hideNote()
         case .spot(let id):
             guard let spot = CityMap.spots.first(where: { $0.id == id }) else { return }
             tell(spot.name, spot.line, picture: .place(spot))
@@ -454,14 +456,7 @@ struct LivingCityView: View {
         .padding(.top, 70)
         // Clear of the Adventures button.
         .padding(.bottom, LayoutConstants.safeAreaBottom + 84)
-        .background {
-            LinearGradient(stops: [
-                .init(color: DarkFantasyTheme.worldDock.opacity(0), location: 0),
-                .init(color: DarkFantasyTheme.worldDock.opacity(0.9), location: 0.22),
-                .init(color: DarkFantasyTheme.worldDock.opacity(0.96), location: 1),
-            ], startPoint: .top, endPoint: .bottom)
-            .allowsHitTesting(false)
-        }
+        .background { TalkShade() }
         .frame(maxHeight: .infinity, alignment: .bottom)
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
     }
@@ -703,6 +698,49 @@ extension View {
     func keeperTalk(_ id: String) -> some View {
         modifier(KeeperTalkModifier(keeperId: id))
     }
+
+    /// The keeper over his own room, the room in sight behind him (Art, 2026-12-27: "no dark
+    /// ground behind the NPC"). A cover, not a sheet: a sheet lays its own plate, and on iOS 26
+    /// a clear one turns to pale glass. Open it inside `withTransaction(.keeperTalk)`.
+    func keeperTalkCover(isPresented: Binding<Bool>, keeper: CityTalk.Keeper) -> some View {
+        modifier(KeeperTalkCover(isPresented: isPresented, keeper: keeper))
+    }
+}
+
+extension Transaction {
+    /// The cover itself does not slide: the talk rises inside it.
+    static var keeperTalk: Transaction {
+        var still = Transaction()
+        still.disablesAnimations = true
+        return still
+    }
+}
+
+private struct KeeperTalkCover: ViewModifier {
+    @Environment(AppState.self) private var appState
+    @Binding var isPresented: Bool
+    let keeper: CityTalk.Keeper
+
+    func body(content: Content) -> some View {
+        content.fullScreenCover(isPresented: $isPresented) {
+            KeeperTalkSheet(keeper: keeper)
+                .environment(appState)
+                .presentationBackground(.clear)
+        }
+    }
+}
+
+/// The dark a talk's words stand on: nothing at the top, so whoever speaks stands in the place
+/// itself. The same under a resident and under a building's keeper.
+private struct TalkShade: View {
+    var body: some View {
+        LinearGradient(stops: [
+            .init(color: DarkFantasyTheme.worldDock.opacity(0), location: 0),
+            .init(color: DarkFantasyTheme.worldDock.opacity(0.9), location: 0.22),
+            .init(color: DarkFantasyTheme.worldDock.opacity(0.96), location: 1),
+        ], startPoint: .top, endPoint: .bottom)
+        .allowsHitTesting(false)
+    }
 }
 
 private struct KeeperTalkModifier: ViewModifier {
@@ -719,7 +757,7 @@ private struct KeeperTalkModifier: ViewModifier {
                         Button {
                             HapticManager.light()
                             SFXManager.shared.play(.uiTap)
-                            isAsking = true
+                            withTransaction(.keeperTalk) { isAsking = true }
                         } label: {
                             // The one you will talk to, not a chat icon (Art, 2026-12-26).
                             Image(keeper.face)
@@ -739,9 +777,7 @@ private struct KeeperTalkModifier: ViewModifier {
                     }
                     .noGlassPlatter()
                 }
-                .sheet(isPresented: $isAsking) {
-                    KeeperTalkSheet(keeper: keeper).environment(appState)
-                }
+                .keeperTalkCover(isPresented: $isAsking, keeper: keeper)
         } else {
             content
         }
@@ -749,9 +785,11 @@ private struct KeeperTalkModifier: ViewModifier {
 }
 
 /// The keeper's answers, a question at a time; a tale ends with its page in the Book.
+/// Looks as a resident's talk in the city does; a touch outside it ends it.
 struct KeeperTalkSheet: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     let keeper: CityTalk.Keeper
 
@@ -760,59 +798,90 @@ struct KeeperTalkSheet: View {
     @State private var tale: [String] = []
     @State private var book: String?
     @State private var bookLink: LoreLink?
+    @State private var isShown = false
 
     var body: some View {
         ZStack(alignment: .top) {
-            DarkFantasyTheme.worldDock.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                    TalkPortrait(asset: keeper.portrait, beat: line, height: 200)
-                        .frame(maxWidth: .infinity)
-                    Text(language.city(keeper.name))
-                        .font(language.worldNameFont)
-                        .foregroundStyle(DarkFantasyTheme.worldInk)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Text(language.city(line.isEmpty ? keeper.line : line))
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.worldInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, LayoutConstants.spaceXS)
-                    if !tale.isEmpty {
-                        plate(language("Go on", "Дальше"), ink: DarkFantasyTheme.worldLine,
-                              hint: language("The next line", "Следующая реплика")) { goOn() }
-                    } else {
-                        if let book {
-                            plate(language("In the Book", "В Книге"), ink: DarkFantasyTheme.worldInk,
-                                  hint: language("Opens what was told in the Book", "Открывает рассказ в Книге")) {
-                                NPCVoice.shared.stop()
-                                bookLink = LoreLink(id: book)
-                            }
-                        }
-                        ForEach(CityTalk.topics(forKeeper: keeper.id)) { topic in
-                            let wasAsked = asked.contains(topic.id)
-                            plate(language.city(topic.question),
-                                  ink: wasAsked ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldLine,
-                                  hint: wasAsked ? language("Asked already", "Уже спрашивали") : language("Ask", "Спросить")) { ask(topic) }
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(LayoutConstants.screenPadding)
-                .padding(.top, LayoutConstants.spaceMD)
+            Button(action: close) {
+                Color.clear.contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .ignoresSafeArea()
+            .accessibilityLabel(language("End the talk", "Закончить разговор"))
+
+            // A tall talk on a small phone scrolls.
+            ViewThatFits(in: .vertical) {
+                words
+                ScrollView { words }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+            .background { TalkShade().ignoresSafeArea(edges: .bottom) }
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .opacity(isShown ? 1 : 0)
+            .offset(y: isShown || reduceMotion ? 0 : 40)
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .accessibilityAction(.escape) { close() }
         // A seal in the Book has taken the hero elsewhere: no talk over the new place.
         .onChange(of: appState.loreTravels) { dismiss() }
         .onAppear {
-            // Back from the Book the sheet appears again: only the first time is a greeting.
+            withAnimation(.easeOut(duration: MotionConstants.fast)) { isShown = true }
+            // Back from the Book the talk appears again: only the first time is a greeting.
             if line.isEmpty { say(keeper.line) }
         }
         .onDisappear { NPCVoice.shared.stop() }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id).environment(appState)
+        }
+    }
+
+    /// Whoever keeps the house, his line and what else can be asked.
+    private var words: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            TalkPortrait(asset: keeper.portrait, beat: line, height: 176)
+                .padding(.bottom, -LayoutConstants.spaceSM)
+            Text(language.city(keeper.name))
+                .font(language.worldNameFont)
+                .foregroundStyle(DarkFantasyTheme.worldInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .subtleShadow()
+            Text(language.city(line.isEmpty ? keeper.line : line))
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.worldInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, LayoutConstants.spaceXS)
+            if !tale.isEmpty {
+                plate(language("Go on", "Дальше"), ink: DarkFantasyTheme.worldLine,
+                      hint: language("The next line", "Следующая реплика")) { goOn() }
+            } else {
+                if let book {
+                    plate(language("In the Book", "В Книге"), ink: DarkFantasyTheme.worldInk,
+                          hint: language("Opens what was told in the Book", "Открывает рассказ в Книге")) {
+                        NPCVoice.shared.stop()
+                        bookLink = LoreLink(id: book)
+                    }
+                }
+                ForEach(CityTalk.topics(forKeeper: keeper.id)) { topic in
+                    let wasAsked = asked.contains(topic.id)
+                    plate(language.city(topic.question),
+                          ink: wasAsked ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldLine,
+                          hint: wasAsked ? language("Asked already", "Уже спрашивали") : language("Ask", "Спросить")) { ask(topic) }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.top, 70)
+        .padding(.bottom, LayoutConstants.spaceMD)
+    }
+
+    private func close() {
+        guard isShown else { return }
+        NPCVoice.shared.stop()
+        withAnimation(.easeOut(duration: MotionConstants.fast)) {
+            isShown = false
+        } completion: {
+            withTransaction(.keeperTalk) { dismiss() }
         }
     }
 
