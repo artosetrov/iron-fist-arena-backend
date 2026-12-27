@@ -119,7 +119,7 @@
     }
     function strike(z) {
       if (busy) return; busy = true; sfx('dice_shake|dice_shake_2', 0.7);
-      const g = G[i], res = g.dice.map((d) => HX.pick(d));
+      const g = G[i], res = ctx.demo ? ['head'] : g.dice.map((d) => HX.pick(d));
       [...big.children].forEach((d, k) => HX.spin(ctx, d, res[k], 700 + k * 250, 'tank', g.dice[k]));
       [...zb.children].forEach((b, k) => b.classList.toggle('on', ZONES[k] === z));
       ctx.after(() => {
@@ -150,6 +150,7 @@
     const cnt = {}; hn.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; });
     const best = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
     hn = hn.map((v) => (v === best ? v : rollN()));
+    if (ctx.demo) hn = ctx.demo.hunter;
     const hr = rank(hn);
     const mk = (v, cls) => HX.die(F[v][0], !!F[v][1], { cls });
     let mine = [null, null, null, null, null], held = [0, 0, 0, 0, 0], left = 3, busy = false;
@@ -169,7 +170,7 @@
       if (busy) return; busy = true; sfx('dice_shake|dice_shake_2', 0.7); left--;
       dice.forEach((d, i) => {
         if (held[i]) return;
-        mine[i] = rollN(); d.className = 'die roll';
+        mine[i] = ctx.demo ? ctx.demo.rolls.shift() : rollN(); d.className = 'die roll';
         const iv = ctx.every(() => { const v = rollN(); d.classList.toggle('g', !!F[v][1]); HX.face(d, F[v][0]); }, 80);
         ctx.after(() => { clearInterval(iv); d.className = 'die' + (F[mine[i]][1] ? ' g' : ''); HX.face(d, F[mine[i]][0]); sfx('dice_hit|dice_hit_2|dice_hit_3', 0.35); }, 500 + i * 90);
       });

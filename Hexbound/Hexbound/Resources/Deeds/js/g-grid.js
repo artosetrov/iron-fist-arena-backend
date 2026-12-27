@@ -5,7 +5,7 @@
   const S = () => HX.S;
   // The biggest cell that fits `cols` across and `rows` down in the stage body.
   // `tall`: more to keep on a tall screen, where the count and the buttons under the board come after it is measured.
-  const fit = (ctx, cols, rows, keepH, max, tall) => Math.max(30, Math.min(max || 70, Math.floor((ctx.body.clientWidth - 54) / cols) - 3, Math.floor((ctx.body.clientHeight - (keepH || 0) - (innerHeight <= 700 ? 60 : 64 + (tall || 0))) / rows) - 3));
+  const fit = (ctx, cols, rows, keepH, max, tall) => Math.max(30, Math.min(max || 70, Math.floor((ctx.body.clientWidth - 54) / cols) - 3, Math.floor((ctx.body.clientHeight - (keepH || 0) - ((ctx.demo && ctx.demo.low) || 0) - (innerHeight <= 700 ? 60 : 64 + (tall || 0))) / rows) - 3));
   const clearBtns = (ctx) => [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
 
   // ---------- Standing Stones: five champions, like Queens ----------
@@ -18,26 +18,30 @@
     L.lands.forEach((row, r) => row.forEach((land, col) => {
       // One painted ground per people, laid across the whole board so a land reads as one piece, with a dark seam where two lands meet.
       const seam = [[r - 1, col, '0 3px'], [r + 1, col, '0 -3px'], [r, col - 1, '3px 0'], [r, col + 1, '-3px 0']].filter(([y, x]) => at(y, x) !== land).map((e) => 'inset ' + e[2] + ' 0 #0a0807');
-      const el = h('button.cell.land' + land, { style: { width: c + 'px', height: c + 'px', backgroundImage: 'url(' + HX.A('land-' + land) + ')', backgroundSize: n * step + 'px', backgroundPosition: -col * step + 'px ' + -r * step + 'px', boxShadow: seam.join(','), zIndex: r + 1 }, on: { click: () => { st[r][col] = (st[r][col] + 1) % 3; sfx(['ui_unequip', 'pickaxe_hit_2', 'stamp_slam'][st[r][col]], 0.45); draw(); } } });
+      const el = h('button.cell.land' + land, { style: { width: c + 'px', height: c + 'px', backgroundImage: 'url(' + HX.A('land-' + land) + ')', backgroundSize: n * step + 'px', backgroundPosition: -col * step + 'px ' + -r * step + 'px', boxShadow: seam.join(','), zIndex: r + 1 }, on: { click: () => { st[r][col] = st[r][col] ? 0 : 2; sfx(st[r][col] ? 'stamp_slam' : 'ui_unequip', 0.45); draw(); } } });
       cells.push(el); board.append(el);
     }));
     ctx.body.append(h('div.legend', PEOPLE.map((p, i) => h('span', { style: { backgroundImage: 'linear-gradient(rgba(10,8,6,.3),rgba(10,8,6,.3)),url(' + HX.A('land-' + i) + ')' } }, img('p-' + i), p))), HX.frame(board, 'empty', 'glory-bronze'));
     function draw() {
       const q = []; st.forEach((row, r) => row.forEach((v, col) => { if (v === 2) q.push([r, col]); }));
-      const bad = new Set();
+      const bad = new Set(), shut = new Set(); let why = '';
       q.forEach((a, i) => q.forEach((b, j) => {
         if (i >= j) return;
-        if (a[0] === b[0] || a[1] === b[1] || L.lands[a[0]][a[1]] === L.lands[b[0]][b[1]] || (Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1)) { bad.add(a[0] * n + a[1]); bad.add(b[0] * n + b[1]); }
+        if (a[0] === b[0] || a[1] === b[1] || L.lands[a[0]][a[1]] === L.lands[b[0]][b[1]] || (Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1)) { bad.add(a[0] * n + a[1]); bad.add(b[0] * n + b[1]);
+          why = why || (a[0] === b[0] ? 'Двое в одном ряду. Убери одного.' : a[1] === b[1] ? 'Двое в одном столбце. Убери одного.' : L.lands[a[0]][a[1]] === L.lands[b[0]][b[1]] ? 'Двое на одной земле. Убери одного.' : 'Двое стоят вплотную. Убери одного.'); }
       }));
+      // Where a fighter forbids another, the ground goes dark: the rule is seen, not read.
+      q.forEach((a) => cells.forEach((_, i) => { const r = Math.floor(i / n), x = i % n; if (st[r][x] !== 2 && (r === a[0] || x === a[1] || at(r, x) === at(a[0], a[1]) || (Math.abs(r - a[0]) <= 1 && Math.abs(x - a[1]) <= 1))) shut.add(i); }));
       cells.forEach((el, i) => {
         const v = st[Math.floor(i / n)][i % n];
-        if (el._v !== v) { el._v = v; el.replaceChildren(v === 2 ? img('p-' + L.lands[Math.floor(i / n)][i % n], 'pawn') : v === 1 ? h('span.x') : ''); }
-        el.classList.toggle('bad', bad.has(i));
+        if (el._v !== v) { el._v = v; el.replaceChildren(v === 2 ? img('p-' + L.lands[Math.floor(i / n)][i % n], 'pawn') : ''); }
+        el.classList.toggle('bad', bad.has(i)); el.classList.toggle('shut', shut.has(i));
       });
       if (bad.size && !draw.bad) sfx('combat_block_2', 0.4); draw.bad = bad.size;
-      ctx.info(bad.size ? 'Двое мешают друг другу. Обряд этого не терпит.' : 'Стоят: ' + q.length + ' из ' + n + '. Тап: метка, ещё тап: боец.');
+      ctx.info('Стоят: ' + q.length + ' из ' + n + '. ' + (why || (!q.length ? 'Тапни клетку: встанет боец.' : q.length < n && shut.size + q.length === n * n ? 'Ставить больше некуда. Убери кого-нибудь и попробуй иначе.' : 'На тёмные клетки ставить нельзя.')));
       if (q.length === n && !bad.size) ctx.win({ text: 'Пятеро встали разом. Земля внутри круга дрогнула и выплюнула то, что в неё закопали.' });
     }
+    ctx.btn('Сначала', 'smoke', () => { st.forEach((row) => row.fill(0)); draw(); }, { snd: 'ui_cancel' });
     ctx.hintBtn(() => {
       const r = L.sol.findIndex((col, row) => st[row][col] !== 2);
       if (r < 0) return; st[r] = st[r].map(() => 0); st[r][L.sol[r]] = 2; sfx('stamp_slam', 0.5); draw();
@@ -50,7 +54,7 @@
     const L = HX.L.zip, n = L.n, sol = L.path.map(([r, c]) => r * n + c);
     const mark = {}; L.marks.forEach((i, k) => { mark[sol[i]] = k + 1; });
     const c = fit(ctx, n, n, 20, 72), step = c + 3;
-    let path = [sol[0]], down = false;
+    let path = [sol[0]], down = false, word = '';
     const board = h('div.board.zp', { style: { gridTemplateColumns: 'repeat(' + n + ',' + c + 'px)' } });
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', n * step); svg.setAttribute('height', n * step);
@@ -61,7 +65,7 @@
     const core = line.cloneNode(); core.setAttribute('stroke', '#FFC46B'); core.setAttribute('stroke-width', c * 0.09); core.setAttribute('stroke-dasharray', c * 0.16 + ' ' + c * 0.2); core.setAttribute('class', 'ember'); core.style.filter = 'none';
     svg.append(line, core);
     const cells = [];
-    for (let i = 0; i < n * n; i++) { const el = h('div.cell', { 'data-i': i, style: { width: c + 'px', height: c + 'px' } }, mark[i] ? h('span.mk', mark[i]) : null); cells.push(el); board.append(el); }
+    for (let i = 0; i < n * n; i++) { const el = h('div.cell', { 'data-i': i, style: { width: c + 'px', height: c + 'px' } }, mark[i] ? h('span.mk' + (mark[i] === L.marks.length ? '.end' : ''), mark[i]) : null); cells.push(el); board.append(el); }
     board.append(svg);
     ctx.body.append(HX.frame(board, 'uncommon', 'mine-iron'));
     const adj = (a, b) => Math.abs(Math.floor(a / n) - Math.floor(b / n)) + Math.abs(a % n - b % n) === 1;
@@ -69,17 +73,22 @@
       const last = path[path.length - 1];
       cells.forEach((el, i) => { const on = path.includes(i); el.classList.toggle('on', on); el.classList.toggle('head', i === last); el.classList.toggle('lit', on && !!mark[i]); });
       const pts = path.map((i) => ((i % n) * step + c / 2) + ',' + (Math.floor(i / n) * step + c / 2)).join(' '); line.setAttribute('points', pts); core.setAttribute('points', pts);
-      ctx.info('Пройдено ' + path.length + ' из ' + n * n + '. Фонари идут по порядку.');
+      ctx.info('Пройдено ' + path.length + ' из ' + n * n + '. ' + (word || 'Фонари идут по порядку. Кончить надо на фонаре №' + L.marks.length + '.'));
       if (path.length === n * n && mark[path[path.length - 1]] === L.marks.length) { down = false; ctx.win({ text: 'Тропа нашлась. Завтра она будет в другом месте: сосны не любят, когда их запоминают.' }); }
     }
     function at(e) { const el = document.elementFromPoint(e.clientX, e.clientY); const cell = el && el.closest('.zp .cell'); return cell ? +cell.dataset.i : -1; }
+    function refuse(i, w) { if (word === w) return; word = w; sfx('combat_block_2', 0.35); const el = cells[i]; el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); draw(); }
     function touch(i) {
       if (i < 0) return;
       const k = path.indexOf(i);
-      if (k >= 0) { if (k < path.length - 1) { path = path.slice(0, k + 1); sfx('swing_whoosh', 0.25); draw(); } return; }
+      if (k >= 0) { if (k < path.length - 1) { path = path.slice(0, k + 1); word = ''; sfx('swing_whoosh', 0.25); draw(); } return; }
       if (!adj(path[path.length - 1], i)) return;
-      if (mark[i] && mark[i] !== path.filter((p) => mark[p]).length + 1) return;
-      path.push(i); sfx(mark[i] ? 'torch_ignite' : 'footstep_stone|footstep_stone|footstep_wood', mark[i] ? 0.5 : 0.35); draw();
+      const next = path.filter((p) => mark[p]).length + 1;
+      // The last lantern is the way out: it lets nobody in while a clearing is left. Before, the trail could run
+      // through it, fill the whole board and win nothing, without a word (33 of the 44 full trails on this board).
+      if (mark[i] && mark[i] !== next) return refuse(i, 'Рано: сначала нужен фонарь №' + next + '.');
+      if (mark[i] === L.marks.length && path.length < n * n - 1) return refuse(i, 'Это конец тропы. Сначала пройди все поляны.');
+      word = ''; path.push(i); sfx(mark[i] ? 'torch_ignite' : 'footstep_stone|footstep_stone|footstep_wood', mark[i] ? 0.5 : 0.35); draw();
     }
     // A quick finger skips cells between two reports: walk the line it drew, not only its ends.
     let was = null;
@@ -94,8 +103,8 @@
     board.addEventListener('pointerdown', (e) => { down = true; was = { clientX: e.clientX, clientY: e.clientY }; touch(at(e)); });
     board.addEventListener('pointermove', (e) => { if (down) walk(e); });
     const up = () => { down = false; }; addEventListener('pointerup', up); ctx.off.push(() => removeEventListener('pointerup', up));
-    ctx.btn('Сначала', 'smoke', () => { path = [sol[0]]; draw(); }, { snd: 'ui_cancel' });
-    ctx.hintBtn(() => { let k = 0; while (k < path.length && path[k] === sol[k]) k++; path = sol.slice(0, Math.min(sol.length - 1, k + 5)); draw(); });
+    ctx.btn('Сначала', 'smoke', () => { path = [sol[0]]; word = ''; draw(); }, { snd: 'ui_cancel' });
+    ctx.hintBtn(() => { let k = 0; while (k < path.length && path[k] === sol[k]) k++; path = sol.slice(0, Math.min(sol.length - 1, k + 5)); word = ''; draw(); });
     draw();
   };
 
@@ -157,7 +166,7 @@
       ctx.info('Рядов на дне: ' + lines + ' из ' + GOAL + '.');
     }
     function deal() {
-      tray = [0, 1, 2].map(() => ({ sh: HX.pick(SH), used: false }));
+      tray = [0, 1, 2].map((k) => ({ sh: ctx.demo ? SH[ctx.demo.slabs[k]] : HX.pick(SH), used: false }));
       if (!tray.some((p) => anyFit(p.sh))) tray[0].sh = SH[0];
       trayEl.replaceChildren(...tray.map((p, k) => {
         const el = h('div.pc', { style: { gridTemplateColumns: 'repeat(' + p.sh[0].length + ',26px)' } }, p.sh.flat().map((v) => h('i' + (v ? '.f' : ''))));
@@ -213,7 +222,7 @@
     const N = 4, GOAL = 6, c = fit(ctx, N, N, 110, 80);
     let g = Array(16).fill(0), moves = 42, top = 4;
     const empty = () => g.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
-    [4, 3, 2, 2, 1, 1].forEach((v) => { g[HX.pick(empty())] = v; });
+    if (ctx.demo) g = ctx.demo.stone; else [4, 3, 2, 2, 1, 1].forEach((v) => { g[HX.pick(empty())] = v; });
     const board = h('div.board.mg'), cells = [];
     for (let i = 0; i < 16; i++) { const el = h('div.cell'); cells.push(el); board.append(el); }
     board.style.setProperty('--c', c + 'px');
@@ -234,7 +243,7 @@
       }
       if (g.join() === before) return;
       moves--; sfx(mg ? 'bone_crunch' : 'wheel_spin', mg ? 0.5 : 0.22, mg ? 1 : 0.7); if (top > t0) sfx('ui_upgrade_success', 0.5);
-      const e = empty(), at = HX.pick(e); g[at] = Math.random() < 0.9 ? 1 : 2; draw(at);
+      const e = empty(), at = ctx.demo ? e[e.length - 1] : HX.pick(e); g[at] = ctx.demo || Math.random() < 0.9 ? 1 : 2; draw(at);
       if (top >= GOAL) return ctx.win({ art: 'b-6', text: 'Кость вышла. Клеймо кривое, на арене такая выдаст себя на третьем броске. До третьего надо дожить.' });
       const stuck = !empty().length && !g.some((v, i) => (i % N < N - 1 && v === g[i + 1]) || (i < 12 && v === g[i + N]));
       if (!moves || stuck) ctx.lose({ title: 'Жернов встал', art: 'spot-mill', text: 'Кости в крошку, крошка в пыль. Пыли на мельнице и так хватает.' });
@@ -246,7 +255,7 @@
     const key = (e) => { const d = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D' }[e.key]; if (d) { e.preventDefault(); slide(d); } };
     addEventListener('keydown', key);
     ctx.off.push(() => { removeEventListener('pointerup', up); removeEventListener('keydown', key); });
-    HX._slide = slide;
+    if (!ctx.demo) HX._slide = slide;
     draw();
   };
 
@@ -274,7 +283,7 @@
     const progress = () => [...open].filter((i) => !husk.has(i)).length / safeTotal;
     function tap(i) {
       if (ctx.over) return;
-      if (!husk) { const ban = new Set([i, ...nb(i)]); husk = new Set(HX.shuffle([...Array(W * H).keys()].filter((j) => !ban.has(j))).slice(0, M)); }
+      if (!husk) { const ban = new Set([i, ...nb(i)]); husk = new Set(ctx.demo ? ctx.demo.husks : HX.shuffle([...Array(W * H).keys()].filter((j) => !ban.has(j))).slice(0, M)); }
       if (open.has(i)) return;
       if (flagMode) { flag.has(i) ? flag.delete(i) : flag.add(i); sfx('quill_scratch', 0.5); return draw(); }
       if (flag.has(i)) return;
@@ -299,7 +308,8 @@
     const N = 6, c = fit(ctx, N, N, 40, 60);
     let strikes = 16, found = 0;
     const part = {};
-    [[3, 't-claw'], [2, 't-bone'], [1, 't-skull']].forEach(([len, art]) => {
+    if (ctx.demo) Object.assign(part, ctx.demo.part);
+    else [[3, 't-claw'], [2, 't-bone'], [1, 't-skull']].forEach(([len, art]) => {
       for (;;) {
         const hor = Math.random() < 0.5, r = HX.rnd(hor ? N : N - len + 1), x = HX.rnd(hor ? N - len + 1 : N), cs = [];
         for (let k = 0; k < len; k++) cs.push((r + (hor ? 0 : k)) * N + x + (hor ? k : 0));

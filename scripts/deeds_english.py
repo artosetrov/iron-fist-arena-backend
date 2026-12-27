@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / 'Hexbound/Hexbound/Resources/Deeds'
 WORDS = Path(__file__).with_suffix('.json')
 # The files with words in them. The rest of js/ is the same in both languages.
-FILES = ['data', 'core', 'show', 'rules', 'g-dice', 'g-grid', 'g-misc']
+FILES = ['data', 'core', 'show', 'rules', 'demo', 'g-dice', 'g-grid', 'g-misc']
 CYRILLIC = re.compile('[А-Яа-яЁё]')
 
 # What is not a string: the pattern that cuts the bottom line into plates, and

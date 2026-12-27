@@ -14,16 +14,16 @@
     win: 'The enemy is out of health.', lose: 'You are out of yours.' };
   HX.RULES = {
     queens: { goal: 'Place the five so that nobody is in anybody\'s way.', steps: [
-      ['Tap a cell', 'The first tap sets a "not here" mark, a reminder and nothing more. The second sets a fighter. The third clears the cell.'],
-      ['One in a row and a column', 'Once a fighter stands, nobody else can be in his row or his column. Put marks on those cells.'],
-      ['One on every land', 'The field is split into the lands of five peoples, each painted its own way. Every land holds exactly one fighter.'],
+      ['Tap a cell', 'A tap stands a fighter, another tap takes him off. You can put him anywhere, even where he should not be.'],
+      ['One in a row and a column', 'Once a fighter stands, nobody else can be in his row or his column. Those cells go dark.'],
+      ['One on every land', 'The field is split into the lands of five peoples, each painted its own way. Every land holds exactly one fighter, and the rest of it goes dark.'],
       ['Nobody stands side by side', 'Neighbouring cells are forbidden, even diagonally. If two are in each other\'s way, their cells turn red.'],
       ['Place all five', 'Start with the smallest land: it leaves the fewest choices. Five stand with no red, and it is done.']],
       win: 'All five stand, no red.', lose: 'You cannot lose. You can leave.' },
     zip: { goal: 'Draw the trail through every clearing in one move.', steps: [
       ['Draw with your finger', 'Put your finger on lantern 1 and draw through neighbouring cells. The trail never goes diagonally.'],
       ['Lanterns in order', 'The first, then the second, and so on to the last. The trail will not enter a lantern out of turn.'],
-      ['Enter every cell', 'No cell may stay empty, and none can be entered twice. The last lantern is the end of the trail.'],
+      ['Enter every cell', 'No cell may stay empty, and none can be entered twice. The last lantern lets you in only when everything else is walked.'],
       ['A mistake? Roll back', 'Tap any cell you have passed and the trail returns to it. "Restart" wipes it all.']],
       win: 'Every cell is passed, the trail ends at the last lantern.', lose: 'You cannot lose.' },
     arrows: { goal: 'Pull out every root and do not wake the forest.', steps: [
@@ -155,9 +155,9 @@
     fight: FIGHT, duel: FIGHT,
   };
 
-  // The sheet itself. `then` runs when it is closed: the first time, that is what starts the game.
-  // While it is open over a game that has begun, the game's clock stands (HX.hold in core.js).
-  HX.rules = function (s, mode, then) {
+  // The sheet itself. `then` runs when it is closed; `show` plays the shown round again (js/demo.js); `first`: the game
+  // has not begun yet. The game's clock is the caller's to stop (ctx.pause in core.js).
+  HX.rules = function (s, mode, then, show, first) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, id = hunt ? 'fight' : g.id, r = HX.RULES[id] || FIGHT, scenes = HX.SHOW[id] || HX.SHOW.fight, D = HX.D;
     // In the game the price and the pay are the server's (HX.SRV), not the prototype's sample numbers.
     const srv = HX.SRV, gold = srv ? srv.gold || 0 : Math.round((hunt ? 1 : g.pay.g) * D.AW / 5) * 5;
@@ -166,9 +166,9 @@
         : [srv.cost ? srv.cost + ' stamina for a go.' : 'A go is free.', ' Pays once a day' + (gold ? ', up to ' + gold + ' gold.' : '.')])
       : [g.cost ? g.cost + ' stamina for the first go.' : 'The first go is free.', ' Pays once a day' + (gold ? ', up to ' + gold + ' gold.' : '.')];
     const n = r.steps.length, m = document.getElementById('modal'), sfx = HX.sfx;
-    let at = 0, stop = null; HX.hold(true);
+    let at = 0, stop = null;
     const pic = h('div.rp-pic'), step = h('div.rp-t', { 'aria-live': 'polite' }), dots = h('div.rp-n'), btns = h('div.btns');
-    const done = () => { if (stop) stop(); m.hidden = true; m.replaceChildren(); HX.hold(false); sfx('ui_confirm', 0.5); if (then) then(); };
+    const close = (k) => { if (stop) stop(); m.hidden = true; m.replaceChildren(); sfx('ui_confirm', 0.5); if (k) k(); };
     const go = (k) => { if (k < 0 || k > n || k === at) return; at = k; sfx('scroll_unfurl', 0.3); page(); };
     const btn = (t, cls, fn) => h('button.pl.sm' + (cls ? '.' + cls : ''), { on: { click: fn } }, h('span.in', t));
     function page() {
@@ -185,8 +185,8 @@
       }
       dots.replaceChildren(...r.steps.map((x, i) => h('button' + (i === at ? '.on' : ''), { 'aria-label': 'Step ' + (i + 1), 'aria-current': i === at ? 'step' : null, on: { click: () => go(i) } }, h('i', String(i + 1)))),
         h('button' + (last ? '.on' : ''), { 'aria-label': 'The reward', 'aria-current': last ? 'step' : null, on: { click: () => go(n) } }, h('i', img('icon-gold'))));
-      btns.replaceChildren(...[at ? btn('Back', 'smoke', () => go(at - 1)) : then ? btn('Skip', 'smoke', done) : btn('Close', 'smoke', done),
-        last ? btn(then ? 'Begin' : 'Got it', '', done) : btn('Next', '', () => go(at + 1))]);
+      btns.replaceChildren(...[last && show ? btn('Show me', 'smoke', () => close(show)) : at ? btn('Back', 'smoke', () => go(at - 1)) : btn(first ? 'Skip' : 'Close', 'smoke', () => close(then)),
+        last ? btn(first ? 'Begin' : 'Got it', '', () => close(then)) : btn('Next', '', () => go(at + 1))]);
     }
     const sheet = h('div.parch.rp', h('div.rp-h', img('ic-rules'), h('div', h('h3', hunt ? g.ru : g.name), h('p', r.goal))), pic, step, dots, btns);
     // A swipe turns the page too.

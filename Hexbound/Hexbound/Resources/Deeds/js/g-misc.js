@@ -40,7 +40,7 @@
   HX.games.rings = function (ctx) {
     const s = Math.max(200, Math.min(ctx.body.clientWidth - 40, ctx.body.clientHeight - 60, 330));
     // Scramble backwards from the answer, so the way home is never longer than the turns given.
-    const X = 1 + HX.rnd(5), Y = 1 + HX.rnd(5), Z = 1 + HX.rnd(5), m8 = (v) => ((v % 8) + 8) % 8;
+    const [X, Y, Z] = ctx.demo ? [2, 1, 1] : [1 + HX.rnd(5), 1 + HX.rnd(5), 1 + HX.rnd(5)], m8 = (v) => ((v % 8) + 8) % 8;
     let a = m8(-X), b = m8(-X - Y), c = m8(Y - Z), left = X + Y + Z + 8;
     const ang = [a * 45, b * 45, c * 45];
     const mk = (art, k, i, fn) => { const sz = s * k, el = h('button.r', { 'aria-label': 'Кольцо', style: { width: sz + 'px', height: sz + 'px', left: (s - sz) / 2 + 'px', top: (s - sz) / 2 + 'px', backgroundImage: 'url(' + HX.A(art) + ')' }, on: { click: fn } }, h('i')); return el; };
@@ -90,7 +90,7 @@
 
   // ---------- Glacier Edge: find yours in the ice ----------
   HX.games.faces = function (ctx) {
-    const asks = HX.shuffle(D.FACES).slice(0, 3); let n = 0, t = 34, T = 34;
+    const asks = ctx.demo ? D.FACES : HX.shuffle(D.FACES).slice(0, 3); let n = 0, t = 34, T = 34;
     const say = h('div.say'), bar = h('i'), grid = h('div.icegrid');
     const order = HX.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     order.forEach((i) => grid.append(h('button', { 'data-i': i, 'aria-label': 'Лицо во льду', on: { click: (e) => pick(i, e.currentTarget) } }, img('ice-' + i))));
@@ -132,8 +132,9 @@
     sc.append(cave, eyes, fl); ctx.body.append(HX.frame(sc, 'epic', 'dungeon-mythic', true));
     let caught = 0, wrong = 0, on = false, seen = 0;
     const T = 22000, ev = [];
-    for (let i = 0; i < 6; i++) ev.push([1500 + i * 3300 + HX.rnd(1500), 'eyes']);
-    for (let i = 0; i < 5; i++) ev.push([2500 + HX.rnd(18000), HX.pick(['crow', 'flash'])]);
+    if (ctx.demo) ev.push(...ctx.demo.night);
+    else for (let i = 0; i < 6; i++) ev.push([1500 + i * 3300 + HX.rnd(1500), 'eyes']);
+    if (!ctx.demo) for (let i = 0; i < 5; i++) ev.push([2500 + HX.rnd(18000), HX.pick(['crow', 'flash'])]);
     ev.forEach(([at, kind]) => ctx.after(() => {
       if (kind === 'eyes') { on = true; seen++; eyes.classList.add('on'); sfx('dragon_breath', 0.3); ctx.after(() => { on = false; eyes.classList.remove('on'); }, 950); }
       else if (kind === 'crow') { const c = h('div.crow', { style: { top: 20 + HX.rnd(50) + '%' } }); sc.append(c); sfx('cloth_rustle', 0.35); ctx.after(() => c.remove(), 1300); }
@@ -156,7 +157,7 @@
     const bar = h('i'), meter = h('div.meter', bar, h('b', { style: { left: '27%' } }), h('b', { style: { left: '54%' } }), h('b', { style: { left: '82%' } }));
     const btn = h('button.holdbtn', 'Стоять на краю');
     ctx.body.append(sc, meter, btn);
-    const FALL = 5200 + HX.rnd(5600), MAX = 11000; let t0 = 0, t = 0, holding = false, done = false, tr = 0;
+    const FALL = ctx.demo ? 5200 : 5200 + HX.rnd(5600), MAX = 11000; let t0 = 0, t = 0, holding = false, done = false, tr = 0;
     const tier = () => (t >= 9000 ? 1 : t >= 6000 ? 0.7 : t >= 3000 ? 0.35 : 0);
     ctx.frame((now) => {
       if (!holding || done) return;
@@ -182,11 +183,11 @@
   // ---------- Shallows: grab what glints before the sea comes back ----------
   HX.games.tide = function (ctx) {
     const sc = h('div.scene.sand'), wave = h('div.wave'); sc.append(wave); ctx.body.append(HX.frame(sc, 'rare', 'fortune-silver', true));
-    const T = 16; let t = T, got = 0;
+    const T = 16; let t = T, got = 0, shown = 0;
     const GOOD = ['t-shell', 't-ring', 't-bottle', 't-gold', 't-bone', 't-boot'];
     const spawn = () => {
       if (ctx.over) return;
-      const crab = Math.random() < 0.22, art = crab ? 't-crab' : HX.pick(GOOD), el = h('button.glint', { 'aria-label': crab ? 'Краб' : 'Блестит', style: { left: 12 + HX.rnd(76) + '%', top: 10 + HX.rnd(Math.max(20, 70 - (T - t) * 3)) + '%' } }, img(art));
+      const crab = ctx.demo ? ++shown === 3 : Math.random() < 0.22, art = crab ? 't-crab' : HX.pick(GOOD), el = h('button.glint', { 'aria-label': crab ? 'Краб' : 'Блестит', style: { left: 12 + HX.rnd(76) + '%', top: 10 + HX.rnd(Math.max(20, 70 - (T - t) * 3)) + '%' } }, img(art));
       el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (ctx.over) return; el.remove(); if (crab) { t -= 2; sfx('teeth_clatter', 0.6); sfx('veg_splat', 0.4); sc.classList.add('shake'); ctx.after(() => sc.classList.remove('shake'), 340); } else { got++; sfx({ 't-shell': 'shell_shuffle', 't-ring': 'cart_coin_1', 't-bottle': 'potion_use', 't-gold': 'coin_drop', 't-bone': 'veg_bone', 't-boot': 'cloth_rustle' }[art], 0.55); } });
       sc.append(el); ctx.after(() => el.remove(), 1250);
     };

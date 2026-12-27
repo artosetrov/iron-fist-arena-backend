@@ -14,16 +14,16 @@
     win: 'У врага кончилось здоровье.', lose: 'Кончилось твоё.' };
   HX.RULES = {
     queens: { goal: 'Поставь пятерых так, чтобы никто никому не мешал.', steps: [
-      ['Тапай по клетке', 'Первый тап ставит метку «здесь нельзя», она только для памяти. Второй ставит бойца. Третий убирает.'],
-      ['Один в ряду и столбце', 'Поставил бойца: в его ряду и в его столбце больше никого быть не может. Отметь эти клетки метками.'],
-      ['Один на каждой земле', 'Поле поделено на земли пяти народов, у каждой свой рисунок. На каждой земле стоит ровно один боец.'],
+      ['Тапай по клетке', 'Тап ставит бойца, ещё один тап убирает его. Поставить можно куда угодно, в том числе и зря.'],
+      ['Один в ряду и столбце', 'Поставил бойца: в его ряду и в его столбце больше никого быть не может. Эти клетки темнеют.'],
+      ['Один на каждой земле', 'Поле поделено на земли пяти народов, у каждой свой рисунок. На каждой ровно один боец, остальная земля темнеет.'],
       ['Никто не стоит рядом', 'Соседние клетки запрещены, даже по диагонали. Если двое мешают друг другу, их клетки краснеют.'],
       ['Поставь всех пятерых', 'Начинай с самой маленькой земли: там меньше всего вариантов. Пятеро стоят без красного, и дело сделано.']],
       win: 'Все пятеро стоят, красного нет.', lose: 'Проиграть нельзя. Можно выйти.' },
     zip: { goal: 'Проведи тропу через все поляны одним движением.', steps: [
       ['Веди пальцем', 'Поставь палец на фонарь с цифрой 1 и веди по соседним клеткам. Наискось тропа не идёт.'],
       ['Фонари по порядку', 'Сначала первый, потом второй, и так до последнего. На чужой номер тропа просто не зайдёт.'],
-      ['Зайди в каждую клетку', 'Пустых клеток остаться не должно, и дважды в одну зайти нельзя. Последний фонарь: конец тропы.'],
+      ['Зайди в каждую клетку', 'Пустых клеток остаться не должно, и дважды в одну зайти нельзя. Последний фонарь пустит, только когда пройдено всё остальное.'],
       ['Ошибся? Откати', 'Ткни в любую пройденную клетку, и тропа вернётся к ней. «Сначала» стирает всё.']],
       win: 'Пройдены все клетки, тропа кончается на последнем фонаре.', lose: 'Проиграть нельзя.' },
     arrows: { goal: 'Вытащи все корни и не разбуди лес.', steps: [
@@ -155,9 +155,9 @@
     fight: FIGHT, duel: FIGHT,
   };
 
-  // The sheet itself. `then` runs when it is closed: the first time, that is what starts the game.
-  // While it is open over a game that has begun, the game's clock stands (HX.hold in core.js).
-  HX.rules = function (s, mode, then) {
+  // The sheet itself. `then` runs when it is closed; `show` plays the shown round again (js/demo.js); `first`: the game
+  // has not begun yet. The game's clock is the caller's to stop (ctx.pause in core.js).
+  HX.rules = function (s, mode, then, show, first) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, id = hunt ? 'fight' : g.id, r = HX.RULES[id] || FIGHT, scenes = HX.SHOW[id] || HX.SHOW.fight, D = HX.D;
     // In the game the price and the pay are the server's (HX.SRV), not the prototype's sample numbers.
     const srv = HX.SRV, gold = srv ? srv.gold || 0 : Math.round((hunt ? 1 : g.pay.g) * D.AW / 5) * 5;
@@ -166,9 +166,9 @@
         : [srv.cost ? srv.cost + ' энергии за подход.' : 'Подход даром.', ' Платит раз в день' + (gold ? ', до ' + gold + ' золота.' : '.')])
       : [g.cost ? g.cost + ' энергии за первый подход.' : 'Первый подход даром.', ' Платит раз в день' + (gold ? ', до ' + gold + ' золота.' : '.')];
     const n = r.steps.length, m = document.getElementById('modal'), sfx = HX.sfx;
-    let at = 0, stop = null; HX.hold(true);
+    let at = 0, stop = null;
     const pic = h('div.rp-pic'), step = h('div.rp-t', { 'aria-live': 'polite' }), dots = h('div.rp-n'), btns = h('div.btns');
-    const done = () => { if (stop) stop(); m.hidden = true; m.replaceChildren(); HX.hold(false); sfx('ui_confirm', 0.5); if (then) then(); };
+    const close = (k) => { if (stop) stop(); m.hidden = true; m.replaceChildren(); sfx('ui_confirm', 0.5); if (k) k(); };
     const go = (k) => { if (k < 0 || k > n || k === at) return; at = k; sfx('scroll_unfurl', 0.3); page(); };
     const btn = (t, cls, fn) => h('button.pl.sm' + (cls ? '.' + cls : ''), { on: { click: fn } }, h('span.in', t));
     function page() {
@@ -185,8 +185,8 @@
       }
       dots.replaceChildren(...r.steps.map((x, i) => h('button' + (i === at ? '.on' : ''), { 'aria-label': 'Шаг ' + (i + 1), 'aria-current': i === at ? 'step' : null, on: { click: () => go(i) } }, h('i', String(i + 1)))),
         h('button' + (last ? '.on' : ''), { 'aria-label': 'Награда', 'aria-current': last ? 'step' : null, on: { click: () => go(n) } }, h('i', img('icon-gold'))));
-      btns.replaceChildren(...[at ? btn('Назад', 'smoke', () => go(at - 1)) : then ? btn('Пропустить', 'smoke', done) : btn('Закрыть', 'smoke', done),
-        last ? btn(then ? 'Начать' : 'Понял', '', done) : btn('Дальше', '', () => go(at + 1))]);
+      btns.replaceChildren(...[last && show ? btn('Показать', 'smoke', () => close(show)) : at ? btn('Назад', 'smoke', () => go(at - 1)) : btn(first ? 'Пропустить' : 'Закрыть', 'smoke', () => close(then)),
+        last ? btn(first ? 'Начать' : 'Понял', '', () => close(then)) : btn('Дальше', '', () => go(at + 1))]);
     }
     const sheet = h('div.parch.rp', h('div.rp-h', img('ic-rules'), h('div', h('h3', hunt ? g.ru : g.name), h('p', r.goal))), pic, step, dots, btns);
     // A swipe turns the page too.

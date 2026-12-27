@@ -60,7 +60,7 @@
       Object.assign(el.style, { backgroundImage: 'url(' + HX.A('land-' + l) + ')', backgroundSize: 4 * step + 'px', backgroundPosition: -q * step + 'px ' + -r * step + 'px', boxShadow: seam.join(','), zIndex: r + 1 });
     });
     b.pawn = (r, q) => b.cell(r, q).replaceChildren(img('p-' + LANDS[r][q], 'pawn'));
-    b.mark = (r, q) => b.cell(r, q).replaceChildren(h('span.x'));
+    b.mark = (r, q) => b.cell(r, q).classList.add('shut');
     b.bad = (r, q) => b.cell(r, q).classList.add('bad');
     return b;
   }
@@ -69,7 +69,7 @@
     const svg = document.createElementNS(ns, 'svg'), mk = (col, w, dash) => { const l = document.createElementNS(ns, 'polyline'); for (const [k, v] of Object.entries({ fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': dash || 'none' })) l.setAttribute(k, v); svg.append(l); return l; };
     svg.setAttribute('width', n * s); svg.setAttribute('height', n * s); svg.style.cssText = 'left:5px;top:5px;right:auto;bottom:auto';
     const a = mk('#3a1606', 10), e = mk('#FFC46B', 3, '5 6'); e.setAttribute('class', 'ember'); b.el.append(svg);
-    marks.forEach(([r, q], i) => b.cell(r, q).append(h('span.mk', String(i + 1))));
+    marks.forEach(([r, q], i) => b.cell(r, q).append(h('span.mk' + (i === marks.length - 1 ? '.end' : ''), String(i + 1))));
     b.set = (p) => { b.cells.forEach((el, i) => { const k = p.findIndex(([r, q]) => r * n + q === i); el.classList.toggle('on', k >= 0); el.classList.toggle('head', k === p.length - 1 && k >= 0); el.classList.toggle('lit', k >= 0 && !!el.querySelector('.mk')); }); const pts = p.map(([r, q]) => q * s + c / 2 + ',' + (r * s + c / 2)).join(' '); a.setAttribute('points', pts); e.setAttribute('points', pts); };
     b.walk = async (p, from) => { for (let i = from || 1; i <= p.length; i++) { await d.hand(...b.at(...p[i - 1]), i === (from || 1) ? 450 : 150); if (i === (from || 1)) await d.down(); b.set(p.slice(0, i)); } };
     return b;
@@ -139,7 +139,7 @@
 
   HX.SHOW = {
     queens: [
-      async (d) => { const b = stones(d); await d.say('A tap: a mark'); await b.tap(1, 1); b.mark(1, 1); await d.wait(900); await d.say('Another tap: a fighter'); await b.tap(1, 1); b.pawn(1, 1); await d.wait(900); await d.say('A third: empty'); await b.tap(1, 1); b.cell(1, 1).replaceChildren(); },
+      async (d) => { const b = stones(d); await d.say('A tap: a fighter'); await b.tap(1, 1); b.pawn(1, 1); await d.wait(1100); await d.say('Another tap: empty'); await b.tap(1, 1); b.cell(1, 1).replaceChildren(); },
       async (d) => { const b = stones(d); b.pawn(2, 1); await d.say('The row is taken', 500); for (const q of [0, 2, 3]) { b.mark(2, q); await d.wait(220); } await d.wait(500); await d.say('The column is taken', 300); for (const r of [0, 1, 3]) { b.mark(r, 1); await d.wait(220); } },
       async (d) => { const b = stones(d); b.pawn(0, 1); await d.say('One land, one fighter', 700); for (const [r, q] of [[0, 0], [0, 2], [1, 0], [1, 1]]) { b.mark(r, q); await d.wait(260); } },
       async (d) => { const b = stones(d); b.pawn(1, 2); await d.say('One diagonally', 300); await b.tap(2, 1); b.pawn(2, 1); await d.wait(250); b.bad(1, 2); b.bad(2, 1); d.away(); await d.say('Corners touch: not allowed'); },
