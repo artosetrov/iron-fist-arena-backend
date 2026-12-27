@@ -739,3 +739,26 @@ button.say.wrong::after{background-image:url(../a/fk-mark-cross.webp);width:34px
 .embed .legend{flex-wrap:nowrap;gap:2px;font-size:11.5px;letter-spacing:.02em}
 .embed .legend span{padding:1px 4px 2px;white-space:nowrap}
 .embed .legend span img{display:none}
+/* ---------- a round shown before the first go (js/demo.js) ---------- */
+.st-brief.dm{display:grid;place-items:center;text-align:center;font:500 16.5px/21px Oswald,sans-serif;color:#ffe9c4;animation:none}
+.st-brief.dm.new>span{animation:bodyin .28s backwards}
+.dm-tab{position:absolute;left:50%;top:-25px;height:26px;width:118px;translate:-50% 0;display:grid;place-items:center;background:url(../a/guide-nametab.webp) center/100% 100% no-repeat;font:400 15px/1 Ruslan,serif;color:#2a1608}
+.st-brief.dm{order:1}.demo .st-body{order:2}.demo .st-foot{order:3}.dm-bar{order:4}
+.dm-bar{position:relative;flex:none;display:flex;justify-content:center;gap:12px;padding:0 12px 14px;z-index:6}
+.dm-bar .pl.sm{height:48px;min-width:132px;font-size:18px;border-width:0 42px;border-image-width:0 42px}
+.demo .st-foot{padding-bottom:4px}
+.dm-hand{position:absolute;left:0;top:0;width:50px;height:105px;z-index:85;pointer-events:none;opacity:0;transition:transform .42s cubic-bezier(.4,.1,.3,1),opacity .25s;filter:drop-shadow(0 5px 5px rgba(0,0,0,.8));will-change:transform}
+.dm-hand.on{opacity:1}
+.dm-hand.down{filter:drop-shadow(0 1px 2px #000) brightness(1.18)}
+.dm-ring{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;z-index:84;pointer-events:none;background:url(../a/guide-ring.webp) center/contain no-repeat;animation:dmring .46s ease-out forwards}
+@keyframes dmring{from{transform:scale(.45);opacity:1}to{transform:scale(1.2);opacity:0}}
+.demo .rbtn,.demo-done .st-foot button,.demo-done .st-foot .cap{visibility:hidden}
+/* the Standing Stones: ground where nobody may stand is dark; a fighter stands over the red, not under it */
+.q .cell.shut::before{content:"";position:absolute;inset:0;background:rgba(7,6,8,.68);pointer-events:none}
+.q .cell.bad::after{z-index:0}
+.q .cell img.pawn{z-index:1}
+/* the Pine Trail: the last lantern is the way out */
+.zp .mk.end{background:url(../a/guide-ring.webp) center/contain no-repeat,url(../a/rush2-map-token.webp) center/74% no-repeat;color:#ffcf6a}
+@media (max-height:700px){.demo .bellimg{height:64px;max-height:64px}}
+/* a held finger must not lift its clearing under the trail: the first number went out of sight */
+.zp .cell:active{transform:none;filter:none}

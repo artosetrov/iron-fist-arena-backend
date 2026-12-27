@@ -348,7 +348,7 @@
   }
   function closeStage(keep) {
     if (!live) return;
-    live.dead = true; live.ti.forEach(clearTimeout); live.iv.forEach(clearInterval); cancelAnimationFrame(live.raf); live.off.forEach((f) => f());
+    live.dead = true; live.ti.forEach((o) => clearTimeout(o.id)); live.iv.forEach(clearInterval); cancelAnimationFrame(live.raf); live.off.forEach((f) => f());
     live = null; const st = $('#stage'); st.hidden = true; st.replaceChildren(); hud(); pins(); omen(); ambient(); HX.music('world');
     if (window.HX_EMBED && keep !== true) HX.host({ type: 'close' });
   }
@@ -385,8 +385,11 @@
           stats.length ? h('div.score', stats.map((m) => { const v = m[2] + (m[3] ? '/' + m[3] : ''); return h('span.sc' + (old[m[1]] != null && old[m[1]] !== v ? '.bump' : ''), { 'data-k': m[1], 'data-v': v }, h('b', m[2], m[3] ? h('i', '/' + m[3]) : null), h('small', m[1])); })) : null,
           rest.length ? h('p.hint', rest.join(' ')) : null].filter(Boolean));
       },
-      after(f, ms) { const t = setTimeout(() => { if (!this.dead) f(); }, ms); this.ti.push(t); return t; },
-      every(f, ms) { const t = setInterval(() => { if (!this.dead) f(); }, ms); this.iv.push(t); return t; },
+      after(f, ms) { const o = { left: ms, go: () => { o.at = performance.now(); o.id = setTimeout(() => { o.done = true; if (!this.dead) f(); }, o.left); } }; this.ti.push(o); if (!this.paused) o.go(); return o; },
+      every(f, ms) { const t = setInterval(() => { if (!this.dead && !this.paused) f(); }, ms); this.iv.push(t); return t; },
+      // While the rules lie over a game, or a round is being shown, its clock stands.
+      pause() { if (this.paused) return; this.paused = true; this.ti.forEach((o) => { if (!o.done && o.id) { clearTimeout(o.id); o.left = Math.max(0, o.left - (performance.now() - o.at)); } }); },
+      resume() { if (!this.paused) return; this.paused = false; this.ti.forEach((o) => { if (!o.done) o.go(); }); },
       frame(f) { const loop = (now) => { if (this.dead) return; if (f(now) !== false) this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); },
       btn(t, cls, fn, opt) { const cap = opt && (opt.cap || (opt.img ? [img(opt.img), String(opt.n)] : null)); const b = h('button.pl.sm' + (cls ? '.' + cls : '') + (cap ? '.hascap' : ''), { on: { click: () => { sfx((opt && opt.snd) || 'ui_tap', 0.5); fn(b); } } }, h('span.in', t), cap ? h('small.cap', cap) : null); this.foot.append(b); return b; },
       hintBtn(fn) { const price = 150; const b = this.btn('Hint', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Not enough gold.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); if (SRV) b.remove(); return b; },
@@ -415,7 +418,7 @@
     const fxc = h('canvas.fxl'), gid = hunt ? 'fight' : g.id;
     st.replaceChildren(h('div.bg.scene', { style: { backgroundImage: 'url(' + A('bg-' + s.id) + ')' } }), h('div.bg2'), fxc,
       h('div.st-top', h('div.where', s.ru + (hunt ? ' · hunt' : ' · ' + g.kind)), h('h2', hunt ? g.ru : g.name),
-        h('button.rbtn', { 'aria-label': 'Rules', on: { click: () => { sfx('scroll_unfurl', 0.4); HX.rules(s, mode); } } }, img('ic-rules')),
+        h('button.rbtn', { 'aria-label': 'Rules', on: { click: () => { sfx('scroll_unfurl', 0.4); ctx.pause(); const back = () => ctx.resume(); HX.rules(s, mode, back, HX.DEMO[gid] && !ctx.over && (() => HX.demo(ctx, gid, back))); } } }, img('ic-rules')),
         h('button.xbtn', { 'aria-label': 'Exit', on: { click: () => { sfx('dungeon_door_close', 0.5); closeStage(); } } })),
       hunt ? null : h('div.st-brief', g.brief), ctx.body, ctx.foot);
     ctx.foot.append(ctx.infoEl);
@@ -423,10 +426,12 @@
     const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => ldr.remove(); pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
     st.dataset.g = gid; st.classList.add('fresh'); setTimeout(() => st.classList.remove('fresh'), 800);
     ctx.fx = HX.fx(ctx, fxc, HX.FXK[s.id]); ambient(s.id); HX.music(hunt || g.id === 'duel' ? 'fight' : 'world');
-    // The first time at a game its rules come first, and the game (and any clock in it) starts when they are put away.
+    // The first time at a game a round of it is played before the hero's eyes (js/demo.js); a game that has none opens its
+    // rules instead. The game, and any clock in it, starts after that.
     const begin = () => { if (!ctx.dead) fn(ctx); };
-    S.rs = S.rs || {};
-    if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin); } else begin();
+    S.rs = S.rs || {}; S.dm = S.dm || {};
+    if (HX.DEMO[gid] && !S.dm[gid]) { S.dm[gid] = S.rs[gid] = 1; save(); HX.demo(ctx, gid, begin); }
+    else if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin); } else begin();
   }
   HX.play = play;
 

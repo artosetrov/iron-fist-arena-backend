@@ -11,13 +11,13 @@
     win: 'У врага кончилось здоровье.', lose: 'Кончилось твоё.' };
   const R = HX.RULES = {
     queens: { goal: 'Поставь пятерых так, чтобы никто никому не мешал.', steps: [
-      ['p-0', 'Тап по клетке ставит метку. Ещё тап: боец. Третий убирает.'],
+      ['p-0', 'Тап по клетке ставит бойца. Ещё тап убирает.'],
       ['land-3', 'В каждом ряду, в каждом столбце и на каждой земле стоит ровно один.'],
-      ['fk-mark-cross', 'Двое рядом, даже наискось: нельзя. Такие клетки загорятся красным.']],
+      ['fk-mark-cross', 'Двое рядом, даже наискось: нельзя. Куда ставить уже нельзя, земля темнеет. Помешали друг другу: загорятся красным.']],
       win: 'Все пятеро стоят, красного нет.', lose: 'Проиграть нельзя. Можно выйти.' },
     zip: { goal: 'Проведи тропу через все поляны одним движением.', steps: [
       ['spot-lantern', 'Веди пальцем от первого фонаря. Фонари проходи по порядку номеров.'],
-      ['g-path', 'Зайти надо на каждую клетку, и только один раз.'],
+      ['g-path', 'Зайти надо на каждую клетку, и только один раз. Последний фонарь пустит, когда пройдены все остальные.'],
       ['icon-map', 'Ошибся: ткни в пройденную клетку, тропа откатится до неё.']],
       win: 'Пройдены все клетки, тропа кончается на последнем фонаре.', lose: 'Проиграть нельзя. «Сначала» стирает тропу.' },
     arrows: { goal: 'Вытащи все корни и не разбуди лес.', steps: [
@@ -127,8 +127,8 @@
     fight: FIGHT, duel: FIGHT,
   };
 
-  // The sheet itself. `then` runs when it is closed: the first time, that is what starts the game.
-  HX.rules = function (s, mode, then) {
+  // The sheet itself. `then` runs when it is closed; `show` plays the shown round again (js/demo.js).
+  HX.rules = function (s, mode, then, show) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, r = R[hunt ? 'fight' : g.id] || FIGHT, D = HX.D;
     // In the game the price and the pay are the server's (HX.SRV), not the prototype's sample numbers.
     const srv = HX.SRV, gold = srv ? srv.gold || 0 : Math.round((hunt ? 1 : g.pay.g) * D.AW / 5) * 5;
@@ -142,6 +142,6 @@
         h('ol', r.steps.map(([art, t]) => h('li', img(art), h('span', t)))),
         h('div.rl-f', h('p', h('b.ok', 'Победа. '), r.win), h('p', h('b.no', 'Провал. '), r.lose),
           h('p', h('b', 'Цена. '), price))),
-      btns: [{ t: then ? 'Начать' : 'Понял', snd: 'seal_stamp', fn: then }] });
+      btns: [{ t: 'Понял', snd: 'seal_stamp', fn: then }].concat(show ? [{ t: 'Показать', cls: 'smoke', fn: show }] : []) });
   };
 })();
