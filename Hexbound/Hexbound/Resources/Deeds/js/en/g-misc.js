@@ -6,7 +6,7 @@
 
   // ---------- Fallen Colossus: rivets off the chest, like a screw puzzle ----------
   HX.games.rivets = function (ctx) {
-    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - (ctx.body.clientHeight < 470 ? 160 : 138)) / L.h, 1.2);
+    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - (innerHeight <= 700 ? 160 : 196)) / L.h, 1.2);
     const goneP = new Set(), goneR = new Set(); let tray = [];
     const board = h('div.rv', { style: { width: L.w * k + 'px', height: L.h * k + 'px' } });
     const plates = L.plates.map((p, i) => { const el = h('div.plt', { style: { left: p.x * k + 'px', top: p.y * k + 'px', width: p.w * k + 'px', height: p.h * k + 'px', zIndex: p.z * 2 + 1 }, on: { click: () => { el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); sfx('combat_block', 0.3); } } }); board.append(el); return el; });

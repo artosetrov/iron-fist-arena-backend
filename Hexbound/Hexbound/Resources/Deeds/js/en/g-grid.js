@@ -4,14 +4,15 @@
   const HX = window.HX, { h, img, sfx } = HX;
   const S = () => HX.S;
   // The biggest cell that fits `cols` across and `rows` down in the stage body.
-  const fit = (ctx, cols, rows, keepH, max) => Math.max(30, Math.min(max || 70, Math.floor((ctx.body.clientWidth - 54) / cols) - 3, Math.floor((ctx.body.clientHeight - (keepH || 0) - (ctx.body.clientHeight < 470 ? 60 : 64)) / rows) - 3));
+  // `tall`: more to keep on a tall screen, where the count and the buttons under the board come after it is measured.
+  const fit = (ctx, cols, rows, keepH, max, tall) => Math.max(30, Math.min(max || 70, Math.floor((ctx.body.clientWidth - 54) / cols) - 3, Math.floor((ctx.body.clientHeight - (keepH || 0) - (innerHeight <= 700 ? 60 : 64 + (tall || 0))) / rows) - 3));
   const clearBtns = (ctx) => [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
 
   // ---------- Standing Stones: five champions, like Queens ----------
   HX.games.queens = function (ctx) {
     const L = HX.L.queens, n = L.n, st = L.lands.map((r) => r.map(() => 0));
     const PEOPLE = ['Humans', 'Orcs', 'Skeletons', 'Demons', 'Beastfolk'];
-    const c = fit(ctx, n, n, 104, 72), step = c + 2;
+    const c = fit(ctx, n, n, 104, 72, 26), step = c + 2;
     const board = h('div.board.q', { style: { gridTemplateColumns: 'repeat(' + n + ',' + c + 'px)', '--c': c + 'px' } });
     const cells = [], at = (r, col) => (L.lands[r] || [])[col];
     L.lands.forEach((row, r) => row.forEach((land, col) => {
@@ -80,8 +81,18 @@
       if (mark[i] && mark[i] !== path.filter((p) => mark[p]).length + 1) return;
       path.push(i); sfx(mark[i] ? 'torch_ignite' : 'footstep_stone|footstep_stone|footstep_wood', mark[i] ? 0.5 : 0.35); draw();
     }
-    board.addEventListener('pointerdown', (e) => { down = true; touch(at(e)); });
-    board.addEventListener('pointermove', (e) => { if (down) touch(at(e)); });
+    // A quick finger skips cells between two reports: walk the line it drew, not only its ends.
+    let was = null;
+    function walk(e) {
+      const pts = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+      (pts.length ? pts : [e]).forEach((p) => {
+        const n = Math.max(1, Math.ceil(Math.hypot(p.clientX - was.clientX, p.clientY - was.clientY) / (c / 3)));
+        for (let k = 1; k <= n; k++) touch(at({ clientX: was.clientX + (p.clientX - was.clientX) * k / n, clientY: was.clientY + (p.clientY - was.clientY) * k / n }));
+        was = { clientX: p.clientX, clientY: p.clientY };
+      });
+    }
+    board.addEventListener('pointerdown', (e) => { down = true; was = { clientX: e.clientX, clientY: e.clientY }; touch(at(e)); });
+    board.addEventListener('pointermove', (e) => { if (down) walk(e); });
     const up = () => { down = false; }; addEventListener('pointerup', up); ctx.off.push(() => removeEventListener('pointerup', up));
     ctx.btn('Restart', 'smoke', () => { path = [sol[0]]; draw(); }, { snd: 'ui_cancel' });
     ctx.hintBtn(() => { let k = 0; while (k < path.length && path[k] === sol[k]) k++; path = sol.slice(0, Math.min(sol.length - 1, k + 5)); draw(); });
@@ -90,7 +101,7 @@
 
   // ---------- Root Burrow: pull the roots out in order, like Arrows ----------
   HX.games.arrows = function (ctx) {
-    const L = HX.L.arrows, W = L.w, H = L.h, c = fit(ctx, W, H, 54, 62);
+    const L = HX.L.arrows, W = L.w, H = L.h, c = fit(ctx, W, H, 54, 62, 58);
     const D = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] }, ANG = { R: 0, D: 90, L: 180, U: 270 };
     const alive = new Set(L.roots.map((_, i) => i)); let lives = 3;
     const occ = {}; L.roots.forEach((r, i) => r.cells.forEach(([y, x]) => { occ[y + ',' + x] = i; }));

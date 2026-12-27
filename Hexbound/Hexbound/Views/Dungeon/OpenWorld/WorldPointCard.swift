@@ -197,7 +197,7 @@ struct WorldBookLink: View {
         Button(action: action) {
             Text("In the Book")
                 .font(DarkFantasyTheme.cardTitle)
-                .foregroundStyle(isPale ? DarkFantasyTheme.parchmentInk : DarkFantasyTheme.loreRibbonInk)
+                .foregroundStyle(isPale ? DarkFantasyTheme.bgAbyss : DarkFantasyTheme.loreRibbonInk)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(isPale ? 0 : 0.7), radius: 1, y: 1)
                 .lineLimit(1)
                 .padding(.leading, Self.height - Self.overhang + LayoutConstants.spaceSM)
@@ -348,7 +348,7 @@ struct WorldHallWindow: View {
         Color.clear
             .overlay {
                 if let asset {
-                    Image(asset).resizable().interpolation(.high).scaledToFill()
+                    Image(decorative: asset).resizable().interpolation(.high).scaledToFill()
                 }
             }
             .background(DarkFantasyTheme.worldSocket)
@@ -372,7 +372,7 @@ struct WorldLandWindow: View {
 
     var body: some View {
         GeometryReader { proxy in
-            Image("open-world-blur")
+            Image(decorative: "open-world-blur")
                 .resizable()
                 .frame(width: WorldMap.size.width * Self.zoom, height: WorldMap.size.height * Self.zoom)
                 .offset(x: proxy.size.width / 2 - point.x * Self.zoom, y: proxy.size.height / 2 - point.y * Self.zoom)
