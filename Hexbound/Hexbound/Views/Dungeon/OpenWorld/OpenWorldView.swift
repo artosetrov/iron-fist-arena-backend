@@ -143,6 +143,14 @@ struct OpenWorldView: View {
         let isFirst = vm == nil
         stage.isStill = reduceMotion
         stage.onTouch = { touched() }
+        stage.onStrike = { isOmen in
+            SFXManager.shared.play(.thunderRumble)
+            // He was seen, with his left hand on: the witness has something to ask in the city.
+            if isOmen {
+                HapticManager.heavy()
+                CityTalk.hear(Omen.rumour)
+            }
+        }
         refreshMist(model)
         if isFirst {
             vm = model
