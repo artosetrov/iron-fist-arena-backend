@@ -47,7 +47,7 @@ struct WorldDeed: Identifiable, Equatable {
         "pines": ("The Trail", "One line through the woods."),
         "lantern": ("Light the Torch", "Take its fire with you."),
         "bones": ("Dice by the Fire", "Beat the hunter's hand."),
-        "wreck": ("The Bone Lock", "Four dice, five tries."),
+        "wreck": ("The Bone Lock", "Open it before the tries run out."),
         "rock": ("Check the Tide", "Find where it stands today."),
         "shallows": ("Low Tide", "Grab what shines. Run."),
         "burrow": ("Keep Quiet", "Pull the roots. Wake nothing."),
@@ -57,14 +57,14 @@ struct WorldDeed: Identifiable, Equatable {
         "graves": ("Lay the Slabs", "A full row sinks."),
         "cross": ("The One Who Waits", "Another hero. One duel."),
         "mill": ("Millstones", "Grind like with like."),
-        "camp": ("One Throw", "Three guards. Stop in time."),
-        "skull": ("The Dig", "Three pieces, sixteen strikes."),
+        "camp": ("One Throw", "Past the guards. Stop in time."),
+        "skull": ("The Dig", "The numbers lead to the bones."),
         "shore": ("Stand and Listen", "Leave before it cracks."),
-        "pool": ("A Sip", "Repeat the four blows."),
-        "gallery": ("The Night Shift's Lock", "Five dice, six tries."),
-        "wheel": ("The Pointer", "Line up the three rings."),
+        "pool": ("A Sip", "Repeat what the pool shows."),
+        "gallery": ("The Night Shift's Lock", "One of its faces is the Hand."),
+        "wheel": ("The Pointer", "Line up the rings."),
         "tower": ("Don't Blink", "Eyes open? Ring the bell."),
-        "bell": ("Who Lies", "Three speak. One lies."),
+        "bell": ("Who Lies", "They speak. Somebody lies."),
     ]
 
     static var page: URL? {
@@ -93,6 +93,30 @@ struct WorldDeedOffer: Decodable, Equatable {
     let xp: Int
     /// A fight on the dice board, not a game on the page. nil on an older server.
     var duel: Bool?
+    /// Ten notches of difficulty (Art, 2026-12-27): how many of them are open to
+    /// this account. 0 where a place has none, nil on an older server.
+    var notchOpen: Int?
+    /// A win on the highest open one opens the next: once a day.
+    var notchToday: Bool?
+    /// A clean win's gold on each of the ten; zeros once the place has paid.
+    var notchGold: [Int]?
+
+    /// The highest open notch, nil where there are none.
+    var topNotch: Int? {
+        guard let notchOpen, notchOpen > 0 else { return nil }
+        return notchOpen
+    }
+
+    /// A clean win's gold on this notch.
+    func gold(at notch: Int?) -> Int {
+        guard let notch, let notchGold, notchGold.indices.contains(notch - 1) else { return gold }
+        return notchGold[notch - 1]
+    }
+
+    /// Whether a win on this notch opens the next one now.
+    func climbs(at notch: Int?) -> Bool {
+        notchToday == true && notch != nil && notch == topNotch
+    }
 }
 
 struct WorldDeedsResponse: Decodable {
@@ -118,6 +142,9 @@ struct WorldDeedGo: Decodable, Equatable {
     let xp: Int
     /// What the hero has left after the go's price.
     let stamina: Stamina
+    /// The notch it is played on, and whether a win opens the next. nil on an older server.
+    var notch: Int?
+    var climbs: Bool?
     /// A place that is a fight: who waits there. nil at every other place, and
     /// on a server that still leaves the fight to the page.
     var rival: WorldDeedRival?
@@ -160,6 +187,8 @@ struct WorldDeedPay: Decodable, Equatable {
     let newLevel: Int?
     let statPointsAwarded: Int?
     let passivePointsAwarded: Int?
+    /// The notch this win has opened, if it did.
+    var notchOpened: Int?
 
     var isEmpty: Bool { deedGold <= 0 && deedXp <= 0 }
 
@@ -207,7 +236,7 @@ private struct DeedPage: UIViewRepresentable {
     let onClose: (WorldDeedPay?) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(pays: deed.go?.pays == true, settle: settle, onClose: onClose)
+        Coordinator(isAwaited: deed.go?.pays == true || deed.go?.climbs == true, settle: settle, onClose: onClose)
     }
 
     /// What the page is told before anything else: the spot to open at, the
@@ -215,7 +244,8 @@ private struct DeedPage: UIViewRepresentable {
     private var boot: String {
         let server: String
         if let go = deed.go {
-            server = "{ pays: \(go.pays), cost: \(go.staminaCost), gold: \(go.gold), xp: \(go.xp) }"
+            server = "{ pays: \(go.pays), cost: \(go.staminaCost), gold: \(go.gold), xp: \(go.xp), "
+                + "notch: \(go.notch ?? 0), climbs: \(go.climbs ?? false) }"
         } else {
             server = "{ pays: false, closed: true }"
         }
@@ -256,8 +286,8 @@ private struct DeedPage: UIViewRepresentable {
     final class Coordinator: NSObject, WKScriptMessageHandler {
         static let channel = "deed"
         weak var page: WKWebView?
-        /// The server pays for this go: the page waits for its word after a win.
-        private let pays: Bool
+        /// The server pays for this go, or a win opens a notch: the page waits for its word after a win.
+        private let isAwaited: Bool
         private let settle: @MainActor (Bool, Double) async -> WorldDeedPay?
         private let onClose: (WorldDeedPay?) -> Void
         /// The go's result is with the server, and whether it has answered.
@@ -270,9 +300,9 @@ private struct DeedPage: UIViewRepresentable {
         /// How long a closing screen waits for the server's answer, seconds.
         private static let patience = 4.0
 
-        init(pays: Bool, settle: @escaping @MainActor (Bool, Double) async -> WorldDeedPay?,
+        init(isAwaited: Bool, settle: @escaping @MainActor (Bool, Double) async -> WorldDeedPay?,
              onClose: @escaping (WorldDeedPay?) -> Void) {
-            self.pays = pays
+            self.isAwaited = isAwaited
             self.settle = settle
             self.onClose = onClose
         }
@@ -292,7 +322,7 @@ private struct DeedPage: UIViewRepresentable {
                     let paid = await self.settle(win, share)
                     if let paid, !paid.isEmpty { self.pay = paid }
                     self.isSettled = true
-                    if win, self.pays { self.tellPage(paid) }
+                    if win, self.isAwaited { self.tellPage(paid) }
                 }
             case "close":
                 guard !isClosed else { return }
@@ -313,7 +343,7 @@ private struct DeedPage: UIViewRepresentable {
 
         /// The page's win card waits for this: what the server paid, or that no word came back.
         private func tellPage(_ paid: WorldDeedPay?) {
-            let word = paid.map { "{ gold: \($0.deedGold), xp: \($0.deedXp) }" } ?? "{ failed: true }"
+            let word = paid.map { "{ gold: \($0.deedGold), xp: \($0.deedXp), notch: \($0.notchOpened ?? 0) }" } ?? "{ failed: true }"
             page?.evaluateJavaScript("window.HX && HX.reward(\(word));")
         }
     }

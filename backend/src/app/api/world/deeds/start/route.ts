@@ -11,8 +11,12 @@
  * /pvp/match/start { deed_session_id }, and that fight settles the go. Such a
  * place can be fought while the `world_deeds` flag is shut, for nothing.
  *
- * Body:     { character_id, deed_id }
- * Response: { session_id, pays, stamina_cost, gold, xp, stamina: { current, max }, expires_at, rival? }
+ * `notch` (1 to 10) is how hard it is played: any that is open to the account.
+ * Without one (an older app) the go is paid as the first and opens nothing.
+ *
+ * Body:     { character_id, deed_id, notch? }
+ * Response: { session_id, pays, stamina_cost, gold, xp, stamina: { current, max }, expires_at, notch, climbs, rival? }
+ *           `climbs`: a win of this go opens the next notch.
  *           `stamina_cost` is what this go took; `gold` and `xp` what a clean win of it pays.
  *           `rival`: { id, character_name, class, origin, level, avatar, max_hp }, at a duel only.
  */
@@ -25,7 +29,8 @@ import { isFeatureOpen } from '@/lib/game/feature-flags'
 import { getStaminaConfig } from '@/lib/game/live-config'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import {
-  DEED_FLAG, DEED_GAME_TYPE, DEED_SESSION_TTL_SEC, deedPay, deedsPaidToday, worldDeed, type DeedGo,
+  DEED_FLAG, DEED_GAME_TYPE, DEED_SESSION_TTL_SEC, canClimb, climbAt, deedClimbs, deedPay, deedsPaidToday, isNotch,
+  worldDeed, type DeedGo,
 } from '@/lib/game/world-deeds'
 import { pickDeedRival, rivalView, type DeedRival } from '@/lib/game/deed-duel'
 
@@ -33,6 +38,7 @@ const ERRORS: Record<string, [number, string]> = {
   NOT_FOUND: [404, 'Character not found'],
   FORBIDDEN: [403, 'Forbidden'],
   LOCKED: [403, 'This place is not open to this hero yet'],
+  NOTCH_SHUT: [409, 'This notch is not open yet'],
   NO_RIVAL: [409, 'Nobody waits there today'],
 }
 
@@ -53,11 +59,18 @@ export async function POST(req: NextRequest) {
     const walled = await refuseWalledGuest(user.id)
     if (walled) return walled
 
-    const { character_id, deed_id } = (await req.json()) as { character_id?: string; deed_id?: string }
+    const { character_id, deed_id, notch: asked } = (await req.json()) as {
+      character_id?: string; deed_id?: string; notch?: unknown
+    }
     const deed = deed_id ? worldDeed(deed_id) : undefined
     if (!character_id || !deed) {
       return NextResponse.json({ error: 'character_id and a known deed_id are required' }, { status: 400 })
     }
+    if (asked != null && !isNotch(asked)) {
+      return NextResponse.json({ error: 'notch must be a whole number from 1 to 10' }, { status: 400 })
+    }
+    // While the deeds are shut nothing is climbed: such a duel is fought as it always was.
+    const wanted = isNotch(asked) && !deed.plain ? asked : undefined
     // The flag, and the stamina config warmed for calculateCurrentStamina: nothing
     // inside the transaction should have to read through the global client.
     const [open] = await Promise.all([isFeatureOpen(DEED_FLAG, user.id), getStaminaConfig()])
@@ -78,10 +91,12 @@ export async function POST(req: NextRequest) {
       if (hero.user_id !== user.id) throw new Error('FORBIDDEN')
       if (hero.level < deed.level) throw new Error('LOCKED')
 
+      const notch = open ? wanted : undefined
+
       // A fight: somebody has to wait there, or the go is not opened and costs nothing.
       let rival: DeedRival | null = null
       if (deed.duel) {
-        rival = await pickDeedRival(tx, { id: character_id, userId: user.id, level: hero.level })
+        rival = await pickDeedRival(tx, { id: character_id, userId: user.id, level: hero.level }, Math.random, notch)
         if (!rival) throw new Error('NO_RIVAL')
       }
 
@@ -90,6 +105,8 @@ export async function POST(req: NextRequest) {
       const now = new Date()
       const pays = open && !(await deedsPaidToday(tx, user.id, now)).has(deed.id)
       const cost = pays ? deed.stamina : 0
+      const climb = notch === undefined ? null : climbAt(await deedClimbs(tx, user.id, now), deed.id)
+      if (climb && notch! > climb.open) throw new Error('NOTCH_SHUT')
 
       const stamina = (await calculateCurrentStamina(
         hero.current_stamina, hero.max_stamina, hero.last_stamina_update ?? now,
@@ -107,7 +124,10 @@ export async function POST(req: NextRequest) {
         where: { characterId: character_id, gameType: DEED_GAME_TYPE, status: 'pending' },
         data: { status: 'expired' },
       })
-      const go: DeedGo = { deed: deed.id, pays, level: hero.level, stamina: cost, ...(rival ? { rival: rival.id } : {}) }
+      const go: DeedGo = {
+        deed: deed.id, pays, level: hero.level, stamina: cost,
+        ...(notch === undefined ? {} : { notch }), ...(rival ? { rival: rival.id } : {}),
+      }
       const session = await tx.minigameSession.create({
         data: {
           characterId: character_id,
@@ -117,10 +137,11 @@ export async function POST(req: NextRequest) {
           secretData: { ...go },
         },
       })
-      return { session, pays, cost, level: hero.level, stamina: stamina - cost, max: hero.max_stamina, rival }
+      const climbs = climb !== null && canClimb(climb, notch)
+      return { session, pays, cost, notch, climbs, level: hero.level, stamina: stamina - cost, max: hero.max_stamina, rival }
     }, { maxWait: 5_000, timeout: 10_000 })
 
-    const pay = result.pays ? deedPay(deed, result.level) : { gold: 0, xp: 0 }
+    const pay = result.pays ? deedPay(deed, result.level, 1, result.notch) : { gold: 0, xp: 0 }
     return NextResponse.json({
       session_id: result.session.id,
       pays: result.pays,
@@ -129,6 +150,8 @@ export async function POST(req: NextRequest) {
       xp: pay.xp,
       stamina: { current: result.stamina, max: result.max },
       expires_at: result.session.expiresAt?.toISOString() ?? null,
+      notch: result.notch ?? null,
+      climbs: result.climbs,
       ...(result.rival ? { rival: rivalView(result.rival) } : {}),
     })
   } catch (error) {

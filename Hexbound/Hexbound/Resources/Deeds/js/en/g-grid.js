@@ -10,17 +10,23 @@
   // ---------- Standing Stones: five champions, like Queens ----------
   HX.games.queens = function (ctx) {
     const L = HX.L.queens, n = L.n, st = L.lands.map((r) => r.map(() => 0));
-    const PEOPLE = ['Humans', 'Orcs', 'Skeletons', 'Demons', 'Beastfolk'];
-    const c = fit(ctx, n, n, 38, 72), step = c + 2;
+    // Past five peoples stand those the fallen stone belongs to, and the drowned. A land of -1 is a pit: nobody's, and nobody stands there.
+    const PEOPLE = ['Humans', 'Orcs', 'Skeletons', 'Demons', 'Beastfolk', 'Nameless', 'Drowned'].slice(0, n);
+    const LAND = ['land-0', 'land-1', 'land-2', 'land-3', 'land-4', 'land-rune', 'g-water'], WHO = ['p-0', 'p-1', 'p-2', 'p-3', 'p-4', 'c-waiter', 'c-edric'];
+    // The lowest notch has one fighter standing already; he is right, and he stays.
+    const set = L.given == null ? -1 : L.given, field = L.lands.flat().filter((v) => v >= 0).length;
+    const stand = () => { if (set >= 0) st[set][L.sol[set]] = 2; };
+    const c = fit(ctx, n, n, n > 5 ? 66 : 38, 72), step = c + 2;
     const board = h('div.board.q', { style: { gridTemplateColumns: 'repeat(' + n + ',' + c + 'px)', '--c': c + 'px' } });
     const cells = [], at = (r, col) => (L.lands[r] || [])[col];
     L.lands.forEach((row, r) => row.forEach((land, col) => {
       // One painted ground per people, laid across the whole board so a land reads as one piece, with a dark seam where two lands meet.
       const seam = [[r - 1, col, '0 3px'], [r + 1, col, '0 -3px'], [r, col - 1, '3px 0'], [r, col + 1, '-3px 0']].filter(([y, x]) => at(y, x) !== land).map((e) => 'inset ' + e[2] + ' 0 #0a0807');
-      const el = h('button.cell.land' + land, { style: { width: c + 'px', height: c + 'px', backgroundImage: 'url(' + HX.A('land-' + land) + ')', backgroundSize: n * step + 'px', backgroundPosition: -col * step + 'px ' + -r * step + 'px', boxShadow: seam.join(','), zIndex: r + 1 }, on: { click: () => { st[r][col] = st[r][col] ? 0 : 2; sfx(st[r][col] ? 'stamp_slam' : 'ui_unequip', 0.45); draw(); } } });
+      if (land < 0) { const pit = h('div.cell.pit', { style: { width: c + 'px', height: c + 'px' } }); cells.push(pit); return board.append(pit); }
+      const el = h('button.cell.land' + land, { style: { width: c + 'px', height: c + 'px', backgroundImage: 'url(' + HX.A(LAND[land]) + ')', backgroundSize: n * step + 'px', backgroundPosition: -col * step + 'px ' + -r * step + 'px', boxShadow: seam.join(','), zIndex: r + 1 }, on: { click: () => { if (r === set && col === L.sol[set]) return sfx('combat_block_2', 0.35); st[r][col] = st[r][col] ? 0 : 2; sfx(st[r][col] ? 'stamp_slam' : 'ui_unequip', 0.45); draw(); } } });
       cells.push(el); board.append(el);
     }));
-    ctx.body.append(h('div.legend', PEOPLE.map((p, i) => h('span', { style: { backgroundImage: 'linear-gradient(rgba(10,8,6,.3),rgba(10,8,6,.3)),url(' + HX.A('land-' + i) + ')' } }, img('p-' + i), p))), HX.frame(board, 'empty', 'glory-bronze'));
+    ctx.body.append(h('div.legend' + (n > 5 ? '.many' : ''), PEOPLE.map((p, i) => h('span', { style: { backgroundImage: 'linear-gradient(rgba(10,8,6,.3),rgba(10,8,6,.3)),url(' + HX.A(LAND[i]) + ')' } }, img(WHO[i]), p))), HX.frame(board, 'empty', 'glory-bronze'));
     function draw() {
       const q = []; st.forEach((row, r) => row.forEach((v, col) => { if (v === 2) q.push([r, col]); }));
       const bad = new Set(), shut = new Set(); let why = '';
@@ -30,27 +36,28 @@
           why = why || (a[0] === b[0] ? 'Two in one row. Take one off.' : a[1] === b[1] ? 'Two in one column. Take one off.' : L.lands[a[0]][a[1]] === L.lands[b[0]][b[1]] ? 'Two on one land. Take one off.' : 'Two side by side. Take one off.'); }
       }));
       // Where a fighter forbids another, the ground goes dark: the rule is seen, not read.
-      q.forEach((a) => cells.forEach((_, i) => { const r = Math.floor(i / n), x = i % n; if (st[r][x] !== 2 && (r === a[0] || x === a[1] || at(r, x) === at(a[0], a[1]) || (Math.abs(r - a[0]) <= 1 && Math.abs(x - a[1]) <= 1))) shut.add(i); }));
+      q.forEach((a) => cells.forEach((_, i) => { const r = Math.floor(i / n), x = i % n; if (at(r, x) >= 0 && st[r][x] !== 2 && (r === a[0] || x === a[1] || at(r, x) === at(a[0], a[1]) || (Math.abs(r - a[0]) <= 1 && Math.abs(x - a[1]) <= 1))) shut.add(i); }));
       cells.forEach((el, i) => {
         const v = st[Math.floor(i / n)][i % n];
-        if (el._v !== v) { el._v = v; el.replaceChildren(v === 2 ? img('p-' + L.lands[Math.floor(i / n)][i % n], 'pawn') : ''); }
+        if (el._v !== v) { el._v = v; el.replaceChildren(v === 2 ? img(WHO[L.lands[Math.floor(i / n)][i % n]], 'pawn') : ''); }
         el.classList.toggle('bad', bad.has(i)); el.classList.toggle('shut', shut.has(i));
       });
       if (bad.size && !draw.bad) sfx('combat_block_2', 0.4); draw.bad = bad.size;
-      ctx.info('Standing: ' + q.length + ' of ' + n + '. ' + (why || (!q.length ? 'Tap a square: a fighter stands there.' : q.length < n && shut.size + q.length === n * n ? 'No room left. Take someone off and try another way.' : 'Nobody may stand on the dark squares.')));
-      if (q.length === n && !bad.size) ctx.win({ text: 'The five stood up at once. The ground inside the circle shook and spat out what was buried in it.' });
+      ctx.info('Standing: ' + q.length + ' of ' + n + '. ' + (why || (!q.length ? 'Tap a square: a fighter stands there.' : q.length < n && shut.size + q.length === field ? 'No room left. Take someone off and try another way.' : 'Nobody may stand on the dark squares.')));
+      if (q.length === n && !bad.size) ctx.win({ text: 'They rose as one. The ground inside the ring shuddered and spat out what had been buried in it.' });
     }
-    ctx.btn('Restart', 'smoke', () => { st.forEach((row) => row.fill(0)); draw(); }, { snd: 'ui_cancel', tool: true });
+    ctx.btn('Restart', 'smoke', () => { st.forEach((row) => row.fill(0)); stand(); draw(); }, { snd: 'ui_cancel', tool: true });
     ctx.hintBtn(() => {
       const r = L.sol.findIndex((col, row) => st[row][col] !== 2);
       if (r < 0) return; st[r] = st[r].map(() => 0); st[r][L.sol[r]] = 2; sfx('stamp_slam', 0.5); draw();
     });
-    draw();
+    stand(); draw();
   };
 
   // ---------- Pine Trail: one stroke through every clearing, like Zip ----------
   HX.games.zip = function (ctx) {
-    const L = HX.L.zip, n = L.n, sol = L.path.map(([r, c]) => r * n + c);
+    // L.logs: fallen trunks. The trail goes round them, and they are not among the clearings to walk.
+    const L = HX.L.zip, n = L.n, sol = L.path.map(([r, c]) => r * n + c), logs = new Set((L.logs || []).map(([r, c]) => r * n + c)), all = sol.length;
     const mark = {}; L.marks.forEach((i, k) => { mark[sol[i]] = k + 1; });
     const c = fit(ctx, n, n, 0, 72), step = c + 3;
     let path = [sol[0]], down = false, word = '';
@@ -64,7 +71,7 @@
     const core = line.cloneNode(); core.setAttribute('stroke', '#FFC46B'); core.setAttribute('stroke-width', c * 0.09); core.setAttribute('stroke-dasharray', c * 0.16 + ' ' + c * 0.2); core.setAttribute('class', 'ember'); core.style.filter = 'none';
     svg.append(line, core);
     const cells = [];
-    for (let i = 0; i < n * n; i++) { const el = h('div.cell', { 'data-i': i, style: { width: c + 'px', height: c + 'px' } }, mark[i] ? h('span.mk' + (mark[i] === L.marks.length ? '.end' : ''), mark[i]) : null); cells.push(el); board.append(el); }
+    for (let i = 0; i < n * n; i++) { const el = h('div.cell' + (logs.has(i) ? '.log' : ''), { 'data-i': i, style: { width: c + 'px', height: c + 'px' } }, mark[i] ? h('span.mk' + (mark[i] === L.marks.length ? '.end' : ''), mark[i]) : null); cells.push(el); board.append(el); }
     board.append(svg);
     ctx.body.append(HX.frame(board, 'uncommon', 'mine-iron'));
     const adj = (a, b) => Math.abs(Math.floor(a / n) - Math.floor(b / n)) + Math.abs(a % n - b % n) === 1;
@@ -72,13 +79,13 @@
       const last = path[path.length - 1];
       cells.forEach((el, i) => { const on = path.includes(i); el.classList.toggle('on', on); el.classList.toggle('head', i === last); el.classList.toggle('lit', on && !!mark[i]); });
       const pts = path.map((i) => ((i % n) * step + c / 2) + ',' + (Math.floor(i / n) * step + c / 2)).join(' '); line.setAttribute('points', pts); core.setAttribute('points', pts);
-      ctx.info('Walked ' + path.length + ' of ' + n * n + '. ' + (word || 'Lanterns go in order. The trail must end on lantern #' + L.marks.length + '.'));
-      if (path.length === n * n && mark[path[path.length - 1]] === L.marks.length) { down = false; ctx.win({ text: 'The trail is found. Tomorrow it will be somewhere else: the pines do not like being remembered.' }); }
+      ctx.info('Walked ' + path.length + ' of ' + all + '. ' + (word || 'Lanterns go in order. The trail must end on lantern #' + L.marks.length + '.'));
+      if (path.length === all && mark[path[path.length - 1]] === L.marks.length) { down = false; ctx.win({ text: 'The trail is found. Tomorrow it will be somewhere else: the pines do not like being remembered.' }); }
     }
     function at(e) { const el = document.elementFromPoint(e.clientX, e.clientY); const cell = el && el.closest('.zp .cell'); return cell ? +cell.dataset.i : -1; }
     function refuse(i, w) { if (word === w) return; word = w; sfx('combat_block_2', 0.35); const el = cells[i]; el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); draw(); }
     function touch(i) {
-      if (i < 0) return;
+      if (i < 0 || logs.has(i)) return;
       const k = path.indexOf(i);
       if (k >= 0) { if (k < path.length - 1) { path = path.slice(0, k + 1); word = ''; sfx('swing_whoosh', 0.25); draw(); } return; }
       if (!adj(path[path.length - 1], i)) return;
@@ -86,7 +93,7 @@
       // The last lantern is the way out: it lets nobody in while a clearing is left. Before, the trail could run
       // through it, fill the whole board and win nothing, without a word (33 of the 44 full trails on this board).
       if (mark[i] && mark[i] !== next) return refuse(i, 'Too early: first comes lantern #' + next + '.');
-      if (mark[i] === L.marks.length && path.length < n * n - 1) return refuse(i, 'This is the end of the trail. Walk every square first.');
+      if (mark[i] === L.marks.length && path.length < all - 1) return refuse(i, 'This is the end of the trail. Walk every square first.');
       word = ''; path.push(i); sfx(mark[i] ? 'torch_ignite' : 'footstep_stone|footstep_stone|footstep_wood', mark[i] ? 0.5 : 0.35); draw();
     }
     // A quick finger skips cells between two reports: walk the line it drew, not only its ends.
@@ -111,7 +118,7 @@
   HX.games.arrows = function (ctx) {
     const L = HX.L.arrows, W = L.w, H = L.h, c = fit(ctx, W, H, 0, 62);
     const D = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] }, ANG = { R: 0, D: 90, L: 180, U: 270 };
-    const alive = new Set(L.roots.map((_, i) => i)); let lives = 3;
+    const alive = new Set(L.roots.map((_, i) => i)); const NOISE = L.lives || 3; let lives = NOISE;
     const occ = {}; L.roots.forEach((r, i) => r.cells.forEach(([y, x]) => { occ[y + ',' + x] = i; }));
     const field = h('div.arf', { style: { width: W * c + 'px', height: H * c + 'px' } });
     // Each root is one painted sprite: a torn end, a body that stretches, and a bone spike that shows where it will go.
@@ -127,13 +134,13 @@
       while (y >= 0 && y < H && x >= 0 && x < W) { const j = occ[y + ',' + x]; if (j != null && alive.has(j)) return false; y += dy; x += dx; }
       return true;
     }
-    function draw() { ctx.info('Roots: ' + alive.size + '. Noise: ' + (3 - lives) + ' of 3. Tap a root with a clear way out.'); }
+    function draw() { ctx.info('Roots: ' + alive.size + '. Noise: ' + (NOISE - lives) + ' of ' + NOISE + '. Tap a root with a free way ahead.'); }
     function pull(i, g) {
       if (!alive.has(i) || ctx.over) return;
       if (!free(i)) {
         lives--; sfx('wood_splinter', 0.6); if (lives === 1) sfx('creature_growl', 0.3);
         g.classList.remove('no'); void g.offsetWidth; g.classList.add('no'); ctx.after(() => g.classList.remove('no'), 420); draw();
-        if (!lives) ctx.lose({ title: 'The forest heard', art: 'spot-burrow', text: 'The roots grow toward footsteps. You made noise three times. You may stand. You may no longer leave.' });
+        if (!lives) ctx.lose({ title: 'The forest heard', art: 'spot-burrow', text: 'Roots grow towards footsteps, and yours were loud. You may stand. You may not leave.' });
         return;
       }
       alive.delete(i); sfx('veg_toss', 0.6); sfx('swing_whoosh', 0.35); g.classList.add('gone'); draw();
@@ -145,7 +152,7 @@
 
   // ---------- Drowned Yard: lay the slabs, like Block Blast ----------
   HX.games.blocks = function (ctx) {
-    const N = 8, GOAL = 5, c = fit(ctx, N, N, ctx.demo ? 78 : innerHeight <= 700 ? 98 : 124, 44);
+    const P = HX.tune(ctx, 'blocks'), N = 8, GOAL = P.goal, c = fit(ctx, N, N, ctx.demo ? 78 : innerHeight <= 700 ? 98 : 124, 44);
     const SH = [[[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]], [[1, 1], [1, 1]], [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]], [[1, 1, 1], [0, 1, 0]], [[1, 1, 1, 1]], [[1], [1], [1], [1]], [[1, 0], [1, 0], [1, 1]], [[1, 1, 1], [1, 0, 0]], [[1, 1, 1], [1, 1, 1]]];
     const g = []; for (let r = 0; r < N; r++) g.push(Array(N).fill(0));
     // The yard is half paved already: rows that want one or two slabs to sink.
@@ -156,6 +163,8 @@
       const by = HX.pick([0, 1, 2, 3, 5, 6, 7]), was = g.map((r) => r.slice()), [fx, fy, turn] = [HX.rnd(2), HX.rnd(2), HX.rnd(2)];
       for (let r = 0; r < N; r++) for (let x = 0; x < N; x++) { const a = fy ? N - 1 - r : r, b = fx ? N - 1 - x : x; g[turn ? b : a][turn ? a : b] = was[r][(x - by + N) % N]; }
     }
+    for (let k = 0; k < P.extra; k++) { const free = []; g.forEach((row, r) => row.forEach((v, x) => { if (!v) free.push([r, x]); })); const [r, x] = HX.pick(free); g[r][x] = 1; }
+    const pile = P.small ? SH.slice(0, 10) : SH;
     let lines = 0, tray = [];
     const board = h('div.board.bl', { style: { gridTemplateColumns: 'repeat(' + N + ',' + c + 'px)' } }), cells = [];
     for (let i = 0; i < N * N; i++) { const el = h('div.cell', { style: { width: c + 'px', height: c + 'px' } }); cells.push(el); board.append(el); }
@@ -169,7 +178,7 @@
       ctx.info('Rows on the bottom: ' + lines + ' of ' + GOAL + '. Drag a slab and fill a row.');
     }
     function deal() {
-      tray = [0, 1, 2].map((k) => ({ sh: ctx.demo ? SH[ctx.demo.slabs[k]] : HX.pick(SH), used: false }));
+      tray = [0, 1, 2].map((k) => ({ sh: ctx.demo ? SH[ctx.demo.slabs[k]] : HX.pick(pile), used: false }));
       if (!tray.some((p) => anyFit(p.sh))) tray[0].sh = SH[0];
       trayEl.replaceChildren(...tray.map((p, k) => {
         const el = h('div.pc', { style: { gridTemplateColumns: 'repeat(' + p.sh[0].length + ',auto)' } }, p.sh.flat().map((v) => h('i' + (v ? '.f' : ''))));
@@ -212,7 +221,7 @@
       }
       ctx.after(() => {
         draw();
-        if (lines >= GOAL) return ctx.win({ text: 'Five rows are laid. Those under them lie at last. That is rare here.' });
+        if (lines >= GOAL) return ctx.win({ text: 'The rows are down. Those under them lie still at last. That is rare here.' });
         if (tray.every((p) => p.used)) { deal(); sfx('shell_shuffle', 0.45); }
         if (!tray.some((p) => !p.used && anyFit(p.sh))) ctx.lose({ title: 'Nowhere to lay', art: 'spot-graves', text: 'The slabs ran out before the water did. The dead shifted and sat back up.' });
       }, n ? 420 : 0);
@@ -222,32 +231,38 @@
 
   // ---------- Old Mill: grind bone into a die, like 2048 ----------
   HX.games.merge = function (ctx) {
-    const N = 4, GOAL = 6, c = fit(ctx, N, N, 42, 80);
-    let g = Array(16).fill(0), moves = 42, top = 4;
+    // JAM stands in the cell that is stuck: nothing slides through it.
+    const P = HX.tune(ctx, 'merge'), N = 4, GOAL = P.goal, JAM = 99, c = fit(ctx, N, N, 42, 80);
+    let g = Array(16).fill(0), moves = P.moves, top = Math.max(...P.stone);
     const empty = () => g.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
-    if (ctx.demo) g = ctx.demo.stone; else [4, 3, 2, 2, 1, 1].forEach((v) => { g[HX.pick(empty())] = v; });
+    if (P.jam) g[HX.pick([5, 6, 9, 10])] = JAM;
+    if (ctx.demo) g = ctx.demo.stone; else P.stone.forEach((v) => { g[HX.pick(empty())] = v; });
     const board = h('div.board.mg'), cells = [];
     for (let i = 0; i < 16; i++) { const el = h('div.cell'); cells.push(el); board.append(el); }
     board.style.setProperty('--c', c + 'px');
     const steps = h('div.steps');
     ctx.body.append(steps, HX.frame(board, 'common', 'fortune-iron'));
     function draw(fresh) {
-      cells.forEach((el, i) => { el.className = 'cell' + (i === fresh ? ' new' : ''); el.replaceChildren(g[i] ? img('b-' + g[i]) : ''); });
-      steps.replaceChildren(...[1, 2, 3, 4, 5, 6].map((k) => img('b-' + k, (k <= top ? 'on' : '') + (k === GOAL ? ' goal' : ''))));
+      cells.forEach((el, i) => { el.className = 'cell' + (i === fresh ? ' new' : '') + (g[i] === JAM ? ' jam' : ''); el.replaceChildren(g[i] === JAM ? img('gate-seal-locked') : g[i] ? img('b-' + g[i]) : ''); });
+      steps.replaceChildren(...Array.from({ length: GOAL }, (_, i) => i + 1).map((k) => img('b-' + k, (k <= top ? 'on' : '') + (k === GOAL ? ' goal' : ''))));
       ctx.info('Turns: ' + moves + '. Swipe: two of a kind fuse.');
     }
     function slide(dir) {
       if (ctx.over) return;
       let mg = false; const t0 = top, before = g.join(), idx = (r, k) => (dir === 'L' ? r * N + k : dir === 'R' ? r * N + N - 1 - k : dir === 'U' ? k * N + r : (N - 1 - k) * N + r);
       for (let r = 0; r < N; r++) {
-        const line = []; for (let k = 0; k < N; k++) if (g[idx(r, k)]) line.push(g[idx(r, k)]);
-        for (let k = 0; k < line.length - 1; k++) if (line[k] === line[k + 1]) { line[k]++; line.splice(k + 1, 1); top = Math.max(top, line[k]); mg = true; }
-        for (let k = 0; k < N; k++) g[idx(r, k)] = line[k] || 0;
+        for (let from = 0; from < N; from++) {
+          let to = from; while (to < N && g[idx(r, to)] !== JAM) to++;
+          const line = []; for (let k = from; k < to; k++) if (g[idx(r, k)]) line.push(g[idx(r, k)]);
+          for (let k = 0; k < line.length - 1; k++) if (line[k] === line[k + 1]) { line[k]++; line.splice(k + 1, 1); top = Math.max(top, line[k]); mg = true; }
+          for (let k = from; k < to; k++) g[idx(r, k)] = line[k - from] || 0;
+          from = to;
+        }
       }
       if (g.join() === before) return;
       moves--; sfx(mg ? 'bone_crunch' : 'wheel_spin', mg ? 0.5 : 0.22, mg ? 1 : 0.7); if (top > t0) sfx('ui_upgrade_success', 0.5);
       const e = empty(), at = ctx.demo ? e[e.length - 1] : HX.pick(e); g[at] = ctx.demo || Math.random() < 0.9 ? 1 : 2; draw(at);
-      if (top >= GOAL) return ctx.win({ art: 'b-6', text: 'The bone is out. The brand is crooked: in the arena such a die gives itself away on the third throw. You have to live to the third.' });
+      if (top >= GOAL) return ctx.win({ art: 'b-' + GOAL, text: GOAL === 6 ? 'The bone is out. The brand is crooked: in the arena such a die gives itself away on the third throw. You have to live to the third.' : 'The bone is out. The miller has never seen one like it, and if he has, he will not say.' });
       const stuck = !empty().length && !g.some((v, i) => (i % N < N - 1 && v === g[i + 1]) || (i < 12 && v === g[i + N]));
       if (!moves || stuck) ctx.lose({ title: 'The stone stopped', art: 'spot-mill', text: 'Bones to crumbs, crumbs to dust. The mill has dust enough.' });
     }
@@ -307,10 +322,11 @@
   // ---------- Horned Skull: dig by the number, like a dig-out event ----------
   HX.games.dig = function (ctx) {
     const N = 6, c = fit(ctx, N, N, 0, 60);
-    let strikes = 16, found = 0;
+    const P = HX.tune(ctx, 'dig'), ART = { 3: 't-claw', 2: 't-bone', 1: 't-skull' }, wrong = P.lie ? 1 + HX.rnd(3) : 0;
+    let strikes = P.strikes, found = 0, liar = -1;
     const part = {};
     if (ctx.demo) Object.assign(part, ctx.demo.part);
-    else [[3, 't-claw'], [2, 't-bone'], [1, 't-skull']].forEach(([len, art]) => {
+    else P.bones.map((len) => [len, ART[len]]).forEach(([len, art]) => {
       for (;;) {
         const hor = Math.random() < 0.5, r = HX.rnd(hor ? N : N - len + 1), x = HX.rnd(hor ? N - len + 1 : N), cs = [];
         for (let k = 0; k < len; k++) cs.push((r + (hor ? 0 : k)) * N + x + (hor ? k : 0));
@@ -328,38 +344,43 @@
       cells.forEach((el, i) => {
         if (!open.has(i)) return;
         el.classList.add('o');
-        if (part[i]) { el.classList.add('hit'); el.replaceChildren(img(part[i])); } else { const d = found < total ? dist(i) : 0; el.style.color = COL[Math.min(d, 5)]; el.textContent = d || ''; }
+        if (part[i]) { el.classList.add('hit'); el.replaceChildren(img(part[i])); } else { const d = found < total ? dist(i) + (i === liar ? 1 : 0) : 0; el.style.color = COL[Math.min(d, 5)]; el.textContent = d || ''; }
       });
       ctx.info('Strikes: ' + strikes + '. Found ' + found + ' of ' + total + '. The smaller the number, the closer the bone.');
     }
     function hit(i) {
       if (open.has(i) || ctx.over) return; open.add(i); strikes--;
+      if (!part[i] && wrong && [...open].filter((j) => !part[j]).length === wrong) liar = i;
       if (part[i]) { found++; sfx('bone_crunch', 0.6); sfx('veg_bone', 0.5); } else sfx('pickaxe_hit|pickaxe_hit_2', 0.5, 0.9 + Math.random() * 0.25);
       draw();
-      if (found === total) return ctx.win({ art: 't-claw', text: 'A claw, a vertebra, a piece of jaw. The name on the bone was scraped off with a claw. One like this.' });
-      if (!strikes) ctx.lose({ title: 'The ground kept it', art: 'spot-skull', text: 'Sixteen pits, all in the wrong place. The first of the brood lies where it lay.' });
+      if (found === total) return ctx.win({ art: 't-claw', text: 'Every bone is here. The name on it has been scraped off with a claw. One just like it.' });
+      if (!strikes) ctx.lose({ title: 'The ground kept it', art: 'spot-skull', text: 'So many pits, and all in the wrong place. The first of the brood lies where it lay.' });
     }
     draw();
   };
 
   // ---------- Lost Cart: sort the load, like a sort puzzle ----------
   HX.games.sort = function (ctx) {
-    const L = HX.L.sort, ART = ['t-gold', 't-bone', 't-crystal'];
+    const L = HX.L.sort, ART = ['t-gold', 't-bone', 't-crystal', 't-boot', 't-bottle', 't-skull'];
+    // seen: which pieces of a covered load have been on top once. A piece is its number in the load: kind = KIND[piece].
+    const KIND = L.carts.flat(), seen = new Set(), many = L.carts.length > 5;
     let carts, sel = -1, moves = 0;
-    const wrap = h('div.carts');
-    ctx.body.append(h('div.say', img('npc-mine-face'), h('div', h('b', 'Thorgul'), 'I do not ask who loads it. It is full. That is enough.')), wrap);
-    const reset = () => { carts = L.carts.map((c) => c.slice()); sel = -1; moves = 0; draw(); };
-    const done = () => carts.every((c) => !c.length || (c.length === L.cap && new Set(c).size === 1));
+    const wrap = h('div.carts' + (many ? '.two' : ''), { style: many ? { '--h': Math.min(210, Math.floor((ctx.body.clientHeight - 40) / 2)) + 'px' } : {} });
+    ctx.body.append(many ? '' : h('div.say', img('npc-mine-face'), h('div', h('b', 'Thorgul'), 'I do not ask who loads it. It is full. That is enough.')), wrap);
+    const reset = () => { let k = 0; carts = L.carts.map((c) => c.map(() => k++)); sel = -1; moves = 0; draw(); };
+    const done = () => carts.every((c) => !c.length || one(c));
+    const one = (c) => c.length === L.cap && new Set(c.map((p) => KIND[p])).size === 1;
     function draw() {
-      wrap.replaceChildren(...carts.map((c, i) => h('div.cartcol' + (sel === i ? '.sel' : '') + (c.length === L.cap && new Set(c).size === 1 ? '.full' : ''), { on: { click: () => tap(i) } }, c.map((v) => img(ART[v])))));
+      carts.forEach((c) => { if (c.length) seen.add(c[c.length - 1]); });
+      wrap.replaceChildren(...carts.map((c, i) => h('div.cartcol' + (sel === i ? '.sel' : '') + (one(c) ? '.full' : ''), { on: { click: () => tap(i) } }, c.map((p) => (L.dark && !seen.has(p) ? img('mine-chest-closed', 'crate') : img(ART[KIND[p]]))))));
       ctx.info('Moves: ' + moves + '. ' + (sel < 0 ? 'Tap a cart to take its top piece.' : 'Now tap where to put it.'));
     }
     function tap(i) {
       if (ctx.over) return;
       if (sel < 0) { if (carts[i].length) { sel = i; sfx('ui_equip', 0.4); } return draw(); }
       if (sel === i) { sel = -1; sfx('ui_unequip', 0.3); return draw(); }
-      const a = carts[sel], b = carts[i], v = a[a.length - 1];
-      if (b.length < L.cap && (!b.length || b[b.length - 1] === v)) { b.push(a.pop()); moves++; sel = -1; sfx(['cart_coin_1', 'veg_bone', 'magic_spark'][v], 0.5); if (b.length === L.cap && new Set(b).size === 1) sfx('chest_close', 0.6); }
+      const a = carts[sel], b = carts[i], v = KIND[a[a.length - 1]];
+      if (b.length < L.cap && (!b.length || KIND[b[b.length - 1]] === v)) { b.push(a.pop()); moves++; sel = -1; sfx(['cart_coin_1', 'veg_bone', 'magic_spark', 'cloth_rustle', 'potion_use', 'veg_bone'][v], 0.5); if (one(b)) sfx('chest_close', 0.6); }
       else { sel = carts[i].length ? i : -1; sfx('ui_error', 0.3); }
       draw();
       if (done()) { S().tokens++; ctx.win({ art: 'mine-cart-side-full', text: 'Gold to Thorgul, bones to the mill, the blue to Rix. Both try not to think about the shift that still meets its quota.', loot: [{ img: 't-crystal', t: 'blue for Rix' }] }); }

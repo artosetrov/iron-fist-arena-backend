@@ -31,7 +31,7 @@
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { excludeOwnCharacters } from './pvp-opponent'
-import { DEED_GAME_TYPE, parseDeedGo, worldDeed, type DeedGo, type WorldDeed } from './world-deeds'
+import { DEED_GAME_TYPE, DEED_NOTCHES, parseDeedGo, worldDeed, type DeedGo, type WorldDeed } from './world-deeds'
 
 /** `pvp_matches.match_type` of a deed's duel, and its kind in the app. */
 export const DEED_MATCH_TYPE = 'deed'
@@ -40,7 +40,7 @@ export const DEED_MATCH_TYPE = 'deed'
 export const DEED_RIVAL_BANDS: readonly number[] = [3, 8]
 
 const RIVAL_SELECT = {
-  id: true, characterName: true, class: true, origin: true, level: true, avatar: true, maxHp: true,
+  id: true, characterName: true, class: true, origin: true, level: true, avatar: true, maxHp: true, pvpRating: true,
 } as const
 
 export interface DeedRival {
@@ -51,12 +51,26 @@ export interface DeedRival {
   level: number
   avatar: string | null
   maxHp: number
+  pvpRating: number
 }
 
 type Reader = PrismaClient | Prisma.TransactionClient
 
 function oneOf<T>(list: readonly T[], random: () => number): T {
   return list[Math.min(list.length - 1, Math.floor(random() * list.length))]
+}
+
+/**
+ * The ones a notch puts at the Crossroads, out of those who may stand there:
+ * from the weakest of them on the first to the best on the tenth. Weak and
+ * strong are read as the game reads them everywhere: the level, then the rank
+ * on the board, then the health.
+ */
+export function rivalsOfNotch<T extends { level: number; pvpRating: number; maxHp: number }>(near: readonly T[], notch: number): T[] {
+  const line = [...near].sort((a, b) => a.level - b.level || a.pvpRating - b.pvpRating || a.maxHp - b.maxHp)
+  const at = Math.round((line.length - 1) * (notch - 1) / (DEED_NOTCHES - 1))
+  const reach = Math.floor(line.length / (DEED_NOTCHES * 2))
+  return line.slice(Math.max(0, at - reach), at + reach + 1)
 }
 
 /**
@@ -68,7 +82,9 @@ export async function pickDeedRival(
   db: Reader,
   hero: { id: string; userId: string; level: number },
   random: () => number = Math.random,
+  notch?: number,
 ): Promise<DeedRival | null> {
+  const pick = (list: readonly DeedRival[]) => oneOf(notch === undefined ? list : rivalsOfNotch(list, notch), random)
   const others = excludeOwnCharacters(hero.id, hero.userId)
   for (const band of DEED_RIVAL_BANDS) {
     const near = await db.character.findMany({
@@ -76,14 +92,14 @@ export async function pickDeedRival(
       select: RIVAL_SELECT,
       take: 60,
     })
-    if (near.length > 0) return oneOf(near, random)
+    if (near.length > 0) return pick(near)
   }
   const anyone = await db.character.findMany({ where: others, select: RIVAL_SELECT, take: 200 })
   if (anyone.length === 0) return null
   const nearest = [...anyone]
     .sort((a, b) => Math.abs(a.level - hero.level) - Math.abs(b.level - hero.level))
     .slice(0, 5)
-  return oneOf(nearest, random)
+  return pick(nearest)
 }
 
 /** The one who waits, as the app is told of him before the fight opens. */
