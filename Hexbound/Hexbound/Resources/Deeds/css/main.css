@@ -869,6 +869,8 @@ button.say.wrong::after{background-image:url(../a/fk-mark-cross.webp);width:34px
 .st-brief.dm{font-size:17px;line-height:21px}
 /* the ribbon's face lies above the middle of its picture: the tails hang */
 .pot{box-sizing:border-box;height:38px;padding:0 34px 4px;display:grid;place-items:center;line-height:20px}
+/* the longest rule of the bell stays on one line of its ribbon */
+.pot.ask{white-space:nowrap}@media (max-width:380px){.pot.ask{font-size:15px}}
 .st-body>.say,.st-body>.pot,.st-body>.note,.st-body>.legend,.st-body>.tray{flex:none}.tray{min-height:112px}.demo .tray{min-height:66px}.bellimg{min-height:0;flex:0 1 auto}
 .embed .legend{gap:3px;font:500 12px/16px Oswald,sans-serif;letter-spacing:.01em}
 .embed .legend span{box-sizing:border-box;height:26px;padding:0 5px 1px;align-items:center}

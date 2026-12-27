@@ -695,22 +695,6 @@ struct HubView: View {
         TutorialManager.shared.completeHubOnboarding()
     }
 
-    private func staminaRecoveryText(current: Int, max: Int) -> String? {
-        guard current < max else { return nil }
-        let missing = max - current
-        // Server-authored (`/api/game/init` → staminaRegenMinutes, 8 by default).
-        // This used to hardcode 5 and would have shown a 24h refill as 15h.
-        let minutesPerPoint = cache.gameConfig?.staminaRegenMinutes ?? AppConstants.staminaRegenMinutes
-        let totalMinutes = missing * minutesPerPoint
-        let hours = totalMinutes / 60
-        let minutes = totalMinutes % 60
-        if hours > 0 {
-            return "Full in \(hours)h \(minutes)m"
-        } else {
-            return "Full in \(minutes)m"
-        }
-    }
-
     private func useHealthPotion() async {
         // Find the first available health potion from cached inventory
         guard var items = appState.cachedInventory else {

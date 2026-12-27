@@ -70,7 +70,6 @@ struct GuideOverlayView: View {
             && appState.gateArrival == nil
             && appState.activeModal == nil
             && appState.claimRewardConfig == nil
-            && !appState.isBossRevealing
             && appState.activeRankUp == nil
     }
 }

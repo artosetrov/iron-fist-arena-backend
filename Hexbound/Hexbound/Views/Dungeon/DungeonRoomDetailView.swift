@@ -21,6 +21,8 @@ struct DungeonRoomDetailView: View {
     // Modal states
     @State private var showDungeonInfo = false
     @State private var selectedBossForDetail: BossInfo? = nil
+    /// The awakening plays on the way to the dossier: LATER opens it.
+    @State private var opensDossierAfterAwakening = false
 
     // Spec colors — from theme tokens
     private let accentOrange = DarkFantasyTheme.arenaRankGold
@@ -107,10 +109,16 @@ struct DungeonRoomDetailView: View {
                             dungeonName: vm.dungeon?.name ?? "Dungeon",
                             energyCost: vm.fightCost > 0 ? vm.fightCost : nil,
                             onFight: {
+                                opensDossierAfterAwakening = false
                                 vm.dismissBossUnlock()
                                 startFight(vm: vm, boss: boss)
                             },
-                            onLater: { vm.dismissBossUnlock() }
+                            onLater: {
+                                vm.dismissBossUnlock()
+                                guard opensDossierAfterAwakening else { return }
+                                opensDossierAfterAwakening = false
+                                selectedBossForDetail = boss
+                            }
                         )
                         .transition(.opacity)
                         .zIndex(ZLayer.modal)
@@ -321,7 +329,7 @@ struct DungeonRoomDetailView: View {
                 .contentShape(Rectangle())
                 .onTapGesture {
                     guard state != .locked else { return }
-                    selectedBossForDetail = boss
+                    openDossier(of: boss, vm: vm)
                 }
                 .accessibilityAddTraits(state != .locked ? .isButton : [])
                 .accessibilityHint(state != .locked ? Text("Opens the dossier") : Text(""))
@@ -474,7 +482,7 @@ struct DungeonRoomDetailView: View {
                                          : "Fight \(boss.name), costs \(cost) energy"))
 
                 Button {
-                    selectedBossForDetail = boss
+                    openDossier(of: boss, vm: vm)
                 } label: {
                     Image("hud-quests")
                         .resizable()
@@ -487,7 +495,7 @@ struct DungeonRoomDetailView: View {
             }
         case .defeated:
             Button {
-                selectedBossForDetail = boss
+                openDossier(of: boss, vm: vm)
             } label: {
                 Text("Open Dossier")
             }
@@ -537,6 +545,22 @@ struct DungeonRoomDetailView: View {
             .background(ForgedPanel(small: true))
             .accessibilityElement(children: .combine)
         }
+    }
+
+    // MARK: - Dossier
+
+    /// The first look at a real boss the player reached without a victory card
+    /// (the first of a dungeon, a new phone): he awakens, then his dossier.
+    private func openDossier(of boss: BossInfo, vm: DungeonRoomViewModel) {
+        guard introBoss == nil, !vm.isFighting, vm.pendingBossUnlock == nil else { return }
+        guard boss.isRealBoss, vm.selectedBoss?.id == boss.id,
+              vm.bossState(at: vm.selectedBossIndex) == .current,
+              !BossAwakeningOverlay.hasPlayed(for: boss) else {
+            selectedBossForDetail = boss
+            return
+        }
+        opensDossierAfterAwakening = true
+        vm.pendingBossUnlock = boss
     }
 
     // MARK: - Fight flow

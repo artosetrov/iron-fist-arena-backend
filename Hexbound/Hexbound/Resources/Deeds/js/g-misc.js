@@ -68,21 +68,23 @@
   // ---------- Buried Bell: one of three lies ----------
   HX.games.liar = function (ctx) {
     let round = 0, miss = 0;
-    const bell = img('spot-bell', 'bellimg'), rule = h('div.pot', { style: { fontSize: '17px' } }), list = h('div', { style: { display: 'grid', gap: '8px', width: '100%', justifyItems: 'center' } });
+    // Three riddles out of the pile, and the three who speak stand in another order.
+    const asks = ctx.demo ? D.LIAR : HX.deal('liar', D.LIAR.length, 3).map((i) => { const q = D.LIAR[i], o = HX.shuffle([0, 1, 2]); return { rule: q.rule, why: q.why, say: o.map((k) => q.say[k]), liar: o.indexOf(q.liar) }; });
+    const bell = img('spot-bell', 'bellimg'), rule = h('div.pot.ask'), list = h('div', { style: { display: 'grid', gap: '8px', width: '100%', justifyItems: 'center' } });
     ctx.body.append(bell, rule, list);
     function show() {
-      const q = D.LIAR[round]; rule.textContent = q.rule;
+      const q = asks[round]; rule.textContent = q.rule;
       list.replaceChildren(...q.say.map(([who, face, text], i) => h('button.say', { on: { click: (e) => pick(i, e.currentTarget) } }, img(face), h('div', h('b', who), '«' + text + '»'))));
-      ctx.info('Круг ' + (round + 1) + ' из ' + D.LIAR.length + '. Ошибок: ' + miss + ' из 1. Ткни в того, кто врёт.');
+      ctx.info('Круг ' + (round + 1) + ' из ' + asks.length + '. Ошибок: ' + miss + ' из 1. Ткни в того, кто врёт.');
     }
     function pick(i, el) {
       if (ctx.over || el.classList.contains('wrong')) return;
-      const q = D.LIAR[round];
+      const q = asks[round];
       if (i !== q.liar) { miss++; el.classList.add('wrong'); sfx('combat_miss', 0.6); ctx.info('Колокол молчит. Этот сказал как было.'); if (miss > 1) ctx.lose({ title: 'Колокол молчит', art: 'spot-bell', text: 'Он называет лжецов по именам. Чаще других он называет имя сэра Осрика. Сегодня чуть не назвал твоё.' }); return; }
       el.classList.add('right'); bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring'); sfx('gong_hit', 0.6); sfx('seal_stamp', 0.4);
       ctx.info(q.why);
       [...list.children].forEach((b) => { b.style.pointerEvents = 'none'; });
-      ctx.after(() => { round++; if (round === D.LIAR.length) return ctx.win({ text: 'Трижды прозвонил, и трижды по делу. Колокол отлили, чтобы он звонил, когда лгут Помнящему. Работы у него прибавилось.' }); show(); }, 1900);
+      ctx.after(() => { round++; if (round === asks.length) return ctx.win({ text: 'Трижды прозвонил, и трижды по делу. Колокол отлили, чтобы он звонил, когда лгут Помнящему. Работы у него прибавилось.' }); show(); }, 1900);
     }
     show();
   };
@@ -201,7 +203,8 @@
   // ---------- Glow Pool: see the night, remember the strikes ----------
   HX.games.vision = function (ctx) {
     const sc = h('div.scene'), vis = h('div.vis.rip'); sc.append(vis); ctx.body.append(HX.frame(sc, 'epic', 'ascension-mythic', true));
-    const code = S().code, got = h('div.row');
+    // Another order every go. Repeat it, and that is what the wreck's chest is shut with; fail, and the lock stays as it was.
+    const code = ctx.demo ? S().code : HX.newCode(S().code), got = h('div.row');
     ctx.body.append(got);
     let k = 0;
     ctx.info('Повторено: 0 из ' + code.length + '. Смотри. Вода покажет один раз.');
@@ -216,7 +219,7 @@
       if (ctx.over) return;
       if (z !== code[k]) { sfx('combat_miss', 0.6); return ctx.lose({ title: 'Вода соврала', art: 'spot-pool', text: 'Или ты. Омут помнит всё, но показывает один раз. Кто пил, спит плохо, а ты ещё и зря.' }); }
       got.append(HX.die(z, false, { cls: 'sm.ok' })); k++; ctx.info('Повторено: ' + k + ' из ' + code.length + '. Повтори удары в том же порядке.'); sfx('dice_hit_3', 0.6, 0.9 + k * 0.08);
-      if (k === code.length) { const first = !S().codeKnown; S().codeKnown = 2; ctx.win({ art: 'spot-pool', title: 'Запомнил', text: 'Пять спин, одна огромная тень и служка с костью в руках. Теперь ты знаешь, в чью ладонь он её положил. И первые два удара на замке у Эдрика.', loot: first ? [{ img: 'icon-padlock', t: 'два удара замка', cls: 'new' }] : [] }); }
+      if (k === code.length) { const first = !S().codeKnown; S().code = code; S().codeKnown = 2; ctx.win({ art: 'spot-pool', title: 'Запомнил', text: 'Пять спин, одна огромная тень и служка с костью в руках. Теперь ты знаешь, в чью ладонь он её положил. И первые два удара на замке у Эдрика.', loot: first ? [{ img: 'icon-padlock', t: 'два удара замка', cls: 'new' }] : [] }); }
     }
   };
 

@@ -2,7 +2,8 @@
 // Nothing here knows the rules of a particular game; those live in g-*.js and register in HX.games.
 (function () {
   const D = window.HX_DATA;
-  const HX = window.HX = { games: {}, D, L: window.HX_LEVELS };
+  // HX.DECKS: many boards a puzzle. HX.L: the one on the table, dealt when a go begins.
+  const HX = window.HX = { games: {}, D, DECKS: window.HX_LEVELS, L: {} };
   const $ = HX.$ = (s, el) => (el || document).querySelector(s);
   const A = HX.A = (n) => 'a/' + n + (/\.(jpg|webp)$/.test(n) ? '' : '.webp');
   const ZONES = HX.ZONES = ['head', 'chest', 'legs'];
@@ -65,6 +66,19 @@
     if (o && o.code && o.done) { Object.assign(S, o); }
   };
   const save = HX.save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  // A new board every go: the deck is dealt to the end before a board comes back, and what is left of it is remembered.
+  HX.deal = function (id, size, n) {
+    S.deck = S.deck || {}; const out = [];
+    let left = (S.deck[id] || []).filter((i) => i < size);
+    while (out.length < Math.min(n, size)) {
+      if (!left.length) left = HX.shuffle([...Array(size).keys()].filter((i) => !out.includes(i)));
+      const i = left.pop(); if (!out.includes(i)) out.push(i);
+    }
+    S.deck[id] = left; save(); return out;
+  };
+  // The order a lock is shut with: never the one before it, never one zone all the way.
+  HX.newCode = function (old) { let c; do c = [0, 1, 2, 3].map(() => HX.pick(ZONES)); while (new Set(c).size < 2 || (old && c.join() === old.join())); return c; };
+  HX.newCode2 = function (old) { let c; do c = HX.shuffle(['hand', 'head', 'chest', 'legs', HX.pick(ZONES)]); while (old && c.join() === old.join()); return c; };
   HX.newDay = function () { S.done = {}; S.tries = {}; S.torch = false; S.refills = 0; S.st = Math.min(180, S.st + 90); S.omen = fresh().omen; save(); hud(); pins(); omen(); };
   HX.reset = function () { const snd = S.sound; S = HX.S = fresh(); S.sound = snd; save(); hud(); buildPins(); omen(); };
 
@@ -440,7 +454,11 @@
     ctx.fx = HX.fx(ctx, fxc, HX.FXK[s.id]); ambient(s.id); HX.music(hunt || g.id === 'duel' ? 'fight' : 'world');
     // The first time at a game a round of it is played before the hero's eyes (js/demo.js); a game that has none opens its
     // rules instead. The game, and any clock in it, starts after that.
-    const begin = () => { if (!ctx.dead) { ctx.stand(gid); fn(ctx); } };
+    const begin = () => {
+      if (ctx.dead) return;
+      const deck = HX.DECKS[gid]; if (deck) HX.L[gid] = deck[HX.deal(gid, deck.length, 1)[0]];
+      ctx.stand(gid); fn(ctx);
+    };
     S.rs = S.rs || {}; S.dm = S.dm || {};
     if (HX.DEMO[gid] && !S.dm[gid]) { S.dm[gid] = S.rs[gid] = 1; save(); HX.demo(ctx, gid, begin); }
     else if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin, null, true); } else begin();

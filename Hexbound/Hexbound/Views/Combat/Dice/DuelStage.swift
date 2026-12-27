@@ -87,8 +87,6 @@ private enum StageEase {
     static func clamp(_ x: Double) -> Double { min(1, max(0, x)) }
     /// 0…1 over [start, start + length].
     static func phase(_ t: Double, _ start: Double, _ length: Double) -> Double { clamp((t - start) / length) }
-    static func outCubic(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
-    static func inOutCubic(_ x: Double) -> Double { x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2 }
     /// Overshoots a little, then settles.
     static func outBack(_ x: Double) -> Double {
         let c1 = 1.4, c3 = c1 + 1

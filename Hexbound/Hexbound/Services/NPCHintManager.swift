@@ -100,15 +100,6 @@ final class NPCHintManager {
         defaults.set(true, forKey: key)
     }
 
-    /// Reset all hints for a character (debug only)
-    func resetAll(for characterId: String) {
-        for hint in NPCHint.allHints {
-            let key = "\(prefix)\(characterId)_\(hint.id)"
-            defaults.removeObject(forKey: key)
-            let compactKey = "\(compactPrefix)\(characterId)_\(hint.id)"
-            defaults.removeObject(forKey: compactKey)
-        }
-    }
 }
 
 // MARK: - Hint Category

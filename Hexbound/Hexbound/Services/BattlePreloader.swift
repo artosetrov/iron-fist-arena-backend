@@ -500,9 +500,6 @@ final class BattlePreloader {
         await cacheStore.remove(key)
     }
 
-    func isPreparing(_ opponentId: String) async -> Bool {
-        await cacheStore.getInFlight(opponentId) != nil
-    }
 }
 
 // MARK: - Resolve Result

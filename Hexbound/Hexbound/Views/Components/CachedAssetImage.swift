@@ -66,24 +66,3 @@ struct CachedAssetImage: View {
     }
 }
 
-/// Convenience variant for avatar/skin images that resolves via GameDataCache
-struct CachedAvatarImage: View {
-    @Environment(GameDataCache.self) private var cache
-
-    let skinKey: String?
-    let characterClass: CharacterClass
-    let size: CGFloat
-
-    var body: some View {
-        let resolvedKey = cache.skinImageKey(for: skinKey)
-        let resolvedURL = cache.skinImageURL(for: skinKey)?.absoluteString
-
-        CachedAssetImage(
-            key: resolvedKey,
-            url: resolvedURL,
-            systemIcon: "shield.fill"
-        )
-        .frame(width: size, height: size)
-        .clipped()
-    }
-}

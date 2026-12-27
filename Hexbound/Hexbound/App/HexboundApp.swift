@@ -97,15 +97,6 @@ struct HexboundApp: App {
                 }
             }
             .overlay {
-                // Boss Reveal ceremony. Driven by AppState.presentBossReveal /
-                // dismissBossReveal.
-                if appState.isBossRevealing, let reveal = appState.pendingBossReveal {
-                    BossRevealOverlayView(data: reveal)
-                        .environment(appState)
-                        .transition(.opacity)
-                }
-            }
-            .overlay {
                 if let rankUp = appState.activeRankUp {
                     RankUpCeremonyView(
                         oldRank: rankUp.oldRank,
@@ -191,7 +182,6 @@ struct HexboundApp: App {
             .dynamicTypeSize(.large)
             .animation(.easeInOut(duration: 0.3), value: appState.currentScreen)
             .animation(.easeInOut(duration: 0.3), value: appState.isForgingHero)
-            .animation(.easeInOut(duration: 0.3), value: appState.isBossRevealing)
             .task {
                 // Crash reporting first, so anything that fails below is
                 // actually reported. No-op when no DSN is configured.

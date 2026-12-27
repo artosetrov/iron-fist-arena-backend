@@ -79,9 +79,4 @@ struct HexPulseLoader: View {
 // MARK: - Convenience for the old in-button loader
 
 extension HexPulseLoader {
-    /// Was the dark loader inside gold buttons. Prefer `.buttonLoading(_:)` on
-    /// the button; this stays for the spots that are not buttons.
-    static func onGold() -> HexPulseLoader {
-        HexPulseLoader(.micro, tintColor: DarkFantasyTheme.textOnGold)
-    }
 }
