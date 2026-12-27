@@ -28,6 +28,7 @@ struct DuelPreviewView: View {
     }
 
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @State private var vm: DiceBattleViewModel?
     @State private var scene = ""
     @State private var curtain: CharacterOrigin?
@@ -253,6 +254,9 @@ struct DuelPreviewView: View {
         appState.cachedInventory = Self.heroBag
         appState.dailyLoginCanClaim = true
         appState.unreadMailCount = 3
+        TutorialManager.shared.skipAll()
+        cache.cacheDungeonList(WorldPreviewView.dungeons)
+        cache.cacheDungeonProgress(["training_camp": 10, "desecrated_catacombs": 3])
         for place in [HeroPlace.city, .map] {
             hud = place
             await wait(14)

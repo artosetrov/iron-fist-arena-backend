@@ -94,6 +94,11 @@ struct OpenWorldView: View {
                             Task { await vm.loadProgress() }
                         }
                         .frame(maxHeight: .infinity)
+                        // No map, but still a way home.
+                        HudCircle(icon: "icon-city", label: "To the city", action: leave)
+                            .padding(.top, layout.navTop)
+                            .padding(.trailing, LayoutConstants.screenPadding)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     } else {
                         world(vm: vm, layout: layout)
                     }

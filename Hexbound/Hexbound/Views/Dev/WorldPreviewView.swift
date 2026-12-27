@@ -39,7 +39,7 @@ struct WorldPreviewView: View {
         }
     }
 
-    private static var dungeons: [DungeonInfo] {
+    static var dungeons: [DungeonInfo] {
         let later: [(String, String, Int)] = [
             ("fungal_grotto", "Fungal Grotto", 30), ("scorched_mines", "Scorched Mines", 35),
             ("frozen_abyss", "Frozen Abyss", 40), ("realm_of_light", "Realm of Light", 45),
