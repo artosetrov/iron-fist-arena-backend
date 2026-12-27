@@ -104,7 +104,7 @@ struct ItemTalePreviewView: View {
     /// The hero's own potions: two, many, the last one; and one on the shop's shelf.
     private var potions: [Card] {
         [("health_potion_large", 2, "bag"), ("health_potion_small", 12, "bag"), ("stamina_potion_medium", 1, "bag"),
-         ("health_potion_medium", 1, "shop")].map { key, count, mode in
+         ("health_potion_medium", 1, "shop")].map { (key: String, count: Int, mode: String) -> Card in
             Card(name: "potion \(mode) x\(count)", item: Item(
                 id: key, itemName: ConsumableCatalog.displayName(for: key), itemType: .consumable,
                 rarity: ConsumableCatalog.rarity(for: key) ?? .common, itemLevel: 1, buyPrice: 150,

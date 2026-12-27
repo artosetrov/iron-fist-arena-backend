@@ -163,7 +163,7 @@ struct ItemCardStock: View {
                 .monospacedDigit()
                 .fixedSize()
         }
-        .itemCardPlate()
+        .itemCardPlate(inset: LayoutConstants.spaceMD)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(count == 1 ? "The last one in your bag" : "\(count) in your bag")
     }

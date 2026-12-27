@@ -220,8 +220,8 @@ extension ItemDetailSheet {
 
     private var effectLines: [String] {
         // Bug #12: consumable specialEffect is stale in DB — description is canonical.
-        // The bar says what a health potion does, with this hero's numbers.
-        if isHealthPotion, heroHealth != nil { return [] }
+        // The bar says what a potion does, with this hero's numbers.
+        if (isHealthPotion && heroHealth != nil) || (isStaminaPotion && heroStamina != nil) { return [] }
         if item.itemType == .consumable { return [trimmed(item.description)].filter { !$0.isEmpty } }
         // A set's long line is what its plate says; without the book it stays in words.
         let special = ownSet == nil ? trimmed(item.specialEffect) : ""
