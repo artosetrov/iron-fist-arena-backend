@@ -172,10 +172,6 @@ struct TavernDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Number of items currently stored in the Shared Chest.
-    /// `nil` while loading (the plate shows the title alone).
-    @State private var stashItemCount: Int?
-
     /// Scene clock and schedules for blinks, coin, wheel, glints and light.
     @State private var life = TavernLife()
     /// The scene only animates while it is on screen (NavigationStack keeps it alive underneath).
@@ -474,8 +470,8 @@ struct TavernDetailView: View {
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
 
-                if host.id == .chest, let count = stashItemCount {
-                    Text("\(count)/100")
+                if host.id == .chest, ChestStore.shared.isOwned {
+                    Text("\(ChestStore.shared.used)/\(ChestStore.shared.slots)")
                         .font(DarkFantasyTheme.numeral)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .monospacedDigit()
@@ -557,9 +553,6 @@ struct TavernDetailView: View {
     /// then shows the title alone, and the stash screen itself reports the
     /// error properly when the player opens it.
     private func loadStashCount() async {
-        let service = StashService(appState: appState)
-        if let response = await service.loadStash().value {
-            stashItemCount = response.usedSlots
-        }
+        _ = await StashService(appState: appState).loadStash()
     }
 }

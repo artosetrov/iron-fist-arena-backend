@@ -825,6 +825,17 @@ export const INVENTORY = {
   MAX_SLOTS: 28 + 3 * 10, // = 58
 } as const;
 
+// --- The shared chest (Art, 2026-12-27) ---
+// One per account, bought for gold. A bigger one costs the difference: what was
+// paid for the old one counts. Tier = index + 1 (`stash_chests.tier`). The
+// migration 20261227_bought_chest knows these sizes.
+export const STASH_CHESTS = [
+  { key: 'pauper', name: "Pauper's Crate", slots: 20, price: 1500 },
+  { key: 'traveler', name: "Traveler's Case", slots: 40, price: 6000 },
+  { key: 'bone', name: 'Bone Chest', slots: 70, price: 18000 },
+  { key: 'gem', name: 'Gem Vault', slots: 100, price: 45000 },
+] as const;
+
 // --- Extra PvP combat ---
 export const EXTRA_PVP = {
   STAMINA_GRANTED: 5,

@@ -3,15 +3,16 @@ import SwiftUI
 extension ItemDetailSheet {
     // MARK: - Action Buttons — Orchestrator
     //
-    // One gold button, the next thing to do; up to three quieter ones under it.
-    //   • sell confirm       → Keep it / Sell (rare and up ask first)
+    // One gold button, the next thing to do; under it up to three small plates with a
+    // picture (`ItemPlateButton`).
+    //   • sell confirm       → Sell / Keep It (rare and up ask first)
     //   • viewMode           → Close only
     //   • shared chest       → Take to bag
     //   • shopMode           → Buy (+ qty stepper for stackable consumables)
     //   • blacksmith         → Upgrade / Back, then the verdict: Done / Try again
     //   • consumable         → Use (+ Sell)
     //   • isEquipped         → Repair when worn, else Upgrade (+ Unequip / Repair)
-    //   • unequipped         → Equip (+ Upgrade / Stash / Sell); when the hero
+    //   • unequipped         → Equip (+ Upgrade / To Chest / Sell); when the hero
     //                          can't wear it: Repair, the shared chest, or a locked button
 
     @ViewBuilder
@@ -45,20 +46,13 @@ extension ItemDetailSheet {
     // MARK: - Shared chest
 
     func stashActionRow(_ onWithdraw: @escaping () -> Void) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            Button {
-                HapticManager.medium()
-                onWithdraw()
-            } label: {
-                Text("Take to Bag")
-            }
-            .buttonStyle(.primary)
-
-            Text("The chest is shared by all your heroes.")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .multilineTextAlignment(.center)
+        Button {
+            HapticManager.medium()
+            onWithdraw()
+        } label: {
+            Text("Take to Bag")
         }
+        .buttonStyle(.primary)
     }
 
     // MARK: - Row: Consumable (Use + Sell)
@@ -70,15 +64,11 @@ extension ItemDetailSheet {
                 HapticManager.medium()
                 onUse()
             } label: {
-                Text(isStaminaPotion ? "DRINK" : "USE")
+                Text(isStaminaPotion ? "Drink" : "Use")
             }
             .buttonStyle(.primary)
 
-            if (item.sellPrice ?? 0) > 0 {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    sellButton
-                }
-            }
+            if (item.sellPrice ?? 0) > 0 { sellButton }
         }
     }
 
@@ -98,7 +88,7 @@ extension ItemDetailSheet {
                     HapticManager.medium()
                     showUpgradeConfirm = true
                 } label: {
-                    Text("UPGRADE TO +\(currentUpgradeLevel + 1)")
+                    Text.plate("Upgrade to +\(currentUpgradeLevel + 1)")
                 }
                 .buttonStyle(.primary)
                 HStack(spacing: LayoutConstants.spaceSM) {
@@ -111,7 +101,7 @@ extension ItemDetailSheet {
                     SFXManager.shared.play(.uiUnequip)
                     onUnequip()
                 } label: {
-                    Text("Unequip")
+                    Text("Take Off")
                 }
                 .buttonStyle(.primary)
                 if isDamaged && repairCost > 0 {
@@ -131,17 +121,10 @@ extension ItemDetailSheet {
             if !levelMet {
                 // BUG-63: the reason is on the card; the button says when.
                 Button {} label: {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Image("icon-padlock")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                        Text("LOCKED · LEVEL \(item.itemLevel)")
-                    }
+                    Text.plate("Opens at Level \(item.itemLevel)")
                 }
                 .buttonStyle(.primary)
                 .disabled(true)
-                .opacity(0.5)
                 .accessibilityLabel("Locked until level \(item.itemLevel)")
                 secondaryRow(includeUpgrade: false)
             } else if !classMet {
@@ -150,19 +133,18 @@ extension ItemDetailSheet {
                         HapticManager.light()
                         onDeposit()
                     } label: {
-                        Text("Send to Shared Chest")
+                        Text("Send to Chest")
                     }
                     .buttonStyle(.primary)
                     if (item.sellPrice ?? 0) > 0 {
-                        HStack(spacing: LayoutConstants.spaceSM) { sellButton }
+                        sellButton
                     }
                 } else {
                     Button {} label: {
-                        Text("\(classRestrictionName.uppercased()) ONLY")
+                        Text("\(classRestrictionName) Only")
                     }
                     .buttonStyle(.primary)
                     .disabled(true)
-                    .opacity(0.5)
                     secondaryRow(includeUpgrade: false)
                 }
             } else if isBroken && repairCost > 0 {
@@ -174,17 +156,16 @@ extension ItemDetailSheet {
                     SFXManager.shared.play(equipSFX)
                     onEquip()
                 } label: {
-                    Text("Equip")
+                    Text(brokenSet == nil ? "Equip" : "Equip Anyway")
                 }
                 .buttonStyle(.primary)
                 .disabled(!canEquipNow)
-                .opacity(canEquipNow ? 1 : 0.5)
                 secondaryRow(includeUpgrade: canUpgrade)
             }
         }
     }
 
-    /// Upgrade / Stash / Sell, each only when it applies.
+    /// Upgrade / To Chest / Sell, each only when it applies.
     @ViewBuilder
     func secondaryRow(includeUpgrade: Bool) -> some View {
         let hasStash = onDeposit != nil && item.isEquipped != true
@@ -193,14 +174,10 @@ extension ItemDetailSheet {
             HStack(spacing: LayoutConstants.spaceSM) {
                 if includeUpgrade { upgradeSecondaryButton }
                 if hasStash, let onDeposit {
-                    Button {
+                    ItemPlateButton(title: "To Chest", picture: ChestStore.shared.picture, short: isShort) {
                         HapticManager.light()
                         onDeposit()
-                    } label: {
-                        Text("Stash")
-                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.secondary)
                 }
                 if hasSell { sellButton }
             }
@@ -210,26 +187,18 @@ extension ItemDetailSheet {
     // MARK: - Buttons used by several rows
 
     var unequipButton: some View {
-        Button {
+        ItemPlateButton(title: "Take Off", picture: "icon-backpack", short: isShort) {
             HapticManager.light()
             SFXManager.shared.play(.uiUnequip)
             onUnequip()
-        } label: {
-            Text("Unequip")
-                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.secondary)
     }
 
     var upgradeSecondaryButton: some View {
-        Button {
+        ItemPlateButton(title: "Upgrade", picture: "fx-forge-hammer", short: isShort) {
             HapticManager.medium()
             showUpgradeConfirm = true
-        } label: {
-            Text("Upgrade")
-                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.secondary)
     }
 
     var repairPrimaryButton: some View {
@@ -238,35 +207,25 @@ extension ItemDetailSheet {
             SFXManager.shared.play(.uiTap)
             onRepair()
         } label: {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Repair ·")
-                CurrencyDisplay(gold: repairCost, size: .compact, currencyType: .gold, animated: false,
-                                textColorOverride: DarkFantasyTheme.textOnGold)
-            }
+            PlatePrice(word: "Repair", amount: repairCost)
         }
         .buttonStyle(.primary)
         .accessibilityLabel("Repair for \(repairCost) gold")
     }
 
     var repairSecondaryButton: some View {
-        Button {
+        ItemPlateButton(title: "Repair \(repairCost.formatted())", picture: "icon-gold", short: isShort,
+                        accessibility: "Repair for \(repairCost) gold") {
             HapticManager.medium()
             SFXManager.shared.play(.uiTap)
             onRepair()
-        } label: {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Text("Repair")
-                CurrencyDisplay(gold: repairCost, size: .mini, currencyType: .gold, animated: false)
-            }
-            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.secondary)
-        .accessibilityLabel("Repair for \(repairCost) gold")
     }
 
     var sellButton: some View {
         let price = item.sellPrice ?? 0
-        return Button {
+        return ItemPlateButton(title: "Sell \(price.formatted())", picture: "icon-gold", short: isShort,
+                               accessibility: "Sell for \(price) gold") {
             HapticManager.light()
             if item.rarity.tier >= 2 {
                 showSellConfirm = true
@@ -274,56 +233,28 @@ extension ItemDetailSheet {
                 SFXManager.shared.play(.uiSell)
                 onSell()
             }
-        } label: {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Text("Sell")
-                CurrencyDisplay(gold: price, size: .mini, currencyType: .gold, animated: false)
-            }
-            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.secondary)
-        .accessibilityLabel("Sell for \(price) gold")
     }
 
-    // MARK: - Sell confirm (rare and up)
+    // MARK: - Sell confirm (rare and up): the card asks, the buttons answer
 
     var sellConfirmPanel: some View {
-        let price = item.sellPrice ?? 0
-        return VStack(spacing: LayoutConstants.spaceSM) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Sell \(item.displayName)?")
-                    .font(DarkFantasyTheme.itemCardLabel)
-                    .tracking(1.2)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .lineLimit(2)
-                Spacer(minLength: LayoutConstants.spaceXS)
-                CurrencyDisplay(gold: price, size: .compact, currencyType: .gold, animated: false)
+        VStack(spacing: LayoutConstants.spaceSM) {
+            Button {
+                SFXManager.shared.play(.uiSell)
+                showSellConfirm = false
+                onSell()
+            } label: {
+                Text("Sell")
             }
-            Text("This \(item.rarity.displayName.lowercased()) item will be lost permanently.")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textDanger)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Button {
-                    showSellConfirm = false
-                } label: {
-                    Text("Keep It")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.secondary)
-
-                Button {
-                    SFXManager.shared.play(.uiSell)
-                    showSellConfirm = false
-                    onSell()
-                } label: {
-                    Text("Sell")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.danger)
+            .buttonStyle(.danger)
+            Button {
+                showSellConfirm = false
+            } label: {
+                Text("Keep It")
             }
+            .buttonStyle(.secondary)
         }
-        .accessibilityElement(children: .contain)
     }
 
     // MARK: - Blacksmith
@@ -334,11 +265,7 @@ extension ItemDetailSheet {
                 HapticManager.medium()
                 onUpgrade(useProtection)
             } label: {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Upgrade ·")
-                    CurrencyDisplay(gold: upgradeCost, size: .compact, currencyType: .gold, animated: false,
-                                    textColorOverride: DarkFantasyTheme.textOnGold)
-                }
+                PlatePrice(word: "Upgrade", amount: upgradeCost)
             }
             .buttonStyle(.primary)
             .accessibilityLabel("Upgrade for \(upgradeCost) gold")
@@ -382,7 +309,7 @@ extension ItemDetailSheet {
                     Button {
                         finishUpgradeOutcome(again: true)
                     } label: {
-                        Text("UPGRADE TO +\(outcome.level + 1) · \(nextChance)%")
+                        Text.plate("Upgrade to +\(outcome.level + 1) · \(nextChance)%")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.secondary)
@@ -392,7 +319,7 @@ extension ItemDetailSheet {
                     Button {
                         finishUpgradeOutcome(again: true)
                     } label: {
-                        Text("TRY AGAIN · \(nextChance)%")
+                        Text.plate("Try Again · \(nextChance)%")
                     }
                     .buttonStyle(.primary)
                 }
@@ -414,14 +341,9 @@ extension ItemDetailSheet {
         onUpgradeOutcomeSeen?()
     }
 
-    // MARK: - Shop Buy Section
+    // MARK: - Shop
     //
-    // Mockup-compliant: single column stack:
-    //   [Qty stepper]   (only for stackable consumables)
-    //   [TOTAL row]
-    //   [Balance after] (when stepper shown)
-    //   [Warnings]
-    //   [BUY button]
+    // The price stands on the button; what is left after it, on the card.
 
     /// Bug #20: hard cap per-purchase quantity.
     private static let maxPurchaseQuantity: Int = 99
@@ -429,220 +351,58 @@ extension ItemDetailSheet {
     /// Bug #20: compute the maximum quantity the player can afford.
     func maxAffordableQuantity(_ shop: ShopContext) -> Int {
         guard shop.isConsumable, !shop.isGemPurchase, shop.price > 0 else { return 1 }
-        let affordable = shop.playerGold / shop.price
-        return max(1, min(affordable, Self.maxPurchaseQuantity))
+        return max(1, min(shop.playerGold / shop.price, Self.maxPurchaseQuantity))
     }
 
     @ViewBuilder
     func shopBuySection(_ shop: ShopContext) -> some View {
-        let showStepper = shop.isConsumable && !shop.isGemPurchase && shop.meetsLevel
-        let maxQty = maxAffordableQuantity(shop)
-        let effectiveQty = showStepper ? min(purchaseQuantity, max(1, maxQty)) : 1
-        let totalPrice = shop.price * effectiveQty
-        let balanceAfter = max(0, shop.playerGold - totalPrice)
+        let takesMany = shop.isConsumable && !shop.isGemPurchase && shop.meetsLevel
+        let most = maxAffordableQuantity(shop)
+        let quantity = takesMany ? min(purchaseQuantity, most) : 1
+        let isOff = !shop.canAfford || !shop.meetsLevel || shop.isBuying
 
         VStack(spacing: LayoutConstants.spaceSM) {
-            if showStepper {
-                quantityBlock(shop: shop, maxQty: maxQty)
-            }
-
-            totalRow(totalPrice: totalPrice, isGemPurchase: shop.isGemPurchase)
-
-            if showStepper {
-                balanceAfterRow(balanceAfter: balanceAfter)
-            }
-
-            if !shop.meetsLevel {
-                shopWarning("Requires Level \(shop.requiredLevel) (You: Level \(playerLevel))")
-            }
-            if !shop.canAfford {
-                shopWarning(shop.isGemPurchase ? "Not enough gems" : "Not enough gold")
-            }
-
-            if let buyAndEquip = shop.onBuyAndEquip {
-                // Gear: one tap buys and wears it — the purchase used to end
-                // in the bag, three screens away from the EQUIP button.
-                Button {
+            Button {
+                if let buyAndEquip = shop.onBuyAndEquip {
+                    // Gear: one tap buys and wears it — the purchase used to end
+                    // in the bag, three screens away from the EQUIP button.
                     buyAndEquip()
-                } label: {
-                    if shop.isBuying {
-                        ForgedCogLoader()
-                            .tint(DarkFantasyTheme.textOnGold)
-                    } else {
-                        Text("Buy & Equip")
-                    }
+                } else {
+                    shop.onBuy(quantity)
                 }
-                .buttonStyle(.primary)
-                .disabled(!shop.canAfford || !shop.meetsLevel || shop.isBuying)
-                .opacity(shop.canAfford && shop.meetsLevel ? 1.0 : 0.5)
-                .guideAnchor(GuideAnchorID.shopBuy)
+            } label: {
+                if shop.isBuying {
+                    ForgedCogLoader()
+                        .tint(DarkFantasyTheme.textOnGold)
+                } else if !shop.meetsLevel {
+                    Text.plate("Opens at Level \(shop.requiredLevel)")
+                } else {
+                    PlatePrice(word: shop.onBuyAndEquip != nil ? "Buy & Equip" : quantity > 1 ? "Buy \(quantity)" : "Buy",
+                               amount: shop.price * quantity, isGem: shop.isGemPurchase)
+                }
+            }
+            .buttonStyle(.primary)
+            .disabled(isOff)
+            .guideAnchor(GuideAnchorID.shopBuy)
 
-                Button("Buy Only") {
-                    shop.onBuy(effectiveQty)
-                }
-                .buttonStyle(.secondary)
-                .disabled(!shop.canAfford || !shop.meetsLevel || shop.isBuying)
-                .opacity(shop.canAfford && shop.meetsLevel ? 1.0 : 0.5)
-            } else {
-                Button {
-                    shop.onBuy(effectiveQty)
-                } label: {
-                    if shop.isBuying {
-                        ForgedCogLoader()
-                            .tint(DarkFantasyTheme.textOnGold)
-                    } else {
-                        Text("Buy")
+            if shop.onBuyAndEquip != nil, shop.meetsLevel {
+                Button("Buy Only") { shop.onBuy(1) }
+                    .buttonStyle(.secondary)
+                    .disabled(isOff)
+            } else if takesMany, shop.canAfford {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    ItemStepButton(sign: .minus, isOn: quantity > 1) { purchaseQuantity = quantity - 1 }
+                    if most > 1 {
+                        ItemPlateButton(title: "All \(most)", picture: "icon-backpack", short: isShort,
+                                        accessibility: "Take as many as you can pay for, \(most)") {
+                            HapticManager.light()
+                            purchaseQuantity = most
+                        }
                     }
+                    ItemStepButton(sign: .plus, isOn: quantity < most) { purchaseQuantity = quantity + 1 }
                 }
-                .buttonStyle(.primary)
-                .disabled(!shop.canAfford || !shop.meetsLevel || shop.isBuying)
-                .opacity(shop.canAfford && shop.meetsLevel ? 1.0 : 0.5)
             }
         }
         .onAppear { purchaseQuantity = 1 }
-    }
-
-    @ViewBuilder
-    func shopWarning(_ text: String) -> some View {
-        Text(text)
-            .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.danger)
-            .frame(maxWidth: .infinity, alignment: .center)
-    }
-
-    @ViewBuilder
-    func totalRow(totalPrice: Int, isGemPurchase: Bool) -> some View {
-        HStack {
-            Text("Total")
-                .font(DarkFantasyTheme.itemCardLabel)
-                .tracking(1.2)
-                .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-            Spacer()
-            CurrencyDisplay(
-                gold: isGemPurchase ? 0 : totalPrice,
-                gems: isGemPurchase ? totalPrice : nil,
-                size: .compact,
-                currencyType: isGemPurchase ? .gems : .gold,
-                animated: false
-            )
-        }
-        .padding(.horizontal, LayoutConstants.spaceXS)
-    }
-
-    @ViewBuilder
-    func balanceAfterRow(balanceAfter: Int) -> some View {
-        HStack(spacing: LayoutConstants.space2XS) {
-            Spacer()
-            Text("Balance after:")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-            CurrencyDisplay(
-                gold: balanceAfter,
-                size: .mini,
-                currencyType: .gold,
-                animated: false
-            )
-        }
-        .padding(.horizontal, LayoutConstants.spaceXS)
-    }
-
-    @ViewBuilder
-    func quantityBlock(shop: ShopContext, maxQty: Int) -> some View {
-        VStack(spacing: LayoutConstants.spaceXS) {
-            HStack {
-                Text("Quantity")
-                    .font(DarkFantasyTheme.itemCardLabel)
-                    .tracking(1.2)
-                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-                Spacer()
-                HStack(spacing: LayoutConstants.space2XS) {
-                    Text("max")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-                    Text("\(maxQty)")
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                }
-            }
-            .padding(.horizontal, LayoutConstants.spaceXS)
-
-            HStack(spacing: 0) {
-                Button {
-                    if purchaseQuantity > 1 {
-                        HapticManager.light()
-                        purchaseQuantity -= 1
-                    }
-                } label: {
-                    Image(systemName: "minus")
-                        .font(DarkFantasyTheme.buttonLabel)
-                        .foregroundStyle(purchaseQuantity > 1
-                            ? DarkFantasyTheme.textPrimary
-                            : DarkFantasyTheme.textDisabled)
-                        .frame(width: LayoutConstants.buttonHeightMD,
-                               height: LayoutConstants.buttonHeightMD)
-                }
-                .buttonStyle(.scalePress)
-                .disabled(purchaseQuantity <= 1)
-                .accessibilityLabel("Decrease quantity")
-
-                Text("×\(min(purchaseQuantity, max(1, maxQty)))")
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel("Quantity: \(min(purchaseQuantity, maxQty)), maximum \(maxQty)")
-
-                Button {
-                    if purchaseQuantity < maxQty {
-                        HapticManager.light()
-                        purchaseQuantity += 1
-                    }
-                } label: {
-                    Image(systemName: "plus")
-                        .font(DarkFantasyTheme.buttonLabel)
-                        .foregroundStyle(purchaseQuantity < maxQty
-                            ? DarkFantasyTheme.textPrimary
-                            : DarkFantasyTheme.textDisabled)
-                        .frame(width: LayoutConstants.buttonHeightMD,
-                               height: LayoutConstants.buttonHeightMD)
-                }
-                .buttonStyle(.scalePress)
-                .disabled(purchaseQuantity >= maxQty)
-                .accessibilityLabel("Increase quantity")
-            }
-            .forgedWell()
-
-            HStack(spacing: LayoutConstants.spaceXS) {
-                ForEach(quantityPresets(maxQty: maxQty), id: \.self) { preset in
-                    quantityPresetChip(preset, maxQty: maxQty)
-                }
-            }
-        }
-    }
-
-    func quantityPresets(maxQty: Int) -> [Int] {
-        let base = [1, 3, 5]
-        var presets = base.filter { $0 <= maxQty }
-        if maxQty > (base.last ?? 0) && !presets.contains(maxQty) {
-            presets.append(maxQty)
-        }
-        return Array(Set(presets)).sorted()
-    }
-
-    @ViewBuilder
-    func quantityPresetChip(_ value: Int, maxQty: Int) -> some View {
-        let isSelected = purchaseQuantity == value
-        let isMax = value == maxQty && value > 5
-        let label = isMax ? "MAX" : "×\(value)"
-        let chipColor: Color = isSelected ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary
-
-        Button {
-            HapticManager.light()
-            purchaseQuantity = min(value, maxQty)
-        } label: {
-            Text(label)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.compactOutline(color: chipColor, fillOpacity: isSelected ? 0.18 : 0.04))
-        .accessibilityLabel("Set quantity to \(value)")
     }
 }

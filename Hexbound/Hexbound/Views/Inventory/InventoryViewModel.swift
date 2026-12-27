@@ -159,7 +159,30 @@ final class InventoryViewModel {
         showItemDetail = true
     }
 
-    // MARK: - Deposit to Stash
+    // MARK: - Deposit to the chest
+
+    /// The chest shop is open; `item` waits to go in as soon as there is room.
+    struct ChestErrand: Identifiable {
+        let id = UUID()
+        var item: Item? = nil
+    }
+    var chestErrand: ChestErrand?
+
+    /// "To Chest": into the chest when there is room, else to the one who sells them.
+    func sendToChest(_ item: Item) async {
+        let chest = ChestStore.shared
+        if !chest.isLoaded {
+            // Could not ask: the deposit itself will say what is wrong.
+            _ = await StashService(appState: appState).loadStash()
+        }
+        if chest.isLoaded, !chest.isOwned || (chest.isFull && !chest.isLargest) {
+            chestErrand = ChestErrand(item: item)
+        } else if chest.isLoaded, chest.isFull {
+            appState.showToast("Your chest is full", subtitle: "Take something out first", type: .error)
+        } else {
+            await depositToStash(item)
+        }
+    }
 
     func depositToStash(_ item: Item) async {
         // Optimistic UI — remove instantly, API in background with rollback
@@ -167,7 +190,7 @@ final class InventoryViewModel {
         items.removeAll { $0.id == item.id }
         appState.cachedInventory = items
         showItemDetail = false
-        appState.showToast("Stored in chest", type: .success)
+        appState.showToast("\(item.displayName) is in the chest", type: .success)
 
         let stashService = StashService(appState: appState)
         let success = await stashService.deposit(equipmentId: item.id)
@@ -175,7 +198,6 @@ final class InventoryViewModel {
             // Rollback on failure
             items = previousItems
             appState.cachedInventory = previousItems
-            appState.showToast("Failed to deposit item", type: .error)
         }
     }
 
@@ -217,6 +239,22 @@ final class InventoryViewModel {
         // Failure toast comes from the service (it has the server's reason).
         let updated = await service.equip(inventoryId: item.id)
         endMutation(seq: seq, snapshot: updated, rollback: previousItems)
+    }
+
+    /// Every piece of a set he has, one after another: the server's slot rules are
+    /// the same as for one.
+    func wearAll(_ pieces: [Item], of name: String) async {
+        for piece in pieces {
+            let previousItems = items
+            let seq = beginMutation()
+            applyOptimisticEquip(piece)
+            appState.cachedInventory = items
+            let updated = await service.equip(inventoryId: piece.id)
+            endMutation(seq: seq, snapshot: updated, rollback: previousItems)
+            guard updated != nil else { return }
+        }
+        SFXManager.shared.play(.armorClink)
+        appState.showToast("\(name): everything is on", type: .reward)
     }
 
     func unequip(_ item: Item) async {
