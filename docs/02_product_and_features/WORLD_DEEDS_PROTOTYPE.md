@@ -1,6 +1,6 @@
 # World Deeds (prototype in the app)
 
-Status: prototype, debug builds only. Added 2026-12-26.
+Status: the games are the prototype, the reward is the server's. Debug builds only. Added 2026-12-26.
 
 ## What it is
 
@@ -11,10 +11,12 @@ as it is, so it can be played on a phone from the real map, before each deed is 
 - Entry: the spot card and the beast card on the world map get a **Take it on** button (`OpenWorldView.deedButton`).
 - Screen: `WorldDeedView` (`Views/Dungeon/OpenWorld/WorldDeeds.swift`), a `WKWebView` over the map.
 - Content: `Hexbound/Resources/Deeds/` (folder reference): the prototype page, its art, sounds and fonts.
-  The page is told which spot to open and in which language (`window.HX_EMBED = { spot, lang }`) and tells the
-  app when it is over (`webkit.messageHandlers.deed`: `{type: "close"}`,
-  `{type: "result", spot, win, mult, loot: [{img, n}]}`; `loot` is what the result card shows, by picture name).
-- Spot ids are `WorldSpot.art`, except `chest` → `wreck` and `dice` → `cross`.
+  The page is told which spot to open, in which language and what the server said about this go
+  (`window.HX_EMBED = { spot, lang, server: { pays, cost, gold, xp } }`, or `server: { pays: false, closed: true }`
+  while the server pays nobody), and tells the app how it went (`webkit.messageHandlers.deed`:
+  `{type: "result", spot, win, mult}`, `{type: "close"}`). After a win at a go that pays, the app answers with
+  `HX.reward({ gold, xp })`, or `HX.reward({ failed: true })` when no word came back from the server.
+- Spot ids are `WorldSpot.art`, except `chest` → `wreck` and `dice` → `cross`. The server's table uses the same ids.
 
 ## Language (2026-12-26)
 
@@ -30,26 +32,55 @@ kept by hand:
 - The bottom line of a game is cut into number plates by a pattern in `core.js` ("Moves: 3", "Found 1 of 6"). The
   script swaps the pattern for its English twin; an English hint must not read like a plate.
 
-## After a win (2026-12-26)
+## What a deed costs and pays (2026-12-26)
 
-When the page closes after a win, what its result card showed flies from the figure on the spot's card into the
-hero's header on the map (`OpenWorldView.bringHome`): gold and gems to their counters, XP and things to the medallion.
-It is a picture: nothing is credited, so the numbers in the header do not move (`CurrencyFlightCenter.gain(…,
-counted: false)`, `carry`). When the server owns the reward, credit it first and fly it with plain `gain`.
+The server owns it: `backend/src/lib/game/world-deeds.ts`, `/api/world/deeds`, ECONOMY_RULES R20, numbers in
+BALANCE_CONSTANTS (*Deeds Beyond the Wall*).
+
+- **Gold and XP only**, once per place per UTC day per account. No gems, potions, scraps or gear.
+- A go at a place that still pays costs its stamina (0, 5 or 10), win or lose. Once the place has paid, a go that
+  day is free and pays nothing.
+- A place opens at its level (the prototype's levels).
+- **Nothing is sold inside the page in the game**: the hint for gold, the second try for stamina or gems and the
+  ransom exist only in the standalone prototype (`SRV` in `core.js` switches them off).
+- All of it is shut until the `world_deeds` feature flag is on for the account. While it is shut the app still opens
+  the deed, for nothing, and both the card and the page say so.
+
+The round trip:
+
+1. `GET /api/world/deeds` when the map opens and after every deed: the card's button shows the stamina, the line
+   under it what a clean win pays (`WorldDeedOffer`), or "Paid today", or the level the place opens at.
+2. **Take it on** → `POST /api/world/deeds/start`: the server takes the stamina and opens a go (`WorldDeedGo`).
+   Not enough stamina → the usual ribbon with Refill.
+3. The page plays. Its result goes to `POST /api/world/deeds/finish` (`win`, `share` = the page's `mult`); the
+   server bounds the share and pays. The call is safe to repeat and is asked twice before giving up.
+4. The page's win card waits for the answer and shows what the server paid, nothing else (the prototype's own finds,
+   such as fingers, scraps and notches, stay in the standalone prototype).
+5. When the page closes, the pay flies from the figure on the spot's card into the hero's header
+   (`OpenWorldView.bringHome`): the balance is written (`applyAuthoritativeRewardState`) in the same turn as the
+   coins leave (`gain`), the XP goes to the medallion (`carry`). A level gained opens the usual level-up.
+
+A game that shows gold while it is played shows the server's: the pot on the bridge is its share of the clean win
+the app was told (`HX.SRV.gold`), in fives, and `deedPay` pays a banked win by the same sum, so the stage, the card
+and the purse agree to the coin.
+
+The app cannot be trusted with the result, and the server does not check it: the guard is the day's sum (R20).
 
 ## What it is not
 
-- **Nothing is paid or spent.** The numbers on the result card belong to the prototype. Rewards, stamina and
-  daily limits are the server's to decide (see root `CLAUDE.md`, Repo Truths) and are not wired.
 - Not in Release: `WorldDeed.isAvailable` is false outside `DEBUG`, and `Release.xcconfig` leaves the folder
   out of the bundle (`EXCLUDED_SOURCE_FILE_NAMES = Deeds`).
+- The page promises nothing the game does not keep: in the app the lantern says nothing of an extra cache in the
+  dungeons and the sword nothing of the Church's barrel (both are the standalone prototype's). What the pool shows
+  of the wreck's lock does work: the page remembers it.
 - The app's music keeps playing; the page adds its own effects and air.
 - The page's sound switch does not follow the app's settings yet.
 
 ## Next
 
 1. Rebuild the deeds natively, one by one, starting with the dice games (the duel table already exists).
-2. Server contract: cost, daily limit, reward per deed; the app only shows the result.
+2. A gold sink to go with the gold the deeds add (the hint for gold is the prototype's answer), then the other
+   paid buttons, each with its own rule in ECONOMY_RULES.
 3. The app's sound settings.
 
 The prototype's source of truth for rules and balance: project docs `OPEN_WORLD_*_2026-12-26` (claude.ai Project).

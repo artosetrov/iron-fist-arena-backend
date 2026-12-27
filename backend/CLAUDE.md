@@ -30,7 +30,7 @@
 
 **Before changing ANY number in `balance.ts`**, read the economy constitution:
 
-- `docs/06_game_systems/ECONOMY_RULES.md` — 19 rules (R1–R19) that every balance change must satisfy.
+- `docs/06_game_systems/ECONOMY_RULES.md` — 20 rules (R1–R20) that every balance change must satisfy.
 - `docs/06_game_systems/BALANCE_CONSTANTS.md` — curated narrative of current numbers + Economy v3 deltas.
 - `docs/06_game_systems/ECONOMY_AUDIT_2026-04-13.md` — diagnosis that produced v3.
 - `docs/06_game_systems/PREMIUM_PASS_MIGRATION.md` — ADR for `premium_forever` → Premium Pass (StoreKit subscription) migration.

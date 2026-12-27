@@ -427,6 +427,78 @@ final class DungeonService {
         return result?.beasts ?? []
     }
 
+    // MARK: - World Deeds
+
+    /// What the map's spots cost and pay this hero today. nil while the server
+    /// keeps the deeds shut, or is older than they are: then nothing is paid.
+    func worldDeeds() async -> [WorldDeedOffer]? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        let result: WorldDeedsResponse? = try? await APIClient.shared.get(
+            APIEndpoints.worldDeeds,
+            params: ["character_id": charId]
+        )
+        guard let result, result.open else { return nil }
+        return result.deeds
+    }
+
+    enum DeedStart {
+        case go(WorldDeedGo)
+        case outOfStamina
+        case refused(String)
+    }
+
+    /// Opens a go at a spot's deed: the server takes the stamina and says
+    /// whether the place still pays today.
+    func startDeed(_ id: String) async -> DeedStart {
+        guard let charId = appState.currentCharacter?.id else { return .refused("No hero") }
+        do {
+            let go: WorldDeedGo = try await APIClient.shared.post(
+                APIEndpoints.worldDeedsStart,
+                body: DeedStartBody(characterId: charId, deedId: id)
+            )
+            appState.currentCharacter?.currentStamina = go.stamina.current
+            return .go(go)
+        } catch let APIError.clientError(_, message, _) where message.localizedCaseInsensitiveContains("stamina") {
+            return .outOfStamina
+        } catch let error as APIError {
+            return .refused(error.userMessage)
+        } catch {
+            return .refused("Something went wrong. Please try again.")
+        }
+    }
+
+    /// Settles a go and returns what the server paid. Safe to repeat, so a
+    /// lost answer is asked for again; nil when no word came back at all.
+    func finishDeed(sessionId: String, win: Bool, share: Double) async -> WorldDeedPay? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        let body = DeedFinishBody(characterId: charId, sessionId: sessionId, win: win, share: share)
+        for wait in [0.0, 1.0] {
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            do {
+                let pay: WorldDeedPay = try await APIClient.shared.post(APIEndpoints.worldDeedsFinish, body: body)
+                return pay
+            } catch APIError.clientError {
+                // The server has answered and refused: asking again changes nothing.
+                return nil
+            } catch {
+                continue
+            }
+        }
+        return nil
+    }
+
+    private struct DeedStartBody: Encodable {
+        let characterId: String
+        let deedId: String
+    }
+
+    private struct DeedFinishBody: Encodable {
+        let characterId: String
+        let sessionId: String
+        let win: Bool
+        let share: Double
+    }
+
     // MARK: - Dungeon Progress
 
     func getProgress() async -> DungeonProgressSnapshot? {

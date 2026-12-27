@@ -120,7 +120,7 @@
       sw.classList.add('shake'); ctx.after(() => sw.classList.remove('shake'), 340);
       ctx.info(['Мимо. Он даже не заметил.', 'Дрогнул.', 'Пошёл! Нет. Показалось.'][q] + ' Рывков: ' + pulls + ' из 3.');
       t0 = performance.now();
-      if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'Не вышел', art: 't-stone', text: 'Его никто не вытащил, и ты не первый, кто так думал. Зарубок на камне прибавилось. Семь дней подряд, и Церковь нальёт тебе из своей бочки.', loot: [{ img: 't-stone', t: 'зарубка ×' + Math.max(1, good) }] }); }
+      if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'Не вышел', art: 't-stone', text: 'Его никто не вытащил, и ты не первый, кто так думал. Зарубок на камне прибавилось.' + (HX.SRV ? '' : ' Семь дней подряд, и Церковь нальёт тебе из своей бочки.'), loot: [{ img: 't-stone', t: 'зарубка ×' + Math.max(1, good) }] }); }
     });
     ctx.info('Жми, когда золотое кольцо сойдётся с пунктиром.');
   };
@@ -224,7 +224,7 @@
   HX.games.lantern = function (ctx) {
     const sc = h('div.scene'), art = img('spot-lantern', 'c'), fl = h('div.flame'); sc.append(art, fl); ctx.body.append(sc);
     ctx.info('Сорок лет без масла. Умбер приходит сюда раз в год и стоит недолго.');
-    ctx.btn('Зажечь', '', (b) => { b.remove(); fl.classList.add('on'); sfx('torch_ignite', 0.8); S().torch = true; ctx.win({ art: 'rush2-icon-torch', title: 'Горит', text: 'Огонь Роуэна. Он был первым на доске до тебя и ушёл к двери. Сегодня факел покажет в подземельях на один тайник больше.', loot: [{ img: 'rush2-icon-torch', t: '+1 тайник сегодня', cls: 'new' }], wait: 900 }); });
+    ctx.btn('Зажечь', '', (b) => { b.remove(); fl.classList.add('on'); sfx('torch_ignite', 0.8); S().torch = true; ctx.win({ art: 'rush2-icon-torch', title: 'Горит', text: 'Огонь Роуэна. Он был первым на доске до тебя и ушёл к двери.' + (HX.SRV ? '' : ' Сегодня факел покажет в подземельях на один тайник больше.'), loot: [{ img: 'rush2-icon-torch', t: '+1 тайник сегодня', cls: 'new' }], wait: 900 }); });
   };
 
   // ---------- Lone Rock: read the tide ----------

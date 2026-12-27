@@ -205,7 +205,7 @@ struct DungeonVictoryView: View {
             captureXpLevel()
             if !hasPlayedSting {
                 hasPlayedSting = true
-                AudioManager.shared.playSting("victory-fanfare.mp3")
+                AudioManager.shared.playVictorySting()
             }
             withAnimation(.easeOut(duration: MotionConstants.fast)) { contentShown = true }
             deferLevelUp()

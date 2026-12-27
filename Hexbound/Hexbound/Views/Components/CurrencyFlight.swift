@@ -248,12 +248,8 @@ final class CurrencyFlightCenter {
     ///
     /// Returns `false` when this screen has no wallet to fly to — say it another way
     /// (the ribbon). Read `source` before the view it names goes away.
-    ///
-    /// `counted: false` is the picture alone: the coins fly and the wallet answers
-    /// each of them, but its number is left as it is and no sum is shown. For a
-    /// place that shows a prize it does not pay (the deeds' prototype, `WorldDeed`).
     @discardableResult
-    func gain(_ currency: FlightCurrency, amount: Int, from source: String?, counted: Bool = true) -> Bool {
+    func gain(_ currency: FlightCurrency, amount: Int, from source: String?) -> Bool {
         guard amount > 0, let wallet = FlightAnchors.shared.frame(currency.walletAnchor) else { return false }
         let frame = FlightAnchors.shared.frame(currency.walletFrameAnchor) ?? wallet
         let origin = source.flatMap { FlightAnchors.shared.frame($0) }
@@ -261,7 +257,7 @@ final class CurrencyFlightCenter {
         guard let origin, !UIAccessibility.isReduceMotionEnabled else {
             // Nothing to fly from, or motion is off: the counter jumps and says by how much.
             pulse(currency)
-            if counted { raiseTag(currency, amount: amount, wallet: frame) }
+            raiseTag(currency, amount: amount, wallet: frame)
             SFXManager.shared.play(.coinsJingle)
             HapticManager.success()
             return true
@@ -273,7 +269,7 @@ final class CurrencyFlightCenter {
         let coins = Self.fan(count)
         let flight = CurrencyFlight(currency: currency, direction: .intoWallet, from: from, to: to, coins: coins, started: Date())
         flights.append(flight)
-        if counted { offset[currency, default: 0] -= amount }
+        offset[currency, default: 0] -= amount
         addPuff(at: from)
 
         let shares = Self.shares(of: amount, into: count)
@@ -284,12 +280,12 @@ final class CurrencyFlightCenter {
                 try? await Task.sleep(for: .seconds(max(0, coin.land - elapsed)))
                 elapsed = coin.land
                 guard let self, !Task.isCancelled else { return }
-                if counted { self.offset[currency, default: 0] += shares[index] }
+                self.offset[currency, default: 0] += shares[index]
                 self.pulse(currency)
                 // A clink for every coin, a tick in the hand for every other one.
                 SFXManager.shared.play(.coinDrop)
                 if index.isMultiple(of: 2) { HapticManager.light() }
-                if counted, !raised {
+                if !raised {
                     raised = true
                     self.raiseTag(currency, amount: amount, wallet: frame)
                 }

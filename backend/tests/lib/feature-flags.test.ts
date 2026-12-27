@@ -13,6 +13,7 @@ vi.mock('@/lib/prisma', () => ({
 import {
   getRuntimeFlagEnvironment,
   invalidateFlagCache,
+  isFeatureOpen,
   resolveAllFlags,
 } from '../../src/lib/game/feature-flags'
 
@@ -96,6 +97,36 @@ describe('feature-flags.ts', () => {
     expect(flags).toEqual({
       gated_flag: null,
       rollout_flag: true,
+    })
+  })
+
+  describe('isFeatureOpen', () => {
+    const flag = (over: Record<string, unknown> = {}) => ({
+      key: 'world_deeds', flagType: 'boolean', value: true, targeting: null, environment: 'all', ...over,
+    })
+
+    it('stays shut while nobody has made the flag', async () => {
+      prismaMock.featureFlag.findMany.mockResolvedValue([])
+      expect(await isFeatureOpen('world_deeds', 'me')).toBe(false)
+    })
+
+    it('opens for an active flag that says true', async () => {
+      prismaMock.featureFlag.findMany.mockResolvedValue([flag()])
+      expect(await isFeatureOpen('world_deeds', 'me')).toBe(true)
+    })
+
+    it('stays shut for a flag that says false, or is aimed at somebody else', async () => {
+      prismaMock.featureFlag.findMany.mockResolvedValue([flag({ value: false })])
+      expect(await isFeatureOpen('world_deeds', 'me')).toBe(false)
+      invalidateFlagCache()
+      prismaMock.featureFlag.findMany.mockResolvedValue([flag({ targeting: { userIds: ['art'] } })])
+      expect(await isFeatureOpen('world_deeds', 'me')).toBe(false)
+      expect(await isFeatureOpen('world_deeds', 'art')).toBe(true)
+    })
+
+    it('stays shut for a flag of another environment', async () => {
+      prismaMock.featureFlag.findMany.mockResolvedValue([flag({ environment: 'production' })])
+      expect(await isFeatureOpen('world_deeds', 'me')).toBe(false)
     })
   })
 })

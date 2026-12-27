@@ -393,6 +393,53 @@ A bot of middling skill (400 rides per plan): haul up at the first lift ≈ 45 g
 
 ---
 
+## Deeds Beyond the Wall (2026-12-26)
+
+The mini-game every spot of the open world has (`WORLD_DEEDS_PROTOTYPE.md`). Shut until the `world_deeds` feature flag opens it; debug builds of the app only. Constants: `world-deeds.ts`. Rules: ECONOMY_RULES R20. Guard: `tests/economy/world-deeds-share.test.ts`.
+
+| Property | Value | Details |
+|----------|-------|---------|
+| Pays | gold and XP | nothing else: no gems, potions, scraps or gear |
+| How often | once per place per UTC day, per account | all heroes together; after that a go is free and pays nothing |
+| Stamina | 0, 5 or 10 a go | taken at the start of a go at a place that still pays, win or lose |
+| Gold of a clean win | share × arena win at the hero's level | `GOLD_REWARDS.PVP_WIN_BASE` through `levelScaledReward`, rounded to 5 |
+| XP of a clean win | share × arena win XP × 0.5 | `DEED_XP_PART`; a banked win never teaches under half of it |
+| A banked win | 0.1–1 of the gold | `DEED_MIN_SHARE`; the app reports the share, the server bounds it |
+| A go stays open | 30 minutes | `DEED_SESSION_TTL_SEC`; opening the place again closes the old go |
+| Sold inside a deed | nothing | the prototype's hint for gold, retry for stamina or gems and ransom are off in the game |
+
+Shares are in arena wins. The two last columns are a clean win at the level the place opens and at level 50, gold / XP.
+
+| Place | id | Opens at | Stamina | Gold share | XP share | At its level | At level 50 |
+|-------|----|----------|---------|------------|----------|--------------|-------------|
+| Standing Stones | `stones` | 1 | 5 | 0.15 | 0.15 | 25 / 11 | 65 / 33 |
+| The Giant's Sword | `sword` | 1 | free | 0.05 | 0.1 | 10 / 8 | 20 / 22 |
+| Pine Trail | `pines` | 1 | 5 | 0.15 | 0.15 | 25 / 11 | 65 / 33 |
+| The Hanged Lantern | `lantern` | 1 | free | 0 | 0.05 | 0 / 4 | 0 / 11 |
+| Beast Bones | `bones` | 4 | 5 | 0.25 | 0.15 | 40 / 13 | 110 / 33 |
+| The Wreck | `wreck` | 4 | free | 0.3 | 0.3 | 50 / 25 | 135 / 67 |
+| The Lone Rock | `rock` | 4 | free | 0.05 | 0.05 | 10 / 4 | 20 / 11 |
+| The Shallows | `shallows` | 4 | free | 0.1 | 0.1 | 15 / 8 | 45 / 22 |
+| Root Burrow | `burrow` | 4 | 5 | 0.15 | 0.15 | 25 / 13 | 65 / 33 |
+| The Lost Cart | `cart` | 6 | free | 0.15 | 0.1 | 25 / 9 | 65 / 22 |
+| The Fallen Colossus | `colossus` | 10 | 5 | 0.2 | 0.15 | 40 / 15 | 90 / 33 |
+| Glacier Edge | `ice` | 10 | 5 | 0.15 | 0.15 | 30 / 15 | 65 / 33 |
+| The Drowned Yard | `graves` | 10 | 5 | 0.15 | 0.15 | 30 / 15 | 65 / 33 |
+| The Crossroads | `cross` | 10 | 10 | 0.4 | 0.4 | 80 / 41 | 180 / 89 |
+| The Old Mill | `mill` | 20 | 5 | 0.2 | 0.15 | 55 / 20 | 90 / 33 |
+| The Bridge Camp | `camp` | 20 | 10 | 0.5 | 0.25 | 130 / 33 | 220 / 56 |
+| Horned Skull | `skull` | 20 | 5 | 0.15 | 0.15 | 40 / 20 | 65 / 33 |
+| Cracked Shore | `shore` | 20 | 5 | 0.25 | 0.2 | 65 / 26 | 110 / 44 |
+| Glow Pool | `pool` | 30 | 10 | 0.1 | 0.2 | 30 / 32 | 45 / 44 |
+| The Old Gallery | `gallery` | 35 | free | 0.35 | 0.35 | 125 / 62 | 155 / 78 |
+| The Great Wheel | `wheel` | 42 | free | 0.1 | 0.1 | 40 / 20 | 45 / 22 |
+| The Watchtower | `tower` | 45 | 5 | 0.15 | 0.15 | 60 / 31 | 65 / 33 |
+| Buried Bell | `bell` | 45 | 5 | 0.15 | 0.15 | 60 / 31 | 65 / 33 |
+
+A full clean round a day: 60 gold at level 1, 450 at 10, 890 at 20, **1,115 at 30** (80 stamina, 499 XP), 1,475 at 40, 1,850 at 50. For the simulator's active player that is 17% of the day's gold (R20 allows 25%).
+
+---
+
 ## Inventory System
 
 ### Capacity Management
