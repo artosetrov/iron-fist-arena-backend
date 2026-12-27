@@ -349,7 +349,13 @@ extension ItemDetailSheet {
             .strikethrough(struck)
             .font(font)
             .monospacedDigit()
-            .foregroundStyle(struck || entry.value == nil ? DarkFantasyTheme.textTertiaryAA : DarkFantasyTheme.textPrimary)
+            .foregroundStyle(struck || entry.value == nil ? DarkFantasyTheme.textTertiaryAA : statInk(entry))
+    }
+
+    /// Against an empty slot every number is a gain: it reads green, like a rise.
+    private func statInk(_ entry: ItemStatEntry) -> Color {
+        showsCompare && comparedItem == nil && entry.delta == 0 && (entry.value ?? 0) > 0
+            ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.textPrimary
     }
 
     private func statName(_ key: String) -> some View {
