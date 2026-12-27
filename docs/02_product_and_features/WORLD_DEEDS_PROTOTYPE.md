@@ -86,6 +86,23 @@ Two games did not say why they would not end, and now do:
 - **Standing Stones**: one tap stands a fighter, the next takes him off (the mark is gone). Ground where nobody may
   stand goes dark, a clash names its reason, and there is Restart.
 
+## The desk: one set of controls (2026-12-27)
+
+Art: "can the controls be made by one logic, big and intuitive in all the games". Every game now stands at the same desk
+at the bottom of the screen (`ctx.info`, `ctx.btn`, `ctx.zones`, `ctx.clear` in `core.js`; "the desk" in `main.css`):
+
+1. **The numbers** on plates: what is counted, how much is left. No counter lives anywhere else (the candles, the skulls,
+   the "Tries" ribbon and the bridge's pot moved here).
+2. **The hint**: what to do now, one short sentence. A panel, not a plate: only what can be pressed looks like a button.
+3. **The deeds**, 60 pt high (52 on a short screen), one word each, no captions under them:
+   - main: ember, on the right, the widest. A held finger ("Hold") is a main button too;
+   - help or stop: dark, on its left; take the loot and leave: gold, "Claim";
+   - head / chest / legs: three equal iron plates with the sign and the word (`ctx.zones`).
+
+A game played on the board has no third row; Restart (`opt.tool`) then stands left of the hint. Skip, the book and the way out
+are always in the top right corner. The windows keep the same order: dark on the left, ember on the right.
+A new game takes its buttons from `ctx.btn` / `ctx.zones` and never puts one into the scene.
+
 ## The one place that is a fight (2026-12-26)
 
 Art, on the Crossroads' own page with its own lanes: "there has to be a dice fight here, as in the arena;
