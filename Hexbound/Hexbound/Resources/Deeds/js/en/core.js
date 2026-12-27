@@ -437,7 +437,7 @@
     const begin = () => { if (!ctx.dead) fn(ctx); };
     S.rs = S.rs || {}; S.dm = S.dm || {};
     if (HX.DEMO[gid] && !S.dm[gid]) { S.dm[gid] = S.rs[gid] = 1; save(); HX.demo(ctx, gid, begin); }
-    else if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin); } else begin();
+    else if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin, null, true); } else begin();
   }
   HX.play = play;
   // The plates of the desk are at hand before the first of them is needed: a button never comes up as a bare word.

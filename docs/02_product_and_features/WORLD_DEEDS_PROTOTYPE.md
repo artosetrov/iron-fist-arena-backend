@@ -38,6 +38,22 @@ kept by hand:
 - The bottom line of a game is cut into number plates by a pattern in `core.js` ("Moves: 3", "Found 1 of 6"). The
   script swaps the pattern for its English twin; an English hint must not read like a plate.
 
+## The rules of a deed (2026-12-27)
+
+Art, on the rules sheet with three lines and an icon each: every instruction has to be detailed, step by step, with
+pictures, everything explained so that it can be seen.
+
+- One step a page: a moving picture on top, what to do and why under it; the last page is win, loss and price. Pages
+  turn with the buttons, the numbered studs or a swipe. It opens from the book in the corner; its last page has Show me
+  (the shown round). A game with no shown round opens it by itself the first time (Skip / Begin).
+- Words: `HX.RULES` in `js/rules.js`, `[what to do, the detail]`. Pictures: `HX.SHOW` in `js/show.js`, one small scene
+  a step in the same order: a bone hand plays it on a board of the game's own pieces, over and over. **A step added to
+  one needs its twin in the other.**
+- The buttons and counters in the scenes are the desk's: rename one there and the scene and the step follow.
+- A scene never shows the answer to a level that can be played, and every number in it is the game's
+  (`g-*.js`): change a rule there and the step and its scene change with it.
+- While the rules are open over a game that has begun, its clock stands (`ctx.pause`). Games must keep time with `ctx.after` / `ctx.every` / `ctx.frame`, never with a bare `setTimeout`.
+
 ## What a deed costs and pays (2026-12-26)
 
 The server owns it: `backend/src/lib/game/world-deeds.ts`, `/api/world/deeds`, ECONOMY_RULES R20, numbers in
