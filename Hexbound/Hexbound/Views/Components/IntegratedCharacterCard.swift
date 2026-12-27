@@ -17,21 +17,18 @@ import SwiftUI
 ///     - Hero call site → `CharacterPortraitXPInfo`
 ///     - Opponent call site → `CharacterPortraitRankInfo`
 ///     - No extra info → `EmptyPortraitInfo`
-/// - `footer`: ViewBuilder slot rendered below the divider (HP bar, pills, etc.)
 ///
 /// Anything else (XP, rank, rating, prestige, stat points, gold, gems) that differs
 /// between call sites is injected through those slots — never baked into the component.
 ///
 /// ## What it draws
 /// - Adaptive grid sized via `GeometryReader` (no hardcoded width from `UIScreen`)
-/// - The portrait cell is `HeroDollPortrait` (2026-12-18): the hero stands in the
-///   painted frame he wears (`display.portraitFrameKey`, the standard arch when he
-///   wears none), level on a gold seal, class on an iron stud, name on the iron
-///   ribbon, the class line, then the `portraitInfo` slot
-/// - Low HP: the window reddens and the frame's glow pulses (`glowPulse`)
+/// - The middle carries the name, the class and the `portraitInfo` slot (`HeroStagePlate`)
+///   on the chest of the big hero: he stands behind the whole screen (`HeroStage`,
+///   2026-12-27), so the card has no room, no frame and no portrait of its own
 /// - Uses `ItemCardView` for every slot — painted slots, no manual re-inventions
 @MainActor
-struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Footer: View>: View {
+struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: View {
     // MARK: - Inputs
 
     let display: Display
@@ -42,85 +39,16 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
     /// Tap on an empty slot (slot key, e.g. "helmet"). When set, empty slots
     /// show a "+" and lead to the Shop instead of doing nothing.
     var onTapEmptySlot: ((String) -> Void)? = nil
-    /// Overrides the room the hero stands in (a try-on). Nil = his own hall
-    /// (`display.heroHallKey`: by level, or the one he wears).
-    var backdrop: String? = nil
+    /// What the slots show besides the gear; a rival's show nothing more.
+    var stage = HeroSlotsStage()
 
     @ViewBuilder var portraitInfo: () -> PortraitInfo
-    @ViewBuilder var footer: () -> Footer
 
     // MARK: - Body
 
     var body: some View {
-        VStack(spacing: 0) {
-            // ═══ EQUIPMENT GRID ═══
-            equipmentGrid
-                .padding(.horizontal, LayoutConstants.spaceMS)
-                .padding(.top, LayoutConstants.heroCardPadding)
-                .padding(.bottom, LayoutConstants.spaceLG)
-
-            // ═══ DIVIDER ═══
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [.clear, DarkFantasyTheme.borderSubtle, .clear],
-                        startPoint: .leading, endPoint: .trailing
-                    )
-                )
-                .frame(height: 1)
-                .padding(.horizontal, LayoutConstants.heroCardPadding)
-
-            // ═══ FOOTER SLOT (HP bar, pills, etc.) ═══
-            footer()
-                .padding(LayoutConstants.heroCardPadding)
-        }
-        // The hall is painted 9:16, taller than the card: clipping hides what
-        // sticks out above and below, but it still took the touches there (the
-        // guest banner over the card was dead to taps, 2026-12-23).
-        .background { cardBackground.allowsHitTesting(false) }
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius)
-                .stroke(DarkFantasyTheme.bgCardBorder, lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius))
-    }
-
-    @ViewBuilder
-    private var cardBackground: some View {
-        let hall = backdrop ?? HeroHall.asset(display.heroHallKey)
-        if UIImage(named: hall) != nil {
-            ZStack {
-                Image(hall)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .clipped()
-                // Slots stay readable: the room falls into shadow at the top,
-                // around the edges and under the HP bar; the alcove behind the
-                // portrait keeps its firelight.
-                // Darker room so the worn gear carries the eye (Art, 2026-12-21).
-                DarkFantasyTheme.bgAbyss.opacity(0.32)
-                LinearGradient(
-                    stops: [
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.2), location: 0.3),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.3), location: 0.7),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 1),
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-                RadialGradient(
-                    colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.55)],
-                    center: UnitPoint(x: 0.5, y: 0.4),
-                    startRadius: 80, endRadius: 320
-                )
-                HallFirelight()
-            }
-            .accessibilityHidden(true)
-        } else {
-            RoundedRectangle(cornerRadius: LayoutConstants.heroCardRadius)
-                .fill(DarkFantasyTheme.bgCardGradient)
-        }
+        equipmentGrid
+            .padding(.horizontal, LayoutConstants.spaceMS)
     }
 
     // MARK: - Equipment Grid (GeometryReader for precise adaptive layout)
@@ -158,7 +86,8 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                     }
                     .frame(width: cw)
 
-                    characterPortrait(width: portraitW, height: portraitH)
+                    stagePlate(size: CGSize(width: portraitW, height: portraitH), fullWidth: containerW)
+                        .zIndex(1)
 
                     VStack(spacing: slotGap) {
                         equipSlot("amulet", size: cw)
@@ -180,22 +109,26 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
         .aspectRatio(aspectRatioForGrid, contentMode: .fit)
     }
 
-    // MARK: - Character Portrait (the hero in the frame he wears)
-
-    private func characterPortrait(width: CGFloat, height: CGFloat) -> some View {
-        HeroDollPortrait(
+    /// The words on the big hero's chest; a tap on your own opens his looks.
+    @ViewBuilder
+    private func stagePlate(size: CGSize, fullWidth: CGFloat) -> some View {
+        let plate = HeroStagePlate(
             name: display.characterName,
             characterClass: display.characterClass,
-            avatar: display.avatar,
             level: display.level,
-            frameKey: display.portraitFrameKey,
-            isLowHp: display.hpPercentage < 0.25,
             prestige: display.prestigeLevel,
-            seed: display.id,
-            size: CGSize(width: width, height: height),
+            size: size,
+            gains: stage.gains,
+            fullWidth: fullWidth,
             info: portraitInfo
         )
-        .onTapGesture { onTapPortrait?() }
+        if let onTapPortrait {
+            plate
+                .onTapGesture(perform: onTapPortrait)
+                .accessibilityAction(named: "Change appearance", onTapPortrait)
+        } else {
+            plate
+        }
     }
 
     // MARK: - Equipment Slot
@@ -238,12 +171,31 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
         return nil
     }
 
-    @ViewBuilder
     private func equipSlot(_ slot: String, size: CGFloat, index: Int = 0) -> some View {
+        let isPicked = stage.picked == slot
+        let isBetter = stage.better.contains(slot)
+        return slotCell(slot, size: size, index: index)
+            .background {
+                if isBetter { HeroSlotLight(side: size) }
+            }
+            .overlay(alignment: .topLeading) {
+                if isBetter {
+                    ItemSlotMark(kind: .better, size: size * ItemSlotLayout.mark)
+                        .offset(x: -size * ItemSlotLayout.markOut, y: -size * ItemSlotLayout.markOut)
+                }
+            }
+            .overlay { if isPicked { ItemSlotCorners(side: size) } }
+            .flightAnchor(HeroSlotsStage.anchor(slot))
+            .colorMultiply(stage.picked == nil || isPicked ? .white : DarkFantasyTheme.worldChained)
+            .animation(MotionConstants.snappy, value: stage.picked)
+    }
+
+    @ViewBuilder
+    private func slotCell(_ slot: String, size: CGFloat, index: Int) -> some View {
         let item = findEquippedItem(slot: slot, index: index)
         let slotAsset = EquipmentViewModel.slotAssets[slot]
 
-        if let item {
+        if let item, item.id != stage.arriving {
             ItemCardView(
                 item: item,
                 context: .equipment(slotAsset: slotAsset)
@@ -296,7 +248,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Empty \(emptySlotName(slot)) slot")
-                    .accessibilityHint("Opens the Shop")
+                    .accessibilityHint(stage.better.contains(slot) ? "Shows what fits it in the bag" : "Opens the Shop")
                 }
             }
         }
@@ -308,55 +260,23 @@ private func emptySlotName(_ slot: String) -> String {
     slot.trimmingCharacters(in: .decimalDigits)
 }
 
-// MARK: - Convenience initializers for common call-site shapes
-
-extension IntegratedCharacterCard where PortraitInfo == EmptyPortraitInfo {
-    /// Initializer for call sites that don't want any extra info under the class tag.
-    init(
-        display: Display,
-        equippedItems: [Item],
-        onTapPortrait: (() -> Void)? = nil,
-        onTapSlot: ((Item) -> Void)? = nil,
-        @ViewBuilder footer: @escaping () -> Footer
-    ) {
-        self.display = display
-        self.equippedItems = equippedItems
-        self.onTapPortrait = onTapPortrait
-        self.onTapSlot = onTapSlot
-        self.portraitInfo = { EmptyPortraitInfo() }
-        self.footer = footer
-    }
-}
-
-/// Torchlight breathing in the hero's hall: two warm pools, high left and right,
-/// flickering on uneven beats, and a soft glow round the portrait's alcove.
-private struct HallFirelight: View {
+/// A soft green light behind a slot the bag can better.
+private struct HeroSlotLight: View {
+    let side: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isLit = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { ctx in
-            let t = reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate
-            Canvas { g, size in
-                func flicker(_ seed: Double) -> Double {
-                    0.72 + 0.14 * sin(t * 7.3 + seed) + 0.09 * sin(t * 13.1 + seed * 2.1) + 0.05 * sin(t * 2.2 + seed * 0.7)
-                }
-                let ember = DarkFantasyTheme.gateEmber
-                let pools: [(CGPoint, CGFloat, Double)] = [
-                    (CGPoint(x: size.width * 0.08, y: size.height * 0.12), size.width * 0.42, 0.0),
-                    (CGPoint(x: size.width * 0.92, y: size.height * 0.12), size.width * 0.42, 2.4),
-                    (CGPoint(x: size.width * 0.5, y: size.height * 0.36), size.width * 0.38, 4.1),
-                ]
-                for (c, r, seed) in pools {
-                    let a = (seed == 4.1 ? 0.16 : 0.22) * flicker(seed)
-                    let rr = r * CGFloat(0.94 + 0.06 * flicker(seed + 1))
-                    g.fill(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: rr * 2, height: rr * 2)),
-                           with: .radialGradient(Gradient(colors: [ember.opacity(a), ember.opacity(a * 0.35), .clear]),
-                                                 center: c, startRadius: 0, endRadius: rr))
-                }
+        RoundedRectangle(cornerRadius: side * 0.18)
+            .fill(DarkFantasyTheme.success.opacity(0.34))
+            .padding(-side * 0.06)
+            .blur(radius: side * 0.07)
+            .opacity(isLit || reduceMotion ? 1 : 0.4)
+            .allowsHitTesting(false)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(MotionConstants.pulse) { isLit = true }
             }
-            .blendMode(.plusLighter)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+            .onDisappear { isLit = false }
     }
 }

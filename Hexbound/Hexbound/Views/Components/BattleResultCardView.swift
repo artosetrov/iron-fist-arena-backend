@@ -262,6 +262,8 @@ struct BattleResultCardView: View {
             .font(DarkFantasyTheme.body)
             .foregroundStyle(!config.isVictory ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
             .multilineTextAlignment(.center)
+            // A long line wraps; the stage must not squeeze it into an ellipsis.
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
             .opacity(showTitle ? 1 : 0)
     }

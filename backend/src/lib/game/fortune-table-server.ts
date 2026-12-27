@@ -9,6 +9,7 @@ import {
   FORTUNE_TABLE, asRoundSecret, chestItemChance, drawWinner, payoutFor, playerStake, potOf, seatsAt,
   type FortuneRoundSecret, type FortuneSeat,
 } from './fortune-table'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export const FORTUNE_TABLE_GAME = 'fortune_table'
 
@@ -127,7 +128,7 @@ export async function settleRound(
   if (!secret) {
     // Corrupt round: refund the stake rather than keep it.
     const refund = row.betAmount
-    if (refund > 0) await tx.user.update({ where: { id: args.userId }, data: { gold: { increment: refund } } })
+    if (refund > 0) await tx.user.update({ where: { id: args.userId }, data: { gold: { increment: refund }, ...walletNote('fortune_table', args.characterId) } })
     await tx.minigameSession.update({ where: { id: row.id }, data: { status: 'void' } })
     return true
   }
@@ -136,7 +137,7 @@ export async function settleRound(
   let chest: LootResponseItem[] = []
   if (draw.playerWon) {
     await tx.$queryRaw`SELECT id FROM "users" WHERE id = ${args.userId} FOR UPDATE`
-    await tx.user.update({ where: { id: args.userId }, data: { gold: { increment: draw.payout } } })
+    await tx.user.update({ where: { id: args.userId }, data: { gold: { increment: draw.payout }, ...walletNote('fortune_table', args.characterId) } })
     if (draw.chestHasItem) {
       const preview = await previewLootDrop(tx, args.characterId, args.level, args.lootCtx)
       if (preview) chest = await claimPreviewedLoot(tx, args.characterId, [preview])

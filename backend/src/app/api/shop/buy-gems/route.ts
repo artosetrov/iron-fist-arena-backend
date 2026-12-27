@@ -6,6 +6,7 @@ import { GEM_PACKS, GEM_PACK_DAILY_PURCHASE_CAP, GOLD_GEM_PACKS_ENABLED, getGemP
 import { currentDailyValue } from '@/lib/game/daily-counter'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * POST /api/shop/buy-gems
@@ -108,6 +109,7 @@ export async function POST(req: NextRequest) {
       const updatedUser = await tx.user.update({
         where: { id: user.id },
         data: {
+          ...walletNote('gold_to_gems', character_id),
           gold: { decrement: goldCost },
           gems: { increment: gemsToAdd },
           gemPackPurchasesToday: boughtToday + 1,

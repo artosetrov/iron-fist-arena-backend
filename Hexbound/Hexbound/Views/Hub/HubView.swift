@@ -6,6 +6,8 @@ struct HubView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var city = CityStage()
+    /// The map of the whole world, over the city and under the header and the circles.
+    @State private var atlas = AtlasStage()
     /// Through a door: the screen is dark until the next one is up.
     @State private var isEntering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -210,7 +212,7 @@ struct HubView: View {
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
         ZStack(alignment: .top) {
-            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty, onOpen: { building in
+            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty && !atlas.isReady, onOpen: { building in
                 guard let route = building.route, let sign = CityMap.sign(of: building.id) else { return }
                 enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
             }, onGate: leaveCity)
@@ -225,6 +227,13 @@ struct HubView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
 
+            WorldAtlasView(atlas: atlas, here: .city) {
+                var cut = Transaction()
+                cut.disablesAnimations = true
+                withTransaction(cut) { appState.mainPath.append(AppRoute.dungeonMap) }
+            }
+            .ignoresSafeArea()
+
             // HUD widgets at top
             VStack(spacing: LayoutConstants.spaceMS) {
                 // Unified Hero Widget (replaces StaminaBarView + HubCharacterCardWrapper)
@@ -232,9 +241,10 @@ struct HubView: View {
                     UnifiedHeroWidget(
                         character: char,
                         context: .hub,
-                        onTap: { appState.mainPath.append(AppRoute.hero) }
+                        onTap: { appState.openHero() }
                     )
                     .tutorialAnchor(.hubCharacterCard)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { atlas.layout.top = $0 }
                     .padding(.horizontal, LayoutConstants.screenPadding)
                 }
 
@@ -251,7 +261,7 @@ struct HubView: View {
                     }
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding)
-                .modifier(GivesWayToGuide(away: givesWay))
+                .modifier(GivesWayToGuide(away: givesWay || atlas.isOpen))
 
                 // The NPC quest moved from a full-width banner here to the
                 // right-rail medallion (2026-12-17: it covered the city).
@@ -270,76 +280,16 @@ struct HubView: View {
                     ) { showQuestSheet = true }
                 }
 
-                FloatingActionIcon(
-                    customIcon: "hud-daily-login",
-                    badgeActive: appState.dailyLoginCanClaim,
-                    accentColor: DarkFantasyTheme.goldBright,
-                    size: 62
-                ) {
-                    // BUG-53: route manual opens through the shared modal
-                    // queue so Daily Login and Level Up can't stack, and
-                    // mark "shown today" so a cold restart on the same day
-                    // won't re-auto-open. Previously this bypassed both
-                    // the queue and the shown-today guard.
-                    appState.markDailyLoginShownToday()
-                    appState.enqueueModal(.dailyLogin)
-                }
-                .accessibilityLabel("Daily Login")
-                .tutorialAnchor(.hubDailyLogin)
-
-                FloatingActionIcon(
-                    customIcon: "hud-daily-quests",
-                    badgeActive: {
-                        guard let quests = appState.cachedTypedQuests, !quests.isEmpty else { return false }
-                        let hasClaimable = quests.contains(where: \.canClaim)
-                        let hasIncomplete = quests.contains(where: { !$0.completed })
-                        return hasClaimable || hasIncomplete
-                    }(),
-                    accentColor: DarkFantasyTheme.gold,
-                    size: 62
-                ) {
-                    appState.mainPath.append(AppRoute.dailyQuests)
-                }
-                .accessibilityLabel("Daily Quests")
-
-                FloatingActionIcon(
-                    customIcon: "hud-inbox",
-                    badgeActive: appState.unreadMailCount > 0,
-                    accentColor: DarkFantasyTheme.gold,
-                    size: 62
-                ) {
-                    appState.mainPath.append(AppRoute.inbox)
-                }
-                .accessibilityLabel("Inbox")
-
-                FloatingSoundToggle(size: 50)
-                    .accessibilityLabel("Toggle sound")
+                HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? "Close the world map" : "World map",
+                          isOpen: atlas.isOpen, action: toggleAtlas)
+                VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles(isTourStop: true) }
+                    .modifier(StepsAway(isAway: atlas.land != nil && atlas.layout.cardMeetsRail))
             }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { atlas.layout.rail = $0 }
             .padding(.top, hudHeight + LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.screenPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .modifier(GivesWayToGuide(away: givesWay))
-
-            // The way out: through the city gate into the open world. A tap on
-            // the painted gate does the same.
-            Button(action: leaveCity) {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Image("ui-arrow-down")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 18, height: 18)
-                    Text("Adventures")
-                        .font(DarkFantasyTheme.section)
-                }
-                .frame(width: 200)
-                .padding(.horizontal, LayoutConstants.spaceMS)
-                .padding(.vertical, LayoutConstants.spaceSM)
-            }
-            .buttonStyle(.compactPrimary)
-            .accessibilityLabel("Go to Adventures")
-            .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .modifier(GivesWayToGuide(away: city.isTalking))
 
             DarkFantasyTheme.bgAbyss
                 .opacity(isEntering ? 1 : 0)
@@ -419,6 +369,11 @@ struct HubView: View {
         .task { await fetchUnreadMailCount() }
         .onAppear {
             PerfTrace.shared.arriveAtHub()
+            #if DEBUG
+            WorldPreviewView.atlas = atlas
+            #endif
+            // Whatever opens the hero from here on leads back to the city.
+            appState.heroPlace = .city
             // The 3-step "Welcome" NPC tour is retired: it ran right after the
             // `tutorialOverlay` guide below covered the same ground, so a new
             // player sat through 6 tips in a row and the second tour's body text
@@ -517,6 +472,15 @@ struct HubView: View {
 
     /// The camera leans into the door while the screen goes dark, and the next
     /// screen is simply there: no longer than the system's slide would take.
+    /// The map circle: up to the whole world, and back down into the city.
+    private func toggleAtlas() {
+        guard !isEntering else { return }
+        HapticManager.selection()
+        if atlas.isOpen { return atlas.dive(into: .city) {} }
+        SFXManager.shared.play(.uiTap)
+        atlas.open(from: .city)
+    }
+
     private func leaveCity() {
         guard !isEntering else { return }
         HapticManager.medium()

@@ -17,6 +17,7 @@ import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { claimAccountOnce } from './account-once'
 import { getGuestBindConfig } from './live-config'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export type GuestBindConfig = Awaited<ReturnType<typeof getGuestBindConfig>>
 
@@ -112,7 +113,7 @@ export async function payBindGift(
   if (!gift || !(await claimAccountOnce(tx, userId, 'bindGift'))) return null
   await tx.user.update({
     where: { id: userId },
-    data: { gold: { increment: gift.gold }, gems: { increment: gift.gems } },
+    data: { gold: { increment: gift.gold }, gems: { increment: gift.gems }, ...walletNote('bind_gift') },
   })
   return gift
 }

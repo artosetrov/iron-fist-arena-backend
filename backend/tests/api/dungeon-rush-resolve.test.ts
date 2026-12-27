@@ -284,6 +284,7 @@ describe('POST /api/dungeon-rush/resolve', () => {
     expect(mockGrantRewardEntries).toHaveBeenCalledWith(tx, {
       userId: 'user-1',
       characterId: 'char-1',
+      reason: 'descent',
       rewards: expect.arrayContaining([
         expect.objectContaining({ type: 'gold' }),
       ]),

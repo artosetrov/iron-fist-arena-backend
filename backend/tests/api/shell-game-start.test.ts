@@ -146,7 +146,7 @@ describe('POST /api/minigames/shell-game/start', () => {
     expect(createdSecret).toBeLessThanOrEqual(2)
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gold: { decrement: 100 } },
+      data: { gold: { decrement: 100 }, walletReason: 'shell_game', walletCharacterId: expect.any(String) },
     })
   })
 

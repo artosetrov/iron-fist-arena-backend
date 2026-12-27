@@ -53,6 +53,7 @@ import { settleDeedGo, type DeedSettlement } from '@/lib/game/deed-settle'
 import { DEED_FLAG, parseDeedGo, worldDeed } from '@/lib/game/world-deeds'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
 import { invalidatePassiveCache, invalidateSkillCache } from '@/lib/game/combat-loader'
+import { walletNote, type WalletReason } from '@/lib/wallet-ledger'
 
 interface DungeonRunFightState {
   enemies: Enemy[]
@@ -785,6 +786,13 @@ export async function POST(req: NextRequest) {
         : await generateDungeonFloorFromDB(dungeonNextFloor, dungeonRun.difficulty, dungeonRun.dungeonId)
     }
 
+    const fightReason: WalletReason = isDungeonBoss ? 'fight_boss'
+      : isBeast ? 'fight_beast'
+      : !isPvp ? 'fight_bot'
+      : isRevengeMatch ? 'fight_revenge'
+      : isChallengeMatch ? 'fight_challenge'
+      : 'fight_arena'
+
     // Transactional finalize: idempotent via updateMany(status='in_progress')
     const finalizeResult = await prisma.$transaction(async (tx) => {
       const res = await tx.pvpMatch.updateMany({
@@ -807,7 +815,7 @@ export async function POST(req: NextRequest) {
 
       await tx.character.update({ where: { id: attacker.id }, data: baseAttackerUpdate })
       if (goldReward > 0) {
-        await tx.user.update({ where: { id: attacker.userId }, data: { gold: { increment: goldReward } } })
+        await tx.user.update({ where: { id: attacker.userId }, data: { gold: { increment: goldReward }, ...walletNote(fightReason, attacker.id) } })
       }
 
       // PvP-only side-effects on the defender + revenge queue. Bots + dungeon bosses have no DB row.
@@ -817,7 +825,7 @@ export async function POST(req: NextRequest) {
         // defender at once, and writing the absolute value read before the
         // transaction lost all but the last change.
         await tx.$executeRaw`UPDATE characters SET pvp_rating = GREATEST(0, pvp_rating + ${defenderNewRating - defender.pvpRating}) WHERE id = ${defender.id}`
-        await tx.user.update({ where: { id: defender.userId }, data: { gold: { increment: defenderPay.gold } } })
+        await tx.user.update({ where: { id: defender.userId }, data: { gold: { increment: defenderPay.gold }, ...walletNote(isChallengeMatch ? 'fight_challenge' : 'fight_defense', defender.id) } })
         // A ranked loss earns a revenge. A revenge or a challenge doesn't
         // (no revenge chains; the old paths minted none either).
         if (matchKind === 'ranked') {
@@ -877,7 +885,7 @@ export async function POST(req: NextRequest) {
             : null
           if (mark !== null && (await claimAccountOnce(tx, attacker.userId, mark, attacker.id))) {
             crystals = 1
-            await tx.user.update({ where: { id: attacker.userId }, data: { gems: { increment: 1 } } })
+            await tx.user.update({ where: { id: attacker.userId }, data: { gems: { increment: 1 }, ...walletNote('boss_crystal', attacker.id) } })
           }
           if (dungeonIsComplete) {
             // A full clear pays the dungeon's portrait frame (once per account).
@@ -958,7 +966,7 @@ export async function POST(req: NextRequest) {
     if (chest?.length === 0 && chestGold > 0) {
       chestGold = await afterCommit(
         'chest gold',
-        prisma.user.update({ where: { id: attacker.userId }, data: { gold: { increment: chestGold } } }).then(() => chestGold),
+        prisma.user.update({ where: { id: attacker.userId }, data: { gold: { increment: chestGold }, ...walletNote('boss_chest', attacker.id) } }).then(() => chestGold),
         0,
       )
     } else {

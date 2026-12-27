@@ -381,6 +381,7 @@ export async function POST(
       }
 
       const rewardGrantResult = await grantRewardEntries(tx, {
+        reason: 'battle_pass',
         userId: user.id,
         characterId: character_id,
         rewards: rewardEntries,

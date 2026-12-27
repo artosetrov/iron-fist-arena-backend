@@ -31,6 +31,7 @@ const {
     itemDiscovery: { findMany: vi.fn(), createMany: vi.fn() },
     milestoneClaim: { findMany: vi.fn(), createMany: vi.fn() },
     cosmetic: { updateMany: vi.fn() },
+    walletLedger: { updateMany: vi.fn() },
     pushToken: { updateMany: vi.fn() },
     iapTransaction: { updateMany: vi.fn() },
     dailyGemCard: {
@@ -284,7 +285,7 @@ describe('POST /api/auth/upgrade-guest-oauth', () => {
     await expect(response.json()).resolves.toMatchObject({ bind_gift: { gold: 1500, gems: 50 } })
     expect(txMock.user.update).toHaveBeenCalledWith({
       where: { id: 'oauth-user' },
-      data: { gold: { increment: 1500 }, gems: { increment: 50 } },
+      data: expect.objectContaining({ gold: { increment: 1500 }, gems: { increment: 50 }, walletReason: 'bind_gift' }),
     })
   })
 

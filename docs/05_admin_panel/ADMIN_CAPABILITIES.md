@@ -13,7 +13,7 @@ The panel at `admin.hexboundapp.com`. UI language is Russian. The section map li
 | Игроки | `/players`, `/social`, `/moderation`, `/referrals` | Search, player card, reward by letter, ban, reports |
 | Путь новичка | `/journey`, `/analytics` | Funnel, D1/D7/D30, screens, raw events |
 | Баланс | `/balance`, `/item-balance`, `/config`, `/snapshots` | Draft → compare → publish → revert; item power; raw keys; full snapshots |
-| Экономика | `/economy`, `/consumables` | Gold held and earned, item prices, potions |
+| Экономика | `/economy`, `/consumables` | Gold and gems held; where they come from and go to, by reason and hero level (`wallet_ledger`); item prices, potions |
 | Бои | `/fights`, `/matches`, `/matchmaking`, `/dungeons`, `/dungeon-map` | Classes, ranks, dungeons |
 | Вещи и руны | `/items`, `/runes`, `/passives`, `/achievements`, `/looks`, `/appearances`, `/assets` | Content; runes, halls and frames are read-only (they live in code) |
 | Сезон и задания | `/live`, `/seasons`, `/battle-pass`, `/quests`, `/daily-login` | Kill switches, season, rewards |

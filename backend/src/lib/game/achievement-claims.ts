@@ -116,6 +116,7 @@ export async function claimAchievementReward(args: {
     let rewardGrantResult: RewardGrantResult
     if (rewardEntry) {
       rewardGrantResult = await grantRewardEntries(tx, {
+        reason: 'achievement',
         userId,
         characterId,
         rewards: [rewardEntry],

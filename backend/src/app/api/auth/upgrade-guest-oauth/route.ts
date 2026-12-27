@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { giftForBinding, payBindGift, type BindGift } from '@/lib/game/guest-bind'
 import { moveAccountBelongings } from '@/lib/game/account-transfer'
+import { walletNote } from '@/lib/wallet-ledger'
 
 function maxDate(a: Date | null, b: Date | null): Date | null {
   if (!a) return b
@@ -189,6 +190,7 @@ export async function POST(req: NextRequest) {
         await tx.user.upsert({
           where: { id: oauthUserId },
           update: {
+            ...walletNote('account_merge'),
             email: oauthEmail,
             authProvider: provider,
             username: displayName,
@@ -227,6 +229,12 @@ export async function POST(req: NextRequest) {
 
         // The shared chest, the finds, what was already paid once
         await moveAccountBelongings(tx, guestUser.id, oauthUserId)
+
+        // The wallet's history moves with the wallet
+        await tx.walletLedger.updateMany({
+          where: { userId: guestUser.id },
+          data: { userId: oauthUserId },
+        })
 
         // Transfer cosmetics
         await tx.cosmetic.updateMany({

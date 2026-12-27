@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const MIN_BET = 50
 const MAX_BET = 1000
@@ -94,7 +95,7 @@ export async function POST(req: NextRequest) {
 
         await tx.user.update({
           where: { id: user.id },
-          data: { gold: { decrement: bet_amount } },
+          data: { gold: { decrement: bet_amount }, ...walletNote('shell_game', character_id) },
         })
 
         const session = await tx.minigameSession.create({

@@ -135,8 +135,6 @@ enum LayoutConstants {
 
     // MARK: - Hero Integrated Card
 
-    static let heroCardRadius: CGFloat = radiusLG          // 12
-    static let heroCardPadding: CGFloat = spaceMS          // 12
     static let heroSlotGap: CGFloat = spaceMS              // 12
     static let heroSlotRadius: CGFloat = radiusLG          // 12 — same as cardRadius
     static let heroBarHeight: CGFloat = 28                 // HP bar with text inside (unique)
@@ -212,10 +210,13 @@ enum LayoutConstants {
     static let medallionShieldHeight: CGFloat = 30
     static let medallionShieldOverhang: CGFloat = 14       // How far the shield hangs below the ring
     static let medallionPipSize: CGFloat = 26              // Stat points dot (min width/height)
-    static let medallionHpBarMaxWidth: CGFloat = 200        // The hero's forged HP bar under the name
+    static let medallionPlaceWidth: CGFloat = 80            // "City" / "Map" under the medallion on the hero's screen
+    static let medallionPlaceHeight: CGFloat = 28
     static let medallionChipHeight: CGFloat = 30           // Gold / gems / stamina chips (smoke plates)
     static let medallionChipIcon: CGFloat = 32             // Taller than the plate on purpose
     static let medallionChipIconOverhang: CGFloat = 11     // How far the icon hangs past the plate's left end
+    static let medallionChipTrailing: CGFloat = 11         // From the number to the plate's right end
+    static let medallionChipAloneWidth: CGFloat = 104
     static let medallionChipMinWidth: CGFloat = 60         // Two plate heights: caps and a middle, never the square plate
     /// Hub: the shade under the status bar and the hero's plate.
     static let hubSceneFade: CGFloat = 190
@@ -331,6 +332,21 @@ extension LayoutConstants {
     /// How far the next look slides in, and the swipe that calls it.
     static let appearanceSlide: CGFloat = 60
     static let appearanceSwipe: CGFloat = 40
+
+    // MARK: Hero stage (2026-12-27): the big hero behind the slots
+    /// His square ÷ the screen's width: the face fits between the two columns.
+    static let heroStageScale: CGFloat = 1.045
+    /// How far his square starts above the slots, as a share of its side.
+    static let heroStageRise: CGFloat = 0.227
+    /// How far the room starts above the slots, as a share of the screen's width.
+    static let heroStageRoomRise: CGFloat = 0.515
+    static let heroStageNameRow: CGFloat = 36
+    static let heroStageSeal: CGFloat = 36
+    /// The circles down the right edge of the city and the open world.
+    static let hudCircle: CGFloat = 54
+    static let hudCircleIcon: CGFloat = 38
+    static let hudCircleStud: CGFloat = 24
+    static let heroFilterBar: CGFloat = 44
 
     // MARK: You against a rival (`VersusBar`): number, bar, name, bar, number
     static let versusBarHeight: CGFloat = 18

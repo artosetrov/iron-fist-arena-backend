@@ -210,7 +210,7 @@ private struct DungeonPlate: View {
 
 /// The kit's plate at a height of its own, dark behind the outline one: the
 /// land must not show through the name.
-private struct MapPlateStyle: ButtonStyle {
+struct MapPlateStyle: ButtonStyle {
     let family: ForgedPlateFamily
     let height: CGFloat
 

@@ -53,6 +53,10 @@ Pattern: `$transaction(async (tx) => { ... })` with `Serializable` isolation.
 
 Applies to: shop offers, consumables, PvP stamina, minigame bets, any resource limit check.
 
+## Wallet Ledger (CRITICAL)
+
+**Every `user.update` that moves `gold` or `gems` carries `...walletNote('<reason>', characterId)`** (`src/lib/wallet-ledger.ts`); `grantRewardEntries` takes `reason`. A database trigger writes the `wallet_ledger` row, bots excluded; without a note the reason is `'unknown'`. A new reason also gets its Russian name in `admin/src/lib/wallet-reasons.ts`. `tests/lib/wallet-ledger.test.ts` guards all of this. Never write to `wallet_ledger` from code (the guest-to-account merge, which moves its rows, is the one exception), and never move the wallet with raw SQL.
+
 ## Inside an Interactive Transaction: tx Queries Only (CRITICAL)
 
 Inside `prisma.$transaction(async (tx) => …)` never call anything that reads through the global `prisma` client — `getGameConfig*`, `get*Config()`, `calculateItemPowerScore`, cache-backed helpers. On a cold cache those reads queue for a pool connection while the transaction holds one, the transaction outlives its timeout and the next `tx` query fails with **P2028 "Transaction not found"**.

@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { invalidatePassiveCache, invalidateSkillCache } from '@/lib/game/combat-loader'
 import { grantRewardEntries } from '@/lib/game/reward-grants'
+import { walletNote } from '@/lib/wallet-ledger'
 
 interface OfferContent {
   type: 'gold' | 'gems' | 'item' | 'consumable' | 'xp'
@@ -201,16 +202,17 @@ export async function POST(req: NextRequest) {
       if (offer.currency === 'gold') {
         await tx.user.update({
           where: { id: user.id },
-          data: { gold: { decrement: offer.salePrice } },
+          data: { gold: { decrement: offer.salePrice }, ...walletNote('shop_offer', character_id) },
         })
       } else {
         await tx.user.update({
           where: { id: user.id },
-          data: { gems: { decrement: offer.salePrice } },
+          data: { gems: { decrement: offer.salePrice }, ...walletNote('shop_offer', character_id) },
         })
       }
 
       const rewardResult = await grantRewardEntries(tx, {
+        reason: 'shop_offer',
         userId: user.id,
         characterId: character_id,
         rewards: contents,

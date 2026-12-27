@@ -153,7 +153,7 @@ describe('POST /api/auth/upgrade-guest', () => {
     await expect(response.json()).resolves.toMatchObject({ bind_gift: { gold: 1500, gems: 50 } })
     expect(prismaMock.user.update).toHaveBeenLastCalledWith({
       where: { id: 'guest-user' },
-      data: { gold: { increment: 1500 }, gems: { increment: 50 } },
+      data: expect.objectContaining({ gold: { increment: 1500 }, gems: { increment: 50 }, walletReason: 'bind_gift' }),
     })
   })
 })

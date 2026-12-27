@@ -6,6 +6,7 @@ import { drinkFocusPotion, publicView, validateFocusPotion } from '@/lib/game/di
 import { loadDiceMatch, saveDiceMatch } from '@/lib/game/dice-match'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * POST /api/pvp/dice/focus-potion — buy and drink the Focus potion in a dungeon
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
         if (!row || row.gold < price) throw new Error('NOT_ENOUGH_GOLD')
         const updated = await tx.user.update({
           where: { id: user.id },
-          data: { gold: { decrement: price } },
+          data: { gold: { decrement: price }, ...walletNote('focus_potion', match.player1Id) },
           select: { gold: true },
         })
         if (!(await saveDiceMatch(match, state, {}, tx))) throw new Error('CONCURRENT')

@@ -82,11 +82,18 @@ struct AvatarImageView: View {
 
     /// Resolved asset key from the per-class skin pool, picked deterministically by seed.
     private var classPoolKey: String? {
-        guard let seed = deterministicSeed else { return nil }
-        let pool = Self.skinPool(for: characterClass)
-        guard !pool.isEmpty else { return nil }
-        let idx = Self.stableHash(seed) % pool.count
-        return pool[idx]
+        deterministicSeed.map(Self.poolKey)
+    }
+
+    private static func poolKey(_ seed: String) -> String {
+        heroPortraitPool[stableHash(seed) % heroPortraitPool.count]
+    }
+
+    /// The picture this view shows from the app itself, for a caller that has to know
+    /// whether it is a cutout.
+    static func bundled(_ skinKey: String?, seed: String, cache: GameDataCache) -> UIImage? {
+        AssetManager.shared.image(forKey: cache.skinImageKey(for: skinKey))
+            ?? AssetManager.shared.image(forKey: poolKey(seed))
     }
 
     /// Unified pool of bundled hero portraits used as random-but-stable avatars for
@@ -96,11 +103,8 @@ struct AvatarImageView: View {
     /// The pool is class-agnostic by design: backend bots often don't carry a gender/
     /// class-appropriate skin key, and deterministic seed-hash picking keeps the same
     /// opponent id → same portrait across sessions, so varying per class adds no value.
-    private static func skinPool(for characterClass: CharacterClass) -> [String] {
-        heroPortraitPool
-    }
-
-    /// Shared hero portrait pool. 16 portraits is enough for visual variety on any
+    ///
+    /// 16 portraits is enough for visual variety on any
     /// single Arena/Leaderboard screen (≤ 6 opponents visible) while keeping bundle
     /// size small. If you grow this, bump the last index here and add matching
     /// imagesets under `Assets.xcassets/Skins/`.

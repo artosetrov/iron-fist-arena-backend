@@ -6,6 +6,7 @@ import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 interface LockedShellGameSessionRow {
   id: string
@@ -104,7 +105,7 @@ export async function POST(req: NextRequest) {
       if (won) {
         const updatedUser = await tx.user.update({
           where: { id: user.id },
-          data: { gold: { increment: win_amount } },
+          data: { gold: { increment: win_amount }, ...walletNote('shell_game', sessionRow.character_id) },
           select: { gold: true },
         })
         userGold = updatedUser.gold
