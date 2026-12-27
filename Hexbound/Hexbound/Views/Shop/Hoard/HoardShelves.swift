@@ -59,8 +59,8 @@ struct HoardStage<Goods: View>: View {
                 .frame(height: 80 * u)
                 .allowsHitTesting(false)
 
-            HoardSpeech(text: line)
-                .frame(width: 172 * u, alignment: .leading)
+            NPCRemark(name: NPCSpeaker.merchant.name, line: NPCLine(line), tail: .bottom(LayoutConstants.spaceLG), nameEdge: .trailing)
+                .frame(width: 190 * u, alignment: .leading)
                 .frame(width: max(0, layout.size.width - LayoutConstants.spaceMS), height: layout.stageHeight, alignment: .topTrailing)
                 .padding(.top, layout.headerBottom + LayoutConstants.spaceSM)
                 .frame(height: layout.stageHeight, alignment: .top)
@@ -75,46 +75,6 @@ struct HoardStage<Goods: View>: View {
             withAnimation(.easeInOut(duration: 1.7).repeatForever(autoreverses: true)) { breathes = true }
         }
         .onDisappear { withAnimation(nil) { breathes = false } }
-    }
-}
-
-/// His line, typed out. The bubble has its full size from the first letter.
-struct HoardSpeech: View {
-    let text: String
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var typed = 0
-
-    var body: some View {
-        let shape = UnevenRoundedRectangle(
-            topLeadingRadius: LayoutConstants.radiusLG,
-            bottomLeadingRadius: LayoutConstants.space2XS,
-            bottomTrailingRadius: LayoutConstants.radiusLG,
-            topTrailingRadius: LayoutConstants.radiusLG
-        )
-        let shown = String(text.prefix(typed))
-        let rest = String(text.dropFirst(typed))
-        (Text(shown).foregroundColor(DarkFantasyTheme.npcSpeechText) + Text(rest).foregroundColor(.clear))
-            .font(DarkFantasyTheme.body)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceMS)
-            .npcForgedPlate(shape)
-            .subtleShadow()
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(text)
-            .task(id: text) {
-                guard !reduceMotion else {
-                    typed = text.count
-                    return
-                }
-                typed = 0
-                while typed < text.count {
-                    try? await Task.sleep(for: .milliseconds(24))
-                    guard !Task.isCancelled else { return }
-                    typed += 1
-                }
-            }
     }
 }
 

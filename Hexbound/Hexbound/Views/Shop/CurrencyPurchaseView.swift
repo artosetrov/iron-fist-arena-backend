@@ -310,6 +310,7 @@ struct CurrencyPurchaseView: View {
             layout: layout,
             subtitle: subtitle(for: offer),
             pitch: isPaused ? "Purchases are temporarily unavailable. Please check back soon." : pitch(for: offer),
+            pitchVoice: pitchVoice(for: offer),
             terms: offers.gemCard,
             price: price(for: offer.productId),
             priceLoading: isPriceLoading,

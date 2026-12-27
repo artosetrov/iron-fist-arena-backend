@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 
 /// Voice-over for NPC speech (tutorial guide, merchant, arena master, Finch,
@@ -93,6 +94,25 @@ final class NPCVoice {
         AudioManager.shared.stopVoice(fadeOut: true)
     }
 
+    /// How long the recording of these parts lasts, if it is what is being said right now;
+    /// nil for a silent line. The bubble types in its time (`NPCTyping`).
+    func seconds(ofPlaying parts: [String], in language: GameLanguage = .en) async -> Double? {
+        let keys = parts.map { Self.key($0, in: language) }.filter { manifest[$0] != nil }
+        guard !keys.isEmpty, currentKey == keys.joined() else { return nil }
+        let files = keys.compactMap { manifest[$0] }.compactMap { file -> URL? in
+            let name = file as NSString
+            return Bundle.main.url(forResource: name.deletingPathExtension, withExtension: name.pathExtension, subdirectory: "NPC")
+        }
+        // Read off the main thread: opening a file is not for a tap.
+        let total = await Task.detached(priority: .userInitiated) {
+            files.reduce(0.0) { sum, url in
+                guard let file = try? AVAudioFile(forReading: url), file.processingFormat.sampleRate > 0 else { return sum }
+                return sum + Double(file.length) / file.processingFormat.sampleRate
+            }
+        }.value
+        return total > 0 ? total : nil
+    }
+
     /// Stop the line `speak(_: [String])` started, unless another took over.
     func stop(parts: [String]) {
         let line = parts.map(Self.normalize).filter { manifest[$0] != nil }.joined()
@@ -168,7 +188,7 @@ enum NPCSpeaker: String, CaseIterable {
     /// Mirrors `SPEAKER` in `scripts/npc_voice/build_catalog.py`.
     init?(npcName: String) {
         switch npcName {
-        case "Tavern Keeper", "Tavern Keeper Grothmund", "Guide": self = .tavern
+        case "Tavern Keeper", "Tavern Keeper Grotmund", "Guide": self = .tavern
         case "Arena Master": self = .arena
         case "Merchant": self = .merchant
         case "Sage": self = .sage

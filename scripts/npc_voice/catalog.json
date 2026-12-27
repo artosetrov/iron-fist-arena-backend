@@ -1116,12 +1116,12 @@
   "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
  },
  {
-  "id": "npc_tavern_7e6657d5",
+  "id": "npc_tavern_3183ef13",
   "speaker": "tavern",
-  "text": "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die.",
-  "key": "welcometohexboundstrangernamesgrothmundstickcloseillshowyouhownottodie",
+  "text": "Welcome to Hexbound, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die.",
+  "key": "welcometohexboundstrangernamesgrotmundstickcloseillshowyouhownottodie",
   "source": "guide:chapter1",
-  "tts": "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die.",
+  "tts": "Welcome to Hexbound, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die.",
   "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
  },
  {
