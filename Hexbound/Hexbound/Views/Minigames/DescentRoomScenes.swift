@@ -308,27 +308,6 @@ struct DescentInkedTitle: View {
     }
 }
 
-/// An ember burning in a guardian's eye socket.
-struct DescentEyeGlow: View {
-    let diameter: CGFloat
-    /// 0…1, breathing with the timeline.
-    let intensity: Double
-
-    var body: some View {
-        Circle()
-            .fill(RadialGradient(
-                stops: [
-                    .init(color: DarkFantasyTheme.glowWarm.opacity(0.95), location: 0),
-                    .init(color: DarkFantasyTheme.glowEmber.opacity(0.5), location: 0.3),
-                    .init(color: DarkFantasyTheme.glowEmber.opacity(0), location: 0.7),
-                ],
-                center: .center, startRadius: 0, endRadius: diameter * 0.71
-            ))
-            .frame(width: diameter, height: diameter)
-            .opacity(intensity)
-    }
-}
-
 // MARK: - Depth cleared
 
 /// The guardian is dead: the arena he kept, DEPTH CLEARED slammed across it
@@ -622,7 +601,6 @@ struct DescentMerchantStage: View {
         }
     }
 }
-
 
 // MARK: - The guardian in its gate
 //

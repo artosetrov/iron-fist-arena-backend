@@ -104,11 +104,6 @@ final class GameDataCache {
 
     private(set) var featureFlags: [String: Bool] = [:]
 
-    /// Opt-in flags (rollouts): absent → off.
-    func isFeatureEnabled(_ key: String) -> Bool {
-        featureFlags[key] ?? false
-    }
-
     /// Kill switches (`pvp_enabled`, `iap_enabled`, …): absent → on. The
     /// server enforces the same flags; this only hides the entry point so the
     /// player gets a message instead of a 503.
@@ -213,13 +208,6 @@ final class GameDataCache {
 
     // MARK: - Leaderboard Cache
 
-    func cachedLeaderboard() -> [String: [LeaderboardEntry]]? {
-        guard let fetchedAt = leaderboardFetchedAt,
-              Date().timeIntervalSince(fetchedAt) < leaderboardTTL,
-              !leaderboardEntries.isEmpty else { return nil }
-        return leaderboardEntries
-    }
-
     func cacheLeaderboard(_ data: [String: [LeaderboardEntry]]) {
         leaderboardEntries = data
         leaderboardFetchedAt = Date()
@@ -239,10 +227,6 @@ final class GameDataCache {
         shopFetchedAt = Date()
     }
 
-    func invalidateShop() {
-        shopFetchedAt = nil
-    }
-
     // MARK: - Achievements Cache
 
     func cachedAchievements() -> [Achievement]? {
@@ -255,10 +239,6 @@ final class GameDataCache {
     func cacheAchievements(_ data: [Achievement]) {
         achievements = data
         achievementsFetchedAt = Date()
-    }
-
-    func invalidateAchievements() {
-        achievementsFetchedAt = nil
     }
 
     // MARK: - Battle Pass Cache
@@ -275,10 +255,6 @@ final class GameDataCache {
         battlePassFetchedAt = Date()
     }
 
-    func invalidateBattlePass() {
-        battlePassFetchedAt = nil
-    }
-
     // MARK: - Dungeon Progress Cache
 
     func cachedDungeonProgress() -> [String: Int]? {
@@ -290,10 +266,6 @@ final class GameDataCache {
     func cacheDungeonProgress(_ data: [String: Int]) {
         dungeonProgress = data
         dungeonProgressFetchedAt = Date()
-    }
-
-    func invalidateDungeonProgress() {
-        dungeonProgressFetchedAt = nil
     }
 
     /// Patch one dungeon's defeated count (a win just landed) without marking
@@ -335,10 +307,6 @@ final class GameDataCache {
         dungeonListFetchedAt = Date()
     }
 
-    func invalidateDungeonList() {
-        dungeonListFetchedAt = nil
-    }
-
     // MARK: - Gold Mine Cache
 
     func cachedGoldMine() -> (slots: [GoldMineSlotResponse], maxSlots: Int)? {
@@ -363,10 +331,6 @@ final class GameDataCache {
         if let shaft { goldMineExpedition = shaft }
     }
 
-    func invalidateGoldMine() {
-        goldMineFetchedAt = nil
-    }
-
     // MARK: - Daily Quests Cache
 
     func cachedDailyQuests() -> (quests: [Quest], bonusClaimed: Bool)? {
@@ -382,26 +346,12 @@ final class GameDataCache {
         dailyQuestsFetchedAt = Date()
     }
 
-    func invalidateDailyQuests() {
-        dailyQuestsFetchedAt = nil
-    }
-
     // MARK: - Revenge Cache
-
-    func cachedRevenge() -> [RevengeEntry]? {
-        guard let fetchedAt = revengeFetchedAt,
-              Date().timeIntervalSince(fetchedAt) < revengeTTL else { return nil }
-        return revengeList
-    }
 
     func cacheRevenge(_ data: [RevengeEntry]) {
         revengeList = data
         revengeFetchedAt = Date()
         revengeEverFetched = true
-    }
-
-    func invalidateRevenge() {
-        revengeFetchedAt = nil
     }
 
     // MARK: - Match History Cache
@@ -454,10 +404,6 @@ final class GameDataCache {
     func cacheOpponentProfile(characterId: String, profile: OpponentProfile) {
         opponentProfiles[characterId] = profile
         opponentProfilesFetchedAt[characterId] = Date()
-    }
-
-    func invalidateOpponentProfile(characterId: String) {
-        opponentProfilesFetchedAt.removeValue(forKey: characterId)
     }
 
     // MARK: - Incoming Challenges Cache (60s TTL)

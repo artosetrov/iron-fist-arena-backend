@@ -65,33 +65,6 @@ extension BossRevealData {
         )
     }
 
-    /// Build a rush-miniboss reveal. Rush bosses don't expose HP/drop
-    /// counts client-side pre-fight, so those chips render the run
-    /// progress instead ("FINAL ROOM · 12/12").
-    static func fromRushMiniboss(
-        name: String,
-        level: Int,
-        floor: Int,
-        totalRooms: Int,
-        imageKey: String,
-        accent: Color = DarkFantasyTheme.purple,
-        onChallenge: @escaping () -> Void,
-        onSkip: @escaping () -> Void
-    ) -> BossRevealData {
-        BossRevealData(
-            name: name,
-            subtitle: "FINAL ROOM · \(floor) / \(totalRooms)",
-            level: level,
-            hp: 0,
-            dropCount: 0,
-            imageKey: imageKey,
-            accent: accent,
-            kind: .rushMiniboss,
-            onChallenge: onChallenge,
-            onSkip: onSkip
-        )
-    }
-
     // MARK: - Helpers
 
     private static func shortenLore(_ lore: String) -> String {

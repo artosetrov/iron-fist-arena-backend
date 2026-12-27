@@ -92,37 +92,3 @@ extension Text {
 
 // MARK: - Type-Safe Keys (most common)
 
-@MainActor
-enum L10n {
-    // Common
-    static var ok: String { "common.ok".localized }
-    static var cancel: String { "common.cancel".localized }
-    static var save: String { "common.save".localized }
-    static var delete: String { "common.delete".localized }
-    static var confirm: String { "common.confirm".localized }
-    static var loading: String { "common.loading".localized }
-    static var error: String { "common.error".localized }
-    static var retry: String { "common.retry".localized }
-    static var comingSoon: String { "common.comingSoon".localized }
-
-    // Auth
-    static var login: String { "auth.login".localized }
-    static var register: String { "auth.register".localized }
-    static var logout: String { "auth.logout".localized }
-
-    // Shop
-    static var shopTitle: String { "shop.title".localized }
-    static var merchant: String { "shop.merchant".localized }
-
-    // Arena
-    static var arenaTitle: String { "arena.title".localized }
-    static var findMatch: String { "arena.findMatch".localized }
-    static var victory: String { "arena.victory".localized }
-    static var defeat: String { "arena.defeat".localized }
-
-    // Errors
-    static var networkError: String { "error.network".localized }
-    static var serverError: String { "error.serverError".localized }
-    static var notEnoughGold: String { "error.notEnoughGold".localized }
-    static var notEnoughGems: String { "error.notEnoughGems".localized }
-}

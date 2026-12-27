@@ -151,7 +151,6 @@ struct GuildHallDetailView: View {
         // for full combat playback, then CombatResultDetailView shows the outcome.
     }
 
-
     // MARK: - Banner tabs & the Chronicler
 
     func bannerTabs(_ vm: GuildHallViewModel) -> some View {
@@ -230,13 +229,6 @@ struct GuildHallDetailView: View {
         .frame(width: 40, height: 40)
     }
 
-    func onlineStatusColor(_ status: OnlineStatus) -> Color {
-        switch status {
-        case .online: DarkFantasyTheme.success
-        case .away: DarkFantasyTheme.stamina
-        case .offline: DarkFantasyTheme.textTertiary
-        }
-    }
 }
 
 extension GuildHallViewModel.Tab {
