@@ -34,7 +34,7 @@ struct HeroForgeOverlayView: View {
 
 /// Full-screen ceremony after FORGE HERO: the Fate Dragon deals the cards while
 /// the server creates the hero (`FateDeckScene`), then the hero's card rests in
-/// the player's hand with his real starting stats and Grothmund's greeting.
+/// the player's hand with his real starting stats and Grotmund's greeting.
 /// A tap skips to the card. Reduce Motion goes straight to it.
 struct ForgeCeremonyView: View {
     @Bindable var vm: OnboardingViewModel
@@ -286,7 +286,7 @@ struct ForgeCeremonyView: View {
 }
 
 /// Under the card: who he is, his three best stats on one forged plate,
-/// Grothmund's word, the way in.
+/// Grotmund's word, the way in.
 private struct ForgeFinalePanel: View {
     @Bindable var vm: OnboardingViewModel
     let hero: Character
@@ -342,7 +342,7 @@ private struct ForgeFinalePanel: View {
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Grothmund")
+                Text("Grotmund")
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .foregroundStyle(DarkFantasyTheme.gold)
             }

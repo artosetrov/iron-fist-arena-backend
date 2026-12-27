@@ -88,7 +88,7 @@ struct TutorialView: View {
         .overlay(alignment: .top) { topBar }
         .navigationBarHidden(true)
         .onAppear(perform: start)
-        // Grothmund speaks his line (QA 2026-12-21: the gate was the one
+        // Grotmund speaks his line (QA 2026-12-21: the gate was the one
         // NPC panel with no voice). The line changes as a seal breaks.
         .onChange(of: keeperText, initial: true) { _, line in
             NPCVoice.shared.speak(line)
@@ -148,7 +148,7 @@ struct TutorialView: View {
         return .locked
     }
 
-    // MARK: - Grothmund
+    // MARK: - Grotmund
 
     private static let keeperSize: CGFloat = 132
 

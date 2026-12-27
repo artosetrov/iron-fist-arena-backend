@@ -440,16 +440,6 @@ extension View {
         ))
     }
 
-    /// Adds an etched groove (dark + light hairline pair) for engraved separators.
-    func etchedGroove() -> some View {
-        overlay(
-            VStack {
-                Spacer()
-                EtchedGroove()
-            }
-        )
-    }
-
     /// Full ornamental frame: brackets + diamonds + inner border.
     /// Use on panels, cards, buttons, modals.
     func ornamentalFrame(

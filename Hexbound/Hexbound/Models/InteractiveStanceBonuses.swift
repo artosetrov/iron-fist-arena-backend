@@ -27,14 +27,6 @@ enum InteractiveStanceBonuses {
 
     // MARK: - Attack zone bonuses
     //
-    // Matches `STANCE_ZONES.ATTACK_ZONE` in balance.ts.
-    static func attackBonusText(for zone: InteractiveBodyZone) -> String {
-        switch zone {
-        case .head:  return "OFF +10%  CRIT +5%"
-        case .chest: return "OFF +5%"
-        case .legs:  return "OFF +2%"
-        }
-    }
 
     /// Headline (shortest) form used for the compact chip under the
     /// fighter card, where horizontal space is tight.
@@ -48,14 +40,6 @@ enum InteractiveStanceBonuses {
 
     // MARK: - Defense zone bonuses
     //
-    // Matches `STANCE_ZONES.DEFENSE_ZONE` in balance.ts.
-    static func defendBonusText(for zone: InteractiveBodyZone) -> String {
-        switch zone {
-        case .head:  return "DODGE +8%"
-        case .chest: return "DEF +10%"
-        case .legs:  return "DEF +5%  DODGE +3%"
-        }
-    }
 
     static func defendBonusHeadline(for zone: InteractiveBodyZone) -> String {
         switch zone {

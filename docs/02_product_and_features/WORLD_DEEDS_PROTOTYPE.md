@@ -108,6 +108,23 @@ Two games did not say why they would not end, and now do:
 - **Standing Stones**: one tap stands a fighter, the next takes him off (the mark is gone). Ground where nobody may
   stand goes dark, a clash names its reason, and there is Restart.
 
+## Another board every go (2026-12-27)
+
+Art: "it is one and the same mini-game, the puzzles have one combination and not different ones". Five puzzles had one
+board each, the bell asked the same three riddles, and the locks kept one code for good.
+
+- **Decks**: Standing Stones, Pine Trail, Root Burrow, Lost Cart and Fallen Colossus have 40 boards each
+  (`js/levels.js`, `HX.DECKS`), made and solved by `python3 scripts/deeds_levels.py`; `--check` solves them all again.
+  Never write a board by hand. `HX.deal` hands out one a go and goes through the whole deck before a board comes back;
+  what is left is kept on the device (`S.deck`). Restart keeps the board, a new go (also after a loss) brings another.
+- **The bell**: three riddles out of twelve (`LIAR` in `data.js`), dealt the same way, the speakers in any order. So a
+  `why` must not say who stands where, and exactly one of the three may be the liar under the rule.
+- **Drowned Yard**: the paved half is moved along and turned over.
+- **The pool and the wreck's chest** share one order. Every go at the pool shows a new one; repeated, it is what the
+  chest is shut with and its first two strikes are set. Failed, the lock stays as it was. A chest that was opened is
+  shut again with another order; one that was not keeps its order, so what was learnt is not lost.
+- The rest (mill, Dry City, skull, wheel, ice, tower, shallows, poker, bridge) are left to chance, as before.
+
 ## The desk: one set of controls (2026-12-27)
 
 Art: "can the controls be made by one logic, big and intuitive in all the games". Every game now stands at the same desk

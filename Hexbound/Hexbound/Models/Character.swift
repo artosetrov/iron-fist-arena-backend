@@ -220,63 +220,6 @@ struct Character: Codable, Identifiable {
 
     // MARK: - Client-Side Stat Preview
 
-    /// Preview derived stats if an item were equipped, replacing any current item in that slot.
-    /// Uses same formulas as backend `equipment-stats.ts`.
-    func previewStatsWithItem(_ newItem: Item, replacing currentItem: Item?) -> StatPreview {
-        var totalStr = strength ?? 0
-        var totalAgi = agility ?? 0
-        var totalVit = vitality ?? 0
-        var totalEnd = endurance ?? 0
-        var totalInt = intelligence ?? 0
-        var totalWis = wisdom ?? 0
-        var totalLuk = luck ?? 0
-
-        // Remove old item stats (if replacing)
-        if let old = currentItem {
-            let stats = old.totalStats
-            totalStr -= stats["str"] ?? 0
-            totalAgi -= stats["agi"] ?? 0
-            totalVit -= stats["vit"] ?? 0
-            totalEnd -= stats["end"] ?? 0
-            totalInt -= stats["int"] ?? 0
-            totalWis -= stats["wis"] ?? 0
-            totalLuk -= stats["luk"] ?? 0
-        }
-
-        // Add new item stats
-        let newStats = newItem.totalStats
-        totalStr += newStats["str"] ?? 0
-        totalAgi += newStats["agi"] ?? 0
-        totalVit += newStats["vit"] ?? 0
-        totalEnd += newStats["end"] ?? 0
-        totalInt += newStats["int"] ?? 0
-        totalWis += newStats["wis"] ?? 0
-        totalLuk += newStats["luk"] ?? 0
-
-        // Derived stats (same formulas as backend equipment-stats.ts)
-        let newMaxHp = 80 + totalVit * 5 + totalEnd * 3
-        let newArmor = totalEnd * 2 + Int(Double(totalStr) * 0.5)
-        let newMagicResist = totalWis * 2 + Int(Double(totalInt) * 0.5)
-
-        return StatPreview(
-            maxHp: newMaxHp,
-            maxHpDiff: newMaxHp - maxHp,
-            armor: newArmor,
-            armorDiff: newArmor - (armor ?? 0),
-            magicResist: newMagicResist,
-            magicResistDiff: newMagicResist - (magicResist ?? 0)
-        )
-    }
-}
-
-/// Client-side stat diff for equip preview
-struct StatPreview {
-    let maxHp: Int
-    let maxHpDiff: Int
-    let armor: Int
-    let armorDiff: Int
-    let magicResist: Int
-    let magicResistDiff: Int
 }
 
 // MARK: - Combat Stance

@@ -308,12 +308,6 @@ final class AuthService {
 
     // MARK: - Load Characters
 
-    /// Legacy accessor — returns true if single character was auto-selected.
-    func loadCharacterPublic() async -> Bool {
-        let result = await loadCharacters()
-        return result == .hasCharacter
-    }
-
     // MARK: - Logout
 
     func logout() async {

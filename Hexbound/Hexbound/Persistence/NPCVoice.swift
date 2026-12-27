@@ -120,11 +120,6 @@ final class NPCVoice {
         stop()
     }
 
-    /// True when a recording exists for `text` (used by previews / QA).
-    func hasRecording(for text: String) -> Bool {
-        manifest[Self.normalize(text)] != nil
-    }
-
     /// Who voices `text` — read from the recording name (`npc_<speaker>_<hash>`),
     /// so the face on screen always matches the voice. nil for silent lines.
     func speaker(for text: String) -> NPCSpeaker? {
@@ -188,7 +183,7 @@ enum NPCSpeaker: String, CaseIterable {
     /// Mirrors `SPEAKER` in `scripts/npc_voice/build_catalog.py`.
     init?(npcName: String) {
         switch npcName {
-        case "Tavern Keeper", "Tavern Keeper Grothmund", "Guide": self = .tavern
+        case "Tavern Keeper", "Tavern Keeper Grotmund", "Guide": self = .tavern
         case "Arena Master": self = .arena
         case "Merchant": self = .merchant
         case "Sage": self = .sage

@@ -365,9 +365,9 @@ struct HubView: View {
             // NPCGuideOverlay handles full-screen dim + tap-block + bottom placement.
             if shouldShowOnboarding, appState.currentCharacter != nil {
                 NPCGuideOverlay(onBackdropTap: { dismissOnboarding() }) {
-                    // Grothmund voices the hub tour, so he is the one on screen.
+                    // Grotmund voices the hub tour, so he is the one on screen.
                     NPCGuideWidget(
-                        npcTitle: "Grothmund",
+                        npcTitle: "Grotmund",
                         onDismiss: { dismissOnboarding() },
                         npcImageName: NPCSpeaker.tavern.portrait,
                         plainMessage: onboardingSteps[currentOnboardingStep].message,
@@ -754,22 +754,6 @@ struct HubView: View {
         // Mark all hub onboarding steps as complete
         onboardingActive = false
         TutorialManager.shared.completeHubOnboarding()
-    }
-
-    private func staminaRecoveryText(current: Int, max: Int) -> String? {
-        guard current < max else { return nil }
-        let missing = max - current
-        // Server-authored (`/api/game/init` → staminaRegenMinutes, 8 by default).
-        // This used to hardcode 5 and would have shown a 24h refill as 15h.
-        let minutesPerPoint = cache.gameConfig?.staminaRegenMinutes ?? AppConstants.staminaRegenMinutes
-        let totalMinutes = missing * minutesPerPoint
-        let hours = totalMinutes / 60
-        let minutes = totalMinutes % 60
-        if hours > 0 {
-            return "Full in \(hours)h \(minutes)m"
-        } else {
-            return "Full in \(minutes)m"
-        }
     }
 
     private func useHealthPotion() async {

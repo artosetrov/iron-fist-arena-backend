@@ -66,15 +66,6 @@ final class StanceSelectorViewModel {
         }
     }
 
-    static func zoneIcon(for zone: String) -> String {
-        switch zone {
-        case "head": "target"
-        case "chest": "shield"
-        case "legs": "person.crop.circle.badge.checkmark"
-        default: "questionmark.circle"
-        }
-    }
-
     static func zoneAsset(for zone: String) -> String {
         switch zone {
         case "head": "icon-helmet"
@@ -111,23 +102,4 @@ final class StanceSelectorViewModel {
         }
     }
 
-    /// Short flavor description for attack zone
-    static func attackDescription(for zone: String) -> String {
-        switch zone {
-        case "head":  return "High risk, high reward. Maximum damage and crit chance."
-        case "chest": return "Balanced offense. Moderate damage bonus."
-        case "legs":  return "Safe stance. Small offense bonus, no crit penalty."
-        default:      return ""
-        }
-    }
-
-    /// Short flavor description for defense zone
-    static func defenseDescription(for zone: String) -> String {
-        switch zone {
-        case "head":  return "Evasive. High dodge chance, no armor bonus."
-        case "chest": return "Tanky. Maximum damage reduction."
-        case "legs":  return "Balanced defense. Moderate armor and dodge."
-        default:      return ""
-        }
-    }
 }
