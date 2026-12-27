@@ -14,6 +14,11 @@
 // economy: ECONOMY_RULES R20, tests/economy/world-deeds-share.test.ts.
 //
 // Closed to everybody until the `world_deeds` flag opens it (`isFeatureOpen`).
+//
+// One kind of place is not a game but a fight (`duel`): the Crossroads, where
+// another player's hero waits. It is fought on the arena's dice board like
+// every fight in the game, so there the server does know who won. Its go is
+// opened here like any other, and settled by the fight: lib/game/deed-duel.ts.
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { GOLD_REWARDS, levelScaledReward, XP_REWARDS } from './balance'
@@ -39,6 +44,8 @@ export interface WorldDeed {
   /** Gold and XP of a clean win, as shares of an arena win at the hero's level (XP then by DEED_XP_PART). */
   gold: number
   xp: number
+  /** A fight against another player's hero, on the arena's dice board (lib/game/deed-duel.ts). */
+  duel?: true
 }
 
 // Half of the prototype's sample shares, the bridge and the two locks cut
@@ -60,7 +67,7 @@ export const WORLD_DEEDS: readonly WorldDeed[] = [
   { id: 'colossus', spot: 'The Fallen Colossus', level: 10, stamina: 5, gold: 0.2, xp: 0.15 },
   { id: 'ice', spot: 'Glacier Edge', level: 10, stamina: 5, gold: 0.15, xp: 0.15 },
   { id: 'graves', spot: 'The Drowned Yard', level: 10, stamina: 5, gold: 0.15, xp: 0.15 },
-  { id: 'cross', spot: 'The Crossroads', level: 10, stamina: 10, gold: 0.4, xp: 0.4 },
+  { id: 'cross', spot: 'The Crossroads', level: 10, stamina: 10, gold: 0.4, xp: 0.4, duel: true },
   { id: 'mill', spot: 'The Old Mill', level: 20, stamina: 5, gold: 0.2, xp: 0.15 },
   { id: 'camp', spot: 'The Bridge Camp', level: 20, stamina: 10, gold: 0.5, xp: 0.25 },
   { id: 'skull', spot: 'Horned Skull', level: 20, stamina: 5, gold: 0.15, xp: 0.15 },
@@ -84,13 +91,21 @@ export interface DeedGo {
   level: number
   /** The stamina the go took. */
   stamina: number
+  /** A duel: the hero who waits there (a character id). */
+  rival?: string
+  /** A duel: the fight this go was spent on (a pvp_matches id). One go, one fight. */
+  match?: string
 }
 
 export function parseDeedGo(data: unknown): DeedGo | null {
   if (!data || typeof data !== 'object') return null
   const go = data as Partial<DeedGo>
   if (typeof go.deed !== 'string' || typeof go.level !== 'number') return null
-  return { deed: go.deed, pays: go.pays === true, level: go.level, stamina: Number(go.stamina) || 0 }
+  return {
+    deed: go.deed, pays: go.pays === true, level: go.level, stamina: Number(go.stamina) || 0,
+    ...(typeof go.rival === 'string' ? { rival: go.rival } : {}),
+    ...(typeof go.match === 'string' ? { match: go.match } : {}),
+  }
 }
 
 /**
@@ -156,6 +171,8 @@ export function deedTable(level: number, paidToday: ReadonlySet<string>) {
       spot: d.spot,
       unlock_level: d.level,
       unlocked: level >= d.level,
+      // A fight on the dice board, not a game on the page.
+      duel: d.duel === true,
       paid_today: paid,
       stamina_cost: paid ? 0 : d.stamina,
       gold: paid ? 0 : pay.gold,

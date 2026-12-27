@@ -11,6 +11,10 @@
  * so a lost response never costs the player a reward. While the `world_deeds`
  * flag is shut nothing is settled: shutting it stops every payout at once.
  *
+ * A place that is a fight (the Crossroads) is not settled here: the server saw
+ * that fight, so /pvp/match/complete settles its go (lib/game/deed-duel.ts).
+ * A report of it is refused with 409 `DEED_DUEL`.
+ *
  * Body:     { character_id, session_id, win, share? }
  * Response: { paid, deed_gold, deed_xp, gold, xp, leveled_up, new_level,
  *             stat_points_awarded, passive_points_awarded }
@@ -22,10 +26,8 @@ import { rateLimit } from '@/lib/rate-limit'
 import { invalidatePassiveCache, invalidateSkillCache } from '@/lib/game/combat-loader'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
 import type { LevelUpResult } from '@/lib/game/progression'
-import { grantRewardEntries } from '@/lib/game/reward-grants'
-import {
-  DEED_FLAG, DEED_GAME_TYPE, deedPay, deedShare, deedsPaidToday, parseDeedGo, worldDeed,
-} from '@/lib/game/world-deeds'
+import { settleDeedGo } from '@/lib/game/deed-settle'
+import { DEED_FLAG, DEED_GAME_TYPE, parseDeedGo, worldDeed } from '@/lib/game/world-deeds'
 
 interface FinishBody {
   character_id?: string
@@ -39,6 +41,7 @@ const ERRORS: Record<string, [number, string]> = {
   FORBIDDEN: [403, 'Forbidden'],
   NO_DEED: [404, 'Deed not found'],
   DEED_CLOSED: [409, 'This deed is over'],
+  DEED_DUEL: [409, 'This place is settled by its fight'],
 }
 
 /** A go that is over: what it paid is kept in its own row. */
@@ -83,33 +86,17 @@ export async function POST(req: NextRequest) {
         const saved = go.result as { xp?: number } | null
         paid = { gold: go.claimedGold ?? 0, xp: saved?.xp ?? 0 }
       } else {
+        // A fight is settled by the fight: a word that it was won proves nothing.
+        if (deed.duel) throw new Error('DEED_DUEL')
         const now = new Date()
         if (go.status !== 'pending' || (go.expiresAt && go.expiresAt < now)) throw new Error('DEED_CLOSED')
 
-        // The wallet's row is the lock: the place pays one of the account's heroes a day.
-        await tx.$queryRawUnsafe(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, user.id)
-        const pays = won && promised.pays && !(await deedsPaidToday(tx, user.id, now)).has(deed.id)
-        if (pays) {
-          paid = deedPay(deed, promised.level, deedShare(body.share))
-          const granted = await grantRewardEntries(tx, {
-            userId: user.id,
-            characterId: character_id,
-            rewards: [
-              { type: 'gold', quantity: paid.gold },
-              { type: 'xp', quantity: paid.xp },
-            ],
-          })
-          levelUp = granted.levelUpResult
-        }
-        await tx.minigameSession.update({
-          where: { id: go.id },
-          data: {
-            status: pays ? 'claimed' : won ? 'played' : 'lost',
-            claimedGold: paid.gold,
-            claimedAt: now,
-            result: { win: won, share: deedShare(body.share), xp: paid.xp },
-          },
+        // The place pays one of the account's heroes a day (the wallet's row is the lock).
+        const settled = await settleDeedGo(tx, {
+          goId: go.id, promised, deed, userId: user.id, characterId: character_id, won, share: body.share, now,
         })
+        paid = settled.paid
+        levelUp = settled.levelUp
       }
 
       // What the hero has now, for the app's counters (a level-up moves the XP).
@@ -141,7 +128,10 @@ export async function POST(req: NextRequest) {
     })
   } catch (error) {
     const known = error instanceof Error ? ERRORS[error.message] : undefined
-    if (known) return NextResponse.json({ error: known[1] }, { status: known[0] })
+    if (known) {
+      const code = error instanceof Error && error.message === 'DEED_DUEL' ? { code: 'DEED_DUEL' } : {}
+      return NextResponse.json({ error: known[1], ...code }, { status: known[0] })
+    }
     console.error('world deeds finish error:', error)
     return NextResponse.json({ error: 'Failed to settle the deed' }, { status: 500 })
   }

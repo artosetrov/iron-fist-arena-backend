@@ -12,6 +12,10 @@ function makeDb(matches: unknown[]) {
     pvpMatch: { updateMany: vi.fn(async () => ({ count: 1 })) },
     character: { update: vi.fn(async () => ({})) },
     challenge: { updateMany: vi.fn(async () => ({ count: 1 })) },
+    minigameSession: {
+      findFirst: vi.fn(async () => ({ id: 'go-1', status: 'pending' }) as { id: string; status: string } | null),
+      update: vi.fn(async () => ({})),
+    },
   }
   const db = {
     pvpMatch: { findMany: vi.fn(async () => matches) },
@@ -51,6 +55,27 @@ describe('forfeitAbandonedMatches', () => {
     expect(tx.challenge.updateMany).toHaveBeenCalledWith({
       where: { matchId: 'm5', status: 'accepted' },
       data: expect.objectContaining({ status: 'completed' }),
+    })
+  })
+
+  it('a fight at the Crossroads walked out of loses its go and nothing of the arena', async () => {
+    const { db, tx } = makeDb([{
+      id: 'm7', opponentType: 'pvp', matchType: 'deed', player2Id: 'def-1', player2RatingBefore: 1400,
+      interactiveActives: { dice: { finished: false } },
+    }])
+
+    expect(await forfeitAbandonedMatches(db, 'char-1')).toBe(1)
+    const closed = tx.pvpMatch.updateMany.mock.calls[0] as unknown as [{ where: unknown; data: Record<string, unknown> }]
+    expect(closed[0].where).toEqual({ id: 'm7', status: 'in_progress' })
+    expect(closed[0].data).toEqual({ status: 'completed', winnerId: 'def-1', loserId: 'char-1', goldReward: 0, xpReward: 0 })
+    // No rating, no record, no streak.
+    expect(tx.character.update).not.toHaveBeenCalled()
+    expect(tx.minigameSession.findFirst).toHaveBeenCalledWith({
+      where: { characterId: 'char-1', gameType: 'world_deed', secretData: { path: ['match'], equals: 'm7' } },
+    })
+    expect(tx.minigameSession.update).toHaveBeenCalledWith({
+      where: { id: 'go-1' },
+      data: expect.objectContaining({ status: 'lost', claimedGold: 0 }),
     })
   })
 

@@ -505,6 +505,8 @@ These metrics are checked weekly by the analytics-lens agent. Crossing any tripw
 5. A full round takes **no more than half the stamina bar** (now 90 of 180).
 6. A full round a day never teaches more than **15% of the hero's current level** (now at most 13.9%, at level 20).
 
+**The one place that is a fight** (2026-12-26, the Crossroads, `deed-duel.ts`): there the server does see the result. Its go is opened and priced like any other, but it is spent on a dice duel against another player's hero, and only a duel the server saw won pays (`/world/deeds/finish` refuses it). Its pay, its once-a-day and its share in the sums above are unchanged. The fight moves nothing of the arena (no rating, no record, and it uses up no paid defense of the one who waited) and costs no HP or wear: the go's stamina is its whole price.
+
 **Known and watched:** the deeds add gold and no gold sink. The Active player's simulated sink ratio (R4) goes from 0.69 to 0.56 with a full round every day, and to about 0.45 with the Gold Mine at its own cap as well: the very floor `sink-ratio.test.ts` holds for a day with neither. A Casual hero (level 15) who did the whole round every day would take 26% of his day from it; the rule is written for the Active player, as R13 is. Raise a share only together with a sink.
 
 ---

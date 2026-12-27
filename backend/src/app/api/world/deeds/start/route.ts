@@ -6,9 +6,15 @@
  * paid this account, a go is free and pays nothing. A go that is dropped keeps
  * its stamina: the price is for trying.
  *
+ * A place that is a fight (the Crossroads, lib/game/deed-duel.ts) also names
+ * who waits there: `rival`. The app then opens the dice duel against him with
+ * /pvp/match/start { deed_session_id }, and that fight settles the go. Such a
+ * place can be fought while the `world_deeds` flag is shut, for nothing.
+ *
  * Body:     { character_id, deed_id }
- * Response: { session_id, pays, stamina_cost, gold, xp, stamina: { current, max }, expires_at }
+ * Response: { session_id, pays, stamina_cost, gold, xp, stamina: { current, max }, expires_at, rival? }
  *           `stamina_cost` is what this go took; `gold` and `xp` what a clean win of it pays.
+ *           `rival`: { id, character_name, class, origin, level, avatar, max_hp }, at a duel only.
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
@@ -20,11 +26,13 @@ import { calculateCurrentStamina } from '@/lib/game/stamina'
 import {
   DEED_FLAG, DEED_GAME_TYPE, DEED_SESSION_TTL_SEC, deedPay, deedsPaidToday, worldDeed, type DeedGo,
 } from '@/lib/game/world-deeds'
+import { pickDeedRival, rivalView, type DeedRival } from '@/lib/game/deed-duel'
 
 const ERRORS: Record<string, [number, string]> = {
   NOT_FOUND: [404, 'Character not found'],
   FORBIDDEN: [403, 'Forbidden'],
   LOCKED: [403, 'This place is not open to this hero yet'],
+  NO_RIVAL: [409, 'Nobody waits there today'],
 }
 
 class OutOfStamina extends Error {
@@ -49,7 +57,10 @@ export async function POST(req: NextRequest) {
     // The flag, and the stamina config warmed for calculateCurrentStamina: nothing
     // inside the transaction should have to read through the global client.
     const [open] = await Promise.all([isFeatureOpen(DEED_FLAG, user.id), getStaminaConfig()])
-    if (!open) return NextResponse.json({ error: 'The deeds are not open yet', code: 'DEEDS_CLOSED' }, { status: 403 })
+    // A fight needs no purse: while the deeds are shut it is fought for nothing.
+    if (!open && !deed.duel) {
+      return NextResponse.json({ error: 'The deeds are not open yet', code: 'DEEDS_CLOSED' }, { status: 403 })
+    }
 
     const result = await prisma.$transaction(async (tx) => {
       const [hero] = await tx.$queryRawUnsafe<Array<{
@@ -63,10 +74,17 @@ export async function POST(req: NextRequest) {
       if (hero.user_id !== user.id) throw new Error('FORBIDDEN')
       if (hero.level < deed.level) throw new Error('LOCKED')
 
+      // A fight: somebody has to wait there, or the go is not opened and costs nothing.
+      let rival: DeedRival | null = null
+      if (deed.duel) {
+        rival = await pickDeedRival(tx, { id: character_id, userId: user.id, level: hero.level })
+        if (!rival) throw new Error('NO_RIVAL')
+      }
+
       // The wallet's row is the lock: two heroes cannot both open the place's paid go.
       await tx.$queryRawUnsafe(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, user.id)
       const now = new Date()
-      const pays = !(await deedsPaidToday(tx, user.id, now)).has(deed.id)
+      const pays = open && !(await deedsPaidToday(tx, user.id, now)).has(deed.id)
       const cost = pays ? deed.stamina : 0
 
       const stamina = (await calculateCurrentStamina(
@@ -85,7 +103,7 @@ export async function POST(req: NextRequest) {
         where: { characterId: character_id, gameType: DEED_GAME_TYPE, status: 'pending' },
         data: { status: 'expired' },
       })
-      const go: DeedGo = { deed: deed.id, pays, level: hero.level, stamina: cost }
+      const go: DeedGo = { deed: deed.id, pays, level: hero.level, stamina: cost, ...(rival ? { rival: rival.id } : {}) }
       const session = await tx.minigameSession.create({
         data: {
           characterId: character_id,
@@ -95,7 +113,7 @@ export async function POST(req: NextRequest) {
           secretData: { ...go },
         },
       })
-      return { session, pays, cost, level: hero.level, stamina: stamina - cost, max: hero.max_stamina }
+      return { session, pays, cost, level: hero.level, stamina: stamina - cost, max: hero.max_stamina, rival }
     }, { maxWait: 5_000, timeout: 10_000 })
 
     const pay = result.pays ? deedPay(deed, result.level) : { gold: 0, xp: 0 }
@@ -107,6 +125,7 @@ export async function POST(req: NextRequest) {
       xp: pay.xp,
       stamina: { current: result.stamina, max: result.max },
       expires_at: result.session.expiresAt?.toISOString() ?? null,
+      ...(result.rival ? { rival: rivalView(result.rival) } : {}),
     })
   } catch (error) {
     if (error instanceof OutOfStamina) {

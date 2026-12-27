@@ -17,8 +17,13 @@
 //               revenge entry; the challenge closes with the match.
 //   friendly  — opened from a friend's link; even sides and nothing at stake
 //               (lib/game/friendly-duel.ts).
+//   deed      — the fight of a place beyond the wall (the Crossroads): opened
+//               with a go of that place, nothing of the arena moves, the go
+//               pays (lib/game/deed-duel.ts).
 
-export type PvpMatchKind = 'ranked' | 'revenge' | 'challenge' | 'friendly'
+import { DEED_MATCH_TYPE } from './deed-duel'
+
+export type PvpMatchKind = 'ranked' | 'revenge' | 'challenge' | 'friendly' | 'deed'
 
 /** The winner's gold multiplier in a challenge duel (both paths). */
 export const CHALLENGE_GOLD_MULTIPLIER = 1.2
@@ -26,6 +31,7 @@ export const CHALLENGE_GOLD_MULTIPLIER = 1.2
 /** What a player-vs-player match is, from its stored row. */
 export function pvpMatchKind(matchType: string | null | undefined, isRevenge: boolean | null | undefined): PvpMatchKind {
   if (matchType === 'friendly') return 'friendly'
+  if (matchType === DEED_MATCH_TYPE) return 'deed'
   if (matchType === 'challenge') return 'challenge'
   if (isRevenge === true || matchType === 'revenge') return 'revenge'
   return 'ranked'

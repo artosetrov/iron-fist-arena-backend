@@ -49,6 +49,10 @@ struct InteractiveMatchStartRequest: Encodable, Sendable {
     /// A friend's duel link (2026-12-24): the code it carried. Even sides,
     /// nothing at stake.
     var friendCode: String? = nil
+    /// The fight of a place beyond the wall (the Crossroads, 2026-12-26): the go
+    /// `/world/deeds/start` opened there. It has paid for the fight; nothing of
+    /// the arena moves, and a win pays what the place pays.
+    var deedSessionId: String? = nil
 }
 
 /// Who a duel is against, for the duel header before `/match/start` answers

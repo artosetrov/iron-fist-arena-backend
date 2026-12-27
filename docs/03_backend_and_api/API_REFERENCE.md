@@ -61,6 +61,7 @@ Creates a new live match row (`pvp_matches` with `status = in_progress`) and ret
 - **Body**: `{ opponent_id: string, ticket_id: string }`
 - **Response**: `{ match_id, attacker_hp, defender_hp, max_rounds, actives: InteractiveActiveSlotSnapshot[], opponent_actives: InteractiveActiveSlotSnapshot[] }`
 - **Revenge and challenges (2026-12-20)**: optional `revenge_id` or `challenge_id` (player opponents only; not both) open an arena revenge or accept a guild-hall challenge as a dice duel. Revenge: the entry must be the caller's, open and against `opponent_id`; it is spent in the start transaction, costs stamina and never a free fight. Challenge: the caller must be the challenged player and `opponent_id` the challenger; it is accepted here (free for the accepter), closed by `/pvp/match/complete` (or by a forfeit). Errors: the entry checks (`404 / 403 / 400`, an expired challenge `410`), `409 Revenge is no longer available` / `409 Challenge is no longer pending` when the entry went in a race. The response carries `match_kind: ranked | revenge | challenge` (null for non-player opponents). Rules: `backend/src/lib/game/pvp-match-kind.ts`.
+- **A place's fight (2026-12-26)**: optional `deed_session_id`, a go opened by `/world/deeds/start` at a place that is a fight (see *Open World*). The go must be the caller's, open, not fought yet, and `opponent_id` the hero it named: `404 / 409 / 400`, `409 He did not wait` when it went in a race. No stamina, no free fight and no HP gate: the go has paid. `match_kind: deed`; `/pvp/match/complete` answers with `source: "deed"`, `rating_change: 0` and the place's pay as `gold_reward` / `xp_reward`. Rules: `backend/src/lib/game/deed-duel.ts`.
 - **`attacker.hero_hall` / `defender.hero_hall`** (2026-12-24): the hall behind the fighter in the duel. The attacker's worn one (null = class room), the defender's as on his arena card, null for bots and bosses.
 - **Focus potion** (dungeon boss fights): `dice.focus_potion: { price, used } | null`; `POST /api/pvp/dice/focus-potion` `{ match_id, round }` → `{ gold, dice }`, 409 `potion_unavailable | potion_used | focus_full | not_enough_gold`.
 - **Dice combat fields**: `dice` (public match view, round 1 rolled; includes `preview` — each side's strike on the current faces — and `face_preview: { a: chip[6], d: chip[6], d2: chip[6] | null }` for the round's choice modal: the player's strike per attack face, the opponent's strike per player guard face, the enraged boss's second strike per player guard face (`preview.o2` is that strike on the current faces, `null` with one die); `null` once finished), `rune_info`, and `dice_table` — the defender's table key for the 3D dice (`tavern | warrior | rogue | mage | tank | arena | dungeon | dragon | frost | royal`, see `docs/06_game_systems/DICE_3D_THROW.md` §7).
@@ -98,6 +99,7 @@ The player left an arena duel (pvp / bot): it is closed as a loss at once — sa
 - **200**: `{ forfeited: true, rating_before, rating_after, rating_change }`
 - **404** unknown match or not the caller's · **409** already settled, already won (call `/complete`), or not an arena duel · **429** rate limit (10/min)
 - A duel abandoned without this call is still closed as a loss at the next `/pvp/match/start` once its window expires.
+- A friendly duel and a place's fight (`match_kind: friendly | deed`) close with no rating change; a place's fight also ends its go as lost.
 
 #### `POST /pvp/match/complete`
 
@@ -151,10 +153,12 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 |--------|------|------|---------|
 | GET | /world/beasts | Yes | The beasts hiding at the map's points, for this hero |
 | GET | /world/deeds | Yes | What each spot's own mini-game costs and pays this hero today. `{ open: false, deeds: [] }` while the `world_deeds` flag is shut |
-| POST | /world/deeds/start | Yes | Open a go: `{ character_id, deed_id }`. Takes the place's stamina while it still pays today; a place that has paid opens for nothing. 400 `Not enough stamina`, 403 too low a level or `DEEDS_CLOSED` |
-| POST | /world/deeds/finish | Yes | Settle a go: `{ character_id, session_id, win, share? }`. Pays gold and XP once per place per UTC day per account. Repeatable: a settled go answers with the same payout. 409 when the go ran out (30 min) |
+| POST | /world/deeds/start | Yes | Open a go: `{ character_id, deed_id }`. Takes the place's stamina while it still pays today; a place that has paid opens for nothing. 400 `Not enough stamina`, 403 too low a level or `DEEDS_CLOSED`. At a place that is a fight the answer also names who waits: `rival: { id, character_name, class, origin, level, avatar, max_hp }`; 409 `Nobody waits there today` when there is nobody else in the game |
+| POST | /world/deeds/finish | Yes | Settle a go: `{ character_id, session_id, win, share? }`. Pays gold and XP once per place per UTC day per account. Repeatable: a settled go answers with the same payout. 409 when the go ran out (30 min); 409 `DEED_DUEL` for a place that is a fight (its fight settles it) |
 
 Deeds: `lib/game/world-deeds.ts`, ECONOMY_RULES R20. The app reports the result, so the day's sum is the guard, not the single answer.
+
+**A place that is a fight** (2026-12-26, the Crossroads, `duel: true` in the table; Art: "every fight in the game is the arena's dice fight"): `lib/game/deed-duel.ts`. `/world/deeds/start` opens the go and names the hero who waits (somebody else's, near the level); the app then opens the dice duel against him with `/pvp/match/start { opponent_type: "pvp", opponent_id: rival.id, deed_session_id }`, and `/pvp/match/complete` settles the go with what the server saw: a win pays the place's gold and XP, once a day. One go is one fight. Nothing of the arena moves (no rating, record, streak, revenge, quests, loot), the fight costs no HP and has no HP gate, the one who waited is never told (no mail, not in his history or head-to-head, no paid defense used), and walking out loses the go and nothing more. While the `world_deeds` flag is shut such a place can still be fought, for nothing.
 
 ## Dungeon Rush
 

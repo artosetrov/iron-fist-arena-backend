@@ -841,6 +841,8 @@ private struct DuelBannerAsh: View {
 
 /// "Leave the fight?" — leaving an arena duel loses it.
 struct DuelLeaveConfirm: View {
+    /// The fight has no rating at stake (a place beyond the wall): only the fight is lost.
+    var isUnrated = false
     let onLeave: () -> Void
     let onStay: () -> Void
 
@@ -854,7 +856,9 @@ struct DuelLeaveConfirm: View {
                     .font(DarkFantasyTheme.section)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
-                Text("Leaving counts as a defeat: you lose rating and get no reward.")
+                Text(isUnrated
+                     ? "Leaving counts as a defeat: the fight is lost and pays nothing."
+                     : "Leaving counts as a defeat: you lose rating and get no reward.")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)

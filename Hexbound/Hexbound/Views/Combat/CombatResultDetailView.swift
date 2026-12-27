@@ -53,6 +53,12 @@ struct CombatResultDetailView: View {
         combatData?.source ?? "training"
     }
 
+    /// A duel against another player's hero: the arena's, a challenge, or the
+    /// fight of a place beyond the wall ("deed", the Crossroads).
+    private var isDuel: Bool {
+        source == "arena" || source == "pvp" || source == "challenge" || source == "deed"
+    }
+
     /// Estimate enemy remaining HP from combat log to detect near-miss losses.
     /// Returns a subtitle string if the loss was close (enemy had <25% HP left).
     private var nearMissSubtitle: String? {
@@ -251,11 +257,12 @@ struct CombatResultDetailView: View {
             // Used to push the session summary after EVERY fight — an extra
             // tap in the core loop. Now only after a series (leaveCombatToHub).
             buttons.append(ResultButton(title: "Continue", icon: nil, style: .primary, action: {
-                if source == "dungeon" {
+                if source == "dungeon" || source == "deed" {
                     // A hunt on the world map (the server files it under "dungeon";
-                    // bosses go back to their own room and never come here): the
-                    // map it started from is still under this screen. It used to
-                    // throw the hunter out to the city (audit 2026-12-25).
+                    // bosses go back to their own room and never come here), or the
+                    // fight of a place there ("deed"): the map it started from is
+                    // still under this screen. It used to throw the hunter out to
+                    // the city (audit 2026-12-25).
                     backToWhereItStarted()
                 } else if appState.currentCharacter != nil {
                     appState.leaveCombatToHub()
@@ -317,7 +324,7 @@ struct CombatResultDetailView: View {
 
         // Build combat log entries (PvP / Arena only — dungeon rewards hide it)
         let combatLogEntries: [CombatLogSummaryEntry] = {
-            guard let data = combatData, source == "arena" || source == "pvp" || source == "challenge" else {
+            guard let data = combatData, isDuel else {
                 return []
             }
             let playerId = data.player.id
@@ -356,7 +363,8 @@ struct CombatResultDetailView: View {
             starConditions: starConditions,
             goldReward: res.goldReward ?? (pending ? 1 : nil),
             xpReward: res.xpReward ?? (pending ? 1 : nil),
-            ratingChange: res.ratingChange ?? (pending ? 1 : nil),
+            // A place beyond the wall has no rating: no cell is kept for it.
+            ratingChange: source == "deed" ? nil : res.ratingChange ?? (pending ? 1 : nil),
             firstWinBonus: res.firstWinBonus == true,
             xpBefore: xpBeforeValue,
             xpNeeded: xpNeededValue,
@@ -406,7 +414,7 @@ struct CombatResultDetailView: View {
             : rival
 
         switch source {
-        case "arena", "pvp", "challenge":
+        case "arena", "pvp", "challenge", "deed":
             let rating: Int? = res.ratingAfter ?? appState.currentCharacter?.pvpRating
             let tier: RewardCardTier? = rating.map { RewardCardTier(rankKey: PvPLadder.current.rank(for: $0).key) }
             return (.arena, tier, winner)
@@ -428,9 +436,7 @@ struct CombatResultDetailView: View {
     /// else (the classic card). The rival's profile and message actions moved
     /// here from the old VIEW OPPONENT / SEND MESSAGE buttons.
     private func duelInfo(_ res: CombatResultInfo) -> DuelResultInfo? {
-        guard let data = combatData,
-              source == "arena" || source == "pvp" || source == "challenge"
-        else { return nil }
+        guard let data = combatData, isDuel else { return nil }
 
         let enemy = data.enemy
         // Arena / pvp already added the rating change to the character

@@ -48,6 +48,11 @@ import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { isZone, parseZoneProfile, updateZoneProfile, type ProfileRoundRecord } from '@/lib/game/zone-policy'
 import { challengePay, pvpMatchKind, revengeWinGold } from '@/lib/game/pvp-match-kind'
 import { createBattleResultMail } from '@/lib/game/battle-mail'
+import { findDuelGo } from '@/lib/game/deed-duel'
+import { settleDeedGo, type DeedSettlement } from '@/lib/game/deed-settle'
+import { DEED_FLAG, parseDeedGo, worldDeed } from '@/lib/game/world-deeds'
+import { isFeatureOpen } from '@/lib/game/feature-flags'
+import { invalidatePassiveCache, invalidateSkillCache } from '@/lib/game/combat-loader'
 
 interface DungeonRunFightState {
   enemies: Enemy[]
@@ -212,6 +217,8 @@ export async function POST(req: NextRequest) {
     const isRevengeMatch = matchKind === 'revenge'
     const isChallengeMatch = matchKind === 'challenge'
     const isFriendlyMatch = matchKind === 'friendly'
+    // The fight of a place beyond the wall (lib/game/deed-duel.ts).
+    const isDeedMatch = matchKind === 'deed'
 
     if (isPvp && !match.player2Id) {
       return NextResponse.json(
@@ -415,6 +422,97 @@ export async function POST(req: NextRequest) {
         loot: [],
         // "challenge" keeps the Guild Hall button on the result screen.
         source: 'challenge',
+        match_kind: matchKind,
+        opponent_type: opponentType,
+        matchId: match.id,
+        durability_changes: [],
+      })
+    }
+
+    // The fight of a place beyond the wall (the Crossroads): the arena is not
+    // touched and the one who waited is not told. The fight settles the go it
+    // was opened on, and a win pays what the place pays, once a day.
+    if (isDeedMatch && defender) {
+      const combat_log = buildCombatLog(choices)
+      // Shutting the flag stops every payout at once, a fight's too.
+      const mayPay = await isFeatureOpen(DEED_FLAG, user.id)
+      const now = new Date()
+      let settled: DeedSettlement
+      try {
+        settled = await prisma.$transaction(async (tx) => {
+          // One fight of a hero settles at a time.
+          await tx.$queryRawUnsafe(`SELECT id FROM characters WHERE id = $1 FOR UPDATE`, attacker.id)
+          const go = await findDuelGo(tx, attacker.id, match.id)
+          const promised = go ? parseDeedGo(go.secretData) : null
+          const deed = promised ? worldDeed(promised.deed) : undefined
+          // A go that was closed meanwhile (the hero opened another) pays nothing.
+          const result: DeedSettlement = go && promised && deed && go.status === 'pending'
+            ? await settleDeedGo(tx, {
+                goId: go.id, promised, deed, userId: user.id, characterId: attacker.id,
+                won: attackerWon, share: 1, now, mayPay,
+              })
+            : { paid: { gold: 0, xp: 0 }, levelUp: null }
+          const closed = await tx.pvpMatch.updateMany({
+            where: { id: match.id, status: 'in_progress' },
+            data: {
+              winnerId, loserId,
+              combatLog: JSON.parse(JSON.stringify(combat_log)) as Prisma.InputJsonValue,
+              turnsTaken: combat_log.length,
+              goldReward: result.paid.gold,
+              xpReward: result.paid.xp,
+              status: 'completed',
+            },
+          })
+          if (closed.count === 0) throw new Error('MATCH_ALREADY_COMPLETED')
+          return result
+        }, { maxWait: 5_000, timeout: 10_000 })
+      } catch (error) {
+        if (error instanceof Error && error.message === 'MATCH_ALREADY_COMPLETED') {
+          return NextResponse.json({ error: 'Match already completed' }, { status: 409 })
+        }
+        throw error
+      }
+
+      // The reward is committed: a cache that would not clear must not turn it into an error.
+      if (settled.levelUp?.leveledUp) {
+        try {
+          await invalidateSkillCache(attacker.id)
+          await invalidatePassiveCache(attacker.id)
+        } catch (error) {
+          console.error('pvp match/complete deed: cache not cleared after level up:', error)
+        }
+      }
+
+      return NextResponse.json({
+        player: {
+          id: attacker.id, character_name: attacker.characterName,
+          class: attacker.class, origin: attacker.origin, level: attacker.level,
+          max_hp: attacker.maxHp, current_hp: attacker.currentHp, avatar: attacker.avatar,
+        },
+        enemy: {
+          id: defender.id, character_name: defender.characterName,
+          class: defender.class, origin: defender.origin, level: defender.level,
+          max_hp: defenderProxy.maxHp, current_hp: defenderFinalHp, avatar: defender.avatar,
+        },
+        combat_log,
+        result: {
+          is_win: attackerWon, winner_id: winnerId,
+          gold_reward: settled.paid.gold, xp_reward: settled.paid.xp,
+          turns_taken: combat_log.length, rating_change: 0,
+          rating_before: attacker.pvpRating, rating_after: attacker.pvpRating,
+          first_win_bonus: false,
+          leveled_up: settled.levelUp?.leveledUp ?? false,
+          new_level: settled.levelUp?.newLevel,
+          stat_points_awarded: settled.levelUp?.statPointsAwarded,
+          passive_points_awarded: settled.levelUp?.passivePointsAwarded,
+        },
+        // The fight costs no HP: the hero walks away as he came.
+        post_combat_hp: { player: attacker.currentHp, enemy: defenderFinalHp },
+        rewards: { gold: settled.paid.gold, xp: settled.paid.xp },
+        activeEvents: [],
+        loot: [],
+        // "deed": the result screen leads back to the map the fight began on.
+        source: 'deed',
         match_kind: matchKind,
         opponent_type: opponentType,
         matchId: match.id,
