@@ -120,7 +120,7 @@ private enum VictoryCrowd {
     }
 
     /// Size, how high the waist is over the screen's edge, how dark: back to front.
-    static let rows: [(size: CGFloat, lift: CGFloat, dark: CGFloat)] = [(0.95, 76, 0.5), (1.15, 32, 0.26), (1.42, -20, 0.04)]
+    static let rows: [(size: CGFloat, lift: CGFloat, dark: CGFloat)] = [(0.95, 76, 0.5), (1.15, 32, 0.26), (1.42, -32, 0.04)]
     private static let races: [CharacterOrigin] = [.human, .orc, .skeleton, .demon, .dogfolk]
 
     static let seats: [Seat] = {
@@ -462,7 +462,8 @@ struct VictoryEmblem: View {
             Gradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0), DarkFantasyTheme.bgAbyss.opacity(0.85 * came)]),
             startPoint: CGPoint(x: 0, y: dark.minY), endPoint: CGPoint(x: 0, y: f.h * 0.9)))
         guard art.people.count == VictoryCrowd.seats.count else { return }
-        let unit = max(f.w / 393, f.h / 852)
+        // By the height: on a short phone their fists must stay under the numbers.
+        let unit = max(f.w / 480, f.h / 852)
         for (seat, face) in zip(VictoryCrowd.seats, art.people) {
             let row = VictoryCrowd.rows[seat.row]
             let up = Self.clamp((t - seat.delay - 0.06 * Double(seat.row)) / 0.4)
