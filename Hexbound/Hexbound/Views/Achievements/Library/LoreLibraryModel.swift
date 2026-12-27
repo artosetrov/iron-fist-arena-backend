@@ -340,7 +340,7 @@ final class LoreLibraryModel {
         pulled = volume
     }
 
-    private func home(of page: Page) -> Int? {
+    private func shelfPlace(of page: Page) -> Int? {
         switch page {
         case .entry(let id): volumeOf[id]
         case .thing: LoreVolume.things.id
@@ -359,7 +359,7 @@ final class LoreLibraryModel {
 
     /// nil for a page this hero may not read: another hero of the device marked it.
     func leaf(_ page: Page) -> Leaf? {
-        guard let home = home(of: page) else { return nil }
+        guard let home = shelfPlace(of: page) else { return nil }
         let volume = LoreVolume.volumes[home]
         switch page {
         case .entry(let id):
@@ -647,7 +647,7 @@ final class LoreLibraryModel {
     func goBack() {
         guard isOpen, !isMoving else { return }
         if let pageBehind {
-            if let home = home(of: pageBehind) { hold(home) }
+            if let home = shelfPlace(of: pageBehind) { hold(home) }
             leaf(over: pageBehind)
         } else {
             putBack()
