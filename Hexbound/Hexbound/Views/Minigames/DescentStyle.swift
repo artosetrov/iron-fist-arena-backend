@@ -37,16 +37,6 @@ enum DescentStyle {
         DarkFantasyTheme.rarityColor(for: ItemRarity(rawValue: rarity) ?? .common)
     }
 
-    /// The die face that shows `zone` on the arena dice (`DiceDieView`):
-    /// faces 0…5 are head, head, chest, chest, legs, legs on both sides.
-    static func zoneFace(_ zone: String) -> Int {
-        switch zone {
-        case "head": 0
-        case "legs": 4
-        default: 2
-        }
-    }
-
     /// How bright the night grade (`DescentNightGrade.metal`) leaves a painting.
     /// Every room is brought to about the same depth (`nightLuma`), so a pale
     /// parchment room (the Ossuary, the treasure vault, the angel) and a dark one

@@ -13,10 +13,10 @@ import SwiftUI
 ///   3.05 s  the name slams onto its gold plate, then the numbers
 ///   3.65 s  the letterbox opens: FIGHT NOW / LATER
 ///
-/// One clock; a tap jumps to the end. Reduce Motion: the end. Playing it
-/// counts as the boss's first reveal, so the dossier's own reveal
-/// (`BossRevealOverlayView`) does not play again for it. The dark comes once
-/// and nothing strobes, on purpose (photosensitivity).
+/// One clock; a tap jumps to the end. Reduce Motion: the end. It plays
+/// when the victory card closes. A real boss the player reached without one
+/// (`hasPlayed(for:)` is false) awakens on the first tap for his dossier.
+/// The dark comes once and nothing strobes, on purpose (photosensitivity).
 struct BossAwakeningOverlay: View {
     let boss: BossInfo
     var dungeonId: String?
@@ -30,6 +30,12 @@ struct BossAwakeningOverlay: View {
     @State private var start = Date()
     @State private var skipped = false
     @State private var cues: Task<Void, Never>?
+
+    /// The key's name is older than this scene: players' phones keep it.
+    private static func playedKey(for boss: BossInfo) -> String { "bossRevealSeen_\(boss.name)_\(boss.id)" }
+
+    /// This phone has seen the boss awaken.
+    static func hasPlayed(for boss: BossInfo) -> Bool { UserDefaults.standard.bool(forKey: playedKey(for: boss)) }
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(boss: BossInfo, dungeonId: String? = nil, dungeonName: String, energyCost: Int?,
@@ -341,8 +347,7 @@ struct BossAwakeningOverlay: View {
 
     private func run() {
         start = Date()
-        // The awakening is this boss's reveal: the dossier won't stage its own.
-        UserDefaults.standard.set(true, forKey: "bossRevealSeen_\(boss.name)_\(boss.id)")
+        UserDefaults.standard.set(true, forKey: Self.playedKey(for: boss))
         AudioManager.shared.duckBGM(for: .ceremony)
         if reduceMotion {
             HapticManager.legendaryReveal()

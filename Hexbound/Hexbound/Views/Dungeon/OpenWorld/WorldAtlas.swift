@@ -79,15 +79,17 @@ enum AtlasLand: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The Book's page about it and the volume the page stands in. Nobody writes about the hand.
+    /// The Book's page about it and the volume the page stands in.
     var page: (id: String, volume: Int)? {
         switch self {
-        case .city, .wild, .hand: nil
+        case .city, .wild: nil
         case .sky: ("demons", 1)
         case .spine: ("the-age-of-the-fist", 0)
         case .dry: ("the-dry-cities", 5)
         case .wood: ("beastfolk", 1)
         case .scream: ("cracked-shore", 5)
+        // Whose skin it is drawn on: hinted there, never said here.
+        case .hand: ("the-map-nobody-drew", 6)
         }
     }
 

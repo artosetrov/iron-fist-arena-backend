@@ -306,7 +306,7 @@ struct GoldMineDetailView: View {
 
     private func foot(_ vm: GoldMineViewModel) -> some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            HStack(spacing: LayoutConstants.spaceSM) {
+            HStack(alignment: .bottom, spacing: LayoutConstants.npcBubbleTailOut) {
                 Button(action: talk) {
                     Image("npc-mine-face")
                         .resizable()
@@ -362,21 +362,15 @@ struct GoldMineDetailView: View {
     /// Nothing to press: the foreman says when there will be. A tap, and he explains the mine.
     private func foremanSays(_ vm: GoldMineViewModel, now: Date) -> some View {
         let lines = vm.foremanLines(now: now)
-        return Button {
+        let index = foremanLine % max(lines.count, 1)
+        // The first line has a clock in it.
+        var line = NPCLine(lines[index])
+        line.key = "foreman-\(index)"
+        return NPCRemark(name: NPCSpeaker.mine.name, line: line,
+                         tail: .leading(LayoutConstants.spaceSM), nameEdge: .trailing) {
             HapticManager.light()
             foremanLine += 1
-        } label: {
-            Text(lines[foremanLine % max(lines.count, 1)])
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
-                .padding(.horizontal, LayoutConstants.spaceMS)
-                .padding(.vertical, LayoutConstants.spaceXS)
-                .background(DarkFantasyTheme.bgAbyss.opacity(0.82), in: RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
         }
-        .buttonStyle(.plain)
         .accessibilityHint("The foreman's next line")
     }
 }

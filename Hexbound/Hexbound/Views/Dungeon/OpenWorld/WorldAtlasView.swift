@@ -260,6 +260,9 @@ private struct AtlasCard: View {
             if let page = land.page {
                 WorldBookLink(volume: page.volume) { onBook(page.id) }
                     .accessibilityHint("Opens this land in the Book")
+            }
+            // The hand is no land: nobody would look for a road to it.
+            if land != .hand {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Image("gate-seal-locked")
                         .resizable()

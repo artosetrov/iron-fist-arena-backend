@@ -206,6 +206,8 @@ struct HubView: View {
 
     /// The guide lights a building: what floats over it would be cut by the light.
     private var guideLightsCity: Bool { GuideManager.shared.hubFocus != nil }
+    /// A talk takes the whole screen: nothing of the hub's lies over the NPC or his bubble.
+    private var givesWay: Bool { guideLightsCity || city.isTalking }
 
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
@@ -259,12 +261,13 @@ struct HubView: View {
                     }
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding)
-                .modifier(GivesWayToGuide(away: guideLightsCity || atlas.isOpen))
+                .modifier(GivesWayToGuide(away: givesWay || atlas.isOpen))
 
                 // The NPC quest moved from a full-width banner here to the
                 // right-rail medallion (2026-12-17: it covered the city).
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hudHeight = $0 }
+            .modifier(GivesWayToGuide(away: city.isTalking))
             .zIndex(ZLayer.hud)
 
             // Floating action icons
@@ -286,7 +289,7 @@ struct HubView: View {
             .padding(.top, hudHeight + LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.screenPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            .modifier(GivesWayToGuide(away: guideLightsCity))
+            .modifier(GivesWayToGuide(away: givesWay))
 
             DarkFantasyTheme.bgAbyss
                 .opacity(isEntering ? 1 : 0)
@@ -312,9 +315,9 @@ struct HubView: View {
             // NPCGuideOverlay handles full-screen dim + tap-block + bottom placement.
             if shouldShowOnboarding, appState.currentCharacter != nil {
                 NPCGuideOverlay(onBackdropTap: { dismissOnboarding() }) {
-                    // Grothmund voices the hub tour, so he is the one on screen.
+                    // Grotmund voices the hub tour, so he is the one on screen.
                     NPCGuideWidget(
-                        npcTitle: "Grothmund",
+                        npcTitle: "Grotmund",
                         onDismiss: { dismissOnboarding() },
                         npcImageName: NPCSpeaker.tavern.portrait,
                         plainMessage: onboardingSteps[currentOnboardingStep].message,
@@ -715,22 +718,6 @@ struct HubView: View {
         // Mark all hub onboarding steps as complete
         onboardingActive = false
         TutorialManager.shared.completeHubOnboarding()
-    }
-
-    private func staminaRecoveryText(current: Int, max: Int) -> String? {
-        guard current < max else { return nil }
-        let missing = max - current
-        // Server-authored (`/api/game/init` → staminaRegenMinutes, 8 by default).
-        // This used to hardcode 5 and would have shown a 24h refill as 15h.
-        let minutesPerPoint = cache.gameConfig?.staminaRegenMinutes ?? AppConstants.staminaRegenMinutes
-        let totalMinutes = missing * minutesPerPoint
-        let hours = totalMinutes / 60
-        let minutes = totalMinutes % 60
-        if hours > 0 {
-            return "Full in \(hours)h \(minutes)m"
-        } else {
-            return "Full in \(minutes)m"
-        }
     }
 
     private func useHealthPotion() async {

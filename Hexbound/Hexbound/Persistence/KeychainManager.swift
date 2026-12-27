@@ -67,10 +67,6 @@ final class KeychainManager: Sendable {
         return generated
     }
 
-    func saveDeviceId(_ id: String) {
-        save(id, for: AppConstants.keychainDeviceId)
-    }
-
     /// Clears tokens and guest flag but PRESERVES deviceId so guest
     /// progress can be restored on the next `guestLogin()` call.
     func clearAll() {
@@ -78,13 +74,6 @@ final class KeychainManager: Sendable {
         delete(for: AppConstants.keychainRefreshToken)
         delete(for: AppConstants.keychainIsGuest)
         // NOTE: deviceId intentionally preserved.
-    }
-
-    /// Hard reset — clears everything including deviceId. Use only for
-    /// explicit "forget this device" flows (e.g. settings → wipe account).
-    func clearAllIncludingDevice() {
-        clearAll()
-        delete(for: AppConstants.keychainDeviceId)
     }
 
     // MARK: - Generic Keychain Operations

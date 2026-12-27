@@ -26,6 +26,8 @@ struct TutorialView: View {
     private var keeperText: String {
         finale ? "Three seals, three scars. Hexbound is yours now, Gatebreaker." : shownObjective.gateLine
     }
+    private var keeperWords: NPCLine { NPCLine(keeperText) }
+    @State private var keeperTyping = NPCTyping()
     private var finale: Bool { brokenShown >= objectives.count }
     /// The trial on the card: the first seal not drawn as broken.
     private var shownObjective: FTUEObjective {
@@ -70,7 +72,7 @@ struct TutorialView: View {
             }
             .ignoresSafeArea()
 
-            VStack(spacing: LayoutConstants.spaceMS) {
+            VStack(spacing: LayoutConstants.spaceSM) {
                 Spacer(minLength: 0)
                 keeperLine
                 if finale { finaleCard } else { trialCard }
@@ -86,7 +88,7 @@ struct TutorialView: View {
         .overlay(alignment: .top) { topBar }
         .navigationBarHidden(true)
         .onAppear(perform: start)
-        // Grothmund speaks his line (QA 2026-12-21: the gate was the one
+        // Grotmund speaks his line (QA 2026-12-21: the gate was the one
         // NPC panel with no voice). The line changes as a seal breaks.
         .onChange(of: keeperText, initial: true) { _, line in
             NPCVoice.shared.speak(line)
@@ -146,7 +148,7 @@ struct TutorialView: View {
         return .locked
     }
 
-    // MARK: - Grothmund
+    // MARK: - Grotmund
 
     private static let keeperSize: CGFloat = 132
 
@@ -154,23 +156,12 @@ struct TutorialView: View {
         // Waist up at the edge of his panel, as the other NPCs stand (Art,
         // 2026-12-24): his head rises over the frame.
         ZStack(alignment: .bottomLeading) {
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("Grothmund · Tavern Keeper")
-                    .font(DarkFantasyTheme.heroRibbonName)
-                    .tracking(0.5)
-                    .foregroundStyle(DarkFantasyTheme.gold)
-                Text(keeperText)
-                    .font(DarkFantasyTheme.gateQuote)
-                    .foregroundStyle(DarkFantasyTheme.gateParchment)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .id(finale ? "finale" : shownObjective.id)
-                    .transition(.opacity)
-            }
-            .padding(.leading, Self.keeperSize - LayoutConstants.spaceSM)
-            .padding(.trailing, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceMS)
-            .frame(maxWidth: .infinity, minHeight: Self.keeperSize - LayoutConstants.spaceXL, alignment: .leading)
-            .forgedPanel(small: true)
+            NPCSpokenLine(line: keeperWords, typing: keeperTyping, size: .note)
+                .padding(.leading, Self.keeperSize - LayoutConstants.spaceMS)
+                .frame(maxWidth: .infinity, minHeight: Self.keeperSize - LayoutConstants.space2XL - LayoutConstants.spaceMD, alignment: .topLeading)
+                .npcBubble(name: NPCSpeaker.tavern.name)
+                .contentShape(Rectangle())
+                .onTapGesture { keeperTyping.finish(keeperWords) }
 
             Image(NPCSpeaker.tavern.portrait)
                 .resizable()

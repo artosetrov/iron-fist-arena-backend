@@ -167,7 +167,7 @@ struct TutorialQuestBanner: View {
 // MARK: - Quest medallion (Hub right rail)
 
 /// The current NPC quest as a round icon in the Hub's right rail, next to
-/// Daily Login / Daily Quests / Inbox. Grothmund's painted medallion with a
+/// Daily Login / Daily Quests / Inbox. Grotmund's painted medallion with a
 /// gold progress ring (1/3 = a third of the ring) and a glow that keeps
 /// blinking while the quest is open. Tapping it opens `QuestSheet`.
 /// Replaced the full-width banner, which covered the city (Art, 2026-12-17).
@@ -240,7 +240,7 @@ struct QuestMedallionIcon: View {
     }
 }
 
-/// Bottom card opened from the quest medallion: Grothmund's line and the
+/// Bottom card opened from the quest medallion: Grotmund's line and the
 /// quest row with its reward and the button that goes there.
 struct QuestSheet<Row: View>: View {
     let npcMessage: String
@@ -248,31 +248,13 @@ struct QuestSheet<Row: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
-                Image(NPCSpeaker.tavern.face)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: LayoutConstants.icon2XL, height: LayoutConstants.icon2XL)
-                    .clipShape(Circle())
-                    .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.6), lineWidth: 1.5))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("Grothmund · Tavern Keeper")
-                        .font(DarkFantasyTheme.cardTitle)
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Text(npcMessage)
-                        .font(DarkFantasyTheme.uiLabel)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            // The quest's row below has the voice.
+            NPCSpeechBubble(speaker: .tavern, message: npcMessage, isVoiced: false)
             row()
         }
         .padding(LayoutConstants.spaceLG)
         .frame(maxWidth: .infinity, alignment: .top)
-        .presentationDetents([.height(210)])
+        .presentationDetents([.height(310)])
         .presentationDragIndicator(.hidden)
         // The sheet is the kit's forged panel (audit 2026-12-22: it was a flat
         // system sheet with the system grabber). It fills the sheet to its

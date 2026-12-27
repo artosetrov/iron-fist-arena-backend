@@ -151,7 +151,6 @@ struct GuildHallDetailView: View {
         // for full combat playback, then CombatResultDetailView shows the outcome.
     }
 
-
     // MARK: - Banner tabs & the Chronicler
 
     func bannerTabs(_ vm: GuildHallViewModel) -> some View {
@@ -173,13 +172,7 @@ struct GuildHallDetailView: View {
 
     /// The keeper of the guild roll says one thing about the open tab.
     func chroniclerLine(_ vm: GuildHallViewModel) -> some View {
-        NPCSpeechBubble(
-            npcName: "The Chronicler",
-            message: chroniclerMessage(vm),
-            npcImageName: NPCSpeaker.chronicler.face,
-            messageId: vm.selectedTab.rawValue,
-            typewriterEnabled: false
-        )
+        NPCSpeechBubble(speaker: .chronicler, message: chroniclerMessage(vm))
     }
 
     func chroniclerMessage(_ vm: GuildHallViewModel) -> String {
@@ -236,13 +229,6 @@ struct GuildHallDetailView: View {
         .frame(width: 40, height: 40)
     }
 
-    func onlineStatusColor(_ status: OnlineStatus) -> Color {
-        switch status {
-        case .online: DarkFantasyTheme.success
-        case .away: DarkFantasyTheme.stamina
-        case .offline: DarkFantasyTheme.textTertiary
-        }
-    }
 }
 
 extension GuildHallViewModel.Tab {
