@@ -86,7 +86,7 @@ struct CombatResultDetailView: View {
         if hpPercent < 0.10 {
             return "So close! Enemy had \(estimatedEnemyHp) HP left"
         } else if hpPercent < 0.25 {
-            return "Almost there! A bit more and you'd win"
+            return "Almost there! One more push"
         }
         return nil
     }
