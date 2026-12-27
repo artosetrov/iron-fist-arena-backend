@@ -83,15 +83,25 @@ struct CurrencyFlight: Identifiable {
     }
 
     let id = UUID()
-    let currency: FlightCurrency
+    /// nil: not money, but a spoil on its way to the hero (`spoil`).
+    let currency: FlightCurrency?
     let direction: Direction
     /// Global coordinates.
     let from: CGPoint
     let to: CGPoint
     /// The anchor the coins fly to, when they leave the wallet.
     var target: String?
+    /// What flies when it is not money.
+    var spoil: FlightSpoil?
     let coins: [Coin]
     let started: Date
+
+    /// The flying piece.
+    var piece: Image { spoil?.picture ?? Image(decorative: currency?.asset ?? FlightCurrency.gold.asset) }
+    var pieceSize: CGFloat {
+        if spoil != nil { return FlightSpoil.pieceSize }
+        return currency?.pieceSize ?? FlightSpoil.pieceSize
+    }
 
     /// Seconds from `started` until the last coin is gone.
     var life: Double {
@@ -164,6 +174,18 @@ struct CurrencyFlight: Identifiable {
     }
 }
 
+/// Something the hero carries off that is not money: XP, a potion, a scrap of a
+/// map. It has no counter; it flies to the hero himself.
+struct FlightSpoil {
+    let picture: Image
+    /// How many of it fly: pieces on screen, not the amount won.
+    let pieces: Int
+
+    static let pieceSize: CGFloat = 30
+    /// No more than this of one kind in the air.
+    static let mostPieces = 5
+}
+
 /// "+75" beside the wallet.
 struct WalletGainTag: Identifiable {
     let id = UUID()
@@ -209,6 +231,8 @@ final class CurrencyFlightCenter {
     private(set) var offset: [FlightCurrency: Int] = [:]
     /// Ticks when a coin lands in the wallet or leaves it: the icon hops.
     private(set) var beat: [FlightCurrency: Int] = [:]
+    /// Ticks when a spoil lands on the hero: his medallion answers.
+    private(set) var heroBeat = 0
     private(set) var tags: [WalletGainTag] = []
     private(set) var refusal: WalletRefusal?
     private(set) var puffs: [FlightPuff] = []
@@ -224,8 +248,12 @@ final class CurrencyFlightCenter {
     ///
     /// Returns `false` when this screen has no wallet to fly to — say it another way
     /// (the ribbon). Read `source` before the view it names goes away.
+    ///
+    /// `counted: false` is the picture alone: the coins fly and the wallet answers
+    /// each of them, but its number is left as it is and no sum is shown. For a
+    /// place that shows a prize it does not pay (the deeds' prototype, `WorldDeed`).
     @discardableResult
-    func gain(_ currency: FlightCurrency, amount: Int, from source: String?) -> Bool {
+    func gain(_ currency: FlightCurrency, amount: Int, from source: String?, counted: Bool = true) -> Bool {
         guard amount > 0, let wallet = FlightAnchors.shared.frame(currency.walletAnchor) else { return false }
         let frame = FlightAnchors.shared.frame(currency.walletFrameAnchor) ?? wallet
         let origin = source.flatMap { FlightAnchors.shared.frame($0) }
@@ -233,7 +261,7 @@ final class CurrencyFlightCenter {
         guard let origin, !UIAccessibility.isReduceMotionEnabled else {
             // Nothing to fly from, or motion is off: the counter jumps and says by how much.
             pulse(currency)
-            raiseTag(currency, amount: amount, wallet: frame)
+            if counted { raiseTag(currency, amount: amount, wallet: frame) }
             SFXManager.shared.play(.coinsJingle)
             HapticManager.success()
             return true
@@ -242,25 +270,10 @@ final class CurrencyFlightCenter {
         let from = CGPoint(x: origin.midX, y: origin.midY)
         let to = CGPoint(x: wallet.midX, y: wallet.midY)
         let count = Self.coinCount(currency, amount: amount)
-        let coins: [CurrencyFlight.Coin] = (0..<count).map { i in
-            // A fan over the top of the cell, left to right.
-            let spread: Double = count > 1 ? Double(i) / Double(count - 1) : 0.5
-            let angle: Double = (-165 + 150 * spread + Double.random(in: -8...8)) * .pi / 180
-            let radius = Double.random(in: 30...48)
-            let launch = MotionConstants.flightFirstLaunch + Double(i) * MotionConstants.flightLaunchStagger
-            return CurrencyFlight.Coin(
-                id: i,
-                appear: Double(i) * MotionConstants.flightPopStagger,
-                launch: launch,
-                land: launch + MotionConstants.flightTravel,
-                scatter: CGSize(width: radius * cos(angle), height: radius * sin(angle) * 0.9),
-                bulge: i.isMultiple(of: 2) ? -18 : 26,
-                flipPhase: Double(i) * 0.13
-            )
-        }
+        let coins = Self.fan(count)
         let flight = CurrencyFlight(currency: currency, direction: .intoWallet, from: from, to: to, coins: coins, started: Date())
         flights.append(flight)
-        offset[currency, default: 0] -= amount
+        if counted { offset[currency, default: 0] -= amount }
         addPuff(at: from)
 
         let shares = Self.shares(of: amount, into: count)
@@ -271,12 +284,12 @@ final class CurrencyFlightCenter {
                 try? await Task.sleep(for: .seconds(max(0, coin.land - elapsed)))
                 elapsed = coin.land
                 guard let self, !Task.isCancelled else { return }
-                self.offset[currency, default: 0] += shares[index]
+                if counted { self.offset[currency, default: 0] += shares[index] }
                 self.pulse(currency)
                 // A clink for every coin, a tick in the hand for every other one.
                 SFXManager.shared.play(.coinDrop)
                 if index.isMultiple(of: 2) { HapticManager.light() }
-                if !raised {
+                if counted, !raised {
                     raised = true
                     self.raiseTag(currency, amount: amount, wallet: frame)
                 }
@@ -286,6 +299,53 @@ final class CurrencyFlightCenter {
             SFXManager.shared.play(.coinsJingle)
             HapticManager.success()
             self.finish(flight.id)
+        }
+        return true
+    }
+
+    // MARK: - Spoils
+
+    /// What the hero won that has no counter flies from `source` to his medallion
+    /// (`FlightAnchors.hero`), one kind after another, and the medallion answers
+    /// every piece. Nothing is counted here: the XP ring and the bag follow the
+    /// hero's own numbers.
+    ///
+    /// Returns `false` when this screen has no hero to fly to.
+    @discardableResult
+    func carry(_ spoils: [FlightSpoil], from source: String?) -> Bool {
+        let spoils = spoils.filter { $0.pieces > 0 }
+        guard !spoils.isEmpty, let hero = FlightAnchors.shared.frame(FlightAnchors.hero) else { return false }
+        guard let origin = source.flatMap({ FlightAnchors.shared.frame($0) }),
+              !UIAccessibility.isReduceMotionEnabled else {
+            heroBeat += 1
+            HapticManager.success()
+            return true
+        }
+
+        let from = CGPoint(x: origin.midX, y: origin.midY)
+        let to = CGPoint(x: hero.midX, y: hero.midY)
+        for (kind, spoil) in spoils.enumerated() {
+            let coins = Self.fan(min(spoil.pieces, FlightSpoil.mostPieces),
+                                 after: Double(kind) * MotionConstants.flightSpoilStagger)
+            let flight = CurrencyFlight(currency: nil, direction: .intoWallet, from: from, to: to,
+                                        spoil: spoil, coins: coins, started: Date())
+            flights.append(flight)
+            let id = flight.id
+            flightTasks[id] = Task { [weak self] in
+                var elapsed = 0.0
+                for (index, coin) in coins.enumerated() {
+                    try? await Task.sleep(for: .seconds(max(0, coin.land - elapsed)))
+                    elapsed = coin.land
+                    guard let self, !Task.isCancelled else { return }
+                    self.heroBeat += 1
+                    // One thud for the kind, a tick in the hand for every piece.
+                    if index == 0 { SFXManager.shared.play(.itemDrop) }
+                    HapticManager.light()
+                }
+                try? await Task.sleep(for: .seconds(MotionConstants.flightLandFade + 0.05))
+                guard let self, !Task.isCancelled else { return }
+                self.finish(id)
+            }
         }
         return true
     }
@@ -459,8 +519,8 @@ final class CurrencyFlightCenter {
         flightTasks[id] = nil
         flights.removeAll { $0.id == id }
         // The last flight of a currency leaves no remainder behind, whatever the rounding.
-        if !flights.contains(where: { $0.currency == flight.currency }) {
-            offset[flight.currency] = 0
+        if let currency = flight.currency, !flights.contains(where: { $0.currency == currency }) {
+            offset[currency] = 0
         }
     }
 
@@ -492,6 +552,26 @@ final class CurrencyFlightCenter {
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(MotionConstants.flightPuffLife))
             self?.puffs.removeAll { $0.id == puff.id }
+        }
+    }
+
+    /// Pieces that pop out of a place in a fan over its top, left to right, hang
+    /// for a moment and leave one by one. `delay`: seconds before the first shows.
+    private static func fan(_ count: Int, after delay: Double = 0) -> [CurrencyFlight.Coin] {
+        (0..<count).map { i in
+            let spread: Double = count > 1 ? Double(i) / Double(count - 1) : 0.5
+            let angle: Double = (-165 + 150 * spread + Double.random(in: -8...8)) * .pi / 180
+            let radius = Double.random(in: 30...48)
+            let launch = delay + MotionConstants.flightFirstLaunch + Double(i) * MotionConstants.flightLaunchStagger
+            return CurrencyFlight.Coin(
+                id: i,
+                appear: delay + Double(i) * MotionConstants.flightPopStagger,
+                launch: launch,
+                land: launch + MotionConstants.flightTravel,
+                scatter: CGSize(width: radius * cos(angle), height: radius * sin(angle) * 0.9),
+                bulge: i.isMultiple(of: 2) ? -18 : 26,
+                flipPhase: Double(i) * 0.13
+            )
         }
     }
 

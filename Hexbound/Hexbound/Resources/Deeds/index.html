@@ -41,14 +41,38 @@
   <div id="toast" hidden></div>
 </div>
 
-<script src="js/data.js"></script>
-<script src="js/levels.js"></script>
-<script src="js/core.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/rules.js"></script>
-<script src="js/g-dice.js"></script>
-<script src="js/g-grid.js"></script>
-<script src="js/g-misc.js"></script>
-<script src="js/boot.js"></script>
+<script>
+// The page speaks the game's language. The app says which (HX_EMBED.lang); in a
+// browser, ?lang=en. English lives in js/en, made from the Russian files by
+// scripts/deeds_english.py: change a Russian string, then run it.
+(function () {
+  var en = (window.HX_EMBED && window.HX_EMBED.lang === 'en') || /[?&]lang=en\b/.test(location.search);
+  var withWords = { data: 1, core: 1, rules: 1, 'g-dice': 1, 'g-grid': 1, 'g-misc': 1 };
+  if (en) {
+    document.documentElement.lang = 'en';
+    document.title = 'Hexbound: beyond the wall';
+    // The game's Latin display face stands in for the Cyrillic one, a little
+    // larger: it is the narrower of the two (32 pt against 27 in the app).
+    document.write('<style>@font-face{font-family:Ruslan;src:url(f/pirata.woff2) format("woff2");font-display:swap;size-adjust:118%}</style>');
+    var say = function (where, what, attr) {
+      var el = document.querySelector(where);
+      if (!el) return;
+      if (attr) el.setAttribute(attr, what); else el.textContent = what;
+    };
+    say('#boot b', 'Beyond the Wall');
+    say('#hud h1', 'Beyond the Wall');
+    say('#world', 'The map of the world beyond the wall', 'aria-label');
+    say('#c-st img', 'Stamina', 'alt');
+    say('#c-gold img', 'Gold', 'alt');
+    say('#c-gems img', 'Gems', 'alt');
+    say('#b-journal', 'Journal', 'aria-label');
+    say('#b-world', 'The whole world', 'aria-label');
+    say('#b-sound', 'Sound', 'aria-label');
+  }
+  ['data', 'levels', 'core', 'fx', 'rules', 'g-dice', 'g-grid', 'g-misc', 'boot'].forEach(function (name) {
+    document.write('<script src="js/' + (en && withWords[name] ? 'en/' : '') + name + '.js"><\/script>');
+  });
+})();
+</script>
 </body>
 </html>

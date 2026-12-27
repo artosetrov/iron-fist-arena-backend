@@ -1,17 +1,24 @@
 import SwiftUI
 
 /// The hero header: one forged-iron medallion layout in every context
-/// (hub, arena, dungeon, hero) since 2026-12-17.
+/// (hub, arena, dungeon, hero) since 2026-12-17, and over the open world since
+/// 2026-12-26 (Art: "the hero's widget with all his resources on top of
+/// Adventures, as on the hub").
 ///
 /// The portrait sits in a medallion whose ring is the XP bar, the level on a
 /// shield under it, a red dot for unspent stat points; name + the hero's forged
 /// HP bar beside it (its number only while wounded); gold / gems / stamina as chips on
-/// the right (gems on hub and hero only, as before): the kit's smoke plates, one
+/// the right (gems on hub, hero and the open world): the kit's smoke plates, one
 /// width for the column, the icon standing over each plate's left end. Near a
 /// level-up (≥90% XP) the ring glows. No card: on the hub it sits on the
 /// screen's `bgPrimary`, the city map fading in from halfway down it
-/// (`HubView`); in the other contexts the widget draws
+/// (`HubView`); over the open world the map's own shade is behind it
+/// (`OpenWorldView.scrims`); in the other contexts the widget draws
 /// `DarkFantasyTheme.hudFade` behind itself.
+///
+/// Over the open world the widget is also where a deed's spoils fly to: gold and
+/// gems land on their counters (the screen's wallet, `CurrencyFlightCenter`),
+/// everything else on the medallion (`FlightAnchors.hero`).
 @MainActor
 struct UnifiedHeroWidget: View {
     let character: Character
@@ -20,15 +27,24 @@ struct UnifiedHeroWidget: View {
     var onTap: (() -> Void)? = nil
 
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lowHPPulse = false
     @State private var levelReadyPulse = false
+    /// A spoil has just landed on the medallion.
+    @State private var catches = false
 
     enum WidgetContext {
         case hub
         case arena
         case dungeon
         case hero
+        /// The open world, the hub's other half: every counter, no shade of its
+        /// own, and what the hero wins out there flies into it.
+        case world
     }
+
+    /// Spoils fly to this widget.
+    private var isHome: Bool { context == .world }
 
     private var hpPercent: Double { character.hpPercentage }
     private var isCriticalHP: Bool { hpPercent < 0.25 }
@@ -43,8 +59,9 @@ struct UnifiedHeroWidget: View {
     }
 
     var body: some View {
-        if context == .hub {
+        if context == .hub || context == .world {
             // HubView: bgPrimary behind it, the city map fading in from its middle.
+            // OpenWorldView: the map's top shade.
             hubMedallionLayout
         } else {
             hubMedallionLayout
@@ -95,18 +112,20 @@ struct UnifiedHeroWidget: View {
                 if showCurrencies {
                     medallionChip(
                         icon: "icon-gold",
-                        text: compactAmount(character.gold),
+                        text: compactAmount(inPurse(.gold, character.gold)),
                         color: DarkFantasyTheme.textGold,
                         label: "Gold \(formatGold(character.gold))",
-                        word: "gold"
+                        word: "gold",
+                        purse: isHome ? .gold : nil
                     )
-                    if context == .hub || context == .hero {
+                    if context == .hub || context == .hero || context == .world {
                     medallionChip(
                         icon: "icon-gems",
-                        text: compactAmount(character.gems ?? 0),
+                        text: compactAmount(inPurse(.gems, character.gems ?? 0)),
                         color: DarkFantasyTheme.cyan,
                         label: "Gems \(character.gems ?? 0)",
-                        word: "gems"
+                        word: "gems",
+                        purse: isHome ? .gems : nil
                     )
                     }
                 }
@@ -206,6 +225,8 @@ struct UnifiedHeroWidget: View {
         }
         // The guided tutorial lights the hub's medallion (and starts there).
         .guideAnchor(context == .hub ? GuideAnchorID.hubHero : nil)
+        // What the hero carries off in the open world lands here.
+        .landing(isHome ? FlightAnchors.hero : nil)
         .overlay(alignment: .bottom) {
             levelShield
                 .offset(y: LayoutConstants.medallionShieldOverhang)
@@ -226,6 +247,25 @@ struct UnifiedHeroWidget: View {
         }
         .padding(.bottom, LayoutConstants.medallionShieldOverhang)
         .compositingGroup()
+        .scaleEffect(catches && !reduceMotion ? 1.06 : 1)
+        .brightness(catches ? 0.14 : 0)
+        .onChange(of: isHome ? appState.currencyFlights.heroBeat : 0) { _, _ in catchSpoil() }
+    }
+
+    /// A spoil landed: the medallion swells and lights up for a moment.
+    private func catchSpoil() {
+        withAnimation(.easeOut(duration: MotionConstants.heroCatch * 0.5)) { catches = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(MotionConstants.heroCatch))
+            withAnimation(.easeIn(duration: MotionConstants.heroCatch)) { catches = false }
+        }
+    }
+
+    /// What a counter shows. Where the widget is the wallet the number waits for
+    /// the coins still in the air (`CurrencyFlightCenter.offset`).
+    private func inPurse(_ currency: FlightCurrency, _ amount: Int) -> Int {
+        guard isHome else { return amount }
+        return max(0, amount + (appState.currencyFlights.offset[currency] ?? 0))
     }
 
     private var levelShield: some View {
@@ -259,8 +299,12 @@ struct UnifiedHeroWidget: View {
     /// A counter on the kit's smoke plate (Art, 2026-12-26: "в стиле игры"; it was
     /// a code-drawn capsule). The icon is bigger than the plate and hangs over its
     /// left end; the number stands at the right end, so the column reads as a
-    /// ledger. While the words are shown they sit between the two.
-    private func medallionChip(icon: String, text: String, color: Color, label: String, word: String? = nil) -> some View {
+    /// ledger. While the words are shown they sit between the two. `purse`: this
+    /// counter is the screen's wallet for that currency, coins land on its icon.
+    private func medallionChip(
+        icon: String, text: String, color: Color, label: String, word: String? = nil,
+        purse: FlightCurrency? = nil
+    ) -> some View {
         let iconSize = LayoutConstants.medallionChipIcon
         let overhang = LayoutConstants.medallionChipIconOverhang
 
@@ -292,11 +336,7 @@ struct UnifiedHeroWidget: View {
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
         }
         .overlay(alignment: .leading) {
-            Image(icon)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: iconSize, height: iconSize)
+            MedallionChipIcon(icon: icon, size: iconSize, purse: purse)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 1.5, y: 1)
                 .offset(x: -overhang)
         }
@@ -334,6 +374,48 @@ struct UnifiedHeroWidget: View {
     }
 
     // Pills removed — contextual actions now shown via NPC widget
+}
+
+// MARK: - Counter icon
+
+/// The picture on a counter's plate. Where the counter is the wallet, coins land
+/// on it: it says where it is and hops with every coin, as `WalletCounter` does.
+private struct MedallionChipIcon: View {
+    let icon: String
+    let size: CGFloat
+    let purse: FlightCurrency?
+
+    @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hops = false
+
+    var body: some View {
+        Image(icon)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .brightness(hops ? 0.3 : 0)
+            .offset(y: hops && !reduceMotion ? -3 : 0)
+            .landing(purse?.walletAnchor)
+            .onChange(of: purse.map { appState.currencyFlights.beat[$0] ?? 0 } ?? 0) { _, _ in hop() }
+    }
+
+    private func hop() {
+        withAnimation(.easeOut(duration: MotionConstants.walletHop * 0.5)) { hops = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(MotionConstants.walletHop))
+            withAnimation(.easeIn(duration: MotionConstants.walletHop)) { hops = false }
+        }
+    }
+}
+
+private extension View {
+    /// A place things fly to (`FlightAnchors`), only where the widget is one.
+    @ViewBuilder
+    func landing(_ id: String?) -> some View {
+        if let id { flightAnchor(id) } else { self }
+    }
 }
 
 // MARK: - Medallion level shield

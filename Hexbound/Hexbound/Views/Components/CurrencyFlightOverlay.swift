@@ -59,17 +59,18 @@ private struct FlightCoinsView: View {
     }
 
     var body: some View {
-        let side = flight.currency.pieceSize
+        let side = flight.pieceSize
         TimelineView(.animation) { context in
             let time = context.date.timeIntervalSince(flight.started)
-            let leaving = flight.direction == .outOfWallet ? place(flight.currency.walletAnchor) : nil
+            let leaving = flight.direction == .outOfWallet ? flight.currency.flatMap { place($0.walletAnchor) } : nil
             let arriving = flight.target.flatMap { place($0) }
             ZStack {
                 ForEach(flight.coins) { coin in
                     if let state = flight.state(of: coin, at: time, leaving: leaving, arriving: arriving) {
-                        Image(decorative: flight.currency.asset)
+                        flight.piece
                             .resizable()
                             .interpolation(.high)
+                            .scaledToFit()
                             .frame(width: side, height: side)
                             .scaleEffect(x: state.flip * state.scale, y: state.scale)
                             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 1.5, y: 2)

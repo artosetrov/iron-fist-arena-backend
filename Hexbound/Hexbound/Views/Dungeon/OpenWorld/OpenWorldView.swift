@@ -43,6 +43,8 @@ struct OpenWorldView: View {
     @State private var bookLink: LoreLink?
     /// A spot's own business, open over the map. A prototype for now: see `WorldDeed`.
     @State private var deed: WorldDeed?
+    /// What the hero won at the deed that has just closed, on its way to his header.
+    @State private var haul: WorldDeedHaul?
 
     private enum Selection: Equatable {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
@@ -71,6 +73,10 @@ struct OpenWorldView: View {
     /// The flight over the whole world plays once per launch.
     @MainActor private static var hasSeenWorld = false
 
+    /// Where a deed's spoils fly from when the spot's card is down: the middle of
+    /// the land. With the card up it is the figure on it (`WorldCardMetrics.figureAnchor`).
+    private static let deedGround = "world-deed-ground"
+
     var body: some View {
         GeometryReader { outer in
             let insets = outer.safeAreaInsets
@@ -90,6 +96,12 @@ struct OpenWorldView: View {
                         world(vm: vm, layout: layout)
                     }
                 }
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .flightAnchor(Self.deedGround)
+                    .position(x: layout.size.width / 2, y: layout.size.height * 0.56)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 header(layout: layout)
                 (darkness ?? DarkFantasyTheme.bgAbyss)
                     .opacity(darkness == nil ? 0 : 1)
@@ -114,7 +126,9 @@ struct OpenWorldView: View {
         .sheet(item: $lootOf) { dungeon in
             DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount(for: dungeon) ?? 0)
         }
-        .fullScreenCover(item: $deed) { WorldDeedView(deed: $0) }
+        .fullScreenCover(item: $deed, onDismiss: bringHome) { open in
+            WorldDeedView(deed: open) { won in haul = won }
+        }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id, isOnWorldMap: true).environment(appState)
         }
@@ -471,16 +485,32 @@ struct OpenWorldView: View {
 
     // MARK: - Header
 
+    /// The hero as on the hub, with everything he owns (Art, 2026-12-26: "the
+    /// hero's widget with all his resources on top, as on the hub"); under him
+    /// the way back and the screen's name. Stamina lives on his counters now.
     private func header(layout: WorldLayout) -> some View {
-        ZStack {
-            Text("Adventures")
-                .font(DarkFantasyTheme.title)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .subtleShadow()
-                .accessibilityAddTraits(.isHeader)
-                // It hangs over the painted gate, which is a button.
-                .allowsHitTesting(false)
-            HStack {
+        VStack(spacing: WorldLayout.heroGap) {
+            // The row under it never moves, with or without a hero to show.
+            Color.clear
+                .frame(height: WorldLayout.heroHeight)
+                .overlay(alignment: .top) {
+                    if let hero = appState.currentCharacter {
+                        UnifiedHeroWidget(character: hero, context: .world,
+                                          onTap: { appState.mainPath.append(AppRoute.hero) })
+                    }
+                }
+            ZStack {
+                Text("Adventures")
+                    .font(DarkFantasyTheme.title)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .subtleShadow()
+                    .accessibilityAddTraits(.isHeader)
+                    // Between Back and the City button, which stands on this row too.
+                    .padding(.horizontal, WorldLayout.buttonSide + LayoutConstants.spaceSM)
+                    // It hangs over the painted gate, which is a button.
+                    .allowsHitTesting(false)
                 Button { leave() } label: {
                     Image("ui-back-gold")
                         .resizable()
@@ -489,40 +519,16 @@ struct OpenWorldView: View {
                 }
                 .buttonStyle(.forgedIcon(.round, size: WorldLayout.buttonSide))
                 .accessibilityLabel("Go back")
-
-                Spacer()
-
-                if let vm {
-                    Button {
-                        tapSound()
-                        vm.goToShop()
-                    } label: {
-                        HStack(spacing: LayoutConstants.spaceXS) {
-                            Image("icon-stamina")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 30, height: 30)
-                            Text("\(vm.stamina)/\(vm.maxStamina)")
-                                .font(DarkFantasyTheme.worldLevel)
-                                .foregroundStyle(DarkFantasyTheme.worldLine)
-                                .monospacedDigit()
-                        }
-                        .subtleShadow()
-                        .frame(minHeight: LayoutConstants.touchMin)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Stamina, \(vm.stamina) of \(vm.maxStamina)")
-                    .accessibilityHint("Opens the shop")
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .frame(height: WorldLayout.buttonSide)
         }
-        .frame(height: WorldLayout.buttonSide)
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.top, layout.headerTop)
     }
 
-    /// The city and the whole world, one under the other.
+    /// The city and the whole world, one under the other; the first stands on the
+    /// row of Back and the title.
     private func sideButtons(vm: DungeonSelectViewModel, layout: WorldLayout) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             Button { leave(toCity: true) } label: { sideIcon("icon-city") }
@@ -531,7 +537,7 @@ struct OpenWorldView: View {
                 .accessibilityLabel(stage.isFar ? "Back to your hero" : "See the whole world")
         }
         .buttonStyle(.forgedIcon(.round, size: WorldLayout.buttonSide))
-        .padding(.top, layout.headerBottom + LayoutConstants.spaceMS)
+        .padding(.top, layout.navTop)
         .padding(.trailing, LayoutConstants.screenPadding)
         .frame(width: layout.size.width, height: layout.size.height, alignment: .topTrailing)
     }
@@ -916,6 +922,29 @@ struct OpenWorldView: View {
         }
     }
 
+    /// The deed's screen is gone: what the hero won there flies off the card into
+    /// his header (Art, 2026-12-26: "after a task the coins and everything earned
+    /// fly into the profile or the widget"). Gold and gems to their counters, the
+    /// rest to the medallion. The picture only: the prototype pays nothing, so no
+    /// number moves (`counted: false`); the real flight comes with the server's reward.
+    private func bringHome() {
+        guard let won = haul else { return }
+        haul = nil
+        let flights = appState.currencyFlights
+        let source = selection == nil ? Self.deedGround : WorldCardMetrics.figureAnchor
+        Task { @MainActor in
+            // The cover is still sliding away.
+            try? await Task.sleep(for: .seconds(MotionConstants.fast))
+            flights.gain(.gold, amount: won.gold, from: source, counted: false)
+            try? await Task.sleep(for: .seconds(MotionConstants.flightSpoilStagger))
+            flights.gain(.gems, amount: won.gems, from: source, counted: false)
+            if won.gold + won.gems > 0 {
+                try? await Task.sleep(for: .seconds(MotionConstants.flightSpoilStagger))
+            }
+            flights.carry(won.spoils, from: source)
+        }
+    }
+
     private func tapSound() {
         SFXManager.shared.play(.uiTap)
         HapticManager.selection()
@@ -924,23 +953,21 @@ struct OpenWorldView: View {
     /// The place's page in the Book. Standing at a small place is enough to have it written down;
     /// a dungeon's page opens to whoever asks here, its keeper's stays under wax till the level.
     private func bookButton(_ place: LorePlace, isKnownOnSight: Bool = false) -> some View {
-        Button {
+        WorldBookLink(volume: bookVolume(place)) {
             tapSound()
             LoreKnown.learn(place.entryId)
             bookLink = LoreLink(id: place.entryId)
-        } label: {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image(systemName: "book.closed")
-                Text("In the Book")
-            }
-            .font(DarkFantasyTheme.worldLevel)
-            .foregroundStyle(DarkFantasyTheme.worldLine)
-            .frame(minHeight: LayoutConstants.touchMin, alignment: .leading)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
         .accessibilityHint("Opens this place in the Book")
         .onAppear { if isKnownOnSight { LoreKnown.learn(place.entryId) } }
+    }
+
+    /// The volume a place's page stands in, for the colour of its ribbon: trials
+    /// and their keepers in the fifth, everything else on the land in the sixth,
+    /// Places (`LoreVolume.volumes`).
+    private func bookVolume(_ place: LorePlace) -> Int {
+        if case .dungeon = place { return 4 }
+        return 5
     }
 
     private func pick(_ pin: WorldPin, vm: DungeonSelectViewModel) {
@@ -1022,8 +1049,11 @@ struct OpenWorldView: View {
             room = measured.cardHeight(shape) + measured.cardBottom
             let overhang = measured.metrics.figure(shape) - measured.metrics.sill
             let clear = measured.size.height - room - overhang - LayoutConstants.spaceMS - below
-            // On a short phone the building may go under the figure, not under the header.
-            let y = max(measured.headerBottom + 150, clear)
+            // The building keeps clear of the hero's header; the row under it is thin
+            // enough to stand over a roof. On a short phone the building goes under
+            // the figure, not under the header, but its foot stays above the card.
+            let cardTop = measured.size.height - room - LayoutConstants.spaceMS
+            let y = max(clear, min(measured.heroBottom + 150, cardTop))
             drop = (measured.size.height / 2 - y) / WorldStage.unit
         }
         stage.fly(.init(center: CGPoint(x: point.x, y: point.y + drop), zoom: 1,
@@ -1169,27 +1199,37 @@ private struct WorldLayout: Equatable {
     let bottomInset: CGFloat
 
     static let buttonSide: CGFloat = 48
+    /// The way into the Book is a ribbon now, taller than the line it replaced.
+    static let bookLinkGrew = WorldBookLink.height - LayoutConstants.touchMin
 
     /// About how tall each card stands: the camera and the shade under the
     /// card go by it, the card itself is as tall as its text.
     func cardHeight(_ shape: WorldFigureShape) -> CGFloat {
         switch shape {
-        case .boss: return metrics.sill + 326
-        case .object: return metrics.sill + 118 + LayoutConstants.touchMin
-        case .dragon: return metrics.sill + 184 + LayoutConstants.touchMin
+        case .boss: return metrics.sill + 326 + Self.bookLinkGrew
+        case .object: return metrics.sill + 118 + LayoutConstants.touchMin + Self.bookLinkGrew
+        case .dragon: return metrics.sill + 184 + LayoutConstants.touchMin + Self.bookLinkGrew
         }
     }
     var metrics: WorldCardMetrics { WorldCardMetrics(screenHeight: size.height) }
     /// The panel has a frame of its own: it may stand lower than the safe area.
     var cardBottom: CGFloat { max(bottomInset - LayoutConstants.spaceMS, LayoutConstants.spaceMS) }
 
+    /// The hero's header, as tall as on the hub: the medallion with its shield,
+    /// three counters beside it.
+    static let heroHeight = LayoutConstants.medallionSize + LayoutConstants.medallionShieldOverhang
+    static let heroGap = LayoutConstants.spaceSM
+
     var headerTop: CGFloat { max(topInset, LayoutConstants.spaceMD) }
-    var headerBottom: CGFloat { headerTop + Self.buttonSide }
+    var heroBottom: CGFloat { headerTop + Self.heroHeight }
+    /// The row under the hero: Back, the title, the first of the side buttons.
+    var navTop: CGFloat { heroBottom + Self.heroGap }
+    var headerBottom: CGFloat { navTop + Self.buttonSide }
 
     /// Where the signpost may stand: under the header, clear of the side
     /// buttons and the screen's edge.
     var clearArea: CGRect {
-        let top = headerBottom + 150
+        let top = headerBottom + 90
         return CGRect(x: 40, y: top, width: size.width - 80, height: max(0, size.height - top - 70))
     }
 }

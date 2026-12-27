@@ -221,6 +221,10 @@ extension MotionConstants {
     static let flightTravel: Double = 0.50
     /// Spent coins leave the wallet one every this long.
     static let flightSpendStagger: Double = 0.06
+    /// Spoils fly to the hero kind by kind, the next kind this long after the last.
+    static let flightSpoilStagger: Double = 0.22
+    /// The hero's medallion swells for this long when a spoil lands on it.
+    static let heroCatch: Double = 0.14
     /// Repair all: the next item's coins leave this long after the last one's,
     /// so the anvil rings once for each.
     static let repairItemStagger: Double = 0.18

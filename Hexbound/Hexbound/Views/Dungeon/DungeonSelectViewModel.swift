@@ -156,11 +156,6 @@ final class DungeonSelectViewModel {
         appState.mainPath.append(route)
     }
 
-    func goToShop() {
-        appState.shopInitialTab = 3
-        appState.mainPath.append(AppRoute.shop)
-    }
-
     func goBack() {
         if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
     }
