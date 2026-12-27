@@ -24,7 +24,8 @@ export async function GET(req: NextRequest) {
   try {
     // v7 — 2026-10-14 dice runes: 16 Lesser rune nodes + a `rune` block on
     // every node that grants one (keystones → Path, ultimates → Great).
-    const cacheKey = 'passives:tree:v7'
+    // v8 — 2026-12-27 talent balance: new values on 25 nodes.
+    const cacheKey = 'passives:tree:v8'
     let tree = await cacheGet<CachedTree>(cacheKey)
 
     if (!tree) {

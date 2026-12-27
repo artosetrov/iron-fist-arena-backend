@@ -13,6 +13,10 @@ Prototype: `prototypes/talents-horizontal.html`
 > - `wiki/audit/block-262-talents-v2-ult-action-types-and-class-trees.md`
 > - `wiki/features/passive-tree.md`
 >
+> **Values, 2026-12-27:** 25 nodes were retuned so the four classes stand level.
+> The current numbers and the reasons are in `TALENT_BALANCE_2026-12-27.md`; the
+> tables below keep the original intent.
+>
 > Presentation follow-up remains intentionally narrow: dedicated VFX/SFX for
 > Vanish / Cataclysm / Rewind / Quake are still unshipped, while runtime
 > behavior already uses the live Talents v2 handlers and bounded fallback
