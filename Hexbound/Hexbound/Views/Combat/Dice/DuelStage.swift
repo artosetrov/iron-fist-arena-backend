@@ -443,6 +443,8 @@ struct DuelFinaleOverlay: View {
                 }
                 guard finale.won else { return }
                 guard await reach(Self.horn) else { return }
+                // The one fanfare of this win: the cards after it stay quiet.
+                AudioManager.shared.victoryHornSounded()
                 SFXManager.shared.play(.victoryHorn)
                 guard !reduceMotion else { return }
                 for landing in VictoryEmblem.swords {
