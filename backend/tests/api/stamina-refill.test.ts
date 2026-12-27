@@ -221,7 +221,7 @@ describe('POST /api/stamina/refill', () => {
     })
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gems: { decrement: 50 } },
+      data: { gems: { decrement: 50 }, walletReason: 'stamina_refill', walletCharacterId: expect.any(String) },
     })
     expect(tx.character.update).toHaveBeenCalledWith({
       where: { id: 'char-1' },
@@ -287,7 +287,7 @@ describe('POST /api/stamina/refill', () => {
     })
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gems: { decrement: 80 } },
+      data: { gems: { decrement: 80 }, walletReason: 'stamina_refill', walletCharacterId: expect.any(String) },
     })
   })
 

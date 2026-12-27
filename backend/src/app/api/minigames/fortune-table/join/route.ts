@@ -9,6 +9,7 @@ import { FORTUNE_TABLE, openRound, tierFor } from '@/lib/game/fortune-table'
 import {
   FORTUNE_TABLE_GAME, activeRound, roundView, serializableTx, settleDueRounds, todayStart,
 } from '@/lib/game/fortune-table-server'
+import { walletNote } from '@/lib/wallet-ledger'
 
 type JoinError = Error & { code?: string }
 
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
         }
         if (gold < stake) throw Object.assign(new Error('NOT_ENOUGH_GOLD'), { code: 'NOT_ENOUGH_GOLD' })
 
-        await tx.user.update({ where: { id: user.id }, data: { gold: { decrement: stake } } })
+        await tx.user.update({ where: { id: user.id }, data: { gold: { decrement: stake }, ...walletNote('fortune_table', characterId) } })
         const secret = openRound({ tier, stake, playerName: character.characterName })
         const session = await tx.minigameSession.create({
           data: {

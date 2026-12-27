@@ -259,6 +259,7 @@ export async function POST(req: NextRequest) {
         if (q.completed) throw new Error('ALREADY_CLAIMED')
 
         const rewardResult = await grantRewardEntries(tx, {
+          reason: 'daily_quest',
           userId: user.id,
           characterId: character_id,
           rewards: [

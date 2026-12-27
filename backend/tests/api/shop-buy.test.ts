@@ -260,7 +260,7 @@ describe('POST /api/shop/buy', () => {
     })
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gold: { decrement: 500 } },
+      data: { gold: { decrement: 500 }, walletReason: 'shop_item', walletCharacterId: expect.any(String) },
     })
     expect(mockUpdateDailyQuestProgress).toHaveBeenCalledWith(
       prismaMock,

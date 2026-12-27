@@ -18,6 +18,7 @@ import {
 } from '@/lib/game/item-balance'
 import { buildEffectiveItemStats } from '@/lib/game/item-stats'
 import { afterResponse } from '@/lib/after-response'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -112,7 +113,7 @@ export async function POST(req: NextRequest) {
       // Deduct gold
       let updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: upgradeCost } },
+        data: { gold: { decrement: upgradeCost }, ...walletNote('upgrade', character_id) },
       })
 
       let updatedItem = inventoryItem
@@ -142,7 +143,7 @@ export async function POST(req: NextRequest) {
           } else {
             updatedUser = await tx.user.update({
               where: { id: user.id },
-              data: { gems: { decrement: protectionCost } },
+              data: { gems: { decrement: protectionCost }, ...walletNote('upgrade_protection', character_id) },
             })
             protectionSource = 'gems'
           }

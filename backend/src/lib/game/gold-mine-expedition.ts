@@ -19,6 +19,7 @@ import {
   isValidShaftKey,
   type ShaftKey,
 } from './shaft-catalog'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * Expedition chest — paid when the 5th cart lands. Tune here.
@@ -105,6 +106,7 @@ export async function advanceExpedition(
     await tx.user.update({
       where: { id: character.userId },
       data: {
+        ...walletNote('mine_chest', character.id),
         gold: { increment: EXPEDITION_CHEST_GOLD },
         gems: { increment: EXPEDITION_CHEST_GEMS },
       },

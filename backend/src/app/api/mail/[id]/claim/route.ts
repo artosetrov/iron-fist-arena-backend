@@ -85,6 +85,7 @@ export async function POST(
       if (!attachments || attachments.length === 0) throw new Error('NO_ATTACHMENTS');
 
       const rewardResult = await grantRewardEntries(tx, {
+        reason: 'mail',
         userId: user.id,
         characterId: character_id,
         rewards: attachments.map((attachment) => ({

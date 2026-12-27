@@ -8,6 +8,7 @@ import { CharacterOrigin } from '@prisma/client'
 import { baseStatsFor, STAT_KEYS } from '@/lib/game/creation-stats'
 import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 import { lockCharacterRow, lockUserRow } from '@/lib/row-locks'
+import { walletNote } from '@/lib/wallet-ledger'
 
 
 
@@ -85,7 +86,7 @@ export async function POST(
       // Deduct gems
       await tx.user.update({
         where: { id: user.id },
-        data: { gems: { decrement: RESPEC_GEM_COST } },
+        data: { gems: { decrement: RESPEC_GEM_COST }, ...walletNote('stat_respec', id) },
       })
 
       await recalculateDerivedStats(id, tx)
