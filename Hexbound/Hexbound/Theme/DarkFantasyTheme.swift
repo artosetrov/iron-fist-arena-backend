@@ -1142,15 +1142,10 @@ extension DarkFantasyTheme {
     // Card face and the panels on it
     static let itemCardFace = Color(hex: 0x17161E)
     static let itemCardScrim = Color(hex: 0x09090E)
-    static let itemCardPanel = Color(hex: 0x0B0B11)
     static let itemCardEffect = Color(hex: 0xFFD86B)
     static let itemCardLoss = Color(hex: 0xFF7B7B)
     static let itemCardWarning = Color(hex: 0xFFB547)
     static let itemCardSaved = Color(hex: 0x9AF5C6)
-    static let itemCardBadgeTop = Color(hex: 0x2C2416)
-    static let itemCardBadgeBottom = Color(hex: 0x15110B)
-    static let itemCardPipLight = Color(hex: 0xFFE08A)
-    static let itemCardPipEmpty = Color(hex: 0x1E1D27)
     static let itemCardCrackShadow = Color(hex: 0x1A0606)
     // Stamps on the art: upgraded, failed, protected, broken
     static let itemCardStampGoldTop = Color(hex: 0xFFE7A0)
@@ -1168,10 +1163,22 @@ extension DarkFantasyTheme {
     static let itemCardNameLong = Font.custom("Oswald-Regular", size: 22)
     static let itemCardLabel = Font.custom("Oswald-Regular", size: 16)
     static let itemCardValue = Font.custom("Oswald-Regular", size: 20)
-    static let itemCardBadge = Font.custom("Oswald-Regular", size: 20)
-    static let itemCardLevel = Font.custom("Oswald-Regular", size: 26)
     static let itemCardStamp = Font.custom("Oswald-Regular", size: 40)
-    static let itemCardFlavor = Font.custom("Georgia-Italic", size: 16)
+
+    // The card without a scroll (2026-12-27): the name in Pirata, numbers in Oswald.
+    static let itemCardTitle = Font.custom(displayFace, size: 36)
+    static let itemCardTitleLong = Font.custom(displayFace, size: 29)
+    static let itemCardStat = Font.custom("Oswald-Regular", size: 28)
+    static let itemCardStatTight = Font.custom("Oswald-Regular", size: 22)
+    static let itemCardDelta = Font.custom("Oswald-Regular", size: 18)
+    static let itemCardAction = Font.custom(displayFace, size: 18)
+    static let itemCardActionNumber = Font.custom("Oswald-Regular", size: 16)
+
+    // The ranks of the Brood sets
+    static let setRot = Color(hex: 0xB4DE6A)
+    static let setFrost = Color(hex: 0xA5E2F7)
+    static let setEclipse = Color(hex: 0xD3B4FF)
+    static let setHide = Color(hex: 0xA9C4FF)
 }
 
 // MARK: - Hero card face (2026-12-18)

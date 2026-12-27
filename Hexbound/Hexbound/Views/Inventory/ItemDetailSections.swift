@@ -12,55 +12,71 @@ struct ItemStatEntry: Identifiable {
 extension ItemDetailSheet {
     // MARK: - Stage (drawn over the art)
 
+    /// One mark on the left (what the thing is to the hero), the tale's book on the
+    /// right: the same size at the same height (Art, 2026-12-27).
     @ViewBuilder
     var cardStage: some View {
         ZStack(alignment: .top) {
             stageCenterpiece
 
-            HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
-                VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-                    ForEach(Array(stageTags.prefix(2).enumerated()), id: \.offset) { _, tag in
-                        tag
-                    }
-                }
+            HStack(alignment: .top, spacing: 0) {
+                if let mark = stageMark { mark }
                 Spacer(minLength: 0)
-                if let badge = stageBadge {
-                    badge
+                if canReadTale {
+                    Button {
+                        showTale = true
+                    } label: {
+                        ItemCardMark(sign: .picture("lore-book"), word: "Its Tale")
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.scalePress)
+                    .accessibilityLabel("Read the tale of \(item.itemName)")
                 }
             }
-            .padding(.horizontal, LayoutConstants.itemCardTagInset)
-            .padding(.top, LayoutConstants.itemCardTagTop)
+            .padding(.horizontal, LayoutConstants.itemCardMarkInset)
+            .padding(.top, LayoutConstants.itemCardMarkTop)
         }
     }
 
-    var stageTags: [ItemModalTag] {
-        if let dropMode { return dropMode.fit.map { [$0.tag] } ?? [] }
-        var tags: [ItemModalTag] = []
-        if isEquipped { tags.append(.equipped()) }
-        if shouldCheckEquipEligibility && !levelMet {
-            tags.append(.blocked("LEVEL \(item.itemLevel)"))
-        } else if shouldCheckEquipEligibility && !classMet {
-            tags.append(.blocked("\(classRestrictionName.uppercased()) ONLY"))
-        } else if showsCompare, let verdict = compareVerdict {
-            switch verdict {
-            case .better: tags.append(.better())
-            case .worse: tags.append(.worse())
-            case .sidegrade: tags.append(.sidegrade())
+    /// The anvil shows the level on the art itself.
+    private var isAtAnvil: Bool { isUpgrading || upgradeOutcome != nil || showUpgradeConfirm }
+
+    var stageMark: ItemCardMark? {
+        func picture(_ name: String, _ word: String) -> ItemCardMark { ItemCardMark(sign: .picture(name), word: word) }
+        func level(_ word: String) -> ItemCardMark? {
+            guard currentUpgradeLevel > 0 else { return nil }
+            return ItemCardMark(sign: .tab("+\(currentUpgradeLevel)", hot: currentUpgradeLevel >= 6), word: word)
+        }
+        if isAtAnvil { return nil }
+        if dropMode?.headline != nil { return nil }
+        if let fit = dropMode?.fit {
+            switch fit {
+            case .foreign: return picture("slot-mark-locked", "Not yours")
+            case .later: return picture("slot-mark-locked", "Too early")
+            case .upgrade: return picture("slot-mark-better", "Better")
+            case .weaker: return picture("slot-mark-worse", "Worse")
             }
         }
-        if isWorn { tags.append(.worn()) }
-        if currentUpgradeLevel >= 10 && upgradeOutcome == nil { tags.append(.maxed()) }
-        return tags
-    }
-
-    var stageBadge: ItemModalBadge? {
         if item.itemType == .consumable {
-            guard let qty = item.quantity, qty > 1 else { return nil }
-            return ItemModalBadge(text: "×\(qty)", color: DarkFantasyTheme.itemCardTint(for: item.rarity))
+            if let shop = shopMode, shop.isConsumable, purchaseQuantity > 1 {
+                return ItemCardMark(sign: .tab("×\(purchaseQuantity)", hot: false), word: "You take")
+            }
+            guard let quantity = item.quantity, quantity > 1 else { return nil }
+            return ItemCardMark(sign: .tab("×\(quantity)", hot: false), word: "In the bag")
         }
-        // The blacksmith shows the level on the art itself.
-        guard upgradeOutcome == nil, !showUpgradeConfirm, !isUpgrading, currentUpgradeLevel > 0 else { return nil }
-        return ItemModalBadge(text: "+\(currentUpgradeLevel)")
+        if isBroken { return picture("slot-mark-broken", "Broken") }
+        if onWithdraw != nil { return picture(ChestStore.shared.picture, "In chest") }
+        if viewMode { return level("Worn") }
+        if isEquipped { return level("Equipped") ?? ItemCardMark(sign: .worn, word: "Equipped") }
+        if isTooEarly { return picture("slot-mark-locked", "Too early") }
+        if shouldCheckEquipEligibility && !classMet { return picture("slot-mark-locked", "Not yours") }
+        if brokenSet != nil { return picture("slot-mark-worse", "Breaks set") }
+        guard showsCompare, let verdict = compareVerdict else { return nil }
+        switch verdict {
+        case .better: return picture("slot-mark-better", "Better")
+        case .worse: return picture("slot-mark-worse", "Worse")
+        case .sidegrade: return picture("slot-mark-even", "Even")
+        }
     }
 
     @ViewBuilder
@@ -74,7 +90,7 @@ extension ItemDetailSheet {
             ZStack {
                 if case .dropped = outcome {
                     VStack(spacing: 0) {
-                        Color.clear.frame(height: LayoutConstants.itemCardCrestClear)
+                        Color.clear.frame(height: LayoutConstants.itemCardArtTop)
                         ItemModalCrack()
                             .aspectRatio(1, contentMode: .fit)
                     }
@@ -102,13 +118,13 @@ extension ItemDetailSheet {
         ZStack {
             if crack {
                 VStack(spacing: 0) {
-                    Color.clear.frame(height: LayoutConstants.itemCardCrestClear)
+                    Color.clear.frame(height: LayoutConstants.itemCardArtTop)
                     ItemModalCrack()
                         .aspectRatio(1, contentMode: .fit)
                 }
             }
             VStack(spacing: 0) {
-                Color.clear.frame(height: LayoutConstants.itemCardCrestClear)
+                Color.clear.frame(height: LayoutConstants.itemCardArtTop)
                 stamp
                     .frame(maxHeight: .infinity)
             }
@@ -120,56 +136,72 @@ extension ItemDetailSheet {
     @ViewBuilder
     var cardContent: some View {
         cardHeader
-        cardEffects
         if isUpgrading {
-            strikingPanel
-            statsGrid(upgradePreviewEntries)
+            statsPlate(upgradePreviewEntries, caption: "If it becomes +\(currentUpgradeLevel + 1)")
+            ItemCardLine(text: "The smith is striking…", icon: "fx-forge-hammer")
         } else if let outcome = upgradeOutcome {
-            outcomePanel(outcome)
-            statsGrid(outcomeEntries(outcome))
+            outcomePlates(outcome)
         } else if showUpgradeConfirm {
-            upgradePanel
-            statsGrid(upgradePreviewEntries)
+            upgradePlates
         } else {
-            statsGrid(statEntries, struck: isBroken)
-            if showsCompare {
-                compareBlock
+            statsPlate(statEntries, caption: compareCaption, struck: isBroken)
+            if showSellConfirm {
+                sellPlates
+            } else {
+                healthPlate
+                setPlate
+                statusPlates
+                effectPlates
+                setSourceFact
+                if let dropMode { dropPlates(dropMode) }
+                if let shopMode { shopPlates(shopMode) }
             }
-            if let dropMode { dropPanel(dropMode) }
-            statusBlock
         }
     }
 
-    // MARK: Header — rarity · kind, name, level and class
+    // MARK: Header: what it is, its name
 
     var cardHeader: some View {
         let tint = DarkFantasyTheme.itemCardTint(for: item.rarity)
-        let headline = dropMode?.headline
-        let name = headline?.name ?? item.itemName
-        return VStack(spacing: LayoutConstants.space2XS) {
-            Text(headline?.kind.uppercased() ?? "\(item.rarity.displayName) · \(item.itemType.displayName.uppercased())")
-                .font(DarkFantasyTheme.itemCardLabel)
-                .tracking(2.5)
-                .foregroundStyle(tint)
+        // On the hero the tab beside the art says +7; in the bag the name does.
+        let shown = currentUpgradeLevel > 0 && !isEquipped && !viewMode && !isAtAnvil ? item.displayName : item.itemName
+        let name = dropMode?.headline?.name ?? shown
+        return VStack(spacing: 0) {
+            HStack(spacing: LayoutConstants.spaceXS) {
+                if let setRank {
+                    Image(decorative: setRank.sign)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                }
+                Text(kindLine)
+                    .font(DarkFantasyTheme.itemCardLabel)
+                    .foregroundStyle(setRank?.ink ?? tint)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Text.plate(name, number: name.count > 18 ? DarkFantasyTheme.itemCardStatTight : DarkFantasyTheme.itemCardStat)
+                .font(name.count > 18 ? DarkFantasyTheme.itemCardTitleLong : DarkFantasyTheme.itemCardTitle)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(name.uppercased())
-                .font(name.count > 18 ? DarkFantasyTheme.itemCardNameLong : DarkFantasyTheme.itemCardName)
-                .tracking(0.6)
-                .foregroundStyle(tint)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .shadow(color: rarityColor.opacity(DarkFantasyTheme.opacityMedium), radius: 10)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 6, y: 2)
-            Text(headline?.line ?? metaLine)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(metaBlocked ? DarkFantasyTheme.textDanger : DarkFantasyTheme.textSecondary)
-                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.6)
+                .shadow(color: rarityColor.opacity(DarkFantasyTheme.opacityStrong), radius: 10)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 4, y: 2)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityHeaderLabel)
+    }
+
+    /// "Rare helmet", "Epic two-handed weapon", "Epic gloves · Rot set".
+    private var kindLine: String {
+        if let headline = dropMode?.headline { return headline.kind }
+        let hands = item.itemType == .weapon && item.isTwoHanded == true ? "two-handed " : ""
+        let kind = item.itemType == .consumable
+            ? (item.consumableType?.contains("potion") == true ? "potion" : "supply")
+            : item.itemType.displayName.lowercased()
+        let line = "\(item.rarity.displayName.capitalized) \(hands)\(kind)"
+        return setRank.map { "\(line) · \($0.setWord)" } ?? line
     }
 
     /// The class the item is for, as the game names it ("Assassin" for rogue).
@@ -179,102 +211,29 @@ extension ItemDetailSheet {
         return CharacterClass(rawValue: restriction)?.displayName ?? restriction.capitalized
     }
 
-    /// "Level 22 · Warrior · Two-handed"; for consumables, how many are in the bag.
-    var metaLine: String {
-        if item.itemType == .consumable {
-            if let qty = item.quantity, qty > 1 { return "\(qty) in the bag" }
-            return "Consumable"
-        }
-        var parts = ["Level \(item.itemLevel)"]
-        parts.append(classRestrictionName.isEmpty ? "Any class" : classRestrictionName)
-        if item.itemType == .weapon {
-            parts.append(item.isTwoHanded == true ? "Two-handed" : "One-handed")
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    /// BUG-63: the line turns red when level or class keeps the hero from wearing it.
-    var metaBlocked: Bool {
-        shouldCheckEquipEligibility && (!levelMet || !classMet)
-    }
-
-    var accessibilityHeaderLabel: String {
+    private var accessibilityHeaderLabel: String {
         if let headline = dropMode?.headline { return "\(headline.name), \(headline.kind), \(headline.line)" }
-        let rarity = item.rarity.displayName.lowercased()
-        let type = item.itemType.displayName.lowercased()
-        let hand = item.itemType == .weapon ? (item.isTwoHanded == true ? "two-handed" : "one-handed") : ""
-        let qtyFragment = (item.quantity.map { $0 > 1 ? "quantity \($0)" : nil } ?? nil) ?? ""
-        let classFragment = classRestrictionName.isEmpty ? "" : "\(classRestrictionName) only"
-        let upgrade = currentUpgradeLevel > 0 ? "plus \(currentUpgradeLevel)" : ""
-        return [
-            item.itemName,
-            upgrade,
-            rarity,
-            type,
-            hand,
-            "level \(item.itemLevel)",
-            classFragment,
-            qtyFragment,
-        ]
-        .filter { !$0.isEmpty }
-        .joined(separator: ", ")
+        var parts = [item.displayName, kindLine]
+        if !classRestrictionName.isEmpty { parts.append("\(classRestrictionName) only") }
+        if let quantity = item.quantity, quantity > 1 { parts.append("quantity \(quantity)") }
+        return parts.joined(separator: ", ")
     }
 
-    // MARK: Effects — special effect, unique passive; a consumable's description
+    // MARK: Effects
 
     @ViewBuilder
-    var cardEffects: some View {
-        let lines = effectLines
-        if !lines.isEmpty {
-            VStack(spacing: LayoutConstants.spaceXS) {
-                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    effectPill(line.text, color: line.color, struck: isBroken)
-                }
-            }
-            .frame(maxWidth: .infinity)
+    private var effectPlates: some View {
+        ForEach(effectLines, id: \.self) { line in
+            ItemCardLine(text: line, ink: isBroken ? DarkFantasyTheme.textTertiaryAA : DarkFantasyTheme.itemCardEffect)
         }
     }
 
-    var effectLines: [(text: String, color: Color)] {
+    private var effectLines: [String] {
         // Bug #12: consumable specialEffect is stale in DB — description is canonical.
-        if item.itemType == .consumable {
-            let desc = trimmed(item.description)
-            return desc.isEmpty ? [] : [(text: desc, color: DarkFantasyTheme.itemCardEffect)]
-        }
-        var lines: [(text: String, color: Color)] = []
-        let special = trimmed(item.specialEffect)
-        if !special.isEmpty { lines.append((text: special, color: DarkFantasyTheme.itemCardEffect)) }
-        let passive = trimmed(item.uniquePassive)
-        if !passive.isEmpty { lines.append((text: passive, color: DarkFantasyTheme.cyan)) }
-        return lines
-    }
-
-    func effectPill(_ text: String, color: Color, struck: Bool) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            Rectangle()
-                .fill(color)
-                .frame(width: 7, height: 7)
-                .rotationEffect(.degrees(45))
-                .accessibilityHidden(true)
-            Text(text.uppercased())
-                .strikethrough(struck)
-                .font(DarkFantasyTheme.itemCardLabel)
-                .tracking(1.4)
-                .foregroundStyle(color)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceXS + 2)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusXL)
-                .fill(color.opacity(DarkFantasyTheme.opacityLight))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusXL)
-                .stroke(color.opacity(0.5), lineWidth: 1)
-        )
-        .opacity(struck ? 0.55 : 1)
+        if item.itemType == .consumable { return [trimmed(item.description)].filter { !$0.isEmpty } }
+        // A set's long line is what its plate says; without the book it stays in words.
+        let special = ownSet == nil ? trimmed(item.specialEffect) : ""
+        return [special, trimmed(item.uniquePassive)].filter { !$0.isEmpty }
     }
 
     func trimmed(_ text: String?) -> String {
@@ -326,88 +285,105 @@ extension ItemDetailSheet {
         return orderedStatKeys(Array(stats.keys)).map { ItemStatEntry(key: $0, value: stats[$0], delta: delta) }
     }
 
-    @ViewBuilder
-    func statsGrid(_ entries: [ItemStatEntry], struck: Bool = false) -> some View {
-        if !entries.isEmpty {
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: LayoutConstants.spaceSM),
-                    GridItem(.flexible(), spacing: LayoutConstants.spaceSM),
-                ],
-                spacing: LayoutConstants.spaceSM
-            ) {
-                ForEach(entries) { entry in
-                    statCell(entry, struck: struck)
-                }
-            }
+    /// "Against your Dragon Visage +7".
+    private var compareCaption: String? {
+        guard showsCompare else { return nil }
+        if let worn = comparedItem { return "Against your \(worn.displayName)" }
+        switch item.itemType {
+        case .gloves, .boots, .legs: return "You wear no \(item.itemType.displayName.lowercased()) yet"
+        default: return "Nothing worn in its place yet"
         }
     }
 
-    func statCell(_ entry: ItemStatEntry, struck: Bool) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS + 2) {
-            statIcon(entry.key)
-            Text(shortStatLabel(entry.key))
-                .font(DarkFantasyTheme.itemCardLabel)
-                .tracking(1)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Spacer(minLength: LayoutConstants.spaceXS)
-            Text(entry.value.map { "\($0)" } ?? "—")
-                .strikethrough(struck)
-                .font(DarkFantasyTheme.itemCardValue)
-                .foregroundStyle(struck ? DarkFantasyTheme.textTertiaryAA : DarkFantasyTheme.textPrimary)
-                .monospacedDigit()
-            if entry.delta != 0 {
-                Text(entry.delta > 0 ? "▲\(entry.delta)" : "▼\(-entry.delta)")
-                    .font(DarkFantasyTheme.itemCardLabel)
-                    .foregroundStyle(entry.delta > 0 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardLoss)
-                    .monospacedDigit()
+    /// The numbers large under their signs: up to three, four a little closer, more in two rows.
+    @ViewBuilder
+    func statsPlate(_ entries: [ItemStatEntry], caption: String? = nil, struck: Bool = false) -> some View {
+        if !entries.isEmpty {
+            VStack(spacing: LayoutConstants.spaceXS) {
+                if let caption {
+                    Text(caption)
+                        .font(DarkFantasyTheme.itemCardLabel)
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                if entries.count <= 4 {
+                    HStack(alignment: .top, spacing: 0) {
+                        ForEach(entries) { statColumn($0, tight: entries.count == 4, struck: struck) }
+                    }
+                } else {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 3), spacing: LayoutConstants.spaceSM) {
+                        ForEach(entries) { statCell($0, struck: struck) }
+                    }
+                }
             }
+            .itemCardPlate()
         }
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .frame(height: LayoutConstants.itemCardStatHeight)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .fill(DarkFantasyTheme.itemCardPanel.opacity(0.75))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-        )
-        .opacity(struck ? 0.6 : 1)
+    }
+
+    private func statColumn(_ entry: ItemStatEntry, tight: Bool, struck: Bool) -> some View {
+        VStack(spacing: 0) {
+            statIcon(entry.key, side: LayoutConstants.iconXL)
+            HStack(spacing: LayoutConstants.space2XS) {
+                statValue(entry, font: tight ? DarkFantasyTheme.itemCardStatTight : DarkFantasyTheme.itemCardStat, struck: struck)
+                ItemDelta(delta: entry.delta, font: tight ? DarkFantasyTheme.itemCardLabel : DarkFantasyTheme.itemCardDelta,
+                          arrow: tight ? 12 : 16)
+            }
+            .fixedSize()
+            statName(entry.key)
+        }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(statA11y(entry, struck: struck))
     }
 
+    private func statCell(_ entry: ItemStatEntry, struck: Bool) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: LayoutConstants.space2XS) {
+                statIcon(entry.key, side: LayoutConstants.iconMD)
+                statValue(entry, font: DarkFantasyTheme.itemCardValue, struck: struck)
+                ItemDelta(delta: entry.delta, font: DarkFantasyTheme.itemCardLabel, arrow: 12)
+            }
+            .fixedSize()
+            statName(entry.key)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(statA11y(entry, struck: struck))
+    }
+
+    private func statValue(_ entry: ItemStatEntry, font: Font, struck: Bool) -> some View {
+        Text("\(entry.value ?? 0)")
+            .strikethrough(struck)
+            .font(font)
+            .monospacedDigit()
+            .foregroundStyle(struck || entry.value == nil ? DarkFantasyTheme.textTertiaryAA : DarkFantasyTheme.textPrimary)
+    }
+
+    private func statName(_ key: String) -> some View {
+        Text(statTitle(key))
+            .font(DarkFantasyTheme.itemCardLabel)
+            .foregroundStyle(DarkFantasyTheme.textSecondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+    }
+
+    /// "Intellect" and "Endurance" stand whole in a quarter of the card.
+    private func statTitle(_ key: String) -> String {
+        key == "int" ? "Intellect" : Item.statLabels[key] ?? key.capitalized
+    }
+
     @ViewBuilder
-    func statIcon(_ key: String) -> some View {
+    private func statIcon(_ key: String, side: CGFloat) -> some View {
         if let statType = StatType.allCases.first(where: { $0.apiKey == key }) {
-            Image(statType.iconAsset)
+            Image(decorative: statType.iconAsset)
                 .resizable()
                 .scaledToFit()
-                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                .frame(width: side, height: side)
         } else {
             GameGlyph(derivedStatSymbol(for: key))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.gold)
-                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-        }
-    }
-
-    func shortStatLabel(_ key: String) -> String {
-        if let statType = StatType.allCases.first(where: { $0.apiKey == key }) {
-            return statType.rawValue
-        }
-        switch key {
-        case "damageMin": return "DMG MIN"
-        case "damageMax": return "DMG MAX"
-        case "critChance": return "CRIT"
-        case "attackSpeed": return "SPEED"
-        case "defense": return "DEF"
-        case "hpBonus": return "HP"
-        case "manaBonus": return "MANA"
-        default: return key.uppercased()
+                .frame(width: side, height: side)
         }
     }
 
@@ -437,7 +413,7 @@ extension ItemDetailSheet {
     /// Shop and bag only: an equipped item, a consumable, a chest item or an
     /// opponent's item has nothing to compare against.
     var showsCompare: Bool {
-        !viewMode && onWithdraw == nil && !isEquipped && item.itemType != .consumable && !item.effectiveStats.isEmpty
+        !viewMode && onWithdraw == nil && !isEquipped && !isBroken && item.itemType != .consumable && !item.effectiveStats.isEmpty
     }
 
     private static let compareKeys = statOrder
@@ -473,220 +449,134 @@ extension ItemDetailSheet {
         return (d["vit"] ?? 0) * 5 + (d["end"] ?? 0) * 3
     }
 
-    var compareBlock: some View {
-        ItemModalPanel {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                panelLabel("VS")
-                if let other = comparedItem {
-                    ItemImageView(
-                        imageKey: other.resolvedImageKey,
-                        imageUrl: other.imageUrl,
-                        systemIcon: other.consumableIcon,
-                        systemIconColor: other.consumableIconColor,
-                        placeholderIcon: other.itemType.icon
-                    )
-                    .autoLoad()
-                    .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                    .accessibilityHidden(true)
-                    Text(other.displayName)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                } else {
-                    Text("Empty slot")
-                        .font(DarkFantasyTheme.body)
+    /// What the change means for the hero's life: the bar with the part he loses or gains.
+    @ViewBuilder
+    private var healthPlate: some View {
+        if showsCompare, maxHpDelta != 0 {
+            // Beside a long list of stats or a set there is room for a line only.
+            let tight = statEntries.count > 4 || ownSet != nil || brokenSet != nil
+            if let now = currentMaxHp, now > 0, !tight {
+                let after = max(1, now + maxHpDelta)
+                ItemCardBar(
+                    label: "Your max HP",
+                    fraction: Double(min(now, after)) / Double(max(now, after)),
+                    tint: DarkFantasyTheme.hpBlood,
+                    rest: maxHpDelta > 0 ? DarkFantasyTheme.success : DarkFantasyTheme.itemCardLoss
+                ) { healthChange(now) }
+            } else {
+                HStack {
+                    Text("Your max HP")
+                        .font(DarkFantasyTheme.itemCardLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
-                }
-                Spacer(minLength: 0)
-            }
-            if maxHpDelta != 0 {
-                panelDivider
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    panelLabel("MAX HP")
                     Spacer(minLength: LayoutConstants.spaceXS)
-                    if let hp = currentMaxHp {
-                        // "≈": the server adds prestige and passive % HP on
-                        // top and floors once more, so the real value can
-                        // land a point off (185 → 214 shown, 215 real —
-                        // QA 2026-12-20, B43).
-                        Text("\(hp) → ≈\(hp + maxHpDelta)")
-                            .font(DarkFantasyTheme.itemCardValue)
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                            .monospacedDigit()
-                    }
-                    deltaText(maxHpDelta)
+                    healthChange(currentMaxHp)
                 }
+                .itemCardPlate()
                 .accessibilityElement(children: .combine)
             }
         }
     }
 
-    /// Who drops it and how often, or what it sells for.
-    @ViewBuilder
-    func dropPanel(_ drop: DropContext) -> some View {
-        if !drop.facts.isEmpty || drop.note != nil {
-            ItemModalPanel {
-                ForEach(drop.facts) { fact in
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        panelLabel(fact.label.uppercased())
-                        Spacer(minLength: LayoutConstants.spaceXS)
-                        Text(fact.value)
-                            .font(fact.isGold ? DarkFantasyTheme.itemCardValue : DarkFantasyTheme.body)
-                            .foregroundStyle(fact.isGold ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
-                            .multilineTextAlignment(.trailing)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                if let note = drop.note {
-                    Text(note)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
-    func deltaText(_ delta: Int) -> some View {
-        Text(delta > 0 ? "▲\(delta)" : "▼\(-delta)")
-            .font(DarkFantasyTheme.itemCardLabel)
-            .foregroundStyle(delta > 0 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardLoss)
-            .monospacedDigit()
-    }
-
-    func panelLabel(_ text: String, color: Color = DarkFantasyTheme.textTertiaryAA) -> some View {
-        Text(text)
-            .font(DarkFantasyTheme.itemCardLabel)
-            .tracking(1.5)
-            .foregroundStyle(color)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-    }
-
-    var panelDivider: some View {
-        Rectangle()
-            .fill(DarkFantasyTheme.borderSubtle)
-            .frame(height: 1)
-    }
-
-    // MARK: - Status — wear, upgrade level, what keeps the hero from it
-
-    @ViewBuilder
-    var statusBlock: some View {
-        if item.itemType == .consumable {
-            if let restore = staminaRestore, let stamina = heroStamina {
-                staminaPanel(restore: restore, current: stamina.current, cap: stamina.max)
-            }
-        } else {
-            if shouldCheckEquipEligibility && !levelMet {
-                levelLockPanel
-            } else if shouldCheckEquipEligibility && !classMet {
-                classLockPanel
-            }
-            if shopMode == nil, dropMode == nil {
-                conditionPanel
-            }
-        }
-    }
-
-    var conditionPanel: some View {
-        let accent: Color = isBroken
-            ? DarkFantasyTheme.itemCardLoss.opacity(0.55)
-            : isWorn ? DarkFantasyTheme.itemCardWarning.opacity(0.5) : DarkFantasyTheme.borderSubtle
-        return ItemModalPanel(accent: accent) {
-            if hasDurability {
-                durabilityRows
-                panelDivider
-            }
-            HStack(spacing: LayoutConstants.spaceSM) {
-                panelLabel("UPGRADE")
-                ItemModalPips(level: currentUpgradeLevel)
-                Text("+\(currentUpgradeLevel) / +10")
-                    .font(DarkFantasyTheme.itemCardLabel)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .monospacedDigit()
-                    .fixedSize()
-            }
-        }
-    }
-
-    @ViewBuilder
-    var durabilityRows: some View {
-        let dur = item.durability ?? 0
-        let maxDur = item.maxDurability ?? 0
-        let labelColor: Color = isBroken ? DarkFantasyTheme.itemCardLoss
-            : isWorn ? DarkFantasyTheme.itemCardWarning : DarkFantasyTheme.textTertiaryAA
-        HStack {
-            panelLabel(isBroken ? "BROKEN" : "DURABILITY", color: labelColor)
-            Spacer(minLength: LayoutConstants.spaceXS)
-            Text("\(dur) / \(maxDur)")
-                .font(DarkFantasyTheme.itemCardLabel)
-                .foregroundStyle(isBroken || isWorn ? labelColor : DarkFantasyTheme.textPrimary)
-                .monospacedDigit()
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Durability \(dur) of \(maxDur)\(isBroken ? ", broken" : "")")
-        meterBar(fraction: durabilityFraction, fill: durabilityColor)
-        if isBroken {
-            Text("It gives no stats until you repair it.")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.itemCardLoss)
-                .fixedSize(horizontal: false, vertical: true)
-        } else if isWorn {
-            Text("Repair it soon: at 0 it stops giving stats.")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.itemCardWarning)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    func meterBar(fraction: Double, fill: Color) -> some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(DarkFantasyTheme.bgAbyss)
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(LinearGradient(colors: [fill.opacity(0.75), fill], startPoint: .leading, endPoint: .trailing))
-                    .frame(width: geo.size.width * max(0, min(1, fraction)))
-                    .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
-            }
-        }
-        .frame(height: 8)
-        .accessibilityHidden(true)
-    }
-
-    var levelLockPanel: some View {
-        let need = item.itemLevel
-        return ItemModalPanel(accent: DarkFantasyTheme.itemCardLoss.opacity(0.45)) {
-            HStack {
-                panelLabel("REQUIRES LEVEL \(need)", color: DarkFantasyTheme.itemCardLoss)
-                Spacer(minLength: LayoutConstants.spaceXS)
-                Text("\(playerLevel) / \(need)")
-                    .font(DarkFantasyTheme.itemCardLabel)
+    /// The server adds prestige and passives on top, so the total can land a point off.
+    private func healthChange(_ now: Int?) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            if let now {
+                Text("\(now + maxHpDelta)")
+                    .font(DarkFantasyTheme.itemCardValue)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .monospacedDigit()
             }
-            meterBar(fraction: need > 0 ? Double(playerLevel) / Double(need) : 0, fill: DarkFantasyTheme.purple)
-            Text("You are level \(playerLevel): \(max(0, need - playerLevel)) more to go.")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            ItemDelta(delta: maxHpDelta)
         }
-        .accessibilityElement(children: .combine)
     }
 
-    var classLockPanel: some View {
-        let hero = playerClass?.displayName ?? "hero"
-        let chestHint = onDeposit != nil ? " The shared chest keeps it for your other heroes." : ""
-        return ItemModalPanel(accent: DarkFantasyTheme.itemCardLoss.opacity(0.45)) {
-            panelLabel("\(classRestrictionName.uppercased()) ONLY", color: DarkFantasyTheme.itemCardLoss)
-            Text("Your \(hero) can't wear it.\(chestHint)")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+    // MARK: - A drop, the shop, a sale
+
+    /// Who drops it and how often, or what it sells for.
+    @ViewBuilder
+    private func dropPlates(_ drop: DropContext) -> some View {
+        if case .foreign(let why) = drop.fit { ItemCardLine(text: why, icon: "slot-mark-locked", ink: DarkFantasyTheme.textDanger) }
+        if case .later(let level, _) = drop.fit { levelLine(level) }
+        ForEach(drop.facts) { fact in
+            ItemCardFact(label: fact.label, value: fact.value,
+                         ink: fact.isGold ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
         }
-        .accessibilityElement(children: .combine)
+        if let line = drop.headline?.line, !line.isEmpty { ItemCardLine(text: line, ink: DarkFantasyTheme.textSecondary) }
+        if let note = drop.note { ItemCardLine(text: note, ink: DarkFantasyTheme.textSecondary) }
+    }
+
+    /// What is left in the purse, or how much is missing.
+    @ViewBuilder
+    private func shopPlates(_ shop: ShopContext) -> some View {
+        let price = shop.price * purchaseQuantity
+        let purse = shop.isGemPurchase ? playerGems : shop.playerGold
+        let coin = shop.isGemPurchase ? "icon-gems" : "icon-gold"
+        if shop.meetsLevel {
+            if shop.canAfford {
+                ItemCardFact(label: shop.isGemPurchase ? "Gems left after" : "Gold left after",
+                             value: max(0, purse - price).formatted(), icon: coin, ink: DarkFantasyTheme.textPrimary)
+            } else {
+                ItemCardFact(label: "You are short", value: max(0, price - purse).formatted(), icon: coin,
+                             ink: DarkFantasyTheme.itemCardLoss)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sellPlates: some View {
+        ItemCardLine(text: "Sell it? You cannot get it back", ink: DarkFantasyTheme.itemCardLoss)
+        ItemCardFact(label: "You get", value: (item.sellPrice ?? 0).formatted(), icon: "icon-gold")
+    }
+
+    // MARK: - Status: what keeps the hero from it, its wear
+
+    private func levelLine(_ need: Int) -> some View {
+        ItemCardLine(text: "You are level \(playerLevel), \(max(0, need - playerLevel)) more to go",
+                     icon: "slot-mark-locked", ink: DarkFantasyTheme.textDanger)
+    }
+
+    @ViewBuilder
+    private var statusPlates: some View {
+        if item.itemType == .consumable {
+            if let restore = staminaRestore {
+                if let stamina = heroStamina { staminaBar(restore: restore, current: stamina.current, cap: stamina.max) }
+                ItemCardLine(text: "Two stamina potions a day, any size", ink: DarkFantasyTheme.textSecondary)
+            }
+        } else {
+            if let shop = shopMode, !shop.meetsLevel {
+                levelLine(shop.requiredLevel)
+            } else if shouldCheckEquipEligibility && !levelMet {
+                levelLine(item.itemLevel)
+            } else if shouldCheckEquipEligibility && !classMet {
+                ItemCardLine(text: "Only a \(classRestrictionName) can wear it", icon: "slot-mark-locked", ink: DarkFantasyTheme.textDanger)
+                if onDeposit != nil {
+                    ItemCardLine(text: "Your chest keeps it for your other heroes", icon: ChestStore.shared.picture,
+                                 ink: DarkFantasyTheme.textSecondary)
+                }
+            }
+            if shopMode == nil, dropMode == nil {
+                if isBroken || isWorn { wearBar }
+                if currentUpgradeLevel >= 10 { ItemCardLine(text: "Fully upgraded", icon: "fx-forge-hammer") }
+            }
+            if onWithdraw != nil {
+                ItemCardLine(text: "All your heroes share this chest", icon: ChestStore.shared.picture, ink: DarkFantasyTheme.textSecondary)
+            }
+        }
+    }
+
+    /// Only when it is time to mend: 100 / 100 says nothing.
+    private var wearBar: some View {
+        let ink = isBroken ? DarkFantasyTheme.itemCardLoss : DarkFantasyTheme.itemCardWarning
+        return ItemCardBar(
+            label: isBroken ? "Gives nothing until repaired" : "Nearly broken, repair it soon",
+            ink: ink, fraction: durabilityFraction, tint: ink
+        ) {
+            Text("\(item.durability ?? 0) / \(item.maxDurability ?? 0)")
+                .font(DarkFantasyTheme.itemCardLabel)
+                .foregroundStyle(ink)
+                .monospacedDigit()
+                .fixedSize()
+        }
     }
 
     // MARK: Stamina potions
@@ -704,221 +594,95 @@ extension ItemDetailSheet {
 
     var isStaminaPotion: Bool { staminaRestore != nil }
 
-    func staminaPanel(restore: Int, current: Int, cap: Int) -> some View {
-        let after = min(cap, current + restore)
-        let safeCap = max(cap, 1)
-        return ItemModalPanel(accent: DarkFantasyTheme.stamina.opacity(0.45)) {
-            HStack {
-                panelLabel("STAMINA")
-                Spacer(minLength: LayoutConstants.spaceXS)
-                Text(after > current ? "\(current) → \(after) / \(cap)" : "\(current) / \(cap)")
+    private func staminaBar(restore: Int, current: Int, cap: Int) -> some View {
+        let after = max(current, min(cap, current + restore))
+        return ItemCardBar(label: "Stamina", fraction: Double(after) / Double(max(cap, 1)), tint: DarkFantasyTheme.stamina) {
+            HStack(spacing: LayoutConstants.spaceXS) {
+                Text("\(after) / \(cap)")
                     .font(DarkFantasyTheme.itemCardValue)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .monospacedDigit()
+                ItemDelta(delta: after - current)
             }
-            GeometryReader { geo in
-                let w = geo.size.width
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(DarkFantasyTheme.bgAbyss)
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(DarkFantasyTheme.stamina.opacity(DarkFantasyTheme.opacityStrong))
-                        .frame(width: w * max(0, min(1, Double(after) / Double(safeCap))))
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                        .fill(DarkFantasyTheme.staminaGradient)
-                        .frame(width: w * max(0, min(1, Double(current) / Double(safeCap))))
-                        .overlay(BarFillHighlight(cornerRadius: LayoutConstants.radiusXS))
-                }
-            }
-            .frame(height: 10)
-            .accessibilityHidden(true)
-            Text("Two stamina potions a day, any size.")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Blacksmith
 
-    var upgradeChanceColor: Color {
-        upgradeChance >= 100 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardWarning
+    /// A miss can take a level only from the drop level up, and only there does the
+    /// server charge for protection.
+    private var canDrop: Bool { upgradeChance < 100 && currentUpgradeLevel >= Item.upgradeDowngradeFrom }
+
+    @ViewBuilder
+    private var upgradePlates: some View {
+        let ink = upgradeChance >= 100 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardWarning
+        statsPlate(upgradePreviewEntries, caption: "If it becomes +\(currentUpgradeLevel + 1)")
+        ItemCardBar(label: "Chance to land", fraction: Double(upgradeChance) / 100, tint: ink) {
+            Text("\(upgradeChance)%")
+                .font(DarkFantasyTheme.itemCardValue)
+                .foregroundStyle(ink)
+                .monospacedDigit()
+        }
+        if canDrop {
+            ItemCardLine(text: useProtection ? "A miss leaves it at +\(currentUpgradeLevel)" : "A miss drops it to +\(currentUpgradeLevel - 1)",
+                         ink: useProtection ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardLoss)
+            scrollPlate
+        } else if upgradeChance < 100 {
+            ItemCardLine(text: "On a miss only the gold is gone", ink: DarkFantasyTheme.textSecondary)
+        }
     }
 
-    var upgradeFailLine: String {
-        if upgradeChance >= 100 { return "Every strike lands at this level." }
-        if currentUpgradeLevel < Item.upgradeDowngradeFrom { return "On a miss only the gold is gone." }
-        return useProtection
-            ? "On a miss it stays +\(currentUpgradeLevel); the scroll is used."
-            : "On a miss it drops to +\(currentUpgradeLevel - 1)."
-    }
-
-    var upgradePanel: some View {
-        let color = upgradeChanceColor
-        let dropRisk = upgradeChance < 100 && currentUpgradeLevel >= Item.upgradeDowngradeFrom
-        return ItemModalPanel(accent: color.opacity(0.45)) {
-            HStack(spacing: LayoutConstants.spaceMS) {
-                ItemModalChanceRing(chance: upgradeChance, color: color)
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text(upgradeChance >= 100 ? "CAN'T FAIL" : "\(upgradeChance)% SUCCESS")
+    private var scrollPlate: some View {
+        Toggle(isOn: $useProtection) {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                Image(decorative: "icon-protection-scroll")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Protection Scroll")
                         .font(DarkFantasyTheme.itemCardLabel)
-                        .tracking(1.5)
-                        .foregroundStyle(color)
-                    Text(upgradeFailLine)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(dropRisk && !useProtection ? DarkFantasyTheme.itemCardLoss : DarkFantasyTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            // Below the drop level a miss loses nothing, and the server does
-            // not charge protection there.
-            if currentUpgradeLevel >= Item.upgradeDowngradeFrom && upgradeChance < 100 {
-                panelDivider
-                Toggle(isOn: $useProtection) {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Image("icon-protection-scroll")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text("Protection Scroll")
-                                .font(DarkFantasyTheme.itemCardLabel)
-                                .tracking(1.2)
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                            HStack(spacing: LayoutConstants.spaceXS) {
-                                Text("Only if it fails ·")
-                                    .font(DarkFantasyTheme.body)
-                                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                                CurrencyDisplay(gold: 0, gems: Item.upgradeProtectionGems, size: .mini, currencyType: .gems, animated: false)
-                            }
-                        }
+                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    HStack(spacing: LayoutConstants.spaceXS) {
+                        Text("Only on a miss")
+                            .font(DarkFantasyTheme.itemCardLabel)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                        CurrencyDisplay(gold: 0, gems: Item.upgradeProtectionGems, size: .mini, currencyType: .gems, animated: false)
                     }
                 }
-                .toggleStyle(.forged)
-                .tint(DarkFantasyTheme.success)
-                .disabled(playerGems < Item.upgradeProtectionGems)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
         }
+        .toggleStyle(.forged)
+        .disabled(playerGems < Item.upgradeProtectionGems)
+        .itemCardPlate()
     }
 
-    var strikingPanel: some View {
-        ItemModalPanel(accent: DarkFantasyTheme.gold.opacity(0.5)) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                HexPulseLoader(.compact)
-                    .tint(DarkFantasyTheme.goldBright)
-                Text("Striking…")
-                    .font(DarkFantasyTheme.itemCardValue)
-                    .tracking(4)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: LayoutConstants.itemCardRing)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Upgrading")
-    }
-
-    func outcomePanel(_ outcome: ItemUpgradeOutcome) -> some View {
-        let level = outcome.level
-        let title: String
-        let color: Color
-        let note: String
-        let lost: Int?
+    @ViewBuilder
+    private func outcomePlates(_ outcome: ItemUpgradeOutcome) -> some View {
         switch outcome {
-        case .success:
-            title = "SUCCESS · NOW +\(level)"
-            color = DarkFantasyTheme.textSuccess
-            lost = nil
-            if level < 10, level < upgradeChances.count {
-                note = "Next: +\(level + 1) at \(upgradeChances[level])%."
-            } else {
-                note = level >= 10 ? "Maxed out at +10." : "Next: +\(level + 1)."
-            }
-        case .protected:
-            title = "MISSED — THE SCROLL HELD"
-            color = DarkFantasyTheme.itemCardSaved
-            note = "Still +\(level). The protection is used."
-            lost = nil
-        case .dropped:
-            title = "MISSED · DROPPED TO +\(level)"
-            color = DarkFantasyTheme.itemCardLoss
-            note = "A Protection Scroll keeps the level on a miss."
-            lost = level + 1
-        case .failed:
-            title = "MISSED"
-            color = DarkFantasyTheme.itemCardLoss
-            note = "Still +\(level). Only the gold is gone."
-            lost = nil
+        case .success(let level):
+            ItemCardLine(text: level >= 10 ? "It worked. +10, there is no higher" : "It worked. Now it is +\(level)",
+                         icon: "slot-mark-better", ink: DarkFantasyTheme.textSuccess)
+        case .protected(let level):
+            ItemCardLine(text: "Missed, but the scroll held. Still +\(level)", icon: "icon-protection-scroll", ink: DarkFantasyTheme.itemCardSaved)
+        case .dropped(let level):
+            ItemCardLine(text: "Missed. It dropped to +\(level)", icon: "slot-mark-worse", ink: DarkFantasyTheme.itemCardLoss)
+        case .failed(let level):
+            ItemCardLine(text: "Missed. Still +\(level), only the gold is gone", icon: "slot-mark-worse", ink: DarkFantasyTheme.itemCardLoss)
         }
-        return ItemModalPanel(accent: color.opacity(0.5)) {
-            Text(title)
-                .font(DarkFantasyTheme.itemCardValue)
-                .tracking(2)
-                .foregroundStyle(color)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-            HStack(spacing: LayoutConstants.spaceSM) {
-                panelLabel("UPGRADE")
-                ItemModalPips(level: level, lost: lost)
-                Text("+\(level) / +10")
-                    .font(DarkFantasyTheme.itemCardLabel)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .monospacedDigit()
-                    .fixedSize()
-            }
-            Text(note)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .fixedSize(horizontal: false, vertical: true)
+        statsPlate(outcomeEntries(outcome))
+        if case .dropped = outcome {
+            ItemCardLine(text: "A Protection Scroll would have held it", icon: "icon-protection-scroll", ink: DarkFantasyTheme.textSecondary)
         }
-        .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Flavor (description + optional set)
+    // MARK: - The tale
 
     /// The tale opens from the card of any catalog thing; what of it the account
     /// may read is the server's to say. Not while the anvil works.
     var canReadTale: Bool {
         item.catalogId?.isEmpty == false && !isUpgrading && upgradeOutcome == nil && !showUpgradeConfirm
-    }
-
-    @ViewBuilder
-    var flavorSection: some View {
-        let desc = item.itemType == .consumable ? "" : trimmed(item.description)
-        let setName = trimmed(item.setName)
-        if !desc.isEmpty || !setName.isEmpty || canReadTale {
-            VStack(spacing: LayoutConstants.spaceXS) {
-                if !desc.isEmpty {
-                    Text("“\(desc)”")
-                        .font(DarkFantasyTheme.itemCardFlavor)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !setName.isEmpty {
-                    Text("Set: \(setName)")
-                        .font(DarkFantasyTheme.itemCardLabel)
-                        .tracking(1)
-                        .foregroundStyle(DarkFantasyTheme.textSuccess)
-                        .accessibilityLabel("Part of \(setName) set")
-                }
-                if canReadTale {
-                    Button {
-                        showTale = true
-                    } label: {
-                        ForgedTag(text: "The Tale", ink: DarkFantasyTheme.goldBright, height: 28)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Read the tale of \(item.itemName)")
-                }
-            }
-            .frame(maxWidth: .infinity)
-        }
     }
 }

@@ -101,12 +101,6 @@ enum ItemModalCardStyle {
     static func bottomClearance(_ rarity: ItemRarity) -> CGFloat {
         capInsets(rarity).bottom - ornamentDrop(rarity) + LayoutConstants.spaceSM
     }
-
-    /// Art edge for a card of this height.
-    static func artSize(forCardHeight height: CGFloat) -> CGFloat {
-        min(LayoutConstants.itemCardArtMax,
-            max(LayoutConstants.itemCardArtMin, height * LayoutConstants.itemCardArtShare))
-    }
 }
 
 // MARK: - The card
@@ -119,6 +113,8 @@ struct ItemModalCard<Stage: View, Content: View>: View {
     var treatment: ItemModalArtTreatment = .normal
     /// The blacksmith's hammer on this item (`ItemForgeFX.swift`).
     var forge: ItemForgePhase = .idle
+    /// A set's own land behind the thing.
+    var backdrop: String? = nil
     @ViewBuilder var stage: () -> Stage
     @ViewBuilder var content: () -> Content
 
@@ -131,15 +127,16 @@ struct ItemModalCard<Stage: View, Content: View>: View {
 
     private var rarity: ItemRarity { item.rarity }
     private var tint: Color { DarkFantasyTheme.rarityColor(for: rarity) }
-    private var stageHeight: CGFloat { LayoutConstants.itemCardCrestClear + artSize }
+    private var stageHeight: CGFloat { LayoutConstants.itemCardArtTop + artSize }
 
     var body: some View {
         ZStack(alignment: .top) {
             ItemModalCardFace(
                 tint: tint,
-                artCenterY: LayoutConstants.itemCardCrestClear + artSize / 2 - LayoutConstants.itemCardFaceInset,
+                artCenterY: LayoutConstants.itemCardArtTop + artSize / 2 - LayoutConstants.itemCardFaceInset,
                 scrimTop: stageHeight - LayoutConstants.itemCardFaceInset - LayoutConstants.spaceLG,
-                lit: treatment.glows
+                lit: treatment.glows,
+                backdrop: backdrop
             )
             .padding(LayoutConstants.itemCardFaceInset)
 
@@ -238,7 +235,7 @@ struct ItemModalCard<Stage: View, Content: View>: View {
                 if look.bloom > 0 {
                     // Centred on the art (the bloom is 1.6 × the art).
                     ItemForgeBloom(amount: look.bloom, size: artSize)
-                        .offset(y: LayoutConstants.itemCardCrestClear - artSize * 0.3)
+                        .offset(y: LayoutConstants.itemCardArtTop - artSize * 0.3)
                 }
                 forgedArt(look)
             }
@@ -300,7 +297,7 @@ struct ItemModalCard<Stage: View, Content: View>: View {
                               anchor: .bottom, perspective: 0.55)
             .offset(x: look.shake, y: look.jolt)
             .overlay { ItemForgeOverlay(look: look, size: artSize) }
-            .offset(y: LayoutConstants.itemCardCrestClear
+            .offset(y: LayoutConstants.itemCardArtTop
                 + (floating ? -MotionConstants.itemCardFloat : MotionConstants.itemCardFloat))
             .accessibilityHidden(true)
     }
@@ -346,6 +343,7 @@ struct ItemModalCardFace: View {
     let scrimTop: CGFloat
     /// False for a broken or failed item: no glow, no rays.
     let lit: Bool
+    var backdrop: String? = nil
 
     var body: some View {
         GeometryReader { geo in
@@ -360,6 +358,15 @@ struct ItemModalCardFace: View {
                     .scaledToFill()
                     .frame(width: w, height: h, alignment: .top)
                     .offset(y: min(0, artCenterY - circleY))
+
+                if let backdrop {
+                    Image(backdrop)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: w, height: scrimTop + LayoutConstants.spaceLG)
+                        .clipped()
+                        .opacity(0.8)
+                }
 
                 if lit {
                     RadialGradient(
@@ -467,7 +474,8 @@ struct ItemModalFrame: View {
 
 // MARK: - Pieces drawn over the art
 
-/// A small capsule in the art's top-left corner: EQUIPPED, BETTER, WORN…
+/// A small capsule over the art of a sealed building's card (`BuildingLockOverlay`).
+/// The item card's own marks are `ItemCardMark`.
 struct ItemModalTag: View {
     let text: String
     let foreground: Color
@@ -496,69 +504,6 @@ struct ItemModalTag: View {
         .overlay(Capsule().stroke(stroke, lineWidth: 1))
         .shadow(color: stroke.opacity(DarkFantasyTheme.opacityMedium), radius: 6)
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 3, y: 2)
-    }
-
-    static func equipped() -> ItemModalTag {
-        ItemModalTag(text: "Equipped", foreground: DarkFantasyTheme.itemCardSaved,
-                     fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.textSuccess)
-    }
-
-    static func better() -> ItemModalTag {
-        ItemModalTag(text: "▲ Better", foreground: DarkFantasyTheme.itemCardSaved,
-                     fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.textSuccess)
-    }
-
-    static func worse() -> ItemModalTag {
-        ItemModalTag(text: "▼ Worse", foreground: DarkFantasyTheme.itemCardLoss,
-                     fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.itemCardLoss)
-    }
-
-    /// Same stat total as the worn piece, spread differently.
-    static func sidegrade() -> ItemModalTag {
-        ItemModalTag(text: "Sidegrade", foreground: DarkFantasyTheme.textSecondary,
-                     fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.textSecondary)
-    }
-
-    static func worn() -> ItemModalTag {
-        ItemModalTag(text: "Worn", foreground: DarkFantasyTheme.itemCardWarning,
-                     fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.itemCardWarning)
-    }
-
-    static func maxed() -> ItemModalTag {
-        ItemModalTag(text: "Maxed", foreground: DarkFantasyTheme.textOnGold,
-                     fill: DarkFantasyTheme.goldBright, stroke: DarkFantasyTheme.itemCardStampGoldEdge)
-    }
-
-    static func blocked(_ text: String) -> ItemModalTag {
-        ItemModalTag(text: text, foreground: DarkFantasyTheme.itemCardLoss,
-                     fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.itemCardLoss,
-                     icon: "icon-padlock")
-    }
-}
-
-/// The badge in the art's top-right corner: upgrade level or stack count.
-struct ItemModalBadge: View {
-    let text: String
-    var color: Color = DarkFantasyTheme.goldBright
-
-    var body: some View {
-        Text(text)
-            .font(DarkFantasyTheme.itemCardBadge)
-            .foregroundStyle(color)
-            .monospacedDigit()
-            .padding(.horizontal, LayoutConstants.spaceSM)
-            .frame(minWidth: 46, minHeight: 30)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                    .fill(LinearGradient(colors: [DarkFantasyTheme.itemCardBadgeTop, DarkFantasyTheme.itemCardBadgeBottom],
-                                         startPoint: .top, endPoint: .bottom))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                    .stroke(color.opacity(0.8), lineWidth: 1)
-            )
-            .shadow(color: color.opacity(DarkFantasyTheme.opacityStrong), radius: 8)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 3, y: 2)
     }
 }
 
@@ -689,90 +634,5 @@ private struct ItemModalCrackShape: Shape {
             path.addLine(to: b)
         }
         return path
-    }
-}
-
-/// Ten pips for the upgrade level; a lost level shows red.
-struct ItemModalPips: View {
-    let level: Int
-    var maxLevel: Int = 10
-    var lost: Int? = nil
-
-    var body: some View {
-        HStack(spacing: 3) {
-            ForEach(1...max(1, maxLevel), id: \.self) { index in
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                    .fill(pipFill(index))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
-                            .stroke(pipStroke(index), lineWidth: 1)
-                    )
-                    .frame(height: LayoutConstants.itemCardPipHeight)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Upgrade plus \(level) of plus \(maxLevel)")
-    }
-
-    private func pipFill(_ index: Int) -> AnyShapeStyle {
-        if index == lost { return AnyShapeStyle(DarkFantasyTheme.danger.opacity(DarkFantasyTheme.opacityMedium)) }
-        if index <= level {
-            return AnyShapeStyle(LinearGradient(colors: [DarkFantasyTheme.itemCardPipLight, DarkFantasyTheme.gold],
-                                                startPoint: .top, endPoint: .bottom))
-        }
-        return AnyShapeStyle(DarkFantasyTheme.itemCardPipEmpty)
-    }
-
-    private func pipStroke(_ index: Int) -> Color {
-        if index == lost { return DarkFantasyTheme.itemCardLoss }
-        if index <= level { return DarkFantasyTheme.itemCardStampGoldEdge.opacity(0.7) }
-        return DarkFantasyTheme.borderMedium
-    }
-}
-
-/// Success chance as a ring, the percentage inside.
-struct ItemModalChanceRing: View {
-    let chance: Int
-    let color: Color
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .stroke(DarkFantasyTheme.borderMedium, lineWidth: 5)
-            Circle()
-                .trim(from: 0, to: CGFloat(max(0, min(100, chance))) / 100)
-                .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Text("\(chance)%")
-                .font(DarkFantasyTheme.itemCardLabel)
-                .foregroundStyle(color)
-                .monospacedDigit()
-        }
-        .frame(width: LayoutConstants.itemCardRing, height: LayoutConstants.itemCardRing)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(chance) percent chance")
-    }
-}
-
-/// A dark panel on the card face.
-struct ItemModalPanel<Content: View>: View {
-    var accent: Color = DarkFantasyTheme.borderSubtle
-    @ViewBuilder var content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            content()
-        }
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceSM + 2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .fill(DarkFantasyTheme.itemCardPanel.opacity(0.78))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusLG)
-                .stroke(accent, lineWidth: 1)
-        )
     }
 }

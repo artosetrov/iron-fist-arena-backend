@@ -888,6 +888,7 @@ final class AppState {
     }
 
     func logout() {
+        ChestStore.shared.forget()
         currentScreen = .auth
         isGuest = false
         currentCharacter = nil

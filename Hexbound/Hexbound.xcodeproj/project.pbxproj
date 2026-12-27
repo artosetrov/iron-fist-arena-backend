@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		44F17B09B02960A1A77A4FE6 /* BroodSet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B91BD13840DDC413ED9DCE /* BroodSet.swift */; };
+		E12BB8CF05A055D94F3F0B93 /* ChestStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E34F4A6891ADC3DB4DF8C4EF /* ChestStore.swift */; };
+		60FD2E4097531FFF59C77798 /* ItemCardWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B61AC0110F805D03E3A02B6 /* ItemCardWidgets.swift */; };
+		5A908C4342BB74774083B177 /* SetCardPlate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF938B4A41EAECA8276C158 /* SetCardPlate.swift */; };
+		701F31E8290A3A0B6C398D83 /* ChestSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EF1FD677F8FB2C342BCE015 /* ChestSection.swift */; };
+		B925124CF599A7C4F180BABE /* ChestShop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80561F60CE2A46541872E2A5 /* ChestShop.swift */; };
+		E73E8657FF5FD4E098007D12 /* SetPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE07919F37335E6ABA930C28 /* SetPageView.swift */; };
+		E49135CD24562A03B83BB754 /* SetBookSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5141E7091B6C77C8D474DBE /* SetBookSection.swift */; };
 		C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB149D5357B435BAB860D88 /* MinePreviewView.swift */; };
 		F1593EEB828949028528D6DB /* WorldPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */; };
 		E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */; };
@@ -798,6 +806,14 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		03B91BD13840DDC413ED9DCE /* BroodSet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BroodSet.swift; sourceTree = "<group>"; };
+		E34F4A6891ADC3DB4DF8C4EF /* ChestStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChestStore.swift; sourceTree = "<group>"; };
+		7B61AC0110F805D03E3A02B6 /* ItemCardWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemCardWidgets.swift; sourceTree = "<group>"; };
+		5BF938B4A41EAECA8276C158 /* SetCardPlate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetCardPlate.swift; sourceTree = "<group>"; };
+		6EF1FD677F8FB2C342BCE015 /* ChestSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChestSection.swift; sourceTree = "<group>"; };
+		80561F60CE2A46541872E2A5 /* ChestShop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChestShop.swift; sourceTree = "<group>"; };
+		CE07919F37335E6ABA930C28 /* SetPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetPageView.swift; sourceTree = "<group>"; };
+		C5141E7091B6C77C8D474DBE /* SetBookSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetBookSection.swift; sourceTree = "<group>"; };
 		4BB149D5357B435BAB860D88 /* MinePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinePreviewView.swift; sourceTree = "<group>"; };
 		0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldPreviewView.swift; sourceTree = "<group>"; };
 		E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherPreviewView.swift; sourceTree = "<group>"; };
@@ -1608,6 +1624,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		7BBAFC31C94167CD27B80F8D /* Chest */ = {
+			isa = PBXGroup;
+			children = (
+				6EF1FD677F8FB2C342BCE015 /* ChestSection.swift */,
+				80561F60CE2A46541872E2A5 /* ChestShop.swift */,
+			);
+			path = Chest;
+			sourceTree = "<group>";
+		};
+		560CF0EF43DAB751C6437E67 /* Sets */ = {
+			isa = PBXGroup;
+			children = (
+				CE07919F37335E6ABA930C28 /* SetPageView.swift */,
+				C5141E7091B6C77C8D474DBE /* SetBookSection.swift */,
+			);
+			path = Sets;
+			sourceTree = "<group>";
+		};
 		0EAF143E730E3F6B3856DDFE /* Ambient */ = {
 			isa = PBXGroup;
 			children = (
@@ -1711,6 +1745,8 @@
 				2B312FE20E15FB7A18E120B8 /* ItemDetailSheet.swift */,
 				7B80CEA113E5A0EA275A59A1 /* ItemTaleView.swift */,
 				2B312FE20E15FB7A18E120BA /* ItemDetailSections.swift */,
+				7B61AC0110F805D03E3A02B6 /* ItemCardWidgets.swift */,
+				5BF938B4A41EAECA8276C158 /* SetCardPlate.swift */,
 				190DF4F2A93128DE1525C495 /* ItemModalCard.swift */,
 				36508CD97BAA4D0E94A6BABB /* ItemForgeFX.swift */,
 				4BAD4F1B07A13640F28370B1 /* ItemSlotFrame.swift */,
@@ -2352,6 +2388,8 @@
 				A1D429C87BB247EB3A3D1501 /* Hub */,
 				MAIL0001GRP00001 /* Inbox */,
 				18B38B8B2251FD3739D67F4A /* Inventory */,
+				7BBAFC31C94167CD27B80F8D /* Chest */,
+				560CF0EF43DAB751C6437E67 /* Sets */,
 				5CD0CBB7E07EDB07C832AE4C /* Leaderboard */,
 				9A0CA0562496617C205431C0 /* Minigames */,
 				c21e135c6bfbffe2d7850fc9 /* Onboarding */,
@@ -2568,6 +2606,8 @@
 				905D68B4D4A3598717E969FB /* DailyLoginRewardDef.swift */,
 				3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */,
 				B0EA57F0000000000000AA01 /* WorldBeast.swift */,
+				03B91BD13840DDC413ED9DCE /* BroodSet.swift */,
+				E34F4A6891ADC3DB4DF8C4EF /* ChestStore.swift */,
 				A1C0DE0000000000000B0556 /* DungeonLap.swift */,
 				D35CE70A0000000000000001 /* DescentModels.swift */,
 				00010FCAE2BA5A78E7D1F77F /* InteractiveCombatModels.swift */,
@@ -3510,6 +3550,14 @@
 				8380A79FD977F53D662B3660 /* ItemDetailSheet.swift in Sources */,
 				E108E379950799DA35B5FCB9 /* ItemTaleView.swift in Sources */,
 				8380A79FD977F53D662B3662 /* ItemDetailSections.swift in Sources */,
+				44F17B09B02960A1A77A4FE6 /* BroodSet.swift in Sources */,
+				E12BB8CF05A055D94F3F0B93 /* ChestStore.swift in Sources */,
+				60FD2E4097531FFF59C77798 /* ItemCardWidgets.swift in Sources */,
+				5A908C4342BB74774083B177 /* SetCardPlate.swift in Sources */,
+				701F31E8290A3A0B6C398D83 /* ChestSection.swift in Sources */,
+				B925124CF599A7C4F180BABE /* ChestShop.swift in Sources */,
+				E73E8657FF5FD4E098007D12 /* SetPageView.swift in Sources */,
+				E49135CD24562A03B83BB754 /* SetBookSection.swift in Sources */,
 				4F85BECFD9068ED0283895C6 /* ItemModalCard.swift in Sources */,
 				27276E99D91E49A5BE1662B0 /* ItemForgeFX.swift in Sources */,
 				2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */,

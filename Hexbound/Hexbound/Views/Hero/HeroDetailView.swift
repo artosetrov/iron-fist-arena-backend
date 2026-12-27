@@ -18,6 +18,19 @@ enum HeroTab: Int, CaseIterable {
     }
 }
 
+/// What lies under the hero on his first tab.
+enum HeroShelf: Int, CaseIterable {
+    case bag, chest, sets
+
+    var label: String {
+        switch self {
+        case .bag: "Bag"
+        case .chest: "Chest"
+        case .sets: "Sets"
+        }
+    }
+}
+
 // MARK: - Hero Detail View
 
 struct HeroDetailView: View {
@@ -37,6 +50,17 @@ struct HeroDetailView: View {
     @State var showUnsavedPoints = false
     @State var pendingTab: HeroTab?
     @State var pendingLeave = false
+    /// Under the hero: his bag, the shared chest, his sets.
+    @State var shelf: HeroShelf = .bag
+    @State var chestVM: StashViewModel?
+    @State var openSet: BroodSet?
+    @State var showsHunts = false
+
+    /// An item card or the shop of chests is up: the header steps aside.
+    var isCovered: Bool {
+        inventoryVM?.showItemDetail == true || inventoryVM?.chestErrand != nil
+            || chestVM?.showItemDetail == true || chestVM?.isShopOpen == true
+    }
 
     var body: some View {
         ZStack {
@@ -69,7 +93,7 @@ struct HeroDetailView: View {
                         playerLevel: char.gearLevel,
                         playerClass: char.characterClass,
                         onDeposit: item.isEquipped != true && item.itemType != .consumable
-                            ? { let _ = Task { await vm.depositToStash(item) } }
+                            ? { let _ = Task { await vm.sendToChest(item) } }
                             : nil,
                         currentMaxHp: char.maxHp,
                         heroStamina: (current: char.currentStamina, max: char.maxStamina),
@@ -78,6 +102,16 @@ struct HeroDetailView: View {
                         onUpgradeOutcomeSeen: { vm.upgradeOutcome = nil }
                     )
                     .transition(.opacity)
+                }
+                if let vm = inventoryVM, let errand = vm.chestErrand {
+                    ChestShop(
+                        waiting: errand.item,
+                        onBought: { if let item = errand.item { Task { await vm.depositToStash(item) } } },
+                        onClose: { vm.chestErrand = nil }
+                    )
+                }
+                if let chestVM {
+                    ChestOverlays(vm: chestVM) { await inventoryVM?.loadInventory() }
                 }
             } else {
                 HexPulseLoader(.compact)
@@ -97,12 +131,14 @@ struct HeroDetailView: View {
                     pendingLeave = true
                     showUnsavedPoints = true
                 } : nil)
+                .steppedAside(isCovered)
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("Hero")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .steppedAside(isCovered)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { appState.mainPath.append(AppRoute.settings) } label: {
@@ -112,9 +148,12 @@ struct HeroDetailView: View {
                 }
                 .buttonStyle(.forgedIcon(.round))
                 .accessibilityLabel("Settings")
+                .steppedAside(isCovered)
             }
             .noGlassPlatter()
         }
+        .fullScreenCover(item: $openSet) { SetPageView(set: $0).environment(appState) }
+        .fullScreenCover(isPresented: $showsHunts) { SetHuntsView() }
         .forgedDialog(
             "Save Your Stat Points?",
             isPresented: $showUnsavedPoints,
@@ -141,6 +180,7 @@ struct HeroDetailView: View {
         .onAppear {
             if characterVM == nil { characterVM = CharacterViewModel(appState: appState) }
             if inventoryVM == nil { inventoryVM = InventoryViewModel(appState: appState) }
+            if chestVM == nil { chestVM = StashViewModel(appState: appState) }
             // The forge zone was written for this screen (upgrade + inventory)
             // and had never been entered from anywhere.
             AmbientManager.shared.setZone(.forge)
@@ -152,10 +192,11 @@ struct HeroDetailView: View {
             guard let vm = inventoryVM else { return }
             await vm.loadInventory()
             updateHeroHint()
+            await SetBookStore.shared.load(appState)
         }
         .onChange(of: inventoryVM?.items.count) { _, _ in updateHeroHint() }
         .onChange(of: appState.currentCharacter?.currentHp) { _, _ in updateHeroHint() }
-        .contextualHint(heroHint, onCTA: {
+        .contextualHint(isCovered ? nil : heroHint, onCTA: {
             // Route CTA based on hint type
             if let hint = heroHint {
                 switch hint.id {

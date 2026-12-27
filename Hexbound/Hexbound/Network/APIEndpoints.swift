@@ -70,6 +70,9 @@ enum APIEndpoints {
     static let stash = "/api/stash"
     static let stashDeposit = "/api/stash/deposit"
     static let stashWithdraw = "/api/stash/withdraw"
+    static let stashBuy = "/api/stash/buy"
+    /// The Brood sets of the hero's class: pieces, bonuses, who drops them.
+    static let sets = "/api/sets"
 
     // MARK: - Shop
     static let shopItems = "/api/shop/items"

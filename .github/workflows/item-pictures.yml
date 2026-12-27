@@ -1,14 +1,16 @@
 name: Item tales - pictures
 
-# Builds the app for a simulator and photographs the item card, its tale and the
-# collection on answers made by the server's own rules
+# Builds the app for a simulator and photographs the item card in all its states, the
+# sets, the chest, an item's tale and the collection on answers made by the server's own rules
 # (Hexbound/scripts/item_preview.json), on a Pro and on the smallest phone.
 on:
   workflow_dispatch:
   push:
     branches: ['feat/items-*']
     paths:
-      - 'Hexbound/Hexbound/Views/Inventory/ItemTaleView.swift'
+      - 'Hexbound/Hexbound/Views/Inventory/**'
+      - 'Hexbound/Hexbound/Views/Sets/**'
+      - 'Hexbound/Hexbound/Views/Chest/**'
       - 'Hexbound/Hexbound/Views/Achievements/ItemCollectionView.swift'
       - 'Hexbound/Hexbound/Views/Dev/ItemTalePreviewView.swift'
       - 'Hexbound/scripts/item_preview.json'
@@ -57,12 +59,15 @@ jobs:
         run: grep -n -A12 -E "error:|Stack dump|While |Please submit a bug report" "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160 || true
 
       - name: Pictures on a Pro
+        env:
+          TOUR_SECONDS: 1200
         run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/pro"
 
       - name: Pictures on the smallest phone
         continue-on-error: true
         env:
           TOUR_MODEL: iPhone SE
+          TOUR_SECONDS: 1200
         run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/small"
 
       - uses: actions/upload-artifact@v4

@@ -292,6 +292,7 @@ model User {
   iapTransactions IapTransaction[]
   dailyGemCard  DailyGemCard?
   stashItems    StashItem[]
+  stashChest    StashChest?
   itemDiscoveries ItemDiscovery[]
   premiumSubscription PremiumSubscription?
   milestoneClaims MilestoneClaim[]
@@ -613,6 +614,18 @@ model StashItem {
   @@index([userId])
   @@index([itemId])
   @@map("stash_items")
+}
+
+/// The account's shared chest, bought for gold. No row = no chest yet.
+model StashChest {
+  userId   String   @id @map("user_id")
+  /// Index in STASH_CHESTS (balance.ts), counted from 1.
+  tier     Int
+  boughtAt DateTime @default(now()) @map("bought_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("stash_chests")
 }
 
 model PvpMatch {

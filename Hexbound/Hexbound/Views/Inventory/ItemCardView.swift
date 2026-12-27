@@ -74,6 +74,8 @@ struct ItemCardView: View {
     /// The level the hero needs to wear it (the shop, when the hero is below it):
     /// "LV 24" on an iron tab across the dimmed art. Set with `.needsLevel(_:)`.
     var neededLevel: Int? = nil
+    /// A piece of a Brood set: the slot is lit in its rank's colour and carries its sign.
+    var setRank: SetRank? = nil
 
     // MARK: - Context & action
 
@@ -99,6 +101,7 @@ struct ItemCardView: View {
         self.isBroken = (item.durability ?? 1) <= 0
         self.itemType = item.itemType
         self.isTwoHanded = item.isTwoHanded == true
+        self.setRank = SetRank(catalogId: item.catalogId)
         self.context = context
         self.onTap = onTap
     }
@@ -335,6 +338,7 @@ struct ItemCardView: View {
         if isEmptySlot { return "Empty slot" }
         var parts = ["\(rarity.rawValue.capitalized) item"]
         if isEquipped { parts.append("equipped") }
+        if let setRank { parts.append(setRank.setWord) }
         if isBroken { parts.append("broken") }
         if !inventoryCanEquip { parts.append("cannot be equipped") }
         if let level = upgradeLevel, level > 0 { parts.append("upgrade \(level)") }
@@ -404,6 +408,14 @@ struct ItemCardView: View {
         let strip = self.strip
         let shelf: CGFloat? = strip.map { shelfHeight($0, side: side) }
         return ZStack {
+            if let setRank, !isEmptySlot {
+                RoundedRectangle(cornerRadius: side * 0.1)
+                    .fill(setRank.ink)
+                    .padding(side * 0.05)
+                    .blur(radius: side * 0.06)
+                    .opacity(0.85)
+                    .allowsHitTesting(false)
+            }
             ItemSlotBed(
                 side: side,
                 glow: isEmptySlot ? nil : rarityColor,
@@ -421,9 +433,30 @@ struct ItemCardView: View {
                     .offset(y: shelfCentreY(height: shelf, side: side, opening: opening))
             }
             marks(side: side)
+            if let setRank, !isEmptySlot { setSign(setRank, side: side) }
         }
         .frame(width: side, height: side)
         .opacity(bpIsLocked ? 0.5 : (shopCanInteract ? 1 : 0.8))
+    }
+
+    /// The rank's sign on a round plate in the bottom-left corner.
+    private func setSign(_ rank: SetRank, side: CGFloat) -> some View {
+        let plate = side * ItemSlotLayout.mark
+        let reach = side / 2 + side * ItemSlotLayout.markOut - plate / 2
+        return Image(decorative: rank.sign)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .padding(plate * 0.17)
+            .frame(width: plate, height: plate)
+            .background {
+                Image(decorative: "fk-icon-round")
+                    .resizable()
+                    .interpolation(.high)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 1.5, y: 1)
+            }
+            .offset(x: -reach, y: reach)
+            .allowsHitTesting(false)
     }
 
     /// The shelf sits on the opening's bottom edge, a hair under the frame's lip.
