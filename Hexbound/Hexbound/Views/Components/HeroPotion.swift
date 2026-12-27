@@ -92,6 +92,15 @@ enum HeroPotion {
             let isDrunk = await InventoryService(appState: appState)
                 .useItem(inventoryId: potion.id, consumableType: potion.consumableType)
             guard !isDrunk, appState.currentCharacter?.id == hero.id else { return }
+            // Only the potion goes back: he may have changed his gear meanwhile.
+            var bag = appState.cachedInventory ?? []
+            if let index = bag.firstIndex(where: { $0.id == potion.id }) {
+                bag[index].quantity = (bag[index].quantity ?? 0) + 1
+            } else {
+                var last = potion
+                last.quantity = 1
+                bag.append(last)
+            }
             appState.cachedInventory = bag
             appState.currentCharacter?.currentHp = hero.currentHp
         }
