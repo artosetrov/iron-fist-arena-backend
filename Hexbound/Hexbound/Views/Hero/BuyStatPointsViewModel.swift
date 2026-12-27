@@ -20,7 +20,12 @@ final class BuyStatPointsViewModel {
     var dailyRemaining: Int { status?.dailyRemaining ?? 5 }
     var totalPurchased: Int { status?.totalPurchased ?? 0 }
     var globalCap: Int { status?.globalCap ?? 50 }
-    var nextPrice: Int? { status?.nextPrice }
+    /// The server's word; before it has answered, the price the row shows. It was
+    /// nil then, and the question said "Buy for 0".
+    var nextPrice: Int? {
+        if let price = status?.nextPrice { return price }
+        return prices.indices.contains(purchasesToday) ? prices[purchasesToday] : nil
+    }
     var isGlobalCapReached: Bool { totalPurchased >= globalCap }
     var isDailyLimitReached: Bool { dailyRemaining <= 0 }
 

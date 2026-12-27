@@ -62,11 +62,8 @@ final class AppearanceEditorViewModel {
     var isSaving = false
     var errorMessage = ""
 
-    /// Purchase confirmation sheet.
-    var showPurchaseSheet = false
-    /// Set by the sheet's Buy button. The purchase fires from the sheet's
-    /// `onDismiss`, so the hero changes in full view.
-    private var purchaseConfirmed = false
+    /// The question before a look is bought (`AppearancePurchaseCard`).
+    var showPurchaseConfirm = false
 
     /// Skins bought during this visit — the cached catalog's `owned` flag
     /// is stale until the next fetch.
@@ -225,21 +222,14 @@ final class AppearanceEditorViewModel {
                 }
                 return
             }
-            purchaseConfirmed = false
-            showPurchaseSheet = true
+            showPurchaseConfirm = true
         }
     }
 
-    /// Purchase sheet "Buy & Equip".
+    /// The question's "Buy & Equip".
     func confirmPurchase() {
-        purchaseConfirmed = true
-        showPurchaseSheet = false
-    }
-
-    /// Purchase sheet `onDismiss` — buys only when "Buy & Equip" was tapped.
-    func purchaseSheetDismissed() {
-        guard purchaseConfirmed else { return }
-        purchaseConfirmed = false
+        guard showPurchaseConfirm else { return }
+        showPurchaseConfirm = false
         save()
     }
 
