@@ -362,6 +362,12 @@
       btns: (price ? [{ t: 'Refill', snd: 'potion_use', img: 'icon-gems', n: price, gems: price, fn: () => { S.gems -= price; S.refills = k + 1; S.st = 180; save(); hud(); go(); } }] : []).concat([{ t: 'Wait', cls: 'smoke' }]),
       fine: price ? 'The game has this already: a full bar for gems, the price grows (50, 80, 140, 240), up to four times a day. The prototype only leads to it at the right moment.' : 'Four refills today already. Now you can only wait.' });
   }
+  // The app holds its own curtain over the page until the place stands: painting in, lettering in (or late), one paint done.
+  function standing(ctx) {
+    if (!window.HX_EMBED) return;
+    const late = new Promise((ok) => setTimeout(ok, 600)), type = document.fonts ? document.fonts.ready : late;
+    Promise.race([type, late]).then(() => setTimeout(() => { if (!ctx.dead) HX.host({ type: 'ready' }); }, 50));
+  }
   function play(s, mode, retry) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, key = s.id + (hunt ? ':' + mode : '');
     const fn = HX.games[hunt ? 'fight' : g.id]; if (!fn) return toast('This game is not built yet.');
@@ -420,7 +426,7 @@
       hunt ? null : h('div.st-brief', g.brief), ctx.body, ctx.foot);
     ctx.foot.append(ctx.infoEl);
     st.hidden = false; st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';
-    const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => ldr.remove(); pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
+    const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => { ldr.remove(); standing(ctx); }; pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
     st.dataset.g = gid; st.classList.add('fresh'); setTimeout(() => st.classList.remove('fresh'), 800);
     ctx.fx = HX.fx(ctx, fxc, HX.FXK[s.id]); ambient(s.id); HX.music(hunt || g.id === 'duel' ? 'fight' : 'world');
     // The first time at a game its rules come first, and the game (and any clock in it) starts when they are put away.
