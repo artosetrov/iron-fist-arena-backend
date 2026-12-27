@@ -73,6 +73,12 @@ struct BattleResultConfig {
     /// reward values are placeholders that keep the panel's layout; the card
     /// counts the real ones up when this turns false.
     var rewardsPending: Bool = false
+
+    /// A won fight on the arena's frame is the spoils card (`ArenaSpoils.swift`,
+    /// 2026-12-26): the beaten rival on a bounty notice in place of a title,
+    /// the arena medallion, gold and XP on one forged panel. Nil = the cards
+    /// above (a loss, a dungeon fight, loot).
+    var spoils: ArenaSpoilsInfo? = nil
 }
 
 extension BattleResultConfig {
@@ -192,13 +198,17 @@ struct ResultButton {
     let title: String
     let icon: String?         // SF Symbol name
     let assetIcon: String?    // Asset image name (takes priority over icon)
+    /// A quiet second line under the title (what the next fight costs). It
+    /// replaces the icon: a button with a caption is two lines of words.
+    let caption: String?
     let style: ResultButtonStyle
     let action: () -> Void
 
-    init(title: String, icon: String? = nil, assetIcon: String? = nil, style: ResultButtonStyle, action: @escaping () -> Void) {
+    init(title: String, icon: String? = nil, assetIcon: String? = nil, caption: String? = nil, style: ResultButtonStyle, action: @escaping () -> Void) {
         self.title = title
         self.icon = icon
         self.assetIcon = assetIcon
+        self.caption = caption
         self.style = style
         self.action = action
     }

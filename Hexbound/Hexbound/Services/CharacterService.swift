@@ -4,6 +4,11 @@ import Foundation
 final class CharacterService {
     private let appState: AppState
 
+    /// True once `loadCharacter` has put the server's own hero on screen: for a
+    /// caller that shows a figure only when it is the server's (the free fights
+    /// left, on the arena result's Next fight).
+    private(set) var loadedFromServer = false
+
     init(appState: AppState) {
         self.appState = appState
     }
@@ -20,6 +25,7 @@ final class CharacterService {
             guard appState.currentCharacter?.id == charId else { return }
             appState.currentCharacter = response.character
             appState.noteAuthoritativeCurrencyWrite()
+            loadedFromServer = true
         } catch {
             appState.showToast("Failed to load character", subtitle: "Check connection and try again", type: .error, actionLabel: "Retry") { [appState] in
                 // Most callers make this service for one call, so it is gone by

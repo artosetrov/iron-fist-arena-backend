@@ -10,6 +10,7 @@
 		C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB149D5357B435BAB860D88 /* MinePreviewView.swift */; };
 		F1593EEB828949028528D6DB /* WorldPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */; };
 		E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */; };
+		C17E5A0D9B3F4E6A8D2C7101 /* CityPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */; };
 		9F8F4CFDA69D43489E8FAC49 /* LivingMine.metal in Sources */ = {isa = PBXBuildFile; fileRef = A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */; };
 		90A9F93ED01C4BA7B5DDC16F /* MineStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F1E6A44BE47A1848A3E0F /* MineStage.swift */; };
 		9C23A4988AB44ED285A88033 /* MineScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */; };
@@ -105,6 +106,7 @@
 		0045A1B2C3D4E5F6A7B8C9D0 /* BattleResultCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D1 /* BattleResultCardView.swift */; };
 		B055DA720001E5F7A9B1C3D5 /* BossRevealData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055DA720002E5F7A9B1C3D5 /* BossRevealData.swift */; };
 		B055DA720003E5F7A9B1C3D5 /* BossRevealOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055DA720004E5F7A9B1C3D5 /* BossRevealOverlayView.swift */; };
+		A5E0A1B2C3D4E5F6A7B8C9D2 /* ArenaSpoils.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E0A1B2C3D4E5F6A7B8C9D3 /* ArenaSpoils.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D2 /* BattleResultAnimations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D3 /* BattleResultAnimations.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D4 /* BattleResultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D6 /* BattleResultSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D7 /* BattleResultSections.swift */; };
@@ -799,6 +801,7 @@
 		4BB149D5357B435BAB860D88 /* MinePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinePreviewView.swift; sourceTree = "<group>"; };
 		0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldPreviewView.swift; sourceTree = "<group>"; };
 		E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherPreviewView.swift; sourceTree = "<group>"; };
+		C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityPreviewView.swift; sourceTree = "<group>"; };
 		A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Mine/LivingMine.metal; sourceTree = "<group>"; };
 		578F1E6A44BE47A1848A3E0F /* MineStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineStage.swift; sourceTree = "<group>"; };
 		CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineScene.swift; sourceTree = "<group>"; };
@@ -894,6 +897,7 @@
 		0045A1B2C3D4E5F6A7B8C9D1 /* BattleResultCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultCardView.swift; sourceTree = "<group>"; };
 		B055DA720002E5F7A9B1C3D5 /* BossRevealData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossRevealData.swift; sourceTree = "<group>"; };
 		B055DA720004E5F7A9B1C3D5 /* BossRevealOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossRevealOverlayView.swift; sourceTree = "<group>"; };
+		A5E0A1B2C3D4E5F6A7B8C9D3 /* ArenaSpoils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaSpoils.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D3 /* BattleResultAnimations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultAnimations.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultModels.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D7 /* BattleResultSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultSections.swift; sourceTree = "<group>"; };
@@ -1977,6 +1981,7 @@
 				4BB149D5357B435BAB860D88 /* MinePreviewView.swift */,
 				0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */,
 				E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */,
+				C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */,
 				D35CE70A0000000000000103 /* DescentPreviewView.swift */,
 				19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */,
 			);
@@ -2041,6 +2046,7 @@
 				9608EA8960D10499F6643CF0 /* HeroCardFace.swift */,
 				4C53D1206C8E11514A29D168 /* ActiveSlotTile.swift */,
 				660D282C9061E69CDF418A66 /* AssetPlaceholderView.swift */,
+				A5E0A1B2C3D4E5F6A7B8C9D3 /* ArenaSpoils.swift */,
 				0045A1B2C3D4E5F6A7B8C9D3 /* BattleResultAnimations.swift */,
 				0045A1B2C3D4E5F6A7B8C9D1 /* BattleResultCardView.swift */,
 				0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */,
@@ -3207,6 +3213,7 @@
 				C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */,
 				F1593EEB828949028528D6DB /* WorldPreviewView.swift in Sources */,
 				E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */,
+				C17E5A0D9B3F4E6A8D2C7101 /* CityPreviewView.swift in Sources */,
 				33F0CAC850125962FE86D0BC /* ItemCollectionView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,
@@ -3507,6 +3514,7 @@
 				27276E99D91E49A5BE1662B0 /* ItemForgeFX.swift in Sources */,
 				2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */,
 				60AA3C7D4E914FAF3DBA1D9B /* ItemImageView.swift in Sources */,
+				A5E0A1B2C3D4E5F6A7B8C9D2 /* ArenaSpoils.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D2 /* BattleResultAnimations.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D0 /* BattleResultCardView.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D4 /* BattleResultModels.swift in Sources */,

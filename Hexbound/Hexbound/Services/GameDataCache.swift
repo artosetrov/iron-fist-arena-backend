@@ -607,6 +607,10 @@ struct GameConfig {
     let pvpLossGold: Int
     let pvpWinXp: Int
     let pvpLossXp: Int
+    /// What the first win of the day multiplies gold and XP by (live config,
+    /// `first_win_bonus.*`): the spoils card's seal and struck-out amounts.
+    let firstWinGoldMult: Double
+    let firstWinXpMult: Double
     let critMultiplier: Double
     let maxCritChance: Int
     let maxDodgeChance: Int

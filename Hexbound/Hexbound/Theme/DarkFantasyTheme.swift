@@ -506,6 +506,13 @@ enum DarkFantasyTheme {
     static let parchmentInkSoft = Color(hex: 0x5A3A1E)
     /// The paper showing through a cracked wax seal.
     static let parchmentPaper = Color(hex: 0xF4E3C3)
+    /// The spoils card (2026-12-26): a beaten rival is printed on a bounty notice in
+    /// ink #3B2617. This is that ink's inverse: invert the grey portrait, multiply by
+    /// it and invert back, and black comes out as the ink while white stays paper.
+    static let bountyInkInverse = Color(hex: 0xC4D9E8)
+    /// Bone paint on the first-win ribbon and its wax seal, and the wine under it.
+    static let spoilsBone = Color(hex: 0xF6E9CC)
+    static let spoilsBoneShade = Color(hex: 0x280406)
 
     // The Library (the Book on its shelves, 2026-12-26)
     static let loreGold = Color(hex: 0xE9C46A)            // labels on the shelves, the header
@@ -840,6 +847,13 @@ enum DarkFantasyTheme {
     static let numeralLarge = Font.custom("Oswald-Regular", size: 26)
     static let numeralHuge = Font.custom("Oswald-Regular", size: 34)
     static let arenaRating = Font.custom("Oswald-Regular", size: 36)   // Rating in the arena rank medallion
+    // The spoils card (2026-12-26): the rival's name and line on the bounty notice,
+    // the word on the first-win ribbon, the multiplier on its seal, an amount struck out.
+    static let bountyName = Font.custom(displayFace, size: 25)
+    static let bountyLine = Font.custom("IM_FELL_English_Italic", size: 16)
+    static let spoilsRibbon = Font.custom(displayFace, size: 20)
+    static let spoilsSeal = Font.custom("Oswald-Regular", size: 22)
+    static let spoilsStruck = Font.custom("Oswald-Regular", size: 16)
     static let buttonLabel = Font.custom(displayFace, size: 21)
     static let buttonLabelCompactSize: CGFloat = 18
     static let buttonLabelCompact = Font.custom(displayFace, size: buttonLabelCompactSize) // Compact/small buttons

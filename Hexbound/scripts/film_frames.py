@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Prints the gate's ENTER, frame by frame, into the job log, for a reader who gets
+the log but not the artifact: `PICTURE <phone>/<name>.jpg <base64 of a small JPEG>`.
+
+usage: film_frames.py <folder with pro/ and small/, as living_tour.py left them>
+
+The pictures `living_tour.py` takes come seconds late on a slow runner, so what
+happens inside two seconds is read from the film. Its place there: `marks.json`
+says when the film began and when the `gate` stop was heard; `DuelPreviewView`
+presses ENTER six seconds after that stop; the light the hero walks into is the
+first of the brightest frames after it. Needs `opencv-python-headless`.
+"""
+import base64
+import json
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+# `DuelPreviewView.enterGate` waits this long after its `gate` stop, then presses.
+PRESS_AFTER_GATE = 6.0
+# `GateRift.flash`: from the press to the light.
+FLASH = 1.88
+STEP, COUNT, PER_SHEET = 0.16, 24, 6
+FRAME_WIDTH = 300
+
+
+def picture(name: str, image: np.ndarray, quality: int = 58) -> None:
+    ok, data = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, quality])
+    if ok:
+        print(f"PICTURE {name} {base64.b64encode(data.tobytes()).decode()}", flush=True)
+
+
+def small(image: np.ndarray, width: int) -> np.ndarray:
+    height = round(image.shape[0] * width / image.shape[1])
+    return cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
+
+
+def frames(film: Path, start: float, end: float) -> list[tuple[float, np.ndarray]]:
+    """Every frame of the film between two times, small."""
+    capture = cv2.VideoCapture(str(film), cv2.CAP_FFMPEG)
+    if not capture.isOpened():
+        return []
+    capture.set(cv2.CAP_PROP_POS_MSEC, max(0.0, start - 2) * 1000)
+    found = []
+    while True:
+        at = capture.get(cv2.CAP_PROP_POS_MSEC) / 1000
+        ok, image = capture.read()
+        if not ok or at > end:
+            break
+        if at >= start:
+            found.append((at, small(image, FRAME_WIDTH)))
+    capture.release()
+    return found
+
+
+def gate(folder: Path) -> None:
+    phone = folder.name
+    marks_file, film = folder / "marks.json", folder / "walk.mp4"
+    if not marks_file.exists() or not film.exists():
+        print(f"{phone}: no film or no marks", flush=True)
+        return
+    clock = json.loads(marks_file.read_text())
+    heard = dict((name, at) for name, at in clock.get("marks", []))
+    if "film" not in clock or "gate" not in heard:
+        print(f"{phone}: the film's start or the gate stop is not known", flush=True)
+        return
+    press = heard["gate"] - clock["film"] + PRESS_AFTER_GATE
+    if press < 0:
+        print(f"{phone}: ENTER was pressed {-press:.1f} s before the film began", flush=True)
+        return
+    shot = frames(film, press - 1.5, press + 9)
+    if len(shot) < 10:
+        print(f"{phone}: {len(shot)} frames around ENTER (expected at {press:.1f} s of the film)", flush=True)
+        return
+    # The light: the brightest frame from half a second after the press on.
+    after = [(at, float(image.mean())) for at, image in shot if at > press + 0.5]
+    level = max(one[1] for one in after)
+    # The picture stands on the light while the hub is built: its first frame, not its last.
+    flash = next(at for at, bright in after if bright >= level * 0.9)
+    if level < 150:
+        print(f"{phone}: no light found after ENTER (brightest {level:.0f} of 255), going by the clock", flush=True)
+        flash = press + FLASH
+    zero = flash - FLASH
+    print(f"{phone}: ENTER by the clock at {press:.2f} s of the film, by the light at {zero:.2f} s; "
+          f"{len(shot)} frames, {len(shot) / (shot[-1][0] - shot[0][0]):.0f} a second", flush=True)
+    picked = []
+    for index in range(COUNT):
+        wanted = zero - 0.32 + index * STEP
+        at, image = min(shot, key=lambda one: abs(one[0] - wanted))
+        image = image.copy()
+        label = f"{at - zero:+.2f}"
+        cv2.rectangle(image, (0, 0), (86, 30), (0, 0, 0), -1)
+        cv2.putText(image, label, (6, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.66, (255, 255, 255), 2, cv2.LINE_AA)
+        picked.append(image)
+    for sheet in range(COUNT // PER_SHEET):
+        row = np.hstack(picked[sheet * PER_SHEET:(sheet + 1) * PER_SHEET])
+        picture(f"{phone}/film-{sheet + 1}.jpg", row)
+
+
+def stills(folder: Path) -> None:
+    for file in sorted(folder.glob("*.jpg")):
+        if file.name.startswith("00-"):
+            continue
+        image = cv2.imread(str(file))
+        if image is not None:
+            picture(f"{folder.name}/{file.name}", small(image, 460), quality=60)
+
+
+for phone_folder in sorted(Path(sys.argv[1]).iterdir()):
+    if phone_folder.is_dir():
+        gate(phone_folder)
+        stills(phone_folder)
