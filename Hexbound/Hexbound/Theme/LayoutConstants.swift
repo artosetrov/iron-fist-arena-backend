@@ -284,6 +284,8 @@ extension LayoutConstants {
     static let itemCardArtTop: CGFloat = 54
     static let itemCardStageArtMin: CGFloat = 92
     static let itemCardStageArtMax: CGFloat = 230
+    /// A potion's picture is 128 px: larger than this it falls apart.
+    static let itemCardPotionArtMax: CGFloat = 140
     /// The marks beside the art (what it is to you, its tale): one size, one height.
     static let itemCardMark: CGFloat = 54
     static let itemCardMarkInset: CGFloat = 30
