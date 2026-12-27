@@ -93,7 +93,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 |--------|-----------|--------|---------|
 | Open World | `OpenWorldView.swift` | arrival, dungeon card (open / closed / cleared), spot card, dragon card, whole world, mist lifting, error | Pick a dungeon on one painted land you drag in every direction; the dragon's cave in the corner opens his lair; City button |
 | The Dragon's Lair | `DragonLairView.swift` | waking, fight loop, lore panel, Reduce Motion (still) | The last boss, coming soon: a picture and his lore, nothing to play |
-| Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (lore, rewards, difficulty info) |
+| Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (facts, boss lairs, loot; the lore opens in the Library) |
 | Dungeon Room | `DungeonRoomDetailView.swift` | room, boss, loot | Room-by-room progression |
 | Boss Detail | `BossDetailSheet.swift` | default | Boss stats, abilities, lore |
 | Dungeon Victory | `DungeonVictoryView.swift` | default | Victory with loot display |
