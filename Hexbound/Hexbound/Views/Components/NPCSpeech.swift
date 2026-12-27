@@ -100,8 +100,9 @@ final class NPCTyping {
     /// A letter without a voice, seconds.
     private static let letter = 0.03
 
+    // `Swift.Character`: the game has a `Character` of its own.
     /// A breath after a comma, a longer one after a sentence.
-    private static func weight(of letter: Character) -> Double {
+    private static func weight(of letter: Swift.Character) -> Double {
         switch letter {
         case ".", "!", "?", "…": 7
         case ",", ":", ";", "—": 4
@@ -110,7 +111,7 @@ final class NPCTyping {
     }
 
     /// The words are there a moment before the voice ends, never behind it.
-    private static func unit(for letters: [Character], seconds: Double?) -> Double {
+    private static func unit(for letters: [Swift.Character], seconds: Double?) -> Double {
         guard let seconds, !letters.isEmpty else { return letter }
         let total = letters.reduce(0) { $0 + weight(of: $1) }
         return min(0.09, max(0.015, seconds * 0.94 / total))
