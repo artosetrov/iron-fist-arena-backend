@@ -60,6 +60,10 @@ The round trip:
    (`OpenWorldView.bringHome`): the balance is written (`applyAuthoritativeRewardState`) in the same turn as the
    coins leave (`gain`), the XP goes to the medallion (`carry`). A level gained opens the usual level-up.
 
+A game that shows gold while it is played shows the server's: the pot on the bridge is its share of the clean win
+the app was told (`HX.SRV.gold`), in fives, and `deedPay` pays a banked win by the same sum, so the stage, the card
+and the purse agree to the coin.
+
 The app cannot be trusted with the result, and the server does not check it: the guard is the day's sum (R20).
 
 ## What it is not

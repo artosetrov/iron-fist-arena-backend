@@ -71,6 +71,17 @@ describe('what a win pays', () => {
     expect(Math.abs(third.xp - full.xp / 2)).toBeLessThanOrEqual(1)
   })
 
+  it('pays a banked win exactly what the page shows in the pot', () => {
+    // g-dice.js, the bridge: Math.round(pot * SRV.gold / 5) * 5, with SRV.gold the clean win the app was told.
+    const camp = worldDeed('camp')!
+    for (let level = 20; level <= 50; level++) {
+      const clean = deedPay(camp, level).gold
+      for (const pot of [0.25, 0.56, 1]) {
+        expect(deedPay(camp, level, pot).gold, `level ${level}, pot ${pot}`).toBe(Math.round(pot * clean / 5) * 5)
+      }
+    }
+  })
+
   it('bounds what the app reports', () => {
     expect(deedShare(7)).toBe(1)
     expect(deedShare(-3)).toBe(DEED_MIN_SHARE)

@@ -99,13 +99,16 @@
       { name: 'Старший', dice: [['head', 'head', 'chest', 'chest', 'legs', 'legs'], ['head', 'chest', 'chest', 'legs', 'legs', 'legs']], pot: 1, say: 'У меня два щита. Второй я снял с такого, как ты.' },
     ];
     let i = 0, pot = 0, busy = false;
-    const pay = ctx.g.pay.g * HX.D.AW;
+    // The whole bridge: in the game what the server pays for it (nothing at a place that has paid), else the sample.
+    // The pot is counted in fives, as it is paid.
+    const pay = HX.SRV ? (HX.SRV.pays ? HX.SRV.gold || 0 : 0) : ctx.g.pay.g * HX.D.AW;
+    const inPot = () => Math.round(pot * pay / 5) * 5;
     const potEl = h('div.pot'), say = h('div.say', img('c-guard'), h('div')), faces = h('div'), big = h('div.row'), zb = h('div.zonebtns');
     const art = img('c-guard', 'bigart'), GA = ['c-guard', 'c-guard2', 'c-guard3'];
     ctx.body.append(art, potEl, say, faces, big, zb);
     function show() {
       const g = G[i]; busy = false; if (i) sfx('armor_clink', 0.4);
-      potEl.textContent = 'В закладе: ' + Math.round(pot * pay) + ' золота';
+      potEl.textContent = 'В закладе: ' + inPot() + ' золота';
       say.lastChild.replaceChildren(h('b', g.name), g.say);
       art.src = say.firstChild.src = HX.A(GA[i]); art.classList.remove('in'); void art.offsetWidth; art.classList.add('in');
       faces.replaceChildren(...g.dice.map((d) => h('div.faces6', { style: { margin: '3px 0' } }, d.map((z) => HX.die(z, true, { cls: 'xs', kit: 'tank' })))));
@@ -125,11 +128,11 @@
           return ctx.lose({ title: 'Поймал', art: GA[i], text: 'Щит встал ровно туда. Заклад остаётся на мосту, ты идёшь назад.', buyout: pot || 0 });
         }
         sfx('hit_physical|hit_physical_2', 0.7); pot = g.pot; i++;
-        potEl.textContent = 'В закладе: ' + Math.round(pot * pay) + ' золота';
+        potEl.textContent = 'В закладе: ' + inPot() + ' золота';
         if (i === G.length) return ctx.win({ mult: 1, title: 'Мост твой', text: 'Трое расступились. Старший сказал, что на арене ты бы так не смог. Он прав: там зрители.' });
         ctx.info('Прошёл. Дальше щитов больше.');
         zb.replaceChildren();
-        ctx.btn('Забрать', 'gold', () => ctx.win({ mult: pot, title: 'Забрал своё', text: 'Умный уходит с моста на своих ногах.' }), { snd: 'pouch_drop', img: 'icon-gold', n: Math.round(pot * pay) });
+        ctx.btn('Забрать', 'gold', () => ctx.win({ mult: pot, title: 'Забрал своё', text: 'Умный уходит с моста на своих ногах.' }), { snd: 'pouch_drop', img: 'icon-gold', n: inPot() });
         ctx.btn('Дальше', '', show, { snd: 'footstep_wood', cap: 'к следующему щиту' });
       }, 700 + g.dice.length * 250 + 150);
     }

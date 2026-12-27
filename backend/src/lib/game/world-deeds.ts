@@ -104,14 +104,18 @@ export function deedShare(reported: unknown): number {
 }
 
 /**
- * What a win at this place pays a hero of this level. Gold in fives, as the
- * page shows it; XP never falls under half, so a careful win still teaches.
+ * What a win at this place pays a hero of this level. Gold in fives; XP never
+ * falls under half, so a careful win still teaches.
+ *
+ * A banked win is its share of the clean win's gold as the app was told it,
+ * again in fives: the page counts the pot on the bridge the same way from the
+ * same number, so what it shows and what is paid agree to the coin.
  */
 export function deedPay(deed: WorldDeed, level: number, share = 1): { gold: number; xp: number } {
   const part = deedShare(share)
-  const gold = levelScaledReward(GOLD_REWARDS.PVP_WIN_BASE, level) * deed.gold * part
+  const clean = Math.round(levelScaledReward(GOLD_REWARDS.PVP_WIN_BASE, level) * deed.gold / 5) * 5
   const xp = levelScaledReward(XP_REWARDS.PVP_WIN_XP, level) * deed.xp * DEED_XP_PART * Math.max(part, 0.5)
-  return { gold: Math.round(gold / 5) * 5, xp: Math.round(xp) }
+  return { gold: Math.round(clean * part / 5) * 5, xp: Math.round(xp) }
 }
 
 /** A full round at this level: every place the hero can reach, each won clean. */
