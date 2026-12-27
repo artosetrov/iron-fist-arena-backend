@@ -503,7 +503,12 @@ final class DescentScene {
 
     private func tickTroll(_ dt: Float) {
         guard let event = snapshot?.event, !event.done, let dare = event.dare else {
-            if snapshot?.event?.done == true, !isWoken { engine.eyes?.open = max(0, (engine.eyes?.open ?? 0) - dt * 3) }
+            if snapshot?.event?.done == true, !isWoken {
+                // Read, then write: `engine.eyes?.open = f(engine.eyes?.open)` reads the eyes while it
+                // holds them for writing, and Swift stops the game on that (seen on a phone, 2026-12-26).
+                let now = engine.eyes?.open ?? 0
+                engine.eyes?.open = max(0, now - dt * 3)
+            }
             return
         }
         func open(to target: Float, _ speed: Float) {
