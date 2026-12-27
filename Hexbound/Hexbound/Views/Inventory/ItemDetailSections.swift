@@ -61,7 +61,8 @@ extension ItemDetailSheet {
             if let shop = shopMode, shop.isConsumable, purchaseQuantity > 1 {
                 return ItemCardMark(sign: .tab("×\(purchaseQuantity)", hot: false), word: "You take")
             }
-            guard let quantity = item.quantity, quantity > 1 else { return nil }
+            // In the bag the stock stands on its own plate.
+            guard !showsStock, let quantity = item.quantity, quantity > 1 else { return nil }
             return ItemCardMark(sign: .tab("×\(quantity)", hot: false), word: "In the bag")
         }
         if isBroken { return picture("slot-mark-broken", "Broken") }
@@ -219,6 +220,8 @@ extension ItemDetailSheet {
 
     private var effectLines: [String] {
         // Bug #12: consumable specialEffect is stale in DB — description is canonical.
+        // The bar says what a potion does, with this hero's numbers.
+        if (isHealthPotion && heroHealth != nil) || (isStaminaPotion && heroStamina != nil) { return [] }
         if item.itemType == .consumable { return [trimmed(item.description)].filter { !$0.isEmpty } }
         // A set's long line is what its plate says; without the book it stays in words.
         let special = ownSet == nil ? trimmed(item.specialEffect) : ""
@@ -532,7 +535,10 @@ extension ItemDetailSheet {
             if let restore = staminaRestore {
                 if let stamina = heroStamina { staminaBar(restore: restore, current: stamina.current, cap: stamina.max) }
                 ItemCardLine(text: "Two stamina potions a day, any size", ink: DarkFantasyTheme.textSecondary)
+            } else if isHealthPotion, let health = heroHealth {
+                healthBar(current: health.current, cap: health.max)
             }
+            if showsStock { ItemCardStock(item: item, count: item.quantity ?? 0) }
         } else {
             if let shop = shopMode, !shop.meetsLevel {
                 levelLine(shop.requiredLevel)
@@ -583,15 +589,39 @@ extension ItemDetailSheet {
 
     private func staminaBar(restore: Int, current: Int, cap: Int) -> some View {
         let after = max(current, min(cap, current + restore))
-        return ItemCardBar(label: "Stamina", fraction: Double(after) / Double(max(cap, 1)), tint: DarkFantasyTheme.stamina) {
-            HStack(spacing: LayoutConstants.spaceXS) {
-                Text("\(after) / \(cap)")
-                    .font(DarkFantasyTheme.itemCardValue)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .monospacedDigit()
-                ItemDelta(delta: after - current)
-            }
+        return ItemCardBar(label: "Stamina", fraction: Double(after) / Double(max(cap, 1)), tint: DarkFantasyTheme.stamina,
+                           base: Double(current) / Double(max(cap, 1))) {
+            restored(after, cap: cap, gain: after - current)
         }
+    }
+
+    private func restored(_ after: Int, cap: Int, gain: Int) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Text("\(after) / \(cap)")
+                .font(DarkFantasyTheme.itemCardValue)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .monospacedDigit()
+            ItemDelta(delta: gain)
+        }
+    }
+
+    // MARK: Health potions
+
+    private var isHealthPotion: Bool { (item.resolvedImageKey ?? "").hasPrefix("health_potion") }
+
+    private func healthBar(current: Int, cap: Int) -> some View {
+        let now = min(max(0, current), cap)
+        let after = min(cap, now + InventoryService.estimatedHpRestore(consumableType: item.resolvedImageKey, maxHp: cap))
+        return ItemCardBar(label: now >= cap ? "Health is full" : "Health", fraction: Double(after) / Double(max(cap, 1)),
+                           tint: DarkFantasyTheme.danger, base: Double(now) / Double(max(cap, 1))) {
+            restored(after, cap: cap, gain: after - now)
+        }
+    }
+
+    /// The hero's own potion, not one on a shelf or in a foe's spoils.
+    private var showsStock: Bool {
+        item.itemType == .consumable && !viewMode && shopMode == nil && dropMode == nil
+            && onWithdraw == nil && (item.quantity ?? 0) > 0
     }
 
     // MARK: - Blacksmith
