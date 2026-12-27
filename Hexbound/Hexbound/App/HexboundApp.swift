@@ -31,7 +31,7 @@ struct HexboundApp: App {
                 switch appState.currentScreen {
                 case .auth:
                     #if DEBUG
-                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else { AuthRouterView() }
+                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else { AuthRouterView() }
                     #else
                     AuthRouterView()
                     #endif
@@ -182,6 +182,13 @@ struct HexboundApp: App {
             .environment(cache)
             .environment(pushService)
             .environment(\.bootStage, bootStage)
+            // Every word in the game stands on a painted piece of a fixed size,
+            // and `Font.custom(_:size:)` grows with the phone's "Text Size":
+            // one step up and captions leave their plates. The game keeps its
+            // own sizes (2026-12-26, with the map plate fix). The two UIKit
+            // islands, the world's pins and the city's signs, say the same in
+            // `WorldStageController` and `CityStageController`.
+            .dynamicTypeSize(.large)
             .animation(.easeInOut(duration: 0.3), value: appState.currentScreen)
             .animation(.easeInOut(duration: 0.3), value: appState.isForgingHero)
             .animation(.easeInOut(duration: 0.3), value: appState.isBossRevealing)
