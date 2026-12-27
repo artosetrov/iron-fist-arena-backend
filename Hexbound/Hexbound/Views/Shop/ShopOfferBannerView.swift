@@ -186,7 +186,9 @@ private struct OfferCard: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primary)
-            .frame(width: 140, height: 44)
+            // The gold plate is 56 pt whatever frame it is given: in a 44 pt one
+            // it hung 6 pt over the row above and below.
+            .frame(width: 140)
             .disabled(!offer.canPurchase || (!canAfford && !isFree) || isBuying)
             .opacity((offer.canPurchase && (canAfford || isFree)) ? 1 : 0.5)
         }
