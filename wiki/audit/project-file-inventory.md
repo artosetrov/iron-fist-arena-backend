@@ -3597,8 +3597,6 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Components/BattleResultCardView.swift
 - Hexbound/Hexbound/Views/Components/BattleResultModels.swift
 - Hexbound/Hexbound/Views/Components/BattleResultSections.swift
-- Hexbound/Hexbound/Views/Components/BossRevealData.swift
-- Hexbound/Hexbound/Views/Components/BossRevealOverlayView.swift
 - Hexbound/Hexbound/Views/Components/BuildingLockOverlay.swift
 - Hexbound/Hexbound/Views/Components/CachedAssetImage.swift
 - Hexbound/Hexbound/Views/Components/CardLevelBadge.swift

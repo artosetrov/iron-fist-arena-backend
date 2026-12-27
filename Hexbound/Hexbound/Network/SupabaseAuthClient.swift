@@ -69,26 +69,6 @@ actor SupabaseAuthClient {
 
     // MARK: - Resend Confirmation Email
 
-    func resendConfirmation(email: String) async throws {
-        guard let url = URL(string: "\(authURL)/resend") else {
-            throw APIError.clientError(statusCode: 0, message: "Invalid auth URL", body: nil)
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        // The project key goes on `apikey` only: a publishable key isn't a JWT,
-        // so it doesn't belong in `Authorization`.
-        request.setValue(anonKey, forHTTPHeaderField: "apikey")
-
-        request.httpBody = try encoder.encode(SupabaseResendConfirmationRequest(type: "signup", email: email))
-
-        let (_, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200..<300).contains(httpResponse.statusCode) else {
-            throw APIError.clientError(statusCode: 400, message: "Failed to resend confirmation", body: nil)
-        }
-    }
-
     /// Only 400/401/403 mean Supabase rejected the session. 429 and 5xx are
     /// temporary and must not be reported as `.unauthorized`, which callers
     /// treat as "log out and wipe the keychain".
@@ -124,11 +104,6 @@ actor SupabaseAuthClient {
 
 private struct SupabaseRefreshTokenRequest: Encodable {
     let refreshToken: String
-}
-
-private struct SupabaseResendConfirmationRequest: Encodable {
-    let type: String
-    let email: String
 }
 
 struct SupabaseUserResponse: Decodable {

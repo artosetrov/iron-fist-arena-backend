@@ -22,7 +22,6 @@ enum APIEndpoints {
     static func buyStatPoints(_ id: String) -> String { "/api/characters/\(id)/buy-stat-points" }
     static func statPurchaseStatus(_ id: String) -> String { "/api/characters/\(id)/buy-stat-points" }
     static func setStance(_ id: String) -> String { "/api/characters/\(id)/stance" }
-    static func changeOrigin(_ id: String) -> String { "/api/characters/\(id)/origin" }
     static func changeAppearance(_ id: String) -> String { "/api/characters/\(id)/appearance" }
     /// GET the portrait frame catalog + ownership; PATCH { frame } to wear / buy one.
     static func characterFrame(_ id: String) -> String { "/api/characters/\(id)/frame" }
@@ -40,7 +39,6 @@ enum APIEndpoints {
     static let pvpResolve = "/api/pvp/resolve"
     static let pvpOpponents = "/api/pvp/opponents"
     static let pvpRevenge = "/api/pvp/revenge"
-    static func pvpRevengeMatch(_ matchId: String) -> String { "/api/pvp/revenge/\(matchId)" }
     static let pvpHistory = "/api/pvp/history"
     // Interactive Combat v1 — feature-flagged on server (INTERACTIVE_COMBAT_V1)
     static let pvpMatchStart = "/api/pvp/match/start"

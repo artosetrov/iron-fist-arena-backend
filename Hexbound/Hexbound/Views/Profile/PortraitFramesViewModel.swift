@@ -87,6 +87,8 @@ final class PortraitFramesViewModel {
     /// The frame tried on; nil with `hasPicked` = the standard arch.
     private(set) var pickedKey: String?
     private(set) var hasPicked = false
+    /// The question before the frame on the stage is bought (`AppearancePurchaseCard`).
+    var isAsking = false
 
     /// Where a purchase's coins fly to: the hero on the stage.
     static let stageAnchor = "portrait-frame-stage"
@@ -207,8 +209,15 @@ final class PortraitFramesViewModel {
                 }
                 return
             }
-            wear(previewKey)
+            isAsking = true
         }
+    }
+
+    /// The question's "Buy & Equip".
+    func confirmPurchase() {
+        guard isAsking else { return }
+        isAsking = false
+        wear(previewKey)
     }
 
     func canAfford(_ status: PortraitFrameStatus) -> Bool {

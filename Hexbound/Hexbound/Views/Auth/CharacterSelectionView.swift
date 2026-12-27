@@ -1316,10 +1316,6 @@ enum GateRift {
     static func clamp01(_ x: Double) -> Double { min(max(x, 0), 1) }
     static func easeInOut(_ x: Double) -> Double { x * x * (3 - 2 * x) }
     static func easeOutCubic(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
-    static func easeOutBack(_ x: Double) -> Double {
-        let c1 = 1.9, c3 = c1 + 1
-        return 1 + c3 * pow(x - 1, 3) + c1 * pow(x - 1, 2)
-    }
     static func hash(_ i: Int, _ k: Double) -> Double {
         let v = sin(Double(i) * 12.9898 + k * 78.233) * 43758.5453
         return v - floor(v)
@@ -1686,61 +1682,3 @@ struct GateCardGlow: View {
     }
 }
 
-struct GateCardSlot: View {
-    let accent: Color
-    let seat: Int
-
-    /// Painted art: height ÷ width, the void's rect as shares of the image, and
-    /// the slot's width per card width (the void a little wider than the card).
-    static let aspect: CGFloat = SlotArt.aspect
-    static let voidCenterY: CGFloat = (SlotArt.voidTop + SlotArt.voidBottom) / 2
-    /// The card covers the void's inner bevel a little: a slimmer frame around it.
-    static let widthPerCard: CGFloat = 1.0 / (SlotArt.voidRight - SlotArt.voidLeft)
-    /// Room the slot needs, top to bottom, per card width (its void centred on the card).
-    static let heightPerCard: CGFloat = widthPerCard * aspect * (1 + 2 * abs(0.5 - voidCenterY))
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var flare: Double = 0
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
-            let void = CGRect(x: SlotArt.voidLeft * w, y: SlotArt.voidTop * h,
-                              width: (SlotArt.voidRight - SlotArt.voidLeft) * w,
-                              height: (SlotArt.voidBottom - SlotArt.voidTop) * h)
-            ZStack(alignment: .topLeading) {
-                Image("gate-card-slot")
-                    .resizable()
-                    .frame(width: w, height: h)
-                    // Dimmed: the card carries the light, not the wall.
-                    // A darkening that keeps the frame's own silhouette (an overlay
-                    // would paint the transparent corners into a box).
-                    .colorMultiply(Color(white: 0.72))
-                // The class light leaking round the card's edges.
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(accent, lineWidth: 6)
-                    .blur(radius: 10)
-                    .opacity(0.35 + 0.65 * flare)
-                    .frame(width: void.width, height: void.height)
-                    .offset(x: void.minX, y: void.minY)
-            }
-            .frame(width: w, height: h, alignment: .topLeading)
-        }
-        .onChange(of: seat) { _, _ in
-            guard !reduceMotion else { return }
-            flare = 1
-            withAnimation(.easeOut(duration: 0.7)) { flare = 0 }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Measured from `gate-card-slot` (2026-12-20): the image's height ÷ width and
-/// the dark void's edges as shares of the image.
-private enum SlotArt {
-    static let aspect: CGFloat = 1.4365
-    static let voidLeft: CGFloat = 0.1350
-    static let voidRight: CGFloat = 0.8380
-    static let voidTop: CGFloat = 0.1995
-    static let voidBottom: CGFloat = 0.8493
-}

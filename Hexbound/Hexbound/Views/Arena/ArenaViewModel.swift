@@ -60,15 +60,6 @@ final class ArenaViewModel {
     var currentStamina: Int { character?.currentStamina ?? 0 }
     var maxStamina: Int { character?.maxStamina ?? 180 }
 
-    func goToShop() {
-        appState.shopInitialTab = 3
-        appState.mainPath.append(AppRoute.shop)
-    }
-
-    func goToEquipment() {
-        appState.openHero()
-    }
-
     var canFight: Bool {
         // Match backend threshold: 30% of maxHp — use potions to heal
         let hpPct = character?.hpPercentage ?? 1.0
