@@ -20,8 +20,6 @@ jobs:
         include:
           - label: baseline
             settings: ''
-          - label: catalog-space
-            settings: 'ASSETCATALOG_COMPILER_OPTIMIZATION=space'
     defaults:
       run:
         working-directory: Hexbound

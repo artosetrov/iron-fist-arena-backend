@@ -39,6 +39,11 @@ for k, v in kinds.most_common(14):
 
 def car_report(car, tag):
     info = json.loads(subprocess.check_output(['xcrun', 'assetutil', '--info', car]))
+    scales = collections.Counter()
+    for e in info:
+        if e.get('SizeOnDisk'):
+            scales[e.get('Scale')] += e['SizeOnDisk']
+    print(f'SIZE {tag} scales ' + ' '.join(f'@{k}:{v / MB:.2f}' for k, v in sorted(scales.items(), key=str)))
     by_folder, by_kind, names = collections.Counter(), collections.Counter(), collections.Counter()
     for e in info:
         n, s = e.get('Name'), e.get('SizeOnDisk')
@@ -57,7 +62,16 @@ def car_report(car, tag):
 
 
 car = os.path.join(app, 'Assets.car')
-car_report(car, label)
+# The archive keeps every scale. Cut it down the way App Thinning would for an @3x iPhone.
+thin = os.path.join(os.environ.get('RUNNER_TEMP', '/tmp'), 'thinned.car')
+subprocess.check_call(['xcrun', 'assetutil', '--idiom', 'phone', '--scale', '3', '--display-gamut', 'p3',
+                       '--output', thin, car])
+for tag, path in ((label + ' all-scales', car), (label + ' 3x', thin)):
+    car_report(path, tag)
+saved = size(car) - size(thin)
+print(f'SIZE {label} app_3x {(size(app) - saved) / MB:.2f}')
+import shutil
+shutil.copy(thin, car)  # so that the zip that follows is the @3x app
 
 if odr and os.path.isdir(odr):
     print(f'SIZE {label} odr_total {size(odr) / MB:.2f}')
