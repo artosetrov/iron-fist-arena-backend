@@ -12,10 +12,10 @@
      "ru": "Ткни в клетку"
     },
     "text": {
-     "en": "Once: a cross, a note to yourself (1). Twice: a fighter (2). A third tap clears the cell.",
-     "ru": "Раз: крестик, пометка для себя (1). Два: боец (2). Третий раз стирает."
+     "en": "A fighter stands there. Tap him again, and he leaves.",
+     "ru": "Туда встанет боец. Ткни в него ещё раз, и он уйдёт."
     },
-    "ratio": 0.949
+    "ratio": 0.952
    },
    {
     "pic": "queens-2",
@@ -24,10 +24,10 @@
      "ru": "Что закрывает один боец"
     },
     "text": {
-     "en": "His row, his column, his whole land and every cell that touches him, corners too. Mark them with crosses: nobody else may stand there.",
-     "ru": "Свой ряд, свой столбец, всю свою землю и все клетки вокруг, углы тоже. Отметь их крестиками: туда больше никто не встанет."
+     "en": "His row, his column, his whole land and every cell that touches him, corners too. All of it goes dark: nobody else may stand there.",
+     "ru": "Свой ряд, свой столбец, всю свою землю и все клетки вокруг, углы тоже. Всё это темнеет: туда больше никому нельзя."
     },
-    "ratio": 0.949
+    "ratio": 0.952
    },
    {
     "pic": "queens-3",
@@ -39,7 +39,7 @@
      "en": "Two side by side, even corner to corner. Both cells turn red. Move one of them.",
      "ru": "Двое рядом, пусть даже углами. Обе клетки краснеют. Убери одного."
     },
-    "ratio": 0.949
+    "ratio": 0.952
    },
    {
     "pic": "queens-4",
@@ -51,7 +51,7 @@
      "en": "One in every row, one in every column, one in every land. No red.",
      "ru": "По одному в каждом ряду, в каждом столбце и на каждой земле. Красного нет."
     },
-    "ratio": 0.949
+    "ratio": 0.952
    }
   ],
   "tips": [
@@ -60,12 +60,12 @@
     "ru": "Начинай с самой маленькой земли: клеток мало, выбирать почти не из чего."
    },
    {
-    "en": "If all the free cells of a land lie in one row, that row is taken. Cross out the rest of it.",
-    "ru": "Если все свободные клетки земли лежат в одном ряду, ряд занят ею. Остальное в нём вычёркивай."
+    "en": "If all the light cells of a land lie in one row, that row belongs to it. Put nobody else there.",
+    "ru": "Если все светлые клетки земли лежат в одном ряду, ряд занят ею. Других туда не ставь."
    },
    {
-    "en": "A land left with one free cell has already decided for you.",
-    "ru": "Осталась у земли одна клетка? Она всё решила за тебя."
+    "en": "A land left with one light cell has already decided for you. A land with none: someone stands wrong, take him off.",
+    "ru": "Осталась у земли одна светлая клетка? Она всё решила за тебя. Ни одной? Кто-то стоит не там, убирай."
    }
   ],
   "win": {
@@ -73,8 +73,8 @@
    "ru": "Все пятеро стоят, красного нет."
   },
   "lose": {
-   "en": "You cannot lose here. You can only leave.",
-   "ru": "Проиграть нельзя. Можно только уйти."
+   "en": "You cannot lose. Restart clears the board.",
+   "ru": "Проиграть нельзя. «Сначала» очищает поле."
   }
  },
  "pine-trail": {
@@ -102,8 +102,8 @@
      "ru": "Не бросай клетки"
     },
     "text": {
-     "en": "Every cell has to be passed, and only once. So go the long way round, not the short one.",
-     "ru": "Пройти надо каждую клетку, и только один раз. Поэтому иди в обход, а не напрямик."
+     "en": "Every cell has to be passed, and only once. So go the long way round. The last lantern will not let you in until all the others are walked.",
+     "ru": "Пройти надо каждую клетку, и только один раз. Поэтому иди в обход. Последний фонарь не пустит, пока не пройдено всё остальное."
     },
     "ratio": 0.948
    },
@@ -171,19 +171,20 @@
      "en": "It leaves the way its point looks, straight to the edge. The road ahead of the point must be empty.",
      "ru": "Он уйдёт туда, куда смотрит остриё, прямо до края. Дорога перед остриём должна быть пустой."
     },
-    "ratio": 0.836
+    "ratio": 0.839
    },
    {
     "pic": "arrows-2",
+    "words": true,
     "head": {
      "en": "The way is blocked",
      "ru": "Дорога закрыта"
     },
     "text": {
-     "en": "Another root lies in front (red). Yours only twitches, and one candle of silence goes out. There are three.",
-     "ru": "Впереди лежит другой корень (красный). Твой только дёрнется, и погаснет одна свеча тишины. Их три."
+     "en": "Another root lies in front (red). Yours only twitches, and that is a noise. On the third the forest wakes.",
+     "ru": "Впереди лежит другой корень (красный). Твой только дёрнется, и это шум. На третий лес проснётся."
     },
-    "ratio": 0.731
+    "ratio": 0.736
    },
    {
     "pic": "arrows-3",
@@ -195,7 +196,7 @@
      "en": "First those with nothing in front of them. Each one that leaves opens the road for the next.",
      "ru": "Сначала те, перед кем пусто. Каждый ушедший открывает дорогу следующему."
     },
-    "ratio": 0.836
+    "ratio": 0.839
    }
   ],
   "tips": [
@@ -505,8 +506,8 @@
    "ru": "Три полные вагонетки, одна пустая."
   },
   "lose": {
-   "en": "You cannot lose. Reset returns the load.",
-   "ru": "Проиграть нельзя. «Заново» вернёт груз на место."
+   "en": "You cannot lose. Restart returns the load.",
+   "ru": "Проиграть нельзя. «Сначала» вернёт груз на место."
   }
  },
  "the-fallen-colossus": {
@@ -525,7 +526,7 @@
      "en": "It goes to the tray below. The tray has five places.",
      "ru": "Она уйдёт в лоток внизу. В лотке пять мест."
     },
-    "ratio": 0.755
+    "ratio": 0.772
    },
    {
     "pic": "rivets-3",
@@ -537,7 +538,7 @@
      "en": "They leave the tray by themselves and free the room. Two red ones are there already: take the third.",
      "ru": "Сами уходят из лотка и освобождают место. Две красные уже там: бери третью."
     },
-    "ratio": 0.755
+    "ratio": 0.772
    },
    {
     "pic": "rivets-2",
@@ -704,7 +705,7 @@
      "en": "The bell rings: you are right. It is silent: that one told the truth.",
      "ru": "Колокол звонит: угадал. Молчит: этот сказал правду."
     },
-    "ratio": 0.845
+    "ratio": 0.852
    }
   ],
   "tips": [
@@ -798,7 +799,7 @@
      "en": "The golden ring closes on the hilt. While it is wider than the thin circle, it is too early.",
      "ru": "Золотое кольцо сжимается к рукояти. Пока оно шире тонкого круга, рано."
     },
-    "ratio": 0.822
+    "ratio": 0.866
    },
    {
     "pic": "sword-2",
@@ -811,7 +812,7 @@
      "en": "The ring lies on the circle: press Pull. Then the ring starts again. Three pulls in all.",
      "ru": "Кольцо легло на круг: жми «Тянуть». Потом всё сначала. Рывков три."
     },
-    "ratio": 0.612
+    "ratio": 0.614
    }
   ],
   "tips": [
@@ -847,10 +848,10 @@
      "ru": "Глаза: звони"
     },
     "text": {
-     "en": "Two lights in the cave burn for less than a second. Hit the bell at once. In a shift they open six times.",
-     "ru": "Два огня в пещере горят меньше секунды. Бей в колокол сразу. За смену они откроются шесть раз."
+     "en": "Two lights in the cave burn for less than a second. Press Ring at once. In a shift they open six times.",
+     "ru": "Два огня в пещере горят меньше секунды. Сразу жми «Звонить». За смену они откроются шесть раз."
     },
-    "ratio": 0.644
+    "ratio": 0.646
    },
    {
     "pic": "watch-2",
@@ -862,13 +863,13 @@
      "en": "Crows fly past, heat lightning flashes. That is not him. A false alarm is taken off your count.",
      "ru": "Летят вороны, вспыхивает зарница. Это не он. Ложную тревогу вычтут из счёта."
     },
-    "ratio": 0.883
+    "ratio": 0.935
    }
   ],
   "tips": [
    {
-    "en": "Keep your finger over the bell and your eyes on the cave, not the other way round.",
-    "ru": "Палец держи над колоколом, а глаза на пещере. Не наоборот."
+    "en": "Keep your finger over the button and your eyes on the cave, not the other way round.",
+    "ru": "Палец держи над кнопкой, а глаза на пещере. Не наоборот."
    },
    {
     "en": "Missed one? Do not make up for it by ringing at random: a false alarm costs exactly as much.",
@@ -898,10 +899,10 @@
      "ru": "Нажми и держи"
     },
     "text": {
-     "en": "While your finger is on the seal, you stand on the edge. The bar fills.",
-     "ru": "Пока палец на печати, ты стоишь на краю. Полоса растёт."
+     "en": "While your finger is on the button, you stand on the edge. The bar fills.",
+     "ru": "Пока палец на кнопке, ты стоишь на краю. Полоса растёт."
     },
-    "ratio": 0.76
+    "ratio": 0.631
    },
    {
     "pic": "hold-2",
@@ -926,7 +927,7 @@
      "en": "Cracks run over the screen. You have less than a second to take your finger off.",
      "ru": "По экрану пошли трещины. У тебя меньше секунды, чтобы убрать палец."
     },
-    "ratio": 0.76
+    "ratio": 0.631
    }
   ],
   "tips": [
@@ -968,7 +969,7 @@
      "en": "A shell, a ring, a bottle: tap, and it is yours. They vanish in a second or so. A crab bites two seconds off your time.",
      "ru": "Ракушка, кольцо, бутылка: ткнул, и твоё. Пропадают они через секунду с небольшим. Краб откусит две секунды."
     },
-    "ratio": 0.783
+    "ratio": 0.661
    },
    {
     "pic": "tide-2",
@@ -980,7 +981,7 @@
      "en": "In sixteen seconds it covers everything. Towards the end look at the top: there is still sand there.",
      "ru": "Через шестнадцать секунд накроет всё. Под конец смотри наверх: песок останется там."
     },
-    "ratio": 0.783
+    "ratio": 0.661
    }
   ],
   "tips": [
@@ -1018,10 +1019,11 @@
      "en": "The pool shows four dice one after another: head, chest or legs. Once. Touch nothing yet.",
      "ru": "Омут покажет четыре кости одну за другой: голова, грудь или ноги. Один раз. Пока ничего не трогай."
     },
-    "ratio": 0.815
+    "ratio": 0.823
    },
    {
     "pic": "vision-2",
+    "words": true,
     "head": {
      "en": "Repeat",
      "ru": "Повтори"
@@ -1030,7 +1032,7 @@
      "en": "Tap the blows in the same order. The right ones line up on top.",
      "ru": "Жми удары в том же порядке. Верные встают в ряд наверху."
     },
-    "ratio": 1.633
+    "ratio": 1.494
    }
   ],
   "tips": [
@@ -1069,7 +1071,7 @@
      "en": "Press Light. There is no trick here.",
      "ru": "Жми «Зажечь». Подвоха тут нет."
     },
-    "ratio": 0.596
+    "ratio": 0.597
    }
   ],
   "tips": [
@@ -1104,7 +1106,7 @@
      "en": "The slip says when the tide goes out. Press Note it, and that is all.",
      "ru": "На листке сказано, когда отлив. Жми «Запомнить», и всё."
     },
-    "ratio": 0.815
+    "ratio": 0.793
    }
   ],
   "tips": [
@@ -1139,7 +1141,7 @@
      "en": "The six faces of his shield die are in plain sight. This one has three heads and only one pair of legs. So strike the legs.",
      "ru": "Все шесть граней его щита на виду. У этого три головы и только одни ноги. Значит, бей в ноги."
     },
-    "ratio": 1.241
+    "ratio": 0.889
    },
    {
     "pic": "bridge-2",
@@ -1152,7 +1154,7 @@
      "en": "The shield came up elsewhere, and the stake grew. Claim (1): it is yours, the game is over. Next (2): another guard, and if he catches you, you lose it all.",
      "ru": "Щит выпал не туда, и заклад вырос. «Забрать» (1): он твой, игра кончена. «Дальше» (2): новый стражник, и если поймает, потеряешь всё."
     },
-    "ratio": 0.907
+    "ratio": 0.885
    },
    {
     "pic": "bridge-3",
@@ -1165,7 +1167,7 @@
      "en": "He has two dice, and one of them is enough to catch you. Count both rows together: heads are the fewest.",
      "ru": "У него две кости, и чтобы поймать тебя, хватит одной. Считай оба ряда вместе: голов меньше всего."
     },
-    "ratio": 1.095
+    "ratio": 0.841
    }
   ],
   "tips": [
@@ -1221,7 +1223,7 @@
      "en": "The dice without a gold frame are thrown again. You have two rerolls. Happy with the hand: press Stand.",
      "ru": "Кости без золотой рамки полетят снова. Перебросов два. Рука устраивает: жми «Хватит»."
     },
-    "ratio": 0.928
+    "ratio": 0.864
    },
    {
     "pic": "poker-3",

@@ -105,22 +105,15 @@ BOARD = ['.st-body .fr']
 # ---------- Standing Stones ----------
 def q(r, c): return r * 5 + c
 def fighter(pg, r, c):
-    pg.evaluate('i=>{cell(i).click();cell(i).click()}', q(r, c))
+    pg.evaluate('i=>cell(i).click()', q(r, c))
 S = QUEENS['sol']
-def forbidden(r, c):
-    L = QUEENS['lands']
-    return [q(y, x) for y in range(5) for x in range(5) if (y, x) != (r, c) and (y == r or x == c or L[y][x] == L[r][c] or (abs(y - r) <= 1 and abs(x - c) <= 1))]
-
 @scene('queens-1', 'stones', pre=lv(queens=QUEENS), clip=BOARD)
 def _(pg):
-    r = 2; c = S[2]
-    pg.evaluate('i=>cell(i).click()', q(r, (c + 2) % 5)); fighter(pg, r, c)
-    pg.evaluate('([a,b])=>{AN.num(AN.at(cell(a),-19,-19),1);AN.num(AN.at(cell(b),-19,-19),2);AN.hand(cell(b),6,10)}', [q(r, (c + 2) % 5), q(r, c)])
+    pg.evaluate("i=>{AN.pic('p-'+HX.L.queens.lands[2][i%5],AN.at(cell(i)),40);AN.ring(cell(i));AN.hand(cell(i),10,14)}", q(2, S[2]))
 
 @scene('queens-2', 'stones', pre=lv(queens=QUEENS), clip=BOARD)
 def _(pg):
     r = 2; c = S[2]; fighter(pg, r, c)
-    for i in forbidden(r, c): pg.evaluate('i=>cell(i).click()', i)
     pg.evaluate('''([i,r,c])=>{const a=cell(i);for(const [y,x] of [[r,0],[r,4],[0,c],[4,c]]){const t=cell(y*5+x);if(t!==a&&(Math.abs(y-r)>1||Math.abs(x-c)>1))AN.arrow(AN.at(a,(x-c)*13,(y-r)*13),AN.at(t))}}''', [q(r, c), r, c])
 
 @scene('queens-3', 'stones', pre=lv(queens=QUEENS), clip=BOARD)
@@ -165,15 +158,15 @@ ROOTS = """window.RT=HX.L.arrows.roots;window.gone=new Set();
 window.free=(i)=>{const D={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]},r=RT[i];let [y,x]=r.cells[r.cells.length-1];const p=[];for(;;){y+=D[r.d][0];x+=D[r.d][1];if(y<0||x<0||y>=HX.L.arrows.h||x>=HX.L.arrows.w)return {ok:true,p};const j=RT.findIndex((q,k)=>!gone.has(k)&&q.cells.some((c)=>c[0]===y&&c[1]===x));if(j>=0)return {ok:false,j};p.push([y,x])}};
 window.G=()=>$A('.root');window.xy=(y,x)=>{const b=$1('.arf').getBoundingClientRect(),c=b.width/HX.L.arrows.w;return [b.left+(x+.5)*c,b.top+(y+.5)*c]};
 window.leave=(i,o)=>{const r=RT[i],D={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]}[r.d],h=r.cells[r.cells.length-1],e=h.slice();while(e[0]>=0&&e[1]>=0&&e[0]<HX.L.arrows.h&&e[1]<HX.L.arrows.w){e[0]+=D[0];e[1]+=D[1]}AN.arrow(xy(h[0]+D[0]*.5,h[1]+D[1]*.5),xy(e[0]+D[0]*.25,e[1]+D[1]*.25),o)};"""
-BURROW = ['.st-body .lives', '.st-body .fr']
+BURROW = ['.st-body .fr', '.st-foot .score']
 
 @scene('arrows-1', 'burrow', pre=lv(arrows=ARROWS), clip=BOARD)
 def _(pg):
     pg.evaluate(ROOTS + "const i=RT.map((_,k)=>k).filter(k=>free(k).ok).sort((a,b)=>free(b).p.length-free(a).p.length)[0];AN.frame(G()[i]);leave(i);const h=RT[i].cells[0];AN.hand(xy(...h),4,8)")
 
-@scene('arrows-2', 'burrow', pre=lv(arrows=ARROWS), clip=BURROW)
+@scene('arrows-2', 'burrow', words=True, pre=lv(arrows=ARROWS), clip=BURROW)
 def _(pg):
-    pg.evaluate(ROOTS + "const i=RT.map((_,k)=>k).filter(k=>!free(k).ok&&RT[free(k).j].cells.length>1).sort((a,b)=>RT[b].cells.length-RT[a].cells.length)[0],j=free(i).j;G()[i].click();setTimeout(()=>{AN.frame(G()[i]);AN.frame(G()[j],{c:'red'});AN.no(G()[j],38);AN.ring(AN.at('.lives i:last-child'),15,{c:'red',w:3})},600)")
+    pg.evaluate(ROOTS + "const i=RT.map((_,k)=>k).filter(k=>!free(k).ok&&RT[free(k).j].cells.length>1).sort((a,b)=>RT[b].cells.length-RT[a].cells.length)[0],j=free(i).j;G()[i].click();setTimeout(()=>{AN.frame(G()[i]);AN.frame(G()[j],{c:'red'});AN.no(G()[j],38);AN.frame($A('.st-foot .sc')[1],{c:'red'})},600)")
     pg.wait_for_timeout(800)
 
 @scene('arrows-3', 'burrow', pre=lv(arrows=ARROWS), clip=BOARD)
@@ -233,7 +226,8 @@ def _(pg):
 
 # ---------- Horned Skull ----------
 # The claw lies along row 1, the vertebra stands in column 4, the skull is at 4:1.
-DIG = rig(1, 1, 3, 4, 4, 1) + 'const T=[.1,.9,.1],M0=Math.random;Math.random=()=>T.length?T.shift():M0();'
+DIG = """const dig=HX.games.dig,R0=HX.rnd,M0=Math.random;HX.games.dig=(ctx)=>{const T=[.1,.9,.1],Q=[1,1,3,4,4,1];
+  Math.random=()=>T.length?T.shift():M0();HX.rnd=(n)=>Q.length?Q.shift():R0(n);dig(ctx);Math.random=M0;HX.rnd=R0}"""
 at = lambda r, c: r * 6 + c
 def hit(pg, *cells):
     for r, c in cells: pg.evaluate('i=>cell(i).click()', at(r, c))
@@ -241,7 +235,7 @@ def hit(pg, *cells):
 
 @scene('dig-1', 'skull', pre=DIG, clip=BOARD)
 def _(pg):
-    hit(pg, (3, 2 + 0)) if False else hit(pg, (1, 5))
+    hit(pg, (1, 5))
     pg.evaluate("a=>{AN.frame(a.map(cell));AN.hand(cell(11),2,10)}", [at(0, 3), at(3, 5)])
 
 @scene('dig-2', 'skull', pre=DIG, clip=BOARD)
@@ -386,18 +380,18 @@ def _(pg):
 EDGE = ['.st-body .scene', '.st-body .meter', '.holdbtn']
 @scene('hold-1', 'shore', words=True, clock=True, clip=EDGE)
 def _(pg):
-    pg.evaluate("AN.hand('.holdbtn',26,18);AN.arc('.holdbtn',86,150,390)")
+    pg.evaluate("AN.frame('.holdbtn',{pad:5});AN.hand('.holdbtn',34,2)")
 
 @scene('hold-2', 'shore', clock=True, clip=['.st-body .meter', '#pay'])
 def _(pg):
-    pg.evaluate("""$1('.meter i').style.width='58%';const m=$1('.meter').getBoundingClientRect(),y=m.bottom;$1('.holdbtn').style.visibility='hidden';
+    pg.evaluate("""$1('.meter i').style.width='58%';const m=$1('.meter').getBoundingClientRect(),y=m.bottom;$1('.st-foot').style.visibility='hidden';
       const box=HX.h('div',{id:'pay',style:{position:'fixed',left:'14px',right:'14px',top:m.top-46+'px',height:'150px'}});document.body.append(box);
       $A('.meter b').forEach((b,k)=>{const p=AN.at(b);AN.num([p[0],p[1]-28],k+1,28);AN.arrow([p[0],y+34],[p[0],y+6]);const t=HX.h('b',{style:{position:'fixed',left:p[0]+'px',top:y+38+'px',translate:'-50% 0',font:'600 26px Oswald',color:'#ffcf5a',textShadow:'0 2px 3px #000,0 0 6px #000',zIndex:99999}},['35%','70%','100%'][k]);document.body.append(t)})""")
 
 @scene('hold-3', 'shore', words=True, clock=True, clip=EDGE)
 def _(pg):
-    pg.evaluate("$1('.crack').classList.add('on');$1('.meter i').style.width='58%';const b=$1('.holdbtn');b.classList.add('on');b.textContent=document.documentElement.lang==='en'?'Let go to leave':'Отпусти — уйдёшь'"); pg.wait_for_timeout(400)
-    pg.evaluate("AN.frame('.st-body .scene img.c',{c:'red'});AN.hand('.holdbtn',74,40);AN.arrow(AN.at('.holdbtn',40,10),AN.at('.holdbtn',116,66))")
+    pg.evaluate("$1('.crack').classList.add('on');$1('.meter i').style.width='58%';const b=$1('.holdbtn');b.classList.add('on');b.querySelector('.in').textContent=document.documentElement.lang==='en'?'Let go':'Отпускай'"); pg.wait_for_timeout(400)
+    pg.evaluate("AN.frame('.st-body .scene img.c',{c:'red'});AN.arrow(AN.at('.holdbtn',50,0),AN.at('.holdbtn',112,-4));AN.hand('.holdbtn',122,-14)")
 
 
 # ---------- The Shallows ----------
@@ -418,11 +412,11 @@ def _(pg):
     pg.wait_for_selector('.visdie', timeout=6000); pg.wait_for_timeout(330)
     pg.evaluate("$1('.visdie').style.visibility='visible';AN.ring('.visdie',48);AN.num(AN.at('.visdie',44,-40),1,30)")
 
-@scene('vision-2', 'pool', pre=POOL, clip=['.st-body .row', '.zonebtns'])
+@scene('vision-2', 'pool', words=True, pre=POOL, clip=['.st-body .row', '.acts'])
 def _(pg):
-    pg.wait_for_selector('.zonebtns button', timeout=12000)
-    pg.evaluate("$A('.zonebtns button')[1].click();$A('.zonebtns button')[0].click()"); pg.wait_for_timeout(250)
-    pg.evaluate("const b=$A('.zonebtns button');AN.hand(b[2],4,8);AN.num(AN.at(b[1],-28,-28),1,24);AN.num(AN.at(b[0],-28,-28),2,24);AN.num(AN.at(b[2],-28,-28),3,24)")
+    pg.wait_for_selector('.acts button', timeout=12000)
+    pg.evaluate("$A('.acts button')[1].click();$A('.acts button')[0].click()"); pg.wait_for_timeout(250)
+    pg.evaluate("const b=$A('.acts button');AN.hand(b[2],4,8);AN.num(AN.at(b[1],-28,-28),1,24);AN.num(AN.at(b[0],-28,-28),2,24);AN.num(AN.at(b[2],-28,-28),3,24)")
 
 
 # ---------- The Hanged Lantern, the Lone Rock ----------
@@ -434,22 +428,26 @@ def _(pg): pg.evaluate("AN.frame('.st-body .note',{pad:0})")
 
 
 # ---------- The Bridge Camp ----------
-GUARD = ['.st-body .say', '.st-body .zonebtns']
+GUARD = ['.st-body .say', '.acts']
+def through(pg):
+    """Past the guard: Claim and Next stand where the three zones were."""
+    pg.wait_for_function("$A('.acts button').length===2", timeout=6000)
+
 @scene('bridge-1', 'camp', words=True, clip=GUARD)
 def _(pg):
-    pg.evaluate("const f=$A('.faces6 .die'),b=$A('.zonebtns button');AN.frame(f.slice(0,3),{c:'red'});AN.ring(f[5],20,{c:'green'});AN.arrow(AN.at(f[5],0,20),AN.at(b[2],8,-34),{c:'green',bend:-18});AN.hand(b[2],4,10)")
+    pg.evaluate("const f=$A('.faces6 .die'),b=$A('.acts button');AN.frame(f.slice(0,3),{c:'red'});AN.ring(f[5],20,{c:'green'});AN.arrow(AN.at(f[5],0,20),AN.at(b[2],8,-34),{c:'green',bend:-18});AN.hand(b[2],4,10)")
 
-@scene('bridge-2', 'camp', words=True, pre=rig(0), clip=['.st-body .pot', '.st-foot'])
+@scene('bridge-2', 'camp', words=True, pre=rig(0), clip=['.st-body .say', '.st-foot'])
 def _(pg):
-    pg.evaluate("$A('.zonebtns button')[2].click()"); pg.wait_for_selector('.st-foot button', timeout=5000); pg.wait_for_timeout(300)
-    pg.evaluate("AN.ring('.st-body .row .die',34,{c:'green'});const b=$A('.st-foot button');AN.num(AN.at(b[0],-56,-22),1,24);AN.num(AN.at(b[1],56,-22),2,24)")
+    pg.evaluate("$A('.acts button')[2].click()"); through(pg); pg.wait_for_timeout(300)
+    pg.evaluate("AN.ring('.st-body .row .die',34,{c:'green'});const b=$A('.acts button');AN.num(AN.at(b[0],-56,-22),1,24);AN.num(AN.at(b[1],56,-22),2,24)")
 
 @scene('bridge-3', 'camp', words=True, pre=rig(0, 0), clip=GUARD)
 def _(pg):
     for zone in (2, 2):
-        pg.evaluate("z=>$A('.zonebtns button')[z].click()", zone); pg.wait_for_selector('.st-foot button', timeout=5000)
-        pg.evaluate("Q.length=0;Q.push(0);$A('.st-foot button')[1].click()"); pg.wait_for_timeout(700)
-    pg.evaluate("const f=$A('.faces6 .die'),b=$A('.zonebtns button');AN.frame(f.slice(9,12),{c:'red'});[f[0],f[1],f[6]].forEach(d=>AN.ring(d,19,{c:'green',w:3}));AN.hand(b[0],4,10)")
+        pg.evaluate("z=>$A('.acts button')[z].click()", zone); through(pg)
+        pg.evaluate("Q.length=0;Q.push(0);$A('.acts button')[1].click()"); pg.wait_for_timeout(700)
+    pg.evaluate("const f=$A('.faces6 .die'),b=$A('.acts button');AN.frame(f.slice(9,12),{c:'red'});[f[0],f[1],f[6]].forEach(d=>AN.ring(d,19,{c:'green',w:3}));AN.hand(b[0],4,10)")
 
 
 # ---------- Beast Bones ----------
@@ -643,17 +641,22 @@ def take(browser, s, lang):
     errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
     if s['clock']: pg.clock.install()
     pg.add_init_script("window.HX_EMBED={spot:'%s',lang:'%s',server:{pays:true,cost:5,gold:80,xp:30}}" % (s['spot'], lang))
+    # A hero who has seen every shown round and every rules sheet: the game opens at once.
+    pg.add_init_script("try{localStorage.setItem('hx-wall-1',JSON.stringify({code:['head','chest','legs','head'],done:{},first:{},tries:{},omen:[],"
+                       "rs:Object.fromEntries('queens zip arrows blocks merge mines dig sort rivets rings liar faces sword watch hold tide vision lantern rock bridge poker lock lock2 duel fight'.split(' ').map(k=>[k,1])),"
+                       "dm:Object.fromEntries('queens zip arrows blocks merge mines dig sort rivets rings liar faces sword watch hold tide vision lantern rock bridge poker lock lock2 duel fight'.split(' ').map(k=>[k,1]))}))}catch(e){}")
     pg.goto('file://%s/index.html' % DEEDS)
-    pg.wait_for_function("document.querySelector('#modal button')")
+    pg.wait_for_function("window.HX&&HX.play&&document.querySelector('.st-body')")
     pg.evaluate("document.fonts.ready"); pg.evaluate(MARKS); pg.evaluate(JS)
-    # Classic script, so that what `pre` declares can be read by the scene.
-    pg.add_script_tag(content='HX.S.sound=false;' + s['pre'])  # silent: a sound picked at random would use up the rigged throws
     if s['clock']: pg.clock.pause_at(pg.evaluate('Date.now()') + 100)
-    pg.evaluate("[...document.querySelectorAll('#modal button')].pop().click()")
+    # Classic script, so that what `pre` declares can be read by the scene. Silent: a sound picked at random would use up the
+    # rigged throws. The game opens in the same breath: the sparks of the one behind it draw on chance too.
+    pg.add_script_tag(content="HX.S.sound=false;%s;HX.play(HX.spot('%s'),'g');" % (s['pre'], s['spot']))
     pg.add_style_tag(content='#modal,#toast{display:none!important}#stage .fxl{opacity:.35}')
     pg.wait_for_timeout(450)
     s['do'](pg); pg.wait_for_timeout(120)
-    pg.evaluate("Promise.all([...document.images].map(i=>i.complete||new Promise(r=>{i.onload=i.onerror=r})))")
+    pg.evaluate("Promise.all([...document.images].map(i=>i.complete||new Promise(r=>{i.onload=i.onerror=r})).concat([...document.images].map(i=>i.decode().catch(()=>0))))")
+    pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(250)
     boxes = pg.evaluate("c=>c.map(s=>document.querySelector(s).getBoundingClientRect()).map(r=>[r.left,r.top,r.right,r.bottom])", s['clip'])
     x0, y0, x1, y1 = min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)
     pad = 14; x0, y0, x1, y1 = max(0, x0 - pad), max(0, y0 - pad - 6), min(402, x1 + pad), min(778, y1 + pad)
