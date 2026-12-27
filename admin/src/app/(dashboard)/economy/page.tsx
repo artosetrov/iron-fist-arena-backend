@@ -51,7 +51,7 @@ export default async function EconomyPage({ searchParams }: { searchParams: Prom
       ]} />
       <div className="flex flex-wrap items-center gap-2">
         {PERIODS.map((d) => <Link key={d} href={`/economy?days=${d}`} aria-current={d === days ? 'page' : undefined} className={`hx-btn ${d === days ? 'text-gold' : ''}`}>{d} дней</Link>)}
-        <span className="text-sm text-muted-foreground">{flow.start ? `Журнал кошелька ведётся с ${dayLabel(flow.start)}, раньше данных нет.` : 'Журнал кошелька пока пуст.'}</span>
+        <span className="text-sm text-muted-foreground">{flow.start ? `Первая запись в журнале кошелька: ${dayLabel(flow.start)}. Что было раньше, неизвестно.` : 'Журнал кошелька пока пуст.'}</span>
       </div>
       <div className="grid gap-8 xl:grid-cols-2">
         <Flow title="Откуда пришло золото" rows={by('goldIn')} empty="За это время никто ничего не заработал." />
