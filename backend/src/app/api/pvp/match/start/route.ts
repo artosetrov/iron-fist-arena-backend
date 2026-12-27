@@ -4,6 +4,7 @@ import type { DiceState } from '@/lib/game/dice'
 import { NextRequest, NextResponse } from 'next/server'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
 import { minFightHp } from '@/lib/game/fight-hp'
@@ -188,6 +189,13 @@ export async function POST(req: NextRequest) {
     const isFriendly = matchKind === 'friendly'
     // The fight of a place beyond the wall: its go has paid for it.
     const isDeed = matchKind === 'deed'
+
+    // A boss of a run already begun and a deed already paid for are fought out;
+    // the wall stands at their start (/dungeons/start, /world/deeds/start).
+    if ((opponentType === 'pvp' || opponentType === 'bot') && !isDeed) {
+      const walled = await refuseWalledGuest(user.id)
+      if (walled) return walled
+    }
 
     if ((opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent') && typeof dungeon_run_id !== 'string') {
       return NextResponse.json(

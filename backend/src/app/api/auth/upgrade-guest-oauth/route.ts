@@ -3,6 +3,8 @@ import { getAuthUser } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
+import { giftForBinding, payBindGift, type BindGift } from '@/lib/game/guest-bind'
+import { moveAccountBelongings } from '@/lib/game/account-transfer'
 
 function maxDate(a: Date | null, b: Date | null): Date | null {
   if (!a) return b
@@ -71,6 +73,7 @@ export async function POST(req: NextRequest) {
         gems: true,
         premiumUntil: true,
         premiumGemClaimDate: true,
+        createdAt: true,
       },
     })
 
@@ -84,6 +87,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
+
+    const gift = await giftForBinding({ id: guestUser.id, createdAt: guestDbUser.createdAt })
+    let bindGift: BindGift | null = null
 
     // 2. Sign in with the OAuth token → creates/finds OAuth user in Supabase
     const supabase = createAdminClient()
@@ -112,20 +118,24 @@ export async function POST(req: NextRequest) {
     // Edge case: if Supabase matched the same user (unlikely for anonymous → OAuth)
     if (oauthUserId === guestUser.id) {
       // Same user — just update the DB record
-      await prisma.user.update({
-        where: { id: guestUser.id },
-        data: {
-          email: oauthEmail,
-          authProvider: provider,
-          username: oauthData.user.user_metadata?.full_name || oauthEmail.split('@')[0] || `${provider}_user`,
-          lastLogin: new Date(),
-        },
+      bindGift = await prisma.$transaction(async (tx) => {
+        await tx.user.update({
+          where: { id: guestUser.id },
+          data: {
+            email: oauthEmail,
+            authProvider: provider,
+            username: oauthData.user.user_metadata?.full_name || oauthEmail.split('@')[0] || `${provider}_user`,
+            lastLogin: new Date(),
+          },
+        })
+        return payBindGift(tx, guestUser.id, gift)
       })
 
       return NextResponse.json({
         access_token: oauthData.session.access_token,
         refresh_token: oauthData.session.refresh_token,
         expires_in: oauthData.session.expires_in,
+        bind_gift: bindGift,
         user: {
           id: oauthUserId,
           email: oauthEmail,
@@ -137,7 +147,8 @@ export async function POST(req: NextRequest) {
     // 3. Check if the OAuth user already has a character (account conflict)
     const existingOAuthCharacter = await prisma.character.findFirst({
       where: { userId: oauthUserId },
-      select: { id: true, characterName: true },
+      orderBy: { level: 'desc' },
+      select: { id: true, characterName: true, level: true },
     })
 
     const existingOAuthDbUser = await prisma.user.findUnique({
@@ -149,6 +160,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: `This ${provider === 'google' ? 'Google' : 'Apple'} account already has a character (${existingOAuthCharacter.characterName}). Please log in with that account instead.`,
+          code: 'ACCOUNT_HAS_HERO',
+          hero: { name: existingOAuthCharacter.characterName, level: existingOAuthCharacter.level },
         },
         { status: 409 }
       )
@@ -211,6 +224,9 @@ export async function POST(req: NextRequest) {
           where: { userId: guestUser.id },
           data: { userId: oauthUserId },
         })
+
+        // The shared chest, the finds, what was already paid once
+        await moveAccountBelongings(tx, guestUser.id, oauthUserId)
 
         // Transfer cosmetics
         await tx.cosmetic.updateMany({
@@ -301,6 +317,8 @@ export async function POST(req: NextRequest) {
 
         // Delete the old guest user (cascades PushLog etc.)
         await tx.user.delete({ where: { id: guestUser.id } })
+
+        bindGift = await payBindGift(tx, oauthUserId, gift)
       })
     } catch (txError) {
       console.error('upgrade-guest-oauth transaction error:', txError)
@@ -330,6 +348,7 @@ export async function POST(req: NextRequest) {
       access_token: oauthData.session.access_token,
       refresh_token: oauthData.session.refresh_token,
       expires_in: oauthData.session.expires_in,
+      bind_gift: bindGift,
       user: {
         id: oauthUserId,
         email: oauthEmail,

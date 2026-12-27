@@ -427,6 +427,13 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 Until this date only the first two existed for players: nothing created the later rows, and the second one was not counted in dice combat. "Gold Vein" and "Path of Glory" were designed with an instant mine and a battle-pass level as rewards; the claim never could grant either, so they pay gold until it can. "Brotherhood" (join a guild, level 15) stays off: there is no guild to join. A quest is shown only if the server counts it and the claim can pay it.
 
+### R15.1. The gift for binding a guest's hero, and the wall (Art, 2026-12-27)
+
+- **Gift:** 1,500 gold + 50 gems, once per account (`ACCOUNT_ONCE.bindGift`), for a guest who binds to Apple, Google or an email. The app offers it from level 3, where the first uncommon gear can be worn: five pieces cost 1,330 in the catalog. 50 gems are one full stamina refill. It stays under the Starter Bundle in both currencies (test: `tests/lib/guest-bind.test.ts`).
+- **Wall:** from level 5 a guest starts nothing new (arena, dungeons, Descent, mine, shell game, deeds) until the hero is bound, and there is no gift any more. What is under way is finished. The server refuses with 403 `GUEST_BIND_REQUIRED`; purchases, settings, support and deleting the account stay open.
+- **Switch:** `guest_bind.wall_from_day` (YYYYMMDD, UTC) is 0, no wall. Set it only when the app that shows the wall is out. Guests from before that day keep the gift and the road for `guest_bind.grace_days` (7), whatever their level.
+- All six numbers are in the admin panel under Rewards. Code: `lib/game/guest-bind.ts`, `BindHeroModal.swift`.
+
 ---
 
 ## R16 — Live-tuning safety

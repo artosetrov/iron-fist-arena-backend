@@ -431,6 +431,8 @@ struct HubView: View {
             AudioManager.shared.releaseSceneDucks()
             // A ceremony over the city keeps its own hush.
             if appState.activeModal == nil { AudioManager.shared.restoreBGM(for: .ceremony) }
+            // A guest's gift for an account; from the wall's level on, the wall.
+            appState.offerBindingInCity()
             // Background prefetches — deferred until the transition settles.
             scheduleHubPrefetch()
         }

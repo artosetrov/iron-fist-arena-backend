@@ -35,6 +35,7 @@ import {
   REPAIR_RARITY_MULTIPLIERS,
 } from '@/lib/game/item-balance'
 import { buildEffectiveItemStats } from '@/lib/game/item-stats'
+import { guestBindFor } from '@/lib/game/guest-bind'
 import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 // Quest metadata for formatting
@@ -186,6 +187,7 @@ export async function GET(req: NextRequest) {
           gems: true,
           ...PREMIUM_ENTITLEMENT_USER_SELECT,
           role: true,
+          authProvider: true,
           createdAt: true,
           lastLogin: true,
         },
@@ -314,6 +316,12 @@ export async function GET(req: NextRequest) {
         .catch((err: unknown) => console.error('portrait frame sync error:', err)),
     ])
 
+    // The gift for binding, or the wall. Best-effort: never fails the hub load.
+    const guestBind = await guestBindFor(userRecord, now).catch((err: unknown) => {
+      console.error('guest bind offer error:', err)
+      return null
+    })
+
     const upgradeStatBonus = await getUpgradeStatBonus()
     // Prices the client shows on the upgrade / repair buttons. It used to
     // compute its own (lower) numbers; these are the ones the routes charge.
@@ -411,6 +419,7 @@ export async function GET(req: NextRequest) {
       activeEvents,
       config,
       featureFlags,
+      guestBind,
       hubLayout: hubLayoutConfig?.value ?? {},
       dungeonMapLayout: dungeonMapLayoutConfig?.value ?? {},
       serverTime: now.toISOString(),

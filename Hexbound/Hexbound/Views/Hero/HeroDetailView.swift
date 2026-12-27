@@ -435,8 +435,8 @@ struct HeroDetailView: View {
                             // A guest is asked to keep the hero: a parchment
                             // strip above the card (Art, 2026-12-23).
                             if appState.isGuest {
-                                GuestOathBanner(hasProgress: char.level >= 2) {
-                                    appState.mainPath.append(AppRoute.upgradeGuest)
+                                GuestOathBanner(hasProgress: char.level >= 2, gift: appState.guestGift?.giftWords) {
+                                    appState.enqueueModal(.bindHero)
                                 }
                             }
 

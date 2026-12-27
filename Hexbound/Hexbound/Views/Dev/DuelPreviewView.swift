@@ -15,6 +15,7 @@ import SwiftUI
 /// then all five of them; nobody enters.
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
+/// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -73,6 +74,30 @@ struct DuelPreviewView: View {
                     try? await Task.sleep(for: .seconds(12))
                     await Self.picture(question.0)
                 }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("bind") {
+                appState.isGuest = true
+                appState.currentCharacter?.level = 3
+                let gift = GuestBindOffer(closed: false, wallLevel: 5, inviteLevel: 3, giftGold: 1500, giftGems: 50, giftEndsAt: nil)
+                var lastDays = gift
+                lastDays.wallLevel = nil
+                lastDays.giftEndsAt = "2027-01-17T00:00:00.000Z"
+                var wall = gift
+                wall.closed = true
+                for (name, offer) in [("bind gift", gift), ("bind last days", lastDays), ("bind wall", wall)] {
+                    appState.guestBind = offer
+                    appState.enqueueModal(.bindHero)
+                    await Self.picture(name)
+                    appState.dismissActiveModal()
+                    try? await Task.sleep(for: .seconds(1))
+                }
+                appState.claimRewardConfig = ClaimRewardConfig(
+                    title: "HE KEEPS HIS WORD", subtitle: "Your hero is bound to your account",
+                    goldReward: 1500, gemsReward: 50, xpReward: 0, lootItems: [],
+                    art: .object("bind-gift", fill: 0.92), showsBalance: true
+                )
+                await Self.picture("bind reward")
                 return Self.write("[tour] end")
             }
             for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }

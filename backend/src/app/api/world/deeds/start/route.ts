@@ -18,6 +18,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
@@ -49,6 +50,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const { character_id, deed_id } = (await req.json()) as { character_id?: string; deed_id?: string }
     const deed = deed_id ? worldDeed(deed_id) : undefined
     if (!character_id || !deed) {

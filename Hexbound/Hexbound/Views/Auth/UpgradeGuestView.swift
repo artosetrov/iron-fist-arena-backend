@@ -16,15 +16,17 @@ struct UpgradeGuestView: View {
                 VStack(spacing: LayoutConstants.spaceLG) {
                     // Header
                     VStack(spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: "person.badge.plus")
-                            .font(DarkFantasyTheme.iconCinematic)
-                            .foregroundStyle(DarkFantasyTheme.gold)
+                        Image(decorative: "bind-gift")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 150)
 
                         Text("Save Your Progress")
                             .font(DarkFantasyTheme.title)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
 
-                        Text("Create an account to keep your character,\ninventory, and all progress forever.")
+                        Text(appState.guestGift.map { "Bind your hero to an account and take \($0.giftWords)." }
+                             ?? "Bind your hero to an account and he follows you to any device.")
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                             .multilineTextAlignment(.center)
@@ -222,6 +224,40 @@ final class UpgradeGuestViewModel {
     var onSuccess: ((AppState) -> Void)?
     private var appleSignInHelper: AppleSignInHelper?
 
+    /// The bind went through: the account's session, and its gift if it paid one.
+    private func adopt(_ result: AuthSessionEnvelope, appState: AppState) async {
+        KeychainManager.shared.saveAccessToken(result.accessToken)
+        KeychainManager.shared.saveRefreshToken(result.refreshToken)
+        await APIClient.shared.setAuthToken(result.accessToken)
+
+        appState.isGuest = false
+        appState.guestBind = nil
+        // Persist it: after a relaunch the account must not come back as a guest.
+        KeychainManager.shared.saveIsGuest(false)
+        // Apple and Google binds make a new account id. A purchase that still
+        // carried the guest's would be refused after Apple has charged.
+        if let id = result.user?.id { StoreKitService.shared.appAccountToken = UUID(uuidString: id) }
+
+        if let gift = result.bindGift {
+            if let hero = appState.currentCharacter {
+                appState.applyAuthoritativeRewardState(gold: hero.gold + gift.gold, gems: (hero.gems ?? 0) + gift.gems)
+            }
+            appState.claimRewardConfig = ClaimRewardConfig(
+                title: "HE KEEPS HIS WORD",
+                subtitle: "Your hero is bound to your account",
+                goldReward: gift.gold,
+                gemsReward: gift.gems,
+                xpReward: 0,
+                lootItems: [],
+                art: .object("bind-gift", fill: 0.92),
+                showsBalance: appState.currentCharacter != nil
+            )
+        } else {
+            appState.showToast("Your hero is bound", subtitle: "Sign in the same way on any device", type: .reward)
+        }
+        finish(appState)
+    }
+
     private func finish(_ appState: AppState) {
         if let onSuccess { onSuccess(appState); return }
         if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
@@ -249,17 +285,7 @@ final class UpgradeGuestViewModel {
                 body: body
             )
 
-            // Save new tokens
-            KeychainManager.shared.saveAccessToken(result.accessToken)
-            KeychainManager.shared.saveRefreshToken(result.refreshToken)
-            await APIClient.shared.setAuthToken(result.accessToken)
-
-            // No longer a guest
-            appState.isGuest = false
-            // Persist it: after a relaunch the account must not come back as a guest.
-            KeychainManager.shared.saveIsGuest(false)
-            appState.showToast("Account created!", subtitle: "Your progress is now saved forever", type: .reward)
-            finish(appState)
+            await adopt(result, appState: appState)
         } catch let error as APIError {
             errorMessage = error.userMessage
         } catch {
@@ -352,21 +378,7 @@ final class UpgradeGuestViewModel {
                 body: body
             )
 
-            // Save new tokens from OAuth session
-            KeychainManager.shared.saveAccessToken(result.accessToken)
-            KeychainManager.shared.saveRefreshToken(result.refreshToken)
-            await APIClient.shared.setAuthToken(result.accessToken)
-
-            // No longer a guest
-            appState.isGuest = false
-            // Persist it: after a relaunch the account must not come back as a guest.
-            KeychainManager.shared.saveIsGuest(false)
-            appState.showToast(
-                "Account linked!",
-                subtitle: "Your progress is now saved forever",
-                type: .reward
-            )
-            finish(appState)
+            await adopt(result, appState: appState)
         } catch let error as APIError {
             errorMessage = error.userMessage
         } catch {
