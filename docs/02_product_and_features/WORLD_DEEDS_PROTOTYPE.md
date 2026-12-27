@@ -72,6 +72,43 @@ and the purse agree to the coin.
 
 The app cannot be trusted with the result, and the server does not check it: the guard is the day's sum (R20).
 
+## A round shown before the first go (2026-12-27)
+
+Art, on the Standing Stones and the Pine Trail: "it is not clear how to play … show a first quick round, so the base of
+the game is clear".
+
+- The first time at a game a gauntlet plays it before the hero's eyes on a small board of its own, 7 to 15 seconds, with
+  a line at the top saying what it does; then Play / Again. Skip is there from the start. Later: the book in the corner → Show me.
+- `js/demo.js`. It is the game itself on a second `ctx` (`ctx.demo` = its level), so it cannot drift from the rules. It
+  pays nothing, keeps nothing, sends nothing to the app, and its board never gives the day's answer away.
+- A new game gets an entry in `HX.DEMO`; without one its rules sheet opens first, as before (the lantern, the rock).
+- While the rules or the shown round lie over a game its clock stands (`ctx.pause` / `ctx.resume`).
+
+Two games did not say why they would not end, and now do:
+
+- **Pine Trail**: only a trail that ends on the last lantern wins, but the trail could run through it, fill 25 of 25 and
+  get no win and no word (33 of the board's 44 full trails in order). The last lantern now lets nobody in until every
+  other clearing is walked, looks different, and says so.
+- **Standing Stones**: one tap stands a fighter, the next takes him off (the mark is gone). Ground where nobody may
+  stand goes dark, a clash names its reason, and there is Restart.
+
+## The desk: one set of controls (2026-12-27)
+
+Art: "can the controls be made by one logic, big and intuitive in all the games". Every game now stands at the same desk
+at the bottom of the screen (`ctx.info`, `ctx.btn`, `ctx.zones`, `ctx.clear` in `core.js`; "the desk" in `main.css`):
+
+1. **The numbers** on plates: what is counted, how much is left. No counter lives anywhere else (the candles, the skulls,
+   the "Tries" ribbon and the bridge's pot moved here).
+2. **The hint**: what to do now, one short sentence. A panel, not a plate: only what can be pressed looks like a button.
+3. **The deeds**, 60 pt high (52 on a short screen), one word each, no captions under them:
+   - main: ember, on the right, the widest. A held finger ("Hold") is a main button too;
+   - help or stop: dark, on its left; take the loot and leave: gold, "Claim";
+   - head / chest / legs: three equal iron plates with the sign and the word (`ctx.zones`).
+
+A game played on the board has no third row; Restart (`opt.tool`) then stands left of the hint. Skip, the book and the way out
+are always in the top right corner. The windows keep the same order: dark on the left, ember on the right.
+A new game takes its buttons from `ctx.btn` / `ctx.zones` and never puts one into the scene.
+
 ## The one place that is a fight (2026-12-26)
 
 Art, on the Crossroads' own page with its own lanes: "there has to be a dice fight here, as in the arena;

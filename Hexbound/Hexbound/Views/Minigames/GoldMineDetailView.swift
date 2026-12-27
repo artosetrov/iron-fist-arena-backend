@@ -73,11 +73,7 @@ struct GoldMineDetailView: View {
                 }
             }
         }
-        .sheet(isPresented: $isTalking) {
-            if let thorgul = CityTalk.keeper("mine") {
-                KeeperTalkSheet(keeper: thorgul).environment(appState)
-            }
-        }
+        .modifier(ThorgulTalk(isPresented: $isTalking))
         .navigationBarBackButtonHidden(true)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -223,7 +219,7 @@ struct GoldMineDetailView: View {
     private func talk() {
         HapticManager.light()
         SFXManager.shared.play(.uiTap)
-        isTalking = true
+        withTransaction(.keeperTalk) { isTalking = true }
     }
 
     // MARK: - Interface
@@ -382,5 +378,18 @@ struct GoldMineDetailView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("The foreman's next line")
+    }
+}
+
+/// Thorgul over his mine, as every keeper is shown over his house.
+private struct ThorgulTalk: ViewModifier {
+    @Binding var isPresented: Bool
+
+    func body(content: Content) -> some View {
+        if let thorgul = CityTalk.keeper("mine") {
+            content.keeperTalkCover(isPresented: $isPresented, keeper: thorgul)
+        } else {
+            content
+        }
     }
 }

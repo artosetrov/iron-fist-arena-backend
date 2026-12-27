@@ -35,6 +35,12 @@ struct WorldSpot: Identifiable {
     /// The wreck's chest is the one from the Descent.
     var figureAsset: String { art == "chest" ? "rush-ui-treasure-chest" : "spot-" + art }
 
+    /// The same thing while its place is closed, if it looks different: the
+    /// watchtower's torch is out.
+    var closedFigureAsset: String { art == "tower" ? "spot-tower-cold" : figureAsset }
+    /// The place behind it, in the card's window.
+    var windowAsset: String { "spot-window-" + art }
+
     init(_ name: String, _ art: String, _ x: CGFloat, _ y: CGFloat, _ line: String) {
         self.name = name
         self.art = art

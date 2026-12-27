@@ -11,13 +11,13 @@
     win: 'The enemy is out of health.', lose: 'You are out of yours.' };
   const R = HX.RULES = {
     queens: { goal: 'Place the five so that nobody is in anybody\'s way.', steps: [
-      ['p-0', 'A tap on a cell sets a mark. Another tap: a fighter. A third clears it.'],
+      ['p-0', 'Tap a square to stand a fighter on it. Tap again to take him off.'],
       ['land-3', 'Every row, every column and every land holds exactly one.'],
-      ['fk-mark-cross', 'Two side by side, even diagonally: not allowed. Such cells light up red.']],
+      ['fk-mark-cross', 'Two side by side, even at a corner: not allowed. Ground where nobody may stand goes dark. If two are in each other\'s way, they turn red.']],
       win: 'All five stand, no red.', lose: 'You cannot lose. You can leave.' },
     zip: { goal: 'Draw the trail through every clearing in one move.', steps: [
       ['spot-lantern', 'Draw with your finger from the first lantern. Pass the lanterns in the order of their numbers.'],
-      ['g-path', 'You must enter every cell, and only once.'],
+      ['g-path', 'Step on every square, and only once. The last lantern lets you in when all the others are walked.'],
       ['icon-map', 'A mistake: tap a cell you passed, the trail rolls back to it.']],
       win: 'Every cell is passed, the trail ends at the last lantern.', lose: 'You cannot lose. "Restart" wipes the trail.' },
     arrows: { goal: 'Pull out every root and do not wake the forest.', steps: [
@@ -127,8 +127,8 @@
     fight: FIGHT, duel: FIGHT,
   };
 
-  // The sheet itself. `then` runs when it is closed: the first time, that is what starts the game.
-  HX.rules = function (s, mode, then) {
+  // The sheet itself. `then` runs when it is closed; `show` plays the shown round again (js/demo.js).
+  HX.rules = function (s, mode, then, show) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, r = R[hunt ? 'fight' : g.id] || FIGHT, D = HX.D;
     // In the game the price and the pay are the server's (HX.SRV), not the prototype's sample numbers.
     const srv = HX.SRV, gold = srv ? srv.gold || 0 : Math.round((hunt ? 1 : g.pay.g) * D.AW / 5) * 5;
@@ -142,6 +142,6 @@
         h('ol', r.steps.map(([art, t]) => h('li', img(art), h('span', t)))),
         h('div.rl-f', h('p', h('b.ok', 'Win. '), r.win), h('p', h('b.no', 'Loss. '), r.lose),
           h('p', h('b', 'Price. '), price))),
-      btns: [{ t: then ? 'Begin' : 'Got it', snd: 'seal_stamp', fn: then }] });
+      btns: [{ t: 'Got it', snd: 'seal_stamp', fn: then }].concat(show ? [{ t: 'Show me', cls: 'smoke', fn: show }] : []) });
   };
 })();

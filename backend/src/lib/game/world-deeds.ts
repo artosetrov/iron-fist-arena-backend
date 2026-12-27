@@ -165,7 +165,8 @@ export async function deedsPaidToday(db: Reader, userId: string, now: Date = new
 export function deedTable(level: number, paidToday: ReadonlySet<string>) {
   return WORLD_DEEDS.map((d) => {
     const paid = paidToday.has(d.id)
-    const pay = deedPay(d, level)
+    // A closed place shows what it will pay the day it opens.
+    const pay = deedPay(d, Math.max(level, d.level))
     return {
       id: d.id,
       spot: d.spot,
