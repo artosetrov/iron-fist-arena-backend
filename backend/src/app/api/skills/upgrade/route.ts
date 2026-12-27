@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { getSkillsConfig } from '@/lib/game/live-config'
 import { cacheDelete } from '@/lib/cache'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 // POST — Upgrade a skill's rank
 export async function POST(req: NextRequest) {
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
       // Deduct gold and upgrade rank
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: cost } },
+        data: { gold: { decrement: cost }, ...walletNote('skill_upgrade', character_id) },
       })
 
       const updated = await tx.characterSkill.update({

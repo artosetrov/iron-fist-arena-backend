@@ -6,6 +6,7 @@ import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { isStaminaPotion, STAMINA_POTION_TYPES } from '@/lib/game/consumable-effects'
 import { getConsumablePrice } from '@/lib/game/consumable-pricing'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: price } },
+        data: { gold: { decrement: price }, ...walletNote('shop_potion', character_id) },
         select: { gold: true, gems: true },
       })
 

@@ -10,6 +10,7 @@ import {
   wearableFrame,
   type PortraitFrameDef,
 } from '@/lib/game/portrait-frames'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * Portrait frames for one hero (docs/06_game_systems/PORTRAIT_FRAMES.md).
@@ -114,7 +115,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             if (currency === 'gems' && gems < price) throw new Error('NOT_ENOUGH_GEMS')
             await tx.user.update({
               where: { id: user.id },
-              data: currency === 'gold' ? { gold: { decrement: price } } : { gems: { decrement: price } },
+              data: { ...(currency === 'gold' ? { gold: { decrement: price } } : { gems: { decrement: price } }), ...walletNote('frame', id) },
             })
             if (currency === 'gold') gold -= price
             else gems -= price

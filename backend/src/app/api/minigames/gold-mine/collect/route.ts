@@ -32,6 +32,7 @@ import {
   advanceExpedition,
   chestJson,
 } from '@/lib/game/gold-mine-expedition'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -97,6 +98,7 @@ export async function POST(req: NextRequest) {
       await tx.user.update({
         where: { id: user.id },
         data: {
+          ...walletNote('mine_cart', character_id),
           gold: { increment: sessionRow.reward },
           gems: { increment: sessionRow.gem_reward },
         },

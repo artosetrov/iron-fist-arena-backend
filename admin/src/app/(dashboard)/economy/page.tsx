@@ -1,24 +1,41 @@
 import Link from 'next/link'
-import { getEconomy } from '@/lib/stats'
+import { getEconomy, getWalletFlow } from '@/lib/stats'
 import { getBalanceState } from '@/actions/balance'
 import { GAME_FACTS } from '@/lib/balance-schema'
-import { RARITY_RU, count, fmt, plural } from '@/lib/ru'
+import { RARITY_RU, count, dayLabel, fmt, plural } from '@/lib/ru'
+import { WALLET_REASON_RU } from '@/lib/wallet-reasons'
 import { Bars, Block, Figures } from '@/components/hx/page'
 import { Banner } from '@/components/hx/banner'
 import { Sprite } from '@/components/hx/sprite'
 
 export const metadata = { title: 'Экономика' }
 
-const SOURCE: Record<string, [string, string]> = {
-  arena: ['Арена', 'building-arena'], bot: ['Бои с ботом', 'icon-training'], pve: ['Боссы и Спуск', 'building-dungeon'], mine: ['Шахта', 'building-gold-mine'], revenge: ['Месть', 'icon-flame'],
+const PERIODS = [7, 30] as const
+
+/** One direction of one currency, biggest first. */
+function Flow({ title, rows, empty }: { title: string; rows: { reason: string; value: number }[]; empty: string }) {
+  const shown = rows.filter((r) => r.value > 0).sort((a, b) => b.value - a.value)
+  const total = shown.reduce((a, r) => a + r.value, 0)
+  return (
+    <Block title={title}>
+      {shown.length === 0 ? <p className="text-muted-foreground">{empty}</p> : <Bars labelWidth="180px" rows={shown.map((r) => ({ label: WALLET_REASON_RU[r.reason] ?? r.reason, value: r.value, text: `${fmt(r.value)} · ${Math.round((r.value / total) * 100)} %` }))} />}
+    </Block>
+  )
 }
+
 const POTIONS: [string, string, string][] = [
   ['stamina_potion_small', 'Малое зелье стамины', 'icon-stamina'], ['stamina_potion_medium', 'Среднее зелье стамины', 'icon-stamina'], ['stamina_potion_large', 'Большое зелье стамины', 'icon-stamina'],
   ['health_potion_small', 'Малое зелье здоровья', 'icon-potion'], ['health_potion_medium', 'Среднее зелье здоровья', 'icon-potion'], ['health_potion_large', 'Большое зелье здоровья', 'icon-potion'],
 ]
 
-export default async function EconomyPage() {
-  const [{ totals, holders, income, items }, { values }] = await Promise.all([getEconomy(), getBalanceState()])
+export default async function EconomyPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  const { days: asked } = await searchParams
+  const days = PERIODS.find((d) => String(d) === asked) ?? 7
+  const [{ totals, holders, items }, flow, { values }] = await Promise.all([getEconomy(), getWalletFlow(days), getBalanceState()])
+  const sum = (key: 'goldIn' | 'goldOut' | 'gemsIn' | 'gemsOut') => flow.reasons.reduce((a, r) => a + r[key], 0)
+  const by = (key: 'goldIn' | 'goldOut' | 'gemsIn' | 'gemsOut') => flow.reasons.map((r) => ({ reason: r.reason, value: r[key] }))
+  const goldIn = sum('goldIn')
+  const goldOut = sum('goldOut')
   const share = totals.gold > 0 ? Math.round((totals.top2 / totals.gold) * 100) : 0
   const miles = GAME_FACTS.milestones
   const order = Object.keys(RARITY_RU)
@@ -29,11 +46,25 @@ export default async function EconomyPage() {
       <Figures items={[
         { label: 'Золота у людей', value: fmt(totals.gold), hint: count(totals.people, 'человек', 'человека', 'человек') },
         { label: 'Гемов у людей', value: fmt(totals.gems) },
-        { label: 'Пришло золота за 7 дней', value: fmt(income.reduce((a, s) => a + s.gold, 0)), hint: 'бои и шахта' },
+        { label: `Пришло золота за ${days} дней`, value: fmt(goldIn) },
+        { label: `Ушло золота за ${days} дней`, value: fmt(goldOut), hint: goldIn > 0 ? `${Math.round((goldOut / goldIn) * 100)} % от прихода` : undefined },
       ]} />
+      <div className="flex flex-wrap items-center gap-2">
+        {PERIODS.map((d) => <Link key={d} href={`/economy?days=${d}`} aria-current={d === days ? 'page' : undefined} className={`hx-btn ${d === days ? 'text-gold' : ''}`}>{d} дней</Link>)}
+        <span className="text-sm text-muted-foreground">{flow.start ? `Журнал кошелька ведётся с ${dayLabel(flow.start)}, раньше данных нет.` : 'Журнал кошелька пока пуст.'}</span>
+      </div>
       <div className="grid gap-8 xl:grid-cols-2">
-        <Block title="Откуда пришло золото за 7 дней" note="Расход пока не посчитать: игра не записывает, на что ушло золото. Продажа вещей, задания и почта сюда тоже не попали.">
-          {income.length === 0 ? <p className="text-muted-foreground">За неделю никто ничего не заработал.</p> : <Bars labelWidth="180px" rows={income.map((s) => ({ label: SOURCE[s.source][0], icon: <Sprite name={SOURCE[s.source][1]} size={32} />, value: s.gold, text: fmt(s.gold) }))} />}
+        <Flow title="Откуда пришло золото" rows={by('goldIn')} empty="За это время никто ничего не заработал." />
+        <Flow title="Куда ушло золото" rows={by('goldOut')} empty="За это время никто ничего не потратил." />
+        <Flow title="Откуда пришли гемы" rows={by('gemsIn')} empty="Гемов за это время не приходило." />
+        <Flow title="Куда ушли гемы" rows={by('gemsOut')} empty="Гемы за это время не тратили." />
+        <Block className="xl:col-span-2" title="Золото по уровням героя" note="Кошелёк — середина остатков после каждого изменения. Здесь только записи, где известен герой.">
+          {flow.levels.length === 0 ? <p className="text-muted-foreground">Пока нет записей.</p> : <div className="overflow-x-auto"><table className="hx-table min-w-[520px]">
+            <thead><tr><th scope="col">Уровни</th><th scope="col">Людей</th><th scope="col">Пришло</th><th scope="col">Ушло</th><th scope="col">Тратят от прихода</th><th scope="col">Кошелёк</th></tr></thead>
+            <tbody>{flow.levels.map((l) => (
+              <tr key={l.from}><th scope="row" className="hx-n">{l.from} – {l.from + 4}</th><td className="hx-n">{l.people}</td><td className="hx-n">{fmt(l.goldIn)}</td><td className="hx-n">{fmt(l.goldOut)}</td><td className="hx-n">{l.goldIn > 0 ? `${Math.round((l.goldOut / l.goldIn) * 100)} %` : '–'}</td><td className="hx-n">{fmt(l.wallet)}</td></tr>
+            ))}</tbody>
+          </table></div>}
         </Block>
         <Block title="Самые богатые">
           <ul>{holders.map((h) => (

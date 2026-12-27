@@ -9,6 +9,7 @@ import {
   getConsumablePrice,
   isDirectPurchaseConsumableType,
 } from '@/lib/game/consumable-pricing'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -73,7 +74,7 @@ export async function POST(req: NextRequest) {
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: totalCost } },
+        data: { gold: { decrement: totalCost }, ...walletNote('shop_potion', character_id) },
       })
 
       const consumable = await tx.consumableInventory.upsert({

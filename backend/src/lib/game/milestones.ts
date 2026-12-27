@@ -14,6 +14,7 @@
 // =============================================================================
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export interface MilestoneReward {
   gold: number
@@ -251,7 +252,7 @@ export async function checkAndAwardMilestones(
     if (Object.keys(currencyUpdate).length > 0) {
       await tx.user.update({
         where: { id: char.userId },
-        data: currencyUpdate,
+        data: { ...currencyUpdate, ...walletNote('milestone', characterId) },
       })
     }
     return awarded
