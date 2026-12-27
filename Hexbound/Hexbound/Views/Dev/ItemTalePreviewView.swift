@@ -129,7 +129,6 @@ struct ItemTalePreviewView: View {
 
         SetBookStore.shared.preload(answers.sets, for: appState.currentCharacter?.id)
         ChestStore.shared.bought(tier: 0, slots: 0, offers: answers.chests)
-        // First: a slow runner does not get past the first pictures.
         for one in potions + answers.cards {
             let wearing = Set(one.wearing ?? [])
             appState.cachedInventory = answers.bag.map { thing in
@@ -138,7 +137,8 @@ struct ItemTalePreviewView: View {
                 return thing
             }
             card = one
-            await stop(one.name)
+            // Never the bare name: "broken" is the word that ends the walk.
+            await stop("card \(one.name)")
         }
         card = nil
         for one in answers.sets {
