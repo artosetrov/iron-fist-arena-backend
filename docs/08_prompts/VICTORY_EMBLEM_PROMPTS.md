@@ -16,6 +16,8 @@ Model nano_banana_3, keyed on green. Cut: `python3 scripts/victory_emblem_assets
 | `banner.png` | `victory-banner` | `3bc40f33-5839-48e1-84fa-8d629fa5f38c` | **VICTORY is painted on it**: ART_STYLE_GUIDE §1, exception of 2026-12-26 |
 | `pennants.png` | `victory-pennant-left`, `-middle`, `-right` | `0cafc34e-04ac-4bcf-ad20-185610226f4b` | blank; the numbers are set in code |
 
+**The skull over the rounds** (Art, 2026-12-27: "the place over the rounds is empty, put an icon there or something"): `victory-skull` is the game's own `rush-ui-combat-skull`, cropped and cut at 1x/2x/3x by the same script (`skull()`, no master needed). It is stamped in with the number.
+
 **The people below** (Art, 2026-12-27: "the city's people must cheer at the bottom, as before") are the townsfolk of the duel table, the roar row of `DuelStands/stands-<race>`, 24 of them in three rows (`VictoryCrowd`). They rise with the horn and jump from the banner's fall to the end. The five peoples on their knees (job `5025f088-1b11-4618-89ee-b76248412854`, `victory-kneeling`) left the game that day.
 
 The reds are darkened by the script: old blood, not a fresh flag. The crows are the hub arrival's (`arrival-crow-1…4`). The dice are the real faces of the player's dice in this match (`DiceFaceArt.pictures`).

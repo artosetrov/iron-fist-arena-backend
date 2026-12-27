@@ -88,6 +88,12 @@ def head(path):
     return a[ys.min():ys.max() + 1, int(w / 2 - half):int(w / 2 + half)]
 
 
+def skull():
+    """Over the rounds: the game's own skull on two blades, at the size it hangs there."""
+    game = os.path.join(XCASSETS, "rush-ui-combat-skull.imageset", "rush-ui-combat-skull.png")
+    write(cropped(np.asarray(Image.open(game).convert("RGBA")).astype("f4")), "victory-skull", 100)
+
+
 def main(src):
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "Contents.json"), "w") as f:
@@ -114,6 +120,8 @@ def main(src):
         one = a[boxes[i]].copy()
         one[..., 3] *= labels[boxes[i]] == i + 1
         write(one, f"victory-pennant-{name}", points)
+
+    skull()
 
 
 if __name__ == "__main__":
