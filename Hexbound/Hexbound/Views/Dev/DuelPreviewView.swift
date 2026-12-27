@@ -9,6 +9,7 @@ import SwiftUI
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
+/// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
 /// picked; then what a thing gave; then the same from the map, whole.
 /// `doll`: the hero card on the Hero screen in the lowest and the tallest frames.
@@ -32,6 +33,7 @@ struct DuelPreviewView: View {
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
     @State private var doll: Character?
+    @State private var hud: HeroPlace?
     @State private var heroScreen: (step: Int, view: HeroDetailView)?
 
     var body: some View {
@@ -42,6 +44,8 @@ struct DuelPreviewView: View {
             }
             if let ending { ending }
             if let doll { dollCard(doll) }
+            if hud == .city { NavigationStack { HubView() } }
+            if hud == .map { NavigationStack { OpenWorldView() } }
             if let heroScreen { NavigationStack { heroScreen.view }.id(heroScreen.step) }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
@@ -178,6 +182,7 @@ struct DuelPreviewView: View {
             return
         }
         if name == "doll" { return await dolls() }
+        if name == "hud" { return await hudScreens() }
         if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
@@ -237,6 +242,24 @@ struct DuelPreviewView: View {
         model.cancel()
         vm = nil
         await wait(0.6)
+    }
+
+    /// The widget and the circles over the city and over the open world.
+    private func hudScreens() async {
+        var hero = MockData.character
+        hero.avatar = "human_m_knight"
+        hero.currentHp = 380
+        appState.currentCharacter = hero
+        appState.cachedInventory = Self.heroBag
+        appState.dailyLoginCanClaim = true
+        appState.unreadMailCount = 3
+        for place in [HeroPlace.city, .map] {
+            hud = place
+            await wait(14)
+            stop("hud \(place.spokenName)")
+            await wait(8)
+        }
+        hud = nil
     }
 
     /// The hero's screen on a made-up bag.

@@ -493,69 +493,39 @@ struct OpenWorldView: View {
 
     // MARK: - Header
 
-    /// The hero as on the hub, with everything he owns (Art, 2026-12-26: "the
-    /// hero's widget with all his resources on top, as on the hub"); under him
-    /// the way back and the screen's name. Stamina lives on his counters now.
+    /// The hero as on the hub, with everything he owns, and nothing under him: the
+    /// way back is the first circle at the side (Art, 2026-12-27).
     private func header(layout: WorldLayout) -> some View {
-        VStack(spacing: WorldLayout.heroGap) {
-            // The row under it never moves, with or without a hero to show.
-            Color.clear
-                .frame(height: WorldLayout.heroHeight)
-                .overlay(alignment: .top) {
-                    if let hero = appState.currentCharacter {
-                        UnifiedHeroWidget(character: hero, context: .world,
-                                          onTap: { appState.openHero(from: .map) })
-                    }
+        // The circles never move, with or without a hero to show.
+        Color.clear
+            .frame(height: WorldLayout.heroHeight)
+            .overlay(alignment: .top) {
+                if let hero = appState.currentCharacter {
+                    UnifiedHeroWidget(character: hero, context: .world,
+                                      onTap: { appState.openHero(from: .map) })
                 }
-            ZStack {
-                Text("Adventures")
-                    .font(DarkFantasyTheme.title)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .subtleShadow()
-                    .accessibilityAddTraits(.isHeader)
-                    // Between Back and the City button, which stands on this row too.
-                    .padding(.horizontal, WorldLayout.buttonSide + LayoutConstants.spaceSM)
-                    // It hangs over the painted gate, which is a button.
-                    .allowsHitTesting(false)
-                Button { leave() } label: {
-                    Image("ui-back-gold")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 24, height: 21)
-                }
-                .buttonStyle(.forgedIcon(.round, size: WorldLayout.buttonSide))
-                .accessibilityLabel("Go back")
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(height: WorldLayout.buttonSide)
-        }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, layout.headerTop)
+            .padding(.horizontal, LayoutConstants.screenPadding)
+            .padding(.top, layout.headerTop)
     }
 
-    /// The city and the whole world, one under the other; the first stands on the
-    /// row of Back and the title.
+    /// The city, the whole world, then what the city has too. A card that comes up
+    /// to them on a short phone sends the common ones away until it is down.
     private func sideButtons(vm: DungeonSelectViewModel, layout: WorldLayout) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            Button { leave(toCity: true) } label: { sideIcon("icon-city") }
-                .accessibilityLabel("To the city")
-            Button { toggleWorld(vm) } label: { sideIcon(stage.isFar ? figurine : "icon-map") }
-                .accessibilityLabel(stage.isFar ? "Back to your hero" : "See the whole world")
+        let isCrowded = selection.map { !layout.fitsCircles(over: shape(of: $0)) } ?? false
+        return VStack(spacing: LayoutConstants.spaceSM) {
+            HudCircle(icon: "icon-city", label: "To the city", action: leave)
+            HudCircle(icon: stage.isFar ? figurine : "icon-map",
+                      label: stage.isFar ? "Back to your hero" : "See the whole world") { toggleWorld(vm) }
+            VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles() }
+                .opacity(isCrowded ? 0 : 1)
+                .allowsHitTesting(!isCrowded)
+                .accessibilityHidden(isCrowded)
+                .animation(reduceMotion ? nil : MotionConstants.snappy, value: isCrowded)
         }
-        .buttonStyle(.forgedIcon(.round, size: WorldLayout.buttonSide))
         .padding(.top, layout.navTop)
         .padding(.trailing, LayoutConstants.screenPadding)
         .frame(width: layout.size.width, height: layout.size.height, alignment: .topTrailing)
-    }
-
-    private func sideIcon(_ name: String) -> some View {
-        Image(name)
-            .resizable()
-            .interpolation(.high)
-            .scaledToFit()
-            .frame(width: 30, height: 30)
     }
 
     // MARK: - Card
@@ -1297,8 +1267,7 @@ struct OpenWorldView: View {
             room = measured.cardHeight(shape) + measured.cardBottom
             let overhang = measured.metrics.figure(shape) - measured.metrics.sill
             let clear = measured.size.height - room - overhang - LayoutConstants.spaceMS - below
-            // The building keeps clear of the hero's header; the row under it is thin
-            // enough to stand over a roof. On a short phone the building goes under
+            // The building keeps clear of the hero's header. On a short phone the building goes under
             // the figure, not under the header, but its foot stays above the card.
             let cardTop = measured.size.height - room - LayoutConstants.spaceMS
             let y = max(clear, min(measured.heroBottom + 150, cardTop))
@@ -1323,13 +1292,9 @@ struct OpenWorldView: View {
         }
     }
 
-    private func leave(toCity: Bool = false) {
+    private func leave() {
         SFXManager.shared.play(.uiTap)
-        if toCity {
-            appState.mainPath = NavigationPath()
-        } else if !appState.mainPath.isEmpty {
-            appState.mainPath.removeLast()
-        }
+        appState.mainPath = NavigationPath()
     }
 
     /// The camera goes in while the screen goes dark, then the screen changes
@@ -1446,7 +1411,6 @@ private struct WorldLayout: Equatable {
     let topInset: CGFloat
     let bottomInset: CGFloat
 
-    static let buttonSide: CGFloat = 48
     /// The gold and XP in the line under a deed's button.
     static let deedPrizeIcon: CGFloat = 20
     /// The task and its button make a spot's card taller where the deeds are (debug builds).
@@ -1476,14 +1440,20 @@ private struct WorldLayout: Equatable {
 
     var headerTop: CGFloat { max(topInset, LayoutConstants.spaceMD) }
     var heroBottom: CGFloat { headerTop + Self.heroHeight }
-    /// The row under the hero: Back, the title, the first of the side buttons.
+    /// The first of the circles at the side.
     var navTop: CGFloat { heroBottom + Self.heroGap }
-    var headerBottom: CGFloat { navTop + Self.buttonSide }
+    var headerBottom: CGFloat { heroBottom }
+
+    /// Six circles down the side end above a card of this shape.
+    func fitsCircles(over shape: WorldFigureShape) -> Bool {
+        let circles = 6 * LayoutConstants.hudCircle + 5 * LayoutConstants.spaceSM
+        return navTop + circles <= size.height - cardBottom - cardHeight(shape)
+    }
 
     /// Where the signpost may stand: under the header, clear of the side
     /// buttons and the screen's edge.
     var clearArea: CGRect {
-        let top = headerBottom + 90
-        return CGRect(x: 40, y: top, width: size.width - 80, height: max(0, size.height - top - 70))
+        let top = headerBottom + 146
+        return CGRect(x: 40, y: top, width: size.width - 40 - LayoutConstants.hudCircle - LayoutConstants.screenPadding * 2, height: max(0, size.height - top - 70))
     }
 }
