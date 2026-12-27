@@ -125,7 +125,12 @@ def main():
                         look('shown')
                         pg.click('.dm-skip')
                     else:
-                        pg.click('#modal button')
+                        look('rules')
+                        for _ in range(9):  # a place of one button opens on its rules: leaf them to the end
+                            if not pg.is_visible('#modal'):
+                                break
+                            pg.click('#modal .btns .pl:not(.smoke)')
+                            pg.wait_for_timeout(120)
                     pg.wait_for_timeout(5700 if game == 'vision' else 300)
                     look('play')
                     if game == 'poker':
