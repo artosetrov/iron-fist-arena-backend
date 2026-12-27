@@ -269,9 +269,6 @@ struct HubView: View {
 
                 HudCircle(icon: "hud-circle-map", label: "To the open world", action: leaveCity)
                 HudCommonCircles(isTourStop: true)
-
-                FloatingSoundToggle(size: 50)
-                    .accessibilityLabel("Toggle sound")
             }
             .padding(.top, hudHeight + LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.screenPadding)

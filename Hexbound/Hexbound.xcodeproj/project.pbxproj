@@ -118,7 +118,6 @@
 		077118977CC731268E612611 /* hit_rogue_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 24090127D9B899EB94AB3CF2 /* hit_rogue_3.caf */; };
 		078686F87EDE5E48CEDB9486 /* HubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E2A337BA5EDD13AC2FF2F3 /* HubView.swift */; };
 		078686F8A1B2C3D4E5F6A7B8 /* HubBannerCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */; };
-		078686F8B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E2A337B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift */; };
 		078686F8C1D2E3F4A5B6C7D8 /* HubInfoCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E2A337C1D2E3F4A5B6C7D8 /* HubInfoCards.swift */; };
 		A1B2C3D4E5F60718293A4B5C /* ConsumableCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* ConsumableCatalog.swift */; };
 		0B58867E1D94FBCA4EEB8006 /* DailyLoginPopupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E971F241AD9E751E06B942 /* DailyLoginPopupViewModel.swift */; };
@@ -1180,7 +1179,6 @@
 		F5090232855A4D5E552270AC /* LibraryPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPreviewView.swift; sourceTree = "<group>"; };
 		E462C9CC6939F05672ABEC63 /* ItemCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemCollectionView.swift; sourceTree = "<group>"; };
 		81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubBannerCards.swift; sourceTree = "<group>"; };
-		81E2A337B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubFloatingControls.swift; sourceTree = "<group>"; };
 		81E2A337C1D2E3F4A5B6C7D8 /* HubInfoCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubInfoCards.swift; sourceTree = "<group>"; };
 		81E2A337BA5EDD13AC2FF2F3 /* HubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubView.swift; sourceTree = "<group>"; };
 		8295F58FEE8531E138102511 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
@@ -2536,7 +2534,6 @@
 				C17A7A1C0DE0000000000002 /* CityTalkRussian.swift */,
 				856E7A78889F34AC701C87F8 /* LivingCityView.swift */,
 				81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */,
-				81E2A337B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift */,
 				81E2A337C1D2E3F4A5B6C7D8 /* HubInfoCards.swift */,
 				81E2A337BA5EDD13AC2FF2F3 /* HubView.swift */,
 				D8E46B20C184654286C13C40 /* StanceSelectorDetailView.swift */,
@@ -3513,7 +3510,6 @@
 				e2214c5621af0460d2b7f457 /* BuildingUnlockCatalog.swift in Sources */,
 				8e785342b263d673c6feaef8 /* BuildingUnlockCeremony.swift in Sources */,
 				078686F8A1B2C3D4E5F6A7B8 /* HubBannerCards.swift in Sources */,
-				078686F8B1C2D3E4F5A6B7C8 /* HubFloatingControls.swift in Sources */,
 				078686F8C1D2E3F4A5B6C7D8 /* HubInfoCards.swift in Sources */,
 				078686F87EDE5E48CEDB9486 /* HubView.swift in Sources */,
 				51E2F782E669CC65903D964A /* InventoryService.swift in Sources */,
