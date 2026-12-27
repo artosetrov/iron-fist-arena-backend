@@ -90,13 +90,24 @@ struct ItemTalePreviewView: View {
             ) : nil,
             playerLevel: card.level ?? 50, playerClass: .warrior, viewMode: mode == "rival",
             onDeposit: mode == "bag" && card.item.isEquipped != true && card.item.itemType != .consumable ? {} : nil,
-            currentMaxHp: 933, onWithdraw: mode == "chest" ? {} : nil, heroStamina: (current: 72, max: 180),
+            currentMaxHp: 933, onWithdraw: mode == "chest" ? {} : nil, heroStamina: (current: 72, max: 180), heroHealth: (current: 212, max: 933),
             upgradeOutcome: card.outcome == "success" ? .success(level: card.item.upgradeLevel ?? 1)
                 : card.outcome == "dropped" ? .dropped(level: card.item.upgradeLevel ?? 1) : nil,
             dropMode: mode == "drop" ? .init(facts: [.init(label: "Light Sprite", value: "15%", isGold: true)],
                                             fit: .foreign("Made for a Warlock")) : nil,
             showUpgradeConfirm: card.asks == "upgrade", showSellConfirm: card.asks == "sell"
         )
+    }
+
+    /// The hero's own potions: two, many, the last one.
+    private var potions: [Card] {
+        [("health_potion_large", 2), ("health_potion_small", 12), ("stamina_potion_medium", 1)].map { key, count in
+            Card(name: "potion x\(count)", item: Item(
+                id: key, itemName: ConsumableCatalog.displayName(for: key), itemType: .consumable,
+                rarity: ConsumableCatalog.rarity(for: key) ?? .common, itemLevel: 1,
+                catalogId: key, imageKey: key, quantity: count, consumableType: key
+            ), worn: nil)
+        }
     }
 
     private func walk() async {
@@ -117,7 +128,7 @@ struct ItemTalePreviewView: View {
 
         SetBookStore.shared.preload(answers.sets, for: appState.currentCharacter?.id)
         ChestStore.shared.bought(tier: 0, slots: 0, offers: answers.chests)
-        for one in answers.cards {
+        for one in answers.cards + potions {
             let wearing = Set(one.wearing ?? [])
             appState.cachedInventory = answers.bag.map { thing in
                 var thing = thing

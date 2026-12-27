@@ -109,6 +109,8 @@ struct ItemCardBar<Value: View>: View {
     let fraction: Double
     var tint: Color? = nil
     var rest: Color? = nil
+    /// The part that is there already; what comes on top of it is drawn brighter.
+    var base: Double? = nil
     @ViewBuilder var value: () -> Value
 
     var body: some View {
@@ -121,10 +123,48 @@ struct ItemCardBar<Value: View>: View {
                 Spacer(minLength: LayoutConstants.spaceXS)
                 value()
             }
-            ForgedProgressBar(fraction: fraction, height: 22, tint: tint, restTint: rest)
+            ForgedProgressBar(fraction: fraction, height: 22, tint: tint, restTint: rest, base: base)
         }
         .itemCardPlate()
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// How many the hero has: the things themselves side by side, up to five, and the number.
+struct ItemCardStock: View {
+    let item: Item
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Text(count == 1 ? "The last one" : "In your bag")
+                .font(DarkFantasyTheme.itemCardLabel)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .fixedSize()
+            Spacer(minLength: 0)
+            HStack(spacing: -14) {
+                ForEach(0..<min(count, 5), id: \.self) { _ in
+                    ItemImageView(
+                        imageKey: item.resolvedImageKey,
+                        imageUrl: item.imageUrl,
+                        systemIcon: item.consumableIcon,
+                        systemIconColor: item.consumableIconColor,
+                        placeholderIcon: item.itemType.icon
+                    )
+                    .autoLoad()
+                    .frame(width: 38, height: 38)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 2)
+                }
+            }
+            Text("×\(count)")
+                .font(DarkFantasyTheme.itemCardStat)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .monospacedDigit()
+                .fixedSize()
+        }
+        .itemCardPlate()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(count == 1 ? "The last one in your bag" : "\(count) in your bag")
     }
 }
 
