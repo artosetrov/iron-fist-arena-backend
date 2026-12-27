@@ -334,15 +334,16 @@ struct LoreLibraryView: View {
             if model.volumeInHand?.craft == nil, model.taken != .scrolls {
                 Image("lore-page-3")
                     .resizable()
-                    .brightness(-0.22)
+                    .brightness(-0.14)
                     .rotationEffect(.degrees(0.8))
-                    .offset(x: 6, y: 2)
+                    .offset(x: 9, y: 2)
                     .opacity(model.pageShown)
                     .accessibilityHidden(true)
             }
             ZStack {
                 paper
                 pages
+                    .mask { fade }
                     .padding(margins(page))
                     .scrollDisabled(carried != 0)
             }
@@ -417,6 +418,15 @@ struct LoreLibraryView: View {
     private func margins(_ page: CGRect) -> EdgeInsets {
         EdgeInsets(top: sheet == 1 ? page.height * 0.125 : 36, leading: 34,
                    bottom: sheet == 2 ? page.height * 0.165 : 34, trailing: 32)
+    }
+
+    /// The last line in sight fades out: more to scroll, and no line cut in half.
+    private var fade: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28)
+        }
+        .padding(.horizontal, -LayoutConstants.spaceSM)
     }
 
     private var paper: some View {

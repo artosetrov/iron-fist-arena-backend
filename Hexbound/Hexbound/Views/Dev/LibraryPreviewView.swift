@@ -55,6 +55,7 @@ struct LibraryPreviewView: View {
         model.take(LoreVolume.volumes[0])
         try? await Task.sleep(for: .milliseconds(700))
         say("cover")
+        await photographed()
         await stop("contents")
         model.turn(to: "the-right-hand")
         await stop("the right hand")
@@ -91,13 +92,32 @@ struct LibraryPreviewView: View {
         say("end")
     }
 
+    private static var ackPath: String? { ProcessInfo.processInfo.environment["TOUR_ACK"] }
+    /// How many pictures the walk has asked for.
+    private static var pictures = 0
+
     private func stop(_ name: String) async {
         try? await Task.sleep(for: .seconds(3))
         say(name)
-        try? await Task.sleep(for: .seconds(2))
+        await photographed()
+    }
+
+    /// Waits until this stop's picture is taken: here one can take a minute, and the walk
+    /// was three stops further by then. Without a photographer, a moment to look.
+    private func photographed() async {
+        guard let path = Self.ackPath else {
+            try? await Task.sleep(for: .seconds(5))
+            return
+        }
+        for _ in 0..<600 {
+            try? await Task.sleep(for: .milliseconds(500))
+            let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+            if taken >= Self.pictures { return }
+        }
     }
 
     private func say(_ name: String) {
+        Self.pictures += 1
         FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
     }
 }
