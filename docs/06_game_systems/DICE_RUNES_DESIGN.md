@@ -285,7 +285,7 @@ model CharacterDieRune {
 | `GET /api/dice`, `POST /api/dice/socket` | вкладка «Кости» |
 | `/api/pvp/strike` | отвечает 409 `DICE_MATCH` на матчи с костями |
 | Респек | вынимает руны (`character_die_runes`) |
-| Дерево | `GET /api/passives/tree` отдаёт `rune` у узлов-рун, кэш `passives:tree:v8` |
+| Дерево | `GET /api/passives/tree` отдаёт `rune` у узлов-рун, кэш `passives:tree:v9` |
 
 Миграции: `20261014_character_die_runes` (таблица), `20261014_dice_rune_talent_nodes` (16 Малых узлов, `position_y = -80` над основанием, 1 SP, связь с узлом основания). Обе идемпотентны.
 

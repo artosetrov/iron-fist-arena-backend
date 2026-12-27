@@ -51,6 +51,11 @@ describe('boss curve for a hero with talents', () => {
       expect(last, `${slug} 10`).toBeLessThan(82)
       expect(full, `${slug} 10, all points`).toBeGreaterThan(last + 12)
     }
+    // At the end of the late dungeons no class is left far behind.
+    for (const slug of LIVE.slice(1)) {
+      const by = await Promise.all(['warrior', 'tank', 'rogue', 'mage'].map(async (c) => mean(await bossWins(c, foe(slug, 10), 0.5, 240))))
+      expect(Math.max(...by) - Math.min(...by), `${slug} 10: ${by.map(Math.round).join('/')}`).toBeLessThan(27)
+    }
     for (const b of WORLD_BEASTS) {
       const w = await wins(beastEnemy(b), 0.5, 120)
       expect(w, b.name).toBeGreaterThan(52)
