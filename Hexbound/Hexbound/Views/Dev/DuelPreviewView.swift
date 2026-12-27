@@ -12,7 +12,7 @@ import SwiftUI
 /// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
 /// picked; then what a thing gave; then the same from the map, whole.
-/// `doll`: the hero card on the Hero screen in the lowest and the tallest frames.
+/// `rival`: other players' profiles, four of them.
 /// `curtains`: every race's curtain, closed, one after another.
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
 /// `roster`, instead of `gate`: the gate's shelf of heroes, each piece chosen in turn,
@@ -35,7 +35,7 @@ struct DuelPreviewView: View {
     @State private var scene = ""
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
-    @State private var doll: Character?
+    @State private var rival: String?
     @State private var hud: HeroPlace?
     @State private var heroScreen: (step: Int, view: HeroDetailView)?
     @State private var statPoints: Bool?
@@ -48,7 +48,7 @@ struct DuelPreviewView: View {
                 DiceBattleView(vm: vm).id(scene)
             }
             if let ending { ending }
-            if let doll { dollCard(doll) }
+            if let rival { NavigationStack { CharacterProfileView(characterId: rival, characterName: rival) }.id(rival) }
             if hud == .city { NavigationStack { HubView() } }
             if hud == .map { NavigationStack { OpenWorldView() } }
             if let heroScreen { NavigationStack { heroScreen.view }.id(heroScreen.step) }
@@ -244,7 +244,7 @@ struct DuelPreviewView: View {
             curtain = nil
             return
         }
-        if name == "doll" { return await dolls() }
+        if name == "rival" { return await rivals() }
         if name == "hud" { return await hudScreens() }
         if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
@@ -384,34 +384,25 @@ struct DuelPreviewView: View {
         }
     }()
 
-    /// The hero card alone, one frame after another; the last hero is almost dead.
-    private func dolls() async {
-        for key in ["bone-carver", PortraitFrameArt.standardKey, "dragon-hoard", "arena-gold"] {
-            var hero = MockData.character
-            hero.portraitFrame = key
-            if key == "arena-gold" { hero.currentHp = 90 }
-            doll = hero
-            await wait(3)
-            await hold("doll \(key)")
+    /// Rivals' profiles: a cutout, a wounded one, horns, a bot with no look of his own.
+    private func rivals() async {
+        appState.currentCharacter = MockData.character
+        for (id, name, look, hall, hp) in [
+            ("r-knight", "Vexara", "orc_f_war_queen", "war-chamber", 850), ("r-horns", "Mortessa the Unforgiven", "demon_m_inferno_lord", "warcamp", 210),
+            ("r-ram", "Oakhorn", "dogfolk_m_ram_druid", "", 850), ("r-bot", "Grub", "", "", 640),
+        ] {
+            let json = #"{"id":"\#(id)","characterName":"\#(name)","class":"warrior","origin":"orc","level":27,"prestigeLevel":1,"currentHp":\#(hp),"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22"#
+                + (look.isEmpty ? "" : #","avatar":"\#(look)""#) + (hall.isEmpty ? "" : #","heroHall":"\#(hall)""#) + "}"
+            do {
+                var profile = try JSONDecoder().decode(OpponentProfile.self, from: Data(json.utf8))
+                profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
+                cache.cacheOpponentProfile(characterId: id, profile: profile)
+            } catch { Self.write("[rival] \(error)") }
+            rival = id
             await wait(6)
+            await hold("rival \(id)")
         }
-        doll = nil
-    }
-
-    /// The rows under the HP bar wear the frames with the tallest crests.
-    private static let dollGear: [Item] = {
-        let worn = [("helmet", "rare"), ("chest", "epic"), ("weapon", "epic"), ("relic", "legendary"), ("ring", "common")]
-        let json = worn.map {
-            #"{"id":"doll-\#($0.0)","itemName":"\#($0.0)","itemType":"\#($0.0)","rarity":"\#($0.1)","itemLevel":20,"upgradeLevel":7,"isEquipped":true,"equippedSlot":"\#($0.0)"}"#
-        }
-        return (try? JSONDecoder().decode([Item].self, from: Data("[\(json.joined(separator: ","))]".utf8))) ?? []
-    }()
-
-    private func dollCard(_ hero: Character) -> some View {
-        IntegratedCharacterCard(display: hero, equippedItems: Self.dollGear) {
-            CharacterPortraitXPInfo(experience: hero.experience ?? 0, xpNeeded: hero.xpNeeded, xpPercentage: hero.xpPercentage)
-        }
-        .id(hero.portraitFrame)
+        rival = nil
     }
 
     /// The finale alone, in the time a real one takes.

@@ -44,7 +44,7 @@ struct OpponentProfile: Codable, Identifiable {
     let combatStance: CombatStance?
 
     // Equipped items
-    let equipment: [Item]?
+    var equipment: [Item]?
 
     enum CodingKeys: String, CodingKey {
         case id

@@ -19,6 +19,8 @@ struct OpenWorldView: View {
 
     @State private var vm: DungeonSelectViewModel?
     @State private var stage = WorldStage()
+    /// The map of the whole world, over the land and under the header and the circles.
+    @State private var atlas = AtlasStage()
     /// Whose card is up.
     @State private var selection: Selection?
     /// The last card shown, so it doesn't go blank on its way down.
@@ -155,6 +157,7 @@ struct OpenWorldView: View {
     private func measure(_ layout: WorldLayout) {
         measured = layout
         stage.clearArea = layout.clearArea
+        atlas.layout.top = layout.heroBottom
     }
 
     // MARK: - Opening
@@ -165,7 +168,10 @@ struct OpenWorldView: View {
         model.primeFromCache()
         let isFirst = vm == nil
         #if DEBUG
-        if WorldPreviewView.mode != nil { WorldPreviewView.stage = stage }
+        if WorldPreviewView.mode != nil {
+            WorldPreviewView.stage = stage
+            WorldPreviewView.atlas = atlas
+        }
         #endif
         stage.isStill = reduceMotion
         stage.onTouch = { touched() }
@@ -461,6 +467,13 @@ struct OpenWorldView: View {
         .opacity(selection == nil && opening == nil && hasArrived ? 1 : 0)
         .allowsHitTesting(selection == nil)
 
+        WorldAtlasView(atlas: atlas, here: .map) {
+            var cut = Transaction()
+            cut.disablesAnimations = true
+            withTransaction(cut) { appState.mainPath = NavigationPath() }
+        }
+        .onChange(of: atlas.isReady) { _, isUp in stage.isCovered = isUp }
+
         sideButtons(vm: vm, layout: layout)
 
         if let card = shownCard {
@@ -472,10 +485,11 @@ struct OpenWorldView: View {
             }
             .frame(height: layout.size.height)
             .offset(y: selection == nil ? (reduceMotion ? 0 : 140) : 0)
-            .opacity(selection == nil ? 0 : 1)
+            // Never over the map of the world, whoever asked for the card.
+            .opacity(selection == nil || atlas.isOpen ? 0 : 1)
             // Not `.disabled`: the plate would flash grey on the way in.
-            .allowsHitTesting(selection != nil && darkness == nil)
-            .accessibilityHidden(selection == nil)
+            .allowsHitTesting(selection != nil && darkness == nil && !atlas.isOpen)
+            .accessibilityHidden(selection == nil || atlas.isOpen)
         }
     }
 
@@ -501,7 +515,7 @@ struct OpenWorldView: View {
     // MARK: - Header
 
     /// The hero as on the hub, with everything he owns, and nothing under him: the
-    /// way back is the first circle at the side (Art, 2026-12-27).
+    /// way back is on the map of the world, the first circle at the side (Art, 2026-12-27).
     private func header(layout: WorldLayout) -> some View {
         // The circles never move, with or without a hero to show.
         Color.clear
@@ -516,17 +530,23 @@ struct OpenWorldView: View {
             .padding(.top, layout.headerTop)
     }
 
-    /// The city, the whole world, then what the city has too. A card that comes up
-    /// to them on a short phone sends the common ones away until it is down.
+    /// The map of the world, then what the city has too. Seen from afar, the way back
+    /// to the hero comes after the map. A card that comes up to them on a short phone
+    /// sends the common ones away until it is down.
     private func sideButtons(vm: DungeonSelectViewModel, layout: WorldLayout) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            HudCircle(icon: "icon-city", label: "To the city", action: leave)
-            HudCircle(icon: stage.isFar ? figurine : "hud-circle-map",
-                      label: stage.isFar ? "Back to your hero" : "See the whole world") { toggleWorld(vm) }
-                .modifier(StepsAway(isAway: selection.map { !layout.fits(circles: 2, over: shape(of: $0)) } ?? false))
+            HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? "Close the world map" : "World map",
+                      isOpen: atlas.isOpen, action: toggleAtlas)
+            if stage.isFar, !atlas.isOpen {
+                HudCircle(icon: figurine, label: "Back to your hero") { backToHero(vm) }
+                    .modifier(StepsAway(isAway: selection.map { !layout.fits(circles: 2, over: shape(of: $0)) } ?? false))
+            }
             VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles() }
-                .modifier(StepsAway(isAway: selection.map { !layout.fits(circles: 6, over: shape(of: $0)) } ?? false))
+                .modifier(StepsAway(isAway: atlas.land != nil
+                    ? atlas.layout.cardMeetsRail
+                    : atlas.isOpen ? false : selection.map { !layout.fits(circles: stage.isFar ? 6 : 5, over: shape(of: $0)) } ?? false))
         }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { atlas.layout.rail = $0 }
         .padding(.top, layout.navTop)
         .padding(.trailing, LayoutConstants.screenPadding)
         .frame(width: layout.size.width, height: layout.size.height, alignment: .topTrailing)
@@ -1297,19 +1317,27 @@ struct OpenWorldView: View {
                         duration: seconds, cardHeight: room))
     }
 
-    private func toggleWorld(_ vm: DungeonSelectViewModel) {
+    /// The map circle: up to the whole world, and back down to where the hero is.
+    private func toggleAtlas() {
+        HapticManager.selection()
+        if atlas.isOpen { return atlas.dive(into: .map) {} }
+        finishCeremony()
+        SFXManager.shared.play(.uiTap)
+        arrival?.cancel()
+        hasArrived = true
+        stage.showsPins = true
+        closeCard()
+        atlas.open(from: .map)
+    }
+
+    private func backToHero(_ vm: DungeonSelectViewModel) {
         if opening != nil { finishCeremony() }
         tapSound()
         arrival?.cancel()
         hasArrived = true
         stage.showsPins = true
-        if stage.isFar {
-            if let id = vm.nextDungeonId { select(.dungeon(id), flies: false) }
-            if let selection { look(at: selection, seconds: WorldStage.seconds.ride) }
-        } else {
-            closeCard()
-            stage.showAll(duration: WorldStage.seconds.ride)
-        }
+        if let id = vm.nextDungeonId { select(.dungeon(id), flies: false) }
+        if let selection { look(at: selection, seconds: WorldStage.seconds.ride) }
     }
 
     private func leave() {
@@ -1425,7 +1453,7 @@ private struct SignpostTip: Shape {
 }
 
 /// Circles a card has no room for fade until it is down.
-private struct StepsAway: ViewModifier {
+struct StepsAway: ViewModifier {
     let isAway: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
