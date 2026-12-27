@@ -45,7 +45,7 @@
       k.say('Two of a kind fuse into the next one up.'); await k.swipe(b, -1); await k.wait(900); await k.swipe(b, -1); await k.wait(800);
       k.say('Reach the last bone in the top row before the turns run out.'); await k.to(k.one('.steps img:last-child')); await k.wait(1500);
     } },
-    mines: { level: { low: 60, husks: [3, 4, 10, 19, 26, 33, 35] }, play: async (k) => {
+    mines: { level: { husks: [3, 4, 10, 19, 26, 33, 35] }, play: async (k) => {
       const c = k.all('.mn .cell'), b = k.all('.st-foot button');
       k.say('Tap to open floorboards. The first is always quiet.'); await k.tap(c[36]); await k.wait(900);
       k.say('A number: how many husks sit around that square.'); await k.to(c[31]); await k.wait(1700);
@@ -220,6 +220,7 @@
         till: (f) => new Promise((ok, no) => { const look = () => { if (dead) return no(STOP); if (f()) return ok(); timers.push(setTimeout(look, 16)); }; look(); }),
       };
       k.say('Watch how it is played.');
+      me.stand(id);
       HX.games[id](me);
       (async () => {
         await wait(900); hand.classList.add('on'); await D.play(k); await wait(500);
