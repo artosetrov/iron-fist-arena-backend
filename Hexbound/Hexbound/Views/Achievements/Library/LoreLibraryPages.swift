@@ -62,6 +62,7 @@ struct LoreContentsPage: View {
         } label: {
             // A page not read yet: a blot of wet ink beside it, its title in red, candle light on the row.
             let isNew = model.isUnread(entry)
+            let isHere = model.isHere(.entry(entry.id ?? ""))
             HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
                 if isNew {
                     Image("lore-new-ink")
@@ -79,16 +80,19 @@ struct LoreContentsPage: View {
                             .font(DarkFantasyTheme.loreLabel)
                             .foregroundStyle(DarkFantasyTheme.loreRubric)
                     }
+                    if isHere { LoreHereMark(language: language) }
                     Text(entry.lead ?? "")
                         .font(language.italicFont)
                         .foregroundStyle(DarkFantasyTheme.loreInkSoft)
                 }
+                Spacer(minLength: 0)
+                LoreRowEnd(model: model, page: .entry(entry.id ?? ""))
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
             .padding(.vertical, LayoutConstants.spaceXS)
             .background {
-                if isNew {
+                if isNew || isHere {
                     LinearGradient(colors: [DarkFantasyTheme.loreCandle.opacity(0.45), DarkFantasyTheme.loreCandle.opacity(0)],
                                    startPoint: .leading, endPoint: .trailing)
                         .padding(.horizontal, -LayoutConstants.spaceSM)
