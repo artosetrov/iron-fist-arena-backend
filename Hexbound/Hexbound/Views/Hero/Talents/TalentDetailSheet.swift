@@ -35,6 +35,12 @@ struct TalentDetailSheet: View {
     let onClose: () -> Void
     let onOpenDice: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var buttonShakes = false
+
+    /// The hero has just pressed this node's button without the points for it.
+    private var isRefused: Bool { vm.pointsRefusal?.nodeId == node.id }
+
     private var kind: TalentNodeKind { layout.kinds[node.id] ?? TalentNodeKind(node: node) }
     private var committed: Int { vm.committedRank(for: node.id) }
     private var eff: Int { vm.effectiveRank(for: node.id) }
@@ -177,6 +183,12 @@ struct TalentDetailSheet: View {
         return stat.meaning(node.statValue(atRank: rank))
     }
 
+    private var refusalLine: String {
+        let cost = vm.nextRankCost(for: node) ?? node.cost
+        let what = maxRank > 1 ? "Rank \(eff + 1)" : "This"
+        return "\(what) costs \(cost) SP, you have \(vm.pointsAvailableAfterPending)."
+    }
+
     private func rankState(_ rank: Int) -> TalentRankTrack.RankState {
         if rank <= committed { return .learned }
         if rank <= eff { return .staged }
@@ -204,10 +216,13 @@ struct TalentDetailSheet: View {
                 .font(DarkFantasyTheme.statPlateName)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
-            TalentRankTrack(ranks: trackRanks)
-            Text(fightLine)
+            TalentRankTrack(ranks: trackRanks, refused: isRefused)
+            // Short of points, the reason takes the line's place: the card keeps its height.
+            Text(isRefused ? refusalLine : fightLine)
                 .font(DarkFantasyTheme.body)
-                .foregroundStyle(stat.isDeadInDice ? DarkFantasyTheme.talentBad : DarkFantasyTheme.talentLabelLit)
+                .foregroundStyle(isRefused
+                                 ? DarkFantasyTheme.itemSlotPriceShort
+                                 : (stat.isDeadInDice ? DarkFantasyTheme.talentBad : DarkFantasyTheme.talentLabelLit))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -331,10 +346,11 @@ struct TalentDetailSheet: View {
 
     private func pathBlock(_ path: TalentPath) -> some View {
         let have = vm.pointsAvailableAfterPending
-        let level = vm.level
-        let haveLine = path.total <= have
+        let missing = path.total - have
+        let when: String = vm.levelBringing(missing).map { "by level \($0)" } ?? "needed"
+        let haveLine: String = missing <= 0
             ? "You have \(have) SP — enough for all of it."
-            : "You have \(have) SP · \(path.total - have) more by level \(level + path.total - have)."
+            : "You have \(have) SP · \(missing) more \(when)."
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack(alignment: .firstTextBaseline) {
                 Text("The Way There")
@@ -362,7 +378,7 @@ struct TalentDetailSheet: View {
             }
             Text(haveLine)
                 .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.talentMuted)
+                .foregroundStyle(isRefused ? DarkFantasyTheme.itemSlotPriceShort : DarkFantasyTheme.talentMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(LayoutConstants.spaceMD)
@@ -428,6 +444,13 @@ struct TalentDetailSheet: View {
 
     private enum Action {
         case learn, socket, stagePath(maxSteps: Int?), apply, none
+        /// Short of points: the plate is grey, but a press says why.
+        case refuse(cost: Int)
+
+        var isRefusal: Bool {
+            if case .refuse = self { return true }
+            return false
+        }
     }
 
     private var primary: (label: String, enabled: Bool, action: Action, note: String?) {
@@ -447,13 +470,14 @@ struct TalentDetailSheet: View {
                 let word = can.steps == 1 ? "Step" : "Steps"
                 return ("Stage First \(can.steps) \(word) · \(can.sp) SP", true, .stagePath(maxSteps: can.steps), nil)
             }
-            return ("Need \(path.total) SP", false, .none, nil)
+            return ("Need \(path.total) SP", false, .refuse(cost: path.total), nil)
         }
         let next = vm.nextRankCost(for: node) ?? 0
         guard vm.canStageRankUp(node) else {
             // The button says what is missing; one point comes with every level.
             let short = max(1, next - vm.pointsAvailableAfterPending)
-            return ("Need \(short) More SP · Level \(vm.level + short)", false, .none, nil)
+            let when = vm.levelBringing(short).map { " · Level \($0)" } ?? ""
+            return ("Need \(short) More SP\(when)", false, .refuse(cost: next), nil)
         }
         return ((eff > 0 ? "Learn Rank \(eff + 1)" : "Learn") + " · \(next) SP", true, .learn, nil)
     }
@@ -489,9 +513,11 @@ struct TalentDetailSheet: View {
                         .disabled(vm.isMutating)
                 }
                 Button(p.label) { perform(p.action) }
-                    .buttonStyle(.primary)
+                    // Grey by its style, not `.disabled`: a refused press has to land.
+                    .buttonStyle(.primary(enabled: p.enabled))
                     .buttonLoading(vm.isMutating)
-                    .disabled(!p.enabled || vm.isMutating)
+                    .disabled(!(p.enabled || p.action.isRefusal) || vm.isMutating)
+                    .screenShake(trigger: $buttonShakes, intensity: 6)
             }
         }
         .padding(.horizontal, TalentPanelMetrics.inset)
@@ -508,6 +534,9 @@ struct TalentDetailSheet: View {
             vm.commitPending()
         case .stagePath(let maxSteps):
             vm.stagePath(to: node, maxSteps: maxSteps)
+        case .refuse(let cost):
+            vm.refusePoints(for: node, cost: cost)
+            if !reduceMotion { buttonShakes = true }
         case .none:
             break
         }
@@ -597,6 +626,8 @@ struct TalentRankTrack: View {
     }
 
     let ranks: [Rank]
+    /// The next rank was pressed without the points: its price burns red.
+    var refused = false
 
     private static let stud: CGFloat = 76
 
@@ -605,7 +636,8 @@ struct TalentRankTrack: View {
             ForEach(Array(ranks.enumerated()), id: \.offset) { i, rank in
                 VStack(spacing: LayoutConstants.spaceXS) {
                     stud(rank)
-                    ForgedTag(text: caption(rank), ink: ink(rank.state))
+                    ForgedTag(text: caption(rank),
+                              ink: refused && rank.state == .next ? DarkFantasyTheme.itemSlotPriceShort : ink(rank.state))
                 }
                 .frame(maxWidth: .infinity)
                 .background(alignment: .top) { links(i) }

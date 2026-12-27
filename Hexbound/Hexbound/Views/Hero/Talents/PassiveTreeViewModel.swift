@@ -55,7 +55,9 @@ final class PassiveTreeViewModel {
     // UI state
     var isLoading: Bool = false
     var isMutating: Bool = false
-    var selectedNode: PassiveNode?
+    var selectedNode: PassiveNode? {
+        didSet { if selectedNode?.id != oldValue?.id { clearRefusal() } }
+    }
     var sheet: TalentSheet?
     var showRespecConfirm: Bool = false
     var errorMessage: String?
@@ -189,6 +191,7 @@ final class PassiveTreeViewModel {
     }
 
     private func recomputeDerived() {
+        clearRefusal()
         unlockedIds = Set(unlockedNodes.map(\.nodeId))
         let effectiveUnlocked = unlockedIds.union(pendingUnlockIds)
         var available: Set<String> = []
@@ -221,6 +224,48 @@ final class PassiveTreeViewModel {
         if eff == 0 && !unlockableIds.contains(node.id) { return false }
         guard let cost = node.nextRankCost(currentRank: eff) else { return false }
         return pointsAvailableAfterPending >= cost
+    }
+
+    // MARK: - Refusal (short of points)
+
+    /// The hero pressed a node he can't pay for: the card and the points strip
+    /// say why for as long as this stands.
+    struct PointsRefusal: Equatable {
+        let id: Int
+        let nodeId: String
+        let missing: Int
+    }
+
+    private(set) var pointsRefusal: PointsRefusal?
+    @ObservationIgnored private var refusalCount = 0
+    @ObservationIgnored private var refusalTask: Task<Void, Never>?
+
+    /// The level that brings `missing` more points (one comes with each);
+    /// nil when it lies past the last level.
+    func levelBringing(_ missing: Int) -> Int? {
+        let target = level + missing
+        return target <= Character.maxLevel ? target : nil
+    }
+
+    func refusePoints(for node: PassiveNode, cost: Int) {
+        let have = pointsAvailableAfterPending
+        refusalCount += 1
+        let raised = PointsRefusal(id: refusalCount, nodeId: node.id, missing: max(1, cost - have))
+        pointsRefusal = raised
+        SFXManager.shared.play(.uiError)
+        HapticManager.error()
+        AccessibilityNotification.Announcement("Not enough skill points. It costs \(cost), you have \(have).").post()
+        refusalTask?.cancel()
+        refusalTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(MotionConstants.walletRefusalLife))
+            guard let self, !Task.isCancelled, self.pointsRefusal?.id == raised.id else { return }
+            self.pointsRefusal = nil
+        }
+    }
+
+    private func clearRefusal() {
+        refusalTask?.cancel()
+        if pointsRefusal != nil { pointsRefusal = nil }
     }
 
     // MARK: - Staging (LEARN stages, APPLY commits)
