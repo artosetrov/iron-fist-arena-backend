@@ -103,6 +103,16 @@ A game played on the board has no third row; Restart (`opt.tool`) then stands le
 are always in the top right corner. The windows keep the same order: dark on the left, ember on the right.
 A new game takes its buttons from `ctx.btn` / `ctx.zones` and never puts one into the scene.
 
+How it stays straight (the same night, Art: "the text in the buttons is crooked … pixel-exact, on every iPhone"):
+
+- **Letters are centred by their ink**, not by their line box: `--osw` and `--dsp` in `main.css` come from the fonts' own
+  metrics. A plate has no wide borders and no negative margins; its art is drawn by `border-image-width`.
+- Numbers are Oswald in both languages. Plates of one row are equal; the numbers' plates are always 148 × 62 (52 on a short phone).
+- **The desk stands before the scene is measured** (`ctx.stand`), so a board takes exactly what is left. `fit(…, beside)` is
+  given only the height of what else stands in the scene; no per-phone corrections.
+- **Check after any change to the page**: `python3 scripts/check_deeds_layout.py` (needs playwright; not in CI). Nine iPhone
+  sizes, both languages, every game: nothing spills or is cut, rows are even, ink is within 1 pt of the middle.
+
 ## The one place that is a fight (2026-12-26)
 
 Art, on the Crossroads' own page with its own lanes: "there has to be a dice fight here, as in the arena;
