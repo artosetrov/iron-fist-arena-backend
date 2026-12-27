@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "spot-window-bell.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "spot-window-bell@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "spot-window-bell@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
