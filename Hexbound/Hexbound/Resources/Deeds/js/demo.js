@@ -45,7 +45,7 @@
       k.say('Две одинаковые слипаются в одну старше.'); await k.swipe(b, -1); await k.wait(900); await k.swipe(b, -1); await k.wait(800);
       k.say('Доведи до последней кости в верхнем ряду, пока есть обороты.'); await k.to(k.one('.steps img:last-child')); await k.wait(1500);
     } },
-    mines: { level: { low: 60, husks: [3, 4, 10, 19, 26, 33, 35] }, play: async (k) => {
+    mines: { level: { husks: [3, 4, 10, 19, 26, 33, 35] }, play: async (k) => {
       const c = k.all('.mn .cell'), b = k.all('.st-foot button');
       k.say('Тап открывает половицы. Первый всегда тихий.'); await k.tap(c[36]); await k.wait(900);
       k.say('Цифра: сколько сухих сидит вокруг этой клетки.'); await k.to(c[31]); await k.wait(1700);
@@ -220,6 +220,7 @@
         till: (f) => new Promise((ok, no) => { const look = () => { if (dead) return no(STOP); if (f()) return ok(); timers.push(setTimeout(look, 16)); }; look(); }),
       };
       k.say('Смотри, как в это играют.');
+      me.stand(id);
       HX.games[id](me);
       (async () => {
         await wait(900); hand.classList.add('on'); await D.play(k); await wait(500);
