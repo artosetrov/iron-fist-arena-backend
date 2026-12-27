@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Another player's profile (redone 2026-12-24, Art: "templated and awkward …
-/// use the ready elements from my own profile"). The hero screen's pieces: the
-/// armory behind, HERO with the same doll card (his hall, frame, gear and HP),
+/// use the ready elements from my own profile"). The hero screen's pieces: HERO
+/// with the hero himself, big, in his hall behind the slots (2026-12-27, as on your
+/// own screen), his rank and HP on his chest; the armory behind the other tab;
 /// STATUS with the arena's pre-fight comparison, then every stat on the same
 /// two bars. What you can do to him stays under the thumb: ally, message, challenge.
 /// Pushed via AppRoute.characterProfile onto the NavigationStack.
@@ -21,6 +22,7 @@ struct CharacterProfileView: View {
     @State private var friendshipState: FriendshipButtonState = .none
     @State private var challengeSent = false
     @State private var selectedTab = 0
+    @State private var stageScroll = HeroStageScroll()
     @State private var inspectedItem: Item?
     @State private var isConfirmingRemoval = false
 
@@ -31,8 +33,12 @@ struct CharacterProfileView: View {
 
     var body: some View {
         ZStack {
-            // The same armory as behind your own hero: dark, so everything on it reads.
-            ScreenBackdrop(image: "bg-armory")
+            if selectedTab == 0, let profile {
+                HeroStage(character: profile, scroll: stageScroll)
+            } else {
+                // The same armory as behind your own hero: dark, so everything on it reads.
+                ScreenBackdrop(image: "bg-armory")
+            }
 
             VStack(spacing: 0) {
                 header
@@ -133,9 +139,9 @@ struct CharacterProfileView: View {
                         heroTab(profile)
                     } else {
                         statusTab(profile)
+                            .padding(.horizontal, LayoutConstants.screenPadding)
                     }
                 }
-                .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.vertical, LayoutConstants.spaceSM)
             }
             .id(selectedTab)
@@ -155,9 +161,13 @@ struct CharacterProfileView: View {
                 inspectedItem = item
             },
             portraitInfo: {
-                CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
+                VStack(spacing: LayoutConstants.space2XS) {
+                    CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
+                    HPBarView(currentHp: profile.currentHp, maxHp: profile.maxHp, size: .large)
+                }
             }
         )
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { stageScroll.slotsTop = $0 }
 
         // What he wears, by name: what a player buys has to be seen.
         let hall = ForgedTag(text: "Hall: \(Self.title(profile.heroHallKey))", ink: DarkFantasyTheme.ladderName, height: 28)
@@ -166,6 +176,7 @@ struct CharacterProfileView: View {
             HStack(spacing: LayoutConstants.spaceSM) { hall; frame }
             VStack(spacing: LayoutConstants.spaceXS) { hall; frame }
         }
+        .padding(.horizontal, LayoutConstants.screenPadding)
 
         if profile.id != appState.currentCharacter?.id {
             // Low-emphasis, required for UGC (App Store 1.2)

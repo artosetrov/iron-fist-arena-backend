@@ -13,9 +13,9 @@ final class HeroStageScroll {
     var slotsTop: CGFloat = 226
 }
 
-/// The hero in his hall, behind the whole screen.
-struct HeroStage: View {
-    let character: Character
+/// The hero in his hall, behind the whole screen: yours, or a rival on his profile.
+struct HeroStage<Hero: CharacterDisplay>: View {
+    let character: Hero
     let scroll: HeroStageScroll
 
     @Environment(GameDataCache.self) private var cache
@@ -109,7 +109,7 @@ struct HeroStage: View {
     }
 
     private var hasPaintedBackdrop: Bool {
-        AssetManager.shared.image(forKey: cache.skinImageKey(for: character.avatar))?.portraitFit.hasBackdrop == true
+        AvatarImageView.bundled(character.avatar, seed: character.id, cache: cache)?.portraitFit.hasBackdrop == true
     }
 }
 
