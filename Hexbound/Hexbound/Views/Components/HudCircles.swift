@@ -10,6 +10,8 @@ struct HudCircle: View {
     let label: String
     var count = 0
     var iconSide = LayoutConstants.hudCircleIcon
+    /// What it opens is up: it glows and a tap closes that again.
+    var isOpen = false
     let action: () -> Void
 
     var body: some View {
@@ -20,9 +22,18 @@ struct HudCircle: View {
                 .scaledToFit()
                 .frame(width: iconSide, height: iconSide)
         }
-        .buttonStyle(HudCircleStyle())
+        .buttonStyle(HudCircleStyle(isOpen: isOpen))
         .overlay(alignment: .topTrailing) {
-            if count > 0 {
+            if isOpen {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3)
+                    .offset(x: 1, y: -1)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            } else if count > 0 {
                 Text(count > 9 ? "9+" : "\(count)")
                     .font(DarkFantasyTheme.badge)
                     .monospacedDigit()
@@ -45,6 +56,8 @@ struct HudCircle: View {
 /// The round plate stepped back into the shade, so that the thing on it is the
 /// brightest; the glyph sinks 1 pt under the finger.
 private struct HudCircleStyle: ButtonStyle {
+    var isOpen = false
+
     func makeBody(configuration: Configuration) -> some View {
         let side = LayoutConstants.hudCircle
         configuration.label
@@ -52,8 +65,9 @@ private struct HudCircleStyle: ButtonStyle {
             .frame(width: side, height: side)
             .background {
                 ForgedIconPlate(kind: .round, state: configuration.isPressed ? .pressed : .normal)
-                    .brightness(-0.12)
+                    .brightness(isOpen ? 0.12 : -0.12)
             }
+            .shadow(color: DarkFantasyTheme.goldBright.opacity(isOpen ? 0.7 : 0), radius: 7)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 3, y: 3)
             .contentShape(Circle())
     }

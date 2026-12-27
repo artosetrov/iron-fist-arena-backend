@@ -263,6 +263,11 @@
 		CA4D00000000000000000002 /* WorldPlaceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4D00000000000000000001 /* WorldPlaceCard.swift */; };
 		F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94155929F5A6B6784683D50 /* WorldPointCard.swift */; };
 		69D3509B558716D92207E8EC /* WorldRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C9E2A26DD32734F8C860DB /* WorldRenderer.swift */; };
+		A71A50000000000000000002 /* WorldAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71A50000000000000000001 /* WorldAtlas.swift */; };
+		A71A50000000000000000004 /* AtlasRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71A50000000000000000003 /* AtlasRenderer.swift */; };
+		A71A50000000000000000006 /* AtlasStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71A50000000000000000005 /* AtlasStage.swift */; };
+		A71A50000000000000000008 /* WorldAtlasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71A50000000000000000007 /* WorldAtlasView.swift */; };
+		A71A5000000000000000000A /* WorldAtlas.metal in Sources */ = {isa = PBXBuildFile; fileRef = A71A50000000000000000009 /* WorldAtlas.metal */; };
 		E96D9B0B1A46153EBEB64CF2 /* OpenWorld.metal in Sources */ = {isa = PBXBuildFile; fileRef = 006A2247871DA71DEEA46CB7 /* OpenWorld.metal */; };
 		642599138ADBAC45BE816BD4 /* DragonLair.metal in Sources */ = {isa = PBXBuildFile; fileRef = EFA36D1BE3CB4FC8E81328C4 /* DragonLair.metal */; };
 		43BF9C17F3A15E1B1CA230F4 /* DungeonSelectViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A094F944FD85BA00BAF09F40 /* DungeonSelectViewModel.swift */; };
@@ -1060,6 +1065,11 @@
 		CA4D00000000000000000001 /* WorldPlaceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPlaceCard.swift; sourceTree = "<group>"; };
 		B94155929F5A6B6784683D50 /* WorldPointCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPointCard.swift; sourceTree = "<group>"; };
 		39C9E2A26DD32734F8C860DB /* WorldRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldRenderer.swift; sourceTree = "<group>"; };
+		A71A50000000000000000001 /* WorldAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldAtlas.swift; sourceTree = "<group>"; };
+		A71A50000000000000000003 /* AtlasRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/AtlasRenderer.swift; sourceTree = "<group>"; };
+		A71A50000000000000000005 /* AtlasStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/AtlasStage.swift; sourceTree = "<group>"; };
+		A71A50000000000000000007 /* WorldAtlasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldAtlasView.swift; sourceTree = "<group>"; };
+		A71A50000000000000000009 /* WorldAtlas.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = OpenWorld/WorldAtlas.metal; sourceTree = "<group>"; };
 		006A2247871DA71DEEA46CB7 /* OpenWorld.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = OpenWorld/OpenWorld.metal; sourceTree = "<group>"; };
 		EFA36D1BE3CB4FC8E81328C4 /* DragonLair.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DragonLair/DragonLair.metal; sourceTree = "<group>"; };
 		44e83640753af3d064cd2dda /* ChallengeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeService.swift; sourceTree = "<group>"; };
@@ -2685,6 +2695,11 @@
 				CA4D00000000000000000001 /* WorldPlaceCard.swift */,
 				B94155929F5A6B6784683D50 /* WorldPointCard.swift */,
 				39C9E2A26DD32734F8C860DB /* WorldRenderer.swift */,
+				A71A50000000000000000001 /* WorldAtlas.swift */,
+				A71A50000000000000000003 /* AtlasRenderer.swift */,
+				A71A50000000000000000005 /* AtlasStage.swift */,
+				A71A50000000000000000007 /* WorldAtlasView.swift */,
+				A71A50000000000000000009 /* WorldAtlas.metal */,
 				006A2247871DA71DEEA46CB7 /* OpenWorld.metal */,
 				EFA36D1BE3CB4FC8E81328C4 /* DragonLair.metal */,
 				5D5F6595D6C57E4ACFD70E88 /* DungeonRoomDetailView.swift */,
@@ -3449,6 +3464,11 @@
 				CA4D00000000000000000002 /* WorldPlaceCard.swift in Sources */,
 				F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */,
 				69D3509B558716D92207E8EC /* WorldRenderer.swift in Sources */,
+				A71A50000000000000000002 /* WorldAtlas.swift in Sources */,
+				A71A50000000000000000004 /* AtlasRenderer.swift in Sources */,
+				A71A50000000000000000006 /* AtlasStage.swift in Sources */,
+				A71A50000000000000000008 /* WorldAtlasView.swift in Sources */,
+				A71A5000000000000000000A /* WorldAtlas.metal in Sources */,
 				E96D9B0B1A46153EBEB64CF2 /* OpenWorld.metal in Sources */,
 				642599138ADBAC45BE816BD4 /* DragonLair.metal in Sources */,
 				43BF9C17F3A15E1B1CA230F4 /* DungeonSelectViewModel.swift in Sources */,
