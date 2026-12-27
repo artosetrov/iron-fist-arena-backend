@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "spot-window-mill.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "spot-window-mill@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "spot-window-mill@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

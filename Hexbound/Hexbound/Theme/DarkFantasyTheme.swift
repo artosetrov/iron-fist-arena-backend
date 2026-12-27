@@ -1319,6 +1319,8 @@ extension DarkFantasyTheme {
     static let worldLevel = Font.custom("Oswald-Regular", size: 17)
     /// A drop chance on the dungeon's page: the display face's digits blur into each other.
     static let dungeonChance = Font.custom("Oswald-Regular", size: 22)
+    /// The level a closed place asks for, on the iron at the end of its chain.
+    static let worldSealLevel = Font.custom("Oswald-Regular", size: 30)
     static let worldPinLineSize: CGFloat = 16
     static let worldPinLine = Font.custom("Oswald-Regular", size: worldPinLineSize)
     /// A dungeon's name on its plate, a thing's name under its marker, the
