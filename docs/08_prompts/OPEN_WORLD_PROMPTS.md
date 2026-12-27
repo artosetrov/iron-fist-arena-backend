@@ -35,3 +35,18 @@ Cut with `python3 scripts/world_point_assets.py <masters>`; masters are the raw 
 
 - Every thing has two sets: `spot-<art>` for the card, `spot-icon-<art>` for the marker. The wreck uses the Descent's chest.
 - `spot-pin` is the kit's `fk-seal-frame` with a dark bed; `world-window-<dungeon>` are cut from `bg-pit-<dungeon>`; `open-world-blur` is the painting out of focus. All made by the script.
+
+## The omen's shadow (2026-12-26)
+
+`open-world-shadow`: the shadow He Who Remembers throws over the land when a storm's lightning shows him (`Omen`). A stencil, black on white, 9:16, 2K, `nano_banana_3`. Not a painted asset: the game never shows it, the shader only keeps the lightning's light out of it, so the style bible and the fixed light sentence do not ride on these calls.
+
+| What | Job |
+|---|---|
+| **in the game**: he leans over and reaches down | `8aaa6704-fc5f-427a-8475-2cd83eee1dac` |
+| spare: the same pose, standing taller | `40e1b0e7-385a-4e07-9a1c-6de644a16353` |
+| spare: crawling over the edge of the world | `229dccb1-5cb3-4da9-8fd8-f5fa84c41579`, `ed171763-724c-4b34-ba6d-ce299a745281` |
+| turned down by Art ("a template skeleton; cooler, scarier, more detail") | `65dc844b-0fe4-4a6f-98e4-f7599f8b89cc`, `dc420519-1d7b-4aa7-8eed-44ce4406c1b8` |
+
+- Made by `python3 scripts/world_shadow_asset.py <master.png>`: white where the shadow lies, hairlines inside the bones closed, a soft edge, 768 × 1365.
+- What the prompt asks for, and what a new stencil has to keep: a gaunt colossus that is not an anatomy chart; a cracked skull with one eye open (a hole the light comes through) and saws stuck in it; ribs sawn to stumps; chains, hooks, ropes, a ladder and hanged men the size of ants hanging from him; **the right arm a splintered stump, the left hand whole** with fingers too long. The last one is the secret the city's talk hangs on.
+- The first prompt named "a skeleton giant" and attached the hub's horizon as a reference: it came back as an anatomy poster with its hands up. The words "not an anatomy chart", the pose and the things hanging from him did the work; the reference was dropped.

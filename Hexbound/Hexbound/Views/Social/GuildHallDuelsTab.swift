@@ -115,7 +115,8 @@ extension GuildHallDetailView {
                 characterAvatar(
                     name: challenge.challenger.characterName,
                     className: challenge.challenger.characterClass,
-                    avatar: challenge.challenger.avatar
+                    avatar: challenge.challenger.avatar,
+                    seed: challenge.challenger.id
                 )
 
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
@@ -238,7 +239,8 @@ extension GuildHallDetailView {
                 characterAvatar(
                     name: challenge.defender.characterName,
                     className: challenge.defender.characterClass,
-                    avatar: challenge.defender.avatar
+                    avatar: challenge.defender.avatar,
+                    seed: challenge.defender.id
                 )
                 .opacity(isDimmed ? 0.5 : 1.0)
 

@@ -22,7 +22,9 @@ final class WorldCanvas: UIView {
     private var metalLayer: CAMetalLayer { layer as! CAMetalLayer }
 
     /// Asked right before each frame.
-    var frameState: (() -> (camera: WorldCamera, time: Double, veils: [SIMD4<Float>]))?
+    var frameState: (() -> (camera: WorldCamera, time: Double, veils: [SIMD4<Float>], sky: CitySky))?
+    /// Lightning has just struck somewhere on the screen. `isOmen`: it showed him (`Omen`).
+    var onStrike: ((_ isOmen: Bool) -> Void)?
 
     private var renderer: WorldRenderer?
     private let device: MTLDevice?
@@ -65,7 +67,9 @@ final class WorldCanvas: UIView {
         let scale = WorldRenderer.pixelsPerPoint
         let size = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
         if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
-        renderer.draw(in: metalLayer, view: bounds.size, camera: state.camera, time: state.time, veils: state.veils)
+        renderer.draw(in: metalLayer, view: bounds.size, camera: state.camera, time: state.time, veils: state.veils,
+                      sky: state.sky)
+        if renderer.hasStruck { onStrike?(renderer.isOmen) }
     }
 }
 
@@ -80,7 +84,15 @@ final class WorldRenderer {
         var time: Float
         var pixels: Float
         var veilCount: Float
+        var tint: SIMD4<Float>
+        var fog: SIMD4<Float>
+        var air: SIMD4<Float>
+        var wind: SIMD4<Float>
+        var omen: SIMD4<Float>
     }
+
+    /// The night the land was painted under: its weather changes nothing.
+    private static let clear = CitySky(.skullMoon)
 
     private let queue: MTLCommandQueue
     private let ground: MTLRenderPipelineState
@@ -89,8 +101,15 @@ final class WorldRenderer {
     private let mask: MTLTexture
     private let relief: MTLTexture
     private let grain: MTLTexture
+    /// The shadow of He Who Remembers (`Omen`): white where it lies.
+    private let shadow: MTLTexture
     private var life = WorldLife()
     private var lastTime: Double?
+    /// The clouds' own clock: the wind winds it faster or slower.
+    private var drift: Double = 0
+    /// Lightning struck in the frame just drawn; and it was his.
+    private(set) var hasStruck = false
+    private(set) var isOmen = false
 
     init?(device: MTLDevice) {
         guard let queue = device.makeCommandQueue(),
@@ -100,7 +119,8 @@ final class WorldRenderer {
               let map = Self.texture(device, "open-world-map", mipmapped: true),
               let mask = Self.texture(device, "open-world-mask", mipmapped: false),
               let relief = Self.texture(device, "open-world-relief", mipmapped: false),
-              let grain = Self.grainTexture(device)
+              let grain = Self.grainTexture(device),
+              let shadow = Self.texture(device, "open-world-shadow", mipmapped: false)
         else { return nil }
         self.queue = queue
         self.ground = ground
@@ -109,6 +129,7 @@ final class WorldRenderer {
         self.mask = mask
         self.relief = relief
         self.grain = grain
+        self.shadow = shadow
     }
 
     static func pipeline(_ device: MTLDevice, _ library: MTLLibrary,
@@ -202,7 +223,10 @@ final class WorldRenderer {
         return texture
     }
 
-    func draw(in layer: CAMetalLayer, view: CGSize, camera: WorldCamera, time: Double, veils: [SIMD4<Float>]) {
+    func draw(in layer: CAMetalLayer, view: CGSize, camera: WorldCamera, time: Double, veils: [SIMD4<Float>],
+              sky: CitySky) {
+        hasStruck = false
+        isOmen = false
         guard let drawable = layer.nextDrawable(), let commands = queue.makeCommandBuffer() else { return }
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = drawable.texture
@@ -212,24 +236,37 @@ final class WorldRenderer {
 
         // The hour is plenty; a day of uptime would run a Float out of digits.
         let clock = time.truncatingRemainder(dividingBy: 3600)
+        let step = min(0.05, max(0, time - (lastTime ?? time)))
+        lastTime = time
+        // The sky is the city's (`WeatherClock`). On a clear night every number
+        // below is what the painting always had: the clouds go at their old pace.
+        let clear = Self.clear
+        drift = (drift + step * Double(1 + sky.wind - clear.wind)).truncatingRemainder(dividingBy: 3600)
+        hasStruck = life.strike(step: step, sky: sky, camera: camera, view: view)
+        isOmen = hasStruck && life.isOmen
+        let fog: Float = max(0, (sky.fog - clear.fog) / (1 - clear.fog))
+        let heat: Float = 1 - 0.2 * sky.rain + 0.8 * max(0, sky.ember - 1)
         var frame = Frame(
             camera: SIMD2(Float(camera.center.x), Float(camera.center.y)),
             view: SIMD2(Float(view.width), Float(view.height)),
             zoom: Float(camera.zoom), time: Float(clock),
-            pixels: Float(Self.pixelsPerPoint), veilCount: Float(veils.count)
+            pixels: Float(Self.pixelsPerPoint), veilCount: Float(veils.count),
+            tint: SIMD4(sky.tint, Float(life.flash * 0.5)),
+            fog: SIMD4(sky.fogColor, fog),
+            air: SIMD4(sky.rain, sky.ash, sky.hex, sky.cloud / clear.cloud),
+            wind: SIMD4(Float(drift), heat, 0, 0),
+            omen: life.omen
         )
         encoder.setRenderPipelineState(ground)
         encoder.setFragmentBytes(&frame, length: MemoryLayout<Frame>.stride, index: 0)
         let veilBytes = veils.isEmpty ? [SIMD4<Float>.zero] : veils
         encoder.setFragmentBytes(veilBytes, length: MemoryLayout<SIMD4<Float>>.stride * veilBytes.count, index: 1)
-        for (index, texture) in [map, mask, relief, grain].enumerated() {
+        for (index, texture) in [map, mask, relief, grain, shadow].enumerated() {
             encoder.setFragmentTexture(texture, index: index)
         }
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
 
-        let step = min(0.05, max(0, time - (lastTime ?? time)))
-        lastTime = time
-        let instances = life.sprites(time: clock, step: step, camera: camera, view: view)
+        let instances = life.sprites(time: clock, step: step, camera: camera, view: view, sky: sky)
         if !instances.isEmpty,
            let buffer = queue.device.makeBuffer(bytes: instances,
                                                 length: MemoryLayout<WorldSprite>.stride * instances.count,
@@ -258,24 +295,31 @@ struct WorldSprite {
     var color: SIMD4<Float>
     var kind: Float
     var flap: Float = 0
-    /// Metal rounds the struct up to the alignment of `float4`.
-    private var pad: SIMD2<Float> = .zero
+    /// Rain, lightning and ash: turned, and flatter than wide. With these two
+    /// the struct is as long as Metal makes it (the alignment of `float4`).
+    var angle: Float = 0
+    var squash: Float = 1
 
     static let glow: Float = 0, mote: Float = 1, smoke: Float = 2, crow: Float = 3
+    static let streak: Float = 4, ring: Float = 5, flake: Float = 6
 
     init(_ kind: Float, at point: CGPoint, radius: Double, color: SIMD3<Float>, strength: Double,
-         minRadius: Double = 0, flap: Double = 0) {
+         minRadius: Double = 0, flap: Double = 0, angle: Double = 0, squash: Double = 1) {
         self.kind = kind
         position = SIMD2(Float(point.x), Float(point.y))
         self.radius = Float(radius)
         self.minRadius = Float(minRadius)
         self.color = SIMD4(color, Float(strength))
         self.flap = Float(flap)
+        self.angle = Float(angle)
+        self.squash = Float(squash)
     }
 }
 
 /// Snow on the peaks, spores in the swamp, embers and smoke over the volcano,
-/// fireflies, violet motes, fires and flights of crows.
+/// fireflies, violet motes, fires and flights of crows. And what the sky sends
+/// down: rain with its lightning, bone ash, the sparks of a blood moon, the
+/// lights in the hex fog.
 struct WorldLife {
     private struct Mote {
         enum Kind { case snow, spore, firefly, ember, hex, smoke }
@@ -306,8 +350,48 @@ struct WorldLife {
     ]
     private static let dragonEyes = [CGPoint(x: 1198, y: 1800), CGPoint(x: 1227, y: 1797)]
 
+    /// One thing out of the sky.
+    private struct Speck {
+        var x: Double
+        var y: Double
+        var age: Double = 0
+        let speed: Double
+        let seed: Double
+        var size: Double = 1
+    }
+
     private var motes: [Mote] = []
     private var flocks: [Flock] = []
+    // Rain and ash fall over the screen, not over the land: 0…1 of it.
+    private var drops: [Speck] = []
+    private var flakes: [Speck] = []
+    // Where the rain lands, and the lights in the fog: world units.
+    private var splashes: [Speck] = []
+    private var wisps: [Speck] = []
+
+    // The storm.
+    private var untilBolt: Double = 3
+    private var bolt: Double = 0
+    /// Where it lands, and how many world units a point was when it struck.
+    private var boltAt = CGPoint.zero
+    private var boltScale: Double = 1
+    private var boltSeed: Double = 0
+
+    // The omen: this strike shows He Who Remembers (`Omen`).
+    private(set) var isOmen = false
+    private var quiet: Double = Omen.rest
+    /// Where his shadow lies: its middle, and how wide the whole stencil is, world units.
+    private var omenAt = CGPoint.zero
+    private var omenSpan: Double = 1
+
+    /// 0…1 of the light of a strike.
+    var flash: Double { Omen.flash(bolt: bolt, isHis: isOmen) }
+
+    /// His shadow for the shader: middle, width, how much of it this strike shows.
+    var omen: SIMD4<Float> {
+        guard isOmen else { return .zero }
+        return SIMD4(Float(omenAt.x), Float(omenAt.y), Float(omenSpan), Float(Omen.presence(bolt: bolt)))
+    }
 
     init() {
         func add(_ count: Int, _ make: () -> Mote) { for _ in 0..<count { motes.append(make()) } }
@@ -324,9 +408,158 @@ struct WorldLife {
             let n = Double(i)
             return Flock(x: -200 - n * 700, y: 300 + n * 560, speed: 46 + n * 9, count: 5 + i, seed: n * 3)
         }
+        drops = (0..<170).map { _ in Speck(x: pick(0...1.3), y: pick(0...1), speed: pick(900...1400), seed: 0, size: pick(14...32)) }
+        flakes = (0..<120).map { _ in Speck(x: pick(0...1), y: pick(0...1), speed: pick(18...56), seed: pick(0...9), size: pick(0.8...3)) }
+        splashes = (0..<60).map { _ in Speck(x: 0, y: 0, age: pick(0...1), speed: 3, seed: 0) }
+        wisps = (0..<150).map { _ in Speck(x: pick(20...1480), y: pick(20...1980), speed: 0, seed: pick(0...9)) }
     }
 
-    mutating func sprites(time t: Double, step dt: Double, camera: WorldCamera, view: CGSize) -> [WorldSprite] {
+    // MARK: The storm
+
+    /// Winds the storm on. True in the step lightning strikes.
+    mutating func strike(step dt: Double, sky: CitySky, camera: WorldCamera, view: CGSize) -> Bool {
+        var hasStruck = false
+        quiet += dt
+        if sky.rain > 0.6, dt > 0 {
+            untilBolt -= dt
+            if untilBolt < 0 {
+                untilBolt = .random(in: 6...14)
+                bolt = 1
+                boltSeed = .random(in: 0...99)
+                let scale: Double = 1 / Double(camera.zoom)
+                boltScale = scale
+                isOmen = Omen.shows(after: quiet)
+                // In the upper half of what is seen, clear of the edges. His strike lands
+                // beside his head, not on it: the glare would hide the face.
+                var across: Double = Double.random(in: -0.35...0.35)
+                var down: Double = Double.random(in: -0.3...0.1)
+                if isOmen {
+                    quiet = 0
+                    across = Double.random(in: 0.26...0.36)
+                    down = Double.random(in: -0.36...(-0.26))
+                    // The stencil is 9 wide and 16 tall, and covers all that is seen on any phone.
+                    omenAt = camera.center
+                    omenSpan = max(Double(view.width), Double(view.height) * 9 / 16) * scale
+                }
+                boltAt = CGPoint(x: Double(camera.center.x) + Double(view.width) * scale * across,
+                                 y: Double(camera.center.y) + Double(view.height) * scale * down)
+                hasStruck = true
+            }
+        }
+        bolt = Omen.burn(bolt, step: dt, isHis: isOmen)
+        if bolt <= 0 { isOmen = false }
+        return hasStruck
+    }
+
+    /// A crooked limb from over the top of the screen down to where it lands.
+    /// In world units: it stays on its place while the land is dragged.
+    private func lightning(above top: Double) -> [WorldSprite] {
+        var list: [WorldSprite] = []
+        let k = boltScale
+        let strength: Double = min(1, bolt * 1.3)
+        let white = SIMD3<Float>(0.88, 0.93, 1)
+        func limb(_ a: SIMD2<Double>, _ b: SIMD2<Double>) {
+            let middle: SIMD2<Double> = (a + b) / 2
+            let half: Double = simd_distance(a, b) * 0.75
+            let angle: Double = atan2(b.y - a.y, b.x - a.x)
+            for (thick, light) in [(14.0, 0.22), (3.2, 1.0)] {
+                let squash: Double = thick * k / 2 / max(half, 0.001)
+                list.append(WorldSprite(WorldSprite.streak, at: CGPoint(x: middle.x, y: middle.y), radius: half,
+                                        color: white, strength: strength * light, angle: angle, squash: squash))
+            }
+        }
+        var from = SIMD2<Double>(Double(boltAt.x), Double(boltAt.y))
+        var index = 0
+        while from.y > top, index < 60 {
+            let n = Double(index)
+            let sway: Double = sin(boltSeed * (n + 1) * 7.3) * 18 * k
+            let to: SIMD2<Double> = from + SIMD2(sway, -24 * k)
+            limb(from, to)
+            if index == 3 || index == 6 {
+                let fork: Double = 26 * k * sin(boltSeed + n)
+                limb(from, from + SIMD2(fork, 20 * k))
+            }
+            from = to
+            index += 1
+        }
+        let glare: Double = min(1, flash * 0.7 + strength * 0.25)
+        list.append(WorldSprite(WorldSprite.glow, at: boltAt, radius: 70 * k, color: white, strength: glare))
+        return list
+    }
+
+    // MARK: Rain, ash, sparks
+
+    private mutating func rainfall(_ rain: Double, step dt: Double, seen: CGRect, zoom: Double, view: CGSize) -> [WorldSprite] {
+        var list: [WorldSprite] = []
+        let width = Double(view.width), height = Double(view.height)
+        let left = Double(seen.minX), top = Double(seen.minY)
+        let tilt: Double = atan2(1, -0.2)
+        for index in drops.indices {
+            drops[index].y += drops[index].speed * dt / height
+            drops[index].x -= drops[index].speed * 0.2 * dt / width
+            if drops[index].y > 1 {
+                drops[index].y = -0.04
+                drops[index].x = .random(in: 0...1.4)
+            }
+            let drop = drops[index]
+            let point = CGPoint(x: left + drop.x * width / zoom, y: top + drop.y * height / zoom)
+            let half: Double = drop.size * 0.65 / zoom
+            list.append(WorldSprite(WorldSprite.streak, at: point, radius: half, color: SIMD3(0.69, 0.77, 0.88),
+                                    strength: 0.5 * rain, angle: tilt, squash: 0.8 / zoom / half))
+        }
+        for index in splashes.indices {
+            splashes[index].age += dt * splashes[index].speed
+            if splashes[index].age > 1 {
+                splashes[index].age = 0
+                splashes[index].x = left + Double(seen.width) * Double.random(in: 0...1)
+                splashes[index].y = top + Double(seen.height) * Double.random(in: 0...1)
+            }
+            let splash = splashes[index]
+            let point = CGPoint(x: splash.x, y: splash.y)
+            guard seen.contains(point) else { continue }
+            let strength: Double = 0.5 * rain * (1 - splash.age * 0.5)
+            list.append(WorldSprite(WorldSprite.ring, at: point, radius: (1.5 + splash.age * 5) / zoom,
+                                    color: SIMD3(0.75, 0.82, 0.91), strength: strength, squash: 0.46))
+        }
+        return list
+    }
+
+    /// Sparks go up on a blood moon, bone ash comes down.
+    private mutating func ashfall(time t: Double, step dt: Double, sparks: Double, ash: Double, wind: Double,
+                                  seen: CGRect, zoom: Double, view: CGSize) -> [WorldSprite] {
+        var list: [WorldSprite] = []
+        let width = Double(view.width), height = Double(view.height)
+        let left = Double(seen.minX), top = Double(seen.minY)
+        let way: Double = sparks > 0.02 ? -1.3 : 1
+        for index in flakes.indices {
+            let sway: Double = sin(t + flakes[index].seed) * 12 - 16 * wind
+            flakes[index].y += flakes[index].speed * way * dt / height
+            flakes[index].x += sway * dt / width
+            if flakes[index].y > 1 || flakes[index].y < 0 {
+                flakes[index].y = way > 0 ? 0 : 1
+                flakes[index].x = .random(in: 0...1)
+            }
+            if flakes[index].x < 0 { flakes[index].x = 1 }
+            let flake = flakes[index]
+            let point = CGPoint(x: left + flake.x * width / zoom, y: top + flake.y * height / zoom)
+            if sparks > 0.02 {
+                guard index.isMultiple(of: 2) else { continue }
+                let flicker: Double = 0.4 + 0.5 * sin(t * 5 + flake.seed)
+                let strength: Double = min(1, max(0, sparks * 1.3 * flicker))
+                list.append(WorldSprite(WorldSprite.mote, at: point, radius: flake.size * 0.8 / zoom,
+                                        color: SIMD3(1, 0.5, 0.16), strength: strength))
+            } else {
+                list.append(WorldSprite(WorldSprite.flake, at: point, radius: flake.size * 1.1 / zoom,
+                                        color: SIMD3(0.84, 0.82, 0.81), strength: 0.8 * ash,
+                                        angle: t + flake.seed, squash: 0.5))
+            }
+        }
+        return list
+    }
+
+    // MARK: Every frame
+
+    mutating func sprites(time t: Double, step dt: Double, camera: WorldCamera, view: CGSize, sky: CitySky) -> [WorldSprite] {
         let half = CGSize(width: view.width / 2 / camera.zoom, height: view.height / 2 / camera.zoom)
         let seen = CGRect(x: camera.center.x - half.width, y: camera.center.y - half.height,
                           width: half.width * 2, height: half.height * 2)
@@ -437,7 +670,28 @@ struct WorldLife {
                                           color: SIMD3(0.04, 0.04, 0.05), strength: 1, flap: flap))
             }
         }
-        return lights + solids
+
+        // The sky over all of it. On a clear night nothing of this is drawn.
+        let rain = Double(sky.rain), hex = Double(sky.hex), sparks = Double(sky.ember) - 1
+        let zoom = Double(camera.zoom)
+        if hex > 0.02 {
+            let green = SIMD3<Float>(0.59, 1, 0.47)
+            for wisp in wisps {
+                let strength: Double = hex * 0.9 * max(0, sin(t * 1.3 + wisp.seed * 4))
+                let x: Double = wisp.x + sin(t * 0.4 + wisp.seed) * 40
+                let y: Double = wisp.y + sin(t * 0.6 + wisp.seed * 3) * 18
+                light(WorldSprite.glow, x, y, 13, green, strength * 0.6)
+                light(WorldSprite.mote, x, y, 1.7, green, strength, minRadius: 0.8)
+            }
+        }
+        var air: [WorldSprite] = []
+        if rain > 0.02 { air += rainfall(rain, step: dt, seen: seen, zoom: zoom, view: view) }
+        if sparks > 0.02 || sky.ash > 0.3 {
+            air += ashfall(time: t, step: dt, sparks: sparks, ash: Double(sky.ash), wind: Double(sky.wind),
+                           seen: seen, zoom: zoom, view: view)
+        }
+        if bolt > 0.02 { air += lightning(above: Double(seen.minY) - 24 * boltScale) }
+        return lights + solids + air
     }
 }
 

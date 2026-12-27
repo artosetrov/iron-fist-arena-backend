@@ -11,8 +11,10 @@ struct InboxDetailView: View {
 
     var body: some View {
         ZStack {
-            // The raven post: the room a letter thread already happens in
-            ScreenBackdrop(image: "bg-raven-post", scrim: viewModel.filteredItems.isEmpty ? .text : .standard)
+            // The pigeon loft: the city's post (Art, 2026-12-26). The birds
+            // drink from the wells like everyone else, and it shows; the scrim
+            // stays open in the middle so they can be seen behind a short list.
+            ScreenBackdrop(image: "bg-pigeon-loft", scrim: viewModel.filteredItems.isEmpty ? .text : .open)
 
             VStack(spacing: 0) {
                 // Tab switcher — matches Guild Hall style; unread count per tab
@@ -132,9 +134,9 @@ struct InboxDetailView: View {
         switch viewModel.selectedFilter {
         case .all:
             EmptyStateScene(
-                art: "empty-inbox",
-                title: "No mail yet",
-                message: "Battle reports, letters from other warriors and gifts from the Game Master all arrive here.",
+                art: "empty-pigeon",
+                title: "The loft is quiet",
+                message: "Nothing came in. Forty birds went out this week and nineteen came back, fatter. Battle reports, letters from other warriors and gifts from the Game Master all arrive here.",
                 actionLabel: "Fight in the Arena",
                 action: openArena
             )
@@ -229,7 +231,7 @@ private struct InboxConversationRow: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
-            // Avatar — real hero portrait via AvatarImageView
+            // Avatar — the hero's portrait in the gilt arch
             avatarView
 
             // Name + last message + timestamp
@@ -286,41 +288,17 @@ private struct InboxConversationRow: View {
     // MARK: - Avatar
 
     private var avatarView: some View {
-        ZStack(alignment: .topTrailing) {
-            if let avatar = conversation.otherCharacter.avatar, !avatar.isEmpty {
-                AvatarImageView(
-                    skinKey: avatar,
-                    characterClass: conversation.otherCharacter.classEnum,
-                    size: 44
-                )
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .stroke(
-                            hasUnread ? DarkFantasyTheme.goldDim.opacity(0.5) : DarkFantasyTheme.borderSubtle,
-                            lineWidth: 1.5
-                        )
-                )
-            } else {
-                // No portrait yet — the warrior's class crest, not a letter.
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(DarkFantasyTheme.bgTertiary)
-                    .frame(width: 44, height: 44)
-                    .overlay(
-                        Image(conversation.otherCharacter.classEnum.iconAsset)
-                            .resizable()
-                            .scaledToFit()
-                            .padding(LayoutConstants.spaceXS)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                            .stroke(
-                                hasUnread ? DarkFantasyTheme.goldDim.opacity(0.5) : DarkFantasyTheme.borderSubtle,
-                                lineWidth: 1.5
-                            )
-                    )
-            }
-
+        // The hero's face in the gilt arch — the same portrait the ladder and
+        // the conversation header show. A hero whose skin cannot be resolved
+        // gets a stable face from the pool by id, never the bare class crest
+        // (Art, 2026-12-26: "где аватарки героев?").
+        ArchPortrait(
+            avatar: conversation.otherCharacter.avatar,
+            characterClass: conversation.otherCharacter.classEnum,
+            size: CGSize(width: 40, height: 46),
+            seed: conversation.otherCharacter.id
+        )
+        .overlay(alignment: .topTrailing) {
             // Unread dot
             if hasUnread {
                 Circle()
@@ -334,7 +312,7 @@ private struct InboxConversationRow: View {
                     .offset(x: 3, y: -3)
             }
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 44, height: 46)
         .accessibilityHidden(true)
     }
 
