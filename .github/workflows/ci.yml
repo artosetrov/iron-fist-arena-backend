@@ -93,6 +93,16 @@ jobs:
       - name: Check tier.ts, PvPLadder.fallback and the admin panel agree
         run: python3 scripts/check_ladder_parity.py --verbose
 
+  fanfare:
+    name: Victory Fanfare Only Where Something Is Won
+    # One brass fanfare lies in the bundle under four plain names, and a name
+    # that reads like a stamp kept getting used for a button or a step.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Every place the fanfare plays is on the list
+        run: python3 scripts/check_fanfare.py
+
   living-worlds:
     name: Living Dungeons Play Through
     runs-on: ubuntu-latest
