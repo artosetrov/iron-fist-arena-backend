@@ -195,6 +195,27 @@ struct TavernDetailView: View {
         ? "They gamble for gold at the tavern — give it a try!"
         : "The mine earns gold while you sleep. Start mining."
 
+    /// Which time he is saying it; 0 = he is silent.
+    @State private var keeperTurn = 0
+    @State private var keeperHush: Task<Void, Never>?
+    private static let keeperBubble: CGFloat = 206
+
+    private func keeperSpeaks() {
+        keeperHush?.cancel()
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { keeperTurn += 1 }
+        NPCVoice.shared.speak(Self.keeperLine)
+        keeperHush = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(7))
+            guard !Task.isCancelled else { return }
+            hushKeeper()
+        }
+    }
+
+    private func hushKeeper() {
+        keeperHush?.cancel()
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { keeperTurn = 0 }
+    }
+
     var body: some View {
         GeometryReader { geo in
             let layout = TavernSceneLayout(container: geo.size)
@@ -221,6 +242,18 @@ struct TavernDetailView: View {
                     ForEach(TavernHost.all) { host in
                         plate(host)
                             .position(layout.onScreen(host.plate, inset: Self.plateEdgeInset))
+                    }
+
+                    if keeperTurn > 0 {
+                        // Beside his head, over the bar.
+                        let mouth = layout.onScreen(CGPoint(x: 700, y: 800), inset: 0)
+                        NPCRemark(name: NPCSpeaker.tavern.name, line: NPCLine(Self.keeperLine, turn: keeperTurn),
+                                  tail: .leading(LayoutConstants.spaceMD)) { hushKeeper() }
+                            .frame(width: Self.keeperBubble)
+                            .position(x: min(mouth.x + LayoutConstants.npcBubbleTailOut, geo.size.width - LayoutConstants.screenPadding - Self.keeperBubble)
+                                        + Self.keeperBubble / 2,
+                                      y: mouth.y)
+                            .transition(.opacity)
                     }
                 }
             }
@@ -254,6 +287,7 @@ struct TavernDetailView: View {
         }
         .onDisappear {
             isOnScreen = false
+            hushKeeper()
             AmbientManager.shared.setZone(.hub)
         }
     }
@@ -436,9 +470,9 @@ struct TavernDetailView: View {
         life.react(to: target, at: life.now())
 
         guard let host = TavernHost.with(target) else {
-            // The barkeep has no section: a glint on his tankard and his voiced line.
+            // The barkeep has no section: a glint on his tankard and his line.
             SFXManager.shared.play(.uiTap)
-            NPCVoice.shared.speak(Self.keeperLine)
+            keeperSpeaks()
             return
         }
         guard openingHost == nil else { return }

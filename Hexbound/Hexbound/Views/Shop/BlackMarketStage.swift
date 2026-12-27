@@ -47,7 +47,7 @@ struct BlackMarketStage: View {
                         .padding(.leading, LayoutConstants.screenPadding)
                         .allowsHitTesting(false)
                     bubble
-                        .frame(maxWidth: min(196, geo.size.width * 0.5), alignment: .leading)
+                        .frame(width: min(214, geo.size.width * 0.54))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                         .padding(LayoutConstants.spaceMS)
                 }
@@ -105,11 +105,7 @@ struct BlackMarketStage: View {
     private func keeper(_ size: CGSize, _ time: Double, _ drift: CGSize) -> some View {
         let height = min(320, size.height * 0.74)
         return Button {
-            let lines = ShopkeeperLines.scavenger
-            let next = ((lines.firstIndex(of: line) ?? -1) + 1) % lines.count
-            SFXManager.shared.play(.uiTap)
-            say(lines[next])
-            NPCVoice.shared.speak(lines[next])
+            sayNext()
         } label: {
             Image("npc-scavenger")
                 .resizable()
@@ -205,22 +201,15 @@ struct BlackMarketStage: View {
     // MARK: Bubble
 
     private var bubble: some View {
-        let shape = UnevenRoundedRectangle(
-            topLeadingRadius: LayoutConstants.radiusLG, bottomLeadingRadius: LayoutConstants.space2XS,
-            bottomTrailingRadius: LayoutConstants.radiusLG, topTrailingRadius: LayoutConstants.radiusLG
-        )
-        return Text("“\(line)”")
-            .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.contrabandInk)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceSM)
-            .background(shape.fill(DarkFantasyTheme.bmBubble.opacity(0.94)))
-            .overlay(shape.stroke(DarkFantasyTheme.contrabandAccent.opacity(0.55), lineWidth: 1))
-            .id(line)
-            .transition(.opacity)
-            .allowsHitTesting(false)
-            .accessibilityLabel("The Scavenger says: \(line)")
+        NPCRemark(name: NPCSpeaker.scavenger.name, line: NPCLine(line), tail: .trailing(LayoutConstants.spaceLG)) { sayNext() }
+    }
+
+    private func sayNext() {
+        let lines = ShopkeeperLines.scavenger
+        let next = ((lines.firstIndex(of: line) ?? -1) + 1) % lines.count
+        SFXManager.shared.play(.uiTap)
+        say(lines[next])
+        NPCVoice.shared.speak(lines[next])
     }
 }
 

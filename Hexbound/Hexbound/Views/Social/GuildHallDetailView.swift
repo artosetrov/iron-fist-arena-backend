@@ -173,13 +173,7 @@ struct GuildHallDetailView: View {
 
     /// The keeper of the guild roll says one thing about the open tab.
     func chroniclerLine(_ vm: GuildHallViewModel) -> some View {
-        NPCSpeechBubble(
-            npcName: "The Chronicler",
-            message: chroniclerMessage(vm),
-            npcImageName: NPCSpeaker.chronicler.face,
-            messageId: vm.selectedTab.rawValue,
-            typewriterEnabled: false
-        )
+        NPCSpeechBubble(speaker: .chronicler, message: chroniclerMessage(vm))
     }
 
     func chroniclerMessage(_ vm: GuildHallViewModel) -> String {

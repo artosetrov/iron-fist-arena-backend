@@ -28,18 +28,15 @@ struct LivingCityView: View {
     @State private var shownNote: Note?
     @State private var noteTimer: Task<Void, Never>?
     @State private var pressed: String?
-    /// The resident being talked to, with what was asked so far.
+    /// The resident being talked to. What was asked is `NPCTalkPanel`'s.
     @State private var talk: Talk?
 
     private struct Talk: Equatable {
         let walker: String
         let name: String
-        var line: String
-        var asked: Set<String> = []
-        /// What is left of the tale being told.
-        var tale: [String] = []
-        /// The Book's entry of the tale just told.
-        var book: String?
+        let line: String
+        /// Two talks with the same resident are two talks.
+        let turn: Int
     }
 
     /// The Book, opened at the entry a resident spoke of.
@@ -48,6 +45,8 @@ struct LivingCityView: View {
     private struct Note: Equatable {
         let title: String
         let line: String
+        /// The line the narrator's recording is filed under.
+        let english: String
         /// Who or what tells it; the sky has no picture.
         var picture: Picture?
     }
@@ -69,8 +68,9 @@ struct LivingCityView: View {
         }
     }
 
-    /// Counts the notes with a picture, so that each one rises anew.
+    /// Counts the notes, so that each one rises and is typed anew.
     @State private var noteTurn = 0
+    @State private var noteTyping = NPCTyping()
 
     /// The glide from the market to the arena plays once per launch.
     @MainActor private static var hasArrived = false
@@ -98,6 +98,7 @@ struct LivingCityView: View {
         .onDisappear {
             noteTimer?.cancel()
             if talk != nil || note != nil { NPCVoice.shared.stop() }
+            stage.isTalking = false
         }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id).environment(appState)
@@ -254,8 +255,8 @@ struct LivingCityView: View {
     private func tell(_ title: String, _ line: String, picture: Picture? = nil) {
         HapticManager.light()
         SFXManager.shared.play(.uiTap)
-        let next = Note(title: language.city(title), line: language.city(line), picture: picture)
-        if picture != nil { noteTurn += 1 }
+        let next = Note(title: language.city(title), line: language.city(line), english: line, picture: picture)
+        noteTurn += 1
         shownNote = next
         withAnimation(.easeOut(duration: MotionConstants.fast)) { note = next }
         say(line, after: title)
@@ -290,16 +291,13 @@ struct LivingCityView: View {
                     .id(noteTurn)
                     .padding(.bottom, picture.isCutBelow ? 0 : LayoutConstants.spaceXS)
             }
-            Text(shownNote?.title ?? "")
-                .font(language.worldNameFont)
-                .foregroundStyle(DarkFantasyTheme.worldInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .subtleShadow()
-            Text(shownNote?.line ?? "")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.worldInkClosed)
-                .fixedSize(horizontal: false, vertical: true)
+            if let shownNote {
+                // The narrator speaks, not the place: no tail.
+                NPCSpokenLine(line: NPCLine(shownNote.line, spoken: [shownNote.english], language: language, turn: noteTurn),
+                              typing: noteTyping, isNarrated: true)
+                    .npcBubble(name: shownNote.title)
+                    .padding(.top, LayoutConstants.npcNamePlateHeight / 2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, LayoutConstants.screenPadding)
@@ -343,122 +341,38 @@ struct LivingCityView: View {
         hideNote()
         HapticManager.light()
         SFXManager.shared.play(.uiTap)
+        noteTurn += 1
+        stage.isTalking = true
         withAnimation(.easeOut(duration: MotionConstants.fast)) {
-            talk = Talk(walker: walker.id, name: walker.name, line: walker.line)
+            talk = Talk(walker: walker.id, name: walker.name, line: walker.line, turn: noteTurn)
         }
-        say(walker.line, after: walker.name)
     }
 
-    /// Out loud; with VoiceOver on, by VoiceOver alone: two voices at once are no voice.
-    private func say(_ line: String, after name: String? = nil) {
+    /// The narrator, out loud; with VoiceOver on, by VoiceOver alone.
+    private func say(_ line: String, after name: String) {
         if UIAccessibility.isVoiceOverRunning {
-            let words = [name, line].compactMap { $0 }.map(language.city)
+            let words = [name, line].map(language.city)
             AccessibilityNotification.Announcement(words.joined(separator: ". ")).post()
         } else {
             NPCVoice.shared.speak(line, in: language)
         }
     }
 
-    private func ask(_ topic: CityTalk.Topic) {
-        guard var current = talk, let answer = topic.answers.randomElement() else { return }
-        HapticManager.light()
-        SFXManager.shared.play(.uiTap)
-        if let rumour = topic.gives { CityTalk.hear(rumour) }
-        current.line = answer
-        current.asked.insert(topic.id)
-        current.tale = topic.tale
-        current.book = nil
-        // A short answer with a page in the Book is written down at once; a tale, when it is told.
-        if topic.tale.isEmpty, let book = topic.book {
-            LoreKnown.learn(book)
-            current.book = book
-        } else if !topic.tale.isEmpty {
-            current.book = topic.book
-        }
-        withAnimation(.easeOut(duration: MotionConstants.fast)) { talk = current }
-        say(answer)
-    }
-
-    /// The next line of the tale; after the last one it is in the Book.
-    private func goOn() {
-        guard var current = talk, !current.tale.isEmpty else { return }
-        HapticManager.light()
-        SFXManager.shared.play(.uiTap)
-        current.line = current.tale.removeFirst()
-        if current.tale.isEmpty, let book = current.book { LoreKnown.learn(book) }
-        withAnimation(.easeOut(duration: MotionConstants.fast)) { talk = current }
-        say(current.line)
-    }
-
-    private func talkButton(_ title: String, ink: Color, hint: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(DarkFantasyTheme.worldLevel)
-                .foregroundStyle(ink)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
-                .padding(.horizontal, LayoutConstants.spaceMS)
-                .background(DarkFantasyTheme.worldSocket.opacity(0.9), in: RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
-                .overlay {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .stroke(DarkFantasyTheme.worldSocketRim, lineWidth: 1)
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(hint)
-    }
-
     private func endTalk() {
         guard talk != nil else { return }
         NPCVoice.shared.stop()
+        stage.isTalking = false
         withAnimation(.easeOut(duration: MotionConstants.fast)) { talk = nil }
     }
 
-    /// A resident's answer and what else can be asked, over the wall.
+    /// A resident over the wall; the hub's own things step aside meanwhile (`CityStage.isTalking`).
     private func talkView(_ talk: Talk) -> some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            TalkPortrait(asset: CityTalk.portrait(ofWalker: talk.walker), beat: talk.line, height: 176)
-                .id(talk.walker)
-                .padding(.bottom, -LayoutConstants.spaceSM)
-            Text(language.city(talk.name))
-                .font(language.worldNameFont)
-                .foregroundStyle(DarkFantasyTheme.worldInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .subtleShadow()
-            Text(language.city(talk.line))
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.worldInk)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, LayoutConstants.spaceXS)
-            if !talk.tale.isEmpty {
-                // In the middle of a tale: only the way on.
-                talkButton(language("Go on", "Дальше"), ink: DarkFantasyTheme.worldLine,
-                           hint: language("The next line", "Следующая реплика")) { goOn() }
-            } else {
-                if let book = talk.book {
-                    talkButton(language("In the Book", "В Книге"), ink: DarkFantasyTheme.worldInk,
-                               hint: language("Opens what was told in the Book", "Открывает рассказ в Книге")) {
-                        NPCVoice.shared.stop()
-                        bookLink = LoreLink(id: book)
-                    }
-                }
-                ForEach(CityTalk.topics(for: talk.walker)) { topic in
-                    let asked = talk.asked.contains(topic.id)
-                    talkButton(language.city(topic.question),
-                               ink: asked ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldLine,
-                               hint: asked ? language("Asked already", "Уже спрашивали") : language("Ask", "Спросить")) { ask(topic) }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, 70)
-        // Clear of the Adventures button.
-        .padding(.bottom, LayoutConstants.safeAreaBottom + 84)
-        .background { TalkShade() }
-        .frame(maxHeight: .infinity, alignment: .bottom)
-        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+        NPCTalkPanel(portrait: CityTalk.portrait(ofWalker: talk.walker), name: talk.name, greeting: talk.line,
+                     isNarrated: true, topics: { CityTalk.topics(for: talk.walker) },
+                     bottomInset: LayoutConstants.safeAreaBottom,
+                     onBook: { bookLink = LoreLink(id: $0) })
+            .id(talk.turn)
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
     }
 
     // MARK: - Signs
@@ -730,19 +644,6 @@ private struct KeeperTalkCover: ViewModifier {
     }
 }
 
-/// The dark a talk's words stand on: nothing at the top, so whoever speaks stands in the place
-/// itself. The same under a resident and under a building's keeper.
-private struct TalkShade: View {
-    var body: some View {
-        LinearGradient(stops: [
-            .init(color: DarkFantasyTheme.worldDock.opacity(0), location: 0),
-            .init(color: DarkFantasyTheme.worldDock.opacity(0.9), location: 0.22),
-            .init(color: DarkFantasyTheme.worldDock.opacity(0.96), location: 1),
-        ], startPoint: .top, endPoint: .bottom)
-        .allowsHitTesting(false)
-    }
-}
-
 private struct KeeperTalkModifier: ViewModifier {
     @Environment(AppState.self) private var appState
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
@@ -784,8 +685,8 @@ private struct KeeperTalkModifier: ViewModifier {
     }
 }
 
-/// The keeper's answers, a question at a time; a tale ends with its page in the Book.
-/// Looks as a resident's talk in the city does; a touch outside it ends it.
+/// A building's keeper in talk (`NPCTalkPanel`), as a resident is in the city; a touch outside
+/// ends it.
 struct KeeperTalkSheet: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
@@ -793,15 +694,11 @@ struct KeeperTalkSheet: View {
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     let keeper: CityTalk.Keeper
 
-    @State private var line = ""
-    @State private var asked: Set<String> = []
-    @State private var tale: [String] = []
-    @State private var book: String?
     @State private var bookLink: LoreLink?
     @State private var isShown = false
 
     var body: some View {
-        ZStack(alignment: .top) {
+        ZStack {
             Button(action: close) {
                 Color.clear.contentShape(Rectangle())
             }
@@ -809,70 +706,22 @@ struct KeeperTalkSheet: View {
             .ignoresSafeArea()
             .accessibilityLabel(language("End the talk", "Закончить разговор"))
 
-            // A tall talk on a small phone scrolls.
-            ViewThatFits(in: .vertical) {
-                words
-                ScrollView { words }
-                    .scrollBounceBehavior(.basedOnSize)
-            }
-            .background { TalkShade().ignoresSafeArea(edges: .bottom) }
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .opacity(isShown ? 1 : 0)
-            .offset(y: isShown || reduceMotion ? 0 : 40)
+            NPCTalkPanel(portrait: keeper.portrait, name: keeper.name, greeting: keeper.line,
+                         isNarrated: !keeper.speaksFirst, topics: { CityTalk.topics(forKeeper: keeper.id) },
+                         bottomInset: LayoutConstants.spaceSM,
+                         onBook: { bookLink = LoreLink(id: $0) })
+                .opacity(isShown ? 1 : 0)
+                .offset(y: isShown || reduceMotion ? 0 : 40)
         }
         .accessibilityAction(.escape) { close() }
         // A seal in the Book has taken the hero elsewhere: no talk over the new place.
         .onChange(of: appState.loreTravels) { dismiss() }
         .onAppear {
             withAnimation(.easeOut(duration: MotionConstants.fast)) { isShown = true }
-            // Back from the Book the talk appears again: only the first time is a greeting.
-            if line.isEmpty { say(keeper.line) }
         }
-        .onDisappear { NPCVoice.shared.stop() }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id).environment(appState)
         }
-    }
-
-    /// Whoever keeps the house, his line and what else can be asked.
-    private var words: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            TalkPortrait(asset: keeper.portrait, beat: line, height: 176)
-                .padding(.bottom, -LayoutConstants.spaceSM)
-            Text(language.city(keeper.name))
-                .font(language.worldNameFont)
-                .foregroundStyle(DarkFantasyTheme.worldInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .subtleShadow()
-            Text(language.city(line.isEmpty ? keeper.line : line))
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.worldInk)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, LayoutConstants.spaceXS)
-            if !tale.isEmpty {
-                plate(language("Go on", "Дальше"), ink: DarkFantasyTheme.worldLine,
-                      hint: language("The next line", "Следующая реплика")) { goOn() }
-            } else {
-                if let book {
-                    plate(language("In the Book", "В Книге"), ink: DarkFantasyTheme.worldInk,
-                          hint: language("Opens what was told in the Book", "Открывает рассказ в Книге")) {
-                        NPCVoice.shared.stop()
-                        bookLink = LoreLink(id: book)
-                    }
-                }
-                ForEach(CityTalk.topics(forKeeper: keeper.id)) { topic in
-                    let wasAsked = asked.contains(topic.id)
-                    plate(language.city(topic.question),
-                          ink: wasAsked ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldLine,
-                          hint: wasAsked ? language("Asked already", "Уже спрашивали") : language("Ask", "Спросить")) { ask(topic) }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, 70)
-        .padding(.bottom, LayoutConstants.spaceMD)
     }
 
     private func close() {
@@ -883,53 +732,6 @@ struct KeeperTalkSheet: View {
         } completion: {
             withTransaction(.keeperTalk) { dismiss() }
         }
-    }
-
-    private func say(_ line: String) {
-        if UIAccessibility.isVoiceOverRunning {
-            AccessibilityNotification.Announcement(language.city(line)).post()
-        } else {
-            NPCVoice.shared.speak(line, in: language)
-        }
-    }
-
-    private func ask(_ topic: CityTalk.Topic) {
-        guard let answer = topic.answers.randomElement() else { return }
-        HapticManager.light()
-        SFXManager.shared.play(.uiTap)
-        asked.insert(topic.id)
-        line = answer
-        tale = topic.tale
-        book = topic.book
-        if topic.tale.isEmpty, let entry = topic.book { LoreKnown.learn(entry) }
-        say(answer)
-    }
-
-    private func goOn() {
-        guard !tale.isEmpty else { return }
-        HapticManager.light()
-        SFXManager.shared.play(.uiTap)
-        line = tale.removeFirst()
-        if tale.isEmpty, let entry = book { LoreKnown.learn(entry) }
-        say(line)
-    }
-
-    private func plate(_ title: String, ink: Color, hint: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(DarkFantasyTheme.worldLevel)
-                .foregroundStyle(ink)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
-                .padding(.horizontal, LayoutConstants.spaceMS)
-                .background(DarkFantasyTheme.worldSocket.opacity(0.9), in: RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
-                .overlay {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .stroke(DarkFantasyTheme.worldSocketRim, lineWidth: 1)
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(hint)
     }
 }
 
@@ -952,11 +754,14 @@ struct TalkPortrait: View {
     var fade: CGFloat = TalkPortrait.waistFade
     /// A place neither breathes nor nods: it only rises.
     var isAlive = true
+    /// Sways while his words are being typed.
+    var isSpeaking = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasRisen = false
     @State private var isBreathingIn = false
     @State private var isNodding = false
+    @State private var isSwaying = false
 
     var body: some View {
         Image(asset)
@@ -966,7 +771,8 @@ struct TalkPortrait: View {
             .mask { foot }
             .scaleEffect(x: 1, y: isBreathingIn ? 1.022 : 1, anchor: .bottom)
             .rotationEffect(.degrees(isNodding ? -2.5 : 0), anchor: .bottom)
-            .offset(y: (hasRisen ? 0 : height * 0.35) + (isNodding ? -5 : 0))
+            .rotationEffect(.degrees(isSwaying ? -1.4 : 0), anchor: .bottom)
+            .offset(y: (hasRisen ? 0 : height * 0.35) + (isNodding ? -5 : 0) + (isSwaying ? -4 : 0))
             .opacity(hasRisen ? 1 : 0)
             .shadow(color: .black.opacity(0.55), radius: 10, y: 6)
             .accessibilityHidden(true)
@@ -978,6 +784,11 @@ struct TalkPortrait: View {
                 withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { hasRisen = true }
                 guard isAlive else { return }
                 withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { isBreathingIn = true }
+            }
+            .onChange(of: isSpeaking, initial: true) { _, speaks in
+                guard isAlive, !reduceMotion, speaks != isSwaying else { return }
+                withAnimation(speaks ? .easeInOut(duration: 0.32).repeatForever(autoreverses: true)
+                                     : .easeOut(duration: MotionConstants.fast)) { isSwaying = speaks }
             }
             .onChange(of: beat) {
                 guard isAlive, !reduceMotion else { return }

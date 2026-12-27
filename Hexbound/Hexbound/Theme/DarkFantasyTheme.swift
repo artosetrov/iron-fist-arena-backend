@@ -167,47 +167,15 @@ enum DarkFantasyTheme {
         startPoint: .top,
         endPoint: .bottom
     )
-    // MARK: - NPC Forged Frame (2026-12-17, Art's pick: direction A)
-    // The iron plate NPCs speak from: the medallion header's iron, bronze and
-    // parchment (`medallionChipBorder` rim, `medallionRim`, `medallionIronTrack`).
-    static let npcFrameTop = Color(hex: 0x241B13)            // Plate, top
-    static let npcFrameBottom = Color(hex: 0x15100C)         // Plate, bottom; strip behind the step rivets
-    static let npcFrameSheen = Color(hex: 0xFFD696)          // Hammered sheen, top-left, used at 8%
-    static let npcFrameEdge = Color(hex: 0x0A0806)           // Hairline outside the rim
-    static let npcFrameBronze = Color(hex: 0xA08A64)         // Nameplate rim, lit side of the corner caps
-    static let npcFrameCapDark = Color(hex: 0x1E1812)        // Shadow side of the caps, close stud
-    static let npcPlateDeep = Color(hex: 0x120E0A)           // Nameplate, bottom
-    static let npcRivetLight = Color(hex: 0xF0DDB0)
-    static let npcRivetMid = Color(hex: 0x8A7556)
-    static let npcRivetDark = Color(hex: 0x2A2118)           // Rivet shadow, unlit step rivet
-    static let npcGemHighlight = Color(hex: 0xFFF4D6)        // Glint on the nameplate gem
-    static let npcGemDeep = Color(hex: 0x2A1A08)             // Gem's dark edge
+    // MARK: - NPC speech (`NPCSpeech.swift`)
+    static let npcFrameBronze = Color(hex: 0xA08A64)         // Rim of a step rivet and of a speaker's round face
+    static let npcRivetDark = Color(hex: 0x2A2118)           // Unlit step rivet
     static let npcSpeechText = Color(hex: 0xE4D5B0)          // What NPCs say, on the iron
     static let hubTicketInk = Color(hex: 0x3A2412)           // Ink on the hub sign's quest medal
     static let hubSealInk = Color(hex: 0xF3E2C0)             // Number on the hub sign's wax seal and pennant
     static let itemForgeHeat = Color(hex: 0xFF7A1F)           // Metal heated on the anvil (item card upgrade)
     static let itemForgeHeatCore = Color(hex: 0xFFD27A)       // The hottest part of that metal
     static let itemForgeSparkWhite = Color(hex: 0xFFF6DC)     // A spark just off the hammer
-    static let npcFrameFill = LinearGradient(
-        colors: [npcFrameTop, npcFrameBottom],
-        startPoint: .top,
-        endPoint: .bottom
-    )
-    // The gem on each speaker's nameplate (`NPCSpeaker.accent`).
-    static let npcAccentTavern = Color(hex: 0x9B6AD6)        // Grothmund's violet robe
-    static let npcAccentArena = Color(hex: 0xD64541)
-    static let npcAccentMerchant = Color(hex: 0xE0A43A)
-    static let npcAccentSage = Color(hex: 0x5DADE2)
-    static let npcAccentHealer = Color(hex: 0x5FCB7A)
-    static let npcAccentMedic = Color(hex: 0xE0674F)
-    static let npcAccentSmith = Color(hex: 0xE67E22)
-    static let npcAccentDungeon = Color(hex: 0x3FB8AF)
-    static let npcAccentMine = Color(hex: 0xD4A537)
-    static let npcAccentHerald = Color(hex: 0x7FA6E8)
-    static let npcAccentChronicler = Color(hex: 0xC9B48A)
-    static let npcAccentFinch = Color(hex: 0x7DC45A)
-    static let npcAccentFortuna = Color(hex: 0xB05CC8)
-    static let npcAccentScavenger = Color(hex: 0xB5652B)
     /// A scene's soft top edge where it meets the screen's `bgPrimary` (the hub
     /// maps under the hero header, 2026-12-17): solid at the top, clear at the
     /// bottom, easing in and out (smoothstep) so neither end draws a line.
@@ -491,7 +459,6 @@ enum DarkFantasyTheme {
     static let bmCounterBottom = Color(hex: 0x120B0E)
     static let bmCounterEdge = Color(hex: 0x6E2A3E)
     static let bmChain = Color(hex: 0x4A3A40)
-    static let bmBubble = Color(hex: 0x140C12)
     /// Gold Mine (2026-10-17): weathered pit-prop board, iron chains, timber beam counter.
     static let mineSignTop = Color(hex: 0x4A4036)
     static let mineSignBottom = Color(hex: 0x2A231C)
@@ -809,9 +776,7 @@ enum DarkFantasyTheme {
     /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
     static let ledgerScript = Font.custom("Georgia-Italic", size: 21)
     /// Guided tutorial (2026-12-21): what the guide says, the hint under it, the name on the gold tab.
-    static let guideLine = Font.custom("Georgia-Italic", size: 18)
     static let guideHint = Font.custom("Oswald-Regular", size: 16)
-    static let guideName = Font.custom("Oswald-Regular", size: 16)
     static let bossNameHero = Font.custom(displayFace, size: 60)       // Boss name on the pre-fight intro
     static let bossBackdropTitle = Font.custom(displayFace, size: 138) // Faded giant name behind a boss (decorative)
     static let combatCallout = Font.custom(displayFace, size: 55)      // DODGE / MISS combat callouts
@@ -1113,7 +1078,6 @@ extension DarkFantasyTheme {
 
     static let gateTrialTitle = Font.custom("Oswald-Regular", size: 32)
     static let gateNumeral = Font.custom("Oswald-Regular", size: 13)
-    static let gateQuote = Font.custom("Georgia-Italic", size: 15)
     static let gateRewardValue = Font.custom("Oswald-Regular", size: 22)
 }
 
@@ -1309,6 +1273,18 @@ extension DarkFantasyTheme {
     static let worldLantern = Color(hex: 0xFFAA46)
 
     static let worldName = Font.custom(displayFace, size: 36)
+    // What NPCs say (2026-12-27, Art: "the answer's text is very small"): `NPCSpokenLine`.
+    static let npcTalk = Font.custom("Inter-Regular", size: 22)
+    static let npcRemark = Font.custom("Inter-Regular", size: 20)
+    static let npcNote = Font.custom("Inter-Regular", size: 18)
+    /// The narrator: the same face, slanted here. The game carries no italic of Inter.
+    static let npcNarration: Font = {
+        guard let upright = UIFont(name: "Inter-Regular", size: 22) else { return npcTalk }
+        let slant = CGAffineTransform(a: 1, b: 0, c: 0.2, d: 1, tx: 0, ty: 0)
+        return Font(UIFont(descriptor: upright.fontDescriptor.withMatrix(slant), size: 22))
+    }()
+    static let npcNameCyrillic = Font.custom("RuslanDisplay", size: 16)
+    static let npcChoice = Font.custom("Oswald-Regular", size: 20)
     static let worldLevel = Font.custom("Oswald-Regular", size: 17)
     /// A drop chance on the dungeon's page: the display face's digits blur into each other.
     static let dungeonChance = Font.custom("Oswald-Regular", size: 22)
