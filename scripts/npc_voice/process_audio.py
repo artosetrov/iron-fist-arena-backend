@@ -21,7 +21,7 @@ PITCH = {"tavern": 0, "arena": -2, "merchant": 0, "sage": -1, "smith": -2.5, "du
          # The city's residents and the narrator speak raw; the cultist is lowered away from
          # the narrator, the rat is small.
          "narrator": 0, "digger": 0, "knight": 0, "cultist": -2, "butcher": -5, "doctor": 0, "thief": 0, "rat": 2.5}
-# Grothmund is Holden since 2026-12-26: low and dry, and heard on a phone. Caspian before him
+# Grotmund is Holden since 2026-12-26: low and dry, and heard on a phone. Caspian before him
 # kept nearly all his level at a 77 Hz fundamental that a phone speaker does not play (Art:
 # «скелета вообще не слышно»). No pitch-down; the rumble off, and the short cellar echo he had.
 CELLAR = "highpass=f=80,lowpass=f=9000,aecho=0.9:0.6:31|53:0.12|0.07"

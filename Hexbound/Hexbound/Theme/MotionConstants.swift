@@ -188,16 +188,6 @@ extension MotionConstants {
         Double(index) * cardStagger
     }
 
-    /// Reward reveal total duration for a given rarity tier (0=common, 4=legendary)
-    static func rewardRevealDuration(rarityTier: Int) -> Double {
-        switch rarityTier {
-        case 0: return revealDuration + settleDuration                                           // ~0.5s
-        case 1: return revealDuration + celebrationDuration + settleDuration                     // ~0.9s
-        case 2: return anticipationDuration + revealDuration + celebrationDuration + settleDuration // ~1.2s
-        case 3: return anticipationDuration * 1.3 + revealDuration * 1.2 + celebrationDuration + settleDuration // ~1.5s
-        default: return anticipationDuration * 1.5 + revealDuration * 1.5 + celebrationDuration * 1.5 + settleDuration // ~2.0s
-        }
-    }
 }
 
 // MARK: - Item cards (2026-12-18)

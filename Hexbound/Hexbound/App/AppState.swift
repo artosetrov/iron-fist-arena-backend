@@ -205,37 +205,6 @@ final class AppState {
     var dailyLoginCanClaim = false       // drives the hub widget badge
     var unreadMailCount = 0               // drives the inbox badge on hub
 
-    // MARK: - Boss Reveal Overlay
-    //
-    // Root-level ceremonial intro for new bosses. Two call sites:
-    //   1. DungeonSelectViewModel — once-per-boss on first unlock
-    //      (locked → current), gated by UserDefaults cache.
-    //   2. DungeonRushViewModel — every miniboss room reveal.
-    //
-    // Lives at root in HexboundApp.swift so the overlay survives
-    // NavigationStack pushes / `currentScreen` transitions that would
-    // otherwise tear it down mid-choreography.
-    // Both of these now read the modal queue (see ModalType below), so a
-    // reveal waits its turn behind a level-up instead of landing on top of
-    // it. The payload used to be a second stored property cleared 350 ms
-    // after the flag; it is the queue entry itself now, and the removal
-    // transition plays from the `withAnimation` in `dismissActiveModal()`.
-    var isBossRevealing: Bool { activeModal?.kind == .bossReveal }
-
-    var pendingBossReveal: BossRevealData? {
-        if case .bossReveal(let data) = activeModal { return data }
-        return nil
-    }
-
-    func presentBossReveal(_ data: BossRevealData) {
-        enqueueModal(.bossReveal(data))
-    }
-
-    func dismissBossReveal() {
-        guard activeModal?.kind == .bossReveal else { return }
-        dismissActiveModal()
-    }
-
     // MARK: - Rank Up Ceremony
     //
     // Queued like everything else, which matters here: a fight that levels
@@ -650,42 +619,40 @@ final class AppState {
         case dailyLogin
         case levelUp
         case claimReward(ClaimRewardConfig)
-        case bossReveal(BossRevealData)
         case rankUp(RankUpData)
 
         /// The case without its payload. Both payloads carry closures, so
         /// `ModalType` cannot be `Equatable`; comparing kinds is what the
         /// queue actually needs.
-        enum Kind { case dailyLogin, levelUp, claimReward, bossReveal, rankUp }
+        enum Kind { case dailyLogin, levelUp, claimReward, rankUp }
 
         var kind: Kind {
             switch self {
             case .dailyLogin: .dailyLogin
             case .levelUp: .levelUp
             case .claimReward: .claimReward
-            case .bossReveal: .bossReveal
             case .rankUp: .rankUp
             }
         }
 
-        /// Whether the music steps out while this is on screen. The two
-        /// cinematic beats take the room; a level-up or a claimed reward is
+        /// Whether the music steps out while this is on screen. The rank-up
+        /// takes the room; a level-up or a claimed reward is
         /// routine and plays over the track like everything else.
         var ducksMusic: Bool {
             switch kind {
-            case .bossReveal, .rankUp: true
+            case .rankUp: true
             case .dailyLogin, .levelUp, .claimReward: false
             }
         }
 
         /// True for the ceremonies that say the same thing every time, so a
         /// second enqueue is the same modal and can be dropped. A second
-        /// claimed reward or a second boss is not — each carries its own
+        /// claimed reward or a second rank is not — each carries its own
         /// payload and has to be shown.
         var isIdempotent: Bool {
             switch kind {
             case .dailyLogin, .levelUp: true
-            case .claimReward, .bossReveal, .rankUp: false
+            case .claimReward, .rankUp: false
             }
         }
     }
@@ -720,8 +687,6 @@ final class AppState {
         case .dailyLogin:
             HapticManager.medium()
             withAnimation(MotionConstants.spring) { activeModal = next }
-        case .bossReveal:
-            withAnimation(.easeInOut(duration: MotionConstants.overlayFade)) { activeModal = next }
         case .claimReward:
             withAnimation(MotionConstants.snappy) { activeModal = next }
         case .rankUp:
@@ -747,10 +712,6 @@ final class AppState {
     }
 
     // MARK: - Methods
-
-    func setLoading(_ loading: Bool) {
-        isLoading = loading
-    }
 
     /// Reload character data from the server (e.g. after gold/XP changes)
     func reloadCharacter() async {

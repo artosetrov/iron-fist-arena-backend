@@ -15,8 +15,34 @@ struct TalentsSummaryCard: View {
     /// The tree hasn't loaded yet — don't claim "0 SKILL POINTS" for the
     /// ~2 s before the real count arrives (QA 2026-12-20, B25).
     var isLoading: Bool = false
+    /// A press the hero couldn't pay for: the strip shakes, burns red and says
+    /// how many points are missing (2026-12-27, Art: "light up why I can't").
+    var refusal: PassiveTreeViewModel.PointsRefusal? = nil
+    /// The level that brings the missing points.
+    var refusalLevel: Int? = nil
     let onBuild: () -> Void
     let onHelp: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shakes = false
+
+    private var subline: String {
+        if let refusal {
+            let need = "Need \(refusal.missing) more"
+            return refusalLevel.map { "\(need) · level \($0)" } ?? need
+        }
+        return stagedSP > 0 ? "\(stagedSP) SP staged" : "+1 every level"
+    }
+
+    private var sublineInk: Color {
+        if refusal != nil { return DarkFantasyTheme.itemSlotPriceShort }
+        return stagedSP > 0 ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentMuted
+    }
+
+    private var pointsInk: Color {
+        if refusal != nil { return DarkFantasyTheme.itemSlotPriceShort }
+        return !isLoading && pointsLeft > 0 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary
+    }
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
@@ -31,16 +57,23 @@ struct TalentsSummaryCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
                     Text(isLoading ? "–" : "\(pointsLeft)")
                         .font(DarkFantasyTheme.talentHudPoints)
-                        .foregroundStyle(!isLoading && pointsLeft > 0 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+                        .foregroundStyle(pointsInk)
                         .monospacedDigit()
                     Text(!isLoading && pointsLeft == 1 ? "SKILL POINT" : "SKILL POINTS")
                         .font(DarkFantasyTheme.talentLabelFont)
                         .tracking(2)
                         .foregroundStyle(DarkFantasyTheme.talentLabelLit)
                 }
-                Text(stagedSP > 0 ? "\(stagedSP) SP staged" : "+1 every level")
+                Text(subline)
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(stagedSP > 0 ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentMuted)
+                    .foregroundStyle(sublineInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.9)
+            }
+            .screenShake(trigger: $shakes, intensity: 6)
+            .animation(.easeOut(duration: MotionConstants.fast), value: refusal)
+            .onChange(of: refusal?.id) { _, id in
+                if id != nil && !reduceMotion { shakes = true }
             }
             .accessibilityElement(children: .combine)
 

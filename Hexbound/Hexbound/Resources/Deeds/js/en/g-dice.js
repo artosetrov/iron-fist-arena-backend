@@ -218,7 +218,8 @@
       line: (n ? 'I hit him in the head ' + ['', 'once', 'twice', 'three times', 'four times'][n] + '. Write that down. The others will tell you it was them.' : 'I never struck him in the head. Up there it was all settled anyway.') + (s.codeKnown ? ' I see the pool has already blabbed the start to you.' : ''),
       winTitle: 'The chest is open', winText: 'Inside is the little finger. Warm. Edric goes on telling how he tore its owner apart.',
       loseText: 'Edric says locks were more honest in his day. The sea will give the trail back at the next low tide.',
-      loot: () => { s.fingers.pinky = 1; return [{ img: 'crest-hand-base', t: 'the little finger', cls: 'new' }, { img: 'loot-arcane-scroll', t: 'the receipt' }]; } });
+      // Opened: it is shut again with another order, and the pool is asked anew.
+      loot: () => { s.fingers.pinky = 1; s.code = HX.newCode(s.code); s.codeKnown = 0; return [{ img: 'crest-hand-base', t: 'the little finger', cls: 'new' }, { img: 'loot-arcane-scroll', t: 'the receipt' }]; } });
   };
   HX.games.lock2 = function (ctx) {
     const s = S(), k = s.code2.indexOf('hand') + 1;
@@ -226,6 +227,6 @@
       line: 'Knocking comes from behind the door. Steady, as by the quota.', note: '"The quota is met. The Hand stands ' + ['', 'first', 'second', 'third', 'fourth', 'fifth'][k] + '. Do not knock. Do not open. Gormag."',
       winTitle: 'The gallery is open', winText: 'The shift is in place. Working. The finger lies on a crate, the ring is gone from it already. So is Gormag.',
       loseText: 'The knocking behind the door stopped. Then it began again. The shift does not like its count broken.',
-      loot: () => { s.fingers.ring = 1; return [{ img: 'crest-hand-base', t: 'the ring finger', cls: 'new' }]; } });
+      loot: () => { s.fingers.ring = 1; s.code2 = HX.newCode2(s.code2); return [{ img: 'crest-hand-base', t: 'the ring finger', cls: 'new' }]; } });
   };
 })();

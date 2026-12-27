@@ -87,13 +87,6 @@ struct RushEnemySnapshot: Decodable {
     let level: Int
 }
 
-struct RushRoomSnapshot: Decodable {
-    let index: Int
-    let type: String
-    let resolved: Bool
-    let seed: Int
-}
-
 struct RushBuffSnapshot: Decodable {
     let id: String
     let name: String
@@ -115,23 +108,6 @@ struct DungeonRushRewardsSnapshot: Decodable {
     let totalGold: Int?
     let totalXp: Int?
     let floorsCleared: Int?
-}
-
-struct DungeonRushStateResponse: Decodable {
-    let active: Bool?
-    let runId: String?
-    let currentFloor: Int?
-    let currentEnemy: RushEnemySnapshot?
-    let message: String?
-    let resumed: Bool?
-    let rooms: [RushRoomSnapshot]?
-    let currentRoomIndex: Int?
-    let buffs: [RushBuffSnapshot]?
-    let artifacts: [RushArtifactSnapshot]?
-    let pendingArtifactChoices: [RushArtifactSnapshot]?
-    let currentHpPercent: Int?
-    let totalRooms: Int?
-    let rewards: DungeonRushRewardsSnapshot?
 }
 
 struct DungeonRushNextRoomSnapshot: Decodable {
@@ -178,61 +154,6 @@ struct DungeonRushFightResponse: Decodable {
     }
 }
 
-struct RushShopItemSnapshot: Decodable {
-    let slot: Int
-    let type: String
-    let name: String
-    let icon: String
-    let description: String
-    let price: Int
-    let purchased: Bool
-}
-
-struct RushShopPurchaseItemSnapshot: Decodable {
-    let name: String
-    let type: String
-    let icon: String
-}
-
-struct DungeonRushResolveResponse: Decodable {
-    let type: String?
-    let action: String?
-    let artifact: RushArtifactSnapshot?
-    let artifacts: [RushArtifactSnapshot]?
-    let currentRoomIndex: Int?
-    let items: [RushShopItemSnapshot]?
-    let playerGold: Int?
-    let currentHpPercent: Int?
-    let buffs: [RushBuffSnapshot]?
-    let rewards: DungeonRushRewardsSnapshot?
-    let currentXp: Int?
-    let leveledUp: Bool?
-    let newLevel: Int?
-    let statPointsAwarded: Int?
-    let passivePointsAwarded: Int?
-    let rushComplete: Bool?
-    let nextRoom: DungeonRushNextRoomSnapshot?
-    let nextEnemy: RushEnemySnapshot?
-    let gold: Int?
-    let xp: Int?
-    let hpChange: Int?
-    let buffGranted: RushBuffSnapshot?
-    let eventId: String?
-    let eventName: String?
-    let eventIcon: String?
-    let description: String?
-}
-
-struct DungeonRushShopBuyResponse: Decodable {
-    let purchased: Bool
-    let slot: Int
-    let item: RushShopPurchaseItemSnapshot?
-    let currentHpPercent: Int
-    let buffs: [RushBuffSnapshot]?
-    let playerGold: Int?
-    let shopPurchased: [Int]?
-}
-
 private struct DungeonStartRequest: Encodable {
     let characterId: String
     let dungeonId: String
@@ -254,39 +175,12 @@ private struct DungeonFightRequest: Encodable {
     let runId: String
 }
 
-private struct DungeonRushStartRequest: Encodable {
-    let characterId: String
-}
-
 private struct DungeonRushFightRequest: Encodable {
     let characterId: String
     let runId: String
     /// Dice combat: the finished `dungeon_rush` match that settles this room.
     /// Omitted (nil) → the server runs the classic auto-combat.
     var matchId: String? = nil
-}
-
-private struct DungeonRushResolveRequest: Encodable {
-    let characterId: String
-    let runId: String
-    let action: String?
-    let artifactId: String?
-}
-
-private struct DungeonRushShopBuyRequest: Encodable {
-    let characterId: String
-    let runId: String
-    let slot: Int
-}
-
-private struct DungeonRushAbandonRequest: Encodable {
-    let characterId: String
-}
-
-private struct DungeonRushAbandonResponse: Decodable {
-    let abandoned: Bool
-    let finalFloor: Int?
-    let message: String?
 }
 
 private struct DungeonListResponse: Decodable {
@@ -627,35 +521,6 @@ final class DungeonService {
 
     // MARK: - Dungeon Rush
 
-    func rushStatus() async -> DungeonRushStateResponse? {
-        guard let charId = appState.currentCharacter?.id else { return nil }
-        return try? await APIClient.shared.get(
-            APIEndpoints.dungeonRushStatus,
-            params: ["character_id": charId]
-        )
-    }
-
-    func rushStart() async -> DungeonRushStateResponse? {
-        guard let charId = appState.currentCharacter?.id else { return nil }
-        do {
-            return try await APIClient.shared.post(
-                APIEndpoints.dungeonRushStart,
-                body: DungeonRushStartRequest(characterId: charId)
-            )
-        } catch let error as APIError {
-            switch error {
-            case .clientError(_, let message, _):
-                appState.showToast(message, type: .error)
-            default:
-                appState.showToast("Failed to start rush", subtitle: "Check connection and try again", type: .error)
-            }
-            return nil
-        } catch {
-            appState.showToast("Failed to start rush", subtitle: "Check connection and try again", type: .error)
-            return nil
-        }
-    }
-
     func rushFight(runId: String, matchId: String? = nil) async -> DungeonRushFightResponse? {
         guard let charId = appState.currentCharacter?.id else { return nil }
         do {
@@ -668,44 +533,4 @@ final class DungeonService {
         }
     }
 
-    func rushAbandon() async {
-        guard let charId = appState.currentCharacter?.id else { return }
-        let _: DungeonRushAbandonResponse? = try? await APIClient.shared.post(
-            APIEndpoints.dungeonRushAbandon,
-            body: DungeonRushAbandonRequest(characterId: charId)
-        )
-    }
-
-    func rushResolve(runId: String, action: String? = nil, artifactId: String? = nil) async -> DungeonRushResolveResponse? {
-        guard let charId = appState.currentCharacter?.id else { return nil }
-        do {
-            return try await APIClient.shared.post(
-                APIEndpoints.dungeonRushResolve,
-                body: DungeonRushResolveRequest(
-                    characterId: charId,
-                    runId: runId,
-                    action: action,
-                    artifactId: artifactId
-                )
-            )
-        } catch {
-            return nil
-        }
-    }
-
-    func rushShopBuy(runId: String, slot: Int) async -> DungeonRushShopBuyResponse? {
-        guard let charId = appState.currentCharacter?.id else { return nil }
-        do {
-            return try await APIClient.shared.post(
-                APIEndpoints.dungeonRushShopBuy,
-                body: DungeonRushShopBuyRequest(
-                    characterId: charId,
-                    runId: runId,
-                    slot: slot
-                )
-            )
-        } catch {
-            return nil
-        }
-    }
 }

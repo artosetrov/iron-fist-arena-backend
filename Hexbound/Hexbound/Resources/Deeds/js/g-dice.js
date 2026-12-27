@@ -218,7 +218,8 @@
       line: (n ? 'В голову я ему попал ' + ['', 'раз', 'дважды', 'трижды', 'четыре раза'][n] + '. Запиши. Остальные тебе скажут, что это они.' : 'В голову я не бил ни разу. Там и так всё было решено.') + (s.codeKnown ? ' Вижу, омут уже наболтал тебе начало.' : ''),
       winTitle: 'Сундук открыт', winText: 'Внутри мизинец. Тёплый. Эдрик продолжает рассказывать, как порвал его хозяина.',
       loseText: 'Эдрик говорит, что в его время замки были честнее. Море вернёт тропу к следующему отливу.',
-      loot: () => { s.fingers.pinky = 1; return [{ img: 'crest-hand-base', t: 'мизинец', cls: 'new' }, { img: 'loot-arcane-scroll', t: 'расписка' }]; } });
+      // Opened: it is shut again with another order, and the pool is asked anew.
+      loot: () => { s.fingers.pinky = 1; s.code = HX.newCode(s.code); s.codeKnown = 0; return [{ img: 'crest-hand-base', t: 'мизинец', cls: 'new' }, { img: 'loot-arcane-scroll', t: 'расписка' }]; } });
   };
   HX.games.lock2 = function (ctx) {
     const s = S(), k = s.code2.indexOf('hand') + 1;
@@ -226,6 +227,6 @@
       line: 'Из-за двери стучат. Ровно, как по норме.', note: '«Норма сдана. Рука стоит ' + ['', 'первой', 'второй', 'третьей', 'четвёртой', 'пятой'][k] + '. Не стучать. Не открывать. Гормаг».',
       winTitle: 'Галерея открыта', winText: 'Смена на месте. Работает. Палец лежит на ящике, кольца на нём уже нет. Гормага тоже.',
       loseText: 'За дверью перестали стучать. Потом начали снова. Смена не любит, когда сбивают счёт.',
-      loot: () => { s.fingers.ring = 1; return [{ img: 'crest-hand-base', t: 'безымянный палец', cls: 'new' }]; } });
+      loot: () => { s.fingers.ring = 1; s.code2 = HX.newCode2(s.code2); return [{ img: 'crest-hand-base', t: 'безымянный палец', cls: 'new' }]; } });
   };
 })();

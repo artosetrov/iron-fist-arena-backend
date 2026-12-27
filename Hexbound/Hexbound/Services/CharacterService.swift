@@ -256,14 +256,6 @@ final class CharacterService {
 
     // MARK: - Train (Simulate Combat)
 
-    func train() async -> Bool {
-        appState.showToast(
-            "Training unavailable",
-            subtitle: "This client path still points at a deprecated combat endpoint",
-            type: .info
-        )
-        return false
-    }
 }
 
 private struct CharacterEnvelope: Decodable {

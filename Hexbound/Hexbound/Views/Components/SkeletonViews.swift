@@ -189,22 +189,6 @@ struct SkeletonBPNode: View {
 
 // MARK: - Skeleton Gold Mine Slot
 
-struct SkeletonMineSlot: View {
-    var body: some View {
-        HStack(spacing: LayoutConstants.spaceMS) {
-            SkeletonRect(width: 56, height: 56, cornerRadius: LayoutConstants.radiusMD)
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                SkeletonRect(width: 60, height: 14)
-                SkeletonRect(width: 80, height: 10)
-            }
-            Spacer()
-            SkeletonRect(width: 64, height: 32, cornerRadius: LayoutConstants.radiusMD)
-        }
-        .padding(LayoutConstants.spaceMS)
-        .forgedWell()
-    }
-}
-
 // MARK: - Skeleton Conversation Card
 
 struct SkeletonConversationCard: View {

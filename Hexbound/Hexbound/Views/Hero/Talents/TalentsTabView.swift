@@ -39,6 +39,8 @@ struct TalentsTabView: View {
                 pointsLeft: vm.pointsAvailableAfterPending,
                 stagedSP: vm.pendingCost,
                 isLoading: vm.nodes.isEmpty && vm.errorMessage == nil,
+                refusal: vm.pointsRefusal,
+                refusalLevel: vm.pointsRefusal.flatMap { vm.levelBringing($0.missing) },
                 onBuild: { openSheet(.build) },
                 onHelp: { openSheet(.help) }
             )
