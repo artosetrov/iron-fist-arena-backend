@@ -60,8 +60,11 @@ struct LibraryPreviewView: View {
         await stop("the right hand")
         model.goBack()
         await stop("contents again")
-        model.goBack()
-        await stop("shelves again")
+        model.turn(to: "the-right-hand")
+        try? await Task.sleep(for: .seconds(2))
+        // The plate "Library": from a page past its contents.
+        model.putBack()
+        await stop("shelves from a page")
         model.take(LoreVolume.crafts[3])
         await stop("a craft")
         model.goBack()

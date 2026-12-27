@@ -431,14 +431,15 @@ struct LoreLibraryView: View {
                     Button { back() } label: { ForgedBackArrow() }
                         .buttonStyle(.forgedBack)
                         .accessibilityLabel(backWord)
-                } else {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .buttonStyle(.closeButton)
-                        .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
-                        .contentShape(Rectangle())
-                        .accessibilityLabel(language("Leave the library", "Выйти из библиотеки"))
                 }
                 Spacer()
+                // Always here, over an open page too: one tap back to the item, the map or
+                // the city the reader came from (2026-12-27, Art).
+                Button { dismiss() } label: { Image(systemName: "xmark") }
+                    .buttonStyle(.closeButton)
+                    .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
+                    .contentShape(Rectangle())
+                    .accessibilityLabel(language("Leave the library", "Выйти из библиотеки"))
             }
             .padding(.horizontal, LayoutConstants.spaceSM)
         }
@@ -466,12 +467,17 @@ struct LoreLibraryView: View {
         model.goBack()
     }
 
+    /// Straight to the shelves from any page. The arrow goes back one step (a page to its contents).
     private func plate(_ stage: LoreStage) -> some View {
-        Button { back() } label: {
-            Text(backWord).font(language.rowFont).lineLimit(1).minimumScaleFactor(0.7)
+        Button {
+            HapticManager.light()
+            model.putBack()
+        } label: {
+            Text(language("Library", "Библиотека")).font(language.rowFont).lineLimit(1).minimumScaleFactor(0.7)
         }
         .buttonStyle(.secondary)
-        .frame(width: 210 * min(1, stage.size.width / 390))
+        .accessibilityLabel(language("To the library shelves", "К полкам библиотеки"))
+        .frame(width: 168 * min(1, stage.size.width / 390))
         .offset(x: LayoutConstants.spaceMD, y: stage.plateY)
         .transition(.opacity)
     }

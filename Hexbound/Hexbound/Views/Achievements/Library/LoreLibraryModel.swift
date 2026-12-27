@@ -518,7 +518,7 @@ final class LoreLibraryModel {
         }
     }
 
-    /// The arrow and the plate: a page back to its contents, the contents back to the shelf.
+    /// The arrow: a page back to its contents, the contents back to the shelf.
     func goBack() {
         guard isOpen, !isMoving else { return }
         if hasContentsBehind { turnBack(to: .contents) } else { putBack() }
