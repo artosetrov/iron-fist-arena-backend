@@ -113,8 +113,6 @@
 		A7011DFF164A05939A7AD313 /* DiceTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B78CF190AD84CC77B561C4A /* DiceTabView.swift */; };
 		0EB1233ED881658291934D66 /* DiceSummaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B245646D9D7B4D16600DFEA /* DiceSummaryButton.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D0 /* BattleResultCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D1 /* BattleResultCardView.swift */; };
-		B055DA720001E5F7A9B1C3D5 /* BossRevealData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055DA720002E5F7A9B1C3D5 /* BossRevealData.swift */; };
-		B055DA720003E5F7A9B1C3D5 /* BossRevealOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055DA720004E5F7A9B1C3D5 /* BossRevealOverlayView.swift */; };
 		A5E0A1B2C3D4E5F6A7B8C9D2 /* ArenaSpoils.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E0A1B2C3D4E5F6A7B8C9D3 /* ArenaSpoils.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D2 /* BattleResultAnimations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D3 /* BattleResultAnimations.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D4 /* BattleResultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */; };
@@ -905,8 +903,6 @@
 		9B78CF190AD84CC77B561C4A /* DiceTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceTabView.swift; sourceTree = "<group>"; };
 		0B245646D9D7B4D16600DFEA /* DiceSummaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceSummaryButton.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D1 /* BattleResultCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultCardView.swift; sourceTree = "<group>"; };
-		B055DA720002E5F7A9B1C3D5 /* BossRevealData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossRevealData.swift; sourceTree = "<group>"; };
-		B055DA720004E5F7A9B1C3D5 /* BossRevealOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossRevealOverlayView.swift; sourceTree = "<group>"; };
 		A5E0A1B2C3D4E5F6A7B8C9D3 /* ArenaSpoils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaSpoils.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D3 /* BattleResultAnimations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultAnimations.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultModels.swift; sourceTree = "<group>"; };
@@ -2070,8 +2066,6 @@
 				0045A1B2C3D4E5F6A7B8C9D1 /* BattleResultCardView.swift */,
 				0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */,
 				0045A1B2C3D4E5F6A7B8C9D7 /* BattleResultSections.swift */,
-				B055DA720002E5F7A9B1C3D5 /* BossRevealData.swift */,
-				B055DA720004E5F7A9B1C3D5 /* BossRevealOverlayView.swift */,
 				9E87AA6F0256AA378D3CBCB6 /* ClaimRewardModalView.swift */,
 				D3EF70965657F120803C752C /* CachedAssetImage.swift */,
 				f76f0260c391916a42554dca /* CardLevelBadge.swift */,
@@ -3541,8 +3535,6 @@
 				0045A1B2C3D4E5F6A7B8C9D2 /* BattleResultAnimations.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D0 /* BattleResultCardView.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D4 /* BattleResultModels.swift in Sources */,
-				B055DA720001E5F7A9B1C3D5 /* BossRevealData.swift in Sources */,
-				B055DA720003E5F7A9B1C3D5 /* BossRevealOverlayView.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D6 /* BattleResultSections.swift in Sources */,
 				F45C4BA75C8D9A2707CAA811 /* ClaimRewardModalView.swift in Sources */,
 				F3A5B6C7D8E9F0A1B2C3D4E5 /* VictoryParticlesView.swift in Sources */,

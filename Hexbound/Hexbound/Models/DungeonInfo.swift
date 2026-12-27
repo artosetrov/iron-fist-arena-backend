@@ -18,9 +18,9 @@ struct BossInfo: Identifiable, Hashable {
     /// Only the floor-10 culmination (Bragg Bonebreaker) should wear the BOSS label.
     /// Defaults to true so every other dungeon keeps existing behaviour.
     var isRealBoss: Bool = true
-    /// Authored one-sentence hook shown on the root-level boss reveal overlay.
+    /// Authored one-sentence hook for the stage and the teaser (`hookLine`).
     /// Backend column `dungeon_bosses.tagline` (nullable). When absent, the
-    /// reveal overlay falls back to the first sentence of `description`.
+    /// hook falls back to `description` or its first sentence.
     /// Keep short (≤110 chars); `BossDetailSheet` uses `description`/`lore`
     /// for longer text.
     var tagline: String? = nil

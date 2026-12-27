@@ -2,8 +2,8 @@
 title: Why Boss Reveal Ceremony
 category: decisions
 tags: [pve, dungeons, dungeon-rush, ux, ceremony, bosses]
-sources: [Hexbound/Hexbound/Views/Components/BossRevealOverlayView.swift, Hexbound/Hexbound/Views/Components/BossRevealData.swift]
-updated: 2026-04-19
+sources: [Hexbound/Hexbound/Views/Dungeon/BossAwakeningOverlay.swift, Hexbound/Hexbound/Views/Dungeon/DungeonRoomDetailView.swift]
+updated: 2026-12-27
 ---
 
 # Why Boss Reveal Ceremony
@@ -101,3 +101,11 @@ post-victory unlock ring (`BossUnlockCeremony`) became `BossAwakeningOverlay`: t
 and the next boss breaks its seal and rises, with FIGHT NOW / LATER. The concern above (stacking on the result flow's
 modals) is met by playing it only after the victory card closes, as the old ring did. It writes
 `bossRevealSeen_<name>_<id>`, so the dossier-first reveal described here plays only when the awakening didn't.
+
+## Update 2026-12-27 — the April overlay is gone
+
+Art, on a screenshot of "NEW CHALLENGER / WRAITH ASSASSIN" with the name lying across the boss's face: an ugly screen,
+remove it. `BossRevealOverlayView`, `BossRevealData` and the `.bossReveal` modal are deleted; everything above the
+2026-12-20 update is history. On the old dungeon screen a real boss reached without a victory card now awakens
+(`BossAwakeningOverlay`) on the first tap for his dossier, and LATER opens it. In a living dungeon he has already burst
+into his own room by then, so the dossier plays nothing.
