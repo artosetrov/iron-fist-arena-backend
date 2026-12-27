@@ -32,13 +32,12 @@ struct ShopkeeperHeader: View {
     /// Bumped on each tap: the keeper leans in to say his line.
     @State private var nod = 0
 
-    /// The mine is taller: the foreman's news runs to three lines, and the third
-    /// was cut by the counter bar (audit 2026-12-23, L17).
-    private var height: CGFloat { style == .goldMine ? 216 : 196 }
+    /// The sign, his name and three lines of his bubble (2026-12-27).
+    private var height: CGFloat { 268 }
 
     var body: some View {
         GeometryReader { geo in
-            let signWidth = min(212, geo.size.width * 0.56)
+            let signWidth = min(196, geo.size.width * 0.5)
 
             ZStack(alignment: .topLeading) {
                 keeper
@@ -48,7 +47,7 @@ struct ShopkeeperHeader: View {
                     KeeperSignboard(style: style, title: title, tagline: tagline, width: signWidth,
                                     isSwinging: isOnScreen && !reduceMotion)
                     bubble
-                        .frame(maxWidth: signWidth, alignment: .leading)
+                        .frame(width: min(226, geo.size.width * 0.58))
                 }
                 .padding(.leading, LayoutConstants.screenPadding)
             }
@@ -70,13 +69,7 @@ struct ShopkeeperHeader: View {
 
     private var keeper: some View {
         Button {
-            guard lines.count > 1 else { return }
-            SFXManager.shared.play(.uiTap)
-            withAnimation(MotionConstants.snappy) {
-                lineIndex = (lineIndex + 1) % lines.count
-            }
-            NPCVoice.shared.speak(lines[lineIndex])
-            nod += 1
+            sayNext()
         } label: {
             // Idle life: he breathes (a slow rise) and sways from the hips;
             // a tap makes him lean in to talk. One clock, paused off screen
@@ -111,28 +104,18 @@ struct ShopkeeperHeader: View {
     @ViewBuilder
     private var bubble: some View {
         if lines.indices.contains(lineIndex) {
-            let shape = UnevenRoundedRectangle(
-                topLeadingRadius: LayoutConstants.radiusLG,
-                bottomLeadingRadius: LayoutConstants.space2XS,
-                bottomTrailingRadius: LayoutConstants.radiusLG,
-                topTrailingRadius: LayoutConstants.radiusLG
-            )
-            Text("“\(lines[lineIndex])”")
-                .font(bubbleFont)
-                .foregroundStyle(DarkFantasyTheme.npcSpeechText)
-                .lineLimit(3)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, LayoutConstants.spaceMS)
-                .padding(.vertical, LayoutConstants.spaceSM)
-                .npcForgedPlate(shape)
-                .id(lineIndex)
-                .transition(.opacity)
-                .accessibilityLabel("\(keeperName) says: \(lines[lineIndex])")
+            NPCRemark(name: NPCSpeaker(assetName: keeperImage)?.name ?? keeperName, line: NPCLine(lines[lineIndex]),
+                      tail: .trailing(36)) { sayNext() }
         }
     }
 
-    /// The mine keeps the 16 pt minimum; the shop keeps its original look.
-    private var bubbleFont: Font { style == .goldMine ? DarkFantasyTheme.body : DarkFantasyTheme.uiLabel }
+    private func sayNext() {
+        guard lines.count > 1 else { return }
+        SFXManager.shared.play(.uiTap)
+        lineIndex = (lineIndex + 1) % lines.count
+        NPCVoice.shared.speak(lines[lineIndex])
+        nod += 1
+    }
 }
 
 // MARK: - Signboard
