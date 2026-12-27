@@ -174,7 +174,7 @@ struct FortuneWheelDetailView: View {
                     .accessibilityHidden(true)
 
                 // Over the dagger, never under it.
-                MinigameSpeechBubble(text: vm.npcSpeech)
+                NPCRemark(name: NPCSpeaker.fortuna.name, line: NPCLine(vm.npcSpeech), tail: .trailing(LayoutConstants.spaceLG))
                     .frame(width: min(w * 0.56, 240), alignment: .leading)
                     .padding(.leading, LayoutConstants.screenPadding)
                     .padding(.top, max(LayoutConstants.spaceSM, fortunaTop + LayoutConstants.spaceMD))
@@ -561,7 +561,7 @@ private struct WheelWedge: Shape {
 
         // NPC Widget (static)
         NPCGuideWidget(
-            npcTitle: "LADY FORTUNA",
+            npcTitle: "Lady Fortuna",
             onDismiss: {},
             npcImageName: NPCSpeaker.fortuna.portrait,
             plainMessage: nil,
