@@ -24,7 +24,7 @@ enum HeroPlace: Equatable, Sendable {
     var art: String {
         switch self {
         case .city: "icon-city"
-        case .map: "icon-map"
+        case .map: "hud-circle-map"
         }
     }
 }
