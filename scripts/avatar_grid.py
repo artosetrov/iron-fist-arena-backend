@@ -133,6 +133,17 @@ def write_imageset(canvas3, name, folder):
     return out_dir
 
 
+# Big copies that stay in the app download: the nearest two of each `ForgeCrowdCast`
+# (ForgeRaceCrowd.swift). The rest are On-Demand Resources.
+BUNDLED_LARGE = {
+    "human_m_highwayman", "human_f_shieldmaiden",
+    "orc_m_trapper", "orc_f_scout",
+    "skeleton_m_bone_alchemist", "skeleton_f_bone_reaver",
+    "demon_m_ember_acolyte", "demon_f_cutthroat",
+    "dogfolk_m_boar_bulwark", "dogfolk_f_hare_witch",
+}
+
+
 def write_large(canvas, name):
     out_dir = os.path.join(XCASSETS, "PremiumAvatarsLarge", f"{name}-large.dataset")
     os.makedirs(out_dir, exist_ok=True)
@@ -141,6 +152,9 @@ def write_large(canvas, name):
         "data": [{"filename": f"{name}-large.webp", "idiom": "universal"}],
         "info": {"author": "xcode", "version": 1},
     }
+    if name not in BUNDLED_LARGE:
+        origin, gender = name.split("_")[:2]
+        contents["properties"] = {"on-demand-resource-tags": [f"hero-large-{origin}-{gender}"]}
     with open(os.path.join(out_dir, "Contents.json"), "w") as f:
         json.dump(contents, f, indent=2)
         f.write("\n")
