@@ -386,16 +386,19 @@ struct CityGateLayout {
     /// Lowered. Raised it hangs `travel` higher, where it was painted.
     var portcullis: CGRect { rect(287, 140, 955, 2550) }
     var travel: CGFloat { 2112 * unit }
-    var leftLeaf: CGRect { rect(309, 286, 455, 2434) }
-    var rightLeaf: CGRect { rect(764, 286, 455, 2434) }
+    /// The leaves are wider than the doorway: their hinge side stands behind the jamb.
+    var leftLeaf: CGRect { rect(221, 286, 543, 2434) }
+    var rightLeaf: CGRect { rect(764, 286, 543, 2434) }
+    /// Where the hinge is across a leaf, from its outer edge: at the jamb's own edge.
+    static let hinge: CGFloat = 0.2
     /// The middle of the doorway: where the light comes from.
     var doorway: CGPoint { CGPoint(x: origin.x + 764.5 * unit, y: origin.y + 1300 * unit) }
 }
 
 /// The city gate the hero select stands before (Art, 2026-12-26: "не каменная стена, а
 /// решётка ворот… или ворота"; it replaced the crypt wall and the rift): the arch the
-/// arrival used to walk through, now shut — door leaves, the arch's soffit, the
-/// portcullis, the stonework in front. ENTER hauls the portcullis up and swings the
+/// arrival used to walk through, now shut — door leaves and a portcullis painted for
+/// it, the arch's soffit, the stonework in front. ENTER hauls the portcullis up and swings the
 /// leaves in (`GateMotion`); behind them is the arrival's own avenue, in the same
 /// place, so the gate we stand before is the gate we come out of. No shader and no
 /// per-frame drawing: painted layers moved by offset, rotation, scale and opacity.
@@ -413,12 +416,12 @@ struct GateScene: View {
             if motion.cityShown { beyond }
 
             ZStack {
-                leaf("citygate-leaf-left", layout.leftLeaf, hinge: .leading)
-                leaf("citygate-leaf-right", layout.rightLeaf, hinge: .trailing)
+                leaf("citygate-leaf-left", layout.leftLeaf, isLeft: true)
+                leaf("citygate-leaf-right", layout.rightLeaf, isLeft: false)
                 piece("citygate-soffit", layout.soffit)
                 // Iron in its slot: darker than the stone it hangs in.
                 piece("citygate-portcullis", layout.portcullis)
-                    .colorMultiply(Color(white: 0.62))
+                    .colorMultiply(Color(white: 0.8))
                     .offset(y: -(motion.rise * layout.travel + motion.jolt))
                 piece("citygate-arch", layout.arch)
                 sparks(layout)
@@ -461,15 +464,18 @@ struct GateScene: View {
     }
 
     /// One leaf on its hinge; it swings away from the viewer and into shadow
-    /// (the same hinge as the Gate of Trials' doors, `TutorialView.leaf`).
-    private func leaf(_ name: String, _ rect: CGRect, hinge: UnitPoint) -> some View {
+    /// (as the Gate of Trials' doors do, `TutorialView.leaf`). The hinge is at the
+    /// jamb, not at the leaf's edge: open, the leaf is seen edge-on along the passage.
+    private func leaf(_ name: String, _ rect: CGRect, isLeft: Bool) -> some View {
         Image(decorative: name)
             .resizable()
             .interpolation(.high)
             .frame(width: rect.width, height: rect.height)
             .brightness(-0.3 * motion.doors / GateRift.doorsOpen)
-            .rotation3DEffect(.degrees(hinge == .leading ? motion.doors : -motion.doors),
-                              axis: (x: 0, y: 1, z: 0), anchor: hinge, perspective: 0.55)
+            .rotation3DEffect(.degrees(isLeft ? motion.doors : -motion.doors),
+                              axis: (x: 0, y: 1, z: 0),
+                              anchor: UnitPoint(x: isLeft ? CityGateLayout.hinge : 1 - CityGateLayout.hinge, y: 0.5),
+                              perspective: 0.55)
             .position(x: rect.midX, y: rect.midY)
     }
 
