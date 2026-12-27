@@ -270,86 +270,13 @@ struct HubView: View {
                     ) { showQuestSheet = true }
                 }
 
-                FloatingActionIcon(
-                    customIcon: "hud-daily-login",
-                    badgeActive: appState.dailyLoginCanClaim,
-                    accentColor: DarkFantasyTheme.goldBright,
-                    size: 62
-                ) {
-                    // BUG-53: route manual opens through the shared modal
-                    // queue so Daily Login and Level Up can't stack, and
-                    // mark "shown today" so a cold restart on the same day
-                    // won't re-auto-open. Previously this bypassed both
-                    // the queue and the shown-today guard.
-                    appState.markDailyLoginShownToday()
-                    appState.enqueueModal(.dailyLogin)
-                }
-                .accessibilityLabel("Daily Login")
-                .tutorialAnchor(.hubDailyLogin)
-
-                FloatingActionIcon(
-                    customIcon: "hud-daily-quests",
-                    badgeActive: {
-                        guard let quests = appState.cachedTypedQuests, !quests.isEmpty else { return false }
-                        let hasClaimable = quests.contains(where: \.canClaim)
-                        let hasIncomplete = quests.contains(where: { !$0.completed })
-                        return hasClaimable || hasIncomplete
-                    }(),
-                    accentColor: DarkFantasyTheme.gold,
-                    size: 62
-                ) {
-                    appState.mainPath.append(AppRoute.dailyQuests)
-                }
-                .accessibilityLabel("Daily Quests")
-
-                FloatingActionIcon(
-                    customIcon: "hud-inbox",
-                    badgeActive: appState.unreadMailCount > 0,
-                    accentColor: DarkFantasyTheme.gold,
-                    size: 62
-                ) {
-                    appState.mainPath.append(AppRoute.inbox)
-                }
-                .accessibilityLabel("Inbox")
-
-                // Moved here from the hero's screen (Art, 2026-12-27).
-                Button { appState.mainPath.append(AppRoute.settings) } label: {
-                    Image(decorative: "icon-settings")
-                        .resizable()
-                        .interpolation(.high)
-                        .frame(width: 34, height: 34)
-                }
-                .buttonStyle(.forgedIcon(.round, size: 50))
-                .accessibilityLabel("Settings")
-
-                FloatingSoundToggle(size: 50)
-                    .accessibilityLabel("Toggle sound")
+                HudCircle(icon: "hud-circle-map", label: "To the open world", action: leaveCity)
+                HudCommonCircles(isTourStop: true)
             }
             .padding(.top, hudHeight + LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.screenPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .modifier(GivesWayToGuide(away: givesWay))
-
-            // The way out: through the city gate into the open world. A tap on
-            // the painted gate does the same.
-            Button(action: leaveCity) {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Image("ui-arrow-down")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 18, height: 18)
-                    Text("Adventures")
-                        .font(DarkFantasyTheme.section)
-                }
-                .frame(width: 200)
-                .padding(.horizontal, LayoutConstants.spaceMS)
-                .padding(.vertical, LayoutConstants.spaceSM)
-            }
-            .buttonStyle(.compactPrimary)
-            .accessibilityLabel("Go to Adventures")
-            .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .modifier(GivesWayToGuide(away: city.isTalking))
 
             DarkFantasyTheme.bgAbyss
                 .opacity(isEntering ? 1 : 0)

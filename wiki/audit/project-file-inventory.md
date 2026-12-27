@@ -3719,7 +3719,6 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Hub/CityBuildingConfig.swift
 - Hexbound/Hexbound/Views/Hub/CityBuildingLabel.swift
 - Hexbound/Hexbound/Views/Hub/HubBannerCards.swift
-- Hexbound/Hexbound/Views/Hub/HubFloatingControls.swift
 - Hexbound/Hexbound/Views/Hub/HubInfoCards.swift
 - Hexbound/Hexbound/Views/Hub/HubView.swift
 - Hexbound/Hexbound/Views/Hub/StanceSelectorDetailView.swift

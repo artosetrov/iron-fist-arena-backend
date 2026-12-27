@@ -9,6 +9,7 @@ import SwiftUI
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
+/// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
 /// picked; then what a thing gave; then the same from the map, whole.
 /// `doll`: the hero card on the Hero screen in the lowest and the tallest frames.
@@ -35,6 +36,7 @@ struct DuelPreviewView: View {
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
     @State private var doll: Character?
+    @State private var hud: HeroPlace?
     @State private var heroScreen: (step: Int, view: HeroDetailView)?
     @State private var statPoints: Bool?
     @State private var asked: Int?
@@ -47,6 +49,8 @@ struct DuelPreviewView: View {
             }
             if let ending { ending }
             if let doll { dollCard(doll) }
+            if hud == .city { NavigationStack { HubView() } }
+            if hud == .map { NavigationStack { OpenWorldView() } }
             if let heroScreen { NavigationStack { heroScreen.view }.id(heroScreen.step) }
             if let asked {
                 NavigationStack { AppearanceEditorDetailView(asksFor: Self.questions[asked].1) }.id(asked)
@@ -241,6 +245,7 @@ struct DuelPreviewView: View {
             return
         }
         if name == "doll" { return await dolls() }
+        if name == "hud" { return await hudScreens() }
         if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
@@ -302,6 +307,28 @@ struct DuelPreviewView: View {
         await wait(0.6)
     }
 
+    /// The widget and the circles over the city and over the open world.
+    private func hudScreens() async {
+        var hero = MockData.character
+        hero.avatar = "human_m_knight"
+        hero.currentHp = 560
+        hero.statPoints = 0
+        appState.currentCharacter = hero
+        appState.cachedInventory = Self.heroBag
+        appState.dailyLoginCanClaim = true
+        appState.unreadMailCount = 3
+        TutorialManager.shared.skipAll()
+        cache.cacheDungeonList(WorldPreviewView.dungeons)
+        cache.cacheDungeonProgress(["training_camp": 10, "desecrated_catacombs": 3])
+        for place in [HeroPlace.city, .map] {
+            hud = place
+            await wait(14)
+            appState.unreadMailCount = 3
+            await hold("hud \(place.spokenName)")
+        }
+        hud = nil
+    }
+
     /// The hero's screen on a made-up bag.
     private func heroScreens() async {
         var hero = MockData.character
@@ -326,8 +353,7 @@ struct DuelPreviewView: View {
             appState.cachedInventory = bag
             heroScreen = (index, step.view)
             await wait(5)
-            stop(step.name)
-            await wait(8)
+            await hold(step.name)
         }
         heroScreen = nil
         appState.heroPlace = .city
@@ -366,7 +392,7 @@ struct DuelPreviewView: View {
             if key == "arena-gold" { hero.currentHp = 90 }
             doll = hero
             await wait(3)
-            stop("doll \(key)")
+            await hold("doll \(key)")
             await wait(6)
         }
         doll = nil
@@ -443,8 +469,24 @@ struct DuelPreviewView: View {
         model.clockPaused = false
     }
 
+    /// How many pictures the walk has asked for.
+    @MainActor private static var pictures = 0
+
     private func stop(_ name: String) {
+        Self.pictures += 1
         Self.write("[tour] \(name)")
+    }
+
+    /// A stop that holds the screen until its picture is taken (`TOUR_ACK` of
+    /// `scripts/living_tour.py`): a slow runner needs a minute and more for one.
+    private func hold(_ name: String) async {
+        stop(name)
+        guard let path = ProcessInfo.processInfo.environment["TOUR_ACK"] else { return await wait(5) }
+        for _ in 0..<360 {
+            await wait(0.5)
+            let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+            if taken >= Self.pictures { return }
+        }
     }
 
     private func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }

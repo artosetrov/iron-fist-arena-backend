@@ -346,6 +346,10 @@ extension LayoutConstants {
     static let heroStageRoomRise: CGFloat = 0.515
     static let heroStageNameRow: CGFloat = 36
     static let heroStageSeal: CGFloat = 36
+    /// The circles down the right edge of the city and the open world.
+    static let hudCircle: CGFloat = 54
+    static let hudCircleIcon: CGFloat = 38
+    static let hudCircleStud: CGFloat = 24
     static let heroFilterBar: CGFloat = 44
 
     // MARK: You against a rival (`VersusBar`): number, bar, name, bar, number
