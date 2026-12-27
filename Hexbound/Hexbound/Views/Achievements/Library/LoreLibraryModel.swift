@@ -275,13 +275,32 @@ final class LoreLibraryModel {
         return LoreVolume.all[id]
     }
 
-    /// Back leads to the contents, not to the shelf.
+    /// A page of a volume that has contents.
     var hasContentsBehind: Bool {
         guard let volume = volumeInHand, volume.craft == nil else { return false }
         switch page {
         case .entry, .thing: return true
         case .contents, .scrolls: return false
         }
+    }
+
+    /// The page in hand, by its place in the volume.
+    var pageNumber: (place: Int, count: Int)? {
+        let number: (place: Int, count: Int)?
+        switch page {
+        case .entry(let id): number = self.number(of: id)
+        case .thing(let id): number = self.number(ofThing: id)
+        case .contents, .scrolls: number = nil
+        }
+        return number.flatMap { $0.count > 1 ? $0 : nil }
+    }
+
+    /// The contents were opened from this page: back leads to it.
+    var pageBehind: Page? {
+        guard page == .contents, let volume = volumeInHand else { return nil }
+        if volume.isThings { return lastThing.map { .thing($0) } }
+        guard let lastEntry, volumeOf[lastEntry] == volume.id else { return nil }
+        return .entry(lastEntry)
     }
 
     private func turned(to id: String) {
@@ -520,10 +539,15 @@ final class LoreLibraryModel {
         }
     }
 
-    /// The arrow and the plate: a page back to its contents, the contents back to the shelf.
+    func showContents() {
+        guard isOpen, !isMoving, hasContentsBehind else { return }
+        turnBack(to: .contents)
+    }
+
+    /// The arrow: a page back to the shelf, the contents back to the page they were opened from.
     func goBack() {
         guard isOpen, !isMoving else { return }
-        if hasContentsBehind { turnBack(to: .contents) } else { putBack() }
+        if let pageBehind { leaf(over: pageBehind) } else { putBack() }
     }
 
     private func pause(_ seconds: Double) async {

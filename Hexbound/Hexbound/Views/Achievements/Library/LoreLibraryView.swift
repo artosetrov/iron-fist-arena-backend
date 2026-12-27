@@ -19,8 +19,8 @@ struct LoreStage: Equatable {
     let bottom: CGFloat
 
     static let headerHeight: CGFloat = 48
-    /// Empty paper under the last line: it can be scrolled clear of the candle.
-    static let pageFoot: CGFloat = 130
+    /// Empty paper under the last line, over the torn edge.
+    static let pageFoot: CGFloat = 40
 
     /// Points per unit of the painting.
     var scale: CGFloat { size.height / 844 }
@@ -113,9 +113,14 @@ struct LoreLibraryView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 if let taken = model.taken { table(taken, stage) }
+                // It lights the shelves only: over a page it covered the words (2026-12-27, Art).
                 candle(stage)
+                    .opacity(model.taken == nil ? 1 : 0)
+                    .animation(.easeOut(duration: MotionConstants.normal), value: model.taken == nil)
+                    .allowsHitTesting(model.taken == nil)
+                    .accessibilityHidden(model.taken != nil)
                 header(stage)
-                if model.isOpen { plate(stage) }
+                if model.isOpen, model.hasContentsBehind { plate(stage) }
                 if !model.isLoaded, model.taken == nil { notice(stage) }
             }
             .frame(width: stage.size.width, height: stage.size.height, alignment: .topLeading)
@@ -316,7 +321,7 @@ struct LoreLibraryView: View {
             ZStack {
                 paper
                 pages
-                    .padding(EdgeInsets(top: 36, leading: 34, bottom: 34, trailing: 32))
+                    .padding(margins(page))
             }
             .opacity(model.pageShown)
 
@@ -346,15 +351,24 @@ struct LoreLibraryView: View {
 
     private func mix(_ a: CGFloat, _ b: CGFloat, _ share: CGFloat) -> CGFloat { a + (b - a) * share }
 
-    /// Four sheets, none alike. A page always lies on the same one; contents and scrolls on the first.
-    private var sheet: String {
-        guard case .entry(let id) = model.page else { return "lore-page" }
-        let pick = id.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 4 }
-        return pick == 0 ? "lore-page" : "lore-page-\(pick)"
+    /// Three sheets, none alike: a page always lies on the same one, the contents and the
+    /// scrolls on the whole one. The sheet with the torn corner went with the candle that
+    /// stood in it: the words ran off the paper onto the table.
+    private var sheet: Int {
+        switch model.page {
+        case .entry(let id), .thing(let id): id.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 3 } + 1
+        case .contents, .scrolls: 3
+        }
+    }
+
+    /// The words keep to the paper: clear of the first sheet's torn corner and the second's burnt foot.
+    private func margins(_ page: CGRect) -> EdgeInsets {
+        EdgeInsets(top: sheet == 1 ? page.height * 0.125 : 36, leading: 34,
+                   bottom: sheet == 2 ? page.height * 0.165 : 34, trailing: 32)
     }
 
     private var paper: some View {
-        Image(sheet)
+        Image("lore-page-\(sheet)")
             .resizable()
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 10, y: 8)
             .accessibilityHidden(true)
@@ -431,14 +445,15 @@ struct LoreLibraryView: View {
                     Button { back() } label: { ForgedBackArrow() }
                         .buttonStyle(.forgedBack)
                         .accessibilityLabel(backWord)
-                } else {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .buttonStyle(.closeButton)
-                        .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
-                        .contentShape(Rectangle())
-                        .accessibilityLabel(language("Leave the library", "Выйти из библиотеки"))
                 }
                 Spacer()
+                // Always here, over an open page too: one tap back to the item, the map or
+                // the city the reader came from (2026-12-27, Art).
+                Button { dismiss() } label: { Image(systemName: "xmark") }
+                    .buttonStyle(.closeButton)
+                    .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
+                    .contentShape(Rectangle())
+                    .accessibilityLabel(language("Leave the library", "Выйти из библиотеки"))
             }
             .padding(.horizontal, LayoutConstants.spaceSM)
         }
@@ -457,7 +472,7 @@ struct LoreLibraryView: View {
     }
 
     private var backWord: String {
-        if model.hasContentsBehind { return language("Contents", "Оглавление") }
+        if model.pageBehind != nil { return language("Back to the page", "Назад к странице") }
         return model.taken == .scrolls ? language("Roll it up", "Свернуть") : language("Back on the shelf", "На полку")
     }
 
@@ -466,13 +481,25 @@ struct LoreLibraryView: View {
         model.goBack()
     }
 
+    /// The one button of a page: its volume's contents, with the page's number on it.
     private func plate(_ stage: LoreStage) -> some View {
-        Button { back() } label: {
-            Text(backWord).font(language.rowFont).lineLimit(1).minimumScaleFactor(0.7)
+        let number = model.pageNumber
+        let word = language("Contents", "Оглавление")
+        return Button {
+            HapticManager.light()
+            model.showContents()
+        } label: {
+            // The numbers in Oswald: Pirata's zero reads as an eight.
+            Text.plate(number.map { "\(word)  \($0.place) / \($0.count)" } ?? word)
+                .font(language.rowFont)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .buttonStyle(.secondary)
-        .frame(width: 210 * min(1, stage.size.width / 390))
-        .offset(x: LayoutConstants.spaceMD, y: stage.plateY)
+        .accessibilityLabel(number.map { language("\(word), page \($0.place) of \($0.count)", "\(word), страница \($0.place) из \($0.count)") } ?? word)
+        .frame(width: 236 * min(1, stage.size.width / 390))
+        .frame(width: stage.size.width)
+        .offset(y: stage.plateY)
         .transition(.opacity)
     }
 

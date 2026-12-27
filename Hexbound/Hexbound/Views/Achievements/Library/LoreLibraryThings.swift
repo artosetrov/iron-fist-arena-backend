@@ -222,15 +222,6 @@ struct LoreThingPage: View {
 
         if let set = tale.set, tale.open { setStory(set) }
 
-        if let number = model.number(ofThing: catalogId), number.count > 1 {
-            Text("\(number.place) / \(number.count)")
-                .font(DarkFantasyTheme.loreLabel)
-                .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
-                .frame(maxWidth: .infinity)
-                .padding(.top, LayoutConstants.spaceSM)
-                .accessibilityLabel(language("Thing \(number.place) of \(number.count)", "Вещь \(number.place) из \(number.count)"))
-        }
-
         ribbons(tale)
     }
 
