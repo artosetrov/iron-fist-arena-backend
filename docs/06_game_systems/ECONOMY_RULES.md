@@ -1,6 +1,6 @@
 # Hexbound — Economy Rules (Constitution)
 
-**Version:** 1.0 (2026-04-13)
+**Version:** 1.1 (2026-12-26) — R20 added: the deeds beyond the wall. 1.0 was 2026-04-13.
 **Status:** Active. Supersedes ad-hoc tuning notes scattered through `balance.ts` comments and W3.D* changelogs.
 **Owner:** Game Director + CDO.
 **Companion docs:** [`ECONOMY_AUDIT_2026-04-13.md`](./ECONOMY_AUDIT_2026-04-13.md) (diagnosis), [`BALANCE_CONSTANTS.md`](./BALANCE_CONSTANTS.md) (current numbers), [`PREMIUM_PASS_MIGRATION.md`](./PREMIUM_PASS_MIGRATION.md) (one-time → subscription plan).
@@ -488,6 +488,27 @@ These metrics are checked weekly by the analytics-lens agent. Crossing any tripw
 
 ---
 
+## R20 — Deeds beyond the wall
+
+**Shipped (2026-12-26, `world-deeds.ts`), shut behind the `world_deeds` flag.** Every spot of the open world has a mini-game of its own. The app plays it and reports how it went, so the server cannot tell a played win from a claimed one. The economy is therefore held by the day's sum, never by trust in a single result.
+
+- A place pays **gold and XP only**, **once per UTC day per account** (all its heroes together). Once it has paid, playing it again that day is free and pays nothing.
+- A go at a place that still pays costs its stamina (0, 5 or 10), win or lose. Nothing is sold inside a deed: no hint for gold, no retry for gems, no ransom, until each has a rule here.
+- Pay is counted in arena wins at the hero's level (`levelScaledReward`, R3): a place's share × how well it went (the reported share is bounded to 0.1–1). XP is half of that share (`DEED_XP_PART`): fights stay the way to level.
+
+**Rules** (guard: `tests/economy/world-deeds-share.test.ts`):
+
+1. A full clean round, every place an Active player's hero can reach, stays **under 25% of that player's daily gold**, by both readings: of the day with the deeds, and of the day without them. Measured 2026-12-26 at level 30: 1,115 gold for 80 stamina, 17% and 21%.
+2. The whole map is worth **no more than 4.25 arena wins of gold** a day (now 4.2).
+3. A paid place never pays more than **half an arena win per stamina** (now at most 0.05 of a win per point, against 0.1 for a won fight).
+4. The free places together pay **no more than 1.25 arena wins** (now 1.1).
+5. A full round takes **no more than half the stamina bar** (now 90 of 180).
+6. A full round a day never teaches more than **15% of the hero's current level** (now at most 13.9%, at level 20).
+
+**Known and watched:** the deeds add gold and no gold sink. The Active player's simulated sink ratio (R4) goes from 0.69 to 0.56 with a full round every day, and to about 0.45 with the Gold Mine at its own cap as well: the very floor `sink-ratio.test.ts` holds for a day with neither. A Casual hero (level 15) who did the whole round every day would take 26% of his day from it; the rule is written for the Active player, as R13 is. Raise a share only together with a sink.
+
+---
+
 ## Appendix — rule → constant map
 
 Quick reference for code reviewers:
@@ -507,6 +528,7 @@ Quick reference for code reviewers:
 | R11 | `premium.ts` (PREMIUM_GOLD_MULTIPLIER, PREMIUM_DAILY_GEMS) |
 | R12 | `BATTLE_PASS`, `BP_WEEKLY`, `bpXpForLevel()` |
 | R13 | `GEM_COSTS.GOLD_MINE_*` |
+| R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |
 | R6.1, R15 | `tutorial.ts`, `daily-login.ts` |

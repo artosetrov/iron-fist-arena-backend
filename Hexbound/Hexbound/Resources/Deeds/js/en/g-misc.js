@@ -120,7 +120,7 @@
       sw.classList.add('shake'); ctx.after(() => sw.classList.remove('shake'), 340);
       ctx.info(['A miss. It did not even notice.', 'It shook.', 'It moves! No. It only seemed so.'][q] + ' Pulls: ' + pulls + ' of 3.');
       t0 = performance.now();
-      if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'It stayed in', art: 't-stone', text: 'Nobody has pulled it out, and you are not the first to think you would. There are more notches on the stone now. Seven days in a row, and the Church will pour you one from its own barrel.', loot: [{ img: 't-stone', t: 'notch ×' + Math.max(1, good) }] }); }
+      if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'It stayed in', art: 't-stone', text: 'Nobody has pulled it out, and you are not the first to think you would. There are more notches on the stone now.' + (HX.SRV ? '' : ' Seven days in a row, and the Church will pour you one from its own barrel.'), loot: [{ img: 't-stone', t: 'notch ×' + Math.max(1, good) }] }); }
     });
     ctx.info('Press when the golden ring meets the dotted line.');
   };
@@ -224,7 +224,7 @@
   HX.games.lantern = function (ctx) {
     const sc = h('div.scene'), art = img('spot-lantern', 'c'), fl = h('div.flame'); sc.append(art, fl); ctx.body.append(sc);
     ctx.info('Forty years without oil. Umber comes here once a year and does not stay long.');
-    ctx.btn('Light', '', (b) => { b.remove(); fl.classList.add('on'); sfx('torch_ignite', 0.8); S().torch = true; ctx.win({ art: 'rush2-icon-torch', title: 'It burns', text: 'Rowan\'s fire. He was first on the board before you and went to the door. Today the torch will show one more cache in the dungeons.', loot: [{ img: 'rush2-icon-torch', t: '+1 cache today', cls: 'new' }], wait: 900 }); });
+    ctx.btn('Light', '', (b) => { b.remove(); fl.classList.add('on'); sfx('torch_ignite', 0.8); S().torch = true; ctx.win({ art: 'rush2-icon-torch', title: 'It burns', text: 'Rowan\'s fire. He was first on the board before you and went to the door.' + (HX.SRV ? '' : ' Today the torch will show one more cache in the dungeons.'), loot: [{ img: 'rush2-icon-torch', t: '+1 cache today', cls: 'new' }], wait: 900 }); });
   };
 
   // ---------- Lone Rock: read the tide ----------

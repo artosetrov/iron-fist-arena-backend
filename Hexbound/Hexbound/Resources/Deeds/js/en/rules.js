@@ -96,8 +96,9 @@
       ['icon-padlock', 'The chest on the ship is locked with the same order.']],
       win: 'The order is repeated.', lose: 'The very first mistake.' },
     lantern: { goal: 'Light a torch from the lantern.', steps: [
-      ['spot-lantern', 'One button. Once a day.'],
-      ['rush2-icon-torch', 'Today the torch will show one more cache in the dungeons.']],
+      ['spot-lantern', 'One button. Once a day.']]
+      // The torch's extra cache is the prototype's own; the game promises nothing it does not keep.
+      .concat(window.HX_EMBED ? [] : [['rush2-icon-torch', 'Today the torch will show one more cache in the dungeons.']]),
       win: 'The torch burns.', lose: 'You cannot lose.' },
     rock: { goal: 'Find the rock and check the tide.', steps: [
       ['spot-rock', 'Every day the rock stands at a different place on the shore.'],
@@ -129,13 +130,18 @@
   // The sheet itself. `then` runs when it is closed: the first time, that is what starts the game.
   HX.rules = function (s, mode, then) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, r = R[hunt ? 'fight' : g.id] || FIGHT, D = HX.D;
-    const gold = Math.round((hunt ? 1 : g.pay.g) * D.AW / 5) * 5;
+    // In the game the price and the pay are the server's (HX.SRV), not the prototype's sample numbers.
+    const srv = HX.SRV, gold = srv ? srv.gold || 0 : Math.round((hunt ? 1 : g.pay.g) * D.AW / 5) * 5;
+    const price = srv
+      ? (!srv.pays ? [srv.closed ? 'Nobody is paid here yet: a go is free, with no reward.' : 'This place has paid today already: a go is free, with no reward.']
+        : [srv.cost ? srv.cost + ' stamina for a go.' : 'A go is free.', ' Pays once a day' + (gold ? ', up to ' + gold + ' gold.' : '.')])
+      : [g.cost ? g.cost + ' stamina for the first go.' : 'The first go is free.', ' Pays once a day' + (gold ? ', up to ' + gold + ' gold.' : '.')];
     HX.modal({ parch: true, title: 'Rules',
       text: h('div.rl',
         h('div.rl-h', img('ic-rules'), h('div', h('b', hunt ? g.ru : g.name), h('span', r.goal))),
         h('ol', r.steps.map(([art, t]) => h('li', img(art), h('span', t)))),
         h('div.rl-f', h('p', h('b.ok', 'Win. '), r.win), h('p', h('b.no', 'Loss. '), r.lose),
-          h('p', h('b', 'Price. '), g.cost ? g.cost + ' stamina for the first go.' : 'The first go is free.', ' Pays once a day' + (gold ? ', up to ' + gold + ' gold.' : '.')))),
+          h('p', h('b', 'Price. '), price))),
       btns: [{ t: then ? 'Begin' : 'Got it', snd: 'seal_stamp', fn: then }] });
   };
 })();

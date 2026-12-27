@@ -92,7 +92,7 @@ window.HX_DATA = (function () {
     { id: 'lantern', ru: 'Фонарь', en: 'The Hanged Lantern', art: 'spot-lantern', icon: 'spot-icon-lantern', x: 72, y: 846, lvl: 1,
       lore: 'Его оставил боец, который был первым на доске до тебя и ушёл к двери. Сорок лет горит без масла.',
       g: { id: 'lantern', name: 'Зажги факел', kind: 'Место', ref: 'бафф дня', cost: 0, pay: { g: 0, x: .1 }, noScrap: true,
-        brief: 'Зажги факел от его огня. Сегодня он покажет в подземельях на один тайник больше.' },
+        brief: 'Зажги факел от его огня.' + (window.HX_EMBED ? '' : ' Сегодня он покажет в подземельях на один тайник больше.') },
       hunt: { id: 'snuffer', ru: 'Тот, Кто Гасит', en: 'The Snuffer', art: 'boss-snuffer-full', lvl: 50, hp: 8, cost: 25, drop: 'Броня Затмения, 40%',
         line: 'Сорок лет приходит к этому огню. Сорок лет не может его задуть.' } },
     { id: 'cross', ru: 'Перекрёсток', en: 'The Crossroads', art: 'spot-dice', icon: 'spot-icon-dice', x: 1062, y: 1128, lvl: 10,

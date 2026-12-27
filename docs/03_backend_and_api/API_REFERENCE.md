@@ -145,6 +145,17 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 | POST | /dungeons/run/[id]/fight | Yes | Floor fight |
 | POST | /dungeons/abandon | Yes | Abandon run |
 
+## Open World
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | /world/beasts | Yes | The beasts hiding at the map's points, for this hero |
+| GET | /world/deeds | Yes | What each spot's own mini-game costs and pays this hero today. `{ open: false, deeds: [] }` while the `world_deeds` flag is shut |
+| POST | /world/deeds/start | Yes | Open a go: `{ character_id, deed_id }`. Takes the place's stamina while it still pays today; a place that has paid opens for nothing. 400 `Not enough stamina`, 403 too low a level or `DEEDS_CLOSED` |
+| POST | /world/deeds/finish | Yes | Settle a go: `{ character_id, session_id, win, share? }`. Pays gold and XP once per place per UTC day per account. Repeatable: a settled go answers with the same payout. 409 when the go ran out (30 min) |
+
+Deeds: `lib/game/world-deeds.ts`, ECONOMY_RULES R20. The app reports the result, so the day's sum is the guard, not the single answer.
+
 ## Dungeon Rush
 
 | Method | Path | Auth | Purpose |

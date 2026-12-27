@@ -41,10 +41,12 @@ struct OpenWorldView: View {
     @State private var lootOf: DungeonInfo?
     /// The Book, opened at the entry of the spot on the card.
     @State private var bookLink: LoreLink?
-    /// A spot's own business, open over the map. A prototype for now: see `WorldDeed`.
+    /// A spot's own business, open over the map: see `WorldDeed`.
     @State private var deed: WorldDeed?
-    /// What the hero won at the deed that has just closed, on its way to his header.
-    @State private var haul: WorldDeedHaul?
+    /// The spot whose go the server is opening: its button waits.
+    @State private var deedOpening: String?
+    /// What the server paid at the deed that has just closed, on its way to the hero's header.
+    @State private var haul: WorldDeedPay?
 
     private enum Selection: Equatable {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
@@ -127,7 +129,7 @@ struct OpenWorldView: View {
             DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount(for: dungeon) ?? 0)
         }
         .fullScreenCover(item: $deed, onDismiss: bringHome) { open in
-            WorldDeedView(deed: open) { won in haul = won }
+            WorldDeedView(deed: open) { paid in haul = paid }.environment(appState)
         }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id, isOnWorldMap: true).environment(appState)
@@ -186,8 +188,10 @@ struct OpenWorldView: View {
 
         let next = model.nextDungeonId
         async let beasts: Void = model.loadBeasts()
+        async let deeds: Void = model.loadDeeds()
         await model.loadProgress()
         await beasts
+        await deeds
         guard !Task.isCancelled else { return }
         LivingPacks.shared.fetchAhead(model.dungeons, progress: model.dungeonProgress)
         refreshMist(model)
@@ -898,50 +902,148 @@ struct OpenWorldView: View {
 
     // MARK: - Actions
 
-    /// The way into the spot's own business. Under a beast's Hunt it steps back.
+    /// The way into the spot's own business, with what a go costs and what the
+    /// place pays today, as the server says. Under a beast's Hunt it steps back.
     @ViewBuilder
     private func deedButton(_ spot: WorldSpot, isMain: Bool) -> some View {
         if WorldDeed.isAvailable {
-            if isMain {
-                Button {
-                    tapSound()
-                    deed = WorldDeed(spot: spot)
-                } label: {
-                    Text("Take it on")
+            let deed = WorldDeed(spot: spot)
+            let offer = vm?.deeds?[deed.id]
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                if let offer, !offer.unlocked {
+                    Text("Its task opens at level \(offer.unlockLevel)")
+                        .font(DarkFantasyTheme.worldLevel)
+                        .foregroundStyle(DarkFantasyTheme.worldLine)
+                } else {
+                    // A place that has paid today is no longer the card's main business.
+                    if isMain, offer?.paidToday != true {
+                        Button { takeOn(deed, offer: offer) } label: { deedLabel(offer) }
+                            .buttonStyle(.fight)
+                    } else {
+                        Button { takeOn(deed, offer: offer) } label: { deedLabel(offer) }
+                            .buttonStyle(.secondary)
+                    }
+                    deedTerms(offer)
                 }
-                .buttonStyle(.fight)
+            }
+            .disabled(deedOpening != nil)
+        }
+    }
+
+    private func deedLabel(_ offer: WorldDeedOffer?) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Text(offer?.paidToday == true ? "Play again" : "Take it on")
+            if let cost = offer?.staminaCost, cost > 0 {
+                HStack(spacing: LayoutConstants.space2XS) {
+                    Image("icon-stamina")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 26, height: 26)
+                    Text("\(cost)")
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(deedSpoken(offer))
+    }
+
+    private func deedSpoken(_ offer: WorldDeedOffer?) -> String {
+        guard let offer else { return "Take it on, no pay here yet" }
+        if offer.paidToday { return "Play again, paid today" }
+        let cost = offer.staminaCost > 0 ? "\(offer.staminaCost) stamina" : "free"
+        return "Take it on, \(cost), pays up to \(offer.gold) gold and \(offer.xp) XP once a day"
+    }
+
+    /// What the place pays today, under its button.
+    @ViewBuilder
+    private func deedTerms(_ offer: WorldDeedOffer?) -> some View {
+        Group {
+            if let offer, !offer.paidToday {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Text("Pays")
+                    if offer.gold > 0 { deedPrize("icon-gold", offer.gold) }
+                    if offer.xp > 0 { deedPrize("icon-xp", offer.xp) }
+                    Text("once a day")
+                }
+            } else if offer != nil {
+                Text("Paid today. It pays again tomorrow")
             } else {
-                Button {
-                    tapSound()
-                    deed = WorldDeed(spot: spot)
-                } label: {
-                    Text("Take it on")
-                }
-                .buttonStyle(.secondary)
+                Text("No pay here yet")
+            }
+        }
+        .font(DarkFantasyTheme.worldLevel)
+        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .accessibilityHidden(true)
+    }
+
+    private func deedPrize(_ icon: String, _ amount: Int) -> some View {
+        HStack(spacing: LayoutConstants.space2XS) {
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: WorldLayout.deedPrizeIcon, height: WorldLayout.deedPrizeIcon)
+            Text("\(amount)")
+                .foregroundStyle(DarkFantasyTheme.worldInk)
+        }
+    }
+
+    /// Into the spot's deed. The server opens the go first: it takes the stamina
+    /// and says whether the place still pays today. While it pays nobody for
+    /// deeds, the deed is played for nothing.
+    private func takeOn(_ deed: WorldDeed, offer: WorldDeedOffer?) {
+        tapSound()
+        guard let vm, let offer else {
+            self.deed = deed
+            return
+        }
+        guard deedOpening == nil else { return }
+        guard vm.stamina >= offer.staminaCost else {
+            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            return
+        }
+        deedOpening = deed.id
+        Task { @MainActor in
+            defer { deedOpening = nil }
+            switch await vm.startDeed(deed.id) {
+            case .go(let go):
+                var opened = deed
+                opened.go = go
+                self.deed = opened
+            case .outOfStamina:
+                CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            case .refused(let why):
+                appState.showToast(why, type: .error)
             }
         }
     }
 
-    /// The deed's screen is gone: what the hero won there flies off the card into
-    /// his header (Art, 2026-12-26: "after a task the coins and everything earned
-    /// fly into the profile or the widget"). Gold and gems to their counters, the
-    /// rest to the medallion. The picture only: the prototype pays nothing, so no
-    /// number moves (`counted: false`); the real flight comes with the server's reward.
+    /// The deed's screen is gone: what the server paid there flies off the card
+    /// into the hero's header (Art, 2026-12-26: "after a task the coins and
+    /// everything earned fly into the profile or the widget"). The gold to its
+    /// counter, which catches up as the coins land; the XP to the medallion.
+    /// The balance is written in the same breath as the coins leave, so the
+    /// counter never shows the new sum before they arrive.
     private func bringHome() {
-        guard let won = haul else { return }
+        let paid = haul
         haul = nil
+        // The place has been played: what it costs and pays now is the server's to say.
+        Task { @MainActor in await vm?.loadDeeds() }
+        guard let paid else { return }
         let flights = appState.currencyFlights
         let source = selection == nil ? Self.deedGround : WorldCardMetrics.figureAnchor
         Task { @MainActor in
             // The cover is still sliding away.
             try? await Task.sleep(for: .seconds(MotionConstants.fast))
-            flights.gain(.gold, amount: won.gold, from: source, counted: false)
-            try? await Task.sleep(for: .seconds(MotionConstants.flightSpoilStagger))
-            flights.gain(.gems, amount: won.gems, from: source, counted: false)
-            if won.gold + won.gems > 0 {
+            appState.applyAuthoritativeRewardState(
+                gold: paid.gold, xp: paid.xp, leveledUp: paid.leveledUp, newLevel: paid.newLevel,
+                statPointsAwarded: paid.statPointsAwarded, passivePointsAwarded: paid.passivePointsAwarded)
+            flights.gain(.gold, amount: paid.deedGold, from: source)
+            if paid.deedGold > 0 {
                 try? await Task.sleep(for: .seconds(MotionConstants.flightSpoilStagger))
             }
-            flights.carry(won.spoils, from: source)
+            flights.carry(paid.spoils, from: source)
         }
     }
 
@@ -1199,6 +1301,10 @@ private struct WorldLayout: Equatable {
     let bottomInset: CGFloat
 
     static let buttonSide: CGFloat = 48
+    /// The gold and XP in the line under a deed's button.
+    static let deedPrizeIcon: CGFloat = 20
+    /// That line makes a spot's card taller where the deeds are (debug builds).
+    static var deedTermsGrew: CGFloat { WorldDeed.isAvailable ? LayoutConstants.spaceSM + 24 : 0 }
     /// The way into the Book is a ribbon now, taller than the line it replaced.
     static let bookLinkGrew = WorldBookLink.height - LayoutConstants.touchMin
 
@@ -1207,7 +1313,7 @@ private struct WorldLayout: Equatable {
     func cardHeight(_ shape: WorldFigureShape) -> CGFloat {
         switch shape {
         case .boss: return metrics.sill + 326 + Self.bookLinkGrew
-        case .object: return metrics.sill + 118 + LayoutConstants.touchMin + Self.bookLinkGrew
+        case .object: return metrics.sill + 118 + LayoutConstants.touchMin + Self.bookLinkGrew + Self.deedTermsGrew
         case .dragon: return metrics.sill + 184 + LayoutConstants.touchMin + Self.bookLinkGrew
         }
     }

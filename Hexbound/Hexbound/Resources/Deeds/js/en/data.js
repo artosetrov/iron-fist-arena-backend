@@ -92,7 +92,7 @@ window.HX_DATA = (function () {
     { id: 'lantern', ru: 'The Hanged Lantern', en: 'The Hanged Lantern', art: 'spot-lantern', icon: 'spot-icon-lantern', x: 72, y: 846, lvl: 1,
       lore: 'It was left by the fighter who was first on the board before you and went to the door. Forty years it has burned without oil.',
       g: { id: 'lantern', name: 'Light the Torch', kind: 'Place', ref: 'buff of the day', cost: 0, pay: { g: 0, x: .1 }, noScrap: true,
-        brief: 'Light a torch from its fire. Today it will show one more cache in the dungeons.' },
+        brief: 'Light a torch from its fire.' + (window.HX_EMBED ? '' : ' Today it will show one more cache in the dungeons.') },
       hunt: { id: 'snuffer', ru: 'The Snuffer', en: 'The Snuffer', art: 'boss-snuffer-full', lvl: 50, hp: 8, cost: 25, drop: 'Eclipse armour, 40%',
         line: 'Forty years he has come to this fire. Forty years he has failed to blow it out.' } },
     { id: 'cross', ru: 'The Crossroads', en: 'The Crossroads', art: 'spot-dice', icon: 'spot-icon-dice', x: 1062, y: 1128, lvl: 10,

@@ -28,6 +28,10 @@ final class DungeonSelectViewModel {
     /// Beasts hiding at the map's points, by point name.
     var beasts: [String: WorldBeast] = [:]
 
+    /// What the spots' own deeds cost and pay today, by `WorldDeed.id`. nil
+    /// while the server pays nobody for them.
+    var deeds: [String: WorldDeedOffer]?
+
     private let cache: GameDataCache
 
     init(appState: AppState, cache: GameDataCache) {
@@ -40,6 +44,18 @@ final class DungeonSelectViewModel {
         let list = await service.worldBeasts()
         guard !list.isEmpty else { return }
         beasts = Dictionary(list.map { ($0.spot, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func loadDeeds() async {
+        guard WorldDeed.isAvailable else { return }
+        let list = await service.worldDeeds()
+        deeds = list.map { offers in
+            Dictionary(offers.map { offer in (offer.id, offer) }, uniquingKeysWith: { first, _ in first })
+        }
+    }
+
+    func startDeed(_ id: String) async -> DungeonService.DeedStart {
+        await service.startDeed(id)
     }
 
     func hunt(_ beast: WorldBeast) {

@@ -2,15 +2,18 @@ import SwiftUI
 import WebKit
 
 /// A spot's own business beyond the wall: a puzzle, a throw of the dice, a
-/// steady hand. For now each one is the playable prototype, run from the page
-/// bundled in `Resources/Deeds` and opened at that spot. Nothing here pays or
-/// spends: rewards and stamina are the server's to give, and come with the
-/// native rebuild. What the page says was won only flies to the hero's header
-/// (`WorldDeedHaul`), no counter moves. Debug builds only.
+/// steady hand. Each one is still the playable prototype, run from the page
+/// bundled in `Resources/Deeds` and opened at that spot, but the purse is the
+/// server's: what a go costs, whether the place still pays today and how much
+/// (`/api/world/deeds`, ECONOMY_RULES R20). The page sells nothing and shows
+/// only what the server paid. Debug builds only.
 struct WorldDeed: Identifiable, Equatable {
-    /// The spot's id in the prototype.
+    /// The spot's id in the prototype and on the server.
     let id: String
     let name: String
+    /// The go the server has opened. nil while the server pays nobody for
+    /// deeds: then it is played for nothing.
+    var go: WorldDeedGo?
 
     init(spot: WorldSpot) {
         id = Self.ids[spot.art] ?? spot.art
@@ -31,92 +34,126 @@ struct WorldDeed: Identifiable, Equatable {
         return false
         #endif
     }
-
-    /// A prize's picture by the page's name for it: the app's own where it has
-    /// one, else the page's.
-    static func picture(_ name: String) -> Image? {
-        if UIImage(named: name) != nil { return Image(decorative: name) }
-        guard let file = Bundle.main.url(forResource: name, withExtension: "webp", subdirectory: "Deeds/a"),
-              let image = UIImage(contentsOfFile: file.path) else { return nil }
-        return Image(uiImage: image)
-    }
 }
 
-/// What the page says the hero won at a deed: its own numbers, for show. Nothing
-/// of it is paid (see `WorldDeed`).
-struct WorldDeedHaul: Equatable {
-    struct Prize: Equatable {
-        /// The page's name of the prize's picture: `icon-gold`, `icon-xp`, `t-scrap`.
-        let picture: String
-        let amount: Int
+/// What a place costs and pays this hero today (`GET /api/world/deeds`).
+struct WorldDeedOffer: Decodable, Equatable {
+    let id: String
+    let unlockLevel: Int
+    let unlocked: Bool
+    /// The place has paid this account today: a go is free and pays nothing.
+    let paidToday: Bool
+    let staminaCost: Int
+    /// A clean win's pay.
+    let gold: Int
+    let xp: Int
+}
+
+struct WorldDeedsResponse: Decodable {
+    /// false while the server keeps the deeds shut.
+    let open: Bool
+    let deeds: [WorldDeedOffer]
+}
+
+/// A go the server has opened (`POST /api/world/deeds/start`).
+struct WorldDeedGo: Decodable, Equatable {
+    struct Stamina: Decodable, Equatable {
+        let current: Int
+        let max: Int
     }
 
-    let prizes: [Prize]
+    let sessionId: String
+    /// false: the place has paid today, this go is for nothing.
+    let pays: Bool
+    /// What the go took.
+    let staminaCost: Int
+    /// A clean win's pay.
+    let gold: Int
+    let xp: Int
+    /// What the hero has left after the go's price.
+    let stamina: Stamina
+}
 
-    var gold: Int { amount(of: "icon-gold") }
-    var gems: Int { amount(of: "icon-gems") }
+/// What the server paid for a go (`POST /api/world/deeds/finish`), and what the
+/// hero has now.
+struct WorldDeedPay: Decodable, Equatable {
+    let deedGold: Int
+    let deedXp: Int
+    let gold: Int
+    let xp: Int
+    let leveledUp: Bool
+    let newLevel: Int?
+    let statPointsAwarded: Int?
+    let passivePointsAwarded: Int?
 
-    /// Everything that is not money, as it flies: a handful of XP, the things one by one.
+    var isEmpty: Bool { deedGold <= 0 && deedXp <= 0 }
+
+    /// The XP as it flies to the hero: a handful, not a coin per point.
     var spoils: [FlightSpoil] {
-        prizes.compactMap { prize -> FlightSpoil? in
-            guard prize.picture != "icon-gold", prize.picture != "icon-gems",
-                  let picture = WorldDeed.picture(prize.picture) else { return nil }
-            let pieces = prize.picture == "icon-xp" ? max(2, prize.amount / 10) : prize.amount
-            return FlightSpoil(picture: picture, pieces: pieces)
-        }
-    }
-
-    private func amount(of picture: String) -> Int {
-        prizes.filter { $0.picture == picture }.reduce(0) { $0 + $1.amount }
-    }
-
-    /// The `loot` of the page's `result` message: `[{ img, n }]`.
-    init?(loot: Any?) {
-        guard let rows = loot as? [[String: Any]] else { return nil }
-        prizes = rows.compactMap { row -> Prize? in
-            guard let picture = row["img"] as? String, let amount = row["n"] as? Int, amount > 0 else { return nil }
-            return Prize(picture: picture, amount: amount)
-        }
-        if prizes.isEmpty { return nil }
+        guard deedXp > 0 else { return [] }
+        return [FlightSpoil(picture: Image(decorative: "icon-xp"), pieces: max(2, deedXp / 10))]
     }
 }
 
 /// The deed, full screen. Its own header carries the way out; the page says
-/// when it is over, and what the hero carries off. It speaks the game's language.
+/// how it went, the server says what it paid, and the hero carries that off
+/// when the screen goes. It speaks the game's language.
 struct WorldDeedView: View {
     let deed: WorldDeed
-    /// Called as the screen goes: what was won, nil for nothing.
-    let onOver: (WorldDeedHaul?) -> Void
+    /// Called as the screen goes: what the server paid, nil for nothing.
+    let onOver: (WorldDeedPay?) -> Void
+    @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     var body: some View {
         ZStack {
             DarkFantasyTheme.bgAbyss.ignoresSafeArea()
-            DeedPage(deed: deed, language: language) { haul in
-                onOver(haul)
+            DeedPage(deed: deed, language: language, settle: settle) { pay in
+                onOver(pay)
                 dismiss()
             }
         }
         .accessibilityLabel(deed.name)
+    }
+
+    /// The page's result goes to the server; nil when it pays nothing here.
+    @MainActor
+    private func settle(win: Bool, share: Double) async -> WorldDeedPay? {
+        guard let go = deed.go else { return nil }
+        return await DungeonService(appState: appState).finishDeed(sessionId: go.sessionId, win: win, share: share)
     }
 }
 
 private struct DeedPage: UIViewRepresentable {
     let deed: WorldDeed
     let language: GameLanguage
-    let onClose: (WorldDeedHaul?) -> Void
+    let settle: @MainActor (Bool, Double) async -> WorldDeedPay?
+    let onClose: (WorldDeedPay?) -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator(onClose: onClose) }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(pays: deed.go?.pays == true, settle: settle, onClose: onClose)
+    }
+
+    /// What the page is told before anything else: the spot to open at, the
+    /// language, and the server's word on this go.
+    private var boot: String {
+        let server: String
+        if let go = deed.go {
+            server = "{ pays: \(go.pays), cost: \(go.staminaCost), gold: \(go.gold), xp: \(go.xp) }"
+        } else {
+            server = "{ pays: false, closed: true }"
+        }
+        return "window.HX_EMBED = { spot: '\(deed.id)', lang: '\(language.rawValue)', server: \(server) };"
+    }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         // The page reads this before anything else and opens straight at the spot.
-        let boot = WKUserScript(source: "window.HX_EMBED = { spot: '\(deed.id)', lang: '\(language.rawValue)' };",
-                                injectionTime: .atDocumentStart, forMainFrameOnly: true)
-        config.userContentController.addUserScript(boot)
+        let script = WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        config.userContentController.addUserScript(script)
         config.userContentController.add(context.coordinator, name: Coordinator.channel)
 
         let view = WKWebView(frame: .zero, configuration: config)
@@ -127,6 +164,7 @@ private struct DeedPage: UIViewRepresentable {
         view.scrollView.bounces = false
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.allowsLinkPreview = false
+        context.coordinator.page = view
         if let page = WorldDeed.page {
             view.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
         }
@@ -139,13 +177,28 @@ private struct DeedPage: UIViewRepresentable {
         view.configuration.userContentController.removeScriptMessageHandler(forName: Coordinator.channel)
     }
 
+    @MainActor
     final class Coordinator: NSObject, WKScriptMessageHandler {
         static let channel = "deed"
-        private let onClose: (WorldDeedHaul?) -> Void
-        /// What the last win gave; the hero takes it with him when the page closes.
-        private var haul: WorldDeedHaul?
+        weak var page: WKWebView?
+        /// The server pays for this go: the page waits for its word after a win.
+        private let pays: Bool
+        private let settle: @MainActor (Bool, Double) async -> WorldDeedPay?
+        private let onClose: (WorldDeedPay?) -> Void
+        /// The go's result is with the server, and whether it has answered.
+        private var isSettling = false
+        private var isSettled = false
+        /// What the server paid; the hero takes it with him when the page closes.
+        private var pay: WorldDeedPay?
+        private var isClosed = false
 
-        init(onClose: @escaping (WorldDeedHaul?) -> Void) {
+        /// How long a closing screen waits for the server's answer, seconds.
+        private static let patience = 4.0
+
+        init(pays: Bool, settle: @escaping @MainActor (Bool, Double) async -> WorldDeedPay?,
+             onClose: @escaping (WorldDeedPay?) -> Void) {
+            self.pays = pays
+            self.settle = settle
             self.onClose = onClose
         }
 
@@ -154,12 +207,39 @@ private struct DeedPage: UIViewRepresentable {
             guard let body = message.body as? [String: Any] else { return }
             switch body["type"] as? String {
             case "result":
-                if body["win"] as? Bool == true { haul = WorldDeedHaul(loot: body["loot"]) }
+                // The first result is the go's; a second round at a place that pays nothing has none to settle.
+                guard !isSettling else { return }
+                isSettling = true
+                let win = body["win"] as? Bool == true
+                let share = (body["mult"] as? NSNumber)?.doubleValue ?? 1
+                Task { [weak self] in
+                    guard let self else { return }
+                    let paid = await self.settle(win, share)
+                    if let paid, !paid.isEmpty { self.pay = paid }
+                    self.isSettled = true
+                    if win, self.pays { self.tellPage(paid) }
+                }
             case "close":
-                onClose(haul)
+                guard !isClosed else { return }
+                isClosed = true
+                Task { [weak self] in
+                    // A result still on its way to the server: give it a moment, the pay flies as the screen goes.
+                    let deadline = ContinuousClock.now + .seconds(Self.patience)
+                    while let self, self.isSettling, !self.isSettled, ContinuousClock.now < deadline {
+                        try? await Task.sleep(for: .milliseconds(100))
+                    }
+                    guard let self else { return }
+                    self.onClose(self.pay)
+                }
             default:
                 break
             }
+        }
+
+        /// The page's win card waits for this: what the server paid, or that no word came back.
+        private func tellPage(_ paid: WorldDeedPay?) {
+            let word = paid.map { "{ gold: \($0.deedGold), xp: \($0.deedXp) }" } ?? "{ failed: true }"
+            page?.evaluateJavaScript("window.HX && HX.reward(\(word));")
         }
     }
 }
