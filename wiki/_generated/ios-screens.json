@@ -8,8 +8,8 @@
   "counts": {
     "routes": 48,
     "tabs": 0,
-    "screens": 742,
-    "viewFiles": 407,
+    "screens": 740,
+    "viewFiles": 406,
     "routesWithDestination": 45
   },
   "tabs": [],
@@ -1663,18 +1663,6 @@
     "SpinningRaysView": {
       "name": "SpinningRaysView",
       "path": "Hexbound/Hexbound/Views/Components/BattleResultModels.swift",
-      "category": "Components",
-      "routes": []
-    },
-    "BossRevealOverlayView": {
-      "name": "BossRevealOverlayView",
-      "path": "Hexbound/Hexbound/Views/Components/BossRevealOverlayView.swift",
-      "category": "Components",
-      "routes": []
-    },
-    "LetterDropText": {
-      "name": "LetterDropText",
-      "path": "Hexbound/Hexbound/Views/Components/BossRevealOverlayView.swift",
       "category": "Components",
       "routes": []
     },
