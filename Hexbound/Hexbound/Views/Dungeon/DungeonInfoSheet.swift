@@ -217,7 +217,7 @@ struct DungeonInfoSheet: View {
                 LootSlot(loot: loot, side: 46)
                     .overlay(alignment: .topTrailing) {
                         if judge?.fit(of: loot).isUpgrade == true {
-                            ItemSlotMark(kind: .better, size: 20).offset(x: 6, y: -6)
+                            ItemSlotMark(kind: .better, size: 20).offset(x: 8, y: -2)
                         }
                     }
                     // Two things: each carries its own chance on the lower edge of its square.
@@ -229,7 +229,7 @@ struct DungeonInfoSheet: View {
                                 .fixedSize()
                                 .shadow(color: DarkFantasyTheme.livingDark, radius: 1)
                                 .shadow(color: DarkFantasyTheme.livingDark, radius: 2, y: 1)
-                                .offset(y: LayoutConstants.spaceSM)
+                                .offset(y: LayoutConstants.spaceXS)
                         }
                     }
             }
