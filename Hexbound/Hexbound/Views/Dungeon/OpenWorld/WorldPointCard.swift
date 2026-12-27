@@ -94,6 +94,8 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
             WorldFigure(isUp: isUp, tint: tint) { figure }
                 .id(turn)
                 .frame(width: side, height: side, alignment: .bottom)
+                // What the hero wins at this place flies out of its figure.
+                .flightAnchor(WorldCardMetrics.figureAnchor)
                 .frame(maxWidth: .infinity, alignment: shape == .object ? .center : .trailing)
                 .offset(x: shape == .dragon ? WorldCardMetrics.margin : 0,
                         y: metrics.sill + shape.drop - side)
@@ -154,6 +156,8 @@ struct WorldCardMetrics: Equatable {
     /// From the card to the edge of the screen.
     static let margin: CGFloat = 10
     static let asideWidth: CGFloat = 122
+    /// The figure's place on screen, for what flies out of it (`FlightAnchors`).
+    static let figureAnchor = "world-card-figure"
 
     /// A short phone keeps more of the map: the window and the figure shrink.
     init(screenHeight: CGFloat) {
@@ -167,6 +171,58 @@ struct WorldCardMetrics: Equatable {
         case .object: return sill * 1.65
         case .dragon: return sill * 1.86
         }
+    }
+}
+
+// MARK: - The way into the Book
+
+/// From a place to its page in the Book (Art, 2026-12-26: "the link is hard to
+/// see; make it an asset, so it reads as a link into the lore and the library").
+/// The Library's own ribbon, in the colour of the volume the page stands in,
+/// pulled out of the painted Book that lies on its end. The same ribbon hangs in
+/// a boss's lair (`BossLair`).
+struct WorldBookLink: View {
+    /// The page's volume on the shelves (`LoreVolume.id`): its ribbon.
+    let volume: Int
+    let action: () -> Void
+
+    static let height: CGFloat = 58
+    private static let ribbon: CGFloat = 40
+    /// How far the Book hangs past the ribbon's end.
+    private static let overhang: CGFloat = 12
+    /// The Places volume has the pale ribbon: written in ink, not in gilt.
+    private var isPale: Bool { volume == 5 }
+
+    var body: some View {
+        Button(action: action) {
+            Text("In the Book")
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(isPale ? DarkFantasyTheme.parchmentInk : DarkFantasyTheme.loreRibbonInk)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(isPale ? 0 : 0.7), radius: 1, y: 1)
+                .lineLimit(1)
+                .padding(.leading, Self.height - Self.overhang + LayoutConstants.spaceSM)
+                // The ribbon's torn end.
+                .padding(.trailing, LayoutConstants.spaceXL)
+                .frame(height: Self.ribbon)
+                .background {
+                    Image(decorative: "lore-ribbon-\(volume)")
+                        .resizable()
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 3, y: 3)
+                }
+                .padding(.leading, Self.overhang)
+                .overlay(alignment: .leading) {
+                    Image(decorative: "lore-book")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: Self.height, height: Self.height)
+                        .rotationEffect(.degrees(-8))
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 3)
+                }
+                .frame(height: Self.height, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
